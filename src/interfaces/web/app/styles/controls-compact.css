@@ -1,0 +1,92 @@
+/* ---------- The compact desktop control tier ----------
+ * Owner-delegated scoped tier (UI system amendment 1, 2026-11-28), for a wide window and a fine pointer only: from 64rem,
+ * where the pointer can hover. Touch, phones and narrower windows keep the 48px controls exactly.
+ *
+ * A listed control is drawn smaller, 36px where it has 12px or more of clear space around it and 40px where it has
+ * 8px or more, and keeps a 48px by 48px hit box: an ::after laid over the control, so nothing in the layout changes.
+ * The hit box never reaches another control's: the groups that sit closer than 12px are the 40px ones, and a control
+ * with less than 8px beside it is not on either list and stays 48px (chart legend, chart reset, sort buttons, rows).
+ *
+ * Opt-in by name, so a control nobody has measured (the Import review, for one) stays as it is. Every listed control
+ * is positioned, so its ::after is clipped by an overflow ancestor and can never widen the page.
+ * Selectors carry .shell to beat the component rules whatever order the stylesheets load in.
+ */
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  /* 36px: at least 12px of clear space. */
+  .shell
+    :is(
+      button.primary,
+      a.primary,
+      .hero-action,
+      .expense-card-heading > button,
+      .expense-review-link,
+      .details > button
+    ) {
+    --hit-extend: calc((var(--touch-target) - var(--control-compact)) / 2);
+    min-height: var(--control-compact);
+  }
+
+  /* 40px: 8px or more of clear space. */
+  .shell
+    :is(
+      .page-nav button.page-nav-item,
+      .portfolio-links .portfolio-history-link,
+      .month-actions button,
+      .expense-date-controls button,
+      .expense-note-actions button,
+      .expense-week-controls button,
+      .notice > button:not(.primary),
+      .fund-search-controls .quiet-action
+    ) {
+    --hit-extend: calc((var(--touch-target) - var(--control-crowded)) / 2);
+    min-height: var(--control-crowded);
+  }
+
+  /* Beside a 48px field a control is stretched to the field's height; centred, it keeps its own height and the row does
+   * not change, and its hit box fills the row. */
+  .shell :is(.expense-date-controls > button, .fund-search-controls > .quiet-action) {
+    align-self: center;
+  }
+
+  /* The hit box of every listed control. */
+  .shell
+    :is(
+      button.primary,
+      a.primary,
+      .hero-action,
+      .expense-card-heading > button,
+      .expense-review-link,
+      .details > button,
+      .page-nav button.page-nav-item,
+      .portfolio-links .portfolio-history-link,
+      .month-actions button,
+      .expense-date-controls button,
+      .expense-note-actions button,
+      .expense-week-controls button,
+      .notice > button:not(.primary),
+      .fund-search-controls .quiet-action
+    ) {
+    position: relative;
+  }
+  .shell
+    :is(
+      button.primary,
+      a.primary,
+      .hero-action,
+      .expense-card-heading > button,
+      .expense-review-link,
+      .details > button,
+      .page-nav button.page-nav-item,
+      .portfolio-links .portfolio-history-link,
+      .month-actions button,
+      .expense-date-controls button,
+      .expense-note-actions button,
+      .expense-week-controls button,
+      .notice > button:not(.primary),
+      .fund-search-controls .quiet-action
+    )::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--hit-extend));
+  }
+}

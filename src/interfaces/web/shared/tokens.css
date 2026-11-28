@@ -175,6 +175,10 @@
   --page-inset: clamp(1rem, 2.4vw, 2rem);
   --gap: clamp(0.875rem, 1.3vw, 1.25rem);
   --touch-target: 3rem;
+  /* The compact desktop tier (app/styles/controls-compact.css): 36px of control where the space around it is 12px or more,
+   * 40px where it is 8px or more. The hit box stays --touch-target square either way. */
+  --control-compact: 2.25rem;
+  --control-crowded: 2.5rem;
   --mobile-nav-height: 3.75rem;
 }
 

@@ -27,6 +27,7 @@ import "../shared/ui/motion/state-fields.css";
 import "../shared/ui/motion/state-controls.css";
 import "../shared/ui/control-feedback.css";
 import "../shared/ui/motion/screens.css";
+import "./styles/controls-compact.css";
 import { App } from "./app";
 import { watchSystemTheme } from "./platform/system-theme";
 

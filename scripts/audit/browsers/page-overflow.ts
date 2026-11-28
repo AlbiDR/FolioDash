@@ -20,10 +20,22 @@ import { type BrowserType, type Page, chromium, firefox, webkit } from "playwrig
 
 const ROOT = resolve("dist/web");
 const SOURCE = resolve("src");
-const WIDTHS = [320, 340, 352, 360, 375, 768, 1024, 1280, 1440, 1920] as const;
+const WIDTHS = [320, 340, 352, 360, 375, 768, 1023, 1024, 1280, 1440, 1920] as const;
 // Every screen is measured at these. The widths between them (340 and 352) matter only to the period selector.
 const FULL_WIDTHS: readonly number[] = [320, 360, 375, 768, 1024, 1280, 1440, 1920];
 const SELECTOR_WIDTHS: readonly number[] = [320, 340, 352, 360, 375];
+// The compact desktop control tier starts at 64rem (1024px). 1023px is the last width without it. Every screen is checked.
+const CONTROL_WIDTHS: readonly number[] = [1023, 1024, 1440];
+const CONTROL_ROUTES = [
+  "overview",
+  "expenses",
+  "activity",
+  "import",
+  "history",
+  "connection",
+  "months",
+  "fund/XSDEMOEQ0008",
+] as const;
 const SCHEMES = ["dark", "light"] as const;
 const ROUTES = ["months", "overview", "fund/XSDEMOEQ0008", "connection"] as const;
 const TYPES: Record<string, string> = {
@@ -175,6 +187,98 @@ async function checkSelector(page: Page, route: string, where: string): Promise<
   }
 }
 
+/**
+ * The compact desktop control tier (app/styles/controls-compact.css, docs/operations/web-quality.md). A compact control is
+ * drawn 36px or 40px high and carries a hit box, an ::after laid over it. From 1024px: every hit box is at least 48 by 48,
+ * the control is no taller than 40px, the hit box is centred on it, no hit box overlaps another control's box, and no
+ * hit box is cut by an ancestor that clips or reaches past the window. Below 1024px no control has a hit box at all and the
+ * controls are the usual 48px.
+ */
+const CONTROLS = `(() => {
+  // The content of a closed disclosure is not on screen, though some engines still give it a box.
+  const closedBeneath = (element) => {
+    for (let node = element.parentElement; node !== null; node = node.parentElement) {
+      if (node.tagName === "DETAILS" && !node.open) return !(element.tagName === "SUMMARY" && element.parentElement === node);
+    }
+    return false;
+  };
+  const targets = [...document.querySelectorAll("a[href],button,summary,input:not([type=hidden]),select,textarea,[role=button],[role=tab]")]
+    .filter((element) => {
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && !element.closest("svg") && getComputedStyle(element).visibility !== "hidden" && !element.matches(".skip-link,a.stretched") && !closedBeneath(element);
+    });
+  const clips = (value) => value === "auto" || value === "scroll" || value === "hidden" || value === "clip";
+  const boxes = targets.map((element) => {
+    const box = element.getBoundingClientRect();
+    const after = getComputedStyle(element, "::after");
+    const hit = after.position === "absolute" && after.content !== "none" && after.content !== "normal";
+    const top = hit ? parseFloat(after.top) : 0;
+    const left = hit ? parseFloat(after.left) : 0;
+    const bottom = hit ? parseFloat(after.bottom) : 0;
+    const right = hit ? parseFloat(after.right) : 0;
+    const rect = { x: box.left + left, y: box.top + top, w: box.width - left - right, h: box.height - top - bottom };
+    return { element, box, hit, top, bottom, rect, name: element.tagName.toLowerCase() + "." + (String(element.className).split(" ").filter(Boolean)[0] ?? "") + " " + (element.textContent ?? "").trim().slice(0, 16) };
+  });
+  const found = { width: window.innerWidth, compact: 0, small: [], tall: [], offCentre: [], overlaps: [], clipped: [] };
+  for (const item of boxes) {
+    if (!item.hit) continue;
+    found.compact += 1;
+    if (item.rect.w < 47.5 || item.rect.h < 47.5) found.small.push(item.name + " " + Math.round(item.rect.w) + "x" + Math.round(item.rect.h));
+    if (item.box.height > 40.5) found.tall.push(item.name + " " + Math.round(item.box.height) + "px");
+    if (Math.abs(item.top - item.bottom) > 0.5) found.offCentre.push(item.name);
+    let region = null;
+    for (let parent = item.element.parentElement; parent !== null; parent = parent.parentElement) {
+      if (parent === document.body || parent === document.documentElement) break;
+      if (clips(getComputedStyle(parent).overflowX) || clips(getComputedStyle(parent).overflowY)) { region = parent; break; }
+    }
+    const view = region === null ? { left: 0, top: -1e9, right: document.documentElement.clientWidth, bottom: 1e9 } : region.getBoundingClientRect();
+    if (item.rect.x < view.left - 0.5 || item.rect.x + item.rect.w > view.right + 0.5 || item.rect.y < view.top - 0.5 || item.rect.y + item.rect.h > view.bottom + 0.5) found.clipped.push(item.name);
+    for (const other of boxes) {
+      if (other === item || item.element.contains(other.element) || other.element.contains(item.element)) continue;
+      const across = Math.min(item.rect.x + item.rect.w, other.rect.x + other.rect.w) - Math.max(item.rect.x, other.rect.x);
+      const down = Math.min(item.rect.y + item.rect.h, other.rect.y + other.rect.h) - Math.max(item.rect.y, other.rect.y);
+      if (across > 0.5 && down > 0.5) found.overlaps.push(item.name + " / " + other.name);
+    }
+  }
+  return found;
+})()`;
+
+interface ControlReport {
+  readonly width: number;
+  readonly compact: number;
+  readonly small: readonly string[];
+  readonly tall: readonly string[];
+  readonly offCentre: readonly string[];
+  readonly overlaps: readonly string[];
+  readonly clipped: readonly string[];
+}
+
+async function checkControls(page: Page, route: string, where: string): Promise<void> {
+  await page.evaluate((target) => {
+    location.hash = target;
+  }, route);
+  await delay(900);
+  const report = await page.evaluate<ControlReport>(CONTROLS);
+  const here = `${where}, ${route}`;
+  if (report.width < 1024) {
+    expectThat(report.compact === 0, `${String(report.compact)} controls carry a compact hit box below 1024px`, here);
+    return;
+  }
+  expectThat(report.small.length === 0, `hit boxes under 48px: ${report.small.join("; ")}`, here);
+  expectThat(report.tall.length === 0, `compact controls taller than 40px: ${report.tall.join("; ")}`, here);
+  expectThat(report.offCentre.length === 0, `hit boxes off centre: ${report.offCentre.join("; ")}`, here);
+  expectThat(
+    report.overlaps.length === 0,
+    `hit boxes that overlap another control: ${[...new Set(report.overlaps)].slice(0, 6).join("; ")}`,
+    here,
+  );
+  expectThat(
+    report.clipped.length === 0,
+    `hit boxes cut off by their container or the window: ${report.clipped.join("; ")}`,
+    here,
+  );
+}
+
 async function measure(page: Page, route: string, where: string): Promise<void> {
   await page.evaluate((target) => {
     location.hash = target;
@@ -242,6 +346,9 @@ try {
         if (FULL_WIDTHS.includes(width)) for (const route of ROUTES) await measure(page, route, here);
         if (SELECTOR_WIDTHS.includes(width))
           for (const route of ["overview", "fund/XSDEMOEQ0008"]) await checkSelector(page, route, here);
+        // The controls look the same in both schemes, so they are checked once.
+        if (scheme === "dark" && CONTROL_WIDTHS.includes(width))
+          for (const route of CONTROL_ROUTES) await checkControls(page, route, here);
       }
       await context.close();
     }
