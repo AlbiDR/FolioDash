@@ -67,8 +67,13 @@ export interface OverviewModel {
   /** Portfolio value and net invested per statement date, aligned with `dates`. */
   readonly totals: readonly { readonly value: EuroCents; readonly invested: EuroCents }[];
   readonly kpis: readonly OverviewKpi[];
-  /** One entry per statement date, aligned with `dates`. */
+  /** Reporting rows, each carrying the date of the statement used for it. */
   readonly months: readonly OverviewMonth[];
   /** True when any cash moved, so percentages depend on assumed timing. */
   readonly estimated: boolean;
+}
+
+/** Look up a statement's display label independently of reporting-row order. */
+export function statementLabelsByDate(model: OverviewModel): ReadonlyMap<IsoDate, StatementLabel | undefined> {
+  return new Map(model.dates.map((date, index) => [date, model.labels[index]]));
 }

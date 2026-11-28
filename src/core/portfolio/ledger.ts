@@ -5,6 +5,11 @@ import { type EuroCents, addCents, subtractCents } from "../values/money";
 export const MAX_NAME_LENGTH = 160;
 export const MAX_COMMENT_LENGTH = 500;
 
+/** Current admission policy. Valid valuation dates must fall in strictly later calendar months. */
+export function violatesMonthlyStatementOrder(date: IsoDate, previous: IsoDate): boolean {
+  return monthSerial(date) <= monthSerial(previous);
+}
+
 /** A fund name is plain text: non-empty, bounded, and never starting with a formula character. */
 export function isSafeFundName(name: string): boolean {
   return name.length > 0 && name.length <= MAX_NAME_LENGTH && !/^[=+@-]/u.test(name);
@@ -103,7 +108,7 @@ export function validateLedger(state: LedgerState): LedgerIssue[] {
   for (const snapshot of state.snapshots) {
     if (
       parseIsoDate(snapshot.date) !== snapshot.date ||
-      (previous !== null && monthSerial(snapshot.date) <= monthSerial(previous.date))
+      (previous !== null && violatesMonthlyStatementOrder(snapshot.date, previous.date))
     ) {
       add("invalid-history", null, `${snapshot.date}: statements must be in later calendar months, one per month.`);
     }

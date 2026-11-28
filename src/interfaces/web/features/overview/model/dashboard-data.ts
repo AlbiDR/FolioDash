@@ -1,7 +1,7 @@
 import { type IsoDate, formatMonthShort } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
 import { euros, utcTime } from "./chart-data";
-import type { OverviewFund, OverviewModel, OverviewMonth } from "./overview-model";
+import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLabelsByDate } from "./overview-model";
 import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
 import { type ChartRange, rangeFromDate, rangeStart } from "./chart-range";
@@ -73,13 +73,12 @@ export function fundRanking(model: OverviewModel): RankedFund[] {
 
 export type MonthMetric = "gain" | "monthlyGain" | "yearToDateGain" | "yearOverYearGain";
 
-/** One metric of the monthly summary in euros, from the first shown statement on. A missing figure stays a gap. */
+/** One metric of the selected monthly rows in euros. A missing figure stays a gap. */
 export function metricSeries(
   months: readonly OverviewMonth[],
-  start: number,
   metric: MonthMetric,
 ): { readonly date: IsoDate; readonly value: number | null }[] {
-  return months.slice(start).map((month) => {
+  return months.map((month) => {
     const cents = month[metric];
     return { date: month.date, value: cents === null ? null : cents / 100 };
   });
@@ -117,8 +116,11 @@ export function computeDashboard(
   const { dates, funds, totals, months } = model;
   const start = rangeStart(dates, range);
   const shown = dates.slice(start);
+  const from = rangeFromDate(dates, range);
+  const reportingMonths = from === null ? months : months.filter((month) => month.date >= from);
+  const labels = statementLabelsByDate(model);
   const metricTrend = (metric: MonthMetric): (number | null)[] =>
-    metricSeries(months, start, metric).map((point) => point.value);
+    metricSeries(reportingMonths, metric).map((point) => point.value);
   return {
     start,
     shownTimes: shown.map(utcTime),
@@ -142,7 +144,7 @@ export function computeDashboard(
         })),
       },
       ...(() => {
-        const extra = checkpointSeries(markers, shown.length === 0 ? undefined : rangeFromDate(dates, range));
+        const extra = checkpointSeries(markers, shown.length === 0 ? undefined : from);
         return extra === null ? [] : [extra];
       })(),
     ],
@@ -167,8 +169,8 @@ export function computeDashboard(
     ],
     slices: allocation(model),
     ranking: fundRanking(model),
-    bars: metricSeries(months, start, "monthlyGain").map((entry, index) => {
-      const name = model.labels[start + index];
+    bars: metricSeries(reportingMonths, "monthlyGain").map((entry) => {
+      const name = labels.get(entry.date);
       return {
         key: entry.date,
         label: name?.short ?? formatMonthShort(entry.date),

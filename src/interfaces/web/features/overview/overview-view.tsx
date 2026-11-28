@@ -10,7 +10,7 @@ import { LineChart } from "../../presentation/charts/line-chart";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
 import { euroLabel, euroAxisLabel, monthLabel, observationDetail, observationLabel } from "./model/chart-data";
-import type { OverviewKpi, OverviewModel } from "./model/overview-model";
+import { type OverviewKpi, type OverviewModel, statementLabelsByDate } from "./model/overview-model";
 import { Pill, Signed } from "./parts";
 import { portfolioAttention } from "./model/attention";
 import { returnsGrid } from "./model/returns-grid";
@@ -69,7 +69,7 @@ export function OverviewView(props: {
     setFundQuery("");
     searchInput.current?.focus({ preventScroll: true });
   }
-  const { dates, funds, totals, kpis, labels, months } = props.model;
+  const { dates, funds, totals, kpis, months } = props.model;
   const latestTotal = totals[totals.length - 1];
   const lastDate = dates[dates.length - 1];
 
@@ -117,9 +117,10 @@ export function OverviewView(props: {
           today: props.today,
           pendingChange: props.pendingChange === true,
         });
+  const labels = statementLabelsByDate(props.model);
   const grid = returnsGrid(
-    dates,
-    labels,
+    months.map((month) => month.date),
+    months.map((month) => labels.get(month.date)),
     months.map((month) => month.monthlyGainPercent),
   );
 

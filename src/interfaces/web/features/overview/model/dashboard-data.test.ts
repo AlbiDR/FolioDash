@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoPortfolio } from "../../../app/demo/demo-portfolio";
-import { allocation, fundRanking, metricSeries } from "./dashboard-data";
+import { allocation, computeDashboard, fundRanking, metricSeries } from "./dashboard-data";
 
 describe("allocation", () => {
   it("lists only funds still held, largest first, and the shares add up to one", () => {
@@ -30,15 +30,21 @@ describe("fundRanking", () => {
 describe("metricSeries", () => {
   it("keeps a missing figure as a gap and converts cents to euros", () => {
     const model = demoPortfolio("typical");
-    const series = metricSeries(model.months, 0, "monthlyGain");
+    const series = metricSeries(model.months, "monthlyGain");
     expect(series).toHaveLength(model.months.length);
     expect(series[0]?.value).toBeNull();
     expect(series.some((entry) => entry.value !== null)).toBe(true);
   });
 
-  it("starts at the requested statement", () => {
+  it("selects reporting rows by date even when they have a different index from observations", () => {
     const model = demoPortfolio("typical");
-    expect(metricSeries(model.months, 3, "gain")[0]?.date).toBe(model.dates[3]);
+    const full = computeDashboard(model, "3M");
+    const omitted = full.bars[1]?.key;
+    expect(omitted).toBeDefined();
+    const reports = model.months.filter((month) => month.date !== omitted && month !== model.months[0]);
+    const actual = computeDashboard({ ...model, months: reports }, "3M");
+    expect(actual.bars).toEqual(full.bars.filter((bar) => bar.key !== omitted));
+    expect(actual.totalSeries).toEqual(full.totalSeries);
   });
 });
 

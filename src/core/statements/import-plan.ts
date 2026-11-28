@@ -1,4 +1,4 @@
-import { type IsoDate, monthSerial } from "../values/iso-date";
+import type { IsoDate } from "../values/iso-date";
 import {
   type Fund,
   type Holding,
@@ -9,6 +9,7 @@ import {
   type Snapshot,
   isSafeFundName,
   validateLedger,
+  violatesMonthlyStatementOrder,
 } from "../portfolio/ledger";
 import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../values/money";
 
@@ -109,7 +110,7 @@ export function planImport(state: LedgerState, statement: StatementInput): PlanR
 
 /** The current monthly append rule, shared by preflight and the actual financial write. */
 export function statementDateIssue(date: IsoDate, previous: IsoDate | undefined): LedgerIssue | null {
-  return previous !== undefined && monthSerial(date) <= monthSerial(previous)
+  return previous !== undefined && violatesMonthlyStatementOrder(date, previous)
     ? {
         code: "date-not-later",
         isin: null,

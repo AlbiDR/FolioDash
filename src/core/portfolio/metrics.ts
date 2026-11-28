@@ -84,44 +84,49 @@ function netInvestedOf(snapshot: Snapshot): EuroCents {
   return sum(Object.values(snapshot.holdings).map((holding) => holding.netInvested));
 }
 
+function statementAmounts(snapshot: Snapshot): Pick<StatementMetrics, "total" | "invested" | "gain"> {
+  const total = snapshot.fundsSubtotal;
+  const invested = netInvestedOf(snapshot);
+  return { total, invested, gain: exact(subtractCents(total, invested)) };
+}
+
+/** Selects earlier observations for the legacy report without inspecting their values. */
+function legacyBaselines(
+  date: IsoDate,
+  previous: IsoDate | undefined,
+  firstByMonth: Map<number, number>,
+  index: number,
+) {
+  const month = monthSerial(date);
+  const consecutive = previous !== undefined && monthSerial(previous) === month - 1;
+  const january = firstByMonth.get(Math.floor(month / 12) * 12) ?? -1;
+  const lastYear = firstByMonth.get(month - 12) ?? -1;
+  // Only earlier observations qualify. Keep the first observation in a month.
+  if (!firstByMonth.has(month)) firstByMonth.set(month, index);
+  return { consecutive, january, lastYear };
+}
+
 /** Computes the reporting figures for every recorded statement. Pure and deterministic. */
 export function computeMetrics(state: LedgerState): StatementMetrics[] {
   const results: StatementMetrics[] = [];
-  const invested: EuroCents[] = [];
-  const gains: EuroCents[] = [];
-  // Preserve the first earlier statement in each calendar month, as legacy-parity-v1 requires.
   const firstByMonth = new Map<number, number>();
 
   state.snapshots.forEach((snapshot, index) => {
     const previous = index > 0 ? state.snapshots[index - 1] : undefined;
-    const total = snapshot.fundsSubtotal;
-    const netInvested = netInvestedOf(snapshot);
-    const gain = exact(subtractCents(total, netInvested));
-    invested.push(netInvested);
-    gains.push(gain);
-
-    const month = monthSerial(snapshot.date);
-    const consecutive = previous !== undefined && monthSerial(previous.date) === month - 1;
-    const previousInvested = index > 0 ? invested[index - 1] : undefined;
-    const previousGain = index > 0 ? gains[index - 1] : undefined;
-    const periodGain =
-      previous !== undefined && previousGain !== undefined ? exact(subtractCents(gain, previousGain)) : null;
+    const { total, invested: netInvested, gain } = statementAmounts(snapshot);
+    const prior = results[index - 1];
+    const { consecutive, january, lastYear } = legacyBaselines(snapshot.date, previous?.date, firstByMonth, index);
+    const periodGain = prior === undefined ? null : exact(subtractCents(gain, prior.gain));
     const monthlyGain = consecutive ? periodGain : null;
-    const monthlyDenominator =
-      previous !== undefined && previousInvested !== undefined
-        ? previous.fundsSubtotal + netInvested - previousInvested
-        : 0;
+    const monthlyDenominator = prior === undefined ? 0 : prior.total + netInvested - prior.invested;
 
-    const january = firstByMonth.get(Math.floor(month / 12) * 12) ?? -1;
-    const lastYear = firstByMonth.get(month - 12) ?? -1;
     const change = (baseline: number): { gain: EuroCents; base: number; from: IsoDate } | null => {
-      const baselineGain = baseline >= 0 ? gains[baseline] : undefined;
-      const baselineSnapshot = baseline >= 0 ? state.snapshots[baseline] : undefined;
-      if (baselineGain === undefined || baselineSnapshot === undefined) return null;
+      const earlier = results[baseline];
+      if (earlier === undefined) return null;
       return {
-        gain: exact(subtractCents(gain, baselineGain)),
-        base: baselineSnapshot.fundsSubtotal,
-        from: baselineSnapshot.date,
+        gain: exact(subtractCents(gain, earlier.gain)),
+        base: earlier.total,
+        from: earlier.date,
       };
     };
     const yearToDate = change(january);
@@ -173,7 +178,6 @@ export function computeMetrics(state: LedgerState): StatementMetrics[] {
       ),
       funds,
     });
-    if (!firstByMonth.has(month)) firstByMonth.set(month, index);
   });
   return results;
 }

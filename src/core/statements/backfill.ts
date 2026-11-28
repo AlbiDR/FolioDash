@@ -1,6 +1,5 @@
 import { applyImport, type FundCommand, type StatementInput } from "./import-plan";
-import { monthSerial } from "../values/iso-date";
-import { EMPTY_LEDGER, type LedgerState, validateLedger } from "../portfolio/ledger";
+import { EMPTY_LEDGER, type LedgerState, validateLedger, violatesMonthlyStatementOrder } from "../portfolio/ledger";
 import { ZERO_CENTS } from "../values/money";
 import { computeMetrics } from "../portfolio/metrics";
 
@@ -28,7 +27,7 @@ export function prepareBackfill(
   if (validateLedger(original).length !== 0 || original.snapshots.length === 0 || earlier.length === 0)
     return { ok: false, message: "A valid saved history and at least one earlier statement are required." };
   const first = original.snapshots[0];
-  if (first === undefined || earlier.some((item) => monthSerial(item.date) >= monthSerial(first.date)))
+  if (first === undefined || earlier.some((item) => violatesMonthlyStatementOrder(first.date, item.date)))
     return { ok: false, message: "Every added statement must be before the first saved month." };
   let state = EMPTY_LEDGER;
   for (const item of earlier) {

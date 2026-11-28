@@ -10,8 +10,8 @@ import type {
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
 import type { FundCommand } from "../../../../core/statements/import-plan";
 import { prepareBackfill } from "../../../../core/statements/backfill";
-import { formatDateLong, monthSerial, parseIsoDate } from "../../../../core/values/iso-date";
-import { EMPTY_LEDGER, type LedgerState } from "../../../../core/portfolio/ledger";
+import { formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
+import { EMPTY_LEDGER, type LedgerState, violatesMonthlyStatementOrder } from "../../../../core/portfolio/ledger";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
 import { CashQuestions } from "./cash-questions";
 import type { CashReviewDraft } from "./cash-answers";
@@ -117,12 +117,12 @@ export function BackfillEntry(props: {
   }
   function nextValues(event: Event): void {
     event.preventDefault();
-    if (chosen === null || first === undefined || monthSerial(chosen) >= monthSerial(first.date)) {
+    if (chosen === null || first === undefined || violatesMonthlyStatementOrder(first.date, chosen)) {
       setProblem("Choose a month before your earliest saved statement.");
       return;
     }
     const last = earlyLedger.snapshots.at(-1);
-    if (last !== undefined && monthSerial(chosen) <= monthSerial(last.date)) {
+    if (last !== undefined && violatesMonthlyStatementOrder(chosen, last.date)) {
       setProblem("Enter earlier statements in chronological order, one per month.");
       return;
     }

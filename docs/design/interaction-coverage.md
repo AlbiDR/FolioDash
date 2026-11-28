@@ -291,10 +291,10 @@ One row is a source template; a fund-link template can render many controls. All
 | 5b681e5e2d09-1 | [overview-holdings.tsx:366](../../src/interfaces/web/features/overview/overview-holdings.tsx#L366) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | 4c27cd5734fc-1 | [overview-view.tsx:87](../../src/interfaces/web/features/overview/overview-view.tsx#L87) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
 | 68f008a1b407-1 | [overview-view.tsx:91](../../src/interfaces/web/features/overview/overview-view.tsx#L91) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 4e586bf3824f-1 | [overview-view.tsx:133](../../src/interfaces/web/features/overview/overview-view.tsx#L133) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
-| 3a1966c1235b-1 | [overview-view.tsx:235](../../src/interfaces/web/features/overview/overview-view.tsx#L235) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 666619ba1abe-1 | [overview-view.tsx:254](../../src/interfaces/web/features/overview/overview-view.tsx#L254) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
-| 4e03b4ce4b63-1 | [overview-view.tsx:258](../../src/interfaces/web/features/overview/overview-view.tsx#L258) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
+| 4e586bf3824f-1 | [overview-view.tsx:134](../../src/interfaces/web/features/overview/overview-view.tsx#L134) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
+| 3a1966c1235b-1 | [overview-view.tsx:236](../../src/interfaces/web/features/overview/overview-view.tsx#L236) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 666619ba1abe-1 | [overview-view.tsx:255](../../src/interfaces/web/features/overview/overview-view.tsx#L255) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
+| 4e03b4ce4b63-1 | [overview-view.tsx:259](../../src/interfaces/web/features/overview/overview-view.tsx#L259) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
 | d8d6a251e8a5-1 | [donut.tsx:60](../../src/interfaces/web/presentation/charts/donut.tsx#L60) | a / chart-mark | {slice.data.description ?? slice.data.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 0b2e3693a3bb-1 | [line-chart-parts.tsx:130](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L130) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | 6c60df19ada7-1 | [line-chart-parts.tsx:221](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L221) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
