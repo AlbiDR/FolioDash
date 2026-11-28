@@ -14,7 +14,7 @@ import {
 import { type StoredSheet, parseStoredSheet } from "../../core/statements/raw-sheet";
 import { sha256Hex } from "../../core/integrity/sha256";
 import type { LedgerRow } from "./row-ledger-record";
-import { REVISION_SOURCES_SCHEMA, SCHEMA } from "./row-ledger-record";
+import { DENSE_APPEND_SCHEMA, REVISION_SOURCES_SCHEMA, SCHEMA } from "./row-ledger-record";
 
 export type Reference = readonly [index: number, checksum: string];
 
@@ -181,7 +181,10 @@ export function decodeRows(rows: readonly LedgerRow[]): Decoded {
   };
 }
 
-export function decodeSourceHistory(rows: readonly LedgerRow[]): {
+export function decodeSourceHistory(
+  rows: readonly LedgerRow[],
+  format?: "dense-append-proof",
+): {
   readonly sources: SourceRecord[];
   readonly references: ReadonlyMap<string, number>;
 } {
@@ -206,7 +209,7 @@ export function decodeSourceHistory(rows: readonly LedgerRow[]): {
     if (commitPayload.count !== block.length || commit.checksum !== recordsChecksum(block)) {
       return damaged("A stored statement belongs to a revision that does not match its commit record.");
     }
-    requireSupportedSchema(meta.schema);
+    if (meta.schema !== DENSE_APPEND_SCHEMA || format !== "dense-append-proof") requireSupportedSchema(meta.schema);
     // A version 2 revision is a complete source set, including an empty set.
     if (meta.schema === REVISION_SOURCES_SCHEMA) found.length = 0;
     const parsed = pieces.map((piece) => ({ value: parseJson(piece.row.payload), index: piece.index }));

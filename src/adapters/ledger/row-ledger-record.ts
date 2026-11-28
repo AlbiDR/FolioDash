@@ -11,3 +11,5 @@ export interface LedgerRow {
 export const SCHEMA = 1;
 /** Version 2 stores the complete effective set of sources in each revision. */
 export const REVISION_SOURCES_SCHEMA = 2;
+/** Append-only valuation-date format. The production reader still requires an update for it. */
+export const DENSE_APPEND_SCHEMA = 3;
