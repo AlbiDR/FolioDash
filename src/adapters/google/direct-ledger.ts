@@ -6,6 +6,7 @@ import type { CallFailure, Workbook } from "../../applications/session/session-m
 import {
   type AttachRequest,
   type CommitRequest,
+  type LedgerReadFailure,
   attachStatements,
   commitStatement,
 } from "../../applications/ledger/ledger-service";
@@ -77,7 +78,7 @@ export async function readDirect(rest: RestClient, accessToken: string, workbook
         ignoredTrailingRows: loaded.ignoredTrailingRows,
         ...(store.recoveryTarget() === null ? {} : { recoveryTarget: store.recoveryTarget() }),
       }
-    : { status: "damaged", message: loaded.message };
+    : loaded;
 }
 
 /** Resolve a missing uncertain command by atomically fencing its predecessor. */
@@ -145,6 +146,8 @@ export function commitDirect(
           result: { status: "rejected", messages: outcome.issues.map((issue) => issue.message).slice(0, 10) },
           wrote: false,
         };
+      case "update-required":
+        return { result: { status: "refused", message: outcome.message }, wrote: false };
       case "damaged":
         return { result: { status: "damaged", message: outcome.message }, wrote: false };
       case "not-committed":
@@ -176,6 +179,8 @@ export function attachDirect(
         return { result: { status: "stale" }, wrote: false };
       case "rejected":
         return { result: { status: "rejected", messages: outcome.messages }, wrote: false };
+      case "update-required":
+        return { result: { status: "refused", message: outcome.message }, wrote: false };
       case "damaged":
         return { result: { status: "damaged", message: outcome.message }, wrote: false };
       case "not-committed":
@@ -223,7 +228,7 @@ export async function outcomeDirect(
   if (!tab.ok || "notALedger" in tab.value) return { status: "unreachable" };
   const { store } = storeOf(tab.value.rows);
   const loaded = store.load();
-  if (loaded.status === "damaged") return { status: "damaged", message: loaded.message };
+  if (loaded.status !== "ok") return loaded;
   return store.findCommand(commandId) === null ? { status: "not-found" } : { status: "committed" };
 }
 
@@ -262,7 +267,7 @@ export async function restoreDirect(
     stored = tab.value.rows;
     const existing = storeOf(stored).store.load();
     if (existing.status === "ok" && existing.state.snapshots.length > 0) return { status: "not-empty" };
-    if (existing.status === "damaged") return { status: "failed", failure: "unexpected", workbook };
+    if (existing.status !== "ok") return { status: "failed", failure: "unexpected", workbook };
   }
 
   const revision = deps.newRevision();
@@ -338,7 +343,7 @@ export type ReadAll =
       readonly sources: readonly SourceRecord[];
       readonly ignoredTrailingRows: number;
     }
-  | { readonly status: "damaged"; readonly message: string }
+  | LedgerReadFailure
   | { readonly status: "unavailable"; readonly failure: CallFailure | "missing" | "not-a-ledger" };
 
 /** Reads the ledger and every stored statement, each checked, in one pass over the rows. */
@@ -348,9 +353,9 @@ export async function readAllDirect(rest: RestClient, accessToken: string, workb
   if ("notALedger" in tab.value) return { status: "unavailable", failure: "not-a-ledger" };
   const { store } = storeOf(tab.value.rows);
   const loaded = store.load();
-  if (loaded.status === "damaged") return { status: "damaged", message: loaded.message };
+  if (loaded.status !== "ok") return loaded;
   const sources = store.loadSources();
-  if (sources.status === "damaged") return { status: "damaged", message: sources.message };
+  if (sources.status !== "ok") return sources;
   return {
     status: "ok",
     state: loaded.state,

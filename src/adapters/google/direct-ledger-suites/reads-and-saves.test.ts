@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { toSpreadsheetSerial } from "../../../core/values/iso-date";
 import { EMPTY_LEDGER } from "../../../core/portfolio/ledger";
-import { type DirectDeps, commitDirect, outcomeDirect, readDirect, refreshView, restoreDirect } from "../direct-ledger";
+import { sha256Hex } from "../../../core/integrity/sha256";
+import { recordsChecksum } from "../../ledger/row-ledger-decode";
+import {
+  type DirectDeps,
+  commitDirect,
+  outcomeDirect,
+  readAllDirect,
+  readDirect,
+  recoverRevisionDirect,
+  refreshView,
+  restoreDirect,
+} from "../direct-ledger";
 import { LEDGER_TAB, VIEW_TAB } from "../sheets-layout";
 import {
   date,
@@ -39,9 +50,55 @@ describe("readDirect", () => {
     if (snapshot !== undefined) snapshot[2] = String(snapshot[2]).replace("1000", "9999");
     expect((await readDirect(google.client, google.token, workbook.id)).status).toBe("damaged");
   });
+
+  it("requires an update for a newer committed revision and blocks stale saves and recovery", async () => {
+    const { google, deps } = setup();
+    const workbook = await readyWorkbook(google);
+    const saved = await commitDirect(deps, google.token, workbook.id, first());
+    const before = await readDirect(google.client, google.token, workbook.id);
+    if (saved.status !== "committed" || before.status !== "ok") throw new Error("Legacy fixture could not be saved.");
+    const tab = google.tab(workbook.id, LEDGER_TAB);
+    if (tab === undefined) throw new Error("Ledger tab missing.");
+    const next = "requires-update";
+    const records = [
+      { type: "META", payload: JSON.stringify({ schema: 3, funds: [] }) },
+      { type: "TIMELINE", payload: "[]" },
+    ];
+    const receipt = JSON.stringify({ count: records.length, commandId: next, requestHash: next });
+    tab.rows.push(...records.map((row) => [next, row.type, row.payload, sha256Hex(row.payload)]));
+    tab.rows.push([next, "COMMIT", receipt, recordsChecksum(records)]);
+    const frozen = JSON.stringify(tab.rows);
+    expect(await readDirect(google.client, google.token, workbook.id)).toMatchObject({ status: "update-required" });
+    expect(await readAllDirect(google.client, google.token, workbook.id)).toMatchObject({ status: "update-required" });
+    expect(await outcomeDirect(google.client, google.token, workbook.id, first().commandId)).toMatchObject({
+      status: "update-required",
+    });
+    expect(await commitDirect(deps, google.token, workbook.id, second(saved.revision))).toMatchObject({
+      status: "refused",
+    });
+    expect(
+      await recoverRevisionDirect(deps, google.token, workbook.id, {
+        commandId: "recover-legacy",
+        expectedRevision: next,
+        targetRevision: saved.revision,
+      }),
+    ).toMatchObject({ status: "refused" });
+    expect(await restoreDirect(deps, google.token, before.state, workbook)).toMatchObject({ status: "failed" });
+    expect(JSON.stringify(tab.rows)).toBe(frozen);
+  });
 });
 
 describe("commitDirect: saving", () => {
+  it("still rejects a second distinct valuation date in a calendar month", async () => {
+    const { google, deps } = setup();
+    const workbook = await readyWorkbook(google);
+    const saved = await commitDirect(deps, google.token, workbook.id, { ...first(), date: date("2026-01-15") });
+    if (saved.status !== "committed") throw new Error("Legacy fixture could not be saved.");
+    expect(
+      await commitDirect(deps, google.token, workbook.id, { ...second(saved.revision), date: date("2026-01-31") }),
+    ).toMatchObject({ status: "rejected" });
+    expect(google.requests.filter((request) => request["appendCells"] !== undefined)).toHaveLength(1);
+  });
   it("saves a statement in one request and reads back exactly what was saved, as text", async () => {
     const { google, deps } = setup();
     const workbook = await readyWorkbook(google);

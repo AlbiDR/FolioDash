@@ -99,6 +99,7 @@ export const SHEET_TEXT: Readonly<Record<SheetStatus, string>> = {
   missing: "Cannot be opened",
   emptied: "Holds no statements",
   damaged: "Records failed their checks",
+  "update-required": "Update FolioDash to open this history",
   "not-a-ledger": "Not a FolioDash sheet",
 };
 

@@ -20,7 +20,11 @@ export function recoverOperation(
     if (!(store instanceof RowLedgerStore))
       return { result: { status: "damaged", message: "The revision store is unavailable." }, wrote: false };
     const loaded = store.load();
-    if (loaded.status === "damaged") return { result: loaded, wrote: false };
+    if (loaded.status !== "ok")
+      return {
+        result: loaded.status === "damaged" ? loaded : { status: "refused", message: loaded.message },
+        wrote: false,
+      };
     const hash = sha256Hex(
       canonicalJson({
         kind: "recover-revision",
@@ -77,7 +81,11 @@ export function backfillOperation(
     if (!(store instanceof RowLedgerStore))
       return { result: { status: "damaged", message: "The revision store is unavailable." }, wrote: false };
     const loaded = store.load();
-    if (loaded.status === "damaged") return { result: loaded, wrote: false };
+    if (loaded.status !== "ok")
+      return {
+        result: loaded.status === "damaged" ? loaded : { status: "refused", message: loaded.message },
+        wrote: false,
+      };
     const normalized = request.earlier.map((item) => ({
       date: item.date,
       statement: item.statement,
@@ -106,7 +114,11 @@ export function backfillOperation(
     if (request.commandId.trim() === "")
       return { result: { status: "rejected", messages: ["The import identifier is missing."] }, wrote: false };
     const sources = store.loadSources();
-    if (sources.status === "damaged") return { result: sources, wrote: false };
+    if (sources.status !== "ok")
+      return {
+        result: sources.status === "damaged" ? sources : { status: "refused", message: sources.message },
+        wrote: false,
+      };
     const revision = deps.newRevision();
     const candidate = prepareBackfillReview(
       loaded.state,

@@ -1,4 +1,5 @@
 import type { CallFailure } from "../../applications/session/session-model";
+import type { LedgerReadFailure } from "../../applications/ledger/ledger-service";
 import type { LedgerState } from "../../core/portfolio/ledger";
 
 /** What reading the ledger can turn up. Shared by every way of reaching the person's spreadsheet. */
@@ -9,7 +10,7 @@ export type RemoteRead =
       readonly ignoredTrailingRows: number;
       readonly recoveryTarget?: string | null;
     }
-  | { readonly status: "damaged"; readonly message: string }
+  | LedgerReadFailure
   | { readonly status: "workbook-unavailable" }
   | { readonly status: "refused"; readonly message: string }
   | { readonly status: "call-failed"; readonly failure: CallFailure; readonly message: string | null }
@@ -34,6 +35,6 @@ export type RemoteCommit =
 export type RemoteOutcome =
   | { readonly status: "committed" }
   | { readonly status: "not-found" }
-  | { readonly status: "damaged"; readonly message: string }
+  | LedgerReadFailure
   /** The outcome itself could not be read. Nothing can be said about the save. */
   | { readonly status: "unreachable" };

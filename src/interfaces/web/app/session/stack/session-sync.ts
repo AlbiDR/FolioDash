@@ -105,6 +105,8 @@ export abstract class SessionSync extends SessionTidy {
         return attention("missing");
       case "damaged":
         return attention("damaged");
+      case "update-required":
+        return attention("update-required");
       case "refused":
         return attention("not-a-ledger");
       case "ok":
@@ -320,6 +322,8 @@ export abstract class SessionSync extends SessionTidy {
     switch (all.status) {
       case "damaged":
         return { status: "needs-attention", message: `${all.message} Nothing was changed.` };
+      case "update-required":
+        return { status: "needs-attention", message: all.message };
       case "unavailable":
         return all.failure === "missing" || all.failure === "not-a-ledger"
           ? { status: "needs-attention", message: NEEDS[all.failure === "missing" ? "missing" : "not-a-ledger"] }

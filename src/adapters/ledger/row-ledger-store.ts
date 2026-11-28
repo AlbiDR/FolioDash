@@ -1,5 +1,11 @@
 import type { SourceRecord } from "../../applications/import/statement-source";
-import type { CommandReceipt, LedgerStore, LoadResult, SourcesResult } from "../../applications/ledger/ledger-service";
+import type {
+  CommandReceipt,
+  LedgerReadFailure,
+  LedgerStore,
+  LoadResult,
+  SourcesResult,
+} from "../../applications/ledger/ledger-service";
 import { canonicalJson } from "../../core/integrity/canonical-json";
 import { type LedgerState, validateLedger } from "../../core/portfolio/ledger";
 import { sha256Hex } from "../../core/integrity/sha256";
@@ -7,6 +13,7 @@ import {
   type CommitPayload,
   type Reference,
   DamagedLedger,
+  LedgerUpdateRequired,
   checkedSources,
   commitOf,
   decodeRows,
@@ -54,6 +61,7 @@ export class RowLedgerStore implements LedgerStore {
       if (decoded.schema === REVISION_SOURCES_SCHEMA) checkedSources(rows, decoded);
       return { status: "ok", state: decoded.state, ignoredTrailingRows: decoded.trailing };
     } catch (error) {
+      if (error instanceof LedgerUpdateRequired) return { status: "update-required", message: error.message };
       if (error instanceof DamagedLedger) return { status: "damaged", message: error.message };
       throw error;
     }
@@ -68,6 +76,7 @@ export class RowLedgerStore implements LedgerStore {
     try {
       return { status: "ok", sources: decodeSources(this.sheet.readRows()) };
     } catch (error) {
+      if (error instanceof LedgerUpdateRequired) return { status: "update-required", message: error.message };
       if (error instanceof DamagedLedger) return { status: "damaged", message: error.message };
       throw error;
     }
@@ -81,7 +90,7 @@ export class RowLedgerStore implements LedgerStore {
         readonly sources: readonly SourceRecord[];
         readonly recoveryTarget?: string;
       }
-    | { readonly status: "damaged"; readonly message: string } {
+    | LedgerReadFailure {
     try {
       const rows = this.sheet.readRows();
       const matches = rows.flatMap((row, index) => (row.type === "COMMIT" && row.revision === revision ? [index] : []));
@@ -96,6 +105,7 @@ export class RowLedgerStore implements LedgerStore {
         ...(decoded.recoveryTarget === null ? {} : { recoveryTarget: decoded.recoveryTarget }),
       };
     } catch (error) {
+      if (error instanceof LedgerUpdateRequired) return { status: "update-required", message: error.message };
       if (error instanceof DamagedLedger) return { status: "damaged", message: error.message };
       throw error;
     }

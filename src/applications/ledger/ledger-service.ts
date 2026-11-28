@@ -8,6 +8,10 @@ import { sha256Hex } from "../../core/integrity/sha256";
 import { replayedMonth } from "../import/rebuild";
 
 /** What the store says about the committed ledger: the state, or why it cannot be trusted. */
+export type LedgerReadFailure =
+  | { readonly status: "damaged"; readonly message: string }
+  | { readonly status: "update-required"; readonly message: string };
+
 export type LoadResult =
   | {
       readonly status: "ok";
@@ -15,7 +19,7 @@ export type LoadResult =
       /** Rows written after the last commit marker. They are an interrupted write and are ignored, never read as history. */
       readonly ignoredTrailingRows: number;
     }
-  | { readonly status: "damaged"; readonly message: string };
+  | LedgerReadFailure;
 
 /** Proof that a command was recorded, kept with the revision it produced. */
 export interface CommandReceipt {
@@ -31,9 +35,7 @@ export interface StatementSource {
   readonly sheet: RawSheet;
 }
 
-export type SourcesResult =
-  | { readonly status: "ok"; readonly sources: readonly SourceRecord[] }
-  | { readonly status: "damaged"; readonly message: string };
+export type SourcesResult = { readonly status: "ok"; readonly sources: readonly SourceRecord[] } | LedgerReadFailure;
 
 /**
  * The only way the service touches storage. A store publishes a complete
@@ -73,7 +75,7 @@ export type CommitOutcome =
   | { readonly status: "already-committed"; readonly revision: string }
   | { readonly status: "stale"; readonly currentRevision: string }
   | { readonly status: "rejected"; readonly issues: readonly LedgerIssue[] }
-  | { readonly status: "damaged"; readonly message: string }
+  | LedgerReadFailure
   /** The write failed and the store shows it did not commit. Safe to retry with the same command id. */
   | { readonly status: "not-committed"; readonly message: string }
   /** The write failed and the store could not be read afterwards. Do not retry blindly; read the command outcome first. */
@@ -82,7 +84,7 @@ export type CommitOutcome =
 export type CommandOutcome =
   | { readonly status: "committed"; readonly receipt: CommandReceipt }
   | { readonly status: "not-found" }
-  | { readonly status: "damaged"; readonly message: string };
+  | LedgerReadFailure;
 
 export function requestHash(request: CommitRequest): string {
   const base = { date: request.date, statement: request.statement, commands: request.commands };
@@ -103,7 +105,7 @@ export function readLedger(environment: ServiceEnvironment): LoadResult {
 /** Resolves a command whose result was lost, for example after a timeout. */
 export function readCommandOutcome(environment: ServiceEnvironment, commandId: string): CommandOutcome {
   const loaded = environment.store.load();
-  if (loaded.status === "damaged") return loaded;
+  if (loaded.status !== "ok") return loaded;
   const receipt = environment.store.findCommand(commandId);
   return receipt === null ? { status: "not-found" } : { status: "committed", receipt };
 }
@@ -117,7 +119,7 @@ export function readCommandOutcome(environment: ServiceEnvironment, commandId: s
 export function commitStatement(environment: ServiceEnvironment, request: CommitRequest): CommitOutcome {
   return environment.withLock((): CommitOutcome => {
     const loaded = environment.store.load();
-    if (loaded.status === "damaged") return loaded;
+    if (loaded.status !== "ok") return loaded;
 
     const hash = requestHash(request);
     const earlier = environment.store.findCommand(request.commandId);
@@ -214,7 +216,7 @@ export type AttachOutcome =
   | { readonly status: "already-attached"; readonly revision: string }
   | { readonly status: "stale"; readonly currentRevision: string }
   | { readonly status: "rejected"; readonly messages: readonly string[] }
-  | { readonly status: "damaged"; readonly message: string }
+  | LedgerReadFailure
   | { readonly status: "not-committed"; readonly message: string }
   | { readonly status: "unknown"; readonly message: string };
 
@@ -241,7 +243,7 @@ function attachHash(request: AttachRequest): string {
 export function attachStatements(environment: ServiceEnvironment, request: AttachRequest): AttachOutcome {
   return environment.withLock((): AttachOutcome => {
     const loaded = environment.store.load();
-    if (loaded.status === "damaged") return loaded;
+    if (loaded.status !== "ok") return loaded;
 
     const hash = attachHash(request);
     const earlier = environment.store.findCommand(request.commandId);
@@ -254,7 +256,7 @@ export function attachStatements(environment: ServiceEnvironment, request: Attac
       return { status: "stale", currentRevision: loaded.state.revision };
 
     const existing = environment.store.loadSources();
-    if (existing.status === "damaged") return existing;
+    if (existing.status !== "ok") return existing;
     const have = new Set(existing.sources.map((source) => source.date));
     const problems: string[] = [];
     const seen = new Set<IsoDate>();

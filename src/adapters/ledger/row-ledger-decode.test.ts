@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sha256Hex } from "../../core/integrity/sha256";
 import { type LedgerRow, REVISION_SOURCES_SCHEMA, SCHEMA } from "./row-ledger-record";
-import { DamagedLedger, decodeRows, recordsChecksum } from "./row-ledger-decode";
+import { DamagedLedger, LedgerUpdateRequired, decodeRows, recordsChecksum } from "./row-ledger-decode";
 
 const REVISION = "revision-1";
 
@@ -77,9 +77,23 @@ describe("decoding a committed revision", () => {
     expect(damage([...records, commit])).toBe("The commit record does not match the revision it closes.");
   });
 
-  it("reports an unsupported format version", () => {
-    const records = [row("META", header({ schema: 999 })), row("TIMELINE", timeline())];
+  it("reports an invalid format version as damage", () => {
+    const records = [row("META", header({ schema: 2.5 })), row("TIMELINE", timeline())];
     expect(damage(closed(records))).toBe("The ledger uses an unsupported format version.");
+  });
+
+  it("distinguishes a newer committed format from a damaged commit", () => {
+    const records = [row("META", header({ schema: 3 })), row("TIMELINE", timeline())];
+    expect(() => decodeRows(closed(records))).toThrow(LedgerUpdateRequired);
+    expect(damage(closed(records, 3))).toBe("The commit record does not match the revision it closes.");
+  });
+
+  it("refuses a legacy commit after a newer format", () => {
+    const newer = closed([row("META", header({ schema: 3 })), row("TIMELINE", timeline())]);
+    const legacy = closed([row("META", header({ schema: REVISION_SOURCES_SCHEMA })), row("TIMELINE", timeline())]).map(
+      (record) => ({ ...record, revision: "legacy-after-upgrade" }),
+    );
+    expect(damage([...newer, ...legacy])).toContain("after its format was upgraded");
   });
 
   it("reports a header that is not in the expected form", () => {

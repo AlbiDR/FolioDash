@@ -233,6 +233,8 @@ export abstract class SessionRecords extends SessionSync {
           return { status: "not-recorded" };
         case "damaged":
           return { status: "cannot-tell", message: `${outcome.message} Do not record anything until it is restored.` };
+        case "update-required":
+          return { status: "cannot-tell", message: `${outcome.message} Then check whether the change was saved.` };
         case "unreachable":
           return { status: "cannot-tell", message: "The spreadsheet could not be checked. Try again shortly." };
         case "committed": {

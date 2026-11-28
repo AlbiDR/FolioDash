@@ -40,8 +40,28 @@ export interface Decoded {
 
 export class DamagedLedger extends Error {}
 
+export class LedgerUpdateRequired extends Error {}
+
 function damaged(message: string): never {
   throw new DamagedLedger(message);
+}
+
+function requireSupportedSchema(schema: number): void {
+  if (schema === SCHEMA || schema === REVISION_SOURCES_SCHEMA) return;
+  if (Number.isSafeInteger(schema) && schema > REVISION_SOURCES_SCHEMA)
+    throw new LedgerUpdateRequired("Update FolioDash to open this history.");
+  damaged("The ledger uses an unsupported format version.");
+}
+
+function rejectFormatDowngrade(rows: readonly LedgerRow[], end: number, schema: number): void {
+  let header: LedgerRow | undefined;
+  for (let index = 0; index <= end; index++) {
+    const row = rows[index];
+    if (row?.type === "META") header = row;
+    if (row?.type !== "COMMIT" || header?.revision !== row.revision) continue;
+    if (metaOf(header.payload).schema > schema)
+      damaged("The ledger was changed by an older version after its format was upgraded. Recovery is required.");
+  }
 }
 
 function parseJson(text: string): unknown {
@@ -130,25 +150,9 @@ export function decodeRows(rows: readonly LedgerRow[]): Decoded {
   }
 
   const meta = metaOf(first.payload);
-  if (meta.schema !== SCHEMA && meta.schema !== REVISION_SOURCES_SCHEMA)
-    return damaged("The ledger uses an unsupported format version.");
-  if (meta.schema === SCHEMA) {
-    // A stale older client could have prepared an append before the upgrade.
-    // Never accept a subsequent legacy revision as a silent format downgrade.
-    let header: LedgerRow | undefined;
-    for (let index = 0; index <= start; index++) {
-      const row = rows[index];
-      if (row?.type === "META") header = row;
-      if (
-        row?.type === "COMMIT" &&
-        header?.revision === row.revision &&
-        metaOf(header.payload).schema === REVISION_SOURCES_SCHEMA
-      )
-        return damaged(
-          "The ledger was changed by an older version after its format was upgraded. Recovery is required.",
-        );
-    }
-  }
+  requireSupportedSchema(meta.schema);
+  // A stale writer may have prepared an append before a format upgrade.
+  rejectFormatDowngrade(rows, start, meta.schema);
   const references = payload.filter((row) => row.type === "TIMELINE").flatMap((row) => referencesOf(row.payload));
   const snapshots: Snapshot[] = references.map(([index, checksum]) => {
     const row = rows[index];
@@ -192,8 +196,6 @@ export function decodeSourceHistory(rows: readonly LedgerRow[]): {
     const header = block[0];
     if (header?.type !== "META") return damaged("A source revision has no ledger header.");
     const meta = metaOf(header.payload);
-    if (meta.schema !== SCHEMA && meta.schema !== REVISION_SOURCES_SCHEMA)
-      return damaged("The ledger uses an unsupported format version.");
     const pieces = block.flatMap((row, index) => (row.type === "SOURCE" ? [{ row, index: start + 1 + index }] : []));
     if (pieces.length === 0 && meta.schema === SCHEMA) return;
     // The revision these pieces belong to must itself be intact.
@@ -204,6 +206,7 @@ export function decodeSourceHistory(rows: readonly LedgerRow[]): {
     if (commitPayload.count !== block.length || commit.checksum !== recordsChecksum(block)) {
       return damaged("A stored statement belongs to a revision that does not match its commit record.");
     }
+    requireSupportedSchema(meta.schema);
     // A version 2 revision is a complete source set, including an empty set.
     if (meta.schema === REVISION_SOURCES_SCHEMA) found.length = 0;
     const parsed = pieces.map((piece) => ({ value: parseJson(piece.row.payload), index: piece.index }));

@@ -82,6 +82,7 @@ export type SheetStatus =
   /** The spreadsheet is reachable but holds no statements while this device has some. */
   | "emptied"
   | "damaged"
+  | "update-required"
   | "not-a-ledger";
 
 export interface SessionState {

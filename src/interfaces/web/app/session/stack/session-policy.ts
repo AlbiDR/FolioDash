@@ -58,6 +58,7 @@ export const NEEDS: Readonly<Record<Exclude<SheetStatus, "unchecked" | "ok">, st
   emptied: "Your Google Sheet holds no statements, but this device still has your saved copy.",
   damaged:
     "Your Google Sheet's records failed their checks, so they were not used. This device still has your saved copy. Nothing was changed.",
+  "update-required": "Update FolioDash to open this history. Nothing was changed.",
   "not-a-ledger": "The spreadsheet found is not a FolioDash ledger, so it was not changed.",
 };
 
