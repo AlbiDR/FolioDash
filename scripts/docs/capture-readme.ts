@@ -13,9 +13,10 @@ const CLEAR_CSS =
   "html,body{background:transparent!important}body::before{display:none!important}:root{--glass:var(--color-surface)!important;--glass-edge:transparent!important;--glass-blur:none!important}.topbar,.main-nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.more{display:none!important}";
 // A desktop picture shows the cards only. The bars only hide: removing them would reflow the page.
 const DESKTOP_CSS = ".topbar,.main-nav{visibility:hidden!important}";
-// The full-screen phone crop has no extra shadow margin. Keep the hero's inset edge, but omit its wide outer glow:
-// on Linux that glow paints the entire narrow gutter and removes the transparent canvas the README requires.
-const MOBILE_CSS = ".portfolio-dashboard > .hero{--shadow-hero:0 0 transparent!important}";
+// The full-screen phone crop has no extra shadow margin, so the hero's wide outer shadow is omitted: on Linux it paints
+// the entire narrow gutter and removes the transparent canvas the README requires. The hero takes its shadow from the
+// shared hero tier (--depth-hero, shared/tokens.css), so that is the value to switch off.
+const MOBILE_CSS = ".hero{--depth-hero:0 0 transparent!important}";
 const DEFAULT_INCLUDE = ".get-started,.notice,#main-content > *";
 const APP = resolve("dist/web");
 const OUTPUT = resolve("dist/readme");
