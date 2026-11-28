@@ -1,7 +1,7 @@
 // Page overflow audit: the page itself never scrolls sideways, and a wide table scrolls inside its own region. It runs
-// the production build in Playwright's Chromium (Google Chrome), Firefox and WebKit, in dark and light, at six widths
-// from a phone (375px) to a large desktop (320px joins once the period selector reflows there), on the screens that
-// hold wide tables (Month by month, Portfolio, a Fund) and on Your data. It uses the synthetic demo only and blocks every network request that is not the local server.
+// the production build in Playwright's Chromium (Google Chrome), Firefox and WebKit, in dark and light, at eight widths
+// from the 320px reflow width to a large desktop, on the screens that hold wide tables (Month by month, Portfolio, a
+// Fund) and on Your data. It uses the synthetic demo only and blocks every network request that is not the local server.
 //
 // Three assertions per screen, width and scheme:
 //   1. the document is no wider than the window (scrollWidth <= clientWidth);
@@ -20,7 +20,10 @@ import { type BrowserType, type Page, chromium, firefox, webkit } from "playwrig
 
 const ROOT = resolve("dist/web");
 const SOURCE = resolve("src");
-const WIDTHS = [375, 768, 1024, 1280, 1440, 1920] as const;
+const WIDTHS = [320, 340, 352, 360, 375, 768, 1024, 1280, 1440, 1920] as const;
+// Every screen is measured at these. The widths between them (340 and 352) matter only to the period selector.
+const FULL_WIDTHS: readonly number[] = [320, 360, 375, 768, 1024, 1280, 1440, 1920];
+const SELECTOR_WIDTHS: readonly number[] = [320, 340, 352, 360, 375];
 const SCHEMES = ["dark", "light"] as const;
 const ROUTES = ["months", "overview", "fund/XSDEMOEQ0008", "connection"] as const;
 const TYPES: Record<string, string> = {
@@ -104,6 +107,74 @@ function expectThat(condition: boolean, label: string, where: string): void {
   if (!condition) findings.push(`${where}: ${label}`);
 }
 
+/**
+ * The period selector (Portfolio and Fund). Below 23rem its six pills share the card's width, an owner-delegated exception
+ * recorded in docs/operations/web-quality.md: at least 40px wide there, 48px from 23rem up, and never past the card. The
+ * selection pill is sized and moved by percentages of the control, so it must sit exactly on the chosen button whatever
+ * the width: its left edge equals that button's left edge within half a pixel, for the first and the last option.
+ */
+const SELECTOR = `(() => {
+  const group = document.querySelector(".chart-controls .range-selector");
+  if (group === null) return null;
+  const buttons = [...group.querySelectorAll("button")];
+  const chosen = buttons.findIndex((button) => button.getAttribute("aria-pressed") === "true");
+  const after = getComputedStyle(group, "::before");
+  const box = group.getBoundingClientRect();
+  const pillLeft = box.left + parseFloat(after.insetInlineStart) + new DOMMatrixReadOnly(after.transform).m41;
+  const target = buttons[chosen].getBoundingClientRect();
+  const card = group.closest(".chart").getBoundingClientRect();
+  return {
+    width: window.innerWidth,
+    smallest: Math.min(...buttons.map((button) => button.getBoundingClientRect().width)),
+    drift: Math.abs(pillLeft - target.left),
+    pillWidthDrift: Math.abs(parseFloat(after.width) - target.width),
+    pastCard: Math.max(0, box.right - card.right, ...buttons.map((button) => button.getBoundingClientRect().right - box.right)),
+    chosen,
+  };
+})()`;
+
+interface SelectorReport {
+  readonly width: number;
+  readonly smallest: number;
+  readonly drift: number;
+  readonly pillWidthDrift: number;
+  readonly pastCard: number;
+  readonly chosen: number;
+}
+
+async function checkSelector(page: Page, route: string, where: string): Promise<void> {
+  await page.evaluate((target) => {
+    location.hash = target;
+  }, route);
+  await delay(900);
+  const buttons = page.locator(".chart-controls .range-selector button");
+  const count = await buttons.count();
+  for (const index of [0, count - 1]) {
+    await buttons.nth(index).click();
+    await delay(600);
+    const report = await page.evaluate<SelectorReport | null>(SELECTOR);
+    const here = `${where}, ${route}, option ${String(index + 1)}`;
+    if (report === null) {
+      expectThat(false, "no period selector on the screen", here);
+      continue;
+    }
+    const floor = report.width < 368 ? 40 : 48;
+    expectThat(report.chosen === index, `option ${String(index + 1)} is not the chosen one`, here);
+    expectThat(
+      report.smallest >= floor - 0.5,
+      `a period button is ${report.smallest.toFixed(1)}px wide, under ${String(floor)}px`,
+      here,
+    );
+    expectThat(report.drift <= 0.5, `the selection pill is ${report.drift.toFixed(2)}px off the chosen button`, here);
+    expectThat(
+      report.pillWidthDrift <= 0.5,
+      `the selection pill is ${report.pillWidthDrift.toFixed(2)}px wider or narrower than its button`,
+      here,
+    );
+    expectThat(report.pastCard <= 0.5, `the selector reaches ${report.pastCard.toFixed(1)}px past its card`, here);
+  }
+}
+
 async function measure(page: Page, route: string, where: string): Promise<void> {
   await page.evaluate((target) => {
     location.hash = target;
@@ -167,7 +238,10 @@ try {
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
         await delay(300);
-        for (const route of ROUTES) await measure(page, route, `${engine.name}, ${scheme}, ${String(width)}px`);
+        const here = `${engine.name}, ${scheme}, ${String(width)}px`;
+        if (FULL_WIDTHS.includes(width)) for (const route of ROUTES) await measure(page, route, here);
+        if (SELECTOR_WIDTHS.includes(width))
+          for (const route of ["overview", "fund/XSDEMOEQ0008"]) await checkSelector(page, route, here);
       }
       await context.close();
     }

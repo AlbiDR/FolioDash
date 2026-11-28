@@ -4,8 +4,8 @@
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: 2px;
-  padding: 3px;
+  gap: var(--segment-gap, 2px);
+  padding: var(--segment-pad, 3px);
   background: var(--color-surface-2);
   border-radius: var(--shape-full);
 }
@@ -26,6 +26,23 @@
 
 .segmented button:active {
   scale: var(--motion-control-press);
+}
+
+/* The period selector on the narrowest screens. Six pills at the 48px target need 304px, and a 320px screen leaves the
+ * card 256px, so below 23rem (368px) the pills share the width the card has, with no gap or padding between them: 40px each
+ * at 320px even where a scrollbar takes 15px, and wider as the screen does. Owner-delegated exception, 2026-11-28, for this one control only; WCAG 2.5.8 asks for 24px. Still one row, so the
+ * selection pill, which is sized and moved by percentages of its own container, stays on the chosen pill. */
+@media (max-width: 23rem) {
+  .chart-controls .segmented.range-selector {
+    --segment-gap: 0px;
+    --segment-pad: 0px;
+    display: grid;
+    width: 100%;
+  }
+  .chart-controls .segmented.range-selector button {
+    min-width: 0;
+    padding-inline: 0;
+  }
 }
 
 .segmented button[aria-pressed="true"] {

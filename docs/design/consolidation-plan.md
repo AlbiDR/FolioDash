@@ -131,6 +131,8 @@ Also applied: the `.pill` horizontal padding, the details marker margin, the rev
 
 **What a person sees.** On a wide screen Your data sits at the bottom of the sidebar above a thin line, instead of directly under Import; the other four items are where they were. Labels are lighter (regular) until pointed at (a touch heavier) or current (bold). Phones look the same.
 
+**Period selector at 320px (done, owner-approved option A).** Below 23rem (368px, not the 22rem first proposed: six 48px pills need 304px, so 22rem would still overflow between 352 and 367px) the six pills of the Performance period selector take the card's whole inner width with no gap or padding, 40px each at 320px even with a 15px scrollbar, and the control drops onto its own row below the title. The selection pill needed no script and no motion change: its gap and padding became `--segment-gap` and `--segment-pad` (same defaults), so it stays exactly on the chosen pill. The page overflow audit now covers 320px and asserts, at 320, 340, 352, 360 and 375px in Chrome, Firefox and WebKit, that the pill sits within 0.5px of the chosen button for the first and last option, that no pill is under 40px below 368px or under 48px from it, and that the control never passes its card (1,263 checks, green). Before: the selector reached 336px in a 320px window in all three engines, a predates-the-consolidation bug (it is the same at commit `6f817f0`). There was no general target-size assertion in the interaction audit to scope, so the exception is recorded in `web-quality.md` and `ui-system.md` and enforced by the new check.
+
 ## Open before phase 1 starts
 
 Settled by the third pass on 2026-11-28:

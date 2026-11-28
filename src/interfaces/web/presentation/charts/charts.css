@@ -43,6 +43,14 @@
   flex: 0 0 auto;
   margin-left: auto;
 }
+/* Narrower than 23rem the six period pills no longer fit beside the title, nor even on a line of their own at full size,
+ * so the control takes the card's whole inner width and the pills share it (controls-and-charts.css). */
+@media (max-width: 23rem) {
+  .chart-with-controls > .chart-controls {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
 
 .chart-readout {
   display: flex;

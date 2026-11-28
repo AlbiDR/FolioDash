@@ -111,14 +111,16 @@
   content: "";
   position: absolute;
   z-index: -1;
-  top: 3px;
-  bottom: 3px;
-  inset-inline-start: 3px;
-  width: calc((100% - 6px - (var(--segment-count) - 1) * 2px) / var(--segment-count));
+  top: var(--segment-pad, 3px);
+  bottom: var(--segment-pad, 3px);
+  inset-inline-start: var(--segment-pad, 3px);
+  width: calc(
+    (100% - 2 * var(--segment-pad, 3px) - (var(--segment-count) - 1) * var(--segment-gap, 2px)) / var(--segment-count)
+  );
   border-radius: inherit;
   background: var(--color-surface);
   box-shadow: 0 1px 3px var(--color-border);
-  transform: translateX(calc(var(--segment-index) * (100% + 2px)));
+  transform: translateX(calc(var(--segment-index) * (100% + var(--segment-gap, 2px))));
   /* style-allow layout-motion: the selection pill is sized from the segment count, so it animates its width when the options change; scaling would distort its rounded ends */
   transition:
     transform var(--duration-feedback) var(--ease-smooth),
