@@ -321,39 +321,42 @@ async function measure(page: Page, route: string, where: string): Promise<void> 
 }
 
 try {
-  for (const engine of ENGINES) {
-    const browser = await engine.type.launch({ headless: true, ...engine.launch });
-    for (const scheme of SCHEMES) {
-      const context = await browser.newContext({
-        viewport: { width: 1440, height: 900 },
-        colorScheme: scheme,
-        serviceWorkers: "block",
-      });
-      await context.route("**/*", (route) =>
-        route.request().url().startsWith(origin) ? route.continue() : route.abort(),
-      );
-      const page = await context.newPage();
-      await page.goto(`${origin}/#overview`);
-      await delay(1200);
-      // The first-run notice shifts every page by the same amount and says nothing about overflow, so it is dismissed.
-      await page.evaluate(
-        "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dismiss')?.click()",
-      );
-      for (const width of WIDTHS) {
-        await page.setViewportSize({ width, height: 900 });
-        await delay(300);
-        const here = `${engine.name}, ${scheme}, ${String(width)}px`;
-        if (FULL_WIDTHS.includes(width)) for (const route of ROUTES) await measure(page, route, here);
-        if (SELECTOR_WIDTHS.includes(width))
-          for (const route of ["overview", "fund/XSDEMOEQ0008"]) await checkSelector(page, route, here);
-        // The controls look the same in both schemes, so they are checked once.
-        if (scheme === "dark" && CONTROL_WIDTHS.includes(width))
-          for (const route of CONTROL_ROUTES) await checkControls(page, route, here);
+  // The engines are independent, so they run side by side: one after another the audit outlasts its CI step.
+  await Promise.all(
+    ENGINES.map(async (engine) => {
+      const browser = await engine.type.launch({ headless: true, ...engine.launch });
+      for (const scheme of SCHEMES) {
+        const context = await browser.newContext({
+          viewport: { width: 1440, height: 900 },
+          colorScheme: scheme,
+          serviceWorkers: "block",
+        });
+        await context.route("**/*", (route) =>
+          route.request().url().startsWith(origin) ? route.continue() : route.abort(),
+        );
+        const page = await context.newPage();
+        await page.goto(`${origin}/#overview`);
+        await delay(1200);
+        // The first-run notice shifts every page by the same amount and says nothing about overflow, so it is dismissed.
+        await page.evaluate(
+          "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dismiss')?.click()",
+        );
+        for (const width of WIDTHS) {
+          await page.setViewportSize({ width, height: 900 });
+          await delay(300);
+          const here = `${engine.name}, ${scheme}, ${String(width)}px`;
+          if (FULL_WIDTHS.includes(width)) for (const route of ROUTES) await measure(page, route, here);
+          if (SELECTOR_WIDTHS.includes(width))
+            for (const route of ["overview", "fund/XSDEMOEQ0008"]) await checkSelector(page, route, here);
+          // The controls look the same in both schemes, so they are checked once.
+          if (scheme === "dark" && CONTROL_WIDTHS.includes(width))
+            for (const route of CONTROL_ROUTES) await checkControls(page, route, here);
+        }
+        await context.close();
       }
-      await context.close();
-    }
-    await browser.close();
-  }
+      await browser.close();
+    }),
+  );
 } finally {
   server.close();
 }

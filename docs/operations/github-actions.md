@@ -170,7 +170,7 @@ The audit times measured in that run, from the start of each audit to the end of
 
 | Suite | Audits | Measured audit time |
 |---|---|---|
-| `interactions-portfolio` | interaction part `portfolio` | 77 s |
+| `interactions-portfolio` | interaction part `portfolio`, page overflow (three engines, run side by side) | 77 s before the page overflow audit; about 160 s more on a local Mac, to be measured on a release run |
 | `interactions-records-and-reload` | interaction part `records`, reload stability | 99 s |
 | `interactions-phone-and-choreography` | interaction part `phone`, choreography | 99 s |
 | `accessibility-and-polish` | accessibility, portfolio polish | 85 s |

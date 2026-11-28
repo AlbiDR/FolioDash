@@ -7,11 +7,12 @@ import process from "node:process";
 const MACOS_RUNNERS = 5;
 
 const suites = {
-  "interactions-portfolio": ["audit:interactions -- portfolio"],
+  // The page overflow audit runs Playwright's WebKit and Firefox, so this suite installs them too (verify.yml). It sits here, the
+  // lightest suite, because it took the accessibility suite past its ten-minute step.
+  "interactions-portfolio": ["audit:interactions -- portfolio", "audit:page-overflow"],
   "interactions-records-and-reload": ["audit:interactions -- records", "audit:reload-stability"],
   "interactions-phone-and-choreography": ["audit:interactions -- phone", "audit:choreography"],
-  // The page overflow audit runs Playwright's WebKit and Firefox, which only this suite installs.
-  "accessibility-and-polish": ["audit:accessibility", "audit:portfolio-polish", "test:browser", "audit:page-overflow"],
+  "accessibility-and-polish": ["audit:accessibility", "audit:portfolio-polish", "test:browser"],
   "reduced-motion-and-recovery": [
     "audit:reduced-motion",
     "audit:backfill-recovery",
