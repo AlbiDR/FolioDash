@@ -136,7 +136,7 @@
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Roboto Flex", system-ui, "Segoe UI", Roboto,
     sans-serif;
 
-  /* Type: one size per role, never a raw rem in a component. Seven steps and two weights.
+  /* Type: one size per role, never a raw rem in a component. Seven steps and three weights (400, 500, 600); 500 is used only by the sidebar item under a pointer.
    *   caption  axis labels, ISINs, chips
    *   small    labels, hints, captions, secondary rows
    *   body     reading text, field values, list rows

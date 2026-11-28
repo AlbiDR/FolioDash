@@ -18,6 +18,23 @@ table {
   border-collapse: collapse;
 }
 
+/* One table recipe. A header is the caption size in the semibold weight and the muted colour, in sentence case and with
+ * no fill of its own. A row is a hairline under it and nothing between its cells, and a row that is a link answers a
+ * pointer as a whole. Holdings, the statement lists, Month by month and the recorded values all use it; a screen adds
+ * only the widths and alignment of its own columns. */
+:is(.holdings-table, .matrix, .chart-table table) thead th {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .holdings-table tbody tr:has(a[href]):hover {
+    background: var(--color-surface-2);
+  }
+}
+
 .holdings-table {
   table-layout: fixed;
   width: 100%;
@@ -32,13 +49,6 @@ table {
   border-bottom: 1px solid var(--color-border);
   text-align: right;
   white-space: nowrap;
-}
-
-.holdings-table thead th {
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
 }
 
 .holdings-table th:first-child {
@@ -188,8 +198,6 @@ table {
 
 .matrix thead th {
   text-align: right;
-  color: var(--color-muted);
-  font-weight: var(--weight-semibold);
 }
 
 .matrix thead th:first-child,
@@ -209,6 +217,30 @@ table {
   z-index: 1;
   white-space: normal;
   background: var(--color-surface);
+}
+
+/* A soft edge on the pinned column, drawn only while the table is scrolled sideways, so it reads as sitting above the
+ * columns that pass beneath it. It is CSS only: a sticky cell can be queried for being stuck. Where that is not
+ * supported, or at rest, there is no edge, and nothing moves or animates either way. */
+@supports (container-type: scroll-state) {
+  .matrix .matrix-label {
+    container-type: scroll-state;
+  }
+  .matrix .matrix-label::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: calc(-1 * var(--space-2));
+    inline-size: var(--space-2);
+    pointer-events: none;
+    background: linear-gradient(to right, color-mix(in srgb, var(--color-text) 12%, transparent), transparent);
+    opacity: 0;
+  }
+  @container scroll-state(stuck: left) {
+    .matrix .matrix-label::after {
+      opacity: 1;
+    }
+  }
 }
 
 /* The two tables share their statement columns and scroll together, so their columns must be the same width. */

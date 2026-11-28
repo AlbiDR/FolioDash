@@ -191,9 +191,6 @@
   .legend a:hover .legend-name {
     color: var(--color-accent);
   }
-  .holdings-table tbody tr:hover {
-    background: var(--color-surface-2);
-  }
   :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):not(:disabled):hover {
     background: color-mix(in srgb, var(--color-accent) 86%, var(--color-text));
   }

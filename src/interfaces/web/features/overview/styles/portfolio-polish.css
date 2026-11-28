@@ -89,9 +89,6 @@
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
-.portfolio-holdings .holdings-table thead {
-  background: var(--surface-low);
-}
 .portfolio-dashboard .donut-centre {
   isolation: isolate;
   pointer-events: none;

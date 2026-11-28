@@ -149,11 +149,6 @@
   z-index: 1;
   top: 0;
   background: var(--color-surface);
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 .chart-table tbody tr:last-child > * {
   border-bottom: 0;
