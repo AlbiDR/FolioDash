@@ -17,13 +17,31 @@ import { extname, join, normalize, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import process from "node:process";
 import { type BrowserType, type Page, chromium, firefox, webkit } from "playwright";
+import {
+  CONTROLS,
+  FOCUS,
+  MEASURE,
+  selectorScript,
+  type ControlReport,
+  type FocusReport,
+  type Measurement,
+  type SelectorReport,
+} from "./page-overflow-probes.ts";
 
 const ROOT = resolve("dist/web");
 const SOURCE = resolve("src");
 const WIDTHS = [320, 340, 352, 360, 375, 768, 1023, 1024, 1280, 1440, 1920] as const;
 // Every screen is measured at these. The widths between them (340 and 352) matter only to the period selector.
 const FULL_WIDTHS: readonly number[] = [320, 360, 375, 768, 1024, 1280, 1440, 1920];
-const SELECTOR_WIDTHS: readonly number[] = [320, 340, 352, 360, 375];
+const SELECTOR_WIDTHS: readonly number[] = [320, 340, 352, 360, 375, 1023, 1024, 1440];
+// The period selector sits on Portfolio and Fund; the Activity status filter is the same control.
+const SELECTORS: readonly { readonly route: string; readonly selector: string; readonly widths?: readonly number[] }[] =
+  [
+    { route: "overview", selector: ".chart-controls .range-selector" },
+    { route: "fund/XSDEMOEQ0008", selector: ".chart-controls .range-selector" },
+    // Activity's status filter does not reflow at narrow widths, so one narrow width and the tier's edges are enough.
+    { route: "activity", selector: ".activity-status .range-selector", widths: [320, 1023, 1024, 1440] },
+  ] as const;
 // The compact desktop control tier starts at 64rem (1024px). 1023px is the last width without it. Every screen is checked.
 const CONTROL_WIDTHS: readonly number[] = [1023, 1024, 1440];
 const CONTROL_ROUTES = [
@@ -56,48 +74,6 @@ const ENGINES: readonly { readonly name: string; readonly type: BrowserType; rea
     { name: "Safari engine", type: webkit, launch: {} },
   ];
 
-/** What the page reports: the sizes, the tables that are not contained, and the boxes that pass the right edge. */
-const MEASURE = `(() => {
-  const root = document.documentElement;
-  const width = root.clientWidth;
-  const clips = (value) => value === "auto" || value === "scroll" || value === "hidden" || value === "clip";
-  const scrolls = (value) => value === "auto" || value === "scroll";
-  const nearest = (element) => {
-    for (let parent = element.parentElement; parent !== null; parent = parent.parentElement) {
-      if (parent === document.body || parent === root) return null;
-      if (clips(getComputedStyle(parent).overflowX)) return parent;
-    }
-    return null;
-  };
-  const label = (element) => element.tagName.toLowerCase() + "." + String(element.className).split(" ")[0];
-  const uncontained = [];
-  for (const table of document.querySelectorAll("table")) {
-    const box = table.getBoundingClientRect();
-    if (box.width === 0) continue;
-    const region = nearest(table);
-    const room = region === null ? width : region.clientWidth;
-    if (box.width <= room + 0.5) continue;
-    if (region === null || !scrolls(getComputedStyle(region).overflowX)) uncontained.push(label(table) + " " + Math.round(box.width) + ">" + Math.round(room));
-  }
-  const past = [];
-  for (const element of document.body.querySelectorAll("*")) {
-    const box = element.getBoundingClientRect();
-    if (box.width <= 1 || box.height <= 1) continue;
-    if (box.right <= width + 0.5) continue;
-    if (getComputedStyle(element).position === "fixed") continue;
-    if (nearest(element) !== null) continue;
-    past.push(label(element) + " right=" + Math.round(box.right));
-  }
-  return { width, scrollWidth: root.scrollWidth, uncontained, past: past.slice(0, 6) };
-})()`;
-
-interface Measurement {
-  readonly width: number;
-  readonly scrollWidth: number;
-  readonly uncontained: readonly string[];
-  readonly past: readonly string[];
-}
-
 const server = createServer((request, response) => {
   const path = normalize(decodeURIComponent(new URL(request.url ?? "/", "http://x").pathname)).replace(
     /^(\.\.[/\\])+/u,
@@ -119,57 +95,25 @@ function expectThat(condition: boolean, label: string, where: string): void {
   if (!condition) findings.push(`${where}: ${label}`);
 }
 
-/**
- * The period selector (Portfolio and Fund). Below 23rem its six pills share the card's width, an owner-delegated exception
- * recorded in docs/operations/web-quality.md: at least 40px wide there, 48px from 23rem up, and never past the card. The
- * selection pill is sized and moved by percentages of the control, so it must sit exactly on the chosen button whatever
- * the width: its left edge equals that button's left edge within half a pixel, for the first and the last option.
- */
-const SELECTOR = `(() => {
-  const group = document.querySelector(".chart-controls .range-selector");
-  if (group === null) return null;
-  const buttons = [...group.querySelectorAll("button")];
-  const chosen = buttons.findIndex((button) => button.getAttribute("aria-pressed") === "true");
-  const after = getComputedStyle(group, "::before");
-  const box = group.getBoundingClientRect();
-  const pillLeft = box.left + parseFloat(after.insetInlineStart) + new DOMMatrixReadOnly(after.transform).m41;
-  const target = buttons[chosen].getBoundingClientRect();
-  const card = group.closest(".chart").getBoundingClientRect();
-  return {
-    width: window.innerWidth,
-    smallest: Math.min(...buttons.map((button) => button.getBoundingClientRect().width)),
-    drift: Math.abs(pillLeft - target.left),
-    pillWidthDrift: Math.abs(parseFloat(after.width) - target.width),
-    pastCard: Math.max(0, box.right - card.right, ...buttons.map((button) => button.getBoundingClientRect().right - box.right)),
-    chosen,
-  };
-})()`;
-
-interface SelectorReport {
-  readonly width: number;
-  readonly smallest: number;
-  readonly drift: number;
-  readonly pillWidthDrift: number;
-  readonly pastCard: number;
-  readonly chosen: number;
-}
-
-async function checkSelector(page: Page, route: string, where: string): Promise<void> {
+async function checkSelector(page: Page, route: string, selector: string, where: string): Promise<void> {
   await page.evaluate((target) => {
     location.hash = target;
   }, route);
   await delay(900);
-  const buttons = page.locator(".chart-controls .range-selector button");
+  const buttons = page.locator(`${selector} button`);
   const count = await buttons.count();
   for (const index of [0, count - 1]) {
     await buttons.nth(index).click();
-    await delay(600);
-    const report = await page.evaluate<SelectorReport | null>(SELECTOR);
+    // A pointer resting on a button lifts it a little, which is not misalignment: move it away before measuring.
+    await page.mouse.move(1, 1);
+    await delay(700);
+    const report = await page.evaluate<SelectorReport | null>(selectorScript(selector));
     const here = `${where}, ${route}, option ${String(index + 1)}`;
     if (report === null) {
       expectThat(false, "no period selector on the screen", here);
       continue;
     }
+    const compact = report.width >= 1024;
     const floor = report.width < 368 ? 40 : 48;
     expectThat(report.chosen === index, `option ${String(index + 1)} is not the chosen one`, here);
     expectThat(
@@ -183,74 +127,47 @@ async function checkSelector(page: Page, route: string, where: string): Promise<
       `the selection pill is ${report.pillWidthDrift.toFixed(2)}px wider or narrower than its button`,
       here,
     );
+    expectThat(
+      report.topDrift <= 0.5,
+      `the selection pill is ${report.topDrift.toFixed(2)}px off the button's top`,
+      here,
+    );
+    expectThat(
+      report.pillHeightDrift <= 0.5,
+      `the selection pill is ${report.pillHeightDrift.toFixed(2)}px taller or shorter than its button`,
+      here,
+    );
+    // The compact tier: a 36px group of 30px pills from 1024px, the 48px pills below it.
+    expectThat(
+      compact ? report.group <= 36.5 && report.height <= 30.5 : report.height >= 47.5,
+      `the group is ${report.group.toFixed(1)}px and its pills ${report.height.toFixed(1)}px at ${String(report.width)}px`,
+      here,
+    );
     expectThat(report.pastCard <= 0.5, `the selector reaches ${report.pastCard.toFixed(1)}px past its card`, here);
   }
+  // Keyboard focus: an arrow key moves it to the next pill, and its ring must be drawn and not cut off.
+  await buttons.nth(0).click();
+  await page.keyboard.press("ArrowRight");
+  await delay(300);
+  const focus = await page.evaluate<FocusReport | null>(FOCUS);
+  const here = `${where}, ${route}, keyboard focus`;
+  expectThat(focus !== null && focus.drawn, "the focused period pill shows no focus ring", here);
+  expectThat(focus !== null && !focus.cut, "the focus ring of a period pill is cut off by its container", here);
+  await buttons.nth(0).click();
 }
 
-/**
- * The compact desktop control tier (app/styles/controls-compact.css, docs/operations/web-quality.md). A compact control is
- * drawn 36px or 40px high and carries a hit box, an ::after laid over it. From 1024px: every hit box is at least 48 by 48,
- * the control is no taller than 40px, the hit box is centred on it, no hit box overlaps another control's box, and no
- * hit box is cut by an ancestor that clips or reaches past the window. Below 1024px no control has a hit box at all and the
- * controls are the usual 48px.
- */
-const CONTROLS = `(() => {
-  // The content of a closed disclosure is not on screen, though some engines still give it a box.
-  const closedBeneath = (element) => {
-    for (let node = element.parentElement; node !== null; node = node.parentElement) {
-      if (node.tagName === "DETAILS" && !node.open) return !(element.tagName === "SUMMARY" && element.parentElement === node);
-    }
-    return false;
-  };
-  const targets = [...document.querySelectorAll("a[href],button,summary,input:not([type=hidden]),select,textarea,[role=button],[role=tab]")]
-    .filter((element) => {
-      const box = element.getBoundingClientRect();
-      return box.width > 0 && box.height > 0 && !element.closest("svg") && getComputedStyle(element).visibility !== "hidden" && !element.matches(".skip-link,a.stretched") && !closedBeneath(element);
-    });
-  const clips = (value) => value === "auto" || value === "scroll" || value === "hidden" || value === "clip";
-  const boxes = targets.map((element) => {
-    const box = element.getBoundingClientRect();
-    const after = getComputedStyle(element, "::after");
-    const hit = after.position === "absolute" && after.content !== "none" && after.content !== "normal";
-    const top = hit ? parseFloat(after.top) : 0;
-    const left = hit ? parseFloat(after.left) : 0;
-    const bottom = hit ? parseFloat(after.bottom) : 0;
-    const right = hit ? parseFloat(after.right) : 0;
-    const rect = { x: box.left + left, y: box.top + top, w: box.width - left - right, h: box.height - top - bottom };
-    return { element, box, hit, top, bottom, rect, name: element.tagName.toLowerCase() + "." + (String(element.className).split(" ").filter(Boolean)[0] ?? "") + " " + (element.textContent ?? "").trim().slice(0, 16) };
-  });
-  const found = { width: window.innerWidth, compact: 0, small: [], tall: [], offCentre: [], overlaps: [], clipped: [] };
-  for (const item of boxes) {
-    if (!item.hit) continue;
-    found.compact += 1;
-    if (item.rect.w < 47.5 || item.rect.h < 47.5) found.small.push(item.name + " " + Math.round(item.rect.w) + "x" + Math.round(item.rect.h));
-    if (item.box.height > 40.5) found.tall.push(item.name + " " + Math.round(item.box.height) + "px");
-    if (Math.abs(item.top - item.bottom) > 0.5) found.offCentre.push(item.name);
-    let region = null;
-    for (let parent = item.element.parentElement; parent !== null; parent = parent.parentElement) {
-      if (parent === document.body || parent === document.documentElement) break;
-      if (clips(getComputedStyle(parent).overflowX) || clips(getComputedStyle(parent).overflowY)) { region = parent; break; }
-    }
-    const view = region === null ? { left: 0, top: -1e9, right: document.documentElement.clientWidth, bottom: 1e9 } : region.getBoundingClientRect();
-    if (item.rect.x < view.left - 0.5 || item.rect.x + item.rect.w > view.right + 0.5 || item.rect.y < view.top - 0.5 || item.rect.y + item.rect.h > view.bottom + 0.5) found.clipped.push(item.name);
-    for (const other of boxes) {
-      if (other === item || item.element.contains(other.element) || other.element.contains(item.element)) continue;
-      const across = Math.min(item.rect.x + item.rect.w, other.rect.x + other.rect.w) - Math.max(item.rect.x, other.rect.x);
-      const down = Math.min(item.rect.y + item.rect.h, other.rect.y + other.rect.h) - Math.max(item.rect.y, other.rect.y);
-      if (across > 0.5 && down > 0.5) found.overlaps.push(item.name + " / " + other.name);
-    }
-  }
-  return found;
-})()`;
-
-interface ControlReport {
-  readonly width: number;
-  readonly compact: number;
-  readonly small: readonly string[];
-  readonly tall: readonly string[];
-  readonly offCentre: readonly string[];
-  readonly overlaps: readonly string[];
-  readonly clipped: readonly string[];
+/** Waits until nothing finite is still moving, so a box is measured where it rests and not part way through its arrival. */
+async function settleMotion(page: Page): Promise<void> {
+  await page.evaluate(`new Promise((resolve) => {
+    const deadline = performance.now() + 4000;
+    const check = () => {
+      const moving = document.getAnimations().filter((animation) => animation.playState === "running" && animation.effect !== null && animation.effect.getComputedTiming().iterations !== Infinity);
+      if (moving.length === 0 || performance.now() > deadline) resolve(true);
+      else setTimeout(check, 60);
+    };
+    check();
+  })`);
+  await delay(100);
 }
 
 async function checkControls(page: Page, route: string, where: string): Promise<void> {
@@ -258,6 +175,8 @@ async function checkControls(page: Page, route: string, where: string): Promise<
     location.hash = target;
   }, route);
   await delay(900);
+  await page.mouse.move(1, 1);
+  await settleMotion(page);
   const report = await page.evaluate<ControlReport>(CONTROLS);
   const here = `${where}, ${route}`;
   if (report.width < 1024) {
@@ -272,6 +191,7 @@ async function checkControls(page: Page, route: string, where: string): Promise<
     `hit boxes that overlap another control: ${[...new Set(report.overlaps)].slice(0, 6).join("; ")}`,
     here,
   );
+  expectThat(report.rows.length === 0, `compact controls off the centre of their row: ${report.rows.join("; ")}`, here);
   expectThat(
     report.clipped.length === 0,
     `hit boxes cut off by their container or the window: ${report.clipped.join("; ")}`,
@@ -346,8 +266,11 @@ try {
           await delay(300);
           const here = `${engine.name}, ${scheme}, ${String(width)}px`;
           if (FULL_WIDTHS.includes(width)) for (const route of ROUTES) await measure(page, route, here);
-          if (SELECTOR_WIDTHS.includes(width))
-            for (const route of ["overview", "fund/XSDEMOEQ0008"]) await checkSelector(page, route, here);
+          // The selectors look the same in both schemes, so they are checked once, like the controls.
+          if (scheme === "dark" && SELECTOR_WIDTHS.includes(width))
+            for (const target of SELECTORS)
+              if (target.widths === undefined || target.widths.includes(width))
+                await checkSelector(page, target.route, target.selector, here);
           // The controls look the same in both schemes, so they are checked once.
           if (scheme === "dark" && CONTROL_WIDTHS.includes(width))
             for (const route of CONTROL_ROUTES) await checkControls(page, route, here);
