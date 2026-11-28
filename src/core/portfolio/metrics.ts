@@ -107,7 +107,7 @@ function legacyBaselines(
 }
 
 /** Computes the reporting figures for every recorded statement. Pure and deterministic. */
-export function computeMetrics(state: LedgerState): StatementMetrics[] {
+export function computeMetrics(state: LedgerState, fromMonthlyEndpoints = false): StatementMetrics[] {
   const results: StatementMetrics[] = [];
   const firstByMonth = new Map<number, number>();
 
@@ -141,6 +141,10 @@ export function computeMetrics(state: LedgerState): StatementMetrics[] {
       const fundMonthly = consecutive ? fundPeriod : null;
       const comparable =
         before !== undefined && before.status === "active" && holding.status === "active" ? before : null;
+      const cash =
+        fromMonthlyEndpoints && before !== undefined
+          ? holding.netInvested - before.netInvested
+          : holding.moneyIn - holding.moneyOut;
       funds[isin] = {
         value: holding.value,
         netInvested: holding.netInvested,
@@ -150,7 +154,10 @@ export function computeMetrics(state: LedgerState): StatementMetrics[] {
         monthlyGain: fundMonthly,
         monthlyGainPercent:
           consecutive && comparable !== null
-            ? ratio(fundMonthly, comparable.value + holding.moneyIn - holding.moneyOut)
+            ? ratio(
+                fundMonthly,
+                fromMonthlyEndpoints ? comparable.value + cash : comparable.value + holding.moneyIn - holding.moneyOut,
+              )
             : null,
         share: ratio(holding.value, total),
       };
@@ -180,4 +187,31 @@ export function computeMetrics(state: LedgerState): StatementMetrics[] {
     });
   });
   return results;
+}
+
+/** The latest actual valuation in each calendar month, evaluated with the existing endpoint formulas. */
+export function computeCalendarMonthMetrics(state: LedgerState): StatementMetrics[] {
+  const endpoints = new Map<number, Snapshot>();
+  const changedEpisodes = new Map<number, Set<string>>();
+  for (const snapshot of state.snapshots) {
+    const month = monthSerial(snapshot.date);
+    endpoints.set(month, snapshot);
+    for (const [isin, holding] of Object.entries(snapshot.holdings)) {
+      if (holding.action !== "Close" && holding.action !== "Reopen") continue;
+      const affected = changedEpisodes.get(month) ?? new Set<string>();
+      affected.add(isin);
+      changedEpisodes.set(month, affected);
+    }
+  }
+  return computeMetrics({ ...state, snapshots: [...endpoints.values()] }, true).map((entry) => {
+    const affected = changedEpisodes.get(monthSerial(entry.date));
+    if (affected === undefined) return entry;
+    const funds = Object.fromEntries(
+      Object.entries(entry.funds).map(([isin, fund]) => [
+        isin,
+        affected.has(isin) ? { ...fund, monthlyGainPercent: null } : fund,
+      ]),
+    );
+    return { ...entry, funds };
+  });
 }

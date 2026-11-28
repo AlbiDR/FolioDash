@@ -3,7 +3,7 @@ import { type FundCommand, type StatementInput, applyImport } from "../statement
 import { type IsoDate, parseIsoDate } from "../values/iso-date";
 import { parseIsin } from "../values/isin";
 import { EMPTY_LEDGER, type LedgerState } from "./ledger";
-import { computeMetrics } from "./metrics";
+import { computeCalendarMonthMetrics, computeMetrics } from "./metrics";
 import { type EuroCents, ZERO_CENTS, toEuroCents } from "../values/money";
 
 // Every expected figure below was worked out by hand from the stated inputs,
@@ -57,6 +57,28 @@ function record(
   if (!result.ok) throw new Error(JSON.stringify(result.issues));
   return result.state;
 }
+
+describe("calendar month endpoints", () => {
+  it("sums the effect of intra-month cash and leaves a gap without a preceding month's baseline", () => {
+    let state = EMPTY_LEDGER;
+    const observations = [
+      ["2026-01-31", 100, command(A, "Start", { openingNetInvested: euros(100) })],
+      ["2026-02-10", 120, command(A, "Keep", { moneyIn: euros(20) })],
+      ["2026-02-28", 132, command(A, "Keep")],
+      ["2026-04-02", 150, command(A, "Keep")],
+    ] as const;
+    for (const [on, value, decision] of observations) {
+      const next = applyImport(state, statement([[A, value]]), date(on), [decision], on, "valuation-date");
+      if (!next.ok) throw new Error("Invalid synthetic observation.");
+      state = next.state;
+    }
+    const months = computeCalendarMonthMetrics(state);
+    expect(months.map((entry) => entry.date)).toEqual(["2026-01-31", "2026-02-28", "2026-04-02"]);
+    expect(months[1]).toMatchObject({ previousDate: "2026-01-31", monthlyGain: euros(12), monthlyGainPercent: 0.1 });
+    expect(months[1]?.funds[A]?.monthlyGainPercent).toBe(0.1);
+    expect(months[2]).toMatchObject({ total: euros(150), monthlyGain: null, monthlyGainPercent: null });
+  });
+});
 
 /** January: A 1,000 (net 900) and B 500 (net 450). February: A 1,100 (+100 cash), B 520 (-50 cash). */
 function twoMonths(): LedgerState {

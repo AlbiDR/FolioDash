@@ -12,7 +12,14 @@ import {
   validateLedger,
 } from "../../core/portfolio/ledger";
 import type { IsoDate } from "../../core/values/iso-date";
-import { DamagedLedger, commitOf, decodeSourceHistory, recordsChecksum } from "./row-ledger-decode";
+import {
+  DamagedLedger,
+  checkedSources,
+  commitOf,
+  decodeRows,
+  decodeSourceHistory,
+  recordsChecksum,
+} from "./row-ledger-decode";
 import { DENSE_APPEND_SCHEMA, type LedgerRow } from "./row-ledger-record";
 
 interface DenseHead {
@@ -130,6 +137,7 @@ function denseRevision(
   rows: readonly LedgerRow[],
   commit: LedgerRow,
   index: number,
+  previousEnd: number,
   parent: string | null,
 ): {
   readonly funds: readonly Fund[];
@@ -139,7 +147,7 @@ function denseRevision(
 } {
   const { count, commandId, requestHash } = commitOf(commit.payload);
   const start = index - count;
-  demand(start >= 0 && count >= 3 && commandId.length > 0, "Invalid dense commit boundary.");
+  demand(start >= previousEnd && count >= 3 && commandId.length > 0, "Invalid dense commit boundary.");
   const payload = rows.slice(start, index);
   demand(
     payload.every(
@@ -173,20 +181,46 @@ function denseRevision(
   return { funds: funds as Fund[], snapshot: snapshot as unknown as Snapshot, receipt, hasSource: sources.length > 0 };
 }
 
-/** Reads a complete committed prefix. Interrupted rows are ignored and cannot become references. */
-export function readDenseHistory(rows: readonly LedgerRow[]): DenseHistory {
-  const funds: Fund[] = [];
-  const snapshots: Snapshot[] = [];
-  const sourceReceipts = new Map<IsoDate, string>();
+function legacyPrefix(rows: readonly LedgerRow[]): DenseHistory {
   const receipts = new Map<string, CommandReceipt>();
-  const revisions = new Set<string>();
   let checksum: string | null = null;
-  let rowCount = 0;
-  let revision = "";
+  let end = 0;
   for (const [index, row] of rows.entries()) {
     if (row.type !== "COMMIT") continue;
+    const { count, commandId, requestHash } = commitOf(row.payload);
+    const header = rows[index - count];
+    if (header?.type === "META" && parsedObject(header.payload)["schema"] === DENSE_APPEND_SCHEMA) break;
+    demand(!receipts.has(commandId), "A legacy command was recorded more than once.");
+    receipts.set(commandId, { commandId, requestHash, revision: row.revision });
+    checksum = row.checksum;
+    end = index + 1;
+  }
+  const prefix = rows.slice(0, end);
+  const legacy = decodeRows(prefix);
+  return {
+    state: legacy.state,
+    rowCount: end,
+    checksum,
+    receipts,
+    sources: checkedSources(prefix, legacy),
+    ignoredTrailingRows: 0,
+  };
+}
+
+/** Reads a complete committed prefix. Interrupted rows are ignored and cannot become references. */
+export function readDenseHistory(rows: readonly LedgerRow[]): DenseHistory {
+  const legacy = legacyPrefix(rows);
+  const funds = [...legacy.state.funds];
+  const snapshots = [...legacy.state.snapshots];
+  const sourceReceipts = new Map<IsoDate, string>(legacy.sources.map((source) => [source.date, source.commandId]));
+  const receipts = new Map(legacy.receipts);
+  const revisions = new Set([...receipts.values()].map((receipt) => receipt.revision));
+  let { checksum, rowCount } = legacy;
+  let revision = legacy.state.revision;
+  for (const [index, row] of rows.entries()) {
+    if (index < legacy.rowCount || row.type !== "COMMIT") continue;
     demand(row.revision.length > 0 && !revisions.has(row.revision), "A dense revision identifier was reused.");
-    const block = denseRevision(rows, row, index, checksum);
+    const block = denseRevision(rows, row, index, rowCount, checksum);
     demand(!receipts.has(block.receipt.commandId), "A dense command was recorded more than once.");
     funds.push(...block.funds);
     snapshots.push(block.snapshot);
@@ -200,10 +234,11 @@ export function readDenseHistory(rows: readonly LedgerRow[]): DenseHistory {
   const state = { funds, snapshots, revision };
   demand(validateLedger(state, "valuation-date").length === 0, "The dense ledger breaks its own rules.");
   const sources = decodeSourceHistory(rows.slice(0, rowCount), "dense-append-proof").sources;
+  const dates = new Set(snapshots.map((snapshot) => snapshot.date));
   demand(
     sources.length === sourceReceipts.size &&
       new Set(sources.map((source) => source.date)).size === sources.length &&
-      sources.every((source) => sourceReceipts.get(source.date) === source.commandId),
+      sources.every((source) => dates.has(source.date) && sourceReceipts.get(source.date) === source.commandId),
     "A source does not belong to its dense observation.",
   );
   return { state, rowCount: rows.length, checksum, receipts, sources, ignoredTrailingRows: rows.length - rowCount };

@@ -1,5 +1,6 @@
 import type { LedgerState } from "../../../../core/portfolio/ledger";
-import { computeMetrics } from "../../../../core/portfolio/metrics";
+import { computeCalendarMonthMetrics, computeMetrics } from "../../../../core/portfolio/metrics";
+import { formatDateLong, formatMonthShort } from "../../../../core/values/iso-date";
 import { statementLabels } from "../../../../core/statements/statement-labels";
 import type { OverviewFund, OverviewKpi, OverviewModel } from "../../features/overview/model/overview-model";
 
@@ -9,9 +10,14 @@ import type { OverviewFund, OverviewKpi, OverviewModel } from "../../features/ov
  * the reporting policy's exact definitions so nothing is presented as more than
  * it is.
  */
-export function overviewFromLedger(state: LedgerState, source: OverviewModel["source"]): OverviewModel {
+export function overviewFromLedger(
+  state: LedgerState,
+  source: OverviewModel["source"],
+  reporting: "legacy" | "calendar-month" = "legacy",
+): OverviewModel {
   const metrics = computeMetrics(state);
-  const latest = metrics[metrics.length - 1];
+  const months = reporting === "calendar-month" ? calendarReports(state, metrics) : metrics;
+  const latest = months.at(-1);
   const dates = state.snapshots.map((snapshot) => snapshot.date);
 
   const funds: OverviewFund[] = state.funds.map((fund) => {
@@ -74,7 +80,10 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
             amount: latest.monthlyGain,
             percent: latest.monthlyGainPercent,
             signed: true,
-            note: "Change in gain since the previous statement, only when that was the month before. Cash you moved is excluded.",
+            note:
+              reporting === "calendar-month"
+                ? "Change in gain since the last recorded valuation in the preceding calendar month."
+                : "Change in gain since the previous statement, only when that was the month before. Cash you moved is excluded.",
             comparedWith: latest.monthlyGain === null ? null : latest.previousDate,
           },
           {
@@ -98,11 +107,19 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
   return {
     source,
     dates,
-    labels: statementLabels(dates),
+    labels:
+      reporting === "calendar-month"
+        ? dates.map((date) => ({
+            kind: "unchanged",
+            short: formatMonthShort(date),
+            long: formatDateLong(date),
+            detail: null,
+          }))
+        : statementLabels(dates),
     funds,
     totals: metrics.map((entry) => ({ value: entry.total, invested: entry.invested })),
     kpis,
-    months: metrics.map((entry) => ({
+    months: months.map((entry) => ({
       date: entry.date,
       value: entry.total,
       gain: entry.gain,
@@ -119,4 +136,25 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
     })),
     estimated: metrics.some((entry) => entry.estimated),
   };
+}
+
+/** Calendar grouping changes monthly comparisons. Annual comparison bases stay on the original observations. */
+function calendarReports(
+  state: LedgerState,
+  metrics: ReturnType<typeof computeMetrics>,
+): ReturnType<typeof computeMetrics> {
+  const byDate = new Map(metrics.map((entry) => [entry.date, entry]));
+  return computeCalendarMonthMetrics(state).map((entry) => {
+    const actual = byDate.get(entry.date);
+    if (actual === undefined) throw new Error("A monthly row has no observed valuation.");
+    return {
+      ...entry,
+      yearToDateFrom: actual.yearToDateFrom,
+      yearToDateGain: actual.yearToDateGain,
+      yearToDatePercent: actual.yearToDatePercent,
+      yearOverYearFrom: actual.yearOverYearFrom,
+      yearOverYearGain: actual.yearOverYearGain,
+      yearOverYearPercent: actual.yearOverYearPercent,
+    };
+  });
 }

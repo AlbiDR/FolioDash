@@ -8,6 +8,7 @@ import { prepareDenseAppend, readDenseHistory } from "./dense-ledger-rows";
 import { type LedgerRow, RowLedgerStore } from "./row-ledger-store";
 import { readyWorkbook, setup } from "../../../tests/fixtures/google-adapters/direct-ledger-support";
 import { appendLedgerRows, readLedgerRows } from "../google/workbook/ledger-rows";
+import { publishDenseWorkbookArchive } from "../google/ledger/dense-workbook";
 
 function denseFixture(count: number) {
   const seed = twoSavedMonths();
@@ -81,6 +82,20 @@ describe("three years of compact dense ledger rows", () => {
 });
 
 describe("gated compact dense ledger rows", () => {
+  it("resumes a matching archive prefix and refuses a different destination history", async () => {
+    const { rows, ends } = denseFixture(3);
+    const { google } = setup();
+    const workbook = await readyWorkbook(google);
+    const prefix = rows.slice(0, ends[0]);
+    expect(await appendLedgerRows(google.client, google.token, workbook.id, prefix, [])).toMatchObject({ ok: true });
+    expect(await publishDenseWorkbookArchive(google.client, google.token, workbook.id, rows)).toMatchObject({
+      status: "verified",
+    });
+    expect(await publishDenseWorkbookArchive(google.client, google.token, workbook.id, prefix)).toEqual({
+      status: "refused",
+      confirmedRows: 0,
+    });
+  });
   it("refuses edited evidence, a lost middle revision, and a modified commit receipt", () => {
     const { rows, ends } = denseFixture(3);
     const middle = rows.findIndex((row) => row.revision === "dense-1" && row.type === "SOURCE");

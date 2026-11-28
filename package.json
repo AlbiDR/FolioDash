@@ -32,6 +32,7 @@
     "verify:structure": "node scripts/verify/code/structure.ts",
     "verify:repository": "node scripts/verify/code/repository.ts",
     "audit:history": "esbuild scripts/audit/benchmark-history.ts --bundle --platform=node --format=esm --outfile=dist/benchmarks/history.mjs && node dist/benchmarks/history.mjs",
+    "audit:dense-history": "esbuild scripts/audit/history/dense-history.ts --bundle --platform=node --format=esm --outfile=dist/benchmarks/dense-history.mjs && node dist/benchmarks/dense-history.mjs",
     "build:fixtures": "esbuild scripts/artifacts/onboarding-fixtures.ts --bundle --platform=node --format=esm --outfile=dist/acceptance/generate-fixtures.mjs && node dist/acceptance/generate-fixtures.mjs",
     "build:acceptance": "vite build --config config/vite.acceptance.config.ts",
     "preview:acceptance": "vite preview --config config/vite.acceptance.config.ts",
