@@ -37,6 +37,14 @@ describe("describeConnect", () => {
 });
 
 describe("describeRestore", () => {
+  it("keeps an uncertain restore distinct from a failure", () => {
+    expect(describeRestore({ status: "unknown", message: "Check the workbook before trying again." })).toEqual({
+      good: false,
+      title: "Restore not confirmed",
+      body: "Check the workbook before trying again.",
+    });
+  });
+
   it("separates success, nothing to do, and failure", () => {
     const outcomes: [RestoreOutcome, boolean][] = [
       [{ status: "restored", workbook: { id: "a", url: "b" } }, true],

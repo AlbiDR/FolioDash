@@ -47,19 +47,54 @@ export async function readLedgerRows(
   return { ok: true, value: { rows } };
 }
 
+function commitClaim(hash: string, restoreGeneration: number): string {
+  return restoreGeneration === 0
+    ? `FolioDash_commit_${hash}`
+    : `FolioDash_commit_${hash}_restore_${String(restoreGeneration)}`;
+}
+
+/** An explicitly emptied sheet can still have claims from its earlier history. */
+export async function nextRestoreGeneration(
+  rest: RestClient,
+  accessToken: string,
+  workbookId: string,
+  predecessor: readonly LedgerRow[],
+): Promise<RestResult<number>> {
+  const answer = await callRest(rest, accessToken, {
+    method: "GET",
+    url: `${SHEETS}/${encodeURIComponent(workbookId)}?fields=namedRanges%28namedRangeId%29`,
+  });
+  if (!answer.ok) return answer;
+  const spreadsheet = record(answer.value);
+  if (spreadsheet === null) return fail("unexpected");
+  const ranges = spreadsheet["namedRanges"] ?? [];
+  if (!Array.isArray(ranges)) return fail("unexpected");
+  const claimed = new Set<string>();
+  for (const range of ranges as unknown[]) {
+    const id = record(range)?.["namedRangeId"];
+    if (typeof id !== "string") return fail("unexpected");
+    claimed.add(id);
+  }
+  let generation = 0;
+  const hash = sha256Hex(canonicalJson(predecessor));
+  while (claimed.has(commitClaim(hash, generation))) generation++;
+  return { ok: true, value: generation };
+}
+
 /** Claims a predecessor and appends typed rows atomically. Never retry this request blindly. */
 export async function appendLedgerRows(
   rest: RestClient,
   accessToken: string,
   workbookId: string,
   rows: readonly LedgerRow[],
-  predecessor?: readonly LedgerRow[],
+  predecessor: readonly LedgerRow[],
+  restoreGeneration = 0,
 ): Promise<RestResult<number>> {
   const tabs = await listTabs(rest, accessToken, workbookId);
   if (!tabs.ok) return tabs;
   const ledger = tabs.value.find((tab) => tab.title === LEDGER_TAB);
   if (ledger === undefined) return fail("not-found");
-  const marker = `FolioDash_${predecessor === undefined ? "restore" : "commit"}_${sha256Hex(canonicalJson(predecessor ?? []))}`;
+  const marker = commitClaim(sha256Hex(canonicalJson(predecessor)), restoreGeneration);
   const answer = await callRest(rest, accessToken, {
     method: "POST",
     url: `${SHEETS}/${encodeURIComponent(workbookId)}:batchUpdate`,

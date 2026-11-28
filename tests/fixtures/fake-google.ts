@@ -105,6 +105,7 @@ export class FakeGoogle {
       if (tabs === undefined) return this.respond(404, {});
       return this.respond(200, {
         developerMetadata: this.spreadsheetMetadata.get(info[1] ?? "") ?? [],
+        namedRanges: [...(this.namedRanges.get(info[1] ?? "") ?? [])].map((namedRangeId) => ({ namedRangeId })),
         sheets: [...tabs.entries()].map(([title, tab]) => ({
           properties: {
             sheetId: tab.id,

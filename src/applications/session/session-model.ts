@@ -128,6 +128,7 @@ export type RestoreOutcome =
   | { readonly status: "sign-in-failed"; readonly reason: Extract<SignInResult, { ok: false }>["reason"] }
   | { readonly status: "nothing-to-restore" }
   | { readonly status: "not-needed" }
+  | { readonly status: "unknown"; readonly message: string }
   | { readonly status: "failed"; readonly message: string };
 
 export type VerifyOutcome =

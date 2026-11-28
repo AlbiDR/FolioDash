@@ -88,6 +88,8 @@ export function describeRestore(outcome: RestoreOutcome): Message {
       return { good: false, title: "Nothing to restore", body: "This device holds no saved statements." };
     case "not-needed":
       return { good: true, title: "Nothing to restore", body: "Your Google Sheet is fine." };
+    case "unknown":
+      return { good: false, title: "Restore not confirmed", body: outcome.message };
     case "failed":
       return { good: false, title: "Could not restore", body: outcome.message };
   }

@@ -245,6 +245,17 @@ export abstract class SessionSync extends SessionTidy {
         status: "failed",
         message: "The account changed during recovery. Its outcome must be checked in the original workbook.",
       };
+    if (result.status === "unknown")
+      return {
+        status: "unknown",
+        message:
+          "The restore may have been recorded. Reconnect and check the destination workbook before trying again.",
+      };
+    if (result.status === "stale")
+      return {
+        status: "failed",
+        message: "The workbook changed before the restore was sent. Refresh it before trying again.",
+      };
     if (result.status !== "restored") {
       return {
         status: "failed",

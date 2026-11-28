@@ -3,7 +3,7 @@ import { sha256Hex } from "../../../core/integrity/sha256";
 import type { ServiceEnvironment } from "../../../applications/ledger/ledger-service";
 import type { RemoteCommit } from "../ledger-results";
 import type { RestClient, RestFailure } from "../rest";
-import { appendLedgerRows, readLedgerRows } from "../workbook/ledger-rows";
+import { appendLedgerRows, nextRestoreGeneration, readLedgerRows } from "../workbook/ledger-rows";
 import { storeOf } from "./buffered-row-sheet";
 
 /** The part of the direct dependencies that one guarded write uses. */
@@ -27,6 +27,7 @@ export async function writeOnce(
   accessToken: string,
   workbookId: string,
   operate: (environment: ServiceEnvironment) => { readonly result: RemoteCommit; readonly wrote: boolean },
+  kind?: "restore",
 ): Promise<RemoteCommit> {
   const before = await readLedgerRows(deps.rest, accessToken, workbookId);
   if (!before.ok) return notWritten(before.failure);
@@ -44,7 +45,14 @@ export async function writeOnce(
   const { result, wrote } = prepared;
   if (!wrote) return result;
 
+  let restoreGeneration = 0;
+  if (kind === "restore") {
+    const generation = await nextRestoreGeneration(deps.rest, accessToken, workbookId, before.value.rows);
+    if (!generation.ok) return notWritten(generation.failure);
+    restoreGeneration = generation.value;
+  }
   // Nothing has been written yet. Make sure the sheet has not changed since it was read.
+  // For restore this check follows the claim lookup, so a claim from a fresh winner cannot look historic.
   const again = await readLedgerRows(deps.rest, accessToken, workbookId);
   if (!again.ok) return notWritten(again.failure);
   if ("notALedger" in again.value || canonicalJson(again.value.rows) !== canonicalJson(before.value.rows))
@@ -53,7 +61,14 @@ export async function writeOnce(
   if (deps.beforeRevisionWrite !== undefined && !deps.beforeRevisionWrite(sha256Hex(canonicalJson(before.value.rows))))
     return { status: "not-committed", message: "The safety receipt could not be stored. Nothing was sent." };
 
-  const sent = await appendLedgerRows(deps.rest, accessToken, workbookId, sheet.pending, before.value.rows);
+  const sent = await appendLedgerRows(
+    deps.rest,
+    accessToken,
+    workbookId,
+    sheet.pending,
+    before.value.rows,
+    restoreGeneration,
+  );
   if (sent.ok) {
     const verified = await readLedgerRows(deps.rest, accessToken, workbookId);
     if (!verified.ok || "notALedger" in verified.value) return { status: "unknown", message: LOST };
