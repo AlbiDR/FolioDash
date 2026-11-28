@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_LEDGER } from "../../../core/portfolio/ledger";
+import { canonicalJson } from "../../../core/integrity/canonical-json";
+import { sha256Hex } from "../../../core/integrity/sha256";
+import { syntheticHistory } from "../../../../tests/fixtures/synthetic-history";
+import { twoSavedMonths } from "../../../../tests/fixtures/saved-months";
 import { demoPortfolio } from "../../../interfaces/web/app/demo/demo-portfolio";
 import { type DeviceCopy, type KeyValueStore, createLedgerCache } from "./ledger-cache";
+import { packLedgerCopy, unpackLedgerCopy } from "./compact-ledger-copy";
 
 const memory = (): KeyValueStore & { data: Map<string, string> } => {
   const data = new Map<string, string>();
@@ -48,6 +53,73 @@ describe("ledger cache", () => {
     const copy = copyOf(await realLedger());
     expect(cache.save(copy)).toBe(true);
     expect(cache.load()).toEqual(copy);
+  });
+
+  it("keeps a complete 1096-statement, 50-fund copy within the cap", () => {
+    const store = memory();
+    const cache = createLedgerCache(() => store);
+    const copy = copyOf(syntheticHistory(1096, 50));
+    expect(JSON.stringify(copy).length).toBeGreaterThan(2_000_000);
+    expect(cache.save(copy)).toBe(true);
+    const kept = store.data.get("foliodash.ledger.v1");
+    expect(kept?.length).toBeLessThan(2_000_000);
+    expect(cache.load()).toEqual(copy);
+    cache.clear();
+    expect(store.data.size).toBe(0);
+  });
+
+  it("keeps explicit cash decisions, comments, and evidence flags on unpack", () => {
+    const { ledger } = twoSavedMonths();
+    const bankLedger = {
+      ...ledger,
+      snapshots: ledger.snapshots.map((snapshot, index) =>
+        index === 0
+          ? snapshot
+          : {
+              ...snapshot,
+              holdings: Object.fromEntries(
+                Object.entries(snapshot.holdings)
+                  .reverse()
+                  .map(([isin, holding]) => [
+                    isin,
+                    { ...holding, cashVerified: false, comment: "Reconstructed cash evidence" },
+                  ]),
+              ),
+            },
+      ),
+    };
+    const decoded = unpackLedgerCopy(packLedgerCopy(bankLedger));
+    expect(decoded).toEqual(bankLedger);
+    expect(Object.keys(decoded?.snapshots[1]?.holdings ?? {})).toEqual(
+      Object.keys(bankLedger.snapshots[1]?.holdings ?? {}),
+    );
+  });
+
+  it("refuses damaged copies and revalidates a checksummed but incoherent compact copy", () => {
+    const store = memory();
+    const cache = createLedgerCache(() => store);
+    const copy = copyOf(syntheticHistory(1096, 50));
+    expect(cache.save(copy)).toBe(true);
+    const key = "foliodash.ledger.v1";
+    const saved = store.data.get(key);
+    if (saved === undefined) throw new Error("Expected stored data.");
+    store.data.set(key, saved.replace("workbook-1", "workbook-2"));
+    expect(cache.load()).toBeNull();
+    const packed = packLedgerCopy(copy.ledger);
+    const first = packed.snapshots[0];
+    const holding = first?.[2][0];
+    if (first === undefined || holding === undefined) throw new Error("Expected a holding.");
+    const payload = {
+      workbook: copy.workbook,
+      syncedAt: copy.syncedAt,
+      ledger: {
+        ...packed,
+        snapshots: [[first[0], first[1], [holding, holding]], ...packed.snapshots.slice(1)],
+      },
+    };
+    store.data.set(key, JSON.stringify({ ...payload, version: 2, checksum: sha256Hex(canonicalJson(payload)) }));
+    expect(cache.load()).toBeNull();
+    expect(store.data.size).toBe(0);
   });
 
   it("has nothing before anything is kept, and nothing after it is cleared", async () => {

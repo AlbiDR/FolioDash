@@ -1,7 +1,11 @@
 import { type LedgerState, parseLedgerState } from "../../../core/portfolio/ledger";
+import { canonicalJson } from "../../../core/integrity/canonical-json";
+import { sha256Hex } from "../../../core/integrity/sha256";
+import { packLedgerCopy, unpackLedgerCopy } from "./compact-ledger-copy";
 
 const KEY = "foliodash.ledger.v1";
 const VERSION = 1;
+const COMPACT_VERSION = 2;
 // A ledger is small, but a copy this large would crowd out the browser's storage, so it is simply not kept.
 const MAX_CHARACTERS = 2_000_000;
 
@@ -37,6 +41,26 @@ function record(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
+function decodeCopy(stored: Record<string, unknown>, length: number): LedgerState | null {
+  if (stored["version"] === VERSION) return parseLedgerState(stored["ledger"]);
+  if (stored["version"] !== COMPACT_VERSION || length > MAX_CHARACTERS) return null;
+  const payload = { workbook: stored["workbook"], syncedAt: stored["syncedAt"], ledger: stored["ledger"] };
+  return stored["checksum"] === sha256Hex(canonicalJson(payload)) ? unpackLedgerCopy(payload.ledger) : null;
+}
+
+function encodeCopy(copy: DeviceCopy): string | null {
+  const plain = JSON.stringify({
+    version: VERSION,
+    workbook: copy.workbook,
+    ledger: copy.ledger,
+    syncedAt: copy.syncedAt,
+  });
+  if (plain.length <= MAX_CHARACTERS) return plain;
+  const payload = { workbook: copy.workbook, syncedAt: copy.syncedAt, ledger: packLedgerCopy(copy.ledger) };
+  if (JSON.stringify(payload).length > MAX_CHARACTERS) return null;
+  return JSON.stringify({ ...payload, version: COMPACT_VERSION, checksum: sha256Hex(canonicalJson(payload)) });
+}
+
 export function createLedgerCache(open: () => KeyValueStore, key = KEY): LedgerCache {
   const clear = (): void => {
     try {
@@ -52,10 +76,10 @@ export function createLedgerCache(open: () => KeyValueStore, key = KEY): LedgerC
         if (text === null) return null;
         const stored = record(JSON.parse(text));
         const workbook = record(stored?.["workbook"]);
-        const ledger = parseLedgerState(stored?.["ledger"]);
+        const ledger = stored === null ? null : decodeCopy(stored, text.length);
         // A copy that is the wrong version, the wrong shape or breaks the ledger rules is thrown away, never shown.
         if (
-          stored?.["version"] !== VERSION ||
+          stored === null ||
           typeof workbook?.["id"] !== "string" ||
           typeof workbook["url"] !== "string" ||
           ledger === null ||
@@ -72,13 +96,8 @@ export function createLedgerCache(open: () => KeyValueStore, key = KEY): LedgerC
     },
     save(copy): boolean {
       try {
-        const text = JSON.stringify({
-          version: VERSION,
-          workbook: copy.workbook,
-          ledger: copy.ledger,
-          syncedAt: copy.syncedAt,
-        });
-        if (text.length > MAX_CHARACTERS) {
+        const text = encodeCopy(copy);
+        if (text === null || text.length > MAX_CHARACTERS) {
           clear();
           return false;
         }

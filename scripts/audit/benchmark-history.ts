@@ -90,6 +90,7 @@ for (const [months, funds] of [
       chartPoints: months * funds * 2,
       serializedCharacters: JSON.stringify(ledger).length,
       fitsDeviceCopy,
+      storedDeviceCopyCharacters: [...deviceValues.values()][0]?.length ?? 0,
       // Schema 2 repeats the effective source set on each append. This is the number of source
       // entries, before splitting large sources into pieces, when saving one source per revision.
       schema2SourceEntriesForSequentialSaves: (months * (months + 1)) / 2,
