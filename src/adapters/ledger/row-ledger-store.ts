@@ -127,6 +127,8 @@ export class RowLedgerStore implements LedgerStore {
   }
 
   publish(next: LedgerState, receipt: CommandReceipt, sources: readonly SourceRecord[] = []): void {
+    if (validateLedger(next).length > 0 || receipt.revision !== next.revision || next.revision === "")
+      throw new Error("The revision is invalid.");
     this.publishRevision(next, receipt, sources, false);
   }
 
@@ -160,11 +162,11 @@ export class RowLedgerStore implements LedgerStore {
       new Set(effectiveSources.map((source) => source.date)).size !== effectiveSources.length
     )
       throw new Error("A revision cannot contain multiple sources for one date.");
-    if (
-      schema === REVISION_SOURCES_SCHEMA &&
-      effectiveSources.some((source) => !next.snapshots.some((snapshot) => snapshot.date === source.date))
-    )
-      throw new Error("A source does not belong to the revision.");
+    if (schema === REVISION_SOURCES_SCHEMA) {
+      const dates = new Set(next.snapshots.map((snapshot) => snapshot.date));
+      if (effectiveSources.some((source) => !dates.has(source.date)))
+        throw new Error("A source does not belong to the revision.");
+    }
     const previousByDate = new Map(
       decoded.state.snapshots.map((snapshot, index) => [
         snapshot.date,

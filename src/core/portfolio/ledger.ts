@@ -10,6 +10,13 @@ export function violatesMonthlyStatementOrder(date: IsoDate, previous: IsoDate):
   return monthSerial(date) <= monthSerial(previous);
 }
 
+/** Cadence is chosen by the caller's storage policy. Production still uses the monthly default. */
+export type StatementCadence = "monthly" | "valuation-date";
+
+export function violatesStatementOrder(date: IsoDate, previous: IsoDate, cadence: StatementCadence): boolean {
+  return cadence === "valuation-date" ? date <= previous : violatesMonthlyStatementOrder(date, previous);
+}
+
 /** A fund name is plain text: non-empty, bounded, and never starting with a formula character. */
 export function isSafeFundName(name: string): boolean {
   return name.length > 0 && name.length <= MAX_NAME_LENGTH && !/^[=+@-]/u.test(name);
@@ -85,7 +92,7 @@ function isMoney(value: number): boolean {
  * list means the ledger is coherent. The same function guards every write and
  * every read, so a damaged or hand-edited ledger is never trusted silently.
  */
-export function validateLedger(state: LedgerState): LedgerIssue[] {
+export function validateLedger(state: LedgerState, cadence: StatementCadence = "monthly"): LedgerIssue[] {
   const issues: LedgerIssue[] = [];
   const add = (code: LedgerIssueCode, isin: string | null, message: string): void => {
     issues.push({ code, isin, message });
@@ -108,9 +115,11 @@ export function validateLedger(state: LedgerState): LedgerIssue[] {
   for (const snapshot of state.snapshots) {
     if (
       parseIsoDate(snapshot.date) !== snapshot.date ||
-      (previous !== null && violatesMonthlyStatementOrder(snapshot.date, previous.date))
+      (previous !== null && violatesStatementOrder(snapshot.date, previous.date, cadence))
     ) {
-      add("invalid-history", null, `${snapshot.date}: statements must be in later calendar months, one per month.`);
+      const order =
+        cadence === "monthly" ? "in later calendar months, one per month" : "on strictly later valuation dates";
+      add("invalid-history", null, `${snapshot.date}: statements must be ${order}.`);
     }
     const expected = state.funds.filter((fund) => fund.firstDate <= snapshot.date).map((fund) => fund.isin);
     const present = Object.keys(snapshot.holdings);

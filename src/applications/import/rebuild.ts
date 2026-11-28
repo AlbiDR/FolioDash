@@ -2,7 +2,7 @@ import type { SourceRecord } from "./statement-source";
 import { canonicalJson } from "../../core/integrity/canonical-json";
 import { type FundCommand, type StatementInput, applyImport } from "../../core/statements/import-plan";
 import type { IsoDate } from "../../core/values/iso-date";
-import { EMPTY_LEDGER, type LedgerState, type Snapshot } from "../../core/portfolio/ledger";
+import { EMPTY_LEDGER, type LedgerState, type Snapshot, type StatementCadence } from "../../core/portfolio/ledger";
 import { type RawSheet, parseStoredSheet } from "../../core/statements/raw-sheet";
 
 /** Reads a bank statement sheet into what the ledger needs. The bank adapter provides it; this layer does not know the bank. */
@@ -44,8 +44,9 @@ export function replayedMonth(
   statement: StatementInput,
   date: IsoDate,
   commands: readonly FundCommand[],
+  cadence: StatementCadence = "monthly",
 ): Snapshot | undefined {
-  const replayed = applyImport(before(ledger, index), statement, date, commands, "replay");
+  const replayed = applyImport(before(ledger, index), statement, date, commands, "replay", cadence);
   return replayed.ok ? replayed.state.snapshots[index] : undefined;
 }
 
@@ -58,8 +59,10 @@ export function verifyRebuild(
   ledger: LedgerState,
   sources: readonly SourceRecord[],
   interpret: InterpretStatement,
+  cadence: StatementCadence = "monthly",
 ): RebuildReport {
-  const byDate = new Map(sources.map((source) => [source.date, source]));
+  const byDate = new Map<IsoDate, SourceRecord | null>();
+  for (const source of sources) byDate.set(source.date, byDate.has(source.date) ? null : source);
   let matching = 0;
   let withoutStatement = 0;
   const differing: IsoDate[] = [];
@@ -70,13 +73,17 @@ export function verifyRebuild(
       withoutStatement++;
       return;
     }
+    if (source === null) {
+      unreadable.push(saved.date);
+      return;
+    }
     const sheet = parseStoredSheet(source.sheet);
     const read = sheet === null ? null : interpret(sheet);
     if (read === null || !read.ok) {
       unreadable.push(saved.date);
       return;
     }
-    const rebuilt = replayedMonth(ledger, index, read.statement, saved.date, source.commands);
+    const rebuilt = replayedMonth(ledger, index, read.statement, saved.date, source.commands, cadence);
     if (rebuilt === undefined) {
       unreadable.push(saved.date);
       return;
@@ -99,6 +106,7 @@ export function rebuildLedger(
   sources: readonly SourceRecord[],
   interpret: InterpretStatement,
   newRevision: () => string,
+  cadence: StatementCadence = "monthly",
 ): RebuildResult {
   let state = EMPTY_LEDGER;
   for (const source of sources.toSorted((left, right) => left.date.localeCompare(right.date))) {
@@ -107,7 +115,7 @@ export function rebuildLedger(
       return { status: "failed", date: source.date, message: "The stored statement could not be read." };
     const read = interpret(sheet);
     if (!read.ok) return { status: "failed", date: source.date, message: read.message };
-    const applied = applyImport(state, read.statement, source.date, source.commands, newRevision());
+    const applied = applyImport(state, read.statement, source.date, source.commands, newRevision(), cadence);
     if (!applied.ok)
       return { status: "failed", date: source.date, message: applied.issues[0]?.message ?? "A rule was not met." };
     state = applied.state;

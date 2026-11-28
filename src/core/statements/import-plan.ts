@@ -7,9 +7,10 @@ import {
   type LedgerState,
   MAX_COMMENT_LENGTH,
   type Snapshot,
+  type StatementCadence,
   isSafeFundName,
   validateLedger,
-  violatesMonthlyStatementOrder,
+  violatesStatementOrder,
 } from "../portfolio/ledger";
 import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../values/money";
 
@@ -108,13 +109,20 @@ export function planImport(state: LedgerState, statement: StatementInput): PlanR
   return rows;
 }
 
-/** The current monthly append rule, shared by preflight and the actual financial write. */
-export function statementDateIssue(date: IsoDate, previous: IsoDate | undefined): LedgerIssue | null {
-  return previous !== undefined && violatesMonthlyStatementOrder(date, previous)
+/** The append rule selected by the ledger policy, shared by preflight and commit. */
+export function statementDateIssue(
+  date: IsoDate,
+  previous: IsoDate | undefined,
+  cadence: StatementCadence = "monthly",
+): LedgerIssue | null {
+  return previous !== undefined && violatesStatementOrder(date, previous, cadence)
     ? {
         code: "date-not-later",
         isin: null,
-        message: "That month is already recorded. A statement must fall in a later calendar month.",
+        message:
+          cadence === "monthly"
+            ? "That month is already recorded. A statement must fall in a later calendar month."
+            : "A new statement must have a valuation date later than the latest saved statement.",
       }
     : null;
 }
@@ -130,6 +138,7 @@ export function applyImport(
   date: IsoDate,
   commands: readonly FundCommand[],
   revision: string,
+  cadence: StatementCadence = "monthly",
 ): ApplyResult {
   const issues: LedgerIssue[] = [];
   const add = (code: LedgerIssue["code"], isin: string | null, message: string): void => {
@@ -137,7 +146,7 @@ export function applyImport(
   };
 
   const latest = state.snapshots[state.snapshots.length - 1];
-  const dateIssue = statementDateIssue(date, latest?.date);
+  const dateIssue = statementDateIssue(date, latest?.date, cadence);
   if (dateIssue !== null) issues.push(dateIssue);
 
   const plan = planImport(state, statement);
@@ -180,7 +189,7 @@ export function applyImport(
     funds: [...state.funds, ...newFunds],
     snapshots: [...state.snapshots, snapshot],
   };
-  const invalid = validateLedger(next);
+  const invalid = validateLedger(next, cadence);
   return invalid.length > 0 ? { ok: false, issues: invalid } : { ok: true, state: next };
 }
 
