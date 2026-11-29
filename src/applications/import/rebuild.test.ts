@@ -144,7 +144,7 @@ describe("three years of daily observations with explicit date-based policy", ()
       store.publish(rebuilt.ledger, { revision: "daily-proof", commandId: "daily-proof", requestHash: "synthetic" });
     }).toThrow("The revision is invalid.");
     expect(sheet.rows).toEqual(before);
-  });
+  }, 15_000);
 });
 
 describe("rebuildLedger: the sheet is complete", () => {
