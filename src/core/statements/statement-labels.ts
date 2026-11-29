@@ -11,9 +11,10 @@ import {
  * The bank's export is a snapshot of the moment it is made. An export taken just
  * after a month ends holds that month's close, so naming it after the month it
  * was made in is misleading, and one taken a little early is still that month's
- * close. This module only chooses names. It reads no money and changes no figure:
- * every calculation still follows the actual statement dates (reporting policy
- * "legacy-parity-v1").
+ * close. This module decides which month each statement belongs to. It reads no
+ * money: reporting policy "period-close-v1" groups figures by the same months, so a
+ * statement's name and the month row it is reported in always agree (owner
+ * decision D1, revised 2026-11-29).
  */
 
 /**
@@ -32,7 +33,7 @@ export type StatementLabelKind =
   | "closes-month"
   /** Exported in the first days of a month: named after the previous month it closes. */
   | "closes-previous-month"
-  /** The previous month is already named by an earlier statement, so no period is claimed. */
+  /** An earlier statement of its month, or an early one alone in its month: named by its date, claiming no period. */
   | "date-only";
 
 export interface StatementLabel {
@@ -57,19 +58,30 @@ function lastDayOfMonth(date: IsoDate): number {
   return new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0)).getUTCDate();
 }
 
+interface Membership {
+  /** The month serial the statement is reported in. */
+  readonly month: number;
+  /** True when no later statement belongs to the same month, so this one is its close. */
+  readonly last: boolean;
+}
+
 /**
- * Names every statement, in the order given. One pass in date order. A statement
- * in the first days of a month closes the previous month, and one in the last
- * days closes its own month, unless an earlier statement already carries that
- * month's name; then it is named by its date only, which claims no period and
- * cannot push later statements out of step. Display only: nothing here is stored.
+ * Decides, in date order, the month each statement belongs to. A statement in the last
+ * seven days of a month is that month's close. One in the first seven days belongs to
+ * the previous month when that month has no close yet and months would not run
+ * backwards; so after a month-end statement, early statements stay in their own month,
+ * and after a mid-month one, the next early export becomes that month's close. One on
+ * days 8 to 14 belongs to the previous month only when that month has no statement and
+ * a later statement closes this month. Everything else belongs to its own month.
  */
-export function statementLabels(dates: readonly IsoDate[]): readonly StatementLabel[] {
+function memberships(dates: readonly IsoDate[]): readonly Membership[] {
   const order = dates
     .map((date, index) => ({ date, index }))
     .sort((left, right) => (left.date < right.date ? -1 : left.date > right.date ? 1 : left.index - right.index));
-  const named = new Set<number>();
-  const labels = new Array<StatementLabel>(dates.length);
+  const months = new Array<number>(dates.length);
+  const closed = new Set<number>();
+  const members = new Set<number>();
+  let latest = Number.NEGATIVE_INFINITY;
 
   /** True when a later statement would close `month` by the ordinary early/late window. */
   const closesLater = (from: number, month: number): boolean =>
@@ -83,50 +95,70 @@ export function statementLabels(dates: readonly IsoDate[]): readonly StatementLa
   for (const [position, { date, index }] of order.entries()) {
     const own = monthSerial(date);
     const day = dayOf(date);
-    // A late export (days 8 to 14) closes the previous month only when nothing
-    // names that month yet and a later statement closes this month, so a lone
-    // mid-month statement keeps its own month.
-    if (day > CLOSE_WINDOW_DAYS && day <= LATE_EXPORT_DAYS && !named.has(own - 1) && closesLater(position, own)) {
-      const target = firstOfMonth(own - 1);
-      if (target !== null) {
-        named.add(own - 1);
-        labels[index] = {
-          kind: "closes-previous-month",
-          short: formatMonthShort(target),
-          long: `${formatMonthYear(target)} close, exported ${formatDateLong(date)}`,
-          detail: `exported ${formatDateLong(date)}`,
-        };
-        continue;
-      }
-    }
+    const previous = own - 1;
     const early = day <= CLOSE_WINDOW_DAYS;
-    const late = !early && day > lastDayOfMonth(date) - CLOSE_WINDOW_DAYS;
-    if (early || late) {
-      const target = early ? firstOfMonth(own - 1) : firstOfMonth(own);
-      const targetSerial = early ? own - 1 : own;
-      if (target !== null && !named.has(targetSerial)) {
-        named.add(targetSerial);
-        labels[index] = {
-          kind: early ? "closes-previous-month" : "closes-month",
-          short: formatMonthShort(target),
-          long: `${formatMonthYear(target)} close, exported ${formatDateLong(date)}`,
-          detail: `exported ${formatDateLong(date)}`,
-        };
-        continue;
+    const lateExport = !early && day <= LATE_EXPORT_DAYS && !members.has(previous) && closesLater(position, own);
+    let month = own;
+    if ((early && !closed.has(previous)) || lateExport) {
+      if (latest <= previous) {
+        month = previous;
+        closed.add(previous);
       }
-      if (target !== null) {
-        const month = formatMonthShort(date).slice(0, 3);
-        labels[index] = {
-          kind: "date-only",
-          short: `${String(day)} ${month} ${formatMonthShort(date).slice(4)}`,
-          long: `Statement of ${formatDateLong(date)}`,
-          detail: null,
-        };
-        continue;
-      }
-    }
-    named.add(own);
-    labels[index] = { kind: "unchanged", short: formatMonthShort(date), long: formatDateLong(date), detail: null };
+    } else if (day > lastDayOfMonth(date) - CLOSE_WINDOW_DAYS) closed.add(own);
+    months[index] = month;
+    members.add(month);
+    latest = Math.max(latest, month);
   }
-  return labels;
+  const lastOf = new Map<number, number>();
+  for (const { index } of order) {
+    const month = months[index];
+    if (month !== undefined) lastOf.set(month, index);
+  }
+  return dates.map((_, index) => {
+    const month = months[index];
+    if (month === undefined) throw new Error("A statement has no month.");
+    return { month, last: lastOf.get(month) === index };
+  });
+}
+
+/**
+ * Names every statement, in the order given, by the month it belongs to. A month's last
+ * statement carries the month's name: as that month's close when exported in its last
+ * days or in the next month, otherwise as the month itself. Any earlier statement of the
+ * same month, and an early statement that is its month's only one, is named by its date,
+ * so no two statements ever share a period name.
+ */
+export function statementLabels(dates: readonly IsoDate[]): readonly StatementLabel[] {
+  return memberships(dates).map(({ month, last }, index) => {
+    const date = dates[index];
+    if (date === undefined) throw new Error("A statement date is missing.");
+    const own = monthSerial(date);
+    const day = dayOf(date);
+    const target = firstOfMonth(month);
+    const dateOnly: StatementLabel = {
+      kind: "date-only",
+      short: `${String(day)} ${formatMonthShort(date).slice(0, 3)} ${formatMonthShort(date).slice(4)}`,
+      long: `Statement of ${formatDateLong(date)}`,
+      detail: null,
+    };
+    if (!last || target === null) return dateOnly;
+    const close = (kind: StatementLabelKind): StatementLabel => ({
+      kind,
+      short: formatMonthShort(target),
+      long: `${formatMonthYear(target)} close, exported ${formatDateLong(date)}`,
+      detail: `exported ${formatDateLong(date)}`,
+    });
+    if (month === own - 1) return close("closes-previous-month");
+    if (day > lastDayOfMonth(date) - CLOSE_WINDOW_DAYS) return close("closes-month");
+    if (day <= CLOSE_WINDOW_DAYS) return dateOnly;
+    return { kind: "unchanged", short: formatMonthShort(date), long: formatDateLong(date), detail: null };
+  });
+}
+
+/**
+ * The month each statement belongs to, as a month serial, in the order given. The single
+ * source of month membership for names and for period-close-v1 figures.
+ */
+export function reportingMonths(dates: readonly IsoDate[]): readonly number[] {
+  return memberships(dates).map((entry) => entry.month);
 }

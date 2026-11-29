@@ -1,8 +1,8 @@
-import { type LedgerState, hasDenseHistory } from "../../../../core/portfolio/ledger";
+import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
 import { computePeriodCloseMetrics } from "../../../../core/portfolio/period-close";
-import { formatDateLong, formatMonthShort } from "../../../../core/values/iso-date";
-import { statementLabels } from "../../../../core/statements/statement-labels";
+import { reportingMonths, statementLabels } from "../../../../core/statements/statement-labels";
+import { toIsoDate } from "../../../../core/values/iso-date";
 import type { OverviewFund, OverviewKpi, OverviewModel } from "../../features/overview/model/overview-model";
 
 /**
@@ -11,15 +11,19 @@ import type { OverviewFund, OverviewKpi, OverviewModel } from "../../features/ov
  * the reporting policy's exact definitions so nothing is presented as more than
  * it is.
  */
-export function overviewFromLedger(
-  state: LedgerState,
-  source: OverviewModel["source"],
-  reporting: "legacy" | "period-close" = hasDenseHistory(state) ? "period-close" : "legacy",
-): OverviewModel {
+export function overviewFromLedger(state: LedgerState, source: OverviewModel["source"]): OverviewModel {
   const metrics = computeMetrics(state);
-  const months = reporting === "period-close" ? computePeriodCloseMetrics(state) : metrics;
-  const latest = months.at(-1);
+  // Month rows and headline comparisons follow period-close-v1 (FD-031); each statement keeps its own point figures.
+  const months = computePeriodCloseMetrics(state);
   const dates = state.snapshots.map((snapshot) => snapshot.date);
+  const monthOf = new Map(reportingMonths(dates).map((month, index) => [dates[index], month]));
+  const periodOf = (date: (typeof dates)[number]) => {
+    const month = monthOf.get(date);
+    const period = month === undefined ? null : toIsoDate(Math.floor(month / 12), (month % 12) + 1, 1);
+    if (period === null) throw new Error("A month row has no reported month.");
+    return period;
+  };
+  const latest = months.at(-1);
 
   const funds: OverviewFund[] = state.funds.map((fund) => {
     const current = latest?.funds[fund.isin];
@@ -81,10 +85,7 @@ export function overviewFromLedger(
             amount: latest.monthlyGain,
             percent: latest.monthlyGainPercent,
             signed: true,
-            note:
-              reporting === "period-close"
-                ? "Change in gain since last month's close, its last statement. Cash you moved is excluded. The percentage is an estimated cash-flow-adjusted return chained across this month's statements: each step assumes its cash moved at the earlier statement."
-                : "Change in gain since the previous statement, only when that was the month before. Cash you moved is excluded.",
+            note: "Change in gain since last month's close, the last statement of that month. Cash you moved is excluded. The percentage is an estimated cash-flow-adjusted return chained across this month's statements: each step assumes its cash moved at the earlier statement.",
             comparedWith: latest.monthlyGain === null ? null : latest.previousDate,
           },
           {
@@ -92,10 +93,7 @@ export function overviewFromLedger(
             amount: latest.yearToDateGain,
             percent: latest.yearToDatePercent,
             signed: true,
-            note:
-              reporting === "period-close"
-                ? "Change in gain since last December's close, or this year's first January statement when there is none. The percentage is an estimated cash-flow-adjusted return chained across the statements in between: each step assumes its cash moved at the earlier statement."
-                : "Change in gain since this year's January statement. This is not a return since 1 January.",
+            note: "Change in gain since last December's close, or this year's first January statement when there is none. The percentage is an estimated cash-flow-adjusted return chained across the statements in between: each step assumes its cash moved at the earlier statement.",
             comparedWith: latest.yearToDateFrom,
           },
           {
@@ -103,10 +101,7 @@ export function overviewFromLedger(
             amount: latest.yearOverYearGain,
             percent: latest.yearOverYearPercent,
             signed: true,
-            note:
-              reporting === "period-close"
-                ? "Change in gain since the close of the same month last year. The percentage is an estimated cash-flow-adjusted return chained across the statements in between: each step assumes its cash moved at the earlier statement."
-                : "Change in gain against the statement from the same month last year.",
+            note: "Change in gain since the close of the same month last year. The percentage is an estimated cash-flow-adjusted return chained across the statements in between: each step assumes its cash moved at the earlier statement.",
             comparedWith: latest.yearOverYearFrom,
           },
         ];
@@ -114,20 +109,14 @@ export function overviewFromLedger(
   return {
     source,
     dates,
-    labels:
-      reporting === "period-close"
-        ? dates.map((date) => ({
-            kind: "unchanged",
-            short: formatMonthShort(date),
-            long: formatDateLong(date),
-            detail: formatDateLong(date),
-          }))
-        : statementLabels(dates),
+    // The same rule that names a statement decides the month row it is reported in.
+    labels: statementLabels(dates),
     funds,
     totals: metrics.map((entry) => ({ value: entry.total, invested: entry.invested })),
     kpis,
     months: months.map((entry) => ({
       date: entry.date,
+      period: periodOf(entry.date),
       value: entry.total,
       gain: entry.gain,
       gainPercent: entry.gainPercent,

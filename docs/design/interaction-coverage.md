@@ -270,19 +270,19 @@ One row is a source template; a fund-link template can render many controls. All
 | 162f2f7b39ad-1 | [fund-view.tsx:237](../../src/interfaces/web/features/overview/fund-view.tsx#L237) | summary / action | Earlier statements | SOURCE CLASSIFIED; STATES OPEN |
 | 399094bfaa4d-1 | [fund-view.tsx:249](../../src/interfaces/web/features/overview/fund-view.tsx#L249) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | 8f1341d0a82f-1 | [mobile-holdings.tsx:24](../../src/interfaces/web/features/overview/mobile-holdings.tsx#L24) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
-| 64d4cd976df9-1 | [months-view.tsx:104](../../src/interfaces/web/features/overview/months-view.tsx#L104) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 63093a33b00c-1 | [months-view.tsx:114](../../src/interfaces/web/features/overview/months-view.tsx#L114) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
-| a5af483f5002-1 | [months-view.tsx:199](../../src/interfaces/web/features/overview/months-view.tsx#L199) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
-| 07ea2365793b-1 | [months-view.tsx:259](../../src/interfaces/web/features/overview/months-view.tsx#L259) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| d126bd399f6c-1 | [months-view.tsx:275](../../src/interfaces/web/features/overview/months-view.tsx#L275) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
-| 36aa1201392b-1 | [months-view.tsx:286](../../src/interfaces/web/features/overview/months-view.tsx#L286) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
-| e31f7b55bac2-1 | [months-view.tsx:297](../../src/interfaces/web/features/overview/months-view.tsx#L297) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
-| 4eeac9ba431c-1 | [months-view.tsx:355](../../src/interfaces/web/features/overview/months-view.tsx#L355) | a / action | row-link | SOURCE CLASSIFIED; STATES OPEN |
+| 64d4cd976df9-1 | [months-view.tsx:106](../../src/interfaces/web/features/overview/months-view.tsx#L106) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 495bc25f9a96-1 | [months-view.tsx:116](../../src/interfaces/web/features/overview/months-view.tsx#L116) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
+| 05a5b7625c52-1 | [months-view.tsx:201](../../src/interfaces/web/features/overview/months-view.tsx#L201) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
+| 07ea2365793b-1 | [months-view.tsx:261](../../src/interfaces/web/features/overview/months-view.tsx#L261) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| d126bd399f6c-1 | [months-view.tsx:277](../../src/interfaces/web/features/overview/months-view.tsx#L277) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
+| 36aa1201392b-1 | [months-view.tsx:288](../../src/interfaces/web/features/overview/months-view.tsx#L288) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
+| e31f7b55bac2-1 | [months-view.tsx:299](../../src/interfaces/web/features/overview/months-view.tsx#L299) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
+| 4eeac9ba431c-1 | [months-view.tsx:357](../../src/interfaces/web/features/overview/months-view.tsx#L357) | a / action | row-link | SOURCE CLASSIFIED; STATES OPEN |
 | 516fd464ddb2-1 | [overview-analysis.tsx:102](../../src/interfaces/web/features/overview/overview-analysis.tsx#L102) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 7835b073b7a4-1 | [overview-cards.tsx:87](../../src/interfaces/web/features/overview/overview-cards.tsx#L87) | div / scroll-region | table-scroll flat | SOURCE CLASSIFIED; STATES OPEN |
-| 7629eadcb326-1 | [overview-cards.tsx:153](../../src/interfaces/web/features/overview/overview-cards.tsx#L153) | a / action | mover | SOURCE CLASSIFIED; STATES OPEN |
-| b203d838d099-1 | [overview-cards.tsx:216](../../src/interfaces/web/features/overview/overview-cards.tsx#L216) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 79d1b03ed21a-1 | [overview-cards.tsx:255](../../src/interfaces/web/features/overview/overview-cards.tsx#L255) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN |
+| 7835b073b7a4-1 | [overview-cards.tsx:91](../../src/interfaces/web/features/overview/overview-cards.tsx#L91) | div / scroll-region | table-scroll flat | SOURCE CLASSIFIED; STATES OPEN |
+| 7629eadcb326-1 | [overview-cards.tsx:157](../../src/interfaces/web/features/overview/overview-cards.tsx#L157) | a / action | mover | SOURCE CLASSIFIED; STATES OPEN |
+| b203d838d099-1 | [overview-cards.tsx:220](../../src/interfaces/web/features/overview/overview-cards.tsx#L220) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 79d1b03ed21a-1 | [overview-cards.tsx:259](../../src/interfaces/web/features/overview/overview-cards.tsx#L259) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN |
 | f9deda2cfc0c-1 | [overview-holdings.tsx:95](../../src/interfaces/web/features/overview/overview-holdings.tsx#L95) | a / action | stretched | SOURCE CLASSIFIED; STATES OPEN |
 | df5f93250bb8-1 | [overview-holdings.tsx:158](../../src/interfaces/web/features/overview/overview-holdings.tsx#L158) | input / field | fund-search | SOURCE CLASSIFIED; STATES OPEN |
 | 2cc174d3262d-1 | [overview-holdings.tsx:176](../../src/interfaces/web/features/overview/overview-holdings.tsx#L176) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |

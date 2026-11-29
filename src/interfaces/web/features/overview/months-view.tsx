@@ -13,6 +13,8 @@ import { StatementHeading, comparisonNote } from "./months-parts";
 export function MonthsView(props: { readonly model: OverviewModel }): JSX.Element {
   const { funds, months } = props.model;
   const dates = months.map((month) => month.date);
+  // Year rules follow the month each column reports, so an early export closing December stays in its year.
+  const periods = months.map((month) => month.period);
   const observationIndexes = new Map(props.model.dates.map((date, index) => [date, index]));
   const observationAt = (date: (typeof dates)[number]): number => observationIndexes.get(date) ?? -1;
   const labels = dates.map((date) => props.model.labels[observationAt(date)]);
@@ -127,7 +129,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                       </th>
                       <th scope="col">Measure</th>
                       {dates.map((date, position) => (
-                        <th key={date} scope="col" class={columnClass(dates, position, index)}>
+                        <th key={date} scope="col" class={columnClass(periods, position, index)}>
                           <StatementHeading label={labels[position]} date={date} />
                         </th>
                       ))}
@@ -142,7 +144,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                       {months.map((month, position) => {
                         const { cls, mark } = marksFor(valueMarks, position);
                         return (
-                          <td key={month.date} class={`${columnClass(dates, position, index)}${cls}`}>
+                          <td key={month.date} class={`${columnClass(periods, position, index)}${cls}`}>
                             <Amount cents={month.value} />
                             {mark}
                           </td>
@@ -170,7 +172,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                           {months.map((month, position) => {
                             const { cls, mark } = marksFor(amountMarks, position);
                             return (
-                              <td key={month.date} class={`${columnClass(dates, position, index)}${cls}`}>
+                              <td key={month.date} class={`${columnClass(periods, position, index)}${cls}`}>
                                 <Signed cents={month[amountKey]} />
                                 {mark}
                               </td>
@@ -182,7 +184,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                           {months.map((month, position) => {
                             const { cls, mark } = marksFor(percentMarks, position);
                             return (
-                              <td key={month.date} class={`${columnClass(dates, position, index)}${cls}`}>
+                              <td key={month.date} class={`${columnClass(periods, position, index)}${cls}`}>
                                 <Percent ratio={month[percentKey]} signed />
                                 {mark}
                               </td>
@@ -212,7 +214,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                       </th>
                       <th scope="col">Measure</th>
                       {dates.map((date, position) => (
-                        <th key={date} scope="col" class={columnClass(dates, position, index)}>
+                        <th key={date} scope="col" class={columnClass(periods, position, index)}>
                           <StatementHeading label={labels[position]} date={date} />
                         </th>
                       ))}
@@ -226,7 +228,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                         </th>
                         <th scope="row">Value</th>
                         {dates.map((date, position) => (
-                          <td key={date} class={columnClass(dates, position, index)}>
+                          <td key={date} class={columnClass(periods, position, index)}>
                             <Amount cents={fund.values[observationAt(date)] ?? null} />
                           </td>
                         ))}
@@ -234,7 +236,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                       <tr key={`${fund.isin}-net`} class="matrix-secondary">
                         <th scope="row">Net invested</th>
                         {dates.map((date, position) => (
-                          <td key={date} class={columnClass(dates, position, index)}>
+                          <td key={date} class={columnClass(periods, position, index)}>
                             <Amount cents={fund.netInvested[observationAt(date)] ?? null} />
                           </td>
                         ))}

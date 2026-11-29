@@ -1,4 +1,5 @@
-import { type IsoDate, monthSerial } from "../values/iso-date";
+import type { IsoDate } from "../values/iso-date";
+import { reportingMonths } from "../statements/statement-labels";
 import type { LedgerState, Snapshot } from "./ledger";
 import { type EuroCents, ZERO_CENTS, subtractCents } from "../values/money";
 import { type FundMetrics, type StatementMetrics, exact, ratio, statementAmounts, stepReturn } from "./metrics";
@@ -8,8 +9,10 @@ import { type FundMetrics, type StatementMetrics, exact, ratio, statementAmounts
  *
  * For a history with any number of statements per month:
  *
- * - A month's close is the last statement dated inside that calendar month. A month
- *   without a statement is a gap and nothing is interpolated.
+ * - A statement belongs to the month its name gives (`reportingMonths`): an export in
+ *   the last week closes its own month; one in roughly the first two weeks closes the
+ *   previous month when that month has no statement of its own. A month's close is the
+ *   last statement belonging to it. A month without one is a gap; nothing is interpolated.
  * - Month on month compares a close with the previous month's close.
  * - Year to date compares with the previous December's close. Without one it falls
  *   back to the legacy baseline, the year's first January statement before the close.
@@ -24,9 +27,11 @@ import { type FundMetrics, type StatementMetrics, exact, ratio, statementAmounts
  * - A fund has a period percentage only when it is active at every statement in the
  *   period and is neither closed nor reopened inside it.
  *
- * With one statement per month every figure equals legacy-parity-v1 except the
- * year-to-date baseline and the year-to-date and year-on-year percentages, the
- * differences the owner accepted in D1 and D3.
+ * With one statement per month, each in the month it is dated, every figure equals
+ * legacy-parity-v1 except the year-to-date baseline and the year-to-date and
+ * year-on-year percentages, the differences the owner accepted in D1 and D3. An
+ * early export that closes the previous month is compared as that month, where
+ * legacy compared it by its date.
  */
 export const PERIOD_CLOSE_POLICY = "period-close-v1";
 
@@ -98,10 +103,12 @@ function fundReturn(points: readonly Point[], isin: string, from: number, to: nu
 /** One row per calendar month with a statement, closed by its last statement. Pure and deterministic. */
 export function computePeriodCloseMetrics(state: LedgerState): StatementMetrics[] {
   const points: Point[] = state.snapshots.map((snapshot) => ({ snapshot, ...statementAmounts(snapshot) }));
+  const months = reportingMonths(state.snapshots.map((snapshot) => snapshot.date));
   const closeOf = new Map<number, number>();
   const firstOf = new Map<number, number>();
-  points.forEach((point, index) => {
-    const month = monthSerial(point.snapshot.date);
+  points.forEach((_, index) => {
+    const month = months[index];
+    if (month === undefined) return;
     closeOf.set(month, index);
     if (!firstOf.has(month)) firstOf.set(month, index);
   });

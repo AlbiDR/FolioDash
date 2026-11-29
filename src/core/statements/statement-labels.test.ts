@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { type IsoDate, parseIsoDate } from "../values/iso-date";
-import { statementLabels } from "./statement-labels";
+import {
+  type IsoDate,
+  fromSpreadsheetSerial,
+  monthSerial,
+  parseIsoDate,
+  toSpreadsheetSerial,
+} from "../values/iso-date";
+import { reportingMonths, statementLabels } from "./statement-labels";
 
 function date(text: string): IsoDate {
   const result = parseIsoDate(text);
@@ -86,16 +92,16 @@ describe("statementLabels", () => {
     });
   });
 
-  it("gives a clashing statement a date-only name that claims no period", () => {
+  it("makes an early export the close of a month that only had a mid-month statement", () => {
     expect(names("2026-01-15", "2026-02-01")).toEqual([
-      { short: "Jan 26", long: "15 January 2026", kind: "unchanged" },
-      { short: "1 Feb 26", long: "Statement of 1 February 2026", kind: "date-only" },
+      { short: "15 Jan 26", long: "Statement of 15 January 2026", kind: "date-only" },
+      { short: "Jan 26", long: "January 2026 close, exported 1 February 2026", kind: "closes-previous-month" },
     ]);
   });
 
   it("does not let one clash push later exports back to the old naming", () => {
     const result = names("2026-01-15", "2026-02-01", "2026-03-01", "2026-04-01");
-    expect(result.map((entry) => entry.short)).toEqual(["Jan 26", "1 Feb 26", "Feb 26", "Mar 26"]);
+    expect(result.map((entry) => entry.short)).toEqual(["15 Jan 26", "Jan 26", "Feb 26", "Mar 26"]);
     expect(result[2]).toMatchObject({
       long: "February 2026 close, exported 1 March 2026",
       kind: "closes-previous-month",
@@ -132,8 +138,8 @@ describe("statementLabels", () => {
     const dates = ["2026-02-01", "2026-01-15", "2026-03-01"].map(date);
     const labels = statementLabels(dates);
     expect(labels).toHaveLength(3);
-    expect(labels[0]?.long).toBe("Statement of 1 February 2026");
-    expect(labels[1]?.long).toBe("15 January 2026");
+    expect(labels[0]?.long).toBe("January 2026 close, exported 1 February 2026");
+    expect(labels[1]?.long).toBe("Statement of 15 January 2026");
     expect(labels[2]?.long).toBe("February 2026 close, exported 1 March 2026");
   });
 
@@ -147,6 +153,57 @@ describe("statementLabels", () => {
       expect(statementLabels(set.map(date))).toEqual(first);
       const periods = first.filter((label) => label.kind !== "date-only").map((label) => label.short);
       expect(new Set(periods).size).toBe(periods.length);
+    }
+  });
+  it("never puts two monthly exports in one month while leaving the next month empty", () => {
+    // 2 March follows a mid-February statement, so it closes February; 1 April then closes March.
+    const dates = ["2024-02-18", "2024-03-02", "2024-04-01", "2024-05-31"];
+    expect(names(...dates).map((entry) => entry.short)).toEqual(["18 Feb 24", "Feb 24", "Mar 24", "May 24"]);
+    expect(reportingMonths(dates.map(date)).map((month) => month - monthSerial(date("2024-02-01")))).toEqual([
+      0, 0, 1, 3,
+    ]);
+  });
+
+  it("keeps daily statements after a month-end close in their own month", () => {
+    const dates = ["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-15", "2026-10-31"];
+    expect(names(...dates).map((entry) => entry.short)).toEqual([
+      "29 Sep 26",
+      "Sep 26",
+      "1 Oct 26",
+      "2 Oct 26",
+      "15 Oct 26",
+      "Oct 26",
+    ]);
+  });
+
+  it("over many varying cadences, months never run backwards and each month name goes to its last statement", () => {
+    let seed = 7;
+    const next = (): number => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      return seed / 2_147_483_648;
+    };
+    const start = toSpreadsheetSerial(date("2023-01-01"));
+    for (let run = 0; run < 400; run++) {
+      const dates: IsoDate[] = [];
+      let day = start + Math.floor(next() * 20);
+      const count = 3 + Math.floor(next() * 20);
+      for (let item = 0; item < count; item++) {
+        const value = fromSpreadsheetSerial(day, false);
+        if (value === null) throw new Error("bad serial");
+        dates.push(value);
+        day += next() < 0.3 ? 1 + Math.floor(next() * 6) : 20 + Math.floor(next() * 22);
+      }
+      const months = reportingMonths(dates);
+      const labels = statementLabels(dates);
+      for (let index = 1; index < months.length; index++)
+        expect(months[index] ?? 0).toBeGreaterThanOrEqual(months[index - 1] ?? 0);
+      const periods = labels.filter((label) => label.kind !== "date-only").map((label) => label.short);
+      expect(new Set(periods).size).toBe(periods.length);
+      months.forEach((month, index) => {
+        const own = monthSerial(dates[index] ?? dates[0] ?? date("2023-01-01"));
+        expect(month === own || month === own - 1).toBe(true);
+        if (labels[index]?.kind !== "date-only") expect(months.lastIndexOf(month)).toBe(index);
+      });
     }
   });
 });

@@ -97,6 +97,8 @@ export interface Dashboard {
   readonly bars: readonly Bar[];
   readonly heroTrend: readonly (number | null)[];
   readonly metricTrends: Readonly<Record<MonthMetric, readonly (number | null)[]>>;
+  /** Times of the month rows inside the range, one per value of each metric trend. */
+  readonly metricTimes: readonly number[];
   readonly held: readonly OverviewFund[];
   readonly closed: readonly OverviewFund[];
   /** Each fund's value over the whole history in euros, for the small trend in its row. */
@@ -179,6 +181,7 @@ export function computeDashboard(
       };
     }),
     heroTrend: shown.map((_, index) => euros(totals[start + index]?.value ?? null)),
+    metricTimes: reportingMonths.map((month) => utcTime(month.date)),
     metricTrends: {
       gain: metricTrend("gain"),
       monthlyGain: metricTrend("monthlyGain"),

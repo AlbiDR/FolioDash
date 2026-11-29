@@ -31,20 +31,20 @@ const STATS: readonly {
   {
     label: "Month on month",
     metric: "monthlyGain",
-    caption: "Change since the previous month.",
-    unavailable: "Needs a statement from the month before.",
+    caption: "Change since last month's close.",
+    unavailable: "Needs a close from the month before.",
   },
   {
     label: "Year to date",
     metric: "yearToDateGain",
-    caption: "Change since January.",
-    unavailable: "Needs a January statement of this year.",
+    caption: "Change since last December's close.",
+    unavailable: "Needs last December's close or a January statement.",
   },
   {
     label: "Year on year",
     metric: "yearOverYearGain",
-    caption: "Change since the same month last year.",
-    unavailable: "Needs a statement from the same month last year.",
+    caption: "Change since the same month's close last year.",
+    unavailable: "Needs a close from the same month last year.",
   },
 ];
 
@@ -222,7 +222,7 @@ export function OverviewView(props: {
               caption={stat.caption}
               unavailable={stat.unavailable}
               changeKey={props.range}
-              trend={{ times: d.shownTimes, values: d.metricTrends[stat.metric] }}
+              trend={{ times: d.metricTimes, values: d.metricTrends[stat.metric] }}
             />
           );
         })}

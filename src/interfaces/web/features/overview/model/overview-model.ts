@@ -41,7 +41,10 @@ export interface OverviewFund {
 
 /** The portfolio's figures at one statement, as the monthly summary shows them. */
 export interface OverviewMonth {
+  /** The statement that closes this month. */
   readonly date: IsoDate;
+  /** The first day of the month this row reports, which an early export dates in the next month. */
+  readonly period: IsoDate;
   readonly value: EuroCents;
   readonly gain: EuroCents;
   readonly gainPercent: number | null;

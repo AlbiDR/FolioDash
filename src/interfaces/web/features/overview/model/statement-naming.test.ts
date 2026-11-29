@@ -7,6 +7,7 @@ import { ZERO_CENTS, toEuroCents, type EuroCents } from "../../../../../core/val
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import { monthLabel, observationDetail, observationLabel, utcTime } from "./chart-data";
 import { computeDashboard } from "./dashboard-data";
+import { columnClass } from "./month-columns";
 
 // Synthetic figures only. Every expected name below follows from the stated dates.
 
@@ -59,14 +60,14 @@ function ledgerOn(...dates: string[]): LedgerState {
 }
 
 describe("statement names in the overview model", () => {
-  it("L4: names 15 Sep and 1 Nov as September and the October close, but month on month stays unavailable", () => {
+  it("L4: names 15 Sep and 1 Nov as September and the October close, and compares them as those months", () => {
     const model = overviewFromLedger(ledgerOn("2026-09-15", "2026-11-01"), "recorded");
     expect(model.labels.map((label) => label.short)).toEqual(["Sep 26", "Oct 26"]);
     const [, last] = model.months;
-    // The months are not adjacent, so nothing claims "October's gain".
-    expect(last?.monthlyGain).toBeNull();
+    // Revised D1 (2026-11-29): the 1 November export reports as October, so it is compared with September's close.
+    expect(last?.monthlyGain).toBe(euros(50));
     expect(last?.previousDate).toBe(date("2026-09-15"));
-    expect(model.kpis.find((kpi) => kpi.label === "Month on month")?.comparedWith).toBeNull();
+    expect(model.kpis.find((kpi) => kpi.label === "Month on month")?.comparedWith).toBe(date("2026-09-15"));
   });
 
   it("L5: a 1 January statement is the December close, yet year to date follows its actual date", () => {
@@ -79,12 +80,18 @@ describe("statement names in the overview model", () => {
     expect(model.kpis.find((kpi) => kpi.label === "Year to date")?.comparedWith).toBeNull();
   });
 
-  it("L6: year on year names the statement actually used when export days differ across years", () => {
+  it("L6: year on year needs a close of the same named month, even when the export days look a year apart", () => {
     const model = overviewFromLedger(ledgerOn("2025-11-01", "2026-11-14"), "recorded");
     expect(model.labels.map((label) => label.short)).toEqual(["Oct 25", "Nov 26"]);
     const last = model.months[1];
-    expect(last?.yearOverYearFrom).toBe(date("2025-11-01"));
-    expect(model.kpis.find((kpi) => kpi.label === "Year on year")?.comparedWith).toBe(date("2025-11-01"));
+    // The 1 November 2025 export is October's close, so November 2026 has no November 2025 close to compare with.
+    expect(last?.yearOverYearFrom).toBeNull();
+    expect(last?.yearOverYearGain).toBeNull();
+    expect(model.kpis.find((kpi) => kpi.label === "Year on year")?.comparedWith).toBeNull();
+    // Labelled a year apart, the comparison returns.
+    const aligned = overviewFromLedger(ledgerOn("2025-11-01", "2026-11-02"), "recorded");
+    expect(aligned.labels.map((label) => label.short)).toEqual(["Oct 25", "Oct 26"]);
+    expect(aligned.months[1]?.yearOverYearFrom).toBe(date("2025-11-01"));
   });
 
   it("changes no figure: the same values on the 1st or the 15th give identical amounts", () => {
@@ -130,5 +137,26 @@ describe("chart naming", () => {
     const bars = computeDashboard(model, "All").bars;
     expect(bars.map((bar) => bar.label)).toEqual(["Sep 26", "Oct 26"]);
     expect(bars.map((bar) => bar.detail)).toEqual([null, "exported 1 November 2026"]);
+  });
+});
+
+describe("month rows reported by the month each statement closes", () => {
+  it("draws the Changes trends at their month closes when a month holds two statements", () => {
+    // 28 December closes December; 3 January is early in January; 2 February closes January.
+    const model = overviewFromLedger(ledgerOn("2025-12-28", "2026-01-03", "2026-02-02"), "recorded");
+    expect(model.dates).toHaveLength(3);
+    expect(model.months.map((month) => month.date)).toEqual(["2025-12-28", "2026-02-02"]);
+    const dashboard = computeDashboard(model, "All");
+    expect(dashboard.metricTimes).toEqual([utcTime(date("2025-12-28")), utcTime(date("2026-02-02"))]);
+    expect(dashboard.metricTrends.monthlyGain).toHaveLength(dashboard.metricTimes.length);
+    // January's change sits on 2 February, and the newest point is not blank.
+    expect(dashboard.metricTrends.monthlyGain.at(-1)).toBe(100);
+  });
+
+  it("puts the year rule after an early export that closes December, not before it", () => {
+    const model = overviewFromLedger(ledgerOn("2025-11-20", "2026-01-04", "2026-02-20"), "recorded");
+    expect(model.months.map((month) => month.period)).toEqual(["2025-11-01", "2025-12-01", "2026-02-01"]);
+    const periods = model.months.map((month) => month.period);
+    expect([0, 1, 2].map((position) => columnClass(periods, position, -1))).toEqual(["", "", "matrix-year-start"]);
   });
 });

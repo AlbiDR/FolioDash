@@ -120,6 +120,32 @@ describe("period-close-v1 on one statement per month", () => {
   });
 });
 
+describe("period-close-v1 for a monthly early exporter", () => {
+  it("reports each early export as the month it closes, so year to date starts at the export that closes December", () => {
+    let state = EMPTY_LEDGER;
+    const entries: Entry[] = [
+      ["2026-01-02", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
+      ["2026-02-03", [[A, 102]], [command(A, "Keep")]],
+      ["2026-03-02", [[A, 105]], [command(A, "Keep")]],
+    ];
+    for (const [on, funds, commands] of entries) {
+      const date = parseIsoDate(on);
+      if (date === null) throw new Error("bad date");
+      const next = applyImport(state, statement(funds), date, [...commands], on);
+      if (!next.ok) throw new Error(JSON.stringify(next.issues));
+      state = next.state;
+    }
+    const rows = computePeriodCloseMetrics(state);
+    // December, January and February closes, exported in the first days of the following month.
+    expect(rows.map((row) => row.date)).toEqual(["2026-01-02", "2026-02-03", "2026-03-02"]);
+    expect(rows[2]).toMatchObject({ consecutive: true, monthlyGain: euros(3), yearToDateFrom: "2026-01-02" });
+    expect(rows[2]?.yearToDateGain).toBe(euros(5));
+    // Legacy reached the same figures here only because its first-January baseline happened to be that export.
+    const legacy = computeMetrics(state)[2];
+    expect(legacy).toMatchObject({ monthlyGain: euros(3), yearToDateFrom: "2026-01-02", yearToDateGain: euros(5) });
+  });
+});
+
 describe("period-close-v1 with several statements in a month", () => {
   it("closes each month on its last statement and compares closes", () => {
     const state = dense([
@@ -172,7 +198,7 @@ describe("period-close-v1 with several statements in a month", () => {
   it("leaves a month without a statement as a gap and compares the next month with nothing", () => {
     const state = dense([
       ["2026-01-31", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
-      ["2026-03-05", [[A, 103]], [command(A, "Keep")]],
+      ["2026-03-16", [[A, 103]], [command(A, "Keep")]],
       ["2026-03-31", [[A, 106]], [command(A, "Keep")]],
     ]);
     const march = computePeriodCloseMetrics(state)[1];
@@ -185,6 +211,25 @@ describe("period-close-v1 with several statements in a month", () => {
       monthlyGainPercent: null,
     });
     expect(march?.funds[A]?.monthlyGainPercent).toBeNull();
+  });
+
+  it("counts an early export as the close of the previous month when that month has none, like its name", () => {
+    const state = dense([
+      ["2025-12-31", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
+      // Exported on 3 February: named "Jan 26 close" and reported as January.
+      ["2026-02-03", [[A, 104]], [command(A, "Keep")]],
+      ["2026-02-27", [[A, 109]], [command(A, "Keep")]],
+      // A daily statement after the February close is named by its date and belongs to March.
+      ["2026-03-02", [[A, 110]], [command(A, "Keep")]],
+      ["2026-03-31", [[A, 112]], [command(A, "Keep")]],
+    ]);
+    const rows = computePeriodCloseMetrics(state);
+    expect(rows.map((row) => row.date)).toEqual(["2025-12-31", "2026-02-03", "2026-02-27", "2026-03-31"]);
+    expect(rows[1]).toMatchObject({ previousDate: "2025-12-31", consecutive: true, monthlyGain: euros(4) });
+    expect(rows[2]).toMatchObject({ previousDate: "2026-02-03", consecutive: true, monthlyGain: euros(5) });
+    expect(rows[3]).toMatchObject({ previousDate: "2026-02-27", consecutive: true, monthlyGain: euros(3) });
+    // Year to date runs from the December close, so January is the 3 February export, not part of December.
+    expect(rows[3]).toMatchObject({ yearToDateFrom: "2025-12-31", yearToDateGain: euros(12) });
   });
 
   it("compares year on year with the close of the same month a year earlier", () => {
@@ -235,10 +280,10 @@ describe("period-close-v1 with several statements in a month", () => {
       ["2026-01-31", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
       ["2026-02-10", [[A, 120]], [command(A, "Keep", { moneyIn: euros(20) })]],
       ["2026-02-28", [[A, 132]], [command(A, "Keep")]],
-      ["2026-04-02", [[A, 150]], [command(A, "Keep")]],
+      ["2026-04-16", [[A, 150]], [command(A, "Keep")]],
     ]);
     const months = computePeriodCloseMetrics(state);
-    expect(months.map((entry) => entry.date)).toEqual(["2026-01-31", "2026-02-28", "2026-04-02"]);
+    expect(months.map((entry) => entry.date)).toEqual(["2026-01-31", "2026-02-28", "2026-04-16"]);
     expect(months[1]).toMatchObject({ previousDate: "2026-01-31", monthlyGain: euros(12) });
     // 0/(100 + 20) then 12/120 compounds to 10 percent.
     expect(months[1]?.monthlyGainPercent).toBeCloseTo(0.1, 12);

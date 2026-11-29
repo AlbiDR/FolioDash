@@ -62,10 +62,14 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
   },
   { term: "Net invested", meaning: "Money you paid in, minus money you took out." },
   { term: "Gain", meaning: "Fund value minus net invested. It includes profit already made on funds you sold." },
-  { term: "Month on month", meaning: "How much the gain changed since last month's statement." },
-  { term: "Year to date", meaning: "How much the gain changed since this year's January statement." },
-  { term: "Year on year", meaning: "Change since the same month last year." },
-  { term: "Percentages", meaning: "A gain divided by net invested. They are not yearly rates." },
+  { term: "Month on month", meaning: "How much the gain changed since last month's close, its last statement." },
+  { term: "Year to date", meaning: "How much the gain changed since last December's close." },
+  { term: "Year on year", meaning: "How much the gain changed since the same month's close last year." },
+  {
+    term: "Percentages",
+    meaning:
+      "Gain is divided by net invested. Period percentages are returns adjusted for money you added or took out, estimated from your statements. None is a yearly rate.",
+  },
 ];
 
 /** Keep allocation inspection local, so pointer movement does not rerender the other charts. */
@@ -82,7 +86,7 @@ export function ReturnsCard(props: { readonly grid: ReturnsGrid; readonly estima
         Monthly returns
       </h3>
       <p class="card-subtitle">
-        Change since the previous statement, by calendar year and month. A darker cell is a larger move.
+        Change since the previous month’s close, by calendar year and month. A darker cell is a larger move.
       </p>
       <div class="table-scroll flat" role="region" aria-labelledby="returns-heading" tabIndex={0}>
         <table class="returns-table">
@@ -132,8 +136,8 @@ export function ReturnsCard(props: { readonly grid: ReturnsGrid; readonly estima
 const MOVERS_SHOWN = 3;
 
 /**
- * The funds that changed most since the previous statement, by the size of their change. It only orders figures the
- * model already holds; a fund with no previous statement has no month-on-month change and is left out.
+ * The funds that changed most since last month's close, by the size of their change. It only orders figures the
+ * model already holds; a fund with no previous close has no month-on-month change and is left out.
  */
 export function MoversCard(props: { readonly funds: readonly OverviewFund[] }): JSX.Element | null {
   const movers = props.funds
@@ -146,7 +150,7 @@ export function MoversCard(props: { readonly funds: readonly OverviewFund[] }): 
       <h3 id="movers-heading" class="card-title">
         What moved
       </h3>
-      <p class="card-subtitle">Largest changes since the previous statement.</p>
+      <p class="card-subtitle">Largest changes since last month's close.</p>
       <ul class="movers">
         {movers.map((fund) => (
           <li key={fund.isin}>
@@ -271,8 +275,8 @@ export function Glossary(props: { readonly kpis: readonly OverviewKpi[] }): JSX.
           ))}
         </dl>
         <p class="hint">
-          These follow the definitions of the earlier spreadsheet so the results can be compared with it. A dash means
-          the figure cannot be calculated from the statements recorded.
+          Each comparison is between month closes: a month’s close is its last statement, and an early export counts as
+          the month it closes. A dash means the figure cannot be calculated from the statements recorded.
         </p>
       </details>
     </div>
