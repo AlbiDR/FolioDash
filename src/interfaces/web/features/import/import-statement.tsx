@@ -50,22 +50,15 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
   const adjustments = groupAdjustments(statement.adjustments);
   return (
     <>
-      <dl class="facts stacked">
-        <div>
-          <dt>Funds found</dt>
-          <dd>{statement.funds.length}</dd>
-        </div>
-        <div>
-          <dt>Funds subtotal</dt>
-          <dd>
-            <Amount cents={statement.fundsSubtotal} />
-          </dd>
-        </div>
-        <div>
-          <dt>Grand total</dt>
-          <dd>{statement.total === null ? "Not in the file" : <Amount cents={statement.total} />}</dd>
-        </div>
-      </dl>
+      <div class="statement-figure">
+        <p class="statement-figure-label">Fund value</p>
+        <p class="statement-figure-value">
+          <Amount cents={statement.fundsSubtotal} />
+        </p>
+        <p class="statement-figure-meta">
+          {statement.funds.length} {statement.funds.length === 1 ? "fund" : "funds"} found
+        </p>
+      </div>
 
       {adjustments.length > 0 && (
         <section aria-labelledby="adjustments-heading" class="review-adjustments">
@@ -121,7 +114,10 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
         <details>
           <summary>
             Categories in the file
-            <span class="disclosure-description">Why the grand total can differ from the funds subtotal.</span>
+            <span class="disclosure-description">
+              Grand total {statement.total === null ? "not in the file" : <Amount cents={statement.total} />}; why it
+              can differ from the fund value.
+            </span>
           </summary>
           <table class="funds" aria-label="Categories in the file">
             <thead>

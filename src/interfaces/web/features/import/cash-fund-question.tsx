@@ -62,6 +62,7 @@ export function FundQuestion(props: {
   return (
     <fieldset
       class="fund-question"
+      data-compact={row.detected === "Held" && !showMoney ? "true" : undefined}
       disabled={locked}
       data-invalid={attempted && error !== undefined}
       aria-describedby={attempted && error !== undefined ? id("error") : undefined}
@@ -69,21 +70,22 @@ export function FundQuestion(props: {
       <legend>
         {row.name} <span class="isin">{row.isin}</span> <span class="tag">{DETECTION_TEXT[row.detected]}</span>
       </legend>
-      <p class="hint">
-        {row.detected === "Missing" || row.detected === "Closed" ? (
-          "No value on this statement."
-        ) : (
-          <>
-            Market value <Amount cents={row.value} />.
-          </>
-        )}
-        {row.detected !== "Opening" && (
-          <>
-            {" "}
-            Net invested before: <Amount cents={row.priorNetInvested} />.
-          </>
-        )}
-      </p>
+      {(row.detected !== "Held" || showMoney) && (
+        <p class="hint">
+          {row.detected === "Missing" || row.detected === "Closed" ? (
+            "No value on this statement."
+          ) : (
+            <>
+              Market value <Amount cents={row.value} />
+            </>
+          )}
+          {row.detected !== "Opening" && (
+            <>
+              {" · "}Net invested before <Amount cents={row.priorNetInvested} />
+            </>
+          )}
+        </p>
+      )}
 
       {row.detected === "Opening" && (
         <AmountField

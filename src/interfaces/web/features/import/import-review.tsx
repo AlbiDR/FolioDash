@@ -9,9 +9,9 @@ import { CashQuestions } from "./cash-questions";
 import { Issues, Statement } from "./import-statement";
 
 const SOURCE_TEXT: Readonly<Record<DateSource, string>> = {
-  "file-created": "Proposed from the time the bank created the file, in your local time.",
-  "file-name": "Proposed from a date in the file name.",
-  "file-modified": "Proposed from when the file was last saved on this device.",
+  "file-created": "from when the bank created the file",
+  "file-name": "from the file name",
+  "file-modified": "from when the file was last saved",
 };
 
 export function Review(props: {
@@ -35,9 +35,9 @@ export function Review(props: {
 
   return (
     <div class="review">
-      <h3>Review</h3>
+      <h3>Check the statement</h3>
 
-      <div class="field">
+      <div class="field statement-date">
         <label for="statement-date">Statement date</label>
         <input
           id="statement-date"
@@ -50,8 +50,9 @@ export function Review(props: {
           aria-describedby="statement-date-hint"
         />
         <p class="hint" id="statement-date-hint">
-          {chosen === null ? "Choose the day this statement was exported." : `${formatDateLong(chosen)}. `}
-          {review.dateCandidate === null ? "" : SOURCE_TEXT[review.dateCandidate.source]} Check it before you go on.
+          {chosen === null ? "Choose the day this statement was exported." : formatDateLong(chosen)}
+          {review.dateCandidate === null ? "" : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}. Check it before you go
+          on.
         </p>
       </div>
 

@@ -225,18 +225,19 @@ One row is a source template; a fund-link template can render many controls. All
 | 30ca1008e868-1 | [backfill-values-form.tsx:143](../../src/interfaces/web/features/import/backfill-values-form.tsx#L143) | button / action | Add another fund | SOURCE CLASSIFIED; STATES OPEN |
 | df7e245a34d2-1 | [backfill-values-form.tsx:155](../../src/interfaces/web/features/import/backfill-values-form.tsx#L155) | button / action | Review this month | SOURCE CLASSIFIED; STATES OPEN |
 | c25662a6b233-1 | [cash-fund-question.tsx:21](../../src/interfaces/web/features/import/cash-fund-question.tsx#L21) | input / field | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
-| 7c4bf24beed4-1 | [cash-fund-question.tsx:112](../../src/interfaces/web/features/import/cash-fund-question.tsx#L112) | input / field | {id("name")} | SOURCE CLASSIFIED; STATES OPEN |
-| 83844bb6d553-1 | [cash-fund-question.tsx:127](../../src/interfaces/web/features/import/cash-fund-question.tsx#L127) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 3abdfb908cd0-1 | [cash-fund-question.tsx:138](../../src/interfaces/web/features/import/cash-fund-question.tsx#L138) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 51e5b03ee312-1 | [cash-fund-question.tsx:165](../../src/interfaces/web/features/import/cash-fund-question.tsx#L165) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 8370b78995e5-1 | [cash-fund-question.tsx:176](../../src/interfaces/web/features/import/cash-fund-question.tsx#L176) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 4435c59e8af5-1 | [cash-fund-question.tsx:201](../../src/interfaces/web/features/import/cash-fund-question.tsx#L201) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 9e0047017e6d-1 | [cash-fund-question.tsx:233](../../src/interfaces/web/features/import/cash-fund-question.tsx#L233) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
+| 7c4bf24beed4-1 | [cash-fund-question.tsx:114](../../src/interfaces/web/features/import/cash-fund-question.tsx#L114) | input / field | {id("name")} | SOURCE CLASSIFIED; STATES OPEN |
+| 83844bb6d553-1 | [cash-fund-question.tsx:129](../../src/interfaces/web/features/import/cash-fund-question.tsx#L129) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 3abdfb908cd0-1 | [cash-fund-question.tsx:140](../../src/interfaces/web/features/import/cash-fund-question.tsx#L140) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 51e5b03ee312-1 | [cash-fund-question.tsx:167](../../src/interfaces/web/features/import/cash-fund-question.tsx#L167) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 8370b78995e5-1 | [cash-fund-question.tsx:178](../../src/interfaces/web/features/import/cash-fund-question.tsx#L178) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4435c59e8af5-1 | [cash-fund-question.tsx:203](../../src/interfaces/web/features/import/cash-fund-question.tsx#L203) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 9e0047017e6d-1 | [cash-fund-question.tsx:235](../../src/interfaces/web/features/import/cash-fund-question.tsx#L235) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
 | 995585f95486-1 | [cash-outcome.tsx:130](../../src/interfaces/web/features/import/cash-outcome.tsx#L130) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
 | 995585f95486-2 | [cash-outcome.tsx:143](../../src/interfaces/web/features/import/cash-outcome.tsx#L143) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
-| 08e3d6be1e14-1 | [cash-questions.tsx:260](../../src/interfaces/web/features/import/cash-questions.tsx#L260) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| f1e88e00c898-1 | [cash-questions.tsx:271](../../src/interfaces/web/features/import/cash-questions.tsx#L271) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 3067174c4249-1 | [cash-questions.tsx:335](../../src/interfaces/web/features/import/cash-questions.tsx#L335) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| 08e3d6be1e14-1 | [cash-questions.tsx:217](../../src/interfaces/web/features/import/cash-questions.tsx#L217) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| f1e88e00c898-1 | [cash-questions.tsx:228](../../src/interfaces/web/features/import/cash-questions.tsx#L228) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| ee7308314b46-1 | [cash-questions.tsx:240](../../src/interfaces/web/features/import/cash-questions.tsx#L240) | summary / action | What counts as money in or out | SOURCE CLASSIFIED; STATES OPEN |
+| 3067174c4249-1 | [cash-questions.tsx:338](../../src/interfaces/web/features/import/cash-questions.tsx#L338) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 62e2711ae186-1 | [excel-confirm-stage.tsx:46](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L46) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | bbd62f65a995-1 | [excel-confirm-stage.tsx:104](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L104) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 9b4daedb1cbe-1 | [excel-confirm-stage.tsx:115](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L115) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
@@ -249,12 +250,13 @@ One row is a source template; a fund-link template can render many controls. All
 | b8997719f6cd-1 | [excel-history-view.tsx:286](../../src/interfaces/web/features/import/excel-history-view.tsx#L286) | button / action | Previous statement (keep answers) | SOURCE CLASSIFIED; STATES OPEN |
 | ed8bd80a7872-1 | [excel-history-view.tsx:291](../../src/interfaces/web/features/import/excel-history-view.tsx#L291) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5406f045370f-1 | [import-review.tsx:42](../../src/interfaces/web/features/import/import-review.tsx#L42) | input / field | statement-date | SOURCE CLASSIFIED; STATES OPEN |
-| 1d453b2b68bc-1 | [import-review.tsx:71](../../src/interfaces/web/features/import/import-review.tsx#L71) | select / field | sheet-choice | SOURCE CLASSIFIED; STATES OPEN |
-| fe7909821ac9-1 | [import-statement.tsx:122](../../src/interfaces/web/features/import/import-statement.tsx#L122) | summary / action | Categories in the file | SOURCE CLASSIFIED; STATES OPEN |
+| 1d453b2b68bc-1 | [import-review.tsx:72](../../src/interfaces/web/features/import/import-review.tsx#L72) | select / field | sheet-choice | SOURCE CLASSIFIED; STATES OPEN |
+| 93ed3ef290ec-1 | [import-statement.tsx:115](../../src/interfaces/web/features/import/import-statement.tsx#L115) | summary / action | Categories in the file | SOURCE CLASSIFIED; STATES OPEN |
 | c7d02f2d8ea0-1 | [import-view.tsx:162](../../src/interfaces/web/features/import/import-view.tsx#L162) | button / action | Import Excel | SOURCE CLASSIFIED; STATES OPEN |
 | 433af233c51f-1 | [import-view.tsx:173](../../src/interfaces/web/features/import/import-view.tsx#L173) | button / action | Enter manually | SOURCE CLASSIFIED; STATES OPEN |
 | 9afbc4887c4a-1 | [import-view.tsx:186](../../src/interfaces/web/features/import/import-view.tsx#L186) | button / action | Add earlier history | SOURCE CLASSIFIED; STATES OPEN |
 | a4ef13a46b03-1 | [import-view.tsx:227](../../src/interfaces/web/features/import/import-view.tsx#L227) | input / field | statement-file | SOURCE CLASSIFIED; STATES OPEN |
+| 30d26cdd4078-1 | [import-view.tsx:246](../../src/interfaces/web/features/import/import-view.tsx#L246) | summary / action | How your files are used | SOURCE CLASSIFIED; STATES OPEN |
 | e431be296b26-1 | [manual-entry.tsx:116](../../src/interfaces/web/features/import/manual-entry.tsx#L116) | input / field | manual-date | SOURCE CLASSIFIED; STATES OPEN |
 | 1e0dc92f72a2-1 | [manual-entry.tsx:143](../../src/interfaces/web/features/import/manual-entry.tsx#L143) | input / field | {'${row.id}-name'} | SOURCE CLASSIFIED; STATES OPEN |
 | a2d7f0f324c4-1 | [manual-entry.tsx:154](../../src/interfaces/web/features/import/manual-entry.tsx#L154) | input / field | {'${row.id}-isin'} | SOURCE CLASSIFIED; STATES OPEN |

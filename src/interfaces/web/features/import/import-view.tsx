@@ -143,8 +143,8 @@ export function ImportView(props: {
         {recorded !== null && (
           <p ref={recordedMessage} class="notice notice-success" role="status" tabIndex={-1}>
             Statement for {formatDateLong(recorded)}{" "}
-            {props.save === undefined ? "recorded in this browser tab" : "saved to your spreadsheet and checked"}. You
-            can choose another statement below.
+            {props.save === undefined ? "recorded in this browser tab" : "saved to your spreadsheet and checked"}.
+            Choose another statement below to add more.
           </p>
         )}
       </Presence>
@@ -239,13 +239,21 @@ export function ImportView(props: {
             }}
           />
           <p class="hint" id="file-entry-help">
-            Choose one or more Excel files exported by your bank, or one workbook with a statement on each sheet.
+            One or more Excel files from your bank, or one workbook with a statement on each sheet.
           </p>
-          <p class="footnote" id="file-entry-privacy">
-            Supported Fideuram holdings sheets are checked in this browser. The original Excel files are not uploaded;
-            confirming an import saves the reviewed sheet contents and your decisions to your private Google
-            spreadsheet.
-          </p>
+          <div class="more">
+            <details>
+              <summary>
+                How your files are used
+                <span class="disclosure-description">Checked in this browser; the files are not uploaded.</span>
+              </summary>
+              <p class="footnote" id="file-entry-privacy">
+                Supported Fideuram holdings sheets are checked in this browser. The original Excel files are not
+                uploaded; confirming an import saves the reviewed sheet contents and your decisions to your private
+                Google spreadsheet.
+              </p>
+            </details>
+          </div>
         </div>
 
         <div aria-live="polite" data-busy={phase.name === "reading"} class="status">
@@ -257,7 +265,7 @@ export function ImportView(props: {
             )}
           </Presence>
           <Presence show={reviewReady}>
-            {reviewReady && <p class="notice notice-success">Review ready. Check the details below, then confirm.</p>}
+            {reviewReady && <p class="notice notice-success">Review ready. Check the details, then confirm.</p>}
           </Presence>
           <Presence show={reviewProblems}>
             {reviewProblems && (

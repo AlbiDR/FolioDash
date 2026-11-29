@@ -194,68 +194,25 @@ export function CashQuestions(props: {
 
   return (
     <section ref={questions} class="questions" aria-labelledby={`${prefix}-questions-heading`}>
-      <aside class="questions-rail" aria-labelledby={`${prefix}-rail-heading`}>
-        <h4 id={`${prefix}-rail-heading`}>Your statement so far</h4>
-        <p class="rail-date">{formatDateLong(props.date)}</p>
-        {rows.length > 0 && (
-          <progress class="rail-progress" value={answered} max={rows.length} aria-label="Funds answered">
-            {answered} of {rows.length}
-          </progress>
-        )}
-        <p class="rail-status" role="status" aria-atomic="true">
-          {result?.ok === true
-            ? "Every fund is answered. Ready to continue."
-            : rows.length === 0
-              ? "No funds to answer."
-              : `${String(answered)} of ${String(rows.length)} ${rows.length === 1 ? "fund" : "funds"} answered.`}
-        </p>
-        <dl class="facts stacked">
-          <div>
-            <dt>Funds in this statement</dt>
-            <dd>{props.statement.funds.length}</dd>
-          </div>
-          <div>
-            <dt>Funds subtotal</dt>
-            <dd>
-              <Amount cents={props.statement.fundsSubtotal} />
-            </dd>
-          </div>
-          <div>
-            <dt>Net invested before</dt>
-            <dd>{before === undefined ? "-" : <Amount cents={before.invested} />}</dd>
-          </div>
-          <div>
-            <dt>Net invested after</dt>
-            <dd>
-              {after === undefined ? (
-                <span class="rail-waiting">After every fund is answered</span>
-              ) : (
-                <Amount cents={after.invested} />
-              )}
-            </dd>
-          </div>
-        </dl>
-      </aside>
       <div class="questions-body">
         <h4 id={`${prefix}-questions-heading`} tabIndex={-1}>
-          {latest === undefined ? "Set your starting balances" : "Review money in and out"}
+          {latest === undefined ? "Starting balances" : "Money in and out"}
         </h4>
         {latest === undefined ? (
           <p id={`${prefix}-opening-help`}>
-            Start from your records as of {formatDateLong(props.date)}: total money paid into each fund, minus all money
-            already received from it. Enter that net invested amount below. It is separate from the fund’s current
-            market value.
+            Enter each fund’s net invested amount as of {formatDateLong(props.date)}: money paid in, minus money
+            received. It is separate from market value.
           </p>
         ) : (
           <p>
-            Include only money movements after {formatDateLong(latest.date)} and up to {formatDateLong(props.date)}.
-            Changes in fund prices are already reflected in the values you entered.
+            Since {formatDateLong(latest.date)}. Price changes are already in the values, so count only money you paid
+            in or took out.
           </p>
         )}
 
         {needsMoneyQuestion && (
           <fieldset class="choice" disabled={locked} aria-invalid={attempted && moneyMoved === "" ? "true" : undefined}>
-            <legend>For funds already in your portfolio, did money go in or out?</legend>
+            <legend>Did money go in or out?</legend>
             <label>
               <input
                 type="radio"
@@ -278,18 +235,24 @@ export function CashQuestions(props: {
               />{" "}
               No money moved
             </label>
-            <p class="hint">
-              Include extra investments, partial sales, cash distributions and switches. New funds and full sales are
-              reviewed separately below. For a switch, record money received from the old fund and money added to the
-              new one.
-            </p>
-            {moneyMoved === "yes" && (
-              <p id={`${prefix}-movement-help`} class="hint">
-                <strong>Money added</strong> is contributions and money switched into a fund.{" "}
-                <strong>Money received</strong> is the whole amount paid out by sales, withdrawals, cash distributions
-                and switches out, not just the profit. Enter 0 where there was none.
-              </p>
-            )}
+            <div class="more">
+              <details>
+                <summary>
+                  What counts as money in or out
+                  <span class="disclosure-description">Extra investments, partial sales, distributions, switches.</span>
+                </summary>
+                <p class="hint">
+                  Include extra investments, partial sales, cash distributions and switches. New funds and full sales
+                  are reviewed separately below. For a switch, record money received from the old fund and money added
+                  to the new one.
+                </p>
+                <p id={`${prefix}-movement-help`} class="hint">
+                  <strong>Money added</strong> is contributions and money switched into a fund.{" "}
+                  <strong>Money received</strong> is the whole amount paid out by sales, withdrawals, cash distributions
+                  and switches out, not just the profit. Enter 0 where there was none.
+                </p>
+              </details>
+            </div>
           </fieldset>
         )}
 
@@ -325,22 +288,6 @@ export function CashQuestions(props: {
 
         {result?.ok === true && <CashSummary result={result} rows={rows} prefix={prefix} date={props.date} />}
 
-        <p class="hint">
-          {props.onReview !== undefined
-            ? "This step only prepares your history. Nothing is saved until you review the complete history and confirm."
-            : props.save === undefined
-              ? "Not connected to Google: this statement will be kept in this browser tab only and is lost when the page reloads."
-              : "Confirming saves this statement to your connected Google spreadsheet."}
-        </p>
-        <button type="button" class="primary" onClick={record} disabled={locked || stale}>
-          {saving.name === "saving"
-            ? saving.checking === true
-              ? "Checking the save…"
-              : "Saving statement…"
-            : props.onReview === undefined
-              ? "Confirm and record this statement"
-              : "Keep these answers and continue"}
-        </button>
         <Presence show={hasErrors && attempted}>
           {hasErrors && attempted && (
             <p class="field-error" role="alert">
@@ -357,6 +304,54 @@ export function CashQuestions(props: {
         </div>
         <SaveOutcome saving={saving} save={props.save} checkSave={checkSave} />
       </div>
+      <aside class="questions-rail" aria-labelledby={`${prefix}-rail-heading`}>
+        <h4 id={`${prefix}-rail-heading`}>{props.onReview === undefined ? "Ready to save?" : "Ready to continue?"}</h4>
+        <p class="rail-date">{formatDateLong(props.date)}</p>
+        {rows.length > 0 && (
+          <progress class="rail-progress" value={answered} max={rows.length} aria-label="Funds answered">
+            {answered} of {rows.length}
+          </progress>
+        )}
+        <p class="rail-status" role="status" aria-atomic="true">
+          {result?.ok === true
+            ? "Every fund is answered. Ready to continue."
+            : rows.length === 0
+              ? "No funds to answer."
+              : `${String(answered)} of ${String(rows.length)} ${rows.length === 1 ? "fund" : "funds"} answered.`}
+        </p>
+        <dl class="facts stacked">
+          <div>
+            <dt>Net invested before</dt>
+            <dd>{before === undefined ? "-" : <Amount cents={before.invested} />}</dd>
+          </div>
+          <div>
+            <dt>Net invested after</dt>
+            <dd>
+              {after === undefined ? (
+                <span class="rail-waiting">After every fund is answered</span>
+              ) : (
+                <Amount cents={after.invested} />
+              )}
+            </dd>
+          </div>
+        </dl>
+        <button type="button" class="primary" onClick={record} disabled={locked || stale}>
+          {saving.name === "saving"
+            ? saving.checking === true
+              ? "Checking the save…"
+              : "Saving statement…"
+            : props.onReview === undefined
+              ? "Confirm and record this statement"
+              : "Keep these answers and continue"}
+        </button>
+        <p class="hint rail-hint">
+          {props.onReview !== undefined
+            ? "Nothing is saved until you review the complete history and confirm."
+            : props.save === undefined
+              ? "Not connected to Google: kept in this tab only, lost on reload."
+              : "Saves to your connected Google spreadsheet."}
+        </p>
+      </aside>
     </section>
   );
 }
