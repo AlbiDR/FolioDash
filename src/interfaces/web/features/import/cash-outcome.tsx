@@ -95,12 +95,11 @@ export function SaveOutcome(props: {
       <Presence show={saving.name === "refused"}>
         {saving.name === "refused" && (
           <div class="review-problem" role="alert">
-            <h4>Not saved</h4>
+            <h4>{saving.outcome.status === "stale" ? "Review is out of date" : "Not saved"}</h4>
             {saving.outcome.status === "stale" && (
               <p>
-                Another device changed your portfolio. This statement was not saved. Your inputs are still here. Check
-                the updated history and review your decisions before confirming again; reconnect in Your data if Google
-                could not be checked.
+                Another device changed your portfolio. This statement was not saved. Your inputs are still here. Start a
+                fresh review against the updated history before confirming again.
               </p>
             )}
             {saving.outcome.status === "rejected" && (

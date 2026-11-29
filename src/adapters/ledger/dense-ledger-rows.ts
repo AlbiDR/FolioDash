@@ -22,7 +22,7 @@ import {
   recordsChecksum,
 } from "./row-ledger-decode";
 import { packLedgerCopy, unpackLedgerCopy } from "./compact-ledger-copy";
-import { DENSE_APPEND_SCHEMA, type LedgerRow } from "./row-ledger-record";
+import { DENSE_APPEND_SCHEMA, DENSE_ORDERED_SCHEMA, type LedgerRow, isDenseSchema } from "./row-ledger-record";
 
 interface DenseHead {
   readonly state: LedgerState;
@@ -59,14 +59,14 @@ function preservesPrefix<T>(earlier: readonly T[], next: readonly T[]): boolean 
 }
 
 /**
- * Prepares a single immutable append against a checked head. The caller must publish the rows under
- * an atomic predecessor claim. This codec is exercised with synthetic data while dense writes are gated.
+ * Prepares a complete dated revision. Ordered proposals bind to their predecessor and use block-relative references.
  */
 export function prepareDenseAppend(
   previous: DenseHead | null,
   next: LedgerState,
   receipt: CommandReceipt,
   source?: SourceRecord,
+  schema: typeof DENSE_APPEND_SCHEMA | typeof DENSE_ORDERED_SCHEMA = DENSE_APPEND_SCHEMA,
 ): { readonly head: DenseHead; readonly rows: readonly LedgerRow[] } {
   const base = previous ?? EMPTY;
   demand(next.revision.length > 0 && receipt.revision === next.revision, "Invalid dense revision.");
@@ -94,13 +94,15 @@ export function prepareDenseAppend(
 
   const identity = sha256Hex(canonicalJson(receipt));
   const header = checkedRow(next.revision, "META", {
-    schema: DENSE_APPEND_SCHEMA,
+    schema,
     funds: next.funds.slice(base.state.funds.length),
     parent: base.checksum,
+    ...(schema === DENSE_ORDERED_SCHEMA ? { parentRevision: base.state.revision } : {}),
     identity,
   });
   const observation = checkedRow(next.revision, "SNAPSHOT", snapshot);
-  const timeline = checkedRow(next.revision, "TIMELINE", [[base.rowCount + 1, observation.checksum]]);
+  const start = schema === DENSE_ORDERED_SCHEMA ? 0 : base.rowCount;
+  const timeline = checkedRow(next.revision, "TIMELINE", [[start + 1, observation.checksum]]);
   const payload = [header, observation, timeline, ...sourceRows(next.revision, source)];
   const commit = commitRow(receipt, payload);
   const rows = [...payload, commit];
@@ -125,6 +127,7 @@ export function prepareDenseRestore(
   previous: DenseHead,
   next: LedgerState,
   receipt: CommandReceipt,
+  schema: typeof DENSE_APPEND_SCHEMA | typeof DENSE_ORDERED_SCHEMA = DENSE_APPEND_SCHEMA,
 ): readonly LedgerRow[] {
   demand(
     previous.state.snapshots.length === 0 && previous.state.funds.length === 0,
@@ -137,9 +140,10 @@ export function prepareDenseRestore(
   demand(next.snapshots.length > 0 && validateLedger(next, "valuation-date").length === 0, "Invalid device history.");
   const text = canonicalJson(packLedgerCopy(next));
   const header = checkedRow(next.revision, "META", {
-    schema: DENSE_APPEND_SCHEMA,
+    schema,
     funds: [],
     parent: previous.checksum,
+    ...(schema === DENSE_ORDERED_SCHEMA ? { parentRevision: previous.state.revision } : {}),
     identity: sha256Hex(canonicalJson(receipt)),
     restore: true,
   });
@@ -147,7 +151,8 @@ export function prepareDenseRestore(
   for (let offset = 0; offset < text.length; offset += SOURCE_PIECE) {
     payload.push(checkedRow(next.revision, "SNAPSHOT", { d: text.slice(offset, offset + SOURCE_PIECE) }));
   }
-  const links = payload.slice(1).map((row, index) => [previous.rowCount + index + 1, row.checksum]);
+  const start = schema === DENSE_ORDERED_SCHEMA ? 0 : previous.rowCount;
+  const links = payload.slice(1).map((row, index) => [start + index + 1, row.checksum]);
   payload.push(checkedRow(next.revision, "TIMELINE", links));
   const rows = [...payload, commitRow(receipt, payload)];
   const encoder = new TextEncoder();
@@ -181,13 +186,16 @@ function denseRevision(
   commit: LedgerRow,
   index: number,
   previousEnd: number,
-  parent: string | null,
 ): {
   readonly funds: readonly Fund[];
   readonly snapshots: readonly Snapshot[];
   readonly restore: boolean;
   readonly receipt: CommandReceipt;
   readonly hasSource: boolean;
+  readonly parent: string | null;
+  readonly parentRevision: string;
+  readonly ordered: boolean;
+  readonly start: number;
 } {
   const { count, commandId, requestHash } = commitOf(commit.payload);
   const start = index - count;
@@ -206,18 +214,36 @@ function denseRevision(
   const meta = parsedObject(header.payload);
   const receipt = { commandId, requestHash, revision: commit.revision };
   const schema = meta["schema"];
-  if (typeof schema === "number" && Number.isSafeInteger(schema) && schema > DENSE_APPEND_SCHEMA)
+  if (typeof schema === "number" && Number.isSafeInteger(schema) && schema > DENSE_ORDERED_SCHEMA)
     throw new LedgerUpdateRequired("Update FolioDash to open this history.");
+  const parent = meta["parent"];
   demand(
-    schema === DENSE_APPEND_SCHEMA &&
-      meta["parent"] === parent &&
+    isDenseSchema(schema) &&
+      (parent === null || typeof parent === "string") &&
       meta["identity"] === sha256Hex(canonicalJson(receipt)),
     "A dense revision has an invalid parent or receipt.",
   );
+  const ordered = schema === DENSE_ORDERED_SCHEMA;
+  const parentRevision = meta["parentRevision"];
+  demand(!ordered || typeof parentRevision === "string", "An ordered proposal has no predecessor revision.");
+  const predecessor = {
+    parent,
+    parentRevision: typeof parentRevision === "string" ? parentRevision : "",
+    ordered,
+    start,
+  };
+  const referenceStart = ordered ? 0 : start;
   if (meta["restore"] === true) {
     demand(Array.isArray(meta["funds"]) && meta["funds"].length === 0, "A restore header cannot declare extra funds.");
-    const checked = readRestoredCopy(body, commit.revision, start);
-    return { funds: checked.funds, snapshots: checked.snapshots, receipt, restore: true, hasSource: false };
+    const checked = readRestoredCopy(body, commit.revision, referenceStart);
+    return {
+      funds: checked.funds,
+      snapshots: checked.snapshots,
+      receipt,
+      restore: true,
+      hasSource: false,
+      ...predecessor,
+    };
   }
   const [observation, timeline, ...sources] = body;
   demand(
@@ -226,7 +252,10 @@ function denseRevision(
   );
   const funds = meta["funds"];
   demand(Array.isArray(funds) && funds.every(isWellFormedFund), "Invalid dense fund list.");
-  demand(timeline.payload === canonicalJson([[start + 1, observation.checksum]]), "Invalid dense timeline reference.");
+  demand(
+    timeline.payload === canonicalJson([[referenceStart + 1, observation.checksum]]),
+    "Invalid dense timeline reference.",
+  );
   const snapshot = parsedObject(observation.payload);
   demand(isWellFormedSnapshot(snapshot), "Invalid dense observation.");
   return {
@@ -235,6 +264,7 @@ function denseRevision(
     receipt,
     restore: false,
     hasSource: sources.length > 0,
+    ...predecessor,
   };
 }
 
@@ -259,6 +289,12 @@ function readRestoredCopy(rows: readonly LedgerRow[], revision: string, start: n
   return checked;
 }
 
+/** An ordered proposal is published with one Sheets append and elected when read back. */
+export function isOrderedDenseProposal(rows: readonly LedgerRow[]): boolean {
+  const header = rows[0];
+  return header?.type === "META" && parsedObject(header.payload)["schema"] === DENSE_ORDERED_SCHEMA;
+}
+
 /** Identify an upgraded log without trusting the payload until the checked decoder has run. */
 export function containsDenseRevision(rows: readonly LedgerRow[]): boolean {
   for (let index = rows.length - 1; index >= 0; index--) {
@@ -266,7 +302,7 @@ export function containsDenseRevision(rows: readonly LedgerRow[]): boolean {
     if (commit?.type !== "COMMIT") continue;
     try {
       const header = rows[index - commitOf(commit.payload).count];
-      if (header?.type === "META" && parsedObject(header.payload)["schema"] === DENSE_APPEND_SCHEMA) return true;
+      if (header?.type === "META" && isDenseSchema(parsedObject(header.payload)["schema"])) return true;
     } catch (error) {
       if (!(error instanceof DamagedLedger)) throw error;
     }
@@ -274,7 +310,10 @@ export function containsDenseRevision(rows: readonly LedgerRow[]): boolean {
   return false;
 }
 
-function legacyPrefix(rows: readonly LedgerRow[]): DenseHistory {
+function legacyPrefix(
+  rows: readonly LedgerRow[],
+): DenseHistory & { readonly predecessors: Map<string, string | null> } {
+  const predecessors = new Map<string, string | null>([["", null]]);
   const receipts = new Map<string, CommandReceipt>();
   let checksum: string | null = null;
   let end = 0;
@@ -282,10 +321,11 @@ function legacyPrefix(rows: readonly LedgerRow[]): DenseHistory {
     if (row.type !== "COMMIT") continue;
     const { count, commandId, requestHash } = commitOf(row.payload);
     const header = rows[index - count];
-    if (header?.type === "META" && parsedObject(header.payload)["schema"] === DENSE_APPEND_SCHEMA) break;
+    if (header?.type === "META" && isDenseSchema(parsedObject(header.payload)["schema"])) break;
     demand(!receipts.has(commandId), "A legacy command was recorded more than once.");
     receipts.set(commandId, { commandId, requestHash, revision: row.revision });
     checksum = row.checksum;
+    predecessors.set(row.revision, checksum);
     end = index + 1;
   }
   const prefix = rows.slice(0, end);
@@ -297,6 +337,7 @@ function legacyPrefix(rows: readonly LedgerRow[]): DenseHistory {
     receipts,
     sources: checkedSources(prefix, legacy),
     ignoredTrailingRows: 0,
+    predecessors,
   };
 }
 
@@ -308,13 +349,28 @@ export function readDenseHistory(rows: readonly LedgerRow[]): DenseHistory {
   const sourceReceipts = new Map<IsoDate, string>(legacy.sources.map((source) => [source.date, source.commandId]));
   const receipts = new Map(legacy.receipts);
   const revisions = new Set([...receipts.values()].map((receipt) => receipt.revision));
+  const { predecessors } = legacy;
+  const accepted = rows.slice(0, legacy.rowCount);
   let { checksum, rowCount } = legacy;
   let revision = legacy.state.revision;
+  let ordered = false;
   for (const [index, row] of rows.entries()) {
     if (index < legacy.rowCount || row.type !== "COMMIT") continue;
+    const block = denseRevision(rows, row, index, rowCount);
+    rowCount = index + 1;
+    demand(!ordered || block.ordered, "The ledger was changed by an older version after its format was upgraded.");
+    ordered ||= block.ordered;
+    if (block.parent !== checksum || (block.ordered && block.parentRevision !== revision)) {
+      demand(
+        block.ordered && predecessors.get(block.parentRevision) === block.parent,
+        "A dense revision has an invalid parent or receipt.",
+      );
+      // Sheets appends in order. This complete proposal lost to an earlier append from the same accepted prefix.
+      continue;
+    }
     demand(row.revision.length > 0 && !revisions.has(row.revision), "A dense revision identifier was reused.");
-    const block = denseRevision(rows, row, index, rowCount, checksum);
     demand(!receipts.has(block.receipt.commandId), "A dense command was recorded more than once.");
+    accepted.push(...rows.slice(block.start, rowCount));
     funds.push(...block.funds);
     demand(
       !block.restore || (funds.length === block.funds.length && snapshots.length === 0),
@@ -327,11 +383,11 @@ export function readDenseHistory(rows: readonly LedgerRow[]): DenseHistory {
     revisions.add(row.revision);
     revision = row.revision;
     checksum = row.checksum;
-    rowCount = index + 1;
+    predecessors.set(row.revision, checksum);
   }
   const state = { funds, snapshots, revision };
   demand(validateLedger(state, "valuation-date").length === 0, "The dense ledger breaks its own rules.");
-  const sources = decodeSourceHistory(rows.slice(0, rowCount), "checked-dense-revisions").sources;
+  const sources = decodeSourceHistory(accepted, "checked-dense-revisions").sources;
   const dates = new Set(snapshots.map((snapshot) => snapshot.date));
   demand(
     sources.length === sourceReceipts.size &&

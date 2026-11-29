@@ -2,7 +2,8 @@ import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";
 import type { LedgerStore, ServiceEnvironment } from "../../../applications/ledger/ledger-service";
 import type { RemoteCommit } from "../ledger-results";
-import type { RestClient, RestFailure } from "../rest";
+import { type RestClient, type RestFailure, wroteNothing } from "../rest";
+import { isOrderedDenseProposal } from "../../ledger/dense-ledger-rows";
 import type { LedgerRow } from "../../ledger/row-ledger-record";
 import { appendLedgerRows, nextRestoreGeneration, readLedgerRows } from "../workbook/ledger-rows";
 import { type BufferedRowSheet, storeOf } from "./buffered-row-sheet";
@@ -69,8 +70,9 @@ export async function writeOnce(
   const { result, wrote } = prepared;
   if (!wrote) return result;
 
+  const ordered = isOrderedDenseProposal(sheet.pending);
   let restoreGeneration = 0;
-  if (kind === "restore") {
+  if (kind === "restore" && !ordered) {
     const generation = await nextRestoreGeneration(deps.rest, accessToken, workbookId, before.value.rows);
     if (!generation.ok) return notWritten(generation.failure);
     restoreGeneration = generation.value;
@@ -92,6 +94,30 @@ export async function writeOnce(
     before.value.rows,
     restoreGeneration,
   );
+  if (ordered) {
+    if (!sent.ok && wroteNothing(sent.failure)) return notWritten(sent.failure);
+    // An HTTP acknowledgement only confirms arrival. Accept the receipt elected by the checked log.
+    const observed = await readLedgerRows(deps.rest, accessToken, workbookId);
+    if (!observed.ok || "notALedger" in observed.value) return { status: "unknown", message: LOST };
+    const checked = checkedStore(observed.value.rows);
+    if (checked.load().status !== "ok") return { status: "unknown", message: LOST };
+    try {
+      const elected = operate({ ...environment, store: checked });
+      if (!elected.wrote) {
+        if (
+          sent.ok &&
+          result.status === "committed" &&
+          elected.result.status === "already-committed" &&
+          result.revision === elected.result.revision
+        )
+          return result;
+        return elected.result;
+      }
+    } catch {
+      return { status: "unknown", message: LOST };
+    }
+    return { status: "unknown", message: LOST };
+  }
   if (sent.ok) {
     const verified = await readLedgerRows(deps.rest, accessToken, workbookId);
     if (!verified.ok || "notALedger" in verified.value) return { status: "unknown", message: LOST };

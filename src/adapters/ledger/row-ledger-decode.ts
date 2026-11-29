@@ -14,7 +14,7 @@ import {
 import { type StoredSheet, parseStoredSheet } from "../../core/statements/raw-sheet";
 import { sha256Hex } from "../../core/integrity/sha256";
 import type { LedgerRow } from "./row-ledger-record";
-import { DENSE_APPEND_SCHEMA, REVISION_SOURCES_SCHEMA, SCHEMA } from "./row-ledger-record";
+import { isDenseSchema, REVISION_SOURCES_SCHEMA, SCHEMA } from "./row-ledger-record";
 
 export type Reference = readonly [index: number, checksum: string];
 
@@ -202,7 +202,7 @@ export function decodeSourceHistory(
     const pieces = block.flatMap((row, index) => (row.type === "SOURCE" ? [{ row, index: start + 1 + index }] : []));
     if (pieces.length === 0 && meta.schema === SCHEMA) return;
     // Dense callers have already verified each complete revision with the predecessor and receipt.
-    if (meta.schema !== DENSE_APPEND_SCHEMA || format !== "checked-dense-revisions") {
+    if (!isDenseSchema(meta.schema) || format !== "checked-dense-revisions") {
       for (const row of block) {
         if (row.checksum !== sha256Hex(row.payload)) return damaged("A stored statement failed its checksum.");
       }

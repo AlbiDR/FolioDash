@@ -1,5 +1,6 @@
 import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";
+import { isOrderedDenseProposal } from "../../ledger/dense-ledger-rows";
 import type { LedgerRow } from "../../ledger/row-ledger-store";
 import { type RestClient, type RestResult, callRest } from "../rest";
 import { LEDGER_COLUMNS, LEDGER_HEADER, LEDGER_TAB } from "../sheets-layout";
@@ -81,7 +82,7 @@ export async function nextRestoreGeneration(
   return { ok: true, value: generation };
 }
 
-/** Claims a predecessor and appends typed rows atomically. Never retry this request blindly. */
+/** Appends one atomic batch. Ordered proposals use append order as their predecessor check. */
 export async function appendLedgerRows(
   rest: RestClient,
   accessToken: string,
@@ -94,21 +95,33 @@ export async function appendLedgerRows(
   if (!tabs.ok) return tabs;
   const ledger = tabs.value.find((tab) => tab.title === LEDGER_TAB);
   if (ledger === undefined) return fail("not-found");
-  const marker = commitClaim(sha256Hex(canonicalJson(predecessor)), restoreGeneration);
+  const marker = isOrderedDenseProposal(rows)
+    ? null
+    : commitClaim(sha256Hex(canonicalJson(predecessor)), restoreGeneration);
   const answer = await callRest(rest, accessToken, {
     method: "POST",
     url: `${SHEETS}/${encodeURIComponent(workbookId)}:batchUpdate`,
     body: {
       requests: [
-        {
-          addNamedRange: {
-            namedRange: {
-              namedRangeId: marker,
-              name: marker,
-              range: { sheetId: ledger.id, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 1 },
-            },
-          },
-        },
+        ...(marker === null
+          ? []
+          : [
+              {
+                addNamedRange: {
+                  namedRange: {
+                    namedRangeId: marker,
+                    name: marker,
+                    range: {
+                      sheetId: ledger.id,
+                      startRowIndex: 0,
+                      endRowIndex: 1,
+                      startColumnIndex: 0,
+                      endColumnIndex: 1,
+                    },
+                  },
+                },
+              },
+            ]),
         {
           appendCells: {
             sheetId: ledger.id,

@@ -40,6 +40,7 @@ export function CashQuestions(props: {
   const inFlight = useRef(false);
   const questions = useRef<HTMLElement>(null);
   const locked = saving.name === "saving" || saving.name === "unknown" || saving.name === "saved-not-reloaded";
+  const stale = saving.name === "refused" && saving.outcome.status === "stale";
   useEffect(() => {
     props.onSaveLock?.(locked);
   }, [locked, props.onSaveLock]);
@@ -331,7 +332,7 @@ export function CashQuestions(props: {
               ? "Not connected to Google: this statement will be kept in this browser tab only and is lost when the page reloads."
               : "Confirming saves this statement to your connected Google spreadsheet."}
         </p>
-        <button type="button" class="primary" onClick={record} disabled={locked}>
+        <button type="button" class="primary" onClick={record} disabled={locked || stale}>
           {saving.name === "saving"
             ? saving.checking === true
               ? "Checking the save…"

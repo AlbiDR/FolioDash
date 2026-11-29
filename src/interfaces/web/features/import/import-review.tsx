@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useState } from "preact/hooks";
 import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { Amount } from "../../presentation/privacy/privacy";
@@ -27,6 +28,8 @@ export function Review(props: {
   readonly locked?: boolean;
 }): JSX.Element {
   const { review, sheetIndex, date } = props;
+  // This file review and its answers belong to the ledger the reviewer started from.
+  const [reviewedLedger] = useState(props.ledger);
   const chosen = parseIsoDate(date);
   const sheet = review.sheets[sheetIndex];
 
@@ -89,10 +92,10 @@ export function Review(props: {
                 <p>Choose the statement date above to continue.</p>
               ) : (
                 <CashQuestions
-                  key={`${sheet.name}-${chosen}-${props.ledger.revision}`}
+                  key={`${sheet.name}-${chosen}`}
                   statement={sheet.outcome.statement}
                   date={chosen}
-                  ledger={props.ledger}
+                  ledger={reviewedLedger}
                   createRevision={props.createRevision}
                   source={{ sheetName: sheet.name, sheet: sheet.raw }}
                   {...(props.save === undefined ? {} : { save: props.save })}

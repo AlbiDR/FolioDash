@@ -5,7 +5,7 @@ import type {
   SourcesResult,
 } from "../../../applications/ledger/ledger-service";
 import type { SourceRecord } from "../../../applications/import/statement-source";
-import { type LedgerState, hasDenseHistory } from "../../../core/portfolio/ledger";
+import type { LedgerState } from "../../../core/portfolio/ledger";
 import {
   type DenseHistory,
   containsDenseRevision,
@@ -13,6 +13,7 @@ import {
   prepareDenseRestore,
   readDenseHistory,
 } from "../../ledger/dense-ledger-rows";
+import { DENSE_ORDERED_SCHEMA } from "../../ledger/row-ledger-record";
 import { DamagedLedger, LedgerUpdateRequired } from "../../ledger/row-ledger-decode";
 import { type RowSheet, RowLedgerStore } from "../../ledger/row-ledger-store";
 
@@ -60,21 +61,19 @@ export class DenseStore implements LedgerStore {
 
   publish(next: LedgerState, receipt: CommandReceipt, sources: readonly SourceRecord[] = []): void {
     if (this.kind === "restore") {
-      const pending = prepareDenseRestore(this.history(), next, receipt);
+      const pending = prepareDenseRestore(this.history(), next, receipt, DENSE_ORDERED_SCHEMA);
       this.sheet.appendRows(pending);
       this.checked = readDenseHistory(this.sheet.readRows());
-    } else if (this.upgraded || hasDenseHistory(next)) {
+    } else {
       if (sources.length > 1) throw new Error("A dense append can retain only its own bank statement.");
       const previous = this.history();
-      const append = prepareDenseAppend(previous, next, receipt, sources[0]);
+      const append = prepareDenseAppend(previous, next, receipt, sources[0], DENSE_ORDERED_SCHEMA);
       this.sheet.appendRows(append.rows);
       this.checked = {
         ...append.head,
         sources: [...previous.sources, ...sources],
         ignoredTrailingRows: 0,
       };
-    } else {
-      this.legacy.publish(next, receipt, sources);
     }
   }
 }

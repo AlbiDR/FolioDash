@@ -13,3 +13,10 @@ export const SCHEMA = 1;
 export const REVISION_SOURCES_SCHEMA = 2;
 /** Append-only valuation-date format. The production reader still requires an update for it. */
 export const DENSE_APPEND_SCHEMA = 3;
+
+/** Dated proposals use relative references and elect the first complete append for each predecessor. */
+export const DENSE_ORDERED_SCHEMA = 4;
+
+export function isDenseSchema(schema: unknown): boolean {
+  return schema === DENSE_APPEND_SCHEMA || schema === DENSE_ORDERED_SCHEMA;
+}
