@@ -35,6 +35,7 @@ How the interface looks, moves and is organised.
 | [Consolidation plan](design/consolidation-plan.md) | Findings from nine reference passes, proposed contract amendments and the phase order for consolidating the interface into one composition | Proposal 2026-11-28; nothing approved or implemented |
 | [Dense history and month-by-month views](design/dense-history-plan.md) | Cadence-agnostic ledger with as many dated statements as wanted, month closes, chained percentages, chart granularity, scale limits and the Claude and Codex review thread | Owner decisions D1 to D5 settled 2026-11-29 (FD-031); dated ledger and gated writer implemented; reporting, dashboard and quick add not built |
 | [Portfolio composition study](design/portfolio-layout-study.md) | Isolated responsive desktop and mobile Portfolio proposal, with synthetic visual and interaction evidence | Review proposal 2026-11-21; application unchanged |
+| [Chart look study](design/chart-look-study.md) | Isolated comparison of chart curve, backdrop, entrance, ranking and sparkline treatments against today's look, from invented figures | Review proposal 2026-11-30; application unchanged |
 | [Portfolio refinement](design/portfolio-refinement.md) | Actual dashboard refinements retaining the selected visual baseline: surface detail, readable chart inspection, search continuity and motion evidence | Implemented and verified locally 2026-11-21; CI and manual-device proof separate |
 
 ## Operations
