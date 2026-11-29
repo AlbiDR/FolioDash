@@ -35,13 +35,20 @@ const WIDTHS = [320, 340, 352, 360, 375, 768, 1023, 1024, 1280, 1440, 1920] as c
 const FULL_WIDTHS: readonly number[] = [320, 360, 375, 768, 1024, 1280, 1440, 1920];
 const SELECTOR_WIDTHS: readonly number[] = [320, 340, 352, 360, 375, 1023, 1024, 1440];
 // The period selector sits on Portfolio and Fund; the Activity status filter is the same control.
-const SELECTORS: readonly { readonly route: string; readonly selector: string; readonly widths?: readonly number[] }[] =
-  [
-    { route: "overview", selector: ".chart-controls .range-selector" },
-    { route: "fund/XSDEMOEQ0008", selector: ".chart-controls .range-selector" },
-    // Activity's status filter does not reflow at narrow widths, so one narrow width and the tier's edges are enough.
-    { route: "activity", selector: ".activity-status .range-selector", widths: [320, 1023, 1024, 1440] },
-  ] as const;
+const SELECTORS: readonly {
+  readonly route: string;
+  readonly selector: string;
+  readonly widths?: readonly number[];
+}[] = [
+  { route: "overview", selector: ".chart-controls .range-selector" },
+  { route: "fund/XSDEMOEQ0008", selector: ".chart-controls .range-selector" },
+  // Activity's status filter does not reflow at narrow widths, so one narrow width and the tier's edges are enough.
+  {
+    route: "activity",
+    selector: ".activity-status .range-selector",
+    widths: [320, 1023, 1024, 1440],
+  },
+] as const;
 // The compact desktop control tier starts at 64rem (1024px). 1023px is the last width without it. Every screen is checked.
 const CONTROL_WIDTHS: readonly number[] = [1023, 1024, 1440];
 const CONTROL_ROUTES = [
@@ -67,12 +74,15 @@ const TYPES: Record<string, string> = {
   ".txt": "text/plain",
 };
 const chrome = process.env["CHROME_PATH"] === undefined ? { channel: "chrome" } : {};
-const ENGINES: readonly { readonly name: string; readonly type: BrowserType; readonly launch: { channel?: string } }[] =
-  [
-    { name: "Chrome", type: chromium, launch: chrome },
-    { name: "Firefox", type: firefox, launch: {} },
-    { name: "Safari engine", type: webkit, launch: {} },
-  ];
+const ENGINES: readonly {
+  readonly name: string;
+  readonly type: BrowserType;
+  readonly launch: { channel?: string };
+}[] = [
+  { name: "Chrome", type: chromium, launch: chrome },
+  { name: "Firefox", type: firefox, launch: {} },
+  { name: "Safari engine", type: webkit, launch: {} },
+];
 
 const server = createServer((request, response) => {
   const path = normalize(decodeURIComponent(new URL(request.url ?? "/", "http://x").pathname)).replace(
@@ -240,44 +250,75 @@ async function measure(page: Page, route: string, where: string): Promise<void> 
   );
 }
 
+/** One independent kind of check. Each task owns a fresh context, so tasks share nothing and can run side by side. */
+type Kind = "measure" | "selectors" | "controls";
+// The selectors and the controls look the same in both schemes, so they are checked once, in dark. Only the overflow
+// measurement runs in both. Dark carries three times the work of light, so splitting by kind, not by scheme, keeps the
+// longest task short.
+const TASKS: readonly {
+  readonly scheme: (typeof SCHEMES)[number];
+  readonly kind: Kind;
+}[] = [
+  { scheme: "dark", kind: "measure" },
+  { scheme: "light", kind: "measure" },
+  { scheme: "dark", kind: "selectors" },
+  { scheme: "dark", kind: "controls" },
+];
+
+async function runTask(
+  browser: Awaited<ReturnType<BrowserType["launch"]>>,
+  engine: string,
+  scheme: (typeof SCHEMES)[number],
+  kind: Kind,
+): Promise<void> {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    colorScheme: scheme,
+    serviceWorkers: "block",
+  });
+  await context.route("**/*", (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+  const page = await context.newPage();
+  await page.goto(`${origin}/#overview`);
+  await delay(1200);
+  // The first-run notice shifts every page by the same amount and says nothing about overflow, so it is dismissed.
+  await page.evaluate(
+    "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dismiss')?.click()",
+  );
+  for (const width of WIDTHS) {
+    const here = `${engine}, ${scheme}, ${String(width)}px`;
+    const wanted =
+      kind === "measure"
+        ? FULL_WIDTHS.includes(width)
+        : kind === "selectors"
+          ? SELECTOR_WIDTHS.includes(width)
+          : CONTROL_WIDTHS.includes(width);
+    if (!wanted) continue;
+    await page.setViewportSize({ width, height: 900 });
+    await delay(300);
+    if (kind === "measure") for (const route of ROUTES) await measure(page, route, here);
+    if (kind === "selectors")
+      for (const target of SELECTORS)
+        if (target.widths === undefined || target.widths.includes(width))
+          await checkSelector(page, target.route, target.selector, here);
+    if (kind === "controls") for (const route of CONTROL_ROUTES) await checkControls(page, route, here);
+  }
+  await context.close();
+}
+
 try {
-  // The engines are independent, so they run side by side: one after another the audit outlasts its CI step.
+  // The engines and the tasks inside each are independent, so they all run side by side: one after another the audit
+  // outlasts its CI step.
   await Promise.all(
     ENGINES.map(async (engine) => {
-      const browser = await engine.type.launch({ headless: true, ...engine.launch });
-      for (const scheme of SCHEMES) {
-        const context = await browser.newContext({
-          viewport: { width: 1440, height: 900 },
-          colorScheme: scheme,
-          serviceWorkers: "block",
-        });
-        await context.route("**/*", (route) =>
-          route.request().url().startsWith(origin) ? route.continue() : route.abort(),
-        );
-        const page = await context.newPage();
-        await page.goto(`${origin}/#overview`);
-        await delay(1200);
-        // The first-run notice shifts every page by the same amount and says nothing about overflow, so it is dismissed.
-        await page.evaluate(
-          "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dismiss')?.click()",
-        );
-        for (const width of WIDTHS) {
-          await page.setViewportSize({ width, height: 900 });
-          await delay(300);
-          const here = `${engine.name}, ${scheme}, ${String(width)}px`;
-          if (FULL_WIDTHS.includes(width)) for (const route of ROUTES) await measure(page, route, here);
-          // The selectors look the same in both schemes, so they are checked once, like the controls.
-          if (scheme === "dark" && SELECTOR_WIDTHS.includes(width))
-            for (const target of SELECTORS)
-              if (target.widths === undefined || target.widths.includes(width))
-                await checkSelector(page, target.route, target.selector, here);
-          // The controls look the same in both schemes, so they are checked once.
-          if (scheme === "dark" && CONTROL_WIDTHS.includes(width))
-            for (const route of CONTROL_ROUTES) await checkControls(page, route, here);
-        }
-        await context.close();
+      const browser = await engine.type.launch({
+        headless: true,
+        ...engine.launch,
+      });
+      try {
+        await Promise.all(TASKS.map((task) => runTask(browser, engine.name, task.scheme, task.kind)));
+      } finally {
+        await browser.close();
       }
-      await browser.close();
     }),
   );
 } finally {
