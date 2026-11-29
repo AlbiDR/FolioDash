@@ -315,7 +315,16 @@ try {
         ...engine.launch,
       });
       try {
-        await Promise.all(TASKS.map((task) => runTask(browser, engine.name, task.scheme, task.kind)));
+        await Promise.all(
+          TASKS.map(async (task) => {
+            const started = performance.now();
+            await runTask(browser, engine.name, task.scheme, task.kind);
+            // Printed so a CI log shows which task sets the audit's length.
+            console.log(
+              `${engine.name}, ${task.scheme} ${task.kind}: ${((performance.now() - started) / 1000).toFixed(0)} s`,
+            );
+          }),
+        );
       } finally {
         await browser.close();
       }
