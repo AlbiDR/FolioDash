@@ -24,6 +24,8 @@ const session = new Session({
   revisionPending: createRevisionPendingStore(() => window.localStorage, "synthetic-account-pending."),
   now: () => 1_700_000_000_000,
   newId: () => `synthetic-${String(++sequence)}`,
+  // One immediate read-back: the synthetic Google applies a batch before answering, never later.
+  organizationConfirmDelays: [0],
 });
 
 function Harness() {
