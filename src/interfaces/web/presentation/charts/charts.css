@@ -160,10 +160,13 @@
   stroke: none;
 }
 
+/* A solid hairline that fades out at both ends; the stroke is the crosshair's own gradient, set where it is drawn. */
 .chart-guide {
-  stroke: var(--color-muted);
   stroke-width: 1;
-  stroke-dasharray: 3 3;
+}
+
+.chart-crosshair-stop {
+  stop-color: var(--color-muted);
 }
 
 /* One line style for every series; colour alone separates funds, since they are one measure. */

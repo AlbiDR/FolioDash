@@ -1,5 +1,8 @@
 import type { ComponentChildren, JSX, RefObject } from "preact";
+import { useRef } from "preact/hooks";
 import { AnimatedFigure } from "../animated-figure";
+import { InspectionDot } from "./inspection/chart-crosshair";
+import { useGlide } from "./motion/use-glide";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, ChartSeries, PlottedSeries } from "./line-chart-geometry";
 import { styleClass } from "./line-chart-layout";
@@ -291,20 +294,16 @@ export function ChartInspectionDots(props: {
 }): JSX.Element {
   return (
     <g class="chart-inspection-dots" aria-hidden="true">
-      {props.series.map((entry, index) => {
-        const point = entry.points.find(({ time }) => time === props.time);
-        if (entry.muted || entry.markers || point === undefined) return null;
-        return (
-          <g
+      {props.series.map((entry, index) =>
+        entry.muted || entry.markers ? null : (
+          <InspectionDot
             key={entry.id}
-            class={`${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}`}
-            data-highlighted={props.highlight === null || props.highlight === entry.id}
-          >
-            <circle class="chart-inspection-halo" cx={point.x} cy={point.y} r={8} />
-            <circle class="chart-inspection-dot" cx={point.x} cy={point.y} r={4.5} />
-          </g>
-        );
-      })}
+            className={`${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}`}
+            highlighted={props.highlight === null || props.highlight === entry.id}
+            point={entry.points.find(({ time }) => time === props.time)}
+          />
+        ),
+      )}
     </g>
   );
 }
@@ -316,8 +315,12 @@ export function ChartInspectionTooltip(props: {
   readonly date: string;
   readonly show: (value: number) => string;
 }): JSX.Element {
+  const tip = useRef<HTMLDivElement>(null);
+  // Laid out exactly beside the observation; moving to the next one glides the drawing, and the values change at once.
+  useGlide(tip, (node) => (node instanceof HTMLElement ? { x: node.offsetLeft, y: node.offsetTop } : null));
   return (
     <div
+      ref={tip}
       class="chart-inspection-tooltip"
       aria-hidden="true"
       data-side={props.anchor < 0.5 ? "right" : "left"}

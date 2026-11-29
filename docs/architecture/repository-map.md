@@ -81,6 +81,7 @@ src/
         ├── presentation/
         │   ├── browser/
         │   ├── charts/
+        │   │   ├── inspection/
         │   │   └── motion/
         │   └── privacy/
         ├── public/

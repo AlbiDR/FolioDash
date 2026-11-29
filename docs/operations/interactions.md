@@ -69,7 +69,7 @@ Allocation inspection stays inside its own component, so pointer movement does n
 | 30 | Chart legend spotlight | Select a legend name; other lines soften. Select it again to clear. Every observation and axis bound stays unchanged |
 | 31 | Active chart-point emphasis | Explore chart dates; active markers grow subtly without animating financial coordinates |
 | 32 | Monthly bar pin/unpin | Tap/click a bar or activate it with Enter/Space; the selected month remains after the pointer leaves. Activate it again to release it |
-| 33 | Animation: inspection crosshair entrance | Explore a chart date; the guide fades in without tweening its coordinates |
+| 33 | Animation: inspection crosshair entrance | Explore a chart date; the guide fades in, and moving to another date glides the guide, dots and tooltip across while the values change at once. Each is laid out on the exact observation, and reduced motion draws them there directly |
 | 34 | Animation: selected legend swatch | Highlight a chart line; its legend swatch briefly extends to its full width |
 | 35 | Animation: back-control directional cue | Hover or keyboard-focus the back control in the bar on a fund or month screen; its arrow briefly nudges left |
 | 36 | Animation: changed-month boundary | Choose a statement month; the summary border briefly confirms the change |

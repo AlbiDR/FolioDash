@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { glideOffset, samePosition } from "./use-glide";
+
+describe("glideOffset", () => {
+  it("draws the element where it was while it is laid out where it is now", () => {
+    expect(glideOffset({ x: 100, y: 40 }, { x: 160, y: 30 })).toEqual({ x: -60, y: 10 });
+  });
+
+  it("starts from where a glide still running has got to", () => {
+    // Laid out at 100, drawn 20 units to the right of it; now laid out at 160.
+    expect(glideOffset({ x: 100, y: 0 }, { x: 160, y: 0 }, { x: 20, y: 0 })).toEqual({ x: -40, y: 0 });
+  });
+
+  it("reports nothing to draw when the element has not moved", () => {
+    expect(glideOffset({ x: 12, y: 7 }, { x: 12, y: 7 })).toBeNull();
+    expect(glideOffset({ x: 12, y: 7 }, { x: 12.004, y: 7 })).toBeNull();
+  });
+
+  it("reports nothing when a carried glide lands the element exactly on its new place", () => {
+    expect(glideOffset({ x: 100, y: 0 }, { x: 160, y: 0 }, { x: 60, y: 0 })).toBeNull();
+  });
+});
+
+describe("samePosition", () => {
+  it("treats sub-pixel differences as the same place and real moves as different", () => {
+    expect(samePosition({ x: 1, y: 2 }, { x: 1.001, y: 2 })).toBe(true);
+    expect(samePosition({ x: 1, y: 2 }, { x: 1.5, y: 2 })).toBe(false);
+  });
+});

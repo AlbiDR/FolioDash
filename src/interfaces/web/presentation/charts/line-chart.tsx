@@ -17,6 +17,7 @@ import {
   ChartInspectionTooltip,
   ChartSeriesLayer,
 } from "./line-chart-parts";
+import { ChartCrosshair } from "./inspection/chart-crosshair";
 import { useChartSize } from "./use-chart-size";
 import { useGeometryMorph } from "./motion/use-geometry-morph";
 import { useUpdateFade } from "./use-update-fade";
@@ -279,7 +280,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
             />
             <ChartTimeAxis group={axis.group} labels={axis.labels} y={baseline + 20} />
           </g>
-          {inspection && <line class="chart-guide" x1={activeX} x2={activeX} y1={geometry.plot.top} y2={baseline} />}
+          {inspection && <ChartCrosshair id={props.id} x={activeX} top={geometry.plot.top} bottom={baseline} />}
           <g ref={seriesLayer}>
             <g
               class="plot-arrive"
