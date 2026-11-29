@@ -18,7 +18,7 @@ import { verifyRebuild } from "../../../../../applications/import/rebuild";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { RawSheet } from "../../../../../core/statements/raw-sheet";
 import { canonicalJson } from "../../../../../core/integrity/canonical-json";
-import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
+import { EMPTY_LEDGER, hasDenseHistory } from "../../../../../core/portfolio/ledger";
 import type { RecordResult } from "../../../../../applications/import/import-model";
 import { NEEDS, WRITE_MINIMUM_MILLISECONDS } from "./session-policy";
 import { SessionTidy } from "./session-tidy";
@@ -70,7 +70,7 @@ export abstract class SessionSync extends SessionTidy {
     generation: number,
   ): Promise<ConnectOutcome> {
     const sequence = ++this.syncSequence;
-    const read = await readDirect(this.deps.rest, accessToken, workbook.id);
+    const read = await readDirect(this.deps.rest, accessToken, workbook.id, true);
     if (generation !== this.generation || sequence !== this.syncSequence) return { status: "superseded" };
     if (this.current.workbook !== null && this.current.workbook.id !== workbook.id) {
       // A newly selected account/workbook cannot inherit the previous feature's private cache.
@@ -191,6 +191,12 @@ export abstract class SessionSync extends SessionTidy {
       };
     if (ledger.snapshots.length === 0 && !hasExpenses) return { status: "nothing-to-restore" };
     if (sheet !== "missing" && sheet !== "emptied") return { status: "not-needed" };
+    if (hasDenseHistory(ledger) && !this.deps.allowDenseWrites)
+      return {
+        status: "failed",
+        message:
+          "This version can view your dated device copy. Restoring it requires a version with dated recovery enabled. Keep this device copy.",
+      };
     const signed = await this.accessToken(WRITE_MINIMUM_MILLISECONDS);
     if (!signed.ok) return { status: "sign-in-failed", reason: signed.reason };
     if (ledger.snapshots.length === 0) {
@@ -239,7 +245,15 @@ export abstract class SessionSync extends SessionTidy {
       newRevision: this.deps.newId,
       ...(this.deps.workbookIdentity === undefined ? {} : { workbookIdentity: this.deps.workbookIdentity }),
     };
-    const result = await restoreDirect(deps, signed.token, ledger, sheet === "emptied" ? workbook : null);
+    if (generation !== this.generation)
+      return { status: "failed", message: "The account changed before recovery. Nothing was submitted." };
+    const result = await restoreDirect(
+      deps,
+      signed.token,
+      ledger,
+      sheet === "emptied" ? workbook : null,
+      this.deps.allowDenseWrites,
+    );
     if (generation !== this.generation)
       return {
         status: "failed",
@@ -323,7 +337,7 @@ export abstract class SessionSync extends SessionTidy {
         message:
           "The account changed before this check. Check the current account's history instead. Nothing was changed.",
       };
-    const all = await readAllDirect(this.deps.rest, signed.token, workbook.id);
+    const all = await readAllDirect(this.deps.rest, signed.token, workbook.id, true);
     if (!currentContext())
       return {
         status: "failed",
@@ -339,8 +353,14 @@ export abstract class SessionSync extends SessionTidy {
         return all.failure === "missing" || all.failure === "not-a-ledger"
           ? { status: "needs-attention", message: NEEDS[all.failure === "missing" ? "missing" : "not-a-ledger"] }
           : { status: "failed", message: "Google could not be reached, so nothing was checked." };
-      case "ok":
-        return { status: "checked", report: verifyRebuild(all.state, all.sources, this.deps.interpret) };
+      case "ok": {
+        const dense = hasDenseHistory(all.state);
+        return {
+          status: "checked",
+          report: verifyRebuild(all.state, all.sources, this.deps.interpret, dense ? "valuation-date" : "monthly"),
+          ...(dense ? { dense: true } : {}),
+        };
+      }
     }
   }
 
@@ -352,7 +372,7 @@ export abstract class SessionSync extends SessionTidy {
     const generation = this.generation;
     const sequence = ++this.syncSequence;
     if (this.current.workbook?.id !== workbook.id) return { status: "saved-not-reloaded" };
-    const read = await readDirect(this.deps.rest, accessToken, workbook.id);
+    const read = await readDirect(this.deps.rest, accessToken, workbook.id, true);
     if (generation !== this.generation || sequence !== this.syncSequence) return { status: "saved-not-reloaded" };
     if (read.status !== "ok") return { status: "saved-not-reloaded" };
     this.keep(workbook, read.state);

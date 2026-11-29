@@ -27,6 +27,7 @@ import { SessionSync } from "./session-sync";
 export abstract class SessionRecords extends SessionSync {
   /** The save port the import screens use. It saves to the spreadsheet and reads the result back. */
   readonly save: RemoteSave = {
+    cadence: this.deps.allowDenseWrites === true ? "valuation-date" : "monthly",
     newCommandId: () => this.deps.newId(),
 
     backfill: (
@@ -80,14 +81,20 @@ export abstract class SessionRecords extends SessionSync {
             "The account changed before saving. Nothing was submitted. Review the selected account before continuing.",
         };
       const deps: DirectDeps = { rest: this.deps.rest, newRevision: this.deps.newId };
-      const commit = await commitDirect(deps, signed.token, workbook.id, {
-        commandId,
-        expectedRevision,
-        statement: request.statement,
-        date: request.date,
-        commands: request.commands,
-        ...(request.source === undefined ? {} : { source: request.source }),
-      });
+      const commit = await commitDirect(
+        deps,
+        signed.token,
+        workbook.id,
+        {
+          commandId,
+          expectedRevision,
+          statement: request.statement,
+          date: request.date,
+          commands: request.commands,
+          ...(request.source === undefined ? {} : { source: request.source }),
+        },
+        this.deps.allowDenseWrites,
+      );
       if (generation !== this.generation)
         return {
           status: "unknown",
@@ -178,7 +185,7 @@ export abstract class SessionRecords extends SessionSync {
       if (workbook === null) return null;
       const signed = await this.accessToken();
       if (!signed.ok) return null;
-      const all = await readAllDirect(this.deps.rest, signed.token, workbook.id);
+      const all = await readAllDirect(this.deps.rest, signed.token, workbook.id, true);
       return all.status === "ok" ? new Set(all.sources.map((source) => source.date)) : null;
     },
 
@@ -198,7 +205,7 @@ export abstract class SessionRecords extends SessionSync {
       const signed = await this.accessToken();
       if (!signed.ok)
         return { status: "cannot-tell", message: SIGN_IN_TEXT[signed.reason].replace(", so nothing was saved", "") };
-      const outcome = await outcomeDirect(this.deps.rest, signed.token, workbook.id, commandId);
+      const outcome = await outcomeDirect(this.deps.rest, signed.token, workbook.id, commandId, true);
       switch (outcome.status) {
         case "not-found":
           if (pending?.ok === true && pending.commandId === commandId) {

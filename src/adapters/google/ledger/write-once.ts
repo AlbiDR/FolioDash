@@ -1,10 +1,11 @@
 import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";
-import type { ServiceEnvironment } from "../../../applications/ledger/ledger-service";
+import type { LedgerStore, ServiceEnvironment } from "../../../applications/ledger/ledger-service";
 import type { RemoteCommit } from "../ledger-results";
 import type { RestClient, RestFailure } from "../rest";
+import type { LedgerRow } from "../../ledger/row-ledger-record";
 import { appendLedgerRows, nextRestoreGeneration, readLedgerRows } from "../workbook/ledger-rows";
-import { storeOf } from "./buffered-row-sheet";
+import { type BufferedRowSheet, storeOf } from "./buffered-row-sheet";
 
 /** The part of the direct dependencies that one guarded write uses. */
 export interface WriteDeps {
@@ -14,6 +15,22 @@ export interface WriteDeps {
 }
 
 const LOST = "The save may or may not have been recorded. Check what happened before trying again.";
+
+function exactRows(left: readonly LedgerRow[], right: readonly LedgerRow[]): boolean {
+  return (
+    left.length === right.length &&
+    left.every((row, index) => {
+      const item = right[index];
+      return (
+        item !== undefined &&
+        row.revision === item.revision &&
+        row.type === item.type &&
+        row.payload === item.payload &&
+        row.checksum === item.checksum
+      );
+    })
+  );
+}
 
 /**
  * Runs one ledger operation in memory against the rows already stored, checks once
@@ -28,13 +45,20 @@ export async function writeOnce(
   workbookId: string,
   operate: (environment: ServiceEnvironment) => { readonly result: RemoteCommit; readonly wrote: boolean },
   kind?: "restore",
+  makeStore?: (sheet: BufferedRowSheet) => LedgerStore,
 ): Promise<RemoteCommit> {
   const before = await readLedgerRows(deps.rest, accessToken, workbookId);
   if (!before.ok) return notWritten(before.failure);
   if ("notALedger" in before.value)
     return { status: "refused", message: "This spreadsheet is not a FolioDash ledger, so nothing was saved." };
 
-  const { sheet, store } = storeOf(before.value.rows);
+  const initial = storeOf(before.value.rows);
+  const { sheet } = initial;
+  const store = makeStore?.(sheet) ?? initial.store;
+  function checkedStore(rows: readonly LedgerRow[]): LedgerStore {
+    const checked = storeOf(rows);
+    return makeStore?.(checked.sheet) ?? checked.store;
+  }
   const environment: ServiceEnvironment = { store, withLock: (action) => action(), newRevision: deps.newRevision };
   let prepared: ReturnType<typeof operate>;
   try {
@@ -55,8 +79,7 @@ export async function writeOnce(
   // For restore this check follows the claim lookup, so a claim from a fresh winner cannot look historic.
   const again = await readLedgerRows(deps.rest, accessToken, workbookId);
   if (!again.ok) return notWritten(again.failure);
-  if ("notALedger" in again.value || canonicalJson(again.value.rows) !== canonicalJson(before.value.rows))
-    return { status: "stale" };
+  if ("notALedger" in again.value || !exactRows(again.value.rows, before.value.rows)) return { status: "stale" };
 
   if (deps.beforeRevisionWrite !== undefined && !deps.beforeRevisionWrite(sha256Hex(canonicalJson(before.value.rows))))
     return { status: "not-committed", message: "The safety receipt could not be stored. Nothing was sent." };
@@ -72,24 +95,29 @@ export async function writeOnce(
   if (sent.ok) {
     const verified = await readLedgerRows(deps.rest, accessToken, workbookId);
     if (!verified.ok || "notALedger" in verified.value) return { status: "unknown", message: LOST };
-    const loaded = storeOf(verified.value.rows).store.load();
+    const loaded = checkedStore(verified.value.rows).load();
     const expected = store.load();
     if (
       loaded.status !== "ok" ||
       expected.status !== "ok" ||
-      canonicalJson(verified.value.rows.slice(0, before.value.rows.length + sheet.pending.length)) !==
-        canonicalJson([...before.value.rows, ...sheet.pending])
+      !exactRows(verified.value.rows.slice(0, before.value.rows.length + sheet.pending.length), [
+        ...before.value.rows,
+        ...sheet.pending,
+      ])
     )
       return { status: "unknown", message: LOST };
     return result;
   }
-  if (sent.failure === "unexpected") {
+  if (
+    sent.failure === "unexpected" ||
+    (makeStore !== undefined && (sent.failure === "network" || sent.failure === "unavailable"))
+  ) {
     // A duplicate predecessor marker is refused atomically. Only report a stale
     // review when a valid different winner is visible and our revision is absent.
     const check = await readLedgerRows(deps.rest, accessToken, workbookId);
     if (check.ok && !("notALedger" in check.value)) {
-      const checked = storeOf(check.value.rows).store;
-      if (checked.load().status === "ok" && canonicalJson(check.value.rows) !== canonicalJson(before.value.rows)) {
+      const checked = checkedStore(check.value.rows);
+      if (checked.load().status === "ok" && !exactRows(check.value.rows, before.value.rows)) {
         try {
           const reconciled = operate({ store: checked, withLock: (action) => action(), newRevision: deps.newRevision });
           if (!reconciled.wrote) return reconciled.result;

@@ -1,4 +1,10 @@
-import { type Holding, type LedgerState, isWellFormedFund, parseLedgerState } from "../../../core/portfolio/ledger";
+import {
+  type Holding,
+  type LedgerState,
+  type StatementCadence,
+  isWellFormedFund,
+  parseLedgerState,
+} from "../../core/portfolio/ledger";
 
 type PackedHolding =
   readonly [fund: number, value: number, invested: number] | readonly [fund: number, holding: Holding];
@@ -80,11 +86,14 @@ function unpackSnapshot(value: unknown, funds: LedgerState["funds"]): unknown {
 }
 
 /** Decoding is lossless and the expanded ledger still passes the existing restore validator. */
-export function unpackLedgerCopy(value: unknown): LedgerState | null {
+export function unpackLedgerCopy(value: unknown, cadence: StatementCadence = "monthly"): LedgerState | null {
   const packed = packedRecord(value);
   if (packed === null) return null;
-  return parseLedgerState({
-    ...packed,
-    snapshots: packed.snapshots.map((snapshot) => unpackSnapshot(snapshot, packed.funds)),
-  });
+  return parseLedgerState(
+    {
+      ...packed,
+      snapshots: packed.snapshots.map((snapshot) => unpackSnapshot(snapshot, packed.funds)),
+    },
+    cadence,
+  );
 }

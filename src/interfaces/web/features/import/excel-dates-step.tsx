@@ -4,7 +4,7 @@ import type {
   ExcelHistoryReview,
   planExcelHistory,
 } from "../../../../applications/import/excel-history";
-import type { LedgerState } from "../../../../core/portfolio/ledger";
+import type { LedgerState, StatementCadence } from "../../../../core/portfolio/ledger";
 import { parseIsoDate } from "../../../../core/values/iso-date";
 import { statementDateIssue } from "../../../../core/statements/import-plan";
 import { Amount } from "../../presentation/privacy/privacy";
@@ -14,6 +14,7 @@ import { Presence } from "../../shared/ui/presence";
 export function ExcelDatesStep(props: {
   readonly review: ExcelHistoryReview;
   readonly ledger: LedgerState;
+  readonly cadence: StatementCadence;
   readonly entries: readonly ExcelHistoryEntry[];
   readonly setEntries: (update: (current: readonly ExcelHistoryEntry[]) => readonly ExcelHistoryEntry[]) => void;
   readonly change: (id: string, patch: Partial<ExcelHistoryEntry>) => void;
@@ -28,8 +29,9 @@ export function ExcelDatesStep(props: {
         oldest first. This selection step does not save anything.
       </p>
       <p class="hint">
-        One statement per calendar month is currently supported. If you have more than one export for a month, select
-        the one you want to use.
+        {props.cadence === "valuation-date"
+          ? "Select one statement per valuation date. Each date must be later than your latest saved statement."
+          : "One statement per calendar month is currently supported. If you have more than one export for a month, select the one you want to use."}
       </p>
       <p class="hint">
         For a workbook with several statements, a full date in each sheet name is proposed (YYYY-MM-DD or DD-MM-YYYY).
@@ -68,14 +70,16 @@ export function ExcelDatesStep(props: {
             setEntries((current) =>
               current.map((entry) => {
                 const date = parseIsoDate(entry.date);
-                return date !== null && statementDateIssue(date, latest) !== null
+                return date !== null && statementDateIssue(date, latest, props.cadence) !== null
                   ? { ...entry, selected: false }
                   : entry;
               }),
             );
           }}
         >
-          Exclude statements from months already recorded or earlier
+          {props.cadence === "valuation-date"
+            ? "Exclude statements on or before the latest saved date"
+            : "Exclude statements from months already recorded or earlier"}
         </button>
       )}
       {entries.map((entry) => (

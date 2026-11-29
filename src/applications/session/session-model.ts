@@ -132,7 +132,7 @@ export type RestoreOutcome =
   | { readonly status: "failed"; readonly message: string };
 
 export type VerifyOutcome =
-  | { readonly status: "checked"; readonly report: RebuildReport }
+  | { readonly status: "checked"; readonly report: RebuildReport; readonly dense?: true }
   | { readonly status: "sign-in-failed"; readonly reason: Extract<SignInResult, { ok: false }>["reason"] }
   | { readonly status: "needs-attention"; readonly message: string }
   | { readonly status: "failed"; readonly message: string };

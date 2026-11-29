@@ -3,7 +3,7 @@ import { canonicalJson } from "../../core/integrity/canonical-json";
 import { type FundCommand, type StatementInput, applyImport } from "../../core/statements/import-plan";
 import type { IsoDate } from "../../core/values/iso-date";
 import { type RawSheet, toStoredSheet } from "../../core/statements/raw-sheet";
-import type { LedgerIssue, LedgerState } from "../../core/portfolio/ledger";
+import type { LedgerIssue, LedgerState, StatementCadence } from "../../core/portfolio/ledger";
 import { sha256Hex } from "../../core/integrity/sha256";
 import { replayedMonth } from "../import/rebuild";
 
@@ -116,7 +116,11 @@ export function readCommandOutcome(environment: ServiceEnvironment, commandId: s
  * that the review is against the current revision; then it applies the same
  * rules the browser used and publishes one complete revision.
  */
-export function commitStatement(environment: ServiceEnvironment, request: CommitRequest): CommitOutcome {
+export function commitStatement(
+  environment: ServiceEnvironment,
+  request: CommitRequest,
+  cadence: StatementCadence = "monthly",
+): CommitOutcome {
   return environment.withLock((): CommitOutcome => {
     const loaded = environment.store.load();
     if (loaded.status !== "ok") return loaded;
@@ -147,6 +151,7 @@ export function commitStatement(environment: ServiceEnvironment, request: Commit
       request.date,
       request.commands,
       environment.newRevision(),
+      cadence,
     );
     if (!applied.ok) return { status: "rejected", issues: applied.issues };
 

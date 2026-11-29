@@ -217,7 +217,7 @@ export abstract class SessionTidy extends SessionAccess {
       ...this.current,
       organization: { status: "organizing", message: "Organizing your spreadsheet from checked records…" },
     });
-    const all = await readAllDirect(this.deps.rest, token, workbook.id);
+    const all = await readAllDirect(this.deps.rest, token, workbook.id, true);
     if (all.status === "update-required") return { status: "needs-attention", message: all.message };
     if (all.status === "damaged") return { status: "needs-attention", message: `${all.message} Nothing was changed.` };
     if (all.status === "unavailable") {

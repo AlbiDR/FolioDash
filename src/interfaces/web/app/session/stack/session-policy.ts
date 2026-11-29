@@ -20,6 +20,8 @@ export const DRIVE_FILE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
 export interface SessionDeps {
   readonly clientId: string;
+  /** Enabled only in the isolated dense history proof until rollout is approved. */
+  readonly allowDenseWrites?: boolean;
   readonly googleSession?: GoogleSessionStore;
   /** Which Google account owns the workbook, so quiet renewal can name it. */
   readonly accountHint?: AccountHintStore;

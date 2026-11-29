@@ -233,7 +233,7 @@ export function isWellFormedSnapshot(value: unknown): boolean {
  * input. It must have the expected shape and pass the same validation that
  * guards every write; anything else is refused, never shown.
  */
-export function parseLedgerState(value: unknown): LedgerState | null {
+export function parseLedgerState(value: unknown, cadence: StatementCadence = "monthly"): LedgerState | null {
   if (!isRecord(value)) return null;
   const state = value;
   if (typeof state["revision"] !== "string" || !Array.isArray(state["funds"]) || !Array.isArray(state["snapshots"]))
@@ -241,5 +241,13 @@ export function parseLedgerState(value: unknown): LedgerState | null {
   // Every nested field the validator reads must have its type, or validation would throw instead of refusing.
   if (!state["funds"].every(isWellFormedFund) || !state["snapshots"].every(isWellFormedSnapshot)) return null;
   const candidate = state as unknown as LedgerState;
-  return validateLedger(candidate).length === 0 ? candidate : null;
+  return validateLedger(candidate, cadence).length === 0 ? candidate : null;
+}
+
+/** A history requiring date-based admission also uses calendar-month reporting. */
+export function hasDenseHistory(state: LedgerState): boolean {
+  return state.snapshots.some((snapshot, index) => {
+    const previous = state.snapshots[index - 1];
+    return previous !== undefined && monthSerial(snapshot.date) === monthSerial(previous.date);
+  });
 }

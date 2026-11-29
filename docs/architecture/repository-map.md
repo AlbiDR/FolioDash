@@ -99,6 +99,7 @@ src/
 tests/
 ├── fixtures/
 │   ├── google-adapters/
+│   ├── history/
 │   └── session/
 ├── performance/
 ├── properties/

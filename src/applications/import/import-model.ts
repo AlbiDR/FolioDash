@@ -1,6 +1,6 @@
 import type { FundCommand, StatementInput } from "../../core/statements/import-plan";
 import type { IsoDate } from "../../core/values/iso-date";
-import type { LedgerState } from "../../core/portfolio/ledger";
+import type { LedgerState, StatementCadence } from "../../core/portfolio/ledger";
 import type { RawSheet } from "../../core/statements/raw-sheet";
 import type { AttachItem, StatementSource } from "../ledger/ledger-service";
 import type { EuroCents } from "../../core/values/money";
@@ -107,6 +107,7 @@ export type CheckResult =
 
 /** Saves to the user's own Google spreadsheet. Offered only once the user has connected. */
 export interface RemoteSave {
+  readonly cadence?: StatementCadence;
   newCommandId(): string;
   record(request: RecordRequest, commandId: string, expectedRevision: string): Promise<RecordResult>;
   backfill?(

@@ -9,7 +9,7 @@ import type {
   RemoteSave,
 } from "../../../../applications/import/import-model";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
-import type { LedgerState } from "../../../../core/portfolio/ledger";
+import type { LedgerState, StatementCadence } from "../../../../core/portfolio/ledger";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { ReviewStatement } from "../../../../applications/import/import-model";
@@ -22,6 +22,7 @@ export function CashQuestions(props: {
   readonly statement: ReviewStatement;
   readonly date: IsoDate;
   readonly ledger: LedgerState;
+  readonly cadence?: StatementCadence;
   readonly createRevision: () => string;
   readonly onRecord: (next: LedgerState) => void;
   /** Collect a reviewed decision locally for a later, explicit whole-history confirmation. */
@@ -51,12 +52,15 @@ export function CashQuestions(props: {
   }, [answers, moneyMoved, props.onDraft]);
   const [attempted, setAttempted] = useState(false);
 
+  const cadence = props.cadence ?? props.save?.cadence ?? "monthly";
   const rows = planImport(props.ledger, props.statement);
   const latest = props.ledger.snapshots[props.ledger.snapshots.length - 1];
   const needsMoneyQuestion = rows.some((row) => row.detected === "Held" || row.detected === "Reappeared");
   const built = build(rows, answers, needsMoneyQuestion ? moneyMoved : "no");
   const hasErrors = Object.keys(built.errors).length > 0;
-  const result = hasErrors ? null : applyImport(props.ledger, props.statement, props.date, built.commands, "preview");
+  const result = hasErrors
+    ? null
+    : applyImport(props.ledger, props.statement, props.date, built.commands, "preview", cadence);
 
   function update(isin: string, patch: Partial<Answer>): void {
     setAnswers((current) => ({ ...current, [isin]: { ...(current[isin] ?? BLANK), ...patch } }));
@@ -166,7 +170,14 @@ export function CashQuestions(props: {
       void saveToGoogle(props.save);
       return;
     }
-    const final = applyImport(props.ledger, props.statement, props.date, built.commands, props.createRevision());
+    const final = applyImport(
+      props.ledger,
+      props.statement,
+      props.date,
+      built.commands,
+      props.createRevision(),
+      cadence,
+    );
     if (final.ok) props.onRecord(final.state);
   }
 

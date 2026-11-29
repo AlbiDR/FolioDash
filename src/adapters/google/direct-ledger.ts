@@ -14,7 +14,7 @@ import { rawGrid } from "../../applications/ledger/sheet-grid";
 import { readableView, previousReadableViews } from "../../applications/ledger/readable-view";
 import type { Grid } from "../../applications/ledger/sheet-grid";
 import { canonicalJson } from "../../core/integrity/canonical-json";
-import { type LedgerState, parseLedgerState } from "../../core/portfolio/ledger";
+import { type LedgerState } from "../../core/portfolio/ledger";
 import type { IsoDate } from "../../core/values/iso-date";
 import type { RawSheet } from "../../core/statements/raw-sheet";
 import { sha256Hex } from "../../core/integrity/sha256";
@@ -23,6 +23,7 @@ import { createWorkbook, findWorkbook, writeGridTabs, type WorkbookIdentity } fr
 import { fenceLedgerWrite, readLedgerRows, tidyLedgerTab as tidyTab } from "./workbook/ledger-rows";
 import { storeOf } from "./ledger/buffered-row-sheet";
 import { backfillOperation, recoverOperation } from "./ledger/revision-operations";
+import { DenseStore, compatibleStore } from "./ledger/dense-store";
 import { writeOnce } from "./ledger/write-once";
 import type { RemoteCommit, RemoteOutcome, RemoteRead } from "./ledger-results";
 import { VIEW_TAB } from "./sheets-layout";
@@ -60,7 +61,12 @@ export async function ensureWorkbook(
 }
 
 /** Reads and checks the ledger. A damaged ledger is reported as damaged and never shown. */
-export async function readDirect(rest: RestClient, accessToken: string, workbookId: string): Promise<RemoteRead> {
+export async function readDirect(
+  rest: RestClient,
+  accessToken: string,
+  workbookId: string,
+  compatible = false,
+): Promise<RemoteRead> {
   const tab = await readLedgerRows(rest, accessToken, workbookId);
   if (!tab.ok) {
     return tab.failure === "not-found"
@@ -69,14 +75,17 @@ export async function readDirect(rest: RestClient, accessToken: string, workbook
   }
   if ("notALedger" in tab.value)
     return { status: "refused", message: "This spreadsheet is not a FolioDash ledger, so it was not changed." };
-  const store = storeOf(tab.value.rows).store;
-  const loaded = store.load();
+  const { sheet, store } = storeOf(tab.value.rows);
+  const selected = compatible ? compatibleStore(sheet) : store;
+  const loaded = selected.load();
+  const recoveryTarget =
+    selected instanceof RowLedgerStore && loaded.status === "ok" ? selected.recoveryTarget() : null;
   return loaded.status === "ok"
     ? {
         status: "ok",
         state: loaded.state,
         ignoredTrailingRows: loaded.ignoredTrailingRows,
-        ...(store.recoveryTarget() === null ? {} : { recoveryTarget: store.recoveryTarget() }),
+        ...(recoveryTarget === null ? {} : { recoveryTarget }),
       }
     : loaded;
 }
@@ -131,31 +140,39 @@ export function commitDirect(
   accessToken: string,
   workbookId: string,
   request: CommitRequest,
+  allowDenseWrites = false,
 ): Promise<RemoteCommit> {
-  return writeOnce(deps, accessToken, workbookId, (environment) => {
-    const outcome = commitStatement(environment, request);
-    switch (outcome.status) {
-      case "committed":
-        return { result: { status: "committed", revision: outcome.revision }, wrote: true };
-      case "already-committed":
-        return { result: { status: "already-committed", revision: outcome.revision }, wrote: false };
-      case "stale":
-        return { result: { status: "stale" }, wrote: false };
-      case "rejected":
-        return {
-          result: { status: "rejected", messages: outcome.issues.map((issue) => issue.message).slice(0, 10) },
-          wrote: false,
-        };
-      case "update-required":
-        return { result: { status: "refused", message: outcome.message }, wrote: false };
-      case "damaged":
-        return { result: { status: "damaged", message: outcome.message }, wrote: false };
-      case "not-committed":
-        return { result: { status: "not-committed", message: outcome.message }, wrote: false };
-      case "unknown":
-        return { result: { status: "unknown", message: outcome.message }, wrote: false };
-    }
-  });
+  return writeOnce(
+    deps,
+    accessToken,
+    workbookId,
+    (environment) => {
+      const outcome = commitStatement(environment, request, allowDenseWrites ? "valuation-date" : "monthly");
+      switch (outcome.status) {
+        case "committed":
+          return { result: { status: "committed", revision: outcome.revision }, wrote: true };
+        case "already-committed":
+          return { result: { status: "already-committed", revision: outcome.revision }, wrote: false };
+        case "stale":
+          return { result: { status: "stale" }, wrote: false };
+        case "rejected":
+          return {
+            result: { status: "rejected", messages: outcome.issues.map((issue) => issue.message).slice(0, 10) },
+            wrote: false,
+          };
+        case "update-required":
+          return { result: { status: "refused", message: outcome.message }, wrote: false };
+        case "damaged":
+          return { result: { status: "damaged", message: outcome.message }, wrote: false };
+        case "not-committed":
+          return { result: { status: "not-committed", message: outcome.message }, wrote: false };
+        case "unknown":
+          return { result: { status: "unknown", message: outcome.message }, wrote: false };
+      }
+    },
+    undefined,
+    allowDenseWrites ? (sheet) => new DenseStore(sheet) : undefined,
+  );
 }
 
 /**
@@ -223,96 +240,19 @@ export async function outcomeDirect(
   accessToken: string,
   workbookId: string,
   commandId: string,
+  compatible = false,
 ): Promise<RemoteOutcome> {
   const tab = await readLedgerRows(rest, accessToken, workbookId);
   if (!tab.ok || "notALedger" in tab.value) return { status: "unreachable" };
-  const { store } = storeOf(tab.value.rows);
+  const { sheet, store: legacy } = storeOf(tab.value.rows);
+  const store = compatible ? compatibleStore(sheet) : legacy;
   const loaded = store.load();
   if (loaded.status !== "ok") return loaded;
   return store.findCommand(commandId) === null ? { status: "not-found" } : { status: "committed" };
 }
 
-export type RestoreResult =
-  | { readonly status: "restored"; readonly workbook: Workbook; readonly ledger: LedgerState }
-  | { readonly status: "invalid" }
-  /** The spreadsheet already holds saved statements; restoring would mix two histories, so it was refused. */
-  | { readonly status: "not-empty" }
-  | { readonly status: "stale"; readonly workbook: Workbook }
-  | { readonly status: "unknown"; readonly workbook: Workbook }
-  | { readonly status: "failed"; readonly failure: CallFailure; readonly workbook: Workbook | null };
-
-/**
- * Writes a whole ledger, taken from this device's copy, into a spreadsheet: a new
- * one, or an existing one that holds no statements. The copy is validated first
- * and read back afterwards. It is only ever called after the person confirms.
- */
-export async function restoreDirect(
-  deps: DirectDeps,
-  accessToken: string,
-  copy: LedgerState,
-  into: Workbook | null,
-): Promise<RestoreResult> {
-  const valid = parseLedgerState(copy);
-  if (valid === null || valid.snapshots.length === 0) return { status: "invalid" };
-
-  let workbook = into;
-  if (workbook === null) {
-    const created = await createWorkbook(deps.rest, accessToken, deps.workbookIdentity);
-    if (!created.ok) return { status: "failed", failure: created.failure, workbook: null };
-    workbook = { id: created.value.id, url: created.value.url };
-  }
-
-  const revision = deps.newRevision();
-  const expected = { ...valid, revision };
-  const receipt = { commandId: `restore-${revision}`, revision, requestHash: sha256Hex(canonicalJson(valid)) };
-  const result = await writeOnce(
-    deps,
-    accessToken,
-    workbook.id,
-    ({ store }) => {
-      const current = store.load();
-      if (current.status !== "ok") return { result: { status: "refused", message: current.message }, wrote: false };
-      const prior = store.findCommand(receipt.commandId);
-      if (prior !== null && prior.revision === receipt.revision && prior.requestHash === receipt.requestHash)
-        return { result: { status: "already-committed", revision }, wrote: false };
-      if (current.state.snapshots.length > 0)
-        return {
-          result: { status: "rejected", messages: ["The spreadsheet already holds statements."] },
-          wrote: false,
-        };
-      if (prior !== null)
-        return { result: { status: "refused", message: "The recovery identifier is already in use." }, wrote: false };
-      store.publish(expected, receipt);
-      return { result: { status: "committed", revision }, wrote: true };
-    },
-    "restore",
-  );
-  if (result.status === "rejected") return { status: "not-empty" };
-  if (result.status === "stale") return { status: "stale", workbook };
-  if (result.status === "not-sent") return { status: "failed", failure: result.failure, workbook };
-  if (result.status !== "committed" && result.status !== "already-committed" && result.status !== "unknown")
-    return { status: "failed", failure: "unexpected", workbook };
-
-  const readBack = await readLedgerRows(deps.rest, accessToken, workbook.id);
-  if (!readBack.ok || "notALedger" in readBack.value) return { status: "unknown", workbook };
-  const { store } = storeOf(readBack.value.rows);
-  const ledger = confirmedRestore(store, expected, receipt);
-  return ledger === null ? { status: "unknown", workbook } : { status: "restored", workbook, ledger };
-}
-
-function confirmedRestore(
-  store: RowLedgerStore,
-  expected: LedgerState,
-  receipt: { readonly commandId: string; readonly revision: string; readonly requestHash: string },
-): LedgerState | null {
-  const latest = store.load();
-  if (latest.status !== "ok") return null;
-  const committed = store.findCommand(receipt.commandId);
-  if (committed?.revision !== receipt.revision || committed.requestHash !== receipt.requestHash) return null;
-  const saved = store.loadRevision(receipt.revision);
-  if (saved.status !== "ok" || canonicalJson(saved.state) !== canonicalJson(expected)) return null;
-  return latest.state;
-}
+export { restoreDirect } from "./ledger/device-restore";
+export type { RestoreResult } from "./ledger/device-restore";
 
 /** Refreshes the readable tab. Best effort: a failure here never affects the saved records. */
 export async function refreshView(
@@ -372,11 +312,17 @@ export type ReadAll =
   | { readonly status: "unavailable"; readonly failure: CallFailure | "missing" | "not-a-ledger" };
 
 /** Reads the ledger and every stored statement, each checked, in one pass over the rows. */
-export async function readAllDirect(rest: RestClient, accessToken: string, workbookId: string): Promise<ReadAll> {
+export async function readAllDirect(
+  rest: RestClient,
+  accessToken: string,
+  workbookId: string,
+  compatible = false,
+): Promise<ReadAll> {
   const tab = await readLedgerRows(rest, accessToken, workbookId);
   if (!tab.ok) return { status: "unavailable", failure: tab.failure === "not-found" ? "missing" : tab.failure };
   if ("notALedger" in tab.value) return { status: "unavailable", failure: "not-a-ledger" };
-  const { store } = storeOf(tab.value.rows);
+  const { sheet, store: legacy } = storeOf(tab.value.rows);
+  const store = compatible ? compatibleStore(sheet) : legacy;
   const loaded = store.load();
   if (loaded.status !== "ok") return loaded;
   const sources = store.loadSources();

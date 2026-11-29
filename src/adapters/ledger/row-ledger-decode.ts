@@ -183,7 +183,7 @@ export function decodeRows(rows: readonly LedgerRow[]): Decoded {
 
 export function decodeSourceHistory(
   rows: readonly LedgerRow[],
-  format?: "dense-append-proof",
+  format?: "checked-dense-revisions",
 ): {
   readonly sources: SourceRecord[];
   readonly references: ReadonlyMap<string, number>;
@@ -201,15 +201,17 @@ export function decodeSourceHistory(
     const meta = metaOf(header.payload);
     const pieces = block.flatMap((row, index) => (row.type === "SOURCE" ? [{ row, index: start + 1 + index }] : []));
     if (pieces.length === 0 && meta.schema === SCHEMA) return;
-    // The revision these pieces belong to must itself be intact.
-    for (const row of block) {
-      if (row.checksum !== sha256Hex(row.payload)) return damaged("A stored statement failed its checksum.");
+    // Dense callers have already verified each complete revision with the predecessor and receipt.
+    if (meta.schema !== DENSE_APPEND_SCHEMA || format !== "checked-dense-revisions") {
+      for (const row of block) {
+        if (row.checksum !== sha256Hex(row.payload)) return damaged("A stored statement failed its checksum.");
+      }
+      const commitPayload = commitOf(commit.payload);
+      if (commitPayload.count !== block.length || commit.checksum !== recordsChecksum(block)) {
+        return damaged("A stored statement belongs to a revision that does not match its commit record.");
+      }
+      requireSupportedSchema(meta.schema);
     }
-    const commitPayload = commitOf(commit.payload);
-    if (commitPayload.count !== block.length || commit.checksum !== recordsChecksum(block)) {
-      return damaged("A stored statement belongs to a revision that does not match its commit record.");
-    }
-    if (meta.schema !== DENSE_APPEND_SCHEMA || format !== "dense-append-proof") requireSupportedSchema(meta.schema);
     // A version 2 revision is a complete source set, including an empty set.
     if (meta.schema === REVISION_SOURCES_SCHEMA) found.length = 0;
     const parsed = pieces.map((piece) => ({ value: parseJson(piece.row.payload), index: piece.index }));

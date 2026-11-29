@@ -1,7 +1,7 @@
 import type { ImportFile, ImportPreparer, ReviewedSheet } from "./import-model";
 import { MAX_HISTORY_STATEMENTS } from "./history-import";
 import { parseIsoDate, type IsoDate } from "../../core/values/iso-date";
-import type { LedgerState } from "../../core/portfolio/ledger";
+import type { LedgerState, StatementCadence } from "../../core/portfolio/ledger";
 import { statementDateIssue } from "../../core/statements/import-plan";
 
 /** Provisional device-memory bounds, separate from each XLSX reader's limits. */
@@ -95,7 +95,11 @@ export type ExcelHistoryPlan =
   | { readonly ok: false; readonly messages: readonly string[] };
 
 /** Refuse ambiguity before collecting cash decisions. No financial state is changed here. */
-export function planExcelHistory(entries: readonly ExcelHistoryEntry[], ledger: LedgerState): ExcelHistoryPlan {
+export function planExcelHistory(
+  entries: readonly ExcelHistoryEntry[],
+  ledger: LedgerState,
+  cadence: StatementCadence = "monthly",
+): ExcelHistoryPlan {
   const messages: string[] = [];
   const dates = new Set<string>();
   const latest = ledger.snapshots.at(-1)?.date;
@@ -119,13 +123,15 @@ export function planExcelHistory(entries: readonly ExcelHistoryEntry[], ledger: 
     }
   }
   ready.sort((a, b) => a.date.localeCompare(b.date));
-  let previous = latest;
-  for (const entry of ready) {
-    if (statementDateIssue(entry.date, previous) !== null)
-      messages.push(
-        `${entry.fileName} / ${entry.sheet.name}: choose only one statement per calendar month, after the latest saved month.`,
-      );
-    previous = entry.date;
+  if (cadence === "monthly") {
+    let previous = latest;
+    for (const entry of ready) {
+      if (statementDateIssue(entry.date, previous) !== null)
+        messages.push(
+          `${entry.fileName} / ${entry.sheet.name}: choose only one statement per calendar month, after the latest saved month.`,
+        );
+      previous = entry.date;
+    }
   }
   return messages.length > 0 ? { ok: false, messages } : { ok: true, entries: ready };
 }

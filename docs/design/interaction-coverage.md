@@ -234,20 +234,20 @@ One row is a source template; a fund-link template can render many controls. All
 | 9e0047017e6d-1 | [cash-fund-question.tsx:233](../../src/interfaces/web/features/import/cash-fund-question.tsx#L233) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
 | 995585f95486-1 | [cash-outcome.tsx:131](../../src/interfaces/web/features/import/cash-outcome.tsx#L131) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
 | 995585f95486-2 | [cash-outcome.tsx:144](../../src/interfaces/web/features/import/cash-outcome.tsx#L144) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
-| 08e3d6be1e14-1 | [cash-questions.tsx:248](../../src/interfaces/web/features/import/cash-questions.tsx#L248) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| f1e88e00c898-1 | [cash-questions.tsx:259](../../src/interfaces/web/features/import/cash-questions.tsx#L259) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 4183aa3b87c5-1 | [cash-questions.tsx:323](../../src/interfaces/web/features/import/cash-questions.tsx#L323) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| 08e3d6be1e14-1 | [cash-questions.tsx:259](../../src/interfaces/web/features/import/cash-questions.tsx#L259) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| f1e88e00c898-1 | [cash-questions.tsx:270](../../src/interfaces/web/features/import/cash-questions.tsx#L270) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4183aa3b87c5-1 | [cash-questions.tsx:334](../../src/interfaces/web/features/import/cash-questions.tsx#L334) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 62e2711ae186-1 | [excel-confirm-stage.tsx:46](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L46) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | bbd62f65a995-1 | [excel-confirm-stage.tsx:104](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L104) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 9b4daedb1cbe-1 | [excel-confirm-stage.tsx:115](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L115) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
 | 5d918dd1298a-1 | [excel-confirm-stage.tsx:132](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L132) | a / action | View your portfolio | SOURCE CLASSIFIED; STATES OPEN |
-| 96f0545b3ad2-1 | [excel-dates-step.tsx:64](../../src/interfaces/web/features/import/excel-dates-step.tsx#L64) | button / action | Exclude statements from months already recorded or earlier | SOURCE CLASSIFIED; STATES OPEN |
-| 03d1a530a0bf-1 | [excel-dates-step.tsx:87](../../src/interfaces/web/features/import/excel-dates-step.tsx#L87) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| e436f037362f-1 | [excel-dates-step.tsx:98](../../src/interfaces/web/features/import/excel-dates-step.tsx#L98) | input / field | {'batch-date-${entry.id}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 1abb4c7be4eb-1 | [excel-dates-step.tsx:142](../../src/interfaces/web/features/import/excel-dates-step.tsx#L142) | button / action | Review selected statements in date order | SOURCE CLASSIFIED; STATES OPEN |
-| 046fe196ccba-1 | [excel-history-view.tsx:228](../../src/interfaces/web/features/import/excel-history-view.tsx#L228) | summary / action | Checked readings from this sheet | SOURCE CLASSIFIED; STATES OPEN |
-| b8997719f6cd-1 | [excel-history-view.tsx:276](../../src/interfaces/web/features/import/excel-history-view.tsx#L276) | button / action | Previous statement (keep answers) | SOURCE CLASSIFIED; STATES OPEN |
-| ed8bd80a7872-1 | [excel-history-view.tsx:281](../../src/interfaces/web/features/import/excel-history-view.tsx#L281) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 76cc4da88af3-1 | [excel-dates-step.tsx:66](../../src/interfaces/web/features/import/excel-dates-step.tsx#L66) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 03d1a530a0bf-1 | [excel-dates-step.tsx:91](../../src/interfaces/web/features/import/excel-dates-step.tsx#L91) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| e436f037362f-1 | [excel-dates-step.tsx:102](../../src/interfaces/web/features/import/excel-dates-step.tsx#L102) | input / field | {'batch-date-${entry.id}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 1abb4c7be4eb-1 | [excel-dates-step.tsx:146](../../src/interfaces/web/features/import/excel-dates-step.tsx#L146) | button / action | Review selected statements in date order | SOURCE CLASSIFIED; STATES OPEN |
+| 046fe196ccba-1 | [excel-history-view.tsx:237](../../src/interfaces/web/features/import/excel-history-view.tsx#L237) | summary / action | Checked readings from this sheet | SOURCE CLASSIFIED; STATES OPEN |
+| b8997719f6cd-1 | [excel-history-view.tsx:286](../../src/interfaces/web/features/import/excel-history-view.tsx#L286) | button / action | Previous statement (keep answers) | SOURCE CLASSIFIED; STATES OPEN |
+| ed8bd80a7872-1 | [excel-history-view.tsx:291](../../src/interfaces/web/features/import/excel-history-view.tsx#L291) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5406f045370f-1 | [import-review.tsx:39](../../src/interfaces/web/features/import/import-review.tsx#L39) | input / field | statement-date | SOURCE CLASSIFIED; STATES OPEN |
 | 1d453b2b68bc-1 | [import-review.tsx:68](../../src/interfaces/web/features/import/import-review.tsx#L68) | select / field | sheet-choice | SOURCE CLASSIFIED; STATES OPEN |
 | fe7909821ac9-1 | [import-statement.tsx:122](../../src/interfaces/web/features/import/import-statement.tsx#L122) | summary / action | Categories in the file | SOURCE CLASSIFIED; STATES OPEN |
@@ -270,14 +270,14 @@ One row is a source template; a fund-link template can render many controls. All
 | 162f2f7b39ad-1 | [fund-view.tsx:237](../../src/interfaces/web/features/overview/fund-view.tsx#L237) | summary / action | Earlier statements | SOURCE CLASSIFIED; STATES OPEN |
 | 399094bfaa4d-1 | [fund-view.tsx:249](../../src/interfaces/web/features/overview/fund-view.tsx#L249) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | 8f1341d0a82f-1 | [mobile-holdings.tsx:24](../../src/interfaces/web/features/overview/mobile-holdings.tsx#L24) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
-| 64d4cd976df9-1 | [months-view.tsx:100](../../src/interfaces/web/features/overview/months-view.tsx#L100) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 63093a33b00c-1 | [months-view.tsx:110](../../src/interfaces/web/features/overview/months-view.tsx#L110) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
-| e0abd83f2dac-1 | [months-view.tsx:195](../../src/interfaces/web/features/overview/months-view.tsx#L195) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
-| 07ea2365793b-1 | [months-view.tsx:255](../../src/interfaces/web/features/overview/months-view.tsx#L255) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| d126bd399f6c-1 | [months-view.tsx:271](../../src/interfaces/web/features/overview/months-view.tsx#L271) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
-| 36aa1201392b-1 | [months-view.tsx:282](../../src/interfaces/web/features/overview/months-view.tsx#L282) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
-| e31f7b55bac2-1 | [months-view.tsx:293](../../src/interfaces/web/features/overview/months-view.tsx#L293) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
-| 4eeac9ba431c-1 | [months-view.tsx:351](../../src/interfaces/web/features/overview/months-view.tsx#L351) | a / action | row-link | SOURCE CLASSIFIED; STATES OPEN |
+| 64d4cd976df9-1 | [months-view.tsx:104](../../src/interfaces/web/features/overview/months-view.tsx#L104) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 63093a33b00c-1 | [months-view.tsx:114](../../src/interfaces/web/features/overview/months-view.tsx#L114) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
+| a5af483f5002-1 | [months-view.tsx:199](../../src/interfaces/web/features/overview/months-view.tsx#L199) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
+| 07ea2365793b-1 | [months-view.tsx:259](../../src/interfaces/web/features/overview/months-view.tsx#L259) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| d126bd399f6c-1 | [months-view.tsx:275](../../src/interfaces/web/features/overview/months-view.tsx#L275) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
+| 36aa1201392b-1 | [months-view.tsx:286](../../src/interfaces/web/features/overview/months-view.tsx#L286) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
+| e31f7b55bac2-1 | [months-view.tsx:297](../../src/interfaces/web/features/overview/months-view.tsx#L297) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
+| 4eeac9ba431c-1 | [months-view.tsx:355](../../src/interfaces/web/features/overview/months-view.tsx#L355) | a / action | row-link | SOURCE CLASSIFIED; STATES OPEN |
 | 516fd464ddb2-1 | [overview-analysis.tsx:102](../../src/interfaces/web/features/overview/overview-analysis.tsx#L102) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | 7835b073b7a4-1 | [overview-cards.tsx:87](../../src/interfaces/web/features/overview/overview-cards.tsx#L87) | div / scroll-region | table-scroll flat | SOURCE CLASSIFIED; STATES OPEN |
 | 7629eadcb326-1 | [overview-cards.tsx:153](../../src/interfaces/web/features/overview/overview-cards.tsx#L153) | a / action | mover | SOURCE CLASSIFIED; STATES OPEN |

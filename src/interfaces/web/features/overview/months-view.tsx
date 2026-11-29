@@ -11,7 +11,11 @@ import { StatementHeading, comparisonNote } from "./months-parts";
 
 /** The earlier spreadsheet's month-by-month matrix, kept whole, on its own screen. */
 export function MonthsView(props: { readonly model: OverviewModel }): JSX.Element {
-  const { dates, funds, months, labels } = props.model;
+  const { funds, months } = props.model;
+  const dates = months.map((month) => month.date);
+  const observationIndexes = new Map(props.model.dates.map((date, index) => [date, index]));
+  const observationAt = (date: (typeof dates)[number]): number => observationIndexes.get(date) ?? -1;
+  const labels = dates.map((date) => props.model.labels[observationAt(date)]);
   const [selected, setSelected] = useState("");
   const [marked, setMarked] = useState(false);
   const totalsScroll = useRef<HTMLDivElement>(null);
@@ -223,7 +227,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                         <th scope="row">Value</th>
                         {dates.map((date, position) => (
                           <td key={date} class={columnClass(dates, position, index)}>
-                            <Amount cents={fund.values[position] ?? null} />
+                            <Amount cents={fund.values[observationAt(date)] ?? null} />
                           </td>
                         ))}
                       </tr>,
@@ -231,7 +235,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                         <th scope="row">Net invested</th>
                         {dates.map((date, position) => (
                           <td key={date} class={columnClass(dates, position, index)}>
-                            <Amount cents={fund.netInvested[position] ?? null} />
+                            <Amount cents={fund.netInvested[observationAt(date)] ?? null} />
                           </td>
                         ))}
                       </tr>,

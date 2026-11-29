@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parseIsoDate } from "../../../core/values/iso-date";
 import { EMPTY_LEDGER } from "../../../core/portfolio/ledger";
 import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";
@@ -6,7 +7,7 @@ import { syntheticHistory } from "../../../../tests/fixtures/synthetic-history";
 import { twoSavedMonths } from "../../../../tests/fixtures/saved-months";
 import { demoPortfolio } from "../../../interfaces/web/app/demo/demo-portfolio";
 import { type DeviceCopy, type KeyValueStore, createLedgerCache } from "./ledger-cache";
-import { packLedgerCopy, unpackLedgerCopy } from "./compact-ledger-copy";
+import { packLedgerCopy, unpackLedgerCopy } from "../../ledger/compact-ledger-copy";
 
 const memory = (): KeyValueStore & { data: Map<string, string> } => {
   const data = new Map<string, string>();
@@ -66,6 +67,28 @@ describe("ledger cache", () => {
     expect(cache.load()).toEqual(copy);
     cache.clear();
     expect(store.data.size).toBe(0);
+  });
+
+  it("records and checks the date-based copy format without accepting a changed version or workbook", () => {
+    const store = memory();
+    const cache = createLedgerCache(() => store);
+    const monthly = syntheticHistory(2, 1);
+    const next = parseIsoDate("2000-01-16");
+    if (next === null) throw new Error("Missing valid adjacent date.");
+    const copy = copyOf({
+      ...monthly,
+      snapshots: monthly.snapshots.map((item, index) => (index === 0 ? item : { ...item, date: next })),
+    });
+    expect(cache.save(copy)).toBe(true);
+    expect(cache.load()).toEqual(copy);
+    const key = "foliodash.ledger.v1";
+    const stored = store.data.get(key);
+    if (stored === undefined) throw new Error("Expected a stored device copy.");
+    expect(JSON.parse(stored)).toMatchObject({ version: 3 });
+    store.data.set(key, stored.replace('"version":3', '"version":2'));
+    expect(cache.load()).toBeNull();
+    store.data.set(key, stored.replace("workbook-1", "workbook-2"));
+    expect(cache.load()).toBeNull();
   });
 
   it("keeps explicit cash decisions, comments, and evidence flags on unpack", () => {

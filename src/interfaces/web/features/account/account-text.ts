@@ -5,7 +5,7 @@ import type {
   TidyOutcome,
   VerifyOutcome,
 } from "../../../../applications/session/session-model";
-import { formatMonthYear } from "../../../../core/values/iso-date";
+import { formatDateLong, formatMonthYear } from "../../../../core/values/iso-date";
 
 export interface Message {
   readonly good: boolean;
@@ -119,18 +119,17 @@ export function describeVerify(outcome: VerifyOutcome): Message {
     case "checked": {
       const { report } = outcome;
       if (report.months === 0) return { good: true, title: "Nothing to check yet", body: "No months are saved yet." };
+      const { dense } = outcome;
+      const unit = dense ? "statement" : "month";
+      const format = dense ? formatDateLong : formatMonthYear;
       const lines: string[] = [];
       if (report.differing.length > 0)
-        lines.push(
-          `These months do not match what their saved statement produces: ${report.differing.map((date) => formatMonthYear(date)).join(", ")}.`,
-        );
+        lines.push(`Saved figures differ from the source on ${report.differing.map(format).join(", ")}.`);
       if (report.unreadable.length > 0)
-        lines.push(
-          `These months have a saved statement that could not be read: ${report.unreadable.map((date) => formatMonthYear(date)).join(", ")}.`,
-        );
+        lines.push(`Saved bank statements could not be read for ${report.unreadable.map(format).join(", ")}.`);
       if (report.withoutStatement > 0) {
         lines.push(
-          `${plural(report.withoutStatement, "month has", "months have")} no attached bank statement. This can happen with manual entry, older entries or a device-copy restoration. ${report.withoutStatement === 1 ? "That month cannot" : "Those months cannot"} be replayed from a bank document; the saved records still pass validation.`,
+          `${plural(report.withoutStatement, `${unit} has`, `${unit}s have`)} no attached bank statement. This can happen with manual entry, older entries or a device-copy restoration. ${report.withoutStatement === 1 ? `That ${unit} cannot` : `Those ${unit}s cannot`} be replayed from a bank document; the saved records still pass validation.`,
         );
       }
       const clean = report.differing.length === 0 && report.unreadable.length === 0;
@@ -149,7 +148,7 @@ export function describeVerify(outcome: VerifyOutcome): Message {
           ...(noSources
             ? []
             : [
-                `Replayed ${String(report.matching)} of ${plural(report.months, "month", "months")} exactly from attached bank statements.`,
+                `Replayed ${String(report.matching)} of ${plural(report.months, unit, `${unit}s`)} exactly from attached bank statements.`,
               ]),
           ...lines,
         ].join(" "),

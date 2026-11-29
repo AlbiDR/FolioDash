@@ -14,12 +14,14 @@ import {
 import type { IsoDate } from "../../core/values/iso-date";
 import {
   DamagedLedger,
+  LedgerUpdateRequired,
   checkedSources,
   commitOf,
   decodeRows,
   decodeSourceHistory,
   recordsChecksum,
 } from "./row-ledger-decode";
+import { packLedgerCopy, unpackLedgerCopy } from "./compact-ledger-copy";
 import { DENSE_APPEND_SCHEMA, type LedgerRow } from "./row-ledger-record";
 
 interface DenseHead {
@@ -36,6 +38,7 @@ export interface DenseHistory extends DenseHead {
 
 const EMPTY: DenseHead = { state: EMPTY_LEDGER, rowCount: 0, checksum: null, receipts: new Map() };
 const MAX_CELL = 45_000;
+const MAX_RESTORE_BYTES = 1_750_000;
 const SOURCE_PIECE = 20_000;
 
 function demand(condition: unknown, message: string): asserts condition {
@@ -99,18 +102,58 @@ export function prepareDenseAppend(
   const observation = checkedRow(next.revision, "SNAPSHOT", snapshot);
   const timeline = checkedRow(next.revision, "TIMELINE", [[base.rowCount + 1, observation.checksum]]);
   const payload = [header, observation, timeline, ...sourceRows(next.revision, source)];
-  const commit = {
-    ...checkedRow(next.revision, "COMMIT", {
+  const commit = commitRow(receipt, payload);
+  const rows = [...payload, commit];
+  const receipts = new Map(base.receipts);
+  receipts.set(receipt.commandId, receipt);
+  return { rows, head: { state: next, rowCount: base.rowCount + rows.length, checksum: commit.checksum, receipts } };
+}
+
+function commitRow(receipt: CommandReceipt, payload: readonly LedgerRow[]): LedgerRow {
+  return {
+    ...checkedRow(receipt.revision, "COMMIT", {
       count: payload.length,
       commandId: receipt.commandId,
       requestHash: receipt.requestHash,
     }),
     checksum: recordsChecksum(payload),
   };
-  const rows = [...payload, commit];
-  const receipts = new Map(base.receipts);
-  receipts.set(receipt.commandId, receipt);
-  return { rows, head: { state: next, rowCount: base.rowCount + rows.length, checksum: commit.checksum, receipts } };
+}
+
+/** A device restore publishes one complete figures-only revision under an empty predecessor. */
+export function prepareDenseRestore(
+  previous: DenseHead,
+  next: LedgerState,
+  receipt: CommandReceipt,
+): readonly LedgerRow[] {
+  demand(
+    previous.state.snapshots.length === 0 && previous.state.funds.length === 0,
+    "The destination already holds history.",
+  );
+  demand(
+    next.revision.length > 0 && next.revision === receipt.revision && !previous.receipts.has(receipt.commandId),
+    "Invalid dense recovery receipt.",
+  );
+  demand(next.snapshots.length > 0 && validateLedger(next, "valuation-date").length === 0, "Invalid device history.");
+  const text = canonicalJson(packLedgerCopy(next));
+  const header = checkedRow(next.revision, "META", {
+    schema: DENSE_APPEND_SCHEMA,
+    funds: [],
+    parent: previous.checksum,
+    identity: sha256Hex(canonicalJson(receipt)),
+    restore: true,
+  });
+  const payload = [header];
+  for (let offset = 0; offset < text.length; offset += SOURCE_PIECE) {
+    payload.push(checkedRow(next.revision, "SNAPSHOT", { d: text.slice(offset, offset + SOURCE_PIECE) }));
+  }
+  const links = payload.slice(1).map((row, index) => [previous.rowCount + index + 1, row.checksum]);
+  payload.push(checkedRow(next.revision, "TIMELINE", links));
+  const rows = [...payload, commitRow(receipt, payload)];
+  const encoder = new TextEncoder();
+  const bytes = rows.reduce((total, row) => total + encoder.encode(JSON.stringify(row)).length + 192, 0);
+  demand(bytes <= MAX_RESTORE_BYTES, "The device history exceeds the safe size for one recovery write.");
+  return rows;
 }
 
 function sourceRows(revision: string, source: SourceRecord | undefined): LedgerRow[] {
@@ -141,7 +184,8 @@ function denseRevision(
   parent: string | null,
 ): {
   readonly funds: readonly Fund[];
-  readonly snapshot: Snapshot;
+  readonly snapshots: readonly Snapshot[];
+  readonly restore: boolean;
   readonly receipt: CommandReceipt;
   readonly hasSource: boolean;
 } {
@@ -157,28 +201,77 @@ function denseRevision(
     "A dense revision failed record verification.",
   );
   demand(recordsChecksum(payload) === commit.checksum, "A dense commit failed verification.");
-  const [header, observation, timeline, ...sources] = payload;
-  demand(
-    header?.type === "META" &&
-      observation?.type === "SNAPSHOT" &&
-      timeline?.type === "TIMELINE" &&
-      sources.every((row) => row.type === "SOURCE"),
-    "A dense revision has an invalid shape.",
-  );
+  const [header, ...body] = payload;
+  demand(header?.type === "META", "A dense revision has no header.");
   const meta = parsedObject(header.payload);
   const receipt = { commandId, requestHash, revision: commit.revision };
+  const schema = meta["schema"];
+  if (typeof schema === "number" && Number.isSafeInteger(schema) && schema > DENSE_APPEND_SCHEMA)
+    throw new LedgerUpdateRequired("Update FolioDash to open this history.");
   demand(
-    meta["schema"] === DENSE_APPEND_SCHEMA &&
+    schema === DENSE_APPEND_SCHEMA &&
       meta["parent"] === parent &&
       meta["identity"] === sha256Hex(canonicalJson(receipt)),
     "A dense revision has an invalid parent or receipt.",
+  );
+  if (meta["restore"] === true) {
+    demand(Array.isArray(meta["funds"]) && meta["funds"].length === 0, "A restore header cannot declare extra funds.");
+    const checked = readRestoredCopy(body, commit.revision, start);
+    return { funds: checked.funds, snapshots: checked.snapshots, receipt, restore: true, hasSource: false };
+  }
+  const [observation, timeline, ...sources] = body;
+  demand(
+    observation?.type === "SNAPSHOT" && timeline?.type === "TIMELINE" && sources.every((row) => row.type === "SOURCE"),
+    "A dense revision has an invalid shape.",
   );
   const funds = meta["funds"];
   demand(Array.isArray(funds) && funds.every(isWellFormedFund), "Invalid dense fund list.");
   demand(timeline.payload === canonicalJson([[start + 1, observation.checksum]]), "Invalid dense timeline reference.");
   const snapshot = parsedObject(observation.payload);
   demand(isWellFormedSnapshot(snapshot), "Invalid dense observation.");
-  return { funds: funds as Fund[], snapshot: snapshot as unknown as Snapshot, receipt, hasSource: sources.length > 0 };
+  return {
+    funds: funds as Fund[],
+    snapshots: [snapshot as unknown as Snapshot],
+    receipt,
+    restore: false,
+    hasSource: sources.length > 0,
+  };
+}
+
+function readRestoredCopy(rows: readonly LedgerRow[], revision: string, start: number): LedgerState {
+  const snapshots = rows.slice(0, -1);
+  const timeline = rows.at(-1);
+  demand(
+    timeline?.type === "TIMELINE" &&
+      timeline.payload === canonicalJson(snapshots.map((row, index) => [start + index + 1, row.checksum])),
+    "Invalid restored history timeline.",
+  );
+  const pieces = snapshots.map((row) => {
+    const piece = parsedObject(row.payload)["d"];
+    demand(row.type === "SNAPSHOT" && typeof piece === "string", "Invalid device history piece.");
+    return piece;
+  });
+  const checked = unpackLedgerCopy(parsedObject(pieces.join("")), "valuation-date");
+  demand(
+    checked !== null && checked.revision === revision && checked.snapshots.length > 0,
+    "Invalid restored history.",
+  );
+  return checked;
+}
+
+/** Identify an upgraded log without trusting the payload until the checked decoder has run. */
+export function containsDenseRevision(rows: readonly LedgerRow[]): boolean {
+  for (let index = rows.length - 1; index >= 0; index--) {
+    const commit = rows[index];
+    if (commit?.type !== "COMMIT") continue;
+    try {
+      const header = rows[index - commitOf(commit.payload).count];
+      if (header?.type === "META" && parsedObject(header.payload)["schema"] === DENSE_APPEND_SCHEMA) return true;
+    } catch (error) {
+      if (!(error instanceof DamagedLedger)) throw error;
+    }
+  }
+  return false;
 }
 
 function legacyPrefix(rows: readonly LedgerRow[]): DenseHistory {
@@ -223,8 +316,13 @@ export function readDenseHistory(rows: readonly LedgerRow[]): DenseHistory {
     const block = denseRevision(rows, row, index, rowCount, checksum);
     demand(!receipts.has(block.receipt.commandId), "A dense command was recorded more than once.");
     funds.push(...block.funds);
-    snapshots.push(block.snapshot);
-    if (block.hasSource) sourceReceipts.set(block.snapshot.date, block.receipt.commandId);
+    demand(
+      !block.restore || (funds.length === block.funds.length && snapshots.length === 0),
+      "A recovery would replace existing history.",
+    );
+    snapshots.push(...block.snapshots);
+    const observation = block.snapshots[0];
+    if (block.hasSource && observation !== undefined) sourceReceipts.set(observation.date, block.receipt.commandId);
     receipts.set(block.receipt.commandId, block.receipt);
     revisions.add(row.revision);
     revision = row.revision;
@@ -233,7 +331,7 @@ export function readDenseHistory(rows: readonly LedgerRow[]): DenseHistory {
   }
   const state = { funds, snapshots, revision };
   demand(validateLedger(state, "valuation-date").length === 0, "The dense ledger breaks its own rules.");
-  const sources = decodeSourceHistory(rows.slice(0, rowCount), "dense-append-proof").sources;
+  const sources = decodeSourceHistory(rows.slice(0, rowCount), "checked-dense-revisions").sources;
   const dates = new Set(snapshots.map((snapshot) => snapshot.date));
   demand(
     sources.length === sourceReceipts.size &&

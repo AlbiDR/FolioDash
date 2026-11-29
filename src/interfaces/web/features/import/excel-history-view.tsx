@@ -37,7 +37,8 @@ export function ExcelHistoryView(props: {
   const [checking, setChecking] = useState(false);
   const busy = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const plan = planExcelHistory(entries, props.ledger);
+  const cadence = props.save?.cadence ?? "monthly";
+  const plan = planExcelHistory(entries, props.ledger, cadence);
   const locked = stage !== "dates" && stage !== "done";
 
   useEffect(() => {
@@ -96,7 +97,14 @@ export function ExcelHistoryView(props: {
     const index = stage === "confirm" ? ordered.length - 1 : reviewIndex - 1;
     let state = base;
     for (const statement of statements.slice(0, index)) {
-      const applied = applyImport(state, statement.statement, statement.date, statement.commands, statement.commandId);
+      const applied = applyImport(
+        state,
+        statement.statement,
+        statement.date,
+        statement.commands,
+        statement.commandId,
+        cadence,
+      );
       if (!applied.ok) return;
       state = applied.state;
     }
@@ -214,6 +222,7 @@ export function ExcelHistoryView(props: {
           setEntries={setEntries}
           change={change}
           plan={plan}
+          cadence={cadence}
           begin={begin}
         />
       )}
@@ -240,6 +249,7 @@ export function ExcelHistoryView(props: {
             statement={current.sheet.outcome.statement}
             date={current.date}
             ledger={preview}
+            cadence={cadence}
             createRevision={() => crypto.randomUUID()}
             source={{ sheetName: current.sheet.name, sheet: current.sheet.raw }}
             onRecord={() => undefined}

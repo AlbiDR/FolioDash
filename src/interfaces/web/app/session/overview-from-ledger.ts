@@ -1,4 +1,4 @@
-import type { LedgerState } from "../../../../core/portfolio/ledger";
+import { type LedgerState, hasDenseHistory } from "../../../../core/portfolio/ledger";
 import { computeCalendarMonthMetrics, computeMetrics } from "../../../../core/portfolio/metrics";
 import { formatDateLong, formatMonthShort } from "../../../../core/values/iso-date";
 import { statementLabels } from "../../../../core/statements/statement-labels";
@@ -13,7 +13,7 @@ import type { OverviewFund, OverviewKpi, OverviewModel } from "../../features/ov
 export function overviewFromLedger(
   state: LedgerState,
   source: OverviewModel["source"],
-  reporting: "legacy" | "calendar-month" = "legacy",
+  reporting: "legacy" | "calendar-month" = hasDenseHistory(state) ? "calendar-month" : "legacy",
 ): OverviewModel {
   const metrics = computeMetrics(state);
   const months = reporting === "calendar-month" ? calendarReports(state, metrics) : metrics;
@@ -113,7 +113,7 @@ export function overviewFromLedger(
             kind: "unchanged",
             short: formatMonthShort(date),
             long: formatDateLong(date),
-            detail: null,
+            detail: formatDateLong(date),
           }))
         : statementLabels(dates),
     funds,
