@@ -1,5 +1,6 @@
 import { type LedgerState, hasDenseHistory } from "../../../../core/portfolio/ledger";
-import { computeCalendarMonthMetrics, computeMetrics } from "../../../../core/portfolio/metrics";
+import { computeMetrics } from "../../../../core/portfolio/metrics";
+import { computePeriodCloseMetrics } from "../../../../core/portfolio/period-close";
 import { formatDateLong, formatMonthShort } from "../../../../core/values/iso-date";
 import { statementLabels } from "../../../../core/statements/statement-labels";
 import type { OverviewFund, OverviewKpi, OverviewModel } from "../../features/overview/model/overview-model";
@@ -13,10 +14,10 @@ import type { OverviewFund, OverviewKpi, OverviewModel } from "../../features/ov
 export function overviewFromLedger(
   state: LedgerState,
   source: OverviewModel["source"],
-  reporting: "legacy" | "calendar-month" = hasDenseHistory(state) ? "calendar-month" : "legacy",
+  reporting: "legacy" | "period-close" = hasDenseHistory(state) ? "period-close" : "legacy",
 ): OverviewModel {
   const metrics = computeMetrics(state);
-  const months = reporting === "calendar-month" ? calendarReports(state, metrics) : metrics;
+  const months = reporting === "period-close" ? computePeriodCloseMetrics(state) : metrics;
   const latest = months.at(-1);
   const dates = state.snapshots.map((snapshot) => snapshot.date);
 
@@ -81,8 +82,8 @@ export function overviewFromLedger(
             percent: latest.monthlyGainPercent,
             signed: true,
             note:
-              reporting === "calendar-month"
-                ? "Change in gain since the last recorded valuation in the preceding calendar month."
+              reporting === "period-close"
+                ? "Change in gain since last month's close, its last statement. Cash you moved is excluded. The percentage is an estimated cash-flow-adjusted return chained across this month's statements: each step assumes its cash moved at the earlier statement."
                 : "Change in gain since the previous statement, only when that was the month before. Cash you moved is excluded.",
             comparedWith: latest.monthlyGain === null ? null : latest.previousDate,
           },
@@ -91,7 +92,10 @@ export function overviewFromLedger(
             amount: latest.yearToDateGain,
             percent: latest.yearToDatePercent,
             signed: true,
-            note: "Change in gain since this year's January statement. This is not a return since 1 January.",
+            note:
+              reporting === "period-close"
+                ? "Change in gain since last December's close, or this year's first January statement when there is none. The percentage is an estimated cash-flow-adjusted return chained across the statements in between: each step assumes its cash moved at the earlier statement."
+                : "Change in gain since this year's January statement. This is not a return since 1 January.",
             comparedWith: latest.yearToDateFrom,
           },
           {
@@ -99,7 +103,10 @@ export function overviewFromLedger(
             amount: latest.yearOverYearGain,
             percent: latest.yearOverYearPercent,
             signed: true,
-            note: "Change in gain against the statement from the same month last year.",
+            note:
+              reporting === "period-close"
+                ? "Change in gain since the close of the same month last year. The percentage is an estimated cash-flow-adjusted return chained across the statements in between: each step assumes its cash moved at the earlier statement."
+                : "Change in gain against the statement from the same month last year.",
             comparedWith: latest.yearOverYearFrom,
           },
         ];
@@ -108,7 +115,7 @@ export function overviewFromLedger(
     source,
     dates,
     labels:
-      reporting === "calendar-month"
+      reporting === "period-close"
         ? dates.map((date) => ({
             kind: "unchanged",
             short: formatMonthShort(date),
@@ -136,25 +143,4 @@ export function overviewFromLedger(
     })),
     estimated: metrics.some((entry) => entry.estimated),
   };
-}
-
-/** Calendar grouping changes monthly comparisons. Annual comparison bases stay on the original observations. */
-function calendarReports(
-  state: LedgerState,
-  metrics: ReturnType<typeof computeMetrics>,
-): ReturnType<typeof computeMetrics> {
-  const byDate = new Map(metrics.map((entry) => [entry.date, entry]));
-  return computeCalendarMonthMetrics(state).map((entry) => {
-    const actual = byDate.get(entry.date);
-    if (actual === undefined) throw new Error("A monthly row has no observed valuation.");
-    return {
-      ...entry,
-      yearToDateFrom: actual.yearToDateFrom,
-      yearToDateGain: actual.yearToDateGain,
-      yearToDatePercent: actual.yearToDatePercent,
-      yearOverYearFrom: actual.yearOverYearFrom,
-      yearOverYearGain: actual.yearOverYearGain,
-      yearOverYearPercent: actual.yearOverYearPercent,
-    };
-  });
 }

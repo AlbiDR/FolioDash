@@ -62,7 +62,7 @@ export interface StatementMetrics {
   readonly funds: Readonly<Record<string, FundMetrics>>;
 }
 
-function exact(amount: EuroCents | null): EuroCents {
+export function exact(amount: EuroCents | null): EuroCents {
   if (amount === null) throw new Error("A ledger amount is outside the supported range.");
   return amount;
 }
@@ -74,17 +74,26 @@ function sum(values: readonly EuroCents[]): EuroCents {
 }
 
 /** An amount over a denominator, or null when the denominator is not positive. */
-function ratio(amount: EuroCents | null, denominator: number): number | null {
+export function ratio(amount: EuroCents | null, denominator: number): number | null {
   if (amount === null || !(denominator > 0)) return null;
   const result = amount / denominator;
   return Number.isFinite(result) ? result : null;
+}
+
+/**
+ * The single-step estimate every period percentage is built from: the change in gain over the
+ * opening value plus the net cash recorded in the step, as if that cash moved at the opening
+ * valuation (FD-007). Null when that base is not positive.
+ */
+export function stepReturn(gainChange: EuroCents | null, openingValue: number, netCash: number): number | null {
+  return ratio(gainChange, openingValue + netCash);
 }
 
 function netInvestedOf(snapshot: Snapshot): EuroCents {
   return sum(Object.values(snapshot.holdings).map((holding) => holding.netInvested));
 }
 
-function statementAmounts(snapshot: Snapshot): Pick<StatementMetrics, "total" | "invested" | "gain"> {
+export function statementAmounts(snapshot: Snapshot): Pick<StatementMetrics, "total" | "invested" | "gain"> {
   const total = snapshot.fundsSubtotal;
   const invested = netInvestedOf(snapshot);
   return { total, invested, gain: exact(subtractCents(total, invested)) };
@@ -107,7 +116,7 @@ function legacyBaselines(
 }
 
 /** Computes the reporting figures for every recorded statement. Pure and deterministic. */
-export function computeMetrics(state: LedgerState, fromMonthlyEndpoints = false): StatementMetrics[] {
+export function computeMetrics(state: LedgerState): StatementMetrics[] {
   const results: StatementMetrics[] = [];
   const firstByMonth = new Map<number, number>();
 
@@ -118,7 +127,6 @@ export function computeMetrics(state: LedgerState, fromMonthlyEndpoints = false)
     const { consecutive, january, lastYear } = legacyBaselines(snapshot.date, previous?.date, firstByMonth, index);
     const periodGain = prior === undefined ? null : exact(subtractCents(gain, prior.gain));
     const monthlyGain = consecutive ? periodGain : null;
-    const monthlyDenominator = prior === undefined ? 0 : prior.total + netInvested - prior.invested;
 
     const change = (baseline: number): { gain: EuroCents; base: number; from: IsoDate } | null => {
       const earlier = results[baseline];
@@ -141,10 +149,6 @@ export function computeMetrics(state: LedgerState, fromMonthlyEndpoints = false)
       const fundMonthly = consecutive ? fundPeriod : null;
       const comparable =
         before !== undefined && before.status === "active" && holding.status === "active" ? before : null;
-      const cash =
-        fromMonthlyEndpoints && before !== undefined
-          ? holding.netInvested - before.netInvested
-          : holding.moneyIn - holding.moneyOut;
       funds[isin] = {
         value: holding.value,
         netInvested: holding.netInvested,
@@ -154,10 +158,7 @@ export function computeMetrics(state: LedgerState, fromMonthlyEndpoints = false)
         monthlyGain: fundMonthly,
         monthlyGainPercent:
           consecutive && comparable !== null
-            ? ratio(
-                fundMonthly,
-                fromMonthlyEndpoints ? comparable.value + cash : comparable.value + holding.moneyIn - holding.moneyOut,
-              )
+            ? stepReturn(fundMonthly, comparable.value, holding.moneyIn - holding.moneyOut)
             : null,
         share: ratio(holding.value, total),
       };
@@ -175,7 +176,8 @@ export function computeMetrics(state: LedgerState, fromMonthlyEndpoints = false)
       yearOverYearFrom: yearOverYear?.from ?? null,
       periodGain,
       monthlyGain,
-      monthlyGainPercent: consecutive ? ratio(monthlyGain, monthlyDenominator) : null,
+      monthlyGainPercent:
+        consecutive && prior !== undefined ? stepReturn(monthlyGain, prior.total, netInvested - prior.invested) : null,
       yearToDateGain: yearToDate?.gain ?? null,
       yearToDatePercent: yearToDate === null ? null : ratio(yearToDate.gain, yearToDate.base),
       yearOverYearGain: yearOverYear?.gain ?? null,
@@ -187,31 +189,4 @@ export function computeMetrics(state: LedgerState, fromMonthlyEndpoints = false)
     });
   });
   return results;
-}
-
-/** The latest actual valuation in each calendar month, evaluated with the existing endpoint formulas. */
-export function computeCalendarMonthMetrics(state: LedgerState): StatementMetrics[] {
-  const endpoints = new Map<number, Snapshot>();
-  const changedEpisodes = new Map<number, Set<string>>();
-  for (const snapshot of state.snapshots) {
-    const month = monthSerial(snapshot.date);
-    endpoints.set(month, snapshot);
-    for (const [isin, holding] of Object.entries(snapshot.holdings)) {
-      if (holding.action !== "Close" && holding.action !== "Reopen") continue;
-      const affected = changedEpisodes.get(month) ?? new Set<string>();
-      affected.add(isin);
-      changedEpisodes.set(month, affected);
-    }
-  }
-  return computeMetrics({ ...state, snapshots: [...endpoints.values()] }, true).map((entry) => {
-    const affected = changedEpisodes.get(monthSerial(entry.date));
-    if (affected === undefined) return entry;
-    const funds = Object.fromEntries(
-      Object.entries(entry.funds).map(([isin, fund]) => [
-        isin,
-        affected.has(isin) ? { ...fund, monthlyGainPercent: null } : fund,
-      ]),
-    );
-    return { ...entry, funds };
-  });
 }

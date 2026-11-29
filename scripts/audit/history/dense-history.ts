@@ -89,7 +89,7 @@ const verification = verifyRebuild(saved.history.state, saved.history.sources, i
 assert.equal(verification.matching, 1096);
 assert.deepEqual(verification.differing, []);
 assert.deepEqual(verification.unreadable, []);
-const overview = overviewFromLedger(saved.history.state, "recorded", "calendar-month");
+const overview = overviewFromLedger(saved.history.state, "recorded", "period-close");
 assert.equal(overview.dates.length, 1096);
 assert.equal(overview.months.length, 36);
 assert.equal(overview.months[1]?.date, "2024-02-29");
