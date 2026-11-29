@@ -46,6 +46,8 @@ export interface SessionDeps {
   readonly newId: () => string;
   /** How long to wait for quiet before writing the readable tabs, so a run of saves writes them once. */
   readonly quietMilliseconds?: number;
+  /** Waits before each read-back that confirms an organization whose answer was lost. Defaults suit real Google. */
+  readonly organizationConfirmDelays?: readonly number[];
 }
 
 /**
@@ -53,6 +55,12 @@ export interface SessionDeps {
  * between those requests and leave an outcome unknown. Reads need no more than a valid token.
  */
 export const WRITE_MINIMUM_MILLISECONDS = 8 * 60_000;
+
+/**
+ * Read-backs after an organization answer is lost: at once, then while Google may still be applying a large
+ * batch that outlasted the browser's request limit. Spaced so a per-minute read quota can recover between them.
+ */
+export const ORGANIZATION_CONFIRM_DELAYS: readonly number[] = [0, 5_000, 15_000, 30_000];
 
 export const NEEDS: Readonly<Record<Exclude<SheetStatus, "unchecked" | "ok">, string>> = {
   missing:

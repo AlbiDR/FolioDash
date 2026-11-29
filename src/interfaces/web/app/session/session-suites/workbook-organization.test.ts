@@ -7,6 +7,7 @@ import {
   LEDGER_TAB,
   VIEW_TAB,
   ORGANIZATION_METADATA_KEY,
+  ORGANIZATION_RUN_METADATA_KEY,
   ORGANIZATION_VERSION,
 } from "../../../../../adapters/google/sheets-layout";
 import { parseExpenseAmounts } from "../../../../../core/expenses/work-expenses";
@@ -163,6 +164,31 @@ describe("automatic spreadsheet organization", () => {
     expect(google.batches.length).toBe(batches);
   });
 
+  it("reports an organization Google applied after its answer was lost as organized", async () => {
+    const { google, make } = world();
+    const session = make();
+    await session.connect();
+    await saved(session, january);
+    await session.idle();
+    const id = session.state.workbook?.id ?? "";
+    const records = JSON.stringify(google.tab(id, LEDGER_TAB)?.rows);
+    google.faults.push({ match: /:batchUpdate$/u, append: false, applyFirst: true, network: true });
+    expect((await session.tidySheet()).status).toBe("tidied");
+    expect(session.state.organization?.status).toBe("current");
+    expect(JSON.stringify(google.tab(id, LEDGER_TAB)?.rows)).toBe(records);
+  });
+
+  it("keeps an organization unconfirmed when Google never applied it", async () => {
+    const { google, make } = world();
+    const session = make();
+    await session.connect();
+    await saved(session, january);
+    await session.idle();
+    google.faults.push({ match: /:batchUpdate$/u, append: false, network: true });
+    expect((await session.tidySheet()).status).toBe("failed");
+    expect(session.state.organization?.status).toBe("needs-attention");
+  });
+
   it("keeps a failed expense projection pending and refreshes it on the next connection", async () => {
     const { google, make } = world();
     const session = make();
@@ -239,6 +265,12 @@ describe("automatic spreadsheet organization", () => {
     await session.refresh();
     await session.idle();
     expect(session.state.organization?.status).toBe("current");
-    expect(google.spreadsheetMetadata.get(id)).toHaveLength(1);
+    const markers = google.spreadsheetMetadata.get(id) ?? [];
+    const keyed = (key: string) => markers.filter((item) => item["metadataKey"] === key);
+    expect(keyed(ORGANIZATION_METADATA_KEY)).toEqual([
+      expect.objectContaining({ metadataValue: ORGANIZATION_VERSION }),
+    ]);
+    expect(keyed(ORGANIZATION_RUN_METADATA_KEY)).toHaveLength(1);
+    expect(markers).toHaveLength(2);
   });
 });

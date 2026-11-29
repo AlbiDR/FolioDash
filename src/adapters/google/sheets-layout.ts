@@ -20,3 +20,5 @@ export const EXPENSE_RECORD_ROLE = "records-v1";
 /** Rebuild old readable views once when their presentation contract changes. */
 export const ORGANIZATION_METADATA_KEY = "foliodash.organization";
 export const ORGANIZATION_VERSION = "4";
+/** Replaced inside every organization batch, so reading it back shows whether a batch whose answer was lost applied. */
+export const ORGANIZATION_RUN_METADATA_KEY = "foliodash.organization-run";

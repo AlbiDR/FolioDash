@@ -13,7 +13,7 @@ import { VIEW_TAB } from "../../../../../adapters/google/sheets-layout";
 import { type IsoDate, toIsoDate } from "../../../../../core/values/iso-date";
 import { type RawSheet, parseStoredSheet } from "../../../../../core/statements/raw-sheet";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
-import { NEEDS } from "./session-policy";
+import { NEEDS, ORGANIZATION_CONFIRM_DELAYS } from "./session-policy";
 import { SessionAccess } from "./session-access";
 
 /** The readable spreadsheet views and their organization: queued after a quiet moment, written once, tidied on request. */
@@ -266,7 +266,14 @@ export abstract class SessionTidy extends SessionAccess {
           legacyGrids: [rawGrid(month.sheet)],
         })),
       ],
-      { completeOrganization: true },
+      {
+        completeOrganization: true,
+        runId: this.deps.newId(),
+        confirm: {
+          delays: this.deps.organizationConfirmDelays ?? ORGANIZATION_CONFIRM_DELAYS,
+          wait: (milliseconds) => new Promise((done) => setTimeout(done, milliseconds)),
+        },
+      },
     );
     if (!written.ok)
       return {

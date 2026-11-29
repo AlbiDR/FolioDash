@@ -17,6 +17,7 @@ import { type TabInfo, listTabs, viewMetadata } from "./workbook/tabs";
 import { readLedgerRows, tidyLedgerTab } from "./workbook/ledger-rows";
 import { numberedView, viewValues } from "./workbook/view-match";
 import { organizationRequests, technicalRequests, viewRequests } from "./workbook/grid-requests";
+import { type RunConfirmation, confirmedRun, runMarkerRequests } from "./workbook/organization-run";
 
 /** Explicit discovery identity keeps local synthetic acceptance separate from the real portfolio. */
 export interface WorkbookIdentity {
@@ -185,7 +186,16 @@ export async function writeGridTabs(
   accessToken: string,
   workbookId: string,
   tabs: readonly GridTab[],
-  options: { readonly completeOrganization?: boolean } = {},
+  options: {
+    readonly completeOrganization?: boolean;
+    /** Unique per organization attempt. Written in the same atomic batch, then read back if Google's answer is lost. */
+    readonly runId?: string;
+    /**
+     * Read-backs of the run marker after a lost answer: wait each delay, then read. Google may still be applying a
+     * batch whose answer timed out. Without it, an unconfirmed batch stays unconfirmed.
+     */
+    readonly confirm?: RunConfirmation;
+  } = {},
 ): Promise<GridWriteResult> {
   if (tabs.length === 0) return { ok: true, value: true };
   // Never let a view operation target the financial log or repeat a role in one batch.
@@ -339,10 +349,19 @@ export async function writeGridTabs(
         },
       },
     );
+  const runId = options.completeOrganization === true ? options.runId : undefined;
+  if (runId !== undefined) requests.push(...runMarkerRequests(runId));
   const written = await callRest(rest, accessToken, {
     method: "POST",
     url: `${SHEETS}/${encodeURIComponent(workbookId)}:batchUpdate`,
     body: { requests },
   });
-  return written.ok ? { ok: true, value: true, consolidatedTabs, preservedTabs } : written;
+  if (written.ok) return { ok: true, value: true, consolidatedTabs, preservedTabs };
+  if (
+    runId !== undefined &&
+    options.confirm !== undefined &&
+    (await confirmedRun(rest, accessToken, workbookId, runId, written.failure, options.confirm))
+  )
+    return { ok: true, value: true, consolidatedTabs, preservedTabs };
+  return written;
 }

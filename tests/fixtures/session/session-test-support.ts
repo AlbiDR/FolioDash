@@ -66,6 +66,8 @@ export function world(overrides: { google?: FakeGoogle; store?: ReturnType<typeo
       revisionPending: createRevisionPendingStore(() => store),
       now: () => log.clock,
       newId: () => `id-${String(++log.ids).padStart(6, "0")}`,
+      // One immediate read-back: the synthetic Google applies a batch before answering, never later.
+      organizationConfirmDelays: [0],
       ...extra,
     });
   return { google, store, log, make };
