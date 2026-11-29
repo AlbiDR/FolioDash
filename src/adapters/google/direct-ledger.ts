@@ -78,16 +78,16 @@ export async function readDirect(
   const { sheet, store } = storeOf(tab.value.rows);
   const selected = compatible ? compatibleStore(sheet) : store;
   const loaded = selected.load();
-  const recoveryTarget =
-    selected instanceof RowLedgerStore && loaded.status === "ok" ? selected.recoveryTarget() : null;
-  return loaded.status === "ok"
-    ? {
-        status: "ok",
-        state: loaded.state,
-        ignoredTrailingRows: loaded.ignoredTrailingRows,
-        ...(recoveryTarget === null ? {} : { recoveryTarget }),
-      }
-    : loaded;
+  if (loaded.status !== "ok") return loaded;
+  const recoveryTarget = selected instanceof RowLedgerStore ? selected.recoveryTarget() : null;
+  const sources = selected.loadSources();
+  return {
+    status: "ok",
+    state: loaded.state,
+    ignoredTrailingRows: loaded.ignoredTrailingRows,
+    ...(recoveryTarget === null ? {} : { recoveryTarget }),
+    ...(sources.status === "ok" ? { sourceDates: sources.sources.map((source) => source.date) } : {}),
+  };
 }
 
 /** Advance the elected monthly head to rule out a delayed revision from its earlier predecessor. */

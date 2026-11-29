@@ -126,6 +126,43 @@ describe("automatic spreadsheet organization", () => {
     expect(returning.state.organization?.status).toBe("current");
   });
 
+  it("rebuilds a missing Bank tab on connection even when the layout version is current", async () => {
+    // A rate-limited mirror write can leave a saved statement without its readable tab.
+    const { google, make } = world();
+    const session = make();
+    await session.connect();
+    const sheet = syntheticSheet();
+    const interpreted = interpretStatement(sheet);
+    if (!interpreted.ok) throw new Error("setup failed");
+    await saved(session, {
+      date: date("2026-01-31"),
+      statement: interpreted.statement,
+      commands: OPENING,
+      source: { sheetName: "S", sheet },
+    });
+    await session.idle();
+    const id = session.state.workbook?.id ?? "";
+    const title = "Bank 2026-01-31";
+    const tabs = google.workbooks.get(id);
+    if (google.tab(id, title) === undefined || tabs === undefined) throw new Error("setup failed");
+    expect(google.spreadsheetMetadata.get(id)).toContainEqual(
+      expect.objectContaining({ metadataKey: ORGANIZATION_METADATA_KEY, metadataValue: ORGANIZATION_VERSION }),
+    );
+    tabs.delete(title);
+    const records = JSON.stringify(google.tab(id, LEDGER_TAB)?.rows);
+    const returning = make();
+    await returning.connect();
+    await returning.idle();
+    expect(google.tab(id, title)).toBeDefined();
+    expect(JSON.stringify(google.tab(id, LEDGER_TAB)?.rows)).toBe(records);
+    expect(returning.state.organization?.status).toBe("current");
+    const batches = google.batches.length;
+    const again = make();
+    await again.connect();
+    await again.idle();
+    expect(google.batches.length).toBe(batches);
+  });
+
   it("keeps a failed expense projection pending and refreshes it on the next connection", async () => {
     const { google, make } = world();
     const session = make();

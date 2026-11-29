@@ -64,6 +64,7 @@ export abstract class SessionTidy extends SessionAccess {
     token: string,
     state: LedgerState,
     generation: number,
+    expectedViews: readonly string[] = [],
   ): Promise<void> {
     if (this.organizationPending) {
       this.queueViews(workbook, state, [], true);
@@ -71,7 +72,7 @@ export abstract class SessionTidy extends SessionAccess {
     }
     if (this.organizationChecked === workbook.id || this.organizationCheck !== null) return;
     const work = (async () => {
-      const needed = await needsOrganization(this.deps.rest, token, workbook.id);
+      const needed = await needsOrganization(this.deps.rest, token, workbook.id, expectedViews);
       if (generation !== this.generation || this.current.workbook?.id !== workbook.id) return;
       if (!needed.ok) {
         this.set({
@@ -90,7 +91,7 @@ export abstract class SessionTidy extends SessionAccess {
           ...this.current,
           organization: {
             status: "pending",
-            message: "Your spreadsheet needs the current layout. Organization will run after activity settles.",
+            message: "Your spreadsheet views need rebuilding. Organization will run after activity settles.",
           },
         });
         this.queueViews(workbook, state, [], true);

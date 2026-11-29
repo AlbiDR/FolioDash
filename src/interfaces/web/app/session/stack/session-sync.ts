@@ -12,6 +12,7 @@ import {
   readDirect,
   refreshView,
   restoreDirect,
+  statementTabTitle,
   tidyLedgerTab,
 } from "../../../../../adapters/google/direct-ledger";
 import { verifyRebuild } from "../../../../../applications/import/rebuild";
@@ -131,7 +132,9 @@ export abstract class SessionSync extends SessionTidy {
       this.tidied = workbook.id;
       this.later(tidyLedgerTab(this.deps.rest, accessToken, workbook.id));
     }
-    this.later(this.scheduleOrganization(workbook, accessToken, ledger, generation));
+    this.later(
+      this.scheduleOrganization(workbook, accessToken, ledger, generation, read.sourceDates?.map(statementTabTitle)),
+    );
     if (this.pendingView !== null && !this.organizationPending) this.queueViews(workbook, ledger, []);
     this.refreshFeatures();
     return {

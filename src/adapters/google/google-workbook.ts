@@ -116,12 +116,30 @@ export interface GridTab {
   readonly legacyGrids?: readonly Grid[] | (() => readonly Grid[]);
 }
 
-/** A cheap connection-time check; this never writes or requests new access. */
+/**
+ * A cheap connection-time check; this never writes or requests new access. The layout
+ * needs organizing when its version is old or an expected owned view is missing, such
+ * as a Bank tab whose best-effort mirror write was refused after its statement saved.
+ */
 export async function needsOrganization(
   rest: RestClient,
   token: string,
   workbookId: string,
+  expectedViews: readonly string[] = [],
 ): Promise<RestResult<boolean>> {
+  const version = await outdatedLayout(rest, token, workbookId);
+  if (!version.ok || version.value || expectedViews.length === 0) return version;
+  const tabs = await listTabs(rest, token, workbookId);
+  if (!tabs.ok) return tabs;
+  return {
+    ok: true,
+    value: expectedViews.some(
+      (title) => !tabs.value.some((tab) => tab.title === title || tab.viewRoles.includes(title)),
+    ),
+  };
+}
+
+async function outdatedLayout(rest: RestClient, token: string, workbookId: string): Promise<RestResult<boolean>> {
   const answer = await callRest(rest, token, {
     method: "GET",
     url: `${SHEETS}/${encodeURIComponent(workbookId)}?fields=developerMetadata`,
