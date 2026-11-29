@@ -1,11 +1,11 @@
 import type { JSX } from "preact";
 import { formatDateLong } from "../../../../core/values/iso-date";
-import type { ChartRange } from "./model/chart-range";
+import type { ChartRange } from "./model/chart/chart-range";
 import { LineChart } from "../../presentation/charts/line-chart";
 import { MonthlyBars } from "../../presentation/charts/monthly-bars";
 import { PerformanceBars } from "../../presentation/charts/performance-bars";
 import { Icon } from "../../shared/ui/icons";
-import { euroLabel, euroAxisLabel, monthLabel, observationDetail, observationLabel } from "./model/chart-data";
+import { euroLabel, euroAxisLabel, monthLabel, observationDetail, observationLabel } from "./model/chart/chart-data";
 import type { dashboardFor } from "./model/dashboard-data";
 import type { OverviewModel } from "./model/overview-model";
 import type { ReturnsGrid } from "./model/returns-grid";

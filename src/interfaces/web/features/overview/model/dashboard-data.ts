@@ -1,10 +1,11 @@
 import { type IsoDate, formatMonthShort } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
-import { euros, utcTime } from "./chart-data";
+import { euros, utcTime } from "./chart/chart-data";
 import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLabelsByDate } from "./overview-model";
 import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
-import { type ChartRange, rangeFromDate, rangeStart } from "./chart-range";
+import { type ChartRange, rangeFromDate, rangeStart } from "./chart/chart-range";
+import { type Granularity, pointIndexes } from "./chart/chart-points";
 import { memoizeLast } from "../../../shared/ui/memo";
 import type { CheckpointMarker } from "../../../../../core/portfolio/checkpoints";
 
@@ -114,10 +115,21 @@ export function computeDashboard(
   model: OverviewModel,
   range: ChartRange,
   markers: readonly CheckpointMarker[] = NO_MARKERS,
+  /** Absent means every statement is a point, exactly as for a history with one statement a month. */
+  granularity?: Granularity,
 ): Dashboard {
   const { dates, funds, totals, months } = model;
   const start = rangeStart(dates, range);
-  const shown = dates.slice(start);
+  // The statements that stand for a point: each one, or the last of every week or month inside the range.
+  const indexes =
+    granularity === undefined || granularity === "day"
+      ? dates.slice(start).map((_, offset) => start + offset)
+      : pointIndexes(dates, start, granularity);
+  const timeAt = (index: number): number => {
+    const date = dates[index];
+    if (date === undefined) throw new Error("A chart point has no statement.");
+    return utcTime(date);
+  };
   const from = rangeFromDate(dates, range);
   const reportingMonths = from === null ? months : months.filter((month) => month.date >= from);
   const labels = statementLabelsByDate(model);
@@ -125,28 +137,22 @@ export function computeDashboard(
     metricSeries(reportingMonths, metric).map((point) => point.value);
   return {
     start,
-    shownTimes: shown.map(utcTime),
+    shownTimes: indexes.map(timeAt),
     allTimes: dates.map(utcTime),
     totalSeries: [
       {
         id: "value",
         label: "Portfolio value",
-        points: shown.map((date, index) => ({
-          time: utcTime(date),
-          value: euros(totals[start + index]?.value ?? null),
-        })),
+        points: indexes.map((index) => ({ time: timeAt(index), value: euros(totals[index]?.value ?? null) })),
       },
       {
         id: "invested",
         label: "Net invested",
         dashed: true,
-        points: shown.map((date, index) => ({
-          time: utcTime(date),
-          value: euros(totals[start + index]?.invested ?? null),
-        })),
+        points: indexes.map((index) => ({ time: timeAt(index), value: euros(totals[index]?.invested ?? null) })),
       },
       ...(() => {
-        const extra = checkpointSeries(markers, shown.length === 0 ? undefined : from);
+        const extra = checkpointSeries(markers, indexes.length === 0 ? undefined : from);
         return extra === null ? [] : [extra];
       })(),
     ],
@@ -157,16 +163,13 @@ export function computeDashboard(
         label: `${fund.name}: net invested`,
         slot,
         muted: true,
-        points: shown.map((date, index) => ({
-          time: utcTime(date),
-          value: euros(fund.netInvested[start + index] ?? null),
-        })),
+        points: indexes.map((index) => ({ time: timeAt(index), value: euros(fund.netInvested[index] ?? null) })),
       })),
       ...funds.map((fund, slot) => ({
         id: fund.isin,
         label: fund.name,
         slot,
-        points: shown.map((date, index) => ({ time: utcTime(date), value: euros(fund.values[start + index] ?? null) })),
+        points: indexes.map((index) => ({ time: timeAt(index), value: euros(fund.values[index] ?? null) })),
       })),
     ],
     slices: allocation(model),
@@ -180,7 +183,7 @@ export function computeDashboard(
         value: entry.value,
       };
     }),
-    heroTrend: shown.map((_, index) => euros(totals[start + index]?.value ?? null)),
+    heroTrend: indexes.map((index) => euros(totals[index]?.value ?? null)),
     metricTimes: reportingMonths.map((month) => utcTime(month.date)),
     metricTrends: {
       gain: metricTrend("gain"),

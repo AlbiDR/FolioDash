@@ -1,0 +1,81 @@
+// Runs the real Portfolio against synthetic histories, never a live account.
+import { runSyntheticJourney } from "../../lib/synthetic-harness.ts";
+
+const assertions = await runSyntheticJourney({
+  name: "Chart points",
+  entry: "tests/fixtures/history/points-browser.ts",
+  directory: "dist/acceptance/points-audit",
+  port: Number(process.env["FOLIODASH_POINTS_AUDIT_PORT"] ?? 4204),
+  readySelector: ".hero-value",
+  run: async ({ evaluate, waitFor, check }) => {
+    // The performance chart's own values table; other charts on the page keep theirs.
+    const rows = "document.querySelectorAll('[aria-labelledby=\"total-chart-values-heading\"] tbody tr').length";
+    const select = "document.querySelector('.points-control select')";
+    const settle = async (expression: string, label: string): Promise<void> => {
+      await waitFor(async () => (await evaluate(expression)) === true, label);
+    };
+    const choose = async (value: string): Promise<void> => {
+      await evaluate(
+        `(()=>{const s=${select};s.value='${value}';s.dispatchEvent(new Event('change',{bubbles:true}))})()`,
+      );
+    };
+    const range = async (label: string): Promise<void> => {
+      await evaluate(
+        `[...document.querySelectorAll('.range-selector button')].find(b=>b.textContent.trim()==='${label}').click()`,
+      );
+    };
+
+    const openValues = async (): Promise<void> => {
+      await evaluate(
+        "(()=>{const d=[...document.querySelectorAll('details')].find(e=>e.querySelector('summary')?.textContent.includes('Chart tools and values'));if(d)d.open=true})()",
+      );
+    };
+    await openValues();
+
+    // A dense history: the period sets the step, one point stands for each month or week.
+    await check(`${select}!==null && ${select}.value==='month'`, "a dense history offers the step, monthly over All");
+    await settle(`${rows}===5`, "five monthly points from July to November");
+    await check(
+      "document.querySelector('.chart-note').textContent.includes('last statement of a month')",
+      "the chart note says what a point is",
+    );
+    await choose("week");
+    await settle(`${rows}===19`, "nineteen weekly points");
+    await choose("day");
+    await settle(`${rows}===128`, "every statement at the daily step");
+    await check(
+      "!document.querySelector('.chart-note').textContent.includes('last statement of a')",
+      "the daily step needs no note",
+    );
+
+    // The choice lasts until the period changes, then each period takes its own step.
+    await range("3M");
+    await settle(`${select}.value==='week' && ${rows}===15`, "three months go back to weekly points");
+    await choose("day");
+    await settle(`${select}.value==='day'`, "the chosen step holds within the period");
+    await range("All");
+    await settle(`${select}.value==='month' && ${rows}===5`, "all goes back to monthly points");
+
+    // The headline names the month so far and the month before it, by their dates.
+    await check(
+      "(()=>{const text=[...document.querySelectorAll('.hero-delta')].map(e=>e.textContent).join('|');return text.includes('This month so far, 5 Nov')&&text.includes('Last month’s close, 31 Oct')})()",
+      "the headline states the month so far and last month's close",
+    );
+    await check(
+      "[...document.querySelectorAll('.range-selector button')].every(b=>b.getBoundingClientRect().height>=24)",
+      "the period pills keep their size beside the new control",
+    );
+
+    // One statement a month sees none of it, and a complete month states only its change since the last close.
+    await evaluate("window.syntheticPoints.mount('monthly')");
+    await settle("!!document.querySelector('.hero-value')", "a history with a statement a month");
+    await openValues();
+    await check("document.querySelector('.points-control')===null", "no step is offered for a statement a month");
+    await settle(`${rows}===5`, "one point per statement");
+    await check(
+      "(()=>{const lines=[...document.querySelectorAll('.hero-delta')].map(e=>e.textContent);return lines.length===1&&lines[0].includes('Since last month’s close, 31 Oct')})()",
+      "a complete month states one change, since the last close",
+    );
+  },
+}).then((count) => count);
+console.log(`Synthetic rendered chart points passed: ${String(assertions)} assertions.`);

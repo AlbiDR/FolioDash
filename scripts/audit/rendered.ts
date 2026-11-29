@@ -18,6 +18,7 @@ const suites = {
     "audit:expense-restore",
     "audit:sale-closure",
     "audit:quick-import",
+    "audit:points-control",
     "audit:account-outcomes",
     "audit:overview-signals",
     "audit:checkpoints",

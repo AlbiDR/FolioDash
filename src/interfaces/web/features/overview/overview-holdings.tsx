@@ -6,7 +6,7 @@ import { MobileHoldings } from "./mobile-holdings";
 import { useHoldingsMotion } from "./use-holdings-motion";
 import { Sparkline } from "../../presentation/charts/sparkline";
 import { Amount } from "../../presentation/privacy/privacy";
-import type { ChartRange } from "./model/chart-range";
+import type { ChartRange } from "./model/chart/chart-range";
 import type { dashboardFor } from "./model/dashboard-data";
 import type { OverviewFund, OverviewKpi, OverviewModel } from "./model/overview-model";
 import { Percent, Pill, Signed } from "./parts";

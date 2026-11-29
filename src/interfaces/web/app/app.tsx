@@ -17,7 +17,7 @@ import { armGestureRenewal } from "../../../adapters/browser/connection/gesture-
 import { prepareGoogleIdentity } from "../../../adapters/browser/connection/google-identity";
 import { createBrowserSession, watchOtherWindows } from "./session/browser-session";
 import { DRIVE_FILE_SCOPE } from "./session/stack/session-policy";
-import { type ChartRange, resolveRange } from "../features/overview/model/chart-range";
+import { type ChartRange, resolveRange } from "../features/overview/model/chart/chart-range";
 import { resolveClientId } from "../../../adapters/browser/connection/client-id";
 import { demoVariantFrom } from "./demo/demo-portfolio";
 import { navEntryOf, routeFrom, type Route } from "./routes";

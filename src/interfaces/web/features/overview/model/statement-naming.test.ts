@@ -5,7 +5,7 @@ import { parseIsin } from "../../../../../core/values/isin";
 import { EMPTY_LEDGER, type LedgerState } from "../../../../../core/portfolio/ledger";
 import { ZERO_CENTS, toEuroCents, type EuroCents } from "../../../../../core/values/money";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
-import { monthLabel, observationDetail, observationLabel, utcTime } from "./chart-data";
+import { monthLabel, observationDetail, observationLabel, utcTime } from "./chart/chart-data";
 import { computeDashboard } from "./dashboard-data";
 import { columnClass } from "./month-columns";
 

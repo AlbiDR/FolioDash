@@ -1,7 +1,9 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
-import { availableRanges, type ChartRange } from "./model/chart-range";
+import { formatDateLong, formatMonthShort, formatMonthYear, type IsoDate } from "../../../../core/values/iso-date";
+import { availableRanges, type ChartRange } from "./model/chart/chart-range";
+import { type Granularity, autoGranularity, hasSeveralPerMonth } from "./model/chart/chart-points";
+import { PointsControl } from "./points-control";
 import { RangeSelector } from "../../shared/ui/range-selector";
 import { PageNav } from "../../shared/ui/page-nav";
 import { type MonthMetric, NO_MARKERS, dashboardFor } from "./model/dashboard-data";
@@ -9,7 +11,7 @@ import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
 import { LineChart } from "../../presentation/charts/line-chart";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
-import { euroLabel, euroAxisLabel, monthLabel, observationDetail, observationLabel } from "./model/chart-data";
+import { euroLabel, euroAxisLabel, monthLabel, observationDetail, observationLabel } from "./model/chart/chart-data";
 import { type OverviewKpi, type OverviewModel, statementLabelsByDate } from "./model/overview-model";
 import { Pill, Signed } from "./parts";
 import { portfolioAttention } from "./model/attention";
@@ -48,6 +50,11 @@ const STATS: readonly {
   },
 ];
 
+/** A day and short month for the headline, such as `28 Sep`. */
+function shortDay(date: IsoDate): string {
+  return `${String(Number(date.slice(8, 10)))} ${formatMonthShort(date).slice(0, 3)}`;
+}
+
 /**
  * The dashboard: every widget reads from one model and one time range, and
  * nothing here calculates a financial result. The grid shows value, trend,
@@ -62,6 +69,8 @@ export function OverviewView(props: {
   /** True while a history change has an unconfirmed outcome. */ readonly pendingChange?: boolean;
 }): JSX.Element {
   const [fundQuery, setFundQuery] = useState("");
+  // The chosen step lasts until the chart period changes; until then each period has its own.
+  const [pointsChoice, setPointsChoice] = useState<Granularity | null>(null);
   const [holdingsSort, setHoldingsSort] = useState<HoldingsSort | null>(null);
   const [closedOpen, setClosedOpen] = useState(true);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -69,7 +78,11 @@ export function OverviewView(props: {
     setFundQuery("");
     searchInput.current?.focus({ preventScroll: true });
   }
-  const { dates, funds, totals, kpis, months } = props.model;
+  const { dates, funds, totals, kpis, months, headline } = props.model;
+  function changeRange(range: ChartRange): void {
+    setPointsChoice(null);
+    props.onRangeChange(range);
+  }
   const latestTotal = totals[totals.length - 1];
   const lastDate = dates[dates.length - 1];
 
@@ -100,14 +113,15 @@ export function OverviewView(props: {
   const kpi = (label: string): OverviewKpi | undefined => kpis.find((entry) => entry.label === label);
   const gain = kpi("Current gain");
   const markers = props.checkpoints ?? NO_MARKERS;
-  const d = dashboardFor(props.model, props.range, markers);
+  const severalPerMonth = hasSeveralPerMonth(dates);
+  const points = severalPerMonth ? (pointsChoice ?? autoGranularity(props.range)) : undefined;
+  const d = dashboardFor(props.model, props.range, markers, points);
   const { held, slices, ranking, bars } = d;
   const query = fundQuery.trim().toLocaleLowerCase("en");
   const listedFunds = sortHoldings(
     [...d.held, ...d.closed].filter((fund) => `${fund.name} ${fund.isin}`.toLocaleLowerCase("en").includes(query)),
     holdingsSort,
   );
-  const monthly = kpi("Month on month");
   const attention =
     props.today === undefined
       ? []
@@ -135,18 +149,36 @@ export function OverviewView(props: {
             <Icon name="import" size={18} /> Add statement
           </a>
         </div>
-        <p class="hero-label">Total fund value</p>
+        <p class="hero-label">
+          Total fund value <span class="hero-label-note">excluding account cash</span>
+        </p>
         <p class="hero-value">
           <Amount cents={latestTotal.value} />
         </p>
-        {monthly !== undefined && monthly.amount !== null && (
+        {headline.current !== null ? (
           <p class="hero-delta">
-            <Signed cents={monthly.amount} />
-            {monthly.percent !== null && <Pill ratio={monthly.percent} signed />}
-            <span class="hero-delta-label">since the previous month</span>
+            <Signed cents={headline.current.gain} />
+            {headline.current.percent !== null && <Pill ratio={headline.current.percent} signed />}
+            <span class="hero-delta-label">
+              {headline.inProgress
+                ? `This month so far, ${shortDay(headline.current.date)}`
+                : `Since last month’s close, ${shortDay(headline.current.since)}`}
+            </span>
+          </p>
+        ) : (
+          headline.missingClose !== null && (
+            <p class="hero-delta">
+              <span class="hero-delta-label">No close recorded for {formatMonthYear(headline.missingClose)}</span>
+            </p>
+          )
+        )}
+        {headline.previous !== null && (
+          <p class="hero-delta hero-delta-previous">
+            <Signed cents={headline.previous.gain} />
+            {headline.previous.percent !== null && <Pill ratio={headline.previous.percent} signed />}
+            <span class="hero-delta-label">Last month’s close, {shortDay(headline.previous.date)}</span>
           </p>
         )}
-        <p class="hero-caption">Your funds, excluding account cash.</p>
         <div class="hero-gain">
           <p class="hero-label">Total gain</p>
           <p class="hero-sub">
@@ -179,14 +211,28 @@ export function OverviewView(props: {
           fillHeight
           updateKey={props.range}
           title="Performance"
-          note="Fund value against net invested. The chart period applies to this chart and to the small trends under Changes."
+          note={`Fund value against net invested. The chart period applies to this chart and to the small trends under Changes.${
+            points === undefined || points === "day" ? "" : ` Each point is the last statement of a ${points}.`
+          }`}
           controls={
-            <RangeSelector
-              label="Chart time range (charts only)"
-              options={availableRanges(props.model.dates)}
-              value={props.range}
-              onChange={props.onRangeChange}
-            />
+            severalPerMonth ? (
+              <div class="chart-control-stack">
+                <RangeSelector
+                  label="Chart time range (charts only)"
+                  options={availableRanges(props.model.dates)}
+                  value={props.range}
+                  onChange={changeRange}
+                />
+                <PointsControl value={points ?? "day"} onChange={setPointsChoice} />
+              </div>
+            ) : (
+              <RangeSelector
+                label="Chart time range (charts only)"
+                options={availableRanges(props.model.dates)}
+                value={props.range}
+                onChange={changeRange}
+              />
+            )
           }
           description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
           series={d.totalSeries}

@@ -112,6 +112,16 @@
   font-size: var(--text-small);
   font-weight: var(--weight-regular);
 }
+/* The month before, once the latest month is still in progress: a quieter second line under the month so far. */
+/* What the figure leaves out, beside its label instead of on a line of its own. */
+.hero-label-note {
+  color: var(--color-hero-muted);
+  font-weight: var(--weight-regular);
+}
+.hero-delta-previous {
+  margin-top: var(--space-1);
+  font-size: var(--text-small);
+}
 .hero-gain {
   margin-top: var(--space-3);
   padding-top: var(--space-3);

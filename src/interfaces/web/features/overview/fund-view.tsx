@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import { availableRanges, type ChartRange, rangeStart } from "./model/chart-range";
+import { availableRanges, type ChartRange, rangeStart } from "./model/chart/chart-range";
 import { ChangeCue } from "../../shared/ui/change-cue";
 import { RangeSelector } from "../../shared/ui/range-selector";
 import { LineChart } from "../../presentation/charts/line-chart";
@@ -14,7 +14,7 @@ import {
   observationDetail,
   observationLabel,
   utcTime,
-} from "./model/chart-data";
+} from "./model/chart/chart-data";
 import type { OverviewModel } from "./model/overview-model";
 import { Percent, Pill, Signed } from "./parts";
 import { Icon } from "../../shared/ui/icons";

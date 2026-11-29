@@ -2,8 +2,14 @@ import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
 import { computePeriodCloseMetrics } from "../../../../core/portfolio/period-close";
 import { reportingMonths, statementLabels } from "../../../../core/statements/statement-labels";
-import { toIsoDate } from "../../../../core/values/iso-date";
-import type { OverviewFund, OverviewKpi, OverviewModel } from "../../features/overview/model/overview-model";
+import { type IsoDate, toIsoDate } from "../../../../core/values/iso-date";
+import type { EuroCents } from "../../../../core/values/money";
+import type {
+  OverviewFund,
+  OverviewHeadline,
+  OverviewKpi,
+  OverviewModel,
+} from "../../features/overview/model/overview-model";
 
 /**
  * Turns a ledger into the overview's model using the metrics kernel. This is the
@@ -106,6 +112,11 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
           },
         ];
 
+  const headline = headlineOf(
+    months.map((entry) => ({ ...entry, period: periodOf(entry.date) })),
+    statementLabels(dates),
+    dates,
+  );
   return {
     source,
     dates,
@@ -130,6 +141,47 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
       yearToDateFrom: entry.yearToDateFrom,
       yearOverYearFrom: entry.yearOverYearFrom,
     })),
+    headline,
     estimated: metrics.some((entry) => entry.estimated),
   };
+}
+
+/** The headline for the latest month row: its change since the close before, and last month's once that is complete. */
+function headlineOf(
+  rows: readonly {
+    readonly date: IsoDate;
+    readonly period: IsoDate;
+    readonly monthlyGain: EuroCents | null;
+    readonly monthlyGainPercent: number | null;
+    readonly previousDate: IsoDate | null;
+  }[],
+  labels: ReturnType<typeof statementLabels>,
+  dates: readonly IsoDate[],
+): OverviewHeadline {
+  const latest = rows.at(-1);
+  if (latest === undefined) return { current: null, inProgress: false, missingClose: null, previous: null };
+  const label = labels[dates.indexOf(latest.date)];
+  // A statement that closes its month, by its own week or the first days of the next, completes it.
+  const inProgress = label?.kind !== "closes-month" && label?.kind !== "closes-previous-month";
+  const before = rows.at(-2);
+  const current =
+    latest.monthlyGain === null || latest.previousDate === null
+      ? null
+      : {
+          gain: latest.monthlyGain,
+          percent: latest.monthlyGainPercent,
+          date: latest.date,
+          since: latest.previousDate,
+        };
+  // Some earlier close exists but not the month just before: say which month has none.
+  const monthBefore = Number(latest.period.slice(0, 4)) * 12 + Number(latest.period.slice(5, 7)) - 2;
+  const missingClose =
+    current === null && before !== undefined
+      ? toIsoDate(Math.floor(monthBefore / 12), (monthBefore % 12) + 1, 1)
+      : null;
+  const previous =
+    inProgress && before !== undefined && before.monthlyGain !== null
+      ? { gain: before.monthlyGain, percent: before.monthlyGainPercent, date: before.date }
+      : null;
+  return { current, inProgress, missingClose, previous };
 }

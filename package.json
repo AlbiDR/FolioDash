@@ -49,6 +49,7 @@
     "audit:expense-restore": "node scripts/audit/expense-restore.ts",
     "audit:sale-closure": "node scripts/audit/sale-closure.ts",
     "audit:quick-import": "node scripts/audit/history/quick-import.ts",
+    "audit:points-control": "node scripts/audit/history/points-control.ts",
     "audit:account-outcomes": "node scripts/audit/account-outcomes.ts",
     "audit:overview-signals": "node scripts/audit/overview-signals.ts",
     "setup": "node scripts/setup/setup.ts",

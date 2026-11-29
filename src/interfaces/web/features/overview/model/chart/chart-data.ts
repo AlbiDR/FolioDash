@@ -1,6 +1,6 @@
-import { type IsoDate, formatDateLong, formatMonthShort, toIsoDate } from "../../../../../core/values/iso-date";
-import { type EuroCents, formatEuro, toEuroCents } from "../../../../../core/values/money";
-import type { StatementLabel } from "../../../../../core/statements/statement-labels";
+import { type IsoDate, formatDateLong, formatMonthShort, toIsoDate } from "../../../../../../core/values/iso-date";
+import { type EuroCents, formatEuro, toEuroCents } from "../../../../../../core/values/money";
+import type { StatementLabel } from "../../../../../../core/statements/statement-labels";
 
 export function utcTime(date: IsoDate): number {
   return Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseIsoDate } from "../../../../../core/values/iso-date";
+import { parseIsoDate } from "../../../../../../core/values/iso-date";
 import { euroAxisLabel, euroLabel, euros, monthLabel, utcTime } from "./chart-data";
 
 describe("chart axis text", () => {

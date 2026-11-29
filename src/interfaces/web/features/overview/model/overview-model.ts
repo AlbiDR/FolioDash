@@ -60,6 +60,29 @@ export interface OverviewMonth {
   readonly yearOverYearFrom: IsoDate | null;
 }
 
+/** One comparison the headline states: the change in gain between two month closes, with the dates it spans. */
+export interface HeadlineChange {
+  readonly gain: EuroCents;
+  readonly percent: number | null;
+  /** The statement the change is measured at. */
+  readonly date: IsoDate;
+}
+
+/**
+ * What the headline says about the latest month. The latest month is in progress until a statement closes it;
+ * a missing close before it is named, never hidden.
+ */
+export interface OverviewHeadline {
+  /** The latest month's change since the close before it, or null when there is none to compare with. */
+  readonly current: (HeadlineChange & { readonly since: IsoDate }) | null;
+  /** True when the latest month has no closing statement yet, so its change is "so far". */
+  readonly inProgress: boolean;
+  /** The month with no close that stops the comparison, as the first day of that month. */
+  readonly missingClose: IsoDate | null;
+  /** The month before, once it is complete and the latest month is still in progress. */
+  readonly previous: HeadlineChange | null;
+}
+
 export interface OverviewModel {
   /** Whether the figures come from synthetic demo data or from statements the user recorded. */
   readonly source: "demo" | "recorded";
@@ -72,6 +95,7 @@ export interface OverviewModel {
   readonly kpis: readonly OverviewKpi[];
   /** Reporting rows, each carrying the date of the statement used for it. */
   readonly months: readonly OverviewMonth[];
+  readonly headline: OverviewHeadline;
   /** True when any cash moved, so percentages depend on assumed timing. */
   readonly estimated: boolean;
 }

@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { chartMarkers } from "../../../../../core/portfolio/checkpoints";
-import { type IsoDate, parseIsoDate } from "../../../../../core/values/iso-date";
-import { toEuroCents } from "../../../../../core/values/money";
-import { statementLabels } from "../../../../../core/statements/statement-labels";
-import { demoPortfolio } from "../../../app/demo/demo-portfolio";
-import { demoCheckpoints } from "../../../app/demo/demo-checkpoints";
-import { computeLineChart } from "../../../presentation/charts/line-chart-geometry";
+import { chartMarkers } from "../../../../../../core/portfolio/checkpoints";
+import { type IsoDate, parseIsoDate } from "../../../../../../core/values/iso-date";
+import { toEuroCents } from "../../../../../../core/values/money";
+import { statementLabels } from "../../../../../../core/statements/statement-labels";
+import { demoPortfolio } from "../../../../app/demo/demo-portfolio";
+import { demoCheckpoints } from "../../../../app/demo/demo-checkpoints";
+import { computeLineChart } from "../../../../presentation/charts/line-chart-geometry";
 import { monthLabel, observationLabel, utcTime } from "./chart-data";
 import { rangeFromDate } from "./chart-range";
-import { checkpointSeries, computeDashboard } from "./dashboard-data";
+import { checkpointSeries, computeDashboard } from "../dashboard-data";
 
 // Synthetic figures only.
 function date(text: string): IsoDate {

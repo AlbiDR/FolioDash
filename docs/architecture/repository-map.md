@@ -77,6 +77,7 @@ src/
         │   ├── import/
         │   └── overview/
         │       ├── model/
+        │       │   └── chart/
         │       └── styles/
         ├── presentation/
         │   ├── browser/

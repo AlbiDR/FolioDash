@@ -119,3 +119,68 @@ describe("overviewFromLedger", () => {
     expect(yearToDate?.note).toContain("last December's close");
   });
 });
+
+describe("headline", () => {
+  const build = (...entries: readonly (readonly [string, number])[]) => {
+    const fund = (() => {
+      for (let digit = 0; digit < 10; digit++) {
+        const candidate = parseIsin(`XSHEAD00000${String(digit)}`);
+        if (candidate !== null) return candidate;
+      }
+      throw new Error("no check digit");
+    })();
+    let state: LedgerState = EMPTY_LEDGER;
+    entries.forEach(([on, value], index) => {
+      const cents = toEuroCents(value * 100) ?? ZERO_CENTS;
+      const date = parseIsoDate(on);
+      if (date === null) throw new Error("bad date");
+      const next = applyImport(
+        state,
+        { funds: [{ isin: fund, name: "Head", marketValue: cents }], fundsSubtotal: cents },
+        date,
+        [
+          {
+            isin: fund,
+            action: index === 0 ? "Start" : "Keep",
+            moneyIn: ZERO_CENTS,
+            moneyOut: ZERO_CENTS,
+            comment: "",
+            ...(index === 0 ? { openingNetInvested: toEuroCents(10_000) ?? ZERO_CENTS } : {}),
+          },
+        ],
+        on,
+        "valuation-date",
+      );
+      if (!next.ok) throw new Error(JSON.stringify(next.issues));
+      state = next.state;
+    });
+    return overviewFromLedger(state, "recorded").headline;
+  };
+
+  it("states the month so far and last month's close while the latest month is in progress", () => {
+    const headline = build(["2026-08-31", 100], ["2026-09-28", 104], ["2026-10-12", 107]);
+    expect(headline.inProgress).toBe(true);
+    // 12 October against the 28 September close: 107 - 104.
+    expect(headline.current).toMatchObject({ gain: 300, date: "2026-10-12", since: "2026-09-28" });
+    // September against the 31 August close: 104 - 100.
+    expect(headline.previous).toMatchObject({ gain: 400, date: "2026-09-28" });
+    expect(headline.missingClose).toBeNull();
+  });
+
+  it("states only the change since last month's close once a statement closes the month", () => {
+    const headline = build(["2026-08-31", 100], ["2026-09-28", 104], ["2026-10-30", 108]);
+    expect(headline.inProgress).toBe(false);
+    expect(headline.current).toMatchObject({ gain: 400, date: "2026-10-30", since: "2026-09-28" });
+    expect(headline.previous).toBeNull();
+  });
+
+  it("names the month with no close instead of comparing across it", () => {
+    const headline = build(["2026-07-31", 100], ["2026-10-12", 108]);
+    expect(headline.current).toBeNull();
+    expect(headline.missingClose).toBe("2026-09-01");
+  });
+
+  it("has nothing to compare for the first month", () => {
+    expect(build(["2026-10-12", 100])).toMatchObject({ current: null, previous: null, missingClose: null });
+  });
+});
