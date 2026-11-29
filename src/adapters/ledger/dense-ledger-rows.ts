@@ -22,6 +22,7 @@ import {
   recordsChecksum,
 } from "./row-ledger-decode";
 import { packLedgerCopy, unpackLedgerCopy } from "./compact-ledger-copy";
+import { projectMonthlyRows } from "./ordered-monthly-rows";
 import { DENSE_APPEND_SCHEMA, DENSE_ORDERED_SCHEMA, type LedgerRow, isDenseSchema } from "./row-ledger-record";
 
 interface DenseHead {
@@ -289,12 +290,6 @@ function readRestoredCopy(rows: readonly LedgerRow[], revision: string, start: n
   return checked;
 }
 
-/** An ordered proposal is published with one Sheets append and elected when read back. */
-export function isOrderedDenseProposal(rows: readonly LedgerRow[]): boolean {
-  const header = rows[0];
-  return header?.type === "META" && parsedObject(header.payload)["schema"] === DENSE_ORDERED_SCHEMA;
-}
-
 /** Identify an upgraded log without trusting the payload until the checked decoder has run. */
 export function containsDenseRevision(rows: readonly LedgerRow[]): boolean {
   for (let index = rows.length - 1; index >= 0; index--) {
@@ -342,7 +337,8 @@ function legacyPrefix(
 }
 
 /** Reads a complete committed prefix. Interrupted rows are ignored and cannot become references. */
-export function readDenseHistory(rows: readonly LedgerRow[]): DenseHistory {
+export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
+  const rows = projectMonthlyRows(physical);
   const legacy = legacyPrefix(rows);
   const funds = [...legacy.state.funds];
   const snapshots = [...legacy.state.snapshots];

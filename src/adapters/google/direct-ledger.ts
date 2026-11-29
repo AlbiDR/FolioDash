@@ -20,7 +20,7 @@ import type { RawSheet } from "../../core/statements/raw-sheet";
 import { sha256Hex } from "../../core/integrity/sha256";
 import { RowLedgerStore } from "../ledger/row-ledger-store";
 import { createWorkbook, findWorkbook, writeGridTabs, type WorkbookIdentity } from "./google-workbook";
-import { fenceLedgerWrite, readLedgerRows, tidyLedgerTab as tidyTab } from "./workbook/ledger-rows";
+import { readLedgerRows, tidyLedgerTab as tidyTab } from "./workbook/ledger-rows";
 import { storeOf } from "./ledger/buffered-row-sheet";
 import { backfillOperation, recoverOperation } from "./ledger/revision-operations";
 import { DenseStore, compatibleStore } from "./ledger/dense-store";
@@ -90,7 +90,7 @@ export async function readDirect(
     : loaded;
 }
 
-/** Resolve a missing uncertain command by atomically fencing its predecessor. */
+/** Advance the elected monthly head to rule out a delayed revision from its earlier predecessor. */
 export async function fenceRevisionDirect(
   deps: DirectDeps,
   accessToken: string,
@@ -98,34 +98,35 @@ export async function fenceRevisionDirect(
   commandId: string,
   predecessor: string,
 ): Promise<"fenced" | "committed" | "unknown"> {
-  const before = await readLedgerRows(deps.rest, accessToken, workbookId);
-  if (!before.ok || "notALedger" in before.value) return "unknown";
-  const { sheet, store } = storeOf(before.value.rows);
-  const current = store.load();
-  if (current.status !== "ok") return "unknown";
-  if (store.findCommand(commandId) !== null) return "committed";
+  if (!/^[0-9a-f]{64}$/u.test(predecessor)) return "unknown";
   const fenceId = `fence-${commandId}`;
   const fenceHash = sha256Hex(canonicalJson({ commandId, predecessor }));
-  const priorFence = store.findCommand(fenceId);
-  if (priorFence !== null) return priorFence.requestHash === fenceHash ? "fenced" : "unknown";
-  const revision = deps.newRevision();
-  try {
-    store.publish({ ...current.state, revision }, { commandId: fenceId, revision, requestHash: fenceHash });
-  } catch {
-    return "unknown";
-  }
-  const again = await readLedgerRows(deps.rest, accessToken, workbookId);
-  if (!again.ok || "notALedger" in again.value || canonicalJson(again.value.rows) !== canonicalJson(before.value.rows))
-    return "unknown";
-  const sent = await fenceLedgerWrite(
-    deps.rest,
+  const result = await writeOnce(
+    { rest: deps.rest, newRevision: deps.newRevision },
     accessToken,
     workbookId,
-    predecessor,
-    before.value.rows,
-    sheet.pending,
+    ({ store }) => {
+      const current = store.load();
+      if (current.status !== "ok") return { result: { status: "refused", message: current.message }, wrote: false };
+      const existing = store.findCommand(commandId);
+      if (existing !== null)
+        return { result: { status: "already-committed", revision: existing.revision }, wrote: false };
+      const priorFence = store.findCommand(fenceId);
+      if (priorFence !== null)
+        return {
+          result:
+            priorFence.requestHash === fenceHash
+              ? { status: "already-committed", revision: priorFence.revision }
+              : { status: "rejected", messages: ["The safety receipt does not match the pending revision."] },
+          wrote: false,
+        };
+      const revision = deps.newRevision();
+      store.publish({ ...current.state, revision }, { commandId: fenceId, revision, requestHash: fenceHash });
+      return { result: { status: "committed", revision }, wrote: true };
+    },
   );
-  if (!sent.ok) return "unknown";
+  if (result.status !== "committed" && result.status !== "already-committed" && result.status !== "stale")
+    return "unknown";
   const after = await readLedgerRows(deps.rest, accessToken, workbookId);
   if (!after.ok || "notALedger" in after.value) return "unknown";
   const checked = storeOf(after.value.rows).store;
@@ -170,7 +171,6 @@ export function commitDirect(
           return { result: { status: "unknown", message: outcome.message }, wrote: false };
       }
     },
-    undefined,
     allowDenseWrites ? (sheet) => new DenseStore(sheet) : undefined,
   );
 }

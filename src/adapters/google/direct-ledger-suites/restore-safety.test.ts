@@ -7,42 +7,45 @@ import {
   second,
   setup,
 } from "../../../../tests/fixtures/google-adapters/direct-ledger-support";
-import { commitDirect, readDirect, restoreDirect } from "../direct-ledger";
+import { commitDirect, outcomeDirect, readDirect, restoreDirect } from "../direct-ledger";
 import type { RestClient } from "../rest";
 import { LEDGER_TAB } from "../sheets-layout";
 
 describe("device restore publication", () => {
-  it("keeps earlier claims after an emptied workbook is restored more than once", async () => {
+  it("ignores historical range claims when an emptied workbook is restored again", async () => {
     const copy = twoSavedMonths().ledger;
     const { google, deps } = setup();
     const workbook = await readyWorkbook(google);
     expect(await commitDirect(deps, google.token, workbook.id, first())).toMatchObject({ status: "committed" });
     const tab = google.tab(workbook.id, LEDGER_TAB);
     if (tab === undefined) throw new Error("Ledger tab missing.");
-    for (let expectedClaims = 2; expectedClaims <= 3; expectedClaims++) {
+    const historicalClaims = new Set(["FolioDash_commit_historical"]);
+    google.namedRanges.set(workbook.id, historicalClaims);
+    for (let attempt = 0; attempt < 2; attempt++) {
       tab.rows = tab.rows.slice(0, 1);
       expect(await restoreDirect(deps, google.token, copy, workbook)).toMatchObject({ status: "restored" });
-      expect(google.namedRanges.get(workbook.id)?.size).toBe(expectedClaims);
+      expect(google.namedRanges.get(workbook.id)).toEqual(new Set(["FolioDash_commit_historical"]));
       expect(tab.rows.filter((row) => row[1] === "COMMIT")).toHaveLength(1);
     }
   });
 
-  it("does not mistake a fresh import's claim for one left behind by an emptied ledger", async () => {
+  it("stops a restore when its final read sees a fresh import into the empty ledger", async () => {
     const copy = twoSavedMonths().ledger;
     const { google, deps } = setup();
     const workbook = await readyWorkbook(google);
+    let reads = 0;
     const rest: RestClient = async (request) => {
-      if (request.url.includes("fields=namedRanges"))
+      if (request.url.includes("/values/") && ++reads === 2)
         expect(await commitDirect(deps, google.token, workbook.id, first())).toMatchObject({ status: "committed" });
       return google.client(request);
     };
     expect(await restoreDirect({ ...deps, rest }, google.token, copy, workbook)).toEqual({ status: "stale", workbook });
     expect(google.tab(workbook.id, LEDGER_TAB)?.rows.filter((row) => row[1] === "COMMIT")).toHaveLength(1);
-    expect(google.namedRanges.get(workbook.id)?.size).toBe(1);
+    expect(google.namedRanges.get(workbook.id)?.size ?? 0).toBe(0);
   });
 
   it.each(["restore", "import"] as const)(
-    "lets only the %s win when restore and first import claim the same empty ledger",
+    "lets only the %s win when restore and first import append to the same empty ledger",
     async (winner) => {
       const copy = twoSavedMonths().ledger;
       const { google, deps } = setup();
@@ -68,8 +71,11 @@ describe("device restore publication", () => {
       ]);
       expect(restored.status).toBe(winner === "restore" ? "restored" : "not-empty");
       expect(imported.status).toBe(winner === "import" ? "committed" : "stale");
-      expect(google.tab(workbook.id, LEDGER_TAB)?.rows.filter((row) => row[1] === "COMMIT")).toHaveLength(1);
-      expect(google.namedRanges.get(workbook.id)?.size).toBe(1);
+      expect(google.tab(workbook.id, LEDGER_TAB)?.rows.filter((row) => row[1] === "COMMIT")).toHaveLength(2);
+      expect(google.namedRanges.get(workbook.id)?.size ?? 0).toBe(0);
+      expect(await outcomeDirect(google.client, google.token, workbook.id, first().commandId)).toEqual({
+        status: winner === "import" ? "committed" : "not-found",
+      });
       const check = await readDirect(google.client, google.token, workbook.id);
       expect(check.status === "ok" && check.state.snapshots).toHaveLength(winner === "restore" ? 2 : 1);
     },

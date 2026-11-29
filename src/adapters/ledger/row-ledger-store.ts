@@ -48,15 +48,14 @@ const SOURCE_PIECE = 20_000;
  * rows after the last commit are an interrupted write and are ignored.
  */
 export class RowLedgerStore implements LedgerStore {
-  private readonly sheet: RowSheet;
-
-  constructor(sheet: RowSheet) {
-    this.sheet = sheet;
-  }
+  constructor(
+    private readonly sheet: RowSheet,
+    private readonly rows = () => sheet.readRows(),
+  ) {}
 
   load(): LoadResult {
     try {
-      const rows = this.sheet.readRows();
+      const rows = this.rows();
       const decoded = decodeRows(rows);
       if (decoded.schema === REVISION_SOURCES_SCHEMA) checkedSources(rows, decoded);
       return { status: "ok", state: decoded.state, ignoredTrailingRows: decoded.trailing };
@@ -74,7 +73,7 @@ export class RowLedgerStore implements LedgerStore {
    */
   loadSources(): SourcesResult {
     try {
-      return { status: "ok", sources: decodeSources(this.sheet.readRows()) };
+      return { status: "ok", sources: decodeSources(this.rows()) };
     } catch (error) {
       if (error instanceof LedgerUpdateRequired) return { status: "update-required", message: error.message };
       if (error instanceof DamagedLedger) return { status: "damaged", message: error.message };
@@ -92,7 +91,7 @@ export class RowLedgerStore implements LedgerStore {
       }
     | LedgerReadFailure {
     try {
-      const rows = this.sheet.readRows();
+      const rows = this.rows();
       const matches = rows.flatMap((row, index) => (row.type === "COMMIT" && row.revision === revision ? [index] : []));
       if (matches.length !== 1 || matches[0] === undefined)
         return { status: "damaged", message: "The requested revision is missing or ambiguous." };
@@ -112,12 +111,12 @@ export class RowLedgerStore implements LedgerStore {
   }
 
   recoveryTarget(): string | null {
-    return decodeRows(this.sheet.readRows()).recoveryTarget;
+    return decodeRows(this.rows()).recoveryTarget;
   }
 
   /** Callers must call load() first: it validates every commit record, so this cannot meet a malformed one. */
   findCommand(commandId: string): CommandReceipt | null {
-    for (const row of this.sheet.readRows()) {
+    for (const row of this.rows()) {
       if (row.type !== "COMMIT") continue;
       const payload = commitOf(row.payload);
       if (payload.commandId === commandId)
@@ -151,7 +150,7 @@ export class RowLedgerStore implements LedgerStore {
     replaceSources: boolean,
     recoveryTarget?: string | null,
   ): void {
-    const existing = this.sheet.readRows();
+    const existing = this.rows();
     const decoded = decodeRows(existing);
     const schema = replaceSources ? REVISION_SOURCES_SCHEMA : decoded.schema;
     const sourceHistory = schema === REVISION_SOURCES_SCHEMA ? decodeSourceHistory(existing) : null;

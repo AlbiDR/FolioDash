@@ -72,7 +72,6 @@ export async function restoreDirect(
       store.publish(expected, receipt);
       return { result: { status: "committed", revision }, wrote: true };
     },
-    "restore",
     dense ? (sheet) => new DenseStore(sheet, "restore") : undefined,
   );
   if (result.status === "rejected") return { status: "not-empty" };

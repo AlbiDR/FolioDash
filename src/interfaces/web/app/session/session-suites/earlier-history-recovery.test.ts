@@ -182,7 +182,8 @@ describe("earlier history and recovery through the session", () => {
     expect((await session.save.check(id)).status).toBe("not-recorded");
     expect(session.state.pendingRevision).toBeNull();
     if (delayed.request === undefined) throw new Error("the delayed request was not captured");
-    expect((await google.client(delayed.request)).status).toBe(400);
+    expect((await google.client(delayed.request)).status).toBe(200);
+    expect((await session.save.check(id)).status).toBe("not-recorded");
     expect((await saved(session, february)).status).toBe("recorded");
   });
 

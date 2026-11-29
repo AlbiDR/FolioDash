@@ -15,7 +15,8 @@ import {
 } from "../../ledger/dense-ledger-rows";
 import { DENSE_ORDERED_SCHEMA } from "../../ledger/row-ledger-record";
 import { DamagedLedger, LedgerUpdateRequired } from "../../ledger/row-ledger-decode";
-import { type RowSheet, RowLedgerStore } from "../../ledger/row-ledger-store";
+import type { RowLedgerStore } from "../../ledger/row-ledger-store";
+import type { BufferedRowSheet } from "./buffered-row-sheet";
 
 /** Format-aware store for checked reads and explicitly enabled append or device recovery. */
 export class DenseStore implements LedgerStore {
@@ -24,10 +25,10 @@ export class DenseStore implements LedgerStore {
   private checked: DenseHistory | null = null;
 
   constructor(
-    private readonly sheet: RowSheet,
+    private readonly sheet: BufferedRowSheet,
     private readonly kind: "append" | "restore" = "append",
   ) {
-    this.legacy = new RowLedgerStore(sheet);
+    this.legacy = sheet.monthlyStore();
     this.upgraded = containsDenseRevision(sheet.readRows());
   }
 
@@ -78,6 +79,6 @@ export class DenseStore implements LedgerStore {
   }
 }
 
-export function compatibleStore(sheet: RowSheet): LedgerStore {
-  return containsDenseRevision(sheet.readRows()) ? new DenseStore(sheet) : new RowLedgerStore(sheet);
+export function compatibleStore(sheet: BufferedRowSheet): LedgerStore {
+  return containsDenseRevision(sheet.readRows()) ? new DenseStore(sheet) : sheet.monthlyStore();
 }

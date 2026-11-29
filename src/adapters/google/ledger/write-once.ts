@@ -3,9 +3,8 @@ import { sha256Hex } from "../../../core/integrity/sha256";
 import type { LedgerStore, ServiceEnvironment } from "../../../applications/ledger/ledger-service";
 import type { RemoteCommit } from "../ledger-results";
 import { type RestClient, type RestFailure, wroteNothing } from "../rest";
-import { isOrderedDenseProposal } from "../../ledger/dense-ledger-rows";
 import type { LedgerRow } from "../../ledger/row-ledger-record";
-import { appendLedgerRows, nextRestoreGeneration, readLedgerRows } from "../workbook/ledger-rows";
+import { appendLedgerRows, readLedgerRows } from "../workbook/ledger-rows";
 import { type BufferedRowSheet, storeOf } from "./buffered-row-sheet";
 
 /** The part of the direct dependencies that one guarded write uses. */
@@ -35,17 +34,15 @@ function exactRows(left: readonly LedgerRow[], right: readonly LedgerRow[]): boo
 
 /**
  * Runs one ledger operation in memory against the rows already stored, checks once
- * more that nobody else wrote in the meantime, then claims that predecessor and
- * appends rows in one atomic request. Only a refusal Google made before doing
- * anything counts as "not written"; a lost answer is unknown and is resolved by reading the sheet,
- * never by trying again.
+ * more that nobody else wrote in the meantime, then appends one complete proposal.
+ * The checked ledger elects the first proposal for the predecessor. Resolve uncertain outcomes
+ * by reading the sheet.
  */
 export async function writeOnce(
   deps: WriteDeps,
   accessToken: string,
   workbookId: string,
   operate: (environment: ServiceEnvironment) => { readonly result: RemoteCommit; readonly wrote: boolean },
-  kind?: "restore",
   makeStore?: (sheet: BufferedRowSheet) => LedgerStore,
 ): Promise<RemoteCommit> {
   const before = await readLedgerRows(deps.rest, accessToken, workbookId);
@@ -62,23 +59,16 @@ export async function writeOnce(
   }
   const environment: ServiceEnvironment = { store, withLock: (action) => action(), newRevision: deps.newRevision };
   let prepared: ReturnType<typeof operate>;
+  let pending: readonly LedgerRow[];
   try {
     prepared = operate(environment);
+    if (!prepared.wrote) return prepared.result;
+    pending = makeStore === undefined ? sheet.monthlyProposal() : sheet.pending;
   } catch {
     return { status: "not-committed", message: "The change could not be prepared. Nothing was sent." };
   }
-  const { result, wrote } = prepared;
-  if (!wrote) return result;
-
-  const ordered = isOrderedDenseProposal(sheet.pending);
-  let restoreGeneration = 0;
-  if (kind === "restore" && !ordered) {
-    const generation = await nextRestoreGeneration(deps.rest, accessToken, workbookId, before.value.rows);
-    if (!generation.ok) return notWritten(generation.failure);
-    restoreGeneration = generation.value;
-  }
-  // Nothing has been written yet. Make sure the sheet has not changed since it was read.
-  // For restore this check follows the claim lookup, so a claim from a fresh winner cannot look historic.
+  const { result } = prepared;
+  // The preflight avoids sending a proposal already known to be stale.
   const again = await readLedgerRows(deps.rest, accessToken, workbookId);
   if (!again.ok) return notWritten(again.failure);
   if ("notALedger" in again.value || !exactRows(again.value.rows, before.value.rows)) return { status: "stale" };
@@ -86,76 +76,34 @@ export async function writeOnce(
   if (deps.beforeRevisionWrite !== undefined && !deps.beforeRevisionWrite(sha256Hex(canonicalJson(before.value.rows))))
     return { status: "not-committed", message: "The safety receipt could not be stored. Nothing was sent." };
 
-  const sent = await appendLedgerRows(
-    deps.rest,
-    accessToken,
-    workbookId,
-    sheet.pending,
-    before.value.rows,
-    restoreGeneration,
-  );
-  if (ordered) {
-    if (!sent.ok && wroteNothing(sent.failure)) return notWritten(sent.failure);
-    // An HTTP acknowledgement only confirms arrival. Accept the receipt elected by the checked log.
-    const observed = await readLedgerRows(deps.rest, accessToken, workbookId);
-    if (!observed.ok || "notALedger" in observed.value) return { status: "unknown", message: LOST };
-    const checked = checkedStore(observed.value.rows);
-    if (checked.load().status !== "ok") return { status: "unknown", message: LOST };
-    try {
-      const elected = operate({ ...environment, store: checked });
-      if (!elected.wrote) {
-        if (
-          sent.ok &&
-          result.status === "committed" &&
-          elected.result.status === "already-committed" &&
-          result.revision === elected.result.revision
-        )
-          return result;
-        return elected.result;
-      }
-    } catch {
+  const sent = await appendLedgerRows(deps.rest, accessToken, workbookId, pending, before.value.rows, true);
+  if (!sent.ok) {
+    if (wroteNothing(sent.failure)) return notWritten(sent.failure);
+    if (makeStore === undefined && (sent.failure === "network" || sent.failure === "unavailable"))
       return { status: "unknown", message: LOST };
+  }
+
+  // A successful response acknowledges arrival. The checked log determines which receipt committed.
+  const observed = await readLedgerRows(deps.rest, accessToken, workbookId);
+  if (!observed.ok || "notALedger" in observed.value) return { status: "unknown", message: LOST };
+  const checked = checkedStore(observed.value.rows);
+  if (checked.load().status !== "ok") return { status: "unknown", message: LOST };
+  try {
+    const elected = operate({ ...environment, store: checked });
+    if (!elected.wrote) {
+      if (
+        sent.ok &&
+        result.status === "committed" &&
+        elected.result.status === "already-committed" &&
+        result.revision === elected.result.revision
+      )
+        return result;
+      return elected.result;
     }
+  } catch {
     return { status: "unknown", message: LOST };
   }
-  if (sent.ok) {
-    const verified = await readLedgerRows(deps.rest, accessToken, workbookId);
-    if (!verified.ok || "notALedger" in verified.value) return { status: "unknown", message: LOST };
-    const loaded = checkedStore(verified.value.rows).load();
-    const expected = store.load();
-    if (
-      loaded.status !== "ok" ||
-      expected.status !== "ok" ||
-      !exactRows(verified.value.rows.slice(0, before.value.rows.length + sheet.pending.length), [
-        ...before.value.rows,
-        ...sheet.pending,
-      ])
-    )
-      return { status: "unknown", message: LOST };
-    return result;
-  }
-  if (
-    sent.failure === "unexpected" ||
-    (makeStore !== undefined && (sent.failure === "network" || sent.failure === "unavailable"))
-  ) {
-    // A duplicate predecessor marker is refused atomically. Only report a stale
-    // review when a valid different winner is visible and our revision is absent.
-    const check = await readLedgerRows(deps.rest, accessToken, workbookId);
-    if (check.ok && !("notALedger" in check.value)) {
-      const checked = checkedStore(check.value.rows);
-      if (checked.load().status === "ok" && !exactRows(check.value.rows, before.value.rows)) {
-        try {
-          const reconciled = operate({ store: checked, withLock: (action) => action(), newRevision: deps.newRevision });
-          if (!reconciled.wrote) return reconciled.result;
-        } catch {
-          return { status: "unknown", message: LOST };
-        }
-      }
-    }
-  }
-  return sent.failure === "unavailable" || sent.failure === "network" || sent.failure === "unexpected"
-    ? { status: "unknown", message: LOST }
-    : notWritten(sent.failure);
+  return { status: "unknown", message: LOST };
 }
 
 function notWritten(failure: RestFailure): RemoteCommit {

@@ -1,4 +1,5 @@
 import { type LedgerRow, type RowSheet, RowLedgerStore } from "../../ledger/row-ledger-store";
+import { prepareMonthlyProposal, projectMonthlyRows } from "../../ledger/ordered-monthly-rows";
 
 /**
  * A sheet held in memory: the rows already stored, plus whatever the ledger rules
@@ -8,6 +9,7 @@ import { type LedgerRow, type RowSheet, RowLedgerStore } from "../../ledger/row-
 export class BufferedRowSheet implements RowSheet {
   private readonly stored: readonly LedgerRow[];
   private readonly added: LedgerRow[] = [];
+  private projected: readonly LedgerRow[] | undefined;
 
   constructor(stored: readonly LedgerRow[]) {
     this.stored = stored;
@@ -28,6 +30,18 @@ export class BufferedRowSheet implements RowSheet {
   get pending(): readonly LedgerRow[] {
     return this.added;
   }
+
+  private monthlyRows(): readonly LedgerRow[] {
+    return (this.projected ??= projectMonthlyRows(this.stored));
+  }
+
+  monthlyStore(): RowLedgerStore {
+    return new RowLedgerStore(this, () => [...this.monthlyRows(), ...this.added]);
+  }
+
+  monthlyProposal(): readonly LedgerRow[] {
+    return prepareMonthlyProposal(this.monthlyRows(), this.added);
+  }
 }
 
 export function storeOf(rows: readonly LedgerRow[]): {
@@ -35,5 +49,5 @@ export function storeOf(rows: readonly LedgerRow[]): {
   readonly store: RowLedgerStore;
 } {
   const sheet = new BufferedRowSheet(rows);
-  return { sheet, store: new RowLedgerStore(sheet) };
+  return { sheet, store: sheet.monthlyStore() };
 }

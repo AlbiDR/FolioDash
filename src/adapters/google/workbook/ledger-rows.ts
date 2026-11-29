@@ -1,6 +1,6 @@
 import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";
-import { isOrderedDenseProposal } from "../../ledger/dense-ledger-rows";
+import { DENSE_ORDERED_SCHEMA } from "../../ledger/row-ledger-record";
 import type { LedgerRow } from "../../ledger/row-ledger-store";
 import { type RestClient, type RestResult, callRest } from "../rest";
 import { LEDGER_COLUMNS, LEDGER_HEADER, LEDGER_TAB } from "../sheets-layout";
@@ -48,38 +48,9 @@ export async function readLedgerRows(
   return { ok: true, value: { rows } };
 }
 
-function commitClaim(hash: string, restoreGeneration: number): string {
-  return restoreGeneration === 0
-    ? `FolioDash_commit_${hash}`
-    : `FolioDash_commit_${hash}_restore_${String(restoreGeneration)}`;
-}
-
-/** An explicitly emptied sheet can still have claims from its earlier history. */
-export async function nextRestoreGeneration(
-  rest: RestClient,
-  accessToken: string,
-  workbookId: string,
-  predecessor: readonly LedgerRow[],
-): Promise<RestResult<number>> {
-  const answer = await callRest(rest, accessToken, {
-    method: "GET",
-    url: `${SHEETS}/${encodeURIComponent(workbookId)}?fields=namedRanges%28namedRangeId%29`,
-  });
-  if (!answer.ok) return answer;
-  const spreadsheet = record(answer.value);
-  if (spreadsheet === null) return fail("unexpected");
-  const ranges = spreadsheet["namedRanges"] ?? [];
-  if (!Array.isArray(ranges)) return fail("unexpected");
-  const claimed = new Set<string>();
-  for (const range of ranges as unknown[]) {
-    const id = record(range)?.["namedRangeId"];
-    if (typeof id !== "string") return fail("unexpected");
-    claimed.add(id);
-  }
-  let generation = 0;
-  const hash = sha256Hex(canonicalJson(predecessor));
-  while (claimed.has(commitClaim(hash, generation))) generation++;
-  return { ok: true, value: generation };
+function isOrderedDenseProposal(rows: readonly LedgerRow[]): boolean {
+  const header = rows[0];
+  return header?.type === "META" && record(JSON.parse(header.payload))?.["schema"] === DENSE_ORDERED_SCHEMA;
 }
 
 /** Appends one atomic batch. Ordered proposals use append order as their predecessor check. */
@@ -89,15 +60,13 @@ export async function appendLedgerRows(
   workbookId: string,
   rows: readonly LedgerRow[],
   predecessor: readonly LedgerRow[],
-  restoreGeneration = 0,
+  ordered = isOrderedDenseProposal(rows),
 ): Promise<RestResult<number>> {
   const tabs = await listTabs(rest, accessToken, workbookId);
   if (!tabs.ok) return tabs;
   const ledger = tabs.value.find((tab) => tab.title === LEDGER_TAB);
   if (ledger === undefined) return fail("not-found");
-  const marker = isOrderedDenseProposal(rows)
-    ? null
-    : commitClaim(sha256Hex(canonicalJson(predecessor)), restoreGeneration);
+  const marker = ordered ? null : `FolioDash_commit_${sha256Hex(canonicalJson(predecessor))}`;
   const answer = await callRest(rest, accessToken, {
     method: "POST",
     url: `${SHEETS}/${encodeURIComponent(workbookId)}:batchUpdate`,
@@ -139,56 +108,6 @@ export async function appendLedgerRows(
   if (!answer.ok) return answer;
   // The caller reads back and checks complete committed content, not a response row count.
   return { ok: true, value: rows.length };
-}
-
-/** Atomically fence a pending predecessor and advance the current ledger without changing its figures. */
-export async function fenceLedgerWrite(
-  rest: RestClient,
-  accessToken: string,
-  workbookId: string,
-  predecessorHash: string,
-  current: readonly LedgerRow[],
-  rows: readonly LedgerRow[],
-): Promise<RestResult<boolean>> {
-  if (!/^[0-9a-f]{64}$/u.test(predecessorHash)) return fail("unexpected");
-  const tabs = await listTabs(rest, accessToken, workbookId);
-  if (!tabs.ok) return tabs;
-  const ledger = tabs.value.find((tab) => tab.title === LEDGER_TAB);
-  if (ledger === undefined) return fail("not-found");
-  const hashes = [...new Set([predecessorHash, sha256Hex(canonicalJson(current))])];
-  const markers = hashes.map((hash) => {
-    const marker = `FolioDash_commit_${hash}`;
-    return {
-      addNamedRange: {
-        namedRange: {
-          namedRangeId: marker,
-          name: marker,
-          range: { sheetId: ledger.id, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 1 },
-        },
-      },
-    };
-  });
-  const result = await callRest(rest, accessToken, {
-    method: "POST",
-    url: `${SHEETS}/${encodeURIComponent(workbookId)}:batchUpdate`,
-    body: {
-      requests: [
-        ...markers,
-        {
-          appendCells: {
-            sheetId: ledger.id,
-            rows: rows.map((row) => ({
-              values: [row.revision, row.type, row.payload, row.checksum].map((value) => ({
-                userEnteredValue: { stringValue: value },
-              })),
-            })),
-            fields: "userEnteredValue",
-          },
-        },
-      ],
-    },
-  });
-  return result.ok ? { ok: true, value: true } : result;
 }
 
 /**

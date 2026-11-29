@@ -10,6 +10,7 @@ import {
   readDirect,
   recoverRevisionDirect,
 } from "../direct-ledger";
+import { LEDGER_TAB } from "../sheets-layout";
 import {
   date,
   statement,
@@ -69,7 +70,7 @@ describe("attachDirect: statements for months saved earlier", () => {
   });
 });
 
-describe("atomic predecessor guard", () => {
+describe("monthly proposal election", () => {
   it.each([
     { command: "device-two", value: 1200, statuses: ["committed", "stale"], receipt: "not-found" },
     { command: "device-one", value: 1000, statuses: ["already-committed", "committed"], receipt: "committed" },
@@ -83,13 +84,16 @@ describe("atomic predecessor guard", () => {
         release = resolve;
       });
       let waiting = 0;
+      const acknowledgements: number[] = [];
       const rest: DirectDeps["rest"] = async (request) => {
         if (request.body?.includes('"appendCells"')) {
           waiting++;
           if (waiting === 2) release?.();
           await gate;
         }
-        return google.client(request);
+        const reply = await google.client(request);
+        if (request.body?.includes('"appendCells"')) acknowledgements.push(reply.status);
+        return reply;
       };
       const results = await Promise.all([
         commitDirect({ ...deps, rest }, google.token, workbook.id, first("", "device-one")),
@@ -99,7 +103,9 @@ describe("atomic predecessor guard", () => {
         }),
       ]);
       expect(results.map((result) => result.status).sort()).toEqual(statuses);
-      expect(google.namedRanges.get(workbook.id)?.size).toBe(1);
+      expect(acknowledgements).toEqual([200, 200]);
+      expect(google.tab(workbook.id, LEDGER_TAB)?.rows.filter((row) => row[1] === "COMMIT")).toHaveLength(2);
+      expect(google.namedRanges.get(workbook.id)?.size ?? 0).toBe(0);
       const read = await readDirect(google.client, google.token, workbook.id);
       expect(read).toMatchObject({ status: "ok", ignoredTrailingRows: 0 });
       if (read.status !== "ok") throw new Error("ledger must stay readable");
@@ -259,7 +265,7 @@ describe("guarded earlier history", () => {
     expect(restored.sources).toEqual(before.sources);
   });
 
-  it("prevents a simultaneous older guarded writer from appending on the same predecessor", async () => {
+  it("elects one revision when earlier-history backfill and a monthly import race", async () => {
     const { google, deps } = setup();
     const workbook = await readyWorkbook(google);
     const initial = await commitDirect(deps, google.token, workbook.id, first());

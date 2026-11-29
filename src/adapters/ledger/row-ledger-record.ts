@@ -17,6 +17,9 @@ export const DENSE_APPEND_SCHEMA = 3;
 /** Dated proposals use relative references and elect the first complete append for each predecessor. */
 export const DENSE_ORDERED_SCHEMA = 4;
 
+/** Ordered Sheets proposals that keep monthly ledger semantics and logical row references. */
+export const MONTHLY_ORDERED_SCHEMA = 5;
+
 export function isDenseSchema(schema: unknown): boolean {
   return schema === DENSE_APPEND_SCHEMA || schema === DENSE_ORDERED_SCHEMA;
 }
