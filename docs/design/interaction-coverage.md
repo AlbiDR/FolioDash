@@ -234,10 +234,12 @@ One row is a source template; a fund-link template can render many controls. All
 | 9e0047017e6d-1 | [cash-fund-question.tsx:235](../../src/interfaces/web/features/import/cash-fund-question.tsx#L235) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
 | 995585f95486-1 | [cash-outcome.tsx:130](../../src/interfaces/web/features/import/cash-outcome.tsx#L130) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
 | 995585f95486-2 | [cash-outcome.tsx:143](../../src/interfaces/web/features/import/cash-outcome.tsx#L143) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
-| 08e3d6be1e14-1 | [cash-questions.tsx:217](../../src/interfaces/web/features/import/cash-questions.tsx#L217) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| f1e88e00c898-1 | [cash-questions.tsx:228](../../src/interfaces/web/features/import/cash-questions.tsx#L228) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| ee7308314b46-1 | [cash-questions.tsx:240](../../src/interfaces/web/features/import/cash-questions.tsx#L240) | summary / action | What counts as money in or out | SOURCE CLASSIFIED; STATES OPEN |
-| 3067174c4249-1 | [cash-questions.tsx:338](../../src/interfaces/web/features/import/cash-questions.tsx#L338) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| 08e3d6be1e14-1 | [cash-questions.tsx:240](../../src/interfaces/web/features/import/cash-questions.tsx#L240) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| f1e88e00c898-1 | [cash-questions.tsx:251](../../src/interfaces/web/features/import/cash-questions.tsx#L251) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| ee7308314b46-1 | [cash-questions.tsx:263](../../src/interfaces/web/features/import/cash-questions.tsx#L263) | summary / action | What counts as money in or out | SOURCE CLASSIFIED; STATES OPEN |
+| f97b852dc51a-1 | [cash-questions.tsx:365](../../src/interfaces/web/features/import/cash-questions.tsx#L365) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| 648928e928c2-1 | [cash-questions.tsx:372](../../src/interfaces/web/features/import/cash-questions.tsx#L372) | button / action | Money went in or out | SOURCE CLASSIFIED; STATES OPEN |
+| 3067174c4249-1 | [cash-questions.tsx:377](../../src/interfaces/web/features/import/cash-questions.tsx#L377) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 62e2711ae186-1 | [excel-confirm-stage.tsx:46](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L46) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | bbd62f65a995-1 | [excel-confirm-stage.tsx:104](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L104) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 9b4daedb1cbe-1 | [excel-confirm-stage.tsx:115](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L115) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |

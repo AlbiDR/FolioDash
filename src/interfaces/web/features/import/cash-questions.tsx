@@ -100,8 +100,8 @@ export function CashQuestions(props: {
     }
   }
 
-  async function saveToGoogle(save: RemoteSave): Promise<void> {
-    if (result === null || !result.ok || inFlight.current || locked) return;
+  async function saveToGoogle(save: RemoteSave, commands: typeof built.commands): Promise<void> {
+    if (inFlight.current || locked) return;
     inFlight.current = true;
     const id = commandId ?? save.newCommandId();
     setCommandId(id);
@@ -112,7 +112,7 @@ export function CashQuestions(props: {
           {
             date: props.date,
             statement: props.statement,
-            commands: built.commands,
+            commands,
             ...(props.source === undefined ? {} : { source: props.source }),
           },
           id,
@@ -142,6 +142,28 @@ export function CashQuestions(props: {
     }
   }
 
+  /** Saves commands that have already been validated into a recordable result. */
+  function submit(commands: typeof built.commands, state: LedgerState): void {
+    if (props.onReview !== undefined) {
+      props.onReview(
+        {
+          date: props.date,
+          statement: props.statement,
+          commands,
+          ...(props.source === undefined ? {} : { source: props.source }),
+        },
+        state,
+      );
+      return;
+    }
+    if (props.save !== undefined) {
+      void saveToGoogle(props.save, commands);
+      return;
+    }
+    const final = applyImport(props.ledger, props.statement, props.date, commands, props.createRevision(), cadence);
+    if (final.ok) props.onRecord(final.state);
+  }
+
   function record(): void {
     if (locked || inFlight.current) return;
     setAttempted(true);
@@ -155,31 +177,31 @@ export function CashQuestions(props: {
       });
       return;
     }
-    if (props.onReview !== undefined) {
-      props.onReview(
-        {
-          date: props.date,
-          statement: props.statement,
-          commands: built.commands,
-          ...(props.source === undefined ? {} : { source: props.source }),
-        },
-        result.state,
-      );
-      return;
-    }
-    if (props.save !== undefined) {
-      void saveToGoogle(props.save);
-      return;
-    }
-    const final = applyImport(
-      props.ledger,
-      props.statement,
-      props.date,
-      built.commands,
-      props.createRevision(),
-      cadence,
-    );
-    if (final.ok) props.onRecord(final.state);
+    submit(built.commands, result.state);
+  }
+
+  /** The routine day: every fund is one the portfolio already holds and none had money in or out. */
+  const quick = useMemo(() => {
+    if (props.onReview !== undefined || !needsMoneyQuestion || !rows.every((row) => row.detected === "Held"))
+      return null;
+    const none = build(rows, {}, "no");
+    if (Object.keys(none.errors).length > 0) return null;
+    const preview = applyImport(props.ledger, props.statement, props.date, none.commands, "preview", cadence);
+    return preview.ok ? { commands: none.commands, state: preview.state } : null;
+  }, [props.ledger, props.statement, props.date, props.onReview, cadence, needsMoneyQuestion, rows]);
+  const quickOffered = quick !== null && moneyMoved === "";
+
+  function recordNothingMoved(): void {
+    if (quick === null || locked || inFlight.current) return;
+    setMoneyMoved("no");
+    submit(quick.commands, quick.state);
+  }
+
+  function chooseMoneyMoved(): void {
+    setMoneyMoved("yes");
+    requestAnimationFrame(() => {
+      questions.current?.querySelector<HTMLInputElement>(".fund-question input[type=text]")?.focus();
+    });
   }
 
   /** Where the portfolio stands before this statement, from the same metrics Month by month uses. */
@@ -188,7 +210,8 @@ export function CashQuestions(props: {
     [props.ledger],
   );
   /** And as it would stand once these answers are recorded; only known when every fund is answered and the result is valid. */
-  const after = result?.ok === true ? computeMetrics(result.state).at(-1) : undefined;
+  const afterState = result?.ok === true ? result.state : quickOffered ? quick.state : undefined;
+  const after = afterState === undefined ? undefined : computeMetrics(afterState).at(-1);
   const unanswered = Object.keys(built.errors).length;
   const answered = Math.max(0, rows.length - unanswered);
 
@@ -307,17 +330,19 @@ export function CashQuestions(props: {
       <aside class="questions-rail" aria-labelledby={`${prefix}-rail-heading`}>
         <h4 id={`${prefix}-rail-heading`}>{props.onReview === undefined ? "Ready to save?" : "Ready to continue?"}</h4>
         <p class="rail-date">{formatDateLong(props.date)}</p>
-        {rows.length > 0 && (
+        {rows.length > 0 && !quickOffered && (
           <progress class="rail-progress" value={answered} max={rows.length} aria-label="Funds answered">
             {answered} of {rows.length}
           </progress>
         )}
         <p class="rail-status" role="status" aria-atomic="true">
-          {result?.ok === true
-            ? "Every fund is answered. Ready to continue."
-            : rows.length === 0
-              ? "No funds to answer."
-              : `${String(answered)} of ${String(rows.length)} ${rows.length === 1 ? "fund" : "funds"} answered.`}
+          {quickOffered
+            ? "Same funds as your last statement. Nothing else to answer."
+            : result?.ok === true
+              ? "Every fund is answered. Ready to continue."
+              : rows.length === 0
+                ? "No funds to answer."
+                : `${String(answered)} of ${String(rows.length)} ${rows.length === 1 ? "fund" : "funds"} answered.`}
         </p>
         <dl class="facts stacked">
           <div>
@@ -335,15 +360,30 @@ export function CashQuestions(props: {
             </dd>
           </div>
         </dl>
-        <button type="button" class="primary" onClick={record} disabled={locked || stale}>
-          {saving.name === "saving"
-            ? saving.checking === true
-              ? "Checking the save…"
-              : "Saving statement…"
-            : props.onReview === undefined
-              ? "Confirm and record this statement"
-              : "Keep these answers and continue"}
-        </button>
+        {quickOffered ? (
+          <>
+            <button type="button" class="primary" onClick={recordNothingMoved} disabled={locked || stale}>
+              {saving.name === "saving"
+                ? saving.checking === true
+                  ? "Checking the save…"
+                  : "Saving statement…"
+                : "No money moved, save"}
+            </button>
+            <button type="button" class="quiet" onClick={chooseMoneyMoved} disabled={locked}>
+              Money went in or out
+            </button>
+          </>
+        ) : (
+          <button type="button" class="primary" onClick={record} disabled={locked || stale}>
+            {saving.name === "saving"
+              ? saving.checking === true
+                ? "Checking the save…"
+                : "Saving statement…"
+              : props.onReview === undefined
+                ? "Confirm and record this statement"
+                : "Keep these answers and continue"}
+          </button>
+        )}
         <p class="hint rail-hint">
           {props.onReview !== undefined
             ? "Nothing is saved until you review the complete history and confirm."
