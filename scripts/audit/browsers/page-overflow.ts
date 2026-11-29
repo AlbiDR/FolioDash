@@ -117,6 +117,8 @@ async function checkSelector(page: Page, route: string, selector: string, where:
     // A pointer resting on a button lifts it a little, which is not misalignment: move it away before measuring.
     await page.mouse.move(1, 1);
     await delay(700);
+    // On a loaded runner the pill can still be sliding after the fixed wait, so it is measured where it rests.
+    await settleMotion(page);
     const report = await page.evaluate<SelectorReport | null>(selectorScript(selector));
     const here = `${where}, ${route}, option ${String(index + 1)}`;
     if (report === null) {
