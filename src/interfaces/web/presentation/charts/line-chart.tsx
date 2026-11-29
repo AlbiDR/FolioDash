@@ -18,6 +18,7 @@ import {
   ChartSeriesLayer,
 } from "./line-chart-parts";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
+import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./use-chart-size";
 import { useGeometryMorph } from "./motion/use-geometry-morph";
 import { useUpdateFade } from "./use-update-fade";
@@ -271,6 +272,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         >
           <desc id={descriptionId}>{props.description}</desc>
           <g class="chart-grid">
+            <ChartBackdrop id={props.id} plot={geometry.plot} />
             <ChartValueAxis
               group={valueAxis.group}
               geometry={geometry}
@@ -289,6 +291,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
               }}
             >
               <ChartSeriesLayer
+                id={props.id}
+                plot={geometry.plot}
                 series={geometry.series}
                 activeTime={activeTime}
                 lastTime={lastTime}

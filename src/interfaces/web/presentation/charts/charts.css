@@ -104,6 +104,24 @@
   stroke-opacity: 0.55;
 }
 
+/* The hatch that replaces grid rules: the grid colour, and a mask that reads its alpha so it fades at both ends. */
+.chart-backdrop mask {
+  mask-type: alpha;
+}
+
+.chart-grid .chart-hatch {
+  stroke: var(--color-muted);
+  stroke-opacity: 0.34;
+}
+
+.chart-backdrop-stop {
+  stop-color: var(--color-text);
+}
+
+.chart-fade-stop {
+  stop-color: var(--series-color);
+}
+
 .chart-tick {
   fill: var(--color-muted);
   font-family: var(--font-body);
@@ -142,6 +160,14 @@
 .chart-series circle.is-last,
 .chart-series circle.is-active {
   opacity: 1;
+}
+
+/* A statement ring on each observation of a value line, where there is room for one. */
+.chart-series.ringed circle:not(.is-last, .is-active) {
+  opacity: 1;
+  fill: var(--color-surface);
+  stroke: var(--series-color);
+  stroke-width: 1.5;
 }
 
 /* A checkpoint is one observation, not part of a line: a diamond that is always visible, never joined to its neighbours. */

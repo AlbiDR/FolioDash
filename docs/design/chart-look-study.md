@@ -1,6 +1,6 @@
 # Chart look study
 
-Status: **Review proposal, 2026-11-30. Isolated design study; not applied to the application.**
+Status: **Hatched applied to the line charts, 2026-11-30.** The study itself stays an isolated design artifact.
 
 Owner request: the charts are plainer and less animated than the Bklit UI chart recipes, so compare a set of treatments against today's look before changing anything.
 
@@ -31,3 +31,17 @@ Each card changes one thing from today's chart, so its effect can be judged alon
 [Bklit UI chart recipes](https://bklit.com/recipes), read 2026-11-30 (page 1 of 3, 15 of 45 recipes, plus the line chart and component documentation): hatched backdrop, dot matrix, faded edges, left-to-right reveal, lollipop profit/loss and quiet sparkline. Considered for the visual idea only; the study's markup, styling and motion are original. No upstream code, assets, fonts or dependencies were copied, and no dependency was added.
 
 Nothing here changes the application, so the [interaction coverage](interaction-coverage.md) inventory and the rendered audits are unaffected. If a treatment is chosen, applying it to the real charts is a separate change with its own evidence.
+
+## Decision and application
+
+The owner chose the Hatched look on 2026-11-30. It is applied to every line chart (Portfolio, each fund and the value-of-each-fund chart) and nowhere else.
+
+| Part of the look | In the application |
+| --- | --- |
+| Hatch backdrop | A diagonal hatch in the muted colour replaces the solid grid rules, fading out over the top and bottom third of the plot. The value labels are unchanged and carry the scale |
+| Faded line ends | A plain value line fades out over the first and last tenth of the plot. The net-invested line, a fund's quiet companion line and the checkpoint diamonds keep their own look, and the newest observation keeps its solid end dot |
+| Ring on each statement | A ring marks each statement of a value line when the history has at most 24 statements. A longer history shows none, and the hover dot still marks the observation being read. The rule counts statements and not width, because a width rule switched the rings on after the first measurement and that switch animated |
+| Entrance | **Not applied.** The left-to-right reveal needs a new animation kind, which would raise the recorded choreography ceiling on the Portfolio screen (20 kinds to 21). A ceiling never rises without an owner decision, so the line keeps today's vertical rise until that decision is made |
+| Curve | Straight, unchanged. The study left this to the owner, and no curve was chosen |
+
+Privacy hiding, the readout, the values table and every figure are unaffected, and a period change still morphs the lines between axes. The hatch is a little stronger than the study's so it reads under the area fill.

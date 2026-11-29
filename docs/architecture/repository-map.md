@@ -83,7 +83,8 @@ src/
         │   ├── browser/
         │   ├── charts/
         │   │   ├── inspection/
-        │   │   └── motion/
+        │   │   ├── motion/
+        │   │   └── plot/
         │   └── privacy/
         ├── public/
         │   ├── icons/

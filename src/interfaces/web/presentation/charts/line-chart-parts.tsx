@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX, RefObject } from "preact";
 import { useRef } from "preact/hooks";
 import { AnimatedFigure } from "../animated-figure";
 import { InspectionDot } from "./inspection/chart-crosshair";
+import { LineFade, RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
 import { useGlide } from "./motion/use-glide";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, ChartSeries, PlottedSeries } from "./line-chart-geometry";
@@ -61,6 +62,8 @@ export function ChartReadout(props: {
 
 /** The one rendering boundary from plotted series to their SVG marks. */
 export function ChartSeriesLayer(props: {
+  readonly id: string;
+  readonly plot: ChartGeometry["plot"];
   readonly series: readonly PlottedSeries[];
   readonly activeTime: number | undefined;
   readonly lastTime: number | undefined;
@@ -70,40 +73,58 @@ export function ChartSeriesLayer(props: {
 }): JSX.Element {
   return (
     <>
-      {props.series.map((entry, index) => (
-        <g
-          key={entry.id}
-          class={`chart-series ${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}${entry.muted ? " muted" : ""}${props.highlight !== null && props.highlight !== entry.id ? " unfocused" : ""}`}
-          data-series={entry.id}
-        >
-          {props.fillFirst && index === 0 && entry.areas.map((area) => <path key={area} class="area" d={area} />)}
-          {entry.paths.map((path) => (
-            <path key={path} class="line" d={path} fill="none" />
-          ))}
-          {entry.markers &&
-            entry.points.map((point) => (
+      {props.series.map((entry, index) => {
+        // A plain value line fades out at both ends; a dashed, quiet or marker series keeps its own look.
+        const plain = !entry.dashed && !entry.muted && !entry.markers;
+        // A ring on each statement, only for a short enough history that they stay apart.
+        const ringed = plain && entry.points.length > 1 && entry.points.length <= RING_MAX_STATEMENTS;
+        const fade = `${props.id}-line-fade-${String(index)}`;
+        return (
+          <g
+            key={entry.id}
+            class={`chart-series ${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}${entry.muted ? " muted" : ""}${ringed ? " ringed" : ""}${props.highlight !== null && props.highlight !== entry.id ? " unfocused" : ""}`}
+            data-series={entry.id}
+          >
+            {plain && <LineFade id={fade} plot={props.plot} />}
+            {props.fillFirst && index === 0 && entry.areas.map((area) => <path key={area} class="area" d={area} />)}
+            {entry.paths.map((path) => (
               <path
-                key={point.time}
-                class={`checkpoint-marker ${chartArrivalClass("marker")}${point.time === props.activeTime ? " is-active" : ""}`}
-                d={`M ${String(point.x)} ${String(point.y - 7)} L ${String(point.x + 7)} ${String(point.y)} L ${String(point.x)} ${String(point.y + 7)} L ${String(point.x - 7)} ${String(point.y)} Z`}
-                data-time={point.time}
-                style={chartArrivalOrder(entry.points.indexOf(point))}
-                {...(props.hidden ? {} : { "data-value": point.value })}
+                key={path}
+                class="line"
+                d={path}
+                fill="none"
+                {...(plain ? { style: { stroke: `url(#${fade})` } } : {})}
               />
             ))}
-          {(entry.muted || entry.markers ? [] : entry.points).map((point) => (
-            <circle
-              key={point.time}
-              class={point.time === props.activeTime ? "is-active" : point.time === props.lastTime ? "is-last" : ""}
-              cx={point.x}
-              cy={point.y}
-              r={4.5}
-              data-time={point.time}
-              {...(props.hidden ? {} : { "data-value": point.value })}
-            />
-          ))}
-        </g>
-      ))}
+            {entry.markers &&
+              entry.points.map((point) => (
+                <path
+                  key={point.time}
+                  class={`checkpoint-marker ${chartArrivalClass("marker")}${point.time === props.activeTime ? " is-active" : ""}`}
+                  d={`M ${String(point.x)} ${String(point.y - 7)} L ${String(point.x + 7)} ${String(point.y)} L ${String(point.x)} ${String(point.y + 7)} L ${String(point.x - 7)} ${String(point.y)} Z`}
+                  data-time={point.time}
+                  style={chartArrivalOrder(entry.points.indexOf(point))}
+                  {...(props.hidden ? {} : { "data-value": point.value })}
+                />
+              ))}
+            {(entry.muted || entry.markers ? [] : entry.points).map((point) => {
+              const active = point.time === props.activeTime;
+              const last = point.time === props.lastTime;
+              return (
+                <circle
+                  key={point.time}
+                  class={active ? "is-active" : last ? "is-last" : ""}
+                  cx={point.x}
+                  cy={point.y}
+                  r={ringed && !active && !last ? RING_RADIUS : 4.5}
+                  data-time={point.time}
+                  {...(props.hidden ? {} : { "data-value": point.value })}
+                />
+              );
+            })}
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -268,7 +289,6 @@ export function ChartValueAxis(props: {
     <g ref={props.group} class="chart-value-axis">
       {yTicks.map((tick, index) => (
         <g key={tick.value}>
-          <line x1={plot.left} x2={edge} y1={tick.y} y2={tick.y} />
           {printed[index] === true && (
             <text
               class="chart-tick"

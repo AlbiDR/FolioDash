@@ -329,8 +329,8 @@ await withLocalBrowser(async (browser) => {
       const edge=svg.viewBox.baseVal.width;
       const ticks=[...svg.querySelectorAll('.chart-value-axis > g')].map(group=>{
         const label=group.querySelector('text');
-        const grid=group.querySelector('line');
-        return {gap:label.getBBox().x-grid.x2.baseVal.value,
+        const plotEdge=svg.querySelector('.chart-backdrop rect');
+        return {gap:label.getBBox().x-(plotEdge.x.baseVal.value+plotEdge.width.baseVal.value),
           end:label.getBBox().x+label.getBBox().width};
       });
       const outerGap=edge-Math.max(...ticks.map(tick=>tick.end));
@@ -338,7 +338,7 @@ await withLocalBrowser(async (browser) => {
         ticks.every(tick=>tick.gap>=7 && tick.gap<=9);
     })()`),
       true,
-      `${screen.name}: value-axis labels fit with a compact gutter and clear the grid`,
+      `${screen.name}: value-axis labels fit with a compact gutter and clear the plot edge`,
     );
 
     // Privacy must mask exact amounts immediately while keeping the existing chart shape policy.
