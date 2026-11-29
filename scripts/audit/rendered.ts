@@ -7,9 +7,7 @@ import process from "node:process";
 const MACOS_RUNNERS = 5;
 
 const suites = {
-  // The page overflow audit runs Playwright's WebKit and Firefox, so this suite installs them too (verify.yml). It sits here, the
-  // lightest suite, because it took the accessibility suite past its ten-minute step.
-  "interactions-portfolio": ["audit:interactions -- portfolio", "audit:page-overflow"],
+  "interactions-portfolio": ["audit:interactions -- portfolio"],
   "interactions-records-and-reload": ["audit:interactions -- records", "audit:reload-stability"],
   "interactions-phone-and-choreography": ["audit:interactions -- phone", "audit:choreography"],
   "accessibility-and-polish": ["audit:accessibility", "audit:portfolio-polish", "test:browser"],
@@ -25,6 +23,10 @@ const suites = {
   ],
 };
 
+// The page overflow audit needs Playwright's three engines and more CPU than a macOS runner has, so CI runs it as its own
+// Linux job per engine (verify.yml). A local run of every suite still includes it.
+const SEPARATE = ["audit:page-overflow"];
+
 const [suite] = process.argv.slice(2);
 if (suite === "--matrix") {
   if (Object.keys(suites).length > MACOS_RUNNERS)
@@ -32,7 +34,9 @@ if (suite === "--matrix") {
   console.log(JSON.stringify({ suite: Object.keys(suites) }));
 } else {
   const audits =
-    suite === undefined ? Object.values(suites).flat() : Object.entries(suites).find(([name]) => name === suite)?.[1];
+    suite === undefined
+      ? [...Object.values(suites).flat(), ...SEPARATE]
+      : Object.entries(suites).find(([name]) => name === suite)?.[1];
   if (audits === undefined) throw new Error(`Unknown rendered audit suite: ${String(suite)}`);
   for (const audit of audits) execFileSync("npm", ["run", ...audit.split(" ")], { stdio: "inherit" });
 }

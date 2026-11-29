@@ -138,9 +138,9 @@ jobs:
           "$chrome" --version
           sw_vers
 
-      # Only the suites that run the browser component tests or the page overflow audit need Playwright's WebKit and Firefox (FD-030).
-      - name: Install WebKit and Firefox for the component tests and the page overflow audit
-        if: matrix.suite == 'accessibility-and-polish' || matrix.suite == 'interactions-portfolio'
+      # Only the suite that runs the browser component tests needs Playwright's WebKit and Firefox (FD-030).
+      - name: Install WebKit and Firefox for the component tests
+        if: matrix.suite == 'accessibility-and-polish'
         timeout-minutes: 5
         run: npm run test:browser:install
 
@@ -187,6 +187,42 @@ jobs:
         env:
           PROFILE: ${{ matrix.profile }}
         run: npm run audit:cross-engine -- "$PROFILE"
+
+  # The page overflow audit is the longest audit and needs more CPU than a macOS runner offers: with three engines and
+  # twelve browser pages at once, a pill that was still sliding was measured early and failed a release. Each engine gets
+  # its own Linux machine, which is not limited by the five concurrent macOS jobs.
+  page-overflow:
+    name: Audit page overflow (${{ matrix.engine }})
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ["Chrome", "Firefox", "Safari engine"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
+
+      - name: Take the built site from the build job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-build
+          path: dist/web
+
+      - name: Install WebKit and Firefox with their system libraries
+        timeout-minutes: 5
+        run: npx playwright install --with-deps webkit firefox
+
+      - name: Audit page overflow in this engine
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: npm run audit:page-overflow -- "$ENGINE"
 
   # A pull request fails when its README screenshots fail. A release does not: the screenshots are documentation, and the
   # checked app must still be published. The site job then reuses the screenshots the live site already serves.

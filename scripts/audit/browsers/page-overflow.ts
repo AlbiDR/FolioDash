@@ -307,11 +307,17 @@ async function runTask(
   await context.close();
 }
 
+// `npm run audit:page-overflow -- Firefox` runs one engine, which is how CI gives each engine its own machine.
+const only = process.argv[2];
+const selected = ENGINES.filter((engine) => only === undefined || engine.name === only);
+if (selected.length === 0)
+  throw new Error(`Unknown engine: ${String(only)}. Use one of ${ENGINES.map((engine) => engine.name).join(", ")}.`);
+
 try {
   // The engines and the tasks inside each are independent, so they all run side by side: one after another the audit
   // outlasts its CI step.
   await Promise.all(
-    ENGINES.map(async (engine) => {
+    selected.map(async (engine) => {
       const browser = await engine.type.launch({
         headless: true,
         ...engine.launch,
@@ -361,5 +367,5 @@ if (findings.length > 0) {
   process.exit(1);
 }
 console.log(
-  `Page overflow audit passed: ${String(checks)} checks across ${String(ENGINES.length)} engines, ${String(SCHEMES.length)} schemes, ${String(WIDTHS.length)} widths and ${String(ROUTES.length)} screens; no page scrolls sideways and every wide table scrolls inside its own region.`,
+  `Page overflow audit passed: ${String(checks)} checks across ${String(selected.length)} engines, ${String(SCHEMES.length)} schemes, ${String(WIDTHS.length)} widths and ${String(ROUTES.length)} screens; no page scrolls sideways and every wide table scrolls inside its own region.`,
 );
