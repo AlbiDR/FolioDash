@@ -59,7 +59,7 @@ const shared = createSharedConnection({
 export function createBrowserSession(clientId: string): Session {
   return new Session({
     clientId,
-    allowDenseWrites: false,
+    allowDenseWrites: true,
     interpret: interpretStatement,
     present: presentStatement,
     signIn,
