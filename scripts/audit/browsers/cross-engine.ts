@@ -122,6 +122,21 @@ async function settle(): Promise<void> {
   await delay(1300);
 }
 
+/**
+ * Opens a page and waits only until its document is parsed. Four browsers run at once on a two-core runner, and a page
+ * that is still starting there can take longer than Playwright's thirty seconds to fire `load`, although it is fine; the
+ * checks that follow wait for what they need. One timed-out open is tried again, and a second one is a real failure.
+ */
+async function open(page: Page, url: string): Promise<void> {
+  const options = { waitUntil: "domcontentloaded", timeout: 60_000 } as const;
+  try {
+    await page.goto(url, options);
+  } catch (error) {
+    if (!(error instanceof Error) || error.name !== "TimeoutError") throw error;
+    await page.goto(url, options);
+  }
+}
+
 async function go(page: Page, route: string, demo = ""): Promise<void> {
   await page.evaluate(
     ([target, variant]) => {
@@ -173,7 +188,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     await page.addInitScript(`window.__sawAnimation = false;
       const watch = () => { if (document.getAnimations().length > 0) window.__sawAnimation = true; else requestAnimationFrame(watch); };
       requestAnimationFrame(watch);`);
-    await page.goto(`${origin}/#overview`);
+    await open(page, `${origin}/#overview`);
     await settle();
     const sawAnimation = (await page.evaluate("window.__sawAnimation")) === true;
     expectThat(
@@ -252,7 +267,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
       expectThat(small.length === 0, `controls under 40 pixels tall: ${small.join("; ")}`, where);
     }
     // Holdings search with many funds: rows that no longer match leave (fading where motion is on), then are gone.
-    await page.goto(`${origin}/?demo=many#overview`);
+    await open(page, `${origin}/?demo=many#overview`);
     await settle();
     const search = page.locator("#fund-search");
     if ((await search.count()) > 0 && (await search.isVisible())) {
@@ -314,7 +329,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
       expectThat((await opened()) !== was, "a disclosure did not open or close", where);
     }
     // Jump link on the Portfolio: it lands on the section and moves focus there.
-    await page.goto(`${origin}/#overview`);
+    await open(page, `${origin}/#overview`);
     await settle();
     const jump = page.locator(".page-nav button").first();
     if ((await jump.count()) > 0 && (await jump.isVisible())) {
