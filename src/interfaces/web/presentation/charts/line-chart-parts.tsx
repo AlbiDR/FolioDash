@@ -7,7 +7,7 @@ import { useGlide } from "./motion/use-glide";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, ChartSeries, PlottedSeries } from "./line-chart-geometry";
 import { styleClass } from "./line-chart-layout";
-import { type PositionedAxisLabel, printedTickLabels } from "./axis/axis-labels";
+import { printedTickLabels } from "./axis/axis-labels";
 import { VALUE_LABEL_GAP } from "./use-value-axis";
 
 export function ChartReadout(props: {
@@ -371,29 +371,5 @@ export function ChartInspectionTooltip(props: {
         );
       })}
     </div>
-  );
-}
-
-export function ChartTimeAxis(props: {
-  readonly group: RefObject<SVGGElement | null>;
-  readonly labels: readonly PositionedAxisLabel[];
-  readonly y: number;
-}): JSX.Element {
-  return (
-    <g ref={props.group} class="chart-time-axis" aria-hidden="true">
-      {props.labels.map((label) => (
-        <text
-          key={label.key}
-          data-axis-key={label.key}
-          class="chart-tick"
-          x={label.x}
-          y={props.y}
-          text-anchor="middle"
-          visibility={label.visible ? "visible" : "hidden"}
-        >
-          {label.text}
-        </text>
-      ))}
-    </g>
   );
 }

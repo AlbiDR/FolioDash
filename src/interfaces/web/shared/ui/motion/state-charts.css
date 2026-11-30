@@ -21,13 +21,12 @@
     background: var(--color-accent-soft);
   }
 }
-/* 19: Date slider thumb halo, including keyboard focus and touch dragging. */
-.chart-date-control input {
-  border-radius: var(--shape-sm);
+/* 19: Date pill focus halo, shown while the invisible date control has keyboard focus. */
+.date-pill {
   transition: box-shadow var(--duration-short) var(--ease-smooth);
 }
-.chart-date-control input:focus-visible,
-.chart-date-control input:active {
+.chart-plot:has(.chart-date-control input:focus-visible) .date-pill,
+.chart-axis-plot:has(.chart-date-control input:focus-visible) .date-pill {
   box-shadow: 0 0 0 4px var(--color-accent-soft);
 }
 /* 30: Chart legend spotlight (bounds and every plotted observation stay unchanged). */
@@ -114,25 +113,13 @@
   background-color: var(--color-accent-soft);
   color: var(--color-text);
 }
-/* 71: Native date-slider thumb press; the hit area and observation coordinates stay fixed. */
-.chart-date-control input::-webkit-slider-thumb {
-  transition: transform var(--duration-press) var(--ease-smooth);
+/* 71: Date pill characters roll in from the side the date came from; the pill is laid out on the exact observation. */
+.date-pill > [data-char] {
+  display: inline-block;
 }
-.chart-date-control input:active::-webkit-slider-thumb {
-  transform: scale(1.1);
-}
-.chart-date-control input::-moz-range-thumb {
-  transition: transform var(--duration-press) var(--ease-smooth);
-}
-.chart-date-control input:active::-moz-range-thumb {
-  transform: scale(1.1);
-}
-/* 72: Active date-slider label. */
-.chart-date-control > span {
-  transition: color var(--duration-short) var(--ease-smooth);
-}
-.chart-date-control:focus-within > span {
-  color: var(--color-text);
+/* 72: Axis labels around the date pill fade out and back, never moving or changing text. */
+.chart-time-axis .chart-tick {
+  transition: opacity var(--duration-medium) var(--ease-smooth);
 }
 /* 74: Monthly bar pin outline fades to the actual selected state. */
 .bars-item .bar {

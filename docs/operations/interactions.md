@@ -55,7 +55,7 @@ Allocation inspection stays inside its own component, so pointer movement does n
 | 16 | Input focus halo | Focus a text/date/select field |
 | 17 | Fund/question group focus boundary | Move focus into and out of a fund fieldset |
 | 18 | Checked-answer surface | Select a radio answer or the restore confirmation checkbox |
-| 19 | Chart date-slider focus/drag halo | Focus or drag a chart's date slider |
+| 19 | Chart date-pill focus halo | Focus a chart's invisible date control; the date pill gains a halo |
 | 20 | New fund card entry | Add a fund; its card enters without animating existing cards |
 | 21 | Add-fund focus handoff | Add a fund; its name field receives focus and is brought into view |
 | 22 | Remove-fund focus handoff | Remove a fund; focus moves to Undo removal |
@@ -107,8 +107,8 @@ Allocation inspection stays inside its own component, so pointer movement does n
 | 68 | Chart-legend hover surface | Hover a legend action; its surface blends in |
 | 69 | Chart-legend keyboard swatch | Keyboard-focus a legend action; its swatch nudges slightly |
 | 70 | Highlighted readout label | Spotlight a line; its readout label changes tone, with amounts untouched |
-| 71 | Slider-thumb press | Hold a native chart slider thumb; only the thumb grows slightly |
-| 72 | Slider-label focus | Focus a chart date slider; the label gains contrast |
+| 71 | Date-pill roll | Explore chart dates; the pill glides to each observation and every changed character rolls in from the side the date came from |
+| 72 | Axis labels around the pill | Axis labels under or beside the date pill fade out and back as it moves |
 | 73 | Inspected date cue | Inspect another chart date; the date text receives a short fade |
 | 74 | Pinned-bar outline | Pin/release a monthly bar; its outline opacity transitions |
 | 75 | Bar keyboard hit surface | Keyboard-focus a bar; its hit region receives a subtle surface |

@@ -5,9 +5,9 @@ export const LAYOUT = {
   margin: { top: 12, right: 78, bottom: 28, left: 8 },
 } as const;
 /** The tallest the plot grows to fill a card, so a very tall neighbour cannot stretch it past a readable shape. */
-export const FILL_MAX_HEIGHT = 560;
+export const FILL_MAX_HEIGHT = 600;
 /** Nor taller than this share of its width: a time series stays a wide shape even when its neighbour is tall. */
-export const FILL_MAX_RATIO = 0.8;
+export const FILL_MAX_RATIO = 0.95;
 // Series share one line style and differ only by colour: they are the same measure from different sources.
 // The palette repeats after this many series.
 const STYLE_COUNT = 8;

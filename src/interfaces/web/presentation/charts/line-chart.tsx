@@ -1,6 +1,8 @@
 import "./chart-inspection.css";
 import { useValueAxis } from "./use-value-axis";
 import { dropRepeatedLabels } from "./axis/axis-labels";
+import { DatePill } from "./axis/date-pill";
+import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
 import type { ComponentChildren, JSX, TargetedPointerEvent } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -12,11 +14,11 @@ import {
   ChartReadout,
   ChartInspectionDetails,
   ChartValueAxis,
-  ChartTimeAxis,
   ChartInspectionDots,
   ChartInspectionTooltip,
   ChartSeriesLayer,
 } from "./line-chart-parts";
+import { pageStep } from "./inspection/page-step";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
 import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./use-chart-size";
@@ -79,6 +81,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const [scrubbed, setScrubbed] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const [highlighted, setHighlighted] = useState<string | null>(null);
+  const [dateFocused, setDateFocused] = useState(false);
   const touchStart = useRef<{ readonly previous: number | null } | null>(null);
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
@@ -156,6 +159,11 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const activeX = activeTime === undefined ? undefined : xByTime.get(activeTime);
   const inspection = activeX !== undefined && (selectedTime !== null || hoveredTime !== null);
   const showTooltip = props.inspectionTooltip === true && inspection;
+  // The date pill follows the inspected observation, and stays while the date control has keyboard focus.
+  const pill =
+    activeX !== undefined && activeTime !== undefined && (inspection || dateFocused)
+      ? { x: activeX, text: props.formatTime(activeTime) }
+      : null;
   const baseline = geometry.plot.top + geometry.plot.height;
   const show = (value: number): string => (hidden ? maskNumbers(props.formatValue(value)) : props.formatValue(value));
   const observation = props.formatObservation ?? props.formatTime;
@@ -286,7 +294,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
               format={(value) => axisLabelText(formatAxisValue(value), hidden)}
               distinct={formatAxisValue}
             />
-            <ChartTimeAxis group={axis.group} labels={axis.labels} y={baseline + 20} />
+            <TimeAxis group={axis.group} labels={axis.labels} y={baseline + 20} pill={pill} />
           </g>
           {inspection && <ChartCrosshair id={props.id} x={activeX} top={geometry.plot.top} bottom={baseline} />}
           <g ref={seriesLayer}>
@@ -305,6 +313,14 @@ export function LineChart(props: LineChartProps): JSX.Element {
           </g>
           {showTooltip && <ChartInspectionDots series={geometry.series} time={activeTime} highlight={highlight} />}
         </svg>
+        {pill !== null && (
+          <DatePill
+            text={observation(activeTime ?? 0)}
+            anchor={pill.x / layout.width}
+            row={(baseline + 20) / layout.height}
+            order={activeTime ?? 0}
+          />
+        )}
         {showTooltip && activeTime !== undefined && (
           <ChartInspectionTooltip
             reserveDetail={props.formatObservationDetail !== undefined}
@@ -315,50 +331,49 @@ export function LineChart(props: LineChartProps): JSX.Element {
             show={show}
           />
         )}
+        <label class="chart-date-control">
+          <span>Explore dates</span>
+          <input
+            ref={dateControl}
+            type="range"
+            min={0}
+            max={Math.max(0, times.length - 1)}
+            step={1}
+            value={Math.max(0, times.indexOf(activeTime ?? 0))}
+            disabled={times.length < 2}
+            aria-label={`${props.title}: observation date`}
+            aria-describedby={`${props.id}-inspection-help`}
+            aria-valuetext={
+              activeTime === undefined
+                ? "No observation"
+                : `${observation(activeTime)}.${bucket === null ? "" : ` ${bucket}.`} ${valueSummary}`
+            }
+            onFocus={() => {
+              setHovered(null);
+              setDateFocused(true);
+            }}
+            onBlur={() => {
+              setDateFocused(false);
+            }}
+            onInput={(event) => {
+              setHovered(null);
+              setScrubbed(times[Number(event.currentTarget.value)] ?? null);
+            }}
+            onKeyDown={(event) => {
+              if (props.pageTarget === undefined || activeTime === undefined) return;
+              if (event.key !== "PageUp" && event.key !== "PageDown") return;
+              if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+              event.preventDefault();
+              const direction = event.key === "PageUp" ? 1 : -1;
+              const target = props.pageTarget(activeTime, direction);
+              const nearest = pageStep(times, activeTime, direction, target);
+              if (nearest === null) return;
+              setHovered(null);
+              setScrubbed(nearest);
+            }}
+          />
+        </label>
       </div>
-      <label class="chart-date-control">
-        <span>Explore dates</span>
-        <input
-          ref={dateControl}
-          type="range"
-          min={0}
-          max={Math.max(0, times.length - 1)}
-          step={1}
-          value={Math.max(0, times.indexOf(activeTime ?? 0))}
-          disabled={times.length < 2}
-          aria-label={`${props.title}: observation date`}
-          aria-describedby={`${props.id}-inspection-help`}
-          aria-valuetext={
-            activeTime === undefined
-              ? "No observation"
-              : `${observation(activeTime)}.${bucket === null ? "" : ` ${bucket}.`} ${valueSummary}`
-          }
-          onFocus={() => {
-            setHovered(null);
-          }}
-          onInput={(event) => {
-            setHovered(null);
-            setScrubbed(times[Number(event.currentTarget.value)] ?? null);
-          }}
-          onKeyDown={(event) => {
-            if (props.pageTarget === undefined || activeTime === undefined) return;
-            if (event.key !== "PageUp" && event.key !== "PageDown") return;
-            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-            event.preventDefault();
-            const direction = event.key === "PageUp" ? 1 : -1;
-            const target = props.pageTarget(activeTime, direction);
-            // The nearest point to the target on the chosen side, never the one already shown.
-            const beyond = times.filter((time) => (direction === 1 ? time > activeTime : time < activeTime));
-            const nearest = beyond.reduce<number | null>(
-              (best, time) => (best === null || Math.abs(time - target) < Math.abs(best - target) ? time : best),
-              null,
-            );
-            if (nearest === null) return;
-            setHovered(null);
-            setScrubbed(nearest);
-          }}
-        />
-      </label>
       {legendInline && legend}
       {showInspectionDetails && (
         <ChartInspectionDetails

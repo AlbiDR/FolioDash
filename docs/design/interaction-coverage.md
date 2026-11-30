@@ -308,14 +308,14 @@ One row is a source template; a fund-link template can render many controls. All
 | 0b2e3693a3bb-1 | [line-chart-parts.tsx:159](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L159) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | 6c60df19ada7-1 | [line-chart-parts.tsx:250](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L250) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
 | 2137e4ae4621-1 | [line-chart-parts.tsx:258](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L258) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
-| 7f473b4575d1-1 | [line-chart.tsx:186](../../src/interfaces/web/presentation/charts/line-chart.tsx#L186) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 9319c4765931-1 | [line-chart.tsx:254](../../src/interfaces/web/presentation/charts/line-chart.tsx#L254) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
-| 976e8131f470-1 | [line-chart.tsx:321](../../src/interfaces/web/presentation/charts/line-chart.tsx#L321) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
-| af96ebe7883e-1 | [monthly-bars.tsx:136](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L136) | g / chart-mark | {'${named(bar)}: ${value === null ? "Unavailable" : show(value)}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 9b0ee110f1fd-1 | [monthly-bars.tsx:219](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L219) | input / slider | {'${props.title}: month'} | SOURCE CLASSIFIED; STATES OPEN |
-| e12440fad7f8-1 | [monthly-bars.tsx:250](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L250) | button / action | Show latest month | SOURCE CLASSIFIED; STATES OPEN |
-| 754edc475ea5-1 | [monthly-bars.tsx:263](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L263) | summary / action | Show the values as a table | SOURCE CLASSIFIED; STATES OPEN |
-| 998c257d86cb-1 | [monthly-bars.tsx:269](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L269) | div / scroll-region | {'${props.title}: monthly values table'} | SOURCE CLASSIFIED; STATES OPEN |
+| 7f473b4575d1-1 | [line-chart.tsx:194](../../src/interfaces/web/presentation/charts/line-chart.tsx#L194) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 642eb7c15e46-1 | [line-chart.tsx:262](../../src/interfaces/web/presentation/charts/line-chart.tsx#L262) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
+| 1b81b05b2aa1-1 | [line-chart.tsx:336](../../src/interfaces/web/presentation/charts/line-chart.tsx#L336) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
+| af96ebe7883e-1 | [monthly-bars.tsx:150](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L150) | g / chart-mark | {'${named(bar)}: ${value === null ? "Unavailable" : show(value)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| fa52aa75f755-1 | [monthly-bars.tsx:222](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L222) | input / slider | {'${props.title}: month'} | SOURCE CLASSIFIED; STATES OPEN |
+| e12440fad7f8-1 | [monthly-bars.tsx:258](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L258) | button / action | Show latest month | SOURCE CLASSIFIED; STATES OPEN |
+| 754edc475ea5-1 | [monthly-bars.tsx:271](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L271) | summary / action | Show the values as a table | SOURCE CLASSIFIED; STATES OPEN |
+| 998c257d86cb-1 | [monthly-bars.tsx:277](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L277) | div / scroll-region | {'${props.title}: monthly values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | c99f42f2d662-1 | [performance-bars.tsx:32](../../src/interfaces/web/presentation/charts/performance-bars.tsx#L32) | a / action | {'perf-row${row.dim === true ? " dim" : ""}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 87821db5ad79-1 | [privacy.tsx:60](../../src/interfaces/web/presentation/privacy/privacy.tsx#L60) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:76](../../src/interfaces/web/public/privacy/index.html#L76) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |

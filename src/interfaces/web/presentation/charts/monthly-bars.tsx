@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { AnimatedFigure } from "../animated-figure";
 import { usePrivacy } from "../privacy/privacy";
 import { ChartDate } from "./line-chart-parts";
+import { DatePill } from "./axis/date-pill";
+import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
 import { maskNumbers } from "../privacy/privacy-choice";
 import { type BarSnapshot } from "./motion/bar-morph";
@@ -46,6 +48,7 @@ export function MonthlyBars(props: {
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
+  const [dateFocused, setDateFocused] = useState(false);
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
   const plot = useRef<SVGSVGElement>(null);
@@ -66,7 +69,11 @@ export function MonthlyBars(props: {
   const formatValue = props.formatValue;
   const formatCount = useCallback((value: number) => `${value > 0 ? "+" : ""}${formatValue(value)}`, [formatValue]);
   const axis = useAxisLabels(
-    props.bars.map((bar, index) => ({ key: bar.key, text: bar.label, x: PAD.side + band * (index + 0.5) })),
+    props.bars.map((bar, index) => ({
+      key: bar.key,
+      text: bar.label,
+      x: PAD.side + band * (index + 0.5),
+    })),
     PAD.side,
     WIDTH - PAD.side,
     present.length > 0,
@@ -86,6 +93,12 @@ export function MonthlyBars(props: {
   const latest = props.bars.findLast((bar) => bar.value !== null);
   const selected = props.bars.find((bar) => bar.key === pinned);
   const shown = props.bars.find((bar) => bar.key === (hovered ?? focused)) ?? selected ?? latest;
+  const shownIndex = props.bars.findIndex((bar) => bar.key === shown?.key);
+  const inspected = hovered !== null || focused !== null || pinned !== null || dateFocused;
+  const pill =
+    shown !== undefined && shownIndex >= 0 && inspected
+      ? { x: PAD.side + band * (shownIndex + 0.5), text: shown.label }
+      : null;
   const tabStop = focused ?? selected?.key ?? latest?.key;
   function resetInspection(): void {
     setHovered(null);
@@ -119,133 +132,128 @@ export function MonthlyBars(props: {
           />
         </span>
       </p>
-      <svg
-        ref={plot}
-        viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
-        role="group"
-        aria-label={props.description}
-        aria-describedby={`${props.id}-inspection-help`}
-      >
-        <line class="bars-zero" x1={PAD.side} x2={WIDTH - PAD.side} y1={zeroY} y2={zeroY} />
-        {props.bars.map((bar, index) => {
-          const x = PAD.side + band * index + (band - barWidth) / 2;
-          const value = bar.value;
-          const height = value === null || span === 0 ? 0 : (Math.abs(value) / span) * plotHeight;
-          const y = value === null ? zeroY : value >= 0 ? zeroY - height : zeroY;
-          return (
-            <g
-              key={bar.key}
-              class={`bars-item${bar.key === shown?.key ? " is-active" : ""}`}
-              role="button"
-              tabIndex={bar.key === tabStop ? 0 : -1}
-              aria-label={`${named(bar)}: ${value === null ? "Unavailable" : show(value)}`}
-              aria-pressed={pinned === bar.key}
-              onClick={() => {
-                setPinned((current) => (current === bar.key ? null : bar.key));
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  setPinned((current) => (current === bar.key ? null : bar.key));
-                  return;
-                }
-                // Browser shortcuts such as Alt+Left (back) are not the bars' keys.
-                if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-                const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-                let target: number;
-                if (event.key === "ArrowRight")
-                  target = (index + (rtl ? -1 : 1) + props.bars.length) % props.bars.length;
-                else if (event.key === "ArrowLeft")
-                  target = (index + (rtl ? 1 : -1) + props.bars.length) % props.bars.length;
-                else if (event.key === "Home") target = 0;
-                else if (event.key === "End") target = props.bars.length - 1;
-                else return;
-                event.preventDefault();
-                const items = event.currentTarget.parentElement?.querySelectorAll<SVGGElement>(".bars-item");
-                items?.[target]?.focus({ preventScroll: true });
-              }}
-              onFocus={() => {
-                setHovered(null);
-                setFocused(bar.key);
-              }}
-              onBlur={() => {
-                setFocused(null);
-              }}
-              onPointerEnter={(event) => {
-                if (event.pointerType !== "touch") setHovered(bar.key);
-              }}
-              onPointerLeave={() => {
-                setHovered(null);
-              }}
-            >
-              <rect class="bars-hit" x={PAD.side + band * index} y={0} width={band} height={HEIGHT} />
-              {value !== null && (
-                <rect
-                  class={`bar ${value >= 0 ? "gain" : "loss"} ${chartArrivalClass("bar")}`}
-                  style={{
-                    "--plot-arrival-origin": `${String(zeroY)}px`,
-                    ...chartArrivalOrder(index),
-                  }}
-                  x={x}
-                  y={y}
-                  width={barWidth}
-                  height={Math.max(height, 1.5)}
-                  rx={Math.min(6, barWidth / 3)}
-                >
-                  <title>{`${named(bar)}: ${show(value)}`}</title>
-                </rect>
-              )}
-            </g>
-          );
-        })}
-        <g ref={axis.group} class="chart-time-axis" aria-hidden="true">
-          {axis.labels.map((label) => (
-            <text
-              key={label.key}
-              data-axis-key={label.key}
-              class="chart-tick"
-              x={label.x}
-              y={HEIGHT - 6}
-              text-anchor="middle"
-              visibility={label.visible ? "visible" : "hidden"}
-            >
-              {label.text}
-            </text>
-          ))}
-        </g>
-      </svg>
-      <label class="chart-date-control">
-        <span>Explore months</span>
-        <input
-          ref={dateControl}
-          type="range"
-          min={0}
-          max={Math.max(0, props.bars.length - 1)}
-          step={1}
-          value={Math.max(
-            0,
-            props.bars.findIndex((bar) => bar.key === shown?.key),
-          )}
-          disabled={props.bars.length < 2}
-          aria-label={`${props.title}: month`}
+      <div class="chart-axis-plot">
+        <svg
+          ref={plot}
+          viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
+          role="group"
+          aria-label={props.description}
           aria-describedby={`${props.id}-inspection-help`}
-          aria-valuetext={
-            shown === undefined
-              ? "No observation"
-              : `${named(shown)}: ${shown.value === null ? "Unavailable" : show(shown.value)}`
-          }
-          onFocus={() => {
-            setHovered(null);
-            setFocused(null);
-          }}
-          onInput={(event) => {
-            setHovered(null);
-            setFocused(null);
-            setPinned(props.bars[Number(event.currentTarget.value)]?.key ?? null);
-          }}
-        />
-        <span aria-hidden="true">{shown === undefined ? "" : named(shown)}</span>
-      </label>
+        >
+          <line class="bars-zero" x1={PAD.side} x2={WIDTH - PAD.side} y1={zeroY} y2={zeroY} />
+          {props.bars.map((bar, index) => {
+            const x = PAD.side + band * index + (band - barWidth) / 2;
+            const value = bar.value;
+            const height = value === null || span === 0 ? 0 : (Math.abs(value) / span) * plotHeight;
+            const y = value === null ? zeroY : value >= 0 ? zeroY - height : zeroY;
+            return (
+              <g
+                key={bar.key}
+                class={`bars-item${bar.key === shown?.key ? " is-active" : ""}`}
+                role="button"
+                tabIndex={bar.key === tabStop ? 0 : -1}
+                aria-label={`${named(bar)}: ${value === null ? "Unavailable" : show(value)}`}
+                aria-pressed={pinned === bar.key}
+                onClick={() => {
+                  setPinned((current) => (current === bar.key ? null : bar.key));
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setPinned((current) => (current === bar.key ? null : bar.key));
+                    return;
+                  }
+                  // Browser shortcuts such as Alt+Left (back) are not the bars' keys.
+                  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                  const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+                  let target: number;
+                  if (event.key === "ArrowRight")
+                    target = (index + (rtl ? -1 : 1) + props.bars.length) % props.bars.length;
+                  else if (event.key === "ArrowLeft")
+                    target = (index + (rtl ? 1 : -1) + props.bars.length) % props.bars.length;
+                  else if (event.key === "Home") target = 0;
+                  else if (event.key === "End") target = props.bars.length - 1;
+                  else return;
+                  event.preventDefault();
+                  const items = event.currentTarget.parentElement?.querySelectorAll<SVGGElement>(".bars-item");
+                  items?.[target]?.focus({ preventScroll: true });
+                }}
+                onFocus={() => {
+                  setHovered(null);
+                  setFocused(bar.key);
+                }}
+                onBlur={() => {
+                  setFocused(null);
+                }}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== "touch") setHovered(bar.key);
+                }}
+                onPointerLeave={() => {
+                  setHovered(null);
+                }}
+              >
+                <rect class="bars-hit" x={PAD.side + band * index} y={0} width={band} height={HEIGHT} />
+                {value !== null && (
+                  <rect
+                    class={`bar ${value >= 0 ? "gain" : "loss"} ${chartArrivalClass("bar")}`}
+                    style={{
+                      "--plot-arrival-origin": `${String(zeroY)}px`,
+                      ...chartArrivalOrder(index),
+                    }}
+                    x={x}
+                    y={y}
+                    width={barWidth}
+                    height={Math.max(height, 1.5)}
+                    rx={Math.min(6, barWidth / 3)}
+                  >
+                    <title>{`${named(bar)}: ${show(value)}`}</title>
+                  </rect>
+                )}
+              </g>
+            );
+          })}
+          <TimeAxis group={axis.group} labels={axis.labels} y={HEIGHT - 6} pill={pill} />
+        </svg>
+        {pill !== null && shown !== undefined && (
+          <DatePill text={named(shown)} anchor={pill.x / WIDTH} row={(HEIGHT - 12) / HEIGHT} order={shownIndex} />
+        )}
+        <label class="chart-date-control">
+          <span>Explore months</span>
+          <input
+            ref={dateControl}
+            type="range"
+            min={0}
+            max={Math.max(0, props.bars.length - 1)}
+            step={1}
+            value={Math.max(
+              0,
+              props.bars.findIndex((bar) => bar.key === shown?.key),
+            )}
+            disabled={props.bars.length < 2}
+            aria-label={`${props.title}: month`}
+            aria-describedby={`${props.id}-inspection-help`}
+            aria-valuetext={
+              shown === undefined
+                ? "No observation"
+                : `${named(shown)}: ${shown.value === null ? "Unavailable" : show(shown.value)}`
+            }
+            onFocus={() => {
+              setHovered(null);
+              setFocused(null);
+              setDateFocused(true);
+            }}
+            onBlur={() => {
+              setDateFocused(false);
+            }}
+            onInput={(event) => {
+              setHovered(null);
+              setFocused(null);
+              setPinned(props.bars[Number(event.currentTarget.value)]?.key ?? null);
+            }}
+          />
+          <span aria-hidden="true">{shown === undefined ? "" : named(shown)}</span>
+        </label>
+      </div>
       <div class="chart-inspection-actions">
         <button
           class="quiet-action chart-reset"
