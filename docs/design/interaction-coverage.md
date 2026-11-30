@@ -309,8 +309,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 6c60df19ada7-1 | [line-chart-parts.tsx:245](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L245) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
 | 2137e4ae4621-1 | [line-chart-parts.tsx:253](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L253) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
 | 7f473b4575d1-1 | [line-chart.tsx:186](../../src/interfaces/web/presentation/charts/line-chart.tsx#L186) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 720b94fb75b2-1 | [line-chart.tsx:254](../../src/interfaces/web/presentation/charts/line-chart.tsx#L254) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
-| 976e8131f470-1 | [line-chart.tsx:325](../../src/interfaces/web/presentation/charts/line-chart.tsx#L325) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
+| 9319c4765931-1 | [line-chart.tsx:254](../../src/interfaces/web/presentation/charts/line-chart.tsx#L254) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
+| 976e8131f470-1 | [line-chart.tsx:320](../../src/interfaces/web/presentation/charts/line-chart.tsx#L320) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
 | af96ebe7883e-1 | [monthly-bars.tsx:136](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L136) | g / chart-mark | {'${named(bar)}: ${value === null ? "Unavailable" : show(value)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 9b0ee110f1fd-1 | [monthly-bars.tsx:219](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L219) | input / slider | {'${props.title}: month'} | SOURCE CLASSIFIED; STATES OPEN |
 | e12440fad7f8-1 | [monthly-bars.tsx:250](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L250) | button / action | Show latest month | SOURCE CLASSIFIED; STATES OPEN |

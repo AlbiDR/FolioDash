@@ -259,6 +259,7 @@ export function ChartInspectionDetails(props: {
         </div>
         <p class="chart-tool-note">
           Select a legend name to highlight its line. Select it again to show all equally. The scale stays the same.
+          Lines between statements are drawn smoothly; only the marked points are recorded values.
         </p>
       </div>
       <ChartValuesTable

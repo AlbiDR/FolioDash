@@ -35,6 +35,7 @@
 }
 
 .plot-arrive,
+.plot-sweep,
 .donut-arrive,
 .perf-bar,
 .share-bar > span {
@@ -96,6 +97,10 @@
   animation-name: plot-rise;
   transform-origin: 0 var(--plot-arrival-origin);
 }
+/* A value line is revealed from left to right: the same marks, uncovered, never resized. */
+.plot-sweep {
+  animation-name: plot-sweep;
+}
 .donut-arrive {
   animation-name: ring-grow;
   transform-origin: 0 0;
@@ -111,6 +116,14 @@
 @keyframes plot-rise {
   from {
     scale: 1 0;
+  }
+}
+@keyframes plot-sweep {
+  from {
+    clip-path: inset(-6px 100% -6px -6px);
+  }
+  to {
+    clip-path: inset(-6px -6px -6px -6px);
   }
 }
 @keyframes ring-grow {
@@ -149,6 +162,7 @@
 #main-content[data-arrival="entered"]
   :is(
     .plot-arrive,
+    .plot-sweep,
     .donut-arrive,
     .perf-bar,
     .share-bar > span,

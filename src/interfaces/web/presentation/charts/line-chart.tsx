@@ -6,7 +6,7 @@ import type { ComponentChildren, JSX, TargetedPointerEvent } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
 import { axisLabelText, maskNumbers } from "../privacy/privacy-choice";
-import { type ChartSeries, arrivalBaseline, computeLineChart } from "./line-chart-geometry";
+import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
 import { LAYOUT, styleClass } from "./line-chart-layout";
 import {
   ChartReadout,
@@ -290,12 +290,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           </g>
           {inspection && <ChartCrosshair id={props.id} x={activeX} top={geometry.plot.top} bottom={baseline} />}
           <g ref={seriesLayer}>
-            <g
-              class="plot-arrive"
-              style={{
-                "--plot-arrival-origin": `${String(arrivalBaseline(geometry))}px`,
-              }}
-            >
+            <g class="plot-sweep">
               <ChartSeriesLayer
                 id={props.id}
                 plot={geometry.plot}

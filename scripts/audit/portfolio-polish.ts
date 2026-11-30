@@ -89,18 +89,18 @@ await withLocalBrowser(async (browser) => {
   assert.match(String(await evaluate("window.firstPortfolioCount")), /^0,00/, "the opening headline starts at zero");
   const details = (await evaluate(`(() => {
     const animationFor = (element, name) => element?.getAnimations().find(a=>a.animationName===name);
-    const read = (selector, name) => {
+    const read = (selector, name, property = 'scale') => {
       const element = document.querySelector(selector);
       const animation = animationFor(element, name);
       if (!animation) return null;
       animation.pause();
       const { delay, duration } = animation.effect.getTiming();
       animation.currentTime = delay;
-      const from = getComputedStyle(element).scale;
+      const from = getComputedStyle(element)[property];
       animation.currentTime = delay + duration / 2;
-      const middle = getComputedStyle(element).scale;
+      const middle = getComputedStyle(element)[property];
       animation.currentTime = delay + duration;
-      const end = getComputedStyle(element).scale;
+      const end = getComputedStyle(element)[property];
       animation.cancel();
       return { from, middle, end };
     };
@@ -108,7 +108,7 @@ await withLocalBrowser(async (browser) => {
     const supporting = animationFor(document.querySelector('.hero-gain'), 'text-arrive');
     return {
       staggeredText: !!title && !!supporting && title.effect.getTiming().delay < supporting.effect.getTiming().delay,
-      line: read('.portfolio-trend .plot-arrive', 'plot-rise'),
+      line: read('.portfolio-trend .plot-sweep', 'plot-sweep', 'clipPath'),
       sparkline: read('.sparkline .plot-arrive', 'plot-rise'),
       bars: read('.bars .bar.motion-bar-rise', 'plot-rise'),
       allocation: read('.donut-arrive', 'ring-grow'),
@@ -119,8 +119,12 @@ await withLocalBrowser(async (browser) => {
     { from: string; middle: string; end: string } | null
   >;
   assert.ok(details.staggeredText, "headline and supporting text arrive at different times");
+  const sweep = details.line;
+  assert.ok(sweep !== null, "line has a reveal");
+  assert.ok(sweep.from.startsWith("inset(") && sweep.from.includes("100%"), "line starts fully covered");
+  assert.notEqual(sweep.middle, sweep.from, "line is uncovered through an intermediate frame");
+  assert.equal(sweep.end, "none", "line settles to canonical geometry");
   for (const [name, from] of [
-    ["line", "1 0"],
     ["sparkline", "1 0"],
     ["bars", "1 0"],
     ["allocation", "0"],

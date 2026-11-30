@@ -1,5 +1,5 @@
 import { scaleLinear, scaleUtc } from "d3-scale";
-import { line } from "d3-shape";
+import { type CurveFactory, curveLinear, curveMonotoneX, line } from "d3-shape";
 
 /** Domain-blind chart input: times are UTC milliseconds, values are plain numbers. */
 export interface ChartPoint {
@@ -141,10 +141,17 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     .ticks(TICK_TARGET)
     .filter((value) => value - minValue > span * TICK_CLEARANCE && maxValue - value > span * TICK_CLEARANCE);
   const yTickValues = [minValue, ...between, maxValue];
-  const path = line<PlottedPoint>()
-    .x((point) => point.x)
-    .y((point) => point.y)
-    .digits(2);
+  const drawing = (curve: CurveFactory) =>
+    line<PlottedPoint>()
+      .x((point) => point.x)
+      .y((point) => point.y)
+      .curve(curve)
+      .digits(2);
+  // A plain value line is drawn smoothly between statements. A monotone curve never goes above the higher or below the
+  // lower of two neighbouring values, so it cannot draw a figure beyond the recorded range. A series that is a different
+  // measure (net invested, which only changes when money is added), a quiet companion and a set of markers stay straight.
+  const straight = drawing(curveLinear);
+  const smooth = drawing(curveMonotoneX);
 
   const plotted = series.map((entry): PlottedSeries => {
     const ordered = entry.points.toSorted((left, right) => left.time - right.time);
@@ -154,6 +161,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     const base = round(plot.top + plot.height);
     let run: PlottedPoint[] = [];
     const flush = (): void => {
+      const path = entry.dashed === true || entry.muted === true ? straight : smooth;
       const drawn = run.length >= 2 && entry.markers !== true ? path(run) : null;
       const first = run[0];
       const last = run[run.length - 1];
