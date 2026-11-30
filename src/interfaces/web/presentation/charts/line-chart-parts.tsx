@@ -2,7 +2,7 @@ import type { ComponentChildren, JSX, RefObject } from "preact";
 import { useRef } from "preact/hooks";
 import { AnimatedFigure } from "../animated-figure";
 import { InspectionDot } from "./inspection/chart-crosshair";
-import { LineFade, RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
+import { AreaFade, LineFade, RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
 import { useGlide } from "./motion/use-glide";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, ChartSeries, PlottedSeries } from "./line-chart-geometry";
@@ -86,7 +86,12 @@ export function ChartSeriesLayer(props: {
             data-series={entry.id}
           >
             {plain && <LineFade id={fade} plot={props.plot} />}
-            {props.fillFirst && index === 0 && entry.areas.map((area) => <path key={area} class="area" d={area} />)}
+            {props.fillFirst && index === 0 && <AreaFade id={`${props.id}-area-fade`} />}
+            {props.fillFirst &&
+              index === 0 &&
+              entry.areas.map((area) => (
+                <path key={area} class="area" d={area} style={{ fill: `url(#${props.id}-area-fade)` }} />
+              ))}
             {entry.paths.map((path) => (
               <path
                 key={path}

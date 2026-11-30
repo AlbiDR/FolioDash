@@ -305,9 +305,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 4e03b4ce4b63-1 | [overview-view.tsx:322](../../src/interfaces/web/features/overview/overview-view.tsx#L322) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
 | 2109bff1abcf-1 | [points-control.tsx:15](../../src/interfaces/web/features/overview/points-control.tsx#L15) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d8d6a251e8a5-1 | [donut.tsx:60](../../src/interfaces/web/presentation/charts/donut.tsx#L60) | a / chart-mark | {slice.data.description ?? slice.data.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 0b2e3693a3bb-1 | [line-chart-parts.tsx:154](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L154) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
-| 6c60df19ada7-1 | [line-chart-parts.tsx:245](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L245) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
-| 2137e4ae4621-1 | [line-chart-parts.tsx:253](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L253) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
+| 0b2e3693a3bb-1 | [line-chart-parts.tsx:159](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L159) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
+| 6c60df19ada7-1 | [line-chart-parts.tsx:250](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L250) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
+| 2137e4ae4621-1 | [line-chart-parts.tsx:258](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L258) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
 | 7f473b4575d1-1 | [line-chart.tsx:186](../../src/interfaces/web/presentation/charts/line-chart.tsx#L186) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 9319c4765931-1 | [line-chart.tsx:254](../../src/interfaces/web/presentation/charts/line-chart.tsx#L254) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
 | 976e8131f470-1 | [line-chart.tsx:321](../../src/interfaces/web/presentation/charts/line-chart.tsx#L321) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |

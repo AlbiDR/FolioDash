@@ -113,18 +113,15 @@
   stroke-opacity: 0.55;
 }
 
-/* The hatch that replaces grid rules: the grid colour, and a mask that reads its alpha so it fades at both ends. */
-.chart-backdrop mask {
-  mask-type: alpha;
+/* The hatch that replaces grid rules: plain lines in the muted colour, faded at the top and bottom by a gradient on the stroke. */
+.chart-hatch {
+  fill: none;
+  stroke-width: 1;
+  shape-rendering: geometricPrecision;
 }
 
-.chart-grid .chart-hatch {
-  stroke: var(--color-muted);
-  stroke-opacity: 0.34;
-}
-
-.chart-backdrop-stop {
-  stop-color: var(--color-text);
+.chart-hatch-stop {
+  stop-color: var(--color-muted);
 }
 
 .chart-fade-stop {
@@ -150,13 +147,14 @@
 
 /* Inspection owns opacity even if a legend is used during the entrance cue. */
 
-/* The area under a line fades toward the baseline, so the line carries the eye and the fill only grounds it. */
+/* The area under a line fades toward the baseline, so the line carries the eye and the fill only grounds it. The fade is
+ * an SVG gradient on the fill (AreaFade): a CSS mask on an SVG shape is not drawn by WebKit, which left a flat slab. */
 .chart-series path.area {
-  fill: var(--series-color);
-  opacity: 0.3;
   stroke: none;
-  -webkit-mask-image: linear-gradient(to bottom, var(--color-text), transparent 92%);
-  mask-image: linear-gradient(to bottom, var(--color-text), transparent 92%);
+}
+
+.chart-area-stop {
+  stop-color: var(--series-color);
 }
 
 .chart-series circle {
