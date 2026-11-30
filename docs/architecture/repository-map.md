@@ -82,6 +82,7 @@ src/
         ├── presentation/
         │   ├── browser/
         │   ├── charts/
+        │   │   ├── axis/
         │   │   ├── inspection/
         │   │   ├── motion/
         │   │   └── plot/

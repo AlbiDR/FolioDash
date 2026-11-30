@@ -1,7 +1,7 @@
 import "./chart-inspection.css";
 import { useValueAxis } from "./use-value-axis";
-import { dropRepeatedLabels } from "./axis-labels";
-import { useAxisLabels } from "./use-axis-labels";
+import { dropRepeatedLabels } from "./axis/axis-labels";
+import { useAxisLabels } from "./axis/use-axis-labels";
 import type { ComponentChildren, JSX, TargetedPointerEvent } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";

@@ -7,7 +7,7 @@ import { useGlide } from "./motion/use-glide";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, ChartSeries, PlottedSeries } from "./line-chart-geometry";
 import { styleClass } from "./line-chart-layout";
-import { type PositionedAxisLabel, printedTickLabels } from "./axis-labels";
+import { type PositionedAxisLabel, printedTickLabels } from "./axis/axis-labels";
 import { VALUE_LABEL_GAP } from "./use-value-axis";
 
 export function ChartReadout(props: {

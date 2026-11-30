@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { AnimatedFigure } from "../animated-figure";
 import { usePrivacy } from "../privacy/privacy";
 import { ChartDate } from "./line-chart-parts";
-import { useAxisLabels } from "./use-axis-labels";
+import { useAxisLabels } from "./axis/use-axis-labels";
 import { maskNumbers } from "../privacy/privacy-choice";
 import { type BarSnapshot } from "./motion/bar-morph";
 import { useBarMorph } from "./motion/use-bar-morph";
