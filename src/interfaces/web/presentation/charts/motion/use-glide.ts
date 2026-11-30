@@ -60,7 +60,7 @@ export function useGlide(ref: RefObject<Element | null>, measure: (node: Element
     motion.play(
       node,
       [{ transform: `translate(${String(from.x)}px, ${String(from.y)}px)` }, { transform: "translate(0px, 0px)" }],
-      timingFrom(style, "--duration-short", "--ease-smooth"),
+      timingFrom(style, "--duration-medium", "--ease-smooth"),
     );
   });
   useLayoutEffect(

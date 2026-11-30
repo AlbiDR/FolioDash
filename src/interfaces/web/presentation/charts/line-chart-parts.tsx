@@ -27,13 +27,13 @@ export function ChartReadout(props: {
       {props.series.map((entry, index) => {
         if (entry.muted) return null;
         const point = entry.points.find((candidate) => candidate.time === activeTime);
-        // Markers appear in the readout only where there is one, so a chart without a checkpoint keeps its two items.
-        if (entry.markers && point === undefined) return null;
+        // A checkpoint's place is kept where it has no value, drawn invisible, so the readout never changes size.
+        const reserved = entry.markers && point === undefined;
         return (
           <span
             key={entry.id}
             data-highlighted={highlight === entry.id}
-            class={`chart-readout-item ${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}`}
+            class={`chart-readout-item ${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}${reserved ? " reserved" : ""}`}
           >
             <span class="chart-readout-label">
               <svg class="chart-swatch" viewBox="0 0 32 8" aria-hidden="true">
@@ -330,6 +330,8 @@ export function ChartInspectionDots(props: {
 }
 
 export function ChartInspectionTooltip(props: {
+  /** The date can run to a second line (an export date), so two lines are always kept for it. */
+  readonly reserveDetail: boolean;
   readonly series: readonly PlottedSeries[];
   readonly time: number;
   readonly anchor: number;
@@ -345,14 +347,19 @@ export function ChartInspectionTooltip(props: {
       class="chart-inspection-tooltip"
       aria-hidden="true"
       data-side={props.anchor < 0.5 ? "right" : "left"}
+      data-reserve-detail={props.reserveDetail}
       style={{ "--chart-inspection-anchor": `${String(props.anchor * 100)}%` }}
     >
       <span class="chart-inspection-date">{props.date}</span>
       {props.series.map((entry) => {
         const point = entry.points.find(({ time }) => time === props.time);
-        if (entry.muted || (entry.markers && point === undefined)) return null;
+        if (entry.muted) return null;
+        // A checkpoint's row is kept where it has no value, drawn invisible, so the tooltip never changes size.
         return (
-          <div key={entry.id} class="chart-inspection-value">
+          <div
+            key={entry.id}
+            class={entry.markers && point === undefined ? "chart-inspection-value reserved" : "chart-inspection-value"}
+          >
             <span>{entry.label}</span>
             <strong>{point === undefined ? "Unavailable" : props.show(point.value)}</strong>
           </div>

@@ -158,6 +158,26 @@ export async function portfolioJourney({
     "(()=>{const tip=document.querySelector('.chart-inspection-tooltip');const slider=document.activeElement;return !!tip&&slider.value==='0'&&[...tip.querySelectorAll('strong')].every(value=>slider.getAttribute('aria-valuetext').includes(value.textContent))})()",
     "keyboard scrubbing shares exact Performance values with the tooltip",
   );
+  // The tooltip and the readout keep one size at every observation, so nothing shifts as the selection moves.
+  await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Home", code: "Home" });
+  await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Home", code: "Home" });
+  const observations = Number(await evaluate("document.querySelector('.portfolio-trend input[type=range]').max"));
+  const sizes = new Set<string>();
+  for (let step = 0; step <= observations; step++) {
+    sizes.add(
+      String(
+        await evaluate(
+          "(()=>{const tip=document.querySelector('.chart-inspection-tooltip');const readout=document.querySelector('.portfolio-trend .chart-readout');return tip&&readout?tip.getBoundingClientRect().height+'/'+readout.getBoundingClientRect().height:'missing'})()",
+        ),
+      ),
+    );
+    await call("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight" });
+    await call("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight" });
+  }
+  await check(
+    String(observations > 10 && sizes.size === 1 && !sizes.has("missing")),
+    `the tooltip and readout keep one size across ${String(observations + 1)} observations (saw ${[...sizes].join(", ")})`,
+  );
   await evaluate("document.querySelector('.privacy-toggle').click()");
   await check(
     "(()=>{const tip=document.querySelector('.chart-inspection-tooltip');return !!tip&&[...tip.querySelectorAll('strong')].every(value=>!/[0-9]/.test(value.textContent))})()",

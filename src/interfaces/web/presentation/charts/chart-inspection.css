@@ -59,11 +59,36 @@
   color: var(--color-muted);
 }
 
+/* The date may carry an export date and run to a second line. Two lines are kept for it whether or not it does, so the
+ * tooltip keeps one size at every observation. */
+.chart-inspection-tooltip[data-reserve-detail="true"] .chart-inspection-date {
+  display: block;
+  min-block-size: 2lh;
+}
+
+/* One line per value, whatever its length: a long name is shortened and never wraps, so a row never changes the size. */
 .chart-inspection-value {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   column-gap: var(--space-1);
+}
+
+.chart-inspection-value > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-inspection-value > strong {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* A checkpoint's place where it has no value: kept so nothing around it moves, and never seen or read. */
+.chart-inspection-value.reserved,
+.chart-readout-item.reserved {
+  visibility: hidden;
 }
 
 /* Disclosure controls and values are distinct reading surfaces. */

@@ -307,6 +307,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         </svg>
         {showTooltip && activeTime !== undefined && (
           <ChartInspectionTooltip
+            reserveDetail={props.formatObservationDetail !== undefined}
             series={geometry.series}
             time={activeTime}
             anchor={activeX / layout.width}
