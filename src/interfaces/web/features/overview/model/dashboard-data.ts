@@ -5,7 +5,7 @@ import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLab
 import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
 import { type ChartRange, rangeFromDate, rangeStart } from "./chart/chart-range";
-import { type Granularity, pointIndexes } from "./chart/chart-points";
+import { type Granularity, type PointBucket, pointBuckets, pointIndexes } from "./chart/chart-points";
 import { memoizeLast } from "../../../shared/ui/memo";
 import type { CheckpointMarker } from "../../../../../core/portfolio/checkpoints";
 
@@ -97,6 +97,8 @@ export interface Dashboard {
   readonly ranking: readonly RankedFund[];
   readonly bars: readonly Bar[];
   readonly heroTrend: readonly (number | null)[];
+  /** What each weekly or monthly point stands for, by its time. Empty when every statement is a point. */
+  readonly buckets: ReadonlyMap<number, PointBucket>;
   readonly metricTrends: Readonly<Record<MonthMetric, readonly (number | null)[]>>;
   /** Times of the month rows inside the range, one per value of each metric trend. */
   readonly metricTimes: readonly number[];
@@ -184,6 +186,17 @@ export function computeDashboard(
       };
     }),
     heroTrend: indexes.map((index) => euros(totals[index]?.value ?? null)),
+    buckets:
+      granularity === "week" || granularity === "month"
+        ? new Map(
+            pointBuckets(
+              dates,
+              totals.map((entry) => euros(entry.value)),
+              start,
+              granularity,
+            ).map((bucket) => [timeAt(bucket.index), bucket] as const),
+          )
+        : new Map(),
     metricTimes: reportingMonths.map((month) => utcTime(month.date)),
     metricTrends: {
       gain: metricTrend("gain"),

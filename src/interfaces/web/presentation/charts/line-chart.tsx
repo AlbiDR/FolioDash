@@ -58,6 +58,10 @@ export interface LineChartProps {
   /** Text shown when there is nothing to plot. */
   readonly emptyMessage: string;
   readonly inspectionTooltip?: boolean;
+  /** Names what the active point stands for, such as a week's statements and their range. `show` masks amounts. */
+  readonly bucketNote?: (time: number, show: (value: number) => string) => string | null;
+  /** Where a page key moves the active point from `time`; the chart snaps it to the nearest point in that direction. */
+  readonly pageTarget?: (time: number, direction: 1 | -1) => number;
 }
 
 /**
@@ -155,6 +159,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const baseline = geometry.plot.top + geometry.plot.height;
   const show = (value: number): string => (hidden ? maskNumbers(props.formatValue(value)) : props.formatValue(value));
   const observation = props.formatObservation ?? props.formatTime;
+  const bucket = activeTime === undefined ? null : (props.bucketNote?.(activeTime, show) ?? null);
   const valueSummary = geometry.series
     .filter((entry) => !entry.muted)
     .map((entry) => {
@@ -244,6 +249,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         formatValue={props.formatValue}
         immediate={showTooltip}
       />
+      {props.bucketNote !== undefined && <p class="chart-bucket">{bucket}</p>}
       <div class="chart-plot" data-inspecting={showTooltip}>
         <svg
           ref={plot}
@@ -326,13 +332,34 @@ export function LineChart(props: LineChartProps): JSX.Element {
           disabled={times.length < 2}
           aria-label={`${props.title}: observation date`}
           aria-describedby={`${props.id}-inspection-help`}
-          aria-valuetext={activeTime === undefined ? "No observation" : `${observation(activeTime)}. ${valueSummary}`}
+          aria-valuetext={
+            activeTime === undefined
+              ? "No observation"
+              : `${observation(activeTime)}.${bucket === null ? "" : ` ${bucket}.`} ${valueSummary}`
+          }
           onFocus={() => {
             setHovered(null);
           }}
           onInput={(event) => {
             setHovered(null);
             setScrubbed(times[Number(event.currentTarget.value)] ?? null);
+          }}
+          onKeyDown={(event) => {
+            if (props.pageTarget === undefined || activeTime === undefined) return;
+            if (event.key !== "PageUp" && event.key !== "PageDown") return;
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            const direction = event.key === "PageUp" ? 1 : -1;
+            const target = props.pageTarget(activeTime, direction);
+            // The nearest point to the target on the chosen side, never the one already shown.
+            const beyond = times.filter((time) => (direction === 1 ? time > activeTime : time < activeTime));
+            const nearest = beyond.reduce<number | null>(
+              (best, time) => (best === null || Math.abs(time - target) < Math.abs(best - target) ? time : best),
+              null,
+            );
+            if (nearest === null) return;
+            setHovered(null);
+            setScrubbed(nearest);
           }}
         />
       </label>

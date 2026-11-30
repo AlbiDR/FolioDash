@@ -300,17 +300,17 @@ One row is a source template; a fund-link template can render many controls. All
 | 4c27cd5734fc-1 | [overview-view.tsx:100](../../src/interfaces/web/features/overview/overview-view.tsx#L100) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
 | 68f008a1b407-1 | [overview-view.tsx:104](../../src/interfaces/web/features/overview/overview-view.tsx#L104) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | 4e586bf3824f-1 | [overview-view.tsx:148](../../src/interfaces/web/features/overview/overview-view.tsx#L148) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
-| 3a1966c1235b-1 | [overview-view.tsx:282](../../src/interfaces/web/features/overview/overview-view.tsx#L282) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 666619ba1abe-1 | [overview-view.tsx:301](../../src/interfaces/web/features/overview/overview-view.tsx#L301) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
-| 4e03b4ce4b63-1 | [overview-view.tsx:305](../../src/interfaces/web/features/overview/overview-view.tsx#L305) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
+| 3a1966c1235b-1 | [overview-view.tsx:299](../../src/interfaces/web/features/overview/overview-view.tsx#L299) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 666619ba1abe-1 | [overview-view.tsx:318](../../src/interfaces/web/features/overview/overview-view.tsx#L318) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
+| 4e03b4ce4b63-1 | [overview-view.tsx:322](../../src/interfaces/web/features/overview/overview-view.tsx#L322) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
 | 2109bff1abcf-1 | [points-control.tsx:15](../../src/interfaces/web/features/overview/points-control.tsx#L15) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d8d6a251e8a5-1 | [donut.tsx:60](../../src/interfaces/web/presentation/charts/donut.tsx#L60) | a / chart-mark | {slice.data.description ?? slice.data.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 0b2e3693a3bb-1 | [line-chart-parts.tsx:154](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L154) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | 6c60df19ada7-1 | [line-chart-parts.tsx:245](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L245) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
 | 2137e4ae4621-1 | [line-chart-parts.tsx:253](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L253) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
-| 7f473b4575d1-1 | [line-chart.tsx:181](../../src/interfaces/web/presentation/charts/line-chart.tsx#L181) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 720b94fb75b2-1 | [line-chart.tsx:248](../../src/interfaces/web/presentation/charts/line-chart.tsx#L248) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
-| 63b5f07c9cc3-1 | [line-chart.tsx:319](../../src/interfaces/web/presentation/charts/line-chart.tsx#L319) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
+| 7f473b4575d1-1 | [line-chart.tsx:186](../../src/interfaces/web/presentation/charts/line-chart.tsx#L186) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 720b94fb75b2-1 | [line-chart.tsx:254](../../src/interfaces/web/presentation/charts/line-chart.tsx#L254) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
+| 976e8131f470-1 | [line-chart.tsx:325](../../src/interfaces/web/presentation/charts/line-chart.tsx#L325) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
 | af96ebe7883e-1 | [monthly-bars.tsx:136](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L136) | g / chart-mark | {'${named(bar)}: ${value === null ? "Unavailable" : show(value)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 9b0ee110f1fd-1 | [monthly-bars.tsx:219](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L219) | input / slider | {'${props.title}: month'} | SOURCE CLASSIFIED; STATES OPEN |
 | e12440fad7f8-1 | [monthly-bars.tsx:250](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L250) | button / action | Show latest month | SOURCE CLASSIFIED; STATES OPEN |

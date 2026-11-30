@@ -100,4 +100,19 @@ describe("chart points on a dense history", () => {
     expect(recent.length).toBeLessThanOrEqual(3);
     expect(recent.at(-1)?.value).toBe(1069);
   });
+  it("describes each weekly or monthly point by its statements, and nothing at the daily step", () => {
+    const month = computeDashboard(model, "All", [], "month");
+    const entries = [...month.buckets.values()];
+    // 31 January days, 28 February days and 11 March days from 1 January.
+    expect(entries.map((bucket) => bucket.count)).toEqual([31, 28, 11]);
+    expect(entries.map((bucket) => bucket.label)).toEqual(["January 2026", "February 2026", "March 2026"]);
+    // The closing value is the plotted point, and the range spans the month's first to last statement.
+    expect(entries.map((bucket) => bucket.close)).toEqual([1030, 1058, 1069]);
+    expect(entries.map((bucket) => bucket.low)).toEqual([1000, 1031, 1059]);
+    expect(entries.map((bucket) => bucket.high)).toEqual([1030, 1058, 1069]);
+    for (const [time, bucket] of month.buckets)
+      expect(month.totalSeries[0]?.points.find((point) => point.time === time)?.value).toBe(bucket.close);
+    expect(computeDashboard(model, "All", [], "day").buckets.size).toBe(0);
+    expect(computeDashboard(model, "All").buckets.size).toBe(0);
+  });
 });

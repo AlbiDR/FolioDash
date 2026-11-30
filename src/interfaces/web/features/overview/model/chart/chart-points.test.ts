@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type IsoDate, parseIsoDate } from "../../../../../../core/values/iso-date";
-import { autoGranularity, hasSeveralPerMonth, pointIndexes } from "./chart-points";
+import { autoGranularity, hasSeveralPerMonth, pageTarget, pointBuckets, pointIndexes } from "./chart-points";
 
 function dates(...texts: string[]): IsoDate[] {
   return texts.map((text) => {
@@ -55,5 +55,43 @@ describe("chart points", () => {
   it("always ends on the latest statement, whatever the step", () => {
     const list = dates("2026-01-05", "2026-01-20", "2026-02-10", "2026-02-12");
     for (const step of ["day", "week", "month"] as const) expect(pointIndexes(list, 0, step).at(-1)).toBe(3);
+  });
+});
+
+describe("point buckets and page steps", () => {
+  it("counts the statements a week stands for and gives their lowest, highest and closing values", () => {
+    const list = dates("2026-03-02", "2026-03-04", "2026-03-06", "2026-03-09", "2026-03-11");
+    const values = [100, 90, 110, 120, 115];
+    const buckets = pointBuckets(list, values, 0, "week");
+    expect(buckets).toEqual([
+      { index: 2, label: "Week of 2 Mar", count: 3, low: 90, high: 110, close: 110 },
+      { index: 4, label: "Week of 9 Mar", count: 2, low: 115, high: 120, close: 115 },
+    ]);
+  });
+
+  it("names a month and counts only from the start of the range", () => {
+    const list = dates("2026-01-10", "2026-01-31", "2026-02-02", "2026-02-27");
+    const values = [1, 2, 3, 4];
+    expect(pointBuckets(list, values, 1, "month")).toEqual([
+      { index: 1, label: "January 2026", count: 1, low: 2, high: 2, close: 2 },
+      { index: 3, label: "February 2026", count: 2, low: 3, high: 4, close: 4 },
+    ]);
+  });
+
+  it("describes only buckets whose closing statement has a value, as the chart draws no point for the others", () => {
+    const list = dates("2026-03-02", "2026-03-03", "2026-03-10");
+    // The first week closes on a statement with no value and the second has none at all.
+    expect(pointBuckets(list, [5, null, null], 0, "week")).toEqual([]);
+    expect(pointBuckets(list, [5, null, 7], 0, "week").map((bucket) => bucket.close)).toEqual([7]);
+  });
+
+  it("steps a week, a month or a year, clamping to the end of a shorter month", () => {
+    const march31 = Date.UTC(2026, 2, 31);
+    expect(pageTarget(march31, 1, "day")).toBe(Date.UTC(2026, 3, 7));
+    expect(pageTarget(march31, -1, "day")).toBe(Date.UTC(2026, 2, 24));
+    expect(pageTarget(march31, -1, "week")).toBe(Date.UTC(2026, 1, 28));
+    expect(pageTarget(march31, 1, "week")).toBe(Date.UTC(2026, 3, 30));
+    expect(pageTarget(Date.UTC(2024, 1, 29), 1, "month")).toBe(Date.UTC(2025, 1, 28));
+    expect(pageTarget(Date.UTC(2026, 0, 15), -1, "month")).toBe(Date.UTC(2025, 0, 15));
   });
 });

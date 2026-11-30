@@ -41,6 +41,39 @@ const assertions = await runSyntheticJourney({
     );
     await choose("week");
     await settle(`${rows}===19`, "nineteen weekly points");
+    // At the weekly step the readout names the week and the range of its statements, and PageDown goes back a month.
+    const slider = "document.querySelector('input[type=range]')";
+    const press = async (key: string): Promise<void> => {
+      await evaluate(
+        `(()=>{const s=${slider};s.focus();s.dispatchEvent(new KeyboardEvent('keydown',{key:'${key}',bubbles:true,cancelable:true}))})()`,
+      );
+    };
+    const bucket = "(document.querySelector('.chart-bucket')?.textContent??'')";
+    await settle(
+      `${bucket}.startsWith('Week of 2 Nov: 4 statements, lowest') && ${bucket}.includes('highest') && ${bucket}.includes('close')`,
+      "the weekly readout names the week, its statements and their range",
+    );
+    await check(
+      `${slider}.getAttribute('aria-valuetext').includes('Week of 2 Nov: 4 statements')`,
+      "the spoken value names the week",
+    );
+    await press("PageDown");
+    await settle(
+      `${bucket}.startsWith('Week of 28 Sep: 7 statements')`,
+      "PageDown goes back about a month at the weekly step",
+    );
+    await press("PageUp");
+    await settle(`${bucket}.startsWith('Week of 2 Nov')`, "PageUp comes forward again");
+    await choose("month");
+    await settle(`${bucket}.startsWith('November 2026: 5 statements')`, "the monthly readout names the month");
+    await choose("day");
+    await settle(`${rows}===128`, "every statement at the daily step");
+    await check("document.querySelector('.chart-bucket')===null", "no bucket readout when every statement is a point");
+    const before = "Number(document.querySelector('input[type=range]').value)";
+    await settle(`${before}===127`, "the daily slider opens on the latest statement");
+    await press("PageDown");
+    await settle(`${before}===120`, "PageDown goes back a week at the daily step");
+    await choose("week");
     await choose("day");
     await settle(`${rows}===128`, "every statement at the daily step");
     await check(

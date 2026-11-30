@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { formatDateLong, formatMonthShort, formatMonthYear, type IsoDate } from "../../../../core/values/iso-date";
 import { availableRanges, type ChartRange } from "./model/chart/chart-range";
-import { type Granularity, autoGranularity, hasSeveralPerMonth } from "./model/chart/chart-points";
+import { type Granularity, autoGranularity, hasSeveralPerMonth, pageTarget } from "./model/chart/chart-points";
 import { PointsControl } from "./points-control";
 import { RangeSelector } from "../../shared/ui/range-selector";
 import { PageNav } from "../../shared/ui/page-nav";
@@ -248,6 +248,23 @@ export function OverviewView(props: {
             props.model.labels,
             props.checkpoints?.map((entry) => entry.date),
           )}
+          {...(points === undefined
+            ? {}
+            : {
+                pageTarget: (time: number, direction: 1 | -1) => pageTarget(time, direction, points),
+                ...(points === "day"
+                  ? {}
+                  : {
+                      bucketNote: (time: number, show: (value: number) => string) => {
+                        const bucket = d.buckets.get(time);
+                        if (bucket === undefined) return null;
+                        const count = `${String(bucket.count)} ${bucket.count === 1 ? "statement" : "statements"}`;
+                        return bucket.count === 1
+                          ? `${bucket.label}: ${count}, close ${show(bucket.close)}`
+                          : `${bucket.label}: ${count}, lowest ${show(bucket.low)}, highest ${show(bucket.high)}, close ${show(bucket.close)}`;
+                      },
+                    }),
+              })}
           formatValue={euroLabel}
           formatAxisValue={euroAxisLabel}
           axisUnit="EUR"
