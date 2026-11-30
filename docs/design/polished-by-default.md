@@ -262,6 +262,17 @@ The sidebar journey in the interaction audit failed twice on CI's slower macOS r
 - **FD-028's open question, answered: figures do not count when something changes them, they cue the change.** Counting from zero stays a cold-open effect (phase 4). A figure that changes while it is on screen, after a sync, a save, a filter or a month step, shows its exact new text at once and fades up from the update opacity over the state duration (`playChangeCue` in `src/interfaces/web/shared/ui/change-cue.tsx`, used by `src/interfaces/web/presentation/animated-figure.tsx`). Counting between two exact values was rejected: it would run on every keystroke of a filter and every month step, which NN/g's frequency rule says should be the subtlest motion, and it makes a reader wait for a number that is already known. Hiding or showing amounts is a privacy change and never cues, in either direction or while amounts are hidden (UXC-5); the browser tests assert that, and fail when the guard is removed. The allocation centre's separate cue from phase 6 was removed, since the figure now cues its own text changes.
 - **Not done in this phase.** The status chip's width still jumps when its label changes, and the upload-style progress bar of a history save still animates its width under a layout waiver; both are in the open list above. Nothing else here is live motion: the app has no other motion that runs until it is stopped.
 
+### Owner decision: the Portfolio line entrance, 2026-11-30
+
+The owner approved a new entrance for the Portfolio performance line, from the Bklit UI chart recipes (see the [chart look study](chart-look-study.md)): the line is uncovered from left to right instead of rising from its baseline. It is one new kind of motion on the Portfolio arrival, a `clip-path` reveal that uncovers the same marks and never resizes them, on the arrival duration and easing tokens. The measure is unchanged except for one kind, so only these two ceilings rise, each by one:
+
+| Case | Kinds before | Kinds after | Elements, settle, loops |
+| --- | --- | --- | --- |
+| `overview:enter` | 20 | 21 | unchanged |
+| `overview:open` | 15 | 16 | unchanged |
+
+No other screen's ceiling changes. This is a rise by owner decision, made as a hand edit of `config/motion-baseline.json` in its own commit, as the working notes require; the entrance itself follows in the next commit, so the audit stays within its ceilings at every commit.
+
 ## Implementation brief for phases 2 to 6
 
 Written 2026-11-26 from what phases 0 and 1 found, so the remaining phases can be carried out without rediscovering it. Paths are under `src/interfaces/web/` unless named otherwise.
