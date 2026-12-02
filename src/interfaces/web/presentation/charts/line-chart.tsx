@@ -7,7 +7,7 @@ import { useAxisLabels } from "./axis/use-axis-labels";
 import type { ComponentChildren, JSX, TargetedPointerEvent } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
-import { axisLabelText, maskNumbers } from "../privacy/privacy-choice";
+import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
 import { LAYOUT, styleClass } from "./line-chart-layout";
 import {
@@ -86,7 +86,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
   const fillHeight = props.fillHeight === true;
-  const showInspectionDetails = props.showInspectionDetails ?? true;
+  const show = useMemo(() => visibleFormatter(hidden, props.formatValue), [hidden, props.formatValue]);
   const { width, filledHeight } = useChartSize(container, plot, fillHeight);
   const plotHeight = fillHeight && filledHeight !== null ? filledHeight : LAYOUT.height;
   const layout = { ...LAYOUT, width, height: width < 480 ? 200 : plotHeight };
@@ -165,7 +165,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
       ? { x: activeX, text: props.formatTime(activeTime) }
       : null;
   const baseline = geometry.plot.top + geometry.plot.height;
-  const show = (value: number): string => (hidden ? maskNumbers(props.formatValue(value)) : props.formatValue(value));
   const observation = props.formatObservation ?? props.formatTime;
   const date = inspectionDate(activeTime, observation, props.formatObservationDetail);
   const bucket = activeTime === undefined ? null : (props.bucketNote?.(activeTime, show) ?? null);
@@ -376,7 +375,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         </label>
       </div>
       {legendInline && legend}
-      {showInspectionDetails && (
+      {(props.showInspectionDetails ?? true) && (
         <ChartInspectionDetails
           id={props.id}
           title={props.title}

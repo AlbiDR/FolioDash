@@ -307,12 +307,12 @@ One row is a source template; a fund-link template can render many controls. All
 | 4e03b4ce4b63-1 | [overview-view.tsx:326](../../src/interfaces/web/features/overview/overview-view.tsx#L326) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
 | 2109bff1abcf-1 | [points-control.tsx:15](../../src/interfaces/web/features/overview/points-control.tsx#L15) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d8d6a251e8a5-1 | [donut.tsx:60](../../src/interfaces/web/presentation/charts/donut.tsx#L60) | a / chart-mark | {slice.data.description ?? slice.data.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 0b2e3693a3bb-1 | [line-chart-parts.tsx:159](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L159) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
-| 6c60df19ada7-1 | [line-chart-parts.tsx:250](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L250) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
-| 2137e4ae4621-1 | [line-chart-parts.tsx:258](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L258) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
-| 7f473b4575d1-1 | [line-chart.tsx:195](../../src/interfaces/web/presentation/charts/line-chart.tsx#L195) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 642eb7c15e46-1 | [line-chart.tsx:263](../../src/interfaces/web/presentation/charts/line-chart.tsx#L263) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
-| 1b81b05b2aa1-1 | [line-chart.tsx:337](../../src/interfaces/web/presentation/charts/line-chart.tsx#L337) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
+| 0b2e3693a3bb-1 | [line-chart-parts.tsx:165](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L165) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
+| 6c60df19ada7-1 | [line-chart-parts.tsx:256](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L256) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
+| 2137e4ae4621-1 | [line-chart-parts.tsx:264](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L264) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
+| 7f473b4575d1-1 | [line-chart.tsx:194](../../src/interfaces/web/presentation/charts/line-chart.tsx#L194) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 642eb7c15e46-1 | [line-chart.tsx:262](../../src/interfaces/web/presentation/charts/line-chart.tsx#L262) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
+| 1b81b05b2aa1-1 | [line-chart.tsx:336](../../src/interfaces/web/presentation/charts/line-chart.tsx#L336) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
 | af96ebe7883e-1 | [monthly-bars.tsx:150](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L150) | g / chart-mark | {'${named(bar)}: ${value === null ? "Unavailable" : show(value)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | fa52aa75f755-1 | [monthly-bars.tsx:228](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L228) | input / slider | {'${props.title}: month'} | SOURCE CLASSIFIED; STATES OPEN |
 | e12440fad7f8-1 | [monthly-bars.tsx:264](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L264) | button / action | Show latest month | SOURCE CLASSIFIED; STATES OPEN |

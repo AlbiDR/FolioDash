@@ -39,6 +39,11 @@ export function maskNumbers(formatted: string): string {
   return formatted.replace(/[\d.,]+/u, MASK);
 }
 
+/** Formats a chart value without exposing digits when privacy hiding is active. */
+export function visibleFormatter(hidden: boolean, format: (value: number) => string): (value: number) => string {
+  return (value) => (hidden ? maskNumbers(format(value)) : format(value));
+}
+
 /**
  * An axis tick while amounts are hidden: the mask alone. An abbreviated tick such as "12,5k" keeps its suffix under
  * maskNumbers, which would still tell the size of the portfolio.

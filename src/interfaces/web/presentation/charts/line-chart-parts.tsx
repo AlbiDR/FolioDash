@@ -1,3 +1,4 @@
+import { memo } from "preact/compat";
 import type { ComponentChildren, JSX, RefObject } from "preact";
 import { useRef } from "preact/hooks";
 import { AnimatedFigure } from "../animated-figure";
@@ -112,7 +113,12 @@ export function ChartSeriesLayer(props: {
                   {...(props.hidden ? {} : { "data-value": point.value })}
                 />
               ))}
-            {(entry.muted || entry.markers ? [] : entry.points).map((point) => {
+            {(entry.muted || entry.markers
+              ? []
+              : entry.points.filter(
+                  (point) => ringed || point.time === props.activeTime || point.time === props.lastTime,
+                )
+            ).map((point) => {
               const active = point.time === props.activeTime;
               const last = point.time === props.lastTime;
               return (
@@ -134,7 +140,7 @@ export function ChartSeriesLayer(props: {
   );
 }
 
-export function ChartValuesTable(props: {
+export const ChartValuesTable = memo(function ChartValuesTable(props: {
   readonly id: string;
   readonly title: string;
   readonly series: readonly ChartSeries[];
@@ -186,7 +192,7 @@ export function ChartValuesTable(props: {
       </div>
     </section>
   );
-}
+});
 
 function ChartValuesRow(props: {
   readonly time: number;

@@ -46,3 +46,9 @@ Chart bounds previously flattened observed points and spread each dimension into
 - **Provider lifecycle:** the Apps Script implementation was removed on 2026-11-19 by owner decision. Additional providers require a present need and narrow ports, not parallel feature implementations.
 
 Organized growth means a change has an owner, respects dependency and environment boundaries, has representative synthetic correctness evidence, and records any new capacity assumptions. The next capacity work should follow measured browser, source-replay or provider pressure rather than add infrastructure in anticipation.
+
+## Dense chart inspection, 2026-12-02
+
+A local synthetic Chrome test on macOS used 1,096 daily statements and dispatched 60 pointer moves across the chart, one per animation frame. Chrome DevTools Performance metrics reported 354 ms of aggregate script time before and 106 ms after memoizing the values table and omitting invisible point circles; total measured task time was 577 ms and 268 ms respectively. These are single runs, not a statistical benchmark or a measurement of actual scrolling. The source fixture was `tests/fixtures/history/points-browser.ts`, temporarily extended to 1,096 dates outside the repository. No personal data was used.
+
+The date and values table remains complete and updates for privacy and data changes. Browser component tests cover these changes and exact active and latest point coordinates. The hatch spacing changed from 6 to 12 chart units to reduce closely spaced diagonal lines; before and after were visually inspected in a local WebKit render at a simulated 2x device scale. The user's physical device, real scrolling and the reported artifact are not verified.

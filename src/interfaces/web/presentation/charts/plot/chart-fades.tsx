@@ -1,3 +1,4 @@
+import { memo } from "preact/compat";
 import type { JSX } from "preact";
 import type { ChartGeometry } from "../line-chart-geometry";
 
@@ -15,7 +16,7 @@ const LINE_FADE: readonly (readonly [number, number])[] = [
   [1, 0],
 ];
 /** Distance between hatch lines, in chart units. */
-const HATCH_SPACING = 6;
+const HATCH_SPACING = 12;
 /** How strong the hatch is, from nothing at the top to its strength over the middle third, and back to nothing. */
 const HATCH_FADE: readonly (readonly [number, number])[] = [
   [0, 0],
@@ -51,7 +52,10 @@ export function LineFade(props: { readonly id: string; readonly plot: ChartGeome
  * as a rotated SVG pattern under a mask: Safari draws a rotated pattern tile at a lower resolution and the result bands
  * into a coarse moire on a Retina screen.
  */
-export function ChartBackdrop(props: { readonly id: string; readonly plot: ChartGeometry["plot"] }): JSX.Element {
+export const ChartBackdrop = memo(function ChartBackdrop(props: {
+  readonly id: string;
+  readonly plot: ChartGeometry["plot"];
+}): JSX.Element {
   const { plot } = props;
   const clip = `${props.id}-hatch-clip`;
   const fade = `${props.id}-hatch-fade`;
@@ -75,7 +79,7 @@ export function ChartBackdrop(props: { readonly id: string; readonly plot: Chart
       <path class="chart-hatch" d={lines.join("")} clip-path={`url(#${clip})`} style={{ stroke: `url(#${fade})` }} />
     </g>
   );
-}
+});
 
 /** Where the fill under a line is visible: strongest at the line, gone just above the baseline. */
 const AREA_FADE: readonly (readonly [number, number])[] = [
