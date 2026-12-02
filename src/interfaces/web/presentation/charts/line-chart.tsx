@@ -1,7 +1,7 @@
 import "./chart-inspection.css";
 import { useValueAxis } from "./use-value-axis";
 import { dropRepeatedLabels } from "./axis/axis-labels";
-import { DatePill } from "./axis/date-pill";
+import { DatePill, inspectionDate } from "./axis/date-pill";
 import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
 import type { ComponentChildren, JSX, TargetedPointerEvent } from "preact";
@@ -20,6 +20,7 @@ import {
 } from "./line-chart-parts";
 import { pageStep } from "./inspection/page-step";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
+
 import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./use-chart-size";
 import { useGeometryMorph } from "./motion/use-geometry-morph";
@@ -65,7 +66,6 @@ export interface LineChartProps {
   /** Where a page key moves the active point from `time`; the chart snaps it to the nearest point in that direction. */
   readonly pageTarget?: (time: number, direction: 1 | -1) => number;
 }
-
 /**
  * A multi-series line chart drawn as SVG. Drag or hover across it to read any
  * month's values, as in Stocks. Series are told apart by colour and a direct
@@ -167,6 +167,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const baseline = geometry.plot.top + geometry.plot.height;
   const show = (value: number): string => (hidden ? maskNumbers(props.formatValue(value)) : props.formatValue(value));
   const observation = props.formatObservation ?? props.formatTime;
+  const date = inspectionDate(activeTime, observation, props.formatObservationDetail);
   const bucket = activeTime === undefined ? null : (props.bucketNote?.(activeTime, show) ?? null);
   const valueSummary = geometry.series
     .filter((entry) => !entry.muted)
@@ -315,7 +316,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         </svg>
         {pill !== null && (
           <DatePill
-            text={observation(activeTime ?? 0)}
+            {...date}
             anchor={pill.x / layout.width}
             row={(baseline + 20) / layout.height}
             order={activeTime ?? 0}
@@ -327,7 +328,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
             series={geometry.series}
             time={activeTime}
             anchor={activeX / layout.width}
-            date={observation(activeTime)}
+            {...date}
             show={show}
           />
         )}

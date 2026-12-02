@@ -340,7 +340,8 @@ export function ChartInspectionTooltip(props: {
   readonly series: readonly PlottedSeries[];
   readonly time: number;
   readonly anchor: number;
-  readonly date: string;
+  readonly text: string;
+  readonly detail?: string | null;
   readonly show: (value: number) => string;
 }): JSX.Element {
   const tip = useRef<HTMLDivElement>(null);
@@ -355,7 +356,10 @@ export function ChartInspectionTooltip(props: {
       data-reserve-detail={props.reserveDetail}
       style={{ "--chart-inspection-anchor": `${String(props.anchor * 100)}%` }}
     >
-      <span class="chart-inspection-date">{props.date}</span>
+      <span class="chart-inspection-date">
+        {props.text}
+        {props.detail != null && <span class="date-pill-detail">{props.detail}</span>}
+      </span>
       {props.series.map((entry) => {
         const point = entry.points.find(({ time }) => time === props.time);
         if (entry.muted) return null;

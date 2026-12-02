@@ -1,10 +1,8 @@
+export { inspectionDate } from "./inspection-date";
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../../shared/motion/animate";
 import { useGlide } from "../motion/use-glide";
-
-/** The pill is kept this far (rem) from either edge of the plot, so it never leaves the card. */
-const EDGE = "3rem";
 
 /**
  * The date of the observation being inspected, sitting on the time axis under the crosshair. It is laid out on the
@@ -13,6 +11,7 @@ const EDGE = "3rem";
  */
 export function DatePill(props: {
   readonly text: string;
+  readonly detail?: string | null;
   /** Position along the plot, 0 to 1. */
   readonly anchor: number;
   /** Distance from the top of the plot, 0 to 1, where the axis labels sit. */
@@ -52,16 +51,21 @@ export function DatePill(props: {
       class="date-pill"
       aria-hidden="true"
       style={{
-        left: `clamp(${EDGE}, ${String(props.anchor * 100)}%, calc(100% - ${EDGE}))`,
+        left: `clamp(var(--date-pill-half), ${String(props.anchor * 100)}%, calc(100% - var(--date-pill-half)))`,
         top: `${String(props.row * 100)}%`,
       }}
     >
-      {Array.from(props.text).map((character, index) => (
-        // Position is the identity: a changed character is the same slot rolling to a new value.
-        <span key={index} data-char="">
-          {character}
+      <span class="date-pill-content">
+        <span class="date-pill-primary">
+          {Array.from(props.text).map((character, index) => (
+            // Position is the identity: a changed character is the same slot rolling to a new value.
+            <span key={index} data-char="">
+              {character}
+            </span>
+          ))}
         </span>
-      ))}
+        {props.detail != null && <span class="date-pill-detail">{props.detail}</span>}
+      </span>
     </span>
   );
 }

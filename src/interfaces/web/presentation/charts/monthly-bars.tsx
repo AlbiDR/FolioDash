@@ -215,7 +215,13 @@ export function MonthlyBars(props: {
           <TimeAxis group={axis.group} labels={axis.labels} y={HEIGHT - 6} pill={pill} />
         </svg>
         {pill !== null && shown !== undefined && (
-          <DatePill text={named(shown)} anchor={pill.x / WIDTH} row={(HEIGHT - 12) / HEIGHT} order={shownIndex} />
+          <DatePill
+            text={shown.label}
+            detail={shown.detail ?? null}
+            anchor={pill.x / WIDTH}
+            row={(HEIGHT - 12) / HEIGHT}
+            order={shownIndex}
+          />
         )}
         <label class="chart-date-control">
           <span>Explore months</span>

@@ -143,7 +143,7 @@ export async function portfolioJourney({
         plot.querySelectorAll('.chart-inspection-halo').length===2 &&
         exact.every(value=>tooltip.textContent.includes(value)&&readout.textContent.includes(value)) &&
         !readout.querySelector('[data-counting]') &&
-        tooltip.querySelector('.chart-inspection-date').textContent===readout.querySelector('.chart-readout-date').textContent &&
+        (()=>{const date=tooltip.querySelector('.chart-inspection-date');const detail=date.querySelector('.date-pill-detail');const full=readout.querySelector('.chart-readout-date').textContent;return detail ? full.replace(', '+detail.textContent,'')===date.firstChild.textContent : date.textContent===full})() &&
         tip.left>=bounds.left-1 && tip.right<=bounds.right+1;
     })()`,
       `Performance hover aligns the exact values, guide and halos at the ${endpoint} endpoint`,

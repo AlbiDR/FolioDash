@@ -56,6 +56,7 @@
 }
 
 .chart-inspection-date {
+  font-size: var(--text-small);
   color: var(--color-muted);
 }
 

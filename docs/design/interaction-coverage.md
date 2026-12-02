@@ -20,6 +20,8 @@ Each interaction must be inspected through rest, hover where supported, keyboard
 
 ## Findings and fixes
 
+2026-12-02, chart inspection dates: the date pill is bounded to the plot and places an export date below the reference date. A browser component test checks edge and centre positions at three plot widths in Chromium, Firefox and WebKit, including a long checkpoint label and the text hierarchy. The date pill is non-interactive; the existing slider and its accessible value text remain unchanged. Physical devices and screen readers remain unverified.
+
 | Finding | Change | Evidence |
 |---|---|---|
 | Changing period remounted the whole chart, including the range selector, preventing a continuous pill transition and losing control focus | Keep the chart/selector mounted on Portfolio and Fund; update only plotted geometry with a short opacity cue | PASS: P1 production-browser checks |
@@ -308,14 +310,14 @@ One row is a source template; a fund-link template can render many controls. All
 | 0b2e3693a3bb-1 | [line-chart-parts.tsx:159](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L159) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | 6c60df19ada7-1 | [line-chart-parts.tsx:250](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L250) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
 | 2137e4ae4621-1 | [line-chart-parts.tsx:258](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L258) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
-| 7f473b4575d1-1 | [line-chart.tsx:194](../../src/interfaces/web/presentation/charts/line-chart.tsx#L194) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 642eb7c15e46-1 | [line-chart.tsx:262](../../src/interfaces/web/presentation/charts/line-chart.tsx#L262) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
-| 1b81b05b2aa1-1 | [line-chart.tsx:336](../../src/interfaces/web/presentation/charts/line-chart.tsx#L336) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
+| 7f473b4575d1-1 | [line-chart.tsx:195](../../src/interfaces/web/presentation/charts/line-chart.tsx#L195) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 642eb7c15e46-1 | [line-chart.tsx:263](../../src/interfaces/web/presentation/charts/line-chart.tsx#L263) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
+| 1b81b05b2aa1-1 | [line-chart.tsx:337](../../src/interfaces/web/presentation/charts/line-chart.tsx#L337) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
 | af96ebe7883e-1 | [monthly-bars.tsx:150](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L150) | g / chart-mark | {'${named(bar)}: ${value === null ? "Unavailable" : show(value)}'} | SOURCE CLASSIFIED; STATES OPEN |
-| fa52aa75f755-1 | [monthly-bars.tsx:222](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L222) | input / slider | {'${props.title}: month'} | SOURCE CLASSIFIED; STATES OPEN |
-| e12440fad7f8-1 | [monthly-bars.tsx:258](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L258) | button / action | Show latest month | SOURCE CLASSIFIED; STATES OPEN |
-| 754edc475ea5-1 | [monthly-bars.tsx:271](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L271) | summary / action | Show the values as a table | SOURCE CLASSIFIED; STATES OPEN |
-| 998c257d86cb-1 | [monthly-bars.tsx:277](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L277) | div / scroll-region | {'${props.title}: monthly values table'} | SOURCE CLASSIFIED; STATES OPEN |
+| fa52aa75f755-1 | [monthly-bars.tsx:228](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L228) | input / slider | {'${props.title}: month'} | SOURCE CLASSIFIED; STATES OPEN |
+| e12440fad7f8-1 | [monthly-bars.tsx:264](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L264) | button / action | Show latest month | SOURCE CLASSIFIED; STATES OPEN |
+| 754edc475ea5-1 | [monthly-bars.tsx:277](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L277) | summary / action | Show the values as a table | SOURCE CLASSIFIED; STATES OPEN |
+| 998c257d86cb-1 | [monthly-bars.tsx:283](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L283) | div / scroll-region | {'${props.title}: monthly values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | c99f42f2d662-1 | [performance-bars.tsx:32](../../src/interfaces/web/presentation/charts/performance-bars.tsx#L32) | a / action | {'perf-row${row.dim === true ? " dim" : ""}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 87821db5ad79-1 | [privacy.tsx:60](../../src/interfaces/web/presentation/privacy/privacy.tsx#L60) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:76](../../src/interfaces/web/public/privacy/index.html#L76) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
