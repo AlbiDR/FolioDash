@@ -25,7 +25,11 @@ export function StatCard(props: {
   const { kpi } = props;
   return (
     <div class="stat">
-      <p class="card-label">{kpi.label}</p>
+      <p class="card-label">
+        {kpi.label === "Past month" && kpi.comparisonTarget !== kpi.comparedWith && kpi.comparedWith != null
+          ? "Approximately one month"
+          : kpi.label}
+      </p>
       <p class={`stat-value ${kpi.signed ? tone(kpi.amount) : ""}`}>
         <Amount cents={kpi.amount} signed={kpi.signed} />
       </p>
@@ -37,7 +41,9 @@ export function StatCard(props: {
           <p class="stat-caption">
             {kpi.comparedWith === undefined || kpi.comparedWith === null
               ? props.caption
-              : `Since ${formatDateLong(kpi.comparedWith)}`}
+              : kpi.comparisonEnd != null
+                ? `${formatDateLong(kpi.comparedWith)} to ${formatDateLong(kpi.comparisonEnd)}${kpi.comparisonTarget != null && kpi.comparisonTarget !== kpi.comparedWith ? ` (target ${formatDateLong(kpi.comparisonTarget)})` : ""}`
+                : `Since ${formatDateLong(kpi.comparedWith)}`}
           </p>
         </>
       )}
@@ -62,7 +68,7 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
   },
   { term: "Net invested", meaning: "Money you paid in, minus money you took out." },
   { term: "Gain", meaning: "Fund value minus net invested. It includes profit already made on funds you sold." },
-  { term: "Month on month", meaning: "How much the gain changed since last month's close, its last statement." },
+  { term: "Past month", meaning: "Change in gain between actual statements around one calendar month apart." },
   { term: "Year to date", meaning: "How much the gain changed since last December's close." },
   { term: "Year on year", meaning: "How much the gain changed since the same month's close last year." },
   {
@@ -275,8 +281,8 @@ export function Glossary(props: { readonly kpis: readonly OverviewKpi[] }): JSX.
           ))}
         </dl>
         <p class="hint">
-          Each comparison is between month closes: a month’s close is its last statement, and an early export counts as
-          the month it closes. A dash means the figure cannot be calculated from the statements recorded.
+          Monthly reporting uses month closes: a month’s close is its last statement, and an early export counts as the
+          month it closes. Past month uses actual statement dates. A dash means the figure cannot be calculated.
         </p>
       </details>
     </div>

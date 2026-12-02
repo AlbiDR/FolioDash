@@ -67,7 +67,7 @@ describe("statement names in the overview model", () => {
     // Revised D1 (2026-11-29): the 1 November export reports as October, so it is compared with September's close.
     expect(last?.monthlyGain).toBe(euros(50));
     expect(last?.previousDate).toBe(date("2026-09-15"));
-    expect(model.kpis.find((kpi) => kpi.label === "Month on month")?.comparedWith).toBe(date("2026-09-15"));
+    expect(model.kpis.find((kpi) => kpi.label === "Past month")?.comparedWith).toBeNull();
   });
 
   it("L5: a 1 January statement is the December close, yet year to date follows its actual date", () => {

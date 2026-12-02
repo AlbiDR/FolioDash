@@ -382,6 +382,7 @@ Open decisions that gate work: FD-004, FD-005, FD-009 and FD-011. Real-data migr
 
 | Date | Basis | Change |
 |---|---|---|
+| 2026-12-02 | Owner-approved rolling comparison | The Past month card compares actual statements nearest one calendar month apart within seven days, ties earlier, labels approximations and leaves missing history unavailable. Calendar-month reporting remains under FIN-16; estimated returns retain FIN-13. |
 | 2026-11-21 | README screenshot preflight | GAT-4 runs the release screenshot capture and assembly on pull requests. The screenshot check is required for merging to main. |
 | 2026-11-01 | FD-013 | Google Sheets and Apps Script replace the provider-neutral cloud proposal; GitHub secrets are not a browser runtime bridge |
 | 2026-11-01 | FD-017, FD-018, FD-019 | The browser talks to Google directly under `drive.file`; the device copy is an accelerator; each month keeps its exact statement |

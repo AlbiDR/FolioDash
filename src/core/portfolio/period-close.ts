@@ -1,4 +1,4 @@
-import type { IsoDate } from "../values/iso-date";
+import { type IsoDate, toIsoDate, toSpreadsheetSerial } from "../values/iso-date";
 import { reportingMonths } from "../statements/statement-labels";
 import type { LedgerState, Snapshot } from "./ledger";
 import { type EuroCents, ZERO_CENTS, subtractCents } from "../values/money";
@@ -175,4 +175,52 @@ export function computePeriodCloseMetrics(state: LedgerState): StatementMetrics[
     previousClose = close;
   }
   return rows;
+}
+
+/** A rolling calendar-month comparison using actual statement dates, never value-only checkpoints. */
+export interface PastMonthComparison {
+  readonly target: IsoDate;
+  readonly from: IsoDate;
+  readonly to: IsoDate;
+  readonly gain: EuroCents;
+  readonly percent: number | null;
+}
+
+/** Nearest statement within seven days of the calendar-month target; ties prefer the earlier date. */
+export function computePastMonthComparison(state: LedgerState): PastMonthComparison | null {
+  const snapshots = state.snapshots;
+  const latest = snapshots.at(-1);
+  if (latest === undefined || snapshots.length < 2) return null;
+  const year = Number(latest.date.slice(0, 4));
+  const month = Number(latest.date.slice(5, 7));
+  const day = Number(latest.date.slice(8, 10));
+  const previousYear = month === 1 ? year - 1 : year;
+  const previousMonth = month === 1 ? 12 : month - 1;
+  const endDay = new Date(Date.UTC(previousYear, previousMonth, 0)).getUTCDate();
+  const target = toIsoDate(previousYear, previousMonth, Math.min(day, endDay));
+  if (target === null) return null;
+  const targetSerial = toSpreadsheetSerial(target);
+  let opening = -1;
+  let nearest = 8;
+  for (let index = 0; index < snapshots.length - 1; index++) {
+    const candidate = snapshots[index];
+    if (candidate === undefined || candidate.date >= latest.date) continue;
+    const distance = Math.abs(toSpreadsheetSerial(candidate.date) - targetSerial);
+    if (distance < nearest) {
+      nearest = distance;
+      opening = index;
+    }
+  }
+  if (opening < 0) return null;
+  const points: Point[] = snapshots.map((snapshot) => ({ snapshot, ...statementAmounts(snapshot) }));
+  const from = points[opening];
+  const to = points.at(-1);
+  if (from === undefined || to === undefined) return null;
+  return {
+    target,
+    from: from.snapshot.date,
+    to: to.snapshot.date,
+    gain: exact(subtractCents(to.gain, from.gain)),
+    percent: portfolioReturn(points, opening, points.length - 1),
+  };
 }

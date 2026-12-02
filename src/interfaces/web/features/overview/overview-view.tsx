@@ -31,10 +31,10 @@ const STATS: readonly {
   readonly unavailable: string;
 }[] = [
   {
-    label: "Month on month",
+    label: "Past month",
     metric: "monthlyGain",
-    caption: "Change since last month's close.",
-    unavailable: "Needs a close from the month before.",
+    caption: "Change over the past month.",
+    unavailable: "No statement within seven days of the opening date.",
   },
   {
     label: "Year to date",
@@ -285,7 +285,11 @@ export function OverviewView(props: {
               caption={stat.caption}
               unavailable={stat.unavailable}
               changeKey={props.range}
-              trend={{ times: d.metricTimes, values: d.metricTrends[stat.metric] }}
+              trend={
+                stat.label === "Past month"
+                  ? { times: [], values: [] }
+                  : { times: d.metricTimes, values: d.metricTrends[stat.metric] }
+              }
             />
           );
         })}

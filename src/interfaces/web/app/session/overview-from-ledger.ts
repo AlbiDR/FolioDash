@@ -1,6 +1,6 @@
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
-import { computePeriodCloseMetrics } from "../../../../core/portfolio/period-close";
+import { computePastMonthComparison, computePeriodCloseMetrics } from "../../../../core/portfolio/period-close";
 import { reportingMonths, statementLabels } from "../../../../core/statements/statement-labels";
 import { type IsoDate, toIsoDate } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
@@ -30,6 +30,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
     return period;
   };
   const latest = months.at(-1);
+  const pastMonth = computePastMonthComparison(state);
 
   const funds: OverviewFund[] = state.funds.map((fund) => {
     const current = latest?.funds[fund.isin];
@@ -87,12 +88,14 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
             note: "Value minus net invested. Includes results already realised from sold funds. The percentage is on net invested; it is not annualised.",
           },
           {
-            label: "Month on month",
-            amount: latest.monthlyGain,
-            percent: latest.monthlyGainPercent,
+            label: "Past month",
+            amount: pastMonth?.gain ?? null,
+            percent: pastMonth?.percent ?? null,
             signed: true,
-            note: "Change in gain since last month's close, the last statement of that month. Cash you moved is excluded. The percentage is an estimated cash-flow-adjusted return chained across this month's statements: each step assumes its cash moved at the earlier statement.",
-            comparedWith: latest.monthlyGain === null ? null : latest.previousDate,
+            note: "Change in gain over actual statement dates, using the nearest opening statement within seven days of one calendar month earlier. The percentage is an estimated cash-flow-adjusted return: each step assumes its cash moved at the earlier statement.",
+            comparedWith: pastMonth?.from ?? null,
+            comparisonEnd: pastMonth?.to ?? null,
+            comparisonTarget: pastMonth?.target ?? null,
           },
           {
             label: "Year to date",

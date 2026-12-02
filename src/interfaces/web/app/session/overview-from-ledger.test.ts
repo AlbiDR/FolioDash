@@ -39,7 +39,7 @@ describe("overviewFromLedger", () => {
       "Fund value",
       "Net invested",
       "Current gain",
-      "Month on month",
+      "Past month",
       "Year to date",
       "Year on year",
     ]);
