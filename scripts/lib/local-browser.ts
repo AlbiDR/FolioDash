@@ -255,6 +255,7 @@ export async function withLocalBrowser(
     socket?.close();
     socket = undefined;
     await stop(chrome);
+    chrome?.stderr?.destroy();
     chrome = undefined;
     rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
@@ -366,7 +367,9 @@ export async function withLocalBrowser(
     pending.clear();
     socket?.close();
     await stop(chrome, closingBrowser);
+    chrome?.stderr?.destroy();
     await stop(preview);
+    preview?.stdout?.destroy();
     // Chrome helpers can finish profile writes just after its main process exits.
     if (profile !== "") rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
