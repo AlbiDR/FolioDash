@@ -1,5 +1,25 @@
 # Spreadsheet organization
 
+## Proposed normalized statement safety gates
+
+Status: assessment only. No normalized source writer is implemented or enabled. The existing checked source remains authoritative; this section does not authorize rewriting history or changing a live workbook.
+
+The Fideuram reader currently uses category and contract subtotals to reconcile the fund positions. Its result exposes fund identifiers, names, market values, exact quantities, prices and exchange rates, category subtotals and the grand total. The retained original sheet also contains information the result does not expose, including contract and holder identifiers, subscription dates, average carrying prices, acquisition exchange rates, risk figures and details of categories that are not tracked. Risk can be unreadable without rejecting an otherwise valid statement. A new format must account for each of these separately, distinguish absent, unreadable and ambiguous values, and retain sufficient provenance to explain conversions. It must not infer that an untracked category has no underlying details.
+
+Cash decisions are independent records, not facts found in the bank export. The confirmed statement date, source identity, decisions, reconciliation outcomes and any meaningful conversion adjustments must remain associated with the source. Decimal quantities, prices and rates require exact representations; money and calculations continue to use the canonical financial rules. Notes are omitted only at a confidently identified boundary; an unexpected layout must not silently discard content.
+
+Before a new writer is enabled, evidence must cover:
+
+1. A field-by-field mapping from synthetic source variants to a versioned normalized record, including non-fund categories, missing values, ambiguous readings, exact decimal precision and notes boundaries. Unsupported layouts and unsupported versions must fail closed.
+2. Checked decoding and unchanged checksum/reference validation for existing sources, mixed old/new histories, and an older client encountering a new record. Existing source rows must not be rewritten. A new format must not masquerade as an older schema.
+3. Exact comparison of replayed snapshots and frontend inputs for old and normalized synthetic sources, including attachments, earlier-history insertion, revision restore, manual entries without sources, and dense dates. Compare independently worked expected figures as well as equivalent implementations.
+4. The current write protocol's failure cases with the new source: interrupted and corrupted records, stale reviews, concurrent proposals, duplicate commands, lost responses and read-back, quota failures, and explicit recovery. Unknown write outcomes must not trigger blind retries.
+5. Generated spreadsheet views that retain meaningful fields, preserve personal or unrecognized tabs and formulas, and recognize verified legacy views without treating a title as ownership. Confirm a failed or uncertain view rebuild cannot change financial records.
+6. Synthetic end-to-end import, save, reload, history check and recovery with a stand-in provider and then a separately identified synthetic Google workbook. The latter is not implied by local tests and requires an authorized Google session. Document actual results and remaining device and concurrency limits.
+7. A separately verified backup and restore path before use on real history. A device copy alone does not contain all original statement evidence, and Google version history alone is not a tested portable backup.
+
+Existing synthetic tests cover parts of the old format, including replay, tampering, lost acknowledgements, restore and conflicting tabs. They are baseline evidence only, not proof of any future normalized format. Live Google race and scale evidence is described in the Google backend contract; it likewise does not verify a new source format.
+
 Implemented 2026-11-09 following the owner's request that the Google workbook be readable and consistently maintained as well as serving as storage. This refines FD-017/FD-019 presentation and the FD-020 generated-tab safeguards. It changes no financial definitions, source-retention decision, record schema or access scope.
 
 ## Readable workbook
