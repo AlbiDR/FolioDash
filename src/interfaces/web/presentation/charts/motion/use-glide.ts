@@ -45,7 +45,11 @@ function carriedOffset(node: Element, style: CSSStyleDeclaration): GlidePosition
  * the unanimated chart. Reduced motion, a first appearance and an element that has not moved all draw at once.
  * `measure` reads the element's laid-out position after each render.
  */
-export function useGlide(ref: RefObject<Element | null>, measure: (node: Element) => GlidePosition | null): void {
+export function useGlide(
+  ref: RefObject<Element | null>,
+  measure: (node: Element) => GlidePosition | null,
+  constrain?: (node: Element, next: GlidePosition, offset: GlidePosition) => GlidePosition,
+): void {
   const [motion] = useState(() => createMotion());
   const last = useRef<GlidePosition | null>(null);
   useLayoutEffect(() => {
@@ -53,10 +57,18 @@ export function useGlide(ref: RefObject<Element | null>, measure: (node: Element
     const next = node === null ? null : measure(node);
     const previous = last.current;
     last.current = next;
-    if (node === null || next === null || previous === null || samePosition(previous, next)) return;
+    if (node === null || next === null || previous === null) return;
+    if (samePosition(previous, next) && constrain === undefined) return;
     const style = getComputedStyle(node);
-    const from = glideOffset(previous, next, carriedOffset(node, style));
-    if (from === null) return;
+    const carried = carriedOffset(node, style);
+    const offset = glideOffset(previous, next, carried);
+    if (offset === null) return;
+    const from = constrain?.(node, next, offset) ?? offset;
+    if (samePosition(from, REST)) {
+      motion.stop(node);
+      return;
+    }
+    if (samePosition(previous, next) && samePosition(from, carried)) return;
     motion.play(
       node,
       [{ transform: `translate(${String(from.x)}px, ${String(from.y)}px)` }, { transform: "translate(0px, 0px)" }],

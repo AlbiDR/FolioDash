@@ -4,6 +4,12 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../../shared/motion/animate";
 import { useGlide } from "../motion/use-glide";
 
+/** Update the safe center boundary only when the rendered content width changes. */
+function measurePill(node: HTMLElement): void {
+  const half = `${String(Math.ceil(node.getBoundingClientRect().width / 2))}px`;
+  if (node.style.getPropertyValue("--date-pill-half") !== half) node.style.setProperty("--date-pill-half", half);
+}
+
 /**
  * The date of the observation being inspected, sitting on the time axis under the crosshair. It is laid out on the
  * exact observation: moving to another one glides the drawing across, and each character that changes rolls in from
@@ -22,7 +28,42 @@ export function DatePill(props: {
   const pill = useRef<HTMLSpanElement>(null);
   const [motion] = useState(() => createMotion());
   const previous = useRef({ text: props.text, order: props.order });
-  useGlide(pill, (node) => (node instanceof HTMLElement ? { x: node.offsetLeft, y: node.offsetTop } : null));
+  // Measure before painting a changed label; the observer handles viewport or font-size changes.
+  useLayoutEffect(() => {
+    if (pill.current !== null) measurePill(pill.current);
+  }, [props.text, props.detail]);
+  useLayoutEffect(() => {
+    const node = pill.current;
+    if (node === null) return;
+    const parent = node.parentElement;
+    let parentWidth = parent?.clientWidth;
+    const observer = new ResizeObserver(() => {
+      const width = parent?.clientWidth;
+      if (width !== parentWidth) {
+        // A running offset used the old plot width: settle before drawing in the resized plot.
+        node.getAnimations().forEach((animation) => {
+          animation.cancel();
+        });
+        parentWidth = width;
+      }
+      measurePill(node);
+    });
+    observer.observe(node);
+    if (parent !== null) observer.observe(parent);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  useGlide(
+    pill,
+    (node) => (node instanceof HTMLElement ? { x: node.offsetLeft, y: node.offsetTop } : null),
+    (node, next, offset) => {
+      const parent = node.parentElement;
+      if (parent === null) return offset;
+      const half = Math.ceil(node.getBoundingClientRect().width / 2);
+      return { x: Math.max(half - next.x, Math.min(parent.clientWidth - half - next.x, offset.x)), y: offset.y };
+    },
+  );
   useLayoutEffect(() => {
     const node = pill.current;
     const { text: before, order } = previous.current;

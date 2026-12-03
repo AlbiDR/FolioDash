@@ -303,11 +303,11 @@
 }
 
 .date-pill {
-  --date-pill-width: min(14rem, 100%);
-  --date-pill-half: calc(var(--date-pill-width) / 2);
+  --date-pill-half: 50%;
   position: absolute;
   translate: -50% -50%;
-  width: var(--date-pill-width);
+  width: max-content;
+  max-width: min(14rem, 100%);
   display: flex;
   justify-content: center;
   pointer-events: none;

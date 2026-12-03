@@ -1,8 +1,12 @@
 import { render } from "preact";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { DatePill } from "../charts/axis/date-pill";
+import { ChartInspectionTooltip } from "../charts/line-chart-parts";
+import { computeLineChart } from "../charts/line-chart-geometry";
 import "../../shared/tokens.css";
 import "../charts/charts.css";
+import "../charts/chart-inspection.css";
+import "../../shared/ui/motion/state-charts.css";
 
 const host = document.createElement("div");
 host.style.position = "relative";
@@ -11,6 +15,7 @@ document.body.append(host);
 afterEach(() => {
   render(null, host);
   host.replaceChildren();
+  vi.restoreAllMocks();
 });
 
 it("keeps long dates inside narrow and wide plots and shows export dates as secondary text", () => {
@@ -41,5 +46,208 @@ it("keeps long dates inside narrow and wide plots and shows export dates as seco
         parseFloat(getComputedStyle(primary).fontSize),
       );
     }
+  }
+});
+
+it("glides short dates across the plot and rolls changed characters", async () => {
+  host.style.width = "280px";
+  render(<DatePill text="May 26" anchor={0.1} row={0.5} order={1} />, host);
+  const pill = host.querySelector<HTMLElement>(".date-pill");
+  if (!pill) throw new Error("Date pill is missing");
+  const start = pill.offsetLeft;
+  render(<DatePill text="Jun 26" anchor={0.9} row={0.5} order={2} />, host);
+  const end = pill.offsetLeft;
+  expect(end - start).toBeGreaterThan(100);
+  expect(pill.getAnimations().some((animation) => animation.playState === "running")).toBe(true);
+  const changed = pill.querySelector<HTMLElement>("[data-char]");
+  if (!changed) throw new Error("Date character is missing");
+  expect(getComputedStyle(changed).display).toBe("inline-block");
+  expect(changed.getAnimations().some((animation) => animation.playState === "running")).toBe(true);
+  await Promise.all(
+    pill.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)),
+  );
+  const box = host.getBoundingClientRect();
+  const bounds = pill.getBoundingClientRect();
+  expect(bounds.left).toBeGreaterThanOrEqual(box.left - 1);
+  expect(bounds.right).toBeLessThanOrEqual(box.right + 1);
+});
+
+it("updates the date and position immediately with reduced motion", () => {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  vi.spyOn(media, "matches", "get").mockReturnValue(true);
+  vi.spyOn(window, "matchMedia").mockReturnValue(media);
+  host.style.width = "280px";
+  render(<DatePill text="May 26" anchor={0.1} row={0.5} order={1} />, host);
+  const pill = host.querySelector<HTMLElement>(".date-pill");
+  if (!pill) throw new Error("Date pill is missing");
+  const start = pill.offsetLeft;
+  render(<DatePill text="Jun 26" anchor={0.9} row={0.5} order={2} />, host);
+  expect(pill.offsetLeft - start).toBeGreaterThan(100);
+  expect(pill.textContent).toBe("Jun 26");
+  expect(pill.getAnimations({ subtree: true })).toHaveLength(0);
+});
+
+it("glides the value tooltip between observations without changing its values", async () => {
+  host.style.width = "600px";
+  const geometry = computeLineChart(
+    [
+      {
+        id: "value",
+        label: "Value",
+        points: [
+          { time: 1, value: 100 },
+          { time: 2, value: 125 },
+        ],
+      },
+    ],
+    { width: 600, height: 200, margin: { top: 10, right: 10, bottom: 10, left: 10 }, includeZero: false },
+  );
+  const show = (value: number): string => `${String(value)} EUR`;
+  render(
+    <ChartInspectionTooltip
+      reserveDetail={false}
+      series={geometry.series}
+      time={1}
+      anchor={0.1}
+      text="May 26"
+      show={show}
+    />,
+    host,
+  );
+  const tip = host.querySelector<HTMLElement>(".chart-inspection-tooltip");
+  if (!tip) throw new Error("Tooltip is missing");
+  const start = tip.offsetLeft;
+  render(
+    <ChartInspectionTooltip
+      reserveDetail={false}
+      series={geometry.series}
+      time={2}
+      anchor={0.9}
+      text="Jun 26"
+      show={show}
+    />,
+    host,
+  );
+  expect(tip.offsetLeft - start).toBeGreaterThan(100);
+  expect(tip.textContent).toContain("125 EUR");
+  expect(tip.getAnimations().some((animation) => animation.playState === "running")).toBe(true);
+  await Promise.all(tip.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
+  const box = host.getBoundingClientRect();
+  const bounds = tip.getBoundingClientRect();
+  expect(bounds.left).toBeGreaterThanOrEqual(box.left - 1);
+  expect(bounds.right).toBeLessThanOrEqual(box.right + 1);
+});
+
+it("keeps a longer date inside the plot throughout a glide at the edge", async () => {
+  host.style.width = "280px";
+  render(<DatePill text="May 26" anchor={1} row={0.5} order={1} />, host);
+  render(
+    <DatePill
+      text="Checkpoint of 25 November 2026"
+      detail="exported 29 November 2026"
+      anchor={1}
+      row={0.5}
+      order={2}
+    />,
+    host,
+  );
+  for (let frame = 0; frame < 8; frame++) {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    );
+    const pill = host.querySelector<HTMLElement>(".date-pill-content");
+    if (!pill) throw new Error("Date pill is missing");
+    const bounds = pill.getBoundingClientRect();
+    const plot = host.getBoundingClientRect();
+    expect(bounds.left).toBeGreaterThanOrEqual(plot.left - 1);
+    expect(bounds.right).toBeLessThanOrEqual(plot.right + 1);
+  }
+});
+
+it("keeps changing dates in bounds when a second selection interrupts a glide", async () => {
+  host.style.width = "280px";
+  render(<DatePill text="May 26" anchor={0} row={0.5} order={1} />, host);
+  render(<DatePill text="Jun 26" anchor={1} row={0.5} order={2} />, host);
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() => {
+      resolve();
+    }),
+  );
+  render(
+    <DatePill
+      text="Checkpoint of 25 November 2026"
+      detail="exported 29 November 2026"
+      anchor={1}
+      row={0.5}
+      order={3}
+    />,
+    host,
+  );
+  for (let frame = 0; frame < 8; frame++) {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    );
+    const pill = host.querySelector<HTMLElement>(".date-pill-content");
+    if (!pill) throw new Error("Date pill is missing");
+    const bounds = pill.getBoundingClientRect();
+    const plot = host.getBoundingClientRect();
+    expect(bounds.left).toBeGreaterThanOrEqual(plot.left - 1);
+    expect(bounds.right).toBeLessThanOrEqual(plot.right + 1);
+  }
+});
+
+it("updates the safe boundary when the plot is resized", async () => {
+  host.style.width = "600px";
+  render(<DatePill text="Checkpoint of 25 November 2026" anchor={1} row={0.5} order={1} />, host);
+  host.style.width = "160px";
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    ),
+  );
+  const pill = host.querySelector<HTMLElement>(".date-pill-content");
+  if (!pill) throw new Error("Date pill is missing");
+  const bounds = pill.getBoundingClientRect();
+  const plot = host.getBoundingClientRect();
+  expect(bounds.left).toBeGreaterThanOrEqual(plot.left - 1);
+  expect(bounds.right).toBeLessThanOrEqual(plot.right + 1);
+});
+
+it("stays in bounds when the plot narrows during a glide", async () => {
+  host.style.width = "600px";
+  render(<DatePill text="November 2026" anchor={0} row={0.5} order={1} />, host);
+  render(<DatePill text="December 2026" anchor={1} row={0.5} order={2} />, host);
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() => {
+      resolve();
+    }),
+  );
+  host.style.width = "160px";
+  // ResizeObserver settles the old glide before the next paint.
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    ),
+  );
+  for (let frame = 0; frame < 8; frame++) {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    );
+    const pill = host.querySelector<HTMLElement>(".date-pill-content");
+    if (!pill) throw new Error("Date pill is missing");
+    const bounds = pill.getBoundingClientRect();
+    const plot = host.getBoundingClientRect();
+    expect(bounds.left).toBeGreaterThanOrEqual(plot.left - 1);
+    expect(bounds.right).toBeLessThanOrEqual(plot.right + 1);
   }
 });
