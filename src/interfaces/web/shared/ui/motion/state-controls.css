@@ -86,6 +86,14 @@ button:focus-visible {
 .manual-entry > .review:not([hidden]) {
   animation: feedback-enter var(--duration-short) var(--ease-standard);
 }
+/* Match the containing workspace arrival while retaining method-change feedback. */
+.import-workspace > .entry-panel:not([hidden]) {
+  animation-name: rise;
+}
+/* History has one fixed entry panel, so its containing section supplies the arrival. */
+.import-workspace[data-history] > .entry-panel:not([hidden]) {
+  animation: none;
+}
 /* 26: Disclosure content fades in. 27: A stable, rotating disclosure indicator. */
 summary {
   list-style: none;

@@ -122,21 +122,22 @@ One row is a source template; a fund-link template can render many controls. All
 | 7d011ddea82a-1 | [account-client-id.tsx:13](../../src/interfaces/web/features/account/account-client-id.tsx#L13) | summary / action | Advanced: Google client ID | SOURCE CLASSIFIED; STATES OPEN |
 | 1bcfbbd10eb1-1 | [account-client-id.tsx:20](../../src/interfaces/web/features/account/account-client-id.tsx#L20) | input / field | client-id | SOURCE CLASSIFIED; STATES OPEN |
 | e98c9f23d6cd-1 | [account-client-id.tsx:42](../../src/interfaces/web/features/account/account-client-id.tsx#L42) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
-| a39c4193e413-1 | [account-connection-card.tsx:28](../../src/interfaces/web/features/account/account-connection-card.tsx#L28) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
-| df3eb53bfc8e-1 | [account-connection-card.tsx:68](../../src/interfaces/web/features/account/account-connection-card.tsx#L68) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
-| bed0a9a37174-1 | [account-connection-card.tsx:93](../../src/interfaces/web/features/account/account-connection-card.tsx#L93) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
-| 848b787c9375-1 | [account-connection-card.tsx:109](../../src/interfaces/web/features/account/account-connection-card.tsx#L109) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
-| 54878b227f1f-1 | [account-connection-card.tsx:118](../../src/interfaces/web/features/account/account-connection-card.tsx#L118) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
-| 76a11d141f10-1 | [account-device-section.tsx:24](../../src/interfaces/web/features/account/account-device-section.tsx#L24) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 4ab8089492ae-1 | [account-device-section.tsx:53](../../src/interfaces/web/features/account/account-device-section.tsx#L53) | button / action | Yes, forget this device | SOURCE CLASSIFIED; STATES OPEN |
-| 86aff31fdb88-1 | [account-device-section.tsx:69](../../src/interfaces/web/features/account/account-device-section.tsx#L69) | button / action | Keep it | SOURCE CLASSIFIED; STATES OPEN |
-| aac0d5636e10-1 | [account-device-section.tsx:84](../../src/interfaces/web/features/account/account-device-section.tsx#L84) | button / action | Forget this device | SOURCE CLASSIFIED; STATES OPEN |
-| 2515b7231c01-1 | [account-device-section.tsx:101](../../src/interfaces/web/features/account/account-device-section.tsx#L101) | summary / action | How staying connected works | SOURCE CLASSIFIED; STATES OPEN |
-| 69a086d974e6-1 | [account-device-section.tsx:107](../../src/interfaces/web/features/account/account-device-section.tsx#L107) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
+| a39c4193e413-1 | [account-connection-card.tsx:23](../../src/interfaces/web/features/account/account-connection-card.tsx#L23) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| df3eb53bfc8e-1 | [account-connection-card.tsx:63](../../src/interfaces/web/features/account/account-connection-card.tsx#L63) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
+| bed0a9a37174-1 | [account-connection-card.tsx:88](../../src/interfaces/web/features/account/account-connection-card.tsx#L88) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| 848b787c9375-1 | [account-connection-card.tsx:104](../../src/interfaces/web/features/account/account-connection-card.tsx#L104) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
+| 54878b227f1f-1 | [account-connection-card.tsx:113](../../src/interfaces/web/features/account/account-connection-card.tsx#L113) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
+| 45a8a951a1aa-1 | [account-device-section.tsx:24](../../src/interfaces/web/features/account/account-device-section.tsx#L24) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 4ab8089492ae-1 | [account-device-section.tsx:52](../../src/interfaces/web/features/account/account-device-section.tsx#L52) | button / action | Yes, forget this device | SOURCE CLASSIFIED; STATES OPEN |
+| 86aff31fdb88-1 | [account-device-section.tsx:68](../../src/interfaces/web/features/account/account-device-section.tsx#L68) | button / action | Keep it | SOURCE CLASSIFIED; STATES OPEN |
+| aac0d5636e10-1 | [account-device-section.tsx:83](../../src/interfaces/web/features/account/account-device-section.tsx#L83) | button / action | Forget this device | SOURCE CLASSIFIED; STATES OPEN |
+| 2515b7231c01-1 | [account-device-section.tsx:100](../../src/interfaces/web/features/account/account-device-section.tsx#L100) | summary / action | How staying connected works | SOURCE CLASSIFIED; STATES OPEN |
+| 69a086d974e6-1 | [account-device-section.tsx:106](../../src/interfaces/web/features/account/account-device-section.tsx#L106) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | a175abc4ca2d-1 | [account-maintenance.tsx:35](../../src/interfaces/web/features/account/account-maintenance.tsx#L35) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | eb1277452721-1 | [account-maintenance.tsx:45](../../src/interfaces/web/features/account/account-maintenance.tsx#L45) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 8a0820cc4508-1 | [account-maintenance.tsx:59](../../src/interfaces/web/features/account/account-maintenance.tsx#L59) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 372ea5282746-1 | [account-maintenance.tsx:91](../../src/interfaces/web/features/account/account-maintenance.tsx#L91) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 8cb0058e038b-1 | [account-maintenance.tsx:118](../../src/interfaces/web/features/account/account-maintenance.tsx#L118) | summary / action | What organizing changes | SOURCE CLASSIFIED; STATES OPEN |
 | 6e71caddb2e0-1 | [account-maintenance.tsx:125](../../src/interfaces/web/features/account/account-maintenance.tsx#L125) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 26af7df33020-1 | [account-maintenance.tsx:156](../../src/interfaces/web/features/account/account-maintenance.tsx#L156) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
 | e95ba77740ec-1 | [account-maintenance.tsx:159](../../src/interfaces/web/features/account/account-maintenance.tsx#L159) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -258,11 +259,11 @@ One row is a source template; a fund-link template can render many controls. All
 | 5406f045370f-1 | [import-review.tsx:42](../../src/interfaces/web/features/import/import-review.tsx#L42) | input / field | statement-date | SOURCE CLASSIFIED; STATES OPEN |
 | 1d453b2b68bc-1 | [import-review.tsx:72](../../src/interfaces/web/features/import/import-review.tsx#L72) | select / field | sheet-choice | SOURCE CLASSIFIED; STATES OPEN |
 | 93ed3ef290ec-1 | [import-statement.tsx:115](../../src/interfaces/web/features/import/import-statement.tsx#L115) | summary / action | Categories in the file | SOURCE CLASSIFIED; STATES OPEN |
-| c7d02f2d8ea0-1 | [import-view.tsx:162](../../src/interfaces/web/features/import/import-view.tsx#L162) | button / action | Import Excel | SOURCE CLASSIFIED; STATES OPEN |
-| 433af233c51f-1 | [import-view.tsx:173](../../src/interfaces/web/features/import/import-view.tsx#L173) | button / action | Enter manually | SOURCE CLASSIFIED; STATES OPEN |
-| 9afbc4887c4a-1 | [import-view.tsx:186](../../src/interfaces/web/features/import/import-view.tsx#L186) | button / action | Add earlier history | SOURCE CLASSIFIED; STATES OPEN |
-| a4ef13a46b03-1 | [import-view.tsx:227](../../src/interfaces/web/features/import/import-view.tsx#L227) | input / field | statement-file | SOURCE CLASSIFIED; STATES OPEN |
-| 30d26cdd4078-1 | [import-view.tsx:246](../../src/interfaces/web/features/import/import-view.tsx#L246) | summary / action | How your files are used | SOURCE CLASSIFIED; STATES OPEN |
+| c7d02f2d8ea0-1 | [import-view.tsx:165](../../src/interfaces/web/features/import/import-view.tsx#L165) | button / action | Import Excel | SOURCE CLASSIFIED; STATES OPEN |
+| 433af233c51f-1 | [import-view.tsx:176](../../src/interfaces/web/features/import/import-view.tsx#L176) | button / action | Enter manually | SOURCE CLASSIFIED; STATES OPEN |
+| 9afbc4887c4a-1 | [import-view.tsx:189](../../src/interfaces/web/features/import/import-view.tsx#L189) | button / action | Add earlier history | SOURCE CLASSIFIED; STATES OPEN |
+| a4ef13a46b03-1 | [import-view.tsx:231](../../src/interfaces/web/features/import/import-view.tsx#L231) | input / field | statement-file | SOURCE CLASSIFIED; STATES OPEN |
+| 30d26cdd4078-1 | [import-view.tsx:251](../../src/interfaces/web/features/import/import-view.tsx#L251) | summary / action | How your files are used | SOURCE CLASSIFIED; STATES OPEN |
 | e431be296b26-1 | [manual-entry.tsx:116](../../src/interfaces/web/features/import/manual-entry.tsx#L116) | input / field | manual-date | SOURCE CLASSIFIED; STATES OPEN |
 | 1e0dc92f72a2-1 | [manual-entry.tsx:143](../../src/interfaces/web/features/import/manual-entry.tsx#L143) | input / field | {'${row.id}-name'} | SOURCE CLASSIFIED; STATES OPEN |
 | a2d7f0f324c4-1 | [manual-entry.tsx:154](../../src/interfaces/web/features/import/manual-entry.tsx#L154) | input / field | {'${row.id}-isin'} | SOURCE CLASSIFIED; STATES OPEN |

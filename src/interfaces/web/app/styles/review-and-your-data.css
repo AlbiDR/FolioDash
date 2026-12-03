@@ -1,3 +1,58 @@
+/* A left-aligned progress line leads into one working surface. */
+.import-header {
+  display: grid;
+  gap: var(--space-2);
+}
+.import-header .journey-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: 0;
+  border: 0;
+}
+.import-header .journey-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  text-align: left;
+}
+.import-header .journey-steps li > span {
+  display: inline;
+  min-width: 0;
+  height: auto;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: inherit;
+}
+.import-header .journey-steps li[aria-current="step"] {
+  color: var(--color-accent);
+}
+.import-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.import .entry-methods,
+.import .entry-methods button {
+  border-radius: var(--shape-md);
+}
+.import .entry-methods button {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* File choice and its privacy explanation are peers, not a long sequence of strips. */
+.import-file {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.import-file > .field {
+  margin: 0;
+}
+
 /* Tables of funds and categories: the name on the left, figures on the right, a hairline between rows. */
 .import table,
 .review table,
@@ -79,6 +134,44 @@
   display: grid;
   gap: var(--space-2-5);
   align-content: start;
+}
+
+/* The settings workspace shares its width between related maintenance actions. */
+.account-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: var(--gap);
+}
+.account-tools:empty {
+  display: none;
+}
+.account-summary > p,
+.account-section > p,
+.account-section > .plain-list {
+  max-width: 65ch;
+}
+
+/* Storage facts read as related columns when there is room, and stay in source order on phones. */
+.account-section > .plain-list {
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .account-section > .plain-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.account-section > .plain-list li {
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--shape-md);
+}
+.account-section > .plain-list strong {
+  display: block;
+  margin-bottom: var(--space-1);
 }
 
 /* The connection's state is a dot and a word: quiet when idle, green when the last Google check completed, amber when

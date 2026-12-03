@@ -10,6 +10,9 @@ FolioDash's [UI system](ui-system.md), [interaction coverage](interaction-covera
 
 ## Pattern register
 
+2026-12-03: Revisited the Astryx component catalogue and the previously recorded settings and form templates for Import and Your data. The settings actions share a responsive grid, while the existing FolioDash controls, status feedback and motion remain authoritative. Bklit’s component and recipe catalogues concern charts, which these workflows do not need; Transition’s library was considered for state changes, using the existing shared motion system instead. No external code or dependency was copied. The Astryx templates site was unavailable during this review; the recorded revision `dc58f19` was used. Synthetic rendered evidence and open states are recorded in the interaction audit.
+
+
 | Reference and revision reviewed | FolioDash adaptation and rationale | Status and evidence |
 |---|---|---|
 | Portfolio Dashboard, revision `dc58f19`, reconsidered 2026-11-22 for constrained desktop widths | Keep the summary, performance chart and Changes as the primary sequence. Their side-by-side composition is now owned by the Portfolio container's available inline size, rather than the browser viewport: a persistent sidebar or browser chrome cannot squeeze the summary rail. At the threshold the primary surfaces become a full-width reading sequence; at genuinely wide available widths they use a 5/7 summary-to-chart balance. No upstream code, asset, font, dependency or financial logic was copied. | Implemented locally. The production-renderer Portfolio audit tests the constrained sidebar state, geometry at layout thresholds, overflow, privacy, motion and chart labels. Physical-device, other-engine and screen-reader proof remain open. |

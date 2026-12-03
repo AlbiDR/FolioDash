@@ -38,6 +38,10 @@ const assertions = await runSyntheticJourney({
     await call("Emulation.setDeviceMetricsOverride", { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
     await new Promise((resolve) => setTimeout(resolve, 400));
     await check(
+      "(()=>{const cards=[...document.querySelectorAll('.account-section > .plain-list li')].map(e=>e.getBoundingClientRect());return cards.length===3&&cards.every(r=>Math.abs(r.top-cards[0].top)<1&&Math.abs(r.height-cards[0].height)<1)&&cards[0].right<=cards[1].left&&cards[1].right<=cards[2].left})()",
+      "storage facts align in one row on a wide screen",
+    );
+    await check(
       "(()=>{const rows=['.account-health','.account-maintenance'].map(selector=>{const section=document.querySelector(selector);const button=section.querySelector(':scope > button').getBoundingClientRect();const title=section.querySelector(':scope > .card-title').getBoundingClientRect();const sentence=section.querySelector(':scope > .card-subtitle').getBoundingClientRect();const box=section.getBoundingClientRect();return button.width<320&&button.top<sentence.bottom&&button.bottom>title.top&&box.right-button.right<4});return rows.every(Boolean)})()",
       "Your data actions are compact controls beside their titles on a wide screen",
     );

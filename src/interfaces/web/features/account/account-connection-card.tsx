@@ -18,13 +18,8 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
           <p class="card-subtitle account-status" data-tone="idle">
             Not set up yet.
           </p>
-          <p>
-            Continue with Google and FolioDash creates one private spreadsheet in your own Google Drive for your
-            portfolio. The spreadsheet lives in your Google account, and you choose whether to share it.
-          </p>
-          {!props.clientConfigured && (
-            <p class="hint">This site has no Google client set up yet. Add it under Advanced below.</p>
-          )}
+          <p>Connect Google to create a private spreadsheet in your Drive. You control who can share it.</p>
+          {!props.clientConfigured && <p class="hint">Add a Google client ID under Advanced to connect.</p>}
           <button
             type="button"
             class="primary"

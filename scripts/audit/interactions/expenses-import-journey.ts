@@ -74,6 +74,10 @@ export async function expensesImportJourney({
   );
   await delay(150);
   await visit("import");
+  await check(
+    "(()=>{const h=document.querySelector('.import-header').getBoundingClientRect();const card=document.querySelector('.import-workspace').getBoundingClientRect();const parts=[...document.querySelectorAll('.import-file > *')].map(e=>e.getBoundingClientRect());return Math.abs(h.left-card.left)<1&&Math.abs(h.right-card.right)<1&&parts.length===2&&Math.abs(parts[0].top-parts[1].top)<1&&parts[0].right<=parts[1].left})()",
+    "Import aligns its working surface with the header and its two columns with each other",
+  );
   await openDetails();
   await survey("Import / file entry and JSON tools");
   await evaluate("document.querySelector('[aria-controls=manual-entry-panel]').click()");

@@ -16,7 +16,7 @@ export function AccountView(props: AccountViewProps): JSX.Element {
 
   return (
     <section class="account screen" aria-labelledby="account-connection-heading">
-      <p class="account-lead">Check synchronization, verify your saved history and manage the copy on this device.</p>
+      <p class="account-lead">Manage your connection, saved history and device copy.</p>
       <div class="status" data-busy={busy} aria-live="polite">
         <Presence show={pending !== null}>
           {pending !== null && (
@@ -51,9 +51,12 @@ export function AccountView(props: AccountViewProps): JSX.Element {
 
       <AccountHistoryRecovery shared={shared} />
 
-      <AccountHealth shared={shared} />
-
-      <AccountOrganize shared={shared} />
+      {!signedOut && state.workbook !== null && (
+        <div class="account-tools">
+          <AccountHealth shared={shared} />
+          <AccountOrganize shared={shared} />
+        </div>
+      )}
 
       <AccountRestore shared={shared} />
 

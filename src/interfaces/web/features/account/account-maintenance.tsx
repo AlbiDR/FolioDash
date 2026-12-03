@@ -85,8 +85,8 @@ export function AccountHealth(p: { readonly shared: AccountShared }): JSX.Elemen
             Verify your history
           </h2>
           <p class="card-subtitle">
-            Checks your saved records and replays attached bank statements against your figures. Manually entered
-            statements have no bank document to replay. This check does not change your Google Sheet or device copy.
+            Check saved records and replay attached bank statements against your figures. Manual entries have no
+            document to replay. This does not change your data.
           </p>
           <button type="button" disabled={busy} onClick={() => void verify()}>
             {pending === "verify" ? "Checking your history…" : "Check my history"}
@@ -108,20 +108,20 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
           <h2 id="account-maintenance-heading" class="card-title" tabIndex={-1}>
             Organize your spreadsheet
           </h2>
-          <p class="card-subtitle">
-            Your spreadsheet is maintained automatically after saves and checked for layout upgrades when you connect.
-            Use this action to rebuild all views now.
-          </p>
+          <p class="card-subtitle">Your spreadsheet is maintained automatically. Rebuild its views here when needed.</p>
           {state.organization !== undefined && (
             <p role="status" class="hint">
               {state.organization.message}
             </p>
           )}
-          <p class="hint">
-            Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden
-            records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited tabs
-            are preserved for review. Financial records and exact imported sources are kept.
-          </p>
+          <details class="more">
+            <summary>What organizing changes</summary>
+            <p class="hint">
+              Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden
+              records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited
+              tabs are preserved for review. Financial records and exact imported sources are kept.
+            </p>
+          </details>
           <button type="button" disabled={busy} onClick={() => void tidy()}>
             {pending === "tidy" ? "Organizing your spreadsheet…" : "Organize spreadsheet"}
           </button>

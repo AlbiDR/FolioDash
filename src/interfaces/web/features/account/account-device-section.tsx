@@ -22,22 +22,21 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
         Where your data lives
       </h2>
       <a class="row-link plain" href="#checkpoints">
-        <span>Checkpoints: value-only observations between statements</span>
+        <span>View checkpoints</span>
         <Icon name="chevron" size={18} />
       </a>
       <ul class="plain-list">
         <li>
-          <strong>Your Google Sheet is the record.</strong> It lives in your Google Drive and you can open it any time.
-          FolioDash can only see the one spreadsheet it created.
+          <strong>Google Sheet:</strong> Your record lives in your Drive. FolioDash can only access the spreadsheet it
+          created.
         </li>
         <li>
-          <strong>This device keeps a copy</strong> so FolioDash opens instantly. It can always be rebuilt from your
-          Google Sheet.
+          <strong>This device:</strong> A local copy helps FolioDash open quickly and can be rebuilt from your Google
+          Sheet.
         </li>
         <li>
-          <strong>Anyone who can use this unlocked device and browser</strong> could see that copy and open FolioDash as
-          you. Its Google access lasts up to an hour and is renewed on a tap while your Google account stays signed in
-          here. If this device is shared, use Forget this device when you finish.
+          <strong>On a shared device:</strong> Anyone using this unlocked browser can see your data. Use Forget this
+          device when you finish.
         </li>
       </ul>
       {!signedOut && (

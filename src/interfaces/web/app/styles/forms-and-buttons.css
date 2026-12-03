@@ -6,15 +6,18 @@
   gap: var(--space-3);
 }
 
-/* Reading screens keep a comfortable line length instead of stretching across a wide window. */
+/* Workspaces use the available width; individual text blocks retain a readable measure. */
 .import,
 .account {
   width: 100%;
-  max-width: 52rem;
 }
 
 [hidden] {
   display: none !important;
+}
+
+.import .entry-methods {
+  width: min(100%, 42rem);
 }
 
 .import .entry-methods button {
@@ -187,9 +190,6 @@
   font-weight: var(--weight-regular);
 }
 @media (min-width: 70rem) {
-  .import:has(.questions-rail) {
-    max-width: 66rem;
-  }
   .questions:has(> .questions-rail) {
     grid-template-columns: minmax(0, 1fr) 17rem;
     column-gap: var(--space-4);
