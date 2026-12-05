@@ -184,6 +184,7 @@ jobs:
         run: npx playwright install --with-deps webkit firefox
 
       - name: Audit the built site in this engine
+        timeout-minutes: 8
         env:
           PROFILE: ${{ matrix.profile }}
         run: npm run audit:cross-engine -- "$PROFILE"

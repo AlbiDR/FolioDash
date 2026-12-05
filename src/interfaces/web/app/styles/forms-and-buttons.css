@@ -17,7 +17,7 @@
 }
 
 .import .entry-methods {
-  width: min(100%, 42rem);
+  width: 100%;
 }
 
 .import .entry-methods button {
