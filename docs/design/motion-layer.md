@@ -101,3 +101,15 @@ Since 2026-11-26 `npm run verify:style` keeps this table complete (`scripts/veri
 - **Decided:** no motion attribute in the production DOM. Audits use `element.getAnimations()`.
 - **Decided:** step 1 is the Animate and Settle primitives with row glide and bar morph. Presence follows as step 2. The scalar tween is not built now.
 - **Decided 2026-11-19 by the owner:** UXC-12 matches the gate. Layout-forcing properties never animate, and transform, opacity and paint-only properties may. The gate is unchanged. The card hover's shadow and colour transitions therefore sit inside the rule. The gate's header comments now describe the same list.
+
+## Reference motion pass, 2026-12-05
+
+The owner requested six animations from the listed libraries. This pass adapts the observable treatments to the existing Preact and CSS stack; it does not copy library source or add a dependency. The references considered were Transitions.dev's panel reveal, icon swap, notification badge, text states swap and success check, and Bklit UI's area-chart loading sweep. Bencho's FAQ accordion was also considered for the disclosure. The existing Astryx side-nav and checkout wizard patterns remain the structure; these treatments do not change their layout. FolioDash retains immediate privacy masking and exact chart geometry (UXC-5), reduced-motion behavior (UXC-13), and the existing motion owners (STD-5 and STD-6).
+
+- Native disclosures animate their content box where supported; elsewhere their content fades and settles into place.
+- The privacy icon scales and turns into its new state; financial values are masked immediately.
+- A changed source status dot expands into place once, and its label settles from below as a separate text-state transition.
+- Success notices enter as a single bounded gesture; their live-region message is present immediately.
+- The chart's existing left-to-right reveal now fades in as it uncovers the original data geometry.
+
+These are independent adaptations, not copied components. The locally rendered and automated results are recorded with the change; physical-device and screen-reader verification remain open (STD-11).

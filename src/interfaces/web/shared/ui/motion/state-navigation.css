@@ -38,8 +38,8 @@
 }
 @keyframes icon-swap {
   from {
-    opacity: 0.4;
-    transform: scale(0.8);
+    opacity: 0;
+    transform: translateY(var(--motion-nudge)) scale(0.72) rotate(-12deg);
   }
   to {
     opacity: 1;

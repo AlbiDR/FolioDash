@@ -20,10 +20,12 @@ details[open] > :not(summary) {
 }
 @keyframes disclosure-enter {
   from {
-    opacity: 0.5;
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--motion-text-rise)));
   }
   to {
     opacity: 1;
+    transform: none;
   }
 }
 summary::-webkit-details-marker {
@@ -124,9 +126,11 @@ details[open] > summary::before {
 }
 @keyframes motion-dot {
   from {
-    transform: scale(0.7);
+    opacity: 0;
+    transform: scale(0.4);
   }
   to {
+    opacity: 1;
     transform: scale(1);
   }
 }
@@ -325,4 +329,21 @@ details[open] > summary::before {
 /* A checkpoint added while its screen is open enters as a layer; rows present when it opened arrive with the page. */
 .checkpoint-list > li.checkpoint-new {
   animation: feedback-enter var(--duration-short) var(--ease-smooth);
+}
+
+/* A confirmed action gets a single settling entrance, without delaying its message. */
+@media (prefers-reduced-motion: no-preference) {
+  .notice-success {
+    animation: success-arrive var(--duration-feedback) var(--ease-smooth);
+  }
+}
+@keyframes success-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-text-rise)) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

@@ -121,9 +121,11 @@
 @keyframes plot-sweep {
   from {
     clip-path: inset(-6px 100% -6px -6px);
+    opacity: 0.4;
   }
   to {
     clip-path: inset(-6px -6px -6px -6px);
+    opacity: 1;
   }
 }
 @keyframes ring-grow {

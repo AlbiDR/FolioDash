@@ -219,7 +219,8 @@ input[type="radio"]:checked {
 }
 /* 87: Actual source-status text changes soften; no source state is invented. */
 .source-label {
-  animation: motion-fade var(--duration-cue) var(--ease-standard);
+  display: inline-block;
+  animation: navigation-arrive var(--duration-feedback) var(--ease-smooth);
 }
 @media (prefers-reduced-motion: reduce) {
   /* Native-control pseudo-elements are not covered by the universal element override. */
