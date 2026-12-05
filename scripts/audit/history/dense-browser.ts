@@ -69,7 +69,7 @@ try {
           input.dispatchEvent(new Event("input", { bubbles: true }));
         });
       });
-      await click("Confirm and record this statement");
+      await click("Confirm and record");
       await waitText("saved to your spreadsheet and checked");
 
       console.log("Confirmed the first statement through the single-file import.");

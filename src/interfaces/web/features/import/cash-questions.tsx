@@ -377,7 +377,7 @@ export function CashQuestions(props: {
                 ? "Checking the save…"
                 : "Saving statement…"
               : props.onReview === undefined
-                ? "Confirm and record this statement"
+                ? "Confirm and record"
                 : "Keep these answers and continue"}
           </button>
         )}

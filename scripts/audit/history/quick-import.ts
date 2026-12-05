@@ -34,7 +34,7 @@ const assertions = await runSyntheticJourney({
     await waitFor(
       async () =>
         (await evaluate(
-          `JSON.stringify(${buttons})==='["Confirm and record this statement"]' && document.querySelectorAll('.fund-question input[type=text]').length>0 && document.activeElement?.closest('.fund-question')!==null`,
+          `JSON.stringify(${buttons})==='["Confirm and record"]' && document.querySelectorAll('.fund-question input[type=text]').length>0 && document.activeElement?.closest('.fund-question')!==null`,
         )) === true,
       "money fields with the ordinary confirmation",
     );
@@ -57,10 +57,10 @@ const assertions = await runSyntheticJourney({
     // A new fund needs its own answer, so the full review is the only way through.
     await mount("new-fund");
     await check(
-      `JSON.stringify(${buttons})==='["Confirm and record this statement"]'`,
+      `JSON.stringify(${buttons})==='["Confirm and record"]'`,
       "a statement with a new fund offers no quick save",
     );
-    await click("Confirm and record this statement");
+    await click("Confirm and record");
     await check("!window.syntheticQuick.recorded()", "unanswered questions still block the record");
   },
 }).then((count) => count);

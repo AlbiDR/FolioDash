@@ -244,7 +244,7 @@ One row is a source template; a fund-link template can render many controls. All
 | ee7308314b46-1 | [cash-questions.tsx:260](../../src/interfaces/web/features/import/cash-questions.tsx#L260) | summary / action | What counts as money in or out | SOURCE CLASSIFIED; STATES OPEN |
 | f97b852dc51a-1 | [cash-questions.tsx:362](../../src/interfaces/web/features/import/cash-questions.tsx#L362) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 648928e928c2-1 | [cash-questions.tsx:369](../../src/interfaces/web/features/import/cash-questions.tsx#L369) | button / action | Money went in or out | SOURCE CLASSIFIED; STATES OPEN |
-| 3067174c4249-1 | [cash-questions.tsx:374](../../src/interfaces/web/features/import/cash-questions.tsx#L374) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| c59429585778-1 | [cash-questions.tsx:374](../../src/interfaces/web/features/import/cash-questions.tsx#L374) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 62e2711ae186-1 | [excel-confirm-stage.tsx:46](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L46) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | bbd62f65a995-1 | [excel-confirm-stage.tsx:104](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L104) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 9b4daedb1cbe-1 | [excel-confirm-stage.tsx:115](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L115) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |

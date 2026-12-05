@@ -85,8 +85,8 @@ export function AccountHealth(p: { readonly shared: AccountShared }): JSX.Elemen
             Verify your history
           </h2>
           <p class="card-subtitle">
-            Check saved records and replay attached bank statements against your figures. Manual entries have no
-            document to replay. This does not change your data.
+            Check saved records and compare attached bank statements with your figures. Manual entries have no statement
+            to compare. Your data stays unchanged.
           </p>
           <button type="button" disabled={busy} onClick={() => void verify()}>
             {pending === "verify" ? "Checking your history…" : "Check my history"}

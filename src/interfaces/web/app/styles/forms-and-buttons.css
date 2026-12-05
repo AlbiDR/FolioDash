@@ -191,7 +191,7 @@
 }
 @media (min-width: 70rem) {
   .questions:has(> .questions-rail) {
-    grid-template-columns: minmax(0, 1fr) 17rem;
+    grid-template-columns: minmax(0, 1fr) 20rem;
     column-gap: var(--space-4);
     align-items: start;
   }

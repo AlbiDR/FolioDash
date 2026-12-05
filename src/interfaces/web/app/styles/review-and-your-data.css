@@ -164,6 +164,23 @@
   align-content: start;
 }
 
+/* Connection facts are peers; keep their labels and values close instead of spanning the page. */
+.account-summary > .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3);
+}
+.account-summary > .facts > div {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  border: 0;
+}
+.account-summary > .facts dd {
+  margin: 0;
+  text-align: left;
+}
+
 /* The settings workspace shares its width between related maintenance actions. */
 .account-tools {
   display: grid;

@@ -37,7 +37,7 @@ const assertions = await runSyntheticJourney({
     );
 
     // Nothing is recorded until every branch has its own explicit answer.
-    await click("Confirm and record this statement");
+    await click("Confirm and record");
     await check(
       "!window.syntheticSale.recorded() && !!document.querySelector('[role=alert]')",
       "unanswered sale, zero and reopening questions block recording",
@@ -57,7 +57,7 @@ const assertions = await runSyntheticJourney({
       "!!document.querySelector('[id$=\"sale-proceeds-US0378331005\"]')",
       "choosing a full sale asks for the total received",
     );
-    await click("Confirm and record this statement");
+    await click("Confirm and record");
     await check(
       text("Enter the total money received from selling this fund, not just the profit"),
       "a sale without proceeds is refused",
@@ -106,7 +106,7 @@ const assertions = await runSyntheticJourney({
 
     // Recording: every branch becomes the right command, and the zero-value or sold funds close with their proceeds.
     await check("!window.syntheticSale.recorded()", "answers alone record nothing");
-    await click("Confirm and record this statement");
+    await click("Confirm and record");
     await waitFor(async () => (await evaluate("window.syntheticSale.recorded()")) === true, "recorded statement");
     const march = "JSON.stringify(window.syntheticSale.march())";
     await check(
