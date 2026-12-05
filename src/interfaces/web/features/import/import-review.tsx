@@ -35,7 +35,10 @@ export function Review(props: {
 
   return (
     <div class="review">
-      <h3>Check the statement</h3>
+      <div class="review-intro">
+        <h3>Review statement</h3>
+        <p>Check the date and holdings, then review money in and out.</p>
+      </div>
 
       <div class="field statement-date">
         <label for="statement-date">Statement date</label>
@@ -50,9 +53,9 @@ export function Review(props: {
           aria-describedby="statement-date-hint"
         />
         <p class="hint" id="statement-date-hint">
-          {chosen === null ? "Choose the day this statement was exported." : formatDateLong(chosen)}
-          {review.dateCandidate === null ? "" : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}. Check it before you go
-          on.
+          {chosen === null ? "Choose the day this statement was exported" : formatDateLong(chosen)}
+          {review.dateCandidate === null ? "" : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}. Check the date before
+          continuing.
         </p>
       </div>
 
@@ -88,7 +91,9 @@ export function Review(props: {
           )}
           {sheet === undefined ? null : sheet.outcome.ok ? (
             <>
-              <Statement statement={sheet.outcome.statement} />
+              <section class="review-holdings" aria-label="Statement holdings">
+                <Statement statement={sheet.outcome.statement} />
+              </section>
               {chosen === null ? (
                 <p>Choose the statement date above to continue.</p>
               ) : (

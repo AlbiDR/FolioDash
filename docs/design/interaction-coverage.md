@@ -239,12 +239,12 @@ One row is a source template; a fund-link template can render many controls. All
 | 9e0047017e6d-1 | [cash-fund-question.tsx:235](../../src/interfaces/web/features/import/cash-fund-question.tsx#L235) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
 | 995585f95486-1 | [cash-outcome.tsx:130](../../src/interfaces/web/features/import/cash-outcome.tsx#L130) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
 | 995585f95486-2 | [cash-outcome.tsx:143](../../src/interfaces/web/features/import/cash-outcome.tsx#L143) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
-| 08e3d6be1e14-1 | [cash-questions.tsx:240](../../src/interfaces/web/features/import/cash-questions.tsx#L240) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| f1e88e00c898-1 | [cash-questions.tsx:251](../../src/interfaces/web/features/import/cash-questions.tsx#L251) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| ee7308314b46-1 | [cash-questions.tsx:263](../../src/interfaces/web/features/import/cash-questions.tsx#L263) | summary / action | What counts as money in or out | SOURCE CLASSIFIED; STATES OPEN |
-| f97b852dc51a-1 | [cash-questions.tsx:365](../../src/interfaces/web/features/import/cash-questions.tsx#L365) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
-| 648928e928c2-1 | [cash-questions.tsx:372](../../src/interfaces/web/features/import/cash-questions.tsx#L372) | button / action | Money went in or out | SOURCE CLASSIFIED; STATES OPEN |
-| 3067174c4249-1 | [cash-questions.tsx:377](../../src/interfaces/web/features/import/cash-questions.tsx#L377) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| 08e3d6be1e14-1 | [cash-questions.tsx:237](../../src/interfaces/web/features/import/cash-questions.tsx#L237) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| f1e88e00c898-1 | [cash-questions.tsx:248](../../src/interfaces/web/features/import/cash-questions.tsx#L248) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| ee7308314b46-1 | [cash-questions.tsx:260](../../src/interfaces/web/features/import/cash-questions.tsx#L260) | summary / action | What counts as money in or out | SOURCE CLASSIFIED; STATES OPEN |
+| f97b852dc51a-1 | [cash-questions.tsx:362](../../src/interfaces/web/features/import/cash-questions.tsx#L362) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| 648928e928c2-1 | [cash-questions.tsx:369](../../src/interfaces/web/features/import/cash-questions.tsx#L369) | button / action | Money went in or out | SOURCE CLASSIFIED; STATES OPEN |
+| 3067174c4249-1 | [cash-questions.tsx:374](../../src/interfaces/web/features/import/cash-questions.tsx#L374) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 62e2711ae186-1 | [excel-confirm-stage.tsx:46](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L46) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | bbd62f65a995-1 | [excel-confirm-stage.tsx:104](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L104) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 9b4daedb1cbe-1 | [excel-confirm-stage.tsx:115](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L115) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
@@ -256,8 +256,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 046fe196ccba-1 | [excel-history-view.tsx:237](../../src/interfaces/web/features/import/excel-history-view.tsx#L237) | summary / action | Checked readings from this sheet | SOURCE CLASSIFIED; STATES OPEN |
 | b8997719f6cd-1 | [excel-history-view.tsx:286](../../src/interfaces/web/features/import/excel-history-view.tsx#L286) | button / action | Previous statement (keep answers) | SOURCE CLASSIFIED; STATES OPEN |
 | ed8bd80a7872-1 | [excel-history-view.tsx:291](../../src/interfaces/web/features/import/excel-history-view.tsx#L291) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 5406f045370f-1 | [import-review.tsx:42](../../src/interfaces/web/features/import/import-review.tsx#L42) | input / field | statement-date | SOURCE CLASSIFIED; STATES OPEN |
-| 1d453b2b68bc-1 | [import-review.tsx:72](../../src/interfaces/web/features/import/import-review.tsx#L72) | select / field | sheet-choice | SOURCE CLASSIFIED; STATES OPEN |
+| 5406f045370f-1 | [import-review.tsx:45](../../src/interfaces/web/features/import/import-review.tsx#L45) | input / field | statement-date | SOURCE CLASSIFIED; STATES OPEN |
+| 1d453b2b68bc-1 | [import-review.tsx:75](../../src/interfaces/web/features/import/import-review.tsx#L75) | select / field | sheet-choice | SOURCE CLASSIFIED; STATES OPEN |
 | 93ed3ef290ec-1 | [import-statement.tsx:115](../../src/interfaces/web/features/import/import-statement.tsx#L115) | summary / action | Categories in the file | SOURCE CLASSIFIED; STATES OPEN |
 | c7d02f2d8ea0-1 | [import-view.tsx:165](../../src/interfaces/web/features/import/import-view.tsx#L165) | button / action | Import Excel | SOURCE CLASSIFIED; STATES OPEN |
 | 433af233c51f-1 | [import-view.tsx:176](../../src/interfaces/web/features/import/import-view.tsx#L176) | button / action | Enter manually | SOURCE CLASSIFIED; STATES OPEN |

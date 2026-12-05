@@ -223,14 +223,11 @@ export function CashQuestions(props: {
         </h4>
         {latest === undefined ? (
           <p id={`${prefix}-opening-help`}>
-            Enter each fund’s net invested amount as of {formatDateLong(props.date)}: money paid in, minus money
-            received. It is separate from market value.
+            For each fund, enter money paid in minus money received as of {formatDateLong(props.date)}. This is separate
+            from market value.
           </p>
         ) : (
-          <p>
-            Since {formatDateLong(latest.date)}. Price changes are already in the values, so count only money you paid
-            in or took out.
-          </p>
+          <p>Since {formatDateLong(latest.date)}, count money paid in or received. Exclude price changes.</p>
         )}
 
         {needsMoneyQuestion && (
