@@ -52,6 +52,15 @@
 .import-file > .field {
   margin: 0;
 }
+.import-file > .field input {
+  max-width: none;
+}
+.import-file > .more {
+  border-top: 0;
+}
+.import-file > .more > details > summary {
+  padding-top: 0;
+}
 
 /* Review is a sequence of distinct tasks, with holdings kept together. */
 .review-intro p {
@@ -73,12 +82,37 @@
 .review-holdings > .statement-figure {
   margin: 0;
 }
+@media (min-width: 60rem) {
+  .review-holdings:not(:has(.review-adjustments)) {
+    grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 2fr);
+    column-gap: var(--space-4);
+    align-items: start;
+  }
+  .review-holdings:not(:has(.review-adjustments)) > .statement-figure {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+  .review-holdings:not(:has(.review-adjustments)) > :not(.statement-figure) {
+    grid-column: 2;
+  }
+}
 .review > .questions {
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
 .review .questions-body > p {
   max-width: 65ch;
+}
+@media (min-width: 70rem) {
+  .review .questions-body {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+  .review .questions-body > * {
+    grid-column: 1 / -1;
+  }
+  .review .questions-body > .fund-question {
+    grid-column: auto;
+  }
 }
 
 /* Tables of funds and categories: the name on the left, figures on the right, a hairline between rows. */

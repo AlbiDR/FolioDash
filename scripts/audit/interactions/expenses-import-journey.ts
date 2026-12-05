@@ -78,6 +78,10 @@ export async function expensesImportJourney({
     "(()=>{const h=document.querySelector('.import-header').getBoundingClientRect();const card=document.querySelector('.import-workspace').getBoundingClientRect();const parts=[...document.querySelectorAll('.import-file > *')].map(e=>e.getBoundingClientRect());return Math.abs(h.left-card.left)<1&&Math.abs(h.right-card.right)<1&&parts.length===2&&Math.abs(parts[0].top-parts[1].top)<1&&parts[0].right<=parts[1].left})()",
     "Import aligns its working surface with the header and its two columns with each other",
   );
+  await check(
+    "(()=>{const label=document.querySelector('label[for=statement-file]').getBoundingClientRect();const summary=document.querySelector('.import-file summary').getBoundingClientRect();return Math.abs(label.top-summary.top)<2})()",
+    "the file label and privacy disclosure start on the same line",
+  );
   await openDetails();
   await survey("Import / file entry and JSON tools");
   await evaluate("document.querySelector('[aria-controls=manual-entry-panel]').click()");
@@ -136,8 +140,16 @@ export async function expensesImportJourney({
     "the file's categories are reference material behind a closed disclosure",
   );
   await check(
+    "(()=>{const figure=document.querySelector('.review-holdings .statement-figure').getBoundingClientRect();const funds=document.querySelector('#review-funds-heading').getBoundingClientRect();return figure.right<=funds.left&&Math.abs(figure.top-funds.top)<2})()",
+    "the statement value and holdings share a row on a wide screen",
+  );
+  await check(
     "(()=>{const inputs=[...document.querySelectorAll('.fund-question input[type=text]')];return inputs.length>0&&inputs.every(input=>{const ids=(input.getAttribute('aria-describedby')??'').split(' ').filter(Boolean);return ids.length>0&&ids.every(id=>!!document.getElementById(id))})&&document.querySelectorAll('.fund-question .cash-field-help').length===0})()",
     "starting balance fields share one explanation and every field still points to real help text",
+  );
+  await check(
+    "(()=>{const rows=[...document.querySelectorAll('.review .fund-question')].map(e=>e.getBoundingClientRect());return rows.length>=2&&Math.abs(rows[0].top-rows[1].top)<2&&rows[0].right<=rows[1].left})()",
+    "fund answers use two aligned columns when the review has room",
   );
   await check(
     "(()=>{const rail=document.querySelector('.questions-rail');const body=document.querySelector('.questions-body');const r=rail.getBoundingClientRect();const b=body.getBoundingClientRect();return getComputedStyle(rail).position==='sticky'&&r.left>=b.right-1&&Math.abs(r.top-b.top)<4&&rail.querySelector('progress').max>0&&rail.querySelector('[role=status]').textContent.includes('answered')})()",
