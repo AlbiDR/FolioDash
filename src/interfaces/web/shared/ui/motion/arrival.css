@@ -104,21 +104,37 @@
     translate: 0 0;
   }
 }
+/* The brand mark arrives as one animation on the mark: it turns and grows into place, and its amber arc, which reads
+ * --brand-arc-rise, waits below and to the left before swinging up into the letter. The arc is drawn in the mark's
+ * 512-unit space, so 80 units is about five pixels at 32px. */
+@property --brand-arc-rise {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 @keyframes brand-mark-arrive {
   from {
     opacity: var(--motion-reveal-opacity);
     scale: 0.86;
     rotate: -8deg;
+    --brand-arc-rise: 80px;
+  }
+  35% {
+    --brand-arc-rise: 80px;
   }
   to {
     opacity: 1;
     scale: 1;
     rotate: 0deg;
+    --brand-arc-rise: 0px;
   }
 }
-.main-nav .brand img {
-  animation: brand-mark-arrive var(--duration-feedback) var(--ease-smooth);
+.main-nav .brand .brand-mark {
+  animation: brand-mark-arrive var(--duration-medium) var(--ease-smooth);
   transition: rotate var(--duration-feedback) var(--ease-smooth);
+}
+.main-nav .brand .brand-arc {
+  transform: translate(calc(-1 * var(--brand-arc-rise)), var(--brand-arc-rise));
 }
 .page-nav {
   animation: navigation-arrive var(--duration-feedback) var(--ease-standard);
