@@ -26,8 +26,9 @@
 .portfolio-dashboard > .portfolio-rail > .card {
   height: auto;
 }
-/* On intermediate screens the holdings table spans the dashboard. Keep both
- * supporting cards on that same grid instead of leaving an empty half-row. */
+/* On intermediate screens the holdings table spans the dashboard. Keep the
+ * supporting cards on that same grid instead of leaving an empty half-row:
+ * Allocation takes the left column and the shorter cards stack on the right. */
 @container portfolio-dashboard (min-width: 47.501rem) and (max-width: 69.999rem) {
   .portfolio-dashboard > .portfolio-holdings.cell-8,
   .portfolio-dashboard > .portfolio-rail {
@@ -35,6 +36,9 @@
   }
   .portfolio-dashboard > .portfolio-rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .portfolio-dashboard > .portfolio-rail > .allocation-card:not(:only-child) {
+    grid-row: span 2;
   }
   .analysis-grid > :is(.cell-4, .cell-8) {
     grid-column: 1 / -1;

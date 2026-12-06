@@ -1,7 +1,7 @@
 import { AnimatedFigure, formatFigureCount } from "../../presentation/animated-figure";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { formatDateLong } from "../../../../core/values/iso-date";
+import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
 import { formatPercent } from "../../../../core/values/percent";
 import { type AllocationSlice } from "./model/dashboard-data";
 import { Donut } from "../../presentation/charts/donut";
@@ -251,6 +251,35 @@ export function AllocationCard(props: { readonly slices: readonly AllocationSlic
           </ul>
         </>
       )}
+    </div>
+  );
+}
+
+/** Where the figures come from: how many statements, since when, and how many funds. */
+export function AboutDataCard(props: { readonly dates: readonly IsoDate[]; readonly fundCount: number }): JSX.Element {
+  const first = props.dates[0];
+  return (
+    <div class="card about-data">
+      <h3 class="card-title">About this data</h3>
+      <p class="card-subtitle">Where these figures come from.</p>
+      <dl class="facts stacked">
+        <div>
+          <dt>Statements recorded</dt>
+          <dd>{props.dates.length}</dd>
+        </div>
+        <div>
+          <dt>First statement</dt>
+          <dd>{first === undefined ? "-" : formatDateLong(first)}</dd>
+        </div>
+        <div>
+          <dt>Funds ever held</dt>
+          <dd>{props.fundCount}</dd>
+        </div>
+      </dl>
+      <a class="row-link plain" href="#months">
+        <span>Month by month</span>
+        <Icon name="chevron" size={18} />
+      </a>
     </div>
   );
 }

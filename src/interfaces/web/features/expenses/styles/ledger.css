@@ -90,14 +90,6 @@
 .expense-week-state.needs-review::before {
   background: var(--color-caution);
 }
-/* On a weekend the entry is the shorter card, so it takes the week's height and the two end together. On a workday the
- * form is the taller card and the week keeps its own height, so no gap opens inside it. */
-@media (min-width: 70.001rem) {
-  .expense-entry:has(.expense-note) {
-    align-self: stretch;
-  }
-}
-
 /* The yearly total is the one rich moment: an ink card with the figure set large. */
 .expense-annual .expense-metric-value {
   font-size: var(--text-display);

@@ -14,6 +14,7 @@ import { maskNumbers } from "../privacy/privacy-choice";
 import { type BarSnapshot } from "./motion/bar-morph";
 import { useBarMorph } from "./motion/use-bar-morph";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
+import { useChartSize } from "./use-chart-size";
 
 export interface Bar {
   readonly key: string;
@@ -57,12 +58,17 @@ export function MonthlyBars(props: {
   readonly formatValue: (value: number) => string;
   /** Identifies the period these bars belong to; a change moves the bars that stay from their old places. */
   readonly updateKey?: string;
+  /** Grow the plot into height the card is given beside a taller neighbour, never below its own proportions. */
+  readonly fillHeight?: boolean;
 }): JSX.Element {
   const hidden = usePrivacy();
   const [dateFocused, setDateFocused] = useState(false);
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
   const plot = useRef<SVGSVGElement>(null);
+  // The drawing scales with its width, so a filled height becomes a taller drawing in the same units.
+  const { width, filledHeight } = useChartSize(container, plot, props.fillHeight === true, 200, 0);
+  const drawing = Math.max(HEIGHT, filledHeight === null ? HEIGHT : Math.round((filledHeight * WIDTH) / width));
   const band = (WIDTH - PAD.side * 2) / Math.max(1, props.bars.length);
   // The reading lands on the month whose band is under the pointer, even one with no figure.
   const scrub = usePlotScrub<string>({
@@ -81,7 +87,7 @@ export function MonthlyBars(props: {
   const top = Math.max(0, ...present);
   const bottom = Math.min(0, ...present);
   const span = top - bottom;
-  const plotHeight = HEIGHT - PAD.top - PAD.bottom;
+  const plotHeight = drawing - PAD.top - PAD.bottom;
   const zeroY = span === 0 ? PAD.top + plotHeight : PAD.top + (top / span) * plotHeight;
   const barWidth = Math.min(22, band * 0.62);
   const show = (value: number): string => (hidden ? maskNumbers(props.formatValue(value)) : props.formatValue(value));
@@ -171,7 +177,7 @@ export function MonthlyBars(props: {
         <svg
           ref={plot}
           class="bars-svg"
-          viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
+          viewBox={`0 0 ${String(WIDTH)} ${String(drawing)}`}
           role="img"
           aria-label={props.description}
           {...scrub.handlers}
@@ -201,7 +207,7 @@ export function MonthlyBars(props: {
               </g>
             );
           })}
-          <TimeAxis group={axis.group} labels={axis.labels} y={HEIGHT - 6} pill={pill} />
+          <TimeAxis group={axis.group} labels={axis.labels} y={drawing - 6} pill={pill} />
         </svg>
         {pill !== null && shown !== undefined && (
           <DatePill
@@ -209,7 +215,7 @@ export function MonthlyBars(props: {
             detail={nameOf(shown).kind}
             reserveDetail
             anchor={pill.x / WIDTH}
-            row={(HEIGHT - 12) / HEIGHT}
+            row={(drawing - 12) / drawing}
             order={shownIndex}
           />
         )}

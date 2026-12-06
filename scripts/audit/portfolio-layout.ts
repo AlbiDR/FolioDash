@@ -18,25 +18,29 @@ export async function assertPortfolioLayout(
     const analysisCards = [...analysis.children].map(e => e.getBoundingClientRect());
     const gap = parseFloat(getComputedStyle(dashboard).gap);
     const near = (a, b) => Math.abs(a - b) < 1;
-    const horizontalRail = near(cards[0].top, cards[1].top);
-    const stackedRail = near(cards[0].left, cards[1].left) && near(cards[0].right, cards[1].right);
+    // The rail holds Allocation, What moved and About this data. Wide, it is a column beside Holdings; on intermediate
+    // widths Allocation takes the left half and the two shorter cards stack on the right; on a phone all three stack.
+    if (cards.length !== 3) return "wrong-card-count";
+    const [allocation, movers, about] = cards;
+    const consecutive = near(movers.top - allocation.bottom, gap) && near(about.top - movers.bottom, gap);
+    const sameColumn = (a, b) => near(a.left, b.left) && near(a.right, b.right);
+    // Trends: the two charts share a row, and the monthly returns grid, shown from two calendar years of history, spans
+    // exactly their width beneath them.
+    const [bars, funds, returns] = analysisCards;
+    if (analysisCards.length !== 2 && analysisCards.length !== 3) return "wrong-analysis-count";
+    const trends = near(bars.top, funds.top) && (returns === undefined || (near(returns.left, bars.left)
+      && near(returns.right, funds.right) && near(returns.top - Math.max(bars.bottom, funds.bottom), gap)));
+    const horizontalRail = near(allocation.top, movers.top);
     const besideHoldings = near(rail.left - holdings.right, gap);
-    if (cards.length !== 2) return "wrong-card-count";
     if (horizontalRail) return near(holdings.left, rail.left) && near(holdings.right, rail.right)
-      && near(cards[0].left, rail.left) && near(cards[1].right, rail.right)
-      && near(cards[1].left - cards[0].right, gap) && near(cards[0].top, cards[1].top)
-      && near(analysisCards.at(-1).left, analysisCards.at(-2).left)
-      && near(analysisCards.at(-1).right, analysisCards.at(-2).right) ? "ok" : "horizontal-geometry";
-    if (stackedRail && !besideHoldings) return near(holdings.left, rail.left) && near(holdings.right, rail.right)
-      && near(cards[0].left, cards[1].left) && near(cards[0].right, cards[1].right)
-      && near(cards[1].top - cards[0].bottom, gap) ? "ok" : "stacked-geometry";
-    return besideHoldings && near(holdings.top, rail.top) && near(rail.bottom, cards.at(-1).bottom)
-      && near(rail.left - holdings.right, gap)
-      && near(cards[1].top - cards[0].bottom, gap)
-      && near(analysisCards[0].top, analysisCards[1].top)
-      && near(analysisCards.at(-1).top, analysisCards.at(-2).top)
-      && near(analysisCards[0].width, analysisCards.at(-1).width)
-      && near(analysisCards[1].width, analysisCards.at(-2).width) ? "ok" : "wide-geometry";
+      && near(allocation.left, rail.left) && near(movers.right, rail.right) && sameColumn(movers, about)
+      && near(movers.left - allocation.right, gap) && near(about.top - movers.bottom, gap)
+      && trends ? "ok" : "horizontal-geometry";
+    if (!besideHoldings) return near(holdings.left, rail.left) && near(holdings.right, rail.right)
+      && sameColumn(allocation, movers) && sameColumn(movers, about) && consecutive ? "ok" : "stacked-geometry";
+    return near(holdings.top, rail.top) && near(rail.bottom, about.bottom)
+      && sameColumn(allocation, movers) && sameColumn(movers, about) && consecutive
+      && trends ? "ok" : "wide-geometry";
   })()`);
   assert.equal(gridAligned, "ok", `${screen.name}: holdings and supporting cards align to the dashboard grid`);
   if (screen.name === "changes-expanded") {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoPortfolio } from "../../../app/demo/demo-portfolio";
-import { allocation, computeDashboard, fundRanking, metricSeries } from "./dashboard-data";
+import { allocation, computeDashboard, metricSeries } from "./dashboard-data";
 
 describe("allocation", () => {
   it("lists only funds still held, largest first, and the shares add up to one", () => {
@@ -13,17 +13,6 @@ describe("allocation", () => {
 
   it("is empty when nothing is held", () => {
     expect(allocation(demoPortfolio("empty"))).toEqual([]);
-  });
-});
-
-describe("fundRanking", () => {
-  it("orders by gain percentage, best first, and leaves out a percentage that cannot be calculated", () => {
-    const model = demoPortfolio("typical");
-    const ranked = fundRanking(model);
-    const percents = ranked.map((fund) => fund.percent);
-    expect(percents).toEqual([...percents].sort((left, right) => right - left));
-    // The closed demo fund has no positive net invested, so it has no percentage and is not shown as zero.
-    expect(ranked.map((fund) => fund.name)).not.toContain("Demo Tech Growth");
   });
 });
 
@@ -63,7 +52,7 @@ describe("dashboardFor", () => {
     expect(dashboardFor(demoPortfolio("many"), "All")).not.toBe(first);
   });
 
-  it("covers every widget from one model: totals, funds, allocation, ranking, bars and trends", async () => {
+  it("covers every widget from one model: totals, funds, allocation, bars and trends", async () => {
     const { computeDashboard } = await import("./dashboard-data");
     const model = demoPortfolio("typical");
     const dashboard = computeDashboard(model, "All");

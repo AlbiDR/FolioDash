@@ -23,7 +23,6 @@
 .plot-arrive,
 .plot-sweep,
 .donut-arrive,
-.perf-bar,
 .share-bar > span {
   animation-duration: var(--duration-arrival);
   animation-timing-function: var(--ease-arrival);
@@ -39,7 +38,6 @@
  * re-inventing timing or reduced-motion behaviour.
  */
 .motion-bar-rise,
-.motion-ranking-rise,
 .motion-ring-slice,
 .motion-marker-arrive {
   /* Marks follow their region's arrival in semantic order, half a stagger step apart and at most twelve steps, so a
@@ -50,19 +48,13 @@
 }
 
 /* A selected ring slice grows outward about the ring's centre; see state-charts.css. */
-.motion-bar-rise,
-.motion-ranking-rise {
-  animation-duration: var(--duration-arrival);
-  animation-timing-function: var(--ease-arrival);
-  animation-fill-mode: backwards;
-}
 .motion-bar-rise {
   /* Monthly bars grow from their exact zero line, including losses. */
   animation-name: plot-rise;
+  animation-duration: var(--duration-arrival);
+  animation-timing-function: var(--ease-arrival);
+  animation-fill-mode: backwards;
   transform-origin: 0 var(--plot-arrival-origin);
-}
-.motion-ranking-rise {
-  animation-name: bar-grow;
 }
 .motion-ring-slice {
   animation-name: ring-slice-arrive;
@@ -91,13 +83,9 @@
   animation-name: ring-grow;
   transform-origin: 0 0;
 }
-.perf-bar,
 .share-bar > span {
   animation-name: bar-grow;
   transform-origin: left center;
-}
-.perf-bar.loss {
-  transform-origin: right center;
 }
 @keyframes plot-rise {
   from {
@@ -141,7 +129,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .motion-bar-rise,
-  .motion-ranking-rise,
   .motion-ring-slice,
   .motion-marker-arrive {
     animation: none;
@@ -150,15 +137,6 @@
 
 /* Chart growth on a page entered from inside the app takes the quicker arrival too (FD-029, decision 2). */
 #main-content[data-arrival="entered"]
-  :is(
-    .plot-arrive,
-    .plot-sweep,
-    .donut-arrive,
-    .perf-bar,
-    .share-bar > span,
-    .motion-bar-rise,
-    .motion-ranking-rise,
-    .motion-ring-slice
-  ) {
+  :is(.plot-arrive, .plot-sweep, .donut-arrive, .share-bar > span, .motion-bar-rise, .motion-ring-slice) {
   animation-duration: var(--duration-medium);
 }

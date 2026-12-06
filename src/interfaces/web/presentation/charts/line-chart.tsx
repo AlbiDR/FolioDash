@@ -222,9 +222,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
     setHovered(null);
     setHighlighted(null);
   }
-  // With two lines the readout above already names them. The highlight buttons stay inline only where a legend is
-  // the way to tell many lines apart; otherwise they live with the chart tools.
-  const legendInline = geometry.series.filter((entry) => !entry.muted && !entry.markers).length > 2;
+  // The readout above already names every line, so the legend is only the highlight buttons. They live with the
+  // chart tools, or in a disclosure of their own where a chart offers no tools, never as a second list of names.
+  const tools = props.showInspectionDetails ?? true;
   const legend = (
     <ChartLegend
       series={geometry.series}
@@ -351,13 +351,18 @@ export function LineChart(props: LineChartProps): JSX.Element {
           {...(props.pageTarget === undefined ? {} : { pageTarget: props.pageTarget })}
         />
       </div>
-      {legendInline && legend}
-      {(props.showInspectionDetails ?? true) && (
+      {!tools && (
+        <details class="chart-table chart-highlight">
+          <summary>Highlight a line</summary>
+          {legend}
+        </details>
+      )}
+      {tools && (
         <ChartInspectionDetails
           id={props.id}
           title={props.title}
           {...(props.note === undefined ? {} : { note: props.note })}
-          {...(legendInline ? {} : { legend })}
+          legend={legend}
           toolNote="Select a legend name to highlight its line. Select it again to show all equally. The scale stays the same. Lines between statements are drawn smoothly; only the marked points are recorded values."
           resetDisabled={selectedTime === null && hoveredTime === null && highlight === null}
           onReset={() => {

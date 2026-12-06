@@ -299,11 +299,11 @@ One row is a source template; a fund-link template can render many controls. All
 | 36aa1201392b-1 | [months-view.tsx:288](../../src/interfaces/web/features/overview/months-view.tsx#L288) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | e31f7b55bac2-1 | [months-view.tsx:299](../../src/interfaces/web/features/overview/months-view.tsx#L299) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
 | 4eeac9ba431c-1 | [months-view.tsx:357](../../src/interfaces/web/features/overview/months-view.tsx#L357) | a / action | row-link | SOURCE CLASSIFIED; STATES OPEN |
-| 516fd464ddb2-1 | [overview-analysis.tsx:102](../../src/interfaces/web/features/overview/overview-analysis.tsx#L102) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | 7835b073b7a4-1 | [overview-cards.tsx:95](../../src/interfaces/web/features/overview/overview-cards.tsx#L95) | div / scroll-region | table-scroll flat | SOURCE CLASSIFIED; STATES OPEN |
 | 7629eadcb326-1 | [overview-cards.tsx:161](../../src/interfaces/web/features/overview/overview-cards.tsx#L161) | a / action | mover | SOURCE CLASSIFIED; STATES OPEN |
 | b203d838d099-1 | [overview-cards.tsx:224](../../src/interfaces/web/features/overview/overview-cards.tsx#L224) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 79d1b03ed21a-1 | [overview-cards.tsx:263](../../src/interfaces/web/features/overview/overview-cards.tsx#L263) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN |
+| 83fd99994c75-1 | [overview-cards.tsx:279](../../src/interfaces/web/features/overview/overview-cards.tsx#L279) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 79d1b03ed21a-1 | [overview-cards.tsx:292](../../src/interfaces/web/features/overview/overview-cards.tsx#L292) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN |
 | f9deda2cfc0c-1 | [overview-holdings.tsx:95](../../src/interfaces/web/features/overview/overview-holdings.tsx#L95) | a / action | stretched | SOURCE CLASSIFIED; STATES OPEN |
 | df5f93250bb8-1 | [overview-holdings.tsx:158](../../src/interfaces/web/features/overview/overview-holdings.tsx#L158) | input / field | fund-search | SOURCE CLASSIFIED; STATES OPEN |
 | 2cc174d3262d-1 | [overview-holdings.tsx:176](../../src/interfaces/web/features/overview/overview-holdings.tsx#L176) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
@@ -327,7 +327,7 @@ One row is a source template; a fund-link template can render many controls. All
 | cd2679f77e8c-1 | [inspection-details.tsx:37](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L37) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | 42fc6bd44b9a-1 | [inspection-details.tsx:132](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L132) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
 | 238a62a56cff-1 | [inspection-details.tsx:140](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L140) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
-| c99f42f2d662-1 | [performance-bars.tsx:32](../../src/interfaces/web/presentation/charts/performance-bars.tsx#L32) | a / action | {'perf-row${row.dim === true ? " dim" : ""}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 67d07b2cf3b1-1 | [line-chart.tsx:356](../../src/interfaces/web/presentation/charts/line-chart.tsx#L356) | summary / action | Highlight a line | SOURCE CLASSIFIED; STATES OPEN |
 | c1fafb1a2ab9-1 | [change-trail.tsx:80](../../src/interfaces/web/presentation/charts/trail/change-trail.tsx#L80) | svg / chart-inspection | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | bb719fe08649-1 | [privacy.tsx:63](../../src/interfaces/web/presentation/privacy/privacy.tsx#L63) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:76](../../src/interfaces/web/public/privacy/index.html#L76) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |

@@ -49,7 +49,7 @@ Allocation inspection stays inside its own component, so pointer movement does n
 | 10 | Privacy-state halo | Hidden amounts keep a visible boundary on the privacy control |
 | 11 | Mobile holding-row press surface | Press a fund in the phone holdings list |
 | 12 | Action chevron nudge | Hover or keyboard-focus a linked fund/action row |
-| 13 | Ranking-row keyboard emphasis | Tab to a fund in Gain by fund |
+| 13 | Ranking-row keyboard emphasis | Retired 2026-12-06 with the Gain by fund card: Holdings' Gain % column carries the same comparison |
 | 14 | Allocation-legend row emphasis | Hover or keyboard-focus an allocation fund link |
 | 15 | Input hover border | Hover an enabled field with a fine pointer; invalid fields keep their error border |
 | 16 | Input focus halo | Focus a text/date/select field |
@@ -115,8 +115,8 @@ Allocation inspection stays inside its own component, so pointer movement does n
 | 76 | Inspected bar-month cue | Change the inspected bar month; only the month label fades |
 | 77 | Allocation-dot hover/focus | Hover or focus an allocation link; its dot grows slightly |
 | 78 | Allocation-dot press | Press an allocation link; its dot compresses |
-| 79 | Ranking-bar hover contrast | Hover a ranking link; its bar brightens without changing length |
-| 80 | Ranking-track keyboard boundary | Focus a ranking link; its track gains a boundary |
+| 79 | Ranking-bar hover contrast | Retired 2026-12-06 with the Gain by fund card |
+| 80 | Ranking-track keyboard boundary | Retired 2026-12-06 with the Gain by fund card |
 | 81 | Holdings-share inspection | Hover/focus a holdings row; its share fill gains contrast, retaining width |
 | 82 | Holdings keyboard row surface | Focus a table fund link; the row surface follows the existing transition |
 | 83 | Wide-table focus boundary | Focus a scrollable table region; its boundary appears |

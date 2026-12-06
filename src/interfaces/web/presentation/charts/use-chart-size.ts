@@ -3,15 +3,41 @@ import { useLayoutEffect, useState } from "preact/hooks";
 import { isLayoutHeld, onLayoutHold } from "../../shared/motion/layout-hold";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "./line-chart-layout";
 
+/** The chart's grid cell and the cells beside it in the same rows, if it sits in a grid. */
+function rowOf(node: HTMLElement): { readonly cell: Element; readonly neighbours: readonly Element[] } | null {
+  let cell: HTMLElement = node;
+  while (cell.parentElement !== null && !getComputedStyle(cell.parentElement).display.endsWith("grid")) {
+    cell = cell.parentElement;
+  }
+  const grid = cell.parentElement;
+  if (grid === null) return null;
+  const box = cell.getBoundingClientRect();
+  const neighbours = [...grid.children].filter((other) => {
+    if (other === cell) return false;
+    const top = other.getBoundingClientRect().top;
+    return top >= box.top - 1 && top < box.bottom - 1;
+  });
+  return { cell, neighbours };
+}
+
+/** How far the chart's cell reaches below every neighbour in its rows: height the plot is holding the row open with. */
+function overhang(row: ReturnType<typeof rowOf>): number {
+  if (row === null || row.neighbours.length === 0) return 0;
+  const bottom = Math.max(...row.neighbours.map((other) => other.getBoundingClientRect().bottom));
+  return Math.max(0, row.cell.getBoundingClientRect().bottom - bottom);
+}
+
 /**
  * The plot's measured width, and the height it may fill when its card is stretched beside taller neighbours. A width
- * below `minWidth` is drawn at `minWidth` and scaled down by the browser.
+ * below `minWidth` is drawn at `minWidth` and scaled down by the browser. `floor` is the least height the fill returns;
+ * a chart whose own height follows its width passes 0 and keeps the larger of the two.
  */
 export function useChartSize(
   container: RefObject<HTMLElement | null>,
   plot: RefObject<SVGSVGElement | null>,
   fillHeight: boolean,
   minWidth = 200,
+  floor: number = LAYOUT.height,
 ): { readonly width: number; readonly filledHeight: number | null } {
   const [width, setWidth] = useState<number>(LAYOUT.width);
   const [filledHeight, setFilledHeight] = useState<number | null>(null);
@@ -32,7 +58,9 @@ export function useChartSize(
     const contentWidth = contentWidthOf();
     let measuredWidth: number = contentWidth > 0 ? Math.max(minWidth, Math.round(contentWidth)) : LAYOUT.width;
     let fillFrame: number | null = null;
-    /** Spare height the stretched card has beyond the other content, which the plot may take. */
+    const row = fillHeight ? rowOf(node) : null;
+    /** Spare height the stretched card has beyond the other content, which the plot may take. A plot that already holds
+     * its row open past every neighbour gives that height back, so the row ends with them, not with the plot. */
     const spare = (): number | null => {
       const svg = plot.current;
       const last = node.lastElementChild;
@@ -46,8 +74,12 @@ export function useChartSize(
         parseFloat(style.paddingTop) -
         svg.getBoundingClientRect().height;
       return Math.max(
-        LAYOUT.height,
-        Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(inner - other)),
+        floor,
+        Math.min(
+          FILL_MAX_HEIGHT,
+          Math.round(measuredWidth * FILL_MAX_RATIO),
+          Math.floor(inner - other - overhang(row)),
+        ),
       );
     };
     const fill = (): void => {
@@ -55,7 +87,7 @@ export function useChartSize(
       const target = spare();
       if (target === null) return;
       setFilledHeight((current) =>
-        (current !== null && Math.abs(current - target) <= 2) || (current === null && target === LAYOUT.height)
+        (current !== null && Math.abs(current - target) <= 2) || (current === null && target === floor)
           ? current
           : target,
       );
@@ -97,7 +129,16 @@ export function useChartSize(
       else release();
     });
     if (isLayoutHeld()) hold();
-    const observer = new ResizeObserver(([entry]) => {
+    const observer = new ResizeObserver((entries) => {
+      // A neighbour settling, such as a chart beside this one finishing its first layout, changes the row's height.
+      if (!held && fillHeight && entries.some((other) => other.target !== node)) {
+        if (fillFrame !== null) cancelAnimationFrame(fillFrame);
+        fillFrame = requestAnimationFrame(() => {
+          fillFrame = null;
+          fill();
+        });
+      }
+      const entry = entries.find((candidate) => candidate.target === node);
       if (held || entry === undefined || entry.contentRect.width <= 0) return;
       const nextWidth = Math.max(minWidth, Math.round(entry.contentRect.width));
       if (nextWidth === measuredWidth) {
@@ -130,6 +171,7 @@ export function useChartSize(
       });
     });
     observer.observe(node);
+    for (const other of row?.neighbours ?? []) observer.observe(other);
     // Resolve the chart's initial width and fill together before the browser paints.
     setWidth(measuredWidth);
     fill();
@@ -140,6 +182,6 @@ export function useChartSize(
       if (frame !== null) cancelAnimationFrame(frame);
       if (fillFrame !== null) cancelAnimationFrame(fillFrame);
     };
-  }, [fillHeight, minWidth]);
+  }, [fillHeight, minWidth, floor]);
   return { width, filledHeight };
 }

@@ -103,23 +103,6 @@
     border-radius: var(--shape-md);
   }
 
-  .perf-row {
-    min-height: var(--touch-target);
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .perf-name {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .perf-track {
-    grid-row: 2;
-    grid-column: 1 / -1;
-  }
-  .perf-value {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
   .import > *,
   .connection > *,
   .review > *,
@@ -199,24 +182,5 @@
   .review button,
   .account button {
     max-width: 100%;
-  }
-}
-
-/* A narrow ranking card needs the same composition at desktop zoom as on a phone. */
-@container (max-width: 20rem) {
-  .perf-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .perf-name {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .perf-track {
-    grid-row: 2;
-    grid-column: 1 / -1;
-  }
-  .perf-value {
-    grid-column: 2;
-    grid-row: 1;
   }
 }

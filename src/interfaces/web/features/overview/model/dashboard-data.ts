@@ -54,25 +54,6 @@ export function allocation(model: OverviewModel): AllocationSlice[] {
   return held.map((fund) => ({ ...fund, share: fund.value / total })).sort((left, right) => right.value - left.value);
 }
 
-export interface RankedFund {
-  readonly isin: string;
-  readonly name: string;
-  /** Gain as a share of net invested, for example 0.135 for +13,5 %. */
-  readonly percent: number;
-  readonly closed: boolean;
-}
-
-/** Funds by gain percentage, best first. A fund whose percentage cannot be calculated is left out, never shown as zero. */
-export function fundRanking(model: OverviewModel): RankedFund[] {
-  return model.funds
-    .flatMap((fund) =>
-      fund.latest === null || fund.latest.gainPercent === null
-        ? []
-        : [{ isin: fund.isin, name: fund.name, percent: fund.latest.gainPercent, closed: fund.status === "closed" }],
-    )
-    .sort((left, right) => right.percent - left.percent);
-}
-
 export type MonthMetric = "gain" | "monthlyGain" | "yearToDateGain" | "yearOverYearGain";
 
 /** One metric of the selected monthly rows in euros. A missing figure stays a gap. */
@@ -99,7 +80,6 @@ export interface Dashboard {
   readonly estimateObservations: readonly ChartSeries[];
   readonly fundSeries: readonly ChartSeries[];
   readonly slices: readonly AllocationSlice[];
-  readonly ranking: readonly RankedFund[];
   readonly bars: readonly Bar[];
   readonly heroTrend: readonly (number | null)[];
   /** What each weekly or monthly point stands for, by its time. Empty when every statement is a point. */
@@ -204,7 +184,6 @@ export function computeDashboard(
       })),
     ],
     slices: allocation(model),
-    ranking: fundRanking(model),
     bars: metricSeries(reportingMonths, "monthlyGain").map((entry) => {
       const name = labels.get(entry.date);
       return {

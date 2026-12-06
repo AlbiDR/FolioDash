@@ -25,7 +25,7 @@ import { portfolioAttention } from "./model/attention";
 import { returnsGrid } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
-import { Glossary, MoversCard, StatCard, AllocationCard } from "./overview-cards";
+import { AboutDataCard, AllocationCard, Glossary, MoversCard, StatCard } from "./overview-cards";
 import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
 import "./styles/portfolio-polish.css";
@@ -65,7 +65,7 @@ function shortDay(date: IsoDate): string {
 /**
  * The dashboard: every widget reads from one model and one time range, and
  * nothing here calculates a financial result. The grid shows value, trend,
- * period results, allocation, monthly pattern, fund ranking and holdings at once.
+ * period results, allocation, monthly pattern and holdings at once.
  */
 const POINT_CHOICES: readonly (Granularity | "auto")[] = ["auto", ...GRANULARITIES.map((option) => option.id)];
 
@@ -121,7 +121,7 @@ export function OverviewView(props: {
   const severalPerMonth = hasSeveralPerMonth(dates);
   const points = severalPerMonth ? (pointsChoice === "auto" ? autoGranularity(props.range) : pointsChoice) : undefined;
   const d = dashboardFor(props.model, props.range, markers, points);
-  const { held, slices, ranking, bars } = d;
+  const { held, slices, bars } = d;
   const query = fundQuery.trim().toLocaleLowerCase("en");
   const listedFunds = sortHoldings(
     [...d.held, ...d.closed].filter((fund) => `${fund.name} ${fund.isin}`.toLocaleLowerCase("en").includes(query)),
@@ -359,16 +359,10 @@ export function OverviewView(props: {
       <div class="cell-4 portfolio-rail">
         <AllocationCard slices={slices} />
         <MoversCard funds={held} />
+        <AboutDataCard dates={props.model.dates} fundCount={props.model.funds.length} />
       </div>
 
-      <AnalysisSection
-        model={props.model}
-        range={props.range}
-        bars={bars}
-        fundSeries={d.fundSeries}
-        ranking={ranking}
-        grid={grid}
-      />
+      <AnalysisSection model={props.model} range={props.range} bars={bars} fundSeries={d.fundSeries} grid={grid} />
 
       <Glossary kpis={kpis} />
     </section>

@@ -116,6 +116,16 @@
 .analysis-grid {
   align-items: start;
 }
+/* The two trend charts end together: the monthly card takes its row's height and gives the spare to its bars' plot
+ * (MonthlyBars fillHeight), the way the Performance plot fills its card. Nothing is left empty. */
+.analysis-grid > .monthly-card {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.analysis-grid > .monthly-card > .bars {
+  flex: 1 1 auto;
+}
 /* The analysis charts use the dashboard's one-third and two-thirds tracks.
  * A wider multi-fund chart gives its legend room without inflating its neighbor. */
 @media (min-width: 73.751rem) {

@@ -11,7 +11,7 @@ The portfolio answers four questions, in this order:
 1. **Where am I?** The statement date, fund value, total gain and net invested establish the latest position. A single prominent link starts a statement import.
 2. **What changed?** Three period cards show month on month, year to date and year on year. Current gain is already in the summary, so it is not repeated as a fourth card. Existing baseline definitions and unavailable-value explanations remain intact.
 3. **What makes up the portfolio?** Holdings and allocation sit together on wide screens and follow one another on phones. Fund links lead to the existing detailed history.
-4. **What deserves a closer look?** Monthly movement, fund rankings, multi-fund charts and provenance live in an expandable analysis section. Definitions remain available in their own disclosure.
+4. **What deserves a closer look?** Monthly movement, multi-fund charts and monthly returns live in an expandable analysis section. Definitions remain available in their own disclosure.
 
 Demo data is labelled in the status and statement context. Setup guidance follows the sample dashboard, allowing the dashboard itself to demonstrate the product first. An empty connected account has an import-led empty state; it must never silently fall back to demo balances.
 
