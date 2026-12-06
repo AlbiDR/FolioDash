@@ -6,11 +6,11 @@ Development tooling is excluded since 2026-11-17 on the owner's decision: GHSA-f
 
 ## Current security override
 
-`package.json` overrides requests for `minimatch@^10.0.0` to the exact patched release `11.0.1`. The locked package is used by ESLint 10.14.0, `@eslint/config-array` 0.23.5 and TypeScript-ESLint 8.72.1. At the time of the fix, their latest published versions still requested vulnerable version 10.
+`package.json` overrides minimatch to the exact patched release `11.0.10`. The locked package is used by ESLint 10.14.0, `@eslint/config-array` 0.23.5 and TypeScript-ESLint 8.72.1. At the time of the fix, their latest published versions still requested vulnerable version 10.
 
 The override addresses [GHSA-g3hv-75wg-m249 / CVE-2026-118764](https://github.com/advisories/GHSA-g3hv-75wg-m249), tracked by [Dependabot alert 1](https://github.com/AlbiDR/FolioDash/security/dependabot/1). Crafted glob patterns can amplify preprocessing work and consume excessive CPU/memory. This dependency is development tooling, not part of the browser's bank statement reader.
 
-The advisory identifies 11.0.1 as the first patched release. It supports the project's Node 22 CI version. The override is scoped to version 10 requests so unrelated future major versions are not silently replaced. Remove it when the parent packages naturally resolve to patched versions, after a clean install, audit and project checks pass.
+The original advisory identifies 11.0.1 as the first patched release. The override applies to all minimatch requests; review its scope when dependencies change. Version 11.0.10 supports the project's Node 22 CI version. Remove it when the parent packages naturally resolve to patched versions, after a clean install, audit and project checks pass.
 
 Verification after this major-version override:
 
@@ -20,6 +20,10 @@ Verification after this major-version override:
 - `npm ls minimatch` shows only 11.0.1 across the affected dependency chains.
 
 The lockfile also synchronises its root Node requirement with the existing `package.json` requirement of `>=22.18.0`; the declared supported version was not changed by this fix.
+
+## Alert updates, 2026-12-06
+
+Dependabot alerts 8 and 10 identified later vulnerabilities in minimatch; the override is now 11.0.10, which also fixes the subsequent low-severity GHSA-3924-r96c-gp9w advisory. Alerts 9, 11 and 12 identified Windows command or argument injection in cross-spawn; the lockfile resolves 7.1.2, newer than the listed fixes. Both packages are development-only transitive dependencies. Reconsider the minimatch override when parent packages resolve to a patched release without it.
 
 ## Formatter: Prettier
 

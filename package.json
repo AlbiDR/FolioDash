@@ -94,7 +94,7 @@
   },
   "overrides": {
     "qs": "6.16.1",
-    "minimatch": "11.0.1"
+    "minimatch": "11.0.10"
   },
   "dependencies": {
     "d3-array": "^3.2.4",
