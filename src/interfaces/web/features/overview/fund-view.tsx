@@ -18,7 +18,7 @@ import {
 import type { OverviewModel } from "./model/overview-model";
 import { Percent, Pill, Signed } from "./parts";
 import { Icon } from "../../shared/ui/icons";
-import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
+import { formatDateLong, formatMonthShort, type IsoDate } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
 
 /** Statements shown before the rest go behind a disclosure, so a long history does not push the page's end away. */
@@ -102,11 +102,20 @@ export function FundView(props: {
   const { dates } = props.model;
   const start = rangeStart(dates, props.range);
   const shown = dates.slice(start);
+  const closes = new Map(props.model.months.map((month) => [month.date, month.period]));
   const series: ChartSeries[] = [
     {
       id: "value",
       label: "Value",
-      points: shown.map((date, index) => ({ time: utcTime(date), value: euros(fund.values[start + index] ?? null) })),
+      points: shown.map((date, index) => {
+        const period = closes.get(date);
+        return {
+          time: utcTime(date),
+          value: euros(fund.values[start + index] ?? null),
+          role: period === undefined ? "statement" : "close",
+          detail: period === undefined ? "Statement" : `Month close: ${formatMonthShort(period)}`,
+        };
+      }),
     },
     {
       id: "invested",

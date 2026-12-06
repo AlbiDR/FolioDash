@@ -135,6 +135,7 @@ export function computeDashboard(
   const from = rangeFromDate(dates, range);
   const reportingMonths = from === null ? months : months.filter((month) => month.date >= from);
   const labels = statementLabelsByDate(model);
+  const closes = new Map(months.map((month) => [month.date, month.period]));
   const metricTrend = (metric: MonthMetric): (number | null)[] =>
     metricSeries(reportingMonths, metric).map((point) => point.value);
   return {
@@ -145,7 +146,16 @@ export function computeDashboard(
       {
         id: "value",
         label: "Portfolio value",
-        points: indexes.map((index) => ({ time: timeAt(index), value: euros(totals[index]?.value ?? null) })),
+        points: indexes.map((index) => {
+          const date = dates[index];
+          const period = date === undefined ? undefined : closes.get(date);
+          return {
+            time: timeAt(index),
+            value: euros(totals[index]?.value ?? null),
+            role: period === undefined ? ("statement" as const) : ("close" as const),
+            detail: period === undefined ? "Statement" : `Month close: ${formatMonthShort(period)}`,
+          };
+        }),
       },
       {
         id: "invested",

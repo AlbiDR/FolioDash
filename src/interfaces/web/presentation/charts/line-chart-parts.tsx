@@ -22,9 +22,19 @@ export function ChartReadout(props: {
   readonly formatValue: (value: number) => string;
 }): JSX.Element {
   const { activeTime, highlight, observation, show } = props;
+  const roles = props.series.some((entry) => entry.points.some((point) => point.role !== null));
+  const role = props.series
+    .map((entry) => entry.points.find((point) => point.time === activeTime && point.role !== null))
+    .find((point) => point !== undefined);
+  const checkpoint = props.series.some(
+    (entry) => entry.markers && entry.points.some((point) => point.time === activeTime),
+  );
   return (
     <div class="chart-readout" aria-hidden="true">
       <span class="chart-readout-date">{activeTime === undefined ? "" : observation(activeTime)}</span>
+      {roles && (
+        <span class="chart-readout-date">{role?.detail ?? (checkpoint ? "Value check" : "No recorded value")}</span>
+      )}
       {props.series.map((entry, index) => {
         if (entry.muted) return null;
         const point = entry.points.find((candidate) => candidate.time === activeTime);
@@ -52,7 +62,7 @@ export function ChartReadout(props: {
                 text={point === undefined ? "-" : show(point.value)}
                 format={props.formatValue}
               />
-              {point?.detail == null ? "" : ` (${point.detail})`}
+              {point?.detail == null || point.role !== null ? "" : ` (${point.detail})`}
             </span>
           </span>
         );
@@ -124,10 +134,10 @@ export function ChartSeriesLayer(props: {
               return (
                 <circle
                   key={point.time}
-                  class={active ? "is-active" : last ? "is-last" : ""}
+                  class={`${active ? "is-active" : last ? "is-last" : ""}${point.role === "close" ? " is-close" : ""}`}
                   cx={point.x}
                   cy={point.y}
-                  r={ringed && !active && !last ? RING_RADIUS : 4.5}
+                  r={ringed && !active && !last ? (point.role === "close" ? 4 : RING_RADIUS) : 4.5}
                   data-time={point.time}
                   {...(props.hidden ? {} : { "data-value": point.value })}
                 />
@@ -205,11 +215,15 @@ function ChartValuesRow(props: {
 }): JSX.Element {
   const detail = props.observationDetail?.(props.time) ?? "";
   const checkpoint = props.checkpointSeries?.points.find((point) => point.time === props.time);
+  const role = props.series
+    .map((entry) => entry.points.find((point) => point.time === props.time && point.role !== undefined))
+    .find((point) => point !== undefined);
   return (
     <tr>
       <th scope="row">
         <ChartDate label={props.primaryDate(props.time)} />
         {detail !== "" && <span class="chart-date-detail">{detail}</span>}
+        {role?.detail !== undefined && <span class="chart-date-detail">{role.detail}</span>}
       </th>
       {props.series.map((entry) => {
         const point =

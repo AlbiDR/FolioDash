@@ -10,6 +10,8 @@ FolioDash's [UI system](ui-system.md), [interaction coverage](interaction-covera
 
 ## Pattern register
 
+2026-12-06: The previously reviewed Portfolio Dashboard revision `dc58f19` informs the recorded-point hierarchy in [Chart history journey](chart-history-journey.md). The existing prominent chart and compact inspection are retained, and FolioDash reporting dates and exact geometry determine the markers. Bklit and Transitions were considered as recorded in that plan. No upstream code or dependencies were copied; rendered and device evidence remains open.
+
 2026-12-03: Revisited the Astryx component catalogue and the previously recorded settings and form templates for Import and Your data. The settings actions share a responsive grid, while the existing FolioDash controls, status feedback and motion remain authoritative. Bklit’s component and recipe catalogues concern charts, which these workflows do not need; Transition’s library was considered for state changes, using the existing shared motion system instead. No external code or dependency was copied. The Astryx templates site was unavailable during this review; the recorded revision `dc58f19` was used. Synthetic rendered evidence and open states are recorded in the interaction audit.
 
 

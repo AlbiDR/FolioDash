@@ -1,8 +1,9 @@
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
-import { ChartSeriesLayer, ChartValuesTable } from "../charts/line-chart-parts";
+import { ChartReadout, ChartSeriesLayer, ChartValuesTable } from "../charts/line-chart-parts";
 import { computeLineChart, type ChartSeries } from "../charts/line-chart-geometry";
 import { visibleFormatter } from "../privacy/privacy-choice";
+import "../../shared/tokens.css";
 
 const host = document.createElement("div");
 document.body.append(host);
@@ -66,4 +67,48 @@ it("does not rebuild a stable values table on re-render, but updates immediately
   expect(host.textContent).toContain("•••• EUR");
   render(table(show, [{ id: "value", label: "Value", points: [{ time: 0, value: 250 }] }]), host);
   expect(host.textContent).toContain("250 EUR");
+});
+
+it("names a missing statement separately from a value check and exposes recorded roles in the table", () => {
+  const history: ChartSeries[] = [
+    {
+      id: "value",
+      label: "Value",
+      points: [
+        { time: 0, value: 100, role: "close", detail: "Month close: Jan 26" },
+        { time: 1, value: null },
+      ],
+    },
+    { id: "check", label: "Check", markers: true, points: [{ time: 2, value: 120 }] },
+  ];
+  const plotted = computeLineChart(history, {
+    width: 400,
+    height: 200,
+    margin: { top: 10, right: 10, bottom: 10, left: 10 },
+    includeZero: false,
+  });
+  const show = (value: number) => String(value);
+  const readout = (activeTime: number) => (
+    <ChartReadout
+      series={plotted.series}
+      activeTime={activeTime}
+      highlight={null}
+      observation={String}
+      show={show}
+      hidden={false}
+      immediate={true}
+      formatValue={show}
+    />
+  );
+  render(readout(0), host);
+  expect(host.textContent).toContain("Month close: Jan 26");
+  render(readout(1), host);
+  expect(host.textContent).toContain("No recorded value");
+  render(readout(2), host);
+  expect(host.textContent).toContain("Value check");
+  render(
+    <ChartValuesTable id="t" title="Values" series={history} times={[0, 1, 2]} primaryDate={String} show={show} />,
+    host,
+  );
+  expect(host.querySelector("tbody tr")?.textContent).toContain("Month close: Jan 26");
 });

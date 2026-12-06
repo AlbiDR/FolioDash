@@ -8,6 +8,8 @@ export interface ChartPoint {
   readonly value: number | null;
   /** A short note shown beside the value, for example how many observations share this time. */
   readonly detail?: string;
+  /** Reporting role of a recorded statement, separate from value and provenance. */
+  readonly role?: "close" | "statement";
 }
 
 export interface ChartSeries {
@@ -37,6 +39,7 @@ export interface PlottedPoint {
   readonly time: number;
   readonly value: number;
   readonly detail: string | null;
+  readonly role: "close" | "statement" | null;
   readonly x: number;
   readonly y: number;
 }
@@ -181,6 +184,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
         time: point.time,
         value: point.value,
         detail: point.detail ?? null,
+        role: point.role ?? null,
         x: round(xScale(new Date(point.time))),
         y: round(yScale(point.value)),
       };

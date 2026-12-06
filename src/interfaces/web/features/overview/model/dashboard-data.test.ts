@@ -40,11 +40,16 @@ describe("metricSeries", () => {
     const model = demoPortfolio("typical");
     const full = computeDashboard(model, "3M");
     const omitted = full.bars[1]?.key;
-    expect(omitted).toBeDefined();
+    if (omitted === undefined) throw new Error("Expected a reporting row");
     const reports = model.months.filter((month) => month.date !== omitted && month !== model.months[0]);
     const actual = computeDashboard({ ...model, months: reports }, "3M");
     expect(actual.bars).toEqual(full.bars.filter((bar) => bar.key !== omitted));
-    expect(actual.totalSeries).toEqual(full.totalSeries);
+    const values = (series: typeof full.totalSeries) =>
+      series.map((entry) => entry.points.map(({ time, value }) => ({ time, value })));
+    expect(values(actual.totalSeries)).toEqual(values(full.totalSeries));
+    const omittedTime = Date.parse(`${omitted}T00:00:00Z`);
+    expect(full.totalSeries[0]?.points.find((point) => point.time === omittedTime)?.role).toBe("close");
+    expect(actual.totalSeries[0]?.points.find((point) => point.time === omittedTime)?.role).toBe("statement");
   });
 });
 

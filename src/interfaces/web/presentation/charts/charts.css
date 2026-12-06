@@ -177,6 +177,11 @@
   stroke-width: 1.5;
 }
 
+.chart-series.ringed circle.is-close:not(.is-last, .is-active) {
+  fill: var(--series-color);
+  stroke: var(--color-surface);
+}
+
 /* A checkpoint is one observation, not part of a line: a diamond that is always visible, never joined to its neighbours. */
 .chart-series .checkpoint-marker {
   fill: var(--series-color);
