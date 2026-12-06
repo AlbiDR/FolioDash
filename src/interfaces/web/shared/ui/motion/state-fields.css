@@ -144,8 +144,11 @@
   position: absolute;
   z-index: -1;
   top: 0;
-  left: 0;
-  width: var(--indicator-width);
+  /* The surface never reaches past its group, even with a measurement from a wider layout that the next resize callback
+   * has not replaced yet (WebKit at 320px on CI kept the 1440px one and widened the page). Left stays 0 whenever the
+   * measurement fits, so only the translate moves. */
+  left: min(0px, 100% - var(--indicator-left) - min(var(--indicator-width), 100%));
+  width: min(var(--indicator-width), 100%);
   height: var(--indicator-height);
   border-radius: calc(var(--shape-xs) - var(--segment-pad, 3px));
   background: var(--color-surface);
