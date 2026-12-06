@@ -1,11 +1,15 @@
-/* State, icon family: the small parts of the brand mark, the navigation icons, the sidebar toggle and the privacy eye that
- * move on their own. Role owner under docs/design/polished-by-default.md; loads after state-navigation.css, whose icon rules it extends. */
-/* Brand mark and navigation icons: small parts that move on their own. Each icon plays its motion once when a pointer or
- * keyboard focus arrives, and once when its page becomes current. A page arriving may not add motion (its ceilings in
- * config/motion-baseline.json may only fall), so the arrival is one keyframe on the icon itself, in place of the
- * whole-icon settle it replaced: the same count of kinds and elements. It animates registered properties that the one
- * moving part reads, so the part moves while only the icon carries the animation. Nothing here runs under reduced motion; the colour and
- * outline feedback stays. Every path has pathLength 1, so a draw is the same dash numbers for every icon. */
+/* State, icon family: the small parts of the brand mark, the navigation icons, the sidebar toggle and the privacy eye
+ * that move on their own. Role owner under docs/design/polished-by-default.md; loads after state-navigation.css, whose
+ * icon rules it extends. */
+/* Brand mark and navigation icons: small parts that move on their own. Each icon plays its motion once when a pointer
+ * or keyboard focus arrives, and once when its page becomes current. A page arriving may not add motion (its ceilings
+ * in config/motion-baseline.json may only fall, including when the arrival settles), so the arrival is one keyframe on
+ * the icon itself, in place of the whole-icon settle it replaced, and ends within the page-change length. It animates
+ * registered properties that the one moving part reads, so the part moves while only the icon carries the animation.
+ * The motions are small and unhurried: the page-change length, an in-and-out curve for a part that leaves rest and
+ * returns, and the arrival curve for a part that draws or turns into place. The icon itself holds still while its
+ * parts move. Nothing here runs under reduced motion; the colour and outline feedback stays. Every path has
+ * pathLength 1, so a draw is the same dash numbers for every icon. */
 /* The values the navigation icons' arrival animates on the icon and its moving part reads. Registered so they
  * interpolate; zero is rest. */
 @property --icon-draw {
@@ -53,17 +57,24 @@
   .nav-link .icon-part {
     transform-box: fill-box;
     transform-origin: center;
-    animation-duration: var(--time-layer);
-    animation-timing-function: var(--ease-settle);
+    animation-duration: var(--time-page);
+    animation-timing-function: var(--icon-ease, var(--ease-glide));
     animation-delay: calc(var(--part) * var(--time-stagger));
   }
   .nav-link[aria-current="page"] > svg[data-icon] {
-    animation: var(--icon-arrive, none) var(--time-layer) var(--ease-settle);
+    animation: var(--icon-arrive, none) var(--time-page) var(--icon-arrive-ease, var(--ease-glide));
   }
   svg[data-icon="overview"],
   svg[data-icon="expenses"],
   svg[data-icon="activity"] {
     --icon-arrive: icon-arrive-draw;
+  }
+  /* A part that draws or turns into place arrives on the arrival curve; one that leaves rest and returns glides. */
+  svg[data-icon="overview"],
+  svg[data-icon="expenses"],
+  svg[data-icon="activity"],
+  svg[data-icon="history"] {
+    --icon-arrive-ease: var(--ease-arrive);
   }
   svg[data-icon="import"] {
     --icon-arrive: icon-arrive-drop;
@@ -96,21 +107,18 @@
     }
   }
   @keyframes icon-arrive-drop {
-    35% {
-      --icon-drop: 3px;
-    }
-    60% {
-      --icon-drop: -1px;
+    50% {
+      --icon-drop: 2px;
     }
   }
   @keyframes icon-arrive-sweep {
     from {
-      --icon-turn: -300deg;
+      --icon-turn: -90deg;
     }
   }
   @keyframes icon-arrive-reach {
-    35% {
-      --icon-reach: -1.4px;
+    50% {
+      --icon-reach: -1px;
     }
   }
   .nav-link:focus-visible svg[data-icon] .icon-part {
@@ -124,14 +132,17 @@
   /* Overview: the line draws itself, the axes hold still. */
   svg[data-icon="overview"] .icon-part:nth-child(2) {
     --icon-move: icon-draw;
+    --icon-ease: var(--ease-arrive);
   }
   /* Expenses: the receipt's lines are written in, one after the other. */
   svg[data-icon="expenses"] .icon-part:nth-child(2) {
     --icon-move: icon-draw;
+    --icon-ease: var(--ease-arrive);
   }
   /* Activity: the rows are written in, and under a pointer their bullets pop. */
   svg[data-icon="activity"] .icon-part:nth-child(1) {
     --icon-move: icon-draw;
+    --icon-ease: var(--ease-arrive);
   }
   svg[data-icon="activity"] .icon-part:nth-child(n + 2) {
     --icon-move: icon-pop;
@@ -146,6 +157,7 @@
   /* History: the hands sweep once round the face. */
   svg[data-icon="history"] .icon-part:nth-child(2) {
     --icon-move: icon-sweep;
+    --icon-ease: var(--ease-arrive);
     transform-origin: 12px 12px;
     transform-box: view-box;
   }
@@ -167,39 +179,36 @@
     }
   }
   @keyframes icon-pop {
-    40% {
-      transform: scale(1.9);
+    50% {
+      transform: scale(1.35);
     }
   }
   @keyframes icon-drop {
-    35% {
-      transform: translateY(3px);
-    }
-    60% {
-      transform: translateY(-1px);
+    50% {
+      transform: translateY(2px);
     }
   }
   @keyframes icon-tray {
-    35% {
-      transform: scaleX(1.12) translateY(0.6px);
+    50% {
+      transform: scaleX(1.06) translateY(0.4px);
     }
   }
   @keyframes icon-sweep {
     from {
-      transform: rotate(-300deg);
+      transform: rotate(-90deg);
     }
     to {
       transform: none;
     }
   }
   @keyframes icon-link-a {
-    35% {
-      transform: translate(-1.4px, 1.4px);
+    50% {
+      transform: translate(-1px, 1px);
     }
   }
   @keyframes icon-link-b {
-    35% {
-      transform: translate(1.4px, -1.4px);
+    50% {
+      transform: translate(1px, -1px);
     }
   }
 }
@@ -208,17 +217,17 @@
  * left when the sidebar is hidden, back to its place when shown. A pointer or focus leans it towards the action. */
 @media (prefers-reduced-motion: no-preference) {
   .sidebar-toggle svg[data-icon="sidebar"] .icon-part:nth-child(2) {
-    transition: translate var(--time-layer) var(--ease-settle);
+    transition: translate var(--time-page) var(--ease-arrive);
   }
   .sidebar-toggle[aria-expanded="false"] svg[data-icon="sidebar"] .icon-part:nth-child(2) {
     translate: -3px 0;
   }
   .sidebar-toggle:focus-visible svg[data-icon="sidebar"] .icon-part:nth-child(2) {
-    translate: -1.5px 0;
+    translate: -1px 0;
   }
   @media (hover: hover) and (pointer: fine) {
     .sidebar-toggle:hover svg[data-icon="sidebar"] .icon-part:nth-child(2) {
-      translate: -1.5px 0;
+      translate: -1px 0;
     }
   }
 }
@@ -255,10 +264,10 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .privacy-toggle:not([data-settling]):hover svg[data-icon="eye"] .icon-part {
-      animation: privacy-eye-blink var(--time-layer) var(--ease-settle);
+      animation: privacy-eye-blink var(--time-layer) var(--ease-glide);
     }
     .privacy-toggle:not([data-settling]):hover svg[data-icon="eye-off"] .icon-part:nth-child(2) {
-      animation: privacy-eye-peek var(--time-layer) var(--ease-settle);
+      animation: privacy-eye-peek var(--time-layer) var(--ease-glide);
     }
   }
   @keyframes privacy-eye-open {
