@@ -109,7 +109,7 @@ export async function portfolioJourney({
     "wide Performance plot filling its card",
   );
   await check(
-    "(()=>{const svg=document.querySelector('.portfolio-trend .chart-svg');const box=svg.getBoundingClientRect();return box.height<=box.width*0.95+1&&box.height<=601})()",
+    "(()=>{const svg=document.querySelector('.portfolio-trend .chart-svg');const box=svg.getBoundingClientRect();return box.height<=box.width*0.75+1&&box.height<=601})()",
     "filled Performance plot stays a wide, bounded shape",
   );
   // Inspect both ends of the plot and then move the same selection with the keyboard.

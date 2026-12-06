@@ -144,6 +144,7 @@ export function computeDashboard(
         time: utcTime(date),
         valueCents: totals[start + offset]?.value ?? null,
         netInvestedCents: totals[start + offset]?.invested ?? null,
+        cashUnmoved: totals[start + offset]?.cashUnmoved === true,
       })),
     ),
     estimateObservations: [

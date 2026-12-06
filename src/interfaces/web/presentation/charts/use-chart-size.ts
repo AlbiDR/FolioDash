@@ -20,11 +20,15 @@ function rowOf(node: HTMLElement): { readonly cell: Element; readonly neighbours
   return { cell, neighbours };
 }
 
-/** How far the chart's cell reaches below every neighbour in its rows: height the plot is holding the row open with. */
-function overhang(row: ReturnType<typeof rowOf>): number {
+/**
+ * How far the lowest neighbour in the chart's rows reaches below the chart's cell. Negative when the plot holds the row
+ * open past every neighbour, which is height to give back; positive when the cell is not stretched and ends above them,
+ * which is height the plot may take, up to its cap. Then a card the plot cannot fill ends at its content.
+ */
+function slack(row: ReturnType<typeof rowOf>): number {
   if (row === null || row.neighbours.length === 0) return 0;
   const bottom = Math.max(...row.neighbours.map((other) => other.getBoundingClientRect().bottom));
-  return Math.max(0, row.cell.getBoundingClientRect().bottom - bottom);
+  return bottom - row.cell.getBoundingClientRect().bottom;
 }
 
 /**
@@ -59,8 +63,9 @@ export function useChartSize(
     let measuredWidth: number = contentWidth > 0 ? Math.max(minWidth, Math.round(contentWidth)) : LAYOUT.width;
     let fillFrame: number | null = null;
     const row = fillHeight ? rowOf(node) : null;
-    /** Spare height the stretched card has beyond the other content, which the plot may take. A plot that already holds
-     * its row open past every neighbour gives that height back, so the row ends with them, not with the plot. */
+    /** Spare height the card has beyond the other content, which the plot may take. A plot that already holds its row
+     * open past every neighbour gives that height back, and a card that ends above its neighbours may grow to them, so
+     * the row ends with its neighbours, not with the plot, unless the plot's cap stops it first. */
     const spare = (): number | null => {
       const svg = plot.current;
       const last = node.lastElementChild;
@@ -75,11 +80,7 @@ export function useChartSize(
         svg.getBoundingClientRect().height;
       return Math.max(
         floor,
-        Math.min(
-          FILL_MAX_HEIGHT,
-          Math.round(measuredWidth * FILL_MAX_RATIO),
-          Math.floor(inner - other - overhang(row)),
-        ),
+        Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(inner - other + slack(row))),
       );
     };
     const fill = (): void => {

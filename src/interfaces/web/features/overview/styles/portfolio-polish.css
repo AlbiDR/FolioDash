@@ -145,6 +145,13 @@
     border-bottom-color: transparent;
   }
 }
+/* The narrower card's header grid (charts.css) treats the readout the same way, for the same edge. */
+@container chart-header (30rem <= width < 51.25rem) {
+  .portfolio-trend .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-readout {
+    margin: calc(-1 * var(--space-2)) 0 var(--space-3) calc(-1 * var(--space-3));
+    border-bottom-color: transparent;
+  }
+}
 .points-control {
   display: flex;
   align-items: center;

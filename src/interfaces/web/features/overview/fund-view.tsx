@@ -104,6 +104,7 @@ export function FundView(props: {
       time: utcTime(date),
       valueCents: fund.values[index] ?? null,
       netInvestedCents: fund.netInvested[index] ?? null,
+      cashUnmoved: fund.cashUnmoved?.[index] === true,
       breakBefore:
         action === undefined || action === null || action === "Start" || action === "Reopen" || previous === "Close",
     };

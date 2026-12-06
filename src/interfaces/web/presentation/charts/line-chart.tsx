@@ -209,6 +209,13 @@ export function LineChart(props: LineChartProps): JSX.Element {
   // Where observations have kinds, every popup keeps the kind's line, so moving between kinds never resizes them.
   const reserveKind = props.nameObservation !== undefined || line.offered;
   const date = { text: name?.date ?? "", detail: name?.kind ?? null };
+  const details = reserveKind
+    ? [
+        ...new Set(
+          [...times, ...seriesTimes].map((time) => nameOf(time).kind ?? "").concat(estimateMode ? ["Estimated"] : []),
+        ),
+      ]
+    : undefined;
   const bucket = activeTime === undefined ? null : (props.bucketNote?.(activeTime, show) ?? null);
   const valueSummary = inspectionSeries
     .filter((entry) => !entry.muted)
@@ -307,6 +314,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           <DatePill
             {...date}
             reserveDetail={reserveKind}
+            details={details}
             anchor={pill.x / layout.width}
             row={(baseline + 20) / layout.height}
             order={activeTime ?? 0}

@@ -170,44 +170,23 @@ it("lays out 150,000 observations across many series without dropping points or 
   expect(geometry.series[99]?.points[1499]?.value).toBe(149_999);
 });
 
-describe("curve of a value line", () => {
-  // A sudden drop is where an unrestrained spline overshoots the neighbouring values.
+describe("recorded lines", () => {
   const spiky = [10, 12, 30, 5, 6, 40, 38, 8];
   const days = [0, 30, 61, 91, 122, 152, 183, 213];
 
-  /** Every vertical coordinate a path mentions, control points included. */
-  function heights(path: string): number[] {
-    const numbers = (path.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
-    return numbers.filter((_, index) => index % 2 === 1);
-  }
-
-  it("never draws above the highest or below the lowest recorded value", () => {
-    const geometry = computeLineChart([series("value", spiky, days)], layout);
-    const entry = geometry.series[0];
-    const ys = (entry?.points ?? []).map((point) => point.y);
-    const drawn = (entry?.paths ?? []).flatMap(heights);
-    expect(drawn.length).toBeGreaterThan(ys.length);
-    expect(Math.min(...drawn)).toBeGreaterThanOrEqual(Math.min(...ys));
-    expect(Math.max(...drawn)).toBeLessThanOrEqual(Math.max(...ys));
-  });
-
-  it("passes through every recorded point", () => {
-    const geometry = computeLineChart([series("value", spiky, days)], layout);
-    const entry = geometry.series[0];
-    for (const point of entry?.points ?? []) {
-      expect(entry?.paths[0]).toContain(`${String(point.x)},${String(point.y)}`);
-    }
-  });
-
-  it("keeps a series that is a different measure, and a quiet companion, as straight segments", () => {
+  it("join every series with straight segments through each recorded point", () => {
     const geometry = computeLineChart(
       [
+        series("value", spiky, days),
         { ...series("invested", spiky, days), dashed: true },
         { ...series("companion", spiky, days), muted: true },
       ],
       layout,
     );
-    for (const entry of geometry.series) expect(entry.paths[0]).not.toMatch(/C/);
+    for (const entry of geometry.series) {
+      expect(entry.paths[0]).not.toMatch(/C/);
+      for (const point of entry.points) expect(entry.paths[0]).toContain(`${String(point.x)},${String(point.y)}`);
+    }
   });
 
   it("still breaks the line at a missing observation", () => {

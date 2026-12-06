@@ -289,9 +289,9 @@ One row is a source template; a fund-link template can render many controls. All
 | d65f630467b4-1 | [manual-entry.tsx:298](../../src/interfaces/web/features/import/manual-entry.tsx#L298) | button / action | Continue to movements and review | SOURCE CLASSIFIED; STATES OPEN |
 | 1b068865a785-1 | [manual-entry.tsx:311](../../src/interfaces/web/features/import/manual-entry.tsx#L311) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
 | 359e0963cf8b-1 | [fund-view.tsx:29](../../src/interfaces/web/features/overview/fund-view.tsx#L29) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 39403a2e60f3-1 | [fund-view.tsx:150](../../src/interfaces/web/features/overview/fund-view.tsx#L150) | button / action | hero-action | SOURCE CLASSIFIED; STATES OPEN |
-| 162f2f7b39ad-1 | [fund-view.tsx:253](../../src/interfaces/web/features/overview/fund-view.tsx#L253) | summary / action | Earlier statements | SOURCE CLASSIFIED; STATES OPEN |
-| 399094bfaa4d-1 | [fund-view.tsx:265](../../src/interfaces/web/features/overview/fund-view.tsx#L265) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 39403a2e60f3-1 | [fund-view.tsx:151](../../src/interfaces/web/features/overview/fund-view.tsx#L151) | button / action | hero-action | SOURCE CLASSIFIED; STATES OPEN |
+| 162f2f7b39ad-1 | [fund-view.tsx:254](../../src/interfaces/web/features/overview/fund-view.tsx#L254) | summary / action | Earlier statements | SOURCE CLASSIFIED; STATES OPEN |
+| 399094bfaa4d-1 | [fund-view.tsx:266](../../src/interfaces/web/features/overview/fund-view.tsx#L266) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | 8f1341d0a82f-1 | [mobile-holdings.tsx:24](../../src/interfaces/web/features/overview/mobile-holdings.tsx#L24) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
 | 64d4cd976df9-1 | [months-view.tsx:106](../../src/interfaces/web/features/overview/months-view.tsx#L106) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 495bc25f9a96-1 | [months-view.tsx:116](../../src/interfaces/web/features/overview/months-view.tsx#L116) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
@@ -329,7 +329,7 @@ One row is a source template; a fund-link template can render many controls. All
 | cd2679f77e8c-1 | [inspection-details.tsx:37](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L37) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | 42fc6bd44b9a-1 | [inspection-details.tsx:132](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L132) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
 | 238a62a56cff-1 | [inspection-details.tsx:140](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L140) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
-| 67d07b2cf3b1-1 | [line-chart.tsx:355](../../src/interfaces/web/presentation/charts/line-chart.tsx#L355) | summary / action | Highlight a line | SOURCE CLASSIFIED; STATES OPEN |
+| 67d07b2cf3b1-1 | [line-chart.tsx:363](../../src/interfaces/web/presentation/charts/line-chart.tsx#L363) | summary / action | Highlight a line | SOURCE CLASSIFIED; STATES OPEN |
 | bb719fe08649-1 | [privacy.tsx:63](../../src/interfaces/web/presentation/privacy/privacy.tsx#L63) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:76](../../src/interfaces/web/public/privacy/index.html#L76) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
 | 0c4e99920444-1 | [index.html:112](../../src/interfaces/web/public/privacy/index.html#L112) | a / action | Google's privacy policy | SOURCE CLASSIFIED; STATES OPEN |

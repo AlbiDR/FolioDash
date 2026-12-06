@@ -6,8 +6,9 @@ export const LAYOUT = {
 } as const;
 /** The tallest the plot grows to fill a card, so a very tall neighbour cannot stretch it past a readable shape. */
 export const FILL_MAX_HEIGHT = 600;
-/** Nor taller than this share of its width: a time series stays a wide shape even when its neighbour is tall. */
-export const FILL_MAX_RATIO = 0.95;
+/** Nor taller than three quarters of its width: a time series stays a wide shape even when its neighbour is tall. A
+ * card the plot cannot fill ends at its content instead of holding an empty band (use-chart-size.ts). */
+export const FILL_MAX_RATIO = 0.75;
 // Series share one line style and differ only by colour: they are the same measure from different sources.
 // The palette repeats after this many series.
 const STYLE_COUNT = 8;

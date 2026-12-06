@@ -1,4 +1,4 @@
-import type { LedgerState } from "../../../../core/portfolio/ledger";
+import { type LedgerState, cashUnmoved } from "../../../../core/portfolio/ledger";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
 import { computePastMonthComparison, computePeriodCloseMetrics } from "../../../../core/portfolio/period-close";
@@ -51,6 +51,10 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
         return holding === undefined || holding.action === "Closed" ? null : holding.netInvested;
       }),
       actions: state.snapshots.map((snapshot) => snapshot.holdings[fund.isin]?.action ?? null),
+      cashUnmoved: state.snapshots.map((snapshot) => {
+        const holding = snapshot.holdings[fund.isin];
+        return holding !== undefined && cashUnmoved(holding);
+      }),
       latest:
         current === undefined
           ? null
@@ -133,7 +137,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
     // The same rule that names a statement decides the month row it is reported in.
     labels: statementLabels(dates),
     funds,
-    totals: metrics.map((entry) => ({ value: entry.total, invested: entry.invested })),
+    totals: metrics.map((entry) => ({ value: entry.total, invested: entry.invested, cashUnmoved: !entry.estimated })),
     kpis,
     months: months.map((entry) => ({
       date: entry.date,

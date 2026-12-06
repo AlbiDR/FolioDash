@@ -1,6 +1,7 @@
 import { render } from "preact";
 import "../shared/tokens.css";
 import "../presentation/charts/charts.css";
+import "../presentation/charts/chart-header.css";
 import "../presentation/charts/bars.css";
 import "../presentation/charts/chart-arrival.css";
 import "./styles/shell.css";

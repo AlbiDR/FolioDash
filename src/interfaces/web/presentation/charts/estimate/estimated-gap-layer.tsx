@@ -1,5 +1,6 @@
 import type { ChartGeometry, ChartSeries, PlottedPoint, PlottedSeries } from "../line-chart-geometry";
-import { estimatedGapAt, estimatedGapValue, type EstimatedGapPath } from "./estimated-gap";
+import { estimatedGapAt, type EstimatedGapPath } from "./estimated-gap";
+import { type CurvePoint, monotoneSegments, monotoneValue } from "./monotone";
 
 const DAY = 86_400_000;
 
@@ -49,8 +50,15 @@ export function estimatedInspection(
     const recorded = observations
       .find((candidate) => candidate.id === entry.id)
       ?.points.find((point) => point.time === time);
+    // Net invested is never estimated: it is shown between statements only when the later one records no money moved.
+    const held = entry.id === "invested" && gap !== null ? (gap.heldNetInvestedCents ?? null) : null;
     const value =
-      recorded?.value ?? (entry.id === "value" && gap !== null ? (estimatedGapValue(gap, time) ?? NaN) / 100 : null);
+      recorded?.value ??
+      (entry.id === "value" && gap !== null
+        ? (filledValue(paths, observations, time) ?? NaN)
+        : held === null
+          ? null
+          : held / 100);
     if (value === null || !Number.isFinite(value)) return entry;
     const at = estimateCoordinates(geometry, time, value);
     if (at === null) return entry;
@@ -58,8 +66,8 @@ export function estimatedInspection(
       seriesId: entry.id,
       time,
       value,
-      detail: recorded === undefined ? "Estimated" : (recorded.detail ?? null),
-      role: recorded === undefined ? "estimate" : (recorded.role ?? null),
+      detail: recorded === undefined && held === null ? "Estimated" : (recorded?.detail ?? null),
+      role: recorded === undefined && held === null ? "estimate" : (recorded?.role ?? null),
       ...at,
     };
     return { ...entry, points: [...entry.points, point] };
@@ -81,50 +89,87 @@ export function filledShapes(
   paths: readonly EstimatedGapPath[],
   observations: readonly ChartSeries[],
 ): FilledShapes {
+  const base = geometry.plot.top + geometry.plot.height;
+  const lines: string[] = [];
+  const areas: string[] = [];
+  const at = (point: CurvePoint) => estimateCoordinates(geometry, point.x, point.y);
+  const xy = (point: { x: number; y: number }) => `${point.x.toFixed(2)},${point.y.toFixed(2)}`;
+  for (const run of filledRuns(paths, observations)) {
+    let line = "";
+    let first: { x: number; y: number } | null = null;
+    let last: { x: number; y: number } | null = null;
+    for (const segment of run) {
+      const start = at(segment[0] as CurvePoint);
+      if (start === null) continue;
+      // The first segment opens the line; a later one follows the illustrated cash movement straight down or up.
+      line += `${line === "" ? "M" : "L"}${xy(start)}`;
+      first ??= start;
+      last = start;
+      for (const cubic of monotoneSegments(segment)) {
+        const [c1, c2, to] = [at(cubic.c1), at(cubic.c2), at(cubic.to)];
+        if (c1 === null || c2 === null || to === null) continue;
+        line += `C${xy(c1)} ${xy(c2)} ${xy(to)}`;
+        last = to;
+      }
+    }
+    if (first === null || last === null || !line.includes("C")) continue;
+    lines.push(line);
+    areas.push(`${line}L${last.x.toFixed(2)},${base.toFixed(2)}L${first.x.toFixed(2)},${base.toFixed(2)}Z`);
+  }
+  return { paths: lines, areas };
+}
+
+/**
+ * The filled line in data units (time, euros): each run is joined, and is split into segments where the illustration
+ * jumps by its assumed cash movement. Each segment is one monotone curve, so it is rounded at every statement without
+ * reaching beyond the values it joins. A lifecycle break, a missing value or an interval without an illustration ends
+ * the run, so nothing unrelated is joined.
+ */
+function filledRuns(paths: readonly EstimatedGapPath[], observations: readonly ChartSeries[]): CurvePoint[][][] {
   const recorded = (observations.find((series) => series.id === "value")?.points ?? []).toSorted(
     (left, right) => left.time - right.time,
   );
   const byStart = new Map(paths.map((path) => [path.start, path]));
-  const base = geometry.plot.top + geometry.plot.height;
-  const lines: string[] = [];
-  const areas: string[] = [];
-  let run: { x: number; y: number }[] = [];
+  const runs: CurvePoint[][][] = [];
+  let run: CurvePoint[][] = [];
   let previous: number | null = null;
-  const at = (time: number, cents: number) => estimateCoordinates(geometry, time, cents / 100);
   const flush = (): void => {
-    const first = run[0];
-    const last = run[run.length - 1];
-    if (run.length >= 2 && first !== undefined && last !== undefined) {
-      const line = run
-        .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)},${point.y.toFixed(2)}`)
-        .join("");
-      lines.push(line);
-      areas.push(`${line}L${last.x.toFixed(2)},${base.toFixed(2)}L${first.x.toFixed(2)},${base.toFixed(2)}Z`);
-    }
+    const kept = run.filter((segment) => segment.length >= 2);
+    if (kept.length > 0) runs.push(kept);
     run = [];
   };
   for (const point of recorded) {
-    if (point.value === null) {
+    if (point.value === null || !Number.isFinite(point.value)) {
       flush();
       previous = null;
       continue;
     }
-    const here = estimateCoordinates(geometry, point.time, point.value);
-    if (here === null) continue;
     const gap: EstimatedGapPath | undefined = previous === null ? undefined : byStart.get(previous);
     const joined =
       previous !== null &&
       point.breakBefore !== true &&
       (point.time - previous <= DAY || (gap !== undefined && gap.end === point.time));
     if (!joined) flush();
+    if (run.length === 0) run.push([]);
     if (joined && gap !== undefined && gap.end === point.time) {
-      const before = at(gap.middle, gap.beforeCashCents);
-      const after = at(gap.middle, gap.afterCashCents);
-      if (before !== null && after !== null) run.push(before, after);
+      run.at(-1)?.push({ x: gap.middle, y: gap.beforeCashCents / 100 });
+      run.push([{ x: gap.middle, y: gap.afterCashCents / 100 }]);
     }
-    run.push(here);
+    run.at(-1)?.push({ x: point.time, y: point.value });
     previous = point.time;
   }
   flush();
-  return { paths: lines, areas };
+  return runs;
+}
+
+/** The filled line's value at a time, read on the same curve that is drawn; at a cash movement, the side after it. */
+export function filledValue(
+  paths: readonly EstimatedGapPath[],
+  observations: readonly ChartSeries[],
+  time: number,
+): number | null {
+  let value: number | null = null;
+  for (const run of filledRuns(paths, observations))
+    for (const segment of run) value = monotoneValue(segment, time) ?? value;
+  return value;
 }

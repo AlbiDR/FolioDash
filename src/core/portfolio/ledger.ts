@@ -17,7 +17,16 @@ export function violatesStatementOrder(date: IsoDate, previous: IsoDate, cadence
   return cadence === "valuation-date" ? date <= previous : violatesMonthlyStatementOrder(date, previous);
 }
 
+/**
+ * True when the statement records no money in or out for this holding and its cash figures were entered and confirmed:
+ * its net invested then held the previous statement's amount on every day since. Reconstructed figures prove nothing.
+ */
+export function cashUnmoved(holding: Holding): boolean {
+  return holding.moneyIn === 0 && holding.moneyOut === 0 && holding.cashVerified;
+}
+
 /** A fund name is plain text: non-empty, bounded, and never starting with a formula character. */
+
 export function isSafeFundName(name: string): boolean {
   return name.length > 0 && name.length <= MAX_NAME_LENGTH && !/^[=+@-]/u.test(name);
 }

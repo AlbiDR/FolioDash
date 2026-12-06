@@ -16,6 +16,8 @@ export interface EstimatedGapPath {
   readonly beforeCashCents: number;
   readonly afterCashCents: number;
   readonly endCents: number;
+  /** Net invested on every day of the interval, known exactly when the later statement records no money in or out. */
+  readonly heldNetInvestedCents?: number | null;
 }
 
 /** A recorded statement, with a boundary preventing a link from its predecessor. */
@@ -24,6 +26,8 @@ export interface GapEndpoint {
   readonly valueCents: number | null;
   readonly netInvestedCents: number | null;
   readonly breakBefore?: boolean;
+  /** This statement records no money in or out since the previous one, with confirmed cash figures. */
+  readonly cashUnmoved?: boolean;
 }
 
 /** Use adjacent recorded statements only, even when the displayed chart is sampled. */
@@ -57,7 +61,8 @@ export function estimatedGaps(endpoints: readonly GapEndpoint[]): readonly Estim
       endCents: after.valueCents,
       netCashCents: after.netInvestedCents - before.netInvestedCents,
     });
-    if (path !== null) paths.push(path);
+    const held = after.cashUnmoved === true && after.netInvestedCents === before.netInvestedCents;
+    if (path !== null) paths.push({ ...path, heldNetInvestedCents: held ? before.netInvestedCents : null });
   }
   return paths;
 }

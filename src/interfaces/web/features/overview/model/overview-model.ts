@@ -43,6 +43,8 @@ export interface OverviewFund {
   readonly netInvested: readonly (EuroCents | null)[];
   /** Recorded lifecycle boundaries; absent means a chart must not infer continuity. */
   readonly actions?: readonly ("Start" | "Add" | "Keep" | "Close" | "Reopen" | "Closed" | null)[];
+  /** Per statement, as `OverviewModel.totals[].cashUnmoved` for this fund alone; absent means unknown. */
+  readonly cashUnmoved?: readonly boolean[];
   readonly latest: OverviewFundLatest | null;
 }
 
@@ -97,8 +99,14 @@ export interface OverviewModel {
   /** How each statement is named on screen, aligned with `dates`. Display only. */
   readonly labels: readonly StatementLabel[];
   readonly funds: readonly OverviewFund[];
-  /** Portfolio value and net invested per statement date, aligned with `dates`. */
-  readonly totals: readonly { readonly value: EuroCents; readonly invested: EuroCents }[];
+  /** Portfolio value and net invested per statement date, aligned with `dates`. `cashUnmoved`: the statement records no
+   * money in or out and its cash figures are confirmed, so net invested held the previous statement's amount on every
+   * day in between. */
+  readonly totals: readonly {
+    readonly value: EuroCents;
+    readonly invested: EuroCents;
+    readonly cashUnmoved?: boolean;
+  }[];
   readonly kpis: readonly OverviewKpi[];
   /** Reporting rows, each carrying the date of the statement used for it. */
   readonly months: readonly OverviewMonth[];

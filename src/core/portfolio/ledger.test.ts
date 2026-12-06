@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseLedgerState } from "./ledger";
+import { type Holding, cashUnmoved, parseLedgerState } from "./ledger";
+import type { EuroCents } from "../values/money";
 
 const holding = {
   value: 0,
@@ -50,5 +51,26 @@ describe("parseLedgerState", () => {
       funds: [],
       snapshots: [],
     });
+  });
+});
+
+describe("cashUnmoved", () => {
+  const cents = (value: number): EuroCents => value as EuroCents;
+  const kept: Holding = {
+    ...holding,
+    value: cents(100),
+    netInvested: cents(100),
+    moneyIn: cents(0),
+    moneyOut: cents(0),
+    status: "active",
+    action: "Keep",
+  };
+  it("holds when the statement records no money in or out and its cash is confirmed", () => {
+    expect(cashUnmoved(kept)).toBe(true);
+  });
+  it("does not hold when money moved, even when it nets to zero, or when the figures are reconstructed", () => {
+    expect(cashUnmoved({ ...kept, moneyIn: cents(50) })).toBe(false);
+    expect(cashUnmoved({ ...kept, moneyIn: cents(50), moneyOut: cents(50) })).toBe(false);
+    expect(cashUnmoved({ ...kept, cashVerified: false })).toBe(false);
   });
 });

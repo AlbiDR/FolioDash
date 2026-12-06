@@ -1,5 +1,5 @@
 import { type IsoDate, monthSerial } from "../values/iso-date";
-import type { HoldingStatus, LedgerState, Snapshot } from "./ledger";
+import { type HoldingStatus, type LedgerState, type Snapshot, cashUnmoved } from "./ledger";
 import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../values/money";
 
 /**
@@ -182,9 +182,7 @@ export function computeMetrics(state: LedgerState): StatementMetrics[] {
       yearToDatePercent: yearToDate === null ? null : ratio(yearToDate.gain, yearToDate.base),
       yearOverYearGain: yearOverYear?.gain ?? null,
       yearOverYearPercent: yearOverYear === null ? null : ratio(yearOverYear.gain, yearOverYear.base),
-      estimated: Object.values(snapshot.holdings).some(
-        (holding) => holding.moneyIn !== 0 || holding.moneyOut !== 0 || !holding.cashVerified,
-      ),
+      estimated: Object.values(snapshot.holdings).some((holding) => !cashUnmoved(holding)),
       funds,
     });
   });

@@ -21,6 +21,9 @@ export function DatePill(props: {
   /** Keep the second line, and a steady width, whether or not this observation has a detail, so moving between kinds
    * of observation never resizes the pill. */
   readonly reserveDetail?: boolean;
+  /** Every second line this chart can show. The pill takes the longest one's width once, so reading fast across
+   * statements, estimated days, month closes and checkpoints never resizes or re-centres it. */
+  readonly details?: readonly string[] | undefined;
   /** Position along the plot, 0 to 1. */
   readonly anchor: number;
   /** Distance from the top of the plot, 0 to 1, where the axis labels sit. */
@@ -110,7 +113,14 @@ export function DatePill(props: {
           ))}
         </span>
         {(props.detail != null || props.reserveDetail === true) && (
-          <span class="date-pill-detail">{props.detail ?? "\u00a0"}</span>
+          <span class="date-pill-detail">
+            <span>{props.detail ?? "\u00a0"}</span>
+            {props.details?.map((text) => (
+              <span key={text} class="date-pill-sizer">
+                {text}
+              </span>
+            ))}
+          </span>
         )}
       </span>
     </span>
