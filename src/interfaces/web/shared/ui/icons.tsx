@@ -15,8 +15,8 @@ export type IconName =
 
 /** Each icon is a few parts so its pieces can move on their own (see motion/state-icons.css). Order is the contract. */
 const PARTS: Readonly<Record<IconName, readonly string[]>> = {
-  activity: ["M9 6.5h11", "M9 12h11", "M9 17.5h11", "M4.5 6.5h.01", "M4.5 12h.01", "M4.5 17.5h.01"],
-  expenses: ["M7 3h10a2 2 0 0 1 2 2v16l-3-2-4 2-4-2-3 2V5a2 2 0 0 1 2-2", "M8 8h8", "M8 12h5"],
+  activity: ["M9 6.5h11M9 12h11M9 17.5h11", "M4.5 6.5h.01", "M4.5 12h.01", "M4.5 17.5h.01"],
+  expenses: ["M7 3h10a2 2 0 0 1 2 2v16l-3-2-4 2-4-2-3 2V5a2 2 0 0 1 2-2", "M8 8h8M8 12h5"],
   overview: ["M4 5v14h16", "M7 15l4-4 3 3 5-6"],
   import: ["M12 4v10m-4-4 4 4 4-4", "M5 19h14"],
   history: ["M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0", "M12 8v4l3 2"],

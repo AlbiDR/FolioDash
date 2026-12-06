@@ -40,7 +40,7 @@ Allocation inspection stays inside its own component, so pointer movement does n
 | 01 | Consistent enabled-button press feedback | Hold a button; disabled buttons do not compress |
 | 02 | Primary-action hover lift | Hover a primary action with a fine pointer; touch does not get a sticky hover |
 | 03 | Keyboard button focus halo | Tab to a button; its existing focus outline remains |
-| 04 | Selected navigation icon settles | Navigate to a different main destination |
+| 04 | Selected navigation icon plays its own motion (the line draws, the arrow drops, the hands sweep) | Navigate to a different main destination |
 | 05 | Navigation icon press feedback | Press a main navigation destination |
 | 06 | Sliding time-range selection pill | Switch between 3M, 6M, 1Y and All |
 | 07 | Arrow-key range selection | Focus a range button and press Left/Right; focus and selection move together and wrap |
