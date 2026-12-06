@@ -9,7 +9,8 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
-import { LAYOUT, styleClass } from "./line-chart-layout";
+import { LAYOUT } from "./line-chart-layout";
+import { ChartLegend } from "./chart-legend";
 import {
   ChartReadout,
   ChartInspectionDetails,
@@ -184,35 +185,13 @@ export function LineChart(props: LineChartProps): JSX.Element {
   // the way to tell many lines apart; otherwise they live with the chart tools.
   const legendInline = geometry.series.filter((entry) => !entry.muted && !entry.markers).length > 2;
   const legend = (
-    <ul class="chart-legend">
-      {geometry.series.map((entry, index) =>
-        entry.muted ? null : (
-          <li
-            key={entry.id}
-            class={`chart-legend-item ${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}`}
-          >
-            <button
-              type="button"
-              class="chart-legend-button"
-              aria-pressed={highlight === entry.id}
-              aria-label={`Highlight ${entry.label}`}
-              onClick={() => {
-                setHighlighted((current) => (current === entry.id ? null : entry.id));
-              }}
-            >
-              <svg class="chart-swatch" viewBox="0 0 32 8" aria-hidden="true">
-                {entry.markers ? (
-                  <rect class="checkpoint-swatch" x="12" y="0" width="8" height="8" transform="rotate(45 16 4)" />
-                ) : (
-                  <line x1="0" x2="32" y1="4" y2="4" />
-                )}
-              </svg>
-              {entry.label}
-            </button>
-          </li>
-        ),
-      )}
-    </ul>
+    <ChartLegend
+      series={geometry.series}
+      highlight={highlight}
+      onHighlight={(id) => {
+        setHighlighted((current) => (current === id ? null : id));
+      }}
+    />
   );
   function scrubTo(event: TargetedPointerEvent<SVGSVGElement>): void {
     const box = event.currentTarget.getBoundingClientRect();
