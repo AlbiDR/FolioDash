@@ -12,7 +12,6 @@ import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
 import { LAYOUT } from "./line-chart-layout";
 import { ChartLegend } from "./chart-legend";
 import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
-import { EstimatedDateControl } from "./estimate/estimated-date-control";
 import { LineModeControl } from "./estimate/line-mode";
 import { useFilledGeometry, useLineChoice } from "./estimate/use-filled-line";
 import type { EstimatedGapPath } from "./estimate/estimated-gap";
@@ -25,6 +24,7 @@ import {
 } from "./line-chart-parts";
 import { estimatedDateLabel } from "./estimate/use-estimated-inputs";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
+import { ChartDateControl } from "./chart-date-control";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 
 import { ChartBackdrop } from "./plot/chart-fades";
@@ -341,13 +341,14 @@ export function LineChart(props: LineChartProps): JSX.Element {
             show={show}
           />
         )}
-        <EstimatedDateControl
-          estimated={estimateMode}
+        <ChartDateControl
           id={props.id}
           title={props.title}
+          // Filled lines can be read on any day between statements; PageUp and PageDown still step between points.
+          scale={estimateMode ? "days" : "observations"}
           input={dateControl}
           times={times}
-          pageTimes={seriesTimes}
+          {...(estimateMode ? { pageTimes: seriesTimes } : {})}
           activeTime={activeTime}
           valueText={
             activeTime === undefined

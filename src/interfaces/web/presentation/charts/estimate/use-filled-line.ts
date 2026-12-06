@@ -4,7 +4,6 @@ import { useChartChoice } from "../choices/chart-choices";
 import { followPointer, magnetX, nextSpeed } from "../inspection/magnet";
 import type { EstimatedGapPath } from "./estimated-gap";
 import { estimateCoordinates, filledShapes } from "./estimated-gap-layer";
-import { dateAtChartPosition } from "./estimated-date-control";
 import { LINE_MODES } from "./line-mode";
 import { useEstimatedInputs } from "./use-estimated-inputs";
 
@@ -88,4 +87,12 @@ export function useFilledGeometry(
       pointer.current = null;
     },
   };
+}
+
+const DAY = 86_400_000;
+
+/** The whole day nearest a position on the plot, between the first and last dates. */
+function dateAtChartPosition(first: number, last: number, left: number, width: number, x: number): number {
+  const fraction = Math.max(0, Math.min(1, (x - left) / width));
+  return first + Math.round(((last - first) * fraction) / DAY) * DAY;
 }
