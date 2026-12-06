@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { withLocalBrowser } from "../lib/local-browser.ts";
 import { createSteps } from "./interactions/browser-steps.ts";
 import { portfolioJourney } from "./interactions/portfolio-journey.ts";
+import { resizeJourney } from "./interactions/resize-journey.ts";
 import { rangeSelectorJourney } from "./interactions/range-selector-journey.ts";
 import { disclosuresJourney } from "./interactions/disclosures-journey.ts";
 import { holdingsJourney } from "./interactions/holdings-journey.ts";
@@ -19,7 +20,7 @@ import { surveyStates } from "./interactions/survey.ts";
 // runner (scripts/audit/rendered.ts); with no argument every part runs in one browser. Within a part the order matters:
 // the disclosures journey continues on the Portfolio that the range selector journey leaves open.
 const parts = {
-  portfolio: [portfolioJourney, rangeSelectorJourney, disclosuresJourney],
+  portfolio: [resizeJourney, portfolioJourney, rangeSelectorJourney, disclosuresJourney],
   records: [holdingsJourney, expensesImportJourney, historyJourney],
   phone: [phoneJourney, earlierHistoryJourney],
 };

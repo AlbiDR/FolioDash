@@ -64,11 +64,22 @@ export function useGlide(
   const [motion] = useState(() => createMotion());
   const last = useRef<GlidePosition | null>(null);
   const moved = useRef(Number.NEGATIVE_INFINITY);
+  const frameWidth = useRef<number | null>(null);
   useLayoutEffect(() => {
     const node = ref.current;
     const next = node === null ? null : measure(node);
     const previous = last.current;
     last.current = next;
+    // The plot it sits in changed width, as while the sidebar glides or the window resizes: the chart is redrawn at
+    // each width, so the element is drawn at its new place at once instead of gliding behind the resize.
+    const frame = node instanceof SVGElement ? node.ownerSVGElement : node?.parentElement;
+    const width = frame?.getBoundingClientRect().width ?? null;
+    const resized = frameWidth.current !== null && width !== frameWidth.current;
+    frameWidth.current = width;
+    if (node !== null && resized) {
+      motion.stop(node);
+      return;
+    }
     if (node === null || next === null || previous === null) return;
     if (samePosition(previous, next) && constrain === undefined) return;
     let following = false;

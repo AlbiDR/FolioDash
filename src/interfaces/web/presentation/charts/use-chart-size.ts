@@ -1,6 +1,6 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
-import { isLayoutHeld, onLayoutHold } from "../../shared/motion/layout-hold";
+import { onLayoutHold } from "../../shared/motion/layout-hold";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "./line-chart-layout";
 
 /** The chart's grid cell and the cells beside it in the same rows, if it sits in a grid. */
@@ -48,7 +48,6 @@ export function useChartSize(
   useLayoutEffect(() => {
     const node = container.current;
     if (node === null) return;
-    let frame: number | null = null;
     const contentWidthOf = (): number => {
       const style = getComputedStyle(node);
       return (
@@ -93,83 +92,65 @@ export function useChartSize(
           : target,
       );
     };
-    // While the page glides to a new width (the sidebar), the drawing is held at its width and height and stretched by
-    // the browser to the card, then redrawn once at the final width. Redrawing on every frame made the chart twitch.
-    let held = false;
-    let holdFrame: number | null = null;
-    const hold = (): void => {
-      held = true;
-      const svg = plot.current;
-      if (svg === null) return;
-      svg.style.height = `${String(svg.getBoundingClientRect().height)}px`;
-      svg.setAttribute("preserveAspectRatio", "none");
+    // While the page glides to a new width (the sidebar, a breakpoint) or the window is resized, the chart is redrawn at
+    // its true width on every frame the width changes, the way Bklit's chart-parent-size does: the drawing follows the
+    // card continuously and is never stretched. When a glide announced by layout-hold.ts ends, the final width and
+    // height are measured once more in case the last frame of the glide reported nothing.
+    /** Takes the spare height again, first giving the box back its natural height if a redraw held it. */
+    const refill = (): void => {
+      fillFrame = null;
+      plot.current?.style.removeProperty("height");
+      fill();
     };
-    const release = (): void => {
-      held = false;
-      const width = contentWidthOf();
-      const nextWidth = width > 0 ? Math.max(minWidth, Math.round(width)) : measuredWidth;
-      if (nextWidth !== measuredWidth) {
-        measuredWidth = nextWidth;
-        setWidth(nextWidth);
-      }
-      // Keep the held frame until the redraw at the final width has been painted, then let the plot take its spare height.
-      holdFrame = requestAnimationFrame(() => {
-        holdFrame = requestAnimationFrame(() => {
-          holdFrame = null;
-          const svg = plot.current;
-          svg?.style.removeProperty("height");
-          svg?.removeAttribute("preserveAspectRatio");
-          fill();
-        });
-      });
-    };
+    let settleFrame: number | null = null;
     const stopListening = onLayoutHold((holding) => {
-      if (holdFrame !== null) cancelAnimationFrame(holdFrame);
-      holdFrame = null;
-      if (holding) hold();
-      else release();
+      if (holding) return;
+      if (settleFrame !== null) cancelAnimationFrame(settleFrame);
+      settleFrame = requestAnimationFrame(() => {
+        settleFrame = null;
+        const width = contentWidthOf();
+        const nextWidth = width > 0 ? Math.max(minWidth, Math.round(width)) : measuredWidth;
+        if (nextWidth !== measuredWidth) {
+          measuredWidth = nextWidth;
+          setWidth(nextWidth);
+        }
+        fill();
+      });
     });
-    if (isLayoutHeld()) hold();
     const observer = new ResizeObserver((entries) => {
       // A neighbour settling, such as a chart beside this one finishing its first layout, changes the row's height.
-      if (!held && fillHeight && entries.some((other) => other.target !== node)) {
+      if (fillHeight && entries.some((other) => other.target !== node)) {
         if (fillFrame !== null) cancelAnimationFrame(fillFrame);
-        fillFrame = requestAnimationFrame(() => {
-          fillFrame = null;
-          fill();
-        });
+        fillFrame = requestAnimationFrame(refill);
       }
       const entry = entries.find((candidate) => candidate.target === node);
-      if (held || entry === undefined || entry.contentRect.width <= 0) return;
+      if (entry === undefined || entry.contentRect.width <= 0) return;
       const nextWidth = Math.max(minWidth, Math.round(entry.contentRect.width));
       if (nextWidth === measuredWidth) {
         // A height-only change, such as a neighbour reflowing, may leave spare room to use or give back.
         if (fillHeight) {
           if (fillFrame !== null) cancelAnimationFrame(fillFrame);
-          fillFrame = requestAnimationFrame(() => {
-            fillFrame = null;
-            fill();
-          });
+          fillFrame = requestAnimationFrame(refill);
         }
         return;
       }
       measuredWidth = nextWidth;
-      if (frame !== null) cancelAnimationFrame(frame);
-      // Do not change the observed card's layout inside its resize delivery.
-      frame = requestAnimationFrame(() => {
-        frame = null;
-        setWidth(nextWidth);
-        if (!fillHeight) return;
-        // A new width reflows the neighbours: measure again from the standard height so the plot can shrink as well as grow.
-        setFilledHeight(null);
-        if (fillFrame !== null) cancelAnimationFrame(fillFrame);
-        fillFrame = requestAnimationFrame(() => {
-          fillFrame = requestAnimationFrame(() => {
-            fillFrame = null;
-            fill();
-          });
-        });
-      });
+      // Until the redraw at the new width lands, the box keeps the height its drawing is computed for: the old
+      // drawing's proportions would otherwise change the card's height for that one frame. A plot narrower than
+      // `minWidth` is scaled down by the browser and keeps its natural height.
+      const svg = plot.current;
+      if (svg !== null && entry.contentRect.width >= minWidth) {
+        svg.style.height = `${String(svg.viewBox.baseVal.height)}px`;
+      }
+      // Redraw now, before this frame is painted: the render runs in the microtask after this delivery, so the drawing
+      // is never a frame behind its box. The held height keeps the card's size unchanged by the redraw.
+      setWidth(nextWidth);
+      // A new width reflows the neighbours: take the spare height again from the new layout on the next frame, since
+      // the observed card must not change size inside its own resize delivery. The measurement leaves the plot's own
+      // height out, so it shrinks as well as grows without first dropping back to the standard height, which made the
+      // plot bounce on every step of a resize.
+      if (fillFrame !== null) cancelAnimationFrame(fillFrame);
+      fillFrame = requestAnimationFrame(refill);
     });
     observer.observe(node);
     for (const other of row?.neighbours ?? []) observer.observe(other);
@@ -179,9 +160,9 @@ export function useChartSize(
     return () => {
       stopListening();
       observer.disconnect();
-      if (holdFrame !== null) cancelAnimationFrame(holdFrame);
-      if (frame !== null) cancelAnimationFrame(frame);
+      if (settleFrame !== null) cancelAnimationFrame(settleFrame);
       if (fillFrame !== null) cancelAnimationFrame(fillFrame);
+      plot.current?.style.removeProperty("height");
     };
   }, [fillHeight, minWidth, floor]);
   return { width, filledHeight };
