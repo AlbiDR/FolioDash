@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
-import { ChartReadout, ChartSeriesLayer, ChartValuesTable } from "../charts/line-chart-parts";
+import { ChartReadout, ChartSeriesLayer } from "../charts/line-chart-parts";
+import { ChartValuesTable } from "../charts/inspection/inspection-details";
 import { computeLineChart, type ChartSeries } from "../charts/line-chart-geometry";
 import { visibleFormatter } from "../privacy/privacy-choice";
 import "../../shared/tokens.css";

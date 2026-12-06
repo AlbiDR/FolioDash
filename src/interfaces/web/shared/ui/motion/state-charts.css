@@ -139,10 +139,6 @@
 .bars-item:focus-visible .bars-hit {
   fill: var(--color-accent-soft);
 }
-/* 76: Inspected bar month changes are confirmed separately from its financial value. */
-.bars-readout-month {
-  animation: motion-fade var(--duration-cue) var(--ease-smooth);
-}
 /* 77: Allocation legend dot acknowledges hover/focus. */
 .legend .dot {
   transition: transform var(--duration-short) var(--ease-smooth);

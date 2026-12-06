@@ -16,7 +16,6 @@ import { dateAtChartPosition, EstimatedDateControl, EstimatedGapToggle } from ".
 import type { EstimatedGapPath } from "./estimate/estimated-gap";
 import {
   ChartReadout,
-  ChartInspectionDetails,
   ChartValueAxis,
   ChartInspectionDots,
   ChartInspectionTooltip,
@@ -24,6 +23,7 @@ import {
 } from "./line-chart-parts";
 import { estimatedDateLabel, useEstimatedInputs } from "./estimate/use-estimated-inputs";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
+import { ChartInspectionDetails } from "./inspection/inspection-details";
 
 import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./use-chart-size";
@@ -381,6 +381,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           title={props.title}
           {...(props.note === undefined ? {} : { note: props.note })}
           {...(legendInline ? {} : { legend })}
+          toolNote="Select a legend name to highlight its line. Select it again to show all equally. The scale stays the same. Lines between statements are drawn smoothly; only the marked points are recorded values."
           resetDisabled={selectedTime === null && hoveredTime === null && highlight === null}
           onReset={() => {
             resetInspection();

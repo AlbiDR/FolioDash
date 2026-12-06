@@ -1,10 +1,10 @@
 import type { JSX } from "preact";
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { AnimatedFigure } from "../animated-figure";
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
-import { ChartDate } from "./line-chart-parts";
 import { ChartDateControl } from "./chart-date-control";
 import { DatePill } from "./axis/date-pill";
+import { ChartInspectionDetails } from "./inspection/inspection-details";
+import { InspectionReadout } from "./inspection/inspection-readout";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
@@ -73,6 +73,18 @@ export function MonthlyBars(props: {
   const signed = (value: number): string => `${value > 0 ? "+" : ""}${show(value)}`;
   const formatValue = props.formatValue;
   const formatCount = useCallback((value: number) => `${value > 0 ? "+" : ""}${formatValue(value)}`, [formatValue]);
+  // The bars as the shared values table reads them: one series, a month per position.
+  const tableTimes = useMemo(() => props.bars.map((_, index) => index), [props.bars]);
+  const tableSeries = useMemo(
+    () => [
+      {
+        id: "value",
+        label: props.title,
+        points: props.bars.map((bar, index) => ({ time: index, value: bar.value })),
+      },
+    ],
+    [props.bars, props.title],
+  );
   const axis = useAxisLabels(
     props.bars.map((bar, index) => ({
       key: bar.key,
@@ -125,20 +137,22 @@ export function MonthlyBars(props: {
         resetInspection();
       }}
     >
-      <p class="bars-readout" aria-hidden="true">
-        <span key={shown?.key} class="bars-readout-month">
-          {shown === undefined ? "" : named(shown)}
-        </span>
-        <span
-          class={`bars-readout-value ${shown?.value === undefined || shown.value === null ? "" : shown.value >= 0 ? "gain" : "loss"}`}
-        >
-          <AnimatedFigure
-            value={hidden || reading ? null : (shown?.value ?? null)}
-            text={shown?.value == null ? "-" : signed(shown.value)}
-            format={formatCount}
-          />
-        </span>
-      </p>
+      <InspectionReadout
+        date={shown === undefined ? "" : named(shown)}
+        items={[
+          {
+            key: "value",
+            label: props.title,
+            value: shown?.value ?? null,
+            text: shown?.value == null ? "-" : signed(shown.value),
+            format: formatCount,
+            tone: shown?.value == null ? null : shown.value >= 0 ? "gain" : "loss",
+          },
+        ]}
+        hidden={hidden}
+        immediate={reading}
+        formatValue={formatCount}
+      />
       <div class="chart-axis-plot">
         <svg
           ref={plot}
@@ -272,54 +286,19 @@ export function MonthlyBars(props: {
           }}
         />
       </div>
-      <div class="chart-inspection-actions">
-        <button
-          class="quiet-action chart-reset"
-          type="button"
-          disabled={selected === undefined && hovered === null && focused === null}
-          onClick={resetInspection}
-        >
-          Show latest month
-        </button>
-        <span class="hint" id={`${props.id}-inspection-help`}>
-          Tap or press Enter to pin a month. Arrow keys explore; Escape shows the latest.
-        </span>
-      </div>
-      <details class="chart-table">
-        <summary>Show the values as a table</summary>
-        <section class="chart-values" aria-labelledby={`${props.id}-values-heading`}>
-          <div class="chart-values-heading">
-            <h3 id={`${props.id}-values-heading`}>Recorded values</h3>
-            <p>Every plotted month in the selected range. A dash means the value is unavailable.</p>
-          </div>
-          <div
-            class="chart-values-scroll"
-            role="region"
-            aria-label={`${props.title}: monthly values table`}
-            tabIndex={0}
-          >
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Month</th>
-                  <th scope="col">{props.title}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {props.bars.map((bar) => (
-                  <tr key={bar.key}>
-                    <th scope="row">
-                      <ChartDate label={bar.label} />
-                      <span class="chart-date-detail">{bar.detail ?? ""}</span>
-                    </th>
-                    <td data-label={props.title}>{bar.value === null ? "-" : show(bar.value)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </details>
+      <ChartInspectionDetails
+        id={props.id}
+        title={props.title}
+        step="month"
+        hint="Tap or press Enter to pin a month. Arrow keys explore; Escape resets inspection."
+        resetDisabled={selected === undefined && hovered === null && focused === null}
+        onReset={resetInspection}
+        series={tableSeries}
+        times={tableTimes}
+        primaryDate={(index) => props.bars[index]?.label ?? ""}
+        observationDetail={(index) => props.bars[index]?.detail ?? null}
+        show={show}
+      />
     </figure>
   );
 }

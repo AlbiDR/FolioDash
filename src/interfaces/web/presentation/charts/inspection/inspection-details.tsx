@@ -1,0 +1,169 @@
+import { memo } from "preact/compat";
+import type { ComponentChildren, JSX } from "preact";
+import type { ChartSeries } from "../line-chart-geometry";
+
+/** What one observation of a chart is: a recorded date (the default) or a month. Words in the tools and table follow it. */
+export type InspectionStep = "date" | "month";
+
+export const ChartValuesTable = memo(function ChartValuesTable(props: {
+  readonly id: string;
+  readonly title: string;
+  readonly step?: InspectionStep;
+  readonly series: readonly ChartSeries[];
+  readonly times: readonly number[];
+  readonly primaryDate: (time: number) => string;
+  readonly observationDetail?: (time: number) => string | null;
+  readonly show: (value: number) => string;
+}): JSX.Element {
+  const { times, show } = props;
+  const months = props.step === "month";
+  const headingId = `${props.id}-values-heading`;
+  const valueSeries = props.series.filter((entry) => !entry.markers);
+  const checkpointSeries = props.series.find((entry) => entry.markers);
+  // A checkpoint is a portfolio valuation, not an additional measure. Its value
+  // therefore belongs in the existing portfolio-value column.
+  const checkpointTargetId = valueSeries.find((entry) => entry.id === "value")?.id ?? valueSeries[0]?.id;
+  return (
+    <section class="chart-values" aria-labelledby={headingId}>
+      <div class="chart-values-heading">
+        <h3 id={headingId}>Recorded values</h3>
+        <p>
+          {months
+            ? "Every plotted month in the selected range. A dash means the value is unavailable."
+            : "Every plotted date in the selected range. A dash means no observation for that series on that date."}
+        </p>
+      </div>
+      <div class="chart-values-scroll" role="region" aria-label={`${props.title}: values table`} tabIndex={0}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{months ? "Month" : "Date"}</th>
+              {valueSeries.map((entry) => (
+                <th key={entry.id} scope="col">
+                  {entry.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {times.map((time) => (
+              <ChartValuesRow
+                key={time}
+                time={time}
+                series={valueSeries}
+                checkpointSeries={checkpointSeries}
+                checkpointTargetId={checkpointTargetId}
+                primaryDate={props.primaryDate}
+                {...(props.observationDetail === undefined ? {} : { observationDetail: props.observationDetail })}
+                show={show}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+});
+
+function ChartValuesRow(props: {
+  readonly time: number;
+  readonly series: readonly ChartSeries[];
+  readonly checkpointSeries: ChartSeries | undefined;
+  readonly checkpointTargetId: string | undefined;
+  readonly primaryDate: (time: number) => string;
+  readonly observationDetail?: (time: number) => string | null;
+  readonly show: (value: number) => string;
+}): JSX.Element {
+  const detail = props.observationDetail?.(props.time) ?? "";
+  const checkpoint = props.checkpointSeries?.points.find((point) => point.time === props.time);
+  const role = props.series
+    .map((entry) => entry.points.find((point) => point.time === props.time && point.role !== undefined))
+    .find((point) => point !== undefined);
+  return (
+    <tr>
+      <th scope="row">
+        <ChartDate label={props.primaryDate(props.time)} />
+        {detail !== "" && <span class="chart-date-detail">{detail}</span>}
+        {role?.detail !== undefined && <span class="chart-date-detail">{role.detail}</span>}
+      </th>
+      {props.series.map((entry) => {
+        const point =
+          entry.points.find((candidate) => candidate.time === props.time) ??
+          (entry.id === props.checkpointTargetId ? checkpoint : undefined);
+        return (
+          <td key={entry.id} data-label={entry.label}>
+            {point?.value === undefined || point.value === null ? "-" : props.show(point.value)}
+          </td>
+        );
+      })}
+    </tr>
+  );
+}
+
+/** Keeps abbreviated month and year in fixed visual columns while retaining their natural spoken order. */
+export function ChartDate(props: { readonly label: string }): JSX.Element {
+  const date = /^(.*) (\d{2})$/.exec(props.label);
+  if (date === null) return <span class="chart-date-primary">{props.label}</span>;
+  return (
+    <span class="chart-date-primary">
+      <span>{date[1]}</span>
+      <span class="chart-date-year">{date[2]}</span>
+    </span>
+  );
+}
+
+/**
+ * The chart tools and the complete, accessible data view, behind one disclosure. Every chart read by pointing uses it,
+ * so the reset, the help and the values table read and behave the same in every card.
+ */
+export function ChartInspectionDetails(props: {
+  readonly id: string;
+  readonly title: string;
+  readonly step?: InspectionStep;
+  readonly note?: string;
+  readonly legend?: ComponentChildren;
+  /** How this chart is explored by keyboard and pointer; the slider and Escape by default. */
+  readonly hint?: string;
+  /** A closing note on the tools, for example how the legend highlights a line. */
+  readonly toolNote?: string;
+  readonly resetDisabled: boolean;
+  readonly onReset: () => void;
+  readonly series: readonly ChartSeries[];
+  readonly times: readonly number[];
+  readonly primaryDate: (time: number) => string;
+  readonly observationDetail?: (time: number) => string | null;
+  readonly show: (value: number) => string;
+}): JSX.Element {
+  return (
+    <details class="chart-table">
+      <summary>Chart tools and values</summary>
+      <div class="chart-tools">
+        <div class="chart-tools-heading">
+          <h3>Chart tools</h3>
+          {props.note !== undefined && <p class="chart-note">{props.note}</p>}
+        </div>
+        {props.legend}
+        <div class="chart-inspection-actions">
+          <button class="quiet-action chart-reset" type="button" disabled={props.resetDisabled} onClick={props.onReset}>
+            Reset chart inspection
+          </button>
+          <span class="hint" id={`${props.id}-inspection-help`}>
+            {props.hint ??
+              `Explore ${props.step === "month" ? "months" : "dates"} with the slider. Escape resets inspection.`}
+          </span>
+        </div>
+        {props.toolNote !== undefined && <p class="chart-tool-note">{props.toolNote}</p>}
+      </div>
+      <ChartValuesTable
+        id={props.id}
+        title={props.title}
+        {...(props.step === undefined ? {} : { step: props.step })}
+        series={props.series}
+        times={props.times}
+        primaryDate={props.primaryDate}
+        {...(props.observationDetail === undefined ? {} : { observationDetail: props.observationDetail })}
+        show={props.show}
+      />
+    </details>
+  );
+}

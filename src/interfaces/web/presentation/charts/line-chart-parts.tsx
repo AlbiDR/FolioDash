@@ -1,11 +1,10 @@
-import { memo } from "preact/compat";
-import type { ComponentChildren, JSX, RefObject } from "preact";
-import { AnimatedFigure } from "../animated-figure";
+import type { JSX, RefObject } from "preact";
 import { InspectionDot } from "./inspection/chart-crosshair";
 import { AreaFade, LineFade, RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
+import { InspectionReadout } from "./inspection/inspection-readout";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
-import type { ChartGeometry, ChartSeries, PlottedSeries } from "./line-chart-geometry";
+import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { styleClass } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
 import { VALUE_LABEL_GAP } from "./use-value-axis";
@@ -28,45 +27,41 @@ export function ChartReadout(props: {
   const checkpoint = props.series.some(
     (entry) => entry.markers && entry.points.some((point) => point.time === activeTime),
   );
-  return (
-    <div class="chart-readout" aria-hidden="true">
-      <span class="chart-readout-date">{activeTime === undefined ? "" : observation(activeTime)}</span>
-      {roles && (
-        <span class="chart-readout-date">{role?.detail ?? (checkpoint ? "Value check" : "No recorded value")}</span>
-      )}
-      {props.series.map((entry, index) => {
-        if (entry.muted) return null;
-        const point = entry.points.find((candidate) => candidate.time === activeTime);
+  const items = props.series.flatMap((entry, index) => {
+    if (entry.muted) return [];
+    const point = entry.points.find((candidate) => candidate.time === activeTime);
+    return [
+      {
+        key: entry.id,
+        label: entry.label,
+        mark: (
+          <svg class="chart-swatch" viewBox="0 0 32 8" aria-hidden="true">
+            {entry.markers ? (
+              <rect class="checkpoint-swatch" x="12" y="0" width="8" height="8" transform="rotate(45 16 4)" />
+            ) : (
+              <line x1="0" x2="32" y1="4" y2="4" />
+            )}
+          </svg>
+        ),
+        className: `${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}`,
+        highlighted: highlight === entry.id,
         // A checkpoint's place is kept where it has no value, drawn invisible, so the readout never changes size.
-        const reserved = entry.markers && point === undefined;
-        return (
-          <span
-            key={entry.id}
-            data-highlighted={highlight === entry.id}
-            class={`chart-readout-item ${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}${reserved ? " reserved" : ""}`}
-          >
-            <span class="chart-readout-label">
-              <svg class="chart-swatch" viewBox="0 0 32 8" aria-hidden="true">
-                {entry.markers ? (
-                  <rect class="checkpoint-swatch" x="12" y="0" width="8" height="8" transform="rotate(45 16 4)" />
-                ) : (
-                  <line x1="0" x2="32" y1="4" y2="4" />
-                )}
-              </svg>
-              {entry.label}
-            </span>
-            <span class="chart-readout-value">
-              <AnimatedFigure
-                value={props.hidden || props.immediate ? null : (point?.value ?? null)}
-                text={point === undefined ? "-" : show(point.value)}
-                format={props.formatValue}
-              />
-              {point?.detail == null || point.role !== null ? "" : ` (${point.detail})`}
-            </span>
-          </span>
-        );
-      })}
-    </div>
+        reserved: entry.markers && point === undefined,
+        value: point?.value ?? null,
+        text: point === undefined ? "-" : show(point.value),
+        note: point?.detail == null || point.role !== null ? null : point.detail,
+      },
+    ];
+  });
+  return (
+    <InspectionReadout
+      date={activeTime === undefined ? "" : observation(activeTime)}
+      secondary={roles ? (role?.detail ?? (checkpoint ? "Value check" : "No recorded value")) : null}
+      items={items}
+      hidden={props.hidden}
+      immediate={props.immediate}
+      formatValue={props.formatValue}
+    />
   );
 }
 
@@ -145,156 +140,6 @@ export function ChartSeriesLayer(props: {
         );
       })}
     </>
-  );
-}
-
-export const ChartValuesTable = memo(function ChartValuesTable(props: {
-  readonly id: string;
-  readonly title: string;
-  readonly series: readonly ChartSeries[];
-  readonly times: readonly number[];
-  readonly primaryDate: (time: number) => string;
-  readonly observationDetail?: (time: number) => string | null;
-  readonly show: (value: number) => string;
-}): JSX.Element {
-  const { times, show } = props;
-  const headingId = `${props.id}-values-heading`;
-  const valueSeries = props.series.filter((entry) => !entry.markers);
-  const checkpointSeries = props.series.find((entry) => entry.markers);
-  // A checkpoint is a portfolio valuation, not an additional measure. Its value
-  // therefore belongs in the existing portfolio-value column.
-  const checkpointTargetId = valueSeries.find((entry) => entry.id === "value")?.id ?? valueSeries[0]?.id;
-  return (
-    <section class="chart-values" aria-labelledby={headingId}>
-      <div class="chart-values-heading">
-        <h3 id={headingId}>Recorded values</h3>
-        <p>Every plotted date in the selected range. A dash means no observation for that series on that date.</p>
-      </div>
-      <div class="chart-values-scroll" role="region" aria-label={`${props.title}: values table`} tabIndex={0}>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Date</th>
-              {valueSeries.map((entry) => (
-                <th key={entry.id} scope="col">
-                  {entry.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {times.map((time) => (
-              <ChartValuesRow
-                key={time}
-                time={time}
-                series={valueSeries}
-                checkpointSeries={checkpointSeries}
-                checkpointTargetId={checkpointTargetId}
-                primaryDate={props.primaryDate}
-                {...(props.observationDetail === undefined ? {} : { observationDetail: props.observationDetail })}
-                show={show}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-});
-
-function ChartValuesRow(props: {
-  readonly time: number;
-  readonly series: readonly ChartSeries[];
-  readonly checkpointSeries: ChartSeries | undefined;
-  readonly checkpointTargetId: string | undefined;
-  readonly primaryDate: (time: number) => string;
-  readonly observationDetail?: (time: number) => string | null;
-  readonly show: (value: number) => string;
-}): JSX.Element {
-  const detail = props.observationDetail?.(props.time) ?? "";
-  const checkpoint = props.checkpointSeries?.points.find((point) => point.time === props.time);
-  const role = props.series
-    .map((entry) => entry.points.find((point) => point.time === props.time && point.role !== undefined))
-    .find((point) => point !== undefined);
-  return (
-    <tr>
-      <th scope="row">
-        <ChartDate label={props.primaryDate(props.time)} />
-        {detail !== "" && <span class="chart-date-detail">{detail}</span>}
-        {role?.detail !== undefined && <span class="chart-date-detail">{role.detail}</span>}
-      </th>
-      {props.series.map((entry) => {
-        const point =
-          entry.points.find((candidate) => candidate.time === props.time) ??
-          (entry.id === props.checkpointTargetId ? checkpoint : undefined);
-        return (
-          <td key={entry.id} data-label={entry.label}>
-            {point?.value === undefined || point.value === null ? "-" : props.show(point.value)}
-          </td>
-        );
-      })}
-    </tr>
-  );
-}
-
-/** Keeps abbreviated month and year in fixed visual columns while retaining their natural spoken order. */
-export function ChartDate(props: { readonly label: string }): JSX.Element {
-  const date = /^(.*) (\d{2})$/.exec(props.label);
-  if (date === null) return <span class="chart-date-primary">{props.label}</span>;
-  return (
-    <span class="chart-date-primary">
-      <span>{date[1]}</span>
-      <span class="chart-date-year">{date[2]}</span>
-    </span>
-  );
-}
-
-/** Supporting controls and the complete, accessible data view for a line chart. */
-export function ChartInspectionDetails(props: {
-  readonly id: string;
-  readonly title: string;
-  readonly note?: string;
-  readonly legend?: ComponentChildren;
-  readonly resetDisabled: boolean;
-  readonly onReset: () => void;
-  readonly series: readonly ChartSeries[];
-  readonly times: readonly number[];
-  readonly primaryDate: (time: number) => string;
-  readonly observationDetail?: (time: number) => string | null;
-  readonly show: (value: number) => string;
-}): JSX.Element {
-  return (
-    <details class="chart-table">
-      <summary>Chart tools and values</summary>
-      <div class="chart-tools">
-        <div class="chart-tools-heading">
-          <h3>Chart tools</h3>
-          {props.note !== undefined && <p class="chart-note">{props.note}</p>}
-        </div>
-        {props.legend}
-        <div class="chart-inspection-actions">
-          <button class="quiet-action chart-reset" type="button" disabled={props.resetDisabled} onClick={props.onReset}>
-            Reset chart inspection
-          </button>
-          <span class="hint" id={`${props.id}-inspection-help`}>
-            Explore dates with the slider. Escape resets inspection.
-          </span>
-        </div>
-        <p class="chart-tool-note">
-          Select a legend name to highlight its line. Select it again to show all equally. The scale stays the same.
-          Lines between statements are drawn smoothly; only the marked points are recorded values.
-        </p>
-      </div>
-      <ChartValuesTable
-        id={props.id}
-        title={props.title}
-        series={props.series}
-        times={props.times}
-        primaryDate={props.primaryDate}
-        {...(props.observationDetail === undefined ? {} : { observationDetail: props.observationDetail })}
-        show={props.show}
-      />
-    </details>
   );
 }
 
