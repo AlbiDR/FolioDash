@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseIsoDate } from "../../../../../../core/values/iso-date";
-import { availableRanges, rangeStart, resolveRange } from "./chart-range";
+import { availableRanges, rangeFromDate, rangeStart, resolveRange } from "./chart-range";
 
 const dates = [
   "2025-07-01",
@@ -20,6 +20,8 @@ describe("rangeStart", () => {
   });
 
   it("counts calendar months back from the latest statement, not statements", () => {
+    expect(dates[rangeStart(dates, "1M")]).toBe("2026-10-03");
+    expect(rangeFromDate(dates, "1M")).toBe("2026-10-01");
     // Latest is November 2026: 3M starts at August 2026, which has no statement, so the first one on or after is October 2026.
     expect(dates[rangeStart(dates, "3M")]).toBe("2026-10-03");
     // 6M starts at May 2026, so June 2026 is the first inside it.
@@ -44,9 +46,10 @@ describe("availableRanges", () => {
   });
 
   it("hides ranges the history cannot fill", () => {
-    expect(ids(["2026-05-01", "2026-08-01", "2026-11-01"])).toEqual(["3M", "6M", "All"]);
-    expect(ids(["2025-11-01", "2026-11-01"])).toEqual(["3M", "6M", "1Y", "All"]);
-    expect(ids(["2023-11-01", "2026-06-01", "2026-11-01"])).toEqual(["3M", "6M", "YTD", "1Y", "3Y", "All"]);
+    expect(ids(["2026-10-01", "2026-11-01"])).toEqual(["1M", "All"]);
+    expect(ids(["2026-05-01", "2026-08-01", "2026-11-01"])).toEqual(["1M", "3M", "6M", "All"]);
+    expect(ids(["2025-11-01", "2026-11-01"])).toEqual(["1M", "3M", "6M", "1Y", "All"]);
+    expect(ids(["2023-11-01", "2026-06-01", "2026-11-01"])).toEqual(["1M", "3M", "6M", "YTD", "1Y", "3Y", "All"]);
   });
 
   it("offers YTD only when it shows two statements and differs from All", () => {

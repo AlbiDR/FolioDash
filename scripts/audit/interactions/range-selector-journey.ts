@@ -17,7 +17,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "range change retains DOM and keyboard focus",
   );
   await check(
-    "document.querySelector('.range-selector button[aria-pressed=true]').textContent==='3M' && document.querySelectorAll('.range-selector button[tabindex=\"0\"]').length===1",
+    "document.querySelector('.range-selector button[aria-pressed=true]').textContent==='1M' && document.querySelectorAll('.range-selector button[tabindex=\"0\"]').length===1",
     "range selection and roving tab stop",
   );
   await check(
@@ -104,7 +104,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Home", code: "Home" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Home", code: "Home" });
   await delay(40);
-  await check("document.activeElement.textContent==='3M'", "Home selects 3M");
+  await check("document.activeElement.textContent==='1M'", "Home selects 1M");
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='All').click()");
   await delay(50);
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()");

@@ -1,8 +1,9 @@
 import { type IsoDate, monthSerial, toIsoDate } from "../../../../../../core/values/iso-date";
 
-export type ChartRange = "3M" | "6M" | "YTD" | "1Y" | "3Y" | "All";
+export type ChartRange = "1M" | "3M" | "6M" | "YTD" | "1Y" | "3Y" | "All";
 
 const ALL_RANGES: readonly { readonly id: ChartRange; readonly label: string }[] = [
+  { id: "1M", label: "1M" },
   { id: "3M", label: "3M" },
   { id: "6M", label: "6M" },
   { id: "YTD", label: "YTD" },
@@ -12,6 +13,7 @@ const ALL_RANGES: readonly { readonly id: ChartRange; readonly label: string }[]
 ];
 
 const MONTHS: Readonly<Record<ChartRange, number | null>> = {
+  "1M": 1,
   "3M": 3,
   "6M": 6,
   YTD: null,
