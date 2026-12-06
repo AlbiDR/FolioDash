@@ -134,9 +134,6 @@
 .sidebar-toggle > svg {
   transition: transform var(--duration-feedback) var(--ease-smooth);
 }
-.sidebar-toggle[aria-expanded="false"] > svg {
-  transform: scaleX(-1);
-}
 .row-link,
 .demo-nav a,
 .link-button {
@@ -209,8 +206,11 @@
 @media (prefers-reduced-motion: no-preference) {
   @media (hover: hover) and (pointer: fine) {
     /* The states. */
-    .main-nav .brand:hover img {
+    .main-nav .brand:hover .brand-mark {
       rotate: 6deg;
+    }
+    .main-nav .brand:hover .brand-arc {
+      translate: 5px -5px;
     }
     .privacy-toggle:hover .privacy-icon {
       scale: 1.08;

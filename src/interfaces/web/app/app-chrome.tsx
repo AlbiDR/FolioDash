@@ -7,6 +7,8 @@ import { Presence } from "../shared/ui/presence";
 import { AppUpdateNotices } from "./app-update-notices";
 import { usePageMotion } from "../shared/ui/use-page-motion";
 import { Icon } from "../shared/ui/icons";
+import { BrandMark } from "./brand-mark";
+import { glideLayout } from "../shared/motion/layout-glide";
 import { DEMO_VARIANTS, type demoVariantFrom } from "./demo/demo-portfolio";
 import { type Route, type navEntryOf, routeFrom } from "./routes";
 import { NAV, type SourceStatus } from "./app-model";
@@ -137,7 +139,7 @@ export function AppNav(props: {
   return (
     <nav ref={navigation} class="main-nav" id="main-nav" aria-label="Main" inert={sidebarHidden}>
       <p class="brand">
-        <img src={`${import.meta.env.BASE_URL}icons/icon.svg`} width="32" height="32" alt="" />
+        <BrandMark />
         FolioDash
       </p>
       <ul class="nav-list">
@@ -192,7 +194,9 @@ export function AppTopbar(props: {
           aria-controls="main-nav"
           aria-expanded={!sidebarCollapsed}
           onClick={() => {
-            setSidebarCollapsed(!sidebarCollapsed);
+            glideLayout(() => {
+              setSidebarCollapsed(!sidebarCollapsed);
+            });
           }}
         >
           <Icon name="sidebar" size={20} />

@@ -1,5 +1,6 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
+import { isLayoutHeld, onLayoutHold } from "../../shared/motion/layout-hold";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "./line-chart-layout";
 
 /** The plot's measured width, and the height it may fill when its card is stretched beside taller neighbours. */
@@ -14,13 +15,17 @@ export function useChartSize(
     const node = container.current;
     if (node === null) return;
     let frame: number | null = null;
-    const initialStyle = getComputedStyle(node);
-    const contentWidth =
-      node.getBoundingClientRect().width -
-      parseFloat(initialStyle.borderLeftWidth) -
-      parseFloat(initialStyle.borderRightWidth) -
-      parseFloat(initialStyle.paddingLeft) -
-      parseFloat(initialStyle.paddingRight);
+    const contentWidthOf = (): number => {
+      const style = getComputedStyle(node);
+      return (
+        node.getBoundingClientRect().width -
+        parseFloat(style.borderLeftWidth) -
+        parseFloat(style.borderRightWidth) -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight)
+      );
+    };
+    const contentWidth = contentWidthOf();
     let measuredWidth: number = contentWidth > 0 ? Math.max(200, Math.round(contentWidth)) : LAYOUT.width;
     let fillFrame: number | null = null;
     /** Spare height the stretched card has beyond the other content, which the plot may take. */
@@ -51,8 +56,45 @@ export function useChartSize(
           : target,
       );
     };
+    // While the page glides to a new width (the sidebar), the drawing is held at its width and height and stretched by
+    // the browser to the card, then redrawn once at the final width. Redrawing on every frame made the chart twitch.
+    let held = false;
+    let holdFrame: number | null = null;
+    const hold = (): void => {
+      held = true;
+      const svg = plot.current;
+      if (svg === null) return;
+      svg.style.height = `${String(svg.getBoundingClientRect().height)}px`;
+      svg.setAttribute("preserveAspectRatio", "none");
+    };
+    const release = (): void => {
+      held = false;
+      const width = contentWidthOf();
+      const nextWidth = width > 0 ? Math.max(200, Math.round(width)) : measuredWidth;
+      if (nextWidth !== measuredWidth) {
+        measuredWidth = nextWidth;
+        setWidth(nextWidth);
+      }
+      // Keep the held frame until the redraw at the final width has been painted, then let the plot take its spare height.
+      holdFrame = requestAnimationFrame(() => {
+        holdFrame = requestAnimationFrame(() => {
+          holdFrame = null;
+          const svg = plot.current;
+          svg?.style.removeProperty("height");
+          svg?.removeAttribute("preserveAspectRatio");
+          fill();
+        });
+      });
+    };
+    const stopListening = onLayoutHold((holding) => {
+      if (holdFrame !== null) cancelAnimationFrame(holdFrame);
+      holdFrame = null;
+      if (holding) hold();
+      else release();
+    });
+    if (isLayoutHeld()) hold();
     const observer = new ResizeObserver(([entry]) => {
-      if (entry === undefined || entry.contentRect.width <= 0) return;
+      if (held || entry === undefined || entry.contentRect.width <= 0) return;
       const nextWidth = Math.max(200, Math.round(entry.contentRect.width));
       if (nextWidth === measuredWidth) {
         // A height-only change, such as a neighbour reflowing, may leave spare room to use or give back.
@@ -88,7 +130,9 @@ export function useChartSize(
     setWidth(measuredWidth);
     fill();
     return () => {
+      stopListening();
       observer.disconnect();
+      if (holdFrame !== null) cancelAnimationFrame(holdFrame);
       if (frame !== null) cancelAnimationFrame(frame);
       if (fillFrame !== null) cancelAnimationFrame(fillFrame);
     };

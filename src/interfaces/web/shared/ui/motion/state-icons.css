@@ -1,0 +1,140 @@
+/* State, icon family: the small parts of the brand mark, the navigation icons and the sidebar toggle that move on their
+ * own. Role owner under docs/design/polished-by-default.md; loads after state-navigation.css, whose icon rules it extends. */
+/* Brand mark and navigation icons: small parts that move on their own. Each plays once when a pointer or keyboard focus
+ * arrives; a page arriving adds no motion here (its arrival ceilings in config/motion-baseline.json may only fall), so
+ * the selected icon keeps only its settle. Nothing here runs under reduced motion; the colour and outline feedback stays.
+ * Every path has pathLength 1, so a draw is the same dash numbers for every icon. */
+@media (prefers-reduced-motion: no-preference) {
+  .brand-mark,
+  .brand-arc {
+    transition:
+      rotate var(--duration-feedback) var(--ease-smooth),
+      translate var(--duration-feedback) var(--ease-smooth);
+  }
+  .nav-link .icon-part {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation-duration: var(--time-layer);
+    animation-timing-function: var(--ease-settle);
+    animation-delay: calc(var(--part) * var(--time-stagger));
+  }
+  .nav-link:focus-visible svg[data-icon] .icon-part {
+    animation-name: var(--icon-move, none);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover svg[data-icon] .icon-part {
+      animation-name: var(--icon-move, none);
+    }
+  }
+  /* Overview: the line draws itself, the axes hold still. */
+  svg[data-icon="overview"] .icon-part:nth-child(2) {
+    --icon-move: icon-draw;
+  }
+  /* Expenses: the receipt's lines are written in. */
+  svg[data-icon="expenses"] .icon-part:nth-child(n + 2) {
+    --icon-move: icon-draw;
+  }
+  /* Activity: rows slide out from their bullets while the bullets pop. */
+  svg[data-icon="activity"] .icon-part:nth-child(-n + 3) {
+    --icon-move: icon-row;
+    transform-origin: left center;
+  }
+  svg[data-icon="activity"] .icon-part:nth-child(n + 4) {
+    --icon-move: icon-pop;
+  }
+  /* Import: the arrow drops into the tray, which gives a little. */
+  svg[data-icon="import"] .icon-part:nth-child(1) {
+    --icon-move: icon-drop;
+  }
+  svg[data-icon="import"] .icon-part:nth-child(2) {
+    --icon-move: icon-tray;
+  }
+  /* History: the hands sweep once round the face. */
+  svg[data-icon="history"] .icon-part:nth-child(2) {
+    --icon-move: icon-sweep;
+    transform-origin: 12px 12px;
+    transform-box: view-box;
+  }
+  /* Your data: the two halves of the link part and click shut. */
+  svg[data-icon="connection"] .icon-part:nth-child(1) {
+    --icon-move: icon-link-a;
+  }
+  svg[data-icon="connection"] .icon-part:nth-child(2) {
+    --icon-move: icon-link-b;
+  }
+  @keyframes icon-draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes icon-row {
+    from {
+      transform: scaleX(0.2);
+      opacity: 0.2;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes icon-pop {
+    40% {
+      transform: scale(1.9);
+    }
+  }
+  @keyframes icon-drop {
+    35% {
+      transform: translateY(3px);
+    }
+    60% {
+      transform: translateY(-1px);
+    }
+  }
+  @keyframes icon-tray {
+    35% {
+      transform: scaleX(1.12) translateY(0.6px);
+    }
+  }
+  @keyframes icon-sweep {
+    from {
+      transform: rotate(-300deg);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes icon-link-a {
+    35% {
+      transform: translate(-1.4px, 1.4px);
+    }
+  }
+  @keyframes icon-link-b {
+    35% {
+      transform: translate(1.4px, -1.4px);
+    }
+  }
+}
+
+/* Sidebar toggle: the divider inside the icon is the sidebar's edge, so it slides to where the edge now is: out to the
+ * left when the sidebar is hidden, back to its place when shown. A pointer or focus leans it towards the action. */
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar-toggle svg[data-icon="sidebar"] .icon-part:nth-child(2) {
+    transition: translate var(--time-layer) var(--ease-settle);
+  }
+  .sidebar-toggle[aria-expanded="false"] svg[data-icon="sidebar"] .icon-part:nth-child(2) {
+    translate: -3px 0;
+  }
+  .sidebar-toggle:focus-visible svg[data-icon="sidebar"] .icon-part:nth-child(2) {
+    translate: -1.5px 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sidebar-toggle:hover svg[data-icon="sidebar"] .icon-part:nth-child(2) {
+      translate: -1.5px 0;
+    }
+  }
+}
