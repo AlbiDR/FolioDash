@@ -1,6 +1,7 @@
 // Checkpoints, twelve-fund holdings and three-year returns journey.
 import { setTimeout as delay } from "node:timers/promises";
 import type { JourneyContext } from "./browser-steps.ts";
+import { DEFINE_FIGURE_OF } from "./disclosures-journey.ts";
 
 export async function holdingsJourney({
   call,
@@ -143,8 +144,11 @@ export async function holdingsJourney({
     async () => (await evaluate("!!document.querySelector('.matrix.totals')")) === true,
     "month matrix for the long history",
   );
+  // Each figure is compared on its own: a marked cell also carries its best or lowest wording for assistive technology,
+  // and auditFigureOf rejects a cell holding anything else.
+  await evaluate(DEFINE_FIGURE_OF);
   await check(
-    "(()=>{const rows=[...document.querySelectorAll('.matrix.totals tbody tr')];const at=rows.findIndex(row=>row.textContent.includes('Growth from previous month'));const cells=[...rows[at+1].querySelectorAll('td')].map(cell=>cell.textContent.trim()).filter(text=>text!=='-');return cells.length===window.auditGridValues.length&&cells.every((text,index)=>text===window.auditGridValues[index])})()",
+    "(()=>{const rows=[...document.querySelectorAll('.matrix.totals tbody tr')];const at=rows.findIndex(row=>row.textContent.includes('Growth from previous month'));const cells=[...rows[at+1].querySelectorAll('td')].map(cell=>window.auditFigureOf(cell)??'invalid cell').filter(text=>text!=='-');return cells.length===window.auditGridValues.length&&cells.every((text,index)=>text===window.auditGridValues[index])})()",
     "the returns grid shows exactly the month-on-month percentages of the Month by month matrix, in order",
   );
 }

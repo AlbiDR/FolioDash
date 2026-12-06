@@ -46,18 +46,16 @@ export interface Measurement {
 /**
  * The period selector (Portfolio and Fund). Below 23rem its six pills share the card's width, an owner-delegated exception
  * recorded in docs/operations/web-quality.md: at least 40px wide there, 48px from 23rem up, and never past the card. The
- * selection pill is sized and moved by percentages of the control, so it must sit exactly on the chosen button whatever
- * the width: its left edge equals that button's left edge within half a pixel, for the first and the last option.
+ * selection surface is measured from the chosen button (range-selector.tsx), so it must sit exactly on it whatever the
+ * width: each edge equals that button's within half a pixel, for the first and the last option.
  */
 export const selectorScript = (selector: string): string => `(() => {
   const group = document.querySelector(${JSON.stringify(selector)});
   if (group === null) return null;
   const buttons = [...group.querySelectorAll("button")];
   const chosen = buttons.findIndex((button) => button.getAttribute("aria-pressed") === "true");
-  const after = getComputedStyle(group, "::before");
   const box = group.getBoundingClientRect();
-  const pillLeft = box.left + parseFloat(after.insetInlineStart) + new DOMMatrixReadOnly(after.transform).m41;
-  const pillTop = box.top + parseFloat(after.top);
+  const pill = group.querySelector(":scope > .segment-indicator").getBoundingClientRect();
   const target = buttons[chosen].getBoundingClientRect();
   const card = group.closest(".chart,.card").getBoundingClientRect();
   return {
@@ -65,10 +63,10 @@ export const selectorScript = (selector: string): string => `(() => {
     smallest: Math.min(...buttons.map((button) => button.getBoundingClientRect().width)),
     height: target.height,
     group: box.height,
-    drift: Math.abs(pillLeft - target.left),
-    topDrift: Math.abs(pillTop - target.top),
-    pillWidthDrift: Math.abs(parseFloat(after.width) - target.width),
-    pillHeightDrift: Math.abs(parseFloat(after.height) - target.height),
+    drift: Math.abs(pill.left - target.left),
+    topDrift: Math.abs(pill.top - target.top),
+    pillWidthDrift: Math.abs(pill.width - target.width),
+    pillHeightDrift: Math.abs(pill.height - target.height),
     pastCard: Math.max(0, box.right - card.right, ...buttons.map((button) => button.getBoundingClientRect().right - box.right)),
     chosen,
   };

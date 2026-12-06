@@ -1,5 +1,5 @@
 /* State, field family: fields, choices, segmented controls and file drop.
- * Role owner under docs/design/polished-by-default.md; rules keep their original relative order (phase 3). */
+ * Role owner under docs/design/polished-by-default.md; rules keep their original relative order. */
 .segmented button {
   transition:
     background var(--duration-short) var(--ease-smooth),
@@ -102,7 +102,10 @@
     color-mix(in srgb, currentcolor 14%, transparent)
   );
 }
-/* 06: One moving selection pill. Keyboard interactions 07 and 08 live in RangeSelector. */
+/* One moving selection surface. RangeSelector measures the chosen segment and the surface (.segment-indicator) slides
+ * to it, after Bklit UI's SegmentedControl (MIT, Copyright (c) 2026 uixmat; register in astryx-reference.md). Arrow,
+ * Home and End keys live in RangeSelector. The equal-width ::before pill below serves only the Import entry method,
+ * which draws its own group without the measured surface. */
 .range-selector {
   position: relative;
   isolation: isolate;
@@ -125,6 +128,43 @@
   transition:
     transform var(--duration-feedback) var(--ease-smooth),
     width var(--duration-short) var(--ease-smooth);
+}
+/* The measured form: segments as wide as their labels, Bklit's 8px track with the surface concentric inside it. */
+.range-selector:has(> .segment-indicator) {
+  grid-auto-columns: auto;
+  border-radius: var(--shape-xs);
+}
+.range-selector:has(> .segment-indicator)::before {
+  content: none;
+}
+.range-selector:has(> .segment-indicator) > button {
+  border-radius: calc(var(--shape-xs) - var(--segment-pad, 3px));
+}
+.range-selector > .segment-indicator {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: var(--indicator-width);
+  height: var(--indicator-height);
+  border-radius: calc(var(--shape-xs) - var(--segment-pad, 3px));
+  background: var(--color-surface);
+  box-shadow: var(--shadow-handle);
+  translate: var(--indicator-left) var(--indicator-top);
+  pointer-events: none;
+  /* style-allow layout-motion: the surface takes the chosen segment's own width, which differs per label; scaling would distort its rounded ends */
+  transition:
+    translate var(--duration-feedback) var(--ease-smooth),
+    width var(--duration-feedback) var(--ease-smooth),
+    height var(--duration-feedback) var(--ease-smooth);
+}
+.range-selector > .segment-indicator[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .range-selector > .segment-indicator {
+    transition: none;
+  }
 }
 .range-selector button[aria-pressed="true"] {
   background: transparent;

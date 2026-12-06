@@ -180,6 +180,11 @@
 .shell .range-selector button:not(:disabled):active {
   scale: var(--motion-control-press);
 }
+/* A period option answers hover and focus with the shared ring and shadow but does not lift: the selection surface is
+ * measured from the option's resting box, so a lifted label would float above it. */
+.shell .segmented.range-selector > button:not(:disabled):is(:hover, :focus-visible) {
+  translate: 0 0;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

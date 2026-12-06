@@ -49,8 +49,8 @@
 
   /* Segmented controls (the period selector, the Activity status filter, the Import entry method): 36px for the group, so a
    * 30px pill inside the 3px padding. Each pill carries its own hit box, 48px tall, reaching only up and down: neighbouring
-   * pills share an edge and never overlap, and together the boxes cover the whole group. The selection pill is sized
-   * from the same padding variable, so it stays exactly on the chosen pill. Every group here has 16px or more around it.
+   * pills share an edge and never overlap, and together the boxes cover the whole group. The selection surface is
+   * measured from the chosen pill (range-selector.tsx), so it stays exactly on it. Every group here has 16px or more around it.
    * The Import entry method is left out: its labels may wrap onto two lines, which a 30px pill cannot hold. */
   .shell .segmented.range-selector:not(.entry-methods) {
     --pill-height: calc(var(--control-compact) - 2 * var(--segment-pad, 3px));

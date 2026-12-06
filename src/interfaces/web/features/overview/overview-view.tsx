@@ -11,7 +11,6 @@ import {
 } from "./model/chart/chart-points";
 import { useChartChoice } from "../../presentation/charts/choices/chart-choices";
 import { PointsControl } from "./points-control";
-import { RangeSelector } from "../../shared/ui/range-selector";
 import { PageNav } from "../../shared/ui/page-nav";
 import { type MonthMetric, NO_MARKERS, dashboardFor } from "./model/dashboard-data";
 import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
@@ -213,26 +212,8 @@ export function OverviewView(props: {
           note={`Fund value against net invested. The chart period applies to this chart only; each change under Changes keeps its own window.${
             points === undefined || points === "day" ? "" : ` Each point is the last statement of a ${points}.`
           }`}
-          controls={
-            severalPerMonth ? (
-              <div class="chart-control-stack">
-                <RangeSelector
-                  label="Chart time range (charts only)"
-                  options={availableRanges(props.model.dates)}
-                  value={props.range}
-                  onChange={props.onRangeChange}
-                />
-                <PointsControl value={points ?? "day"} onChange={setPointsChoice} />
-              </div>
-            ) : (
-              <RangeSelector
-                label="Chart time range (charts only)"
-                options={availableRanges(props.model.dates)}
-                value={props.range}
-                onChange={props.onRangeChange}
-              />
-            )
-          }
+          range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
+          controls={severalPerMonth ? <PointsControl value={points ?? "day"} onChange={setPointsChoice} /> : undefined}
           description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
           series={d.totalSeries}
           estimatedIntervals={d.estimatedIntervals}

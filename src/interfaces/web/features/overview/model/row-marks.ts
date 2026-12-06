@@ -38,3 +38,36 @@ export function displayedHundredths(ratio: number | null): number | null {
   const hundredths = Math.round(Math.abs(ratio) * 10_000);
   return hundredths === 0 ? 0 : ratio < 0 ? -hundredths : hundredths;
 }
+
+/**
+ * The portfolio rows whose months can be ranked against each other: each measures one period of the same length, so a
+ * high figure means a good month. Running totals are left out on purpose: the fund value grows with every deposit,
+ * growth from investment counts from the first statement (so its earliest months are always near zero), and growth
+ * from the current year restarts every January. Each ranked row marks its euro and percentage lines independently,
+ * so the two may name different months.
+ */
+export const RANKED_ROWS = [
+  { amount: "monthlyGain", percent: "monthlyGainPercent" },
+  { amount: "yearOverYearGain", percent: "yearOverYearPercent" },
+] as const;
+
+/** What one line is ranked by: euro amounts, or percentages. */
+export type MarkBasis = "amount" | "percent";
+
+/**
+ * The figures one ranked line competes with, as the screen shows them: euro amounts in cents (shown to the cent) and
+ * percentages in displayed hundredths. The month still in progress is set aside, since it has no closing statement
+ * yet. Nothing is calculated here; a figure is only kept or set aside.
+ */
+export function rankedFigures(
+  figures: readonly (number | null)[],
+  basis: MarkBasis,
+  latestInProgress: boolean,
+): (number | null)[] {
+  const last = figures.length - 1;
+  return figures.map((figure, position) => {
+    if (latestInProgress && position === last) return null;
+    if (basis === "percent") return displayedHundredths(figure);
+    return figure !== null && Number.isFinite(figure) ? figure : null;
+  });
+}

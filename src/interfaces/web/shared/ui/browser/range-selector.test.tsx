@@ -33,3 +33,37 @@ it("moves with the arrow keys but leaves browser shortcuts such as Alt+Left alon
   }
   expect(onChange).toHaveBeenCalledTimes(1);
 });
+
+/** Resolves after two frames, once observers have measured and the rerender has been painted. */
+const frames = (): Promise<void> =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resolve();
+      });
+    });
+  });
+
+function indicatorOn(label: string): boolean {
+  const indicator = host.querySelector<HTMLElement>(".segment-indicator");
+  const chosen = [...host.querySelectorAll("button")].find((button) => button.textContent === label);
+  if (indicator === null || chosen === undefined || indicator.hidden) return false;
+  return (
+    indicator.style.getPropertyValue("--indicator-left") === `${String(chosen.offsetLeft)}px` &&
+    indicator.style.getPropertyValue("--indicator-width") === `${String(chosen.offsetWidth)}px`
+  );
+}
+
+it("measures one surface onto the chosen segment and follows a new choice", async () => {
+  const labels = [
+    { id: "short", label: "1M" },
+    { id: "long", label: "Since the first statement" },
+  ];
+  render(<RangeSelector label="Range" options={labels} value="short" onChange={vi.fn()} />, host);
+  await frames();
+  expect(indicatorOn("1M")).toBe(true);
+  expect(host.querySelector(".segment-indicator")?.getAttribute("aria-hidden")).toBe("true");
+  render(<RangeSelector label="Range" options={labels} value="long" onChange={vi.fn()} />, host);
+  await frames();
+  expect(indicatorOn("Since the first statement")).toBe(true);
+});

@@ -1,12 +1,12 @@
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { formatDateLong } from "../../../../core/values/iso-date";
-import { Amount } from "../../presentation/privacy/privacy";
+import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
 import type { OverviewModel } from "./model/overview-model";
 import { Percent, Signed } from "./parts";
 import { columnClass } from "./model/month-columns";
-import { type RowMarks, displayedHundredths, rowMarks } from "./model/row-marks";
+import { MarksLegend, cellMark, growthMarks } from "./months-marks";
 import { StatementHeading, comparisonNote } from "./months-parts";
 
 /** The earlier spreadsheet's month-by-month matrix, kept whole, on its own screen. */
@@ -19,7 +19,8 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
   const observationAt = (date: (typeof dates)[number]): number => observationIndexes.get(date) ?? -1;
   const labels = dates.map((date) => props.model.labels[observationAt(date)]);
   const [selected, setSelected] = useState("");
-  const [marked, setMarked] = useState(false);
+  const amountsHidden = usePrivacy();
+  const latestInProgress = props.model.headline.inProgress;
   const totalsScroll = useRef<HTMLDivElement>(null);
   const fundsScroll = useRef<HTMLDivElement>(null);
   // The newest statement is the one most often wanted, and it is the last column: open on it, as the sheet's last column is.
@@ -66,25 +67,6 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
       const position = atEnd ? Math.max(0, target.scrollWidth - target.clientWidth) : source.scrollLeft;
       if (Math.abs(target.scrollLeft - position) >= 1) target.scrollLeft = position;
     };
-  /** The class and the best or worst mark for one cell of a portfolio row, when marks are on. The text is for assistive technology; the glyph is only decoration. */
-  const marksFor = (marks: RowMarks, position: number): { readonly cls: string; readonly mark: JSX.Element | null } => {
-    if (!marked) return { cls: "", mark: null };
-    const best = marks.best.has(position);
-    const worst = marks.worst.has(position);
-    if (!best && !worst) return { cls: "", mark: null };
-    return {
-      cls: best ? " matrix-best" : " matrix-worst",
-      mark: (
-        <>
-          <span class="matrix-mark" aria-hidden="true">
-            {best ? "▲" : "▼"}
-          </span>
-          <span class="visually-hidden">{best ? " Best in row" : " Worst in row"}</span>
-        </>
-      ),
-    };
-  };
-  const valueMarks = rowMarks(months.map((entry) => Number(entry.value)));
   const date = dates.find((entry) => entry === selected) ?? dates[dates.length - 1];
   const index = dates.findIndex((entry) => entry === date);
   const month = months[index];
@@ -102,16 +84,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
               Scroll inside either table: they move together and open on the newest statement. The statement chosen
               below is tinted.
             </p>
-            <label class="check matrix-marks-toggle">
-              <input
-                type="checkbox"
-                checked={marked}
-                onChange={(event) => {
-                  setMarked(event.currentTarget.checked);
-                }}
-              />{" "}
-              Mark the best and worst month in each portfolio row
-            </label>
+            <MarksLegend latestInProgress={latestInProgress} />
             <div class="card">
               <div
                 ref={totalsScroll}
@@ -141,15 +114,11 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                         Total fund value
                       </th>
                       <th scope="row">Currency</th>
-                      {months.map((month, position) => {
-                        const { cls, mark } = marksFor(valueMarks, position);
-                        return (
-                          <td key={month.date} class={`${columnClass(periods, position, index)}${cls}`}>
-                            <Amount cents={month.value} />
-                            {mark}
-                          </td>
-                        );
-                      })}
+                      {months.map((month, position) => (
+                        <td key={month.date} class={columnClass(periods, position, index)}>
+                          <Amount cents={month.value} />
+                        </td>
+                      ))}
                     </tr>
                     {(
                       [
@@ -159,10 +128,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                         ["previous year", "yearOverYearGain", "yearOverYearPercent"],
                       ] as const
                     ).flatMap(([label, amountKey, percentKey]) => {
-                      const amountMarks = rowMarks(
-                        months.map((entry) => (entry[amountKey] === null ? null : Number(entry[amountKey]))),
-                      );
-                      const percentMarks = rowMarks(months.map((entry) => displayedHundredths(entry[percentKey])));
+                      const marks = growthMarks(months, amountKey, percentKey, { amountsHidden, latestInProgress });
                       return [
                         <tr key={`${label}-currency`} class="matrix-first">
                           <th scope="row" rowSpan={2} class="matrix-label">
@@ -170,11 +136,13 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                           </th>
                           <th scope="row">Currency</th>
                           {months.map((month, position) => {
-                            const { cls, mark } = marksFor(amountMarks, position);
+                            const { cls, text } = cellMark(marks.amount, position, "amount");
                             return (
                               <td key={month.date} class={`${columnClass(periods, position, index)}${cls}`}>
-                                <Signed cents={month[amountKey]} />
-                                {mark}
+                                <span class="matrix-figure">
+                                  <Signed cents={month[amountKey]} />
+                                </span>
+                                {text}
                               </td>
                             );
                           })}
@@ -182,11 +150,13 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                         <tr key={`${label}-percent`}>
                           <th scope="row">Percentage</th>
                           {months.map((month, position) => {
-                            const { cls, mark } = marksFor(percentMarks, position);
+                            const { cls, text } = cellMark(marks.percent, position, "percent");
                             return (
                               <td key={month.date} class={`${columnClass(periods, position, index)}${cls}`}>
-                                <Percent ratio={month[percentKey]} signed />
-                                {mark}
+                                <span class="matrix-figure">
+                                  <Percent ratio={month[percentKey]} signed />
+                                </span>
+                                {text}
                               </td>
                             );
                           })}

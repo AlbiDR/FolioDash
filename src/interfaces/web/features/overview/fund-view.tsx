@@ -2,7 +2,6 @@ import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { availableRanges, type ChartRange, rangeStart } from "./model/chart/chart-range";
 import { ChangeCue } from "../../shared/ui/change-cue";
-import { RangeSelector } from "../../shared/ui/range-selector";
 import { LineChart } from "../../presentation/charts/line-chart";
 import type { ChartSeries } from "../../presentation/charts/line-chart-geometry";
 import { estimatedGaps } from "../../presentation/charts/estimate/estimated-gap";
@@ -219,14 +218,7 @@ export function FundView(props: {
           updateKey={props.range}
           title="Performance"
           note="Value and net invested for this fund. The chart period changes the chart, not your latest figures."
-          controls={
-            <RangeSelector
-              label="Chart time range (charts only)"
-              options={availableRanges(props.model.dates)}
-              value={props.range}
-              onChange={props.onRangeChange}
-            />
-          }
+          range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
           description="Two lines over time for this fund: its value, and the cash invested in it, dashed."
           series={series}
           estimatedIntervals={estimateIntervals}

@@ -22,7 +22,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "range selection and roving tab stop",
   );
   await check(
-    "window.auditSelector.getAnimations({subtree:true}).some(a=>a.transitionProperty==='transform'&&a.playState==='running')",
+    "window.auditSelector.getAnimations({subtree:true}).some(a=>a.transitionProperty==='translate'&&a.playState==='running')",
     "selection pill is moving between positions",
   );
   await check(
@@ -155,12 +155,13 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await waitFor(
     async () =>
       (await evaluate(
-        "(()=>{getComputedStyle(window.auditSelector,'::before').transform;return window.auditSelector.getAnimations({subtree:true}).every(a=>a.playState!=='running')})()",
+        "(()=>{window.auditSelector.querySelector('.segment-indicator').getBoundingClientRect();return window.auditSelector.getAnimations({subtree:true}).every(a=>a.playState!=='running')})()",
       )) === true,
     "RTL selection pill animation settlement",
   );
+  // The measured surface covers the chosen segment exactly as drawn, focused: a period option does not lift on focus.
   await check(
-    "(()=>{const r=window.auditSelector.getBoundingClientRect(),s=getComputedStyle(window.auditSelector,'::before'),x=new DOMMatrixReadOnly(s.transform).m41,w=parseFloat(s.width),b=document.activeElement.getBoundingClientRect();return Math.abs((r.right-3-w/2+x)-(b.left+b.width/2))<2})()",
+    "(()=>{const s=window.auditSelector.querySelector('.segment-indicator').getBoundingClientRect(),a=document.activeElement,b=a.getBoundingClientRect();return a.matches(':focus-visible')&&Math.abs(s.left-b.left)<1&&Math.abs(s.width-b.width)<1&&Math.abs(s.top-b.top)<1&&Math.abs(s.height-b.height)<1})()",
     "RTL selection pill aligns with the selected option",
   );
   await evaluate("window.auditSelector.dir='ltr';window.auditOption.focus()");

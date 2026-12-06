@@ -1,24 +1,88 @@
+// Source: Bklit UI SegmentedControl (github.com/bklit/bklit-ui, apps/web/components/ui/segmented-control.tsx).
+// MIT License, Copyright (c) 2026 uixmat. Ported to Preact with FolioDash tokens; departures are recorded in
+// docs/design/astryx-reference.md (pattern register) and the library notice is kept in docs/design/component-sources.md.
 import type { JSX } from "preact";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
-/** A segmented control, as in Apple's Stocks: one option is always selected. */
+interface IndicatorBox {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+const sameBox = (a: IndicatorBox | null, b: IndicatorBox | null): boolean =>
+  a?.left === b?.left && a?.top === b?.top && a?.width === b?.width && a?.height === b?.height;
+
+/**
+ * The chosen segment's layout box inside the group (its offset parent, positioned in state-fields.css). Layout offsets
+ * ignore transforms, so a press or confirm scale on the segment never moves the surface.
+ */
+function chosenBox(group: HTMLElement): IndicatorBox | null {
+  const chosen = group.querySelector<HTMLElement>(':scope > button[aria-pressed="true"]');
+  if (chosen === null || chosen.offsetWidth === 0) return null;
+  return { left: chosen.offsetLeft, top: chosen.offsetTop, width: chosen.offsetWidth, height: chosen.offsetHeight };
+}
+
+/**
+ * A segmented control: one option is always selected. Each segment is as wide as its own label and one surface slides
+ * to the chosen segment, measured rather than assumed, so segments of different widths, a second row or a new font
+ * still leave it exactly on the choice.
+ */
 export function RangeSelector<Id extends string>(props: {
   readonly label: string;
   readonly options: readonly { readonly id: Id; readonly label: string }[];
   readonly value: Id;
   readonly onChange: (id: Id) => void;
 }): JSX.Element {
+  const root = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<IndicatorBox | null>(null);
+
+  // Every render can move the chosen segment (a new choice, new labels), so it is measured again after each one.
+  useLayoutEffect(() => {
+    const group = root.current;
+    if (group === null) return;
+    const next = chosenBox(group);
+    setBox((previous) => (sameBox(previous, next) ? previous : next));
+  });
+
+  // Between renders, a resize, a late font, a label change or a new reading direction can move it too.
+  useLayoutEffect(() => {
+    const group = root.current;
+    if (group === null) return;
+    const update = (): void => {
+      const next = chosenBox(group);
+      setBox((previous) => (sameBox(previous, next) ? previous : next));
+    };
+    const resize = new ResizeObserver(update);
+    const observeSegments = (): void => {
+      resize.disconnect();
+      resize.observe(group);
+      for (const segment of group.querySelectorAll(":scope > button")) resize.observe(segment);
+    };
+    const mutation = new MutationObserver((records) => {
+      if (records.some((record) => record.type === "childList")) observeSegments();
+      update();
+    });
+    mutation.observe(group, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributeFilter: ["aria-pressed", "dir"],
+    });
+    observeSegments();
+    return () => {
+      resize.disconnect();
+      mutation.disconnect();
+    };
+  }, []);
+
   return (
     <div
+      ref={root}
       class="segmented range-selector motion-range-select"
       role="group"
       aria-label={props.label}
-      style={{
-        "--segment-count": props.options.length,
-        "--segment-index": Math.max(
-          0,
-          props.options.findIndex((option) => option.id === props.value),
-        ),
-      }}
       onKeyDown={(event) => {
         // Browser shortcuts such as Alt+Left (back) are not the selector's keys.
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -35,7 +99,7 @@ export function RangeSelector<Id extends string>(props: {
         if (option === undefined) return;
         event.preventDefault();
         props.onChange(option.id);
-        event.currentTarget.querySelectorAll<HTMLButtonElement>("button")[target]?.focus();
+        event.currentTarget.querySelectorAll<HTMLButtonElement>(":scope > button")[target]?.focus();
       }}
     >
       {props.options.map((option) => (
@@ -51,6 +115,17 @@ export function RangeSelector<Id extends string>(props: {
           {option.label}
         </button>
       ))}
+      <span
+        class="segment-indicator"
+        aria-hidden="true"
+        hidden={box === null}
+        style={{
+          "--indicator-left": `${String(box?.left ?? 0)}px`,
+          "--indicator-top": `${String(box?.top ?? 0)}px`,
+          "--indicator-width": `${String(box?.width ?? 0)}px`,
+          "--indicator-height": `${String(box?.height ?? 0)}px`,
+        }}
+      />
     </div>
   );
 }

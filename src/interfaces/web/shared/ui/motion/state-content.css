@@ -293,9 +293,3 @@
     translate: 0 -1px;
   }
 }
-/* A best or worst mark in the Month by month matrix appears with a short fade of its cell, since its underline is a
- * background image and cannot transition. The marks are off until asked for, and nothing else here moves. */
-.matrix td.matrix-best,
-.matrix td.matrix-worst {
-  animation: motion-fade var(--duration-cue) var(--ease-standard);
-}
