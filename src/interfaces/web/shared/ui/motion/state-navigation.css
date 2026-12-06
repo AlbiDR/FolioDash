@@ -12,7 +12,7 @@
     color var(--duration-short) var(--ease-smooth),
     transform var(--duration-short) var(--ease-smooth);
 }
-/* 04: The selected navigation icon plays its own small motion when its page becomes current (state-icons.css). */
+/* 04: A navigation icon eases into its engaged pose under a pointer or focus and holds it while its page is current (state-icons.css). */
 /* 05: The navigation icon acknowledges a press independently of the tab surface. */
 .nav-link > svg {
   transition: transform var(--duration-press) var(--ease-standard);
@@ -168,7 +168,8 @@
     transition:
       color var(--duration-short) var(--ease-smooth),
       transform var(--duration-feedback) var(--ease-smooth),
-      rotate var(--duration-feedback) var(--ease-smooth);
+      rotate var(--duration-feedback) var(--ease-smooth),
+      --icon-pose var(--time-page) var(--ease-settle);
   }
   .sidebar-toggle > svg {
     transition:

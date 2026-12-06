@@ -1,31 +1,17 @@
 /* State, icon family: the small parts of the brand mark, the navigation icons, the sidebar toggle and the privacy eye
  * that move on their own. Role owner under docs/design/polished-by-default.md; loads after state-navigation.css, whose
  * icon rules it extends. */
-/* Brand mark and navigation icons: small parts that move on their own. Each icon plays its motion once when a pointer
- * or keyboard focus arrives, and once when its page becomes current. A page arriving may not add motion (its ceilings
- * in config/motion-baseline.json may only fall, including when the arrival settles), so the arrival is one keyframe on
- * the icon itself, in place of the whole-icon settle it replaced, and ends within the page-change length. It animates
- * registered properties that the one moving part reads, so the part moves while only the icon carries the animation.
- * The motions are small and unhurried: the page-change length, an in-and-out curve for a part that leaves rest and
- * returns, and the arrival curve for a part that draws or turns into place. The icon itself holds still while its
- * parts move. Nothing here runs under reduced motion; the colour and outline feedback stays. Every path has
- * pathLength 1, so a draw is the same dash numbers for every icon. */
-/* The values the navigation icons' arrival animates on the icon and its moving part reads. Registered so they
- * interpolate; zero is rest. */
-@property --icon-draw {
+/* Brand mark and navigation icons. A navigation icon has two poses: at rest, and engaged. It eases into the engaged pose
+ * while a pointer or keyboard focus is on it, holds it for as long as its page is current, and eases back when neither
+ * is true. A pose is a state, not a one-shot: reaching an icon and then clicking it is one movement, because the click
+ * finds the icon already engaged; the change from rest is large enough to read on an icon this small, and the page-change
+ * length keeps it unhurried. The pose is one registered value the link sets and the icon transitions (state-navigation.css);
+ * the parts read it. The icon itself holds still. Nothing here runs under
+ * reduced motion; the colour and outline feedback stays. */
+@property --icon-pose {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
-}
-@property --icon-drop {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-@property --icon-turn {
-  syntax: "<angle>";
-  inherits: true;
-  initial-value: 0deg;
 }
 @property --eye-lid {
   syntax: "<number>";
@@ -42,11 +28,6 @@
   inherits: true;
   initial-value: 0;
 }
-@property --icon-reach {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
 @media (prefers-reduced-motion: no-preference) {
   .brand-mark,
   .brand-arc {
@@ -54,180 +35,99 @@
       rotate var(--duration-feedback) var(--ease-smooth),
       translate var(--duration-feedback) var(--ease-smooth);
   }
-  .nav-link .icon-part {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation-duration: var(--time-page);
-    animation-timing-function: var(--icon-ease, var(--ease-glide));
-    animation-delay: calc(var(--part) * var(--time-stagger));
-  }
-  .nav-link[aria-current="page"] > svg[data-icon] {
-    animation: var(--icon-arrive, none) var(--time-page) var(--icon-arrive-ease, var(--ease-glide));
-  }
-  svg[data-icon="overview"],
-  svg[data-icon="expenses"],
-  svg[data-icon="activity"] {
-    --icon-arrive: icon-arrive-draw;
-  }
-  /* A part that draws or turns into place arrives on the arrival curve; one that leaves rest and returns glides. */
-  svg[data-icon="overview"],
-  svg[data-icon="expenses"],
-  svg[data-icon="activity"],
-  svg[data-icon="history"] {
-    --icon-arrive-ease: var(--ease-arrive);
-  }
-  svg[data-icon="import"] {
-    --icon-arrive: icon-arrive-drop;
-  }
-  svg[data-icon="history"] {
-    --icon-arrive: icon-arrive-sweep;
-  }
-  svg[data-icon="connection"] {
-    --icon-arrive: icon-arrive-reach;
-  }
-  /* The parts that read the arrival. At rest every value is zero, so each part is drawn exactly as it is. */
-  svg[data-icon="overview"] .icon-part:nth-child(2),
-  svg[data-icon="expenses"] .icon-part:nth-child(2),
-  svg[data-icon="activity"] .icon-part:nth-child(1) {
-    stroke-dasharray: 1;
-    stroke-dashoffset: var(--icon-draw);
-  }
-  svg[data-icon="import"] .icon-part:nth-child(1) {
-    translate: 0 var(--icon-drop);
-  }
-  svg[data-icon="history"] .icon-part:nth-child(2) {
-    rotate: var(--icon-turn);
-  }
-  svg[data-icon="connection"] .icon-part:nth-child(1) {
-    translate: var(--icon-reach) calc(-1 * var(--icon-reach));
-  }
-  @keyframes icon-arrive-draw {
-    from {
-      --icon-draw: 1;
-    }
-  }
-  @keyframes icon-arrive-drop {
-    50% {
-      --icon-drop: 2px;
-    }
-  }
-  @keyframes icon-arrive-sweep {
-    from {
-      --icon-turn: -90deg;
-    }
-  }
-  @keyframes icon-arrive-reach {
-    50% {
-      --icon-reach: -1px;
-    }
-  }
-  .nav-link:focus-visible svg[data-icon] .icon-part {
-    animation-name: var(--icon-move, none);
+  .nav-link[aria-current="page"],
+  .nav-link:focus-visible {
+    --icon-pose: 1;
   }
   @media (hover: hover) and (pointer: fine) {
-    .nav-link:hover svg[data-icon] .icon-part {
-      animation-name: var(--icon-move, none);
+    .nav-link:hover {
+      --icon-pose: 1;
     }
   }
-  /* Overview: the line draws itself, the axes hold still. */
-  svg[data-icon="overview"] .icon-part:nth-child(2) {
-    --icon-move: icon-draw;
-    --icon-ease: var(--ease-arrive);
-  }
-  /* Expenses: the receipt's lines are written in, one after the other. */
-  svg[data-icon="expenses"] .icon-part:nth-child(2) {
-    --icon-move: icon-draw;
-    --icon-ease: var(--ease-arrive);
-  }
-  /* Activity: the rows are written in, and under a pointer their bullets pop. */
-  svg[data-icon="activity"] .icon-part:nth-child(1) {
-    --icon-move: icon-draw;
-    --icon-ease: var(--ease-arrive);
-  }
-  svg[data-icon="activity"] .icon-part:nth-child(n + 2) {
-    --icon-move: icon-pop;
-  }
-  /* Import: the arrow drops into the tray, which gives a little under a pointer. */
-  svg[data-icon="import"] .icon-part:nth-child(1) {
-    --icon-move: icon-drop;
-  }
-  svg[data-icon="import"] .icon-part:nth-child(2) {
-    --icon-move: icon-tray;
-  }
-  /* History: the hands sweep once round the face. */
-  svg[data-icon="history"] .icon-part:nth-child(2) {
-    --icon-move: icon-sweep;
-    --icon-ease: var(--ease-arrive);
-    transform-origin: 12px 12px;
+  .nav-link .icon-part {
     transform-box: view-box;
   }
-  /* Your data: the two halves of the link part and click shut; on arrival one half reaches for the other. */
-  svg[data-icon="connection"] .icon-part:nth-child(1) {
-    --icon-move: icon-link-a;
+  /* A part that stretches keeps its stroke and round ends; at the navigation's 24px the stroke is the same at rest. The
+   * activity bullets are round ends alone, so they grow with their scale. */
+  .nav-link svg:not([data-icon="activity"]) .icon-part {
+    vector-effect: non-scaling-stroke;
   }
-  svg[data-icon="connection"] .icon-part:nth-child(2) {
-    --icon-move: icon-link-b;
+  /* Portfolio: the trend line climbs from its first point. */
+  svg[data-icon="overview"] .icon-part:nth-child(2) {
+    transform-origin: 7px 15px;
+    scale: 1 calc(1 + 0.6 * var(--icon-pose));
   }
-  @keyframes icon-draw {
-    from {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 0;
-    }
+  /* Expenses: the receipt's short line is written out to full width. */
+  svg[data-icon="expenses"] .icon-part:nth-child(3) {
+    transform-origin: 8px 12px;
+    scale: calc(1 + 0.6 * var(--icon-pose)) 1;
   }
-  @keyframes icon-pop {
-    50% {
-      transform: scale(1.35);
-    }
+  /* Activity: the bullets grow and the rows step in beside them. */
+  svg[data-icon="activity"] .icon-part:nth-child(1) {
+    translate: calc(1.5px * var(--icon-pose)) 0;
   }
-  @keyframes icon-drop {
-    50% {
-      transform: translateY(2px);
-    }
+  svg[data-icon="activity"] .icon-part:nth-child(n + 2) {
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: calc(1 + 0.6 * var(--icon-pose));
   }
-  @keyframes icon-tray {
-    50% {
-      transform: scaleX(1.06) translateY(0.4px);
-    }
+  /* Import: the arrow settles down into the tray, which widens to take it. */
+  svg[data-icon="import"] .icon-part:nth-child(1) {
+    translate: 0 calc(3px * var(--icon-pose));
   }
-  @keyframes icon-sweep {
-    from {
-      transform: rotate(-90deg);
-    }
-    to {
-      transform: none;
-    }
+  svg[data-icon="import"] .icon-part:nth-child(2) {
+    transform-origin: 12px 19px;
+    scale: calc(1 + 0.12 * var(--icon-pose)) 1;
   }
-  @keyframes icon-link-a {
-    50% {
-      transform: translate(-1px, 1px);
-    }
+  /* History: the hands move on round the face. */
+  svg[data-icon="history"] .icon-part:nth-child(2) {
+    transform-origin: 12px 12px;
+    rotate: calc(75deg * var(--icon-pose));
   }
-  @keyframes icon-link-b {
-    50% {
-      transform: translate(1px, -1px);
-    }
+  /* Your data: the link turns level, its two halves held together. */
+  svg[data-icon="connection"] .icon-part {
+    transform-origin: 12px 12px;
+    rotate: calc(45deg * var(--icon-pose));
   }
 }
 
-/* Sidebar toggle: the divider inside the icon is the sidebar's edge, so it slides to where the edge now is: out to the
- * left when the sidebar is hidden, back to its place when shown. A pointer or focus leans it towards the action. */
+/* Sidebar toggle: the divider is the sidebar's edge and the chevron the way the button will move it. Hiding the sidebar
+ * slides the divider out to the frame and turns the chevron round to point the way back; showing it does the reverse. A
+ * pointer or focus leans both towards the action. Where they rest is the state, so it holds under reduced motion too. */
+.sidebar-toggle svg[data-icon="sidebar"] .icon-part {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sidebar-toggle[aria-expanded="false"] svg[data-icon="sidebar"] .icon-part:nth-child(2) {
+  translate: -3.5px 0;
+}
+.sidebar-toggle[aria-expanded="false"] svg[data-icon="sidebar"] .icon-part:nth-child(3) {
+  rotate: 180deg;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .sidebar-toggle svg[data-icon="sidebar"] .icon-part:nth-child(2) {
-    transition: translate var(--time-page) var(--ease-arrive);
+  .sidebar-toggle svg[data-icon="sidebar"] .icon-part {
+    transition:
+      translate var(--time-page) var(--ease-settle),
+      rotate var(--time-page) var(--ease-settle);
   }
-  .sidebar-toggle[aria-expanded="false"] svg[data-icon="sidebar"] .icon-part:nth-child(2) {
-    translate: -3px 0;
+  .sidebar-toggle:focus-visible svg[data-icon="sidebar"] .icon-part:nth-child(3) {
+    translate: -1.5px 0;
   }
-  .sidebar-toggle:focus-visible svg[data-icon="sidebar"] .icon-part:nth-child(2) {
-    translate: -1px 0;
+  .sidebar-toggle[aria-expanded="false"]:focus-visible svg[data-icon="sidebar"] .icon-part:nth-child(3) {
+    translate: 1.5px 0;
   }
   @media (hover: hover) and (pointer: fine) {
     .sidebar-toggle:hover svg[data-icon="sidebar"] .icon-part:nth-child(2) {
-      translate: -1px 0;
+      translate: -1.5px 0;
+    }
+    .sidebar-toggle:hover svg[data-icon="sidebar"] .icon-part:nth-child(3) {
+      translate: -1.5px 0;
+    }
+    .sidebar-toggle[aria-expanded="false"]:hover svg[data-icon="sidebar"] .icon-part:nth-child(2) {
+      translate: -2px 0;
+    }
+    .sidebar-toggle[aria-expanded="false"]:hover svg[data-icon="sidebar"] .icon-part:nth-child(3) {
+      translate: 1.5px 0;
     }
   }
 }
