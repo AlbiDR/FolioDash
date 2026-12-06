@@ -4,6 +4,7 @@ import { euros, utcTime } from "./chart/chart-data";
 import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLabelsByDate } from "./overview-model";
 import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
+import { estimatedGaps, type EstimatedGapPath } from "../../../presentation/charts/estimate/estimated-gap";
 import { type ChartRange, rangeFromDate, rangeStart } from "./chart/chart-range";
 import { type Granularity, type PointBucket, pointBuckets, pointIndexes } from "./chart/chart-points";
 import { memoizeLast } from "../../../shared/ui/memo";
@@ -92,6 +93,10 @@ export interface Dashboard {
   /** Times of every statement, for trends drawn over the whole history. */
   readonly allTimes: readonly number[];
   readonly totalSeries: readonly ChartSeries[];
+  /** Visual-only candidate intervals, built from every recorded statement rather than sampled chart points. */
+  readonly estimatedIntervals: readonly EstimatedGapPath[];
+  /** All recorded portfolio observations, independent of the visible sampling step. */
+  readonly estimateObservations: readonly ChartSeries[];
   readonly fundSeries: readonly ChartSeries[];
   readonly slices: readonly AllocationSlice[];
   readonly ranking: readonly RankedFund[];
@@ -136,32 +141,46 @@ export function computeDashboard(
   const reportingMonths = from === null ? months : months.filter((month) => month.date >= from);
   const labels = statementLabelsByDate(model);
   const closes = new Map(months.map((month) => [month.date, month.period]));
+  const valuePoint = (index: number) => {
+    const date = dates[index];
+    const period = date === undefined ? undefined : closes.get(date);
+    return {
+      time: timeAt(index),
+      value: euros(totals[index]?.value ?? null),
+      role: period === undefined ? ("statement" as const) : ("close" as const),
+      detail: period === undefined ? "Statement" : `Month close: ${formatMonthShort(period)}`,
+    };
+  };
+  const investedPoint = (index: number) => ({ time: timeAt(index), value: euros(totals[index]?.invested ?? null) });
+  const allIndexes = dates.slice(start).map((_, offset) => start + offset);
   const metricTrend = (metric: MonthMetric): (number | null)[] =>
     metricSeries(reportingMonths, metric).map((point) => point.value);
   return {
     start,
     shownTimes: indexes.map(timeAt),
     allTimes: dates.map(utcTime),
+    estimatedIntervals: estimatedGaps(
+      dates.slice(start).map((date, offset) => ({
+        time: utcTime(date),
+        valueCents: totals[start + offset]?.value ?? null,
+        netInvestedCents: totals[start + offset]?.invested ?? null,
+      })),
+    ),
+    estimateObservations: [
+      { id: "value", label: "Portfolio value", points: allIndexes.map(valuePoint) },
+      { id: "invested", label: "Net invested", dashed: true, points: allIndexes.map(investedPoint) },
+    ],
     totalSeries: [
       {
         id: "value",
         label: "Portfolio value",
-        points: indexes.map((index) => {
-          const date = dates[index];
-          const period = date === undefined ? undefined : closes.get(date);
-          return {
-            time: timeAt(index),
-            value: euros(totals[index]?.value ?? null),
-            role: period === undefined ? ("statement" as const) : ("close" as const),
-            detail: period === undefined ? "Statement" : `Month close: ${formatMonthShort(period)}`,
-          };
-        }),
+        points: indexes.map(valuePoint),
       },
       {
         id: "invested",
         label: "Net invested",
         dashed: true,
-        points: indexes.map((index) => ({ time: timeAt(index), value: euros(totals[index]?.invested ?? null) })),
+        points: indexes.map(investedPoint),
       },
       ...(() => {
         const extra = checkpointSeries(markers, indexes.length === 0 ? undefined : from);

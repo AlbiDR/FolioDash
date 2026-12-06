@@ -236,6 +236,8 @@ export function OverviewView(props: {
           }
           description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
           series={d.totalSeries}
+          estimatedIntervals={d.estimatedIntervals}
+          estimateObservations={d.estimateObservations}
           fillFirst
           formatTime={monthLabel}
           formatObservation={observationLabel(

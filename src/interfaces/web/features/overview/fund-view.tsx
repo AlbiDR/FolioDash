@@ -5,6 +5,7 @@ import { ChangeCue } from "../../shared/ui/change-cue";
 import { RangeSelector } from "../../shared/ui/range-selector";
 import { LineChart } from "../../presentation/charts/line-chart";
 import type { ChartSeries } from "../../presentation/charts/line-chart-geometry";
+import { estimatedGaps } from "../../presentation/charts/estimate/estimated-gap";
 import { Amount } from "../../presentation/privacy/privacy";
 import {
   euroLabel,
@@ -103,6 +104,19 @@ export function FundView(props: {
   const start = rangeStart(dates, props.range);
   const shown = dates.slice(start);
   const closes = new Map(props.model.months.map((month) => [month.date, month.period]));
+  const estimateEndpoints = shown.map((date, offset) => {
+    const index = start + offset;
+    const action = fund.actions?.[index];
+    const previous = fund.actions?.[index - 1];
+    return {
+      time: utcTime(date),
+      valueCents: fund.values[index] ?? null,
+      netInvestedCents: fund.netInvested[index] ?? null,
+      breakBefore:
+        action === undefined || action === null || action === "Start" || action === "Reopen" || previous === "Close",
+    };
+  });
+  const estimateIntervals = estimatedGaps(estimateEndpoints);
   const series: ChartSeries[] = [
     {
       id: "value",
@@ -112,6 +126,7 @@ export function FundView(props: {
         return {
           time: utcTime(date),
           value: euros(fund.values[start + index] ?? null),
+          breakBefore: estimateEndpoints[index]?.breakBefore ?? true,
           role: period === undefined ? "statement" : "close",
           detail: period === undefined ? "Statement" : `Month close: ${formatMonthShort(period)}`,
         };
@@ -220,6 +235,8 @@ export function FundView(props: {
           }
           description="Two lines over time for this fund: its value, and the cash invested in it, dashed."
           series={series}
+          estimatedIntervals={estimateIntervals}
+          estimateObservations={series}
           fillFirst
           formatTime={monthLabel}
           formatObservation={observationLabel(props.model.dates, props.model.labels)}

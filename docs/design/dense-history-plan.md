@@ -38,7 +38,7 @@ Keep one canonical calculation for each financial rule (PRN-2). Observation fact
 **A. Period rows.** `periods(snapshots, granularity)` returns `{ start, end, open, close, gain, netFlow, percent, flags }`.
 
 - Gain of a period is the gain at its close minus the gain at its open. Exact and flow-neutral.
-- A period with no close is a gap, shown as a gap. Nothing is interpolated.
+- A period with no close is a reporting gap. Chart gaps remain the default; the owner-approved optional illustration is specified in [Chart history journey](chart-history-journey.md) and never supplies a close or financial result.
 - Same-day duplicates: not stored (decision D2).
 
 **B. Month close.** Default for D1: group by the latest actual valuation in the calendar month and show its as-of date; a month with none is a gap. The tolerance rule that follows applies only if the owner chooses an explicit reporting-month assignment ("September close, valued 10 October"), which keeps the October valuation date and never claims a September valuation. The close of month M is the last statement on or before M's last day, provided it falls in the last 7 days; otherwise the first statement in the first 14 days of the next month, flagged `lateByDays`, but only if nothing earlier already closes M and a later statement closes M+1. This differs from the shipped label rule in cases D1 must list: a lone 3 November names October; days 8 to 14 need a later close; 15 January claims January before 1 February arrives; a 15 January and 15 February pair has a monthly metric but no February close here. "Last 7 days" means day greater than month length minus 7, the same boundary as the label tests.

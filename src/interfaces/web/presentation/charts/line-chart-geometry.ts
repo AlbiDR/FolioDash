@@ -9,7 +9,9 @@ export interface ChartPoint {
   /** A short note shown beside the value, for example how many observations share this time. */
   readonly detail?: string;
   /** Reporting role of a recorded statement, separate from value and provenance. */
-  readonly role?: "close" | "statement";
+  readonly role?: "close" | "statement" | "estimate";
+  /** A known lifecycle boundary before this observation. */
+  readonly breakBefore?: boolean;
 }
 
 export interface ChartSeries {
@@ -39,7 +41,7 @@ export interface PlottedPoint {
   readonly time: number;
   readonly value: number;
   readonly detail: string | null;
-  readonly role: "close" | "statement" | null;
+  readonly role: "close" | "statement" | "estimate" | null;
   readonly x: number;
   readonly y: number;
 }

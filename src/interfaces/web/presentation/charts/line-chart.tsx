@@ -11,6 +11,9 @@ import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
 import { LAYOUT } from "./line-chart-layout";
 import { ChartLegend } from "./chart-legend";
+import { estimateCoordinates, estimatedInspection, EstimatedGapLayer } from "./estimate/estimated-gap-layer";
+import { dateAtChartPosition, EstimatedDateControl, EstimatedGapToggle } from "./estimate/estimated-date-control";
+import type { EstimatedGapPath } from "./estimate/estimated-gap";
 import {
   ChartReadout,
   ChartInspectionDetails,
@@ -19,7 +22,7 @@ import {
   ChartInspectionTooltip,
   ChartSeriesLayer,
 } from "./line-chart-parts";
-import { ChartDateControl } from "./chart-date-control";
+import { estimatedDateLabel, useEstimatedInputs } from "./estimate/use-estimated-inputs";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
 
 import { ChartBackdrop } from "./plot/chart-fades";
@@ -41,6 +44,8 @@ export interface LineChartProps {
   /** A control that governs only this chart, shown beside its title. */
   readonly controls?: ComponentChildren;
   readonly series: readonly ChartSeries[];
+  readonly estimatedIntervals?: readonly EstimatedGapPath[];
+  readonly estimateObservations?: readonly ChartSeries[];
   /** Names a position on the time axis. Generated ticks are calendar positions, so this must describe a date, not a statement. */
   readonly formatTime: (time: number) => string;
   /** Names an actual observation in the readout, the spoken value and the table. Defaults to `formatTime`. */
@@ -83,6 +88,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const [hovered, setHovered] = useState<number | null>(null);
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
+  const estimates = useEstimatedInputs(props.series, props.estimatedIntervals, props.estimateObservations);
+  const { enabled: estimateMode, chartSeries, times } = estimates;
   const touchStart = useRef<{ readonly previous: number | null } | null>(null);
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
@@ -95,19 +102,19 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const includeZero = props.includeZero ?? false;
   const formatAxisValue = props.formatAxisValue ?? props.formatValue;
   const valueAxisKey = useMemo(
-    () => ({ series: props.series, includeZero, formatAxisValue, hidden }),
-    [props.series, includeZero, formatAxisValue, hidden],
+    () => ({ series: chartSeries, includeZero, formatAxisValue, hidden }),
+    [chartSeries, includeZero, formatAxisValue, hidden],
   );
   const valueAxis = useValueAxis(valueAxisKey);
   const geometry = useMemo(
     () =>
-      computeLineChart(props.series, {
+      computeLineChart(chartSeries, {
         width,
         height: width < 480 ? 200 : plotHeight,
         includeZero,
         margin: { ...LAYOUT.margin, right: valueAxis.margin },
       }),
-    [props.series, width, plotHeight, includeZero, valueAxis.margin],
+    [chartSeries, width, plotHeight, includeZero, valueAxis.margin],
   );
   const axis = useAxisLabels(
     dropRepeatedLabels(
@@ -122,13 +129,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
     !geometry.empty,
   );
   useGeometryMorph(seriesLayer, geometry, props.updateKey, geometry.empty || valueAxis.ready);
-  const times = useMemo(
-    () =>
-      [...new Set(props.series.flatMap((entry) => entry.points.map((point) => point.time)))].sort(
-        (left, right) => left - right,
-      ),
-    [props.series],
-  );
   // A shorter period must not retain an observation or series that is no longer present.
   useEffect(() => {
     setScrubbed((current) => (current !== null && times.includes(current) ? current : null));
@@ -154,10 +154,21 @@ export function LineChart(props: LineChartProps): JSX.Element {
     props.series.filter((entry) => entry.markers !== true).flatMap((entry) => entry.points.map((point) => point.time)),
   );
   const lastTime = times.findLast((time) => lineTimes.has(time)) ?? times[times.length - 1];
-  const selectedTime = scrubbed !== null && times.includes(scrubbed) ? scrubbed : null;
-  const hoveredTime = hovered !== null && times.includes(hovered) ? hovered : null;
+  const available = (time: number | null): time is number =>
+    time !== null &&
+    (times.includes(time) || (estimateMode && time >= (times[0] ?? Infinity) && time <= (times.at(-1) ?? -Infinity)));
+  const selectedTime = available(scrubbed) ? scrubbed : null;
+  const hoveredTime = available(hovered) ? hovered : null;
   const activeTime = hoveredTime ?? selectedTime ?? lastTime;
-  const activeX = activeTime === undefined ? undefined : xByTime.get(activeTime);
+  const activeX =
+    activeTime === undefined
+      ? undefined
+      : (xByTime.get(activeTime) ?? (estimateMode ? estimateCoordinates(geometry, activeTime, 0)?.x : undefined));
+  const visibleSeries = geometry.series.filter((entry) => entry.id !== "estimated-extents");
+  const inspectionSeries =
+    estimateMode && props.estimateObservations !== undefined && props.estimatedIntervals !== undefined
+      ? estimatedInspection(visibleSeries, props.estimateObservations, props.estimatedIntervals, geometry, activeTime)
+      : visibleSeries;
   const inspection = activeX !== undefined && (selectedTime !== null || hoveredTime !== null);
   const showTooltip = props.inspectionTooltip === true && inspection;
   // The date pill follows the inspected observation, and stays while the date control has keyboard focus.
@@ -166,10 +177,16 @@ export function LineChart(props: LineChartProps): JSX.Element {
       ? { x: activeX, text: props.formatTime(activeTime) }
       : null;
   const baseline = geometry.plot.top + geometry.plot.height;
-  const observation = props.formatObservation ?? props.formatTime;
-  const date = inspectionDate(activeTime, observation, props.formatObservationDetail);
+  const baseObservation = props.formatObservation ?? props.formatTime;
+  const observation = (time: number): string =>
+    estimateMode && !times.includes(time) ? estimatedDateLabel(time) : baseObservation(time);
+  // A date between statements is named once as estimated, beside the date rather than on every value row.
+  const date =
+    estimateMode && activeTime !== undefined && !times.includes(activeTime)
+      ? { text: observation(activeTime), detail: "Estimated" }
+      : inspectionDate(activeTime, observation, props.formatObservationDetail);
   const bucket = activeTime === undefined ? null : (props.bucketNote?.(activeTime, show) ?? null);
-  const valueSummary = geometry.series
+  const valueSummary = inspectionSeries
     .filter((entry) => !entry.muted)
     .map((entry) => {
       const point = entry.points.find((candidate) => candidate.time === activeTime);
@@ -197,6 +214,16 @@ export function LineChart(props: LineChartProps): JSX.Element {
     const box = event.currentTarget.getBoundingClientRect();
     if (box.width === 0) return;
     const x = ((event.clientX - box.left) * layout.width) / box.width;
+    if (estimateMode && times.length > 1) {
+      const first = times[0];
+      const last = times.at(-1);
+      if (first !== undefined && last !== undefined) {
+        const time = dateAtChartPosition(first, last, geometry.plot.left, geometry.plot.width, x);
+        if (event.pointerType === "touch" || (event.pointerType === "pen" && event.buttons !== 0)) setScrubbed(time);
+        else setHovered(time);
+        return;
+      }
+    }
     let nearest: number | null = null;
     let distance = Number.POSITIVE_INFINITY;
     for (const [time, at] of xByTime) {
@@ -225,9 +252,12 @@ export function LineChart(props: LineChartProps): JSX.Element {
         {props.axisUnit !== undefined && <span class="chart-axis-unit"> {props.axisUnit}</span>}
       </figcaption>
       {props.controls !== undefined && <div class="chart-controls">{props.controls}</div>}
+      {props.estimatedIntervals !== undefined && (
+        <EstimatedGapToggle checked={estimates.checked} onChange={estimates.setChecked} />
+      )}
       {props.subtitle !== undefined && <p class="chart-subtitle">{props.subtitle}</p>}
       <ChartReadout
-        series={geometry.series}
+        series={inspectionSeries}
         activeTime={activeTime}
         highlight={highlight}
         observation={observation}
@@ -281,7 +311,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
               <ChartSeriesLayer
                 id={props.id}
                 plot={geometry.plot}
-                series={geometry.series}
+                series={visibleSeries}
+                suppressPrimary={estimateMode}
                 activeTime={activeTime}
                 lastTime={lastTime}
                 fillFirst={props.fillFirst === true}
@@ -290,7 +321,14 @@ export function LineChart(props: LineChartProps): JSX.Element {
               />
             </g>
           </g>
-          {showTooltip && <ChartInspectionDots series={geometry.series} time={activeTime} highlight={highlight} />}
+          {estimateMode && props.estimatedIntervals !== undefined && props.estimateObservations !== undefined && (
+            <EstimatedGapLayer
+              geometry={geometry}
+              paths={props.estimatedIntervals}
+              observations={props.estimateObservations}
+            />
+          )}
+          {showTooltip && <ChartInspectionDots series={inspectionSeries} time={activeTime} highlight={highlight} />}
         </svg>
         {pill !== null && (
           <DatePill
@@ -303,14 +341,15 @@ export function LineChart(props: LineChartProps): JSX.Element {
         {showTooltip && activeTime !== undefined && (
           <ChartInspectionTooltip
             reserveDetail={props.formatObservationDetail !== undefined}
-            series={geometry.series}
+            series={inspectionSeries}
             time={activeTime}
             anchor={activeX / layout.width}
             {...date}
             show={show}
           />
         )}
-        <ChartDateControl
+        <EstimatedDateControl
+          estimated={estimateMode}
           id={props.id}
           title={props.title}
           input={dateControl}

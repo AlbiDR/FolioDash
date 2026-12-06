@@ -81,6 +81,7 @@ export function ChartSeriesLayer(props: {
   readonly fillFirst: boolean;
   readonly hidden: boolean;
   readonly highlight: string | null;
+  readonly suppressPrimary?: boolean;
 }): JSX.Element {
   return (
     <>
@@ -98,12 +99,10 @@ export function ChartSeriesLayer(props: {
           >
             {plain && <LineFade id={fade} plot={props.plot} />}
             {props.fillFirst && index === 0 && <AreaFade id={`${props.id}-area-fade`} />}
-            {props.fillFirst &&
-              index === 0 &&
-              entry.areas.map((area) => (
-                <path key={area} class="area" d={area} style={{ fill: `url(#${props.id}-area-fade)` }} />
-              ))}
-            {entry.paths.map((path) => (
+            {(props.fillFirst && props.suppressPrimary !== true && index === 0 ? entry.areas : []).map((area) => (
+              <path key={area} class="area" d={area} style={{ fill: `url(#${props.id}-area-fade)` }} />
+            ))}
+            {(index === 0 && props.suppressPrimary === true ? [] : entry.paths).map((path) => (
               <path
                 key={path}
                 class="line"

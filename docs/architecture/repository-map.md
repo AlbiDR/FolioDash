@@ -83,6 +83,7 @@ src/
         │   ├── browser/
         │   ├── charts/
         │   │   ├── axis/
+        │   │   ├── estimate/
         │   │   ├── inspection/
         │   │   ├── motion/
         │   │   └── plot/

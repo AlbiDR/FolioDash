@@ -264,7 +264,7 @@ The acceptance home is [web quality](../operations/web-quality.md), the design s
 - **UXC-4** Every interactive control has perceptible hover and focus, press and release, and relevant state feedback. After a control is added or changed, the inventory is regenerated and reviewed and the rendered audit runs. A state stays OPEN until its own evidence exists, and an animation count or a matching selector is not that evidence.
 - **UXC-5** Motion respects reduced motion, privacy hiding is immediate, and financial geometry is exact.
 - **UXC-6** Custom icons use one accessible SVG primitive. There is no decorative emoji or icon-library dependency by default.
-- **UXC-7** Charts are projections through one renderer, not a second calculation engine. A missing point stays a gap, zero is not missing, timestamps are truly spaced, and every plotted series informs the bounds. An auto-scaled axis discloses its scale, steepness is not a cross-fund return comparison, and a logarithmic display is never a global default or a way to hide a non-positive value.
+- **UXC-7** Charts are projections through one renderer, not a second calculation engine. A missing point stays a gap by default; an explicitly enabled illustrative overlay may bridge comparable recorded observations under the bounded policy in [Chart history journey](../design/chart-history-journey.md). Illustrations are labelled and never enter financial calculations or records. Zero is not missing, timestamps are truly spaced, and every plotted series informs the bounds. An auto-scaled axis discloses its scale, steepness is not a cross-fund return comparison, and a logarithmic display is never a global default or a way to hide a non-positive value.
 - **UXC-8** Chart source values and bounds are checked independently. A DOM screenshot approximation does not prove the chart rendered.
 - **UXC-9** Setup is guided and minimal. Every core operation works with keyboard and touch and exposes the next useful action.
 - **UXC-10** An error is typed, complete, wrapping, selectable and safely copyable. It preserves the draft and states whether a financial save occurred, did not occur or is still being reconciled.
@@ -382,6 +382,7 @@ Open decisions that gate work: FD-004, FD-005, FD-009 and FD-011. Real-data migr
 
 | Date | Basis | Change |
 |---|---|---|
+| 2026-12-06 | Owner-approved illustrative chart overlay | UXC-7 permits an optional, explicitly labelled midpoint cash-timing illustration between eligible recorded values. Actual gaps remain gaps in reporting and by default; estimated values never enter the ledger or financial calculations. The existing return methodology stays unchanged. |
 | 2026-12-02 | Owner-approved rolling comparison | The Past month card compares actual statements nearest one calendar month apart within seven days, ties earlier, labels approximations and leaves missing history unavailable. Calendar-month reporting remains under FIN-16; estimated returns retain FIN-13. |
 | 2026-11-21 | README screenshot preflight | GAT-4 runs the release screenshot capture and assembly on pull requests. The screenshot check is required for merging to main. |
 | 2026-11-01 | FD-013 | Google Sheets and Apps Script replace the provider-neutral cloud proposal; GitHub secrets are not a browser runtime bridge |

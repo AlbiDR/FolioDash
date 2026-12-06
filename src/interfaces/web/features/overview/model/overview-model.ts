@@ -38,6 +38,8 @@ export interface OverviewFund {
   readonly values: readonly (EuroCents | null)[];
   /** Net invested on the same dates and with the same gaps as `values`. */
   readonly netInvested: readonly (EuroCents | null)[];
+  /** Recorded lifecycle boundaries; absent means a chart must not infer continuity. */
+  readonly actions?: readonly ("Start" | "Add" | "Keep" | "Close" | "Reopen" | "Closed" | null)[];
   readonly latest: OverviewFundLatest | null;
 }
 

@@ -82,4 +82,15 @@ describe("dashboardFor", () => {
     expect(short.shownTimes.length).toBeLessThan(model.dates.length);
     expect(short.allTimes).toHaveLength(model.dates.length);
   });
+
+  it("keeps estimate intervals based on recorded dates when chart sampling changes", () => {
+    const model = demoPortfolio("typical");
+    const everyStatement = computeDashboard(model, "All", [], "day");
+    const sampled = computeDashboard(model, "All", [], "month");
+    expect(sampled.estimatedIntervals).toEqual(everyStatement.estimatedIntervals);
+    expect(sampled.estimatedIntervals.length).toBeGreaterThan(0);
+    const first = sampled.estimatedIntervals[0];
+    expect(first?.startCents).toBe(model.totals[0]?.value);
+    expect(first?.endCents).toBe(model.totals[1]?.value);
+  });
 });

@@ -47,6 +47,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
         const holding = snapshot.holdings[fund.isin];
         return holding === undefined || holding.action === "Closed" ? null : holding.netInvested;
       }),
+      actions: state.snapshots.map((snapshot) => snapshot.holdings[fund.isin]?.action ?? null),
       latest:
         current === undefined
           ? null
