@@ -279,7 +279,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
             <ChartValueAxis
               group={valueAxis.group}
               geometry={geometry}
-              show={show}
               format={(value) => axisLabelText(formatAxisValue(value), hidden)}
               distinct={formatAxisValue}
             />

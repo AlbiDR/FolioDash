@@ -146,7 +146,6 @@ export function ChartValueAxis(props: {
   readonly format: (value: number) => string;
   /** The tick's label as it reads when amounts are shown, so neighbours that round to the same label print once. */
   readonly distinct: (value: number) => string;
-  readonly show: (value: number) => string;
 }): JSX.Element {
   const { plot, yTicks } = props.geometry;
   const edge = plot.left + plot.width;
@@ -163,7 +162,6 @@ export function ChartValueAxis(props: {
               text-anchor="start"
               dominant-baseline="middle"
             >
-              <title>{props.show(tick.value)}</title>
               {props.format(tick.value)}
             </text>
           )}

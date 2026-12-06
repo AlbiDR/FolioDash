@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useId, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
 import {
   type IsoDate,
   formatDateLong,
@@ -12,6 +12,7 @@ import { amountText } from "../../privacy/privacy-choice";
 import { DatePill } from "../axis/date-pill";
 import { ChartDateControl } from "../chart-date-control";
 import { ChartCrosshair, InspectionDot } from "../inspection/chart-crosshair";
+import { usePlotScrub } from "../inspection/use-plot-scrub";
 import { useChartSize } from "../use-chart-size";
 import { nearestPoint, trailGeometry } from "./trail-geometry";
 import "../chart-inspection.css";
@@ -26,8 +27,8 @@ const INSET = 6;
  * How one change built up, statement by statement: it starts on the zero line at the statement it is measured from
  * and ends exactly on the figure beside it. Above zero is gain and below is loss, whatever the figure's own sign, so a
  * change that dipped before recovering shows the dip. It is read like every other chart, with the shared crosshair,
- * dot, date pill and date control; a reading always lands on a recorded statement, and the line between
- * statements is a straight join that is never offered as one.
+ * dot, date pill and date control, and the same pointer reading as the line charts; a reading always lands on a
+ * recorded statement, and the line between statements is a straight join that is never offered as one.
  */
 export function ChangeTrail(props: {
   /** Names the change, such as "Year to date". */
@@ -42,7 +43,6 @@ export function ChangeTrail(props: {
   const svg = useRef<SVGSVGElement>(null);
   const dateControl = useRef<HTMLInputElement>(null);
   const { width } = useChartSize(box, svg, false, 1);
-  const [active, setActive] = useState<number | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
   const geometry = useMemo(
     () =>
@@ -54,17 +54,24 @@ export function ChangeTrail(props: {
     [props.points, props.target, width],
   );
   const times = useMemo(() => props.points.map((_, index) => index), [props.points]);
+  const scrub = usePlotScrub<number>({
+    width,
+    pick: (x) => (geometry === null ? null : nearestPoint(geometry.points, x)),
+  });
+  const { hovered, selected, setHovered, setSelected } = scrub;
+  // A changed window must not keep a reading of a statement it no longer holds.
+  useEffect(() => {
+    setSelected((current) => (current !== null && current < props.points.length ? current : null));
+    setHovered(null);
+  }, [props.points, setSelected, setHovered]);
   const opening = props.points[0];
   if (geometry === null || opening === undefined) return null;
   const last = geometry.points.length - 1;
+  // The slider shows the pill on the latest statement while it has focus, as on the line charts.
+  const active = hovered ?? selected ?? (dateFocused ? last : null);
   const shown = active === null ? undefined : geometry.points[active];
   const reading = active === null ? undefined : props.points[active];
   const closing = geometry.points[last];
-  const read = (event: PointerEvent): void => {
-    const rect = svg.current?.getBoundingClientRect();
-    if (rect === undefined || rect.width === 0) return;
-    setActive(nearestPoint(geometry.points, ((event.clientX - rect.left) / rect.width) * width));
-  };
   const spoken = (index: number): string => {
     const point = props.points[index];
     return point === undefined
@@ -75,19 +82,17 @@ export function ChangeTrail(props: {
   const below = `${id}-below`;
 
   return (
-    <div class={`change-trail chart-axis-plot${shown === undefined ? "" : " reading"}`}>
+    <div
+      class={`change-trail chart-axis-plot${shown === undefined ? "" : " reading"}`}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || (hovered === null && selected === null)) return;
+        event.preventDefault();
+        setHovered(null);
+        setSelected(null);
+      }}
+    >
       <div ref={box} class="change-trail-plot">
-        <svg
-          ref={svg}
-          viewBox={`0 0 ${String(width)} ${String(HEIGHT)}`}
-          aria-hidden="true"
-          onPointerMove={read}
-          onPointerDown={read}
-          onPointerLeave={() => {
-            // A keyboard reading stays where the keys left it.
-            if (!dateFocused) setActive(null);
-          }}
-        >
+        <svg ref={svg} viewBox={`0 0 ${String(width)} ${String(HEIGHT)}`} aria-hidden="true" {...scrub.handlers}>
           <defs>
             <clipPath id={above}>
               <rect x={0} y={-HEIGHT} width={width} height={HEIGHT + geometry.zeroY} />
@@ -142,19 +147,19 @@ export function ChangeTrail(props: {
         activeTime={active ?? last}
         valueText={spoken(active ?? last)}
         onFocus={() => {
+          setHovered(null);
           setDateFocused(true);
-          setActive((current) => current ?? last);
         }}
         onBlur={() => {
           setDateFocused(false);
-          setActive(null);
         }}
         onSelect={(index) => {
-          setActive(index);
+          setHovered(null);
+          setSelected(index);
         }}
       />
       <span class="visually-hidden" id={`${id}-inspection-help`}>
-        Arrow keys read each statement, from the one this change is measured from to the latest.
+        Arrow keys read each statement, from the one this change is measured from to the latest. Escape resets.
       </span>
     </div>
   );
