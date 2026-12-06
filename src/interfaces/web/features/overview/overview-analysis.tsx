@@ -34,6 +34,7 @@ export function AnalysisSection(props: {
           <MonthlyBars
             id="monthly-bars"
             title="Change in gain"
+            valueLabel="Change"
             description="Bars for the change in gain each month: above the line is a gain, below is a loss."
             bars={bars}
             updateKey={props.range}

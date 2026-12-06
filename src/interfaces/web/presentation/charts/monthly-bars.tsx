@@ -3,7 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { AnimatedFigure } from "../animated-figure";
 import { usePrivacy } from "../privacy/privacy";
 import { ChartDate } from "./line-chart-parts";
+import { ChartDateControl } from "./chart-date-control";
 import { DatePill } from "./axis/date-pill";
+import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
 import { maskNumbers } from "../privacy/privacy-choice";
@@ -38,6 +40,8 @@ const PAD = { top: 10, bottom: 24, side: 6 } as const;
 export function MonthlyBars(props: {
   readonly id: string;
   readonly title: string;
+  /** The value's name in the inspection card, short enough for its narrow width. Defaults to the title. */
+  readonly valueLabel?: string;
   readonly description: string;
   readonly bars: readonly Bar[];
   readonly formatValue: (value: number) => string;
@@ -66,6 +70,7 @@ export function MonthlyBars(props: {
   const band = (WIDTH - PAD.side * 2) / Math.max(1, props.bars.length);
   const barWidth = Math.min(22, band * 0.62);
   const show = (value: number): string => (hidden ? maskNumbers(props.formatValue(value)) : props.formatValue(value));
+  const signed = (value: number): string => `${value > 0 ? "+" : ""}${show(value)}`;
   const formatValue = props.formatValue;
   const formatCount = useCallback((value: number) => `${value > 0 ? "+" : ""}${formatValue(value)}`, [formatValue]);
   const axis = useAxisLabels(
@@ -94,7 +99,9 @@ export function MonthlyBars(props: {
   const selected = props.bars.find((bar) => bar.key === pinned);
   const shown = props.bars.find((bar) => bar.key === (hovered ?? focused)) ?? selected ?? latest;
   const shownIndex = props.bars.findIndex((bar) => bar.key === shown?.key);
-  const inspected = hovered !== null || focused !== null || pinned !== null || dateFocused;
+  // The values card follows a bar being read, as on the Performance chart; the pill alone stays while the slider has focus.
+  const reading = hovered !== null || focused !== null || pinned !== null;
+  const inspected = reading || dateFocused;
   const pill =
     shown !== undefined && shownIndex >= 0 && inspected
       ? { x: PAD.side + band * (shownIndex + 0.5), text: shown.label }
@@ -126,8 +133,8 @@ export function MonthlyBars(props: {
           class={`bars-readout-value ${shown?.value === undefined || shown.value === null ? "" : shown.value >= 0 ? "gain" : "loss"}`}
         >
           <AnimatedFigure
-            value={hidden ? null : (shown?.value ?? null)}
-            text={shown?.value == null ? "-" : `${shown.value > 0 ? "+" : ""}${show(shown.value)}`}
+            value={hidden || reading ? null : (shown?.value ?? null)}
+            text={shown?.value == null ? "-" : signed(shown.value)}
             format={formatCount}
           />
         </span>
@@ -223,42 +230,47 @@ export function MonthlyBars(props: {
             order={shownIndex}
           />
         )}
-        <label class="chart-date-control">
-          <span>Explore months</span>
-          <input
-            ref={dateControl}
-            type="range"
-            min={0}
-            max={Math.max(0, props.bars.length - 1)}
-            step={1}
-            value={Math.max(
-              0,
-              props.bars.findIndex((bar) => bar.key === shown?.key),
-            )}
-            disabled={props.bars.length < 2}
-            aria-label={`${props.title}: month`}
-            aria-describedby={`${props.id}-inspection-help`}
-            aria-valuetext={
-              shown === undefined
-                ? "No observation"
-                : `${named(shown)}: ${shown.value === null ? "Unavailable" : show(shown.value)}`
-            }
-            onFocus={() => {
-              setHovered(null);
-              setFocused(null);
-              setDateFocused(true);
-            }}
-            onBlur={() => {
-              setDateFocused(false);
-            }}
-            onInput={(event) => {
-              setHovered(null);
-              setFocused(null);
-              setPinned(props.bars[Number(event.currentTarget.value)]?.key ?? null);
-            }}
+        {reading && pill !== null && shown !== undefined && (
+          <InspectionTooltip
+            anchor={pill.x / WIDTH}
+            text={shown.label}
+            detail={shown.detail ?? null}
+            reserveDetail={props.bars.some((bar) => bar.detail != null)}
+            rows={[
+              {
+                key: "value",
+                label: props.valueLabel ?? props.title,
+                value: shown.value === null ? "Unavailable" : signed(shown.value),
+              },
+            ]}
           />
-          <span aria-hidden="true">{shown === undefined ? "" : named(shown)}</span>
-        </label>
+        )}
+        <ChartDateControl
+          id={props.id}
+          title={props.title}
+          step="month"
+          input={dateControl}
+          times={props.bars.map((_, index) => index)}
+          activeTime={shownIndex >= 0 ? shownIndex : undefined}
+          valueText={
+            shown === undefined
+              ? "No observation"
+              : `${named(shown)}: ${shown.value === null ? "Unavailable" : show(shown.value)}`
+          }
+          onFocus={() => {
+            setHovered(null);
+            setFocused(null);
+            setDateFocused(true);
+          }}
+          onBlur={() => {
+            setDateFocused(false);
+          }}
+          onSelect={(index) => {
+            setHovered(null);
+            setFocused(null);
+            setPinned(index === null ? null : (props.bars[index]?.key ?? null));
+          }}
+        />
       </div>
       <div class="chart-inspection-actions">
         <button

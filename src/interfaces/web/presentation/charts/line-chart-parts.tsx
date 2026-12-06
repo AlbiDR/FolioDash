@@ -1,10 +1,9 @@
 import { memo } from "preact/compat";
 import type { ComponentChildren, JSX, RefObject } from "preact";
-import { useRef } from "preact/hooks";
 import { AnimatedFigure } from "../animated-figure";
 import { InspectionDot } from "./inspection/chart-crosshair";
 import { AreaFade, LineFade, RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
-import { useGlide } from "./motion/use-glide";
+import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, ChartSeries, PlottedSeries } from "./line-chart-geometry";
 import { styleClass } from "./line-chart-layout";
@@ -363,36 +362,26 @@ export function ChartInspectionTooltip(props: {
   readonly detail?: string | null;
   readonly show: (value: number) => string;
 }): JSX.Element {
-  const tip = useRef<HTMLDivElement>(null);
-  // Laid out exactly beside the observation; moving to the next one glides the drawing, and the values change at once.
-  useGlide(tip, (node) => (node instanceof HTMLElement ? { x: node.offsetLeft, y: node.offsetTop } : null));
+  const rows = props.series.flatMap((entry) => {
+    if (entry.muted) return [];
+    const point = entry.points.find(({ time }) => time === props.time);
+    // A checkpoint's row is kept where it has no value, drawn invisible, so the tooltip never changes size.
+    return [
+      {
+        key: entry.id,
+        label: entry.label,
+        value: point === undefined ? "Unavailable" : props.show(point.value),
+        reserved: entry.markers && point === undefined,
+      },
+    ];
+  });
   return (
-    <div
-      ref={tip}
-      class="chart-inspection-tooltip"
-      aria-hidden="true"
-      data-side={props.anchor < 0.5 ? "right" : "left"}
-      data-reserve-detail={props.reserveDetail}
-      style={{ "--chart-inspection-anchor": `${String(props.anchor * 100)}%` }}
-    >
-      <span class="chart-inspection-date">
-        {props.text}
-        {props.detail != null && <span class="date-pill-detail">{props.detail}</span>}
-      </span>
-      {props.series.map((entry) => {
-        const point = entry.points.find(({ time }) => time === props.time);
-        if (entry.muted) return null;
-        // A checkpoint's row is kept where it has no value, drawn invisible, so the tooltip never changes size.
-        return (
-          <div
-            key={entry.id}
-            class={entry.markers && point === undefined ? "chart-inspection-value reserved" : "chart-inspection-value"}
-          >
-            <span>{entry.label}</span>
-            <strong>{point === undefined ? "Unavailable" : props.show(point.value)}</strong>
-          </div>
-        );
-      })}
-    </div>
+    <InspectionTooltip
+      anchor={props.anchor}
+      text={props.text}
+      detail={props.detail ?? null}
+      reserveDetail={props.reserveDetail}
+      rows={rows}
+    />
   );
 }

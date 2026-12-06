@@ -20,6 +20,8 @@ Each interaction must be inspected through rest, hover where supported, keyboard
 
 ## Findings and fixes
 
+2026-12-06, one inspection card for every chart read by pointing: the Monthly change in gain bars now show the same values card as the Performance chart (`presentation/charts/inspection/inspection-tooltip.tsx`), beside the bar being read, instead of only the older readout above the plot, and their month slider is the shared `ChartDateControl` with its accessible name kept as "Change in gain: month". The card is non-interactive and masks amounts while they are hidden. The Portfolio interaction audit passed 76 journey assertions and 306 control samples across 4 rendered states and the phone audit 35 assertions and 339 samples across 11 states, both on the local synthetic demo in Chrome. Hover, side flip at the plot's right edge, keyboard focus on a bar, Escape and hidden amounts were checked by hand in Chrome. The bars' slider row changed identity and stays STATES OPEN. Other engines, physical devices and screen readers remain unverified.
+
 2026-12-06, seven chart periods on narrow screens: the period selector uses two rows when all seven options cannot fit at full touch width. The synthetic page-overflow audit passed 2,380 checks in Chrome, Firefox and WebKit, including 320px and both sides of the 432px breakpoint, selector alignment and keyboard focus. The Portfolio and phone interaction audits also passed. Physical devices and screen readers remain unverified; individual interaction states remain OPEN where not separately evidenced.
 
 2026-12-02, chart inspection motion correction: date characters roll and the date pill and values tooltip glide again. Browser component tests in Chromium, Firefox and WebKit check motion, reduced motion, changing label widths, interrupted glides and plot resizing without horizontal escape. A plot resize settles the old glide before paint. No control was added. Physical-device and screen-reader checks remain open.
@@ -289,7 +291,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 36aa1201392b-1 | [months-view.tsx:288](../../src/interfaces/web/features/overview/months-view.tsx#L288) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | e31f7b55bac2-1 | [months-view.tsx:299](../../src/interfaces/web/features/overview/months-view.tsx#L299) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
 | 4eeac9ba431c-1 | [months-view.tsx:357](../../src/interfaces/web/features/overview/months-view.tsx#L357) | a / action | row-link | SOURCE CLASSIFIED; STATES OPEN |
-| 516fd464ddb2-1 | [overview-analysis.tsx:102](../../src/interfaces/web/features/overview/overview-analysis.tsx#L102) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 516fd464ddb2-1 | [overview-analysis.tsx:103](../../src/interfaces/web/features/overview/overview-analysis.tsx#L103) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | 7835b073b7a4-1 | [overview-cards.tsx:97](../../src/interfaces/web/features/overview/overview-cards.tsx#L97) | div / scroll-region | table-scroll flat | SOURCE CLASSIFIED; STATES OPEN |
 | 7629eadcb326-1 | [overview-cards.tsx:163](../../src/interfaces/web/features/overview/overview-cards.tsx#L163) | a / action | mover | SOURCE CLASSIFIED; STATES OPEN |
 | b203d838d099-1 | [overview-cards.tsx:226](../../src/interfaces/web/features/overview/overview-cards.tsx#L226) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -311,20 +313,19 @@ One row is a source template; a fund-link template can render many controls. All
 | 666619ba1abe-1 | [overview-view.tsx:324](../../src/interfaces/web/features/overview/overview-view.tsx#L324) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
 | 4e03b4ce4b63-1 | [overview-view.tsx:328](../../src/interfaces/web/features/overview/overview-view.tsx#L328) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
 | 2109bff1abcf-1 | [points-control.tsx:15](../../src/interfaces/web/features/overview/points-control.tsx#L15) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 3b5ae03c5d3e-1 | [chart-date-control.tsx:20](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L20) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
+| b618a6774dbb-1 | [chart-date-control.tsx:23](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L23) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 0f7121f7db93-1 | [chart-legend.tsx:18](../../src/interfaces/web/presentation/charts/chart-legend.tsx#L18) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
 | d8d6a251e8a5-1 | [donut.tsx:60](../../src/interfaces/web/presentation/charts/donut.tsx#L60) | a / chart-mark | {slice.data.description ?? slice.data.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 6a9d6e9e8dfc-1 | [estimated-date-control.tsx:13](../../src/interfaces/web/presentation/charts/estimate/estimated-date-control.tsx#L13) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | fd401cb2022b-1 | [estimated-date-control.tsx:45](../../src/interfaces/web/presentation/charts/estimate/estimated-date-control.tsx#L45) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
-| 0b2e3693a3bb-1 | [line-chart-parts.tsx:174](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L174) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
-| 6c60df19ada7-1 | [line-chart-parts.tsx:269](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L269) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
-| 2137e4ae4621-1 | [line-chart-parts.tsx:277](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L277) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
+| 0b2e3693a3bb-1 | [line-chart-parts.tsx:173](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L173) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
+| 6c60df19ada7-1 | [line-chart-parts.tsx:268](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L268) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
+| 2137e4ae4621-1 | [line-chart-parts.tsx:276](../../src/interfaces/web/presentation/charts/line-chart-parts.tsx#L276) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
 | af8c4395f82c-1 | [line-chart.tsx:271](../../src/interfaces/web/presentation/charts/line-chart.tsx#L271) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
-| af96ebe7883e-1 | [monthly-bars.tsx:150](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L150) | g / chart-mark | {'${named(bar)}: ${value === null ? "Unavailable" : show(value)}'} | SOURCE CLASSIFIED; STATES OPEN |
-| fa52aa75f755-1 | [monthly-bars.tsx:228](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L228) | input / slider | {'${props.title}: month'} | SOURCE CLASSIFIED; STATES OPEN |
-| e12440fad7f8-1 | [monthly-bars.tsx:264](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L264) | button / action | Show latest month | SOURCE CLASSIFIED; STATES OPEN |
-| 754edc475ea5-1 | [monthly-bars.tsx:277](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L277) | summary / action | Show the values as a table | SOURCE CLASSIFIED; STATES OPEN |
-| 998c257d86cb-1 | [monthly-bars.tsx:283](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L283) | div / scroll-region | {'${props.title}: monthly values table'} | SOURCE CLASSIFIED; STATES OPEN |
+| af96ebe7883e-1 | [monthly-bars.tsx:157](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L157) | g / chart-mark | {'${named(bar)}: ${value === null ? "Unavailable" : show(value)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| e12440fad7f8-1 | [monthly-bars.tsx:276](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L276) | button / action | Show latest month | SOURCE CLASSIFIED; STATES OPEN |
+| 754edc475ea5-1 | [monthly-bars.tsx:289](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L289) | summary / action | Show the values as a table | SOURCE CLASSIFIED; STATES OPEN |
+| 998c257d86cb-1 | [monthly-bars.tsx:295](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L295) | div / scroll-region | {'${props.title}: monthly values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | c99f42f2d662-1 | [performance-bars.tsx:32](../../src/interfaces/web/presentation/charts/performance-bars.tsx#L32) | a / action | {'perf-row${row.dim === true ? " dim" : ""}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 87821db5ad79-1 | [privacy.tsx:60](../../src/interfaces/web/presentation/privacy/privacy.tsx#L60) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:76](../../src/interfaces/web/public/privacy/index.html#L76) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
