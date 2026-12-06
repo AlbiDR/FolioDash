@@ -246,6 +246,13 @@
 .demo-notice a {
   text-underline-offset: 0.2rem;
 }
+/* On a touch screen the privacy link is as tall as the button beside it, so it is as easy to hit; the row is already
+ * that tall, so the notice does not grow. */
+@media (pointer: coarse) {
+  .demo-notice > .demo-notice-privacy {
+    min-height: var(--touch-target);
+  }
+}
 .demo-notice > p a {
   padding-block: 0.25rem;
 }

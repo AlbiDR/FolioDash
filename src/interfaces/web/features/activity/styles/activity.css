@@ -51,6 +51,22 @@
 .activity-field.activity-status {
   flex: 0 0 auto;
 }
+/* On a phone the status filter takes its own row and its three options share the card's width, so the control never
+ * runs past the card whatever the font. The selection pill is sized in percentages of the group, so it still lands on
+ * the chosen option. */
+@media (max-width: 30rem) {
+  .activity-field.activity-status {
+    flex: 1 1 100%;
+  }
+  .activity-status .segmented.range-selector {
+    display: grid;
+    width: 100%;
+  }
+  .activity-status .segmented.range-selector button {
+    min-width: 0;
+    padding-inline: 0;
+  }
+}
 
 .activity-week + .activity-week {
   margin-top: var(--space-4);
