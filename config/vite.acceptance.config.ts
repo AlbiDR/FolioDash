@@ -6,5 +6,5 @@ import app from "./vite.config.ts";
 export default mergeConfig(app, {
   define: { __SYNTHETIC_ACCEPTANCE__: "true" },
   build: { outDir: fileURLToPath(new URL("../dist/acceptance/web", import.meta.url)) },
-  preview: { host: "localhost", port: 4173, strictPort: true },
+  preview: { host: "localhost", port: 1234, strictPort: true },
 });

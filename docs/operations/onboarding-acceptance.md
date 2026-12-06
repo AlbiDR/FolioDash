@@ -23,7 +23,7 @@ npm run build:acceptance
 npm run preview:acceptance
 ```
 
-The preview is local at `http://localhost:4173/`. Supply the existing public Google client ID through `VITE_GOOGLE_CLIENT_ID` when building, or through the existing Advanced setup in Your data. The origin must already be authorized for that client. Do not create keys, change consent/scopes or publish the app to make a check pass.
+The preview is local at `http://localhost:1234/`. Supply the existing public Google client ID through `VITE_GOOGLE_CLIENT_ID` when building, or through the existing Advanced setup in Your data. The origin must already be authorized for that client. Do not create keys, change consent/scopes or publish the app to make a check pass.
 
 Fixtures are generated under ignored `dist/acceptance/onboarding/`, outside the production `dist/web/` artifact. They contain synthetic holdings and identifiers from the existing synthetic test fixtures. No real financial file is read. XLSX entries use DEFLATE compression so the device exercises the real decompression path.
 
@@ -36,7 +36,7 @@ Fixtures are generated under ignored `dist/acceptance/onboarding/`, outside the 
 | `validation/synthetic-invalid-formula.xlsx` | A formula-bearing statement must be refused |
 | `expected-results.json` | Synthetic inputs and independent expected totals |
 
-For a connected Android emulator, reverse local port 4173 and transfer only this generated directory into a clearly named Downloads folder. Files copied with ADB need indexing by Android's Downloads/media provider before the native picker lists them. Index only these generated files; absence from Recent is not proof that the app rejected a workbook.
+For a connected Android emulator, reverse local port 1234 and transfer only this generated directory into a clearly named Downloads folder. Files copied with ADB need indexing by Android's Downloads/media provider before the native picker lists them. Index only these generated files; absence from Recent is not proof that the app rejected a workbook.
 
 ## Financial and recovery acceptance
 

@@ -23,7 +23,7 @@
     "verify:coverage": "node scripts/verify/code/coverage.ts",
     "audit:dependencies": "npm audit --omit=dev --audit-level=moderate",
     "verify:pwa": "node scripts/verify/output/pwa.ts",
-    "preview": "vite preview --config config/vite.config.ts --host localhost --port 4173 --strictPort",
+    "preview": "vite preview --config config/vite.config.ts --host localhost --port 1234 --strictPort",
     "verify:content": "node scripts/verify/code/content.ts",
     "verify:tests": "node scripts/verify/code/tests.ts",
     "verify:style": "node scripts/verify/code/style.ts",
