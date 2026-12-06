@@ -9,36 +9,40 @@ interface Frame {
   readonly stretched: boolean;
 }
 
-/** Samples the Performance plot on every frame, after `action` changes the page, until it has been still a while. */
+/**
+ * Samples the Performance plot on every frame its box changes, after `action` changes the page, until it has been still
+ * for 20 frames. Each sample is read inside the frame, from a resize observer made after the chart's own: it runs after
+ * the chart has redrawn at the new width and before the frame is painted, so it sees exactly what is painted. A read in
+ * a task between frames could see a width the page never paints, because a forced layout there may move the sidebar's
+ * transition on to the present moment; on a slow frame that showed as a drawing one frame behind.
+ */
 async function sampleFrames(
   evaluateWith: JourneyContext["evaluateWith"],
   action: "sidebar" | "none",
 ): Promise<readonly Frame[]> {
   return (await evaluateWith(async (start) => {
-    const read = () => {
-      const node = document.querySelector<SVGSVGElement>(".portfolio-trend .chart-svg");
-      if (!node) return null;
+    const node = document.querySelector<SVGSVGElement>(".portfolio-trend .chart-svg");
+    if (!node) return [];
+    const frames: { width: number; height: number; drawn: number; stretched: boolean }[] = [];
+    let quiet = 0;
+    const observer = new ResizeObserver(() => {
       const box = node.getBoundingClientRect();
-      return {
+      frames.push({
         width: box.width,
         height: box.height,
         drawn: node.viewBox.baseVal.width,
         stretched: node.getAttribute("preserveAspectRatio") === "none",
-      };
-    };
+      });
+      quiet = 0;
+    });
+    observer.observe(node);
     if (start === "sidebar") document.querySelector<HTMLButtonElement>(".sidebar-toggle")?.click();
-    const frames = [];
-    let still = 0;
     const deadline = performance.now() + 3000;
-    while (performance.now() < deadline && still < 20) {
-      // Read after the frame's resize observers have run, as it is painted, not in the animation frame before them.
-      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-      const frame = read();
-      if (frame === null) return [];
-      const previous = frames.at(-1);
-      still = previous && previous.width === frame.width && previous.height === frame.height ? still + 1 : 0;
-      frames.push(frame);
+    while (performance.now() < deadline && quiet < 20) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      quiet += 1;
     }
+    observer.disconnect();
     return frames;
   }, action)) as readonly Frame[];
 }
