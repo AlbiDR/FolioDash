@@ -122,10 +122,12 @@
   from {
     clip-path: inset(-6px 100% -6px -6px);
     opacity: 0.4;
+    filter: blur(3px);
   }
   to {
     clip-path: inset(-6px -6px -6px -6px);
     opacity: 1;
+    filter: blur(0);
   }
 }
 @keyframes ring-grow {

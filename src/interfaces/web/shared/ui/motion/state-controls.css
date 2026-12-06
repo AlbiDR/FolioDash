@@ -182,7 +182,7 @@ summary:focus-visible {
 /* 63: Clipboard outcome appears without removing its live region. */
 .copy-result {
   display: inline-block;
-  animation: motion-label var(--duration-cue) var(--ease-standard);
+  animation: confirmation-reveal var(--duration-feedback) var(--ease-smooth);
 }
 /* 64: A newly empty fund search explains itself gently. */
 .search-empty {

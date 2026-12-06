@@ -21,11 +21,13 @@ details[open] > :not(summary) {
 @keyframes disclosure-enter {
   from {
     opacity: 0;
-    transform: translateY(calc(-1 * var(--motion-text-rise)));
+    transform: translateY(4px);
+    filter: blur(2px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: blur(0);
   }
 }
 summary::-webkit-details-marker {
@@ -127,11 +129,13 @@ details[open] > summary::before {
 @keyframes motion-dot {
   from {
     opacity: 0;
-    transform: scale(0.4);
+    transform: scale(0.65);
+    filter: blur(2px);
   }
   to {
     opacity: 1;
     transform: scale(1);
+    filter: blur(0);
   }
 }
 /* 90: Confirmed history progress follows the real saved count; no fabricated progress. */
@@ -336,6 +340,9 @@ details[open] > summary::before {
   .notice-success {
     animation: success-arrive var(--duration-feedback) var(--ease-smooth);
   }
+  .copy-result {
+    animation: confirmation-reveal var(--duration-feedback) var(--ease-smooth);
+  }
 }
 @keyframes success-arrive {
   from {
@@ -345,5 +352,18 @@ details[open] > summary::before {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes confirmation-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.96);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
   }
 }

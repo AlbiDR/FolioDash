@@ -81,7 +81,7 @@ export function ownerTableRows(record: string): OwnerRow[] {
   const rest = record.slice(start + TABLE_HEADING.length);
   const end = rest.search(/\n## /);
   const section = withoutHtmlComments(end < 0 ? rest : rest.slice(0, end));
-  return [...section.matchAll(/^\| `([^`]+\.(?:css|html))` \|(.*)\|\s*$/gm)].map((match) => {
+  return [...section.matchAll(/^\| `([^`]+\.(?:css|html))`\s*\|(.*)\|\s*$/gm)].map((match) => {
     const cells = (match[2] ?? "").split("|");
     return { path: match[1] ?? "", owner: (cells[cells.length - 1] ?? "").trim() };
   });
