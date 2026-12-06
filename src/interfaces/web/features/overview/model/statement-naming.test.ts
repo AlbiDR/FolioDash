@@ -5,7 +5,7 @@ import { parseIsin } from "../../../../../core/values/isin";
 import { EMPTY_LEDGER, type LedgerState } from "../../../../../core/portfolio/ledger";
 import { ZERO_CENTS, toEuroCents, type EuroCents } from "../../../../../core/values/money";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
-import { monthLabel, observationDetail, observationLabel, utcTime } from "./chart/chart-data";
+import { monthLabel, observationName, utcTime } from "./chart/chart-data";
 import { computeDashboard } from "./dashboard-data";
 import { columnClass } from "./month-columns";
 
@@ -114,23 +114,17 @@ describe("statement names in the overview model", () => {
 describe("chart naming", () => {
   const dates = [date("2026-09-15"), date("2026-11-01")];
   const model = overviewFromLedger(ledgerOn(...dates), "recorded");
-  const name = observationLabel(model.dates, model.labels);
+  const name = observationName(model.dates, model.labels);
 
-  it("X2: names a statement by its label and exact export date", () => {
-    expect(name(utcTime(date("2026-09-15")))).toBe("Sep 26");
-    expect(name(utcTime(date("2026-11-01")))).toBe("Oct 26, exported 1 November 2026");
-  });
-
-  it("X3: keeps an exceptional export date as secondary table detail", () => {
-    const detail = observationDetail(model.dates, model.labels);
-    expect(detail(utcTime(date("2026-09-15")))).toBeNull();
-    expect(detail(utcTime(date("2026-11-01")))).toBe("exported 1 November 2026");
+  it("X2: names a statement by its exact day, and a close by the month it closes", () => {
+    expect(name(utcTime(date("2026-09-15")))).toEqual({ date: "15 September 2026", kind: "Statement" });
+    expect(name(utcTime(date("2026-11-01")))).toEqual({ date: "1 November 2026", kind: "October 2026 close" });
   });
 
   it("X1: a calendar position that is not a statement keeps its calendar label", () => {
     // A generated axis tick on 1 October is not a statement, so it is never renamed.
-    expect(name(utcTime(date("2026-10-01")))).toBe(monthLabel(utcTime(date("2026-10-01"))));
-    expect(name(utcTime(date("2026-10-01")))).toBe("Oct 26");
+    expect(name(utcTime(date("2026-10-01")))).toEqual({ date: monthLabel(utcTime(date("2026-10-01"))), kind: null });
+    expect(name(utcTime(date("2026-10-01")))).toEqual({ date: "Oct 26", kind: null });
   });
 
   it("B1: the monthly bars carry the short label and the exact date as detail", () => {

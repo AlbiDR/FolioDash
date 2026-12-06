@@ -6,7 +6,7 @@ import { statementLabels } from "../../../../../../core/statements/statement-lab
 import { demoPortfolio } from "../../../../app/demo/demo-portfolio";
 import { demoCheckpoints } from "../../../../app/demo/demo-checkpoints";
 import { computeLineChart } from "../../../../presentation/charts/line-chart-geometry";
-import { monthLabel, observationLabel, utcTime } from "./chart-data";
+import { monthLabel, observationName, utcTime } from "./chart-data";
 import { rangeFromDate } from "./chart-range";
 import { checkpointSeries, computeDashboard } from "../dashboard-data";
 
@@ -86,12 +86,16 @@ describe("checkpoint markers on the chart", () => {
   it("X3 and X4 name a checkpoint by its full date, and a shared date by both", () => {
     const dates = [date("2026-09-15"), date("2026-11-01")];
     const labels = statementLabels(dates);
-    const name = observationLabel(dates, labels, [date("2026-10-10"), date("2026-11-01")]);
-    expect(name(utcTime(date("2026-10-10")))).toBe("Checkpoint of 10 October 2026");
-    expect(name(utcTime(date("2026-11-01")))).toBe("Oct 26, exported 1 November 2026; checkpoint also recorded");
-    expect(name(utcTime(date("2026-09-15")))).toBe("Sep 26");
+    const name = observationName(dates, labels, [date("2026-10-10"), date("2026-11-01")]);
+    // Every kind takes the same shape: the exact day, then what it is.
+    expect(name(utcTime(date("2026-10-10")))).toEqual({ date: "10 October 2026", kind: "Checkpoint" });
+    expect(name(utcTime(date("2026-11-01")))).toEqual({
+      date: "1 November 2026",
+      kind: "October 2026 close and checkpoint",
+    });
+    expect(name(utcTime(date("2026-09-15")))).toEqual({ date: "15 September 2026", kind: "Statement" });
     // A position that is neither keeps its calendar label.
-    expect(name(utcTime(date("2026-10-01")))).toBe(monthLabel(utcTime(date("2026-10-01"))));
+    expect(name(utcTime(date("2026-10-01")))).toEqual({ date: monthLabel(utcTime(date("2026-10-01"))), kind: null });
   });
 
   it("adds a checkpoint series to the dashboard without changing the statement lines", () => {

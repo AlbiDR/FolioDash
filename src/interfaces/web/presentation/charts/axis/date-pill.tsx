@@ -1,8 +1,8 @@
-export { inspectionDate } from "./inspection-date";
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../../shared/motion/animate";
 import { useGlide } from "../motion/use-glide";
+import "./date-pill.css";
 
 /** Update the safe center boundary only when the rendered content width changes. */
 function measurePill(node: HTMLElement): void {
@@ -18,6 +18,9 @@ function measurePill(node: HTMLElement): void {
 export function DatePill(props: {
   readonly text: string;
   readonly detail?: string | null;
+  /** Keep the second line, and a steady width, whether or not this observation has a detail, so moving between kinds
+   * of observation never resizes the pill. */
+  readonly reserveDetail?: boolean;
   /** Position along the plot, 0 to 1. */
   readonly anchor: number;
   /** Distance from the top of the plot, 0 to 1, where the axis labels sit. */
@@ -91,6 +94,7 @@ export function DatePill(props: {
       ref={pill}
       class="date-pill"
       aria-hidden="true"
+      data-reserve-detail={props.reserveDetail === true}
       style={{
         left: `clamp(var(--date-pill-half), ${String(props.anchor * 100)}%, calc(100% - var(--date-pill-half)))`,
         top: `${String(props.row * 100)}%`,
@@ -105,7 +109,9 @@ export function DatePill(props: {
             </span>
           ))}
         </span>
-        {props.detail != null && <span class="date-pill-detail">{props.detail}</span>}
+        {(props.detail != null || props.reserveDetail === true) && (
+          <span class="date-pill-detail">{props.detail ?? "\u00a0"}</span>
+        )}
       </span>
     </span>
   );

@@ -7,19 +7,11 @@ import { LineChart } from "../../presentation/charts/line-chart";
 import type { ChartSeries } from "../../presentation/charts/line-chart-geometry";
 import { estimatedGaps } from "../../presentation/charts/estimate/estimated-gap";
 import { Amount } from "../../presentation/privacy/privacy";
-import {
-  euroLabel,
-  euroAxisLabel,
-  euros,
-  monthLabel,
-  observationDetail,
-  observationLabel,
-  utcTime,
-} from "./model/chart/chart-data";
+import { euroLabel, euroAxisLabel, euros, monthLabel, observationName, utcTime } from "./model/chart/chart-data";
 import type { OverviewModel } from "./model/overview-model";
 import { Percent, Pill, Signed } from "./parts";
 import { Icon } from "../../shared/ui/icons";
-import { formatDateLong, formatMonthShort, type IsoDate } from "../../../../core/values/iso-date";
+import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
 
 /** Statements shown before the rest go behind a disclosure, so a long history does not push the page's end away. */
@@ -128,7 +120,6 @@ export function FundView(props: {
           value: euros(fund.values[start + index] ?? null),
           breakBefore: estimateEndpoints[index]?.breakBefore ?? true,
           role: period === undefined ? "statement" : "close",
-          detail: period === undefined ? "Statement" : `Month close: ${formatMonthShort(period)}`,
         };
       }),
     },
@@ -239,8 +230,7 @@ export function FundView(props: {
           estimateObservations={series}
           fillFirst
           formatTime={monthLabel}
-          formatObservation={observationLabel(props.model.dates, props.model.labels)}
-          formatObservationDetail={observationDetail(props.model.dates, props.model.labels)}
+          nameObservation={observationName(props.model.dates, props.model.labels)}
           formatValue={euroLabel}
           formatAxisValue={euroAxisLabel}
           axisUnit="EUR"

@@ -1,7 +1,7 @@
 import "./chart-inspection.css";
 import { useValueAxis } from "./use-value-axis";
 import { dropRepeatedLabels } from "./axis/axis-labels";
-import { DatePill, inspectionDate } from "./axis/date-pill";
+import { DatePill } from "./axis/date-pill";
 import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
 import type { ComponentChildren, JSX, TargetedPointerEvent } from "preact";
@@ -24,6 +24,7 @@ import {
 } from "./line-chart-parts";
 import { estimatedDateLabel } from "./estimate/use-estimated-inputs";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
+import { type ObservationName, spokenName } from "./inspection/observation-name";
 import { ChartDateControl } from "./chart-date-control";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 
@@ -50,10 +51,8 @@ export interface LineChartProps {
   readonly estimateObservations?: readonly ChartSeries[];
   /** Names a position on the time axis. Generated ticks are calendar positions, so this must describe a date, not a statement. */
   readonly formatTime: (time: number) => string;
-  /** Names an actual observation in the readout, the spoken value and the table. Defaults to `formatTime`. */
-  readonly formatObservation?: (time: number) => string;
-  /** Exact extraction detail for a dated statement, presented beneath its month in the values table. */
-  readonly formatObservationDetail?: (time: number) => string | null;
+  /** Names an observation as its exact day, then its kind, wherever it is read. Defaults to `formatTime` alone. */
+  readonly nameObservation?: (time: number) => ObservationName;
   readonly formatValue: (value: number) => string;
   /** Short axis labels may use k/M; the exact formatter still owns the readout, accessible name and values table. */
   readonly formatAxisValue?: (value: number) => string;
@@ -181,14 +180,16 @@ export function LineChart(props: LineChartProps): JSX.Element {
       ? { x: activeX, text: props.formatTime(activeTime) }
       : null;
   const baseline = geometry.plot.top + geometry.plot.height;
-  const baseObservation = props.formatObservation ?? props.formatTime;
-  const observation = (time: number): string =>
-    estimateMode && !times.includes(time) ? estimatedDateLabel(time) : baseObservation(time);
-  // A date between statements is named once as estimated, beside the date rather than on every value row.
-  const date =
-    estimateMode && activeTime !== undefined && !times.includes(activeTime)
-      ? { text: observation(activeTime), detail: "Estimated" }
-      : inspectionDate(activeTime, observation, props.formatObservationDetail);
+  // A day between statements is named as estimated, in the same shape as a statement or a checkpoint.
+  const nameOf = (time: number): ObservationName =>
+    estimateMode && !times.includes(time)
+      ? { date: estimatedDateLabel(time), kind: "Estimated" }
+      : (props.nameObservation?.(time) ?? { date: props.formatTime(time), kind: null });
+  const observation = (time: number): string => spokenName(nameOf(time));
+  const name = activeTime === undefined ? null : nameOf(activeTime);
+  // Where observations have kinds, every popup keeps the kind's line, so moving between kinds never resizes them.
+  const reserveKind = props.nameObservation !== undefined || line.offered;
+  const date = { text: name?.date ?? "", detail: name?.kind ?? null };
   const bucket = activeTime === undefined ? null : (props.bucketNote?.(activeTime, show) ?? null);
   const valueSummary = inspectionSeries
     .filter((entry) => !entry.muted)
@@ -258,7 +259,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
         series={inspectionSeries}
         activeTime={activeTime}
         highlight={highlight}
-        observation={observation}
+        name={name}
+        reserveKind={reserveKind}
         show={show}
         hidden={hidden}
         formatValue={props.formatValue}
@@ -326,6 +328,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         {pill !== null && (
           <DatePill
             {...date}
+            reserveDetail={reserveKind}
             anchor={pill.x / layout.width}
             row={(baseline + 20) / layout.height}
             order={activeTime ?? 0}
@@ -333,7 +336,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         )}
         {showTooltip && activeTime !== undefined && (
           <ChartInspectionTooltip
-            reserveDetail={props.formatObservationDetail !== undefined}
+            reserveDetail={reserveKind}
             series={inspectionSeries}
             time={activeTime}
             anchor={activeX / layout.width}
@@ -385,8 +388,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           }}
           series={props.series}
           times={seriesTimes}
-          primaryDate={props.formatTime}
-          {...(props.formatObservationDetail === undefined ? {} : { observationDetail: props.formatObservationDetail })}
+          nameObservation={nameOf}
           show={show}
         />
       )}

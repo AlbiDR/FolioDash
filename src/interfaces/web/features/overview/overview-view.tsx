@@ -18,7 +18,7 @@ import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
 import { LineChart } from "../../presentation/charts/line-chart";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
-import { euroLabel, euroAxisLabel, monthLabel, observationDetail, observationLabel } from "./model/chart/chart-data";
+import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import { type OverviewKpi, type OverviewModel, statementLabelsByDate } from "./model/overview-model";
 import { Pill, Signed } from "./parts";
 import { portfolioAttention } from "./model/attention";
@@ -245,15 +245,10 @@ export function OverviewView(props: {
           estimateObservations={d.estimateObservations}
           fillFirst
           formatTime={monthLabel}
-          formatObservation={observationLabel(
+          nameObservation={observationName(
             props.model.dates,
             props.model.labels,
             markers.map((marker) => marker.date),
-          )}
-          formatObservationDetail={observationDetail(
-            props.model.dates,
-            props.model.labels,
-            props.checkpoints?.map((entry) => entry.date),
           )}
           {...(points === undefined
             ? {}

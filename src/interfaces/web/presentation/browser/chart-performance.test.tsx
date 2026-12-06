@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import { ChartReadout, ChartSeriesLayer } from "../charts/line-chart-parts";
+import type { ObservationName } from "../charts/inspection/observation-name";
 import { ChartValuesTable } from "../charts/inspection/inspection-details";
 import { computeLineChart, type ChartSeries } from "../charts/line-chart-geometry";
 import { visibleFormatter } from "../privacy/privacy-choice";
@@ -51,12 +52,12 @@ it("retains the selected and last exact points without mounting hidden dense-his
 });
 
 it("does not rebuild a stable values table on re-render, but updates immediately for privacy or new data", () => {
-  const date = vi.fn((time: number) => `Date ${String(time)}`);
+  const date = vi.fn((time: number): ObservationName => ({ date: `Date ${String(time)}`, kind: null }));
   const times = [0, 1];
   const format = (value: number) => `${String(value)} EUR`;
   const show = visibleFormatter(false, format);
   const table = (shown: (value: number) => string, selected: readonly ChartSeries[] = series) => (
-    <ChartValuesTable id="t" title="Values" series={selected} times={times} primaryDate={date} show={shown} />
+    <ChartValuesTable id="t" title="Values" series={selected} times={times} nameObservation={date} show={shown} />
   );
   render(table(show), host);
   expect(host.textContent).toContain("100 EUR");
@@ -70,13 +71,13 @@ it("does not rebuild a stable values table on re-render, but updates immediately
   expect(host.textContent).toContain("250 EUR");
 });
 
-it("names a missing statement separately from a value check and exposes recorded roles in the table", () => {
+it("names every observation as a day and a kind, keeps that line, and names table rows the same way", () => {
   const history: ChartSeries[] = [
     {
       id: "value",
       label: "Value",
       points: [
-        { time: 0, value: 100, role: "close", detail: "Month close: Jan 26" },
+        { time: 0, value: 100, role: "close" },
         { time: 1, value: null },
       ],
     },
@@ -89,27 +90,46 @@ it("names a missing statement separately from a value check and exposes recorded
     includeZero: false,
   });
   const show = (value: number) => String(value);
-  const readout = (activeTime: number) => (
+  const readout = (activeTime: number, name: ObservationName | null) => (
     <ChartReadout
       series={plotted.series}
       activeTime={activeTime}
       highlight={null}
-      observation={String}
+      name={name}
+      reserveKind={true}
       show={show}
       hidden={false}
       immediate={true}
       formatValue={show}
     />
   );
-  render(readout(0), host);
-  expect(host.textContent).toContain("Month close: Jan 26");
-  render(readout(1), host);
-  expect(host.textContent).toContain("No recorded value");
-  render(readout(2), host);
-  expect(host.textContent).toContain("Value check");
+  const lines = () => [...host.querySelectorAll(".chart-readout-date")].map((line) => line.textContent);
+  render(readout(0, { date: "31 January 2026", kind: "January 2026 close" }), host);
+  expect(lines()).toEqual(["31 January 2026", "January 2026 close"]);
+  render(readout(2, { date: "2 February 2026", kind: "Checkpoint" }), host);
+  expect(lines()).toEqual(["2 February 2026", "Checkpoint"]);
+  // A chart with kinds keeps the kind's line where an observation has none, so the readout never changes height.
+  render(readout(1, { date: "Feb 26", kind: null }), host);
+  expect(lines()).toEqual(["Feb 26", "\u00a0"]);
+  // The values table names its rows the same way, so a row reads as the popups do.
+  const names: Record<number, ObservationName> = {
+    0: { date: "31 January 2026", kind: "January 2026 close" },
+    2: { date: "2 February 2026", kind: "Checkpoint" },
+  };
   render(
-    <ChartValuesTable id="t" title="Values" series={history} times={[0, 1, 2]} primaryDate={String} show={show} />,
+    <ChartValuesTable
+      id="t"
+      title="Values"
+      series={history}
+      times={[0, 2]}
+      nameObservation={(time) => names[time] ?? { date: "", kind: null }}
+      show={show}
+    />,
     host,
   );
-  expect(host.querySelector("tbody tr")?.textContent).toContain("Month close: Jan 26");
+  const rows = [...host.querySelectorAll("tbody th")].map((cell) => [...cell.children].map((line) => line.textContent));
+  expect(rows).toEqual([
+    ["31 January 2026", "January 2026 close"],
+    ["2 February 2026", "Checkpoint"],
+  ]);
 });

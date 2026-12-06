@@ -1,6 +1,6 @@
 import { type IsoDate, formatMonthShort } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
-import { euros, utcTime } from "./chart/chart-data";
+import { euros, observationName, utcTime } from "./chart/chart-data";
 import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLabelsByDate } from "./overview-model";
 import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
@@ -140,6 +140,7 @@ export function computeDashboard(
   const from = rangeFromDate(dates, range);
   const reportingMonths = from === null ? months : months.filter((month) => month.date >= from);
   const labels = statementLabelsByDate(model);
+  const nameOf = observationName(model.dates, model.labels);
   const closes = new Map(months.map((month) => [month.date, month.period]));
   const valuePoint = (index: number) => {
     const date = dates[index];
@@ -148,7 +149,6 @@ export function computeDashboard(
       time: timeAt(index),
       value: euros(totals[index]?.value ?? null),
       role: period === undefined ? ("statement" as const) : ("close" as const),
-      detail: period === undefined ? "Statement" : `Month close: ${formatMonthShort(period)}`,
     };
   };
   const investedPoint = (index: number) => ({ time: timeAt(index), value: euros(totals[index]?.invested ?? null) });
@@ -211,6 +211,7 @@ export function computeDashboard(
         key: entry.date,
         label: name?.short ?? formatMonthShort(entry.date),
         detail: name?.detail ?? null,
+        name: nameOf(utcTime(entry.date)),
         value: entry.value,
       };
     }),

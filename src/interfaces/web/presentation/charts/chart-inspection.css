@@ -135,11 +135,15 @@
 }
 
 .chart-date-primary {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.chart-date-columns {
   display: inline-grid;
   grid-template-columns: 3ch 2ch;
   column-gap: var(--space-1);
   width: 5.75ch;
-  font-weight: var(--weight-semibold);
 }
 
 .chart-date-year {
@@ -155,8 +159,8 @@
 }
 
 .chart-table th:first-child {
-  width: 7rem;
-  min-width: 7rem;
+  width: 10rem;
+  min-width: 10rem;
 }
 
 @media (max-width: 47.5rem) {

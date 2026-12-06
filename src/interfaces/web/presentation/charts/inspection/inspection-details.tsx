@@ -1,6 +1,7 @@
 import { memo } from "preact/compat";
 import type { ComponentChildren, JSX } from "preact";
 import type { ChartSeries } from "../line-chart-geometry";
+import type { ObservationName } from "./observation-name";
 
 /** What one observation of a chart is: a recorded date (the default) or a month. Words in the tools and table follow it. */
 export type InspectionStep = "date" | "month";
@@ -11,8 +12,8 @@ export const ChartValuesTable = memo(function ChartValuesTable(props: {
   readonly step?: InspectionStep;
   readonly series: readonly ChartSeries[];
   readonly times: readonly number[];
-  readonly primaryDate: (time: number) => string;
-  readonly observationDetail?: (time: number) => string | null;
+  /** Names each row as the popups name it: the exact day, then what the observation is. */
+  readonly nameObservation: (time: number) => ObservationName;
   readonly show: (value: number) => string;
 }): JSX.Element {
   const { times, show } = props;
@@ -37,7 +38,7 @@ export const ChartValuesTable = memo(function ChartValuesTable(props: {
         <table>
           <thead>
             <tr>
-              <th scope="col">{months ? "Month" : "Date"}</th>
+              <th scope="col">Date</th>
               {valueSeries.map((entry) => (
                 <th key={entry.id} scope="col">
                   {entry.label}
@@ -53,8 +54,7 @@ export const ChartValuesTable = memo(function ChartValuesTable(props: {
                 series={valueSeries}
                 checkpointSeries={checkpointSeries}
                 checkpointTargetId={checkpointTargetId}
-                primaryDate={props.primaryDate}
-                {...(props.observationDetail === undefined ? {} : { observationDetail: props.observationDetail })}
+                name={props.nameObservation(time)}
                 show={show}
               />
             ))}
@@ -70,21 +70,15 @@ function ChartValuesRow(props: {
   readonly series: readonly ChartSeries[];
   readonly checkpointSeries: ChartSeries | undefined;
   readonly checkpointTargetId: string | undefined;
-  readonly primaryDate: (time: number) => string;
-  readonly observationDetail?: (time: number) => string | null;
+  readonly name: ObservationName;
   readonly show: (value: number) => string;
 }): JSX.Element {
-  const detail = props.observationDetail?.(props.time) ?? "";
   const checkpoint = props.checkpointSeries?.points.find((point) => point.time === props.time);
-  const role = props.series
-    .map((entry) => entry.points.find((point) => point.time === props.time && point.role !== undefined))
-    .find((point) => point !== undefined);
   return (
     <tr>
       <th scope="row">
-        <ChartDate label={props.primaryDate(props.time)} />
-        {detail !== "" && <span class="chart-date-detail">{detail}</span>}
-        {role?.detail !== undefined && <span class="chart-date-detail">{role.detail}</span>}
+        <ChartDate label={props.name.date} />
+        {props.name.kind !== null && <span class="chart-date-detail">{props.name.kind}</span>}
       </th>
       {props.series.map((entry) => {
         const point =
@@ -100,12 +94,12 @@ function ChartValuesRow(props: {
   );
 }
 
-/** Keeps abbreviated month and year in fixed visual columns while retaining their natural spoken order. */
+/** Keeps an abbreviated month and year in fixed visual columns while retaining their natural spoken order. */
 export function ChartDate(props: { readonly label: string }): JSX.Element {
   const date = /^(.*) (\d{2})$/.exec(props.label);
   if (date === null) return <span class="chart-date-primary">{props.label}</span>;
   return (
-    <span class="chart-date-primary">
+    <span class="chart-date-primary chart-date-columns">
       <span>{date[1]}</span>
       <span class="chart-date-year">{date[2]}</span>
     </span>
@@ -130,8 +124,7 @@ export function ChartInspectionDetails(props: {
   readonly onReset: () => void;
   readonly series: readonly ChartSeries[];
   readonly times: readonly number[];
-  readonly primaryDate: (time: number) => string;
-  readonly observationDetail?: (time: number) => string | null;
+  readonly nameObservation: (time: number) => ObservationName;
   readonly show: (value: number) => string;
 }): JSX.Element {
   return (
@@ -160,8 +153,7 @@ export function ChartInspectionDetails(props: {
         {...(props.step === undefined ? {} : { step: props.step })}
         series={props.series}
         times={props.times}
-        primaryDate={props.primaryDate}
-        {...(props.observationDetail === undefined ? {} : { observationDetail: props.observationDetail })}
+        nameObservation={props.nameObservation}
         show={props.show}
       />
     </details>

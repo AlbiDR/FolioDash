@@ -125,8 +125,9 @@ export function ChangeTrail(props: {
         <span class="trail-end-date">{formatDateShort(props.points[last]?.date ?? opening.date)}</span>
         {shown !== undefined && reading !== undefined && (
           <DatePill
-            text={formatDateShort(reading.date)}
+            text={formatDateLong(reading.date)}
             detail={amountText(reading.change, hidden, true)}
+            reserveDetail
             anchor={shown.x / width}
             row={0.5}
             order={active ?? 0}

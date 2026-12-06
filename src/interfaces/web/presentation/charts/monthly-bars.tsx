@@ -6,6 +6,7 @@ import { DatePill } from "./axis/date-pill";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
+import { type ObservationName, spokenName } from "./inspection/observation-name";
 import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
 import { maskNumbers } from "../privacy/privacy-choice";
@@ -18,13 +19,20 @@ export interface Bar {
   readonly label: string;
   /** The exact date where the label does not carry it, for example `exported 1 Nov 2026`. Shown beside the label and read out with it. */
   readonly detail?: string | null;
+  /** The observation this bar ends on, in the shape every chart's popups use: the exact day, then what it is. */
+  readonly name?: ObservationName;
   /** Null is a month with no figure: no bar, never a zero bar. */
   readonly value: number | null;
 }
 
-/** The label with its detail, for anything read aloud or listed in a table. */
+/** The bar's observation name; one without a name is named by its label, with its detail as the kind. */
+function nameOf(bar: Bar): ObservationName {
+  return bar.name ?? { date: bar.label, kind: bar.detail ?? null };
+}
+
+/** The name as one phrase, for anything read aloud. */
 function named(bar: Bar): string {
-  return bar.detail === undefined || bar.detail === null ? bar.label : `${bar.label}, ${bar.detail}`;
+  return spokenName(nameOf(bar));
 }
 
 const WIDTH = 360;
@@ -138,7 +146,8 @@ export function MonthlyBars(props: {
       }}
     >
       <InspectionReadout
-        date={shown === undefined ? "" : named(shown)}
+        date={shown === undefined ? "" : nameOf(shown).date}
+        secondary={shown === undefined ? "\u00a0" : (nameOf(shown).kind ?? "\u00a0")}
         items={[
           {
             key: "value",
@@ -237,8 +246,9 @@ export function MonthlyBars(props: {
         </svg>
         {pill !== null && shown !== undefined && (
           <DatePill
-            text={shown.label}
-            detail={shown.detail ?? null}
+            text={nameOf(shown).date}
+            detail={nameOf(shown).kind}
+            reserveDetail
             anchor={pill.x / WIDTH}
             row={(HEIGHT - 12) / HEIGHT}
             order={shownIndex}
@@ -247,9 +257,9 @@ export function MonthlyBars(props: {
         {reading && pill !== null && shown !== undefined && (
           <InspectionTooltip
             anchor={pill.x / WIDTH}
-            text={shown.label}
-            detail={shown.detail ?? null}
-            reserveDetail={props.bars.some((bar) => bar.detail != null)}
+            text={nameOf(shown).date}
+            detail={nameOf(shown).kind}
+            reserveDetail
             rows={[
               {
                 key: "value",
@@ -295,8 +305,10 @@ export function MonthlyBars(props: {
         onReset={resetInspection}
         series={tableSeries}
         times={tableTimes}
-        primaryDate={(index) => props.bars[index]?.label ?? ""}
-        observationDetail={(index) => props.bars[index]?.detail ?? null}
+        nameObservation={(index) => {
+          const bar = props.bars[index];
+          return bar === undefined ? { date: "", kind: null } : nameOf(bar);
+        }}
         show={show}
       />
     </figure>

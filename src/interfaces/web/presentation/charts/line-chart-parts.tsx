@@ -2,6 +2,7 @@ import type { JSX, RefObject } from "preact";
 import { InspectionDot } from "./inspection/chart-crosshair";
 import { RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
 import { InspectionReadout } from "./inspection/inspection-readout";
+import type { ObservationName } from "./inspection/observation-name";
 import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
@@ -14,20 +15,16 @@ export function ChartReadout(props: {
   readonly series: readonly PlottedSeries[];
   readonly activeTime: number | undefined;
   readonly highlight: string | null;
-  readonly observation: (time: number) => string;
+  /** The observation being read, in the shape every popup uses. */
+  readonly name: ObservationName | null;
+  /** Keep the kind's line even where it is empty, so the readout never changes height between kinds. */
+  readonly reserveKind: boolean;
   readonly show: (value: number) => string;
   readonly hidden: boolean;
   readonly immediate: boolean;
   readonly formatValue: (value: number) => string;
 }): JSX.Element {
-  const { activeTime, highlight, observation, show } = props;
-  const roles = props.series.some((entry) => entry.points.some((point) => point.role !== null));
-  const role = props.series
-    .map((entry) => entry.points.find((point) => point.time === activeTime && point.role !== null))
-    .find((point) => point !== undefined);
-  const checkpoint = props.series.some(
-    (entry) => entry.markers && entry.points.some((point) => point.time === activeTime),
-  );
+  const { activeTime, highlight, show } = props;
   const items = props.series.flatMap((entry, index) => {
     if (entry.muted) return [];
     const point = entry.points.find((candidate) => candidate.time === activeTime);
@@ -56,8 +53,8 @@ export function ChartReadout(props: {
   });
   return (
     <InspectionReadout
-      date={activeTime === undefined ? "" : observation(activeTime)}
-      secondary={roles ? (role?.detail ?? (checkpoint ? "Value check" : "No recorded value")) : null}
+      date={props.name?.date ?? ""}
+      secondary={props.name?.kind ?? (props.reserveKind ? "\u00a0" : null)}
       items={items}
       hidden={props.hidden}
       immediate={props.immediate}

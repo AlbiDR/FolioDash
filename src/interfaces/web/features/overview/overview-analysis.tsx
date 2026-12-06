@@ -5,7 +5,7 @@ import { LineChart } from "../../presentation/charts/line-chart";
 import { MonthlyBars } from "../../presentation/charts/monthly-bars";
 import { PerformanceBars } from "../../presentation/charts/performance-bars";
 import { Icon } from "../../shared/ui/icons";
-import { euroLabel, euroAxisLabel, monthLabel, observationDetail, observationLabel } from "./model/chart/chart-data";
+import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { dashboardFor } from "./model/dashboard-data";
 import type { OverviewModel } from "./model/overview-model";
 import type { ReturnsGrid } from "./model/returns-grid";
@@ -52,8 +52,7 @@ export function AnalysisSection(props: {
             description="One solid line per fund showing its value over time, and a faint dotted line in the same colour for the money invested in it. A fund that was not held leaves a gap."
             series={props.fundSeries}
             formatTime={monthLabel}
-            formatObservation={observationLabel(props.model.dates, props.model.labels)}
-            formatObservationDetail={observationDetail(props.model.dates, props.model.labels)}
+            nameObservation={observationName(props.model.dates, props.model.labels)}
             formatValue={euroLabel}
             formatAxisValue={euroAxisLabel}
             axisUnit="EUR"
