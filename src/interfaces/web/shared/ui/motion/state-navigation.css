@@ -20,20 +20,9 @@
 .nav-link:active > svg {
   transform: translateY(2px);
 }
-/* 09: Privacy icon swap; amounts themselves are replaced immediately. */
+/* 09: Privacy icon swap; amounts themselves are replaced immediately. The eye opens or is struck through (state-icons.css). */
 .privacy-icon {
   display: inline-flex;
-  animation: icon-swap var(--duration-short) var(--ease-smooth);
-}
-@keyframes icon-swap {
-  from {
-    opacity: 0;
-    transform: translateY(var(--motion-nudge)) scale(0.72) rotate(-12deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 /* 10: Privacy-state halo. */
 .privacy-toggle {
@@ -207,9 +196,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .privacy-toggle[aria-pressed="true"] .privacy-icon {
-    rotate: 180deg;
-  }
   .nav-link:focus-visible > svg {
     rotate: -4deg;
   }

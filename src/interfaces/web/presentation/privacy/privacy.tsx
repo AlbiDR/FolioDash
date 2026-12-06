@@ -56,13 +56,21 @@ export function PrivacyToggle(props: {
   readonly hidden: boolean;
   readonly onChange: (hidden: boolean) => void;
 }): JSX.Element {
+  // The pointer that toggled the eye is still over it, so its hover motion waits until the pointer leaves and returns;
+  // otherwise a blink or a peek would play over the eye opening or being struck through.
+  const [settling, setSettling] = useState(false);
   return (
     <button
       type="button"
       class="privacy-toggle"
       aria-pressed={props.hidden}
+      data-settling={settling ? "true" : undefined}
       onClick={() => {
+        setSettling(true);
         props.onChange(!props.hidden);
+      }}
+      onPointerLeave={() => {
+        setSettling(false);
       }}
     >
       <span key={props.hidden ? "hidden" : "shown"} class="privacy-icon">

@@ -1,5 +1,5 @@
-/* State, icon family: the small parts of the brand mark, the navigation icons and the sidebar toggle that move on their
- * own. Role owner under docs/design/polished-by-default.md; loads after state-navigation.css, whose icon rules it extends. */
+/* State, icon family: the small parts of the brand mark, the navigation icons, the sidebar toggle and the privacy eye that
+ * move on their own. Role owner under docs/design/polished-by-default.md; loads after state-navigation.css, whose icon rules it extends. */
 /* Brand mark and navigation icons: small parts that move on their own. Each icon plays its motion once when a pointer or
  * keyboard focus arrives, and once when its page becomes current. A page arriving may not add motion (its ceilings in
  * config/motion-baseline.json may only fall), so the arrival is one keyframe on the icon itself, in place of the
@@ -22,6 +22,21 @@
   syntax: "<angle>";
   inherits: true;
   initial-value: 0deg;
+}
+@property --eye-lid {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --eye-pupil {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --eye-slash {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 @property --icon-reach {
   syntax: "<length>";
@@ -204,6 +219,79 @@
   @media (hover: hover) and (pointer: fine) {
     .sidebar-toggle:hover svg[data-icon="sidebar"] .icon-part:nth-child(2) {
       translate: -1.5px 0;
+    }
+  }
+}
+
+/* Privacy eye. Showing amounts opens the eye: the lids part, then the pupil appears. Hiding them strikes the eye through:
+ * the slash is drawn across. Either is one animation on the icon's wrapper, which is mounted afresh for each state, as the
+ * swap it replaced was, so a page arrival keeps the same count of animated kinds and elements; the parts read the
+ * registered values. Under a pointer the open eye blinks and the slash eases back as if to peek; not while the pointer that
+ * toggled it is still there (data-settling, presentation/privacy/privacy.tsx), so neither plays over the swap. The amounts themselves
+ * change at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .privacy-icon {
+    animation: privacy-eye-open var(--time-layer) var(--ease-settle);
+  }
+  .privacy-toggle[aria-pressed="true"] .privacy-icon {
+    animation-name: privacy-eye-strike;
+  }
+  .privacy-icon .icon-part {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  svg[data-icon="eye"] .icon-part:nth-child(1) {
+    scale: 1 var(--eye-lid);
+  }
+  svg[data-icon="eye"] .icon-part:nth-child(2) {
+    scale: var(--eye-pupil);
+  }
+  svg[data-icon="eye-off"] .icon-part:nth-child(1) {
+    scale: 1 var(--eye-lid);
+  }
+  svg[data-icon="eye-off"] .icon-part:nth-child(2) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: var(--eye-slash);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .privacy-toggle:not([data-settling]):hover svg[data-icon="eye"] .icon-part {
+      animation: privacy-eye-blink var(--time-layer) var(--ease-settle);
+    }
+    .privacy-toggle:not([data-settling]):hover svg[data-icon="eye-off"] .icon-part:nth-child(2) {
+      animation: privacy-eye-peek var(--time-layer) var(--ease-settle);
+    }
+  }
+  @keyframes privacy-eye-open {
+    from {
+      opacity: 0.4;
+      --eye-lid: 0.1;
+      --eye-pupil: 0;
+    }
+    45% {
+      opacity: 1;
+      --eye-pupil: 0;
+    }
+  }
+  @keyframes privacy-eye-strike {
+    from {
+      opacity: 0.4;
+      --eye-lid: 0.6;
+      --eye-slash: 1;
+    }
+    30% {
+      opacity: 1;
+      --eye-slash: 1;
+    }
+  }
+  @keyframes privacy-eye-blink {
+    45% {
+      scale: 1 0.1;
+    }
+  }
+  @keyframes privacy-eye-peek {
+    45% {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0.55;
     }
   }
 }

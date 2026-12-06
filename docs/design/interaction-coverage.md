@@ -329,7 +329,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 238a62a56cff-1 | [inspection-details.tsx:140](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L140) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
 | c99f42f2d662-1 | [performance-bars.tsx:32](../../src/interfaces/web/presentation/charts/performance-bars.tsx#L32) | a / action | {'perf-row${row.dim === true ? " dim" : ""}'} | SOURCE CLASSIFIED; STATES OPEN |
 | c1fafb1a2ab9-1 | [change-trail.tsx:80](../../src/interfaces/web/presentation/charts/trail/change-trail.tsx#L80) | svg / chart-inspection | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 87821db5ad79-1 | [privacy.tsx:60](../../src/interfaces/web/presentation/privacy/privacy.tsx#L60) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
+| bb719fe08649-1 | [privacy.tsx:63](../../src/interfaces/web/presentation/privacy/privacy.tsx#L63) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:76](../../src/interfaces/web/public/privacy/index.html#L76) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
 | 0c4e99920444-1 | [index.html:112](../../src/interfaces/web/public/privacy/index.html#L112) | a / action | Google's privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | 75fe79f6b648-1 | [index.html:116](../../src/interfaces/web/public/privacy/index.html#L116) | a / action | GitHub's privacy statement | SOURCE CLASSIFIED; STATES OPEN |
