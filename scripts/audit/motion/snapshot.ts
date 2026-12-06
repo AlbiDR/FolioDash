@@ -159,7 +159,7 @@ await withLocalBrowser(async (browser) => {
       await waitFor(
         async () =>
           (await evaluate(
-            `location.href===${JSON.stringify(url)} && document.readyState==='complete' && !!document.querySelector('#main-content :is(.dash,.screen,.account,.import,.get-started)') && !document.querySelector('#main-content .notice[data-busy=true]')`,
+            `location.href===${JSON.stringify(url)} && document.readyState==='complete' && !!document.querySelector('#main-content :is(.dash,.screen,.account,.import)') && !document.querySelector('#main-content .notice[data-busy=true]')`,
           )) === true,
         `${route} loads`,
       );

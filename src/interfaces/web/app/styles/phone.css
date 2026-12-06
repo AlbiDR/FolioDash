@@ -131,8 +131,7 @@
     white-space: normal;
   }
   .import .primary,
-  .account .primary,
-  .get-started .primary {
+  .account .primary {
     justify-self: stretch;
     width: 100%;
   }

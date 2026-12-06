@@ -205,7 +205,7 @@
   .demo-nav a:active {
     scale: var(--motion-control-press);
   }
-  .page-nav button:active {
+  .page-nav .page-nav-item:active {
     scale: var(--motion-control-press);
   }
   .topbar-title:focus-within {

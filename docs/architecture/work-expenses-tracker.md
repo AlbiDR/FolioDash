@@ -12,9 +12,9 @@ The first tracker milestone replaces the owner's simple work-expenses spreadshee
 
 Confirmed requirements:
 
-- Monday-Friday working-week workflow, with a date and five expense fields: Outbound Commute, Lunch, Inbound Commute, Dinner and Other Expenses.
+- Monday-Friday working-week workflow, with a date and five expense fields: Outbound commute, Lunch, Inbound commute, Dinner and Other expenses.
 - Daily and weekly totals including all five fields.
-- Average Daily, Average Weekly, Average Monthly, Total Yearly and Yearly Projection.
+- Average daily, Average weekly, Average monthly, Total yearly and Yearly projection.
 - A simple Today entry view, previous/next date navigation, and viewing, backfilling and correcting past entries.
 - Preserve the difference between an explicit zero cost and an unentered amount. Working does not imply paying for either transport or food.
 - Design the daily journey, readable summaries and purposeful microanimations together; interaction feedback is part of the feature requirements.
@@ -46,11 +46,11 @@ These remaining decisions must be agreed before implementing the tracker calcula
 |---|---|
 | Partial day / exception | How the person reviews and resolves omissions or exceptions; participation of unresolved partial days in reports |
 | No work / not applicable | Whether exceptions need an explicit status beyond the agreed interpretation of entirely blank past weekdays |
-| Average Daily | Exact denominator and treatment of unresolved partial days; fully recorded zero-cost workdays count and blank past weekdays do not |
-| Average Weekly | Inclusion of partial weeks, weeks without entries and confirmed zero-cost weeks |
-| Average Monthly | Inclusion and weighting of partial months and months without records |
-| Total Yearly | Calendar-year boundaries and inclusion of incomplete daily records |
-| Yearly Projection | Calendar-day extrapolation versus expected workdays; treatment of partial history, holidays and missing entries; insufficient-data behaviour |
+| Average daily | Exact denominator and treatment of unresolved partial days; fully recorded zero-cost workdays count and blank past weekdays do not |
+| Average weekly | Inclusion of partial weeks, weeks without entries and confirmed zero-cost weeks |
+| Average monthly | Inclusion and weighting of partial months and months without records |
+| Total yearly | Calendar-year boundaries and inclusion of incomplete daily records |
+| Yearly projection | Calendar-day extrapolation versus expected workdays; treatment of partial history, holidays and missing entries; insufficient-data behaviour |
 | Week boundaries | Monday-based grouping, weeks crossing month/year boundaries and which year owns each dated expense |
 | Numerical display | Rounding of averages/projections while retaining exact recorded cents |
 

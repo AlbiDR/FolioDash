@@ -66,7 +66,7 @@ async function measureArrival({ evaluate, waitFor }: LocalBrowser, hash: string,
     await waitFor(
       async () =>
         (await evaluate(
-          `location.href===${JSON.stringify(url)} && document.readyState==='complete' && !!document.querySelector('#main-content :is(.dash,.screen,.account,.import,.get-started)') && !document.querySelector('#main-content .notice[data-busy=true]') && ${title === undefined ? "!!document.querySelector('#fund-chart-title')" : `document.querySelector('h1')?.textContent===${JSON.stringify(title)}`}`,
+          `location.href===${JSON.stringify(url)} && document.readyState==='complete' && !!document.querySelector('#main-content :is(.dash,.screen,.account,.import)') && !document.querySelector('#main-content .notice[data-busy=true]') && ${title === undefined ? "!!document.querySelector('#fund-chart-title')" : `document.querySelector('h1')?.textContent===${JSON.stringify(title)}`}`,
         )) === true,
       `${hash} arrives`,
     );
@@ -74,7 +74,7 @@ async function measureArrival({ evaluate, waitFor }: LocalBrowser, hash: string,
     // Name what the page was showing, so a timeout on a slow runner can be told apart from a real regression.
     const state = await evaluate(`JSON.stringify({
       href: location.href, ready: document.readyState, h1: document.querySelector('h1')?.textContent ?? null,
-      content: [...document.querySelectorAll('#main-content :is(.dash,.screen,.account,.import,.get-started)')].map(e => e.className),
+      content: [...document.querySelectorAll('#main-content :is(.dash,.screen,.account,.import)')].map(e => e.className),
       busy: [...document.querySelectorAll('#main-content .notice[data-busy=true]')].map(e => e.textContent),
       exiting: document.querySelector('[data-page-exiting]') !== null,
     })`).catch(() => "unavailable");

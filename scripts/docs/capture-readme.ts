@@ -17,7 +17,7 @@ const DESKTOP_CSS = ".topbar,.main-nav{visibility:hidden!important}";
 // the entire narrow gutter and removes the transparent canvas the README requires. The hero takes its shadow from the
 // shared hero tier (--depth-hero, shared/tokens.css), so that is the value to switch off.
 const MOBILE_CSS = ".hero{--depth-hero:0 0 transparent!important}";
-const DEFAULT_INCLUDE = ".get-started,.notice,#main-content > *";
+const DEFAULT_INCLUDE = ".notice,#main-content > *";
 const APP = resolve("dist/web");
 const OUTPUT = resolve("dist/readme");
 

@@ -9,15 +9,45 @@
 }
 
 /* ---------- In-page jump links ----------
- * Outlined, quiet and labelled, so they read as places to go and never as actions. They never change the route. */
+ * One band on every screen that has one (`PageNav`): the jumps on the left, related screens on the right after a
+ * divider. Every item is the same outlined pill, quiet and labelled, so it reads as a place to go and never as an
+ * action; a screen link adds a chevron. The band follows the card surface's glass. */
 .dash > .page-nav {
   grid-column: 1 / -1;
 }
 .page-nav {
+  container: page-nav / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--card-padding);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--shape-lg);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+.page-nav-jumps,
+.page-nav-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+.page-nav-links {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--color-border);
+}
+@container page-nav (width < 44rem) {
+  .page-nav-links {
+    flex-basis: 100%;
+    padding: var(--space-2) 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--color-border);
+  }
 }
 .page-nav-label {
   margin: 0 var(--space-1) 0 0;
@@ -33,7 +63,10 @@
   padding: 0;
   list-style: none;
 }
-.page-nav button.page-nav-item {
+.page-nav .page-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   min-height: var(--touch-target);
   padding: 0 var(--space-3);
   color: var(--color-muted);
@@ -43,8 +76,12 @@
   font: inherit;
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+}
+.page-nav a.page-nav-item {
+  padding-inline-end: var(--space-2);
 }
 
 /* ---------- Notices: one family ----------
@@ -170,6 +207,52 @@
 :is(.review-problem, .review-adjustments) > button:not(.primary) {
   margin: var(--space-2) var(--space-2) 0 0;
 }
+/* The sample notice puts its button (and the privacy link) beside the sentence once they fit, so it is one row on a wide screen and the
+ * button drops under the sentence on a phone. The icon follows the sentence's first line, not the notice's top edge,
+ * because a one-row notice centres the sentence against the taller button. */
+.demo-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.demo-notice > p {
+  flex: 1 1 18rem;
+  margin: 0;
+}
+.demo-notice > p:first-child {
+  anchor-name: --demo-notice-text;
+}
+.demo-notice > .field-error {
+  flex-basis: 100%;
+}
+.demo-notice > button:not(.primary) {
+  flex: none;
+  margin: 0;
+  padding-inline: var(--space-3);
+}
+/* The privacy policy sits on the button's row as a caption-size text link, so it adds no row of its own: at 375px the
+ * button and the link fit the row with about a centimetre to spare. */
+.demo-notice > .demo-notice-privacy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  margin-inline-start: calc(var(--space-2) - var(--space-4));
+  font-size: var(--text-caption);
+}
+/* Both links in the notice keep one underline offset whatever their size, and each is at least 24px tall to hit
+ * (WCAG 2.2 target size). The sentence's link grows its hit area with padding that leaves its line box alone. */
+.demo-notice a {
+  text-underline-offset: 0.2rem;
+}
+.demo-notice > p a {
+  padding-block: 0.25rem;
+}
+.demo-notice::before {
+  position-anchor: --demo-notice-text;
+  top: calc(anchor(top) + 0.125rem);
+}
 :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):disabled {
   opacity: 0.5;
   cursor: default;
@@ -194,7 +277,7 @@
   :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):not(:disabled):hover {
     background: color-mix(in srgb, var(--color-accent) 86%, var(--color-text));
   }
-  .page-nav button.page-nav-item:hover {
+  .page-nav .page-nav-item:hover {
     background: var(--color-accent-soft);
     color: var(--color-accent);
   }

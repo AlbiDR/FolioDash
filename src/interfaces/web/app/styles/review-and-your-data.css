@@ -229,6 +229,10 @@
 .account-section > .plain-list {
   max-width: 65ch;
 }
+/* The connection's few lines break evenly, rather than leaving a word or two under a full line. */
+.account-summary > p {
+  text-wrap: balance;
+}
 
 /* Storage facts read as related columns when there is room, and stay in source order on phones. */
 .account-section > .plain-list {

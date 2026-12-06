@@ -74,3 +74,41 @@ export function sourceOf(data: SessionState, needsAttention: boolean): SourceSta
       return { label: "Google Sheets", short: "Google", tone: "synced" };
   }
 }
+
+/**
+ * What the sample notice names on each screen, in one frame: "This is a sample <thing>." then "Continue with Google to
+ * <next>." `DemoNotice` builds the sentences, so no screen words it differently. Your data is itself the place to
+ * connect, so it offers no button.
+ */
+export function demoNoticeFor(route: Route): {
+  thing: string;
+  next: string;
+  offersConnect: boolean;
+  keptNote?: string;
+} {
+  switch (route.name) {
+    case "fund":
+      return { thing: "fund", next: "see your own funds", offersConnect: true };
+    case "months":
+      return { thing: "monthly history", next: "see your own months", offersConnect: true };
+    case "checkpoints":
+      return { thing: "set of checkpoints", next: "record your own checkpoints", offersConnect: true };
+    case "expenses":
+      return { thing: "expense tracker", next: "start your own", offersConnect: true };
+    case "activity":
+      return { thing: "expense history", next: "see your own recorded days", offersConnect: true };
+    case "import":
+      return {
+        thing: "import",
+        next: "save the files you review here",
+        offersConnect: true,
+        keptNote: "Your import review is still here.",
+      };
+    case "history":
+      return { thing: "import history", next: "import your own history", offersConnect: true };
+    case "connection":
+      return { thing: "connection", next: "use your own data", offersConnect: false };
+    default:
+      return { thing: "portfolio", next: "see your own statements", offersConnect: true };
+  }
+}

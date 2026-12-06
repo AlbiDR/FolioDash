@@ -18,26 +18,10 @@ import "./styles/ledger.css";
 export function ExpensesView(props: ExpensesViewProps): JSX.Element {
   const x = useExpenseEditor(props);
   const shared = { props, x };
-  const { demo, locked, recordsNotice, busy, pending, yearConflictNote, checkStoredSave } = x;
+  const { recordsNotice, busy, pending, yearConflictNote, checkStoredSave } = x;
 
   return (
     <section class="dash expenses-dashboard">
-      {demo && (
-        <section class="card get-started cell-12" aria-labelledby="expenses-demo-title">
-          <h2 id="expenses-demo-title" class="card-title">
-            You are exploring a sample
-          </h2>
-          <p class="card-subtitle">
-            The records here are synthetic and stay separate from your own. Continue with Google to start your own
-            tracker.
-          </p>
-          {props.onConnect !== undefined && (
-            <button class="primary" type="button" disabled={locked} onClick={() => void props.onConnect?.()}>
-              Continue with Google
-            </button>
-          )}
-        </section>
-      )}
       <Presence show={recordsNotice !== ""} class="cell-12">
         {recordsNotice !== "" && (
           <div class="notice" role="status">

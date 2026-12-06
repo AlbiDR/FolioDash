@@ -63,7 +63,7 @@ describe("activityRows", () => {
   it("reports the missing required categories of a partial day", () => {
     const rows = activityRows(DAYS, { ...ALL, status: "partial" });
     expect(rows.find((row) => row.day.date === "2026-11-10")?.missingLabels).toEqual(["Lunch"]);
-    expect(rows.find((row) => row.day.date === "2026-10-30")?.missingLabels).toEqual(["Lunch", "Inbound Commute"]);
+    expect(rows.find((row) => row.day.date === "2026-10-30")?.missingLabels).toEqual(["Lunch", "Inbound commute"]);
     expect(rows.every((row) => !row.complete)).toBe(true);
   });
 

@@ -3,7 +3,6 @@ import type { Dispatch, StateUpdater } from "preact/hooks";
 import type { SessionState } from "../../../applications/session/session-model";
 import type { IsoDate } from "../../../core/values/iso-date";
 import type { ExpenseCommand, ExpenseDay } from "../../../core/expenses/work-expenses";
-import { describeConnect } from "../features/account/account-text";
 import { ExpensesView } from "./app-views";
 import type { ExpenseSessionState } from "./session/expense/expense-session-core";
 import type { Session } from "./session/session";
@@ -15,8 +14,6 @@ export function ExpensesRoute(props: {
   setExpenseDemo: Dispatch<StateUpdater<readonly ExpenseDay[]>>;
   expenseDemoHistory: readonly ExpenseCommand[];
   setExpenseDemoHistory: Dispatch<StateUpdater<readonly ExpenseCommand[]>>;
-  expenseConnectMessage: string;
-  setExpenseConnectMessage: Dispatch<StateUpdater<string>>;
   setExpenseLocked: Dispatch<StateUpdater<boolean>>;
   setHidden: (hidden: boolean) => void;
   today: IsoDate;
@@ -29,8 +26,6 @@ export function ExpensesRoute(props: {
     setExpenseDemo,
     expenseDemoHistory,
     setExpenseDemoHistory,
-    expenseConnectMessage,
-    setExpenseConnectMessage,
     setExpenseLocked,
     setHidden,
     today,
@@ -46,21 +41,12 @@ export function ExpensesRoute(props: {
       ready={data.mode === "signed-out" || expenseData.ready}
       pending={data.mode !== "signed-out" && expenseData.pending}
       onCheckPending={() => session.expenses.checkPending()}
-      message={expenseConnectMessage || expenseData.message}
+      message={expenseData.message}
       onDirtyChange={setExpenseLocked}
       onRevealAmounts={() => {
         setHidden(false);
       }}
       onRefresh={() => session.expenses.refresh()}
-      onConnect={async () => {
-        const result = await session.connect();
-        if (result.status === "connected") {
-          setExpenseConnectMessage("");
-        } else {
-          const described = describeConnect(result);
-          setExpenseConnectMessage(`${described.title}. ${described.body}`);
-        }
-      }}
       onSave={async (request) => {
         if (data.mode !== "signed-out") return session.expenses.save(request);
         const entry = expenseDemo.find((day) => day.date === request.date);

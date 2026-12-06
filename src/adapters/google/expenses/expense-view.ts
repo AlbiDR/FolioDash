@@ -37,7 +37,7 @@ export function buildExpenseView(
     [plainCell("Work expenses", "header")],
     [
       plainCell(
-        "Costs incurred because of onsite work. Dinner and Other Expenses are optional. Rebuilt from checked records; edit in FolioDash.",
+        "Costs incurred because of onsite work. Dinner and other expenses are optional. Rebuilt from checked records; edit in FolioDash.",
       ),
     ],
     [
@@ -81,7 +81,7 @@ export function buildExpenseView(
       [plainCell(`Annual recap: ${EXPENSE_REPORTING_POLICY}, completed-periods`, "header")],
       [
         plainCell(
-          `As of ${today}; Dinner and Other Expenses may stay blank. An entered Dinner or Other Expenses amount, including zero, completes a day; otherwise missing commute/lunch entries are excluded from averages. Estimates exclude leave and holidays.`,
+          `As of ${today}; Dinner and other expenses may stay blank. An entered dinner or other expenses amount, including zero, completes a day; otherwise missing commute/lunch entries are excluded from averages. Estimates exclude leave and holidays.`,
         ),
       ],
     );
@@ -92,11 +92,11 @@ export function buildExpenseView(
       const unresolved = conflicts.some((conflict) => Number(conflict.date.slice(0, 4)) === year);
       rows.push([plainCell(String(year), "strong")]);
       const metrics = [
-        ["Average Daily", report.averageDaily],
-        ["Average Weekly", report.averageWeekly],
-        ["Average Monthly", report.averageMonthly],
-        ["Total Yearly", report.totalYearly],
-        ["Yearly Projection (estimate)", report.yearlyProjection],
+        ["Average daily", report.averageDaily],
+        ["Average weekly", report.averageWeekly],
+        ["Average monthly", report.averageMonthly],
+        ["Total yearly", report.totalYearly],
+        ["Yearly projection (estimate)", report.yearlyProjection],
       ] as const;
       for (const [label, amount] of metrics)
         rows.push([

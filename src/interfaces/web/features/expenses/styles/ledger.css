@@ -7,7 +7,7 @@
 
 /* Controls: the shared pill shape, as an outline instead of a blue tint, so the one primary action stands out. Hover,
  * focus and press come from the shared control feedback; the hover surface is restated because the fill is transparent. */
-.expenses-dashboard :is(button:not(.primary, .quiet), .page-nav a) {
+.expenses-dashboard button:not(.primary, .quiet, .page-nav-item) {
   background: transparent;
   color: var(--color-text);
   box-shadow: inset 0 0 0 1px var(--color-border);
@@ -16,7 +16,7 @@
   box-shadow: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .expenses-dashboard :is(button:not(.primary, .quiet), .page-nav a):hover:not(:disabled) {
+  .expenses-dashboard button:not(.primary, .quiet, .page-nav-item):hover:not(:disabled) {
     background: var(--color-surface-2);
   }
 }

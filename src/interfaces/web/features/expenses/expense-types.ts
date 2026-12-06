@@ -16,7 +16,6 @@ export interface ExpensesViewProps {
   readonly onCheckPending?: () => Promise<ExpenseSaveOutcome>;
   readonly onSave: (request: SaveRequest) => Promise<ExpenseSaveOutcome>;
   readonly onRefresh?: () => Promise<void>;
-  readonly onConnect?: () => Promise<void>;
   readonly onRevealAmounts?: () => void;
   readonly onDirtyChange?: (locked: boolean) => void;
 }

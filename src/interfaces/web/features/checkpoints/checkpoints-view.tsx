@@ -136,13 +136,6 @@ export function CheckpointsView(props: {
           The total value of your funds on a day between two statements. It is value only: it includes any money you
           paid in or took out, and it never changes a statement or a gain.
         </p>
-        <Presence show={signedOut}>
-          {signedOut && (
-            <p class="notice" role="status">
-              This is a sample. Continue with Google to record your own checkpoints.
-            </p>
-          )}
-        </Presence>
         <Presence show={!signedOut && !state.ready && state.message === ""}>
           {!signedOut && !state.ready && state.message === "" && (
             <p class="notice" role="status">

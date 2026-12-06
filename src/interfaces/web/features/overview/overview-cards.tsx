@@ -9,7 +9,7 @@ import { ChangeTrail } from "../../presentation/charts/trail/change-trail";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
 import type { OverviewFund, OverviewKpi } from "./model/overview-model";
-import { Pill, Signed, tone } from "./parts";
+import { Pill, SignedPair, tone } from "./parts";
 import { GRID_MONTHS, type ReturnsGrid } from "./model/returns-grid";
 
 /**
@@ -160,10 +160,12 @@ export function MoversCard(props: { readonly funds: readonly OverviewFund[] }): 
           <li key={fund.isin}>
             <a class="mover" href={`#fund/${fund.isin}`}>
               <span class="mover-name">{fund.name}</span>
-              <span class="mover-figures">
-                <Signed cents={fund.latest?.monthlyGain ?? null} />
-                <Pill ratio={fund.latest?.monthlyGainPercent ?? null} signed />
-              </span>
+              <SignedPair
+                class="mover-figures"
+                cents={fund.latest?.monthlyGain ?? null}
+                ratio={fund.latest?.monthlyGainPercent ?? null}
+                missingRatio="dash"
+              />
               <Icon name="chevron" size={18} />
             </a>
           </li>

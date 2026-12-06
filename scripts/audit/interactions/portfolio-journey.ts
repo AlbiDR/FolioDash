@@ -312,7 +312,7 @@ export async function portfolioJourney({
     "document.activeElement?.id==='portfolio-analysis' && !!document.querySelector('.dashboard-analysis .analysis-grid') && !document.querySelector('#portfolio-analysis')?.closest('details:not([open])')",
     "portfolio orientation focuses visible trends",
   );
-  await evaluate("document.querySelector('.portfolio-history-link').click()");
+  await evaluate("document.querySelector('.page-nav-links a[href*=months]').click()");
   await waitFor(
     async () =>
       (await evaluate("location.hash==='#months' && !!document.querySelector('.mobile-months select')")) === true,

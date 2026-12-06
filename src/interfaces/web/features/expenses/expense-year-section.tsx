@@ -34,7 +34,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
         <div class="expense-year-grid">
           <article class="card expense-annual" aria-label={`Annual spending in ${String(year)}`}>
             <div class="expense-annual-actual">
-              <span class="card-label">Total Yearly</span>
+              <span class="card-label">Total yearly</span>
               <p class="expense-metric-value">
                 <ExpenseAmount cents={reportReady ? report.totalYearly : null} />
               </p>
@@ -47,7 +47,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
             </div>
             <div class="expense-projection">
               <span class="card-label">
-                Yearly Projection <span class="expense-state">Estimate</span>
+                Yearly projection <span class="expense-state">Estimate</span>
               </span>
               <p class="expense-total">
                 <ExpenseAmount cents={reportReady ? report.yearlyProjection : null} />
@@ -68,13 +68,13 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
             <div class="expense-average-grid">
               {[
                 {
-                  title: "Average Daily",
+                  title: "Average daily",
                   amount: report.averageDaily,
                   note: `${String(report.completeDays)} recorded ${report.completeDays === 1 ? "workday" : "workdays"}, including zero-cost days. Optional costs may be blank.`,
                   unavailable: "Record a complete workday to see your daily average.",
                 },
                 {
-                  title: "Average Weekly",
+                  title: "Average weekly",
                   amount: report.averageWeekly,
                   note:
                     policy === "completed-periods"
@@ -83,7 +83,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                   unavailable: "No eligible completed week yet.",
                 },
                 {
-                  title: "Average Monthly",
+                  title: "Average monthly",
                   amount: report.averageMonthly,
                   note:
                     policy === "completed-periods"
@@ -158,7 +158,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
             </select>
           </div>
           <p>
-            Daily averages use complete days: either Dinner or Other Expenses is entered, or both commutes and lunch are
+            Daily averages use complete days: either dinner or other expenses is entered, or both commutes and lunch are
             recorded. Explicit zeroes count. Optional costs can complete a day on their own; other blanks stay blank.
             All entered costs are included. A blank past weekday inside your tracked history means no onsite work.
             Incomplete routine entries without optional costs stay visible for review and do not count in averages.

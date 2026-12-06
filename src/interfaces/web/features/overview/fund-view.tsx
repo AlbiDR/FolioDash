@@ -9,7 +9,7 @@ import { estimatedGaps } from "../../presentation/charts/estimate/estimated-gap"
 import { Amount } from "../../presentation/privacy/privacy";
 import { euroLabel, euroAxisLabel, euros, monthLabel, observationName, utcTime } from "./model/chart/chart-data";
 import type { OverviewModel } from "./model/overview-model";
-import { Percent, Pill, Signed } from "./parts";
+import { Percent, SignedPair } from "./parts";
 import { Icon } from "../../shared/ui/icons";
 import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
@@ -185,8 +185,7 @@ export function FundView(props: {
           <div class="fund-figure">
             <dt class="hero-label">Gain{fund.status === "closed" ? " · closed" : ""}</dt>
             <dd class="hero-sub">
-              <Signed cents={latest?.gain ?? null} />
-              <Pill ratio={latest?.gainPercent ?? null} signed />
+              <SignedPair cents={latest?.gain ?? null} ratio={latest?.gainPercent ?? null} missingRatio="dash" />
             </dd>
           </div>
           <div class="fund-figure">
@@ -204,8 +203,11 @@ export function FundView(props: {
           <div class="fund-figure">
             <dt class="hero-label">Month on month</dt>
             <dd class="hero-sub">
-              <Signed cents={latest?.monthlyGain ?? null} />
-              <Pill ratio={latest?.monthlyGainPercent ?? null} signed />
+              <SignedPair
+                cents={latest?.monthlyGain ?? null}
+                ratio={latest?.monthlyGainPercent ?? null}
+                missingRatio="dash"
+              />
             </dd>
           </div>
         </dl>

@@ -35,7 +35,7 @@ export const VIEWS: Readonly<Record<RouteName, ViewEntry>> = {
     file: "hero",
     mobile: "portfolio-mobile.png",
     crop: {
-      include: ".get-started,.hero,.portfolio-trend,.period-results",
+      include: ".demo-notice,.hero,.portfolio-trend,.period-results",
       hide: ".dashboard-analysis",
     },
   },
@@ -44,7 +44,7 @@ export const VIEWS: Readonly<Record<RouteName, ViewEntry>> = {
     heading: "Work expenses",
     file: "expenses",
     crop: {
-      include: ".get-started,.expense-entry,.expense-week",
+      include: ".demo-notice,.expense-entry,.expense-week",
       hide: ".page-nav,.expense-year-section,.expense-record",
     },
   },
@@ -63,8 +63,8 @@ export const VIEWS: Readonly<Record<RouteName, ViewEntry>> = {
     hash: "#checkpoints",
     heading: "Checkpoints",
     file: "checkpoints",
-    // The cards span the page but their form and figures are narrow; a form-width column keeps the picture balanced.
-    crop: { include: ".notice,.checkpoints .card", style: ".checkpoints .card{max-inline-size:52rem}" },
+    // The form lays its fields across the card, so the cards keep the page width.
+    crop: { include: ".notice,.checkpoints .card" },
     gallery: {
       title: "Checkpoints",
       caption: "Record a value between statements and see it on the Performance chart.",

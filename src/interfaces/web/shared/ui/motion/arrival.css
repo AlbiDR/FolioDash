@@ -28,7 +28,6 @@
       transform var(--duration-feedback) var(--ease-smooth);
   }
 }
-#main-content > .get-started,
 #main-content > :is(.dash, .screen, .account, .import) > *,
 #main-content > .route-frame > .import > * {
   animation: rise var(--duration-arrival) var(--ease-arrival) backwards;
@@ -153,14 +152,14 @@
     transition: none;
   }
 }
-.page-nav button.page-nav-item {
+.page-nav .page-nav-item {
   transition:
     color var(--duration-short) var(--ease-smooth),
     background-color var(--duration-short) var(--ease-smooth),
     border-color var(--duration-short) var(--ease-smooth),
     transform var(--duration-press) var(--ease-smooth);
 }
-.page-nav button.page-nav-item {
+.page-nav .page-nav-item {
   transition:
     color var(--duration-short) var(--ease-smooth),
     background-color var(--duration-short) var(--ease-smooth),
@@ -193,7 +192,6 @@
 
 /* A page entered from inside the app (FD-029, decision 2): the same arrival in reading order, quicker and with a shorter
  * stagger, because frequent motion should be shorter. A cold open keeps the full arrival above. */
-#main-content[data-arrival="entered"] > .get-started,
 #main-content[data-arrival="entered"] > :is(.dash, .screen, .account, .import) > *,
 #main-content[data-arrival="entered"] > .route-frame > .import > * {
   --section-arrival-delay: calc(var(--motion-stagger) * min(var(--arrival-index, 0), 3) / 2);

@@ -5,6 +5,24 @@
   margin-top: var(--space-3);
   max-width: 28rem;
 }
+/* On a wide card the three fields and the save share one row across it, the note taking what is left, instead of a
+ * narrow column beside an empty two thirds of the card. */
+.card:has(> .checkpoint-form) {
+  container: checkpoint-card / inline-size;
+}
+@container checkpoint-card (min-width: 48rem) {
+  .checkpoint-form {
+    grid-template-columns: minmax(10rem, 13rem) minmax(10rem, 13rem) minmax(12rem, 1fr) auto;
+    align-items: end;
+    max-width: none;
+  }
+  .checkpoint-form > .field {
+    margin-bottom: 0;
+  }
+  .checkpoint-form > .field > input {
+    max-width: none;
+  }
+}
 .checkpoint-actions {
   display: flex;
   flex-wrap: wrap;

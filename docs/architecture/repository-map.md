@@ -67,6 +67,7 @@ src/
         │   └── styles/
         ├── features/
         │   ├── account/
+        │   │   └── browser/
         │   ├── activity/
         │   │   ├── browser/
         │   │   └── styles/

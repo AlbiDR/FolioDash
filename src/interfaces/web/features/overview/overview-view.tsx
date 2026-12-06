@@ -20,7 +20,7 @@ import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
 import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import { type OverviewKpi, type OverviewModel, statementLabelsByDate } from "./model/overview-model";
-import { Pill, Signed } from "./parts";
+import { SignedPair } from "./parts";
 import { portfolioAttention } from "./model/attention";
 import { returnsGrid } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
@@ -162,8 +162,7 @@ export function OverviewView(props: {
         </p>
         {headline.current !== null ? (
           <p class="hero-delta">
-            <Signed cents={headline.current.gain} />
-            {headline.current.percent !== null && <Pill ratio={headline.current.percent} signed />}
+            <SignedPair cents={headline.current.gain} ratio={headline.current.percent} missingRatio="hide" />
             <span class="hero-delta-label">
               {headline.inProgress
                 ? `This month so far, ${shortDay(headline.current.date)}`
@@ -179,20 +178,14 @@ export function OverviewView(props: {
         )}
         {headline.previous !== null && (
           <p class="hero-delta hero-delta-previous">
-            <Signed cents={headline.previous.gain} />
-            {headline.previous.percent !== null && <Pill ratio={headline.previous.percent} signed />}
+            <SignedPair cents={headline.previous.gain} ratio={headline.previous.percent} missingRatio="hide" />
             <span class="hero-delta-label">Last month’s close, {shortDay(headline.previous.date)}</span>
           </p>
         )}
         <div class="hero-gain">
           <p class="hero-label">Total gain</p>
           <p class="hero-sub">
-            {gain !== undefined && (
-              <>
-                <Signed cents={gain.amount} />
-                <Pill ratio={gain.percent} signed />
-              </>
-            )}
+            {gain !== undefined && <SignedPair cents={gain.amount} ratio={gain.percent} missingRatio="dash" />}
           </p>
         </div>
         <dl class="facts">
@@ -315,25 +308,17 @@ export function OverviewView(props: {
         <h2 id="portfolio-explore-heading" class="visually-hidden">
           Explore your portfolio
         </h2>
-        <div class="portfolio-explore-row">
-          <PageNav
-            items={[
-              { id: "holdings-heading", label: "Holdings" },
-              { id: "allocation-heading", label: "Allocation" },
-              { id: "portfolio-analysis", label: "Trends and comparisons" },
-            ]}
-          />
-          <span class="portfolio-links">
-            <a class="portfolio-history-link" href="#months">
-              <span>Month by month</span>
-              <Icon name="chevron" size={18} />
-            </a>
-            <a class="portfolio-history-link" href="#checkpoints">
-              <span>Checkpoints</span>
-              <Icon name="chevron" size={18} />
-            </a>
-          </span>
-        </div>
+        <PageNav
+          items={[
+            { id: "holdings-heading", label: "Holdings" },
+            { id: "allocation-heading", label: "Allocation" },
+            { id: "portfolio-analysis", label: "Trends and comparisons" },
+          ]}
+          links={[
+            { href: "#months", label: "Month by month" },
+            { href: "#checkpoints", label: "Checkpoints" },
+          ]}
+        />
       </section>
       <HoldingsCard
         funds={funds}

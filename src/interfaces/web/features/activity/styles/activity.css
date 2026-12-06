@@ -1,21 +1,10 @@
 /* The activity list uses FolioDash's shared cards, segmented control, field shape and amounts; this file only composes them.
- * DOM order is the reading order: sample note, filters, recorded days, then the totals for the same rows. */
+ * DOM order is the reading order: filters, recorded days, then the totals for the same rows. */
 .activity-dashboard {
   align-items: start;
 }
 .activity-dashboard > * {
   min-width: 0;
-}
-
-/* The sample note is one slim row, not a card with a gap around a single line. */
-.activity-sample {
-  padding-block: var(--space-3);
-  background: var(--surface-low);
-  box-shadow: inset 0 0 0 1px var(--color-border);
-}
-.activity-sample .card-subtitle {
-  margin: 0;
-  font-size: var(--text-small);
 }
 
 .activity-dashboard b {
@@ -59,8 +48,8 @@
 .activity-field select {
   cursor: pointer;
 }
-.activity-status {
-  justify-self: start;
+.activity-field.activity-status {
+  flex: 0 0 auto;
 }
 
 .activity-week + .activity-week {
@@ -171,6 +160,60 @@
   color: var(--color-muted);
 }
 
+/* Each day shows its five amounts in columns named once above the list, so the width between the date and the total
+ * holds the figures the totals card adds up instead of empty space. A narrow list keeps the date, status and total. */
+.activity-list {
+  container: activity-list / inline-size;
+}
+.activity-columns,
+.activity-categories {
+  display: none;
+}
+@container activity-list (min-width: 44rem) {
+  /* Each track holds the widest amount it can show, masked or real: a category up to 999,99 € in the small size
+   * (4rem), a day's total up to 12.345,67 € (6rem). The narrowest row is then 42.5rem (6 + 22 + 5.5 + 6 + three 1rem
+   * gaps), so the date keeps 1.5rem of slack at the switch. */
+  .activity-row,
+  .activity-columns {
+    grid-template-columns: minmax(6rem, 1fr) auto 5.5rem 6rem;
+    column-gap: var(--space-3);
+  }
+  /* A complete day's count is visible in its columns; a partial day keeps the line naming what is missing. */
+  .activity-row:has(.is-complete) .activity-row-main small {
+    display: none;
+  }
+  .activity-columns {
+    display: grid;
+    align-items: end;
+    margin-top: var(--space-3);
+    padding-bottom: var(--space-2);
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    line-height: 1.25;
+  }
+  .activity-categories {
+    display: grid;
+    grid-template-columns: repeat(5, 4rem);
+    gap: var(--space-2);
+    text-align: end;
+  }
+  .activity-columns > :last-child {
+    text-align: end;
+  }
+  .activity-category {
+    color: var(--color-muted);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Each amount fills its fixed column instead of the shared 11ch, so its right edge meets its label's. The width
+   * still comes from the column, never from the figure, so hiding amounts moves nothing. */
+  .activity-row > .amount,
+  .activity-category .amount {
+    min-width: 0;
+    width: 100%;
+    text-align: end;
+  }
+}
 @media (max-width: 640px) {
   .activity-row {
     grid-template-columns: minmax(0, 1fr) auto;

@@ -1,6 +1,5 @@
 import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { GetStarted } from "../features/account/get-started";
 import { FundView } from "../features/overview/fund-view";
 import { MonthsView } from "../features/overview/months-view";
 import { OverviewView } from "../features/overview/overview-view";
@@ -24,7 +23,6 @@ import { demoVariantFrom } from "./demo/demo-portfolio";
 import { navEntryOf, routeFrom, type Route } from "./routes";
 import { watchForUpdate } from "./platform/service-worker";
 import { updateSeen } from "./platform/update-notice";
-import { describeConnect } from "../features/account/account-text";
 import { useCheckpoints, useExpenses, useNow, useSession } from "./session/use-session";
 import { toIsoDate } from "../../../core/values/iso-date";
 import type { ExpenseCommand, ExpenseDay } from "../../../core/expenses/work-expenses";
@@ -61,8 +59,6 @@ export function App(): JSX.Element {
   const importLocked = statementLocked || jsonImportLocked;
   const [expenseLocked, setExpenseLocked] = useState(false);
   const [importNavigationMessage, setImportNavigationMessage] = useState("");
-  const [importConnecting, setImportConnecting] = useState(false);
-  const [importConnectMessage, setImportConnectMessage] = useState("");
   useEffect(() => {
     if (!importLocked && !expenseLocked) return;
     const keepReview = (event: BeforeUnloadEvent): void => {
@@ -133,23 +129,6 @@ export function App(): JSX.Element {
       }),
     [session, importLocked, expenseLocked],
   );
-  async function connectForImport(): Promise<void> {
-    setImportConnecting(true);
-    setImportConnectMessage("");
-    try {
-      const outcome = await session.connect();
-      if (outcome.status !== "connected") {
-        const described = describeConnect(outcome);
-        setImportConnectMessage(`${described.title}. ${described.body} Your import review is still here.`);
-      }
-    } catch {
-      setImportConnectMessage(
-        "Google connection did not complete. Your import review is still here. Try connecting again.",
-      );
-    } finally {
-      setImportConnecting(false);
-    }
-  }
   const now = useNow(60_000);
   const localDate = new Date(now);
   const today = toIsoDate(localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate());
@@ -163,7 +142,6 @@ export function App(): JSX.Element {
       expectedRevision: null,
     })),
   );
-  const [expenseConnectMessage, setExpenseConnectMessage] = useState("");
   // Refresh the listener during commit so immediate navigation sees the route that just mounted.
   useLayoutEffect(() => {
     const update = (): void => {
@@ -296,9 +274,7 @@ export function App(): JSX.Element {
               data={data}
               needsAttention={needsAttention}
               clientConfigured={clientConfigured}
-              importConnectMessage={importConnectMessage}
-              importConnecting={importConnecting}
-              connectForImport={connectForImport}
+              connect={() => session.connect()}
             />
             <main ref={page} id="main-content" aria-labelledby="page-title" tabIndex={-1}>
               <Presence show={(importLocked || expenseLocked) && importNavigationMessage !== ""}>
@@ -307,15 +283,6 @@ export function App(): JSX.Element {
                 </p>
               </Presence>
               <DeferredView key={route.name === "fund" ? `fund-${route.isin}` : route.name}>
-                {route.name === "overview" && data.mode === "signed-out" && (
-                  <GetStarted
-                    clientConfigured={clientConfigured}
-                    connect={() => session.connect()}
-                    onReady={() => {
-                      window.location.hash = "#import";
-                    }}
-                  />
-                )}
                 {route.name === "overview" && (
                   <OverviewView
                     model={model}
@@ -336,10 +303,7 @@ export function App(): JSX.Element {
                   />
                 )}
                 {route.name === "activity" && (
-                  <ActivityView
-                    days={activityDaysFor(data.mode === "signed-out", expenseDemo, expenseData.days)}
-                    demo={data.mode === "signed-out"}
-                  />
+                  <ActivityView days={activityDaysFor(data.mode === "signed-out", expenseDemo, expenseData.days)} />
                 )}
                 {route.name === "expenses" && (
                   <ExpensesRoute
@@ -349,8 +313,6 @@ export function App(): JSX.Element {
                     setExpenseDemo={setExpenseDemo}
                     expenseDemoHistory={expenseDemoHistory}
                     setExpenseDemoHistory={setExpenseDemoHistory}
-                    expenseConnectMessage={expenseConnectMessage}
-                    setExpenseConnectMessage={setExpenseConnectMessage}
                     setExpenseLocked={setExpenseLocked}
                     setHidden={setHidden}
                     today={today}

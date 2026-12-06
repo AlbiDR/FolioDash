@@ -30,6 +30,26 @@ export function Pill(props: { readonly ratio: number | null; readonly signed?: b
   );
 }
 
+/**
+ * A signed amount with its percentage, always on one line: the pair keeps one form at every width, and its column
+ * makes room for it instead of letting the percentage drop under the amount. Without a percentage to show, the
+ * amount stands alone unless `missingRatio` asks for the dash.
+ */
+export function SignedPair(props: {
+  readonly cents: EuroCents | null;
+  readonly ratio: number | null;
+  readonly missingRatio?: "dash" | "hide";
+  /** A further class for the place that lays the pair out. */
+  readonly class?: string;
+}): JSX.Element {
+  return (
+    <span class={props.class === undefined ? "figure-pair" : `figure-pair ${props.class}`}>
+      <Signed cents={props.cents} />
+      {(props.ratio !== null || props.missingRatio !== "hide") && <Pill ratio={props.ratio} signed />}
+    </span>
+  );
+}
+
 export function Percent(props: { readonly ratio: number | null; readonly signed?: boolean }): JSX.Element {
   return (
     <span

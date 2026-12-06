@@ -1,7 +1,8 @@
 import type { JSX, RefObject } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { REDUCED_MOTION_QUERY } from "../shared/motion/reduced-motion";
-import type { SessionState } from "../../../applications/session/session-model";
+import type { ConnectOutcome, SessionState } from "../../../applications/session/session-model";
+import { DemoNotice } from "../features/account/demo-notice";
 import { PrivacyToggle } from "../presentation/privacy/privacy";
 import { Presence } from "../shared/ui/presence";
 import { AppUpdateNotices } from "./app-update-notices";
@@ -11,7 +12,7 @@ import { BrandMark } from "./brand-mark";
 import { glideLayout } from "../shared/motion/layout-glide";
 import { DEMO_VARIANTS, type demoVariantFrom } from "./demo/demo-portfolio";
 import { type Route, type navEntryOf, routeFrom } from "./routes";
-import { NAV, type SourceStatus } from "./app-model";
+import { NAV, type SourceStatus, demoNoticeFor } from "./app-model";
 import type { Session } from "./session/session";
 import { advanceElapsed } from "../shared/motion/frame-clock";
 
@@ -276,9 +277,7 @@ export function AppNotices(props: {
   data: SessionState;
   needsAttention: boolean;
   clientConfigured: boolean;
-  importConnectMessage: string;
-  importConnecting: boolean;
-  connectForImport: () => Promise<void>;
+  connect: () => Promise<ConnectOutcome>;
 }): JSX.Element {
   const {
     applyUpdate,
@@ -291,10 +290,9 @@ export function AppNotices(props: {
     data,
     needsAttention,
     clientConfigured,
-    importConnectMessage,
-    importConnecting,
-    connectForImport,
+    connect,
   } = props;
+  const sample = data.mode === "signed-out" ? demoNoticeFor(route) : null;
   return (
     <>
       <AppUpdateNotices
@@ -304,40 +302,29 @@ export function AppNotices(props: {
         importLocked={importLocked}
         expenseLocked={expenseLocked}
       />
-      <Presence show={portfolioScreen && route.name !== "overview" && data.mode === "signed-out"}>
-        <p class="notice" role="status">
-          This demo uses synthetic data. Continue with Google to use your own records.
-        </p>
+      <Presence show={sample !== null}>
+        {sample !== null && (
+          <DemoNotice
+            key={route.name}
+            thing={sample.thing}
+            next={sample.next}
+            clientConfigured={clientConfigured}
+            {...(sample.offersConnect ? { connect } : {})}
+            {...(sample.keptNote === undefined ? {} : { keptNote: sample.keptNote })}
+            {...(route.name === "overview"
+              ? {
+                  onConnected: () => {
+                    window.location.hash = "#import";
+                  },
+                }
+              : {})}
+          />
+        )}
       </Presence>
       <Presence show={portfolioScreen && needsAttention}>
         <p class="notice notice-warning" role="status">
           Your Google Sheet needs attention. <a href="#connection">See what to do</a>
         </p>
-      </Presence>
-      <Presence show={(route.name === "import" || route.name === "history") && data.mode === "signed-out"}>
-        {(route.name === "import" || route.name === "history") && data.mode === "signed-out" && (
-          <div class="notice" role="status">
-            <p>
-              Continue with Google to save your statements. You can review the files first.
-              {!clientConfigured && (
-                <>
-                  {" "}
-                  Set up Google on <a href="#connection">Your data</a> first.
-                </>
-              )}
-              {importConnectMessage !== "" && <> {importConnectMessage}</>}
-            </p>
-            <button
-              type="button"
-              disabled={importConnecting || !clientConfigured}
-              onClick={() => {
-                void connectForImport();
-              }}
-            >
-              {importConnecting ? "Connecting to Google…" : "Continue with Google"}
-            </button>
-          </div>
-        )}
       </Presence>
     </>
   );

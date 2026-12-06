@@ -1,7 +1,7 @@
 import { type IsoDate, parseIsoDate, toIsoDate } from "../values/iso-date";
 import { type EuroCents, toEuroCents } from "../values/money";
 
-export const EXPENSE_LABELS = ["Outbound Commute", "Lunch", "Inbound Commute", "Dinner", "Other Expenses"] as const;
+export const EXPENSE_LABELS = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"] as const;
 /** Routine fields require amounts or zeroes unless an optional work cost is entered. */
 export const EXPENSE_REQUIRED_INDICES = [0, 1, 2] as const;
 export const EXPENSE_OPTIONAL_INDICES = [3, 4] as const;

@@ -23,8 +23,6 @@ import "./styles/activity.css";
 
 export interface ActivityViewProps {
   readonly days: readonly ExpenseDay[];
-  /** True while the sample portfolio is shown; the days are then synthetic and say so. */
-  readonly demo: boolean;
 }
 
 const STATUS_LABELS: Readonly<Record<ActivityStatus, string>> = {
@@ -45,12 +43,26 @@ function countOf(count: number, unit: string): string {
 function detailOf(row: ActivityRow): string {
   return row.complete
     ? `${countOf(row.filledCount, "amount")} of ${String(EXPENSE_LABELS.length)} recorded`
-    : `Missing ${row.missingLabels.join(", ")}`;
+    : `Missing ${row.missingLabels.map((label) => label.toLowerCase()).join(", ")}`;
+}
+
+/** The five amounts of a day, each named for a screen reader; a blank stays a dash, never a zero. */
+function CategoryCells(props: { readonly row: ActivityRow }): JSX.Element {
+  return (
+    <span class="activity-categories">
+      {EXPENSE_LABELS.map((label, index) => (
+        <span key={label} class="activity-category">
+          <span class="visually-hidden">{label} </span>
+          <Amount cents={props.row.day.amounts[index] ?? null} />
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /** Read-only browsing of recorded expense days. Totals and completeness come from the canonical expense model. */
 export function ActivityView(props: ActivityViewProps): JSX.Element {
-  const { days, demo } = props;
+  const { days } = props;
   const [status, setStatus] = useState<ActivityStatus>("all");
   const [chosenMonth, setMonth] = useState("");
   const [query, setQuery] = useState("");
@@ -78,12 +90,6 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
 
   return (
     <section class="dash activity-dashboard" aria-label="Recorded activity">
-      {demo && (
-        <section class="card cell-12 activity-sample" aria-label="Sample">
-          <p class="card-subtitle">Sample days with synthetic amounts. Your own records stay separate.</p>
-        </section>
-      )}
-
       <section class="card cell-12 activity-tools" aria-label="Find recorded days">
         <div class="activity-controls">
           <label class="activity-field activity-search">
@@ -128,16 +134,17 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
               ))}
             </select>
           </label>
-        </div>
-        <div class="activity-status">
-          <RangeSelector
-            label="Status"
-            options={ACTIVITY_STATUSES.map((item) => ({ id: item, label: STATUS_LABELS[item] }))}
-            value={status}
-            onChange={(item) => {
-              setStatus(parseActivityStatus(item));
-            }}
-          />
+          <div class="activity-field activity-status">
+            <span aria-hidden="true">Status</span>
+            <RangeSelector
+              label="Status"
+              options={ACTIVITY_STATUSES.map((item) => ({ id: item, label: STATUS_LABELS[item] }))}
+              value={status}
+              onChange={(item) => {
+                setStatus(parseActivityStatus(item));
+              }}
+            />
+          </div>
         </div>
       </section>
 
@@ -146,6 +153,18 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
           Recorded days
         </h2>
         <p class="card-subtitle">{countOf(rows.length, "day")} shown</p>
+        {weeks.length > 0 && (
+          <div class="activity-columns" aria-hidden="true">
+            <span />
+            <span class="activity-categories">
+              {EXPENSE_LABELS.map((label) => (
+                <span key={label}>{label}</span>
+              ))}
+            </span>
+            <span>Status</span>
+            <span>Total</span>
+          </div>
+        )}
         {weeks.length === 0 ? (
           <p class="activity-empty" role="status">
             No recorded day matches. Clear the search or choose All.
@@ -164,6 +183,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
                       <b>{activityDayLabel(row.day.date)}</b>
                       <small>{detailOf(row)}</small>
                     </span>
+                    <CategoryCells row={row} />
                     <span class={row.complete ? "activity-tag is-complete" : "activity-tag is-partial"}>
                       {row.complete ? "Complete" : "Partial"}
                     </span>

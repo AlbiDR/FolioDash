@@ -264,6 +264,17 @@ table {
   width: 7.75rem;
   min-width: 7.75rem;
 }
+/* The statement columns share the width beside the pinned names in whole columns of at least 7.75rem, so the region
+ * opens on the newest statement with its first visible column whole, never half hidden under the names. A browser
+ * without round() keeps the fixed width above. */
+.table-scroll:has(> .matrix) {
+  container-type: inline-size;
+}
+.matrix thead th:nth-child(n + 3) {
+  --matrix-columns: round(down, (100cqi - 9rem) / 7.75rem, 1);
+  width: calc((100cqi - 9rem) / max(var(--matrix-columns), 1));
+  min-width: calc((100cqi - 9rem) / max(var(--matrix-columns), 1));
+}
 
 /* Reading cues: the headline row leads, a missing figure recedes, a new year starts with a rule, the chosen statement is tinted. */
 .matrix tr.matrix-headline > td {

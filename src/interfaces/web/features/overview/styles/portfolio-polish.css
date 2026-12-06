@@ -139,16 +139,17 @@
   }
   /* The readout's inspection surface keeps its padding but reaches out by it, so its text starts on the title's line
    * and its first line sits level with the line choice beside it. */
-  /* Its hairline goes too: beside the controls it would stop short of the card's right edge. */
+  /* Its hairline goes too: beside the controls it would stop short of the card's right edge. Without it the surface
+   * reaches down by its padding as well, so the values sit as close to the plot as on a fund's chart. */
   .portfolio-trend .chart-with-controls > .chart-readout {
-    margin: calc(-1 * var(--space-2)) 0 var(--space-3) calc(-1 * var(--space-3));
+    margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
     border-bottom-color: transparent;
   }
 }
 /* The narrower card's header grid (charts.css) treats the readout the same way, for the same edge. */
 @container chart-header (30rem <= width < 51.25rem) {
   .portfolio-trend .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-readout {
-    margin: calc(-1 * var(--space-2)) 0 var(--space-3) calc(-1 * var(--space-3));
+    margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
     border-bottom-color: transparent;
   }
 }

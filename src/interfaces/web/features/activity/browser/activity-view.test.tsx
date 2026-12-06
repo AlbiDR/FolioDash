@@ -20,14 +20,14 @@ function day(text: string): ExpenseDay {
 }
 
 it("stops filtering by a month that is no longer listed when the days change", async () => {
-  render(<ActivityView days={[day("2026-10-12"), day("2026-11-09")]} demo />, host);
+  render(<ActivityView days={[day("2026-10-12"), day("2026-11-09")]} />, host);
   const select = host.querySelector("select") as HTMLSelectElement;
   select.value = "2026-10";
   select.dispatchEvent(new Event("change", { bubbles: true }));
   await vi.waitFor(() => {
     expect(host.querySelectorAll(".activity-row")).toHaveLength(1);
   });
-  render(<ActivityView days={[day("2026-11-09")]} demo={false} />, host);
+  render(<ActivityView days={[day("2026-11-09")]} />, host);
   await vi.waitFor(() => {
     expect(host.querySelectorAll(".activity-row")).toHaveLength(1);
   });

@@ -212,7 +212,6 @@ a.icon-button {
 }
 
 /* Keep section slots in flow while each surface reveals in reading order. */
-#main-content > .get-started,
 #main-content > :is(.dash, .screen, .account, .import) > *,
 #main-content > .route-frame > .import > * {
   --section-arrival-delay: calc(var(--motion-stagger) * min(var(--arrival-index, 0), 5));
@@ -239,7 +238,6 @@ a.icon-button {
 }
 
 /* Keyboard focus bypasses an entrance delay without moving the layout. */
-#main-content > .get-started:focus-within,
 #main-content > :is(.dash, .screen, .account, .import) > :focus-within,
 #main-content > .route-frame > .import > :focus-within {
   opacity: 1 !important;

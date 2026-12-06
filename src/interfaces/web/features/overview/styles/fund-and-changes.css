@@ -1,14 +1,38 @@
 /* ---------- Fund: the figures strip across the top, then the chart, then the statement history ---------- */
+/* A gain and its percentage stay on one line (`SignedPair`), so each column is at least as wide as its figure and the
+ * row shares what is left. The steps follow the card, not the window: every figure on one row, then the value above
+ * the other four, then those four two by two, where a figure with a percentage takes the whole row. */
+.fund-hero {
+  container: fund-hero / inline-size;
+}
 .fund-figures {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
+  /* Two equal columns; a figure with a percentage takes the whole row, so nothing here needs its full width. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3) var(--space-4);
   margin: var(--space-3) 0 0;
   padding-top: var(--space-3);
   border-top: 1px solid var(--hero-rule);
 }
-.fund-figure {
-  min-width: 0;
+.fund-figure-main,
+.fund-figure:has(.figure-pair) {
+  grid-column: 1 / -1;
+}
+@container fund-hero (min-width: 48rem) {
+  .fund-figures {
+    grid-template-columns: repeat(4, minmax(max-content, 1fr));
+  }
+  .fund-figure:has(.figure-pair) {
+    grid-column: auto;
+  }
+}
+@container fund-hero (min-width: 68rem) {
+  .fund-figures {
+    grid-template-columns: minmax(max-content, 1.5fr) repeat(4, minmax(max-content, 1fr));
+  }
+  .fund-figure-main {
+    grid-column: auto;
+  }
 }
 .fund-figure > dd {
   margin: var(--space-1) 0 0;
@@ -18,19 +42,6 @@
 }
 .fund-hero .hero-caption {
   margin-top: var(--space-3);
-}
-@media (max-width: 73.75rem) {
-  .fund-figures {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .fund-figure-main {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 47.5rem) {
-  .fund-figures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 .fund-history .more {
   margin-top: var(--space-2);
