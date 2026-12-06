@@ -72,6 +72,7 @@ src/
         │   │   ├── browser/
         │   │   └── styles/
         │   ├── checkpoints/
+        │   │   └── browser/
         │   ├── expenses/
         │   │   └── styles/
         │   ├── history/

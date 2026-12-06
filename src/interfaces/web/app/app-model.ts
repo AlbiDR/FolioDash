@@ -92,7 +92,7 @@ export function demoNoticeFor(route: Route): {
     case "months":
       return { thing: "monthly history", next: "see your own months", offersConnect: true };
     case "checkpoints":
-      return { thing: "set of checkpoints", next: "record your own checkpoints", offersConnect: true };
+      return { thing: "checkpoint log", next: "record your own checkpoints", offersConnect: true };
     case "expenses":
       return { thing: "expense tracker", next: "start your own", offersConnect: true };
     case "activity":

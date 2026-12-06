@@ -30,9 +30,13 @@
   gap: var(--space-2);
 }
 .checkpoint-feedback {
-  min-height: 1.5em;
   margin: var(--space-2) 0 0;
   color: var(--color-muted);
+}
+/* With nothing to say the status line takes no space, so the card ends at its padding under the fields. It stays in
+ * the page, so its live region still announces a save the moment one is reported. */
+.checkpoint-feedback:empty {
+  margin: 0;
 }
 .checkpoint-list {
   display: grid;
@@ -68,6 +72,30 @@
 .checkpoint-confirm {
   grid-column: 1 / -1;
   justify-self: start;
+}
+/* In the stacked rows Withdraw ends on the value's right edge, so the row has one right edge, not two. */
+.checkpoint-list > li > .quiet-action {
+  justify-self: end;
+}
+/* On a list wide enough for it, Withdraw sits at the end of its checkpoint's row instead of on a line of its own. Its
+ * track is at least 8rem, wider than the button, and its line is as tall as the button, so a row whose confirmation
+ * is open keeps its date and value exactly where they were; the confirmation takes the whole next line. A narrow list keeps the stacked rows. */
+.card:has(> .checkpoint-list) {
+  container: checkpoint-list-card / inline-size;
+}
+@container checkpoint-list-card (min-width: 36rem) {
+  .checkpoint-list > li:has(> .quiet-action, > .checkpoint-confirm) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(8rem, max-content);
+    grid-template-rows: minmax(var(--touch-target), auto);
+  }
+  .checkpoint-list > li > .quiet-action {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .checkpoint-list > li:has(> .quiet-action, > .checkpoint-confirm) > .checkpoint-note {
+    grid-column: 1 / 3;
+  }
 }
 .checkpoint-confirm {
   display: flex;

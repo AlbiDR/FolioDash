@@ -1,0 +1,91 @@
+import { render } from "preact";
+import { afterEach, expect, it, vi } from "vitest";
+import type { Checkpoint } from "../../../../../core/portfolio/checkpoints";
+import { parseIsoDate, type IsoDate } from "../../../../../core/values/iso-date";
+import type { EuroCents } from "../../../../../core/values/money";
+import "../../../shared/tokens.css";
+import "../../../app/styles/forms-and-buttons.css";
+import "../../../app/styles/controls-and-charts.css";
+import { type CheckpointAction, type CheckpointScreenState, CheckpointsView } from "../checkpoints-view";
+
+const host = document.createElement("div");
+document.body.append(host);
+afterEach(() => {
+  render(null, host);
+  host.replaceChildren();
+});
+
+function isoDate(text: string): IsoDate {
+  const date = parseIsoDate(text);
+  if (date === null) throw new Error("bad fixture");
+  return date;
+}
+
+const checkpoints: readonly Checkpoint[] = [
+  { id: "synthetic-1", date: isoDate("2026-06-25"), cents: 5303446 as EuroCents, note: "Synthetic" },
+  { id: "synthetic-2", date: isoDate("2025-07-25"), cents: 4086854 as EuroCents, note: "" },
+];
+
+const state: CheckpointScreenState = {
+  ready: true,
+  active: checkpoints,
+  pending: [],
+  unreadable: false,
+  message: "",
+  preserved: [],
+};
+
+const settled = (): Promise<CheckpointAction> => Promise.resolve({ status: "no-change", message: "" });
+
+function show(width: number): HTMLLIElement {
+  host.style.width = `${String(width)}px`;
+  render(
+    <CheckpointsView
+      signedOut={false}
+      state={state}
+      today={isoDate("2026-12-06")}
+      onAdd={settled}
+      onVoid={settled}
+      onCheck={settled}
+      preservedText={() => ""}
+    />,
+    host,
+  );
+  return host.querySelector(".checkpoint-list > li") as HTMLLIElement;
+}
+
+function box(row: HTMLLIElement, selector: string): DOMRect {
+  return (row.querySelector(selector) as HTMLElement).getBoundingClientRect();
+}
+
+it("keeps Withdraw on its checkpoint's row and moves nothing when the confirmation opens", async () => {
+  const row = show(900);
+  const date = box(row, ".checkpoint-date");
+  const value = box(row, ".checkpoint-value .amount");
+  const button = box(row, ".quiet-action");
+  // One line: the button is as tall as its line, and the date, value and button share it.
+  expect(button.height).toBeCloseTo(48, 0);
+  expect(Math.abs((date.top + date.bottom) / 2 - (button.top + button.bottom) / 2)).toBeLessThan(1);
+  expect(Math.abs((value.top + value.bottom) / 2 - (button.top + button.bottom) / 2)).toBeLessThan(1);
+
+  (row.querySelector(".quiet-action") as HTMLButtonElement).click();
+  await vi.waitFor(() => {
+    expect(row.querySelector(".checkpoint-confirm")).not.toBeNull();
+  });
+  const dateOpen = box(row, ".checkpoint-date");
+  const valueOpen = box(row, ".checkpoint-value .amount");
+  expect(dateOpen.left).toBeCloseTo(date.left, 1);
+  expect(dateOpen.top).toBeCloseTo(date.top, 1);
+  expect(valueOpen.right).toBeCloseTo(value.right, 1);
+  expect(valueOpen.top).toBeCloseTo(value.top, 1);
+  // The confirmation takes the next line, under the row it belongs to.
+  expect(box(row, ".checkpoint-confirm").top).toBeGreaterThanOrEqual(button.bottom - 0.5);
+});
+
+it("ends Withdraw on the value's right edge when the rows stack", () => {
+  const row = show(360);
+  const value = box(row, ".checkpoint-value .amount");
+  const button = box(row, ".quiet-action");
+  expect(button.top).toBeGreaterThanOrEqual(value.bottom - 0.5);
+  expect(button.right).toBeCloseTo(value.right, 0);
+});

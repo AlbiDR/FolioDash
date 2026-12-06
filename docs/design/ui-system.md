@@ -171,6 +171,12 @@ Not done, and why: cards in one row ending together (Portfolio's Holdings, analy
 
 Reference considered: the owner's before-and-after mock-up for this request, which removed a duplicated block and gave its space to the neighbour. Departure: none of FolioDash's financial geometry changed; the bars are taller, not rescaled differently, and each still starts at its exact zero line.
 
+**Checkpoints, 2026-12-06 (batch 2).**
+
+- **No reserved line under the form.** The save message's status line kept 1.5em and a gap free under the fields, which left about 40px of empty card. It now takes no space while it is empty, so the card ends at its padding under the fields, 24px, the same as above its title. The element stays in the page, so its live region still announces a save; the card grows by one line only after the person presses Save.
+- **Withdraw on its checkpoint's row.** On a list at least 36rem wide the date, the value and Withdraw share one line, with the note under the date. The Withdraw track is at least 8rem and its line as tall as the button, so opening the confirmation moves neither the date nor the value; the confirmation takes the whole next line. Values and buttons keep one right edge on every row. A narrower list keeps the stacked rows, because at 375px the three need about 340px of the 311px there is; there Withdraw ends on the value's right edge, so a row never has two right edges. `features/checkpoints/browser/checkpoints-view.test.tsx` renders the open confirmation, which the signed-out demo cannot show, and checks that nothing moves.
+- **Sample sentence.** "This is a sample set of checkpoints." is now "This is a sample checkpoint log.", in the same frame.
+
 ## Evidence
 
 Scratch measuring harness kept outside the repository: headless Google Chrome over the DevTools Protocol, fresh profile each run (no service worker), reduced motion emulated, the built-in synthetic demo and a synthetic device copy seeded into browser storage, bank files from the generated synthetic onboarding fixtures. Widths 320, 375, 430, 768 and 1440, light and dark.

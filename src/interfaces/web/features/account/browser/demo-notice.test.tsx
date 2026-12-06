@@ -31,7 +31,7 @@ it("asks to continue with Google when a Google client is configured", () => {
 it("asks to set Google up first, in the same second sentence, when no client is configured", () => {
   render(
     <DemoNotice
-      thing="set of checkpoints"
+      thing="checkpoint log"
       next="record your own checkpoints"
       clientConfigured={false}
       connect={neverSettles}
@@ -39,7 +39,7 @@ it("asks to set Google up first, in the same second sentence, when no client is 
     host,
   );
   expect(sentence()).toBe(
-    "This is a sample set of checkpoints. Set up Google on Your data to record your own checkpoints.",
+    "This is a sample checkpoint log. Set up Google on Your data to record your own checkpoints.",
   );
   expect(host.querySelector(".demo-notice > p a")?.getAttribute("href")).toBe("#connection");
   expect((host.querySelector(".demo-notice > button") as HTMLButtonElement).disabled).toBe(true);
