@@ -68,8 +68,8 @@
 }
 .stat {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 4.5rem;
-  grid-template-areas: "label label spark" "value pill spark" "caption caption spark";
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "label label" "value pill" "caption caption" "trail trail";
   align-items: center;
   justify-items: start;
   column-gap: var(--space-2);
@@ -100,32 +100,24 @@
   grid-area: caption;
   margin: 0;
 }
-.stat > .sparkline {
-  grid-area: spark;
-  justify-self: end;
-  width: 4.5rem;
-  height: 3rem;
-  margin: 0;
+/* The label and caption wrap inside the columns the figures set. A long
+ * comparison caption once sized the shared columns and left the trend a sliver. */
+.stat > :is(.card-label, .stat-caption) {
+  contain: inline-size;
+  justify-self: stretch;
 }
-@container periods (max-width: 20rem) {
-  .stat {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "label label" "value pill" "caption caption" "spark spark";
-  }
-  .stat > .sparkline {
-    width: 100%;
-    height: 2.5rem;
-    margin-top: var(--space-2);
-  }
+.stat > .change-trail {
+  grid-area: trail;
+  justify-self: stretch;
+  margin-top: var(--space-2);
 }
-/* Once a Change row has room for a trend, every row keeps the same three
- * columns. Values and percentages end on stable grid lines regardless of the
- * digits they contain; the trend grows continuously with the card instead of
- * jumping to a separate three-column composition at a second breakpoint. */
-@container periods (min-width: 28rem) {
+/* Once a Change row has room, every row keeps the same three columns: values and
+ * percentages end on stable grid lines whatever their digits, and each trail
+ * takes the rest of the row beside its figure. */
+@container periods (min-width: 24rem) {
   .stat {
     grid-template-columns: subgrid;
-    grid-template-areas: "label label spark" "value pill spark" "caption caption spark";
+    grid-template-areas: "label label trail" "value pill trail" "caption caption trail";
     column-gap: var(--space-2);
   }
   .stat > .stat-value {
@@ -140,13 +132,7 @@
     text-align: center;
     white-space: nowrap;
   }
-  .stat > .sparkline {
-    width: 100%;
-    height: 3.25rem;
-    justify-self: stretch;
-    padding: 0 0 0 var(--space-2);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: inset 1px 0 0 var(--color-border);
+  .stat > .change-trail {
+    margin: 0 0 0 var(--space-2);
   }
 }

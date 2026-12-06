@@ -11,6 +11,16 @@ export interface GlidePosition {
 const REST: GlidePosition = { x: 0, y: 0 };
 /** A shift smaller than this is not worth drawing. It is far below a pixel in either unit. */
 const NEGLIGIBLE = 0.01;
+/**
+ * Moves closer together than this, in milliseconds, are one continuous movement, such as a pointer reading a filled line
+ * day by day. About three frames: a glide restarted that often never draws a frame of its own and the drawing stalls.
+ */
+export const CONTINUOUS_MS = 50;
+
+/** Whether a move follows the previous one closely enough to be drawn in place rather than glided. */
+export function continuous(previousMove: number, now: number): boolean {
+  return now - previousMove < CONTINUOUS_MS;
+}
 
 /**
  * The offset that draws an element where it was while it is already laid out where it is now. Animating it to zero
@@ -42,7 +52,8 @@ function carriedOffset(node: Element, style: CSSStyleDeclaration): GlidePosition
 /**
  * Glides an element from the place it was drawn to the place it now sits. Only presentation moves: the element is
  * always laid out at its exact position, so the settled drawing, its attributes and its measured bounds are those of
- * the unanimated chart. Reduced motion, a first appearance and an element that has not moved all draw at once.
+ * the unanimated chart. Reduced motion, a first appearance and an element that has not moved all draw at once. During a
+ * continuous movement each new place is drawn at once, while a glide already running eases out what is left of it.
  * `measure` reads the element's laid-out position after each render.
  */
 export function useGlide(
@@ -52,6 +63,7 @@ export function useGlide(
 ): void {
   const [motion] = useState(() => createMotion());
   const last = useRef<GlidePosition | null>(null);
+  const moved = useRef(Number.NEGATIVE_INFINITY);
   useLayoutEffect(() => {
     const node = ref.current;
     const next = node === null ? null : measure(node);
@@ -59,16 +71,24 @@ export function useGlide(
     last.current = next;
     if (node === null || next === null || previous === null) return;
     if (samePosition(previous, next) && constrain === undefined) return;
+    let following = false;
+    if (!samePosition(previous, next)) {
+      const now = performance.now();
+      following = continuous(moved.current, now);
+      moved.current = now;
+    }
     const style = getComputedStyle(node);
     const carried = carriedOffset(node, style);
-    const offset = glideOffset(previous, next, carried);
+    // During a continuous movement the element is drawn at its new place at once: only what a running glide has left
+    // carries on. Restarting the glide with each move would hold the drawing still behind the pointer.
+    const offset = following ? carried : glideOffset(previous, next, carried);
     if (offset === null) return;
     const from = constrain?.(node, next, offset) ?? offset;
     if (samePosition(from, REST)) {
       motion.stop(node);
       return;
     }
-    if (samePosition(previous, next) && samePosition(from, carried)) return;
+    if ((following || samePosition(previous, next)) && samePosition(from, carried)) return;
     motion.play(
       node,
       [{ transform: `translate(${String(from.x)}px, ${String(from.y)}px)` }, { transform: "translate(0px, 0px)" }],

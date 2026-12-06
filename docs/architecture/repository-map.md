@@ -83,10 +83,12 @@ src/
         │   ├── browser/
         │   ├── charts/
         │   │   ├── axis/
+        │   │   ├── choices/
         │   │   ├── estimate/
         │   │   ├── inspection/
         │   │   ├── motion/
-        │   │   └── plot/
+        │   │   ├── plot/
+        │   │   └── trail/
         │   └── privacy/
         ├── public/
         │   ├── icons/

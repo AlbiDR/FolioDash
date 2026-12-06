@@ -42,12 +42,15 @@ export async function assertPortfolioLayout(
   if (screen.name === "changes-expanded") {
     const trends = (await evaluate(`(() => {
       const card = document.querySelector('.period-results');
-      const stats = [...card.querySelectorAll('.stat')];
+      // A change without a figure, such as year on year before a year of history, has no trail to measure.
+      const stats = [...card.querySelectorAll('.stat')].filter(stat => stat.querySelector('.change-trail') !== null);
+      const missing = [...card.querySelectorAll('.stat')].filter(stat => stat.querySelector('.change-trail') === null && !stat.classList.contains('same') && !stat.querySelector('.stat-value .empty'));
       const width = card.getBoundingClientRect().width;
       return {
         width,
+        missing: missing.length,
         trends: stats.map(stat => {
-          const chart = stat.querySelector('.sparkline').getBoundingClientRect();
+          const chart = stat.querySelector('.change-trail').getBoundingClientRect();
           const pill = stat.querySelector('.pill');
           const value = stat.querySelector('.stat-value').getBoundingClientRect();
           const pillBox = pill?.getBoundingClientRect();
@@ -66,6 +69,7 @@ export async function assertPortfolioLayout(
       };
     })()`)) as {
       width: number;
+      missing: number;
       trends: {
         chartWidth: number;
         chartLeft: number;
@@ -83,7 +87,8 @@ export async function assertPortfolioLayout(
       "changes-expanded: card is in the expanded-trend range",
     );
     assert.ok(
-      trends.trends.length === 3 &&
+      trends.missing === 0 &&
+        trends.trends.length >= 2 &&
         trends.trends.every((trend) => trend.chartWidth >= 10 * 16 && trend.pillBeforeChart),
       `changes-expanded: trend panels expand without displacing their percentages (${JSON.stringify(trends)})`,
     );

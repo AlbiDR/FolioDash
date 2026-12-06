@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   compareIsoDates,
   formatDateLong,
+  formatDateShort,
   formatMonthShort,
   formatMonthYear,
   fromSpreadsheetSerial,
@@ -112,6 +113,11 @@ describe("display", () => {
     expect(formatDateLong(date("2026-11-01"))).toBe("1 November 2026");
     expect(formatDateLong(date("2025-02-01"))).toBe("1 February 2025");
     expect(formatMonthYear(date("2025-02-01"))).toBe("February 2025");
+  });
+
+  it("shortens the month, never the day or year, for a narrow reading", () => {
+    expect(formatDateShort(date("2026-11-01"))).toBe("1 Nov 2026");
+    expect(formatDateShort(date("2025-09-30"))).toBe("30 Sep 2025");
   });
 
   it("spells every month", () => {

@@ -3,7 +3,7 @@ import { GRANULARITIES, type Granularity } from "./model/chart/chart-points";
 
 /**
  * How many statements one chart point stands for. A native select, so the platform supplies the picker, and it
- * appears only for a history with several statements in a month. Its choice lasts until the chart period changes.
+ * appears only for a history with several statements in a month. Its choice lasts for the session.
  */
 export function PointsControl(props: {
   readonly value: Granularity;

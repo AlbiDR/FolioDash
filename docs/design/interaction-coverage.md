@@ -124,7 +124,7 @@ One row is a source template; a fund-link template can render many controls. All
 | aa53db6e3c54-1 | [app-import-routes.tsx:50](../../src/interfaces/web/app/app-import-routes.tsx#L50) | summary / action | Import an existing FolioDash JSON history file | SOURCE CLASSIFIED; STATES OPEN |
 | f6ff8d7b1b57-1 | [app-update-notices.tsx:19](../../src/interfaces/web/app/app-update-notices.tsx#L19) | button / action | Dismiss | SOURCE CLASSIFIED; STATES OPEN |
 | 20633bf9dd81-1 | [app-update-notices.tsx:33](../../src/interfaces/web/app/app-update-notices.tsx#L33) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
-| ba191ec28307-1 | [app.tsx:251](../../src/interfaces/web/app/app.tsx#L251) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
+| ba191ec28307-1 | [app.tsx:253](../../src/interfaces/web/app/app.tsx#L253) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 7d011ddea82a-1 | [account-client-id.tsx:13](../../src/interfaces/web/features/account/account-client-id.tsx#L13) | summary / action | Advanced: Google client ID | SOURCE CLASSIFIED; STATES OPEN |
 | 1bcfbbd10eb1-1 | [account-client-id.tsx:20](../../src/interfaces/web/features/account/account-client-id.tsx#L20) | input / field | client-id | SOURCE CLASSIFIED; STATES OPEN |
 | e98c9f23d6cd-1 | [account-client-id.tsx:42](../../src/interfaces/web/features/account/account-client-id.tsx#L42) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
@@ -294,10 +294,10 @@ One row is a source template; a fund-link template can render many controls. All
 | e31f7b55bac2-1 | [months-view.tsx:299](../../src/interfaces/web/features/overview/months-view.tsx#L299) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
 | 4eeac9ba431c-1 | [months-view.tsx:357](../../src/interfaces/web/features/overview/months-view.tsx#L357) | a / action | row-link | SOURCE CLASSIFIED; STATES OPEN |
 | 516fd464ddb2-1 | [overview-analysis.tsx:103](../../src/interfaces/web/features/overview/overview-analysis.tsx#L103) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 7835b073b7a4-1 | [overview-cards.tsx:97](../../src/interfaces/web/features/overview/overview-cards.tsx#L97) | div / scroll-region | table-scroll flat | SOURCE CLASSIFIED; STATES OPEN |
-| 7629eadcb326-1 | [overview-cards.tsx:163](../../src/interfaces/web/features/overview/overview-cards.tsx#L163) | a / action | mover | SOURCE CLASSIFIED; STATES OPEN |
-| b203d838d099-1 | [overview-cards.tsx:226](../../src/interfaces/web/features/overview/overview-cards.tsx#L226) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 79d1b03ed21a-1 | [overview-cards.tsx:265](../../src/interfaces/web/features/overview/overview-cards.tsx#L265) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN |
+| 7835b073b7a4-1 | [overview-cards.tsx:95](../../src/interfaces/web/features/overview/overview-cards.tsx#L95) | div / scroll-region | table-scroll flat | SOURCE CLASSIFIED; STATES OPEN |
+| 7629eadcb326-1 | [overview-cards.tsx:161](../../src/interfaces/web/features/overview/overview-cards.tsx#L161) | a / action | mover | SOURCE CLASSIFIED; STATES OPEN |
+| b203d838d099-1 | [overview-cards.tsx:224](../../src/interfaces/web/features/overview/overview-cards.tsx#L224) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 79d1b03ed21a-1 | [overview-cards.tsx:263](../../src/interfaces/web/features/overview/overview-cards.tsx#L263) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN |
 | f9deda2cfc0c-1 | [overview-holdings.tsx:95](../../src/interfaces/web/features/overview/overview-holdings.tsx#L95) | a / action | stretched | SOURCE CLASSIFIED; STATES OPEN |
 | df5f93250bb8-1 | [overview-holdings.tsx:158](../../src/interfaces/web/features/overview/overview-holdings.tsx#L158) | input / field | fund-search | SOURCE CLASSIFIED; STATES OPEN |
 | 2cc174d3262d-1 | [overview-holdings.tsx:176](../../src/interfaces/web/features/overview/overview-holdings.tsx#L176) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
@@ -308,24 +308,25 @@ One row is a source template; a fund-link template can render many controls. All
 | db7bc1d27aff-1 | [overview-holdings.tsx:323](../../src/interfaces/web/features/overview/overview-holdings.tsx#L323) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | f918f1311e07-1 | [overview-holdings.tsx:332](../../src/interfaces/web/features/overview/overview-holdings.tsx#L332) | div / scroll-region | {'${fund.name} recent statement values'} | SOURCE CLASSIFIED; STATES OPEN |
 | 5b681e5e2d09-1 | [overview-holdings.tsx:366](../../src/interfaces/web/features/overview/overview-holdings.tsx#L366) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 4c27cd5734fc-1 | [overview-view.tsx:100](../../src/interfaces/web/features/overview/overview-view.tsx#L100) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
-| 68f008a1b407-1 | [overview-view.tsx:104](../../src/interfaces/web/features/overview/overview-view.tsx#L104) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 4e586bf3824f-1 | [overview-view.tsx:148](../../src/interfaces/web/features/overview/overview-view.tsx#L148) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
-| 3a1966c1235b-1 | [overview-view.tsx:305](../../src/interfaces/web/features/overview/overview-view.tsx#L305) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 666619ba1abe-1 | [overview-view.tsx:324](../../src/interfaces/web/features/overview/overview-view.tsx#L324) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
-| 4e03b4ce4b63-1 | [overview-view.tsx:328](../../src/interfaces/web/features/overview/overview-view.tsx#L328) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
+| 4c27cd5734fc-1 | [overview-view.tsx:105](../../src/interfaces/web/features/overview/overview-view.tsx#L105) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
+| 68f008a1b407-1 | [overview-view.tsx:109](../../src/interfaces/web/features/overview/overview-view.tsx#L109) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 4e586bf3824f-1 | [overview-view.tsx:153](../../src/interfaces/web/features/overview/overview-view.tsx#L153) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
+| 3a1966c1235b-1 | [overview-view.tsx:313](../../src/interfaces/web/features/overview/overview-view.tsx#L313) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 666619ba1abe-1 | [overview-view.tsx:332](../../src/interfaces/web/features/overview/overview-view.tsx#L332) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
+| 4e03b4ce4b63-1 | [overview-view.tsx:336](../../src/interfaces/web/features/overview/overview-view.tsx#L336) | a / action | portfolio-history-link | SOURCE CLASSIFIED; STATES OPEN |
 | 2109bff1abcf-1 | [points-control.tsx:15](../../src/interfaces/web/features/overview/points-control.tsx#L15) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | b618a6774dbb-1 | [chart-date-control.tsx:23](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L23) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 0f7121f7db93-1 | [chart-legend.tsx:18](../../src/interfaces/web/presentation/charts/chart-legend.tsx#L18) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
 | d8d6a251e8a5-1 | [donut.tsx:60](../../src/interfaces/web/presentation/charts/donut.tsx#L60) | a / chart-mark | {slice.data.description ?? slice.data.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 6a9d6e9e8dfc-1 | [estimated-date-control.tsx:13](../../src/interfaces/web/presentation/charts/estimate/estimated-date-control.tsx#L13) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| fd401cb2022b-1 | [estimated-date-control.tsx:45](../../src/interfaces/web/presentation/charts/estimate/estimated-date-control.tsx#L45) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
+| ba91dadb213e-1 | [estimated-date-control.tsx:29](../../src/interfaces/web/presentation/charts/estimate/estimated-date-control.tsx#L29) | input / slider | {'${props.title}: observation date'} | SOURCE CLASSIFIED; STATES OPEN |
 | 4da42c3f4902-1 | [inspection-details.tsx:36](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L36) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | 42fc6bd44b9a-1 | [inspection-details.tsx:139](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L139) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
 | 238a62a56cff-1 | [inspection-details.tsx:147](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L147) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
-| af8c4395f82c-1 | [line-chart.tsx:271](../../src/interfaces/web/presentation/charts/line-chart.tsx#L271) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
+| 3fc88c33b1fb-1 | [line-chart.tsx:269](../../src/interfaces/web/presentation/charts/line-chart.tsx#L269) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
 | af96ebe7883e-1 | [monthly-bars.tsx:171](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L171) | g / chart-mark | {'${named(bar)}: ${value === null ? "Unavailable" : show(value)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | c99f42f2d662-1 | [performance-bars.tsx:32](../../src/interfaces/web/presentation/charts/performance-bars.tsx#L32) | a / action | {'perf-row${row.dim === true ? " dim" : ""}'} | SOURCE CLASSIFIED; STATES OPEN |
+| cd043c301211-1 | [change-trail.tsx:64](../../src/interfaces/web/presentation/charts/trail/change-trail.tsx#L64) | svg / chart-inspection | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 067e5b770ec8-1 | [change-trail.tsx:124](../../src/interfaces/web/presentation/charts/trail/change-trail.tsx#L124) | input / slider | {'${props.label}, by statement'} | SOURCE CLASSIFIED; STATES OPEN |
 | 87821db5ad79-1 | [privacy.tsx:60](../../src/interfaces/web/presentation/privacy/privacy.tsx#L60) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:76](../../src/interfaces/web/public/privacy/index.html#L76) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
 | 0c4e99920444-1 | [index.html:112](../../src/interfaces/web/public/privacy/index.html#L112) | a / action | Google's privacy policy | SOURCE CLASSIFIED; STATES OPEN |

@@ -4,24 +4,6 @@ import { ChartDateControl } from "../chart-date-control";
 
 const DAY = 86_400_000;
 
-export function EstimatedGapToggle(props: {
-  readonly checked: boolean;
-  readonly onChange: (checked: boolean) => void;
-}): JSX.Element {
-  return (
-    <label class="estimated-gap-toggle">
-      <input
-        type="checkbox"
-        checked={props.checked}
-        onChange={(event) => {
-          props.onChange(event.currentTarget.checked);
-        }}
-      />
-      Show estimated gaps
-    </label>
-  );
-}
-
 /** Dates are addressed lazily, so long gaps do not allocate one item per day. */
 export function EstimatedDateControl(props: {
   readonly id: string;
@@ -29,6 +11,8 @@ export function EstimatedDateControl(props: {
   readonly estimated: boolean;
   readonly input: RefObject<HTMLInputElement | null>;
   readonly times: readonly number[];
+  /** The chart's own points, which PageUp and PageDown step between; arrows move a day at a time. */
+  readonly pageTimes?: readonly number[];
   readonly activeTime: number | undefined;
   readonly valueText: string;
   readonly onFocus: () => void;
@@ -65,7 +49,7 @@ export function EstimatedDateControl(props: {
           event.preventDefault();
           const direction = event.key === "PageUp" ? 1 : -1;
           const nearest = pageStep(
-            props.times,
+            props.pageTimes ?? props.times,
             props.activeTime,
             direction,
             props.pageTarget(props.activeTime, direction),

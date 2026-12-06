@@ -139,6 +139,10 @@
 .motion-range-select button[aria-pressed="true"] {
   animation: motion-range-confirm var(--duration-feedback) var(--ease-smooth);
 }
+/* The chart's line choice confirms only once a person chooses (estimate/line-mode.tsx). */
+.line-mode:not(.chosen) .motion-range-select button[aria-pressed="true"] {
+  animation: none;
+}
 @keyframes motion-range-confirm {
   50% {
     scale: 1.03;

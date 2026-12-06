@@ -11,8 +11,10 @@ import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
 import { LAYOUT } from "./line-chart-layout";
 import { ChartLegend } from "./chart-legend";
-import { estimateCoordinates, estimatedInspection, EstimatedGapLayer } from "./estimate/estimated-gap-layer";
-import { dateAtChartPosition, EstimatedDateControl, EstimatedGapToggle } from "./estimate/estimated-date-control";
+import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
+import { EstimatedDateControl } from "./estimate/estimated-date-control";
+import { LineModeControl } from "./estimate/line-mode";
+import { useFilledGeometry, useLineChoice } from "./estimate/use-filled-line";
 import type { EstimatedGapPath } from "./estimate/estimated-gap";
 import {
   ChartReadout,
@@ -21,7 +23,7 @@ import {
   ChartInspectionTooltip,
   ChartSeriesLayer,
 } from "./line-chart-parts";
-import { estimatedDateLabel, useEstimatedInputs } from "./estimate/use-estimated-inputs";
+import { estimatedDateLabel } from "./estimate/use-estimated-inputs";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 
@@ -88,8 +90,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const [hovered, setHovered] = useState<number | null>(null);
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
-  const estimates = useEstimatedInputs(props.series, props.estimatedIntervals, props.estimateObservations);
-  const { enabled: estimateMode, chartSeries, times } = estimates;
+  const line = useLineChoice(props.series, props.estimatedIntervals, props.estimateObservations);
+  const { enabled: estimateMode, chartSeries, times, seriesTimes } = line;
   const touchStart = useRef<{ readonly previous: number | null } | null>(null);
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
@@ -128,7 +130,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
     geometry.plot.left + geometry.plot.width,
     !geometry.empty,
   );
-  useGeometryMorph(seriesLayer, geometry, props.updateKey, geometry.empty || valueAxis.ready);
+  // Changing the line choice can change the axes, so it morphs like a period change.
+  useGeometryMorph(seriesLayer, geometry, `${props.updateKey ?? ""}|${line.mode}`, geometry.empty || valueAxis.ready);
+  const along = useFilledGeometry(geometry, props.estimatedIntervals, props.estimateObservations, estimateMode, times);
   // A shorter period must not retain an observation or series that is no longer present.
   useEffect(() => {
     setScrubbed((current) => (current !== null && times.includes(current) ? current : null));
@@ -214,15 +218,11 @@ export function LineChart(props: LineChartProps): JSX.Element {
     const box = event.currentTarget.getBoundingClientRect();
     if (box.width === 0) return;
     const x = ((event.clientX - box.left) * layout.width) / box.width;
-    if (estimateMode && times.length > 1) {
-      const first = times[0];
-      const last = times.at(-1);
-      if (first !== undefined && last !== undefined) {
-        const time = dateAtChartPosition(first, last, geometry.plot.left, geometry.plot.width, x);
-        if (event.pointerType === "touch" || (event.pointerType === "pen" && event.buttons !== 0)) setScrubbed(time);
-        else setHovered(time);
-        return;
-      }
+    const day = along.timeAt(x, event.timeStamp);
+    if (day !== null) {
+      if (event.pointerType === "touch" || (event.pointerType === "pen" && event.buttons !== 0)) setScrubbed(day);
+      else setHovered(day);
+      return;
     }
     let nearest: number | null = null;
     let distance = Number.POSITIVE_INFINITY;
@@ -252,9 +252,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         {props.axisUnit !== undefined && <span class="chart-axis-unit"> {props.axisUnit}</span>}
       </figcaption>
       {props.controls !== undefined && <div class="chart-controls">{props.controls}</div>}
-      {props.estimatedIntervals !== undefined && (
-        <EstimatedGapToggle checked={estimates.checked} onChange={estimates.setChecked} />
-      )}
+      {line.offered && <LineModeControl value={line.mode} onChange={line.setMode} />}
       {props.subtitle !== undefined && <p class="chart-subtitle">{props.subtitle}</p>}
       <ChartReadout
         series={inspectionSeries}
@@ -290,6 +288,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
             setHovered(null);
           }}
           onPointerLeave={() => {
+            along.release();
             setHovered(null);
           }}
         >
@@ -312,7 +311,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
                 id={props.id}
                 plot={geometry.plot}
                 series={visibleSeries}
-                suppressPrimary={estimateMode}
+                filled={along.filled}
+                filledOn={estimateMode}
                 activeTime={activeTime}
                 lastTime={lastTime}
                 fillFirst={props.fillFirst === true}
@@ -321,13 +321,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
               />
             </g>
           </g>
-          {estimateMode && props.estimatedIntervals !== undefined && props.estimateObservations !== undefined && (
-            <EstimatedGapLayer
-              geometry={geometry}
-              paths={props.estimatedIntervals}
-              observations={props.estimateObservations}
-            />
-          )}
           {showTooltip && <ChartInspectionDots series={inspectionSeries} time={activeTime} highlight={highlight} />}
         </svg>
         {pill !== null && (
@@ -354,6 +347,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           title={props.title}
           input={dateControl}
           times={times}
+          pageTimes={seriesTimes}
           activeTime={activeTime}
           valueText={
             activeTime === undefined
@@ -389,7 +383,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
             else container.current?.focus({ preventScroll: true });
           }}
           series={props.series}
-          times={times}
+          times={seriesTimes}
           primaryDate={props.formatTime}
           {...(props.formatObservationDetail === undefined ? {} : { observationDetail: props.formatObservationDetail })}
           show={show}

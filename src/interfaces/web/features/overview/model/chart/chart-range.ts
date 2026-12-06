@@ -12,6 +12,9 @@ const ALL_RANGES: readonly { readonly id: ChartRange; readonly label: string }[]
   { id: "All", label: "All" },
 ];
 
+/** Every range id, so a remembered choice can be checked against the current set. */
+export const CHART_RANGE_IDS: readonly ChartRange[] = ALL_RANGES.map((option) => option.id);
+
 const MONTHS: Readonly<Record<ChartRange, number | null>> = {
   "1M": 1,
   "3M": 3,

@@ -81,13 +81,42 @@ const assertions = await runSyntheticJourney({
       "the daily step needs no note",
     );
 
-    // The choice lasts until the period changes, then each period takes its own step.
+    // Owner direction 2026-12-06: a chosen step lasts for the session, across period changes.
     await range("3M");
-    await settle(`${select}.value==='week' && ${rows}===15`, "three months go back to weekly points");
-    await choose("day");
-    await settle(`${select}.value==='day'`, "the chosen step holds within the period");
+    await settle(`${select}.value==='day'`, "the chosen step holds when the period changes");
     await range("All");
-    await settle(`${select}.value==='month' && ${rows}===5`, "all goes back to monthly points");
+    await settle(`${select}.value==='day' && ${rows}===128`, "and holds on the way back to all");
+    await check(
+      "JSON.parse(sessionStorage.getItem('foliodash.chart-choices.v1')??'{}').points==='day'",
+      "the step is remembered for the session",
+    );
+
+    // The value line is filled between statements by default, and the choice is part of the chart's own controls.
+    const lineButton = (label: string): string =>
+      `[...document.querySelectorAll('.line-mode button')].find(b=>b.textContent.trim()==='${label}')`;
+    const line = "document.querySelector('.portfolio-trend [data-line]')";
+    const shown = (kind: string): string => `getComputedStyle(${line}.querySelector('.${kind}-shape')).opacity==='1'`;
+    await check(
+      `${lineButton("Filled")}.getAttribute('aria-pressed')==='true' && ${line}.dataset.line==='filled'`,
+      "the line is filled between statements by default",
+    );
+    await check(
+      "document.querySelector('.line-mode .segmented[role=group]')?.getAttribute('aria-label')==='Days between statements'",
+      "the line choice is a named segmented control, not a checkbox",
+    );
+    await evaluate(`${lineButton("Recorded")}.click()`);
+    await settle(
+      `${line}.dataset.line==='recorded' && ${shown("recorded")} && getComputedStyle(${line}.querySelector('.filled-shape')).opacity==='0'`,
+      "choosing Recorded crossfades to the line through recorded values only",
+    );
+    await range("3M");
+    await settle(`${line}.dataset.line==='recorded'`, "the line choice holds when the period changes");
+    await evaluate(`${lineButton("Filled")}.click()`);
+    await settle(
+      `${line}.dataset.line==='filled' && ${shown("filled")}`,
+      "choosing Filled brings the filled line back",
+    );
+    await range("All");
 
     // The headline names the month so far and the month before it, by their dates.
     await check(

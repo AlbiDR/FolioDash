@@ -33,6 +33,20 @@ describe("overviewFromLedger", () => {
     expect(latest?.invested).toBe(sumNet);
   });
 
+  it("gives every change a trail from its opening statement that ends exactly on its figure", () => {
+    const model = demoPortfolio("typical");
+    const changes = model.kpis.filter((kpi) => kpi.trail !== undefined);
+    expect(changes.map((kpi) => kpi.label)).toEqual(["Past month", "Year to date", "Year on year"]);
+    for (const kpi of changes) {
+      if (kpi.amount === null) {
+        expect(kpi.trail).toEqual([]);
+        continue;
+      }
+      expect(kpi.trail?.[0]).toEqual({ date: kpi.comparedWith, change: ZERO_CENTS });
+      expect(kpi.trail?.at(-1)?.change).toBe(kpi.amount);
+    }
+  });
+
   it("reports six labelled figures and marks cash-dependent percentages as estimates", () => {
     const model = demoPortfolio("typical");
     expect(model.kpis.map((kpi) => kpi.label)).toEqual([

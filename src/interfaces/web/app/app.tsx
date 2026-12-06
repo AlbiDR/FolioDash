@@ -17,7 +17,8 @@ import { armGestureRenewal } from "../../../adapters/browser/connection/gesture-
 import { prepareGoogleIdentity } from "../../../adapters/browser/connection/google-identity";
 import { createBrowserSession, watchOtherWindows } from "./session/browser-session";
 import { DRIVE_FILE_SCOPE } from "./session/stack/session-policy";
-import { type ChartRange, resolveRange } from "../features/overview/model/chart/chart-range";
+import { CHART_RANGE_IDS, resolveRange } from "../features/overview/model/chart/chart-range";
+import { useChartChoice } from "../presentation/charts/choices/chart-choices";
 import { resolveClientId } from "../../../adapters/browser/connection/client-id";
 import { demoVariantFrom } from "./demo/demo-portfolio";
 import { navEntryOf, routeFrom, type Route } from "./routes";
@@ -214,7 +215,8 @@ export function App(): JSX.Element {
   );
 
   const [hidden, setHidden] = usePrivacyChoice(browserPrivacyStorage);
-  const [range, setRange] = useState<ChartRange>("All");
+  // The chart period lasts for the browser session, across pages and reloads, until the person changes it.
+  const [range, setRange] = useChartChoice("range", CHART_RANGE_IDS, "All");
   const wide = useMediaQuery("(min-width: 64rem)");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => readSidebarCollapsed(browserPrivacyStorage));
   const sidebarHidden = wide && sidebarCollapsed;

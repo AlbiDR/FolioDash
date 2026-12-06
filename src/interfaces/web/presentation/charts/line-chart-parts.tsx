@@ -1,7 +1,8 @@
 import type { JSX, RefObject } from "preact";
 import { InspectionDot } from "./inspection/chart-crosshair";
-import { AreaFade, LineFade, RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
+import { RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
 import { InspectionReadout } from "./inspection/inspection-readout";
+import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
@@ -75,7 +76,10 @@ export function ChartSeriesLayer(props: {
   readonly fillFirst: boolean;
   readonly hidden: boolean;
   readonly highlight: string | null;
-  readonly suppressPrimary?: boolean;
+  /** The value line drawn through every statement with the days between them filled; null when not offered. */
+  readonly filled?: FilledLine | null;
+  /** Show the filled line in place of the recorded one. Both stay drawn so switching crossfades. */
+  readonly filledOn?: boolean;
 }): JSX.Element {
   return (
     <>
@@ -84,27 +88,23 @@ export function ChartSeriesLayer(props: {
         const plain = !entry.dashed && !entry.muted && !entry.markers;
         // A ring on each statement, only for a short enough history that they stay apart.
         const ringed = plain && entry.points.length > 1 && entry.points.length <= RING_MAX_STATEMENTS;
-        const fade = `${props.id}-line-fade-${String(index)}`;
+        const filled = index === 0 && props.filled != null ? props.filled : null;
         return (
           <g
             key={entry.id}
             class={`chart-series ${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}${entry.muted ? " muted" : ""}${ringed ? " ringed" : ""}${props.highlight !== null && props.highlight !== entry.id ? " unfocused" : ""}`}
             data-series={entry.id}
+            {...(filled === null ? {} : { "data-line": props.filledOn === true ? "filled" : "recorded" })}
           >
-            {plain && <LineFade id={fade} plot={props.plot} />}
-            {props.fillFirst && index === 0 && <AreaFade id={`${props.id}-area-fade`} />}
-            {(props.fillFirst && props.suppressPrimary !== true && index === 0 ? entry.areas : []).map((area) => (
-              <path key={area} class="area" d={area} style={{ fill: `url(#${props.id}-area-fade)` }} />
-            ))}
-            {(index === 0 && props.suppressPrimary === true ? [] : entry.paths).map((path) => (
-              <path
-                key={path}
-                class="line"
-                d={path}
-                fill="none"
-                {...(plain ? { style: { stroke: `url(#${fade})` } } : {})}
-              />
-            ))}
+            <SeriesShapes
+              id={props.id}
+              plot={props.plot}
+              entry={entry}
+              index={index}
+              plain={plain}
+              fillFirst={props.fillFirst}
+              filled={filled}
+            />
             {entry.markers &&
               entry.points.map((point) => (
                 <path

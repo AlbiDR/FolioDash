@@ -109,13 +109,13 @@ await withLocalBrowser(async (browser) => {
     return {
       staggeredText: !!title && !!supporting && title.effect.getTiming().delay < supporting.effect.getTiming().delay,
       line: read('.portfolio-trend .plot-sweep', 'plot-sweep', 'clipPath'),
-      sparkline: read('.sparkline .plot-arrive', 'plot-rise'),
+      trail: read('.change-trail .plot-arrive', 'plot-rise'),
       bars: read('.bars .bar.motion-bar-rise', 'plot-rise'),
       allocation: read('.donut-arrive', 'ring-grow'),
       weight: read('.share-bar > span', 'bar-grow'),
     };
   })()`)) as { staggeredText: boolean } & Record<
-    "line" | "sparkline" | "bars" | "allocation" | "weight",
+    "line" | "trail" | "bars" | "allocation" | "weight",
     { from: string; middle: string; end: string } | null
   >;
   assert.ok(details.staggeredText, "headline and supporting text arrive at different times");
@@ -125,7 +125,7 @@ await withLocalBrowser(async (browser) => {
   assert.notEqual(sweep.middle, sweep.from, "line is uncovered through an intermediate frame");
   assert.equal(sweep.end, "none", "line settles to canonical geometry");
   for (const [name, from] of [
-    ["sparkline", "1 0"],
+    ["trail", "1 0"],
     ["bars", "1 0"],
     ["allocation", "0"],
     ["weight", "0 1"],

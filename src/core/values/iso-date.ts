@@ -131,6 +131,12 @@ export function formatDateLong(date: IsoDate): string {
   return `${String(day)} ${monthName(month)} ${String(year)}`;
 }
 
+/** Display only, where a full date must fit a narrow reading, for example `1 Nov 2026`. */
+export function formatDateShort(date: IsoDate): string {
+  const { year, month, day } = parts(date);
+  return `${String(day)} ${monthName(month).slice(0, 3)} ${String(year)}`;
+}
+
 /** Display only, for example `November 2026`. */
 export function formatMonthYear(date: IsoDate): string {
   const { year, month } = parts(date);

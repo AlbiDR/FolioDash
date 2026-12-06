@@ -1,7 +1,5 @@
-import type { JSX } from "preact";
 import type { ChartGeometry, ChartSeries, PlottedPoint, PlottedSeries } from "../line-chart-geometry";
 import { estimatedGapAt, estimatedGapValue, type EstimatedGapPath } from "./estimated-gap";
-import "./estimated-gap.css";
 
 const DAY = 86_400_000;
 
@@ -68,48 +66,65 @@ export function estimatedInspection(
   });
 }
 
-/** The assumed path is separate from the recorded points and never writes an observation. */
-export function EstimatedGapLayer(props: {
-  readonly geometry: ChartGeometry;
-  readonly paths: readonly EstimatedGapPath[];
-  readonly observations: readonly ChartSeries[];
-}): JSX.Element {
-  const value = props.observations.find((series) => series.id === "value");
-  const points = value?.points ?? [];
-  const daily = points.slice(1).flatMap((point, index) => {
-    const before = points[index];
-    if (
-      before === undefined ||
-      before.value === null ||
-      point.value === null ||
-      point.breakBefore === true ||
-      point.time - before.time !== DAY
-    )
-      return [];
-    const a = estimateCoordinates(props.geometry, before.time, before.value);
-    const b = estimateCoordinates(props.geometry, point.time, point.value);
-    return a === null || b === null ? [] : [`M${String(a.x)},${String(a.y)}L${String(b.x)},${String(b.y)}`];
-  });
-  return (
-    <g class="chart-series series-0" aria-hidden="true">
-      {daily.map((path) => (
-        <path key={path} class="line" d={path} fill="none" />
-      ))}
-      {props.paths.map((path) => {
-        const a = estimateCoordinates(props.geometry, path.start, path.startCents / 100);
-        const b = estimateCoordinates(props.geometry, path.middle, path.beforeCashCents / 100);
-        const c = estimateCoordinates(props.geometry, path.middle, path.afterCashCents / 100);
-        const d = estimateCoordinates(props.geometry, path.end, path.endCents / 100);
-        if (a === null || b === null || c === null || d === null) return null;
-        return (
-          <path
-            key={path.start}
-            class="line estimated-gap-line"
-            fill="none"
-            d={`M${String(a.x)},${String(a.y)}L${String(b.x)},${String(b.y)}L${String(c.x)},${String(c.y)}L${String(d.x)},${String(d.y)}`}
-          />
-        );
-      })}
-    </g>
+/** Straight runs through recorded values and the illustrated jumps between them, in the chart's own line and area shape. */
+export interface FilledShapes {
+  readonly paths: readonly string[];
+  readonly areas: readonly string[];
+}
+
+/**
+ * The value line drawn through every recorded statement, crossing an eligible gap by its illustration. A lifecycle
+ * break, a missing value or an interval without an illustration splits the line, so nothing unrelated is joined.
+ */
+export function filledShapes(
+  geometry: ChartGeometry,
+  paths: readonly EstimatedGapPath[],
+  observations: readonly ChartSeries[],
+): FilledShapes {
+  const recorded = (observations.find((series) => series.id === "value")?.points ?? []).toSorted(
+    (left, right) => left.time - right.time,
   );
+  const byStart = new Map(paths.map((path) => [path.start, path]));
+  const base = geometry.plot.top + geometry.plot.height;
+  const lines: string[] = [];
+  const areas: string[] = [];
+  let run: { x: number; y: number }[] = [];
+  let previous: number | null = null;
+  const at = (time: number, cents: number) => estimateCoordinates(geometry, time, cents / 100);
+  const flush = (): void => {
+    const first = run[0];
+    const last = run[run.length - 1];
+    if (run.length >= 2 && first !== undefined && last !== undefined) {
+      const line = run
+        .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)},${point.y.toFixed(2)}`)
+        .join("");
+      lines.push(line);
+      areas.push(`${line}L${last.x.toFixed(2)},${base.toFixed(2)}L${first.x.toFixed(2)},${base.toFixed(2)}Z`);
+    }
+    run = [];
+  };
+  for (const point of recorded) {
+    if (point.value === null) {
+      flush();
+      previous = null;
+      continue;
+    }
+    const here = estimateCoordinates(geometry, point.time, point.value);
+    if (here === null) continue;
+    const gap: EstimatedGapPath | undefined = previous === null ? undefined : byStart.get(previous);
+    const joined =
+      previous !== null &&
+      point.breakBefore !== true &&
+      (point.time - previous <= DAY || (gap !== undefined && gap.end === point.time));
+    if (!joined) flush();
+    if (joined && gap !== undefined && gap.end === point.time) {
+      const before = at(gap.middle, gap.beforeCashCents);
+      const after = at(gap.middle, gap.afterCashCents);
+      if (before !== null && after !== null) run.push(before, after);
+    }
+    run.push(here);
+    previous = point.time;
+  }
+  flush();
+  return { paths: lines, areas };
 }

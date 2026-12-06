@@ -362,3 +362,33 @@
     box-shadow: inset 0 0 0 1px transparent;
   }
 }
+/* Line choice: the filled and recorded value lines share one place, and switching crossfades one into the other. The
+ * outgoing line leaves a beat quicker, so the two never read as a doubled line. Opacity only; no coordinate moves. */
+@media (prefers-reduced-motion: no-preference) {
+  .chart-series[data-line] :is(.filled-shape, .recorded-shape) {
+    transition: opacity var(--duration-medium) var(--ease-smooth);
+  }
+  .chart-series[data-line="filled"] .recorded-shape,
+  .chart-series[data-line="recorded"] .filled-shape {
+    transition-duration: var(--duration-feedback);
+  }
+}
+/* Change trail: the cursor and its mark glide between recorded statements and settle on each, the reading crossfades
+ * over the window's ends, and the reading mark grows a little as it appears. Transform and opacity only. */
+@media (prefers-reduced-motion: no-preference) {
+  .change-trail :is(.trail-cursor, .reading-mark) {
+    transition:
+      translate var(--duration-short) var(--ease-smooth),
+      opacity var(--duration-short) var(--ease-state);
+  }
+  .change-trail .reading-mark::before {
+    transition: scale var(--duration-short) var(--ease-smooth);
+    scale: 0.6;
+  }
+  .change-trail.reading .reading-mark::before {
+    scale: 1;
+  }
+  .change-trail .trail-readout > span {
+    transition: opacity var(--duration-short) var(--ease-state);
+  }
+}

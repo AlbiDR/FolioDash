@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { glideOffset, samePosition } from "./use-glide";
+import { CONTINUOUS_MS, continuous, glideOffset, samePosition } from "./use-glide";
 
 describe("glideOffset", () => {
   it("draws the element where it was while it is laid out where it is now", () => {
@@ -25,5 +25,14 @@ describe("samePosition", () => {
   it("treats sub-pixel differences as the same place and real moves as different", () => {
     expect(samePosition({ x: 1, y: 2 }, { x: 1.001, y: 2 })).toBe(true);
     expect(samePosition({ x: 1, y: 2 }, { x: 1.5, y: 2 })).toBe(false);
+  });
+});
+
+describe("continuous", () => {
+  it("draws moves that arrive within a few frames in place, and glides a separate move", () => {
+    expect(continuous(Number.NEGATIVE_INFINITY, 0)).toBe(false);
+    expect(continuous(1000, 1016)).toBe(true);
+    expect(continuous(1000, 1000 + CONTINUOUS_MS)).toBe(false);
+    expect(continuous(1000, 1400)).toBe(false);
   });
 });

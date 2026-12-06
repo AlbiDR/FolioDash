@@ -201,6 +201,53 @@ export async function portfolioJourney({
     "(()=>{const lines=[...document.querySelectorAll('.desktop-holdings .holdings-table td .sparkline')];return lines.length>0&&lines.every(line=>line.getAttribute('aria-hidden')==='true'&&!!line.querySelector('.spark-line'))})()",
     "held funds show a decorative trend line under their value",
   );
+  // Each change shows how it built up since its opening statement, ends on its own figure and keeps its window when
+  // the chart period changes. A pointer and the keys read recorded statements only.
+  await check(
+    "(()=>{const rows=[...document.querySelectorAll('.period-results .stat')];return rows.length===3&&rows.every(row=>{const input=row.querySelector('.trail-scrub');const figure=row.querySelector('.stat-value').textContent.trim();return !!input&&input.type==='range'&&input.getAttribute('aria-valuetext').includes(figure)})})()",
+    "every change trail ends exactly on its row's figure",
+  );
+  await check(
+    "(()=>{window.auditTrails=[...document.querySelectorAll('.period-results .trail-line')].map(p=>p.getAttribute('d')).join('|');[...document.querySelectorAll('.range-selector button')].find(b=>b.textContent.trim()==='3M').click();return true})()",
+    "the chart period changes with change trails on the page",
+  );
+  await waitFor(
+    async () =>
+      (await evaluate(
+        "document.querySelector('.range-selector button[aria-pressed=\"true\"]')?.textContent.trim()==='3M'",
+      )) === true,
+    "the chart period is three months",
+  );
+  await check(
+    "[...document.querySelectorAll('.period-results .trail-line')].map(p=>p.getAttribute('d')).join('|')===window.auditTrails",
+    "change trails keep their own windows when the chart period changes",
+  );
+  await evaluate(
+    "[...document.querySelectorAll('.range-selector button')].find(b=>b.textContent.trim()==='All').click()",
+  );
+  const trail = (await evaluate(
+    "(()=>{const plot=document.querySelectorAll('.period-results .change-trail-plot')[1];plot.scrollIntoView({block:'center',behavior:'instant'});const r=plot.getBoundingClientRect();return {x:r.left+r.width*0.07,y:r.top+r.height/2,right:r.right-1}})()",
+  )) as { x: number; y: number; right: number };
+  await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: trail.x, y: trail.y });
+  await delay(60);
+  await check(
+    "(()=>{const t=document.querySelectorAll('.period-results .change-trail')[1];const text=t.querySelector('.trail-reading').textContent;return t.classList.contains('reading')&&/\\d{4}/.test(text)&&text.includes('€')})()",
+    "pointing at a change trail reads the nearest recorded statement",
+  );
+  await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: trail.right + 200, y: trail.y });
+  await delay(60);
+  await check(
+    "!document.querySelectorAll('.period-results .change-trail')[1].classList.contains('reading')",
+    "leaving a change trail returns it to its window's ends",
+  );
+  await evaluate(
+    "(()=>{const input=document.querySelectorAll('.period-results .trail-scrub')[1];window.auditTrailEnd=input.getAttribute('aria-valuetext');input.focus();input.value='0';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
+  );
+  await delay(60);
+  await check(
+    "(()=>{const input=document.querySelectorAll('.period-results .trail-scrub')[1];const start=input.getAttribute('aria-valuetext');input.blur();return / 0,00 € since /.test(start)&&start!==window.auditTrailEnd})()",
+    "the keys read a change trail from zero at its opening statement",
+  );
   await check(
     "(()=>{const card=document.querySelector('.movers-card');const links=[...card.querySelectorAll('a.mover')];const size=a=>Math.abs(parseFloat(a.querySelector('.mover-figures').firstElementChild.textContent.replace(/[^0-9,]/g,'').replace(',','.')));return links.length>=1&&links.length<=3&&links.every(a=>a.getAttribute('href').startsWith('#fund/'))&&links.every((a,i)=>i===0||size(links[i-1])>=size(a))&&!!card.closest('.portfolio-rail')?.querySelector('.allocation-card')})()",
     "the rail names up to three funds by size of change, each linking to its fund, beside allocation",

@@ -32,17 +32,6 @@
 .portfolio-dashboard .period-results > .card-title {
   margin-bottom: var(--space-2);
 }
-.portfolio-dashboard .stat > .sparkline {
-  padding: var(--space-1);
-  border-radius: var(--shape-sm);
-}
-@container periods (min-width: 28rem) {
-  .portfolio-dashboard .stat > .sparkline {
-    padding: 0 0 0 var(--space-2);
-    border-radius: 0;
-    background: transparent;
-  }
-}
 .portfolio-trend .chart-readout {
   padding: var(--space-3);
   padding-bottom: calc(var(--space-3) - 1px);

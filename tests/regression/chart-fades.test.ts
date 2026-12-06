@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const sheet = readFileSync("src/interfaces/web/presentation/charts/charts.css", "utf8");
-const parts = readFileSync("src/interfaces/web/presentation/charts/line-chart-parts.tsx", "utf8");
+// The series line and area are drawn by the plot's shape component, beside the fades it uses.
+const parts = readFileSync("src/interfaces/web/presentation/charts/plot/series-shapes.tsx", "utf8");
 const fades = readFileSync("src/interfaces/web/presentation/charts/plot/chart-fades.tsx", "utf8");
 
 describe("chart fades in every engine", () => {

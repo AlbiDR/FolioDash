@@ -2,7 +2,14 @@ import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { formatDateLong, formatMonthShort, formatMonthYear, type IsoDate } from "../../../../core/values/iso-date";
 import { availableRanges, type ChartRange } from "./model/chart/chart-range";
-import { type Granularity, autoGranularity, hasSeveralPerMonth, pageTarget } from "./model/chart/chart-points";
+import {
+  GRANULARITIES,
+  type Granularity,
+  autoGranularity,
+  hasSeveralPerMonth,
+  pageTarget,
+} from "./model/chart/chart-points";
+import { useChartChoice } from "../../presentation/charts/choices/chart-choices";
 import { PointsControl } from "./points-control";
 import { RangeSelector } from "../../shared/ui/range-selector";
 import { PageNav } from "../../shared/ui/page-nav";
@@ -60,6 +67,8 @@ function shortDay(date: IsoDate): string {
  * nothing here calculates a financial result. The grid shows value, trend,
  * period results, allocation, monthly pattern, fund ranking and holdings at once.
  */
+const POINT_CHOICES: readonly (Granularity | "auto")[] = ["auto", ...GRANULARITIES.map((option) => option.id)];
+
 export function OverviewView(props: {
   readonly model: OverviewModel;
   readonly range: ChartRange;
@@ -69,8 +78,8 @@ export function OverviewView(props: {
   /** True while a history change has an unconfirmed outcome. */ readonly pendingChange?: boolean;
 }): JSX.Element {
   const [fundQuery, setFundQuery] = useState("");
-  // The chosen step lasts until the chart period changes; until then each period has its own.
-  const [pointsChoice, setPointsChoice] = useState<Granularity | null>(null);
+  // A chosen step lasts for the session, across periods and pages; until one is chosen each period has its own.
+  const [pointsChoice, setPointsChoice] = useChartChoice<Granularity | "auto">("points", POINT_CHOICES, "auto");
   const [holdingsSort, setHoldingsSort] = useState<HoldingsSort | null>(null);
   const [closedOpen, setClosedOpen] = useState(true);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -79,10 +88,6 @@ export function OverviewView(props: {
     searchInput.current?.focus({ preventScroll: true });
   }
   const { dates, funds, totals, kpis, months, headline } = props.model;
-  function changeRange(range: ChartRange): void {
-    setPointsChoice(null);
-    props.onRangeChange(range);
-  }
   const latestTotal = totals[totals.length - 1];
   const lastDate = dates[dates.length - 1];
 
@@ -114,7 +119,7 @@ export function OverviewView(props: {
   const gain = kpi("Current gain");
   const markers = props.checkpoints ?? NO_MARKERS;
   const severalPerMonth = hasSeveralPerMonth(dates);
-  const points = severalPerMonth ? (pointsChoice ?? autoGranularity(props.range)) : undefined;
+  const points = severalPerMonth ? (pointsChoice === "auto" ? autoGranularity(props.range) : pointsChoice) : undefined;
   const d = dashboardFor(props.model, props.range, markers, points);
   const { held, slices, ranking, bars } = d;
   const query = fundQuery.trim().toLocaleLowerCase("en");
@@ -211,7 +216,7 @@ export function OverviewView(props: {
           fillHeight
           updateKey={props.range}
           title="Performance"
-          note={`Fund value against net invested. The chart period applies to this chart and to the small trends under Changes.${
+          note={`Fund value against net invested. The chart period applies to this chart only; each change under Changes keeps its own window.${
             points === undefined || points === "day" ? "" : ` Each point is the last statement of a ${points}.`
           }`}
           controls={
@@ -221,7 +226,7 @@ export function OverviewView(props: {
                   label="Chart time range (charts only)"
                   options={availableRanges(props.model.dates)}
                   value={props.range}
-                  onChange={changeRange}
+                  onChange={props.onRangeChange}
                 />
                 <PointsControl value={points ?? "day"} onChange={setPointsChoice} />
               </div>
@@ -230,7 +235,7 @@ export function OverviewView(props: {
                 label="Chart time range (charts only)"
                 options={availableRanges(props.model.dates)}
                 value={props.range}
-                onChange={changeRange}
+                onChange={props.onRangeChange}
               />
             )
           }
@@ -280,18 +285,21 @@ export function OverviewView(props: {
         </h3>
         {STATS.map((stat) => {
           const entry = kpi(stat.label);
+          // In December, year on year and year to date both start from last December's close.
+          const yearToDate = kpi("Year to date");
+          const sameAs =
+            stat.label === "Year on year" &&
+            entry?.comparedWith != null &&
+            entry.comparedWith === yearToDate?.comparedWith
+              ? "Year to date"
+              : undefined;
           return entry === undefined ? null : (
             <StatCard
               key={stat.label}
               kpi={entry}
               caption={stat.caption}
               unavailable={stat.unavailable}
-              changeKey={props.range}
-              trend={
-                stat.label === "Past month"
-                  ? { times: [], values: [] }
-                  : { times: d.metricTimes, values: d.metricTrends[stat.metric] }
-              }
+              sameAs={sameAs}
             />
           );
         })}

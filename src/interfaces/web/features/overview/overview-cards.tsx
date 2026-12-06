@@ -5,31 +5,33 @@ import { formatDateLong } from "../../../../core/values/iso-date";
 import { formatPercent } from "../../../../core/values/percent";
 import { type AllocationSlice } from "./model/dashboard-data";
 import { Donut } from "../../presentation/charts/donut";
-import { Sparkline } from "../../presentation/charts/sparkline";
+import { ChangeTrail } from "../../presentation/charts/trail/change-trail";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
 import type { OverviewFund, OverviewKpi } from "./model/overview-model";
 import { Pill, Signed, tone } from "./parts";
 import { GRID_MONTHS, type ReturnsGrid } from "./model/returns-grid";
 
-/** One headline figure of the earlier spreadsheet's recap, with its own trend underneath. */
+/**
+ * One change under Changes: its figure, the dates it compares and, beneath, how it built up statement by statement
+ * from the statement it is measured against. The trail ends exactly on the figure, whatever the chart period.
+ */
 export function StatCard(props: {
   readonly kpi: OverviewKpi;
   readonly caption: string;
   /** Why the figure may be missing, said in plain words, so a dash is never a mystery. */
   readonly unavailable: string;
-  readonly trend: { readonly times: readonly number[]; readonly values: readonly (number | null)[] };
-  /** The chart period; a change reshapes this card's trend. The figure itself does not depend on the period. */
-  readonly changeKey?: string;
+  /** Another change this one starts from the same statement as, so the two figures are the same. */
+  readonly sameAs?: string | undefined;
 }): JSX.Element {
   const { kpi } = props;
+  const label =
+    kpi.label === "Past month" && kpi.comparisonTarget !== kpi.comparedWith && kpi.comparedWith != null
+      ? "Approximately one month"
+      : kpi.label;
   return (
-    <div class="stat">
-      <p class="card-label">
-        {kpi.label === "Past month" && kpi.comparisonTarget !== kpi.comparedWith && kpi.comparedWith != null
-          ? "Approximately one month"
-          : kpi.label}
-      </p>
+    <div class={`stat${props.sameAs === undefined ? "" : " same"}`}>
+      <p class="card-label">{label}</p>
       <p class={`stat-value ${kpi.signed ? tone(kpi.amount) : ""}`}>
         <Amount cents={kpi.amount} signed={kpi.signed} />
       </p>
@@ -39,23 +41,19 @@ export function StatCard(props: {
         <>
           {kpi.signed && kpi.percent !== null ? <Pill ratio={kpi.percent} signed /> : <span class="pill">-</span>}
           <p class="stat-caption">
-            {kpi.comparedWith === undefined || kpi.comparedWith === null
-              ? props.caption
-              : kpi.comparisonEnd != null
-                ? `${formatDateLong(kpi.comparedWith)} to ${formatDateLong(kpi.comparisonEnd)}${kpi.comparisonTarget != null && kpi.comparisonTarget !== kpi.comparedWith ? ` (target ${formatDateLong(kpi.comparisonTarget)})` : ""}`
-                : `Since ${formatDateLong(kpi.comparedWith)}`}
+            {props.sameAs !== undefined && kpi.comparedWith != null
+              ? `Same as ${props.sameAs.toLowerCase()}: both start from ${formatDateLong(kpi.comparedWith)}`
+              : kpi.comparedWith === undefined || kpi.comparedWith === null
+                ? props.caption
+                : kpi.comparisonEnd != null
+                  ? `${formatDateLong(kpi.comparedWith)} to ${formatDateLong(kpi.comparisonEnd)}${kpi.comparisonTarget != null && kpi.comparisonTarget !== kpi.comparedWith ? ` (target ${formatDateLong(kpi.comparisonTarget)})` : ""}`
+                  : `Since ${formatDateLong(kpi.comparedWith)}`}
           </p>
         </>
       )}
-      <Sparkline
-        times={props.trend.times}
-        values={props.trend.values}
-        tone={kpi.signed ? tone(kpi.amount) : ""}
-        width={220}
-        height={52}
-        area
-        changeKey={props.changeKey}
-      />
+      {props.sameAs === undefined && kpi.trail !== undefined && kpi.amount !== null && (
+        <ChangeTrail label={label} points={kpi.trail} target={kpi.comparisonTarget} />
+      )}
     </div>
   );
 }

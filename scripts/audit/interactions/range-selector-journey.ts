@@ -17,7 +17,8 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "range change retains DOM and keyboard focus",
   );
   await check(
-    "document.querySelector('.range-selector button[aria-pressed=true]').textContent==='1M' && document.querySelectorAll('.range-selector button[tabindex=\"0\"]').length===1",
+    // One roving tab stop per segmented group; the chart's line choice beside it is a group of its own.
+    "window.auditSelector.querySelector('button[aria-pressed=true]').textContent==='1M' && window.auditSelector.querySelectorAll('button[tabindex=\"0\"]').length===1",
     "range selection and roving tab stop",
   );
   await check(

@@ -2,6 +2,7 @@ import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { HoldingStatus } from "../../../../../core/portfolio/ledger";
 import type { EuroCents } from "../../../../../core/values/money";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
+import type { GainTrailPoint } from "../../../../../core/portfolio/gain-trail";
 
 /**
  * What the overview shows. The application layer produces it from the ledger
@@ -18,6 +19,8 @@ export interface OverviewKpi {
   readonly comparedWith?: IsoDate | null;
   readonly comparisonEnd?: IsoDate | null;
   readonly comparisonTarget?: IsoDate | null;
+  /** For a change: how it built up at every statement since `comparedWith`, ending exactly on `amount`. */
+  readonly trail?: readonly GainTrailPoint[];
 }
 
 export interface OverviewFundLatest {

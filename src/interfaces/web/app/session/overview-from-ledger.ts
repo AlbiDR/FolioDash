@@ -1,4 +1,5 @@
 import type { LedgerState } from "../../../../core/portfolio/ledger";
+import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
 import { computePastMonthComparison, computePeriodCloseMetrics } from "../../../../core/portfolio/period-close";
 import { reportingMonths, statementLabels } from "../../../../core/statements/statement-labels";
@@ -31,6 +32,8 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
   };
   const latest = months.at(-1);
   const pastMonth = computePastMonthComparison(state);
+  // Each change carries how it built up, statement by statement, from the statement it is measured against.
+  const trail = (from: IsoDate | null | undefined) => (from == null ? [] : computeGainTrail(state, from));
 
   const funds: OverviewFund[] = state.funds.map((fund) => {
     const current = latest?.funds[fund.isin];
@@ -97,6 +100,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
             comparedWith: pastMonth?.from ?? null,
             comparisonEnd: pastMonth?.to ?? null,
             comparisonTarget: pastMonth?.target ?? null,
+            trail: trail(pastMonth?.from),
           },
           {
             label: "Year to date",
@@ -105,6 +109,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
             signed: true,
             note: "Change in gain since last December's close, or this year's first January statement when there is none. The percentage is an estimated cash-flow-adjusted return chained across the statements in between: each step assumes its cash moved at the earlier statement.",
             comparedWith: latest.yearToDateFrom,
+            trail: trail(latest.yearToDateFrom),
           },
           {
             label: "Year on year",
@@ -113,6 +118,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
             signed: true,
             note: "Change in gain since the close of the same month last year. The percentage is an estimated cash-flow-adjusted return chained across the statements in between: each step assumes its cash moved at the earlier statement.",
             comparedWith: latest.yearOverYearFrom,
+            trail: trail(latest.yearOverYearFrom),
           },
         ];
 
