@@ -45,6 +45,42 @@
   }
 }
 
+/* Seven options need two rows on a phone to keep each target at least 48px wide. */
+@media (max-width: 27rem) {
+  .chart-with-controls > .chart-controls:has(.range-selector button:nth-child(7)) {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  .chart-controls .range-selector:has(button:nth-child(7)) {
+    --segment-gap: 0px;
+    --segment-pad: 0px;
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    border-radius: var(--shape-lg);
+  }
+  .chart-controls .range-selector:has(button:nth-child(7)) button {
+    min-width: 0;
+    padding-inline: 0;
+  }
+  .chart-controls .range-selector:has(button:nth-child(7))::before {
+    top: 0;
+    bottom: auto;
+    width: 25%;
+    height: var(--touch-target);
+    border-radius: var(--shape-full);
+    transform: translateX(calc(var(--segment-column, var(--segment-index)) * 100%));
+  }
+  .chart-controls .range-selector:has(button:nth-child(n + 5)[aria-pressed="true"])::before {
+    --segment-column: calc(var(--segment-index) - 4);
+    top: var(--touch-target);
+  }
+  [dir="rtl"] .chart-controls .range-selector:has(button:nth-child(7))::before {
+    transform: translateX(calc(-1 * var(--segment-column, var(--segment-index)) * 100%));
+  }
+}
+
 .segmented button[aria-pressed="true"] {
   background: var(--color-surface);
   color: var(--color-text);

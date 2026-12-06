@@ -30,10 +30,10 @@ import {
 
 const ROOT = resolve("dist/web");
 const SOURCE = resolve("src");
-const WIDTHS = [320, 340, 352, 360, 375, 768, 1023, 1024, 1280, 1440, 1920] as const;
+const WIDTHS = [320, 340, 352, 360, 375, 416, 432, 433, 768, 1023, 1024, 1280, 1440, 1920] as const;
 // Every screen is measured at these. The widths between them (340 and 352) matter only to the period selector.
 const FULL_WIDTHS: readonly number[] = [320, 360, 375, 768, 1024, 1280, 1440, 1920];
-const SELECTOR_WIDTHS: readonly number[] = [320, 340, 352, 360, 375, 1023, 1024, 1440];
+const SELECTOR_WIDTHS: readonly number[] = [320, 340, 352, 360, 375, 416, 432, 433, 1023, 1024, 1440];
 // The period selector sits on Portfolio and Fund; the Activity status filter is the same control.
 const SELECTORS: readonly {
   readonly route: string;

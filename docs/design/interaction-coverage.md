@@ -20,6 +20,8 @@ Each interaction must be inspected through rest, hover where supported, keyboard
 
 ## Findings and fixes
 
+2026-12-06, seven chart periods on narrow screens: the period selector uses two rows when all seven options cannot fit at full touch width. The synthetic page-overflow audit passed 2,380 checks in Chrome, Firefox and WebKit, including 320px and both sides of the 432px breakpoint, selector alignment and keyboard focus. The Portfolio and phone interaction audits also passed. Physical devices and screen readers remain unverified; individual interaction states remain OPEN where not separately evidenced.
+
 2026-12-02, chart inspection motion correction: date characters roll and the date pill and values tooltip glide again. Browser component tests in Chromium, Firefox and WebKit check motion, reduced motion, changing label widths, interrupted glides and plot resizing without horizontal escape. A plot resize settles the old glide before paint. No control was added. Physical-device and screen-reader checks remain open.
 
 2026-12-02, chart inspection dates: the date pill is bounded to the plot and places an export date below the reference date. A browser component test checks edge and centre positions at three plot widths in Chromium, Firefox and WebKit, including a long checkpoint label and the text hierarchy. The date pill is non-interactive; the existing slider and its accessible value text remain unchanged. Physical devices and screen readers remain unverified.
