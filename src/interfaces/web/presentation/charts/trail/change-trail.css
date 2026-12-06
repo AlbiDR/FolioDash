@@ -1,5 +1,5 @@
-/* How one change built up: the line, its zero line, its ends and a reading.
- * Its motion lives in shared/ui/motion/state-charts.css. */
+/* How one change built up: the line, its zero line and its ends. A reading uses the shared crosshair, dot, date pill
+ * and values card, styled once in charts.css, chart-inspection.css and inspection-tooltip.css. */
 .change-trail {
   position: relative;
   display: grid;
@@ -8,18 +8,14 @@
 }
 .change-trail-plot {
   position: relative;
-  height: 3.5rem;
-  /* Room for the end marks, which are centred on the first and last statements. */
-  margin-inline: 5px;
-  margin-block: 5px 0;
+  min-width: 0;
   cursor: crosshair;
   touch-action: pan-y;
 }
 .change-trail-plot > svg {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   overflow: visible;
 }
 .trail-line {
@@ -27,7 +23,6 @@
   stroke-width: 1.75;
   stroke-linejoin: round;
   stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
 }
 .trail-line.gain {
   stroke: var(--color-gain);
@@ -48,7 +43,6 @@
 .trail-target {
   stroke: var(--color-muted);
   stroke-width: 1;
-  vector-effect: non-scaling-stroke;
 }
 .trail-zero {
   stroke-dasharray: 2 3;
@@ -59,114 +53,43 @@
   opacity: 0.45;
 }
 
-/* Marks and the cursor span the plot and move by a share of it, so placing them is a transform. Their boxes are
- * clipped a few pixels outside the plot, where the end marks and the cursor's top still fit. */
-.trail-marks {
-  position: absolute;
-  inset: -6px;
-  overflow: hidden;
-  pointer-events: none;
+/* The opening statement is an open ring on zero; the latest is filled in its tone, where the figure beside it lands. */
+.trail-end {
+  fill: var(--color-muted);
+  stroke: var(--color-surface);
+  stroke-width: 2;
 }
-.trail-track {
-  position: absolute;
-  inset: 6px;
+.trail-end.opening {
+  fill: var(--color-surface);
+  stroke: var(--color-muted);
+  stroke-width: 1.5;
 }
-.trail-mark,
-.trail-cursor {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  translate: var(--trail-x) var(--trail-y, 0);
+.trail-end.gain,
+.trail-dot.gain {
+  --series-color: var(--color-gain);
+  fill: var(--color-gain);
 }
-.trail-mark::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  border-radius: var(--shape-full);
-  background: var(--color-muted);
-  box-shadow: 0 0 0 2px var(--color-surface);
+.trail-end.loss,
+.trail-dot.loss {
+  --series-color: var(--color-loss);
+  fill: var(--color-loss);
 }
-.trail-mark.gain::before {
-  background: var(--color-gain);
-}
-.trail-mark.loss::before {
-  background: var(--color-loss);
-}
-.trail-mark.opening::before {
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1.5px var(--color-muted);
-}
-.trail-cursor::before {
-  content: "";
-  position: absolute;
-  top: -5px;
-  bottom: 0;
-  left: -0.5px;
-  width: 1px;
-  background: var(--color-muted);
-}
-.trail-cursor,
-.reading-mark {
-  opacity: 0;
-}
-.change-trail.reading :is(.trail-cursor, .reading-mark) {
-  opacity: 1;
-}
-.reading-mark::before {
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
+.trail-dot {
+  --series-color: var(--color-muted);
 }
 
-.trail-readout {
-  display: grid;
-  margin: 0;
+/* The window's ends, on the trail's axis. The date pill is laid over them while a statement is read. */
+.trail-axis {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
   color: var(--color-muted);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-tight);
 }
-.trail-readout > span {
-  grid-area: 1 / 1;
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.trail-reading {
-  color: var(--color-text);
-  font-weight: var(--weight-semibold);
+.change-trail.reading .trail-end-date {
   opacity: 0;
-}
-.trail-reading > .gain {
-  color: var(--color-gain);
-}
-.trail-reading > .loss {
-  color: var(--color-loss);
-}
-.change-trail.reading .trail-reading {
-  opacity: 1;
-}
-.change-trail.reading .trail-ends {
-  opacity: 0;
-}
-
-/* The keys read the trail through a native range input that only assistive technology and focus see. */
-.trail-scrub {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.change-trail:has(.trail-scrub:focus-visible) .change-trail-plot {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 4px;
-  border-radius: var(--shape-xs);
 }

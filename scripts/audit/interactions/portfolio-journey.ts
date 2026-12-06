@@ -204,7 +204,7 @@ export async function portfolioJourney({
   // Each change shows how it built up since its opening statement, ends on its own figure and keeps its window when
   // the chart period changes. A pointer and the keys read recorded statements only.
   await check(
-    "(()=>{const rows=[...document.querySelectorAll('.period-results .stat')];return rows.length===3&&rows.every(row=>{const input=row.querySelector('.trail-scrub');const figure=row.querySelector('.stat-value').textContent.trim();return !!input&&input.type==='range'&&input.getAttribute('aria-valuetext').includes(figure)})})()",
+    "(()=>{const rows=[...document.querySelectorAll('.period-results .stat')];return rows.length===3&&rows.every(row=>{const input=row.querySelector('.change-trail .chart-date-control input');const figure=row.querySelector('.stat-value').textContent.trim();return !!input&&input.type==='range'&&input.getAttribute('aria-valuetext').includes(figure)})})()",
     "every change trail ends exactly on its row's figure",
   );
   await check(
@@ -231,8 +231,8 @@ export async function portfolioJourney({
   await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: trail.x, y: trail.y });
   await delay(60);
   await check(
-    "(()=>{const t=document.querySelectorAll('.period-results .change-trail')[1];const text=t.querySelector('.trail-reading').textContent;return t.classList.contains('reading')&&/\\d{4}/.test(text)&&text.includes('€')})()",
-    "pointing at a change trail reads the nearest recorded statement",
+    "(()=>{const t=document.querySelectorAll('.period-results .change-trail')[1];const text=t.querySelector('.date-pill')?.textContent??'';return t.classList.contains('reading')&&/\\d{4}/.test(text)&&text.includes('€')&&!!t.querySelector('.chart-crosshair')&&!!t.querySelector('.chart-inspection-dot')})()",
+    "pointing at a change trail reads the nearest recorded statement with the shared crosshair, dot and date pill",
   );
   await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: trail.right + 200, y: trail.y });
   await delay(60);
@@ -241,11 +241,11 @@ export async function portfolioJourney({
     "leaving a change trail returns it to its window's ends",
   );
   await evaluate(
-    "(()=>{const input=document.querySelectorAll('.period-results .trail-scrub')[1];window.auditTrailEnd=input.getAttribute('aria-valuetext');input.focus();input.value='0';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
+    "(()=>{const input=document.querySelectorAll('.period-results .change-trail .chart-date-control input')[1];window.auditTrailEnd=input.getAttribute('aria-valuetext');input.focus();input.value='0';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
   await delay(60);
   await check(
-    "(()=>{const input=document.querySelectorAll('.period-results .trail-scrub')[1];const start=input.getAttribute('aria-valuetext');input.blur();return / 0,00 € since /.test(start)&&start!==window.auditTrailEnd})()",
+    "(()=>{const input=document.querySelectorAll('.period-results .change-trail .chart-date-control input')[1];const start=input.getAttribute('aria-valuetext');input.blur();return / 0,00 € since /.test(start)&&start!==window.auditTrailEnd})()",
     "the keys read a change trail from zero at its opening statement",
   );
   await check(

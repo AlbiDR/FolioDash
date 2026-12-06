@@ -326,8 +326,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 3fc88c33b1fb-1 | [line-chart.tsx:269](../../src/interfaces/web/presentation/charts/line-chart.tsx#L269) | svg / chart-inspection | chart-svg | SOURCE CLASSIFIED; STATES OPEN |
 | af96ebe7883e-1 | [monthly-bars.tsx:171](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L171) | g / chart-mark | {'${named(bar)}: ${value === null ? "Unavailable" : show(value)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | c99f42f2d662-1 | [performance-bars.tsx:32](../../src/interfaces/web/presentation/charts/performance-bars.tsx#L32) | a / action | {'perf-row${row.dim === true ? " dim" : ""}'} | SOURCE CLASSIFIED; STATES OPEN |
-| cd043c301211-1 | [change-trail.tsx:64](../../src/interfaces/web/presentation/charts/trail/change-trail.tsx#L64) | svg / chart-inspection | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 067e5b770ec8-1 | [change-trail.tsx:124](../../src/interfaces/web/presentation/charts/trail/change-trail.tsx#L124) | input / slider | {'${props.label}, by statement'} | SOURCE CLASSIFIED; STATES OPEN |
+| c1fafb1a2ab9-1 | [change-trail.tsx:80](../../src/interfaces/web/presentation/charts/trail/change-trail.tsx#L80) | svg / chart-inspection | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 87821db5ad79-1 | [privacy.tsx:60](../../src/interfaces/web/presentation/privacy/privacy.tsx#L60) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:76](../../src/interfaces/web/public/privacy/index.html#L76) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
 | 0c4e99920444-1 | [index.html:112](../../src/interfaces/web/public/privacy/index.html#L112) | a / action | Google's privacy policy | SOURCE CLASSIFIED; STATES OPEN |

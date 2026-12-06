@@ -4,7 +4,18 @@ export interface TrailInput {
   readonly value: number;
 }
 
-/** A point placed in the trail's square of 0 to 100 on both axes, with y growing downward. */
+/** The drawing area the trail is laid out in, in the plot's own units with y growing downward. */
+export interface TrailFrame {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** A square of 0 to 100 on both axes. */
+const UNIT: TrailFrame = { left: 0, right: 100, top: 0, bottom: 100 };
+
+/** A point placed in the trail's frame. */
 export interface TrailPoint {
   readonly x: number;
   readonly y: number;
@@ -13,7 +24,7 @@ export interface TrailPoint {
 
 export interface TrailGeometry {
   readonly points: readonly TrailPoint[];
-  /** Where a change of zero sits, from 0 at the top to 100 at the bottom. */
+  /** Where a change of zero sits, measured down from the top. */
   readonly zeroY: number;
   readonly line: string;
   /** The region between the line and zero, closed along the zero line. */
@@ -30,7 +41,11 @@ const round = (value: number): number => Math.round(value * 100) / 100;
  * joined by straight segments: nothing between two statements is drawn as if it were recorded. Returns null when there
  * is no span to draw.
  */
-export function trailGeometry(inputs: readonly TrailInput[], target: number | null = null): TrailGeometry | null {
+export function trailGeometry(
+  inputs: readonly TrailInput[],
+  target: number | null = null,
+  frame: TrailFrame = UNIT,
+): TrailGeometry | null {
   const first = inputs[0];
   const last = inputs.at(-1);
   if (first === undefined || last === undefined || inputs.length < 2) return null;
@@ -43,8 +58,8 @@ export function trailGeometry(inputs: readonly TrailInput[], target: number | nu
   const low = flat ? -1 : Math.min(0, ...values);
   const high = flat ? 1 : Math.max(0, ...values);
   const range = high - low;
-  const x = (time: number): number => round(((time - start) / span) * 100);
-  const y = (value: number): number => round(((high - value) / range) * 100);
+  const x = (time: number): number => round(frame.left + ((time - start) / span) * (frame.right - frame.left));
+  const y = (value: number): number => round(frame.top + ((high - value) / range) * (frame.bottom - frame.top));
   const points = inputs.map((input) => ({ x: x(input.time), y: y(input.value), value: input.value }));
   const zeroY = y(0);
   const line = points.map((point, index) => `${index === 0 ? "M" : "L"}${String(point.x)},${String(point.y)}`).join("");

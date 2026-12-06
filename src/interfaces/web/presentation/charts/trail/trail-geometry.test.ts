@@ -49,6 +49,21 @@ describe("change trail geometry", () => {
     expect(flat?.points.map((point) => point.y)).toEqual([50, 50]);
   });
 
+  it("lays out inside a frame in the plot's own units", () => {
+    const geometry = trailGeometry(
+      [
+        { time: 0, value: 0 },
+        { time: DAY, value: -100 },
+        { time: 4 * DAY, value: 300 },
+      ],
+      null,
+      { left: 6, right: 206, top: 6, bottom: 46 },
+    );
+    expect(geometry?.points.map((point) => point.x)).toEqual([6, 56, 206]);
+    expect(geometry?.points.map((point) => point.y)).toEqual([36, 46, 6]);
+    expect(geometry?.zeroY).toBe(36);
+  });
+
   it("lands a pointer on the nearest recorded statement", () => {
     const points = [
       { x: 0, y: 0, value: 0 },
