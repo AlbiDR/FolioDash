@@ -19,7 +19,7 @@ import {
   ChartInspectionTooltip,
   ChartSeriesLayer,
 } from "./line-chart-parts";
-import { pageStep } from "./inspection/page-step";
+import { ChartDateControl } from "./chart-date-control";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
 
 import { ChartBackdrop } from "./plot/chart-fades";
@@ -310,48 +310,30 @@ export function LineChart(props: LineChartProps): JSX.Element {
             show={show}
           />
         )}
-        <label class="chart-date-control">
-          <span>Explore dates</span>
-          <input
-            ref={dateControl}
-            type="range"
-            min={0}
-            max={Math.max(0, times.length - 1)}
-            step={1}
-            value={Math.max(0, times.indexOf(activeTime ?? 0))}
-            disabled={times.length < 2}
-            aria-label={`${props.title}: observation date`}
-            aria-describedby={`${props.id}-inspection-help`}
-            aria-valuetext={
-              activeTime === undefined
-                ? "No observation"
-                : `${observation(activeTime)}.${bucket === null ? "" : ` ${bucket}.`} ${valueSummary}`
-            }
-            onFocus={() => {
-              setHovered(null);
-              setDateFocused(true);
-            }}
-            onBlur={() => {
-              setDateFocused(false);
-            }}
-            onInput={(event) => {
-              setHovered(null);
-              setScrubbed(times[Number(event.currentTarget.value)] ?? null);
-            }}
-            onKeyDown={(event) => {
-              if (props.pageTarget === undefined || activeTime === undefined) return;
-              if (event.key !== "PageUp" && event.key !== "PageDown") return;
-              if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-              event.preventDefault();
-              const direction = event.key === "PageUp" ? 1 : -1;
-              const target = props.pageTarget(activeTime, direction);
-              const nearest = pageStep(times, activeTime, direction, target);
-              if (nearest === null) return;
-              setHovered(null);
-              setScrubbed(nearest);
-            }}
-          />
-        </label>
+        <ChartDateControl
+          id={props.id}
+          title={props.title}
+          input={dateControl}
+          times={times}
+          activeTime={activeTime}
+          valueText={
+            activeTime === undefined
+              ? "No observation"
+              : `${observation(activeTime)}.${bucket === null ? "" : ` ${bucket}.`} ${valueSummary}`
+          }
+          onFocus={() => {
+            setHovered(null);
+            setDateFocused(true);
+          }}
+          onBlur={() => {
+            setDateFocused(false);
+          }}
+          onSelect={(time) => {
+            setHovered(null);
+            setScrubbed(time);
+          }}
+          {...(props.pageTarget === undefined ? {} : { pageTarget: props.pageTarget })}
+        />
       </div>
       {legendInline && legend}
       {(props.showInspectionDetails ?? true) && (
