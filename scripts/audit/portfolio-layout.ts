@@ -56,7 +56,11 @@ export async function assertPortfolioLayout(
         trends: stats.map(stat => {
           const chart = stat.querySelector('.change-trail').getBoundingClientRect();
           const pill = stat.querySelector('.pill');
-          const value = stat.querySelector('.stat-value').getBoundingClientRect();
+          // The figure's own glyphs, not its box: the box keeps a fixed width, so only the text shows where it starts.
+          const glyphs = document.createRange();
+          glyphs.selectNodeContents(stat.querySelector('.stat-value'));
+          const value = glyphs.getBoundingClientRect();
+          const label = stat.querySelector('.card-label')?.getBoundingClientRect();
           const pillBox = pill?.getBoundingClientRect();
           return {
             chartWidth: chart.width,
@@ -65,7 +69,10 @@ export async function assertPortfolioLayout(
             rowLeft: stat.getBoundingClientRect().left,
             rowRight: stat.getBoundingClientRect().right,
             pillPresent: pill !== null,
+            valueLeft: value.left,
             valueRight: value.right,
+            valueWidth: value.width,
+            labelLeft: label?.left ?? null,
             pillLeft: pillBox?.left ?? null,
             pillBeforeChart: pillBox === undefined || pillBox.right < chart.left,
           };
@@ -81,7 +88,10 @@ export async function assertPortfolioLayout(
         rowLeft: number;
         rowRight: number;
         pillPresent: boolean;
+        valueLeft: number;
         valueRight: number;
+        valueWidth: number;
+        labelLeft: number | null;
         pillLeft: number | null;
         pillBeforeChart: boolean;
       }[];
@@ -108,7 +118,19 @@ export async function assertPortfolioLayout(
       "changes-expanded: chart edges and row separator edges align",
     );
     assert.ok(
-      aligned.every((trend) => Math.abs(trend.valueRight - (aligned[0]?.valueRight ?? trend.valueRight)) < 1) &&
+      // Each amount's text starts on its own label's left edge and on one edge shared by every row (the owner's
+      // 2026-12-06 decision, docs/design/ui-system.md), ends before its percentage, and the percentages start on one grid
+      // line whatever the amounts' digits. This screen shows the amounts of the many-funds sample, whose figures differ
+      // in width; with equal widths any alignment would pass, so the screen must keep at least two widths.
+      new Set(aligned.map((trend) => Math.round(trend.valueWidth))).size >= 2 &&
+        aligned.every(
+          (trend) =>
+            trend.labelLeft !== null &&
+            trend.pillLeft !== null &&
+            Math.abs(trend.valueLeft - trend.labelLeft) < 1 &&
+            Math.abs(trend.valueLeft - (aligned[0]?.valueLeft ?? trend.valueLeft)) < 1 &&
+            trend.valueRight <= trend.pillLeft,
+        ) &&
         aligned.every((trend) => Math.abs((trend.pillLeft ?? 0) - (aligned[0]?.pillLeft ?? trend.pillLeft ?? 0)) < 1),
       `changes-expanded: numeric columns stay aligned when figures have different widths (${JSON.stringify(trends)})`,
     );

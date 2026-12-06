@@ -112,6 +112,24 @@ export async function portfolioJourney({
     "(()=>{const svg=document.querySelector('.portfolio-trend .chart-svg');const box=svg.getBoundingClientRect();return box.height<=box.width*0.75+1&&box.height<=601})()",
     "filled Performance plot stays a wide, bounded shape",
   );
+  // The alignment below holds once a Change row has room (24rem); a stacked card at this desktop width is a failure in
+  // itself, not a reason to skip.
+  await check(
+    "(()=>{const card=document.querySelector('.period-results');return !!card&&card.getBoundingClientRect().width>=24*parseFloat(getComputedStyle(document.documentElement).fontSize)})()",
+    "the Changes card is wide enough for its rows' shared columns",
+  );
+  // Every Changes row starts its amount's text on the left edge of its label's and dates' text, and its percentage on
+  // one edge shared by every row, however short the amount. Text edges are measured, since the amount's box has a fixed
+  // width; the sample's amounts share a width, so one is shortened for the measurement and then put back.
+  await check(
+    "(()=>{const rows=[...document.querySelectorAll('.period-results > .stat')];const value=rows[0]?.querySelector('.stat-value');if(rows.length<3||!value)return false;const kept=[...value.childNodes];value.textContent='+9,65 €';const box=(row,selector)=>row.querySelector(selector)?.getBoundingClientRect().left;const text=(row,selector)=>{const node=row.querySelector(selector);if(!node)return undefined;const range=document.createRange();range.selectNodeContents(node);return range.getBoundingClientRect().left};const pill=box(rows[0],'.pill');const aligned=pill!==undefined&&rows.every(row=>{const label=text(row,'.card-label');const own=box(row,'.pill');return label!==undefined&&own!==undefined&&Math.abs(own-pill)<=1&&[text(row,'.stat-value'),text(row,'.stat-caption')].every(left=>left!==undefined&&Math.abs(left-label)<=1)});value.replaceChildren(...kept);return aligned})()",
+    "each Changes amount starts on its label's left edge and the percentages share one edge",
+  );
+  // Showing or hiding amounts never moves the percentages: the amount's width does not come from the figure or mask.
+  await check(
+    "(async()=>{const edges=()=>[...document.querySelectorAll('.period-results > .stat .pill')].map(pill=>pill.getBoundingClientRect().left);const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const before=edges();document.querySelector('.privacy-toggle').click();await paint();const after=edges();document.querySelector('.privacy-toggle').click();await paint();const back=edges();return before.length>=3&&[after,back].every(other=>other.length===before.length&&other.every((left,index)=>Math.abs(left-before[index])<=0.5))})()",
+    "showing or hiding amounts leaves the Changes percentages in place",
+  );
   // Inspect both ends of the plot and then move the same selection with the keyboard.
   for (const endpoint of ["first-of-type", "last-of-type"]) {
     const point = (await evaluateWith((end) => {
