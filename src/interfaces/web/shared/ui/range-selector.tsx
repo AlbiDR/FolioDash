@@ -38,15 +38,18 @@ export function RangeSelector<Id extends string>(props: {
   const root = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<IndicatorBox | null>(null);
 
-  // Every render can move the chosen segment (a new choice, new labels), so it is measured again after each one.
+  // A new choice or a new set of options moves the surface: measured once after that render, and never on a render
+  // that changes neither, so a parent re-rendering (a chart under a moving pointer) reads no layout here.
+  const optionsKey = props.options.map((option) => `${option.id}\u0000${option.label}`).join("\u0001");
   useLayoutEffect(() => {
     const group = root.current;
     if (group === null) return;
     const next = chosenBox(group);
     setBox((previous) => (sameBox(previous, next) ? previous : next));
-  });
+  }, [props.value, optionsKey]);
 
-  // Between renders, a resize, a late font, a label change or a new reading direction can move it too.
+  // Between those, a resize or a late font (the resize observer, which runs after layout and so reads no stale
+  // geometry) or a new reading direction can move it too.
   useLayoutEffect(() => {
     const group = root.current;
     if (group === null) return;
@@ -64,12 +67,7 @@ export function RangeSelector<Id extends string>(props: {
       if (records.some((record) => record.type === "childList")) observeSegments();
       update();
     });
-    mutation.observe(group, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributeFilter: ["aria-pressed", "dir"],
-    });
+    mutation.observe(group, { childList: true, attributeFilter: ["dir"] });
     observeSegments();
     return () => {
       resize.disconnect();
