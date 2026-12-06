@@ -208,7 +208,7 @@ export async function portfolioJourney({
     "every change trail ends exactly on its row's figure",
   );
   await check(
-    "(()=>{window.auditTrails=[...document.querySelectorAll('.period-results .trail-line')].map(p=>p.getAttribute('d')).join('|');[...document.querySelectorAll('.range-selector button')].find(b=>b.textContent.trim()==='3M').click();return true})()",
+    "(()=>{window.auditTrails=[...document.querySelectorAll('.period-results .change-trail')].map(t=>t.querySelector('.trail-axis').textContent+'#'+t.querySelector('.chart-date-control input').max).join('|');[...document.querySelectorAll('.range-selector button')].find(b=>b.textContent.trim()==='3M').click();return true})()",
     "the chart period changes with change trails on the page",
   );
   await waitFor(
@@ -219,7 +219,7 @@ export async function portfolioJourney({
     "the chart period is three months",
   );
   await check(
-    "[...document.querySelectorAll('.period-results .trail-line')].map(p=>p.getAttribute('d')).join('|')===window.auditTrails",
+    "[...document.querySelectorAll('.period-results .change-trail')].map(t=>t.querySelector('.trail-axis').textContent+'#'+t.querySelector('.chart-date-control input').max).join('|')===window.auditTrails",
     "change trails keep their own windows when the chart period changes",
   );
   await evaluate(

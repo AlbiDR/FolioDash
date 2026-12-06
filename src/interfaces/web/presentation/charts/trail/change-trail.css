@@ -15,7 +15,9 @@
 .change-trail-plot > svg {
   display: block;
   width: 100%;
-  height: auto;
+  /* The drawing is laid out at the measured width and this height (HEIGHT in change-trail.tsx); fixing the height
+   * keeps the card's layout the same from the first frame, before the width is measured. */
+  height: 56px;
   overflow: visible;
 }
 .trail-line {

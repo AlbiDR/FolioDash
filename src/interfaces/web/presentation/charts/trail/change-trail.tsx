@@ -41,7 +41,7 @@ export function ChangeTrail(props: {
   const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const dateControl = useRef<HTMLInputElement>(null);
-  const { width } = useChartSize(box, svg, false);
+  const { width } = useChartSize(box, svg, false, 1);
   const [active, setActive] = useState<number | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
   const geometry = useMemo(

@@ -3,11 +3,15 @@ import { useLayoutEffect, useState } from "preact/hooks";
 import { isLayoutHeld, onLayoutHold } from "../../shared/motion/layout-hold";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "./line-chart-layout";
 
-/** The plot's measured width, and the height it may fill when its card is stretched beside taller neighbours. */
+/**
+ * The plot's measured width, and the height it may fill when its card is stretched beside taller neighbours. A width
+ * below `minWidth` is drawn at `minWidth` and scaled down by the browser.
+ */
 export function useChartSize(
   container: RefObject<HTMLElement | null>,
   plot: RefObject<SVGSVGElement | null>,
   fillHeight: boolean,
+  minWidth = 200,
 ): { readonly width: number; readonly filledHeight: number | null } {
   const [width, setWidth] = useState<number>(LAYOUT.width);
   const [filledHeight, setFilledHeight] = useState<number | null>(null);
@@ -26,7 +30,7 @@ export function useChartSize(
       );
     };
     const contentWidth = contentWidthOf();
-    let measuredWidth: number = contentWidth > 0 ? Math.max(200, Math.round(contentWidth)) : LAYOUT.width;
+    let measuredWidth: number = contentWidth > 0 ? Math.max(minWidth, Math.round(contentWidth)) : LAYOUT.width;
     let fillFrame: number | null = null;
     /** Spare height the stretched card has beyond the other content, which the plot may take. */
     const spare = (): number | null => {
@@ -70,7 +74,7 @@ export function useChartSize(
     const release = (): void => {
       held = false;
       const width = contentWidthOf();
-      const nextWidth = width > 0 ? Math.max(200, Math.round(width)) : measuredWidth;
+      const nextWidth = width > 0 ? Math.max(minWidth, Math.round(width)) : measuredWidth;
       if (nextWidth !== measuredWidth) {
         measuredWidth = nextWidth;
         setWidth(nextWidth);
@@ -95,7 +99,7 @@ export function useChartSize(
     if (isLayoutHeld()) hold();
     const observer = new ResizeObserver(([entry]) => {
       if (held || entry === undefined || entry.contentRect.width <= 0) return;
-      const nextWidth = Math.max(200, Math.round(entry.contentRect.width));
+      const nextWidth = Math.max(minWidth, Math.round(entry.contentRect.width));
       if (nextWidth === measuredWidth) {
         // A height-only change, such as a neighbour reflowing, may leave spare room to use or give back.
         if (fillHeight) {
@@ -136,6 +140,6 @@ export function useChartSize(
       if (frame !== null) cancelAnimationFrame(frame);
       if (fillFrame !== null) cancelAnimationFrame(fillFrame);
     };
-  }, [fillHeight]);
+  }, [fillHeight, minWidth]);
   return { width, filledHeight };
 }
