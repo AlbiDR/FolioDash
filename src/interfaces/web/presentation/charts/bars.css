@@ -1,7 +1,11 @@
 /* The monthly bars at rest. Their readout, card and tools are the shared inspection pieces; inspection and motion
  * states live in the shared UI layers. */
-.bars-hit {
-  fill: transparent;
+
+/* A sideways drag reads the months, as on the line charts; an upright one still scrolls the page. */
+.bars-svg {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .bars-item .bar {
@@ -10,11 +14,4 @@
 
 .bars-item.is-active .bar {
   opacity: 1;
-}
-
-/* The selected observation confirms a deliberate pin without changing its
- * financial geometry. This is the reusable "select and inspect" recipe. */
-.bars-item[aria-pressed="true"] .bar {
-  transform-box: fill-box;
-  transform-origin: center;
 }

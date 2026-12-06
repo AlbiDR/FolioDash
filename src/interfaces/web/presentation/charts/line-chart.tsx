@@ -4,7 +4,7 @@ import { dropRepeatedLabels } from "./axis/axis-labels";
 import { DatePill } from "./axis/date-pill";
 import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
-import type { ComponentChildren, JSX, TargetedPointerEvent } from "preact";
+import type { ComponentChildren, JSX } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
@@ -24,6 +24,7 @@ import {
 } from "./line-chart-parts";
 import { estimatedDateLabel } from "./estimate/use-estimated-inputs";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
+import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { type ObservationName, spokenName } from "./inspection/observation-name";
 import { ChartDateControl } from "./chart-date-control";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
@@ -85,13 +86,10 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const plot = useRef<SVGSVGElement>(null);
   const seriesLayer = useRef<SVGGElement>(null);
   useUpdateFade(plot, props.updateKey, hidden);
-  const [scrubbed, setScrubbed] = useState<number | null>(null);
-  const [hovered, setHovered] = useState<number | null>(null);
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
   const line = useLineChoice(props.series, props.estimatedIntervals, props.estimateObservations);
   const { enabled: estimateMode, chartSeries, times, seriesTimes } = line;
-  const touchStart = useRef<{ readonly previous: number | null } | null>(null);
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
   const fillHeight = props.fillHeight === true;
@@ -132,6 +130,30 @@ export function LineChart(props: LineChartProps): JSX.Element {
   // Changing the line choice can change the axes, so it morphs like a period change.
   useGeometryMorph(seriesLayer, geometry, `${props.updateKey ?? ""}|${line.mode}`, geometry.empty || valueAxis.ready);
   const along = useFilledGeometry(geometry, props.estimatedIntervals, props.estimateObservations, estimateMode, times);
+  const xByTime = new Map(
+    geometry.series.flatMap((entry) => entry.points.map((point) => [point.time, point.x] as const)),
+  );
+  // A filled line reads the day under the pointer; otherwise the reading lands on the nearest recorded point.
+  const scrub = usePlotScrub<number>({
+    width: layout.width,
+    pick: (x, timeStamp) => {
+      const day = along.timeAt(x, timeStamp);
+      if (day !== null) return day;
+      let nearest: number | null = null;
+      let distance = Number.POSITIVE_INFINITY;
+      for (const [time, at] of xByTime) {
+        if (Math.abs(at - x) < distance) {
+          distance = Math.abs(at - x);
+          nearest = time;
+        }
+      }
+      return nearest;
+    },
+    onLeave: () => {
+      along.release();
+    },
+  });
+  const { hovered, selected: scrubbed, setHovered, setSelected: setScrubbed } = scrub;
   // A shorter period must not retain an observation or series that is no longer present.
   useEffect(() => {
     setScrubbed((current) => (current !== null && times.includes(current) ? current : null));
@@ -149,9 +171,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
       </figure>
     );
   }
-  const xByTime = new Map(
-    geometry.series.flatMap((entry) => entry.points.map((point) => [point.time, point.x] as const)),
-  );
   // The chart opens on the latest line observation, not on a checkpoint that happens to be newer.
   const lineTimes = new Set(
     props.series.filter((entry) => entry.markers !== true).flatMap((entry) => entry.points.map((point) => point.time)),
@@ -215,28 +234,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
       }}
     />
   );
-  function scrubTo(event: TargetedPointerEvent<SVGSVGElement>): void {
-    const box = event.currentTarget.getBoundingClientRect();
-    if (box.width === 0) return;
-    const x = ((event.clientX - box.left) * layout.width) / box.width;
-    const day = along.timeAt(x, event.timeStamp);
-    if (day !== null) {
-      if (event.pointerType === "touch" || (event.pointerType === "pen" && event.buttons !== 0)) setScrubbed(day);
-      else setHovered(day);
-      return;
-    }
-    let nearest: number | null = null;
-    let distance = Number.POSITIVE_INFINITY;
-    for (const [time, at] of xByTime) {
-      if (Math.abs(at - x) < distance) {
-        distance = Math.abs(at - x);
-        nearest = time;
-      }
-    }
-    if (event.pointerType === "touch" || (event.pointerType === "pen" && event.buttons !== 0)) setScrubbed(nearest);
-    else setHovered(nearest);
-  }
-
   return (
     <figure
       ref={container}
@@ -274,25 +271,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           viewBox={`0 0 ${String(layout.width)} ${String(layout.height)}`}
           role="img"
           aria-labelledby={`${titleId} ${descriptionId}`}
-          onPointerMove={scrubTo}
-          onPointerDown={(event) => {
-            if (event.button !== 0) return;
-            if (event.pointerType === "touch" || event.pointerType === "pen")
-              touchStart.current = { previous: selectedTime };
-            scrubTo(event);
-          }}
-          onPointerUp={() => {
-            touchStart.current = null;
-          }}
-          onPointerCancel={() => {
-            if (touchStart.current !== null) setScrubbed(touchStart.current.previous);
-            touchStart.current = null;
-            setHovered(null);
-          }}
-          onPointerLeave={() => {
-            along.release();
-            setHovered(null);
-          }}
+          {...scrub.handlers}
         >
           <desc id={descriptionId}>{props.description}</desc>
           <g class="chart-grid">

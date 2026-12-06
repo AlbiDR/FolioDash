@@ -13,7 +13,7 @@ This pass refines the existing interaction system without adding another animati
 - Dashboard cards arrive together with a short two-pixel cue; financial figures are visible immediately. Line charts present their entire shape on first paint with a brief emphasis transition, and a period change morphs the plotted lines between axes (2026-11-19, see the last section). Sidebar movement uses the shared duration tokens. Legend spotlight cancels competing arrival animation so inspection always owns opacity.
 - Buttons, field controls, navigation, status links and disclosures retain 48px target heights on desktop as well as mobile. Exclusive chart-period selection uses one Tab stop with the existing arrow/Home/End controls. Forced colours preserve visible selection boundaries. Focus is brought clear of the measured sticky header or floating navigation after keyboard/programmatic handoffs, including zoom and viewport changes.
 - Fund search has an explicit Clear search action and Escape recovery, both returning focus to the field. Clipboard actions expose actual pending/success/failure states, prevent overlapping requests and keep manual-copy recovery available. Compact month browsing shows and announces the actual statement date and position.
-- Line inspection separates a selected date from temporary pointer hover and restores selection on pointer exit. A shorter chart period clears dates no longer present. Chart reset is visible beside the date controls; Escape also resets inspection. Monthly bars have one Tab stop, arrow/Home/End browsing, focus-driven readouts and a latest-month reset. Both date sliders expose privacy-aware formatted summaries; value tables have labelled, keyboard-scrollable regions.
+- Line inspection separates a selected date from temporary pointer hover and restores selection on pointer exit. A shorter chart period clears dates no longer present. Chart reset is visible beside the date controls; Escape also resets inspection. Monthly bars are read the same way as the line charts, through hover, touch and the month slider. Both date sliders expose privacy-aware formatted summaries; value tables have labelled, keyboard-scrollable regions.
 - Manual entry, file reviews and validation hand focus to the next useful heading or unresolved field. Retained manual/file drafts have separate save locks and instance-specific field/radio identifiers. Actual saving/checking, unknown outcomes and saved-but-not-reloaded states freeze financial inputs and prevent a replacement import; read-only checking remains available until the outcome is resolved. The optional JSON-history importer retains its interrupted-save receipt after a failed check and shares the shell lock without unmounting its recovery controls.
 - Import steps identify the current phase. Account actions name their actual pending operation and retain a live status. Forget this device focuses the safe Keep it action first and restores the trigger on cancellation. Browser departure and app updates respect an active import/recovery lock.
 
@@ -45,7 +45,7 @@ Allocation inspection stays inside its own component, so pointer movement does n
 | 06 | Sliding time-range selection pill | Switch between 3M, 6M, 1Y and All |
 | 07 | Arrow-key range selection | Focus a range button and press Left/Right; focus and selection move together and wrap |
 | 08 | Home/End range shortcuts | Focus a range button; Home selects the first, End the last |
-| 09 | Privacy icon swap | Toggle privacy; only the icon animates, amounts change immediately |
+| 09 | Privacy icon swap: the eye opens, or a slash strikes it through | Toggle privacy; only the icon animates, amounts change immediately |
 | 10 | Privacy-state halo | Hidden amounts keep a visible boundary on the privacy control |
 | 11 | Mobile holding-row press surface | Press a fund in the phone holdings list |
 | 12 | Action chevron nudge | Hover or keyboard-focus a linked fund/action row |
@@ -68,7 +68,7 @@ Allocation inspection stays inside its own component, so pointer movement does n
 | 29 | Notice/error entrance | Trigger a new notice or validation message; it fades in once and stays available |
 | 30 | Chart legend spotlight | Select a legend name; other lines soften. Select it again to clear. Every observation and axis bound stays unchanged |
 | 31 | Active chart-point emphasis | Explore chart dates; active markers grow subtly without animating financial coordinates |
-| 32 | Monthly bar pin/unpin | Tap/click a bar or activate it with Enter/Space; the selected month remains after the pointer leaves. Activate it again to release it |
+| 32 | Monthly bar selection | Retired 2026-12-06: the bars are read like the line charts. A mouse hovers; a touch scrubs and the month it lands on stays selected; the month slider selects from the keyboard; Escape or the reset clears it |
 | 33 | Animation: inspection crosshair entrance | Explore a chart date; the guide fades in, and moving to another date glides the guide, dots and tooltip across while the values change at once. Each is laid out on the exact observation, and reduced motion draws them there directly |
 | 34 | Animation: selected legend swatch | Highlight a chart line; its legend swatch briefly extends to its full width |
 | 35 | Animation: back-control directional cue | Hover or keyboard-focus the back control in the bar on a fund or month screen; its arrow briefly nudges left |
@@ -110,8 +110,8 @@ Allocation inspection stays inside its own component, so pointer movement does n
 | 71 | Date-pill roll | Explore chart dates; the pill glides to each observation and every changed character rolls in from the side the date came from |
 | 72 | Axis labels around the pill | Axis labels under or beside the date pill fade out and back as it moves |
 | 73 | Inspected date cue | Inspect another chart date; the date text receives a short fade |
-| 74 | Pinned-bar outline | Pin/release a monthly bar; its outline opacity transitions |
-| 75 | Bar keyboard hit surface | Keyboard-focus a bar; its hit region receives a subtle surface |
+| 74 | Pinned-bar outline | Retired 2026-12-06 with the bar pin (32): a selected month is shown by the shared card, pill and active bar |
+| 75 | Bar keyboard hit surface | Retired 2026-12-06: the bars have no keyboard stop of their own; the month slider is the keyboard path |
 | 76 | Inspected bar-month cue | Change the inspected bar month; only the month label fades |
 | 77 | Allocation-dot hover/focus | Hover or focus an allocation link; its dot grows slightly |
 | 78 | Allocation-dot press | Press an allocation link; its dot compresses |

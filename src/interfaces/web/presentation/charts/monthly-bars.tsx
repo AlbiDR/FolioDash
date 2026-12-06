@@ -7,6 +7,7 @@ import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { type ObservationName, spokenName } from "./inspection/observation-name";
+import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
 import { maskNumbers } from "../privacy/privacy-choice";
@@ -43,7 +44,8 @@ const PAD = { top: 10, bottom: 24, side: 6 } as const;
  * Bars above and below a zero line, gains in the gain colour and losses in the
  * loss colour. Heights are relative to the largest bar, so the shape shows the
  * pattern without stating an amount; values appear only in the table and the
- * hover text, and not at all while amounts are hidden.
+ * inspection card, and not at all while amounts are hidden. They are read like
+ * the line charts: hover, a touch that scrubs and stays, or the month slider.
  */
 export function MonthlyBars(props: {
   readonly id: string;
@@ -57,25 +59,30 @@ export function MonthlyBars(props: {
   readonly updateKey?: string;
 }): JSX.Element {
   const hidden = usePrivacy();
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [focused, setFocused] = useState<string | null>(null);
-  const [pinned, setPinned] = useState<string | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
   const plot = useRef<SVGSVGElement>(null);
+  const band = (WIDTH - PAD.side * 2) / Math.max(1, props.bars.length);
+  // The reading lands on the month whose band is under the pointer, even one with no figure.
+  const scrub = usePlotScrub<string>({
+    width: WIDTH,
+    pick: (x) => {
+      const index = Math.min(props.bars.length - 1, Math.max(0, Math.floor((x - PAD.side) / band)));
+      return props.bars[index]?.key ?? null;
+    },
+  });
+  const { hovered, selected: chosen, setHovered, setSelected } = scrub;
   useEffect(() => {
-    setPinned((current) => (props.bars.some((bar) => bar.key === current) ? current : null));
+    setSelected((current) => (props.bars.some((bar) => bar.key === current) ? current : null));
     setHovered(null);
-    setFocused((current) => (props.bars.some((bar) => bar.key === current) ? current : null));
-  }, [props.bars]);
+  }, [props.bars, setSelected, setHovered]);
   const present = props.bars.flatMap((bar) => (bar.value === null ? [] : [bar.value]));
   const top = Math.max(0, ...present);
   const bottom = Math.min(0, ...present);
   const span = top - bottom;
   const plotHeight = HEIGHT - PAD.top - PAD.bottom;
   const zeroY = span === 0 ? PAD.top + plotHeight : PAD.top + (top / span) * plotHeight;
-  const band = (WIDTH - PAD.side * 2) / Math.max(1, props.bars.length);
   const barWidth = Math.min(22, band * 0.62);
   const show = (value: number): string => (hidden ? maskNumbers(props.formatValue(value)) : props.formatValue(value));
   const signed = (value: number): string => `${value > 0 ? "+" : ""}${show(value)}`;
@@ -116,21 +123,19 @@ export function MonthlyBars(props: {
     return <p class="empty-note">No month has a figure to show yet.</p>;
   }
   const latest = props.bars.findLast((bar) => bar.value !== null);
-  const selected = props.bars.find((bar) => bar.key === pinned);
-  const shown = props.bars.find((bar) => bar.key === (hovered ?? focused)) ?? selected ?? latest;
+  const selected = props.bars.find((bar) => bar.key === chosen);
+  const shown = props.bars.find((bar) => bar.key === hovered) ?? selected ?? latest;
   const shownIndex = props.bars.findIndex((bar) => bar.key === shown?.key);
   // The values card follows a bar being read, as on the Performance chart; the pill alone stays while the slider has focus.
-  const reading = hovered !== null || focused !== null || pinned !== null;
+  const reading = hovered !== null || selected !== undefined;
   const inspected = reading || dateFocused;
   const pill =
     shown !== undefined && shownIndex >= 0 && inspected
       ? { x: PAD.side + band * (shownIndex + 0.5), text: shown.label }
       : null;
-  const tabStop = focused ?? selected?.key ?? latest?.key;
   function resetInspection(): void {
     setHovered(null);
-    setFocused(null);
-    setPinned(null);
+    setSelected(null);
     if (dateControl.current?.disabled === false) dateControl.current.focus({ preventScroll: true });
     else container.current?.focus({ preventScroll: true });
   }
@@ -140,7 +145,7 @@ export function MonthlyBars(props: {
       class="bars"
       tabIndex={-1}
       onKeyDown={(event) => {
-        if (event.key !== "Escape" || (pinned === null && hovered === null && focused === null)) return;
+        if (event.key !== "Escape" || !reading) return;
         event.preventDefault();
         resetInspection();
       }}
@@ -165,10 +170,11 @@ export function MonthlyBars(props: {
       <div class="chart-axis-plot">
         <svg
           ref={plot}
+          class="bars-svg"
           viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
-          role="group"
+          role="img"
           aria-label={props.description}
-          aria-describedby={`${props.id}-inspection-help`}
+          {...scrub.handlers}
         >
           <line class="bars-zero" x1={PAD.side} x2={WIDTH - PAD.side} y1={zeroY} y2={zeroY} />
           {props.bars.map((bar, index) => {
@@ -177,52 +183,7 @@ export function MonthlyBars(props: {
             const height = value === null || span === 0 ? 0 : (Math.abs(value) / span) * plotHeight;
             const y = value === null ? zeroY : value >= 0 ? zeroY - height : zeroY;
             return (
-              <g
-                key={bar.key}
-                class={`bars-item${bar.key === shown?.key ? " is-active" : ""}`}
-                role="button"
-                tabIndex={bar.key === tabStop ? 0 : -1}
-                aria-label={`${named(bar)}: ${value === null ? "Unavailable" : show(value)}`}
-                aria-pressed={pinned === bar.key}
-                onClick={() => {
-                  setPinned((current) => (current === bar.key ? null : bar.key));
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setPinned((current) => (current === bar.key ? null : bar.key));
-                    return;
-                  }
-                  // Browser shortcuts such as Alt+Left (back) are not the bars' keys.
-                  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-                  const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-                  let target: number;
-                  if (event.key === "ArrowRight")
-                    target = (index + (rtl ? -1 : 1) + props.bars.length) % props.bars.length;
-                  else if (event.key === "ArrowLeft")
-                    target = (index + (rtl ? 1 : -1) + props.bars.length) % props.bars.length;
-                  else if (event.key === "Home") target = 0;
-                  else if (event.key === "End") target = props.bars.length - 1;
-                  else return;
-                  event.preventDefault();
-                  const items = event.currentTarget.parentElement?.querySelectorAll<SVGGElement>(".bars-item");
-                  items?.[target]?.focus({ preventScroll: true });
-                }}
-                onFocus={() => {
-                  setHovered(null);
-                  setFocused(bar.key);
-                }}
-                onBlur={() => {
-                  setFocused(null);
-                }}
-                onPointerEnter={(event) => {
-                  if (event.pointerType !== "touch") setHovered(bar.key);
-                }}
-                onPointerLeave={() => {
-                  setHovered(null);
-                }}
-              >
-                <rect class="bars-hit" x={PAD.side + band * index} y={0} width={band} height={HEIGHT} />
+              <g key={bar.key} class={`bars-item${bar.key === shown?.key ? " is-active" : ""}`}>
                 {value !== null && (
                   <rect
                     class={`bar ${value >= 0 ? "gain" : "loss"} ${chartArrivalClass("bar")}`}
@@ -235,9 +196,7 @@ export function MonthlyBars(props: {
                     width={barWidth}
                     height={Math.max(height, 1.5)}
                     rx={Math.min(6, barWidth / 3)}
-                  >
-                    <title>{`${named(bar)}: ${show(value)}`}</title>
-                  </rect>
+                  />
                 )}
               </g>
             );
@@ -283,7 +242,6 @@ export function MonthlyBars(props: {
           }
           onFocus={() => {
             setHovered(null);
-            setFocused(null);
             setDateFocused(true);
           }}
           onBlur={() => {
@@ -291,8 +249,7 @@ export function MonthlyBars(props: {
           }}
           onSelect={(index) => {
             setHovered(null);
-            setFocused(null);
-            setPinned(index === null ? null : (props.bars[index]?.key ?? null));
+            setSelected(index === null ? null : (props.bars[index]?.key ?? null));
           }}
         />
       </div>
@@ -300,8 +257,7 @@ export function MonthlyBars(props: {
         id={props.id}
         title={props.title}
         step="month"
-        hint="Tap or press Enter to pin a month. Arrow keys explore; Escape resets inspection."
-        resetDisabled={selected === undefined && hovered === null && focused === null}
+        resetDisabled={!reading}
         onReset={resetInspection}
         series={tableSeries}
         times={tableTimes}

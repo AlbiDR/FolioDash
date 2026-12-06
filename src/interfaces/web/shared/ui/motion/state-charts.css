@@ -63,15 +63,6 @@
 .chart-series circle.is-active {
   r: 6px;
 }
-/* 32: Monthly bar pinning by tap/Enter/Space lives in MonthlyBars. */
-.bars-item[aria-pressed="true"] .bar {
-  stroke: var(--color-text);
-  stroke-width: 1;
-}
-.bars-item:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
 /* 34: Selected legend swatch confirms the chosen line once. */
 .chart-legend-button[aria-pressed="true"] .chart-swatch {
   transform-origin: left center;
@@ -120,24 +111,6 @@
 /* 72: Axis labels around the date pill fade out and back, never moving or changing text. */
 .chart-time-axis .chart-tick {
   transition: opacity var(--duration-medium) var(--ease-smooth);
-}
-/* 74: Monthly bar pin outline fades to the actual selected state. */
-.bars-item .bar {
-  stroke: var(--color-text);
-  stroke-opacity: 0;
-  transition:
-    opacity var(--duration-short) var(--ease-smooth),
-    stroke-opacity var(--duration-short) var(--ease-smooth);
-}
-.bars-item[aria-pressed="true"] .bar {
-  stroke-opacity: 1;
-}
-/* 75: Monthly bar keyboard hit region receives a subtle surface. */
-.bars-hit {
-  transition: fill var(--duration-short) var(--ease-smooth);
-}
-.bars-item:focus-visible .bars-hit {
-  fill: var(--color-accent-soft);
 }
 /* 77: Allocation legend dot acknowledges hover/focus. */
 .legend .dot {
@@ -332,9 +305,6 @@
   }
   .perf-row:active {
     translate: 0 1px;
-  }
-  .bars-item:active .bar {
-    opacity: 0.78;
   }
   .chart-reset:active {
     scale: var(--motion-control-press);
