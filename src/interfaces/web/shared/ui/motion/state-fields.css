@@ -161,6 +161,10 @@
     width var(--duration-feedback) var(--ease-smooth),
     height var(--duration-feedback) var(--ease-smooth);
 }
+/* A re-measure after a resize, a late font or a new direction puts the surface on the choice at once (range-selector.tsx). */
+.range-selector > .segment-indicator[data-instant] {
+  transition: none;
+}
 .range-selector > .segment-indicator[hidden] {
   display: none;
 }

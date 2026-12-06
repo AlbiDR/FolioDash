@@ -9,6 +9,8 @@ interface IndicatorBox {
   readonly top: number;
   readonly width: number;
   readonly height: number;
+  /** Whether the surface slides there: only a new choice or new options do; a re-measure puts it there at once. */
+  readonly slide?: boolean;
 }
 
 const sameBox = (a: IndicatorBox | null, b: IndicatorBox | null): boolean =>
@@ -45,17 +47,18 @@ export function RangeSelector<Id extends string>(props: {
     const group = root.current;
     if (group === null) return;
     const next = chosenBox(group);
-    setBox((previous) => (sameBox(previous, next) ? previous : next));
+    setBox((previous) => (sameBox(previous, next) ? previous : next && { ...next, slide: true }));
   }, [props.value, optionsKey]);
 
   // Between those, a resize or a late font (the resize observer, which runs after layout and so reads no stale
-  // geometry) or a new reading direction can move it too.
+  // geometry) or a new reading direction can move it too. It moves there at once: sliding from a place measured in an
+  // older layout would carry it past its group for the length of the slide, widening a narrowed page.
   useLayoutEffect(() => {
     const group = root.current;
     if (group === null) return;
     const update = (): void => {
       const next = chosenBox(group);
-      setBox((previous) => (sameBox(previous, next) ? previous : next));
+      setBox((previous) => (sameBox(previous, next) ? previous : next && { ...next, slide: false }));
     };
     const resize = new ResizeObserver(update);
     const observeSegments = (): void => {
@@ -117,6 +120,7 @@ export function RangeSelector<Id extends string>(props: {
         class="segment-indicator"
         aria-hidden="true"
         hidden={box === null}
+        data-instant={box?.slide === true ? undefined : ""}
         style={{
           "--indicator-left": `${String(box?.left ?? 0)}px`,
           "--indicator-top": `${String(box?.top ?? 0)}px`,

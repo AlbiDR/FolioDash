@@ -338,7 +338,7 @@ One row is a source template; a fund-link template can render many controls. All
 | c40ccf39b1a8-1 | [deferred-view.tsx:13](../../src/interfaces/web/shared/ui/deferred-view.tsx#L13) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN |
 | acf2678485d1-1 | [page-nav.tsx:25](../../src/interfaces/web/shared/ui/page-nav.tsx#L25) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
 | da2ea025c193-1 | [page-nav.tsx:51](../../src/interfaces/web/shared/ui/page-nav.tsx#L51) | a / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
-| a337f0db5759-1 | [range-selector.tsx:104](../../src/interfaces/web/shared/ui/range-selector.tsx#L104) | button / period-option | Dynamic label; inspect owning component | P1: Chrome states and chart journey PASS; devices/other engines OPEN |
+| a337f0db5759-1 | [range-selector.tsx:107](../../src/interfaces/web/shared/ui/range-selector.tsx#L107) | button / period-option | Dynamic label; inspect owning component | P1: Chrome states and chart journey PASS; devices/other engines OPEN |
 
 <!-- interaction-inventory:end -->
 
