@@ -75,7 +75,9 @@ describe("activityRows", () => {
   it("searches dates, category names and amounts, case-insensitively", () => {
     // 2026-11-11 records a zero Lunch, so the category is present on that day even though its amount is nil.
     expect(datesOf({ query: "  LUNCH " })).toEqual(["2026-11-13", "2026-11-11", "2026-11-09"]);
-    expect(datesOf({ query: "nov 10" })).toEqual(["2026-11-10"]);
+    // Search reads the label as shown, day first: `Tue 10 Nov`, and the long form, `10 November 2026`.
+    expect(datesOf({ query: "10 nov" })).toEqual(["2026-11-10"]);
+    expect(datesOf({ query: "10 november" })).toEqual(["2026-11-10"]);
     expect(datesOf({ query: "2026-10" })).toEqual(["2026-10-30"]);
     expect(datesOf({ query: "1.180,00" })).toEqual(["2026-11-09"]);
     expect(datesOf({ query: "no such shop" })).toEqual([]);

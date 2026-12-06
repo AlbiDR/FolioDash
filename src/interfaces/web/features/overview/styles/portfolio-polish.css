@@ -122,6 +122,29 @@
   gap: var(--space-2);
   justify-items: end;
 }
+/* On a wide card the stack opens into the chart's header grid (charts.css): the period stays beside the title and the
+ * points choice drops to the readout's rows, under the line choice. Same container condition as that grid. */
+@container chart-header (min-width: 51.25rem) {
+  .chart-with-controls > .chart-controls:has(> .chart-control-stack),
+  .chart-with-controls .chart-control-stack {
+    display: contents;
+  }
+  .chart-with-controls .chart-control-stack > .range-selector {
+    grid-area: 1 / 2 / auto / -1;
+    justify-self: end;
+  }
+  .chart-with-controls .chart-control-stack > .points-control {
+    grid-area: 3 / 3;
+    justify-self: end;
+  }
+  /* The readout's inspection surface keeps its padding but reaches out by it, so its text starts on the title's line
+   * and its first line sits level with the line choice beside it. */
+  /* Its hairline goes too: beside the controls it would stop short of the card's right edge. */
+  .portfolio-trend .chart-with-controls > .chart-readout {
+    margin: calc(-1 * var(--space-2)) 0 var(--space-3) calc(-1 * var(--space-3));
+    border-bottom-color: transparent;
+  }
+}
 .points-control {
   display: flex;
   align-items: center;

@@ -5,6 +5,9 @@ import {
   formatDateShort,
   formatMonthShort,
   formatMonthYear,
+  formatWeekday,
+  formatWeekdayDateLong,
+  formatWeekdayDayMonth,
   fromSpreadsheetSerial,
   monthKey,
   monthSerial,
@@ -118,6 +121,14 @@ describe("display", () => {
   it("shortens the month, never the day or year, for a narrow reading", () => {
     expect(formatDateShort(date("2026-11-01"))).toBe("1 Nov 2026");
     expect(formatDateShort(date("2025-09-30"))).toBe("30 Sep 2025");
+  });
+
+  it("puts the weekday before a day-first date, with no comma", () => {
+    expect(formatWeekday(date("2026-12-06"))).toBe("Sun");
+    expect(formatWeekdayDayMonth(date("2026-12-04"))).toBe("Fri 4 Dec");
+    expect(formatWeekdayDayMonth(date("2026-11-30"))).toBe("Mon 30 Nov");
+    expect(formatWeekdayDateLong(date("2026-12-06"))).toBe("Sun 6 December 2026");
+    expect(formatWeekdayDateLong(date("2024-02-29"))).toBe("Thu 29 February 2024");
   });
 
   it("spells every month", () => {

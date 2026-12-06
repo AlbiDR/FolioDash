@@ -8,7 +8,8 @@
   --hero-rule: color-mix(in srgb, var(--color-hero-muted) 40%, transparent);
   display: flex;
   flex-direction: column;
-  padding: var(--space-3);
+  /* The same inset as every card, so a hero's text starts on the line the cards beside and below it use. */
+  padding: var(--card-padding);
   border-radius: var(--shape-lg);
   background: var(--color-hero);
   color: var(--color-on-hero);

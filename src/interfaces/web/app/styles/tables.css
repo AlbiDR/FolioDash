@@ -9,6 +9,13 @@
   overscroll-behavior-x: contain;
 }
 
+/* A flat table inside a card reads on the card's own content edge. Its cells keep their 8px padding, so the region
+ * reaches 8px into the card padding on each side: the first column's text starts where the card title starts and the
+ * last figure ends where the card's other right-aligned figures end, and a row's hover fill gets that 8px of air. */
+.card .table-scroll.flat:has(> :is(.holdings-table, .matrix)) {
+  margin-inline: calc(-1 * var(--space-2));
+}
+
 .table-scroll:not(.flat) {
   background: var(--color-surface);
   border-radius: var(--shape-lg);

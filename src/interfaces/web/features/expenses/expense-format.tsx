@@ -1,17 +1,14 @@
 import type { JSX } from "preact";
-import type { IsoDate } from "../../../../core/values/iso-date";
+import { formatWeekday, formatWeekdayDayMonth, type IsoDate } from "../../../../core/values/iso-date";
 import type { expenseDayKind } from "../../../../core/expenses/work-expenses";
 import { Amount } from "../../presentation/privacy/privacy";
 
 export function weekdayLabel(date: IsoDate): string {
-  return new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+  return formatWeekday(date);
 }
 
 export function workdayLabel(date: IsoDate): string {
-  const month = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" }).format(
-    new Date(`${date}T12:00:00Z`),
-  );
-  return `${weekdayLabel(date)} ${String(Number(date.slice(8)))} ${month}`;
+  return formatWeekdayDayMonth(date);
 }
 
 export function shortDate(date: IsoDate): string {

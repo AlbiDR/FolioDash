@@ -134,6 +134,16 @@ Accepted on the owner's delegation, in the [consolidation plan](consolidation-pl
 
 Off-grid literals replaced in `controls-and-charts.css`, `shell.css`, `review-and-your-data.css`, `tables.css` and `page-chrome.css` are listed in the phase 1 record of the plan, with the ones that were not replaced and why.
 
+## Layout rules, 2026-12-06
+
+Owner request: a UI that is "professionally thought out and clinically organized", judged as a user with strong OCD or AuDHD would judge it, and space used deliberately rather than left over. An audit of all nine screens (synthetic demo, light, 1512px, local Chrome, geometry measured in the page) found eight rules applied inconsistently; the owner chose to fix the rules before individual screens. This pass does three of them.
+
+- **One edge per card.** A flat table in a card reaches 8px into the card padding (`tables.css`), so its first column starts on the card title's line and its last figure ends on the card's right content edge; Holdings, Statement history and both Month by month tables were 8px inside. Sort headers push their label to the column's own edge instead of centring it in the 48px target, which had put "Fund" 5px right of the names. Gain by fund shares one column grid across its rows (subgrid), so every track starts and ends on the same x; tracks moved by up to 5px with the width of their percentage. Your week's total and its review link sit on the day rows' columns (the total ended 25px short of the amounts). Every hero uses the card padding; the Fund hero used 16px against 24px everywhere else.
+- **Controls fill their rows.** On a chart card wide enough for it (51.25rem, measured on the card's wrapper, not the window), the period stays beside the title and the line choice, and on Portfolio the points choice, sit beside the readout instead of stacking down the right above an empty band. The plot starts about 70px higher on Portfolio with the sidebar hidden and about 75px higher on a Fund page. A narrower card keeps the stacked header, because the readout's three fixed slots (two lines and the reserved checkpoint) would wrap onto a hidden second line beside the controls. Portfolio's readout surface reaches out by its padding so its text starts on the title's line, and drops its hairline in this layout, where it would stop short of the card edge. CSS only; `line-chart.tsx` is at its line limit.
+- **One date family, day first.** `iso-date.ts` gains `formatWeekday`, `formatWeekdayDayMonth` (`Fri 4 Dec`) and `formatWeekdayDateLong` (`Sun 6 December 2026`). Activity used the browser's month-first form (`Fri, Dec 4`, `Week of Mon, Nov 30`) and now matches Expenses; the Expenses heading drops its comma. Activity search reads the label as shown and the long date, so `10 nov` and `10 november` find a day; the month-first `nov 10` no longer does.
+
+Not done, and why: cards in one row ending together (Portfolio's Holdings, analysis and Gain by fund rows end 196 to 228px apart; Expenses stretches the weekend entry card about 220px past its content) reverses the 2026-11-16 decisions above to size analysis cards to their content and to prefer a ragged Expenses row over an empty stretched card, so it waits for the owner. Pairing an amount with its percentage one way, sentence case throughout, one notice form, and consistent section headings and jump bars are the remaining rules.
+
 ## Evidence
 
 Scratch measuring harness kept outside the repository: headless Google Chrome over the DevTools Protocol, fresh profile each run (no service worker), reduced motion emulated, the built-in synthetic demo and a synthetic device copy seeded into browser storage, bank files from the generated synthetic onboarding fixtures. Widths 320, 375, 430, 768 and 1440, light and dark.
@@ -174,3 +184,6 @@ Also checked:
 4. Put the action of a notice on its own row.
 5. Do not use `!important` to win an order fight; fix the specificity or the order.
 6. Re-run the README capture after any markup change, because the main verification does not cover it.
+7. Text in a card starts on the card's content edge and right-aligned figures end on its other edge. A table, a hover fill or an inspection surface reaches into the padding to keep its text there, rather than indenting it.
+8. Controls never stack down one side while the other side of the same rows sits empty; put them beside the content they govern.
+9. Dates come from `core/values/iso-date.ts`, day first, with no comma after a weekday. Do not format a date with `Intl` in a screen.

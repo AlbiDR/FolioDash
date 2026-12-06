@@ -75,10 +75,14 @@
   letter-spacing: inherit;
   cursor: pointer;
 }
+/* A short label in a 48px target is pushed to the column's own edge, never centred, so a header reads on the same line
+ * as the names or figures under it. */
 .holdings-table th:first-child .sort-button {
+  justify-content: start;
   margin-inline-start: calc(var(--space-1) * -1);
 }
 .holdings-table thead th:not(:first-child) .sort-button {
+  justify-content: end;
   margin-inline-end: calc(var(--space-1) * -1);
 }
 .holdings-table thead th[aria-sort="ascending"] .sort-button::after {

@@ -232,16 +232,28 @@
   container-type: inline-size;
   min-width: 0;
   display: grid;
-  gap: 0.15rem;
+  /* The columns belong to the list, not to each row, so every track starts and ends on the same x whatever width
+   * its own percentage takes. */
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  column-gap: var(--space-2-5);
+  row-gap: 0.15rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.perf > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
 .perf-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
+  /* The same gap as the list's columns; the phone layout, which gives the row its own two columns, also uses it. */
   gap: var(--space-2-5);
   min-height: var(--touch-target);
   padding: 0.45rem 0;

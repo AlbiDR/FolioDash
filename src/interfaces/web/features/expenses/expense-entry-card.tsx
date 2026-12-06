@@ -1,10 +1,10 @@
 import type { JSX } from "preact";
-import { formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
+import { formatDateLong, formatWeekdayDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { EMPTY_EXPENSE_DRAFT, type ExpenseDraft } from "./expense-draft";
 import { EXPENSE_LABELS, EXPENSE_REQUIRED_INDICES, isWorkday } from "../../../../core/expenses/work-expenses";
 import { Icon } from "../../shared/ui/icons";
 import { Presence } from "../../shared/ui/presence";
-import { ExpenseAmount, labelFor, weekdayLabel, workdayLabel } from "./expense-format";
+import { ExpenseAmount, labelFor, workdayLabel } from "./expense-format";
 import { ExpenseEntryForm } from "./expense-entry-form";
 import type { ExpenseShared } from "./use-expense-editor";
 
@@ -60,7 +60,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
             aria-atomic="true"
             tabIndex={-1}
           >
-            {weekdayLabel(editor.date)}, {formatDateLong(editor.date)}
+            {formatWeekdayDateLong(editor.date)}
           </h2>
         </div>
         <span class={`expense-state ${entryStatus.partial ? "needs-review" : ""}`}>

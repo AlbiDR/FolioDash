@@ -56,11 +56,22 @@
   justify-content: space-between;
   gap: var(--space-1) var(--space-3);
   margin-top: var(--space-2);
-  padding-top: var(--space-3);
+  /* The footer reads on the day rows' columns: its label starts where a day's date starts and its total ends where a
+   * day's amount ends, before the 16px chevron column and its gap. */
+  padding: var(--space-3) calc(var(--space-2) * 2 + 1rem) 0 var(--space-2);
   border-top: 1px solid var(--color-border);
 }
 .expense-week-footer .expense-total {
+  /* Pinned to the amount column, also when a narrow card wraps it under its label. */
+  margin-inline-start: auto;
   font-size: var(--text-title);
+  text-align: end;
+}
+.expense-week-footer .expense-total .expense-money {
+  inline-size: auto;
+}
+.expense-week-footer .hint {
+  margin-inline-end: calc(-1 * (var(--space-2) + 1rem));
 }
 .expense-week-footer .hint {
   flex: 1 1 100%;
@@ -72,6 +83,8 @@
   gap: var(--space-2);
   min-height: var(--touch-target);
   margin-top: var(--space-1);
+  /* Same inset as a day row, so its chevron sits in the rows' chevron column. */
+  padding-inline: var(--space-2);
   font-size: var(--text-small);
 }
 

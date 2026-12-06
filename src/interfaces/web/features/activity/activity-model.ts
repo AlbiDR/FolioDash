@@ -1,4 +1,11 @@
-import { formatMonthYear, monthKey, compareIsoDates, type IsoDate } from "../../../../core/values/iso-date";
+import {
+  compareIsoDates,
+  formatDateLong,
+  formatMonthYear,
+  formatWeekdayDayMonth,
+  monthKey,
+  type IsoDate,
+} from "../../../../core/values/iso-date";
 import { formatEuro, type EuroCents } from "../../../../core/values/money";
 import {
   EXPENSE_LABELS,
@@ -45,10 +52,9 @@ export interface ActivityMonth {
   readonly label: string;
 }
 
-const DAY_FORMAT = new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-
+/** The app's one day-first form, the same as Expenses: `Fri 4 Dec`. */
 export function activityDayLabel(date: IsoDate): string {
-  return DAY_FORMAT.format(new Date(`${date}T12:00:00Z`));
+  return formatWeekdayDayMonth(date);
 }
 
 export function categoryLabel(index: number): string {
@@ -84,6 +90,7 @@ function matchesQuery(row: ActivityRow, query: string): boolean {
   if (query === "") return true;
   if (row.day.date.includes(query)) return true;
   if (activityDayLabel(row.day.date).toLowerCase().includes(query)) return true;
+  if (formatDateLong(row.day.date).toLowerCase().includes(query)) return true;
   if (row.total !== null && formatEuro(row.total).toLowerCase().includes(query)) return true;
   return row.day.amounts.some((amount, index) => amount !== null && categoryLabel(index).toLowerCase().includes(query));
 }

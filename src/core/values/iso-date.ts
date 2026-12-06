@@ -137,6 +137,26 @@ export function formatDateShort(date: IsoDate): string {
   return `${String(day)} ${monthName(month).slice(0, 3)} ${String(year)}`;
 }
 
+const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+/** Display only, the three-letter weekday, for example `Fri`. */
+export function formatWeekday(date: IsoDate): string {
+  const { year, month, day } = parts(date);
+  // getUTCDay always returns 0 to 6.
+  return WEEKDAY_NAMES[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] as string;
+}
+
+/** Display only, a day inside a week or month already named nearby, for example `Fri 4 Dec`. Day first, no comma. */
+export function formatWeekdayDayMonth(date: IsoDate): string {
+  const { month, day } = parts(date);
+  return `${formatWeekday(date)} ${String(day)} ${monthName(month).slice(0, 3)}`;
+}
+
+/** Display only, a single day as a heading, for example `Sun 6 December 2026`. */
+export function formatWeekdayDateLong(date: IsoDate): string {
+  return `${formatWeekday(date)} ${formatDateLong(date)}`;
+}
+
 /** Display only, for example `November 2026`. */
 export function formatMonthYear(date: IsoDate): string {
   const { year, month } = parts(date);

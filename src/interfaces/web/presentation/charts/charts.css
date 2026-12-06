@@ -21,6 +21,11 @@
 }
 
 /* A control that governs only this chart sits beside its title, and drops under it when space is short. */
+/* The chart's own wrapper is the container: a query cannot restyle the element it measures. */
+:has(> .chart-with-controls) {
+  container: chart-header / inline-size;
+}
+
 .chart-with-controls {
   display: flex;
   flex-wrap: wrap;
@@ -49,6 +54,44 @@
   .chart-with-controls > .chart-controls {
     flex: 1 1 100%;
     margin-left: 0;
+  }
+}
+
+/* Wide cards: the controls share rows with the title and the readout instead of stacking down the right edge above
+ * an empty left column. The period, the control used most, stays beside the title; the line choice (and, on Portfolio,
+ * the points choice) sits beside the readout; the plot and everything after it take the full width below. Three
+ * columns, so only the narrow controls set the last one: the readout runs on under the wider period pills.
+ * The card's own width decides, not the window's: the readout needs room for its three fixed slots (two lines and the
+ * reserved checkpoint, 536px with gaps and 32px of surface padding) beside the 186px line choice, plus the card's own
+ * 24px padding each side: 818px. Narrower, a slot would wrap onto a hidden second line and leave an empty band, so the
+ * card keeps the stacked header. */
+@container chart-header (min-width: 51.25rem) {
+  .chart-with-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: start;
+    gap: var(--space-2) var(--space-3);
+  }
+  .chart-with-controls > * {
+    grid-column: 1 / -1;
+  }
+  .chart-with-controls > .chart-title {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+  .chart-with-controls > .chart-controls {
+    grid-area: 1 / 2 / auto / -1;
+    justify-self: end;
+    margin-left: 0;
+  }
+  .chart-with-controls > .line-mode {
+    grid-area: 2 / 3;
+    justify-self: end;
+    margin-top: 0;
+  }
+  .chart-with-controls > .chart-readout {
+    grid-column: 1 / 3;
+    grid-row: 2 / span 2;
   }
 }
 
