@@ -115,6 +115,10 @@
   text-align: right;
   white-space: nowrap;
 }
+/* A gap cell holds only visually hidden text; this keeps that text inside its own cell. */
+.chart-table td {
+  position: relative;
+}
 .chart-table thead th {
   position: sticky;
   z-index: 1;

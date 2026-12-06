@@ -25,7 +25,8 @@ import { portfolioAttention } from "./model/attention";
 import { returnsGrid } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
-import { AboutDataCard, AllocationCard, Glossary, MoversCard, StatCard } from "./overview-cards";
+import { AboutDataCard, AllocationCard, Glossary, MoversCard } from "./overview-cards";
+import { ChangesCard } from "./changes-card";
 import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
 import "./styles/portfolio-polish.css";
@@ -267,32 +268,22 @@ export function OverviewView(props: {
         />
       </div>
 
-      <section class="card period-results cell-4" aria-labelledby="changes-heading">
-        <h3 id="changes-heading" class="card-title">
-          Changes
-        </h3>
-        {STATS.map((stat) => {
+      <ChangesCard
+        rows={STATS.flatMap((stat) => {
           const entry = kpi(stat.label);
+          if (entry === undefined) return [];
           // In December, year on year and year to date both start from last December's close.
           const yearToDate = kpi("Year to date");
           const sameAs =
             stat.label === "Year on year" &&
-            entry?.comparedWith != null &&
+            entry.comparedWith != null &&
             entry.comparedWith === yearToDate?.comparedWith
               ? "Year to date"
               : undefined;
-          return entry === undefined ? null : (
-            <StatCard
-              key={stat.label}
-              kpi={entry}
-              caption={stat.caption}
-              unavailable={stat.unavailable}
-              sameAs={sameAs}
-            />
-          );
+          return [{ kpi: entry, caption: stat.caption, unavailable: stat.unavailable, sameAs }];
         })}
-        {props.model.estimated && <p class="footnote">Cash timing affects percentage estimates</p>}
-      </section>
+        estimated={props.model.estimated}
+      />
       <Presence show={attention.length > 0} class="cell-12">
         {attention.length > 0 && (
           <section class="attention" aria-label="Needs attention">

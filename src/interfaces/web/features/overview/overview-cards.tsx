@@ -23,6 +23,9 @@ export function StatCard(props: {
   readonly unavailable: string;
   /** Another change this one starts from the same statement as, so the two figures are the same. */
   readonly sameAs?: string | undefined;
+  /** Clears the trail's reading each time it changes; see `ChangeTrail`. */
+  readonly resetSignal?: number | undefined;
+  readonly onReading?: ((reading: boolean) => void) | undefined;
 }): JSX.Element {
   const { kpi } = props;
   const label =
@@ -52,7 +55,13 @@ export function StatCard(props: {
         </>
       )}
       {props.sameAs === undefined && kpi.trail !== undefined && kpi.amount !== null && (
-        <ChangeTrail label={label} points={kpi.trail} target={kpi.comparisonTarget} />
+        <ChangeTrail
+          label={label}
+          points={kpi.trail}
+          target={kpi.comparisonTarget}
+          resetSignal={props.resetSignal}
+          onReading={props.onReading}
+        />
       )}
     </div>
   );

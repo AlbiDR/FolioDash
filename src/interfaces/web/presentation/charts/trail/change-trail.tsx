@@ -36,6 +36,10 @@ export function ChangeTrail(props: {
   readonly points: readonly { readonly date: IsoDate; readonly change: EuroCents }[];
   /** The date the comparison aimed for when the nearest statement is a few days away from it. */
   readonly target?: IsoDate | null | undefined;
+  /** Clears the reading each time it changes, for a reset shared by the trails in one card. */
+  readonly resetSignal?: number | undefined;
+  /** Told whether the trail is being read, so a shared reset knows when there is anything to reset. */
+  readonly onReading?: ((reading: boolean) => void) | undefined;
 }): JSX.Element | null {
   const id = `trail${useId()}`;
   const hidden = usePrivacy();
@@ -64,6 +68,16 @@ export function ChangeTrail(props: {
     setSelected((current) => (current !== null && current < props.points.length ? current : null));
     setHovered(null);
   }, [props.points, setSelected, setHovered]);
+  useEffect(() => {
+    if (props.resetSignal === undefined) return;
+    setSelected(null);
+    setHovered(null);
+  }, [props.resetSignal, setSelected, setHovered]);
+  const { onReading } = props;
+  const isReading = hovered !== null || selected !== null;
+  useEffect(() => {
+    onReading?.(isReading);
+  }, [isReading, onReading]);
   const opening = props.points[0];
   if (geometry === null || opening === undefined) return null;
   const last = geometry.points.length - 1;

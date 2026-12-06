@@ -30,8 +30,8 @@ export const ChartValuesTable = memo(function ChartValuesTable(props: {
         <h3 id={headingId}>Recorded values</h3>
         <p>
           {months
-            ? "Every plotted month in the selected range. A dash means the value is unavailable."
-            : "Every plotted date in the selected range. A dash means no observation for that series on that date."}
+            ? "Every plotted month in the selected range. An empty cell means the value is unavailable."
+            : "Every plotted date in the selected range. An empty cell means no observation for that series on that date."}
         </p>
       </div>
       <div class="chart-values-scroll" role="region" aria-label={`${props.title}: values table`} tabIndex={0}>
@@ -86,7 +86,12 @@ function ChartValuesRow(props: {
           (entry.id === props.checkpointTargetId ? checkpoint : undefined);
         return (
           <td key={entry.id} data-label={entry.label}>
-            {point?.value === undefined || point.value === null ? "-" : props.show(point.value)}
+            {point?.value === undefined || point.value === null ? (
+              // Empty to the eye, so a gap never reads as a minus sign, and named for a screen reader.
+              <span class="visually-hidden">No statement on this date</span>
+            ) : (
+              props.show(point.value)
+            )}
           </td>
         );
       })}
