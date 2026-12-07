@@ -1,9 +1,8 @@
-import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
-import { afterEach, describe, it, mock } from "node:test";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fetchPublishedScreenshots,
   preparePages,
@@ -11,12 +10,16 @@ import {
   README_IMAGES,
   treeDigest,
   writeCaptureReceipt,
-} from "./pages.ts";
+} from "../../../scripts/artifacts/pages.ts";
+
+// Each test builds and checks real PNGs. Alone a test takes under a second, but in the full suite it shares the
+// machine with every other worker, so Vitest's 5 second default is too tight.
+vi.setConfig({ testTimeout: 60_000 });
 
 const REVISION = "a".repeat(40);
 const temporary: string[] = [];
 afterEach(() => {
-  mock.restoreAll();
+  vi.restoreAllMocks();
   for (const root of temporary.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
@@ -79,55 +82,54 @@ function fixture(): { app: string; screenshots: string; output: string } {
   return paths;
 }
 
-void describe("checked Pages composition", () => {
-  void it("preserves every app byte and adds only the manifest images and their receipt", () => {
+describe("checked Pages composition", () => {
+  it("preserves every app byte and adds only the manifest images and their receipt", () => {
     const { app, screenshots, output } = fixture();
     const before = treeDigest(readFiles(app));
     preparePages(app, screenshots, output, REVISION);
-    assert.equal(treeDigest(readFiles(app)), before);
+    expect(treeDigest(readFiles(app))).toBe(before);
     const composed = readFiles(output);
-    for (const [name, bytes] of readFiles(app)) assert.equal(composed.get(name)?.equals(bytes), true);
-    assert.deepEqual(
-      [...composed.keys()].sort(),
+    for (const [name, bytes] of readFiles(app)) expect(composed.get(name)?.equals(bytes)).toBe(true);
+    expect([...composed.keys()].sort()).toStrictEqual(
       [...readFiles(app).keys(), ...README_IMAGES.map((name) => `readme/${name}`), "readme/screenshots.json"].sort(),
     );
   });
 
   for (const name of ["unexpected.js", "unexpected.html"])
-    void it(`rejects an unexpected presentation file: ${name}`, () => {
+    it(`rejects an unexpected presentation file: ${name}`, () => {
       const { app, screenshots, output } = fixture();
       writeFileSync(join(screenshots, name), "Synthetic extra file");
-      assert.throws(() => {
+      expect(() => {
         preparePages(app, screenshots, output, REVISION);
-      }, /exactly the images/u);
+      }).toThrow(/exactly the images/u);
     });
 
-  void it("rejects app mutation after capture and leaves the last composed artifact intact", () => {
+  it("rejects app mutation after capture and leaves the last composed artifact intact", () => {
     const { app, screenshots, output } = fixture();
     preparePages(app, screenshots, output, REVISION);
     const before = treeDigest(readFiles(output));
     writeFileSync(join(app, "sw.js"), "Changed worker");
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, screenshots, output, REVISION);
-    }, /pre-capture/u);
-    assert.equal(treeDigest(readFiles(output)), before);
+    }).toThrow(/pre-capture/u);
+    expect(treeDigest(readFiles(output))).toBe(before);
   });
 
-  void it("refuses a capture receipt if the app changed while the browser ran", () => {
+  it("refuses a capture receipt if the app changed while the browser ran", () => {
     const { app, screenshots } = fixture();
     const before = treeDigest(readFiles(app));
     writeFileSync(join(app, "index.html"), "Changed app");
-    assert.throws(() => {
+    expect(() => {
       writeCaptureReceipt(app, screenshots, before, REVISION);
-    }, /changed during/u);
+    }).toThrow(/changed during/u);
   });
 
-  void it("rejects a valid but replaced PNG from another generation", () => {
+  it("rejects a valid but replaced PNG from another generation", () => {
     const { app, screenshots, output } = fixture();
     writeFileSync(join(screenshots, "portfolio-mobile.png"), png(780, 1688 + 2));
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, screenshots, output, REVISION);
-    }, /dimensions/u);
+    }).toThrow(/dimensions/u);
     const changed = Buffer.from(mobile);
     // A changed harmless ancillary chunk preserves a valid PNG but changes its receipt hash.
     writeFileSync(
@@ -138,55 +140,55 @@ void describe("checked Pages composition", () => {
         changed.subarray(-12),
       ]),
     );
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, screenshots, output, REVISION);
-    }, /capture receipt/u);
+    }).toThrow(/capture receipt/u);
   });
 
-  void it("rejects corrupted PNG checksums and truncated image content", () => {
+  it("rejects corrupted PNG checksums and truncated image content", () => {
     const { app, screenshots, output } = fixture();
     const damaged = Buffer.from(mobile);
     damaged[40] = (damaged[40] ?? 0) ^ 1;
     writeFileSync(join(screenshots, "portfolio-mobile.png"), damaged);
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, screenshots, output, REVISION);
-    }, /checksum/u);
+    }).toThrow(/checksum/u);
     writeFileSync(join(screenshots, "portfolio-mobile.png"), mobile.subarray(0, -12));
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, screenshots, output, REVISION);
-    }, /Incomplete PNG/u);
+    }).toThrow(/Incomplete PNG/u);
   });
 
-  void it("rejects symlinks in both input compartments", () => {
+  it("rejects symlinks in both input compartments", () => {
     const { app, screenshots, output } = fixture();
     const image = join(screenshots, "hero-light.png");
     rmSync(image);
     symlinkSync(join(screenshots, "hero-dark.png"), image);
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, screenshots, output, REVISION);
-    }, /ordinary PNG/u);
+    }).toThrow(/ordinary PNG/u);
     rmSync(image);
     writeFileSync(image, desktop);
     const linkedRoot = `${screenshots}-link`;
     symlinkSync(screenshots, linkedRoot, "dir");
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, linkedRoot, output, REVISION);
-    }, /ordinary directory/u);
+    }).toThrow(/ordinary directory/u);
     symlinkSync(join(app, "index.html"), join(app, "assets", "linked.html"));
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, screenshots, output, REVISION);
-    }, /symlink/u);
+    }).toThrow(/symlink/u);
   });
 
-  void it("rejects an image that is drawn on an opaque page background", () => {
+  it("rejects an image that is drawn on an opaque page background", () => {
     const { app, screenshots, output } = fixture();
     writeFileSync(join(screenshots, "hero-light.png"), png(WIDTH, HEIGHT, [0, 0, 1, 1]));
-    assert.throws(() => {
+    expect(() => {
       writeCaptureReceipt(app, screenshots, treeDigest(readFiles(app)), REVISION);
-    }, /without a page background/u);
-    assert.throws(() => {
+    }).toThrow(/without a page background/u);
+    expect(() => {
       preparePages(app, screenshots, output, REVISION);
-    }, /without a page background/u);
+    }).toThrow(/without a page background/u);
   });
 
   for (const [problem, box, pattern] of [
@@ -194,82 +196,78 @@ void describe("checked Pages composition", () => {
     ["a crop that is far too loose", [0.2, 0.2, 0.8, 0.8], /cropped too loosely/u],
     ["a picture that fills only one side", [0.03, 0.04, 0.55, 0.96], /lopsided/u],
   ] as const)
-    void it(`rejects ${problem}`, () => {
+    it(`rejects ${problem}`, () => {
       const { app, screenshots } = fixture();
       writeFileSync(join(screenshots, "hero-light.png"), png(WIDTH, HEIGHT, box));
-      assert.throws(() => {
+      expect(() => {
         writeCaptureReceipt(app, screenshots, treeDigest(readFiles(app)), REVISION);
-      }, pattern);
+      }).toThrow(pattern);
     });
 
-  void it("rejects receipts for another revision or carrying extra fields", () => {
+  it("rejects receipts for another revision or carrying extra fields", () => {
     const { app, screenshots, output } = fixture();
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, screenshots, output, "b".repeat(40));
-    }, /another revision/u);
+    }).toThrow(/another revision/u);
     const receiptPath = join(screenshots, "screenshots.json");
     const receipt: unknown = JSON.parse(readFileSync(receiptPath, "utf8"));
     writeFileSync(
       receiptPath,
       JSON.stringify({ ...(receipt as Record<string, unknown>), unexpected: "Synthetic extra field" }),
     );
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, screenshots, output, REVISION);
-    }, /Unexpected screenshot receipt fields/u);
+    }).toThrow(/Unexpected screenshot receipt fields/u);
   });
 
-  void it("carries over a published set from an earlier revision and app, and says so", () => {
+  it("carries over a published set from an earlier revision and app, and says so", () => {
     const { app, screenshots, output } = fixture();
     writeFileSync(join(app, "index.html"), "Synthetic app of a later revision");
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, screenshots, output, "b".repeat(40));
-    }, /another revision/u);
-    const log = mock.method(console, "log", () => undefined);
+    }).toThrow(/another revision/u);
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     preparePages(app, screenshots, output, "b".repeat(40), true);
-    assert.match(
-      String(log.mock.calls[0]?.arguments[0]),
-      new RegExp(`carried over from the release of ${REVISION}`, "u"),
-    );
+    expect(String(log.mock.calls[0]?.[0])).toMatch(new RegExp(`carried over from the release of ${REVISION}`, "u"));
     const composed = readFiles(output);
-    for (const [name, bytes] of readFiles(app)) assert.equal(composed.get(name)?.equals(bytes), true);
+    for (const [name, bytes] of readFiles(app)) expect(composed.get(name)?.equals(bytes)).toBe(true);
     for (const name of [...README_IMAGES, "screenshots.json"])
-      assert.equal(composed.get(`readme/${name}`)?.equals(readFileSync(join(screenshots, name))), true);
+      expect(composed.get(`readme/${name}`)?.equals(readFileSync(join(screenshots, name)))).toBe(true);
   });
 
-  void it("still rejects a carried-over image that differs from its published receipt", () => {
+  it("still rejects a carried-over image that differs from its published receipt", () => {
     const { app, screenshots, output } = fixture();
     const changed = Buffer.from(mobile);
     writeFileSync(
       join(screenshots, "portfolio-mobile.png"),
       Buffer.concat([changed.subarray(0, -12), chunk("tEXt", Buffer.from("Synthetic change")), changed.subarray(-12)]),
     );
-    assert.throws(() => {
+    expect(() => {
       preparePages(app, screenshots, output, "b".repeat(40), true);
-    }, /capture receipt/u);
+    }).toThrow(/capture receipt/u);
   });
 
-  void it("downloads only the manifest's images and the receipt from the live site", async () => {
+  it("downloads only the manifest's images and the receipt from the live site", async () => {
     const { screenshots } = fixture();
     const target = join(screenshots, "..", "published");
     const requested: string[] = [];
-    mock.method(globalThis, "fetch", (url: URL) => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(((url: URL) => {
       requested.push(url.href);
       return Promise.resolve(new Response(readFileSync(join(screenshots, url.pathname.split("/").pop() ?? ""))));
-    });
+    }) as typeof fetch);
     await fetchPublishedScreenshots("https://synthetic.example/FolioDash", target);
-    assert.deepEqual(
-      requested.sort(),
+    expect(requested.sort()).toStrictEqual(
       ["screenshots.json", ...README_IMAGES].map((name) => `https://synthetic.example/FolioDash/readme/${name}`).sort(),
     );
     for (const name of ["screenshots.json", ...README_IMAGES])
-      assert.equal(readFileSync(join(target, name)).equals(readFileSync(join(screenshots, name))), true);
+      expect(readFileSync(join(target, name)).equals(readFileSync(join(screenshots, name)))).toBe(true);
   });
 
-  void it("refuses a live site that is not HTTPS or that is missing an image", async () => {
+  it("refuses a live site that is not HTTPS or that is missing an image", async () => {
     const { screenshots } = fixture();
     const target = join(screenshots, "..", "published");
-    await assert.rejects(fetchPublishedScreenshots("http://synthetic.example/", target), /HTTPS/u);
-    mock.method(globalThis, "fetch", () => Promise.resolve(new Response("Not found", { status: 404 })));
-    await assert.rejects(fetchPublishedScreenshots("https://synthetic.example/", target), /HTTP 404/u);
+    await expect(fetchPublishedScreenshots("http://synthetic.example/", target)).rejects.toThrow(/HTTPS/u);
+    vi.spyOn(globalThis, "fetch").mockImplementation(() => Promise.resolve(new Response("Not found", { status: 404 })));
+    await expect(fetchPublishedScreenshots("https://synthetic.example/", target)).rejects.toThrow(/HTTP 404/u);
   });
 });

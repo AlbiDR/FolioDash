@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { crc32, deflateSync, inflateSync } from "node:zlib";
-import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import { pngContent } from "./png-content.ts";
+import { describe, expect, it } from "vitest";
+import { pngContent } from "../../../scripts/artifacts/png-content.ts";
 
 const original = readFileSync("src/interfaces/web/public/icons/favicon-48.png");
 function repack(changePixel = false): Buffer {
@@ -26,19 +25,19 @@ function repack(changePixel = false): Buffer {
   return Buffer.concat(chunks);
 }
 
-void describe("PNG content integrity", () => {
-  void it("accepts identical artwork encoded with different compression", () => {
+describe("PNG content integrity", () => {
+  it("accepts identical artwork encoded with different compression", () => {
     const repacked = repack();
-    assert.equal(repacked.equals(original), false);
-    assert.deepEqual(pngContent(repacked), pngContent(original));
+    expect(repacked.equals(original)).toBe(false);
+    expect(pngContent(repacked)).toStrictEqual(pngContent(original));
   });
-  void it("detects changed pixels even with valid checksums", () => {
-    assert.notDeepEqual(pngContent(repack(true)), pngContent(original));
+  it("detects changed pixels even with valid checksums", () => {
+    expect(pngContent(repack(true))).not.toStrictEqual(pngContent(original));
   });
-  void it("rejects damaged checksums and truncated files", () => {
+  it("rejects damaged checksums and truncated files", () => {
     const damaged = Buffer.from(original);
     damaged[45] = (damaged[45] ?? 0) ^ 1;
-    assert.throws(() => pngContent(damaged), /checksum/u);
-    assert.throws(() => pngContent(original.subarray(0, -2)));
+    expect(() => pngContent(damaged)).toThrow(/checksum/u);
+    expect(() => pngContent(original.subarray(0, -2))).toThrow();
   });
 });

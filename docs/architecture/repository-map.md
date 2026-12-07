@@ -122,6 +122,12 @@ tests/
 ├── properties/
 ├── regression/
 ├── scripts/
+│   ├── artifacts/
+│   ├── docs/
+│   ├── lib/
+│   ├── setup/
+│   └── verify/
+│       └── project/
 └── setup/
 ```
 

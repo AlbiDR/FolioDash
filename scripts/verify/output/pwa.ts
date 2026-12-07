@@ -49,7 +49,7 @@ function filesUnder(directory: string): string[] {
   });
 }
 
-// The artwork and PNG tests run in `npm run verify:scripts`; here the icons are only checked against their source.
+// The artwork and PNG tests run in `npm test`; here the icons are only checked against their source.
 execFileSync(process.execPath, ["scripts/artifacts/icons.ts", "--check"], { stdio: "inherit" });
 
 const manifest = JSON.parse(readFileSync(`${PUBLIC}/manifest.webmanifest`, "utf8")) as Manifest;

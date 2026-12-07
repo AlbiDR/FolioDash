@@ -1,12 +1,11 @@
-import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { test } from "node:test";
+import { expect, it } from "vitest";
 
-const checker = fileURLToPath(new URL("./contributors.ts", import.meta.url));
+const checker = fileURLToPath(new URL("../../../../scripts/verify/project/contributors.ts", import.meta.url));
 
 function audit(author: string, email: string, message: string): ReturnType<typeof spawnSync> {
   const directory = mkdtempSync(join(tmpdir(), "foliodash-attribution-"));
@@ -27,19 +26,19 @@ function audit(author: string, email: string, message: string): ReturnType<typeo
   }
 }
 
-void test("approved human authors pass and new bot-authored commits still fail", () => {
-  assert.equal(audit("ADR", "97815338+AlbiDR@users.noreply.github.com", "human change").status, 0);
+it("approved human authors pass and new bot-authored commits still fail", () => {
+  expect(audit("ADR", "97815338+AlbiDR@users.noreply.github.com", "human change").status).toBe(0);
   const result = audit("github-actions[bot]", "41898282+github-actions[bot]@users.noreply.github.com", "bot change");
-  assert.equal(result.status, 1);
-  assert.match(String(result.stderr), /author metadata identifies automation/);
+  expect(result.status).toBe(1);
+  expect(String(result.stderr)).toMatch(/author metadata identifies automation/);
 });
 
-void test("unapproved co-authors remain rejected", () => {
+it("unapproved co-authors remain rejected", () => {
   const result = audit(
     "ADR",
     "97815338+AlbiDR@users.noreply.github.com",
     "change\n\nCo-authored-by: Bot <bot@example.com>",
   );
-  assert.equal(result.status, 1);
-  assert.match(String(result.stderr), /co-author metadata identifies automation/);
+  expect(result.status).toBe(1);
+  expect(String(result.stderr)).toMatch(/co-author metadata identifies automation/);
 });
