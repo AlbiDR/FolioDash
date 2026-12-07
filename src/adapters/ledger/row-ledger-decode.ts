@@ -1,6 +1,6 @@
 import type { SourceRecord } from "../../applications/import/statement-source";
 import { canonicalJson } from "../../core/integrity/canonical-json";
-import { type FundCommand } from "../../core/statements/import-plan";
+import { isFundCommand } from "../../core/statements/import-plan";
 import { parseIsoDate } from "../../core/values/iso-date";
 import {
   type Fund,
@@ -272,12 +272,14 @@ export function decodeSourceHistory(
       if (!isRecord(value)) return damaged("A stored statement is not in the expected form.");
       const date = typeof value["date"] === "string" ? parseIsoDate(value["date"]) : null;
       const sheet = parseStoredSheet(value["sheet"]);
+      const commands: unknown = value["commands"];
       if (
         date === null ||
         sheet === null ||
         typeof value["commandId"] !== "string" ||
         typeof value["sheetName"] !== "string" ||
-        !Array.isArray(value["commands"])
+        !Array.isArray(commands) ||
+        !commands.every(isFundCommand)
       ) {
         return damaged("A stored statement is not in the expected form.");
       }
@@ -285,7 +287,7 @@ export function decodeSourceHistory(
         date,
         commandId: value["commandId"],
         sheetName: value["sheetName"],
-        commands: value["commands"] as FundCommand[],
+        commands,
         sheet: value["sheet"] as StoredSheet,
       };
       found.push(source);

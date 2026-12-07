@@ -8,11 +8,14 @@ import {
   MAX_COMMENT_LENGTH,
   type Snapshot,
   type StatementCadence,
+  isHoldingAction,
   isSafeFundName,
   validateLedger,
   violatesStatementOrder,
 } from "../portfolio/ledger";
-import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../values/money";
+import { type EuroCents, ZERO_CENTS, addCents, subtractCents, toEuroCents } from "../values/money";
+import { parseIsin } from "../values/isin";
+import { isRecord } from "../values/record";
 
 /** What the bank statement says, reduced to what the ledger needs. */
 export interface StatementInput {
@@ -45,6 +48,26 @@ export interface FundCommand {
   /** A preferred display name for a fund seen for the first time. */
   readonly name?: string;
   readonly comment: string;
+}
+
+/**
+ * The shape of a fund command read back from storage. A checksum proves the text was not altered, not that it is a
+ * command, so replay never sees one this refuses. Limits are not re-applied: they guard new input, not saved history.
+ */
+export function isFundCommand(value: unknown): value is FundCommand {
+  if (!isRecord(value)) return false;
+  const { isin, action, moneyIn, moneyOut, comment, openingNetInvested, name } = value;
+  const whole = (amount: unknown): boolean => typeof amount === "number" && toEuroCents(amount) !== null;
+  return (
+    typeof isin === "string" &&
+    parseIsin(isin) === isin &&
+    isHoldingAction(action) &&
+    whole(moneyIn) &&
+    whole(moneyOut) &&
+    typeof comment === "string" &&
+    (openingNetInvested === undefined || whole(openingNetInvested)) &&
+    (name === undefined || typeof name === "string")
+  );
 }
 
 export type ApplyResult =

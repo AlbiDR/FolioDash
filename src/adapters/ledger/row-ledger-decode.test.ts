@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sha256Hex } from "../../core/integrity/sha256";
 import { type LedgerRow, REVISION_SOURCES_SCHEMA, SCHEMA } from "./row-ledger-record";
-import { DamagedLedger, LedgerUpdateRequired, decodeRows, recordsChecksum } from "./row-ledger-decode";
+import { DamagedLedger, LedgerUpdateRequired, decodeRows, decodeSources, recordsChecksum } from "./row-ledger-decode";
 
 const REVISION = "revision-1";
 
@@ -139,6 +139,38 @@ describe("a record with a valid checksum but the wrong shape", () => {
   ] as const) {
     it(`is damaged, not a crash: ${name}`, () => {
       expect(() => decodeRows(ledger([...funds], snapshot))).toThrow(DamagedLedger);
+    });
+  }
+});
+
+describe("a stored statement whose commands have the wrong shape", () => {
+  const command = { isin: "US0378331005", action: "Keep", moneyIn: 0, moneyOut: 0, comment: "" };
+  function withCommands(commands: unknown[]): LedgerRow[] {
+    const source = {
+      date: "2026-01-31",
+      commandId: "command-1",
+      sheetName: "Statement",
+      commands,
+      sheet: { date1904: false, rows: [] },
+    };
+    const piece = JSON.stringify({ k: 0, n: 1, d: JSON.stringify(source) });
+    return closed([row("META", header()), row("SOURCE", piece)]);
+  }
+
+  it("reads well-formed commands", () => {
+    expect(decodeSources(withCommands([command]))[0]?.commands).toEqual([command]);
+  });
+
+  for (const [name, broken] of [
+    ["a null command", null],
+    ["a command without a comment", { ...command, comment: undefined }],
+    ["an unknown action", { ...command, action: "Hold" }],
+    ["an amount that is not whole cents", { ...command, moneyIn: 1.5 }],
+    ["an invalid ISIN", { ...command, isin: "US0378331006" }],
+    ["a name that is not text", { ...command, name: 7 }],
+  ] as const) {
+    it(`is damaged, not a crash later in replay: ${name}`, () => {
+      expect(() => decodeSources(withCommands([broken]))).toThrow(DamagedLedger);
     });
   }
 });

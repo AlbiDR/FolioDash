@@ -43,7 +43,12 @@ export interface Fund {
 }
 
 export type HoldingStatus = "active" | "closed";
-export type HoldingAction = "Start" | "Add" | "Keep" | "Close" | "Reopen" | "Closed";
+export const HOLDING_ACTIONS = ["Start", "Add", "Keep", "Close", "Reopen", "Closed"] as const;
+export type HoldingAction = (typeof HOLDING_ACTIONS)[number];
+
+export function isHoldingAction(value: unknown): value is HoldingAction {
+  return (HOLDING_ACTIONS as readonly unknown[]).includes(value);
+}
 
 /** One fund's state at one statement. */
 export interface Holding {
