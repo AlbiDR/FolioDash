@@ -14,15 +14,16 @@ on:
       audit-runner:
         description: The runner for the rendered audits (verify.yml).
         required: false
-        default: macos-15
+        default: ubuntu-24.04
         type: choice
-        options: [macos-15, ubuntu-24.04]
+        options: [ubuntu-24.04, macos-15]
 
 permissions:
   contents: read
 
 concurrency:
-  group: check-${{ github.ref }}
+  # Per event, so a manual run never cancels the push run's CodeQL analysis on the same branch.
+  group: check-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,7 +33,7 @@ jobs:
     uses: ./.github/workflows/verify.yml
     with:
       release: false
-      audit-runner: ${{ inputs.audit-runner || 'macos-15' }}
+      audit-runner: ${{ inputs.audit-runner || 'ubuntu-24.04' }}
 
   codeql:
     name: CodeQL

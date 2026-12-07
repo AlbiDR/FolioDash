@@ -12,9 +12,9 @@ on:
         required: true
         type: boolean
       audit-runner:
-        description: The runner for the rendered audits. macOS by default; a manual Check run may choose Linux to compare.
+        description: The runner for the rendered audits. Linux by default; a manual Check run may choose macOS to compare.
         required: false
-        default: macos-15
+        default: ubuntu-24.04
         type: string
 
 permissions:
@@ -114,9 +114,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.build.outputs.audit-suites) }}
-    # macOS, not Linux: the rendered audits assert text geometry, and the app's font stack starts with SF Pro, which only
-    # macOS has. The Linux failures are inferred to come from that fallback face; this is not reproduced yet. A manual
-    # Check run can choose Linux (audit-runner) to test that without changing the release.
+    # Linux by default: the app ships its body font (FD-032), so the text geometry the audits assert is the same on every
+    # runner, and Linux runners start at once where the account's five macOS jobs queue. A manual Check run can choose
+    # macOS (audit-runner) to compare.
     runs-on: ${{ inputs.audit-runner }}
     timeout-minutes: 15
     steps:
@@ -163,8 +163,7 @@ jobs:
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
         run: npm run audit:rendered -- "$AUDIT_SUITE"
 
-  # The cross-engine audit is Playwright's own WebKit, Firefox and Chrome, so it runs on Linux, which is not limited by
-  # the five concurrent macOS jobs. One job per engine profile; each runs it with motion on and with Reduce Motion on.
+  # The cross-engine audit is Playwright's own WebKit, Firefox and Chrome, on Linux. One job per engine profile; each runs it with motion on and with Reduce Motion on.
   # Blocking since 2026-11-28 (owner decision) after passing on Linux; a failure here stops the release like any other audit.
   cross-engine:
     name: Audit engines (${{ matrix.profile }})
@@ -200,9 +199,9 @@ jobs:
           PROFILE: ${{ matrix.profile }}
         run: npm run audit:cross-engine -- "$PROFILE"
 
-  # The page overflow audit is the longest audit and needs more CPU than a macOS runner offers: with three engines and
+  # The page overflow audit is the longest audit and needs more CPU than one runner offers: with three engines and
   # twelve browser pages at once, a pill that was still sliding was measured early and failed a release. Each engine gets
-  # its own Linux machine, which is not limited by the five concurrent macOS jobs.
+  # its own Linux machine.
   page-overflow:
     name: Audit page overflow (${{ matrix.engine }})
     needs: build
