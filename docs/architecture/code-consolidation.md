@@ -111,7 +111,7 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
    - The rendered expense recovery audit drives the journey end to end; the request is lost before Google, and the audit now has 24 assertions.
    - The notice and the entry card share one `ExpenseUnresolvedSave` component, so both offer the same actions.
    - The three new buttons use the shared notice button feedback. Their states stay open in the interaction inventory until rendered state evidence exists.
-8. **Audit timing (D-3).**
+8. **Audit timing (D-3).** Done 2026-12-07. `scripts/lib/audit-timing.ts` holds every fixed wait the rendered audits and the README capture use, named by what it waits for, at the length each used before. Waits inside browser code an audit installs (synthetic latency and in-page polling) stay with that code. The shared visit wait (500 ms) and the reduced-motion wait (700 ms) are now `untilSettled`, which ends once nothing is moving on two readings 40 ms apart and never lasts longer than the fixed wait it replaced.
 9. **Design reference for agents (D-2).**
 10. **npm script names (D-8).**
 

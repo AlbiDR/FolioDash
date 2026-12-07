@@ -4,6 +4,7 @@ import type { LocalBrowser } from "../../lib/local-browser.ts";
 import { counters } from "./state.ts";
 import type { surveyStates } from "./survey.ts";
 import { SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
+import { untilSettled, VISIT_SETTLE_CAP, WAIT } from "../../lib/audit-timing.ts";
 
 export type JourneyContext = LocalBrowser & ReturnType<typeof createSteps> & ReturnType<typeof surveyStates>;
 
@@ -41,7 +42,7 @@ export function createSteps({ origin, call, evaluate, waitFor }: LocalBrowser) {
     await evaluate(
       "if(document.querySelector('.privacy-toggle').getAttribute('aria-pressed')==='true')document.querySelector('.privacy-toggle').click()",
     );
-    await delay(500);
+    await untilSettled(evaluate, VISIT_SETTLE_CAP);
     await check(
       "document.querySelector('.topbar')?.dataset.source==='demo' && !!document.querySelector('.demo-notice') && !document.querySelector('.status-chip')",
       `${route}: signed-out synthetic boundary`,
@@ -49,7 +50,7 @@ export function createSteps({ origin, call, evaluate, waitFor }: LocalBrowser) {
   };
   const openDetails = async (): Promise<void> => {
     await evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)");
-    await delay(450);
+    await delay(WAIT.expand);
   };
   return { check, visit, openDetails };
 }

@@ -2,6 +2,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
 import type { JourneyContext } from "./browser-steps.ts";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 export async function expensesImportJourney({
   call,
@@ -37,17 +38,17 @@ export async function expensesImportJourney({
   await evaluate(
     "[...document.querySelectorAll('.expense-week-list button')].find(b=>b.querySelector('.expense-week-state').textContent==='Recorded').click()",
   );
-  await delay(100);
+  await delay(WAIT.click);
   await evaluate(
     "const addedCost=document.querySelector('#expense-4');addedCost.value='4,50';addedCost.dispatchEvent(new Event('input',{bubbles:true}))",
   );
-  await delay(100);
+  await delay(WAIT.click);
   await check(
     "document.querySelector('.expense-save-button').textContent==='Save added expenses'",
     "Expenses: adding to a saved blank is a direct save",
   );
   await evaluate("document.querySelector('.expense-save-button').click()");
-  await delay(250);
+  await delay(WAIT.transition);
   await check(
     "!document.querySelector('.expense-review') && document.querySelector('#expense-4').value==='4,50' && document.querySelector('.expense-save-button').disabled",
     "Expenses: incremental addition saved without correction review",
@@ -55,11 +56,11 @@ export async function expensesImportJourney({
   await evaluate(
     "const input=document.querySelector('#expense-0');if(input){input.value='7,50';input.dispatchEvent(new Event('input',{bubbles:true}))}",
   );
-  await delay(100);
+  await delay(WAIT.click);
   await evaluate(
     "[...document.querySelectorAll('.expense-entry button')].find(b=>b.textContent==='Review correction')?.click()",
   );
-  await delay(250);
+  await delay(WAIT.transition);
   await check(
     "document.querySelector('.expense-review dl').children.length===1",
     "Expenses: correction review shows only changed fields",
@@ -68,11 +69,11 @@ export async function expensesImportJourney({
   await evaluate(
     "[...document.querySelectorAll('.expense-review button')].find(b=>b.textContent==='Keep editing')?.click()",
   );
-  await delay(100);
+  await delay(WAIT.click);
   await evaluate(
     "[...document.querySelectorAll('.expense-entry button')].find(b=>b.textContent==='Discard draft')?.click()",
   );
-  await delay(150);
+  await delay(WAIT.discard);
   await visit("import");
   await check(
     "(()=>{const h=document.querySelector('.import-header').getBoundingClientRect();const card=document.querySelector('.import-workspace').getBoundingClientRect();const parts=[...document.querySelectorAll('.import-file > *')].map(e=>e.getBoundingClientRect());return Math.abs(h.left-card.left)<1&&Math.abs(h.right-card.right)<1&&parts.length===2&&Math.abs(parts[0].top-parts[1].top)<1&&parts[0].right<=parts[1].left})()",
@@ -85,33 +86,33 @@ export async function expensesImportJourney({
   await openDetails();
   await survey("Import / file entry and JSON tools");
   await evaluate("document.querySelector('[aria-controls=manual-entry-panel]').click()");
-  await delay(250);
+  await delay(WAIT.transition);
   await survey("Import / manual fields");
   await check(
     "document.querySelector('.manual-fund button').textContent==='Remove fund'",
     "Manual entry: a new row has a draft-removal action",
   );
   await evaluate("document.querySelector('.manual-fund button').click()");
-  await delay(40);
+  await delay(WAIT.frame);
   // A notice that appears moves the content after it with an additive shift, so the presence shift is running.
   await check(
     "document.getAnimations().some(a=>a.effect?.composite==='add'&&a.playState==='running')",
     "a notice that appears shifts the notices after it",
   );
-  await delay(410);
+  await delay(WAIT.noticeShift);
   await check(
     "document.querySelector('.manual-entry .notice').textContent.includes('Nothing has been saved.') && !document.querySelector('.manual-entry .notice').textContent.includes('sale')",
     "Manual entry: new-row removal has no sale implication",
   );
   await survey("Import / removal and undo notice");
   await evaluate("document.querySelector('#undo-removed-fund').click()");
-  await delay(40);
+  await delay(WAIT.frame);
   // A notice that collapses shifts the content after it back, from wherever its shift had reached.
   await check(
     "document.getAnimations().some(a=>a.effect?.composite==='add'&&a.playState==='running')",
     "a notice that collapses shifts the notices after it back",
   );
-  await delay(450);
+  await delay(WAIT.expand);
   await check(
     "!!document.querySelector('.manual-fund') && document.activeElement?.id.endsWith('-name')",
     "Manual entry: undo restores the row and field focus",

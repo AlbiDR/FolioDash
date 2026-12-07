@@ -1,5 +1,7 @@
 // Runs the real Portfolio view over synthetic, long recorded data, never a live account.
+import { setTimeout as delay } from "node:timers/promises";
 import { runSyntheticJourney } from "../lib/synthetic-harness.ts";
+import { WAIT } from "../lib/audit-timing.ts";
 
 const assertions = await runSyntheticJourney({
   name: "Portfolio signals",
@@ -9,7 +11,7 @@ const assertions = await runSyntheticJourney({
   readySelector: ".portfolio-dashboard",
   run: async ({ evaluate, waitFor, check }) => {
     const settle = async (): Promise<void> => {
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      await delay(WAIT.transition);
     };
     const notices =
       "[...document.querySelectorAll('.attention .notice')].map(n=>n.textContent.replace(/\\s+/g,' ').trim())";

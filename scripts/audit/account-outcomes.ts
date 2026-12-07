@@ -1,5 +1,7 @@
 // Runs the real Your data screen and Session against FakeGoogle, never a live account.
+import { setTimeout as delay } from "node:timers/promises";
 import { runSyntheticJourney } from "../lib/synthetic-harness.ts";
+import { WAIT } from "../lib/audit-timing.ts";
 
 const assertions = await runSyntheticJourney({
   name: "Your data outcomes",
@@ -36,7 +38,7 @@ const assertions = await runSyntheticJourney({
     // Sync, verify and organize report their own outcomes.
     // Settings rows: on a wide screen the action is a compact control beside its title; on a phone it stays a full-width action.
     await call("Emulation.setDeviceMetricsOverride", { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await delay(WAIT.layout);
     await check(
       "(()=>{const cards=[...document.querySelectorAll('.account-section > .plain-list li')].map(e=>e.getBoundingClientRect());return cards.length===3&&cards.every(r=>Math.abs(r.top-cards[0].top)<1&&Math.abs(r.height-cards[0].height)<1)&&cards[0].right<=cards[1].left&&cards[1].right<=cards[2].left})()",
       "storage facts align in one row on a wide screen",
@@ -50,7 +52,7 @@ const assertions = await runSyntheticJourney({
       "Forget this device is a compact control, not a bar",
     );
     await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await delay(WAIT.layout);
     await check(
       "(()=>{const button=document.querySelector('.account-health > button').getBoundingClientRect();return button.width>250})()",
       "on a phone the Your data action stays full width",

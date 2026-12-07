@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { runSyntheticJourney } from "../../lib/synthetic-harness.ts";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 const fixture = "tests/fixtures/history/dense-browser.ts";
 const count = 1096;
@@ -98,7 +99,7 @@ try {
               (await evaluate("document.querySelector('.review-problem[role=alert]')?.innerText")) as string,
             );
           if (Date.now() >= deadline) throw new Error(`Timed out waiting for statements after ${String(offset)}.`);
-          await delay(500);
+          await delay(WAIT.importPoll);
         }
         console.log(`Confirmed ${String(offset + size)} of ${String(count)} through the import screen.`);
       }

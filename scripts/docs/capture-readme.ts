@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { readFiles, treeDigest, writeCaptureReceipt } from "../artifacts/pages.ts";
 import { type LocalBrowser, withLocalBrowser } from "../lib/local-browser.ts";
 import { CAPTURED, type CapturedView, type RouteName } from "./readme-views.ts";
+import { WAIT } from "../lib/audit-timing.ts";
 
 // Every README image is drawn without the page background, so the cards sit on GitHub's own light or dark canvas.
 // Opaque surfaces replace frosted glass, which would otherwise show whatever lies behind the picture through the bar.
@@ -79,7 +80,7 @@ async function capture(
       )
         break;
       await evaluate("document.querySelector('.expense-date-controls button')?.click()");
-      await delay(250);
+      await delay(WAIT.transition);
     }
     await waitFor(
       async () =>
@@ -96,7 +97,7 @@ async function capture(
       )) === true,
     "visible demo values and idle rendering",
   );
-  await delay(300);
+  await delay(WAIT.move);
   // The demo shows no status chip: the toolbar records the demo source and the sample notice is on the page.
   const safe = await evaluate(
     `(()=>{const text=document.body.innerText;return document.querySelector('.topbar')?.dataset.source==='demo' && !!document.querySelector('.demo-notice') && !document.querySelector('.status-chip') && !text.includes('Synced with Google') && !text.includes('Saved on this device') && document.querySelector('.privacy-toggle')?.getAttribute('aria-pressed')==='false' && ![...document.scripts].some(script=>script.src && new URL(script.src).origin!==location.origin) && document.documentElement.scrollWidth<=innerWidth})()`,
@@ -111,7 +112,7 @@ async function capture(
     style.textContent = css;
     document.head.append(style);
   }, cssText);
-  await delay(300);
+  await delay(WAIT.move);
   if (!mobile) {
     // Only the named elements (and what they sit in) stay visible, so a neighbour cannot leak into the margin around the crop.
     // Hidden elements keep their space: nothing reflows.
@@ -148,7 +149,7 @@ async function capture(
       deviceScaleFactor: 2,
       mobile,
     });
-    await delay(200);
+    await delay(WAIT.reflow);
     clip = {
       x: Math.max(0, (left ?? 0) - margin),
       y: Math.max(0, (top ?? 0) - margin),

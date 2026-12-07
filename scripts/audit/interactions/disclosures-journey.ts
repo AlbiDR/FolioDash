@@ -2,6 +2,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { ANIMATIONS } from "../browsers/page-overflow-probes.ts";
 import type { JourneyContext } from "./browser-steps.ts";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 /**
  * Defines window.auditFigureOf(cell) on the page: a Month by month cell's figure, or null unless the cell holds exactly
@@ -66,7 +67,7 @@ export async function disclosuresJourney({
   await evaluate(
     "window.auditFundSelector=document.querySelector('.range-selector');window.auditFundOption=window.auditFundSelector.querySelectorAll('button')[0];window.auditFundOption.focus();window.auditFundOption.click()",
   );
-  await delay(50);
+  await delay(WAIT.key);
   await check(
     "document.querySelector('.range-selector')===window.auditFundSelector && document.activeElement===window.auditFundOption",
     "fund period change also preserves selector and focus",

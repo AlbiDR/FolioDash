@@ -19,6 +19,7 @@ import {
   firefox,
   webkit,
 } from "playwright";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 const ROOT = resolve("dist/web");
 const OUT = resolve("dist/cross-engine");
@@ -99,7 +100,7 @@ const MOTION_IN_PAGE = `(() => {
 
 /** Everything on a page has stopped moving by this time. */
 async function settle(): Promise<void> {
-  await delay(1300);
+  await delay(WAIT.still);
 }
 
 /**
@@ -218,7 +219,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     const allocationAt = async (width: number): Promise<string> => {
       await page.setViewportSize({ width, height: original?.height ?? 900 });
       await page.evaluate("document.fonts.ready");
-      await delay(500);
+      await delay(WAIT.engineStep);
       return page.evaluate<string>(`(() => {
       const card = document.querySelector(".allocation-card");
       if (!card) return "missing";
@@ -271,7 +272,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         `window.__sawLeaving = false; new MutationObserver(() => { if (document.querySelector('.row-leaving')) window.__sawLeaving = true; }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] })`,
       );
       await search.fill("Fund A");
-      await delay(900);
+      await delay(WAIT.arrival);
       const after = await visibleRows();
       expectThat(
         after < before && after > 0,
@@ -290,7 +291,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         where,
       );
       await search.fill("");
-      await delay(900);
+      await delay(WAIT.arrival);
       expectThat((await visibleRows()) === before, "clearing the search did not bring every row back", where);
     } else notes.push(`${where}: the search box was not shown at this size`);
     // Privacy: the amounts hide at once, and nothing fades on the masked text.
@@ -313,7 +314,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         summary.evaluate((element) => (element.parentElement as HTMLDetailsElement).open);
       const was = await opened();
       await summary.click();
-      await delay(500);
+      await delay(WAIT.engineStep);
       expectThat((await opened()) !== was, "a disclosure did not open or close", where);
     }
     // Jump link on the Portfolio: it lands on the section and moves focus there.
@@ -322,7 +323,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     const jump = page.locator(".page-nav button").first();
     if ((await jump.count()) > 0 && (await jump.isVisible())) {
       await jump.click();
-      await delay(1000);
+      await delay(WAIT.jump);
       expectThat(
         (await page.evaluate("document.activeElement && document.activeElement !== document.body")) === true,
         "a jump link did not move focus",

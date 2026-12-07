@@ -4,10 +4,10 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { setTimeout as delay } from "node:timers/promises";
 import process from "node:process";
 import { withLocalBrowser } from "../lib/local-browser.ts";
 import { createSteps } from "./interactions/browser-steps.ts";
+import { REDUCED_MOTION_SETTLE_CAP, untilSettled } from "../lib/audit-timing.ts";
 
 const ROUTES = [
   "overview",
@@ -55,7 +55,7 @@ await withLocalBrowser(
             { name: "prefers-reduced-motion", value: "reduce" },
           ],
         });
-        await delay(700);
+        await untilSettled(evaluate, REDUCED_MOTION_SETTLE_CAP);
         const where = `${route} / ${width < 600 ? "phone" : "desktop"}`;
         const result = JSON.parse((await evaluate(INSPECT)) as string) as { findings: string[]; smooth: string };
         checks += 2;

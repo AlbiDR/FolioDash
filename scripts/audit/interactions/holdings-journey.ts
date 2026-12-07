@@ -2,6 +2,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import type { JourneyContext } from "./browser-steps.ts";
 import { DEFINE_FIGURE_OF } from "./disclosures-journey.ts";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 export async function holdingsJourney({
   call,
@@ -44,7 +45,7 @@ export async function holdingsJourney({
   await evaluate(
     "(()=>{const input=document.getElementById('fund-search');input.value='Fund A';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
-  await delay(400);
+  await delay(WAIT.layout);
   await check(
     "window.auditLeaving===true&&!document.querySelector('.desktop-holdings .holdings-table tr.row-leaving')&&document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.holdings-group)').length<window.auditRowsBefore",
     "rows a search removes fade out in place and are gone afterwards",
@@ -56,7 +57,7 @@ export async function holdingsJourney({
   await evaluate(
     "(()=>{const input=document.getElementById('fund-search');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
-  await delay(400);
+  await delay(WAIT.layout);
   await check(
     "!!document.querySelector('.desktop-holdings .holdings-table tfoot .pill')",
     "clearing the search brings the totals back",
@@ -67,13 +68,13 @@ export async function holdingsJourney({
     "long holdings lists group held and closed funds with their counts",
   );
   await evaluate("document.querySelector('.group-toggle').click()");
-  await delay(300);
+  await delay(WAIT.move);
   await check(
     "document.querySelector('.group-toggle').getAttribute('aria-expanded')==='false'&&document.querySelectorAll('#holdings-closed-rows tr:not(.holdings-group)').length===0&&!!document.querySelector('.desktop-holdings .holdings-table tfoot .pill')",
     "folding the closed funds keeps the total row",
   );
   await evaluate("document.querySelector('.group-toggle').click()");
-  await delay(300);
+  await delay(WAIT.move);
   await check(
     "document.querySelector('.group-toggle').getAttribute('aria-expanded')==='true'&&document.querySelectorAll('#holdings-closed-rows tr:not(.holdings-group)').length>0",
     "opening the closed funds shows them again",
@@ -82,7 +83,7 @@ export async function holdingsJourney({
   await evaluate(
     "window.auditRows=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.holdings-group)')];window.auditRowText=window.auditRows.map(r=>r.textContent);window.auditHeader=label=>[...document.querySelectorAll('.holdings-table thead .sort-button')].find(b=>b.textContent.trim()===label);window.auditHeader('Value').click()",
   );
-  await delay(40);
+  await delay(WAIT.frame);
   await check(
     "window.auditRows.some(r=>r.getAnimations().some(a=>a.playState==='running'))",
     "a holdings re-sort glides rows to their new places",
@@ -108,7 +109,7 @@ export async function holdingsJourney({
   );
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await evaluate("window.auditHeader('Gain').click()");
-  await delay(40);
+  await delay(WAIT.frame);
   await check(
     "window.auditRows.every(r=>r.getAnimations().length===0)",
     "reduced motion re-sorts holdings at once without a glide",
@@ -119,7 +120,7 @@ export async function holdingsJourney({
   await evaluate(
     "(()=>{const select=document.getElementById('holdings-sort');select.value='value:desc';select.dispatchEvent(new Event('change',{bubbles:true}))})()",
   );
-  await delay(40);
+  await delay(WAIT.frame);
   await check(
     "[...document.querySelectorAll('.mobile-holdings > li')].some(li=>li.getAnimations().some(a=>a.playState==='running'))",
     "the phone holdings list glides to its new order",

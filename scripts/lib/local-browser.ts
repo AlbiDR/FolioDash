@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { stripVTControlCharacters } from "node:util";
 import { PermanentStartupError, startWithRetries } from "./startup-retry.ts";
+import { WAIT } from "./audit-timing.ts";
 
 /** Chrome occasionally starts without exposing its debugging port on a shared runner. A fresh profile usually fixes
  * that, so start-up gets a bounded number of attempts. Assertion failures are never retried. */
@@ -172,7 +173,7 @@ export async function withLocalBrowser(
     const deadline = Date.now() + timeoutMilliseconds;
     while (Date.now() < deadline) {
       if (await check()) return;
-      await delay(100);
+      await delay(WAIT.poll);
     }
     throw new Error(`Timed out waiting for ${description}.`);
   }

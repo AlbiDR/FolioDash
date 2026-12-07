@@ -12,6 +12,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { type LocalBrowser, withLocalBrowser } from "../lib/local-browser.ts";
 import { type Ceilings, type Choreography, choreographyProblems, loweredCeilings } from "./choreography-policy.ts";
 import { DEMO_START, MOTION_SETTLED, SCREEN_HEADINGS, screenArrived } from "../lib/demo-page.ts";
+import { WAIT } from "../lib/audit-timing.ts";
 
 const BASELINE = resolve("config/motion-baseline.json");
 const output = resolve("dist/choreography");
@@ -76,7 +77,7 @@ async function measureArrival({ evaluate, waitFor }: LocalBrowser, hash: string,
     const reading = JSON.stringify(measured);
     agreeing = reading === previous ? agreeing + 1 : 0;
     previous = reading;
-    if (agreeing < 2) await delay(250);
+    if (agreeing < 2) await delay(WAIT.transition);
     return agreeing >= 2;
   }, `${hash} arrival is complete`);
   return measured;

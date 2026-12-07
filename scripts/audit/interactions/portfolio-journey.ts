@@ -1,6 +1,7 @@
 // Portfolio journey: sorting, orientation and the direct route to the months.
 import { setTimeout as delay } from "node:timers/promises";
 import type { JourneyContext } from "./browser-steps.ts";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 export async function portfolioJourney({
   call,
@@ -254,13 +255,13 @@ export async function portfolioJourney({
     "(()=>{const plot=document.querySelectorAll('.period-results .change-trail-plot')[1];plot.scrollIntoView({block:'center',behavior:'instant'});const r=plot.getBoundingClientRect();return {x:r.left+r.width*0.07,y:r.top+r.height/2,right:r.right-1}})()",
   )) as { x: number; y: number; right: number };
   await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: trail.x, y: trail.y });
-  await delay(60);
+  await delay(WAIT.pointer);
   await check(
     "(()=>{const t=document.querySelectorAll('.period-results .change-trail')[1];const text=t.querySelector('.date-pill')?.textContent??'';return t.classList.contains('reading')&&/\\d{4}/.test(text)&&text.includes('€')&&!!t.querySelector('.chart-crosshair')&&!!t.querySelector('.chart-inspection-dot')})()",
     "pointing at a change trail reads the nearest recorded statement with the shared crosshair, dot and date pill",
   );
   await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: trail.right + 200, y: trail.y });
-  await delay(60);
+  await delay(WAIT.pointer);
   await check(
     "!document.querySelectorAll('.period-results .change-trail')[1].classList.contains('reading')",
     "leaving a change trail returns it to its window's ends",
@@ -268,7 +269,7 @@ export async function portfolioJourney({
   await evaluate(
     "(()=>{const input=document.querySelectorAll('.period-results .change-trail .chart-date-control input')[1];window.auditTrailEnd=input.getAttribute('aria-valuetext');input.focus();input.value='0';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
-  await delay(60);
+  await delay(WAIT.pointer);
   await check(
     "(()=>{const input=document.querySelectorAll('.period-results .change-trail .chart-date-control input')[1];const start=input.getAttribute('aria-valuetext');input.blur();return / 0,00 € since /.test(start)&&start!==window.auditTrailEnd})()",
     "the keys read a change trail from zero at its opening statement",
@@ -297,19 +298,19 @@ export async function portfolioJourney({
   );
   await evaluate("window.auditDefaultOrder=window.auditHoldingNames().join('|')");
   await evaluate("[...document.querySelectorAll('.sort-button')].find(button=>button.textContent==='Gain %').click()");
-  await delay(300);
+  await delay(WAIT.move);
   await check(
     "(()=>{const th=[...document.querySelectorAll('.desktop-holdings .holdings-table thead th')].find(n=>n.textContent.trim()==='Gain %');const held=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.closed):not(.holdings-group)')].map(row=>parseFloat(row.children[3].textContent.replace('+','').replace('.','').replace(',','.')));const last=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.holdings-group)')].at(-1);return th.getAttribute('aria-sort')==='descending'&&held.length>1&&held.every((value,index)=>index===0||held[index-1]>=value)&&last.classList.contains('closed')&&[...document.querySelectorAll('[role=status]')].some(n=>n.textContent.includes('sorted by Gain %, highest first'))})()",
     "a column sorts holdings high to low, keeps sold funds last and announces it",
   );
   await evaluate("[...document.querySelectorAll('.sort-button')].find(button=>button.textContent==='Gain %').click()");
-  await delay(300);
+  await delay(WAIT.move);
   await check(
     "[...document.querySelectorAll('.desktop-holdings .holdings-table thead th')].find(n=>n.textContent.trim()==='Gain %').getAttribute('aria-sort')==='ascending'",
     "choosing the column again reverses it",
   );
   await evaluate("[...document.querySelectorAll('.sort-button')].find(button=>button.textContent==='Gain %').click()");
-  await delay(300);
+  await delay(WAIT.move);
   await check(
     "window.auditHoldingNames().join('|')===window.auditDefaultOrder && [...document.querySelectorAll('.desktop-holdings .holdings-table thead th')].every(n=>n.getAttribute('aria-sort')==='none')",
     "a third choice restores the saved order",

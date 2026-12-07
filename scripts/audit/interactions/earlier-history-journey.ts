@@ -2,6 +2,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
 import type { JourneyContext } from "./browser-steps.ts";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 export async function earlierHistoryJourney({
   call,
@@ -84,7 +85,7 @@ export async function earlierHistoryJourney({
   await evaluate(
     `(()=>{const entries={'backfill-date':'2025-11-30','backfill-name-1':'Synthetic Fund A','backfill-isin-1':'US0378331005','backfill-value-1':'1.000,00'};for(const [id,value] of Object.entries(entries)){const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('input',{bubbles:true}))}})()`,
   );
-  await delay(100);
+  await delay(WAIT.click);
   await evaluate("document.querySelector('.manual-entry form').requestSubmit()");
   await waitFor(
     async () => (await evaluate("!!document.querySelector('.questions input[type=text]')")) === true,
@@ -93,7 +94,7 @@ export async function earlierHistoryJourney({
   await evaluate(
     "(()=>{const n=document.querySelector('.questions input[type=text]');n.value='1.000,00';n.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
-  await delay(100);
+  await delay(WAIT.click);
   await evaluate(
     "[...document.querySelectorAll('.questions button')].find(b=>b.textContent==='Keep these answers and continue').click()",
   );
@@ -126,7 +127,7 @@ export async function earlierHistoryJourney({
   await evaluate(
     "(()=>{const n=document.querySelector('#backfill-date');n.value='2025-12-31';n.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
-  await delay(100);
+  await delay(WAIT.click);
   await evaluate("document.querySelector('.manual-entry form').requestSubmit()");
   await waitFor(
     async () => (await evaluate("!!document.querySelector('.questions .choice input')")) === true,
@@ -136,7 +137,7 @@ export async function earlierHistoryJourney({
   await evaluate(
     "(()=>{const n=document.querySelector('.fund-question input[id$=\"-in-AU0000XVGZA3\"]');n.value='1.000,00';n.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
-  await delay(100);
+  await delay(WAIT.click);
   await evaluate(
     "[...document.querySelectorAll('.questions button')].find(b=>b.textContent==='Keep these answers and continue').click()",
   );
@@ -152,7 +153,7 @@ export async function earlierHistoryJourney({
     "earlier boundary review",
   );
   await evaluate("document.querySelectorAll('.questions .choice input')[1].click()");
-  await delay(100);
+  await delay(WAIT.click);
   await evaluate(
     "[...document.querySelectorAll('.questions button')].find(b=>b.textContent==='Keep these answers and continue').click()",
   );

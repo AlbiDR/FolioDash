@@ -9,6 +9,7 @@ import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
 import { type LocalBrowser, withLocalBrowser } from "../../lib/local-browser.ts";
 import { DEMO_START, MOTION_SETTLED, screenArrived } from "../../lib/demo-page.ts";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 type Snapshot = Record<string, string>;
 
@@ -157,7 +158,7 @@ await withLocalBrowser(async (browser) => {
         if (object.objectId === undefined) continue;
         for (const state of ["hover", "focus-visible", "active"]) {
           await call("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [state] });
-          await delay(0);
+          await delay(WAIT.turn);
           const reading = (await call("Runtime.callFunctionOn", {
             objectId: object.objectId,
             functionDeclaration: READ,

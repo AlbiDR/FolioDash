@@ -3,6 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { TOUCH_LINGER_MS } from "../../../src/interfaces/web/presentation/charts/inspection/use-plot-scrub.ts";
 import type { JourneyContext } from "./browser-steps.ts";
 import { counters } from "./state.ts";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 export async function phoneJourney({
   origin,
@@ -46,7 +47,7 @@ export async function phoneJourney({
       await evaluate(
         "(()=>{const regions=document.querySelectorAll('.month-matrices .table-scroll');window.auditFundNameLeft=regions[1].querySelector('tbody th.matrix-label').getBoundingClientRect().left;regions[1].scrollLeft=Math.max(0,regions[1].scrollLeft-200)})()",
       );
-      await delay(300);
+      await delay(WAIT.move);
       await check(
         "(()=>{const regions=[...document.querySelectorAll('.month-matrices .table-scroll')];return Math.abs(regions[0].scrollLeft-regions[1].scrollLeft)<=1&&regions[1].scrollLeft<regions[1].scrollWidth-regions[1].clientWidth-50&&Math.abs(regions[1].querySelector('tbody th.matrix-label').getBoundingClientRect().left-window.auditFundNameLeft)<2})()",
         "scrolling either month table moves both, and fund names stay frozen",
@@ -55,7 +56,7 @@ export async function phoneJourney({
       await evaluate(
         "(()=>{const select=document.querySelector('.mobile-months select');select.value=select.options[select.options.length-1].value;select.dispatchEvent(new Event('change',{bubbles:true}))})()",
       );
-      await delay(300);
+      await delay(WAIT.move);
       await check(
         "(()=>{const heads=[...document.querySelectorAll('.month-matrices thead')].map(head=>[...head.querySelectorAll('th')].slice(2));return heads.every(row=>row.filter(th=>th.classList.contains('matrix-selected')).length===1&&row[0].classList.contains('matrix-selected'))})()",
         "choosing an earlier statement moves the tint to its column in both tables",
@@ -63,7 +64,7 @@ export async function phoneJourney({
       await evaluate(
         "(()=>{const select=document.querySelector('.mobile-months select');select.value=select.options[0].value;select.dispatchEvent(new Event('change',{bubbles:true}))})()",
       );
-      await delay(300);
+      await delay(WAIT.move);
       await check(
         "!!document.querySelector('.month-matrices .totals') && !document.querySelector('.month-matrices')?.closest('details:not([open])')",
         "month comparison is visible without expansion on phone",
@@ -96,7 +97,7 @@ export async function phoneJourney({
       await evaluate(
         "window.auditPhoneNames=()=>[...document.querySelectorAll('.mobile-holdings .holding-name')].map(n=>n.textContent).join('|');window.auditPhoneDefault=window.auditPhoneNames();(()=>{const select=document.getElementById('holdings-sort');select.value='gainPercent:asc';select.dispatchEvent(new Event('change',{bubbles:true}))})()",
       );
-      await delay(300);
+      await delay(WAIT.move);
       await check(
         "window.auditPhoneNames()!==window.auditPhoneDefault && document.getElementById('holdings-sort').value==='gainPercent:asc'",
         "the phone sort list reorders holdings",
@@ -104,7 +105,7 @@ export async function phoneJourney({
       await evaluate(
         "(()=>{const select=document.getElementById('holdings-sort');select.value='';select.dispatchEvent(new Event('change',{bubbles:true}))})()",
       );
-      await delay(300);
+      await delay(WAIT.move);
       await check(
         "window.auditPhoneNames()===window.auditPhoneDefault",
         "choosing the default order restores the saved order",
@@ -123,7 +124,7 @@ export async function phoneJourney({
         "touch scrub updates the Performance observation during the gesture",
       );
       await call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      await delay(60);
+      await delay(WAIT.pointer);
       await check(
         "(()=>{const plot=document.querySelector('.portfolio-trend .chart-plot');const tip=plot.querySelector('.chart-inspection-tooltip');return !!tip&&!!plot.querySelector('.chart-guide')&&!!plot.querySelector('.chart-inspection-halo')&&tip.getBoundingClientRect().right<=plot.getBoundingClientRect().right+1})()",
         "a touch reading keeps the Performance guide, halo and tooltip visible for a moment after release",
@@ -134,14 +135,14 @@ export async function phoneJourney({
       await check(`!${touchReading}`, "a touch reading leaves the Performance chart once the finger has lifted");
       await call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
       await call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      await delay(60);
+      await delay(WAIT.pointer);
       await check(touchReading, "a tap reads the Performance chart");
       const outside = (await evaluate(
         "(()=>{const r=document.querySelector('.portfolio-trend h2, .portfolio-trend header')?.getBoundingClientRect()??document.querySelector('main').getBoundingClientRect();return {x:r.left+4,y:r.top+4}})()",
       )) as { x: number; y: number };
       await call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [outside] });
       await call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      await delay(60);
+      await delay(WAIT.pointer);
       await check(`!${touchReading}`, "a tap outside the Performance chart puts its reading away at once");
     }
     await check("document.documentElement.scrollWidth<=innerWidth", `${route}: phone reflow`);

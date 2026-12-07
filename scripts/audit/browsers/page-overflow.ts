@@ -30,6 +30,7 @@ import {
   type Measurement,
   type SelectorReport,
 } from "./page-overflow-probes.ts";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 const ROOT = resolve("dist/web");
 const SOURCE = resolve("src");
@@ -91,14 +92,14 @@ async function checkSelector(page: Page, route: string, selector: string, where:
   await page.evaluate((target) => {
     location.hash = target;
   }, route);
-  await delay(900);
+  await delay(WAIT.arrival);
   const buttons = page.locator(`${selector} button`);
   const count = await buttons.count();
   for (const index of [0, count - 1]) {
     await buttons.nth(index).click();
     // A pointer resting on a button lifts it a little, which is not misalignment: move it away before measuring.
     await page.mouse.move(1, 1);
-    await delay(700);
+    await delay(WAIT.pillRest);
     // On a loaded runner the pill can still be sliding after the fixed wait, so it is measured where it rests.
     const here = `${where}, ${route}, option ${String(index + 1)}`;
     await settleMotion(page, here);
@@ -143,7 +144,7 @@ async function checkSelector(page: Page, route: string, selector: string, where:
   // Keyboard focus: an arrow key moves it to the next pill, and its ring must be drawn and not cut off.
   await buttons.nth(0).click();
   await page.keyboard.press("ArrowRight");
-  await delay(300);
+  await delay(WAIT.move);
   const focus = await page.evaluate<FocusReport | null>(FOCUS);
   const here = `${where}, ${route}, keyboard focus`;
   expectThat(focus !== null && focus.drawn, "the focused period pill shows no focus ring", here);
@@ -173,14 +174,14 @@ async function settleMotion(page: Page, where: string): Promise<void> {
     "finite motion was still running four seconds later, so the boxes could not be measured at rest",
     where,
   );
-  await delay(100);
+  await delay(WAIT.click);
 }
 
 async function checkControls(page: Page, route: string, where: string): Promise<void> {
   await page.evaluate((target) => {
     location.hash = target;
   }, route);
-  await delay(900);
+  await delay(WAIT.arrival);
   await page.mouse.move(1, 1);
   const here = `${where}, ${route}`;
   await settleMotion(page, here);
@@ -209,10 +210,10 @@ async function measure(page: Page, route: string, where: string): Promise<void> 
   await page.evaluate((target) => {
     location.hash = target;
   }, route);
-  await delay(900);
+  await delay(WAIT.arrival);
   // Disclosures hold wide tables too (the chart values), so they are opened for the measurement.
   await page.evaluate("document.querySelectorAll('details').forEach((details) => { details.open = true; })");
-  await delay(300);
+  await delay(WAIT.move);
   const found = await page.evaluate<Measurement>(MEASURE);
   const here = `${where}, ${route}`;
   // Read only when a check below fails, at once, so the message says what was moving at the moment of the measurement.
@@ -239,7 +240,7 @@ async function measure(page: Page, route: string, where: string): Promise<void> 
     note.textContent = ', statement dated 1 September';
     th.append(note);
   }`);
-  await delay(200);
+  await delay(WAIT.reflow);
   const irregular = await page.evaluate<Measurement>(MEASURE);
   const movingThen = await motionIfFailed(page, irregular);
   expectThat(
@@ -294,7 +295,7 @@ async function runTask(
   await context.route("**/*", (route) => (site.owns(route.request().url()) ? route.continue() : route.abort()));
   const page = await context.newPage();
   await page.goto(`${origin}/#overview`);
-  await delay(1200);
+  await delay(WAIT.firstLoad);
   // The first-run notice shifts every page by the same amount and says nothing about overflow, so it is dismissed.
   await page.evaluate(
     "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dismiss')?.click()",
@@ -309,7 +310,7 @@ async function runTask(
           : CONTROL_WIDTHS.includes(width);
     if (!wanted) continue;
     await page.setViewportSize({ width, height: 900 });
-    await delay(300);
+    await delay(WAIT.move);
     if (kind === "measure") for (const route of ROUTES) await measure(page, route, here);
     if (kind === "selectors")
       for (const target of SELECTORS)

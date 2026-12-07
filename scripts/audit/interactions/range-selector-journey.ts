@@ -1,6 +1,7 @@
 // Range selector journey: selection, keys, motion, reduced motion and privacy.
 import { setTimeout as delay } from "node:timers/promises";
 import type { JourneyContext } from "./browser-steps.ts";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 export async function rangeSelectorJourney({ call, evaluate, waitFor, check, visit }: JourneyContext): Promise<void> {
   await visit("overview");
@@ -11,7 +12,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await evaluate(
     "window.auditSelector=document.querySelector('.range-selector');window.auditOption=window.auditSelector.querySelector('button');window.auditChart=document.querySelector('#total-chart-title').closest('figure');window.auditPaths=[...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d'));window.auditOption.focus();window.auditOption.click()",
   );
-  await delay(70);
+  await delay(WAIT.selectorReady);
   await check(
     "document.querySelector('.range-selector')===window.auditSelector && document.querySelector('.range-selector button')===window.auditOption && document.activeElement===window.auditOption",
     "range change retains DOM and keyboard focus",
@@ -36,7 +37,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await evaluate(
     "window.auditGeometry=[...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d'))",
   );
-  await delay(250);
+  await delay(WAIT.transition);
   await check(
     "JSON.stringify(window.auditGeometry)===JSON.stringify([...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d')))",
     "chart cue never interpolates financial paths",
@@ -53,7 +54,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await evaluate(
     "window.auditPaths=[...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d'));window.auditOption.click()",
   );
-  await delay(50);
+  await delay(WAIT.key);
   await check(
     "!window.auditChart.querySelector('.chart-svg').getAnimations().some(a=>a.playState==='running') && JSON.stringify([...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d')))===JSON.stringify(window.auditPaths)",
     "active-period reselect does not restart chart or change data",
@@ -62,7 +63,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await evaluate(
     "window.auditLayer=window.auditChart.querySelector('.chart-svg > g:not([class])');[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()",
   );
-  await delay(40);
+  await delay(WAIT.frame);
   await check(
     "window.auditLayer.getAnimations().some(a=>a.playState==='running'&&a.effect.getComputedTiming().progress<1)&&getComputedStyle(window.auditLayer).transform!=='none'",
     "period change morphs the plotted lines between axes",
@@ -87,31 +88,31 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "morphed chart keeps the exact new path data",
   );
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='3M').click()");
-  await delay(40);
+  await delay(WAIT.frame);
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight" });
-  await delay(40);
+  await delay(WAIT.frame);
   await check(
     "document.activeElement.textContent==='6M' && document.activeElement.getAttribute('aria-pressed')==='true'",
     "arrow key synchronizes focus and selection",
   );
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "End", code: "End" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "End", code: "End" });
-  await delay(50);
+  await delay(WAIT.key);
   await check(
     "document.activeElement.textContent==='All' && document.activeElement.getAttribute('aria-pressed')==='true'",
     "End selects All",
   );
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Home", code: "Home" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Home", code: "Home" });
-  await delay(40);
+  await delay(WAIT.frame);
   await check("document.activeElement.textContent==='1M'", "Home selects 1M");
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='All').click()");
-  await delay(50);
+  await delay(WAIT.key);
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()");
-  await delay(40);
+  await delay(WAIT.frame);
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='3M').click()");
-  await delay(280);
+  await delay(WAIT.rangeRedraw);
   await check(
     "window.auditSelector===document.querySelector('.range-selector') && window.auditSelector.querySelector('[aria-pressed=true]').textContent==='3M'",
     "rapid range changes settle on the latest period",
@@ -126,7 +127,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     unmodifiedText: "\r",
   });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
-  await delay(50);
+  await delay(WAIT.key);
   await check(
     "document.activeElement.textContent==='All' && document.activeElement.getAttribute('aria-pressed')==='true'",
     "Enter activates the focused period",
@@ -141,7 +142,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     unmodifiedText: " ",
   });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: " ", code: "Space", windowsVirtualKeyCode: 32 });
-  await delay(50);
+  await delay(WAIT.key);
   await check(
     "document.activeElement===window.auditOption && document.activeElement.getAttribute('aria-pressed')==='true'",
     "Space activates the focused period",
@@ -149,7 +150,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await evaluate("window.auditSelector.dir='rtl'");
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight" });
-  await delay(50);
+  await delay(WAIT.key);
   await check("document.activeElement.textContent==='All'", "RTL arrow navigation reverses correctly");
   // Renderer scheduling on CI can outlast a fixed delay; inspect final geometry only after actual settlement.
   await waitFor(
@@ -167,13 +168,13 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await evaluate("window.auditSelector.dir='ltr';window.auditOption.focus()");
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await evaluate("window.auditOption.click()");
-  await delay(40);
+  await delay(WAIT.frame);
   await check(
     "window.auditChart.getAnimations({subtree:true}).every(a=>a.playState!=='running') && document.activeElement===window.auditOption",
     "reduced-motion range update retains focus with no running motion",
   );
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()");
-  await delay(40);
+  await delay(WAIT.frame);
   await check(
     "window.auditLayer.getAnimations().length===0&&getComputedStyle(window.auditLayer).transform==='none'",
     "reduced motion draws a period change at once without a morph",
@@ -182,13 +183,13 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "(()=>{window.auditCard=document.querySelector('.period-results');window.auditCard.scrollIntoView({block:'center',behavior:'instant'});const r=window.auditCard.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()",
   )) as { x: number; y: number };
   await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: reducedCard.x, y: reducedCard.y });
-  await delay(40);
+  await delay(WAIT.frame);
   await check(
     "window.auditCard.matches(':hover')&&getComputedStyle(window.auditCard).translate==='none'",
     "reduced motion keeps card hover edge without lifting it",
   );
   await evaluate("window.auditOption.click()");
-  await delay(40);
+  await delay(WAIT.frame);
   const reducedDocument = await call("DOM.getDocument");
   const reducedOption = await call("DOM.querySelector", {
     nodeId: (reducedDocument["root"] as { nodeId: number }).nodeId,
@@ -206,13 +207,13 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await evaluate(
     "document.querySelector('.privacy-toggle').click();[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()",
   );
-  await delay(60);
+  await delay(WAIT.pointer);
   await check(
     "document.querySelector('.privacy-toggle').getAttribute('aria-pressed')==='true' && window.auditChart.querySelector('.chart-svg').getAnimations().some(a=>a.playState==='running') && !window.auditChart.querySelector('[data-value]')",
     "hidden-amount range changes retain motion without exposing values",
   );
   await evaluate("document.querySelector('.privacy-toggle').click()");
-  await delay(40);
+  await delay(WAIT.frame);
   await check(
     "window.auditChart.querySelector('.chart-svg').getAnimations().every(a=>a.playState!=='running')",
     "privacy changes immediately cancel a running plot cue",
@@ -239,7 +240,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
       : "a renderer without a fine pointer leaves a hovered card unlifted",
   );
   await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 0, y: 0 });
-  await delay(260);
+  await delay(WAIT.indicatorLeave);
   // A route change moves the current page out before the next screen mounts, and the next page arrives afterwards.
   // The exit is the page's own animation, or a view transition's outgoing image where the browser has them (FD-029).
   await check(

@@ -2,6 +2,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
 import type { JourneyContext } from "./browser-steps.ts";
+import { WAIT } from "../../lib/audit-timing.ts";
 
 export async function historyJourney({
   call,
@@ -39,7 +40,7 @@ export async function historyJourney({
   await evaluate(
     "document.querySelectorAll('.fund-question input[type=text]').forEach(n=>{n.value='1.000,00';n.dispatchEvent(new Event('input',{bubbles:true}))})",
   );
-  await delay(100);
+  await delay(WAIT.click);
   await evaluate(
     "[...document.querySelectorAll('.questions button')].find(b=>b.textContent==='Keep these answers and continue').click()",
   );
@@ -59,7 +60,7 @@ export async function historyJourney({
   await evaluate(
     "[...document.querySelectorAll('.questions button')].find(b=>b.textContent==='Keep these answers and continue').click()",
   );
-  await delay(100);
+  await delay(WAIT.click);
   await check(
     "document.querySelector('#excel-history-heading').textContent==='Review statement 2 of 3' && !!document.querySelector('.fund-question .field-error')",
     "Cash review: continuing with blank amounts stays on the same review and explains the missing answer",
@@ -75,7 +76,7 @@ export async function historyJourney({
   await evaluate(
     "(()=>{const fields=document.querySelectorAll('.cash-movements input');['200','50'].forEach((v,i)=>{fields[i].value=v;fields[i].dispatchEvent(new Event('input',{bubbles:true}))});document.querySelectorAll('.cash-movements button')[1].click()})()",
   );
-  await delay(100);
+  await delay(WAIT.click);
   await check(
     "[...document.querySelectorAll('.cash-movements input')].map(n=>n.value).join('|')==='200|50|0|0'",
     "Cash review: the per-fund no-movement action explicitly fills both zeroes",
@@ -97,7 +98,7 @@ export async function historyJourney({
     "Cash review: hidden draft movements do not affect a no-movement preview",
   );
   await evaluate("document.querySelector('.questions .choice input').click()");
-  await delay(450);
+  await delay(WAIT.expand);
   await check(
     "[...document.querySelectorAll('.cash-movements input')].map(n=>n.value).join('|')==='200|50|0|0'",
     "Cash review: changing the global answer retains the edited amounts",
@@ -113,9 +114,9 @@ export async function historyJourney({
   await evaluate("document.documentElement.style.fontSize=''");
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await evaluate("document.querySelectorAll('.questions .choice input')[1].click()");
-  await delay(100);
+  await delay(WAIT.click);
   await evaluate("document.querySelector('.questions .choice input').click()");
-  await delay(100);
+  await delay(WAIT.click);
   await check(
     "document.querySelectorAll('.cash-movements input').length===4 && [...document.querySelectorAll('.cash-movements')].every(n=>n.getAnimations({subtree:true}).every(a=>a.playState!=='running'))",
     "Cash review: reduced motion keeps the same fields without moving them",
@@ -123,7 +124,7 @@ export async function historyJourney({
   await evaluate(
     "[...document.querySelectorAll('button')].find(b=>b.textContent==='Return to statement selection (reset answers)').click()",
   );
-  await delay(450);
+  await delay(WAIT.expand);
   await visit("connection");
   await openDetails();
   await survey("Your data / signed out / advanced controls");
