@@ -1,3 +1,5 @@
+import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
+
 /** One illustrative value segment. Amounts are cents; dates are UTC milliseconds. */
 export interface EstimatedGap {
   readonly start: number;
@@ -51,7 +53,7 @@ export function estimatedGaps(endpoints: readonly GapEndpoint[]): readonly Estim
       after.valueCents === null ||
       before.netInvestedCents === null ||
       after.netInvestedCents === null ||
-      after.time - before.time <= 86_400_000
+      after.time - before.time <= DAY_MILLISECONDS
     )
       continue;
     const path = estimatedGapPath({

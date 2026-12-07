@@ -1,4 +1,4 @@
-import { formatDateLong, type IsoDate } from "../../../../../core/values/iso-date";
+import { daysBetween, formatDateLong, type IsoDate } from "../../../../../core/values/iso-date";
 import type { OverviewModel } from "./overview-model";
 
 /**
@@ -12,13 +12,6 @@ export interface AttentionItem {
   readonly message: string;
   readonly action: string;
   readonly href: string;
-}
-
-/** Whole days from one date to another, by calendar day, so a clock change never shifts the count. */
-export function daysBetween(from: IsoDate, to: IsoDate): number {
-  const start = Date.UTC(Number(from.slice(0, 4)), Number(from.slice(5, 7)) - 1, Number(from.slice(8, 10)));
-  const end = Date.UTC(Number(to.slice(0, 4)), Number(to.slice(5, 7)) - 1, Number(to.slice(8, 10)));
-  return Math.round((end - start) / 86_400_000);
 }
 
 /**

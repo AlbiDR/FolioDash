@@ -1,21 +1,6 @@
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
 
-export const GRID_MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
-
 export interface ReturnsRow {
   readonly year: number;
   /** January to December; null where no statement names that month or it has no month-on-month change. */

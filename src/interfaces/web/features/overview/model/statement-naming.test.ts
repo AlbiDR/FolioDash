@@ -3,10 +3,11 @@ import { type FundCommand, type StatementInput, applyImport } from "../../../../
 import { EMPTY_LEDGER, type LedgerState } from "../../../../../core/portfolio/ledger";
 import { ZERO_CENTS } from "../../../../../core/values/money";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
-import { monthLabel, observationName, utcTime } from "./chart/chart-data";
+import { monthLabel, observationName } from "./chart/chart-data";
 import { computeDashboard } from "./dashboard-data";
 import { columnClass } from "./month-columns";
 import { date, euros, syntheticIsin } from "../../../../../../tests/fixtures/ledger-builders";
+import { utcMidnight } from "../../../../../core/values/iso-date";
 
 // Synthetic figures only. Every expected name below follows from the stated dates.
 
@@ -96,12 +97,12 @@ describe("chart naming", () => {
   const name = observationName(model.dates, model.labels);
 
   it("X2: names a statement by its exact day, and a close by the month it closes", () => {
-    expect(name(utcTime(date("2026-09-15")))).toEqual({
+    expect(name(utcMidnight(date("2026-09-15")))).toEqual({
       date: "15 September 2026",
       day: "2026-09-15",
       kind: "Statement",
     });
-    expect(name(utcTime(date("2026-11-01")))).toEqual({
+    expect(name(utcMidnight(date("2026-11-01")))).toEqual({
       date: "01 November 2026",
       day: "2026-11-01",
       kind: "October 2026 close",
@@ -110,8 +111,11 @@ describe("chart naming", () => {
 
   it("X1: a calendar position that is not a statement keeps its calendar label", () => {
     // A generated axis tick on 1 October is not a statement, so it is never renamed.
-    expect(name(utcTime(date("2026-10-01")))).toEqual({ date: monthLabel(utcTime(date("2026-10-01"))), kind: null });
-    expect(name(utcTime(date("2026-10-01")))).toEqual({ date: "Oct 26", kind: null });
+    expect(name(utcMidnight(date("2026-10-01")))).toEqual({
+      date: monthLabel(utcMidnight(date("2026-10-01"))),
+      kind: null,
+    });
+    expect(name(utcMidnight(date("2026-10-01")))).toEqual({ date: "Oct 26", kind: null });
   });
 
   it("B1: the monthly bars carry the short label and the exact date as detail", () => {
@@ -128,7 +132,7 @@ describe("month rows reported by the month each statement closes", () => {
     expect(model.dates).toHaveLength(3);
     expect(model.months.map((month) => month.date)).toEqual(["2025-12-28", "2026-02-02"]);
     const dashboard = computeDashboard(model, "All");
-    expect(dashboard.metricTimes).toEqual([utcTime(date("2025-12-28")), utcTime(date("2026-02-02"))]);
+    expect(dashboard.metricTimes).toEqual([utcMidnight(date("2025-12-28")), utcMidnight(date("2026-02-02"))]);
     expect(dashboard.metricTrends.monthlyGain).toHaveLength(dashboard.metricTimes.length);
     // January's change sits on 2 February, and the newest point is not blank.
     expect(dashboard.metricTrends.monthlyGain.at(-1)).toBe(100);

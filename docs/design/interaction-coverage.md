@@ -198,11 +198,11 @@ One row is a source template; a fund-link template can render many controls. All
 | 9ad576e5a4d4-1 | [expense-entry-form.tsx:134](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L134) | button / action | primary expense-save-button | SOURCE CLASSIFIED; STATES OPEN |
 | 73a1f4b124ab-1 | [expense-entry-form.tsx:154](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L154) | button / action | Show amounts to edit | SOURCE CLASSIFIED; STATES OPEN |
 | 54f13622d800-1 | [expense-record-card.tsx:41](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L41) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 594e19ce584a-1 | [expense-record-card.tsx:53](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L53) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| b9cda82f3a0f-1 | [expense-record-card.tsx:70](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L70) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| a5a3f5e81c2b-1 | [expense-record-card.tsx:95](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L95) | summary / action | Version | SOURCE CLASSIFIED; STATES OPEN |
-| d5a5fa58988c-1 | [expense-record-card.tsx:106](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L106) | button / action | Review this version | SOURCE CLASSIFIED; STATES OPEN |
-| ddc3c9df2333-1 | [expense-record-card.tsx:134](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L134) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4c9a05f2e584-1 | [expense-record-card.tsx:53](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L53) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| b9cda82f3a0f-1 | [expense-record-card.tsx:68](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L68) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| a5a3f5e81c2b-1 | [expense-record-card.tsx:93](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L93) | summary / action | Version | SOURCE CLASSIFIED; STATES OPEN |
+| d5a5fa58988c-1 | [expense-record-card.tsx:104](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L104) | button / action | Review this version | SOURCE CLASSIFIED; STATES OPEN |
+| ddc3c9df2333-1 | [expense-record-card.tsx:132](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L132) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 15cca0820123-1 | [expense-unresolved-save.tsx:23](../../src/interfaces/web/features/expenses/expense-unresolved-save.tsx#L23) | button / action | Discard and keep amounts | SOURCE CLASSIFIED; STATES OPEN |
 | d72c326e280f-1 | [expense-unresolved-save.tsx:34](../../src/interfaces/web/features/expenses/expense-unresolved-save.tsx#L34) | button / action | Keep waiting | SOURCE CLASSIFIED; STATES OPEN |
 | e0fa33234aed-1 | [expense-unresolved-save.tsx:48](../../src/interfaces/web/features/expenses/expense-unresolved-save.tsx#L48) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -296,7 +296,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 36aa1201392b-1 | [months-view.tsx:258](../../src/interfaces/web/features/overview/months-view.tsx#L258) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | e31f7b55bac2-1 | [months-view.tsx:269](../../src/interfaces/web/features/overview/months-view.tsx#L269) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
 | 4eeac9ba431c-1 | [months-view.tsx:327](../../src/interfaces/web/features/overview/months-view.tsx#L327) | a / action | row-link | SOURCE CLASSIFIED; STATES OPEN |
-| 08aa8121a589-1 | [overview-cards.tsx:109](../../src/interfaces/web/features/overview/overview-cards.tsx#L109) | div / scroll-region | table-scroll flat | SOURCE CLASSIFIED; STATES OPEN |
+| 5ceebdc4e2d5-1 | [overview-cards.tsx:109](../../src/interfaces/web/features/overview/overview-cards.tsx#L109) | div / scroll-region | table-scroll flat | SOURCE CLASSIFIED; STATES OPEN |
 | 4f824f8506d8-1 | [overview-cards.tsx:175](../../src/interfaces/web/features/overview/overview-cards.tsx#L175) | a / action | mover | SOURCE CLASSIFIED; STATES OPEN |
 | b203d838d099-1 | [overview-cards.tsx:240](../../src/interfaces/web/features/overview/overview-cards.tsx#L240) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 83fd99994c75-1 | [overview-cards.tsx:295](../../src/interfaces/web/features/overview/overview-cards.tsx#L295) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
@@ -310,12 +310,12 @@ One row is a source template; a fund-link template can render many controls. All
 | 8f79016434cd-1 | [overview-holdings.tsx:267](../../src/interfaces/web/features/overview/overview-holdings.tsx#L267) | button / action | Closed funds | SOURCE CLASSIFIED; STATES OPEN |
 | db7bc1d27aff-1 | [overview-holdings.tsx:323](../../src/interfaces/web/features/overview/overview-holdings.tsx#L323) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5b681e5e2d09-1 | [overview-holdings.tsx:341](../../src/interfaces/web/features/overview/overview-holdings.tsx#L341) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 4c27cd5734fc-1 | [overview-view.tsx:105](../../src/interfaces/web/features/overview/overview-view.tsx#L105) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
-| 68f008a1b407-1 | [overview-view.tsx:109](../../src/interfaces/web/features/overview/overview-view.tsx#L109) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 4e586bf3824f-1 | [overview-view.tsx:153](../../src/interfaces/web/features/overview/overview-view.tsx#L153) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
-| 3a1966c1235b-1 | [overview-view.tsx:273](../../src/interfaces/web/features/overview/overview-view.tsx#L273) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4c27cd5734fc-1 | [overview-view.tsx:100](../../src/interfaces/web/features/overview/overview-view.tsx#L100) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
+| 68f008a1b407-1 | [overview-view.tsx:104](../../src/interfaces/web/features/overview/overview-view.tsx#L104) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 4e586bf3824f-1 | [overview-view.tsx:148](../../src/interfaces/web/features/overview/overview-view.tsx#L148) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
+| 3a1966c1235b-1 | [overview-view.tsx:268](../../src/interfaces/web/features/overview/overview-view.tsx#L268) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 2109bff1abcf-1 | [points-control.tsx:15](../../src/interfaces/web/features/overview/points-control.tsx#L15) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 55cecc1996f4-1 | [chart-date-control.tsx:39](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L39) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 55cecc1996f4-1 | [chart-date-control.tsx:40](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L40) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 0f7121f7db93-1 | [chart-legend.tsx:18](../../src/interfaces/web/presentation/charts/chart-legend.tsx#L18) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
 | d8d6a251e8a5-1 | [donut.tsx:60](../../src/interfaces/web/presentation/charts/donut.tsx#L60) | a / chart-mark | {slice.data.description ?? slice.data.label} | SOURCE CLASSIFIED; STATES OPEN |
 | cd2679f77e8c-1 | [inspection-details.tsx:38](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L38) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |

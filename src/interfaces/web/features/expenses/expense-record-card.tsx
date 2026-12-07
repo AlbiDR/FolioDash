@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { formatDateLong } from "../../../../core/values/iso-date";
+import { formatDateLong, MONTH_NAMES } from "../../../../core/values/iso-date";
 import {
   EXPENSE_LABELS,
   expenseDayKind,
@@ -59,9 +59,7 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
             <option value="">All months in {year}</option>
             {Array.from({ length: 12 }, (_, index) => (
               <option key={index} value={String(index + 1).padStart(2, "0")}>
-                {new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" }).format(
-                  new Date(Date.UTC(year, index, 1)),
-                )}
+                {MONTH_NAMES[index]}
               </option>
             ))}
           </select>

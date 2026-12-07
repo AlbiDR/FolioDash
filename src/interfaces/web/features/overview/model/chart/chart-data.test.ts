@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseIsoDate } from "../../../../../../core/values/iso-date";
-import { euroAxisLabel, euroLabel, euros, monthLabel, utcTime } from "./chart-data";
+import { parseIsoDate, utcMidnight } from "../../../../../../core/values/iso-date";
+import { euroAxisLabel, euroLabel, euros, monthLabel } from "./chart-data";
 
 describe("chart axis text", () => {
   it("names a month by its short name and two-digit year, from a UTC time", () => {
@@ -26,7 +26,7 @@ describe("chart axis text", () => {
   it("turns a date into the UTC time the chart plots, and cents into euros", () => {
     const date = parseIsoDate("2026-03-31");
     expect(date).not.toBeNull();
-    if (date !== null) expect(utcTime(date)).toBe(Date.UTC(2026, 2, 31));
+    if (date !== null) expect(utcMidnight(date)).toBe(Date.UTC(2026, 2, 31));
     expect(euros(null)).toBeNull();
     expect(euros(12345 as never)).toBe(123.45);
   });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { STATEMENT_DUE_AFTER_DAYS, daysBetween, portfolioAttention } from "./attention";
+import { STATEMENT_DUE_AFTER_DAYS, portfolioAttention } from "./attention";
 import { date as day } from "../../../../../../tests/fixtures/ledger-builders";
+import { daysBetween } from "../../../../../core/values/iso-date";
 
 describe("portfolio attention", () => {
   it("counts whole calendar days across month and year ends", () => {

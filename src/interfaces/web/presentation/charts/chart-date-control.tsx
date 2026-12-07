@@ -1,7 +1,6 @@
 import type { JSX, RefObject } from "preact";
 import { pageStep } from "./inspection/page-step";
-
-const DAY = 86_400_000;
+import { DAY_MILLISECONDS } from "../../../../core/values/iso-date";
 
 /**
  * Where the slider can stop: on each of `times` (the default), or on every day from the first of `times` to the last.
@@ -30,9 +29,11 @@ export function ChartDateControl(props: {
   const months = props.step === "month";
   const first = props.times[0] ?? 0;
   const days = props.scale === "days";
-  const stops = days ? Math.round(((props.times.at(-1) ?? first) - first) / DAY) + 1 : props.times.length;
-  const position = (time: number): number => (days ? Math.round((time - first) / DAY) : props.times.indexOf(time));
-  const timeAt = (index: number): number | null => (days ? first + index * DAY : (props.times[index] ?? null));
+  const stops = days ? Math.round(((props.times.at(-1) ?? first) - first) / DAY_MILLISECONDS) + 1 : props.times.length;
+  const position = (time: number): number =>
+    days ? Math.round((time - first) / DAY_MILLISECONDS) : props.times.indexOf(time);
+  const timeAt = (index: number): number | null =>
+    days ? first + index * DAY_MILLISECONDS : (props.times[index] ?? null);
   return (
     <label class="chart-date-control">
       <span>{months ? "Explore months" : "Explore dates"}</span>

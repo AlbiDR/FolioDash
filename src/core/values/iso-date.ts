@@ -12,7 +12,8 @@ export const MAX_YEAR = 2999;
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/u;
 const BANK_DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/u;
-const MONTH_NAMES = [
+/** The full month names, January first. Display only. */
+export const MONTH_NAMES = [
   "January",
   "February",
   "March",
@@ -26,6 +27,12 @@ const MONTH_NAMES = [
   "November",
   "December",
 ] as const;
+
+/** The three-letter month names, `Jan` first. Display only. */
+export const SHORT_MONTH_NAMES: readonly string[] = MONTH_NAMES.map((name) => name.slice(0, 3));
+
+/** Milliseconds in a calendar day, for timestamps built from a day number. */
+export const DAY_MILLISECONDS = 86_400_000;
 
 function isLeapYear(year: number): boolean {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
@@ -93,6 +100,27 @@ export function dayNumber(date: IsoDate): number {
   const yearOfEra = year - era * 400;
   const dayOfYear = Math.floor((153 * (month > 2 ? month - 3 : month + 9) + 2) / 5) + day - 1;
   return era * 146097 + yearOfEra * 365 + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100) + dayOfYear - 719468;
+}
+
+/** The UTC timestamp of a date's midnight, for chart time scales. */
+export function utcMidnight(date: IsoDate): number {
+  return dayNumber(date) * DAY_MILLISECONDS;
+}
+
+/** Whole calendar days from `from` to `to`, so a clock change never shifts the count. */
+export function daysBetween(from: IsoDate, to: IsoDate): number {
+  return dayNumber(to) - dayNumber(from);
+}
+
+/** The date `days` calendar days after `date` (before it when negative), or null outside the supported years. */
+export function addDays(date: IsoDate, days: number): IsoDate | null {
+  return fromDayNumber(dayNumber(date) + days);
+}
+
+/** The Monday that starts a date's week. 1970-01-01, day number 0, was a Thursday, three days after a Monday. */
+export function mondayOf(date: IsoDate): IsoDate | null {
+  const day = dayNumber(date);
+  return fromDayNumber(day - ((((day + 3) % 7) + 7) % 7));
 }
 
 /** The inverse of `dayNumber`, or null outside the supported years. */
@@ -202,6 +230,12 @@ export function formatWeekdayDateLong(date: IsoDate): string {
 export function formatMonthYear(date: IsoDate): string {
   const { year, month } = parts(date);
   return `${monthName(month)} ${String(year)}`;
+}
+
+/** Display only, a day and short month where the year is clear nearby, for example `28 Sep`. */
+export function formatDayMonth(date: IsoDate): string {
+  const { month, day } = parts(date);
+  return `${String(day)} ${monthName(month).slice(0, 3)}`;
 }
 
 /** Display only, for a narrow column heading, for example `Nov 26`. */

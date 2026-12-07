@@ -1,7 +1,7 @@
 import { AnimatedFigure, formatFigureCount } from "../../presentation/animated-figure";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
+import { formatDateLong, type IsoDate, SHORT_MONTH_NAMES } from "../../../../core/values/iso-date";
 import { formatPercent } from "../../../../core/values/percent";
 import { type AllocationSlice } from "./model/dashboard-data";
 import { Donut } from "../../presentation/charts/donut";
@@ -10,7 +10,7 @@ import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
 import type { OverviewFund, OverviewKpi } from "./model/overview-model";
 import { Percent, SignedPair, tone } from "./parts";
-import { GRID_MONTHS, type ReturnsGrid } from "./model/returns-grid";
+import type { ReturnsGrid } from "./model/returns-grid";
 import { toneOf } from "../../presentation/tone";
 
 /**
@@ -113,7 +113,7 @@ export function ReturnsCard(props: { readonly grid: ReturnsGrid; readonly estima
               <th scope="col" class="returns-year">
                 Year
               </th>
-              {GRID_MONTHS.map((month) => (
+              {SHORT_MONTH_NAMES.map((month) => (
                 <th key={month} scope="col">
                   {month}
                 </th>
@@ -128,7 +128,7 @@ export function ReturnsCard(props: { readonly grid: ReturnsGrid; readonly estima
                 </th>
                 {row.cells.map((cell, index) => (
                   <td
-                    key={GRID_MONTHS[index]}
+                    key={SHORT_MONTH_NAMES[index]}
                     class="returns-cell"
                     data-tone={toneOf(cell) ?? "none"}
                     style={

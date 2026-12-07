@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import { formatDateLong, formatMonthShort, formatMonthYear, type IsoDate } from "../../../../core/values/iso-date";
+import { formatDateLong, formatDayMonth, formatMonthYear, type IsoDate } from "../../../../core/values/iso-date";
 import { availableRanges, type ChartRange } from "./model/chart/chart-range";
 import {
   GRANULARITIES,
@@ -56,11 +56,6 @@ const STATS: readonly {
     unavailable: "Needs a close from the same month last year.",
   },
 ];
-
-/** A day and short month for the headline, such as `28 Sep`. */
-function shortDay(date: IsoDate): string {
-  return `${String(Number(date.slice(8, 10)))} ${formatMonthShort(date).slice(0, 3)}`;
-}
 
 /**
  * The dashboard: every widget reads from one model and one time range, and
@@ -165,8 +160,8 @@ export function OverviewView(props: {
             <SignedPair cents={headline.current.gain} ratio={headline.current.percent} missingRatio="hide" />
             <span class="hero-delta-label">
               {headline.inProgress
-                ? `This month so far, ${shortDay(headline.current.date)}`
-                : `Since last month’s close, ${shortDay(headline.current.since)}`}
+                ? `This month so far, ${formatDayMonth(headline.current.date)}`
+                : `Since last month’s close, ${formatDayMonth(headline.current.since)}`}
             </span>
           </p>
         ) : (
@@ -179,7 +174,7 @@ export function OverviewView(props: {
         {headline.previous !== null && (
           <p class="hero-delta hero-delta-previous">
             <SignedPair cents={headline.previous.gain} ratio={headline.previous.percent} missingRatio="hide" />
-            <span class="hero-delta-label">Last month’s close, {shortDay(headline.previous.date)}</span>
+            <span class="hero-delta-label">Last month’s close, {formatDayMonth(headline.previous.date)}</span>
           </p>
         )}
         <div class="hero-gain">

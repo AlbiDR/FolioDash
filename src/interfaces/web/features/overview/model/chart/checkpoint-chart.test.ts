@@ -5,10 +5,11 @@ import { statementLabels } from "../../../../../../core/statements/statement-lab
 import { demoPortfolio } from "../../../../app/demo/demo-portfolio";
 import { demoCheckpoints } from "../../../../app/demo/demo-checkpoints";
 import { computeLineChart } from "../../../../presentation/charts/line-chart-geometry";
-import { monthLabel, observationName, utcTime } from "./chart-data";
+import { monthLabel, observationName } from "./chart-data";
 import { rangeFromDate } from "./chart-range";
 import { checkpointSeries, computeDashboard } from "../dashboard-data";
 import { date } from "../../../../../../../tests/fixtures/ledger-builders";
+import { utcMidnight } from "../../../../../../core/values/iso-date";
 
 // Synthetic figures only.
 const cents = (value: number) => {
@@ -28,7 +29,7 @@ describe("checkpoint markers on the chart", () => {
     const series = checkpointSeries(markers, date("2026-06-01"));
     expect(series?.points).toHaveLength(1);
     expect(series?.points[0]).toMatchObject({
-      time: utcTime(date("2026-10-20")),
+      time: utcMidnight(date("2026-10-20")),
       value: 1210,
       detail: "2 checkpoints on this date",
     });
@@ -83,23 +84,26 @@ describe("checkpoint markers on the chart", () => {
     const labels = statementLabels(dates);
     const name = observationName(dates, labels, [date("2026-10-10"), date("2026-11-01")]);
     // Every kind takes the same shape: the exact day, then what it is.
-    expect(name(utcTime(date("2026-10-10")))).toEqual({
+    expect(name(utcMidnight(date("2026-10-10")))).toEqual({
       date: "10 October 2026",
       day: "2026-10-10",
       kind: "Checkpoint",
     });
-    expect(name(utcTime(date("2026-11-01")))).toEqual({
+    expect(name(utcMidnight(date("2026-11-01")))).toEqual({
       date: "01 November 2026",
       day: "2026-11-01",
       kind: "October 2026 close and checkpoint",
     });
-    expect(name(utcTime(date("2026-09-15")))).toEqual({
+    expect(name(utcMidnight(date("2026-09-15")))).toEqual({
       date: "15 September 2026",
       day: "2026-09-15",
       kind: "Statement",
     });
     // A position that is neither keeps its calendar label.
-    expect(name(utcTime(date("2026-10-01")))).toEqual({ date: monthLabel(utcTime(date("2026-10-01"))), kind: null });
+    expect(name(utcMidnight(date("2026-10-01")))).toEqual({
+      date: monthLabel(utcMidnight(date("2026-10-01"))),
+      kind: null,
+    });
   });
 
   it("adds a checkpoint series to the dashboard without changing the statement lines", () => {

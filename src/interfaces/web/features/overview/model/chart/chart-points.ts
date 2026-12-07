@@ -1,4 +1,12 @@
-import { type IsoDate, formatMonthYear, monthSerial, toIsoDate } from "../../../../../../core/values/iso-date";
+import {
+  DAY_MILLISECONDS,
+  dayNumber,
+  formatDayMonth,
+  formatMonthYear,
+  type IsoDate,
+  mondayOf,
+  monthSerial,
+} from "../../../../../../core/values/iso-date";
 import type { ChartRange } from "./chart-range";
 
 /** How many statements one chart point stands for: one each, a week's last, or a month's last. */
@@ -26,9 +34,7 @@ export function hasSeveralPerMonth(dates: readonly IsoDate[]): boolean {
 
 /** The Monday that starts the week of a date, as days since 1970-01-01. */
 function weekOf(date: IsoDate): number {
-  const days = Math.floor(
-    Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))) / 86_400_000,
-  );
+  const days = dayNumber(date);
   // 1970-01-01 was a Thursday, so shifting by three days makes Monday the first day of every week.
   return Math.floor((days + 3) / 7);
 }
@@ -70,17 +76,6 @@ export interface PointBucket {
   readonly close: number;
 }
 
-/** The Monday that starts the week of a date. */
-function mondayOf(date: IsoDate): IsoDate {
-  const moment = new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))));
-  moment.setUTCDate(moment.getUTCDate() - ((moment.getUTCDay() + 6) % 7));
-  const monday = toIsoDate(moment.getUTCFullYear(), moment.getUTCMonth() + 1, moment.getUTCDate());
-  if (monday === null) throw new Error("A week has no Monday.");
-  return monday;
-}
-
-const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
 /**
  * Describes each stepped point from `from` on: how many statements it stands for and the lowest, highest and closing
  * values among them. Uses the same grouping as `pointIndexes`. A statement with no value is left out of the range.
@@ -100,11 +95,12 @@ export function pointBuckets(
     const members = values.slice(start, close + 1).filter((value): value is number => value !== null);
     if (last === undefined || closing === null || closing === undefined || members.length === 0) return [];
     const monday = mondayOf(last);
+    if (monday === null) throw new Error("A week has no Monday.");
     const label =
       granularity === "month"
         ? formatMonthYear(last)
         : granularity === "week"
-          ? `Week of ${String(Number(monday.slice(8, 10)))} ${SHORT_MONTHS[Number(monday.slice(5, 7)) - 1] ?? ""}`
+          ? `Week of ${formatDayMonth(monday)}`
           : last;
     return [
       {
@@ -125,7 +121,7 @@ export function pointBuckets(
  */
 export function pageTarget(time: number, direction: 1 | -1, granularity: Granularity): number {
   const moment = new Date(time);
-  if (granularity === "day") return time + direction * 7 * 86_400_000;
+  if (granularity === "day") return time + direction * 7 * DAY_MILLISECONDS;
   const months = granularity === "week" ? 1 : 12;
   const year = moment.getUTCFullYear();
   const month = moment.getUTCMonth() + direction * months;

@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_LEDGER, type LedgerState } from "../../../../../core/portfolio/ledger";
 import { applyImport } from "../../../../../core/statements/import-plan";
-import { fromSpreadsheetSerial, parseIsoDate, toSpreadsheetSerial } from "../../../../../core/values/iso-date";
+import {
+  fromSpreadsheetSerial,
+  parseIsoDate,
+  toSpreadsheetSerial,
+  utcMidnight,
+} from "../../../../../core/values/iso-date";
 import { parseIsin } from "../../../../../core/values/isin";
 import { ZERO_CENTS, toEuroCents } from "../../../../../core/values/money";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
-import { utcTime } from "./chart/chart-data";
 import { computeDashboard } from "./dashboard-data";
 
 // Synthetic figures only: fund A is worth 1,000 euros plus one euro for each day since 1 January 2026.
@@ -76,7 +80,7 @@ describe("chart points on a dense history", () => {
     expect(values).toEqual([1030, 1058, 1069]);
     const latest = model.dates.at(-1);
     if (latest === undefined) throw new Error("no statements");
-    expect(points("week").at(-1)?.time).toBe(utcTime(latest));
+    expect(points("week").at(-1)?.time).toBe(utcMidnight(latest));
     expect(points("week").at(-1)?.value).toBe(1069);
   });
 

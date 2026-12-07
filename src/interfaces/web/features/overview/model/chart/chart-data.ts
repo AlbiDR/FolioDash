@@ -1,17 +1,14 @@
 import {
-  type IsoDate,
   formatMonthShort,
   formatMonthYear,
+  type IsoDate,
   monthStart,
   toIsoDate,
+  utcMidnight,
 } from "../../../../../../core/values/iso-date";
 import { type EuroCents, formatEuro, toEuroCents } from "../../../../../../core/values/money";
 import { type StatementLabel, reportingMonths } from "../../../../../../core/statements/statement-labels";
 import { type ObservationName, dayName } from "../../../../presentation/charts/inspection/observation-name";
-
-export function utcTime(date: IsoDate): number {
-  return Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)));
-}
 
 export function monthLabel(time: number): string {
   const moment = new Date(time);
@@ -69,10 +66,10 @@ export function observationName(
       const month = months[index];
       const period = month === undefined ? null : monthStart(month);
       const closes = label !== undefined && label.kind.startsWith("closes-") && period !== null;
-      return [utcTime(date), { date, kind: closes ? `${formatMonthYear(period)} close` : "Statement" }] as const;
+      return [utcMidnight(date), { date, kind: closes ? `${formatMonthYear(period)} close` : "Statement" }] as const;
     }),
   );
-  const checkpoints = new Map(checkpointDates.map((date) => [utcTime(date), date] as const));
+  const checkpoints = new Map(checkpointDates.map((date) => [utcMidnight(date), date] as const));
   return (time) => {
     const statement = byTime.get(time);
     const checkpoint = checkpoints.get(time);

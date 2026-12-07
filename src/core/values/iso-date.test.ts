@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  addDays,
   compareIsoDates,
   dateDigitParts,
   dayNumber,
+  daysBetween,
   daysInMonth,
   formatDateDigits,
   formatDateLong,
   formatDateShort,
+  formatDayMonth,
   formatMonthShort,
   formatMonthYear,
   formatWeekday,
@@ -14,13 +17,17 @@ import {
   formatWeekdayDayMonth,
   fromDayNumber,
   fromSpreadsheetSerial,
+  MONTH_NAMES,
+  mondayOf,
   monthKey,
   monthSerial,
   monthStart,
   parseBankDate,
   parseIsoDate,
+  SHORT_MONTH_NAMES,
   toIsoDate,
   toSpreadsheetSerial,
+  utcMidnight,
 } from "./iso-date";
 
 const MAX_SERIAL = 3000 * 12;
@@ -191,5 +198,49 @@ describe("formatMonthShort", () => {
   it("gives a three-letter month and a two-digit year for a column heading", () => {
     expect(formatMonthShort(date("2026-11-01"))).toBe("Nov 26");
     expect(formatMonthShort(date("2025-02-01"))).toBe("Feb 25");
+  });
+});
+
+// The interface built these by slicing strings into Date.UTC; each helper must give the same answer on every day.
+describe("day arithmetic the interface shares", () => {
+  const utc = (value: string): number =>
+    Date.UTC(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)));
+  const days: string[] = [];
+  for (let time = Date.UTC(1960, 0, 1); time <= Date.UTC(2040, 0, 1); time += 86_400_000 * 13)
+    days.push(new Date(time).toISOString().slice(0, 10));
+
+  it("puts each date at the UTC midnight Date.UTC gives", () => {
+    for (const day of days) expect(utcMidnight(date(day))).toBe(utc(day));
+  });
+
+  it("counts calendar days between dates as the timestamp difference did", () => {
+    for (const [index, day] of days.entries()) {
+      const later = days[Math.min(days.length - 1, index + 7)] ?? day;
+      expect(daysBetween(date(day), date(later))).toBe(Math.round((utc(later) - utc(day)) / 86_400_000));
+    }
+    expect(daysBetween(date("2026-01-31"), date("2026-02-28"))).toBe(28);
+  });
+
+  it("adds days across month, year and leap-day boundaries", () => {
+    for (const day of days) {
+      const moved = new Date(utc(day) + 45 * 86_400_000).toISOString().slice(0, 10);
+      expect(addDays(date(day), 45)).toBe(moved);
+    }
+    expect(addDays(date("2024-02-28"), 1)).toBe("2024-02-29");
+  });
+
+  it("finds the Monday of each week, including weeks before 1970", () => {
+    for (const day of days) {
+      const moment = new Date(utc(day));
+      moment.setUTCDate(moment.getUTCDate() - ((moment.getUTCDay() + 6) % 7));
+      expect(mondayOf(date(day))).toBe(moment.toISOString().slice(0, 10));
+    }
+  });
+
+  it("labels a day and short month as the headline and week labels did", () => {
+    expect(formatDayMonth(date("2026-09-28"))).toBe("28 Sep");
+    expect(formatDayMonth(date("2026-03-01"))).toBe("1 Mar");
+    expect(SHORT_MONTH_NAMES).toEqual(MONTH_NAMES.map((name) => name.slice(0, 3)));
+    expect(SHORT_MONTH_NAMES[8]).toBe("Sep");
   });
 });

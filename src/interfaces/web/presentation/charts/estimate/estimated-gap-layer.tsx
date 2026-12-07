@@ -1,8 +1,7 @@
 import type { ChartGeometry, ChartSeries, PlottedPoint, PlottedSeries } from "../line-chart-geometry";
 import { estimatedGapAt, type EstimatedGapPath } from "./estimated-gap";
 import { type CurvePoint, monotoneSegments, monotoneValue } from "./monotone";
-
-const DAY = 86_400_000;
+import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 
 /** Values used only to set the axes; this series is never rendered or exposed as recorded data. */
 export function estimateExtents(paths: readonly EstimatedGapPath[], observations: readonly ChartSeries[]): ChartSeries {
@@ -148,7 +147,7 @@ function filledRuns(paths: readonly EstimatedGapPath[], observations: readonly C
     const joined =
       previous !== null &&
       point.breakBefore !== true &&
-      (point.time - previous <= DAY || (gap !== undefined && gap.end === point.time));
+      (point.time - previous <= DAY_MILLISECONDS || (gap !== undefined && gap.end === point.time));
     if (!joined) flush();
     if (run.length === 0) run.push([]);
     if (joined && gap !== undefined && gap.end === point.time) {

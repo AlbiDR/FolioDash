@@ -1,6 +1,6 @@
-import { type IsoDate, formatMonthShort } from "../../../../../core/values/iso-date";
+import { formatMonthShort, type IsoDate, utcMidnight } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
-import { euros, observationName, utcTime } from "./chart/chart-data";
+import { euros, observationName } from "./chart/chart-data";
 import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLabelsByDate } from "./overview-model";
 import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
@@ -27,7 +27,7 @@ export function checkpointSeries(
     slot: 2,
     markers: true,
     points: inside.map((marker) => ({
-      time: utcTime(marker.date),
+      time: utcMidnight(marker.date),
       value: marker.cents / 100,
       ...(marker.count > 1 ? { detail: `${String(marker.count)} checkpoints on this date` } : {}),
     })),
@@ -115,7 +115,7 @@ export function computeDashboard(
   const timeAt = (index: number): number => {
     const date = dates[index];
     if (date === undefined) throw new Error("A chart point has no statement.");
-    return utcTime(date);
+    return utcMidnight(date);
   };
   const from = rangeFromDate(dates, range);
   const reportingMonths = from === null ? months : months.filter((month) => month.date >= from);
@@ -138,10 +138,10 @@ export function computeDashboard(
   return {
     start,
     shownTimes: indexes.map(timeAt),
-    allTimes: dates.map(utcTime),
+    allTimes: dates.map(utcMidnight),
     estimatedIntervals: estimatedGaps(
       dates.slice(start).map((date, offset) => ({
-        time: utcTime(date),
+        time: utcMidnight(date),
         valueCents: totals[start + offset]?.value ?? null,
         netInvestedCents: totals[start + offset]?.invested ?? null,
         cashUnmoved: totals[start + offset]?.cashUnmoved === true,
@@ -191,7 +191,7 @@ export function computeDashboard(
         key: entry.date,
         label: name?.short ?? formatMonthShort(entry.date),
         detail: name?.detail ?? null,
-        name: nameOf(utcTime(entry.date)),
+        name: nameOf(utcMidnight(entry.date)),
         value: entry.value,
       };
     }),
@@ -207,7 +207,7 @@ export function computeDashboard(
             ).map((bucket) => [timeAt(bucket.index), bucket] as const),
           )
         : new Map(),
-    metricTimes: reportingMonths.map((month) => utcTime(month.date)),
+    metricTimes: reportingMonths.map((month) => utcMidnight(month.date)),
     metricTrends: {
       gain: metricTrend("gain"),
       monthlyGain: metricTrend("monthlyGain"),
