@@ -15,6 +15,7 @@ What the system is, its boundaries and its invariants.
 | [Google-backed architecture](architecture/google-sheets-backend.md) | Selected GitHub/Sheets direction, data boundaries, credential correction and runtime proof gates; the Apps Script service was removed on 2026-11-19 | Direction selected; the direct route is not yet verified on real Google |
 | [Work expenses tracker preparation](architecture/work-expenses-tracker.md) | Original parity scope, confirmed day semantics, workbook compatibility proposal and setup/view safeguards | Followed by authorised implementation; live expense proof pending |
 | [Fideuram XLSX layout v1](architecture/fideuram-xlsx-layout.md) | Observed bank export layout, cell formats, reconciliation relations and proposed bank-adapter rules | Observed layout reference; parser and synthetic fixtures implemented, live acceptance separate |
+| [Code consolidation](architecture/code-consolidation.md) | Audit baseline, confirmed defects, the phased consolidation of duplicated and dead code, and the owner decisions it needs | Plan 2026-12-07 on the exception branch `refactor/consolidation`; phase 1 done, later phases and owner decisions open |
 
 ## Design
 

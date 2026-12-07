@@ -1,0 +1,91 @@
+# Code consolidation
+
+Status: plan written 2026-12-07 on the one-time exception branch `refactor/consolidation`, which the owner authorised for this work only. Phase 1 is done. No other phase is started and no owner decision below is settled.
+
+## Purpose
+
+Feature work has settled, so this pass consolidates the code without adding features. It fixes the defects the audit found, removes dead code, merges duplicated logic into one owner, and keeps every `npm run verify` check at its current strength (`STD-5` to `STD-14`). Financial results must not change unless a phase names the change and its test.
+
+## Baseline
+
+- Measured 2026-12-07 at `0a65cc0`: about 44,000 production lines in `src`, 13,500 in `scripts`, and 21,000 lines of tests.
+- `npm run verify` passed on that commit. The main bundle is 422 kB (131 kB gzip).
+- The audit was four read-only passes: web interface, domain and data layers, scripts and audits, and dead code and size. Every defect listed below was confirmed by reading the code. Estimates of lines saved are approximate.
+
+## Defects found
+
+| ID | Where | Defect | Phase |
+|---|---|---|---|
+| C-1 | `app/session/stack/session-sync.ts` restore paths | When the account changes after `ensureWorkbook` or `restoreDirect` may already have written, the result is `failed`, yet its own message says the outcome must be checked. These are unknown outcomes and must be reported as `unknown` (WRI rules, AGENTS.md). | 1 |
+| C-2 | `adapters/google/expenses/expense-sheet.ts`, `direct-checkpoints.ts` | Their tab inspectors read a missing `sheetId` as 0 for the tab, but not for the anchor marker's location. On a tab with sheet ID 0 the anchor is never seen, so the log reads as damaged. `workbook/tabs.ts` already handles this case. | 1 |
+| C-3 | `features/account/account-maintenance.tsx` | Uses `<details class="more">`, but every `.more` rule targets `.more > details`, so this disclosure is unstyled. | 1 |
+| C-4 | `features/import/cash-questions.tsx` | Reports its save lock but never releases it when it unmounts. | 1 |
+| C-5 | `scripts/audit/browsers/page-overflow.ts` `settleMotion` | Counts an expired settle deadline as settled, so a page that never settles is measured mid-animation. | 1 |
+| C-6 | `scripts/audit/reload-stability.ts` | Prints "passed" and writes the report before its second browser session runs. | 1 |
+| C-7 | `scripts/audit/browsers/cross-engine.ts` | A launch or context failure before the `try` leaves that browser open. | 1 |
+| C-8 | `scripts/audit/checkpoints.ts`, `sale-closure.ts` | Both default to port 4201. | 1 |
+| C-9 | `app/session/expense/*` | A save whose request may have been lost stays pending while Google does not show it, and only "Forget this device" clears it. A save Google refused before writing is already released. | 7 (D-1) |
+
+## Phases
+
+Each phase is one or more commits on this branch, each passing `npm run verify` (and `npm run capture:readme` when the interface changes). Phases that change no behaviour say so; any visible change is named.
+
+1. **Defects C-1 to C-8**, each with a test that fails before the fix where a test can reach it. Done 2026-12-07:
+   - C-1 and C-2 have session and adapter tests that were seen failing before the fix.
+   - C-3 and C-4 are markup and effect fixes with no new test. C-4 now follows the release-on-unmount pattern the other import screens use.
+   - C-5 to C-8 were checked by running the changed audits locally. Once C-5 stopped counting an expired deadline as settled, Firefox showed `text-arrive` animations inside closed disclosures that it never starts. Those are not motion: the element is not rendered. The settle check now ignores animations on unrendered elements.
+
+   The audit also wrongly listed `refreshView` as unused (the restore path calls it). Every dead-code claim is therefore re-checked against the code before deletion.
+2. **Dead code** (about 300 lines removed):
+   - the unused layout-hold module and its listeners;
+   - CSS selectors that no markup renders (`.mode-row`, `.control-label`, `.cell-3`, `.screen-title`, `.matrix-scroll`, `.file-dropzone`, the old `.segmented a` rules);
+   - unused tokens;
+   - exports that only tests call (`readLedger`, `readCommandOutcome`, `mirrorStatements`, `forgetClientId`, `estimatedGapValue`, `ownerTablePaths`), the unused policy constants, and Apps Script era shims;
+   - the always-true `compatible` parameter.
+
+   `work-expenses-builders.ts` moves to `tests/fixtures`.
+3. **Domain and data layers** (about 450 lines; no change to stored data):
+   - one object guard instead of twelve, and one "contains every known command" check;
+   - shared `iso-date` helpers (day numbers, days in month, local today) instead of six re-implementations;
+   - `euroCell`, `dateCell` and `quotedRange` sheet helpers;
+   - one append-only log module shared by expenses and checkpoints, which also fixes C-2 at its root;
+   - one save-result mapper in the session records and in `direct-ledger.ts`;
+   - ledger-row helpers (assertion, JSON object, checked row) shared across the three row modules.
+4. **Shared interface parts** (about 290 lines):
+   - a `Disclosure` component replacing thirteen hand-written `.more` blocks;
+   - one statement `HistoryTable`, one gain/loss `toneOf` (visible change: a zero month bar becomes neutral, as everywhere else), and one `Percent` with a chip variant;
+   - one `.status-dot`, one plain-button class, merged duplicate rule sets, and leading tokens instead of raw values;
+   - a `useReportedLock` hook replacing six copies of the lock effect.
+5. **Scripts and audits** (about 350 lines; every check keeps its coverage):
+   - the three hand-built synthetic audits move onto `runSyntheticJourney`;
+   - one `trackedFiles` helper for the eight `git ls-files` copies;
+   - a shared static-site server for the Playwright audits;
+   - one demo-page module (frozen date, routes, ready and settled checks) and one `writeReport`.
+6. **Tests**: shared statement builders and browser-test setup in `tests/fixtures` (about 250 lines).
+7. **Pending expense discard (C-9, D-1).** A session method re-reads the log and releases the pending command only when it is absent, returning its amounts to the editor. Expenses offers it beside the existing check, with a confirmation, and `docs/operations/work-expenses.md` records the recovery path.
+8. **Audit timing (D-3).**
+9. **Design reference for agents (D-2).**
+10. **npm script names (D-8).**
+
+## Owner decisions
+
+| ID | Question | Recommendation |
+|---|---|---|
+| D-1 | How should a pending expense save that never reached Google be released (C-9)? | Decided 2026-12-07. Of the two options offered, the known-never-sent release already exists for expenses: a refusal before any write answers `not-saved` and clears the pending save. Phase 7 adds the other, a confirmed discard: after a fresh read shows the save absent, the person may discard it and keep the draft. A late append then appears as a correction conflict, which the log already handles. |
+| D-2 | What should happen to the unrun design-study generators (`chart-look-study*`, `portfolio-layout-study*`, about 1,500 lines)? | Decided 2026-12-07: they serve agents, not CI. Phase 9 consolidates the design knowledge they and the design documents carry into one reference written for agents, then retires the generators. |
+| D-3 | Replace fixed waits in the rendered audits (about 100) with settled checks? | Decided 2026-12-07. Phase 8 moves every wait into one shared timing module with today's values. Only the shared visit wait and the reduced-motion wait become settled checks, capped at their current length. |
+| D-4 | Move expense domain rules (history graph, conflict token, backup format) from the Google adapter into `core/expenses`? | Yes; browser storage should not import the Google adapter. |
+| D-5 | Make the Fideuram import reconciliation exact (whole-number cross-multiplication) instead of floating point? | Yes, with property tests; it decides whether an import is accepted. |
+| D-6 | Move date, month-name and compact-euro formatting used by the interface into `core/values`, and allocation shares and the returns-grid month rule onto the core figures? | Yes, with tests that pin today's results first; any changed edge case is reported before it lands. |
+| D-7 | Unify the field heights (44 px desktop fields vs 48 px Activity and Expenses fields)? | Needs a visual choice. |
+| D-8 | Settle the npm script names outside the naming contract (`typecheck`, `preview`, `test:browser`, `test:scripts`, `setup:*`)? | Decided 2026-12-07: fix them. Phase 10 renames them and updates CI and documents. |
+| D-9 | Replace the six-level session inheritance chain (`Session` to `SessionCore`) with composition? | Not in this pass; it is the write path and the split design left it open. Revisit after phases 1 to 6. |
+| D-10 | Make the monthly row cell limit 45,000 like the other row stores (it is 50,000)? | Yes for new writes; reading stays tolerant. |
+
+## Coordination
+
+Another session had uncommitted interface and motion changes in the main checkout when this branch started, including `layout-glide.ts`, `tokens.css`, `phone.css`, `page-chrome.css`, `app.tsx` and `app-chrome.tsx`. Phases that touch those files wait until that work lands on `main`, then rebase onto it, so neither session overwrites the other.
+
+## Not verified
+
+The recovery and append-log changes are proven with synthetic tests only, not against real Google. The interface changes are checked in the local rendered audits, not on physical devices.
