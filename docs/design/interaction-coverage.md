@@ -119,18 +119,21 @@ One row is a source template; a fund-link template can render many controls. All
 
 | ID | Source | Element / family | Control or context | State review |
 |---|---|---|---|---|
-| db59d45a3f21-1 | [app-chrome.tsx:150](../../src/interfaces/web/app/app-chrome.tsx#L150) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| 8a7a0d2b9a6b-1 | [app-chrome.tsx:192](../../src/interfaces/web/app/app-chrome.tsx#L192) | button / action | icon-button sidebar-toggle | SOURCE CLASSIFIED; STATES OPEN |
-| 180ab658684e-1 | [app-chrome.tsx:208](../../src/interfaces/web/app/app-chrome.tsx#L208) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
-| 91d93062a006-1 | [app-chrome.tsx:223](../../src/interfaces/web/app/app-chrome.tsx#L223) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 7c143373cb64-1 | [app-chrome.tsx:241](../../src/interfaces/web/app/app-chrome.tsx#L241) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-1 | [app-chrome.tsx:326](../../src/interfaces/web/app/app-chrome.tsx#L326) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| 92ccc09ab498-1 | [app-chrome.tsx:338](../../src/interfaces/web/app/app-chrome.tsx#L338) | summary / action | Explore demo portfolios | SOURCE CLASSIFIED; STATES OPEN |
-| 10f4a7df280f-1 | [app-chrome.tsx:344](../../src/interfaces/web/app/app-chrome.tsx#L344) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| db59d45a3f21-1 | [app-chrome.tsx:162](../../src/interfaces/web/app/app-chrome.tsx#L162) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| 180ab658684e-1 | [app-chrome.tsx:197](../../src/interfaces/web/app/app-chrome.tsx#L197) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
+| d2c1f5df00a3-1 | [app-chrome.tsx:216](../../src/interfaces/web/app/app-chrome.tsx#L216) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 149f6117cff7-1 | [app-chrome.tsx:228](../../src/interfaces/web/app/app-chrome.tsx#L228) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-1 | [app-chrome.tsx:304](../../src/interfaces/web/app/app-chrome.tsx#L304) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| 92ccc09ab498-1 | [app-chrome.tsx:316](../../src/interfaces/web/app/app-chrome.tsx#L316) | summary / action | Explore demo portfolios | SOURCE CLASSIFIED; STATES OPEN |
+| 10f4a7df280f-1 | [app-chrome.tsx:322](../../src/interfaces/web/app/app-chrome.tsx#L322) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | aa53db6e3c54-1 | [app-import-routes.tsx:50](../../src/interfaces/web/app/app-import-routes.tsx#L50) | summary / action | Import an existing FolioDash JSON history file | SOURCE CLASSIFIED; STATES OPEN |
 | f6ff8d7b1b57-1 | [app-update-notices.tsx:19](../../src/interfaces/web/app/app-update-notices.tsx#L19) | button / action | Dismiss | SOURCE CLASSIFIED; STATES OPEN |
 | 20633bf9dd81-1 | [app-update-notices.tsx:33](../../src/interfaces/web/app/app-update-notices.tsx#L33) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
-| ba191ec28307-1 | [app.tsx:231](../../src/interfaces/web/app/app.tsx#L231) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
+| ba191ec28307-1 | [app.tsx:227](../../src/interfaces/web/app/app.tsx#L227) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
+| 052fe0640bb9-1 | [sidebar-state.tsx:61](../../src/interfaces/web/app/toolbar/sidebar-state.tsx#L61) | button / action | icon-button sidebar-toggle | SOURCE CLASSIFIED; STATES OPEN |
+| 45a72053fe1a-1 | [theme-switch.tsx:75](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L75) | button / action | {'Theme: ${props.shown}. Switch to ${other}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 3870259d32d0-1 | [theme-switch.tsx:108](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L108) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN |
+| e467da096a33-1 | [update-now-button.tsx:39](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L39) | button / action | icon-button update-now | SOURCE CLASSIFIED; STATES OPEN |
 | 7d011ddea82a-1 | [account-client-id.tsx:13](../../src/interfaces/web/features/account/account-client-id.tsx#L13) | summary / action | Advanced: Google client ID | SOURCE CLASSIFIED; STATES OPEN |
 | 1bcfbbd10eb1-1 | [account-client-id.tsx:20](../../src/interfaces/web/features/account/account-client-id.tsx#L20) | input / field | client-id | SOURCE CLASSIFIED; STATES OPEN |
 | e98c9f23d6cd-1 | [account-client-id.tsx:42](../../src/interfaces/web/features/account/account-client-id.tsx#L42) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
