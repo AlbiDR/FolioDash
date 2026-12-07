@@ -4,6 +4,21 @@
  * A quiet financial workspace: translucent navigation material over a graphite backdrop,
  * solid financial surfaces, one blue accent and a consistent type/spacing scale.
  */
+
+/* The body font (FD-032): Inter 4.001 (SIL Open Font License, public/fonts/inter-license.txt), cut to Latin and to the
+ * weights 400 to 600, shipped with the app so every platform, and every audit and screenshot, sets the same text. It is
+ * scaled to 97% to keep the width of the system font it replaced, SF Pro, so no line moved. Until it loads, the system
+ * font of the same width is drawn, so the swap moves nothing on an Apple device. index.html preloads it, and the
+ * service worker keeps it offline. */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 97%;
+}
+
 :root {
   /* Light or dark follows the system unless the person chose one: the theme control (app/toolbar/theme-switch.tsx) marks
    * that choice on the root as data-theme, and every colour below is a light-dark() pair that follows it. Without
@@ -149,8 +164,8 @@
   --motion-update-opacity: 0.65;
 
   --font-body:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Roboto Flex", system-ui, "Segoe UI", Roboto,
-    sans-serif;
+    "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Roboto Flex", system-ui, "Segoe UI",
+    Roboto, sans-serif;
 
   /* Type: one size per role, never a raw rem in a component. Seven steps and three weights (400, 500, 600); 500 is used only by the sidebar item under a pointer.
    *   caption  axis labels, ISINs, chips
