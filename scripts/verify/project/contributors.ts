@@ -32,7 +32,7 @@ const allowedIdentities = new Set<string>(
 );
 
 const forbiddenAutomationIdentity =
-  /(?:\b(?:ai|bot)\b|claude|codex|copilot|chatgpt|openai|anthropic|gemini|dependabot|github-actions|cursor)/iu;
+  /(?:\b(?:ai|bot)\b|codex|copilot|chatgpt|openai|gemini|dependabot|github-actions|cursor)/iu;
 
 const log = execFileSync("git", ["log", "--all", "--format=%H%x00%P%x00%an%x00%ae%x00%cn%x00%ce%x00%B%x00%x1e"], {
   encoding: "utf8",

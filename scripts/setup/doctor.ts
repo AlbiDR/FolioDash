@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
-import { parseConfig, pluginFinding, SKILL_MARKER, skillFinding } from "./agent-tooling-policy.ts";
+import { parseConfig, SKILL_MARKER, skillFinding } from "./agent-tooling-policy.ts";
 import { driftFindings, nodeFinding, type Finding, type Level } from "./doctor-policy.ts";
 
 const CI_NODE_MAJOR = 22;
@@ -72,7 +72,6 @@ findings.push(
 );
 
 const agentTooling = parseConfig(readFileSync("config/agent-tooling.json", "utf8"));
-findings.push(pluginFinding(run("claude", ["plugin", "list"]), agentTooling.plugins));
 findings.push(
   skillFinding(agentTooling.skills, (name) => {
     const marker = join(homedir(), ".agents", "skills", name, SKILL_MARKER);
