@@ -178,6 +178,11 @@
   stroke-width: 1;
 }
 
+/* A zero month is neither a gain nor a loss, as it is everywhere else. */
+.bar {
+  fill: var(--color-muted);
+}
+
 .bar.gain {
   fill: var(--color-gain);
 }

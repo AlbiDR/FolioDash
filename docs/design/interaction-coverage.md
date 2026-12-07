@@ -296,11 +296,11 @@ One row is a source template; a fund-link template can render many controls. All
 | 36aa1201392b-1 | [months-view.tsx:258](../../src/interfaces/web/features/overview/months-view.tsx#L258) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | e31f7b55bac2-1 | [months-view.tsx:269](../../src/interfaces/web/features/overview/months-view.tsx#L269) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
 | 4eeac9ba431c-1 | [months-view.tsx:327](../../src/interfaces/web/features/overview/months-view.tsx#L327) | a / action | row-link | SOURCE CLASSIFIED; STATES OPEN |
-| 7835b073b7a4-1 | [overview-cards.tsx:104](../../src/interfaces/web/features/overview/overview-cards.tsx#L104) | div / scroll-region | table-scroll flat | SOURCE CLASSIFIED; STATES OPEN |
-| 4f824f8506d8-1 | [overview-cards.tsx:170](../../src/interfaces/web/features/overview/overview-cards.tsx#L170) | a / action | mover | SOURCE CLASSIFIED; STATES OPEN |
-| b203d838d099-1 | [overview-cards.tsx:235](../../src/interfaces/web/features/overview/overview-cards.tsx#L235) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 83fd99994c75-1 | [overview-cards.tsx:290](../../src/interfaces/web/features/overview/overview-cards.tsx#L290) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 79d1b03ed21a-1 | [overview-cards.tsx:303](../../src/interfaces/web/features/overview/overview-cards.tsx#L303) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN |
+| 08aa8121a589-1 | [overview-cards.tsx:105](../../src/interfaces/web/features/overview/overview-cards.tsx#L105) | div / scroll-region | table-scroll flat | SOURCE CLASSIFIED; STATES OPEN |
+| 4f824f8506d8-1 | [overview-cards.tsx:171](../../src/interfaces/web/features/overview/overview-cards.tsx#L171) | a / action | mover | SOURCE CLASSIFIED; STATES OPEN |
+| b203d838d099-1 | [overview-cards.tsx:236](../../src/interfaces/web/features/overview/overview-cards.tsx#L236) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 83fd99994c75-1 | [overview-cards.tsx:291](../../src/interfaces/web/features/overview/overview-cards.tsx#L291) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 79d1b03ed21a-1 | [overview-cards.tsx:304](../../src/interfaces/web/features/overview/overview-cards.tsx#L304) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN |
 | f9deda2cfc0c-1 | [overview-holdings.tsx:95](../../src/interfaces/web/features/overview/overview-holdings.tsx#L95) | a / action | stretched | SOURCE CLASSIFIED; STATES OPEN |
 | df5f93250bb8-1 | [overview-holdings.tsx:158](../../src/interfaces/web/features/overview/overview-holdings.tsx#L158) | input / field | fund-search | SOURCE CLASSIFIED; STATES OPEN |
 | 2cc174d3262d-1 | [overview-holdings.tsx:176](../../src/interfaces/web/features/overview/overview-holdings.tsx#L176) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |

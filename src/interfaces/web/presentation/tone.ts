@@ -1,0 +1,11 @@
+export type Tone = "gain" | "loss";
+
+/**
+ * Whether a figure reads as a gain or a loss. Zero and a missing figure are neither, so they take no colour anywhere:
+ * an amount, a pill, a returns cell, a trail point or a monthly bar. The sign carries the same meaning in text, so
+ * colour is never the only cue.
+ */
+export function toneOf(value: number | null | undefined): Tone | null {
+  if (value === null || value === undefined || value === 0) return null;
+  return value > 0 ? "gain" : "loss";
+}

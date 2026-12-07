@@ -11,6 +11,7 @@ import { Icon } from "../../shared/ui/icons";
 import type { OverviewFund, OverviewKpi } from "./model/overview-model";
 import { Pill, SignedPair, tone } from "./parts";
 import { GRID_MONTHS, type ReturnsGrid } from "./model/returns-grid";
+import { toneOf } from "../../presentation/tone";
 
 /**
  * One change under Changes: its figure, the dates it compares and, beneath, how it built up statement by statement
@@ -125,7 +126,7 @@ export function ReturnsCard(props: { readonly grid: ReturnsGrid; readonly estima
                   <td
                     key={GRID_MONTHS[index]}
                     class="returns-cell"
-                    data-tone={cell === null || cell === 0 ? "none" : cell > 0 ? "gain" : "loss"}
+                    data-tone={toneOf(cell) ?? "none"}
                     style={
                       cell === null || grid.largest === 0
                         ? undefined

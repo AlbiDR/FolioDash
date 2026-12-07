@@ -15,6 +15,7 @@ import { type BarSnapshot } from "./motion/bar-morph";
 import { useBarMorph } from "./motion/use-bar-morph";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import { useChartSize } from "./sizing/use-chart-size";
+import { toneOf } from "../tone";
 
 export interface Bar {
   readonly key: string;
@@ -168,7 +169,7 @@ export function MonthlyBars(props: {
             value: latest?.value ?? null,
             text: latest?.value == null ? "-" : signed(latest.value),
             format: formatCount,
-            tone: latest?.value == null ? null : latest.value >= 0 ? "gain" : "loss",
+            tone: toneOf(latest?.value),
           },
         ]}
         hidden={hidden}
@@ -193,7 +194,7 @@ export function MonthlyBars(props: {
               <g key={bar.key} class={`bars-item${bar.key === shown?.key ? " is-active" : ""}`}>
                 {value !== null && (
                   <rect
-                    class={`bar ${value >= 0 ? "gain" : "loss"} ${chartArrivalClass("bar")}`}
+                    class={`bar ${toneOf(value) ?? ""} ${chartArrivalClass("bar")}`}
                     style={{
                       "--plot-arrival-origin": `${String(zeroY)}px`,
                       ...chartArrivalOrder(index),

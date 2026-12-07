@@ -18,6 +18,7 @@ import { useChartSize } from "../sizing/use-chart-size";
 import { nearestPoint, trailGeometry } from "./trail-geometry";
 import "../chart-inspection.css";
 import "./change-trail.css";
+import { toneOf } from "../../tone";
 
 /** The trail's drawing height, in pixels; its width is the card's. */
 const HEIGHT = 56;
@@ -181,4 +182,4 @@ export function ChangeTrail(props: {
   );
 }
 
-const tone = (value: number): string => (value > 0 ? "gain" : value < 0 ? "loss" : "");
+const tone = (value: number): string => toneOf(value) ?? "";

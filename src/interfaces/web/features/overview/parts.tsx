@@ -3,10 +3,11 @@ import type { EuroCents } from "../../../../core/values/money";
 import { formatPercent } from "../../../../core/values/percent";
 import { AnimatedFigure } from "../../presentation/animated-figure";
 import { Amount } from "../../presentation/privacy/privacy";
+import { toneOf } from "../../presentation/tone";
 
-/** A gain or loss reads as one in text too (the sign), so colour is never the only cue. */
+/** The gain or loss class for a figure, or none for zero and missing figures. */
 export function tone(value: number | null): string {
-  return value === null || value === 0 ? "" : value > 0 ? "gain" : "loss";
+  return toneOf(value) ?? "";
 }
 
 export function Signed(props: { readonly cents: EuroCents | null }): JSX.Element {
