@@ -1,6 +1,13 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import { formatDateLong, formatDayMonth, formatMonthYear, type IsoDate } from "../../../../core/values/iso-date";
+import {
+  formatDateLong,
+  formatDayMonth,
+  formatMonthYear,
+  type IsoDate,
+  monthSerial,
+} from "../../../../core/values/iso-date";
+import { reportingMonths } from "../../../../core/statements/statement-labels";
 import { availableRanges, type ChartRange } from "./model/chart/chart-range";
 import {
   GRANULARITIES,
@@ -18,7 +25,7 @@ import { LineChart } from "../../presentation/charts/line-chart";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
 import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
-import { type OverviewKpi, type OverviewModel, statementLabelsByDate } from "./model/overview-model";
+import type { OverviewKpi, OverviewModel } from "./model/overview-model";
 import { SignedPair } from "./parts";
 import { portfolioAttention } from "./model/attention";
 import { returnsGrid } from "./model/returns-grid";
@@ -131,10 +138,11 @@ export function OverviewView(props: {
           today: props.today,
           pendingChange: props.pendingChange === true,
         });
-  const labels = statementLabelsByDate(props.model);
+  // Membership is decided across every statement, so it is looked up by date rather than recomputed for the rows.
+  const serials = reportingMonths(dates);
+  const reported = new Map(dates.map((date, index) => [date, serials[index] ?? monthSerial(date)]));
   const grid = returnsGrid(
-    months.map((month) => month.date),
-    months.map((month) => labels.get(month.date)),
+    months.map((month) => reported.get(month.date) ?? monthSerial(month.date)),
     months.map((month) => month.monthlyGainPercent),
   );
 

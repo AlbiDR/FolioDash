@@ -2,6 +2,7 @@ import type { ChartGeometry, ChartSeries, PlottedPoint, PlottedSeries } from "..
 import { estimatedGapAt, type EstimatedGapPath } from "./estimated-gap";
 import { type CurvePoint, monotoneSegments, monotoneValue } from "./monotone";
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
+import { centsToEuros } from "../../../../../core/values/money";
 
 /** Values used only to set the axes; this series is never rendered or exposed as recorded data. */
 export function estimateExtents(paths: readonly EstimatedGapPath[], observations: readonly ChartSeries[]): ChartSeries {
@@ -12,8 +13,8 @@ export function estimateExtents(paths: readonly EstimatedGapPath[], observations
     points: [
       ...observations.flatMap((series) => series.points),
       ...paths.flatMap((path) => [
-        { time: path.middle, value: path.beforeCashCents / 100 },
-        { time: path.middle, value: path.afterCashCents / 100 },
+        { time: path.middle, value: centsToEuros(path.beforeCashCents) },
+        { time: path.middle, value: centsToEuros(path.afterCashCents) },
       ]),
     ],
   };
@@ -57,7 +58,7 @@ export function estimatedInspection(
         ? (filledValue(paths, observations, time) ?? NaN)
         : held === null
           ? null
-          : held / 100);
+          : centsToEuros(held));
     if (value === null || !Number.isFinite(value)) return entry;
     const at = estimateCoordinates(geometry, time, value);
     if (at === null) return entry;
@@ -151,8 +152,8 @@ function filledRuns(paths: readonly EstimatedGapPath[], observations: readonly C
     if (!joined) flush();
     if (run.length === 0) run.push([]);
     if (joined && gap !== undefined && gap.end === point.time) {
-      run.at(-1)?.push({ x: gap.middle, y: gap.beforeCashCents / 100 });
-      run.push([{ x: gap.middle, y: gap.afterCashCents / 100 }]);
+      run.at(-1)?.push({ x: gap.middle, y: centsToEuros(gap.beforeCashCents) });
+      run.push([{ x: gap.middle, y: centsToEuros(gap.afterCashCents) }]);
     }
     run.at(-1)?.push({ x: point.time, y: point.value });
     previous = point.time;

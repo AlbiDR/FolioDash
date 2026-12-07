@@ -92,9 +92,10 @@ export function MonthlyBars(props: {
   const zeroY = span === 0 ? PAD.top + plotHeight : PAD.top + (top / span) * plotHeight;
   const barWidth = Math.min(22, band * 0.62);
   const show = (value: number): string => (hidden ? maskNumbers(props.formatValue(value)) : props.formatValue(value));
-  const signed = (value: number): string => `${value > 0 ? "+" : ""}${show(value)}`;
   const formatValue = props.formatValue;
   const formatCount = useCallback((value: number) => `${value > 0 ? "+" : ""}${formatValue(value)}`, [formatValue]);
+  // The mask covers the digits only, so a hidden gain keeps its sign as before.
+  const signed = (value: number): string => (hidden ? maskNumbers(formatCount(value)) : formatCount(value));
   // The bars as the shared values table reads them: one series, a month per position.
   const tableTimes = useMemo(() => props.bars.map((_, index) => index), [props.bars]);
   const tableSeries = useMemo(

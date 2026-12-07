@@ -1,6 +1,3 @@
-import type { IsoDate } from "../../../../../core/values/iso-date";
-import type { StatementLabel } from "../../../../../core/statements/statement-labels";
-
 export interface ReturnsRow {
   readonly year: number;
   /** January to December; null where no statement names that month or it has no month-on-month change. */
@@ -13,34 +10,22 @@ export interface ReturnsGrid {
   readonly largest: number;
 }
 
-/** The calendar month a statement is named after, following the same rule as its on-screen label. */
-function monthOf(date: IsoDate, label: StatementLabel | undefined): { readonly year: number; readonly month: number } {
-  let year = Number(date.slice(0, 4));
-  let month = Number(date.slice(5, 7));
-  if (label?.kind === "closes-previous-month") {
-    month -= 1;
-    if (month === 0) {
-      month = 12;
-      year -= 1;
-    }
-  }
-  return { year, month };
-}
-
 /**
- * Lays the model's month-on-month changes out by calendar year and month. It only places figures the model already
+ * Lays the model's month-on-month changes out by the calendar year and month each statement reports, the same rule
+ * that names it. It only places figures the model already
  * holds; it adds, averages and compounds nothing. Years with no statements between the first and last still get a row.
  */
 export function returnsGrid(
-  dates: readonly IsoDate[],
-  labels: readonly (StatementLabel | undefined)[],
+  /** Each statement's reporting month as a month serial, from core `reportingMonths`. */
+  reportingMonths: readonly number[],
   changes: readonly (number | null)[],
 ): ReturnsGrid {
   const placed = new Map<number, (number | null)[]>();
   let first = Infinity;
   let last = -Infinity;
-  dates.forEach((date, index) => {
-    const { year, month } = monthOf(date, labels[index]);
+  reportingMonths.forEach((serial, index) => {
+    const year = Math.floor(serial / 12);
+    const month = (serial % 12) + 1;
     first = Math.min(first, year);
     last = Math.max(last, year);
     const row = placed.get(year) ?? Array.from({ length: 12 }, () => null);

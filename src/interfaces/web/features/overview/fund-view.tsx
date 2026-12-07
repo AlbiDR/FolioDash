@@ -6,11 +6,12 @@ import { LineChart } from "../../presentation/charts/line-chart";
 import type { ChartSeries } from "../../presentation/charts/line-chart-geometry";
 import { estimatedGaps } from "../../presentation/charts/estimate/estimated-gap";
 import { Amount } from "../../presentation/privacy/privacy";
-import { euroLabel, euroAxisLabel, euros, monthLabel, observationName } from "./model/chart/chart-data";
+import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { OverviewModel } from "./model/overview-model";
 import { Percent, SignedPair } from "./parts";
 import { Icon } from "../../shared/ui/icons";
 import { formatDateLong, utcMidnight } from "../../../../core/values/iso-date";
+import { centsToEuros } from "../../../../core/values/money";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { HistoryTable } from "./history-table";
 
@@ -82,7 +83,7 @@ export function FundView(props: {
         const period = closes.get(date);
         return {
           time: utcMidnight(date),
-          value: euros(fund.values[start + index] ?? null),
+          value: centsToEuros(fund.values[start + index] ?? null),
           breakBefore: estimateEndpoints[index]?.breakBefore ?? true,
           role: period === undefined ? "statement" : "close",
         };
@@ -94,7 +95,7 @@ export function FundView(props: {
       dashed: true,
       points: shown.map((date, index) => ({
         time: utcMidnight(date),
-        value: euros(fund.netInvested[start + index] ?? null),
+        value: centsToEuros(fund.netInvested[start + index] ?? null),
       })),
     },
   ];

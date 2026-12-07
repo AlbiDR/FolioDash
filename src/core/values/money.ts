@@ -92,6 +92,16 @@ export function formatEuro(amount: EuroCents): string {
   return `${amount < 0 ? "-" : ""}${euros},${cents} €`;
 }
 
+/**
+ * Display only: cents as a plain number of euros for chart geometry and axis
+ * scales. Never store, add or compare money with the result; use cents.
+ */
+export function centsToEuros(cents: number): number;
+export function centsToEuros(cents: number | null): number | null;
+export function centsToEuros(cents: number | null): number | null {
+  return cents === null ? null : cents / 100;
+}
+
 /** Display only, with an explicit sign for gains and losses, for example `+70,00 €`. */
 export function formatSignedEuro(amount: EuroCents): string {
   return amount > 0 ? `+${formatEuro(amount)}` : formatEuro(amount);

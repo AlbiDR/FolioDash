@@ -6,7 +6,7 @@ import {
   toIsoDate,
   utcMidnight,
 } from "../../../../../../core/values/iso-date";
-import { type EuroCents, formatEuro, toEuroCents } from "../../../../../../core/values/money";
+import { formatEuro, toEuroCents } from "../../../../../../core/values/money";
 import { type StatementLabel, reportingMonths } from "../../../../../../core/statements/statement-labels";
 import { type ObservationName, dayName } from "../../../../presentation/charts/inspection/observation-name";
 
@@ -42,10 +42,6 @@ export function euroAxisLabel(value: number): string {
   const unit = units[at] ?? units[0];
   const shown = roundedIn(at);
   return `${new Intl.NumberFormat("it-IT", { maximumFractionDigits: unit.digits }).format(shown === 0 ? 0 : shown)}${unit.suffix}`;
-}
-
-export function euros(cents: EuroCents | null): number | null {
-  return cents === null ? null : cents / 100;
 }
 
 /**

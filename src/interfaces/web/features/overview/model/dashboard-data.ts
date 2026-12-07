@@ -1,6 +1,6 @@
 import { formatMonthShort, type IsoDate, utcMidnight } from "../../../../../core/values/iso-date";
-import type { EuroCents } from "../../../../../core/values/money";
-import { euros, observationName } from "./chart/chart-data";
+import { centsToEuros, type EuroCents } from "../../../../../core/values/money";
+import { observationName } from "./chart/chart-data";
 import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLabelsByDate } from "./overview-model";
 import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
@@ -28,7 +28,7 @@ export function checkpointSeries(
     markers: true,
     points: inside.map((marker) => ({
       time: utcMidnight(marker.date),
-      value: marker.cents / 100,
+      value: centsToEuros(marker.cents),
       ...(marker.count > 1 ? { detail: `${String(marker.count)} checkpoints on this date` } : {}),
     })),
   };
@@ -42,16 +42,18 @@ export interface AllocationSlice {
   readonly share: number;
 }
 
-/** The funds still held, largest first, with their share of what is held. Closed funds hold nothing and are left out. */
+/**
+ * The funds still held, largest first, with the share core metrics give them. Closed funds hold nothing and are left
+ * out; the latest statement's subtotal is exactly what the funds hold, so the shares of what is left sum to one.
+ */
 export function allocation(model: OverviewModel): AllocationSlice[] {
-  const held = model.funds.flatMap((fund) =>
-    fund.status === "closed" || fund.latest === null || fund.latest.value <= 0
-      ? []
-      : [{ isin: fund.isin, name: fund.name, value: fund.latest.value }],
-  );
-  const total = held.reduce((sum, fund) => sum + fund.value, 0);
-  if (total <= 0) return [];
-  return held.map((fund) => ({ ...fund, share: fund.value / total })).sort((left, right) => right.value - left.value);
+  return model.funds
+    .flatMap((fund) =>
+      fund.status === "closed" || fund.latest === null || fund.latest.value <= 0 || fund.latest.share === null
+        ? []
+        : [{ isin: fund.isin, name: fund.name, value: fund.latest.value, share: fund.latest.share }],
+    )
+    .sort((left, right) => right.value - left.value);
 }
 
 export type MonthMetric = "gain" | "monthlyGain" | "yearToDateGain" | "yearOverYearGain";
@@ -63,7 +65,7 @@ export function metricSeries(
 ): { readonly date: IsoDate; readonly value: number | null }[] {
   return months.map((month) => {
     const cents = month[metric];
-    return { date: month.date, value: cents === null ? null : cents / 100 };
+    return { date: month.date, value: centsToEuros(cents) };
   });
 }
 
@@ -127,11 +129,14 @@ export function computeDashboard(
     const period = date === undefined ? undefined : closes.get(date);
     return {
       time: timeAt(index),
-      value: euros(totals[index]?.value ?? null),
+      value: centsToEuros(totals[index]?.value ?? null),
       role: period === undefined ? ("statement" as const) : ("close" as const),
     };
   };
-  const investedPoint = (index: number) => ({ time: timeAt(index), value: euros(totals[index]?.invested ?? null) });
+  const investedPoint = (index: number) => ({
+    time: timeAt(index),
+    value: centsToEuros(totals[index]?.invested ?? null),
+  });
   const allIndexes = dates.slice(start).map((_, offset) => start + offset);
   const metricTrend = (metric: MonthMetric): (number | null)[] =>
     metricSeries(reportingMonths, metric).map((point) => point.value);
@@ -175,13 +180,13 @@ export function computeDashboard(
         label: `${fund.name}: net invested`,
         slot,
         muted: true,
-        points: indexes.map((index) => ({ time: timeAt(index), value: euros(fund.netInvested[index] ?? null) })),
+        points: indexes.map((index) => ({ time: timeAt(index), value: centsToEuros(fund.netInvested[index] ?? null) })),
       })),
       ...funds.map((fund, slot) => ({
         id: fund.isin,
         label: fund.name,
         slot,
-        points: indexes.map((index) => ({ time: timeAt(index), value: euros(fund.values[index] ?? null) })),
+        points: indexes.map((index) => ({ time: timeAt(index), value: centsToEuros(fund.values[index] ?? null) })),
       })),
     ],
     slices: allocation(model),
@@ -195,13 +200,13 @@ export function computeDashboard(
         value: entry.value,
       };
     }),
-    heroTrend: indexes.map((index) => euros(totals[index]?.value ?? null)),
+    heroTrend: indexes.map((index) => centsToEuros(totals[index]?.value ?? null)),
     buckets:
       granularity === "week" || granularity === "month"
         ? new Map(
             pointBuckets(
               dates,
-              totals.map((entry) => euros(entry.value)),
+              totals.map((entry) => centsToEuros(entry.value)),
               start,
               granularity,
             ).map((bucket) => [timeAt(bucket.index), bucket] as const),
@@ -216,7 +221,9 @@ export function computeDashboard(
     },
     held: funds.filter((fund) => fund.status !== "closed"),
     closed: funds.filter((fund) => fund.status === "closed"),
-    holdingTrends: Object.fromEntries(funds.map((fund) => [fund.isin, fund.values.map((value) => euros(value))])),
+    holdingTrends: Object.fromEntries(
+      funds.map((fund) => [fund.isin, fund.values.map((value) => centsToEuros(value))]),
+    ),
   };
 }
 
