@@ -247,6 +247,29 @@ describe("when the sheet and the device copy disagree, the copy is protected", (
     expect(session.state.ledger.snapshots).toHaveLength(2);
   });
 
+  it("a restore whose device is forgotten mid-write reports an unknown outcome, never a known failure", async () => {
+    const w = world();
+    let forgetDuringWrite = false;
+    // The request hook runs only once the session exists, so it may name it.
+    const session = w.make({
+      rest: async (request) => {
+        const response = await w.google.client(request);
+        if (forgetDuringWrite && request.method !== "GET") {
+          forgetDuringWrite = false;
+          session.forgetFromElsewhere();
+        }
+        return response;
+      },
+    });
+    await session.connect();
+    await saved(session, january);
+    w.google.workbooks.delete(session.state.workbook?.id ?? "");
+    expect(await session.refresh()).toMatchObject({ status: "needs-attention", sheet: "missing" });
+    forgetDuringWrite = true;
+    const outcome = await session.restoreFromDevice();
+    expect(outcome.status).toBe("unknown");
+  });
+
   it("an emptied sheet is reported, the copy is kept, and a restore refills that same sheet", async () => {
     const { google, session } = await withCopy();
     const id = session.state.workbook?.id ?? "";

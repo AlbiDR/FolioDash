@@ -211,7 +211,8 @@ export abstract class SessionSync extends SessionTidy {
             : { status: "ready" as const, workbook, created: false };
       if (generation !== this.generation)
         return {
-          status: "failed",
+          // A missing sheet means a recovery workbook may already have been created in the original account.
+          status: sheet === "missing" ? "unknown" : "failed",
           message: "The account changed during recovery. Check the original workbook before another attempt.",
         };
       if (ensured === null || ensured.status !== "ready")
@@ -239,7 +240,7 @@ export abstract class SessionSync extends SessionTidy {
       return restored.status === "saved"
         ? { status: "restored", workbook: ensured.workbook }
         : {
-            status: "failed",
+            status: restored.status === "unknown" ? "unknown" : "failed",
             message: `The workbook connection is ready. ${restored.message} Expense recovery is not confirmed.`,
           };
     }
@@ -259,7 +260,7 @@ export abstract class SessionSync extends SessionTidy {
     );
     if (generation !== this.generation)
       return {
-        status: "failed",
+        status: "unknown",
         message: "The account changed during recovery. Its outcome must be checked in the original workbook.",
       };
     if (result.status === "unknown")
@@ -303,7 +304,7 @@ export abstract class SessionSync extends SessionTidy {
       const restored = await this.expenses.restoreBackup(expenseBackup);
       if (restored.status !== "saved")
         return {
-          status: "failed",
+          status: restored.status === "unknown" ? "unknown" : "failed",
           message: `Your portfolio figures were restored. Expense recovery is not confirmed: ${restored.message} Keep your expense backup.`,
         };
     }
