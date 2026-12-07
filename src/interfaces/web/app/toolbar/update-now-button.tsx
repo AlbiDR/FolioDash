@@ -1,10 +1,11 @@
 import type { JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../../shared/ui/icons";
 import { type UpdateCheck, checkForUpdateNow } from "../platform/service-worker";
 
 const UPDATE_WORDS: Readonly<Record<UpdateCheck, string>> = {
   updating: "Loading the latest version…",
+  later: "A newer version is ready. It loads when you finish.",
   current: "This is the latest version",
   offline: "Can't reach the server",
   unavailable: "Updates aren't available here",
@@ -17,6 +18,9 @@ const UPDATE_WORDS: Readonly<Record<UpdateCheck, string>> = {
  */
 export function UpdateNowButton(props: { readonly locked: boolean }): JSX.Element | null {
   const [state, setState] = useState<"idle" | "checking" | UpdateCheck>("idle");
+  // The check outlasts a render, so it reads the lock as it is when the new version is ready.
+  const locked = useRef(props.locked);
+  locked.current = props.locked;
   useEffect(() => {
     if (state === "idle" || state === "checking" || state === "updating") return;
     const timer = window.setTimeout(() => {
@@ -45,7 +49,7 @@ export function UpdateNowButton(props: { readonly locked: boolean }): JSX.Elemen
         data-state={state}
         onClick={() => {
           setState("checking");
-          void checkForUpdateNow().then(setState, () => {
+          void checkForUpdateNow(() => locked.current).then(setState, () => {
             setState("offline");
           });
         }}

@@ -103,14 +103,17 @@ export function watchForUpdate(onReady: (apply: () => void) => void, isLocked: (
 }
 
 /** What asking for the latest version found. */
-export type UpdateCheck = "updating" | "current" | "offline" | "unavailable";
+/** `later`: a newer version is ready, but a review began while it downloaded, so the update notice offers it afterwards. */
+export type UpdateCheck = "updating" | "later" | "current" | "offline" | "unavailable";
 
 /**
  * Asks the server for a newer version now, for when someone is testing and does not want to wait for the half-hourly
  * check. A newer version replaces the page at once; the caller only offers this while nothing is being reviewed or
- * saved, as the update notice's own button does. Development builds have no worker, so there is nothing to ask.
+ * saved, as the update notice's own button does. The download can take seconds, so the lock is read again once the
+ * new version is ready: a review begun meanwhile is never reloaded away. Development builds have no worker, so there
+ * is nothing to ask.
  */
-export async function checkForUpdateNow(): Promise<UpdateCheck> {
+export async function checkForUpdateNow(isLocked: () => boolean = () => false): Promise<UpdateCheck> {
   if (!("serviceWorker" in navigator) || !import.meta.env.PROD) return "unavailable";
   if (!navigator.onLine) return "offline";
   const registration = await navigator.serviceWorker.getRegistration();
@@ -135,6 +138,7 @@ export async function checkForUpdateNow(): Promise<UpdateCheck> {
   }
   const waiting = registration.waiting;
   if (waiting === null || navigator.serviceWorker.controller === null) return "current";
+  if (isLocked()) return "later";
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     window.location.reload();
   });

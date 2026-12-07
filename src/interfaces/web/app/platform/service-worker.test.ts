@@ -77,3 +77,25 @@ it("waits for a newer version to install, then switches to it and reloads once i
   container.dispatchEvent(new Event("controllerchange"));
   expect(reload).toHaveBeenCalledTimes(1);
 });
+
+it("leaves a newer version waiting, and does not reload, when a review began while it downloaded", async () => {
+  const installing = worker("installing");
+  const registration = {
+    update: () => Promise.resolve(),
+    installing: installing as FakeWorker | null,
+    waiting: null as FakeWorker | null,
+  };
+  const { container, reload } = browser({ registration });
+  let locked = false;
+  const result = checkForUpdateNow(() => locked);
+  await Promise.resolve();
+  await Promise.resolve();
+  locked = true; // an import or expense draft starts during the download
+  installing.state = "installed";
+  registration.waiting = installing;
+  installing.dispatchEvent(new Event("statechange"));
+  expect(await result).toBe("later");
+  expect(installing.postMessage).not.toHaveBeenCalled();
+  container.dispatchEvent(new Event("controllerchange"));
+  expect(reload).not.toHaveBeenCalled();
+});
