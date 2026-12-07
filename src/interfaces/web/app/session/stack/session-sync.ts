@@ -110,9 +110,6 @@ export class SessionSync {
           connection: read.failure === "unauthorised" ? this.access.unrenewedConnection() : "offline",
         });
         return { status: "call-failed", failure: read.failure };
-      case "unrecognised":
-        this.core.set({ ...this.core.current, connection: "offline" });
-        return { status: "call-failed", failure: "unexpected" };
       case "workbook-unavailable":
         return attention("missing");
       case "damaged":

@@ -28,9 +28,3 @@ export type ExpenseDiscardOutcome =
       readonly days: readonly ExpenseDay[];
     }
   | { readonly status: "kept"; readonly message: string };
-
-export type ExpenseReadOutcome =
-  | { readonly status: "ok"; readonly days: readonly ExpenseDay[] }
-  | { readonly status: "absent" }
-  | { readonly status: "damaged"; readonly message: string }
-  | { readonly status: "unavailable"; readonly message: string };

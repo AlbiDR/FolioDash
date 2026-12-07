@@ -4,7 +4,7 @@
   "vitest": {
     "configFile": "config/vitest.config.ts"
   },
-  "mutate": ["src/core/**/*.ts", "!src/core/**/*.test.ts", "!src/core/**/*-builders.ts"],
+  "mutate": ["src/core/**/*.ts", "!src/core/**/*.test.ts"],
   "coverageAnalysis": "perTest",
   "ignorePatterns": ["dist", ".git", "docs", "scripts", "private", ".Monthly Exports"],
   "tempDirName": "dist/stryker-tmp",

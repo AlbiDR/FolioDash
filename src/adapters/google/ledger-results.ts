@@ -16,8 +16,7 @@ export type RemoteRead =
   | LedgerReadFailure
   | { readonly status: "workbook-unavailable" }
   | { readonly status: "refused"; readonly message: string }
-  | { readonly status: "call-failed"; readonly failure: CallFailure; readonly message: string | null }
-  | { readonly status: "unrecognised" };
+  | { readonly status: "call-failed"; readonly failure: CallFailure; readonly message: string | null };
 
 /** What saving a statement can turn up. */
 export type RemoteCommit =

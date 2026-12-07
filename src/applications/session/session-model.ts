@@ -6,9 +6,8 @@ export interface Workbook {
   readonly url: string;
 }
 
-/** Why a call failed before or instead of an answer. A subset applies to any one route. */
-export type CallFailure =
-  "unauthorised" | "forbidden" | "not-found" | "unavailable" | "network" | "unexpected" | "script-error";
+/** Why a call failed before or instead of an answer. */
+export type CallFailure = "unauthorised" | "forbidden" | "not-found" | "unavailable" | "network" | "unexpected";
 
 /** "" lets Google reuse an existing grant and session; "select_account" always shows its account chooser. */
 export type SignInPrompt = "" | "select_account";
