@@ -57,6 +57,88 @@ export const MOTION = `(() => {
   });
 })()`;
 
+/**
+ * Why a page is too wide, for a failed measurement's message only: from each box past the right edge (the first three
+ * that no ancestor clips), the chain of its widest children down to the one that forces the width, each with its
+ * box, its min-content and max-content widths, white-space and the computed sizes that could set it; then whether a
+ * view transition is active, the root's theme attributes and the first notice's colours. Min-content and max-content
+ * are read by setting the element's width for a moment and putting it back at once; this runs only after a check has
+ * failed. Release 47778536322 found the Portfolio laid out 512px wide at 320px in the Safari engine on CI only.
+ */
+export const WIDEST = `(() => {
+  const root = document.documentElement;
+  const width = root.clientWidth;
+  const label = (node) => node.tagName.toLowerCase() + (typeof node.className === "string" && node.className ? "." + node.className.trim().split(/\\s+/).join(".") : "");
+  const intrinsic = (node, value) => {
+    const before = node.style.getPropertyValue("width");
+    const priority = node.style.getPropertyPriority("width");
+    node.style.setProperty("width", value, "important");
+    const measured = Math.round(node.getBoundingClientRect().width);
+    if (before) node.style.setProperty("width", before, priority); else node.style.removeProperty("width");
+    return measured;
+  };
+  const describe = (node) => {
+    const style = getComputedStyle(node);
+    const box = node.getBoundingClientRect();
+    const parent = node.parentElement === null ? null : getComputedStyle(node.parentElement);
+    return label(node) + " box=" + Math.round(box.left) + ".." + Math.round(box.right) + " min=" + intrinsic(node, "min-content") +
+      " max=" + intrinsic(node, "max-content") + " ws=" + style.whiteSpace + " width=" + style.width + " min-width=" + style.minWidth +
+      " flex-basis=" + style.flexBasis + (node.style.cssText ? " inline=[" + node.style.cssText + "]" : "") +
+      (parent !== null && parent.display.includes("grid") ? " in-grid=[" + parent.gridTemplateColumns + "]" : "") +
+      (style.display.includes("grid") ? " grid=[" + style.gridTemplateColumns + "]" : "");
+  };
+  const clipped = (node) => {
+    for (let up = node.parentElement; up !== null && up !== document.body && up !== root; up = up.parentElement)
+      if (["auto", "scroll", "hidden", "clip"].includes(getComputedStyle(up).overflowX)) return true;
+    return false;
+  };
+  const tops = [];
+  for (const node of document.body.querySelectorAll("*")) {
+    if (tops.length === 3) break;
+    const box = node.getBoundingClientRect();
+    if (box.width <= 1 || box.height <= 1 || box.right <= width + 0.5) continue;
+    if (getComputedStyle(node).position === "fixed" || clipped(node)) continue;
+    if (tops.some((top) => top.contains(node))) continue;
+    tops.push(node);
+  }
+  const chains = tops.map((top) => {
+    const chain = [];
+    for (let node = top; node !== null && chain.length < 10; ) {
+      chain.push(describe(node));
+      let widest = null;
+      for (const child of node.children) {
+        const right = child.getBoundingClientRect().right;
+        if (widest === null || right > widest.getBoundingClientRect().right) widest = child;
+      }
+      node = widest;
+    }
+    return chain.join(" > ");
+  });
+  const notice = document.querySelector(".notice");
+  const colours = notice === null ? "no notice" : (() => { const style = getComputedStyle(notice); return "background=" + style.backgroundColor + " shadow=" + style.boxShadow + " color=" + style.color; })();
+  const attribute = (name) => name + "=" + (root.getAttribute(name) ?? "absent");
+  return {
+    chains,
+    state: "view transition " + (document.activeViewTransition ? "active" : root.matches?.(":active-view-transition") ? "active" : "none") +
+      "; " + ["data-theme", "data-theme-quiet", "data-theme-reveal", "data-layout-glide"].map(attribute).join(", ") +
+      "; color-scheme=" + getComputedStyle(root).colorScheme + "; notice " + colours,
+  };
+})()`;
+
+/**
+ * Every animation on the page with its target, properties, progress, length and state, for a failed assertion's
+ * message only.
+ */
+export const ANIMATIONS = `document.getAnimations().slice(0, 16).map((animation) => {
+  const effect = animation.effect;
+  const target = effect?.target ?? null;
+  const timing = effect?.getComputedTiming?.() ?? {};
+  const props = [...new Set((effect?.getKeyframes?.() ?? []).flatMap((frame) => Object.keys(frame)))].filter((key) => !["offset", "computedOffset", "easing", "composite"].includes(key));
+  const name = target instanceof Element ? target.tagName.toLowerCase() + "." + String(target.className).split(" ")[0] : String(target);
+  return name + (effect?.pseudoElement ?? "") + " " + (animation.animationName ?? animation.transitionProperty ?? "") + " [" + props.join(",") + "] " +
+    Math.round(Number(animation.currentTime ?? 0)) + "/" + Math.round(Number(timing.endTime ?? 0)) + "ms " + animation.playState;
+})`;
+
 export interface Measurement {
   readonly width: number;
   readonly scrollWidth: number;

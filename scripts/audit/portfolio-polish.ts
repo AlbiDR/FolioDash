@@ -7,6 +7,7 @@ import { createSteps } from "./interactions/browser-steps.ts";
 import { assertPortfolioLayout } from "./portfolio-layout.ts";
 import { assertFundContinuity } from "./motion/continuity.ts";
 import { assertSidebarCollapse } from "./sidebar-collapse.ts";
+import { ANIMATIONS } from "./browsers/page-overflow-probes.ts";
 
 const output = resolve("dist/portfolio-polish");
 mkdirSync(output, { recursive: true });
@@ -324,7 +325,8 @@ await withLocalBrowser(async (browser) => {
     };
     assert.ok(layout.scrollWidth <= layout.width, `${screen.name}: no page overflow`);
     assert.equal(layout.mains, 1);
-    assert.equal(layout.running, 0);
+    const running = layout.running === 0 ? [] : ((await evaluate(ANIMATIONS)) as string[]);
+    assert.equal(layout.running, 0, `${screen.name}: running under reduced motion: ${running.join(" | ")}`);
     const layoutEvidence = await assertPortfolioLayout(evaluate, screen);
     if (layoutEvidence !== undefined) results.push(layoutEvidence);
     assert.equal(

@@ -22,6 +22,7 @@ import {
   FOCUS,
   MEASURE,
   MOTION,
+  WIDEST,
   selectorScript,
   type ControlReport,
   type FocusReport,
@@ -256,11 +257,15 @@ async function measure(page: Page, route: string, where: string): Promise<void> 
   );
 }
 
-/** The animations running now, for a failed measurement's message; nothing when every check of `found` passes. */
+/**
+ * What was moving and what forces the width when a measurement fails, for its message; nothing when every check of
+ * `found` passes.
+ */
 async function motionIfFailed(page: Page, found: Measurement): Promise<string> {
   if (found.scrollWidth <= found.width && found.uncontained.length === 0 && found.past.length === 0) return "";
   const running = await page.evaluate<string[]>(MOTION);
-  return `; running animations: ${running.length === 0 ? "none" : running.join(" | ")}`;
+  const widest = await page.evaluate<{ chains: string[]; state: string }>(WIDEST);
+  return `; running animations: ${running.length === 0 ? "none" : running.join(" | ")}; widest: ${widest.chains.join(" || ")}; ${widest.state}`;
 }
 
 /** One independent kind of check. Each task owns a fresh context, so tasks share nothing and can run side by side. */
