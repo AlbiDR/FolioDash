@@ -91,6 +91,7 @@ src/
         │   │   ├── inspection/
         │   │   ├── motion/
         │   │   ├── plot/
+        │   │   ├── sizing/
         │   │   └── trail/
         │   └── privacy/
         ├── public/

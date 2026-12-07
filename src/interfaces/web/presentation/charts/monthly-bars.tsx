@@ -14,7 +14,7 @@ import { maskNumbers } from "../privacy/privacy-choice";
 import { type BarSnapshot } from "./motion/bar-morph";
 import { useBarMorph } from "./motion/use-bar-morph";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
-import { useChartSize } from "./use-chart-size";
+import { useChartSize } from "./sizing/use-chart-size";
 
 export interface Bar {
   readonly key: string;

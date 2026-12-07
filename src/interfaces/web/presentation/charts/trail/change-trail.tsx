@@ -13,7 +13,7 @@ import { DatePill } from "../axis/date-pill";
 import { ChartDateControl } from "../chart-date-control";
 import { ChartCrosshair, InspectionDot } from "../inspection/chart-crosshair";
 import { usePlotScrub } from "../inspection/use-plot-scrub";
-import { useChartSize } from "../use-chart-size";
+import { useChartSize } from "../sizing/use-chart-size";
 import { nearestPoint, trailGeometry } from "./trail-geometry";
 import "../chart-inspection.css";
 import "./change-trail.css";

@@ -1,7 +1,8 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
-import { onLayoutHold } from "../../shared/motion/layout-hold";
-import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "./line-chart-layout";
+import { onLayoutHold } from "../../../shared/motion/layout-hold";
+import { inChartFrame } from "./chart-frame";
+import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "../line-chart-layout";
 
 /** The chart's grid cell and the cells beside it in the same rows, if it sits in a grid. */
 function rowOf(node: HTMLElement): { readonly cell: Element; readonly neighbours: readonly Element[] } | null {
@@ -60,7 +61,7 @@ export function useChartSize(
     };
     const contentWidth = contentWidthOf();
     let measuredWidth: number = contentWidth > 0 ? Math.max(minWidth, Math.round(contentWidth)) : LAYOUT.width;
-    let fillFrame: number | null = null;
+    let cancelFill: (() => void) | null = null;
     const row = fillHeight ? rowOf(node) : null;
     /** Spare height the card has beyond the other content, which the plot may take. A plot that already holds its row
      * open past every neighbour gives that height back, and a card that ends above its neighbours may grow to them, so
@@ -82,9 +83,8 @@ export function useChartSize(
         Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(inner - other + slack(row))),
       );
     };
-    const fill = (): void => {
-      if (!fillHeight) return;
-      const target = spare();
+    /** Sets the filled height to `target`, unless it is within a rounding of the current one. */
+    const takeHeight = (target: number | null): void => {
       if (target === null) return;
       setFilledHeight((current) =>
         (current !== null && Math.abs(current - target) <= 2) || (current === null && target === floor)
@@ -92,46 +92,56 @@ export function useChartSize(
           : target,
       );
     };
+    const fill = (): void => {
+      if (fillHeight) takeHeight(spare());
+    };
     // While the page glides to a new width (the sidebar, a breakpoint) or the window is resized, the chart is redrawn at
     // its true width on every frame the width changes, the way Bklit's chart-parent-size does: the drawing follows the
     // card continuously and is never stretched. When a glide announced by layout-hold.ts ends, the final width and
     // height are measured once more in case the last frame of the glide reported nothing.
-    /** Takes the spare height again, first giving the box back its natural height if a redraw held it. */
-    const refill = (): void => {
-      fillFrame = null;
-      plot.current?.style.removeProperty("height");
-      fill();
+    /**
+     * Takes the spare height again and gives the box back its natural height if a redraw held it. It runs in the frame
+     * every chart shares (chart-frame.ts): the spare height is read before any chart writes, and the measurement leaves
+     * the plot's own height out, so reading it while the height is still held gives the same answer.
+     */
+    const refill = (): (() => void) => {
+      cancelFill = null;
+      const target = fillHeight ? spare() : null;
+      return () => {
+        plot.current?.style.removeProperty("height");
+        takeHeight(target);
+      };
     };
-    let settleFrame: number | null = null;
+    const queueRefill = (): void => {
+      cancelFill?.();
+      cancelFill = inChartFrame(refill);
+    };
+    let cancelSettle: (() => void) | null = null;
     const stopListening = onLayoutHold((holding) => {
       if (holding) return;
-      if (settleFrame !== null) cancelAnimationFrame(settleFrame);
-      settleFrame = requestAnimationFrame(() => {
-        settleFrame = null;
+      cancelSettle?.();
+      cancelSettle = inChartFrame(() => {
+        cancelSettle = null;
         const width = contentWidthOf();
         const nextWidth = width > 0 ? Math.max(minWidth, Math.round(width)) : measuredWidth;
-        if (nextWidth !== measuredWidth) {
-          measuredWidth = nextWidth;
-          setWidth(nextWidth);
-        }
-        fill();
+        const widened = nextWidth !== measuredWidth;
+        if (widened) measuredWidth = nextWidth;
+        const target = fillHeight ? spare() : null;
+        return () => {
+          if (widened) setWidth(nextWidth);
+          takeHeight(target);
+        };
       });
     });
     const observer = new ResizeObserver((entries) => {
       // A neighbour settling, such as a chart beside this one finishing its first layout, changes the row's height.
-      if (fillHeight && entries.some((other) => other.target !== node)) {
-        if (fillFrame !== null) cancelAnimationFrame(fillFrame);
-        fillFrame = requestAnimationFrame(refill);
-      }
+      if (fillHeight && entries.some((other) => other.target !== node)) queueRefill();
       const entry = entries.find((candidate) => candidate.target === node);
       if (entry === undefined || entry.contentRect.width <= 0) return;
       const nextWidth = Math.max(minWidth, Math.round(entry.contentRect.width));
       if (nextWidth === measuredWidth) {
         // A height-only change, such as a neighbour reflowing, may leave spare room to use or give back.
-        if (fillHeight) {
-          if (fillFrame !== null) cancelAnimationFrame(fillFrame);
-          fillFrame = requestAnimationFrame(refill);
-        }
+        if (fillHeight) queueRefill();
         return;
       }
       measuredWidth = nextWidth;
@@ -149,8 +159,7 @@ export function useChartSize(
       // the observed card must not change size inside its own resize delivery. The measurement leaves the plot's own
       // height out, so it shrinks as well as grows without first dropping back to the standard height, which made the
       // plot bounce on every step of a resize.
-      if (fillFrame !== null) cancelAnimationFrame(fillFrame);
-      fillFrame = requestAnimationFrame(refill);
+      queueRefill();
     });
     observer.observe(node);
     for (const other of row?.neighbours ?? []) observer.observe(other);
@@ -160,8 +169,8 @@ export function useChartSize(
     return () => {
       stopListening();
       observer.disconnect();
-      if (settleFrame !== null) cancelAnimationFrame(settleFrame);
-      if (fillFrame !== null) cancelAnimationFrame(fillFrame);
+      cancelSettle?.();
+      cancelFill?.();
       plot.current?.style.removeProperty("height");
     };
   }, [fillHeight, minWidth, floor]);

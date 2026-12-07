@@ -31,7 +31,7 @@ import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { type ChartRangeChoice, chartControls } from "./chart-controls";
 
 import { ChartBackdrop } from "./plot/chart-fades";
-import { useChartSize } from "./use-chart-size";
+import { useChartSize } from "./sizing/use-chart-size";
 import { useGeometryMorph } from "./motion/use-geometry-morph";
 import { useUpdateFade } from "./use-update-fade";
 
