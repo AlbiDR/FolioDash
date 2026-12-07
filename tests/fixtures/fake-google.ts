@@ -51,6 +51,12 @@ export class FakeGoogle {
     return this.calls.filter((call) => pattern.test(call));
   }
 
+  /** The person deleted the spreadsheet for good: it can no longer be opened or found. */
+  deleteWorkbook(workbookId: string): void {
+    this.workbooks.delete(workbookId);
+    this.files.delete(workbookId);
+  }
+
   tab(workbookId: string, name: string): FakeTab | undefined {
     return this.workbooks.get(workbookId)?.get(name);
   }

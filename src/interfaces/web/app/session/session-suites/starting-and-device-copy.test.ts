@@ -57,7 +57,7 @@ describe("starting from scratch", () => {
     await session.idle();
     const original = session.state.workbook;
     if (original === null) throw new Error("Synthetic setup failed");
-    google.workbooks.delete(original.id);
+    google.deleteWorkbook(original.id);
     const file = google.files.get(original.id);
     if (file !== undefined) file.trashed = true;
     await session.refresh();
@@ -236,7 +236,7 @@ describe("when the sheet and the device copy disagree, the copy is protected", (
   it("a deleted sheet is reported, the copy is kept, and a confirmed restore re-creates it", async () => {
     const { google, session } = await withCopy();
     const id = session.state.workbook?.id ?? "";
-    google.workbooks.delete(id);
+    google.deleteWorkbook(id);
     const outcome = await session.refresh();
     expect(outcome).toMatchObject({ status: "needs-attention", sheet: "missing" });
     expect(session.state.ledger.snapshots).toHaveLength(2);
@@ -263,7 +263,7 @@ describe("when the sheet and the device copy disagree, the copy is protected", (
     });
     await session.connect();
     await saved(session, january);
-    w.google.workbooks.delete(session.state.workbook?.id ?? "");
+    w.google.deleteWorkbook(session.state.workbook?.id ?? "");
     expect(await session.refresh()).toMatchObject({ status: "needs-attention", sheet: "missing" });
     forgetDuringWrite = true;
     const outcome = await session.restoreFromDevice();

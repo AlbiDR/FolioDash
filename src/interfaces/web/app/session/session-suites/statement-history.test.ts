@@ -61,7 +61,7 @@ describe("the sheet keeps the bank statements, and can prove it", () => {
     const session = make();
     await session.connect();
     await saved(session, withStatement());
-    google.workbooks.delete(session.state.workbook?.id ?? "");
+    google.deleteWorkbook(session.state.workbook?.id ?? "");
     await session.refresh();
     expect((await session.restoreFromDevice()).status).toBe("restored");
     expect(await session.verifyHistory()).toMatchObject({

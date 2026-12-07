@@ -102,7 +102,7 @@ Object.assign(window, {
     /** The Google workbook vanishes while this device keeps its copy. */
     deleteWorkbook: () => {
       const id = session.state.workbook?.id;
-      if (id !== undefined) google.workbooks.delete(id);
+      if (id !== undefined) google.deleteWorkbook(id);
     },
     /** What Google itself holds, independent of what this device remembers. */
     googleWorkbooks: () => google.workbooks.size,

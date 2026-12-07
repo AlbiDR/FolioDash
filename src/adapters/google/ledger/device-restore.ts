@@ -37,7 +37,7 @@ export async function restoreDirect(
 
   let workbook = into;
   // An uncertain first attempt may already have created and tagged a recovery destination.
-  if (workbook === null && dense) {
+  if (workbook === null) {
     const found = await findWorkbook(deps.rest, accessToken, deps.workbookIdentity);
     if (!found.ok) return { status: "failed", failure: found.failure, workbook: null };
     workbook = found.value;
@@ -49,7 +49,8 @@ export async function restoreDirect(
   }
 
   const requestHash = sha256Hex(canonicalJson(valid));
-  const revision = dense ? `device-recovery-${requestHash}` : deps.newRevision();
+  // One revision per copy, so a retry recognises its own earlier write instead of drawing a new one.
+  const revision = `device-recovery-${requestHash}`;
   const expected = { ...valid, revision };
   const receipt = { commandId: `restore-${revision}`, revision, requestHash };
   const result = await writeOnce(

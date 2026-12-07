@@ -75,7 +75,7 @@ async function portfolioAndExpensesThenDeleted(mirrorAppEffect: boolean) {
   expect((await session.expenses.save(zeroDay)).status).toBe("saved");
   await session.idle();
   const originalId = session.state.workbook?.id ?? "";
-  google.workbooks.delete(originalId);
+  google.deleteWorkbook(originalId);
   const file = google.files.get(originalId);
   if (file) file.trashed = true;
   expect((await session.refresh()).status).toBe("needs-attention");
@@ -126,7 +126,7 @@ describe("workbook restore and the device's expense copy", () => {
     expect((await session.expenses.save(zeroDay)).status).toBe("saved");
     await session.idle();
     const originalId = session.state.workbook?.id ?? "";
-    google.workbooks.delete(originalId);
+    google.deleteWorkbook(originalId);
     const file = google.files.get(originalId);
     if (file) file.trashed = true;
     expect((await session.refresh()).status).toBe("needs-attention");

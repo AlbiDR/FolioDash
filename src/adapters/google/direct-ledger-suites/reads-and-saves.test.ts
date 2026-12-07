@@ -278,13 +278,15 @@ describe("restoreDirect: the loop closes both ways", () => {
     expect(read.status === "ok" && read.state.snapshots).toHaveLength(2);
   });
 
-  it("fills an existing empty spreadsheet, but never one that already holds statements", async () => {
+  it("fills an existing empty spreadsheet, but never one that already holds other statements", async () => {
     const copy = await savedCopy();
     const { google, deps } = setup();
     const empty = await readyWorkbook(google);
     const into = await restoreDirect(deps, google.token, copy, empty);
     expect(into.status).toBe("restored");
-    expect((await restoreDirect(deps, google.token, copy, empty)).status).toBe("not-empty");
+    // The same copy again finds its own restore; a different copy would mix two histories.
+    expect((await restoreDirect(deps, google.token, copy, empty)).status).toBe("restored");
+    expect((await restoreDirect(deps, google.token, { ...copy, revision: "other" }, empty)).status).toBe("not-empty");
   });
 
   it("restores past interrupted rows without moving or overwriting their evidence", async () => {

@@ -93,6 +93,23 @@ describe("device restore publication", () => {
     expect(google.callsMatching(/POST .*:batchUpdate$/u)).toHaveLength(1);
   });
 
+  it("keeps a monthly restore in the destination it created when a retry follows a lost response", async () => {
+    const copy = twoSavedMonths().ledger;
+    const { google, deps } = setup();
+    google.faults.push({ match: /:batchUpdate$/u, append: true, network: true });
+    const uncertain = await restoreDirect(deps, google.token, copy, null);
+    if (uncertain.status !== "unknown") throw new Error("The injected interruption was not detected.");
+    google.faults.push({ match: /:batchUpdate$/u, append: true, network: true, applyFirst: true });
+    const saved = await restoreDirect(deps, google.token, copy, null);
+    expect(saved).toMatchObject({ status: "restored", workbook: uncertain.workbook });
+    expect(google.files.size).toBe(1);
+    expect(await restoreDirect(deps, google.token, copy, null)).toMatchObject({
+      status: "restored",
+      workbook: uncertain.workbook,
+    });
+    expect(google.tab(uncertain.workbook.id, LEDGER_TAB)?.rows.filter((row) => row[1] === "COMMIT")).toHaveLength(1);
+  });
+
   it.each([true, false])(
     "reports unknown when restore may have written (applied: %s) and read-back is unavailable",
     async (applied) => {

@@ -68,7 +68,7 @@ describe("portfolio and expenses sharing a session", () => {
     await session.expenses.save(zeroDay);
     await session.idle();
     const originalId = session.state.workbook?.id ?? "";
-    google.workbooks.delete(originalId);
+    google.deleteWorkbook(originalId);
     const file = google.files.get(originalId);
     if (file) file.trashed = true;
     expect((await session.refresh()).status).toBe("needs-attention");
@@ -96,7 +96,7 @@ describe("portfolio and expenses sharing a session", () => {
     await session.idle();
     const before = session.expenses.exportBackup();
     const originalId = session.state.workbook?.id ?? "";
-    google.workbooks.delete(originalId);
+    google.deleteWorkbook(originalId);
     const file = google.files.get(originalId);
     if (file) file.trashed = true;
     await session.refresh();
