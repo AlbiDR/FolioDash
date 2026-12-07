@@ -124,7 +124,7 @@
 }
 /* On a wide card the stack opens into the chart's header grid (charts.css): the period stays beside the title and the
  * points choice drops to the readout's rows, under the line choice. Same container condition as that grid. */
-@container chart-header (min-width: 51.25rem) {
+@container chart-header (min-width: 47rem) {
   .chart-with-controls > .chart-controls:has(> .chart-control-stack),
   .chart-with-controls .chart-control-stack {
     display: contents;
@@ -146,11 +146,22 @@
     border-bottom-color: transparent;
   }
 }
-/* The narrower card's header grid (charts.css) treats the readout the same way, for the same edge. */
-@container chart-header (30rem <= width < 51.25rem) {
+/* Narrower cards down to 30rem (a tablet, the sidebar-open desktop) treat the readout the same way, for the same edge,
+ * whether the line choice sits beside it (chart-header.css) or on its own row above it. Phones keep the hairline. */
+@container chart-header (30rem <= width < 47rem) {
+  .portfolio-trend .chart-with-controls:has(> .line-mode + .chart-readout) {
+    /* Where the readout's text starts below the top of its grid row: its padding less the 8px it reaches up. */
+    --readout-inset: calc(var(--space-3) - var(--space-2));
+  }
   .portfolio-trend .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-readout {
     margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
     border-bottom-color: transparent;
+  }
+}
+/* On a phone the readout keeps its margin and its full padding above the text. */
+@container chart-header (width < 30rem) {
+  .portfolio-trend .chart-with-controls:has(> .line-mode + .chart-readout) {
+    --readout-inset: calc(var(--space-2) + var(--space-3));
   }
 }
 .points-control {

@@ -47,6 +47,16 @@
   }
 }
 
+/* A period control that wraps under the chart title takes the row's full width and its pills share it; beside the
+ * title its row is only as wide as the pills, so nothing changes there (chart-header.css). The wide header grid places
+ * the control itself. */
+@container chart-header (width < 47rem) {
+  .chart-with-controls > .chart-controls .range-selector {
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+
 /* Seven options need two rows on a phone to keep each target at least 48px wide: four share the first row and the
  * other three grow to fill the second, so neither row ends short. The measured selection surface follows the chosen
  * pill onto either row. */
