@@ -30,7 +30,10 @@ export type ExpenseRead =
   | ({ readonly status: "ok"; readonly initialized: true } & ExpenseHistory)
   | { readonly status: "absent" }
   | { readonly status: "damaged" | "unavailable"; readonly message: string };
-export type DirectExpenseOutcome = ExpenseSaveOutcome & Partial<ExpenseHistory & { readonly initialized: boolean }>;
+/** The account or device changed before the write, so the request was never sent. */
+const CANCELLED = { status: "cancelled" } as const;
+export type CheckedExpenseOutcome = ExpenseSaveOutcome & Partial<ExpenseHistory & { readonly initialized: boolean }>;
+export type DirectExpenseOutcome = CheckedExpenseOutcome | typeof CANCELLED;
 
 const damaged = (): ExpenseRead => ({
   status: "damaged",
@@ -64,7 +67,7 @@ async function saved(
   read: Extract<ExpenseRead, { status: "ok" }>,
   command: ExpenseCommand,
   today?: IsoDate,
-): Promise<DirectExpenseOutcome> {
+): Promise<CheckedExpenseOutcome> {
   const collision = read.conflicts.find((item) => item.date === command.date);
   const newest = read.days.find((item) => item.date === command.date);
   if (collision !== undefined || newest?.revision !== command.id)
@@ -85,7 +88,7 @@ export async function checkExpense(
   command: ExpenseCommand,
   expectedInitialized = true,
   today?: IsoDate,
-): Promise<DirectExpenseOutcome> {
+): Promise<CheckedExpenseOutcome> {
   const read = await readExpenses(rest, token, id, expectedInitialized);
   if (read.status !== "ok")
     return {
@@ -114,6 +117,7 @@ export async function saveExpense(
   command: ExpenseCommand,
   expectedInitialized = false,
   today?: IsoDate,
+  alive: () => boolean = () => true,
 ): Promise<DirectExpenseOutcome> {
   if (today !== undefined && command.date > today)
     return {
@@ -123,6 +127,7 @@ export async function saveExpense(
   if (exactExpenseCommand(command) === null)
     return { status: "not-saved", message: "Enter valid weekday amounts before saving." };
   let read = await readExpenses(rest, token, id, expectedInitialized);
+  if (!alive()) return CANCELLED;
   if (read.status === "absent") {
     await initializeLog(rest, token, id, LOG);
     read = await readExpenses(rest, token, id);
@@ -148,7 +153,8 @@ export async function saveExpense(
       status: "conflict",
       message: "This day changed since you opened it. Review the current amounts before saving a correction.",
     };
-  const append = await appendLog(rest, token, id, LOG, [command]);
+  const append = await appendLog(rest, token, id, LOG, [command], alive);
+  if (append.status === "cancelled") return CANCELLED;
   if (append.status === "unavailable") return { status: "not-saved", message: append.message };
   if (append.status === "missing-tab")
     return { status: "not-saved", message: "The expense record tab is missing. Nothing was written." };
@@ -189,10 +195,12 @@ export async function restoreExpenses(
   token: string,
   id: string,
   commands: readonly ExpenseCommand[],
-): Promise<ExpenseRead> {
+  alive: () => boolean = () => true,
+): Promise<ExpenseRead | typeof CANCELLED> {
   const history = parseExpenseHistory(commands);
   if (history === null) return { status: "damaged", message: "The expense backup is invalid. Nothing was written." };
   const before = await readExpenses(rest, token, id);
+  if (!alive()) return CANCELLED;
   if (before.status === "ok" && holdsEveryCommand(before.commands, history.commands)) return before;
   if (before.status !== "absent" && (before.status !== "ok" || before.commands.length !== 0)) {
     return {
@@ -212,8 +220,9 @@ export async function restoreExpenses(
     // Append the complete recovery in one request; never clear or recreate that log.
     // A competing writer can add records after the empty check. Their records remain,
     // and same-day siblings become explicit conflicts in the checked read-back.
-    const append = await appendLog(rest, token, id, LOG, commands);
-    if (append.status === "unavailable" || append.status === "cancelled")
+    const append = await appendLog(rest, token, id, LOG, commands, alive);
+    if (append.status === "cancelled") return CANCELLED;
+    if (append.status === "unavailable")
       return {
         status: "damaged",
         message: "Google could not confirm the empty expense store. No recovery records were submitted.",

@@ -12,6 +12,7 @@ import { ExpenseSessionCore } from "./expense/expense-session-core";
 import { holdsEveryCommand } from "../../../../core/integrity/known-commands";
 
 type Request = Omit<ExpenseCommand, "id">;
+const NOTHING_SENT = "The account or device state changed, so nothing was sent.";
 
 /** Feature-specific state: the shared Google connection is supplied by the app session. */
 export class ExpenseSession extends ExpenseSessionCore {
@@ -140,7 +141,9 @@ export class ExpenseSession extends ExpenseSessionCore {
         this.pendingCommand,
         this.current.initialized,
         this.deps.today?.(),
+        () => epoch === this.epoch,
       );
+      if (result.status === "cancelled") return { status: "not-saved", message: NOTHING_SENT };
       if (epoch !== this.epoch)
         return {
           status: "unknown",
@@ -278,7 +281,14 @@ export class ExpenseSession extends ExpenseSessionCore {
       const result =
         before.status === "ok" && holdsEveryCommand(before.commands, history.commands)
           ? before
-          : await restoreExpenses(this.deps.rest, access.token, access.workbook.id, history.commands);
+          : await restoreExpenses(
+              this.deps.rest,
+              access.token,
+              access.workbook.id,
+              history.commands,
+              () => epoch === this.epoch,
+            );
+      if (result.status === "cancelled") return { status: "not-saved", message: NOTHING_SENT };
       if (epoch !== this.epoch)
         return { status: "unknown", message: "The account changed during recovery. Check the original workbook." };
       if (result.status !== "ok") {

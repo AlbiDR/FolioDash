@@ -115,6 +115,21 @@ describe("expense session integrity and recovery", () => {
     expect(session.exportBackup()).toBe(before);
   });
 
+  it("sends no recovery when the device is forgotten while the restore reads the log", async () => {
+    const { session, google, setRest, boundCache } = await world();
+    const writesBefore = google.callsMatching(/^POST /u).length;
+    setRest(async (call) => {
+      const answer = await google.client(call);
+      if (call.method === "GET" && boundCache.load()?.pendingRestore != null) session.forget();
+      return answer;
+    });
+    expect(await session.restoreBackup(encodeExpenseBackup([first]))).toEqual({
+      status: "not-saved",
+      message: "The account or device state changed, so nothing was sent.",
+    });
+    expect(google.callsMatching(/^POST /u)).toHaveLength(writesBefore);
+  });
+
   it("serializes restore operations and does not restore old-account state after forgetting in flight", async () => {
     const { session, google, setRest, boundCache } = await world();
     const entered = deferred<undefined>();

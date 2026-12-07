@@ -127,6 +127,24 @@ describe("expense session integrity and recovery", () => {
     expect(google.callsMatching(/POST .*:append/u)).toHaveLength(appended);
   });
 
+  it("sends nothing when the device is forgotten while a save reads the log, and says so", async () => {
+    const { google, session, setRest } = await world();
+    let forgetOnRead = true;
+    setRest(async (call) => {
+      const result = await google.client(call);
+      if (forgetOnRead && call.method === "GET") {
+        forgetOnRead = false;
+        session.forget();
+      }
+      return result;
+    });
+    expect(await session.save(request)).toEqual({
+      status: "not-saved",
+      message: "The account or device state changed, so nothing was sent.",
+    });
+    expect(google.callsMatching(/POST .*:append/u)).toHaveLength(0);
+  });
+
   it("checking a previous uncertain save does not submit a different edited draft", async () => {
     const { google, session, setRest } = await world();
     let blocked = false;
