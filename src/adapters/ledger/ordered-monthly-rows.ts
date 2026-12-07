@@ -1,6 +1,6 @@
 import { canonicalJson } from "../../core/integrity/canonical-json";
 import { sha256Hex } from "../../core/integrity/sha256";
-import { DamagedLedger, commitOf, recordsChecksum } from "./row-ledger-decode";
+import { commitOf, demand, recordsChecksum, storedObject } from "./row-ledger-decode";
 import {
   type LedgerRow,
   MONTHLY_ORDERED_SCHEMA,
@@ -8,21 +8,10 @@ import {
   SCHEMA,
   isDenseSchema,
 } from "./row-ledger-record";
-import { isRecord } from "../../core/values/record";
 
-function demand(condition: unknown, message: string): asserts condition {
-  if (!condition) throw new DamagedLedger(message);
-}
-
-function objectOf(payload: string): Record<string, unknown> {
-  try {
-    const data: unknown = JSON.parse(payload);
-    if (isRecord(data)) return data;
-  } catch {
-    // Report invalid provider data with the same checked-read error as a wrong shape.
-  }
-  throw new DamagedLedger("A monthly proposal header is invalid.");
-}
+// Invalid provider data reports the same checked-read error as a wrong shape.
+const objectOf = (payload: string): Record<string, unknown> =>
+  storedObject(payload, "A monthly proposal header is invalid.");
 
 function logicalSchema(value: unknown): boolean {
   return value === SCHEMA || value === REVISION_SOURCES_SCHEMA;

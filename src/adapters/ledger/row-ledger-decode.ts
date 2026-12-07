@@ -47,6 +47,23 @@ function damaged(message: string): never {
   throw new DamagedLedger(message);
 }
 
+/** Every row module reports a broken invariant as one checked-read error. */
+export function demand(condition: unknown, message: string): asserts condition {
+  if (!condition) damaged(message);
+}
+
+/** A stored payload that must be a JSON object; `invalidJson` names text that is not JSON at all. */
+export function storedObject(payload: string, wrongShape: string, invalidJson = wrongShape): Record<string, unknown> {
+  let value: unknown;
+  try {
+    value = JSON.parse(payload) as unknown;
+  } catch {
+    return damaged(invalidJson);
+  }
+  demand(isRecord(value), wrongShape);
+  return value;
+}
+
 function requireSupportedSchema(schema: number): void {
   if (schema === SCHEMA || schema === REVISION_SOURCES_SCHEMA) return;
   if (Number.isSafeInteger(schema) && schema > REVISION_SOURCES_SCHEMA)

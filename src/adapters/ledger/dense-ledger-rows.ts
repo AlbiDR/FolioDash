@@ -19,12 +19,13 @@ import {
   commitOf,
   decodeRows,
   decodeSourceHistory,
+  demand,
   recordsChecksum,
+  storedObject,
 } from "./row-ledger-decode";
 import { packLedgerCopy, unpackLedgerCopy } from "./compact-ledger-copy";
 import { projectMonthlyRows } from "./ordered-monthly-rows";
 import { DENSE_APPEND_SCHEMA, DENSE_ORDERED_SCHEMA, type LedgerRow, isDenseSchema } from "./row-ledger-record";
-import { isRecord } from "../../core/values/record";
 
 interface DenseHead {
   readonly state: LedgerState;
@@ -42,10 +43,6 @@ const EMPTY: DenseHead = { state: EMPTY_LEDGER, rowCount: 0, checksum: null, rec
 const MAX_CELL = 45_000;
 const MAX_RESTORE_BYTES = 1_750_000;
 const SOURCE_PIECE = 20_000;
-
-function demand(condition: unknown, message: string): asserts condition {
-  if (!condition) throw new DamagedLedger(message);
-}
 
 function checkedRow(revision: string, type: LedgerRow["type"], data: unknown): LedgerRow {
   const payload = canonicalJson(data);
@@ -172,16 +169,8 @@ function sourceRows(revision: string, source: SourceRecord | undefined): LedgerR
   );
 }
 
-function parsedObject(payload: string): Record<string, unknown> {
-  let value: unknown;
-  try {
-    value = JSON.parse(payload) as unknown;
-  } catch {
-    throw new DamagedLedger("A dense record is not JSON.");
-  }
-  if (!isRecord(value)) throw new DamagedLedger("A dense record has an invalid shape.");
-  return value;
-}
+const parsedObject = (payload: string): Record<string, unknown> =>
+  storedObject(payload, "A dense record has an invalid shape.", "A dense record is not JSON.");
 
 function denseRevision(
   rows: readonly LedgerRow[],
