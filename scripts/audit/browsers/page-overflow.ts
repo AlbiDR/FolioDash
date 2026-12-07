@@ -21,6 +21,7 @@ import {
   CONTROLS,
   FOCUS,
   MEASURE,
+  MOTION,
   selectorScript,
   type ControlReport,
   type FocusReport,
@@ -221,17 +222,19 @@ async function measure(page: Page, route: string, where: string): Promise<void> 
   await delay(300);
   const found = await page.evaluate<Measurement>(MEASURE);
   const here = `${where}, ${route}`;
+  // Read only when a check below fails, at once, so the message says what was moving at the moment of the measurement.
+  const moving = await motionIfFailed(page, found);
   expectThat(
     found.scrollWidth <= found.width,
-    `the page is ${String(found.scrollWidth)}px wide in a ${String(found.width)}px window`,
+    `the page is ${String(found.scrollWidth)}px wide in a ${String(found.width)}px window${moving}`,
     here,
   );
   expectThat(
     found.uncontained.length === 0,
-    `tables not inside a sideways scroller: ${found.uncontained.join("; ")}`,
+    `tables not inside a sideways scroller: ${found.uncontained.join("; ")}${moving}`,
     here,
   );
-  expectThat(found.past.length === 0, `boxes past the right edge: ${found.past.join("; ")}`, here);
+  expectThat(found.past.length === 0, `boxes past the right edge: ${found.past.join("; ")}${moving}`, here);
   if (route !== "months") return;
   // A statement dated off the usual mid-month day gets its date as visually hidden text in its column header
   // (features/overview/months-parts.tsx). That text is absolutely positioned, so unless the scroller around the table is
@@ -245,11 +248,19 @@ async function measure(page: Page, route: string, where: string): Promise<void> 
   }`);
   await delay(200);
   const irregular = await page.evaluate<Measurement>(MEASURE);
+  const movingThen = await motionIfFailed(page, irregular);
   expectThat(
     irregular.scrollWidth <= irregular.width,
-    `with hidden date text in every statement column the page is ${String(irregular.scrollWidth)}px wide in a ${String(irregular.width)}px window`,
+    `with hidden date text in every statement column the page is ${String(irregular.scrollWidth)}px wide in a ${String(irregular.width)}px window${movingThen}`,
     here,
   );
+}
+
+/** The animations running now, for a failed measurement's message; nothing when every check of `found` passes. */
+async function motionIfFailed(page: Page, found: Measurement): Promise<string> {
+  if (found.scrollWidth <= found.width && found.uncontained.length === 0 && found.past.length === 0) return "";
+  const running = await page.evaluate<string[]>(MOTION);
+  return `; running animations: ${running.length === 0 ? "none" : running.join(" | ")}`;
 }
 
 /** One independent kind of check. Each task owns a fresh context, so tasks share nothing and can run side by side. */

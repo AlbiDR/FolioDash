@@ -36,6 +36,27 @@ export const MEASURE = `(() => {
   return { width, scrollWidth: root.scrollWidth, uncontained, past: past.slice(0, 6) };
 })()`;
 
+/**
+ * What is moving when a measurement fails, for its message only: every running animation with its target, the
+ * properties it animates, how far it is and how long it lasts, and the target's computed transform and translate.
+ * Release 47778536322 found boxes shifted 224px in the Safari engine on CI and nowhere else, so a failure now names
+ * what moved them. It changes no check and no wait.
+ */
+export const MOTION = `(() => {
+  const label = (node) => node instanceof Element ? node.tagName.toLowerCase() + "." + String(node.className).split(" ")[0] : String(node);
+  return document.getAnimations().filter((animation) => animation.playState === "running").slice(0, 12).map((animation) => {
+    const effect = animation.effect;
+    const target = effect?.target ?? null;
+    const timing = effect?.getComputedTiming?.() ?? {};
+    const props = [...new Set((effect?.getKeyframes?.() ?? []).flatMap((frame) => Object.keys(frame)))].filter((key) => !["offset", "computedOffset", "easing", "composite"].includes(key));
+    const style = target instanceof Element ? getComputedStyle(target) : null;
+    const name = animation.animationName ?? animation.transitionProperty ?? animation.id ?? "";
+    return label(target) + (effect?.pseudoElement ?? "") + " " + (name ? name + " " : "") + "[" + props.join(",") + "] " +
+      Math.round(Number(animation.currentTime ?? 0)) + "/" + Math.round(Number(timing.endTime ?? 0)) + "ms" +
+      (style === null ? "" : " transform=" + style.transform + " translate=" + style.translate);
+  });
+})()`;
+
 export interface Measurement {
   readonly width: number;
   readonly scrollWidth: number;
