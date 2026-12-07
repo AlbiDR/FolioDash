@@ -35,7 +35,7 @@ Public OAuth client IDs are public by design, so they are variables and never se
 | File | Purpose |
 |---|---|
 | `.github/allowed-contributors.json` | The only humans whose attribution is accepted; GitHub no-reply addresses only, never a personal address |
-| `scripts/verify/project/contributors.ts` | Checks all commit authors and co-authors against the approved humans, with an exception for GitHub Actions pull-request merge commits with two parents and GitHub committer metadata. Dependency-free, so it needs no tooling decision |
+| `scripts/verify/project/contributors.ts` | Checks all commit authors and co-authors against the approved humans, and refuses a message that credits a tool with the change, with an exception for GitHub Actions pull-request merge commits with two parents and GitHub committer metadata. `--range` checks only the commits a push sends, as the `pre-push` hook runs it. The rule lives in `attribution-policy.ts`, which the `commit-msg` hook also uses to take such credit out before a commit is made. Dependency-free, so it needs no tooling decision |
 | `.github/workflows/verify.yml` | Runs contributor attribution through `npm run verify` on Node 22 with complete history; no separate attribution workflow |
 | `scripts/verify/project/workflows.ts` | Runs pinned, checksum-verified actionlint locally and in the workflow validation job; no npm dependencies required |
 | `scripts/verify/code/punctuation.ts`, `scripts/verify/code/punctuation-policy.ts` | Fails on any em dash or en dash in any tracked text file, with its file, line and column. There is no exception: use a plain hyphen, a colon, a comma or a full stop. Dependency-free. It runs as part of `npm run verify` |
