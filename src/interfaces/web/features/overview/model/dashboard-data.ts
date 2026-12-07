@@ -23,7 +23,7 @@ export function checkpointSeries(
   if (inside.length === 0) return null;
   return {
     id: "checkpoints",
-    label: "Checkpoint (value only)",
+    label: "Checkpoint value",
     slot: 2,
     markers: true,
     points: inside.map((marker) => ({
