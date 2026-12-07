@@ -6,7 +6,6 @@ import { createLedgerCache, type KeyValueStore } from "../../src/adapters/browse
 import type { RestClient } from "../../src/adapters/google/rest";
 import { presentStatement } from "../../src/adapters/fideuram/fideuram-presentation";
 import { ZERO_CENTS } from "../../src/core/values/money";
-import type { SignInResult } from "../../src/applications/session/session-model";
 import { Session } from "../../src/interfaces/web/app/session/session";
 
 const EXPENSE_INSPECT = encodeURIComponent("sheets(properties(sheetId,title),developerMetadata)");
@@ -28,8 +27,7 @@ function world() {
     now: 1_793_875_200_000,
     expenseReadsFail: false,
     latency: false,
-    signIn: (): Promise<SignInResult> =>
-      Promise.resolve({ ok: true, accessToken: google.token, expiresInSeconds: 3600 }),
+    signIn: google.signIn,
     onRequest: (() => undefined) as (url: string) => void,
   };
   const rest: RestClient = async (request) => {

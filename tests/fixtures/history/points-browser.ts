@@ -3,18 +3,15 @@ import { h, render } from "preact";
 import { useState } from "preact/hooks";
 import { applyImport } from "../../../src/core/statements/import-plan";
 import { EMPTY_LEDGER, type LedgerState } from "../../../src/core/portfolio/ledger";
-import {
-  type IsoDate,
-  fromSpreadsheetSerial,
-  parseIsoDate,
-  toSpreadsheetSerial,
-} from "../../../src/core/values/iso-date";
+import { fromSpreadsheetSerial, toSpreadsheetSerial } from "../../../src/core/values/iso-date";
 import { parseIsin } from "../../../src/core/values/isin";
 import { ZERO_CENTS, toEuroCents } from "../../../src/core/values/money";
 import { overviewFromLedger } from "../../../src/interfaces/web/app/session/overview-from-ledger";
 import type { ChartRange } from "../../../src/interfaces/web/features/overview/model/chart/chart-range";
 import { OverviewView } from "../../../src/interfaces/web/features/overview/overview-view";
 import { PrivacyProvider } from "../../../src/interfaces/web/presentation/privacy/privacy";
+import { date as day } from "../ledger-builders";
+import { showSetupError, syntheticRoot } from "../browser-harness";
 
 function fund(): string {
   for (let digit = 0; digit < 10; digit++) {
@@ -24,12 +21,6 @@ function fund(): string {
   throw new Error("no check digit");
 }
 const A = fund();
-
-function day(text: string): IsoDate {
-  const date = parseIsoDate(text);
-  if (date === null) throw new Error("Invalid synthetic date");
-  return date;
-}
 
 function ledger(dates: readonly string[]): LedgerState {
   let state = EMPTY_LEDGER;
@@ -81,8 +72,7 @@ function Harness(props: { readonly dates: readonly string[] }) {
 }
 
 function mount(kind: "dense" | "monthly"): void {
-  const root = document.getElementById("root");
-  if (root === null) throw new Error("Synthetic mount missing");
+  const root = syntheticRoot();
   render(null, root);
   render(h(Harness, { dates: kind === "dense" ? DENSE : MONTHLY }), root);
 }
@@ -91,6 +81,5 @@ Object.assign(window, { syntheticPoints: { mount } });
 try {
   mount("dense");
 } catch (error: unknown) {
-  const root = document.getElementById("root");
-  if (root !== null) root.textContent = `Synthetic setup error: ${error instanceof Error ? error.message : "unknown"}`;
+  showSetupError(error);
 }

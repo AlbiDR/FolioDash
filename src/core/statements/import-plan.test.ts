@@ -1,44 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { type IsoDate, parseIsoDate } from "../values/iso-date";
-import { parseIsin } from "../values/isin";
 import { type FundCommand, type StatementInput, applyImport, planImport } from "./import-plan";
 import { EMPTY_LEDGER, type LedgerState, validateLedger } from "../portfolio/ledger";
 import { type EuroCents, ZERO_CENTS, toEuroCents } from "../values/money";
-
-function euros(value: number): EuroCents {
-  const result = toEuroCents(Math.round(value * 100));
-  if (result === null) throw new Error("bad amount");
-  return result;
-}
-
-function date(text: string): IsoDate {
-  const result = parseIsoDate(text);
-  if (result === null) throw new Error("bad date");
-  return result;
-}
+import { command, date, euros, syntheticIsin } from "../../../tests/fixtures/ledger-builders";
 
 /** A valid synthetic ISIN built from a short code. */
-function isin(code: string): string {
-  for (let digit = 0; digit < 10; digit++) {
-    const candidate = parseIsin(`XS${code.padEnd(9, "0")}${String(digit)}`);
-    if (candidate !== null) return candidate;
-  }
-  throw new Error("no check digit");
-}
 
-const A = isin("FUNDA");
-const B = isin("FUNDB");
-const C = isin("FUNDC");
+const A = syntheticIsin("FUNDA");
+const B = syntheticIsin("FUNDB");
+const C = syntheticIsin("FUNDC");
 
 function statement(funds: readonly [string, string, number][]): StatementInput {
   const listed = funds.map(([code, name, value]) => ({ isin: code, name, marketValue: euros(value) }));
   const subtotal = toEuroCents(listed.reduce((sum, fund) => sum + fund.marketValue, 0));
   if (subtotal === null) throw new Error("bad subtotal");
   return { funds: listed, fundsSubtotal: subtotal };
-}
-
-function command(code: string, action: FundCommand["action"], extra: Partial<FundCommand> = {}): FundCommand {
-  return { isin: code, action, moneyIn: ZERO_CENTS, moneyOut: ZERO_CENTS, comment: "", ...extra };
 }
 
 function applied(state: LedgerState, input: StatementInput, on: string, commands: FundCommand[], revision = "r") {

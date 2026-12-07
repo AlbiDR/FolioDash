@@ -2,38 +2,20 @@
 import { h, render } from "preact";
 import { applyImport, type FundCommand, type StatementInput } from "../../src/core/statements/import-plan";
 import { EMPTY_LEDGER, type LedgerState } from "../../src/core/portfolio/ledger";
-import { parseIsoDate, type IsoDate } from "../../src/core/values/iso-date";
-import { toEuroCents, ZERO_CENTS, type EuroCents } from "../../src/core/values/money";
 import { CashQuestions } from "../../src/interfaces/web/features/import/cash-questions";
 import { PrivacyProvider } from "../../src/interfaces/web/presentation/privacy/privacy";
+import { command, date as day, euros } from "./ledger-builders";
+import { showSetupError, syntheticRoot } from "./browser-harness";
 
 const A = "US0378331005";
 const B = "AU0000XVGZA3";
 const C = "US5949181045";
 const E = "US0231351067";
 
-function euros(value: number): EuroCents {
-  const cents = toEuroCents(Math.round(value * 100));
-  if (cents === null) throw new Error("Invalid synthetic amount");
-  return cents;
-}
-function day(text: string): IsoDate {
-  const date = parseIsoDate(text);
-  if (date === null) throw new Error("Invalid synthetic date");
-  return date;
-}
 function statement(funds: readonly (readonly [string, string, number])[]): StatementInput {
   const listed = funds.map(([isin, name, value]) => ({ isin, name, marketValue: euros(value) }));
   return { funds: listed, fundsSubtotal: euros(funds.reduce((sum, fund) => sum + fund[2], 0)) };
 }
-const command = (isin: string, action: FundCommand["action"], extra: Partial<FundCommand> = {}): FundCommand => ({
-  isin,
-  action,
-  moneyIn: ZERO_CENTS,
-  moneyOut: ZERO_CENTS,
-  comment: "",
-  ...extra,
-});
 
 function record(
   state: LedgerState,
@@ -84,8 +66,7 @@ function start(): void {
     [E, "Synthetic Fund E", 820],
   ]);
   let recorded: LedgerState | null = null;
-  const root = document.getElementById("root");
-  if (root === null) throw new Error("Synthetic mount missing");
+  const root = syntheticRoot();
   render(
     h(PrivacyProvider, {
       hidden: false,
@@ -137,6 +118,5 @@ function start(): void {
 try {
   start();
 } catch (error: unknown) {
-  const root = document.getElementById("root");
-  if (root !== null) root.textContent = `Synthetic setup error: ${error instanceof Error ? error.message : "unknown"}`;
+  showSetupError(error);
 }

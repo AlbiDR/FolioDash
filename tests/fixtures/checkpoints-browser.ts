@@ -14,6 +14,7 @@ import { sha256Hex } from "../../src/core/integrity/sha256";
 import { CheckpointSession } from "../../src/interfaces/web/app/session/checkpoint-session";
 import { CheckpointsView } from "../../src/interfaces/web/features/checkpoints/checkpoints-view";
 import { PrivacyProvider } from "../../src/interfaces/web/presentation/privacy/privacy";
+import { showSetupError, syntheticRoot } from "./browser-harness";
 
 const PREFIX = "foliodash.synthetic-acceptance.";
 const parsedToday = parseIsoDate("2026-11-16");
@@ -98,8 +99,7 @@ function Harness(props: { readonly current: CheckpointSession }) {
 }
 
 function mount(): void {
-  const root = document.getElementById("root");
-  if (root === null) throw new Error("Synthetic mount missing");
+  const root = syntheticRoot();
   generation++;
   render(h(Harness, { key: generation, current: session }), root);
 }
@@ -177,6 +177,4 @@ async function start(): Promise<void> {
   });
 }
 
-start().catch((error: unknown) => {
-  document.body.textContent = `Synthetic setup error: ${error instanceof Error ? error.message : "unknown"}`;
-});
+start().catch(showSetupError);

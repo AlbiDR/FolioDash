@@ -101,7 +101,11 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
    - A shared `writeReport` was dropped: each report write is already one line.
    - `screenArrived`, `SCREEN_HEADINGS` and `MOTION_SETTLED` in `scripts/lib/demo-page.ts` replace the screen-ready and motion-settled expressions that the interactions, choreography and motion snapshot audits each wrote out.
 
-6. **Tests**: shared statement builders and browser-test setup in `tests/fixtures` (about 250 lines).
+6. **Tests**: shared statement builders and browser-test setup in `tests/fixtures` (about 250 lines). Done 2026-12-07, about 300 lines fewer, with every test and fixture audit passing at its previous count:
+   - `tests/fixtures/ledger-builders.ts` holds `date`, `euros`, `syntheticIsin`, `command` and `fundStatement`, which 20 unit tests and fixtures each defined for themselves. The 1,665 unit tests pass unchanged.
+   - `FakeGoogle.signIn` replaces the synthetic sign-in that sessions in five tests and fixtures wrote out.
+   - `tests/fixtures/browser-harness.ts` holds `syntheticRoot` and `showSetupError`, the mount and the `Synthetic setup error:` text the ten browser fixtures each repeated. The nine fixture audits and the dense history journey pass with their previous assertion counts.
+   - The quick-import and sale fixtures keep their own statement builders: their fund names differ and the rendered journeys read them.
 7. **Pending expense discard (C-9, D-1).** A session method re-reads the log and releases the pending command only when it is absent, returning its amounts to the editor. Expenses offers it beside the existing check, with a confirmation, and `docs/operations/work-expenses.md` records the recovery path. Done 2026-12-07:
    - The session method has three session tests covering a lost request, a received save and a failed read.
    - The rendered expense recovery audit drives the journey end to end; the request is lost before Google, and the audit now has 24 assertions.

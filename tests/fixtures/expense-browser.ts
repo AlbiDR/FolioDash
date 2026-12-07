@@ -8,6 +8,7 @@ import { toEuroCents, ZERO_CENTS } from "../../src/core/values/money";
 import { ExpenseSession } from "../../src/interfaces/web/app/session/expense-session";
 import { ExpensesView } from "../../src/interfaces/web/features/expenses/expenses-view";
 import { PrivacyProvider } from "../../src/interfaces/web/presentation/privacy/privacy";
+import { showSetupError, syntheticRoot } from "./browser-harness";
 
 const google = new FakeGoogle();
 const today = parseIsoDate("2026-11-04");
@@ -76,8 +77,7 @@ async function start(): Promise<void> {
   });
   await other.refresh();
   const racedDate = parseIsoDate("2026-11-04");
-  const root = document.getElementById("root");
-  if (root === null) throw new Error("Synthetic mount missing");
+  const root = syntheticRoot();
   render(h(Harness, { session }), root);
   Object.assign(window, {
     syntheticExpenses: {
@@ -114,7 +114,4 @@ async function start(): Promise<void> {
     },
   });
 }
-void start().catch((error: unknown) => {
-  const root = document.getElementById("root");
-  if (root !== null) root.textContent = `Synthetic setup error: ${error instanceof Error ? error.message : "unknown"}`;
-});
+void start().catch(showSetupError);

@@ -1,16 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseIsin } from "../../core/values/isin";
 import { parseCommitRequest } from "./commit-request-parser";
+import { syntheticIsin } from "../../../tests/fixtures/ledger-builders";
 
-function isin(code: string): string {
-  for (let digit = 0; digit < 10; digit++) {
-    const candidate = parseIsin(`XS${code.padEnd(9, "0")}${String(digit)}`);
-    if (candidate !== null) return candidate;
-  }
-  throw new Error("no check digit");
-}
-
-const A = isin("FUNDA");
+const A = syntheticIsin("FUNDA");
 
 function valid(): Record<string, unknown> {
   return {

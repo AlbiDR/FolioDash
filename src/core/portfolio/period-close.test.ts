@@ -1,52 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { LEGACY_MONTHLY_GOLDEN } from "../../../tests/fixtures/history/legacy-monthly-golden";
 import { monthlyGoldenLedger } from "../../../tests/fixtures/history/monthly-ledger";
-import { type FundCommand, type StatementInput, applyImport } from "../statements/import-plan";
+import { type FundCommand, applyImport } from "../statements/import-plan";
 import { parseIsoDate } from "../values/iso-date";
-import { parseIsin } from "../values/isin";
-import { type EuroCents, ZERO_CENTS, toEuroCents } from "../values/money";
+import { ZERO_CENTS } from "../values/money";
 import { EMPTY_LEDGER, type LedgerState } from "./ledger";
 import { type StatementMetrics, computeMetrics } from "./metrics";
 import { computePeriodCloseMetrics } from "./period-close";
+import { command, euros, fundStatement, syntheticIsin } from "../../../tests/fixtures/ledger-builders";
 
 // Dense expectations below are worked out by hand from the stated inputs.
 
-const euros = (value: number): EuroCents => {
-  const result = toEuroCents(Math.round(value * 100));
-  if (result === null) throw new Error("bad amount");
-  return result;
-};
-
-function isin(code: string): string {
-  for (let digit = 0; digit < 10; digit++) {
-    const candidate = parseIsin(`XS${code.padEnd(9, "0")}${String(digit)}`);
-    if (candidate !== null) return candidate;
-  }
-  throw new Error("no check digit");
-}
-
-const A = isin("DENSA");
-const B = isin("DENSB");
-
-const command = (code: string, action: FundCommand["action"], extra: Partial<FundCommand> = {}): FundCommand => ({
-  isin: code,
-  action,
-  moneyIn: ZERO_CENTS,
-  moneyOut: ZERO_CENTS,
-  comment: "",
-  ...extra,
-});
-
-function statement(funds: readonly (readonly [string, number])[]): StatementInput {
-  const listed = funds.map(([code, value]) => ({
-    isin: code,
-    name: `Fund ${code.slice(2, 7)}`,
-    marketValue: euros(value),
-  }));
-  const subtotal = toEuroCents(listed.reduce((sum, fund) => sum + fund.marketValue, 0));
-  if (subtotal === null) throw new Error("bad subtotal");
-  return { funds: listed, fundsSubtotal: subtotal };
-}
+const A = syntheticIsin("DENSA");
+const B = syntheticIsin("DENSB");
 
 type Entry = readonly [on: string, funds: readonly (readonly [string, number])[], commands: readonly FundCommand[]];
 
@@ -55,7 +21,7 @@ function dense(entries: readonly Entry[]): LedgerState {
   for (const [on, funds, commands] of entries) {
     const date = parseIsoDate(on);
     if (date === null) throw new Error("bad date");
-    const next = applyImport(state, statement(funds), date, [...commands], on, "valuation-date");
+    const next = applyImport(state, fundStatement(funds), date, [...commands], on, "valuation-date");
     if (!next.ok) throw new Error(`${on}: ${JSON.stringify(next.issues)}`);
     state = next.state;
   }
@@ -131,7 +97,7 @@ describe("period-close-v1 for a monthly early exporter", () => {
     for (const [on, funds, commands] of entries) {
       const date = parseIsoDate(on);
       if (date === null) throw new Error("bad date");
-      const next = applyImport(state, statement(funds), date, [...commands], on);
+      const next = applyImport(state, fundStatement(funds), date, [...commands], on);
       if (!next.ok) throw new Error(JSON.stringify(next.issues));
       state = next.state;
     }

@@ -11,6 +11,7 @@ import { interpretStatement } from "../../src/interfaces/web/app/session/interpr
 import { useSession } from "../../src/interfaces/web/app/session/use-session";
 import { AccountView } from "../../src/interfaces/web/features/account/account-view";
 import { PrivacyProvider } from "../../src/interfaces/web/presentation/privacy/privacy";
+import { syntheticRoot } from "./browser-harness";
 
 const google = new FakeGoogle();
 let sequence = 0;
@@ -18,7 +19,7 @@ const session = new Session({
   clientId: "synthetic-client",
   interpret: interpretStatement,
   present: presentStatement,
-  signIn: () => Promise.resolve({ ok: true, accessToken: google.token, expiresInSeconds: 3600 }),
+  signIn: google.signIn,
   rest: google.client,
   cache: createLedgerCache(() => window.localStorage, "synthetic-account-copy"),
   revisionPending: createRevisionPendingStore(() => window.localStorage, "synthetic-account-pending."),
@@ -55,8 +56,7 @@ function Harness() {
   });
 }
 
-const root = document.getElementById("root");
-if (root === null) throw new Error("Synthetic mount missing");
+const root = syntheticRoot();
 render(h(Harness, {}), root);
 Object.assign(window, {
   syntheticAccount: {

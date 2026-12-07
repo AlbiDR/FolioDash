@@ -58,7 +58,7 @@ export function world(overrides: { google?: FakeGoogle; store?: ReturnType<typeo
       present: presentStatement,
       signIn: (): Promise<SignInResult> => {
         log.signIns++;
-        return Promise.resolve({ ok: true, accessToken: google.token, expiresInSeconds: 3600 });
+        return google.signIn();
       },
       revoke: (token) => log.revoked.push(token),
       rest: google.client,

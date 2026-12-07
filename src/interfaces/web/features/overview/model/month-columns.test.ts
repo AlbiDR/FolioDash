@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { columnClass } from "./month-columns";
-import { parseIsoDate, type IsoDate } from "../../../../../core/values/iso-date";
-
-function day(text: string): IsoDate {
-  const date = parseIsoDate(text);
-  if (date === null) throw new Error("Invalid synthetic date");
-  return date;
-}
+import { date as day } from "../../../../../../tests/fixtures/ledger-builders";
 
 const dates = [day("2025-11-15"), day("2025-12-15"), day("2026-01-15"), day("2026-02-15")];
 

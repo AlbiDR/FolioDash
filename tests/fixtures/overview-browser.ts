@@ -1,20 +1,16 @@
 // Local browser harness: the Portfolio shown from synthetic data as if it were a person's own recorded statements.
 import { h, render } from "preact";
 import { useState } from "preact/hooks";
-import { parseIsoDate, type IsoDate } from "../../src/core/values/iso-date";
+import { type IsoDate } from "../../src/core/values/iso-date";
 import { demoLedger } from "../../src/interfaces/web/app/demo/demo-portfolio";
 import { overviewFromLedger } from "../../src/interfaces/web/app/session/overview-from-ledger";
 import { OverviewView } from "../../src/interfaces/web/features/overview/overview-view";
 import { PrivacyProvider } from "../../src/interfaces/web/presentation/privacy/privacy";
+import { date as day } from "./ledger-builders";
+import { syntheticRoot } from "./browser-harness";
 
 const model = overviewFromLedger(demoLedger("long"), "recorded");
 const lastStatement = model.dates[model.dates.length - 1];
-
-function day(text: string): IsoDate {
-  const date = parseIsoDate(text);
-  if (date === null) throw new Error("Invalid synthetic date");
-  return date;
-}
 
 let apply: (change: { today?: IsoDate; pending?: boolean }) => void = () => undefined;
 
@@ -38,8 +34,7 @@ function Harness() {
   });
 }
 
-const root = document.getElementById("root");
-if (root === null) throw new Error("Synthetic mount missing");
+const root = syntheticRoot();
 render(h(Harness, {}), root);
 Object.assign(window, {
   syntheticOverview: {

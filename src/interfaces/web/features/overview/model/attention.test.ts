@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STATEMENT_DUE_AFTER_DAYS, daysBetween, portfolioAttention } from "./attention";
-import { parseIsoDate, type IsoDate } from "../../../../../core/values/iso-date";
-
-function day(text: string): IsoDate {
-  const date = parseIsoDate(text);
-  if (date === null) throw new Error("Invalid synthetic date");
-  return date;
-}
+import { date as day } from "../../../../../../tests/fixtures/ledger-builders";
 
 describe("portfolio attention", () => {
   it("counts whole calendar days across month and year ends", () => {

@@ -1,26 +1,16 @@
 // Local browser harness: all funds, amounts and ledgers are synthetic.
 import { h, render } from "preact";
-import { applyImport, type FundCommand, type StatementInput } from "../../src/core/statements/import-plan";
+import { applyImport, type StatementInput } from "../../src/core/statements/import-plan";
 import { EMPTY_LEDGER, type LedgerState } from "../../src/core/portfolio/ledger";
-import { parseIsoDate, type IsoDate } from "../../src/core/values/iso-date";
-import { toEuroCents, ZERO_CENTS, type EuroCents } from "../../src/core/values/money";
 import { CashQuestions } from "../../src/interfaces/web/features/import/cash-questions";
 import { PrivacyProvider } from "../../src/interfaces/web/presentation/privacy/privacy";
+import { command, date as day, euros } from "./ledger-builders";
+import { showSetupError, syntheticRoot } from "./browser-harness";
 
 const A = "US0378331005";
 const B = "AU0000XVGZA3";
 const N = "US5949181045";
 
-function euros(value: number): EuroCents {
-  const cents = toEuroCents(Math.round(value * 100));
-  if (cents === null) throw new Error("Invalid synthetic amount");
-  return cents;
-}
-function day(text: string): IsoDate {
-  const date = parseIsoDate(text);
-  if (date === null) throw new Error("Invalid synthetic date");
-  return date;
-}
 function statement(funds: readonly (readonly [string, number])[]): StatementInput {
   const listed = funds.map(([isin, value]) => ({
     isin,
@@ -29,14 +19,6 @@ function statement(funds: readonly (readonly [string, number])[]): StatementInpu
   }));
   return { funds: listed, fundsSubtotal: euros(funds.reduce((sum, fund) => sum + fund[1], 0)) };
 }
-const command = (isin: string, action: FundCommand["action"], extra: Partial<FundCommand> = {}): FundCommand => ({
-  isin,
-  action,
-  moneyIn: ZERO_CENTS,
-  moneyOut: ZERO_CENTS,
-  comment: "",
-  ...extra,
-});
 
 /** Two recorded days with funds A and B, the second a Keep, so the next statement is a routine one. */
 function history(): LedgerState {
@@ -68,14 +50,13 @@ function history(): LedgerState {
 }
 
 let recorded: LedgerState | null = null;
-const root = document.getElementById("root");
-if (root === null) throw new Error("Synthetic mount missing");
+const root = syntheticRoot();
 const ledger = history();
 
 /** "routine": the same two funds. "new-fund": a third fund appears, so the full review is needed. */
 function mount(kind: "routine" | "new-fund"): void {
   recorded = null;
-  render(null, root as HTMLElement);
+  render(null, root);
   const input =
     kind === "routine"
       ? statement([
@@ -101,7 +82,7 @@ function mount(kind: "routine" | "new-fund"): void {
         },
       }),
     }),
-    root as HTMLElement,
+    root,
   );
 }
 
@@ -131,5 +112,5 @@ Object.assign(window, {
 try {
   mount("routine");
 } catch (error: unknown) {
-  root.textContent = `Synthetic setup error: ${error instanceof Error ? error.message : "unknown"}`;
+  showSetupError(error);
 }

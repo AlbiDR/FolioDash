@@ -1,19 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { type FundCommand, type StatementInput, applyImport } from "../statements/import-plan";
 import { type IsoDate, parseIsoDate } from "../values/iso-date";
-import { parseIsin } from "../values/isin";
-import { type EuroCents, ZERO_CENTS, toEuroCents } from "../values/money";
+import { ZERO_CENTS } from "../values/money";
 import { EMPTY_LEDGER, type LedgerState } from "./ledger";
 import { computeGainTrail } from "./gain-trail";
 import { computePastMonthComparison, computePeriodCloseMetrics } from "./period-close";
+import { euros, syntheticIsin } from "../../../tests/fixtures/ledger-builders";
 
 // Expectations are worked out by hand from the stated inputs.
-
-const euros = (value: number): EuroCents => {
-  const result = toEuroCents(Math.round(value * 100));
-  if (result === null) throw new Error("bad amount");
-  return result;
-};
 
 const day = (on: string): IsoDate => {
   const date = parseIsoDate(on);
@@ -21,15 +15,7 @@ const day = (on: string): IsoDate => {
   return date;
 };
 
-function isin(code: string): string {
-  for (let digit = 0; digit < 10; digit++) {
-    const candidate = parseIsin(`XS${code.padEnd(9, "0")}${String(digit)}`);
-    if (candidate !== null) return candidate;
-  }
-  throw new Error("no check digit");
-}
-
-const A = isin("TRAIL");
+const A = syntheticIsin("TRAIL");
 
 const command = (action: FundCommand["action"], extra: Partial<FundCommand> = {}): FundCommand => ({
   isin: A,

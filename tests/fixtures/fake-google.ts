@@ -1,4 +1,5 @@
 import type { RestClient, RestRequest, RestResponse } from "../../src/adapters/google/rest";
+import type { SignInResult } from "../../src/applications/session/session-model";
 
 import {
   type FakeFile,
@@ -21,6 +22,9 @@ import { applyBatchRequest } from "./fake-google-batch";
  */
 export class FakeGoogle {
   token = "good-token";
+  /** Signs in at once with the current token, as a session's `signIn` dependency. */
+  readonly signIn = (): Promise<SignInResult> =>
+    Promise.resolve({ ok: true, accessToken: this.token, expiresInSeconds: 3600 });
   /** The signed-in account's address, as Drive's about.get reports it. A reserved test domain, not a real person. */
   account = "person@example.test";
   /** Google does not always honour "hidden" when a tab is created; this reproduces that. */

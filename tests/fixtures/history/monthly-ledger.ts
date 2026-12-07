@@ -1,41 +1,17 @@
 // A synthetic one-statement-per-month history for golden reporting tests. Every statement goes
 // through the production importer, so lifecycle and cash rules are the real ones.
-import { type FundCommand, type StatementInput, applyImport } from "../../../src/core/statements/import-plan";
+import { type FundCommand, applyImport } from "../../../src/core/statements/import-plan";
 import { EMPTY_LEDGER, type LedgerState } from "../../../src/core/portfolio/ledger";
-import { parseIsoDate } from "../../../src/core/values/iso-date";
-import { parseIsin } from "../../../src/core/values/isin";
-import { type EuroCents, ZERO_CENTS, toEuroCents } from "../../../src/core/values/money";
+import { command, date, euros, fundStatement, syntheticIsin } from "../ledger-builders";
 
-function euros(value: number): EuroCents {
-  const result = toEuroCents(Math.round(value * 100));
-  if (result === null) throw new Error("Synthetic amount is outside the supported range.");
-  return result;
-}
-
-function isin(code: string): string {
-  for (let digit = 0; digit < 10; digit++) {
-    const candidate = parseIsin(`XS${code.padEnd(9, "0")}${String(digit)}`);
-    if (candidate !== null) return candidate;
-  }
-  throw new Error("No synthetic check digit.");
-}
-
-export const FUND_A = isin("GOLDA");
-export const FUND_B = isin("GOLDB");
-export const FUND_C = isin("GOLDC");
+export const FUND_A = syntheticIsin("GOLDA");
+export const FUND_B = syntheticIsin("GOLDB");
+export const FUND_C = syntheticIsin("GOLDC");
 
 type Step = readonly [date: string, values: Readonly<Record<string, number>>, commands: readonly FundCommand[]];
 
-const keep = (code: string, extra: Partial<FundCommand> = {}): FundCommand => ({
-  isin: code,
-  action: "Keep",
-  moneyIn: ZERO_CENTS,
-  moneyOut: ZERO_CENTS,
-  comment: "",
-  ...extra,
-});
-const act = (code: string, action: FundCommand["action"], extra: Partial<FundCommand> = {}): FundCommand =>
-  keep(code, { action, ...extra });
+const keep = (code: string, extra: Partial<FundCommand> = {}): FundCommand => command(code, "Keep", extra);
+const act = command;
 
 /** Covers deposits, a partial sale, a missing month, a mid-month export, a new fund, a sale, a reopening and a late December. */
 const STEPS: readonly Step[] = [
@@ -97,24 +73,17 @@ const STEPS: readonly Step[] = [
   ["2026-02-27", { [FUND_A]: 1236, [FUND_B]: 285, [FUND_C]: 474 }, [keep(FUND_A), keep(FUND_B), keep(FUND_C)]],
 ];
 
-function statement(values: Readonly<Record<string, number>>): StatementInput {
-  const funds = Object.entries(values).map(([code, value]) => ({
-    isin: code,
-    name: `Golden ${code.slice(2, 7)}`,
-    marketValue: euros(value),
-  }));
-  const subtotal = toEuroCents(funds.reduce((total, fund) => total + fund.marketValue, 0));
-  if (subtotal === null) throw new Error("Synthetic subtotal is outside the supported range.");
-  return { funds, fundsSubtotal: subtotal };
-}
-
 /** The golden monthly ledger, built through the importer one statement at a time. */
 export function monthlyGoldenLedger(): LedgerState {
   let state = EMPTY_LEDGER;
   for (const [on, values, commands] of STEPS) {
-    const date = parseIsoDate(on);
-    if (date === null) throw new Error("Invalid synthetic date.");
-    const result = applyImport(state, statement(values), date, [...commands], `golden-${on}`);
+    const result = applyImport(
+      state,
+      fundStatement(Object.entries(values), "Golden"),
+      date(on),
+      [...commands],
+      `golden-${on}`,
+    );
     if (!result.ok) throw new Error(`${on}: ${JSON.stringify(result.issues)}`);
     state = result.state;
   }

@@ -11,21 +11,10 @@ import {
   parseCheckpointCommand,
   parseCheckpointHistory,
 } from "./checkpoints";
-import { type IsoDate, parseIsoDate } from "../values/iso-date";
-import { type EuroCents, toEuroCents } from "../values/money";
+import { date, euros } from "../../../tests/fixtures/ledger-builders";
 
 // Synthetic figures only.
 
-function date(text: string): IsoDate {
-  const result = parseIsoDate(text);
-  if (result === null) throw new Error("bad date");
-  return result;
-}
-function euros(value: number): EuroCents {
-  const result = toEuroCents(Math.round(value * 100));
-  if (result === null) throw new Error("bad amount");
-  return result;
-}
 const id = (name: string): string => `${name}-00000000`.slice(0, 12);
 function add(name: string, on: string, value: number, note = ""): CheckpointCommand {
   return { id: id(name), kind: "add", date: date(on), cents: euros(value), note };

@@ -10,6 +10,7 @@ import { Session } from "../../src/interfaces/web/app/session/session";
 import { interpretStatement } from "../../src/interfaces/web/app/session/interpret-statement";
 import { BackfillEntry } from "../../src/interfaces/web/features/import/backfill-entry";
 import { PrivacyProvider } from "../../src/interfaces/web/presentation/privacy/privacy";
+import { showSetupError, syntheticRoot } from "./browser-harness";
 
 const google = new FakeGoogle();
 let sequence = 0;
@@ -17,7 +18,7 @@ const session = new Session({
   clientId: "synthetic-client",
   interpret: interpretStatement,
   present: presentStatement,
-  signIn: () => Promise.resolve({ ok: true, accessToken: google.token, expiresInSeconds: 3600 }),
+  signIn: google.signIn,
   rest: google.client,
   cache: createLedgerCache(() => window.localStorage, "synthetic-browser-copy"),
   revisionPending: createRevisionPendingStore(() => window.localStorage, "synthetic-browser-pending."),
@@ -64,8 +65,7 @@ async function start(): Promise<void> {
       return recovery(...args);
     },
   };
-  const root = document.getElementById("root");
-  if (root === null) throw new Error("Synthetic mount missing");
+  const root = syntheticRoot();
   render(
     h(PrivacyProvider, {
       hidden: false,
@@ -88,7 +88,4 @@ async function start(): Promise<void> {
     },
   });
 }
-void start().catch((error: unknown) => {
-  const root = document.getElementById("root");
-  if (root !== null) root.textContent = `Synthetic setup error: ${error instanceof Error ? error.message : "unknown"}`;
-});
+void start().catch(showSetupError);

@@ -1,51 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { type FundCommand, type StatementInput, applyImport } from "../statements/import-plan";
-import { type IsoDate, parseIsoDate } from "../values/iso-date";
-import { parseIsin } from "../values/isin";
+import { type FundCommand, applyImport } from "../statements/import-plan";
 import { EMPTY_LEDGER, type LedgerState } from "./ledger";
 import { computeMetrics } from "./metrics";
-import { type EuroCents, ZERO_CENTS, toEuroCents } from "../values/money";
+import { ZERO_CENTS } from "../values/money";
+import { command, date, euros, fundStatement, syntheticIsin } from "../../../tests/fixtures/ledger-builders";
 
 // Every expected figure below was worked out by hand from the stated inputs,
 // independently of any spreadsheet output.
 
-function euros(value: number): EuroCents {
-  const result = toEuroCents(Math.round(value * 100));
-  if (result === null) throw new Error("bad amount");
-  return result;
-}
-
-function date(text: string): IsoDate {
-  const result = parseIsoDate(text);
-  if (result === null) throw new Error("bad date");
-  return result;
-}
-
-function isin(code: string): string {
-  for (let digit = 0; digit < 10; digit++) {
-    const candidate = parseIsin(`XS${code.padEnd(9, "0")}${String(digit)}`);
-    if (candidate !== null) return candidate;
-  }
-  throw new Error("no check digit");
-}
-
-const A = isin("FUNDA");
-const B = isin("FUNDB");
-
-function statement(funds: readonly [string, number][]): StatementInput {
-  const listed = funds.map(([code, value]) => ({
-    isin: code,
-    name: `Fund ${code.slice(2, 7)}`,
-    marketValue: euros(value),
-  }));
-  const subtotal = toEuroCents(listed.reduce((sum, fund) => sum + fund.marketValue, 0));
-  if (subtotal === null) throw new Error("bad subtotal");
-  return { funds: listed, fundsSubtotal: subtotal };
-}
-
-function command(code: string, action: FundCommand["action"], extra: Partial<FundCommand> = {}): FundCommand {
-  return { isin: code, action, moneyIn: ZERO_CENTS, moneyOut: ZERO_CENTS, comment: "", ...extra };
-}
+const A = syntheticIsin("FUNDA");
+const B = syntheticIsin("FUNDB");
 
 function record(
   state: LedgerState,
@@ -53,7 +17,7 @@ function record(
   funds: readonly [string, number][],
   commands: FundCommand[],
 ): LedgerState {
-  const result = applyImport(state, statement(funds), date(on), commands, on);
+  const result = applyImport(state, fundStatement(funds), date(on), commands, on);
   if (!result.ok) throw new Error(JSON.stringify(result.issues));
   return result.state;
 }

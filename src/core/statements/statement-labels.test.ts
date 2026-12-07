@@ -1,18 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  type IsoDate,
-  fromSpreadsheetSerial,
-  monthSerial,
-  parseIsoDate,
-  toSpreadsheetSerial,
-} from "../values/iso-date";
+import { type IsoDate, fromSpreadsheetSerial, monthSerial, toSpreadsheetSerial } from "../values/iso-date";
 import { reportingMonths, statementLabels } from "./statement-labels";
-
-function date(text: string): IsoDate {
-  const result = parseIsoDate(text);
-  if (result === null) throw new Error("bad date");
-  return result;
-}
+import { date } from "../../../tests/fixtures/ledger-builders";
 
 function names(...texts: string[]): { short: string; long: string; kind: string }[] {
   return statementLabels(texts.map(date)).map(({ short, long, kind }) => ({ short, long, kind }));

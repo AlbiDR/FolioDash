@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { chartMarkers } from "../../../../../../core/portfolio/checkpoints";
-import { type IsoDate, parseIsoDate } from "../../../../../../core/values/iso-date";
 import { toEuroCents } from "../../../../../../core/values/money";
 import { statementLabels } from "../../../../../../core/statements/statement-labels";
 import { demoPortfolio } from "../../../../app/demo/demo-portfolio";
@@ -9,13 +8,9 @@ import { computeLineChart } from "../../../../presentation/charts/line-chart-geo
 import { monthLabel, observationName, utcTime } from "./chart-data";
 import { rangeFromDate } from "./chart-range";
 import { checkpointSeries, computeDashboard } from "../dashboard-data";
+import { date } from "../../../../../../../tests/fixtures/ledger-builders";
 
 // Synthetic figures only.
-function date(text: string): IsoDate {
-  const result = parseIsoDate(text);
-  if (result === null) throw new Error("bad date");
-  return result;
-}
 const cents = (value: number) => {
   const result = toEuroCents(Math.round(value * 100));
   if (result === null) throw new Error("bad amount");

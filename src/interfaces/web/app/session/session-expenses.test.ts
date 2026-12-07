@@ -28,7 +28,7 @@ function world() {
       clientId: "synthetic-client",
       interpret,
       present: presentStatement,
-      signIn: () => Promise.resolve({ ok: true, accessToken: google.token, expiresInSeconds: 3600 }),
+      signIn: google.signIn,
       rest,
       cache: createLedgerCache(() => storage),
       expenseCache: createExpenseCache(() => storage),

@@ -7,6 +7,7 @@ import { parseIsoDate } from "../../src/core/values/iso-date";
 import { toEuroCents, ZERO_CENTS } from "../../src/core/values/money";
 import { ExpenseSession } from "../../src/interfaces/web/app/session/expense-session";
 import { ExpenseDataTools } from "../../src/interfaces/web/features/expenses/expense-data-tools";
+import { showSetupError, syntheticRoot } from "./browser-harness";
 
 const donorGoogle = new FakeGoogle();
 const google = new FakeGoogle();
@@ -86,8 +87,7 @@ async function start(): Promise<void> {
   const backup = donor.exportBackup();
   const session = await sessionFor(google, "synthetic-restore", true);
   const setupBatches = google.batches.filter((batch) => batch.some(isHiddenLogCreation)).length;
-  const root = document.getElementById("root");
-  if (root === null) throw new Error("Synthetic mount missing");
+  const root = syntheticRoot();
   render(h(Harness, { session }), root);
   Object.assign(window, {
     syntheticRestore: {
@@ -113,7 +113,4 @@ async function start(): Promise<void> {
     },
   });
 }
-void start().catch((error: unknown) => {
-  const root = document.getElementById("root");
-  if (root !== null) root.textContent = `Synthetic setup error: ${error instanceof Error ? error.message : "unknown"}`;
-});
+void start().catch(showSetupError);

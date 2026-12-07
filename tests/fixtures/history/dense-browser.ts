@@ -18,16 +18,12 @@ import { PrivacyProvider } from "../../../src/interfaces/web/presentation/privac
 import { FakeGoogle } from "../fake-google";
 import { syntheticSheet } from "../synthetic-fideuram-sheet";
 import { buildXlsx } from "../synthetic-xlsx";
+import { showSetupError, syntheticRoot } from "../browser-harness";
 
 const google = new FakeGoogle();
 const cache = createLedgerCache(() => window.localStorage, "foliodash.synthetic-dense-browser.ledger");
 const now = () => 1_800_000_000_000;
-const root = findRoot();
-function findRoot(): HTMLElement {
-  const mount = document.getElementById("root");
-  if (mount === null) throw new Error("Missing synthetic mount.");
-  return mount;
-}
+const root = syntheticRoot();
 const start = parseIsoDate("2024-01-01");
 if (start === null) throw new Error("Missing synthetic starting date.");
 const startSerial = toSpreadsheetSerial(start);
@@ -40,7 +36,7 @@ function makeSession(allowDenseWrites: boolean): Session {
     allowDenseWrites,
     interpret: interpretStatement,
     present: presentStatement,
-    signIn: () => Promise.resolve({ ok: true, accessToken: google.token, expiresInSeconds: 3600 }),
+    signIn: google.signIn,
     rest: async (request) => {
       // Fetch yields between writes in the app. Give the rendered progress and CDP the same opportunity.
       if (request.body?.includes('"appendCells"') === true) await new Promise((done) => window.setTimeout(done, 0));
@@ -200,6 +196,4 @@ void session
     await session.idle();
     show("import");
   })
-  .catch((error: unknown) => {
-    root.textContent = `Synthetic setup error: ${String(error)}`;
-  });
+  .catch(showSetupError);

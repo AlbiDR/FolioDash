@@ -1,37 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { type FundCommand, type StatementInput, applyImport } from "../../../../../core/statements/import-plan";
-import { type IsoDate, parseIsoDate } from "../../../../../core/values/iso-date";
-import { parseIsin } from "../../../../../core/values/isin";
 import { EMPTY_LEDGER, type LedgerState } from "../../../../../core/portfolio/ledger";
-import { ZERO_CENTS, toEuroCents, type EuroCents } from "../../../../../core/values/money";
+import { ZERO_CENTS } from "../../../../../core/values/money";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import { monthLabel, observationName, utcTime } from "./chart/chart-data";
 import { computeDashboard } from "./dashboard-data";
 import { columnClass } from "./month-columns";
+import { date, euros, syntheticIsin } from "../../../../../../tests/fixtures/ledger-builders";
 
 // Synthetic figures only. Every expected name below follows from the stated dates.
 
-function euros(value: number): EuroCents {
-  const result = toEuroCents(Math.round(value * 100));
-  if (result === null) throw new Error("bad amount");
-  return result;
-}
-
-function date(text: string): IsoDate {
-  const result = parseIsoDate(text);
-  if (result === null) throw new Error("bad date");
-  return result;
-}
-
-function isin(code: string): string {
-  for (let digit = 0; digit < 10; digit++) {
-    const candidate = parseIsin(`XS${code.padEnd(9, "0")}${String(digit)}`);
-    if (candidate !== null) return candidate;
-  }
-  throw new Error("no check digit");
-}
-
-const A = isin("FUNDA");
+const A = syntheticIsin("FUNDA");
 
 function statement(value: number): StatementInput {
   const marketValue = euros(value);

@@ -1,50 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { type LedgerRow, type RowSheet, RowLedgerStore } from "../../adapters/ledger/row-ledger-store";
 import { canonicalJson } from "../../core/integrity/canonical-json";
-import type { FundCommand, StatementInput } from "../../core/statements/import-plan";
-import { type IsoDate, parseIsoDate } from "../../core/values/iso-date";
-import { parseIsin } from "../../core/values/isin";
 import { EMPTY_LEDGER } from "../../core/portfolio/ledger";
-import { type EuroCents, ZERO_CENTS, toEuroCents } from "../../core/values/money";
 import { type CommitRequest, type ServiceEnvironment, commitStatement } from "./ledger-service";
+import { command, date, euros, fundStatement, syntheticIsin } from "../../../tests/fixtures/ledger-builders";
 
-function euros(value: number): EuroCents {
-  const result = toEuroCents(Math.round(value * 100));
-  if (result === null) throw new Error("bad amount");
-  return result;
-}
-
-function date(text: string): IsoDate {
-  const result = parseIsoDate(text);
-  if (result === null) throw new Error("bad date");
-  return result;
-}
-
-function isin(code: string): string {
-  for (let digit = 0; digit < 10; digit++) {
-    const candidate = parseIsin(`XS${code.padEnd(9, "0")}${String(digit)}`);
-    if (candidate !== null) return candidate;
-  }
-  throw new Error("no check digit");
-}
-
-const A = isin("FUNDA");
-const B = isin("FUNDB");
-
-function statement(funds: readonly [string, number][]): StatementInput {
-  const listed = funds.map(([code, value]) => ({
-    isin: code,
-    name: `Fund ${code.slice(2, 7)}`,
-    marketValue: euros(value),
-  }));
-  const subtotal = toEuroCents(listed.reduce((sum, fund) => sum + fund.marketValue, 0));
-  if (subtotal === null) throw new Error("bad subtotal");
-  return { funds: listed, fundsSubtotal: subtotal };
-}
-
-function command(code: string, action: FundCommand["action"], extra: Partial<FundCommand> = {}): FundCommand {
-  return { isin: code, action, moneyIn: ZERO_CENTS, moneyOut: ZERO_CENTS, comment: "", ...extra };
-}
+const A = syntheticIsin("FUNDA");
+const B = syntheticIsin("FUNDB");
 
 /** An in-memory sheet that can be told to fail at chosen moments. */
 class FakeSheet implements RowSheet {
@@ -91,7 +53,7 @@ function january(commandId = "cmd-1"): CommitRequest {
   return {
     commandId,
     expectedRevision: EMPTY_LEDGER.revision,
-    statement: statement([
+    statement: fundStatement([
       [A, 1000],
       [B, 500],
     ]),
@@ -107,7 +69,7 @@ function february(expectedRevision: string, commandId = "cmd-2"): CommitRequest 
   return {
     commandId,
     expectedRevision,
-    statement: statement([
+    statement: fundStatement([
       [A, 1100],
       [B, 520],
     ]),
