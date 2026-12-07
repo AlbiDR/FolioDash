@@ -1,10 +1,11 @@
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 
-// GitHub starts at most five macOS jobs at once for this repository, so a sixth suite would wait for a free runner
-// instead of running alongside the others. The suites are balanced by the times measured on 2026-11-26
-// (docs/operations/github-actions.md#gate-timing-2026-11-26); rebalance them when an audit grows or is added.
-const MACOS_RUNNERS = 5;
+// Five suites: each pays about a minute to start a runner and install its browser, so more suites would spend more
+// runner time than they save. The suites are balanced by the times measured on 2026-11-26
+// (docs/operations/github-actions.md#gate-timing-2026-11-26); rebalance them when an audit grows or is added. A manual
+// Check run on macOS is still limited to five concurrent jobs, so keep this at five or fewer.
+const MAX_SUITES = 5;
 
 const suites = {
   "interactions-portfolio": ["audit:interactions -- portfolio"],
@@ -25,14 +26,14 @@ const suites = {
   ],
 };
 
-// The page overflow audit needs Playwright's three engines and more CPU than a macOS runner has, so CI runs it as its own
+// The page overflow audit needs Playwright's three engines and more CPU than a rendered-suite runner has, so CI runs it as its own
 // Linux job per engine (verify.yml). A local run of every suite still includes it.
 const SEPARATE = ["audit:page-overflow"];
 
 const [suite] = process.argv.slice(2);
 if (suite === "--matrix") {
-  if (Object.keys(suites).length > MACOS_RUNNERS)
-    throw new Error(`Rendered audits need at most ${String(MACOS_RUNNERS)} suites, one per concurrent macOS runner.`);
+  if (Object.keys(suites).length > MAX_SUITES)
+    throw new Error(`Rendered audits need at most ${String(MAX_SUITES)} suites; see MAX_SUITES.`);
   console.log(JSON.stringify({ suite: Object.keys(suites) }));
 } else {
   const audits =
