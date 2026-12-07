@@ -49,6 +49,8 @@ function point(svg: SVGSVGElement, type: string, month: number, pointerType: str
 }
 
 const card = () => host.querySelector(".chart-inspection-tooltip");
+// The month being read is named by the date pill; the readout above keeps the latest month.
+const readDate = () => host.querySelector(".date-pill-primary")?.textContent ?? null;
 const readoutDate = () => host.querySelector(".chart-readout-date")?.textContent;
 const settle = () =>
   new Promise<void>((resolve) =>
@@ -71,10 +73,14 @@ it("follows a mouse while it hovers and lets go when it leaves", async () => {
   await settle();
   point(svg, "pointermove", 0, "mouse");
   await settle();
-  expect(readoutDate()).toBe("1 February 2026");
+  expect(readDate()).toBe("1 February 2026");
   expect(card()).not.toBeNull();
+  // Each fact once: the card has no date, and the readout keeps the latest month instead of repeating the card's.
+  expect(card()?.textContent).not.toContain("February");
+  expect(readoutDate()).toBe("1 April 2026");
   svg.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
   await settle();
+  expect(readDate()).toBeNull();
   expect(readoutDate()).toBe("1 April 2026");
   expect(card()).toBeNull();
 });
@@ -89,18 +95,19 @@ it("shows the month a finger reads for a moment after it lifts, and lets go at o
   svg.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "touch" }));
   await settle();
   // A month with no figure can still be read.
-  expect(readoutDate()).toBe("1 March 2026");
+  expect(readDate()).toBe("1 March 2026");
   expect(card()).not.toBeNull();
   vi.advanceTimersByTime(TOUCH_LINGER_MS);
   await settle();
-  expect(readoutDate()).toBe("1 April 2026");
+  expect(readDate()).toBeNull();
   expect(card()).toBeNull();
 
   point(svg, "pointerdown", 0, "touch");
   await settle();
-  expect(readoutDate()).toBe("1 February 2026");
+  expect(readDate()).toBe("1 February 2026");
   svg.dispatchEvent(new PointerEvent("pointercancel", { pointerType: "touch" }));
   await settle();
+  expect(readDate()).toBeNull();
   expect(readoutDate()).toBe("1 April 2026");
   expect(card()).toBeNull();
 });

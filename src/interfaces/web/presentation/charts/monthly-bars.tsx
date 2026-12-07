@@ -156,22 +156,22 @@ export function MonthlyBars(props: {
         resetInspection();
       }}
     >
+      {/* The readout keeps the latest month; the card beside a bar being read says what, the date pill says when. */}
       <InspectionReadout
-        date={shown === undefined ? "" : nameOf(shown).date}
-        day={shown === undefined ? undefined : nameOf(shown).day}
-        secondary={shown === undefined ? "\u00a0" : (nameOf(shown).kind ?? "\u00a0")}
+        date={latest === undefined ? "" : nameOf(latest).date}
+        day={latest === undefined ? undefined : nameOf(latest).day}
+        secondary={latest === undefined ? "\u00a0" : (nameOf(latest).kind ?? "\u00a0")}
         items={[
           {
             key: "value",
             label: props.title,
-            value: shown?.value ?? null,
-            text: shown?.value == null ? "-" : signed(shown.value),
+            value: latest?.value ?? null,
+            text: latest?.value == null ? "-" : signed(latest.value),
             format: formatCount,
-            tone: shown?.value == null ? null : shown.value >= 0 ? "gain" : "loss",
+            tone: latest?.value == null ? null : latest.value >= 0 ? "gain" : "loss",
           },
         ]}
         hidden={hidden}
-        immediate={reading}
         formatValue={formatCount}
       />
       <div class="chart-axis-plot">
@@ -224,10 +224,6 @@ export function MonthlyBars(props: {
         {reading && pill !== null && shown !== undefined && (
           <InspectionTooltip
             anchor={pill.x / WIDTH}
-            text={nameOf(shown).date}
-            day={nameOf(shown).day}
-            detail={nameOf(shown).kind}
-            reserveDetail
             rows={[
               {
                 key: "value",

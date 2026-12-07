@@ -1,7 +1,7 @@
 import { formatDateDigits, type IsoDate } from "../../../../../core/values/iso-date";
 
 /**
- * How a chart names one observation wherever it is read (the date pill, the values card, the readout, the slider and
+ * How a chart names one observation wherever it is read (the date pill, the readout, the slider and
  * the values table): the calendar day first, then what the observation is, for example `01 November 2026` and
  * `October 2026 close`, or `14 March 2026` and `Estimated`. Every kind takes this one shape, so moving between kinds
  * never changes the popups' size or layout. `kind` is null only on a chart whose observations have no kinds at all.

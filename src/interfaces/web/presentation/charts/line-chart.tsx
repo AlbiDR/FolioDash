@@ -71,6 +71,10 @@ export interface LineChartProps {
   readonly showInspectionDetails?: boolean;
   /** Text shown when there is nothing to plot. */
   readonly emptyMessage: string;
+  /**
+   * Draws a values card beside the observation being read and marks it on every line. The card says what was read, the
+   * date pill when, and the readout above keeps the latest observation, so each fact is shown once.
+   */
   readonly inspectionTooltip?: boolean;
   /** Names what the active point stands for, such as a week's statements and their range. `show` masks amounts. */
   readonly bucketNote?: (time: number, show: (value: number) => string) => string | null;
@@ -209,6 +213,10 @@ export function LineChart(props: LineChartProps): JSX.Element {
       : (props.nameObservation?.(time) ?? { date: props.formatTime(time), kind: null });
   const observation = (time: number): string => spokenName(nameOf(time));
   const name = activeTime === undefined ? null : nameOf(activeTime);
+  // Each fact is shown once while reading: the values card says what, the date pill says when. Where the chart has a
+  // card, the readout above keeps the latest observation instead of repeating the card's values.
+  const readoutTime = props.inspectionTooltip === true ? lastTime : activeTime;
+  const readoutName = readoutTime === undefined ? null : nameOf(readoutTime);
   // Where observations have kinds, every popup keeps the kind's line, so moving between kinds never resizes them.
   const reserveKind = props.nameObservation !== undefined || line.offered;
   const date = { text: name?.date ?? "", day: name?.day, detail: name?.kind ?? null };
@@ -265,15 +273,14 @@ export function LineChart(props: LineChartProps): JSX.Element {
       {line.offered && <LineModeControl value={line.mode} onChange={line.setMode} />}
       {props.subtitle !== undefined && <p class="chart-subtitle">{props.subtitle}</p>}
       <ChartReadout
-        series={inspectionSeries}
-        activeTime={activeTime}
+        series={readoutTime === activeTime ? inspectionSeries : visibleSeries}
+        activeTime={readoutTime}
         highlight={highlight}
-        name={name}
+        name={readoutName}
         reserveKind={reserveKind}
         show={show}
         hidden={hidden}
         formatValue={props.formatValue}
-        immediate={showTooltip}
       />
       {props.bucketNote !== undefined && <p class="chart-bucket">{bucket}</p>}
       <div class="chart-plot" data-inspecting={showTooltip}>
@@ -327,11 +334,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
         )}
         {showTooltip && activeTime !== undefined && (
           <ChartInspectionTooltip
-            reserveDetail={reserveKind}
             series={inspectionSeries}
             time={activeTime}
             anchor={activeX / layout.width}
-            {...date}
             show={show}
           />
         )}

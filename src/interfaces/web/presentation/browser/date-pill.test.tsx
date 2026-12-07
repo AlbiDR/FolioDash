@@ -103,31 +103,11 @@ it("glides the value tooltip between observations without changing its values", 
     { width: 600, height: 200, margin: { top: 10, right: 10, bottom: 10, left: 10 }, includeZero: false },
   );
   const show = (value: number): string => `${String(value)} EUR`;
-  render(
-    <ChartInspectionTooltip
-      reserveDetail={false}
-      series={geometry.series}
-      time={1}
-      anchor={0.1}
-      text="May 26"
-      show={show}
-    />,
-    host,
-  );
+  render(<ChartInspectionTooltip series={geometry.series} time={1} anchor={0.1} show={show} />, host);
   const tip = host.querySelector<HTMLElement>(".chart-inspection-tooltip");
   if (!tip) throw new Error("Tooltip is missing");
   const start = tip.offsetLeft;
-  render(
-    <ChartInspectionTooltip
-      reserveDetail={false}
-      series={geometry.series}
-      time={2}
-      anchor={0.9}
-      text="Jun 26"
-      show={show}
-    />,
-    host,
-  );
+  render(<ChartInspectionTooltip series={geometry.series} time={2} anchor={0.9} show={show} />, host);
   expect(tip.offsetLeft - start).toBeGreaterThan(100);
   expect(tip.textContent).toContain("125 EUR");
   expect(tip.getAnimations().some((animation) => animation.playState === "running")).toBe(true);

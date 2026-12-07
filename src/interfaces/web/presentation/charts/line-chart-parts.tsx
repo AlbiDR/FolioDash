@@ -1,5 +1,4 @@
 import type { JSX, RefObject } from "preact";
-import type { IsoDate } from "../../../../core/values/iso-date";
 import { InspectionDot } from "./inspection/chart-crosshair";
 import { RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
 import { InspectionReadout } from "./inspection/inspection-readout";
@@ -22,7 +21,6 @@ export function ChartReadout(props: {
   readonly reserveKind: boolean;
   readonly show: (value: number) => string;
   readonly hidden: boolean;
-  readonly immediate: boolean;
   readonly formatValue: (value: number) => string;
 }): JSX.Element {
   const { activeTime, highlight, show } = props;
@@ -59,7 +57,6 @@ export function ChartReadout(props: {
       secondary={props.name?.kind ?? (props.reserveKind ? "\u00a0" : null)}
       items={items}
       hidden={props.hidden}
-      immediate={props.immediate}
       formatValue={props.formatValue}
     />
   );
@@ -195,14 +192,9 @@ export function ChartInspectionDots(props: {
 }
 
 export function ChartInspectionTooltip(props: {
-  /** The date can run to a second line (an export date), so two lines are always kept for it. */
-  readonly reserveDetail: boolean;
   readonly series: readonly PlottedSeries[];
   readonly time: number;
   readonly anchor: number;
-  readonly text: string;
-  readonly day?: IsoDate | undefined;
-  readonly detail?: string | null;
   readonly show: (value: number) => string;
 }): JSX.Element {
   const rows = props.series.flatMap((entry) => {
@@ -218,14 +210,5 @@ export function ChartInspectionTooltip(props: {
       },
     ];
   });
-  return (
-    <InspectionTooltip
-      anchor={props.anchor}
-      text={props.text}
-      day={props.day}
-      detail={props.detail ?? null}
-      reserveDetail={props.reserveDetail}
-      rows={rows}
-    />
-  );
+  return <InspectionTooltip anchor={props.anchor} rows={rows} />;
 }

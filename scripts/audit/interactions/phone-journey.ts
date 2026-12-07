@@ -116,10 +116,10 @@ export async function phoneJourney({
       )) as { x: number; y: number; left: number };
       const { x, y, left } = point;
       await call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-      const initialDate = await evaluate("document.querySelector('.chart-inspection-date')?.textContent");
+      const initialDate = await evaluate("document.querySelector('.portfolio-trend .date-pill-primary')?.textContent");
       await call("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: left, y }] });
       await check(
-        `document.querySelector('.chart-inspection-date')?.textContent !== ${JSON.stringify(initialDate)} && !!document.querySelector('.chart-inspection-dot')`,
+        `document.querySelector('.portfolio-trend .date-pill-primary')?.textContent !== ${JSON.stringify(initialDate)} && !!document.querySelector('.chart-inspection-dot')`,
         "touch scrub updates the Performance observation during the gesture",
       );
       await call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });

@@ -24,8 +24,9 @@ export interface ReadoutItem {
 }
 
 /**
- * The observation being read, named above the chart with its values. Every chart read by pointing uses this one readout,
- * so a change to it reaches them all. While the values card is showing, `immediate` makes the figures change at once.
+ * An observation named above the chart with its values. Every chart read by pointing uses this one readout, so a change
+ * to it reaches them all. On a chart with a values card the readout keeps the latest observation while the card is read;
+ * on a chart without one it follows the observation being read.
  */
 export function InspectionReadout(props: {
   readonly date: string;
@@ -35,7 +36,6 @@ export function InspectionReadout(props: {
   readonly secondary?: string | null;
   readonly items: readonly ReadoutItem[];
   readonly hidden: boolean;
-  readonly immediate: boolean;
   readonly formatValue: (value: number) => string;
 }): JSX.Element {
   return (
@@ -56,7 +56,7 @@ export function InspectionReadout(props: {
           </span>
           <span class={`chart-readout-value${item.tone == null ? "" : ` ${item.tone}`}`}>
             <AnimatedFigure
-              value={props.hidden || props.immediate ? null : item.value}
+              value={props.hidden ? null : item.value}
               text={item.text}
               format={item.format ?? props.formatValue}
             />

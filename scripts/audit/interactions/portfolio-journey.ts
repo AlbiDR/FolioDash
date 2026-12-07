@@ -130,6 +130,10 @@ export async function portfolioJourney({
     "(async()=>{const edges=()=>[...document.querySelectorAll('.period-results > .stat .pill')].map(pill=>pill.getBoundingClientRect().left);const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const before=edges();document.querySelector('.privacy-toggle').click();await paint();const after=edges();document.querySelector('.privacy-toggle').click();await paint();const back=edges();return before.length>=3&&[after,back].every(other=>other.length===before.length&&other.every((left,index)=>Math.abs(left-before[index])<=0.5))})()",
     "showing or hiding amounts leaves the Changes percentages in place",
   );
+  // Each fact once while reading: the card says what, the date pill says when, and the readout keeps the latest date.
+  const restDate = JSON.stringify(
+    await evaluate("document.querySelector('.portfolio-trend .chart-readout-date')?.textContent ?? null"),
+  );
   // Inspect both ends of the plot and then move the same selection with the keyboard.
   for (const endpoint of ["first-of-type", "last-of-type"]) {
     const point = (await evaluateWith((end) => {
@@ -156,12 +160,15 @@ export async function portfolioJourney({
       const bounds=plot.getBoundingClientRect(), tip=tooltip.getBoundingClientRect();
       const exact=marks.map(mark=>Number(mark.dataset.value).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €');
       const readout=plot.previousElementSibling;
+      const pill=plot.querySelector('.date-pill-primary');
+      const latest=readout.querySelector('.chart-readout-date').textContent;
       return dots.length===2 && marks.length===2 &&
         dots.every((dot,i)=>dot.cx.baseVal.value===guide && dot.cy.baseVal.value===marks[i].cy.baseVal.value) &&
         plot.querySelectorAll('.chart-inspection-halo').length===2 &&
-        exact.every(value=>tooltip.textContent.includes(value)&&readout.textContent.includes(value)) &&
+        exact.every(value=>tooltip.textContent.includes(value)) &&
         !readout.querySelector('[data-counting]') &&
-        (()=>{const date=tooltip.querySelector('.chart-inspection-date');const detail=date.querySelector('.date-pill-detail');const full=readout.querySelector('.chart-readout-date').textContent;return detail ? full.replace(', '+detail.textContent,'')===date.firstChild.textContent : date.textContent===full})() &&
+        !!pill && !tooltip.textContent.includes(pill.textContent) &&
+        latest===${restDate} &&
         tip.left>=bounds.left-1 && tip.right<=bounds.right+1;
     })()`,
       `Performance hover aligns the exact values, guide and halos at the ${endpoint} endpoint`,

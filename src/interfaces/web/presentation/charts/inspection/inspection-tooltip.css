@@ -1,11 +1,12 @@
 /* The shared inspection card. It never takes a pointer, so the plot underneath keeps reading. */
 .chart-inspection-tooltip {
-  --chart-inspection-width: min(14rem, calc(50% - var(--space-2)));
   position: absolute;
   inset-block-start: var(--space-1);
-  left: min(calc(var(--chart-inspection-anchor) + var(--space-2)), calc(100% - var(--chart-inspection-width)));
+  left: calc(var(--chart-inspection-anchor) + var(--space-2));
   box-sizing: border-box;
-  width: var(--chart-inspection-width);
+  /* As wide as its rows, never wider than the half of the plot it sits in, so it always fits beside the point. */
+  inline-size: fit-content;
+  max-inline-size: calc(50% - var(--space-2));
   padding: var(--space-1) var(--space-2);
   background: var(--color-surface);
   color: var(--color-text);
@@ -18,27 +19,17 @@
   pointer-events: none;
 }
 
+/* On the plot's right half the card sits before the point, its right edge a gap from it, whatever its width. */
 .chart-inspection-tooltip[data-side="left"] {
-  left: max(0px, calc(var(--chart-inspection-anchor) - var(--chart-inspection-width) - var(--space-2)));
-}
-
-.chart-inspection-date {
-  font-size: var(--text-small);
-  color: var(--color-muted);
-}
-
-/* The date may carry an export date and run to a second line. Two lines are kept for it whether or not it does, so the
- * tooltip keeps one size at every observation. */
-.chart-inspection-tooltip[data-reserve-detail="true"] .chart-inspection-date {
-  display: block;
-  min-block-size: 2lh;
+  left: auto;
+  right: calc(100% - var(--chart-inspection-anchor) + var(--space-2));
 }
 
 /* One line per value, whatever its length: a long name is shortened and never wraps, so a row never changes the size. */
 .chart-inspection-value {
   display: flex;
   justify-content: space-between;
-  column-gap: var(--space-1);
+  column-gap: var(--space-2);
 }
 
 .chart-inspection-value > span {
@@ -48,8 +39,11 @@
   white-space: nowrap;
 }
 
+/* The figure keeps a slot as wide as an ordinary amount, so the card keeps one width from one reading to the next. */
 .chart-inspection-value > strong {
   flex: none;
+  min-inline-size: 9.5ch;
+  text-align: end;
   white-space: nowrap;
 }
 
