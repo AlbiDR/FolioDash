@@ -1,4 +1,4 @@
-import { type IsoDate, toIsoDate, toSpreadsheetSerial } from "../values/iso-date";
+import { type IsoDate, daysInMonth, toIsoDate, toSpreadsheetSerial } from "../values/iso-date";
 import { reportingMonths } from "../statements/statement-labels";
 import type { LedgerState, Snapshot } from "./ledger";
 import { type EuroCents, ZERO_CENTS, subtractCents } from "../values/money";
@@ -196,7 +196,7 @@ export function computePastMonthComparison(state: LedgerState): PastMonthCompari
   const day = Number(latest.date.slice(8, 10));
   const previousYear = month === 1 ? year - 1 : year;
   const previousMonth = month === 1 ? 12 : month - 1;
-  const endDay = new Date(Date.UTC(previousYear, previousMonth, 0)).getUTCDate();
+  const endDay = daysInMonth(previousYear, previousMonth);
   const target = toIsoDate(previousYear, previousMonth, Math.min(day, endDay));
   if (target === null) return null;
   const targetSerial = toSpreadsheetSerial(target);

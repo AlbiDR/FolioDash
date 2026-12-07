@@ -1,4 +1,4 @@
-import { type IsoDate, monthSerial, toIsoDate } from "../../../../../../core/values/iso-date";
+import { type IsoDate, monthSerial, monthStart } from "../../../../../../core/values/iso-date";
 
 export type ChartRange = "1M" | "3M" | "6M" | "YTD" | "1Y" | "3Y" | "All";
 
@@ -68,7 +68,7 @@ export function rangeFromDate(dates: readonly IsoDate[], range: ChartRange): Iso
   if (latest === undefined || range === "All") return null;
   const serial =
     range === "YTD" ? monthSerial(latest) - (monthSerial(latest) % 12) : monthSerial(latest) - (MONTHS[range] ?? 0);
-  return toIsoDate(Math.floor(serial / 12), (serial % 12) + 1, 1);
+  return monthStart(serial);
 }
 
 /**

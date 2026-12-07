@@ -3,8 +3,9 @@ import {
   formatDateLong,
   formatMonthShort,
   formatMonthYear,
+  daysInMonth,
   monthSerial,
-  toIsoDate,
+  monthStart,
 } from "../values/iso-date";
 
 /**
@@ -50,12 +51,8 @@ function dayOf(date: IsoDate): number {
   return Number(date.slice(8, 10));
 }
 
-function firstOfMonth(serial: number): IsoDate | null {
-  return toIsoDate(Math.floor(serial / 12), (serial % 12) + 1, 1);
-}
-
 function lastDayOfMonth(date: IsoDate): number {
-  return new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0)).getUTCDate();
+  return daysInMonth(Number(date.slice(0, 4)), Number(date.slice(5, 7)));
 }
 
 interface Membership {
@@ -134,7 +131,7 @@ export function statementLabels(dates: readonly IsoDate[]): readonly StatementLa
     if (date === undefined) throw new Error("A statement date is missing.");
     const own = monthSerial(date);
     const day = dayOf(date);
-    const target = firstOfMonth(month);
+    const target = monthStart(month);
     const dateOnly: StatementLabel = {
       kind: "date-only",
       short: `${String(day)} ${formatMonthShort(date).slice(0, 3)} ${formatMonthShort(date).slice(4)}`,

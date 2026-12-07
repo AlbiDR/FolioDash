@@ -1,6 +1,5 @@
 import type { ConnectOutcome, Workbook } from "../../../../applications/session/session-model";
 import { FRESH_RENEWAL } from "../../../../applications/session/renewal-policy";
-import { toIsoDate } from "../../../../core/values/iso-date";
 import { EMPTY_LEDGER } from "../../../../core/portfolio/ledger";
 import { ExpenseSession } from "./expense-session";
 import { CheckpointSession } from "./checkpoint-session";
@@ -9,6 +8,7 @@ import type { KeyValueStore } from "../../../../adapters/browser/storage/ledger-
 import { NEEDS, SIGN_IN_TEXT, type SessionDeps, WRITE_MINIMUM_MILLISECONDS } from "./stack/session-policy";
 import { initialState } from "./stack/session-core";
 import { SessionRecords } from "./stack/session-records";
+import { deviceToday } from "./local-date";
 
 /** A throwaway store for a session built without one (tests, previews): nothing survives it. */
 function memoryCheckpointStore(): CheckpointStore {
@@ -63,12 +63,7 @@ export class Session extends SessionRecords {
         } else if (this.organizationPending && this.current.workbook !== null)
           this.queueViews(this.current.workbook, this.current.ledger, [], true);
       },
-      today: () => {
-        const now = new Date(deps.now());
-        const today = toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
-        if (today === null) throw new Error("The device date is outside the supported range.");
-        return today;
-      },
+      today: () => deviceToday(deps.now()),
       ...(deps.expenseCache === undefined ? {} : { cache: deps.expenseCache }),
       access: (purpose) => this.featureAccess(purpose, (blocked) => this.expenseBlockedMessage(blocked)),
     });
@@ -78,12 +73,7 @@ export class Session extends SessionRecords {
       lock: deps.checkpointLock ?? { run: () => Promise.resolve({ status: "unsupported" as const }) },
       newId: deps.newId,
       workbookId: this.current.workbook?.id ?? null,
-      today: () => {
-        const now = new Date(deps.now());
-        const today = toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
-        if (today === null) throw new Error("The device date is outside the supported range.");
-        return today;
-      },
+      today: () => deviceToday(deps.now()),
       access: (purpose) => this.featureAccess(purpose, (blocked) => this.checkpointBlockedMessage(blocked)),
     });
   }

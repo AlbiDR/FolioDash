@@ -31,7 +31,8 @@ function isLeapYear(year: number): boolean {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
-function daysInMonth(year: number, month: number): number {
+/** The number of days in a calendar month; `month` is 1 to 12. */
+export function daysInMonth(year: number, month: number): number {
   if (month === 2) return isLeapYear(year) ? 29 : 28;
   return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
 }
@@ -76,8 +77,27 @@ export function fromSpreadsheetSerial(serial: number, date1904: boolean): IsoDat
   if (!Number.isSafeInteger(serial)) return null;
   const serial1900 = date1904 ? serial + SERIAL_1904_OFFSET_DAYS : serial;
   if (serial1900 < FIRST_SUPPORTED_SERIAL_1900) return null;
-  // Civil-from-days conversion over the proleptic Gregorian calendar.
-  const z = serial1900 - SERIAL_1900_TO_UNIX_DAYS + 719468;
+  return fromDayNumber(serial1900 - SERIAL_1900_TO_UNIX_DAYS);
+}
+
+/** The spreadsheet date number (1900 system, as Google Sheets uses) of a calendar date. The inverse of `fromSpreadsheetSerial`. */
+export function toSpreadsheetSerial(date: IsoDate): number {
+  return dayNumber(date) + SERIAL_1900_TO_UNIX_DAYS;
+}
+
+/** Days since 1970-01-01 in the proleptic Gregorian calendar, with no clock or time-zone dependency. */
+export function dayNumber(date: IsoDate): number {
+  const { month, day } = parts(date);
+  const year = Number(date.slice(0, 4)) - (month <= 2 ? 1 : 0);
+  const era = Math.floor(year / 400);
+  const yearOfEra = year - era * 400;
+  const dayOfYear = Math.floor((153 * (month > 2 ? month - 3 : month + 9) + 2) / 5) + day - 1;
+  return era * 146097 + yearOfEra * 365 + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100) + dayOfYear - 719468;
+}
+
+/** The inverse of `dayNumber`, or null outside the supported years. */
+export function fromDayNumber(number: number): IsoDate | null {
+  const z = number + 719468;
   const era = Math.floor(z / 146097);
   const dayOfEra = z - era * 146097;
   const yearOfEra = Math.floor(
@@ -87,17 +107,7 @@ export function fromSpreadsheetSerial(serial: number, date1904: boolean): IsoDat
   const monthPart = Math.floor((5 * dayOfYear + 2) / 153);
   const day = dayOfYear - Math.floor((153 * monthPart + 2) / 5) + 1;
   const month = monthPart < 10 ? monthPart + 3 : monthPart - 9;
-  const year = yearOfEra + era * 400 + (month <= 2 ? 1 : 0);
-  return toIsoDate(year, month, day);
-}
-
-/** The spreadsheet date number (1900 system, as Google Sheets uses) of a calendar date. The inverse of `fromSpreadsheetSerial`. */
-export function toSpreadsheetSerial(date: IsoDate): number {
-  const match = ISO_DATE.exec(date);
-  const year = Number(match?.[1]);
-  const month = Number(match?.[2]);
-  const day = Number(match?.[3]);
-  return Math.round(Date.UTC(year, month - 1, day) / 86_400_000) + SERIAL_1900_TO_UNIX_DAYS;
+  return toIsoDate(yearOfEra + era * 400 + (month <= 2 ? 1 : 0), month, day);
 }
 
 export function compareIsoDates(left: IsoDate, right: IsoDate): number {
@@ -113,6 +123,11 @@ function parts(date: IsoDate): { year: number; month: number; day: number } {
 export function monthSerial(date: IsoDate): number {
   const { year, month } = parts(date);
   return year * 12 + month - 1;
+}
+
+/** The first day of the month that `monthSerial` numbered, or null outside the supported years. */
+export function monthStart(serial: number): IsoDate | null {
+  return toIsoDate(Math.floor(serial / 12), (serial % 12) + 1, 1);
 }
 
 /** `YYYY-MM`, for grouping statements by calendar month. */

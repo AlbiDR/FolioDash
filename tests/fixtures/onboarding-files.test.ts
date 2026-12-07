@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { createOnboardingFixtures, ONBOARDING_EXPECTED } from "./onboarding-files";
-import { createImportPreparer, browserLocalDate } from "../../src/interfaces/web/app/session/import-preparer";
+import { createImportPreparer } from "../../src/interfaces/web/app/session/import-preparer";
+import { browserLocalDate } from "../../src/interfaces/web/app/session/local-date";
 import { prepareExcelHistory, planExcelHistory } from "../../src/applications/import/excel-history";
 import { EMPTY_LEDGER } from "../../src/core/portfolio/ledger";
 import { applyImport } from "../../src/core/statements/import-plan";

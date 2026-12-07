@@ -1,4 +1,10 @@
-import { type IsoDate, formatMonthShort, formatMonthYear, toIsoDate } from "../../../../../../core/values/iso-date";
+import {
+  type IsoDate,
+  formatMonthShort,
+  formatMonthYear,
+  monthStart,
+  toIsoDate,
+} from "../../../../../../core/values/iso-date";
 import { type EuroCents, formatEuro, toEuroCents } from "../../../../../../core/values/money";
 import { type StatementLabel, reportingMonths } from "../../../../../../core/statements/statement-labels";
 import { type ObservationName, dayName } from "../../../../presentation/charts/inspection/observation-name";
@@ -61,7 +67,7 @@ export function observationName(
     dates.map((date, index) => {
       const label = labels[index];
       const month = months[index];
-      const period = month === undefined ? null : toIsoDate(Math.floor(month / 12), (month % 12) + 1, 1);
+      const period = month === undefined ? null : monthStart(month);
       const closes = label !== undefined && label.kind.startsWith("closes-") && period !== null;
       return [utcTime(date), { date, kind: closes ? `${formatMonthYear(period)} close` : "Statement" }] as const;
     }),

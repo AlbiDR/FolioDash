@@ -3,7 +3,7 @@ import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
 import { computePastMonthComparison, computePeriodCloseMetrics } from "../../../../core/portfolio/period-close";
 import { reportingMonths, statementLabels } from "../../../../core/statements/statement-labels";
-import { type IsoDate, toIsoDate } from "../../../../core/values/iso-date";
+import { type IsoDate, monthStart } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
 import type {
   OverviewFund,
@@ -26,7 +26,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
   const monthOf = new Map(reportingMonths(dates).map((month, index) => [dates[index], month]));
   const periodOf = (date: (typeof dates)[number]) => {
     const month = monthOf.get(date);
-    const period = month === undefined ? null : toIsoDate(Math.floor(month / 12), (month % 12) + 1, 1);
+    const period = month === undefined ? null : monthStart(month);
     if (period === null) throw new Error("A month row has no reported month.");
     return period;
   };
@@ -189,10 +189,7 @@ function headlineOf(
         };
   // Some earlier close exists but not the month just before: say which month has none.
   const monthBefore = Number(latest.period.slice(0, 4)) * 12 + Number(latest.period.slice(5, 7)) - 2;
-  const missingClose =
-    current === null && before !== undefined
-      ? toIsoDate(Math.floor(monthBefore / 12), (monthBefore % 12) + 1, 1)
-      : null;
+  const missingClose = current === null && before !== undefined ? monthStart(monthBefore) : null;
   const previous =
     inProgress && before !== undefined && before.monthlyGain !== null
       ? { gain: before.monthlyGain, percent: before.monthlyGainPercent, date: before.date }

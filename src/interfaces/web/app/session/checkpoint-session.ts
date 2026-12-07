@@ -11,6 +11,7 @@ import type { IsoDate } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
 import { CheckpointSessionCore, type CheckpointWriteResult, UNREADABLE } from "./checkpoint/checkpoint-session-core";
 import { holdsEveryCommand } from "../../../../core/integrity/known-commands";
+import { deviceToday } from "./local-date";
 
 /** Feature state for checkpoints. The Google connection comes from the app session. */
 export class CheckpointSession extends CheckpointSessionCore {
@@ -68,7 +69,7 @@ export class CheckpointSession extends CheckpointSessionCore {
       if (this.workbookId !== access.workbook.id)
         return { status: "not-saved", message: "The connected workbook changed. Reload checkpoints before saving." };
       const id = access.workbook.id;
-      const today = this.deps.today?.() ?? todayOf(new Date());
+      const today = this.deps.today?.() ?? deviceToday(Date.now());
       const held = await this.deps.lock.run(() => this.locked(access.token, id, command, today, epoch));
       if (held.status === "unsupported")
         return {
@@ -315,10 +316,4 @@ export class CheckpointSession extends CheckpointSessionCore {
       this.busy = false;
     }
   }
-}
-
-/** The user's local calendar date. */
-function todayOf(now: Date): IsoDate {
-  const pad = (value: number): string => String(value).padStart(2, "0");
-  return `${String(now.getFullYear())}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` as IsoDate;
 }

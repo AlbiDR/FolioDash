@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   compareIsoDates,
   dateDigitParts,
+  dayNumber,
+  daysInMonth,
   formatDateDigits,
   formatDateLong,
   formatDateShort,
@@ -10,13 +12,18 @@ import {
   formatWeekday,
   formatWeekdayDateLong,
   formatWeekdayDayMonth,
+  fromDayNumber,
   fromSpreadsheetSerial,
   monthKey,
   monthSerial,
+  monthStart,
   parseBankDate,
   parseIsoDate,
   toIsoDate,
+  toSpreadsheetSerial,
 } from "./iso-date";
+
+const MAX_SERIAL = 3000 * 12;
 
 function date(text: string) {
   const result = parseIsoDate(text);
@@ -110,6 +117,24 @@ describe("ordering and months", () => {
 
   it("groups by calendar month", () => {
     expect(monthKey(date("2026-08-14"))).toBe("2026-08");
+  });
+
+  it("knows month lengths, leap years included", () => {
+    expect([1, 2, 4, 12].map((month) => daysInMonth(2026, month))).toEqual([31, 28, 30, 31]);
+    expect([2024, 2000, 1900].map((year) => daysInMonth(year, 2))).toEqual([29, 29, 28]);
+  });
+
+  it("returns the first day of a numbered month", () => {
+    expect(monthStart(monthSerial(date("2026-01-20")) - 1)).toBe("2025-12-01");
+    expect(monthStart(MAX_SERIAL)).toBeNull();
+  });
+
+  it("counts days from 1970 and back, matching the spreadsheet serial", () => {
+    expect(dayNumber(date("1970-01-01"))).toBe(0);
+    expect(dayNumber(date("2024-03-01")) - dayNumber(date("2024-02-28"))).toBe(2);
+    expect(fromDayNumber(dayNumber(date("2026-12-07")) + 25)).toBe("2027-01-01");
+    expect(toSpreadsheetSerial(date("2026-12-07"))).toBe(dayNumber(date("2026-12-07")) + 25569);
+    expect(fromDayNumber(dayNumber(date("2999-12-31")) + 1)).toBeNull();
   });
 });
 

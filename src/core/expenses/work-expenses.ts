@@ -1,4 +1,4 @@
-import { type IsoDate, parseIsoDate, toIsoDate } from "../values/iso-date";
+import { type IsoDate, dayNumber, daysInMonth, fromDayNumber, parseIsoDate, toIsoDate } from "../values/iso-date";
 import { type EuroCents, toEuroCents } from "../values/money";
 
 export const EXPENSE_LABELS = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"] as const;
@@ -30,33 +30,6 @@ export interface ExpenseCommand {
 
 export type ExpenseAveragingPolicy = "completed-periods" | "typical-periods";
 export const EXPENSE_REPORTING_POLICY = "work-expenses-v3";
-
-/** Proleptic Gregorian civil-day arithmetic. It has no runtime clock or time-zone dependency. */
-function dayNumber(date: IsoDate): number {
-  let year = Number(date.slice(0, 4));
-  const month = Number(date.slice(5, 7));
-  const day = Number(date.slice(8, 10));
-  year -= month <= 2 ? 1 : 0;
-  const era = Math.floor(year / 400);
-  const yearOfEra = year - era * 400;
-  const dayOfYear = Math.floor((153 * (month > 2 ? month - 3 : month + 9) + 2) / 5) + day - 1;
-  return era * 146097 + yearOfEra * 365 + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100) + dayOfYear - 719468;
-}
-
-function fromDayNumber(number: number): IsoDate | null {
-  const z = number + 719468;
-  const era = Math.floor(z / 146097);
-  const dayOfEra = z - era * 146097;
-  const yearOfEra = Math.floor(
-    (dayOfEra - Math.floor(dayOfEra / 1460) + Math.floor(dayOfEra / 36524) - Math.floor(dayOfEra / 146096)) / 365,
-  );
-  const year = yearOfEra + era * 400;
-  const dayOfYear = dayOfEra - (365 * yearOfEra + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100));
-  const monthPart = Math.floor((5 * dayOfYear + 2) / 153);
-  const day = dayOfYear - Math.floor((153 * monthPart + 2) / 5) + 1;
-  const month = monthPart < 10 ? monthPart + 3 : monthPart - 9;
-  return toIsoDate(year + (month <= 2 ? 1 : 0), month, day);
-}
 
 /** Monday is 0; Sunday is 6. */
 export function expenseWeekday(date: IsoDate): number {
@@ -230,8 +203,7 @@ function fullDaySum(days: readonly ExpenseDay[]): bigint {
 function monthEnd(date: IsoDate): IsoDate | null {
   const year = Number(date.slice(0, 4));
   const month = Number(date.slice(5, 7));
-  const next = toIsoDate(year + (month === 12 ? 1 : 0), month === 12 ? 1 : month + 1, 1);
-  return next === null ? toIsoDate(year, 12, 31) : shiftDate(next, -1);
+  return toIsoDate(year, month, daysInMonth(year, month));
 }
 
 export interface ExpenseReport extends ExpenseTotals {

@@ -1,7 +1,7 @@
 import { interpretFideuramSheet } from "../../../../adapters/fideuram/fideuram-layout";
 import { XLSX_LIMITS } from "../../../../adapters/xlsx/xlsx-error";
 import { readXlsx } from "../../../../adapters/xlsx/xlsx-reader";
-import { type IsoDate, toIsoDate } from "../../../../core/values/iso-date";
+import type { IsoDate } from "../../../../core/values/iso-date";
 import { statementDateCandidate } from "../../../../core/statements/statement-date";
 import { dateInSheetName } from "../../../../applications/import/excel-history";
 import type {
@@ -10,12 +10,7 @@ import type {
   ImportReview,
   ReviewedSheet,
 } from "../../../../applications/import/import-model";
-
-/** The user's own calendar date for an instant, using the browser's time zone. */
-export function browserLocalDate(milliseconds: number): IsoDate | null {
-  const moment = new Date(milliseconds);
-  return toIsoDate(moment.getFullYear(), moment.getMonth() + 1, moment.getDate());
-}
+import { browserLocalDate } from "./local-date";
 
 /**
  * The composition root's import port: reads a spreadsheet, finds the sheets that

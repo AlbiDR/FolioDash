@@ -5,12 +5,13 @@ import { EXPENSE_VIEW_TITLE, expenseView, readExpenses } from "../../../../../ad
 import { rawGrid } from "../../../../../applications/ledger/sheet-grid";
 import { previousReadableViews, readableView } from "../../../../../applications/ledger/readable-view";
 import { VIEW_TAB } from "../../../../../adapters/google/sheets-layout";
-import { type IsoDate, toIsoDate } from "../../../../../core/values/iso-date";
+import type { IsoDate } from "../../../../../core/values/iso-date";
 import { type RawSheet, parseStoredSheet } from "../../../../../core/statements/raw-sheet";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { NEEDS, ORGANIZATION_CONFIRM_DELAYS } from "./session-policy";
 import { SessionAccess } from "./session-access";
 import { holdsEveryCommand } from "../../../../../core/integrity/known-commands";
+import { browserLocalDate } from "../local-date";
 
 /** The readable spreadsheet views and their organization: queued after a quiet moment, written once, tidied on request. */
 export abstract class SessionTidy extends SessionAccess {
@@ -235,8 +236,7 @@ export abstract class SessionTidy extends SessionAccess {
         message:
           "Google is missing expense corrections known on this device. Organization was not started; preserve the device copy and review the workbook.",
       };
-    const now = new Date(this.deps.now());
-    const today = toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const today = browserLocalDate(this.deps.now());
     if (today === null)
       return {
         status: "failed",
