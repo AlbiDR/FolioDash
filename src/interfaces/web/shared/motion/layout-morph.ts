@@ -14,7 +14,7 @@ import {
   surfaceOf,
 } from "./layout-morph-frames";
 import { prefersReducedMotion } from "./reduced-motion";
-import { restore, strip } from "./layout-morph-strip";
+import { restore, restoreAtEnd, strip } from "./layout-morph-strip";
 
 /**
  * The parts a change of the page's width morphs on their own: the sidebar, the toolbar and its controls, the notices
@@ -248,7 +248,12 @@ export function glideLayout(commit: () => void): void {
   gliding = transition;
   // Every part arrives within the page time (layout-morph-frames.ts), its delay included.
   skipBy(transition, motionMilliseconds(getComputedStyle(root).getPropertyValue("--time-page")));
-  transition.ready.catch(() => undefined);
+  void transition.ready.then(
+    () => {
+      restoreAtEnd(transition, () => gliding === transition);
+    },
+    () => undefined,
+  );
   void transition.finished
     .catch(() => undefined)
     .finally(() => {
