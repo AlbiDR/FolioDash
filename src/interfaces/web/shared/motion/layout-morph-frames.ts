@@ -177,6 +177,21 @@ export function morphRules(morph: Morph): string[] {
             ? "background-image: none;"
             : `background-image: ${withLayers.map((layer) => layer.image).join(", ")}; background-size: ${withLayers.map((layer) => layer.size).join(", ")}; background-repeat: no-repeat;`,
         ].join(" ");
+  if (morph.shows === "old") {
+    // The old picture is taken before any surface is held away (layout-morph.ts), so it carries its own background,
+    // edge and shadow: drawing them again would show them twice. Only the glass is added, behind it, as a picture
+    // cannot blur what lies under it. Its box travels; its picture keeps its size.
+    const glass =
+      surface && surface.backdrop !== "none"
+        ? ` border-radius: ${px(radius)}; backdrop-filter: ${surface.backdrop};`
+        : "";
+    return [
+      `@keyframes glide-box-${name} { from { transform: translate(${px(before.left)}, ${px(before.top)}); } to { transform: translate(${px(after.left)}, ${px(after.top)}); } }`,
+      `${group} { width: ${px(before.width)}; height: ${px(before.height)}; transform: translate(${px(after.left)}, ${px(after.top)}); animation: glide-box-${name} ${timing}; z-index: ${morph.under ? "2" : "3"};${glass} }`,
+      `${hidden} { opacity: 0; }`,
+      `${shown} { opacity: 1; }`,
+    ];
+  }
   const rules = [
     `@keyframes glide-box-${name} { from { transform: translate(${px(before.left)}, ${px(before.top)}); } to { transform: translate(${px(after.left)}, ${px(after.top)}); } }`,
     `@keyframes glide-clip-${name} { from { clip-path: ${clip(space, room, before.width, before.height, radius)}; } to { clip-path: ${clip(space, room, after.width, after.height, radius)}; } }`,

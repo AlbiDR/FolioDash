@@ -193,12 +193,15 @@ export function glideLayout(commit: () => void): void {
   });
   const parts: Named[] = plan.map((entry) => ({ ...entry, name: next() }));
   for (const entry of parts) name(entry.part, entry.name);
-  strip(marked);
   root.setAttribute("data-layout-glide", "");
   let transition: ViewTransition;
   try {
     transition = document.startViewTransition(() => {
+      // The old pictures are captured, and that frame is drawn on screen, before this runs: a surface taken away any
+      // earlier is seen gone for a frame, the whole page flashing bare. A part that leaves shows its old picture,
+      // which carries its own surface (layout-morph-frames.ts).
       flushSync(commit);
+      strip(marked);
       settle(parts, next);
     });
   } catch {
