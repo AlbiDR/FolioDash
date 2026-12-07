@@ -18,19 +18,6 @@ export function Signed(props: { readonly cents: EuroCents | null }): JSX.Element
   );
 }
 
-/** A percentage in a rounded chip. Percentages reveal no amount, so privacy mode leaves them visible. */
-export function Pill(props: { readonly ratio: number | null; readonly signed?: boolean }): JSX.Element {
-  return (
-    <span class={`pill ${props.signed === true ? tone(props.ratio) : ""}`}>
-      <AnimatedFigure
-        value={props.ratio}
-        text={formatPercent(props.ratio, { signed: props.signed === true })}
-        format={props.signed === true ? formatSignedPercent : formatPercent}
-      />
-    </span>
-  );
-}
-
 /**
  * A signed amount with its percentage, always on one line: the pair keeps one form at every width, and its column
  * makes room for it instead of letting the percentage drop under the amount. Without a percentage to show, the
@@ -46,22 +33,32 @@ export function SignedPair(props: {
   return (
     <span class={props.class === undefined ? "figure-pair" : `figure-pair ${props.class}`}>
       <Signed cents={props.cents} />
-      {(props.ratio !== null || props.missingRatio !== "hide") && <Pill ratio={props.ratio} signed />}
+      {(props.ratio !== null || props.missingRatio !== "hide") && <Percent ratio={props.ratio} signed chip />}
     </span>
   );
 }
 
-export function Percent(props: { readonly ratio: number | null; readonly signed?: boolean }): JSX.Element {
+/**
+ * A percentage, as plain text or in a rounded `chip`. Percentages reveal no amount, so privacy mode leaves them visible.
+ * A missing plain percentage is marked empty; a chip keeps its shape either way.
+ */
+export function Percent(props: {
+  readonly ratio: number | null;
+  readonly signed?: boolean;
+  readonly chip?: boolean;
+}): JSX.Element {
+  const signed = props.signed === true;
+  const chip = props.chip === true;
   return (
     <span
-      class={[props.signed === true ? tone(props.ratio) : "", props.ratio === null ? "empty" : ""]
+      class={[chip ? "pill" : "", signed ? tone(props.ratio) : "", !chip && props.ratio === null ? "empty" : ""]
         .filter((name) => name !== "")
         .join(" ")}
     >
       <AnimatedFigure
         value={props.ratio}
-        text={formatPercent(props.ratio, { signed: props.signed === true })}
-        format={props.signed === true ? formatSignedPercent : formatPercent}
+        text={formatPercent(props.ratio, { signed })}
+        format={signed ? formatSignedPercent : formatPercent}
       />
     </span>
   );

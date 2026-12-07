@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import type { OverviewFund } from "./model/overview-model";
 import { Icon } from "../../shared/ui/icons";
 import { Amount } from "../../presentation/privacy/privacy";
-import { Percent, Pill, Signed } from "./parts";
+import { Percent, Signed } from "./parts";
 
 /** The phone's holdings preserve the same figures and keyed fund identity as the desktop table. */
 export function MobileHoldings(props: {
@@ -33,7 +33,7 @@ export function MobileHoldings(props: {
               </span>
               <span>
                 <span class="visually-hidden">Gain percent </span>
-                <Pill ratio={fund.latest?.gainPercent ?? null} signed />
+                <Percent ratio={fund.latest?.gainPercent ?? null} signed chip />
               </span>
             </span>
             <Icon name="chevron" size={18} />

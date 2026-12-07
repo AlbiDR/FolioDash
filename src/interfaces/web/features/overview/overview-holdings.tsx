@@ -3,13 +3,12 @@ import { useRef } from "preact/hooks";
 import { Icon } from "../../shared/ui/icons";
 import { MobileHoldings } from "./mobile-holdings";
 import { useHoldingsMotion } from "./use-holdings-motion";
-import { ChartDay } from "../../presentation/charts/inspection/chart-day";
 import { Sparkline } from "../../presentation/charts/sparkline";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { ChartRange } from "./model/chart/chart-range";
 import type { dashboardFor } from "./model/dashboard-data";
 import type { OverviewFund, OverviewKpi, OverviewModel } from "./model/overview-model";
-import { Percent, Pill, Signed } from "./parts";
+import { Percent, Signed } from "./parts";
 import {
   HOLDINGS_COLUMNS,
   PHONE_SORTS,
@@ -19,6 +18,7 @@ import {
   describeSort,
   nextSort,
 } from "./model/holdings-sort";
+import { HistoryTable } from "./history-table";
 
 /** A search box is only worth its space once a list is long enough to need one. */
 const SEARCH_FROM = 7;
@@ -128,7 +128,7 @@ export function HoldingsCard(props: {
         )}
       </td>
       <td>
-        <Pill ratio={fund.latest?.gainPercent ?? null} signed />
+        <Percent ratio={fund.latest?.gainPercent ?? null} signed chip />
       </td>
       <td>
         <Signed cents={fund.latest?.gain ?? null} />
@@ -299,7 +299,7 @@ export function HoldingsCard(props: {
                     <Percent ratio={held.length > 0 ? 1 : null} />
                   </td>
                   <td>
-                    <Pill ratio={gain?.percent ?? null} signed />
+                    <Percent ratio={gain?.percent ?? null} signed chip />
                   </td>
                   <td>
                     <Signed cents={gain?.amount ?? null} />
@@ -329,40 +329,13 @@ export function HoldingsCard(props: {
             {listedFunds.map((fund) => (
               <section key={fund.isin} class="recent-fund-history-group" aria-label={`${fund.name} recent history`}>
                 <h4>{fund.name}</h4>
-                <div
-                  class="table-scroll flat"
-                  role="region"
-                  aria-label={`${fund.name} recent statement values`}
-                  tabIndex={0}
-                >
-                  <table class="holdings-table statement-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Statement</th>
-                        <th scope="col">Value</th>
-                        <th scope="col">Net invested</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {dates.slice(-3).map((date, offset) => {
-                        const index = Math.max(0, dates.length - 3) + offset;
-                        return (
-                          <tr key={date}>
-                            <th scope="row">
-                              <ChartDay day={date} month="long" />
-                            </th>
-                            <td>
-                              <Amount cents={fund.values[index] ?? null} />
-                            </td>
-                            <td>
-                              <Amount cents={fund.netInvested[index] ?? null} />
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <HistoryTable
+                  rows={dates.slice(-3).map((date, offset) => {
+                    const index = Math.max(0, dates.length - 3) + offset;
+                    return { date, value: fund.values[index] ?? null, netInvested: fund.netInvested[index] ?? null };
+                  })}
+                  label={`${fund.name} recent statement values`}
+                />
               </section>
             ))}
             <a class="row-link plain" href="#months">

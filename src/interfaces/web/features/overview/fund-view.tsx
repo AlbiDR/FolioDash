@@ -2,7 +2,6 @@ import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { availableRanges, type ChartRange, rangeStart } from "./model/chart/chart-range";
 import { ChangeCue } from "../../shared/ui/change-cue";
-import { ChartDay } from "../../presentation/charts/inspection/chart-day";
 import { LineChart } from "../../presentation/charts/line-chart";
 import type { ChartSeries } from "../../presentation/charts/line-chart-geometry";
 import { estimatedGaps } from "../../presentation/charts/estimate/estimated-gap";
@@ -11,50 +10,12 @@ import { euroLabel, euroAxisLabel, euros, monthLabel, observationName, utcTime }
 import type { OverviewModel } from "./model/overview-model";
 import { Percent, SignedPair } from "./parts";
 import { Icon } from "../../shared/ui/icons";
-import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
-import type { EuroCents } from "../../../../core/values/money";
+import { formatDateLong } from "../../../../core/values/iso-date";
 import { Disclosure } from "../../shared/controls/disclosure";
+import { HistoryTable } from "./history-table";
 
 /** Statements shown before the rest go behind a disclosure, so a long history does not push the page's end away. */
 const HISTORY_RECENT = 12;
-
-function HistoryTable(props: {
-  readonly rows: readonly {
-    readonly date: IsoDate;
-    readonly value: EuroCents | null;
-    readonly netInvested: EuroCents | null;
-  }[];
-  readonly label: string;
-}): JSX.Element {
-  return (
-    <div class="table-scroll flat" role="region" aria-label={props.label} tabIndex={0}>
-      <table class="holdings-table statement-table">
-        <thead>
-          <tr>
-            <th scope="col">Statement</th>
-            <th scope="col">Value</th>
-            <th scope="col">Net invested</th>
-          </tr>
-        </thead>
-        <tbody>
-          {props.rows.map((row) => (
-            <tr key={row.date}>
-              <th scope="row">
-                <ChartDay day={row.date} month="long" />
-              </th>
-              <td>
-                <Amount cents={row.value} />
-              </td>
-              <td>
-                <Amount cents={row.netInvested} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 /** One fund: its value and net invested over time, and its latest figures, on the shared time range. */
 export function FundView(props: {

@@ -9,7 +9,7 @@ import { ChangeTrail } from "../../presentation/charts/trail/change-trail";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
 import type { OverviewFund, OverviewKpi } from "./model/overview-model";
-import { Pill, SignedPair, tone } from "./parts";
+import { Percent, SignedPair, tone } from "./parts";
 import { GRID_MONTHS, type ReturnsGrid } from "./model/returns-grid";
 import { toneOf } from "../../presentation/tone";
 
@@ -43,7 +43,11 @@ export function StatCard(props: {
         <p class="stat-caption">{props.unavailable}</p>
       ) : (
         <>
-          {kpi.signed && kpi.percent !== null ? <Pill ratio={kpi.percent} signed /> : <span class="pill">-</span>}
+          {kpi.signed && kpi.percent !== null ? (
+            <Percent ratio={kpi.percent} signed chip />
+          ) : (
+            <span class="pill">-</span>
+          )}
           <p class="stat-caption">
             {props.sameAs !== undefined && kpi.comparedWith != null
               ? `Same as ${props.sameAs.toLowerCase()}: both start from ${formatDateLong(kpi.comparedWith)}`
