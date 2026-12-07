@@ -10,6 +10,7 @@ import {
   surfaceOf,
   topLevel,
 } from "./layout-morph-frames";
+import { seat } from "./layout-morph-seat";
 
 function style(values: Record<string, string>): CSSStyleDeclaration {
   return { getPropertyValue: (name: string) => values[name] ?? "" } as unknown as CSSStyleDeclaration;
@@ -129,8 +130,29 @@ describe("layout morph frames", () => {
       under: true,
     }).join("\n");
     expect(rules).toContain("::view-transition-new(glide-2) { opacity: 0; }");
-    expect(rules).toContain("::view-transition-old(glide-2) { opacity: 1; }");
+    expect(rules).toContain("::view-transition-old(glide-2) { opacity: 1; object-position: 0px 0px; }");
     expect(rules).toContain("z-index: 2;");
+  });
+
+  it("seats a part on the whole pixel below it and draws its picture where the browser rounds it to", () => {
+    const box = { left: 30.875, top: 476.515625, width: 1002.25, height: 58 };
+    expect(seat(box)).toEqual({
+      x: 30,
+      y: 476,
+      inside: { x: 0.875, y: 0.515625 },
+      picture: { x: 1, y: 1 },
+    });
+    expect(seat({ left: 10.328, top: 10.25, width: 5, height: 5 }).picture).toEqual({ x: 0, y: 0 });
+    const rules = morphRules({
+      name: "glide-7",
+      before: { left: 238.875, top: 476.125, width: 794.25, height: 58 },
+      after: box,
+      surface: null,
+      shows: "new",
+      under: false,
+    }).join("\n");
+    expect(rules).toContain("to { transform: translate(30px, 476px); }");
+    expect(rules).toContain("::view-transition-new(glide-7) { opacity: 1; object-position: 1px 1px; }");
   });
 
   it("fades a part coming into view beneath the parts that morph and above those leaving", () => {
@@ -144,7 +166,7 @@ describe("layout morph frames", () => {
   it("fades a part that changes row out where it was and in where it lands from the same moment, without moving it", () => {
     const box = { left: 10, top: 600, width: 300, height: 200 };
     const leave = leaveRules("glide-4", null, box, 0.4).join("\n");
-    expect(leave).toContain("::view-transition-old(glide-4) { opacity: 1; }");
+    expect(leave).toContain("::view-transition-old(glide-4) { opacity: 1; object-position: 0px 0px; }");
     expect(leave).toContain("animation: glide-leave calc(var(--time-page) * 0.4)");
     expect(leave).toContain("from { transform: translate(10px, 600px); } to { transform: translate(10px, 600px); }");
     expect(leaveRules("glide-6", null, box, 0.3, 0.4).join("\n")).toContain(

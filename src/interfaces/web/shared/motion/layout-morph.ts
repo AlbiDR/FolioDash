@@ -6,6 +6,7 @@ import {
   type Surface,
   arriveRules,
   clearOf,
+  arrival as arrivalMotion,
   glassHelpers,
   glassRules,
   leaveRules,
@@ -13,6 +14,7 @@ import {
   surfaceOf,
 } from "./layout-morph-frames";
 import { prefersReducedMotion } from "./reduced-motion";
+import { restore, strip } from "./layout-morph-strip";
 
 /**
  * The parts a change of the page's width morphs on their own: the sidebar, the toolbar and its controls, the notices
@@ -55,12 +57,12 @@ let gliding: ViewTransition | null = null;
 let named: HTMLElement[] = [];
 /** The boxes added for the change that draw a glass part's shadow and edge (glassRules), by the part's name. */
 const helpers = new Map<string, HTMLElement[]>();
-/** The parts whose surface is drawn by their clip, and what holds it away from them. */
-const stripped = new Map<HTMLElement, Animation>();
 /** The parts' rules, written once per change. Made and adopted ahead of the first change, so it starts warm. */
 let sheet: CSSStyleSheet | null = null;
 /** Called once a layout morph has been drawn, so the window's watcher records the page where it now is. */
 const afterGlide = new Set<() => void>();
+/** Called once a layout morph's change is committed, before the page is captured (onGlideCommit). */
+const onCommit = new Set<() => void>();
 
 function warm(): CSSStyleSheet | null {
   if (sheet !== null) return sheet;
@@ -76,6 +78,19 @@ function warm(): CSSStyleSheet | null {
 /** Whether a layout morph is being drawn now. */
 export function isGliding(): boolean {
   return gliding !== null;
+}
+
+/**
+ * Calls `listener` each time a layout morph's change is committed, before its new page is captured, so a part that
+ * sizes itself to the new layout, such as a chart taking its row's height, does so in the picture the morph draws. No
+ * frame runs until the page is captured, so anything left for the next frame was drawn at its old size through the morph
+ * and jumped to its new one as the morph ended. Its state changes are drawn at once. Returns the way to stop.
+ */
+export function onGlideCommit(listener: () => void): () => void {
+  onCommit.add(listener);
+  return () => {
+    onCommit.delete(listener);
+  };
 }
 
 /** Calls `listener` each time a layout morph has been drawn. Returns the way to stop. */
@@ -101,20 +116,12 @@ function inView(box: DOMRectReadOnly): boolean {
   return box.width > 0 && box.height > 0 && box.bottom > 0 && box.top < window.innerHeight;
 }
 
-/**
- * A box where its picture lines up with the page drawn after the morph, as nearly as one place can. Chromium draws text
- * on whole device pixels down the page and draws a part's picture without the part's own fraction of a pixel, so placed
- * where the part is, its lines of text jumped a device pixel as the morph ended. Each line rounds on its own, so no one
- * place lines them all up: taking the next whole pixel down when the part lies up to half a pixel below a whole one, and
- * that whole one when it lies further, left 14 parts a pixel out across six widths and scroll positions measured on the
- * Portfolio page, against 32 as placed. Across the page, text is placed smoothly, so the left edge is kept as it is.
- */
-const boxOf = (rect: DOMRectReadOnly): Box => {
-  const ratio = devicePixelRatio;
-  const device = rect.top * ratio;
-  const top = device - Math.floor(device) > 0.5 ? Math.floor(device) : Math.ceil(device);
-  return { left: rect.left, top: top / ratio, width: rect.width, height: rect.height };
-};
+const boxOf = (rect: DOMRectReadOnly): Box => ({
+  left: rect.left,
+  top: rect.top,
+  width: rect.width,
+  height: rect.height,
+});
 
 /**
  * The parts to morph: those drawn in the window now. One read of their boxes, before anything changes; a part out of
@@ -215,7 +222,8 @@ export function glideLayout(commit: () => void): void {
   });
   const parts: Named[] = plan.map((entry) => ({ ...entry, name: next() }));
   for (const entry of parts) name(entry.part, entry.name);
-  for (const entry of parts) if (entry.surface !== null && entry.surface.backdrop !== "none") help(entry);
+  for (const entry of parts)
+    if (entry.surface !== null && entry.surface.backdrop !== "none") help(entry.name, entry.before);
   root.setAttribute("data-layout-glide", "");
   let transition: ViewTransition;
   try {
@@ -224,6 +232,11 @@ export function glideLayout(commit: () => void): void {
       // earlier is seen gone for a frame, the whole page flashing bare. A part that leaves shows its old picture,
       // which carries its own surface (layout-morph-frames.ts).
       flushSync(commit);
+      // Twice: a chart drawn at its new width may change the height its row leaves it.
+      for (let pass = 0; pass < 2; pass += 1)
+        flushSync(() => {
+          for (const listener of onCommit) listener();
+        });
       strip(marked);
       settle(parts, next);
     });
@@ -247,18 +260,18 @@ export function glideLayout(commit: () => void): void {
 }
 
 /** An empty box on the window over a glass part, named so its helper morphs with it (glassRules). */
-function help(entry: Named): void {
-  const names = glassHelpers(entry.name);
+function help(part: string, box: Box): void {
+  const names = glassHelpers(part);
   const boxes = [names.shade, names.edge].map((value) => {
     const helper = document.createElement("div");
     helper.setAttribute("aria-hidden", "true");
     helper.style.cssText = "position: fixed; margin: 0; pointer-events: none; contain: strict;";
-    place(helper, entry.before);
+    place(helper, box);
     document.body.append(helper);
     name(helper, value);
     return helper;
   });
-  helpers.set(entry.name, boxes);
+  helpers.set(part, boxes);
 }
 
 function place(helper: HTMLElement, box: Box): void {
@@ -339,6 +352,14 @@ function settle(parts: readonly Named[], next: () => string): void {
     const arrival = next();
     name(part, arrival);
     rules.push(...arriveRules(arrival, surface, box, from));
+    if (surface !== null && surface.backdrop !== "none") {
+      // Glass fading in where it lands casts its shadow there as it comes, from the helper it has or a new one.
+      const owner = was ?? arrival;
+      if (!helpers.has(owner)) help(owner, box);
+      for (const helper of helpers.get(owner) ?? []) place(helper, box);
+      rules.push(...glassRules(owner, box, box, surface, arrivalMotion(from)));
+      drawn.add(owner);
+    }
     if (inside(part)) rules.push(...[was, arrival].flatMap((value) => (value === undefined ? [] : [above(value)])));
   }
   // A glass part that does not morph into a new picture shows its own: its helpers draw nothing.
@@ -359,33 +380,7 @@ function unname(): void {
   named = [];
   for (const boxes of helpers.values()) for (const helper of boxes) helper.remove();
   helpers.clear();
-  // Each surface comes back as it was, at once.
-  for (const hold of stripped.values()) hold.cancel();
-  stripped.clear();
+  restore();
   if (sheet !== null && sheet.cssRules.length > 0) sheet.replaceSync("");
   document.documentElement.removeAttribute("data-layout-glide");
-}
-
-/** Nothing of a surface: its background, edge, shadow and glass. Held on the part for the whole morph. */
-const BARE: Keyframe = {
-  backgroundColor: "transparent",
-  backgroundImage: "none",
-  borderColor: "transparent",
-  boxShadow: "none",
-  backdropFilter: "none",
-};
-
-/**
- * Takes each part's surface away while its clip draws it, so the part itself, live and in its picture, draws only its
- * content. It is held by a paused animation rather than a style: a value an animation sets never starts the part's own
- * colour transitions, going or coming back, so the surface is never seen fading out under the clip's copy or fading
- * back in after the morph. WebKit, given a style instead, faded it back in from nothing.
- */
-function strip(parts: readonly HTMLElement[]): void {
-  for (const part of parts) {
-    if (stripped.has(part) || typeof part.animate !== "function") continue;
-    const hold = part.animate([BARE, BARE], { duration: 1, fill: "both" });
-    hold.pause();
-    stripped.set(part, hold);
-  }
 }

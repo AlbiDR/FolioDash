@@ -1,6 +1,7 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
 import { onLayoutHold } from "../../../shared/motion/layout-hold";
+import { onGlideCommit } from "../../../shared/motion/layout-morph";
 import { inChartFrame } from "./chart-frame";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "../line-chart-layout";
 
@@ -148,12 +149,29 @@ export function useChartSize(
         };
       });
     });
+    // A layout morph (the sidebar) captures the page before the next frame: the width and the spare height are taken at
+    // once, so the morph draws the chart at the size it keeps (layout-morph.ts).
+    const stopCommitting = onGlideCommit(() => {
+      cancelFill?.();
+      cancelFill = null;
+      const width = contentWidthOf();
+      const nextWidth = width > 0 ? Math.max(minWidth, Math.round(width)) : measuredWidth;
+      if (nextWidth !== measuredWidth) {
+        measuredWidth = nextWidth;
+        setWidth(nextWidth);
+      }
+      plot.current?.style.removeProperty("height");
+      fill();
+    });
     const observer = new ResizeObserver((entries) => {
       // A neighbour settling, such as a chart beside this one finishing its first layout, changes the row's height.
       if (fillHeight && entries.some((other) => other.target !== node)) queueRefill();
       const entry = entries.find((candidate) => candidate.target === node);
       if (entry === undefined || entry.contentRect.width <= 0) return;
-      const nextWidth = Math.max(minWidth, Math.round(entry.contentRect.width));
+      // Measured the way every other path measures, not from the entry: the computed padding is rounded to a thousandth
+      // and the entry is not, so a width of exactly half a pixel rounded one way here and the other way when a layout
+      // morph measured it, and the chart was drawn again one pixel wider as the morph ended.
+      const nextWidth = Math.max(minWidth, Math.round(contentWidthOf()));
       if (nextWidth === measuredWidth) {
         // A height-only change, such as a neighbour reflowing, may leave spare room to use or give back.
         if (fillHeight) queueRefill();
@@ -183,6 +201,7 @@ export function useChartSize(
     fill();
     return () => {
       stopListening();
+      stopCommitting();
       observer.disconnect();
       cancelSettle?.();
       cancelFill?.();
