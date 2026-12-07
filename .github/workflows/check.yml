@@ -10,6 +10,13 @@ on:
   schedule:
     - cron: "11 5 * * 3"
   workflow_dispatch:
+    inputs:
+      audit-runner:
+        description: The runner for the rendered audits (verify.yml).
+        required: false
+        default: macos-15
+        type: choice
+        options: [macos-15, ubuntu-24.04]
 
 permissions:
   contents: read
@@ -25,6 +32,7 @@ jobs:
     uses: ./.github/workflows/verify.yml
     with:
       release: false
+      audit-runner: ${{ inputs.audit-runner || 'macos-15' }}
 
   codeql:
     name: CodeQL

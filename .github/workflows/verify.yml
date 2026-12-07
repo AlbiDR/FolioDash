@@ -11,6 +11,11 @@ on:
         description: Whether this run prepares a release. A release needs the public client ID and uploads the verified Pages artifact.
         required: true
         type: boolean
+      audit-runner:
+        description: The runner for the rendered audits. macOS by default; a manual Check run may choose Linux to compare.
+        required: false
+        default: macos-15
+        type: string
 
 permissions:
   contents: read
@@ -110,8 +115,9 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.build.outputs.audit-suites) }}
     # macOS, not Linux: the rendered audits assert text geometry, and the app's font stack starts with SF Pro, which only
-    # macOS has. The Linux failures are inferred to come from that fallback face; this is not reproduced yet.
-    runs-on: macos-15
+    # macOS has. The Linux failures are inferred to come from that fallback face; this is not reproduced yet. A manual
+    # Check run can choose Linux (audit-runner) to test that without changing the release.
+    runs-on: ${{ inputs.audit-runner }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -128,21 +134,26 @@ jobs:
           name: web-build
           path: dist/web
 
-      - name: Check Chrome and macOS versions
+      - name: Check Chrome and system versions
         run: |
-          chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-          if [[ ! -x "$chrome" ]]; then
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          else
+            chrome=$(command -v google-chrome || true)
+          fi
+          if [[ -z "$chrome" || ! -x "$chrome" ]]; then
             echo "::error::Google Chrome is required for the rendered audits."
             exit 1
           fi
           "$chrome" --version
-          sw_vers
+          if [[ "$RUNNER_OS" == "macOS" ]]; then sw_vers; else cat /etc/os-release; fc-match system-ui; fi
 
       # Only the suite that runs the browser component tests needs Playwright's WebKit and Firefox (FD-030).
       - name: Install WebKit and Firefox for the component tests
         if: matrix.suite == 'accessibility-and-polish'
         timeout-minutes: 5
-        run: npm run test:browser:install
+        run: |
+          if [[ "$RUNNER_OS" == "Linux" ]]; then npx playwright install --with-deps webkit firefox; else npm run test:browser:install; fi
 
       - name: Audit the built site in Chrome
         timeout-minutes: 10
