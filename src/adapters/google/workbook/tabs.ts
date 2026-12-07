@@ -16,7 +16,8 @@ export function viewMetadata(sheetId: number, role: string): Record<string, unkn
   return { metadataKey: VIEW_METADATA_KEY, metadataValue: role, location: { sheetId }, visibility: "DOCUMENT" };
 }
 
-function sheetLocation(value: unknown, sheetId: number): boolean {
+/** Whether a marker location names this whole tab. Google omits sheet zero's ID and says only `locationType: "SHEET"`. */
+export function sheetLocation(value: unknown, sheetId: number): boolean {
   const location = record(value);
   return (
     location !== null &&

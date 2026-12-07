@@ -14,6 +14,7 @@ import {
 } from "../direct-expenses";
 import { LEDGER_TAB } from "../sheets-layout";
 import { required, command, setup } from "../../../../tests/fixtures/google-adapters/direct-expenses-support";
+import { omittingSheetZero } from "../../../../tests/fixtures/google-adapters/sheet-zero";
 
 describe("direct work expense records", () => {
   it("classifies old optional blanks through the current policy without changing committed records or backups", async () => {
@@ -97,6 +98,14 @@ describe("direct work expense records", () => {
     expect(google.calls.length).toBe(before);
     expect(await readExpenses(google.client, google.token, id)).toEqual({ status: "absent" });
   });
+  it("finds its anchor on sheet zero when Google omits the default sheet ID", async () => {
+    const { google, id } = await setup();
+    expect((await saveExpense(google.client, google.token, id, command("on-sheet-zero"), false)).status).toBe("saved");
+    const rest = omittingSheetZero(google, (title) => title === LEDGER_TAB);
+    const read = await readExpenses(rest, google.token, id, true);
+    expect(read.status === "ok" && read.commands.map((entry) => entry.id)).toEqual(["on-sheet-zero"]);
+  });
+
   it("reads a portfolio-only workbook without creating any tabs", async () => {
     const { google, id } = await setup();
     const before = google.calls.length;

@@ -16,6 +16,7 @@ import {
 } from "./direct-checkpoints";
 import { readExpenses } from "./direct-expenses";
 import { LEDGER_TAB } from "./sheets-layout";
+import { omittingSheetZero } from "../../../tests/fixtures/google-adapters/sheet-zero";
 
 // Synthetic data only.
 
@@ -64,6 +65,14 @@ describe("direct checkpoint records", () => {
         (entry) => entry["metadataKey"] === "foliodash.checkpoints",
       ),
     ).toBe(true);
+  });
+
+  it("C1b finds its anchor on sheet zero when Google omits the default sheet ID", async () => {
+    const { google, id } = await setup();
+    expect((await appendCheckpoint(google.client, google.token, id, add("z1"), TODAY)).status).toBe("saved");
+    const rest = omittingSheetZero(google, (title) => title === LEDGER_TAB);
+    const read = await readCheckpoints(rest, google.token, id, true);
+    expect(read.status === "ok" && read.commands.map((entry) => entry.id)).toEqual([add("z1").id]);
   });
 
   it("C2 keeps two checkpoints on one date", async () => {

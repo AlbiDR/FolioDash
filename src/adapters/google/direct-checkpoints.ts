@@ -4,6 +4,7 @@ import type { IsoDate } from "../../core/values/iso-date";
 import { sha256Hex } from "../../core/integrity/sha256";
 import { callRest, wroteNothing, type RestClient } from "./rest";
 import { LEDGER_TAB } from "./sheets-layout";
+import { sheetLocation } from "./workbook/tabs";
 
 /**
  * Value-only checkpoints kept in their own hidden tab of the person's spreadsheet.
@@ -91,21 +92,20 @@ async function inspect(
     const rawProps = object(item?.["properties"]);
     const props: Record<string, unknown> | null =
       rawProps === null ? null : { ...rawProps, sheetId: rawProps["sheetId"] ?? 0 };
-    if (typeof props?.["sheetId"] !== "number" || typeof props["title"] !== "string")
+    const sheetId = props?.["sheetId"];
+    const title = props?.["title"];
+    if (typeof sheetId !== "number" || typeof title !== "string")
       return { status: "unavailable", message: "Google returned an unrecognised sheet description." };
     const metadata = item?.["developerMetadata"];
     const markers = (Array.isArray(metadata) ? (metadata as unknown[]) : []).flatMap((entry): string[] => {
       const marker = object(entry);
-      const location = object(marker?.["location"]);
       return marker?.["metadataKey"] === KEY &&
         typeof marker["metadataValue"] === "string" &&
-        location !== null &&
-        location["sheetId"] === props["sheetId"] &&
-        location["dimensionRange"] === undefined
+        sheetLocation(marker["location"], sheetId)
         ? [marker["metadataValue"]]
         : [];
     });
-    tabs.push({ id: props["sheetId"], title: props["title"], markers });
+    tabs.push({ id: sheetId, title, markers });
   }
   return { status: "ok", tabs };
 }
