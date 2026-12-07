@@ -1,7 +1,11 @@
 import type { RefObject } from "preact";
 import { useEffect } from "preact/hooks";
 
-/** Keep keyboard focus clear of sticky chrome, including after zoom and resizing. */
+/**
+ * Keep keyboard focus clear of sticky chrome, including after zoom and resizing. Only focus the keyboard moved is
+ * revealed: what a pointer or a finger focused is already where the reader is looking, and scrolling to centre it made
+ * the page jump under a tap on a chart.
+ */
 export function useFocusVisibility(
   header: RefObject<HTMLElement | null>,
   navigation: RefObject<HTMLElement | null>,
@@ -27,7 +31,8 @@ export function useFocusVisibility(
         target.id === "main-content" ||
         header.current?.contains(target) ||
         navigation.current?.contains(target) ||
-        target.classList.contains("skip-link")
+        target.classList.contains("skip-link") ||
+        !target.matches(":focus-visible")
       )
         return;
       cancelAnimationFrame(frame);

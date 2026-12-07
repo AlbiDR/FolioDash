@@ -1,5 +1,6 @@
 import { render } from "preact";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { TOUCH_LINGER_MS } from "../charts/inspection/use-plot-scrub";
 import { MonthlyBars, type Bar } from "../charts/monthly-bars";
 import "../../shared/tokens.css";
 import "../../app/styles/controls-and-charts.css";
@@ -9,6 +10,7 @@ const host = document.createElement("div");
 host.style.width = "360px";
 document.body.append(host);
 afterEach(() => {
+  vi.useRealTimers();
   render(null, host);
   host.replaceChildren();
 });
@@ -77,8 +79,10 @@ it("follows a mouse while it hovers and lets go when it leaves", async () => {
   expect(card()).toBeNull();
 });
 
-it("keeps the month a touch scrubs to, puts it back when the touch is cancelled, and clears it on Escape", async () => {
+it("shows the month a finger reads for a moment after it lifts, and lets go at once when the touch is cancelled", async () => {
   const svg = draw();
+  await settle();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   point(svg, "pointerdown", 0, "touch");
   point(svg, "pointermove", 1, "touch");
   point(svg, "pointerup", 1, "touch");
@@ -87,13 +91,15 @@ it("keeps the month a touch scrubs to, puts it back when the touch is cancelled,
   // A month with no figure can still be read.
   expect(readoutDate()).toBe("1 March 2026");
   expect(card()).not.toBeNull();
-
-  point(svg, "pointerdown", 2, "touch");
-  svg.dispatchEvent(new PointerEvent("pointercancel", { pointerType: "touch" }));
+  vi.advanceTimersByTime(TOUCH_LINGER_MS);
   await settle();
-  expect(readoutDate()).toBe("1 March 2026");
+  expect(readoutDate()).toBe("1 April 2026");
+  expect(card()).toBeNull();
 
-  host.querySelector("figure")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  point(svg, "pointerdown", 0, "touch");
+  await settle();
+  expect(readoutDate()).toBe("1 February 2026");
+  svg.dispatchEvent(new PointerEvent("pointercancel", { pointerType: "touch" }));
   await settle();
   expect(readoutDate()).toBe("1 April 2026");
   expect(card()).toBeNull();

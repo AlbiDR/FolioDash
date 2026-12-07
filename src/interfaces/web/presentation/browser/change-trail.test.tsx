@@ -1,7 +1,8 @@
 import { render } from "preact";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import type { IsoDate } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
+import { TOUCH_LINGER_MS } from "../charts/inspection/use-plot-scrub";
 import { ChangeTrail } from "../charts/trail/change-trail";
 import "../../shared/tokens.css";
 
@@ -9,6 +10,7 @@ const host = document.createElement("div");
 host.style.width = "300px";
 document.body.append(host);
 afterEach(() => {
+  vi.useRealTimers();
   render(null, host);
   host.replaceChildren();
 });
@@ -65,22 +67,57 @@ it("follows a mouse while it hovers and lets go when it leaves", async () => {
   expect(reading()).toBe(false);
 });
 
-it("keeps the statement a touch scrubs to, puts it back when the touch is cancelled, and clears it on Escape", async () => {
+it("shows what a finger reads while it touches, for a moment after it lifts, and then lets go", async () => {
   const svg = await draw();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   point(svg, "pointerdown", 0.02, "touch");
   point(svg, "pointermove", 0.5, "touch");
-  point(svg, "pointerup", 0.5, "touch");
-  svg.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "touch" }));
   await settle();
   expect(reading()).toBe(true);
   expect(spoken()).toContain("31 January 2026");
+  point(svg, "pointerup", 0.5, "touch");
+  // A finger leaves the plot as it lifts: the reading stays long enough to be read.
+  svg.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "touch" }));
+  await settle();
+  expect(reading()).toBe(true);
+  vi.advanceTimersByTime(TOUCH_LINGER_MS);
+  await settle();
+  expect(reading()).toBe(false);
+  expect(spoken()).toContain("2 March 2026");
+});
 
-  point(svg, "pointerdown", 0.98, "touch");
-  svg.dispatchEvent(new PointerEvent("pointercancel", { pointerType: "touch" }));
+it("lets a touch reading go at once when the touch is cancelled, the page scrolls or the reader taps elsewhere", async () => {
+  const svg = await draw();
+  const ends: readonly (() => void)[] = [
+    () => svg.dispatchEvent(new PointerEvent("pointercancel", { pointerType: "touch" })),
+    () => document.dispatchEvent(new Event("scroll")),
+    () => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" })),
+  ];
+  for (const end of ends) {
+    point(svg, "pointerdown", 0.5, "touch");
+    point(svg, "pointerup", 0.5, "touch");
+    await settle();
+    expect(reading()).toBe(true);
+    end();
+    await settle();
+    expect(reading()).toBe(false);
+  }
+});
+
+it("keeps a statement chosen with the slider until Escape clears it", async () => {
+  const svg = await draw();
+  const slider = host.querySelector("input");
+  if (slider === null) throw new Error("The slider is missing");
+  slider.value = "1";
+  slider.dispatchEvent(new Event("input", { bubbles: true }));
   await settle();
   expect(spoken()).toContain("31 January 2026");
-
-  host.querySelector("input")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  // A touch elsewhere on the page does not clear a choice made with the slider.
+  document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+  point(svg, "pointercancel", 0.5, "touch");
+  await settle();
+  expect(spoken()).toContain("31 January 2026");
+  slider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   await settle();
   expect(reading()).toBe(false);
   expect(spoken()).toContain("2 March 2026");

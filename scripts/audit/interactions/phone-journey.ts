@@ -1,5 +1,6 @@
 // Phone layouts, 320px reflow and the static privacy page.
 import { setTimeout as delay } from "node:timers/promises";
+import { TOUCH_LINGER_MS } from "../../../src/interfaces/web/presentation/charts/inspection/use-plot-scrub.ts";
 import type { JourneyContext } from "./browser-steps.ts";
 import { counters } from "./state.ts";
 
@@ -125,8 +126,23 @@ export async function phoneJourney({
       await delay(60);
       await check(
         "(()=>{const plot=document.querySelector('.portfolio-trend .chart-plot');const tip=plot.querySelector('.chart-inspection-tooltip');return !!tip&&!!plot.querySelector('.chart-guide')&&!!plot.querySelector('.chart-inspection-halo')&&tip.getBoundingClientRect().right<=plot.getBoundingClientRect().right+1})()",
-        "touch selection keeps the Performance guide, halo and tooltip visible after release",
+        "a touch reading keeps the Performance guide, halo and tooltip visible for a moment after release",
       );
+      const touchReading =
+        "(()=>{const plot=document.querySelector('.portfolio-trend .chart-plot');return !!plot.querySelector('.chart-inspection-tooltip')||!!plot.querySelector('.chart-guide')||!!plot.querySelector('.chart-inspection-halo')})()";
+      await delay(TOUCH_LINGER_MS + 200);
+      await check(`!${touchReading}`, "a touch reading leaves the Performance chart once the finger has lifted");
+      await call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await delay(60);
+      await check(touchReading, "a tap reads the Performance chart");
+      const outside = (await evaluate(
+        "(()=>{const r=document.querySelector('.portfolio-trend h2, .portfolio-trend header')?.getBoundingClientRect()??document.querySelector('main').getBoundingClientRect();return {x:r.left+4,y:r.top+4}})()",
+      )) as { x: number; y: number };
+      await call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [outside] });
+      await call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await delay(60);
+      await check(`!${touchReading}`, "a tap outside the Performance chart puts its reading away at once");
     }
     await check("document.documentElement.scrollWidth<=innerWidth", `${route}: phone reflow`);
   }

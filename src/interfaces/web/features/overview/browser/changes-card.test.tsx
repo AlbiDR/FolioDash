@@ -107,21 +107,11 @@ it("gives the card one tools section: a table with a column per change and a res
 
   const reset = host.querySelector<HTMLButtonElement>(".chart-reset");
   expect(reset?.disabled).toBe(true);
-  // Touch the second trail; it keeps its reading, and the card's reset now has something to clear.
-  const svg = host.querySelectorAll<SVGSVGElement>(".change-trail-plot svg")[1];
-  if (svg === undefined) throw new Error("The second trail is missing");
-  const box = svg.getBoundingClientRect();
-  for (const type of ["pointerdown", "pointerup"])
-    svg.dispatchEvent(
-      new PointerEvent(type, {
-        bubbles: true,
-        pointerType: "touch",
-        clientX: box.left + box.width / 2,
-        clientY: box.top + 10,
-        button: 0,
-        buttons: 1,
-      }),
-    );
+  // Choose a statement with the second trail's slider; the card's reset now has something to clear.
+  const slider = host.querySelectorAll<HTMLInputElement>(".change-trail input")[1];
+  if (slider === undefined) throw new Error("The second trail's slider is missing");
+  slider.value = "1";
+  slider.dispatchEvent(new Event("input", { bubbles: true }));
   await until(() => reset?.disabled === false, "the reset to enable");
   reset?.click();
   await until(() => reset?.disabled === true, "the reset to disable");
