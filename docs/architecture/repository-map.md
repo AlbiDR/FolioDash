@@ -126,8 +126,6 @@ tests/
 ```text
 scripts/
 ├── artifacts/
-│   ├── chart-look-study/
-│   └── portfolio-study/
 ├── audit/
 │   ├── browsers/
 │   ├── history/

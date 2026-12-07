@@ -112,7 +112,7 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
    - The notice and the entry card share one `ExpenseUnresolvedSave` component, so both offer the same actions.
    - The three new buttons use the shared notice button feedback. Their states stay open in the interaction inventory until rendered state evidence exists.
 8. **Audit timing (D-3).** Done 2026-12-07. `scripts/lib/audit-timing.ts` holds every fixed wait the rendered audits and the README capture use, named by what it waits for, at the length each used before. Waits inside browser code an audit installs (synthetic latency and in-page polling) stay with that code. The shared visit wait (500 ms) and the reduced-motion wait (700 ms) are now `untilSettled`, which ends once nothing is moving on two readings 40 ms apart and never lasts longer than the fixed wait it replaced.
-9. **Design reference for agents (D-2).**
+9. **Design reference for agents (D-2).** Done 2026-12-07. [Design studies](../design/design-studies.md) keeps what the chart look and Portfolio composition studies compared, what the owner chose or rejected, the values behind each choice and the lessons for the next study. The two generators, the Portfolio study's audit and the two study notes were retired, about 1,500 lines of code and 136 lines of notes; the page says how to restore them from git. The Portfolio layout audit stays: the polish audit uses it.
 10. **npm script names (D-8).**
 
 ## Owner decisions

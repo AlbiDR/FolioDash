@@ -33,7 +33,7 @@ Use the shared segmented control (the chart period's) for the line choice, so it
 | Reference | Intended use | Boundaries |
 |---|---|---|
 | [Astryx portfolio dashboard](https://github.com/meta/astryx/blob/dc58f19792b2ad26091d2f1914b8a4c54f6a9445/packages/cli/assets/templates/pages/dashboard-composition/template.doc.mjs), revision dc58f19 | Chart prominence, portfolio hierarchy and compact controls | Adapt with FolioDash primitives; record the actual reference and departure in the Astryx register during implementation. React compatibility and copied-code licensing are not established. |
-| [Bklit chart recipes](https://bklit.com/recipes), reviewed 2026-11-30 in [chart look study](chart-look-study.md) | Inspection hierarchy and restrained reveal | Use as visual reference; no decorative reveal may distort data. |
+| [Bklit chart recipes](https://bklit.com/recipes), reviewed 2026-11-30 in [chart look study](design-studies.md#chart-look-decided-2026-11-30) | Inspection hierarchy and restrained reveal | Use as visual reference; no decorative reveal may distort data. |
 | Transitions, reviewed in [motion layer](motion-layer.md) | Reversible panel and text-state transitions | Adapt through existing motion tokens and primitives. |
 | KokonutUI and Bencho, reviewed in [consolidation plan](consolidation-plan.md) | Tooltip anatomy and focused chart selection | Keep neighbors understandable and preserve accessible alternatives. |
 | Modern Web Guidance, motion, switch and accessibility guides, consulted 2026-12-06 | Reduced motion, semantic controls, chart alternatives and efficient motion | Existing FolioDash contracts take precedence; the line choice reuses the existing segmented control, with no switch polyfill or new dependency. |

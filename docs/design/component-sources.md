@@ -100,7 +100,7 @@ This covers what FolioDash takes in. It does not settle FolioDash's own licence 
 
 ## Correction to earlier records
 
-On 2026-12-06 the owner reported that earlier work copied component code from these libraries. Statements in earlier design records that no upstream code was copied, including entries in the [Astryx reference](astryx-reference.md), the [chart look study](chart-look-study.md), the [motion layer](motion-layer.md) and the [consolidation plan](consolidation-plan.md), are withdrawn. Those records are kept as they were written. Which FolioDash files derive from which upstream component has not been inventoried yet; until it is, the notices above cover all seven libraries. The inventory is OPEN.
+On 2026-12-06 the owner reported that earlier work copied component code from these libraries. Statements in earlier design records that no upstream code was copied, including entries in the [Astryx reference](astryx-reference.md), the chart look study, the [motion layer](motion-layer.md) and the [consolidation plan](consolidation-plan.md), are withdrawn. Those records are kept as they were written; the chart look study's original notes were consolidated into [design studies](design-studies.md) on 2026-12-07 and stay as written in git history. Which FolioDash files derive from which upstream component has not been inventoried yet; until it is, the notices above cover all seven libraries. The inventory is OPEN.
 
 ## Candidates
 

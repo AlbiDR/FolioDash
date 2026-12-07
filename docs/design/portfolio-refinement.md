@@ -2,7 +2,7 @@
 
 Status: **Implemented and verified locally in the isolated worktree, 2026-11-21. CI and manual-device categories remain separate.**
 
-The owner requested changes to the actual FolioDash dashboard, retaining the visual style of the running many-fund demo at port 5174 and improving its polish and purposeful animation. The earlier [composition study](portfolio-layout-study.md) remains a historical proposal. This work changes the production Preact interface and its existing motion primitives, not the study generator.
+The owner requested changes to the actual FolioDash dashboard, retaining the visual style of the running many-fund demo at port 5174 and improving its polish and purposeful animation. The earlier [composition study](design-studies.md#portfolio-composition-revision-02-proposal-2026-11-21) remains a historical proposal. This work changes the production Preact interface and its existing motion primitives, not the study.
 
 ## Selected baseline and references
 

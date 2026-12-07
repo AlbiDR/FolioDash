@@ -264,7 +264,7 @@ The sidebar journey in the interaction audit failed twice on CI's slower macOS r
 
 ### Owner decision: the Portfolio line entrance, 2026-11-30
 
-The owner approved a new entrance for the Portfolio performance line, from the Bklit UI chart recipes (see the [chart look study](chart-look-study.md)): the line is uncovered from left to right instead of rising from its baseline. It is one new kind of motion on the Portfolio arrival, a `clip-path` reveal that uncovers the same marks and never resizes them, on the arrival duration and easing tokens. The measure is unchanged except for one kind, so only these two ceilings rise, each by one:
+The owner approved a new entrance for the Portfolio performance line, from the Bklit UI chart recipes (see the [chart look study](design-studies.md#chart-look-decided-2026-11-30)): the line is uncovered from left to right instead of rising from its baseline. It is one new kind of motion on the Portfolio arrival, a `clip-path` reveal that uncovers the same marks and never resizes them, on the arrival duration and easing tokens. The measure is unchanged except for one kind, so only these two ceilings rise, each by one:
 
 | Case | Kinds before | Kinds after | Elements, settle, loops |
 | --- | --- | --- | --- |
