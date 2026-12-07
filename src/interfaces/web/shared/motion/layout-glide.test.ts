@@ -216,4 +216,26 @@ describe("carryJumps", () => {
     frame(383);
     expect(frames).toHaveLength(0);
   });
+
+  it("arrives within twice its length when every frame is slow, never crawling a frame's worth at a time", () => {
+    // A throttled or busy machine (the Safari engine on a loaded CI runner) draws a frame every 200ms. Taking back every
+    // such frame's lost time without end kept a breakpoint carry's translate on the page for seconds, so the page was
+    // measured 224px out of place (release 47778536322).
+    page();
+    const carry = { playState: "running", currentTime: 0 as number | null, cancel: vi.fn() };
+    const card = { ...part({ left: 640, top: 400, width: 600, height: 300 }), animate: vi.fn(() => carry) };
+    expect(carryJumps(new Map([[key(card), at(20, 400, 600, 300)]]))).toBe(1);
+    let now = 0;
+    while (now < 2 * 380 && carry.currentTime !== null && carry.currentTime < 380) {
+      now += 200;
+      // The animation's own clock moves with the wall clock; pacing may then take some of it back.
+      carry.currentTime += 200;
+      frame(now);
+    }
+    expect(carry.currentTime).toBeGreaterThanOrEqual(380);
+    expect(now).toBeLessThanOrEqual(2 * 380 + 200);
+    carry.playState = "finished";
+    frame(now + 16);
+    expect(frames).toHaveLength(0);
+  });
 });

@@ -70,31 +70,39 @@ const carries = new Map<HTMLElement, { readonly animation: Animation; laid: Laid
 /** The page roots whose sections arrive in shared/ui/motion/arrival.css: the arranged parts start under these. */
 /** One frame at 60 Hz: the most a carry advances between two drawn frames. */
 const FRAME = 1000 / 60;
-/** The carries playing now, and the follows added to them, kept on pace with the frames actually drawn. */
-const paced = new Set<Animation>();
+/**
+ * The carries playing now, and the follows added to them, kept on pace with the frames actually drawn, each with the
+ * time it may still take back.
+ */
+const paced = new Map<Animation, number>();
 let pacing = false;
 
 /**
  * Keeps `animation` from skipping ahead: a frame that took long to draw, such as the one in which the page lays out at
  * its new width and its charts redraw on a slow device, would otherwise move a part most of its way at once, which is
  * the jump the carry exists to avoid. The time such a frame lost beyond one frame is taken back, from every paced
- * animation alike so a carry and its follow stay together.
+ * animation alike so a carry and its follow stay together. An animation takes back at most `budget`, its own length,
+ * so where every frame is slow, as on a throttled or busy machine, it still arrives within twice its length instead of
+ * crawling one frame's worth at a time and leaving the page drawn out of place.
  */
-function pace(animation: Animation): void {
-  paced.add(animation);
+function pace(animation: Animation, budget: number): void {
+  paced.set(animation, budget);
   if (pacing) return;
   pacing = true;
   let last = performance.now();
   const step = (now: number): void => {
     const lost = now - last - FRAME;
     last = now;
-    for (const each of paced) {
+    for (const [each, left] of paced) {
       if (each.playState !== "running") {
         paced.delete(each);
         continue;
       }
       const time = each.currentTime;
-      if (lost > FRAME && typeof time === "number") each.currentTime = Math.max(0, time - lost);
+      if (lost <= FRAME || typeof time !== "number" || left <= 0) continue;
+      const back = Math.min(lost, left, time);
+      each.currentTime = time - back;
+      paced.set(each, left - back);
     }
     if (paced.size === 0) {
       pacing = false;
@@ -209,7 +217,7 @@ export function carryJumps(places: Map<HTMLElement, Placed>): number {
     const animation = motion.play(part, [from, to], timing);
     if (animation !== null) {
       carries.set(part, { animation, laid: origin(part) });
-      pace(animation);
+      pace(animation, timing.duration);
     }
     moved += 1;
   }
@@ -240,6 +248,7 @@ export function followCarries(): void {
         easing: layerTiming().easing,
         composite: "add",
       }),
+      remaining,
     );
   }
 }
