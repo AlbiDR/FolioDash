@@ -174,8 +174,9 @@ function resolveFailedPublish(
       return unknown(
         "The save failed and the ledger could not be confirmed. Read the command outcome before retrying.",
       );
-    if (environment.store.findCommand(commandId) !== null)
-      return { status: "committed", revision: after.state.revision };
+    // The receipt's own revision: a later writer may already have moved the ledger past it.
+    const receipt = environment.store.findCommand(commandId);
+    if (receipt !== null) return { status: "committed", revision: receipt.revision };
     return after.state.revision === revisionBefore
       ? { status: "not-committed", message: "The save failed and nothing was recorded. It is safe to try again." }
       : unknown("The save failed and the ledger changed in another way. Read the command outcome before retrying.");

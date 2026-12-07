@@ -172,6 +172,29 @@ describe("interrupted and uncertain writes", () => {
     expect(sheet.rows.filter((row) => row.type === "COMMIT")).toHaveLength(1);
   });
 
+  it("reports its own revision, not a later one, when another writer commits before a lost acknowledgement is resolved", () => {
+    const { sheet, environment } = setup();
+    const other: ServiceEnvironment = {
+      store: new RowLedgerStore(sheet),
+      withLock: (action) => action(),
+      newRevision: () => "rev-other",
+    };
+    let interleaved = false;
+    class Interleaving extends RowLedgerStore {
+      override load() {
+        // After the lost acknowledgement, another device saves February before this one looks.
+        if (sheet.flushCalls >= 2 && !interleaved) {
+          interleaved = true;
+          expect(commitStatement(other, february("rev-1")).status).toBe("committed");
+        }
+        return super.load();
+      }
+    }
+    sheet.failFlushOnCall = 2; // the flush after the commit record
+    const mine: ServiceEnvironment = { ...environment, store: new Interleaving(sheet) };
+    expect(commitStatement(mine, january())).toEqual({ status: "committed", revision: "rev-1" });
+  });
+
   it("says unknown, never failed, when the store cannot be read after a failure", () => {
     const { sheet, environment } = setup();
     sheet.failAppendOnCall = 1;
