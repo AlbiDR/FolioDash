@@ -8,7 +8,7 @@ import { prepareDenseAppend, readDenseHistory } from "./dense-ledger-rows";
 import { type LedgerRow, RowLedgerStore } from "./row-ledger-store";
 import { readyWorkbook, setup } from "../../../tests/fixtures/google-adapters/direct-ledger-support";
 import { appendLedgerRows, readLedgerRows } from "../google/workbook/ledger-rows";
-import { publishDenseWorkbookArchive } from "../google/ledger/dense-workbook";
+import { publishDenseWorkbookArchive } from "../../../tests/fixtures/history/dense-workbook";
 
 function denseFixture(count: number) {
   const seed = twoSavedMonths();

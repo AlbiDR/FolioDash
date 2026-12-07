@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { cents, date, interpret, twoSavedMonths } from "../../../tests/fixtures/saved-months";
 import { readyWorkbook, setup } from "../../../tests/fixtures/google-adapters/direct-ledger-support";
 import { commitDirect, readDirect } from "../../../src/adapters/google/direct-ledger";
-import { publishDenseWorkbookArchive } from "../../../src/adapters/google/ledger/dense-workbook";
+import { publishDenseWorkbookArchive } from "../../../tests/fixtures/history/dense-workbook";
 import { readLedgerRows } from "../../../src/adapters/google/workbook/ledger-rows";
 import { prepareDenseAppend, readDenseHistory } from "../../../src/adapters/ledger/dense-ledger-rows";
 import { rebuildLedger, verifyRebuild } from "../../../src/applications/import/rebuild";

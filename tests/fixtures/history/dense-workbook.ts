@@ -1,8 +1,8 @@
-import { readDenseHistory, type DenseHistory } from "../../ledger/dense-ledger-rows";
-import type { LedgerRow } from "../../ledger/row-ledger-record";
-import { canonicalJson } from "../../../core/integrity/canonical-json";
-import { appendLedgerRows, readLedgerRows } from "../workbook/ledger-rows";
-import type { RestClient } from "../rest";
+import { readDenseHistory, type DenseHistory } from "../../../src/adapters/ledger/dense-ledger-rows";
+import type { LedgerRow } from "../../../src/adapters/ledger/row-ledger-record";
+import { canonicalJson } from "../../../src/core/integrity/canonical-json";
+import { appendLedgerRows, readLedgerRows } from "../../../src/adapters/google/workbook/ledger-rows";
+import type { RestClient } from "../../../src/adapters/google/rest";
 
 const MAX_BATCH_BYTES = 750_000;
 
