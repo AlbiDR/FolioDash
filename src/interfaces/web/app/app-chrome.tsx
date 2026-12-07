@@ -15,7 +15,7 @@ import { UpdateNowButton } from "./toolbar/update-now-button";
 import { BrandMark } from "./brand-mark";
 import { SidebarToggle, useSidebar } from "./toolbar/sidebar-state";
 import { DEMO_VARIANTS, type demoVariantFrom } from "./demo/demo-portfolio";
-import { type Route, type navEntryOf, routeFrom } from "./routes";
+import type { Route, navEntryOf } from "./routes";
 import { NAV, type SourceStatus, demoNoticeFor } from "./app-model";
 import type { Session } from "./session/session";
 import { advanceElapsed } from "../shared/motion/frame-clock";
@@ -327,28 +327,4 @@ export function DemoPicker(props: { variant: ReturnType<typeof demoVariantFrom> 
       </nav>
     </Disclosure>
   );
-}
-
-export function guardImportLinks(
-  event: MouseEvent,
-  importLocked: boolean,
-  route: Route,
-  setImportNavigationMessage: (message: string) => void,
-): void {
-  if (!importLocked || !(event.target instanceof Element)) return;
-  const link = event.target.closest<HTMLAnchorElement>("a[href]");
-  if (link === null || link.target === "_blank" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-    return;
-  const destination = new URL(link.href);
-  if (
-    destination.origin === window.location.origin &&
-    destination.pathname === window.location.pathname &&
-    destination.hash !== "#main-content" &&
-    routeFrom(destination.hash).name !== route.name
-  ) {
-    event.preventDefault();
-    setImportNavigationMessage(
-      "Finish the import or return to statement selection before leaving. Your reviewed answers are still here.",
-    );
-  }
 }

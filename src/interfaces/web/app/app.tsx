@@ -26,7 +26,8 @@ import { useCheckpoints, useExpenses, useNow, useSession } from "./session/use-s
 import { deviceToday } from "./session/local-date";
 import type { ExpenseCommand, ExpenseDay } from "../../../core/expenses/work-expenses";
 import { demoExpenses } from "./demo/demo-expenses";
-import { AppNotices, AppTopbar, ShellNav, DemoPicker, guardImportLinks } from "./app-chrome";
+import { AppNotices, AppTopbar, ShellNav, DemoPicker } from "./app-chrome";
+import { LEAVE_MESSAGE, activeLock, guardLockedLinks } from "./navigation-lock";
 import { SidebarShell } from "./toolbar/sidebar-state";
 import { CheckpointsRoute } from "./app-checkpoints-route";
 import { ConnectionRoute } from "./app-connection-route";
@@ -58,7 +59,12 @@ export function App(): JSX.Element {
   const [jsonImportLocked, setJsonImportLocked] = useState(false);
   const importLocked = statementLocked || jsonImportLocked;
   const [expenseLocked, setExpenseLocked] = useState(false);
-  const [importNavigationMessage, setImportNavigationMessage] = useState("");
+  const [leaveNotice, setLeaveNotice] = useState("");
+  const lock = activeLock(importLocked, expenseLocked);
+  // A warning about leaving is about the draft or review that prompted it: it must not come back for the next one.
+  useEffect(() => {
+    if (lock === null) setLeaveNotice("");
+  }, [lock]);
   useEffect(() => {
     if (!importLocked && !expenseLocked) return;
     const keepReview = (event: BeforeUnloadEvent): void => {
@@ -145,16 +151,12 @@ export function App(): JSX.Element {
   // Refresh the listener during commit so immediate navigation sees the route that just mounted.
   useLayoutEffect(() => {
     const update = (): void => {
-      if ((importLocked || expenseLocked) && routeFrom(window.location.hash).name !== route.name) {
+      if (lock !== null && routeFrom(window.location.hash).name !== route.name) {
         window.history.replaceState(null, "", `#${route.name}`);
-        setImportNavigationMessage(
-          expenseLocked
-            ? "Save or discard your expense draft before leaving. If a save is uncertain, check its outcome first."
-            : "Finish the import or return to statement selection before leaving. Your reviewed answers are still here.",
-        );
+        setLeaveNotice(LEAVE_MESSAGE[lock]);
         return;
       }
-      setImportNavigationMessage("");
+      setLeaveNotice("");
       const destination = routeFrom(window.location.hash);
       // Start moving the selection as soon as navigation is accepted, while the old page exits.
       setNavigationEntry(navEntryOf(destination));
@@ -172,7 +174,7 @@ export function App(): JSX.Element {
     return () => {
       window.removeEventListener("hashchange", update);
     };
-  }, [importLocked, expenseLocked, route, pageMotion]);
+  }, [lock, route, pageMotion]);
 
   // A newer version of the app swaps in by itself when nobody could notice; otherwise it waits for the person's choice.
   const [applyUpdate, setApplyUpdate] = useState<(() => void) | null>(null);
@@ -219,7 +221,7 @@ export function App(): JSX.Element {
       <SidebarShell
         wide={wide}
         onClickCapture={(event) => {
-          guardImportLinks(event, importLocked, route, setImportNavigationMessage);
+          guardLockedLinks(event, lock, route, setLeaveNotice);
         }}
       >
         <a
@@ -270,9 +272,9 @@ export function App(): JSX.Element {
               connect={() => session.connect()}
             />
             <main ref={page} id="main-content" aria-labelledby="page-title" tabIndex={-1}>
-              <Presence show={(importLocked || expenseLocked) && importNavigationMessage !== ""}>
+              <Presence show={lock !== null && leaveNotice !== ""}>
                 <p class="notice notice-warning" role="status">
-                  {importNavigationMessage}
+                  {leaveNotice}
                 </p>
               </Presence>
               <DeferredView key={route.name === "fund" ? `fund-${route.isin}` : route.name}>

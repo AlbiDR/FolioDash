@@ -131,7 +131,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 10f4a7df280f-1 | [app-chrome.tsx:321](../../src/interfaces/web/app/app-chrome.tsx#L321) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN                                       |
 | f6ff8d7b1b57-1 | [app-update-notices.tsx:19](../../src/interfaces/web/app/app-update-notices.tsx#L19) | button / action | Dismiss | SOURCE CLASSIFIED; STATES OPEN                                       |
 | 20633bf9dd81-1 | [app-update-notices.tsx:33](../../src/interfaces/web/app/app-update-notices.tsx#L33) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN                                       |
-| ba191ec28307-1 | [app.tsx:225](../../src/interfaces/web/app/app.tsx#L225) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN                                       |
+| ba191ec28307-1 | [app.tsx:227](../../src/interfaces/web/app/app.tsx#L227) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN                                       |
 | 052fe0640bb9-1 | [sidebar-state.tsx:61](../../src/interfaces/web/app/toolbar/sidebar-state.tsx#L61) | button / action | icon-button sidebar-toggle | SOURCE CLASSIFIED; STATES OPEN                                       |
 | 45a72053fe1a-1 | [theme-switch.tsx:75](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L75) | button / action | {'Theme: ${props.shown}. Switch to ${other}'} | SOURCE CLASSIFIED; STATES OPEN                                       |
 | 3870259d32d0-1 | [theme-switch.tsx:108](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L108) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN                                       |
