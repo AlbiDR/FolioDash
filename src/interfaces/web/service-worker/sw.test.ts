@@ -31,16 +31,22 @@ type InstallListener = (event: { waitUntil: (work: Promise<unknown>) => void }) 
 
 interface Installed {
   readonly saved: string[];
+  readonly deleted: string[];
   readonly requests: Request[];
   readonly outcome: Promise<unknown>;
   readonly skipWaiting: ReturnType<typeof vi.fn>;
 }
 
 /** `previous` is the version already in control: the page it saved and the files it saved. */
-async function installWith(page: string, previous?: { page: string; files: string[] }): Promise<Installed> {
+async function installWith(
+  page: string,
+  previous?: { page: string; files: string[] },
+  failPutAfter = Infinity,
+): Promise<Installed> {
   const scope = "https://example.test/FolioDash/";
   const listeners = new Map<string, InstallListener>();
   const saved: string[] = [];
+  const deleted: string[] = [];
   const requests: Request[] = [];
   vi.resetModules();
   vi.stubGlobal("__BUILD__", "new");
@@ -57,11 +63,17 @@ async function installWith(page: string, previous?: { page: string; files: strin
   };
   vi.stubGlobal("caches", {
     keys: () => Promise.resolve(previous === undefined ? [] : ["foliodash-shell-previous"]),
+    delete: (name: string) => Promise.resolve(void deleted.push(name)),
     open: (name: string) =>
       Promise.resolve(
         name === "foliodash-shell-previous"
           ? previousCache
-          : { put: (url: string) => Promise.resolve(void saved.push(url)) },
+          : {
+              put: (url: string) =>
+                saved.length >= failPutAfter
+                  ? Promise.reject(new Error("storage full"))
+                  : Promise.resolve(void saved.push(url)),
+            },
       ),
   });
   vi.stubGlobal("fetch", (request: Request) => {
@@ -76,7 +88,7 @@ async function installWith(page: string, previous?: { page: string; files: strin
       outcome = work;
     },
   });
-  return { saved, requests, outcome, skipWaiting };
+  return { saved, deleted, requests, outcome, skipWaiting };
 }
 
 it("saves a new version from the network, never from the browser's own cache", async () => {
@@ -104,4 +116,11 @@ it("leaves a healthy version in control until the app asks", async () => {
   const { outcome, skipWaiting } = await installWith('<script src="./assets/index-NEW.js"></script>', healthy);
   await outcome;
   expect(skipWaiting).not.toHaveBeenCalled();
+});
+
+it("removes a half-saved new version when saving it fails, so the next version never mistakes it for a broken one", async () => {
+  const { saved, deleted, outcome } = await installWith('<script src="./assets/index-NEW.js"></script>', undefined, 1);
+  await expect(outcome).rejects.toThrow("storage full");
+  expect(saved).toHaveLength(1);
+  expect(deleted).toEqual(["foliodash-shell-new"]);
 });

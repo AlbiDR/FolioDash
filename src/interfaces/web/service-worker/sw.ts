@@ -62,7 +62,13 @@ let replacedBrokenShell = false;
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
-      await precache(await caches.open(CACHE));
+      try {
+        await precache(await caches.open(CACHE));
+      } catch (error) {
+        // A half-saved cache must not outlive the failure: the next version would judge it a broken version in control.
+        await caches.delete(CACHE);
+        throw error;
+      }
       replacedBrokenShell = await controllingShellIsBroken();
       if (replacedBrokenShell) await self.skipWaiting();
     })(),
