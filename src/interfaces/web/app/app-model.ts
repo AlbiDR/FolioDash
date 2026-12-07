@@ -54,24 +54,23 @@ export const NAV: readonly {
 export interface SourceStatus {
   readonly label: string;
   readonly short: string;
-  readonly tone: string;
 }
 
 // The full sentence is the accessible name everywhere. On phones only the short word, always contained in it, is drawn.
-export function sourceOf(data: SessionState, needsAttention: boolean): SourceStatus {
-  if (data.mode === "signed-out") return { label: "Demo data", short: "Demo", tone: "demo" };
-  if (needsAttention) return { label: "Sheet needs attention", short: "Needs attention", tone: "local" };
+// Only a state that asks something of the person is shown: healthy Google syncing, the demo (which has its own notice)
+// and a quick access renewal show nothing.
+export function sourceOf(data: SessionState, needsAttention: boolean): SourceStatus | null {
+  if (data.mode === "signed-out") return null;
+  if (needsAttention) return { label: "Sheet needs attention", short: "Needs attention" };
   switch (data.connection) {
-    case "renewing":
-      return { label: "Renewing Google access…", short: "Renewing", tone: "local" };
     case "waiting":
-      return { label: "Saved on this device · tap to sync", short: "Tap to sync", tone: "local" };
+      return { label: "Saved on this device · tap to sync", short: "Tap to sync" };
     case "reconnect":
-      return { label: "Reconnect to Google", short: "Reconnect", tone: "local" };
+      return { label: "Reconnect to Google", short: "Reconnect" };
     case "offline":
-      return { label: "Google unavailable · device copy", short: "Device copy", tone: "local" };
+      return { label: "Google unavailable · device copy", short: "Device copy" };
     default:
-      return { label: "Google Sheets", short: "Google", tone: "synced" };
+      return null;
   }
 }
 

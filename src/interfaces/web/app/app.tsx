@@ -100,7 +100,9 @@ export function App(): JSX.Element {
         {
           needed: () => navigator.onLine && session.needsRenewal(),
           renew: () => {
-            void session.renewFromGesture({ sync: !(importLocked || expenseLocked) });
+            void session.renewFromGesture({
+              sync: !(importLocked || expenseLocked),
+            });
           },
         },
         navigator.userActivation,
@@ -260,6 +262,7 @@ export function App(): JSX.Element {
               hidden={hidden}
               setHidden={setHidden}
               pageMotion={pageMotion}
+              reviewLocked={importLocked || expenseLocked}
             />
             <AppNotices
               applyUpdate={applyUpdate}

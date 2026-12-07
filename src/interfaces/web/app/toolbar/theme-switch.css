@@ -1,0 +1,71 @@
+/* The theme control (theme-switch.tsx): one track, two halves of equal width, and a raised thumb behind the half in
+ * use, the icon for a chosen theme and Auto when it follows the device. The icon is a sun in light and a moon in dark:
+ * the parts' poses are set here, and the morph between them is played from script on the motion tokens. The thumb's
+ * glide and the group's lift belong to the motion layer (shared/ui/motion/state-controls.css), and the circle reveal's
+ * page picture to shared/ui/motion/arrival.css. */
+.theme-split {
+  /* Each half is a full 48px target, as the toolbar's icon buttons are. */
+  --theme-half: var(--touch-target);
+  --theme-inset: 4px;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-template-columns: repeat(2, var(--theme-half));
+  height: var(--touch-target);
+  border-radius: var(--shape-full);
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+}
+.theme-thumb {
+  position: absolute;
+  z-index: -1;
+  inset: var(--theme-inset) auto var(--theme-inset) var(--theme-inset);
+  width: calc(var(--theme-half) - 2 * var(--theme-inset));
+  border-radius: var(--shape-full);
+  /* The dark surface is darker than the glass bar, so there the thumb is lifted by a tint of the text colour instead. */
+  background: light-dark(var(--color-surface), color-mix(in srgb, var(--color-text) 16%, var(--color-surface)));
+  box-shadow: var(--shadow-handle);
+  pointer-events: none;
+}
+.theme-split[data-auto="true"] .theme-thumb {
+  translate: var(--theme-half) 0;
+}
+.theme-half {
+  display: inline-grid;
+  place-items: center;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--shape-full);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+/* The half in use is drawn in full colour on the thumb; the other one is muted. */
+.theme-split:not([data-auto="true"]) .theme-flip,
+.theme-auto[aria-pressed="true"] {
+  color: var(--color-text);
+}
+.theme-flip svg {
+  overflow: visible;
+  pointer-events: none;
+}
+.theme-flip :is(.theme-disc, .theme-ray) {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+.theme-flip .theme-bite {
+  translate: 10px -10px;
+}
+.theme-split[data-shows="dark"] .theme-bite {
+  translate: 0 0;
+}
+.theme-split[data-shows="dark"] .theme-disc {
+  scale: 1.8;
+}
+.theme-split[data-shows="dark"] .theme-ray {
+  scale: 0.5;
+  opacity: 0;
+}

@@ -215,3 +215,72 @@
     scale: 0.86;
   }
 }
+
+/* The update button's arrows turn while the server is asked for a newer version; reduced motion keeps them still. */
+@media (prefers-reduced-motion: no-preference) {
+  .update-now[aria-busy="true"] svg {
+    animation: update-turn var(--time-loop) linear infinite;
+  }
+}
+@keyframes update-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+/* Its answer arrives with a small settle, the tick drawn along its stroke; under focus the arrows turn a little, as the
+ * privacy control's eye does. Reduced motion shows the answer at once and keeps the arrows still. */
+@media (prefers-reduced-motion: no-preference) {
+  .update-now:is([data-state="current"], [data-state="offline"], [data-state="unavailable"]) svg {
+    animation: update-answer var(--time-emphasis) var(--ease-settle);
+  }
+  .update-now[data-state="current"] .icon-part {
+    stroke-dasharray: 1;
+    animation: update-tick var(--time-layer) var(--ease-settle);
+  }
+  .update-now svg {
+    transition: rotate var(--time-state) var(--ease-state);
+  }
+  .update-now[data-state="idle"]:focus-visible svg {
+    rotate: -30deg;
+  }
+}
+@keyframes update-answer {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+@keyframes update-tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* The theme control (app/toolbar/theme-switch.tsx): the thumb glides to the half in use, and the whole control lifts
+ * under focus like the toolbar's other controls. Its halves do not lift on their own, so the thumb stays under them. */
+.theme-thumb {
+  transition: translate var(--time-state) var(--ease-settle);
+}
+.theme-split {
+  transition: translate var(--duration-feedback) var(--ease-smooth);
+}
+.theme-split:has(> .theme-half:focus-visible) {
+  translate: 0 var(--motion-lift);
+}
+.shell .theme-split > .theme-half:not(:disabled):is(:hover, :focus-visible) {
+  translate: 0 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .theme-split:has(> .theme-half:hover) {
+    translate: 0 var(--motion-lift);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-thumb,
+  .theme-split {
+    transition: none;
+  }
+  .theme-split:has(> .theme-half) {
+    translate: none;
+  }
+}

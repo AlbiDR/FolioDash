@@ -5,6 +5,16 @@
     <meta name="google-site-verification" content="DPVlmgGYkphi6Sf1Kt2NNd3xq3uHxBXxmW69zF7w6q8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="light dark" />
+    <!-- A theme chosen on this device is drawn from the first frame; app/platform/system-theme.ts owns the key. -->
+    <script>
+      try {
+        var theme = localStorage.getItem("foliodash.theme.v1");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.setAttribute("data-theme", theme);
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+        }
+      } catch (error) {}
+    </script>
     <meta name="theme-color" content="#eceff6" />
     <meta name="description" content="A private portfolio tracker. Your data stays in your own Google Sheet." />
     <link rel="canonical" href="https://albidr.github.io/FolioDash/" />

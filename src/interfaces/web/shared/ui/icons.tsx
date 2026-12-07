@@ -11,7 +11,10 @@ export type IconName =
   | "back"
   | "eye"
   | "eye-off"
-  | "sidebar";
+  | "sidebar"
+  | "refresh"
+  | "check"
+  | "alert";
 
 /** Each icon is a few parts so its pieces can move on their own (see motion/state-icons.css). Order is the contract. */
 const PARTS: Readonly<Record<IconName, readonly string[]>> = {
@@ -31,6 +34,9 @@ const PARTS: Readonly<Record<IconName, readonly string[]>> = {
     "M9 4v16",
     "M15.5 9.5 13 12l2.5 2.5",
   ],
+  refresh: ["M19.5 12a7.5 7.5 0 1 1-2.2-5.3", "M19.5 4.5v4.8h-4.8"],
+  check: ["M5 12.5l4.5 4.5L19 7.5"],
+  alert: ["M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0", "M12 7.5v5", "M12 16.5h.01"],
   eye: ["M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12", "M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0"],
   "eye-off": [
     "M10.6 6a9.4 9.4 0 0 1 1.4-.1c6.4 0 10 6.1 10 6.1a17 17 0 0 1-3.2 3.9M6.5 7.2A16.6 16.6 0 0 0 2 12s3.6 6.5 10 6.5c1.5 0 2.8-.3 4-.8M9.9 9.9a3 3 0 0 0 4.2 4.2",

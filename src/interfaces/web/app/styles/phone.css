@@ -28,16 +28,25 @@
       max(var(--space-1), env(safe-area-inset-bottom)) max(var(--space-2), env(safe-area-inset-left));
   }
 
+  /* A tab bar's labels never break inside a word: each stays on one line, using the item's whole width. */
   .nav-link {
     min-height: var(--touch-target);
     padding-block: var(--space-1);
+    padding-inline: 0;
     font-size: var(--text-caption);
+    white-space: nowrap;
   }
 
   /* At very large text four labels cannot share a phone's width. Like a tab bar, the labels stop growing
    * rather than breaking inside the word; the icons and 48px targets are unchanged. */
   .main-nav {
     container: nav / inline-size;
+  }
+  /* Five labels at 12px need about 60px each; a narrower bar (a 360px phone or less) draws them at 11px, as tab bars do. */
+  @container nav (max-width: 24rem) {
+    .nav-link {
+      font-size: 0.6875rem;
+    }
   }
   @container nav (max-width: 15rem) {
     .nav-link {
@@ -47,9 +56,11 @@
     }
   }
 
-  /* A flush bar of about 56px: title, one short status word and the privacy control share one line. */
+  /* A flush bar of two rows: the title, then the controls with any status at the far end. The second row is always
+   * there, so a status appearing or clearing moves nothing; its short word may take two lines of the 48px row. */
   .topbar {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
     gap: var(--space-1) var(--space-2);
     min-height: 3.5rem;
     margin-inline: calc(-1 * max(var(--page-inset), env(safe-area-inset-left)));
@@ -59,23 +70,41 @@
     border-radius: 0 0 var(--shape-lg) var(--shape-lg);
   }
 
+  .topbar > .back-button {
+    grid-area: 1 / 1;
+  }
   .topbar-title {
-    flex: 1 1 8rem;
+    grid-area: 1 / 1 / 2 / -1;
     min-width: 0;
+  }
+  .topbar:has(> .back-button) > .topbar-title {
+    grid-column-start: 2;
   }
   .topbar-title h1 {
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    text-wrap: balance;
     font-size: var(--text-lead);
     line-height: 1.2;
   }
+  /* About 80px are left beside the controls at 320px: the dot sits close, and the short word takes two lines. */
   .topbar > .status-chip {
-    flex: 0 1 auto;
-    max-width: 48%;
-    padding-inline: var(--space-2);
+    grid-area: 2 / 3;
+    justify-self: end;
+    gap: var(--space-1);
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: var(--space-1);
+    font-size: var(--text-caption);
+  }
+  .topbar > .status-chip .source-label {
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.2;
   }
   .topbar-controls {
-    flex: none;
+    grid-area: 2 / 1 / 3 / 3;
+    gap: var(--space-1);
     margin-left: 0;
   }
   .topbar .privacy-toggle {

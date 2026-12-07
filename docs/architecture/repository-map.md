@@ -64,7 +64,8 @@ src/
         │   │   ├── expense-suites/
         │   │   ├── session-suites/
         │   │   └── stack/
-        │   └── styles/
+        │   ├── styles/
+        │   └── toolbar/
         ├── features/
         │   ├── account/
         │   │   └── browser/

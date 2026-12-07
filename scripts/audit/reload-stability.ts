@@ -149,7 +149,12 @@ async function checkReloads({ call, evaluate, origin, waitFor }: LocalBrowser): 
           shifts: unknown[];
           changes: unknown[];
           sawCounter: boolean;
-          reveal: { first?: number; intermediate: boolean; final?: number; settledAfter?: number };
+          reveal: {
+            first?: number;
+            intermediate: boolean;
+            final?: number;
+            settledAfter?: number;
+          };
           paintedFallback: boolean;
           plot?: string;
         };
@@ -222,7 +227,12 @@ const workbookTabs = ["_FolioDash ledger", expenseTab].map((title, sheetId) => (
 
 // Remembered sessions use the production app with synthetic responses held long enough to paint.
 await withLocalBrowser(async ({ call, evaluate, origin, waitFor }) => {
-  await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });
+  await call("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
   await call("Page.addScriptToEvaluateOnNewDocument", {
     source: `(() => {
       const clientId = ${JSON.stringify(process.env["VITE_GOOGLE_CLIENT_ID"]?.trim() || "123456-syntheticaudit.apps.googleusercontent.com")};
@@ -267,21 +277,26 @@ await withLocalBrowser(async ({ call, evaluate, origin, waitFor }) => {
     })()`,
   });
   for (const route of ["expenses", "import", "history"]) {
-    await call("Page.navigate", { url: `${origin}/?signed-in=${route}#${route}` });
+    await call("Page.navigate", {
+      url: `${origin}/?signed-in=${route}#${route}`,
+    });
     for (const type of ["navigate", "reload"]) {
       if (type === "reload") await call("Page.reload", { ignoreCache: true });
       await waitFor(
         async () =>
           (await evaluate(
             `performance.getEntriesByType('navigation')[0]?.type === '${type}' &&
-              window.ledgerAnswered === true && window.expenseAnswered === true && !!document.querySelector('.status-chip')`,
+              window.ledgerAnswered === true && window.expenseAnswered === true && document.querySelector('.topbar')?.dataset.source === 'connected'`,
           )) === true,
         `${route} ${type} with a remembered Google connection`,
       );
       assert.deepEqual(await evaluate("window.syncNotices"), [], `${route} ${type} stayed quiet before the check`);
+      // Healthy syncing asks nothing of the person, so no status chip is drawn.
+      assert.equal(await evaluate("document.querySelector('.topbar').dataset.source"), "connected");
       assert.equal(
-        await evaluate("document.querySelector('.status-chip').getAttribute('aria-label')"),
-        "Google Sheets",
+        await evaluate("document.querySelector('.status-chip') === null"),
+        true,
+        `${route} ${type} shows no status`,
       );
       assert.equal(await evaluate("window.ledgerReads"), 1, `${route} ${type} checked the ledger once`);
       assert.equal(await evaluate("window.signInAttempted === true"), false, `${route} ${type} never opened sign-in`);

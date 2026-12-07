@@ -216,13 +216,14 @@
  * row that opened it becomes the fund page's title. Browsers without view transitions keep the page exit in
  * shared/ui/use-page-motion.ts; reduced motion uses neither. */
 @media (prefers-reduced-motion: no-preference) {
-  .main-nav {
+  /* Not during the theme's circle reveal, which draws the whole page as one picture (below). */
+  :root:not([data-theme-reveal]) .main-nav {
     view-transition-name: sidebar;
   }
-  .topbar {
+  :root:not([data-theme-reveal]) .topbar {
     view-transition-name: toolbar;
   }
-  .fund-title {
+  :root:not([data-theme-reveal]) .fund-title {
     view-transition-name: fund-title;
   }
   ::view-transition-group(sidebar),
@@ -250,4 +251,21 @@
     opacity: 0;
     transform: translateY(calc(-1 * var(--motion-nudge)));
   }
+}
+
+/* During the theme control's circle reveal (app/toolbar/theme-morph.ts) the whole page is one picture: the sidebar and
+ * toolbar are not named (above), so they are not drawn above it in the new theme at once, and the page's own exit and
+ * entry are not played. Only those three elements change for it, so starting the reveal restyles nothing else. The new
+ * theme is applied with every transition held off, in the same style change as the colours themselves: the page's
+ * colour, background, border and shadow transitions would otherwise all start under the reveal, keeping the main
+ * thread busy and drawing the new picture through their old colours. The theme control's thumb keeps its glide. */
+:root[data-theme-quiet] :not(.theme-thumb),
+:root[data-theme-quiet] ::before,
+:root[data-theme-quiet] ::after {
+  transition: none !important;
+}
+:root[data-theme-reveal]::view-transition-old(root),
+:root[data-theme-reveal]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

@@ -101,3 +101,43 @@ export function watchForUpdate(onReady: (apply: () => void) => void, isLocked: (
     document.removeEventListener("visibilitychange", onVisibility);
   };
 }
+
+/** What asking for the latest version found. */
+export type UpdateCheck = "updating" | "current" | "offline" | "unavailable";
+
+/**
+ * Asks the server for a newer version now, for when someone is testing and does not want to wait for the half-hourly
+ * check. A newer version replaces the page at once; the caller only offers this while nothing is being reviewed or
+ * saved, as the update notice's own button does. Development builds have no worker, so there is nothing to ask.
+ */
+export async function checkForUpdateNow(): Promise<UpdateCheck> {
+  if (!("serviceWorker" in navigator) || !import.meta.env.PROD) return "unavailable";
+  if (!navigator.onLine) return "offline";
+  const registration = await navigator.serviceWorker.getRegistration();
+  if (registration === undefined) return "unavailable";
+  try {
+    await registration.update();
+  } catch {
+    return "offline";
+  }
+  const installing = registration.installing;
+  if (installing !== null) {
+    await new Promise<void>((settled) => {
+      const done = (): void => {
+        if (installing.state === "installed" || installing.state === "redundant") {
+          installing.removeEventListener("statechange", done);
+          settled();
+        }
+      };
+      installing.addEventListener("statechange", done);
+      done();
+    });
+  }
+  const waiting = registration.waiting;
+  if (waiting === null || navigator.serviceWorker.controller === null) return "current";
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    window.location.reload();
+  });
+  waiting.postMessage({ type: "skip-waiting" });
+  return "updating";
+}

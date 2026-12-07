@@ -97,9 +97,9 @@ async function capture(
     "visible demo values and idle rendering",
   );
   await delay(300);
-  // A phone draws the short word "Demo"; the full "Demo data" sentence is then the status control's accessible name.
+  // The demo shows no status chip: the toolbar records the demo source and the sample notice is on the page.
   const safe = await evaluate(
-    `(()=>{const text=document.body.innerText;const chip=document.querySelector('.status-chip');return (text.includes('Demo data') || (text.includes('Demo') && chip?.getAttribute('aria-label')==='Demo data')) && !text.includes('Synced with Google') && !text.includes('Saved on this device') && document.querySelector('.privacy-toggle')?.getAttribute('aria-pressed')==='false' && ![...document.scripts].some(script=>script.src && new URL(script.src).origin!==location.origin) && document.documentElement.scrollWidth<=innerWidth})()`,
+    `(()=>{const text=document.body.innerText;return document.querySelector('.topbar')?.dataset.source==='demo' && !!document.querySelector('.demo-notice') && !document.querySelector('.status-chip') && !text.includes('Synced with Google') && !text.includes('Saved on this device') && document.querySelector('.privacy-toggle')?.getAttribute('aria-pressed')==='false' && ![...document.scripts].some(script=>script.src && new URL(script.src).origin!==location.origin) && document.documentElement.scrollWidth<=innerWidth})()`,
   );
   if (safe !== true) throw new Error("Capture stopped: synthetic-demo, network or rendering checks failed.");
   await evaluate("window.scrollTo(0,0)");

@@ -8,6 +8,9 @@ import { Presence } from "../shared/ui/presence";
 import { AppUpdateNotices } from "./app-update-notices";
 import { usePageMotion } from "../shared/ui/use-page-motion";
 import { Icon } from "../shared/ui/icons";
+import { ThemeControl } from "./toolbar/theme-control";
+import { SourceLabel } from "./toolbar/source-label";
+import { UpdateNowButton } from "./toolbar/update-now-button";
 import { BrandMark } from "./brand-mark";
 import { glideLayout } from "../shared/motion/layout-glide";
 import { DEMO_VARIANTS, type demoVariantFrom } from "./demo/demo-portfolio";
@@ -166,7 +169,8 @@ export function AppTopbar(props: {
   route: Route;
   pageTitle: string;
   data: SessionState;
-  source: SourceStatus;
+  source: SourceStatus | null;
+  reviewLocked: boolean;
   session: Session;
   hidden: boolean;
   setHidden: (hidden: boolean) => void;
@@ -185,9 +189,15 @@ export function AppTopbar(props: {
     hidden,
     setHidden,
     pageMotion,
+    reviewLocked,
   } = props;
   return (
-    <header ref={header} class="topbar">
+    <header
+      ref={header}
+      class="topbar"
+      // Where the figures come from, also when no status needs showing: the audits read it, nothing styles it.
+      data-source={data.mode === "signed-out" ? "demo" : (data.connection ?? "connected")}
+    >
       {wide && (
         <button
           type="button"
@@ -218,42 +228,28 @@ export function AppTopbar(props: {
           {pageTitle}
         </h1>
       </div>
-      {data.connection === "waiting" || data.connection === "reconnect" ? (
-        // Always one tap away, on every screen, and its own click is the gesture Google's window needs.
-        <button
-          type="button"
-          class={`status-chip ${source.tone}`}
-          title="Sync with Google now"
-          aria-label={source.label}
-          onClick={() => {
-            void session.reconnect();
-          }}
-        >
-          <span key={source.tone} class="status-dot" aria-hidden="true" />
-          <span key={source.label} class="source-label">
-            <span class="source-full">{source.label}</span>
-            <span class="source-short" aria-hidden="true">
-              {source.short}
-            </span>
-          </span>
-        </button>
-      ) : (
-        <a
-          class={`status-chip ${source.tone}`}
-          href="#connection"
-          title="Where your data lives"
-          aria-label={source.label}
-        >
-          <span key={source.tone} class="status-dot" aria-hidden="true" />
-          <span key={source.label} class="source-label">
-            <span class="source-full">{source.label}</span>
-            <span class="source-short" aria-hidden="true">
-              {source.short}
-            </span>
-          </span>
-        </a>
-      )}
+      {source !== null &&
+        (data.connection === "waiting" || data.connection === "reconnect" ? (
+          // Always one tap away, on every screen, and its own click is the gesture Google's window needs.
+          <button
+            type="button"
+            class="status-chip"
+            title="Sync with Google now"
+            aria-label={source.label}
+            onClick={() => {
+              void session.reconnect();
+            }}
+          >
+            <SourceLabel source={source} />
+          </button>
+        ) : (
+          <a class="status-chip" href="#connection" title="Where your data lives" aria-label={source.label}>
+            <SourceLabel source={source} />
+          </a>
+        ))}
       <div class="topbar-controls">
+        <UpdateNowButton locked={reviewLocked} />
+        <ThemeControl />
         <PrivacyToggle
           hidden={hidden}
           onChange={(value) => {

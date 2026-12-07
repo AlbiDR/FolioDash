@@ -56,7 +56,7 @@ export function createSteps({ origin, call, evaluate, waitFor }: LocalBrowser) {
     );
     await delay(500);
     await check(
-      "document.querySelector('.status-chip')?.getAttribute('aria-label')==='Demo data'",
+      "document.querySelector('.topbar')?.dataset.source==='demo' && !!document.querySelector('.demo-notice') && !document.querySelector('.status-chip')",
       `${route}: signed-out synthetic boundary`,
     );
   };

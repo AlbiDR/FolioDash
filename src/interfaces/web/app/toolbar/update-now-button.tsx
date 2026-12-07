@@ -1,0 +1,66 @@
+import type { JSX } from "preact";
+import { useEffect, useState } from "preact/hooks";
+import { Icon } from "../../shared/ui/icons";
+import { type UpdateCheck, checkForUpdateNow } from "../platform/service-worker";
+
+const UPDATE_WORDS: Readonly<Record<UpdateCheck, string>> = {
+  updating: "Loading the latest version…",
+  current: "This is the latest version",
+  offline: "Can't reach the server",
+  unavailable: "Updates aren't available here",
+};
+
+/**
+ * Asks the server for the latest version now, so a tester need not reload or wait. A newer version reloads the page;
+ * otherwise the answer shows briefly on the button, a tick or a mark, and as its tooltip and status. Production builds only, since development has
+ * no service worker, and unavailable while an import or expense review could be lost.
+ */
+export function UpdateNowButton(props: { readonly locked: boolean }): JSX.Element | null {
+  const [state, setState] = useState<"idle" | "checking" | UpdateCheck>("idle");
+  useEffect(() => {
+    if (state === "idle" || state === "checking" || state === "updating") return;
+    const timer = window.setTimeout(() => {
+      setState("idle");
+    }, 4000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [state]);
+  if (!import.meta.env.PROD) return null;
+  const words =
+    state === "idle"
+      ? "Get the latest version"
+      : state === "checking"
+        ? "Checking for a newer version…"
+        : UPDATE_WORDS[state];
+  const busy = state === "checking" || state === "updating";
+  return (
+    <>
+      <button
+        type="button"
+        class="icon-button update-now"
+        title={props.locked ? "Finish or cancel the review first" : words}
+        disabled={props.locked || busy}
+        aria-busy={busy}
+        data-state={state}
+        onClick={() => {
+          setState("checking");
+          void checkForUpdateNow().then(setState, () => {
+            setState("offline");
+          });
+        }}
+      >
+        {/* The answer is shown on the button too, for as long as it is kept: a tick, or a mark when no update came. */}
+        <Icon
+          key={state}
+          name={state === "current" ? "check" : state === "offline" || state === "unavailable" ? "alert" : "refresh"}
+          size={20}
+        />
+        <span class="visually-hidden">Get the latest version</span>
+      </button>
+      <span class="visually-hidden" role="status">
+        {state === "idle" ? "" : words}
+      </span>
+    </>
+  );
+}
