@@ -1,5 +1,5 @@
 import { render } from "preact";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import type { Checkpoint } from "../../../../../core/portfolio/checkpoints";
 import { parseIsoDate, type IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
@@ -9,7 +9,15 @@ import "../../../app/styles/controls-and-charts.css";
 import { type CheckpointAction, type CheckpointScreenState, CheckpointsView } from "../checkpoints-view";
 
 const host = document.createElement("div");
+// The app's body font, as the page sets it: without it the rows are drawn in the engine's default serif, which is wider
+// on Linux than on macOS and pushed Withdraw past its 8rem track there.
+host.style.fontFamily = "var(--font-body)";
 document.body.append(host);
+// Measured in the body font once it has loaded: a measurement taken while the fallback is drawn and another after the
+// swap differ by the fonts' line heights, not by anything the confirmation moves.
+beforeAll(async () => {
+  await Promise.all([400, 600].map((weight) => document.fonts.load(`${String(weight)} 16px Inter`)));
+});
 afterEach(() => {
   render(null, host);
   host.replaceChildren();
