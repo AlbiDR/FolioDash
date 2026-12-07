@@ -3,14 +3,12 @@
 // is rewritten with a hyphen too.
 // Dependency-free: Node built-ins only, so it runs before any tooling decision (FD-008).
 
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import process from "node:process";
+import { trackedFiles } from "../../lib/tracked-files.ts";
 import { findDashes } from "./punctuation-policy.ts";
 
-const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
-  .split("\0")
-  .filter((file) => file.length > 0);
+const files = trackedFiles();
 
 const problems: string[] = [];
 let scanned = 0;
