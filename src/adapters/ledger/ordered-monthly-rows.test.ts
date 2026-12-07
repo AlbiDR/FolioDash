@@ -53,4 +53,16 @@ describe("ordered monthly workbook rows", () => {
     const unknown = prepareMonthlyProposal(foreign, competing);
     expect(() => projectMonthlyRows([...prefix, ...winner, ...unknown])).toThrow(/predecessor/u);
   });
+
+  it("refuses a proposal header longer than the safe cell length every row store keeps", () => {
+    const { prefix, competing } = fixture();
+    const padded = (length: number): LedgerRow[] =>
+      competing.map((row) =>
+        row.type === "META"
+          ? { ...row, payload: JSON.stringify({ ...JSON.parse(row.payload), padding: "x".repeat(length) }) }
+          : row,
+      );
+    expect(() => prepareMonthlyProposal(prefix, padded(40_000))).not.toThrow();
+    expect(() => prepareMonthlyProposal(prefix, padded(45_500))).toThrow(/safe cell size/u);
+  });
 });

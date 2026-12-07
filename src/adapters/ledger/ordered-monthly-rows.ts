@@ -5,6 +5,7 @@ import {
   type LedgerRow,
   MONTHLY_ORDERED_SCHEMA,
   REVISION_SOURCES_SCHEMA,
+  SAFE_CELL_LENGTH,
   SCHEMA,
   isDenseSchema,
 } from "./row-ledger-record";
@@ -43,7 +44,7 @@ export function prepareMonthlyProposal(logical: readonly LedgerRow[], pending: r
     offset: logical.length,
     receiptChecksum: receiptChecksum(commit),
   });
-  demand(header.payload.length <= 50_000, "A monthly proposal exceeds the safe cell size.");
+  demand(header.payload.length <= SAFE_CELL_LENGTH, "A monthly proposal exceeds the safe cell size.");
   const block = [header, ...pending.slice(1, -1)];
   return [...block, { ...commit, checksum: recordsChecksum(block) }];
 }

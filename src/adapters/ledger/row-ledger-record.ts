@@ -8,6 +8,9 @@ export interface LedgerRow {
   readonly checksum: string;
 }
 
+/** The longest payload a new record may have: a Google Sheets cell holds at most 50,000 characters, so stay well inside it. */
+export const SAFE_CELL_LENGTH = 45_000;
+
 export const SCHEMA = 1;
 /** Version 2 stores the complete effective set of sources in each revision. */
 export const REVISION_SOURCES_SCHEMA = 2;

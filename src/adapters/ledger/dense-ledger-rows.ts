@@ -25,7 +25,13 @@ import {
 } from "./row-ledger-decode";
 import { packLedgerCopy, unpackLedgerCopy } from "./compact-ledger-copy";
 import { projectMonthlyRows } from "./ordered-monthly-rows";
-import { DENSE_APPEND_SCHEMA, DENSE_ORDERED_SCHEMA, type LedgerRow, isDenseSchema } from "./row-ledger-record";
+import {
+  DENSE_APPEND_SCHEMA,
+  DENSE_ORDERED_SCHEMA,
+  type LedgerRow,
+  SAFE_CELL_LENGTH,
+  isDenseSchema,
+} from "./row-ledger-record";
 
 interface DenseHead {
   readonly state: LedgerState;
@@ -40,13 +46,12 @@ export interface DenseHistory extends DenseHead {
 }
 
 const EMPTY: DenseHead = { state: EMPTY_LEDGER, rowCount: 0, checksum: null, receipts: new Map() };
-const MAX_CELL = 45_000;
 const MAX_RESTORE_BYTES = 1_750_000;
 const SOURCE_PIECE = 20_000;
 
 function checkedRow(revision: string, type: LedgerRow["type"], data: unknown): LedgerRow {
   const payload = canonicalJson(data);
-  demand(payload.length <= MAX_CELL, "A dense ledger record exceeds the safe cell size.");
+  demand(payload.length <= SAFE_CELL_LENGTH, "A dense ledger record exceeds the safe cell size.");
   return { revision, type, payload, checksum: sha256Hex(payload) };
 }
 
@@ -195,7 +200,9 @@ function denseRevision(
   demand(
     payload.every(
       (row) =>
-        row.revision === commit.revision && row.payload.length <= MAX_CELL && row.checksum === sha256Hex(row.payload),
+        row.revision === commit.revision &&
+        row.payload.length <= SAFE_CELL_LENGTH &&
+        row.checksum === sha256Hex(row.payload),
     ),
     "A dense revision failed record verification.",
   );

@@ -22,7 +22,7 @@ import {
   recordsChecksum,
 } from "./row-ledger-decode";
 import type { LedgerRow as LedgerRecord } from "./row-ledger-record";
-import { REVISION_SOURCES_SCHEMA } from "./row-ledger-record";
+import { REVISION_SOURCES_SCHEMA, SAFE_CELL_LENGTH } from "./row-ledger-record";
 
 /** One stored record. Every field is plain text so the sheet cannot retype it. */
 export type LedgerRow = LedgerRecord;
@@ -35,8 +35,6 @@ export interface RowSheet {
   flush(): void;
 }
 
-// A single Google Sheets cell holds at most 50,000 characters; stay well inside it.
-const MAX_PAYLOAD_LENGTH = 45_000;
 const TIMELINE_PAGE = 250;
 // A statement is written as pieces this long, so each stays well inside one cell even after JSON escaping.
 const SOURCE_PIECE = 20_000;
@@ -215,7 +213,7 @@ export class RowLedgerStore implements LedgerStore {
         records.push({ type: "SOURCE", payload: canonicalJson({ d: piece, k: index, n: pieces.length }) });
       });
     }
-    if (records.some((record) => record.payload.length > MAX_PAYLOAD_LENGTH)) {
+    if (records.some((record) => record.payload.length > SAFE_CELL_LENGTH)) {
       throw new Error("A ledger record exceeds the safe cell size. Nothing was written.");
     }
 
