@@ -17,4 +17,12 @@ describe("manual statement validation", () => {
     expect(prepareManualStatement([{ ...row, amount: "0" }]).ok).toBe(true);
     expect(prepareManualStatement([{ ...row, amount: "90071992547409,92" }]).ok).toBe(false);
   });
+  it("refuses a total that exceeds the supported amount although every fund is valid alone", () => {
+    const largest = { ...row, amount: "90071992547409,91" };
+    expect(prepareManualStatement([largest]).ok).toBe(true);
+    expect(prepareManualStatement([largest, { ...row, isin: "US0378331005", amount: "0,02" }])).toEqual({
+      ok: false,
+      errors: ["The total exceeds the supported amount."],
+    });
+  });
 });

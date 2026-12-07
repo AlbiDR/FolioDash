@@ -56,7 +56,7 @@ function world() {
   return { google, session, values, zeroDay, control };
 }
 
-async function portfolioAndExpensesThenDeleted(mirrorAppEffect: boolean) {
+async function portfolioAndExpensesThenDeleted() {
   const w = world();
   const { session, google, zeroDay } = w;
   await session.connect();
@@ -80,13 +80,6 @@ async function portfolioAndExpensesThenDeleted(mirrorAppEffect: boolean) {
   if (file) file.trashed = true;
   expect((await session.refresh()).status).toBe("needs-attention");
   expect(session.expenses.state.commands).toHaveLength(1);
-  // app.tsx lines 119-121: useEffect(() => { if (data.mode === "online" && data.sheet === "ok") void session.expenses.refresh(); }, [..., data.workbook?.id, data.syncedAt])
-  if (mirrorAppEffect)
-    session.subscribe(() => {
-      setTimeout(() => {
-        if (session.state.mode === "online" && session.state.sheet === "ok") void session.expenses.refresh();
-      }, 0);
-    });
   w.control.latency = true;
   w.control.expenseReadsFail = true; // Google briefly unavailable for the expense step only
   return { ...w, originalId };
@@ -94,21 +87,20 @@ async function portfolioAndExpensesThenDeleted(mirrorAppEffect: boolean) {
 
 describe("workbook restore and the device's expense copy", () => {
   it("with no interleaved expense refresh a failed expense recovery keeps the device history", async () => {
-    const { session, values, originalId } = await portfolioAndExpensesThenDeleted(false);
+    const { session, values, originalId } = await portfolioAndExpensesThenDeleted();
     const outcome = await session.restoreFromDevice();
     expect(outcome.status).toBe("failed");
     expect(session.expenses.state.pending).toBe(false);
     expect(session.state.workbook?.id).not.toBe(originalId);
     expect(session.expenses.state.commands).toHaveLength(1);
     expect(values.get("foliodash.expenses.v1")).toContain("2026-11-02");
-    expect(values.get("foliodash.expenses.v1")).toContain("2026-11-02");
     await session.idle();
   });
 
-  it("the App's expense refresh on the restored workbook forgets the device history before it was recovered", async () => {
-    const { session, values, originalId } = await portfolioAndExpensesThenDeleted(true);
+  it("a further expense refresh on the restored workbook keeps the device history that was not yet recovered", async () => {
+    const { session, values, originalId } = await portfolioAndExpensesThenDeleted();
     const outcome = await session.restoreFromDevice();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await session.expenses.refresh();
     expect(outcome.status).toBe("failed");
     expect(session.expenses.state.pending).toBe(false);
     expect(session.state.workbook?.id).not.toBe(originalId);
