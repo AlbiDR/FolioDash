@@ -60,11 +60,16 @@ if (existsSync("node_modules")) {
   );
 } else findings.push({ level: "fail", name: "Packages", detail: "node_modules is missing; run npm run setup" });
 
+// A CHROME_PATH that names no file is reported, not trusted: the audits would fail to start Chrome.
+const configuredChrome = process.env["CHROME_PATH"];
 const chrome =
-  process.env["CHROME_PATH"] ??
-  (existsSync("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-    ? "/Applications/Google Chrome.app"
-    : run("which", ["google-chrome"]));
+  configuredChrome !== undefined && configuredChrome !== ""
+    ? existsSync(configuredChrome)
+      ? configuredChrome
+      : null
+    : existsSync("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+      ? "/Applications/Google Chrome.app"
+      : run("which", ["google-chrome"]);
 findings.push(
   chrome === null || chrome === ""
     ? { level: "warn", name: "Chrome", detail: "not found; the rendered audits need it (set CHROME_PATH)" }

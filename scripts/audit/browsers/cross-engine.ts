@@ -8,6 +8,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import process from "node:process";
+import { chromeLaunch } from "../../lib/chrome.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
 import {
   type Browser,
@@ -38,10 +39,10 @@ interface Profile {
   readonly name: string;
   readonly type: BrowserType;
   readonly options: BrowserContextOptions;
-  readonly launch: { channel?: string };
+  readonly launch: { channel?: string; executablePath?: string };
   readonly phone: boolean;
 }
-const chrome = process.env["CHROME_PATH"] === undefined ? { channel: "chrome" } : {};
+const chrome = chromeLaunch();
 const PROFILES: readonly Profile[] = [
   {
     name: "Safari engine, desktop",
@@ -346,10 +347,19 @@ const only = process.argv[2];
 // they run side by side. Run alone they took about four minutes on the CI runner, which set the release time.
 // CROSS_ENGINE_CONCURRENCY=1 restores the one-at-a-time order for debugging a flaky run.
 const CONCURRENCY = Math.max(1, Number(process.env["CROSS_ENGINE_CONCURRENCY"] ?? "4") || 1);
+const selected = PROFILES.filter(
+  (profile) => only === undefined || profile.name.toLowerCase().includes(only.toLowerCase()),
+);
+// A name that matches no profile (a renamed CI matrix value, a typo) must fail, not pass after running nothing.
+if (selected.length === 0) {
+  site.close();
+  throw new Error(
+    `No profile matches ${String(only)}. Use part of one of ${PROFILES.map((profile) => profile.name).join(", ")}.`,
+  );
+}
+const runs = selected.length * 2;
 try {
-  const queue = PROFILES.filter(
-    (profile) => only === undefined || profile.name.toLowerCase().includes(only.toLowerCase()),
-  ).flatMap((profile) => [false, true].map((reduced) => ({ profile, reduced })));
+  const queue = selected.flatMap((profile) => [false, true].map((reduced) => ({ profile, reduced })));
   const worker = async (): Promise<void> => {
     for (let job = queue.shift(); job !== undefined; job = queue.shift()) await run(job.profile, job.reduced);
   };
@@ -373,6 +383,6 @@ if (findings.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `Cross-engine audit passed: ${String(checks)} checks in ${String(PROFILES.length * 2)} runs. Videos and screenshots: dist/cross-engine/. Not covered: ${NOT_COVERED.join("; ")}.`,
+    `Cross-engine audit passed: ${String(checks)} checks in ${String(runs)} runs. Videos and screenshots: dist/cross-engine/. Not covered: ${NOT_COVERED.join("; ")}.`,
   );
 }

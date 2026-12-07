@@ -15,6 +15,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import process from "node:process";
+import { chromeLaunch } from "../../lib/chrome.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
 import { type BrowserType, type Page, chromium, firefox, webkit } from "playwright";
 import {
@@ -67,11 +68,11 @@ const CONTROL_ROUTES = [
 ] as const;
 const SCHEMES = ["dark", "light"] as const;
 const ROUTES = ["months", "overview", "fund/XSDEMOEQ0008", "connection"] as const;
-const chrome = process.env["CHROME_PATH"] === undefined ? { channel: "chrome" } : {};
+const chrome = chromeLaunch();
 const ENGINES: readonly {
   readonly name: string;
   readonly type: BrowserType;
-  readonly launch: { channel?: string };
+  readonly launch: { channel?: string; executablePath?: string };
 }[] = [
   { name: "Chrome", type: chromium, launch: chrome },
   { name: "Firefox", type: firefox, launch: {} },
