@@ -140,6 +140,24 @@ describe("admitCheckpoint (P3)", () => {
       "admit",
     );
   });
+  it("counts a withdrawn checkpoint against the limit, and says so instead of promising a free place", () => {
+    const adds = Array.from({ length: ADD_ADMISSION_LIMIT }, (_, index): CheckpointCommand => ({
+      id: `cmd-${String(index).padStart(8, "0")}`,
+      kind: "add",
+      date: date("2026-11-14"),
+      cents: euros(1),
+      note: "",
+    }));
+    const allVoided = [
+      ...adds,
+      ...adds.map((entry): CheckpointCommand => ({ id: `v-${entry.id}`, kind: "void", target: entry.id })),
+    ];
+    expect(activeCheckpoints(allVoided)).toHaveLength(0);
+    const refused = admitCheckpoint(allVoided, add("z1", "2026-11-14", 5), TODAY);
+    expect(refused.status).toBe("refuse");
+    expect(refused.status === "refuse" ? refused.message : "").toMatch(/does not free a place/u);
+    expect(refused.status === "refuse" ? refused.message : "").not.toMatch(/void one/iu);
+  });
   it("voids an active add, treats voiding an already-voided add as a no-op, and refuses an unknown target", () => {
     const base = [add("a1", "2026-11-14", 100)];
     expect(admitCheckpoint(base, voidOf("v1", "a1"), TODAY).status).toBe("admit");

@@ -12,8 +12,10 @@ import { isRecord } from "../values/record";
 
 export const MAX_NOTE_LENGTH = 120;
 /**
- * No more than this many `add` commands are admitted into a log. It is sized so a whole log, withdrawals
- * included and with every note at its longest and fully escaped, still fits the device copy (CheckpointStore).
+ * No more than this many `add` commands are admitted into a log, withdrawn ones included: a withdrawal is its own
+ * command and never removes the add it names. It is sized so a whole log, withdrawals included and with every note at
+ * its longest and fully escaped, still fits the device copy (CheckpointStore), and stays under `READ_SAFE_LIMIT`, so
+ * counting only the active checkpoints would let add and withdraw pairs grow a log past what can be read.
  */
 export const ADD_ADMISSION_LIMIT = 1_500;
 /** A log is readable up to this many physical commands; it absorbs concurrent overflow and duplicate rows. */
@@ -171,7 +173,8 @@ export function admitCheckpoint(
     if (commands.filter((entry) => entry.kind === "add").length >= ADD_ADMISSION_LIMIT)
       return {
         status: "refuse",
-        message: "This log holds as many checkpoints as it accepts. Void one you no longer need first.",
+        message:
+          "This log is full: it holds as many checkpoints as it accepts. Withdrawing one does not free a place, because a withdrawn checkpoint stays in the log.",
       };
     return { status: "admit" };
   }

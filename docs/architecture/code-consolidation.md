@@ -132,7 +132,7 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
    - Empty ledger revisions: `applyImport` refuses a revision with no identifier. Reading stays tolerant of data saved before the rule, and the Google row store already refused empty revisions on save.
    - Typed amounts while hidden: `useMaskedAmountInput` in the privacy module masks every amount field (checkpoints, manual entry, backfill and cash questions, as Expenses already did) and pressing a hidden field shows the amounts. Percentages stay visible.
    - Activity search and sort while hidden: left as it is.
-   - Checkpoint cap: **not done.** Counting only active checkpoints would let add and void pairs grow the log past `READ_SAFE_LIMIT` (4,500 commands), above which it cannot be read. It needs the owner's decision again.
+   - Checkpoint cap: the owner chose to cap total entries, after being shown that counting only active checkpoints would let add and withdraw pairs grow a log past `READ_SAFE_LIMIT` (4,500 commands), above which it cannot be read. The cap still counts withdrawn checkpoints, and the full-log message now says that withdrawing one does not free a place, where it used to tell the person to void one.
 
 ## Owner decisions
 
