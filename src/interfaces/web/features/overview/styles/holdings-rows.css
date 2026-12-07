@@ -24,7 +24,9 @@
   display: none;
   margin: var(--space-2) 0;
 }
-.sort-button {
+/* The column sort and the group toggle are plain text buttons in the table's own type. */
+.sort-button,
+.group-toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -88,7 +90,7 @@
 .holding-name {
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
-  line-height: 1.3;
+  line-height: var(--leading-title);
   overflow-wrap: anywhere;
 }
 .holding-headline {

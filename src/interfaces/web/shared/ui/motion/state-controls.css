@@ -114,15 +114,7 @@ summary::before {
   user-select: all;
   overflow-wrap: anywhere;
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
+/* The global reduced-motion reset is in control-feedback.css. */
 /* 47: Toolbar icon hover boundary. */
 .icon-button {
   transition:

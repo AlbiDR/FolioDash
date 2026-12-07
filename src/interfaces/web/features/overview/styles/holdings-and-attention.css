@@ -65,7 +65,7 @@
 }
 .mover-name {
   font-weight: var(--weight-semibold);
-  line-height: 1.3;
+  line-height: var(--leading-title);
   overflow-wrap: anywhere;
 }
 .mover-figures {
@@ -92,20 +92,6 @@
   border-radius: var(--shape-full);
   background: var(--color-surface-2);
   font-variant-numeric: tabular-nums;
-}
-.group-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-1);
-  border: 0;
-  border-radius: var(--shape-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
 }
 .group-toggle > svg {
   transform: rotate(90deg);

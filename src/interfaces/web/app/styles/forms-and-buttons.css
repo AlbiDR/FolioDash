@@ -28,13 +28,9 @@
 
 .manual-entry,
 .manual-entry form,
-.manual-funds {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.backfill-phase {
+.manual-funds,
+.backfill-phase,
+.questions-body {
   display: grid;
   gap: var(--space-3);
   min-width: 0;
@@ -150,11 +146,6 @@
 }
 
 /* The questions and a running summary of the statement beside them. The summary is a short outcome panel that stays in view while a long list of funds is answered; on a phone it is the first thing above the questions. */
-.questions-body {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
 .questions-rail {
   display: grid;
   gap: var(--space-2);
@@ -357,7 +348,7 @@ fieldset.choice input[type="radio"] {
   font: inherit;
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
-  line-height: 1.2;
+  line-height: var(--leading-tight);
   text-align: center;
   cursor: pointer;
 }
