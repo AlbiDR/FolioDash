@@ -1,22 +1,28 @@
 import type { ExpenseConflict, ExpenseSaveOutcome } from "../../applications/session/expense-model";
 import type { Grid } from "../../applications/ledger/sheet-grid";
 import { canonicalJson } from "../../core/integrity/canonical-json";
-import type { IsoDate } from "../../core/values/iso-date";
 import { sha256Hex } from "../../core/integrity/sha256";
+import type { IsoDate } from "../../core/values/iso-date";
 import type { ExpenseCommand, ExpenseDay } from "../../core/expenses/work-expenses";
 import { writeGridTabs } from "./google-workbook";
-import { EXPENSE_VIEW_TITLE, LEDGER_TAB } from "./sheets-layout";
-import { callRest, wroteNothing, type RestClient } from "./rest";
-import { SHEETS } from "./workbook/sheets-api";
+import { EXPENSE_METADATA_KEY, EXPENSE_RECORD_ROLE, EXPENSE_VIEW_TITLE } from "./sheets-layout";
+import type { RestClient } from "./rest";
+import { type AppendLog, type LogWrite, appendLog, initializeLog, readLog } from "./workbook/append-log";
 import { buildExpenseView } from "./expenses/expense-view";
-import { initializeExpenseLog } from "./expenses/expense-setup";
-import { ANCHOR, HEADER, ROLE, commandOf, headToken, inspect } from "./expenses/expense-sheet";
+import { commandOf, headToken } from "./expenses/expense-sheet";
 import { asRecord } from "../../core/values/record";
 import { holdsEveryCommand } from "../../core/integrity/known-commands";
 
 export const EXPENSE_LOG_TITLE = "_FolioDash expenses";
 export { EXPENSE_VIEW_TITLE } from "./sheets-layout";
 const MAX_COMMANDS = 100_000;
+const LOG: AppendLog = {
+  key: EXPENSE_METADATA_KEY,
+  role: EXPENSE_RECORD_ROLE,
+  title: EXPENSE_LOG_TITLE,
+  unreachable: "Your work expense records could not be checked against Google. Nothing on this device was replaced.",
+  unreadable: "Work expense records could not be read. Your saved copy was preserved.",
+};
 
 export interface ExpenseHistory {
   readonly days: readonly ExpenseDay[];
@@ -109,52 +115,11 @@ export async function readExpenses(
   id: string,
   expectedInitialized = false,
 ): Promise<ExpenseRead> {
-  const found = await inspect(rest, token, id);
-  if (found.status !== "ok") return found;
-  const records = found.tabs.filter((tab) => tab.markers.includes(ROLE));
-  const anchors = found.tabs.filter((tab) => tab.markers.includes(ANCHOR));
-  if (found.tabs.some((tab) => tab.markers.some((marker) => marker !== ROLE && marker !== ANCHOR))) return damaged();
-  if (records.length === 0 && anchors.length === 0) return expectedInitialized ? damaged() : { status: "absent" };
-  const tab = records[0];
-  if (
-    records.length !== 1 ||
-    anchors.length !== 1 ||
-    tab === undefined ||
-    tab.markers.length !== 1 ||
-    anchors[0]?.markers.length !== 1 ||
-    tab.id === anchors[0].id ||
-    anchors[0].title !== LEDGER_TAB
-  )
-    return damaged();
-  const answer = await callRest(rest, token, {
-    method: "GET",
-    url: `${SHEETS}/${encodeURIComponent(id)}/values/${encodeURIComponent(`'${tab.title.replaceAll("'", "''")}'!A:C`)}?valueRenderOption=UNFORMATTED_VALUE`,
-  });
-  if (!answer.ok)
-    return { status: "unavailable", message: "Work expense records could not be read. Your saved copy was preserved." };
-  const values = asRecord(answer.value)?.["values"];
-  if (!Array.isArray(values) || !Array.isArray(values[0]) || values[0].join("|") !== HEADER.join("|")) return damaged();
-  const commands: unknown[] = [];
-  for (const raw of values.slice(1) as unknown[]) {
-    if (
-      !Array.isArray(raw) ||
-      raw.length !== 3 ||
-      raw[0] !== "1" ||
-      typeof raw[1] !== "string" ||
-      raw[1].length > 2048 ||
-      raw[2] !== sha256Hex(raw[1])
-    )
-      return damaged();
-    try {
-      commands.push(JSON.parse(raw[1]) as unknown);
-    } catch {
-      return damaged();
-    }
-  }
-  const history = parseExpenseHistory(commands);
+  const read = await readLog(rest, token, id, LOG, expectedInitialized);
+  if (read.status === "absent" || read.status === "unavailable") return read;
+  const history = read.status === "ok" ? parseExpenseHistory(read.payloads) : null;
   return history === null ? damaged() : { status: "ok", initialized: true, ...history };
 }
-
 function currentRevision(read: Extract<ExpenseRead, { status: "ok" }>, date: IsoDate): string | null {
   return (
     read.conflicts.find((item) => item.date === date)?.revision ??
@@ -229,7 +194,7 @@ export async function saveExpense(
     return { status: "not-saved", message: "Enter valid weekday amounts before saving." };
   let read = await readExpenses(rest, token, id, expectedInitialized);
   if (read.status === "absent") {
-    await initializeExpenseLog(rest, token, id, EXPENSE_LOG_TITLE);
+    await initializeLog(rest, token, id, LOG);
     read = await readExpenses(rest, token, id);
     // No command append has been attempted yet, even if the structural setup
     // response was lost. Do not strand an unsent command as an uncertain save.
@@ -253,18 +218,11 @@ export async function saveExpense(
       status: "conflict",
       message: "This day changed since you opened it. Review the current amounts before saving a correction.",
     };
-  const found = await inspect(rest, token, id);
-  if (found.status !== "ok") return { status: "not-saved", message: found.message };
-  const tab = found.tabs.find((item) => item.markers.includes(ROLE));
-  if (tab === undefined)
+  const append = await appendLog(rest, token, id, LOG, [command]);
+  if (append.status === "unavailable") return { status: "not-saved", message: append.message };
+  if (append.status === "missing-tab")
     return { status: "not-saved", message: "The expense record tab is missing. Nothing was written." };
-  const payload = canonicalJson(command);
-  const append = await callRest(rest, token, {
-    method: "POST",
-    url: `${SHEETS}/${encodeURIComponent(id)}/values/${encodeURIComponent(`'${tab.title.replaceAll("'", "''")}'!A:C`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
-    body: { values: [["1", payload, sha256Hex(payload)]] },
-  });
-  if (!append.ok && wroteNothing(append.failure))
+  if (append.status === "not-written")
     return {
       status: "not-saved",
       message: "Google refused this save. Your draft is intact; reconnect before trying again.",
@@ -315,38 +273,27 @@ export async function restoreExpenses(
           : "Expense recovery requires an empty expense history. Existing or damaged records were not replaced.",
     };
   }
-  let setup: "confirmed" | "not-written" | "unknown";
+  let setup: LogWrite;
   if (before.status === "absent") {
     // A new log, header, ownership markers and all commands are one atomic batch.
-    setup = await initializeExpenseLog(rest, token, id, EXPENSE_LOG_TITLE, commands);
+    setup = await initializeLog(rest, token, id, LOG, commands);
   } else {
     // A refused earlier day save may have left an owned log with just its header.
     // Append the complete recovery in one request; never clear or recreate that log.
     // A competing writer can add records after the empty check. Their records remain,
     // and same-day siblings become explicit conflicts in the checked read-back.
-    const found = await inspect(rest, token, id);
-    if (found.status !== "ok")
+    const append = await appendLog(rest, token, id, LOG, commands);
+    if (append.status === "unavailable" || append.status === "cancelled")
       return {
         status: "damaged",
         message: "Google could not confirm the empty expense store. No recovery records were submitted.",
       };
-    const tab = found.tabs.find((item) => item.markers.includes(ROLE));
-    if (tab === undefined)
+    if (append.status === "missing-tab")
       return {
         status: "damaged",
         message: "The checked expense record tab is missing. No recovery records were submitted.",
       };
-    const answer = await callRest(rest, token, {
-      method: "POST",
-      url: `${SHEETS}/${encodeURIComponent(id)}/values/${encodeURIComponent(`'${tab.title.replaceAll("'", "''")}'!A:C`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
-      body: {
-        values: commands.map((command) => {
-          const payload = canonicalJson(command);
-          return ["1", payload, sha256Hex(payload)];
-        }),
-      },
-    });
-    setup = answer.ok ? "confirmed" : wroteNothing(answer.failure) ? "not-written" : "unknown";
+    setup = append.status;
   }
   // A lost response is reconciled by reading, never by submitting recovery again.
   const read = await readExpenses(rest, token, id, true);

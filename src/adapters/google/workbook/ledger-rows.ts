@@ -4,7 +4,7 @@ import { DENSE_ORDERED_SCHEMA } from "../../ledger/row-ledger-record";
 import type { LedgerRow } from "../../ledger/row-ledger-store";
 import { type RestClient, type RestResult, callRest } from "../rest";
 import { LEDGER_COLUMNS, LEDGER_HEADER, LEDGER_TAB } from "../sheets-layout";
-import { SHEETS, fail } from "./sheets-api";
+import { fail, SHEETS, valuesUrl } from "./sheets-api";
 import { listTabs } from "./tabs";
 import { asRecord } from "../../../core/values/record";
 
@@ -20,7 +20,7 @@ export async function readLedgerRows(
 ): Promise<RestResult<LedgerTab>> {
   const answer = await callRest(rest, accessToken, {
     method: "GET",
-    url: `${SHEETS}/${encodeURIComponent(workbookId)}/values/${encodeURIComponent(`${LEDGER_TAB}!A1:D`)}?valueRenderOption=UNFORMATTED_VALUE`,
+    url: valuesUrl(workbookId, `${LEDGER_TAB}!A1:D`, "read"),
   });
   if (!answer.ok) {
     // Google answers 400 when the tab does not exist, which is the same as "not a ledger". Any other unexpected

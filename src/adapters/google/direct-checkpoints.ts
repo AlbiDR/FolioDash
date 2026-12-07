@@ -1,12 +1,9 @@
 import { canonicalJson } from "../../core/integrity/canonical-json";
 import { type CheckpointCommand, admitCheckpoint, parseCheckpointHistory } from "../../core/portfolio/checkpoints";
 import type { IsoDate } from "../../core/values/iso-date";
-import { sha256Hex } from "../../core/integrity/sha256";
-import { callRest, wroteNothing, type RestClient } from "./rest";
-import { LEDGER_TAB } from "./sheets-layout";
-import { sheetLocation } from "./workbook/tabs";
-import { asRecord } from "../../core/values/record";
+import type { RestClient } from "./rest";
 import { holdsEveryCommand } from "../../core/integrity/known-commands";
+import { type AppendLog, appendLog, initializeLog, readLog } from "./workbook/append-log";
 
 /**
  * Value-only checkpoints kept in their own hidden tab of the person's spreadsheet.
@@ -16,13 +13,15 @@ import { holdsEveryCommand } from "../../core/integrity/known-commands";
  * so a deleted records tab is reported, never silently replaced by an empty log.
  */
 
-const SHEETS = "https://sheets.googleapis.com/v4/spreadsheets";
 export const CHECKPOINT_LOG_TITLE = "_FolioDash checkpoints";
 export const CHECKPOINT_METADATA_KEY = "foliodash.checkpoints";
-const KEY = CHECKPOINT_METADATA_KEY;
-const ROLE = "records-v1";
-const ANCHOR = "enabled-v1";
-const HEADER = ["schema", "payload", "checksum"];
+const LOG: AppendLog = {
+  key: CHECKPOINT_METADATA_KEY,
+  role: "records-v1",
+  title: CHECKPOINT_LOG_TITLE,
+  unreachable: "Your checkpoints could not be checked against Google. Nothing on this device was replaced.",
+  unreadable: "Your checkpoints could not be read. Your saved copy was preserved.",
+};
 
 export type CheckpointRead =
   | { readonly status: "ok"; readonly commands: readonly CheckpointCommand[] }
@@ -53,55 +52,6 @@ export type CheckpointPreflight =
 const MISSING_KNOWN =
   "Google is missing checkpoints already saved on this device. Nothing was sent. Your copy was kept; review the workbook before saving another checkpoint.";
 
-interface Tab {
-  readonly id: number;
-  readonly title: string;
-  readonly markers: readonly string[];
-}
-async function inspect(
-  rest: RestClient,
-  token: string,
-  id: string,
-): Promise<
-  | { readonly status: "ok"; readonly tabs: readonly Tab[] }
-  | { readonly status: "unavailable"; readonly message: string }
-> {
-  const answer = await callRest(rest, token, {
-    method: "GET",
-    url: `${SHEETS}/${encodeURIComponent(id)}?fields=${encodeURIComponent("sheets(properties(sheetId,title),developerMetadata)")}`,
-  });
-  if (!answer.ok)
-    return {
-      status: "unavailable",
-      message: "Your checkpoints could not be checked against Google. Nothing on this device was replaced.",
-    };
-  const sheets = asRecord(answer.value)?.["sheets"];
-  if (!Array.isArray(sheets))
-    return { status: "unavailable", message: "Google returned an unrecognised workbook description." };
-  const tabs: Tab[] = [];
-  for (const raw of sheets as unknown[]) {
-    const item = asRecord(raw);
-    const rawProps = asRecord(item?.["properties"]);
-    const props: Record<string, unknown> | null =
-      rawProps === null ? null : { ...rawProps, sheetId: rawProps["sheetId"] ?? 0 };
-    const sheetId = props?.["sheetId"];
-    const title = props?.["title"];
-    if (typeof sheetId !== "number" || typeof title !== "string")
-      return { status: "unavailable", message: "Google returned an unrecognised sheet description." };
-    const metadata = item?.["developerMetadata"];
-    const markers = (Array.isArray(metadata) ? (metadata as unknown[]) : []).flatMap((entry): string[] => {
-      const marker = asRecord(entry);
-      return marker?.["metadataKey"] === KEY &&
-        typeof marker["metadataValue"] === "string" &&
-        sheetLocation(marker["location"], sheetId)
-        ? [marker["metadataValue"]]
-        : [];
-    });
-    tabs.push({ id: sheetId, title, markers });
-  }
-  return { status: "ok", tabs };
-}
-
 const damaged = (): CheckpointRead => ({
   status: "damaged",
   message:
@@ -118,105 +68,10 @@ export async function readCheckpoints(
   id: string,
   expectedInitialized = false,
 ): Promise<CheckpointRead> {
-  const found = await inspect(rest, token, id);
-  if (found.status !== "ok") return found;
-  const records = found.tabs.filter((tab) => tab.markers.includes(ROLE));
-  const anchors = found.tabs.filter((tab) => tab.markers.includes(ANCHOR));
-  if (found.tabs.some((tab) => tab.markers.some((marker) => marker !== ROLE && marker !== ANCHOR))) return damaged();
-  if (records.length === 0 && anchors.length === 0) return expectedInitialized ? damaged() : { status: "absent" };
-  const tab = records[0];
-  if (
-    records.length !== 1 ||
-    anchors.length !== 1 ||
-    tab === undefined ||
-    tab.markers.length !== 1 ||
-    anchors[0]?.markers.length !== 1 ||
-    tab.id === anchors[0].id ||
-    anchors[0].title !== LEDGER_TAB
-  )
-    return damaged();
-  const answer = await callRest(rest, token, {
-    method: "GET",
-    url: `${SHEETS}/${encodeURIComponent(id)}/values/${encodeURIComponent(`'${tab.title.replaceAll("'", "''")}'!A:C`)}?valueRenderOption=UNFORMATTED_VALUE`,
-  });
-  if (!answer.ok)
-    return { status: "unavailable", message: "Your checkpoints could not be read. Your saved copy was preserved." };
-  const values = asRecord(answer.value)?.["values"];
-  if (!Array.isArray(values) || !Array.isArray(values[0]) || values[0].join("|") !== HEADER.join("|")) return damaged();
-  const commands: unknown[] = [];
-  for (const raw of values.slice(1) as unknown[]) {
-    if (
-      !Array.isArray(raw) ||
-      raw.length !== 3 ||
-      raw[0] !== "1" ||
-      typeof raw[1] !== "string" ||
-      raw[1].length > 2048 ||
-      raw[2] !== sha256Hex(raw[1])
-    )
-      return damaged();
-    try {
-      commands.push(JSON.parse(raw[1]) as unknown);
-    } catch {
-      return damaged();
-    }
-  }
-  const history = parseCheckpointHistory(commands);
+  const read = await readLog(rest, token, id, LOG, expectedInitialized);
+  if (read.status === "absent" || read.status === "unavailable") return read;
+  const history = read.status === "ok" ? parseCheckpointHistory(read.payloads) : null;
   return history === null ? damaged() : { status: "ok", commands: history.commands };
-}
-
-/** Adds ownership, the durable anchor and the header in one atomic batch, only when someone saves a first checkpoint. */
-async function initialize(
-  rest: RestClient,
-  token: string,
-  id: string,
-): Promise<"confirmed" | "not-written" | "unknown"> {
-  const found = await inspect(rest, token, id);
-  if (found.status !== "ok") return "not-written";
-  if (found.tabs.some((tab) => tab.markers.length > 0)) return "not-written";
-  const ledger = found.tabs.find((tab) => tab.title === LEDGER_TAB);
-  if (ledger === undefined) return "not-written";
-  const sheetId = Math.max(...found.tabs.map((tab) => tab.id), 0) + 1;
-  const names = new Set(found.tabs.map((tab) => tab.title));
-  let title = CHECKPOINT_LOG_TITLE;
-  for (let suffix = 2; names.has(title); suffix++) title = `${CHECKPOINT_LOG_TITLE} (${String(suffix)})`;
-  const metadata = (sheet: number, role: string): unknown => ({
-    createDeveloperMetadata: {
-      developerMetadata: {
-        metadataKey: KEY,
-        metadataValue: role,
-        location: { sheetId: sheet },
-        visibility: "DOCUMENT",
-      },
-    },
-  });
-  const result = await callRest(rest, token, {
-    method: "POST",
-    url: `${SHEETS}/${encodeURIComponent(id)}:batchUpdate`,
-    body: {
-      requests: [
-        {
-          addSheet: {
-            properties: {
-              sheetId,
-              title,
-              hidden: true,
-              gridProperties: { rowCount: 2, columnCount: 3, frozenRowCount: 1 },
-            },
-          },
-        },
-        metadata(sheetId, ROLE),
-        metadata(ledger.id, ANCHOR),
-        {
-          updateCells: {
-            start: { sheetId, rowIndex: 0, columnIndex: 0 },
-            rows: [HEADER].map((row) => ({ values: row.map((text) => ({ userEnteredValue: { stringValue: text } })) })),
-            fields: "userEnteredValue",
-          },
-        },
-      ],
-    },
-  });
-  return result.ok ? "confirmed" : wroteNothing(result.failure) ? "not-written" : "unknown";
 }
 
 /**
@@ -297,7 +152,7 @@ export async function appendCheckpoint(
     if (command.kind === "void")
       return { status: "refused", message: "That checkpoint is not in this log.", commands: [] };
     if (!alive()) return cancelled;
-    await initialize(rest, token, id);
+    await initializeLog(rest, token, id, LOG);
     read = await readCheckpoints(rest, token, id);
     // No append has been attempted yet, even if the setup answer was lost.
     if (read.status !== "ok")
@@ -318,24 +173,18 @@ export async function appendCheckpoint(
       ? { status: "saved", commands: read.commands }
       : { status: "no-op", commands: read.commands };
   }
-  const found = await inspect(rest, token, id);
-  if (found.status !== "ok") return { status: "not-submitted", message: found.message, commands: read.commands };
   // The last look before the write: if Forget or an account change happened during the reads, nothing is submitted.
-  if (!alive()) return cancelled;
-  const tab = found.tabs.find((entry) => entry.markers.includes(ROLE));
-  if (tab === undefined)
+  const append = await appendLog(rest, token, id, LOG, [command], alive);
+  if (append.status === "cancelled") return cancelled;
+  if (append.status === "unavailable")
+    return { status: "not-submitted", message: append.message, commands: read.commands };
+  if (append.status === "missing-tab")
     return {
       status: "not-submitted",
       message: "The checkpoint tab is missing. Nothing was written.",
       commands: read.commands,
     };
-  const payload = canonicalJson(command);
-  const append = await callRest(rest, token, {
-    method: "POST",
-    url: `${SHEETS}/${encodeURIComponent(id)}/values/${encodeURIComponent(`'${tab.title.replaceAll("'", "''")}'!A:C`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
-    body: { values: [["1", payload, sha256Hex(payload)]] },
-  });
-  if (!append.ok && wroteNothing(append.failure))
+  if (append.status === "not-written")
     return {
       status: "not-submitted",
       message: "Google refused this save. Your draft is intact; reconnect before trying again.",

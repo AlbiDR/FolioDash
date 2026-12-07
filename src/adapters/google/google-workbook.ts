@@ -12,7 +12,7 @@ import {
   VIEW_TAB,
   WORKBOOK_TITLE,
 } from "./sheets-layout";
-import { DRIVE, SHEETS, fail, openUrl } from "./workbook/sheets-api";
+import { DRIVE, fail, openUrl, quotedRange, SHEETS } from "./workbook/sheets-api";
 import { type TabInfo, listTabs, viewMetadata } from "./workbook/tabs";
 import { readLedgerRows, tidyLedgerTab } from "./workbook/ledger-rows";
 import { numberedView, viewValues } from "./workbook/view-match";
@@ -224,9 +224,7 @@ export async function writeGridTabs(
   ];
   const values = new Map<number, unknown>();
   if (checking.length > 0) {
-    const ranges = checking
-      .map((candidate) => `ranges=${encodeURIComponent(`'${candidate.title.replaceAll("'", "''")}'`)}`)
-      .join("&");
+    const ranges = checking.map((candidate) => `ranges=${encodeURIComponent(quotedRange(candidate.title))}`).join("&");
     const read = await callRest(rest, accessToken, {
       method: "GET",
       url: `${SHEETS}/${encodeURIComponent(workbookId)}/values:batchGet?${ranges}&valueRenderOption=FORMULA`,
