@@ -1,7 +1,7 @@
 import { createMotion } from "./animate";
 import { isLayoutHeld, onLayoutHold } from "./layout-hold";
 import { isGliding, onGlideEnd } from "./layout-morph";
-import { prefersReducedMotion } from "./reduced-motion";
+import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "./reduced-motion";
 import { motionMilliseconds } from "../ui/motion-timing";
 
 /** Where a card is laid out, without any transform it is drawn with. */
@@ -253,12 +253,25 @@ export function followCarries(): void {
   }
 }
 /**
+ * Ends every carry and every follow added to one at once, each part at rest where it is laid out. A carry plays without
+ * a fill and is never paused, so a finished one leaves nothing on the part: no transform, translate or clip.
+ */
+export function finishCarries(): void {
+  for (const animation of [...paced.keys(), ...[...carries.values()].map((carry) => carry.animation)]) {
+    if (animation.playState === "running" || animation.playState === "paused") animation.finish();
+  }
+  paced.clear();
+  carries.clear();
+}
+
+/**
  * Carries the page's parts across a breakpoint when the window or device changes width, such as a window dragged past
  * a column count or a tablet turned, instead of letting them jump to their new rows and columns. Charts redraw at the
  * new width in the same frame (presentation/charts/sizing/use-chart-size.ts), so no layout hold is announced. Where every
  * part is laid out is recorded whenever the window, the page or one of its sections changes size, a page change
  * included. Reduced motion, a hidden
- * page and a glide already under way leave the change at once. Returns the way to stop watching.
+ * page and a glide already under way leave the change at once, and turning reduced motion on ends any carry under way.
+ * Returns the way to stop watching.
  */
 export function watchArrangement(): () => void {
   let width = document.documentElement.clientWidth;
@@ -305,7 +318,13 @@ export function watchArrangement(): () => void {
     record();
   });
   const stopFollowing = onGlideEnd(record);
+  const preference = window.matchMedia(REDUCED_MOTION_QUERY);
+  const settle = (): void => {
+    if (preference.matches) finishCarries();
+  };
+  preference.addEventListener("change", settle);
   return () => {
+    preference.removeEventListener("change", settle);
     observer.disconnect();
     stopListening();
     stopFollowing();

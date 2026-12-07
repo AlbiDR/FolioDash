@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type Placed, arrangementJump, carryJumps, followCarries, placeJump } from "./layout-glide";
+import {
+  type Placed,
+  arrangementJump,
+  carryJumps,
+  finishCarries,
+  followCarries,
+  placeJump,
+  watchArrangement,
+} from "./layout-glide";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -237,5 +245,84 @@ describe("carryJumps", () => {
     carry.playState = "finished";
     frame(now + 16);
     expect(frames).toHaveLength(0);
+  });
+  /** A carry or follow that plays until it is finished. */
+  const playing = () => {
+    const animation = {
+      playState: "running",
+      currentTime: 0 as number | null,
+      cancel: vi.fn(),
+      pause: vi.fn(),
+      finish: vi.fn(() => {
+        animation.playState = "finished";
+      }),
+      effect: { getComputedTiming: () => ({ endTime: 380, localTime: 80 }) },
+    };
+    return animation;
+  };
+
+  it("ends a carry and its follow at once, holding nothing on the part, and stops pacing them", () => {
+    page();
+    const carry = playing();
+    const follow = playing();
+    const card = part({ left: 20, top: 1772, width: 1220, height: 300 });
+    card.animate.mockReturnValueOnce(carry).mockReturnValueOnce(follow);
+    expect(carryJumps(new Map([[key(card), at(20, 685, 600, 300)]]))).toBe(1);
+    card.offsetTop = 1426;
+    followCarries();
+    // Neither holds its frames past its end, and nothing pauses it: once finished, the part is at rest.
+    for (const [, options] of card.animate.mock.calls as unknown as [unknown, KeyframeAnimationOptions][]) {
+      expect(options.fill).toBeUndefined();
+    }
+    finishCarries();
+    expect(carry.finish).toHaveBeenCalledOnce();
+    expect(follow.finish).toHaveBeenCalledOnce();
+    expect(carry.pause).not.toHaveBeenCalled();
+    frame(16);
+    expect(frames).toHaveLength(0);
+    // A carry already over is not finished again, and nothing is left to follow.
+    finishCarries();
+    expect(carry.finish).toHaveBeenCalledOnce();
+    card.offsetTop = 1400;
+    followCarries();
+    expect(card.animate).toHaveBeenCalledTimes(2);
+  });
+
+  it("ends every carry under way when the person turns reduced motion on, and stops listening when it stops watching", () => {
+    page();
+    // The release audit turned reduced motion on while a breakpoint carry was 150ms into its 380ms (release 47787103823).
+    const preference = {
+      matches: false,
+      listeners: new Set<() => void>(),
+      addEventListener: (_: string, listener: () => void) => preference.listeners.add(listener),
+      removeEventListener: (_: string, listener: () => void) => preference.listeners.delete(listener),
+    };
+    vi.stubGlobal("window", { matchMedia: () => preference });
+    vi.stubGlobal("document", {
+      documentElement: { clientWidth: 1280 },
+      body: {},
+      hidden: false,
+      querySelectorAll: () => [],
+    });
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+      },
+    );
+    const stop = watchArrangement();
+    const carry = playing();
+    const card = part({ left: 640, top: 400, width: 600, height: 300 });
+    card.animate.mockReturnValueOnce(carry);
+    expect(carryJumps(new Map([[key(card), at(20, 400, 600, 300)]]))).toBe(1);
+    preference.matches = true;
+    for (const listener of preference.listeners) listener();
+    expect(carry.finish).toHaveBeenCalledOnce();
+    frame(16);
+    expect(frames).toHaveLength(0);
+    stop();
+    expect(preference.listeners.size).toBe(0);
   });
 });
