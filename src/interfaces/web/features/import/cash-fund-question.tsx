@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import type { PlanRow } from "../../../../core/statements/import-plan";
 import { Presence } from "../../shared/ui/presence";
-import { Amount } from "../../presentation/privacy/privacy";
+import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import { type Answer, amount } from "./cash-answers";
 
 function AmountField(props: {
@@ -13,6 +13,7 @@ function AmountField(props: {
   readonly describedBy?: string;
   readonly onInput: (value: string) => void;
 }): JSX.Element {
+  const maskedAmount = useMaskedAmountInput();
   return (
     <div class="field">
       <label for={props.id}>
@@ -24,7 +25,7 @@ function AmountField(props: {
         inputMode="decimal"
         autoComplete="off"
         aria-describedby={props.hint === undefined ? props.describedBy : `${props.id}-hint`}
-        value={props.value}
+        {...maskedAmount(props.value)}
         onInput={(event) => {
           props.onInput(event.currentTarget.value);
         }}

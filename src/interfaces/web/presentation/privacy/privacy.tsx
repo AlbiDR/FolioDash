@@ -4,9 +4,10 @@ import { useContext, useEffect, useState } from "preact/hooks";
 import { type EuroCents, toEuroCents, ZERO_CENTS } from "../../../../core/values/money";
 import { AnimatedFigure } from "../animated-figure";
 import { Icon } from "../../shared/ui/icons";
-import { amountText, readPrivacyChoice, writePrivacyChoice } from "./privacy-choice";
+import { MASK, amountText, readPrivacyChoice, writePrivacyChoice } from "./privacy-choice";
 
 const PrivacyContext = createContext(true);
+const RevealContext = createContext<() => void>(() => undefined);
 
 export function usePrivacy(): boolean {
   return useContext(PrivacyContext);
@@ -14,9 +15,42 @@ export function usePrivacy(): boolean {
 
 export function PrivacyProvider(props: {
   readonly hidden: boolean;
+  /** Turns the hiding off, for a hidden amount field the person presses to type into. */
+  readonly onReveal?: () => void;
   readonly children: ComponentChildren;
 }): JSX.Element {
-  return <PrivacyContext.Provider value={props.hidden}>{props.children}</PrivacyContext.Provider>;
+  return (
+    <PrivacyContext.Provider value={props.hidden}>
+      <RevealContext.Provider value={props.onReveal ?? noReveal}>{props.children}</RevealContext.Provider>
+    </PrivacyContext.Provider>
+  );
+}
+
+function noReveal(): void {
+  // Without a provider callback a hidden field stays hidden.
+}
+
+/**
+ * The attributes of a text field the person types an amount into. While amounts are hidden the field shows the mask,
+ * cannot be typed into, and pressing it shows the amounts again, so a typed figure is never on screen under the
+ * privacy choice. `reveal` replaces the provider's, for a screen that already has its own.
+ */
+export function useMaskedAmountInput(reveal?: () => void): (value: string) => {
+  readonly value: string;
+  readonly readOnly: boolean;
+  readonly "aria-readonly": boolean;
+  readonly onClick: () => void;
+} {
+  const hidden = usePrivacy();
+  const reveals = useContext(RevealContext);
+  return (value) => ({
+    value: hidden ? MASK : value,
+    readOnly: hidden,
+    "aria-readonly": hidden,
+    onClick: () => {
+      if (hidden) (reveal ?? reveals)();
+    },
+  });
 }
 
 /**

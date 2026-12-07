@@ -217,7 +217,12 @@ export function App(): JSX.Element {
   }, [pageTitle]);
 
   return (
-    <PrivacyProvider hidden={hidden}>
+    <PrivacyProvider
+      hidden={hidden}
+      onReveal={() => {
+        setHidden(false);
+      }}
+    >
       <SidebarShell
         wide={wide}
         onClickCapture={(event) => {

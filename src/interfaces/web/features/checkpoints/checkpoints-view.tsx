@@ -4,7 +4,7 @@ import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/c
 import { MAX_NOTE_LENGTH, isSafeNote } from "../../../../core/portfolio/checkpoints";
 import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { type EuroCents, parseItalianAmount } from "../../../../core/values/money";
-import { Amount } from "../../presentation/privacy/privacy";
+import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { Presence } from "../../shared/ui/presence";
 import { PendingDescription, PreservedList, listed } from "./checkpoints-preserved";
@@ -50,6 +50,7 @@ export function CheckpointsView(props: {
   readonly onCheck: () => Promise<CheckpointAction>;
   readonly preservedText: (workbookId: string, masked: boolean) => string;
 }): JSX.Element {
+  const maskedAmount = useMaskedAmountInput();
   const signedOut = props.signedOut;
   const [date, setDate] = useState<string>(props.today);
   const [amount, setAmount] = useState("");
@@ -190,7 +191,7 @@ export function CheckpointsView(props: {
               type="text"
               inputMode="decimal"
               autocomplete="off"
-              value={amount}
+              {...maskedAmount(amount)}
               placeholder="12.345,67"
               disabled={blocked}
               aria-invalid={problem !== "" && parseItalianAmount(amount) === null ? "true" : undefined}

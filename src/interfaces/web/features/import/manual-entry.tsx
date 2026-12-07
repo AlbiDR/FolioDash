@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
-import { Amount } from "../../presentation/privacy/privacy";
+import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import { CashQuestions } from "./cash-questions";
 import type { RemoteSave, ReviewStatement } from "../../../../applications/import/import-model";
 import { type ManualRow, prepareManualStatement } from "./manual-statement";
@@ -26,6 +26,7 @@ export function ManualEntry(props: {
   readonly onRecord: (next: LedgerState) => void;
   readonly onSaveLock?: (locked: boolean) => void;
 }): JSX.Element {
+  const maskedAmount = useMaskedAmountInput();
   const sequence = useRef(0);
   const pendingFocus = useRef<string | null>(null);
   const blank = (): EntryRow => ({
@@ -172,7 +173,7 @@ export function ManualEntry(props: {
                     inputMode="decimal"
                     autoComplete="off"
                     placeholder="10.000,00"
-                    value={row.amount}
+                    {...maskedAmount(row.amount)}
                     aria-invalid={errors.length > 0}
                     aria-describedby={`${row.id}-help`}
                     onInput={(event) => {

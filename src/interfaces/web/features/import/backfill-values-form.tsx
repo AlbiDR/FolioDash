@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
 import type { ReviewStatement } from "../../../../applications/import/import-model";
 import type { DraftRow } from "./backfill-types";
@@ -19,6 +20,7 @@ export function BackfillValuesForm(props: {
   readonly update: (id: number, field: keyof ManualRow, value: string) => void;
   readonly pendingFocus: { current: string | null };
 }): JSX.Element {
+  const maskedAmount = useMaskedAmountInput();
   const {
     nextValues,
     mode,
@@ -120,7 +122,7 @@ export function BackfillValuesForm(props: {
                 id={`backfill-value-${String(row.id)}`}
                 required
                 inputMode="decimal"
-                value={row.amount}
+                {...maskedAmount(row.amount)}
                 onInput={(event) => {
                   update(row.id, "amount", event.currentTarget.value);
                 }}

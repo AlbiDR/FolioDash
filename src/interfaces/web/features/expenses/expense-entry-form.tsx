@@ -7,11 +7,12 @@ import {
 } from "../../../../core/expenses/work-expenses";
 import { ExpenseAmount } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
-import { MASK } from "../../presentation/privacy/privacy-choice";
+import { useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import { Presence } from "../../shared/ui/presence";
 
 export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
+  const maskedAmount = useMaskedAmountInput(props.onRevealAmounts);
   const {
     hidden,
     editor,
@@ -49,12 +50,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
             type="text"
             inputMode="decimal"
             autoComplete="off"
-            value={hidden ? MASK : editor.draft[index]}
-            readOnly={hidden}
-            aria-readonly={hidden}
-            onClick={() => {
-              if (hidden) props.onRevealAmounts?.();
-            }}
+            {...maskedAmount(editor.draft[index])}
             disabled={
               busy ||
               waiting ||
