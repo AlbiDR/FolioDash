@@ -8,12 +8,12 @@ The workflow set does three jobs, and each has one workflow that owns it:
 
 1. **Judge every change.** `check.yml` runs the shared gate for pull requests, the weekly schedule and manual runs, and runs CodeQL on the source. For a pull request it also runs dependency review.
 2. **Release the verified site.** `release-site.yml` runs the same gate on a push to `main` or a manual run on `main`, then publishes the site that the gate audited. Nothing else publishes.
-3. **Find drift.** The weekly run in `check.yml` catches a dependency, browser or runner change between pushes.
+3. **Find drift.** The weekly run in `check.yml` catches a dependency, browser or runner change between pushes. It also runs the two dense history audits, which replay a 1,096-statement archive and are too slow for every push (owner decision, 2026-12-07). One of them failed unnoticed before they had a schedule.
 
 ## Structure
 
 - `verify.yml`: the reusable gate, called with `release: true` or `false`. It defines eight jobs: `workflows` lints every workflow; `build` builds the site once and keeps it as the `web-build` artifact; `verify` runs `npm run verify` and the dependency audit on the source; `audit` expands into parallel Linux jobs that run the rendered suites on the `web-build` artifact; `screenshots` captures and validates README views on pull requests and releases using the same artifact; `site`, on releases only, assembles and uploads the Pages artifact. `cross-engine` and `page-overflow` are the two further jobs: each runs its Playwright audit on Linux, one job per engine profile for cross-engine. A failed `screenshots` job fails a pull request but not a release (see [Automatic README screenshots](#automatic-readme-screenshots)).
-- `check.yml`: pull requests, the weekly schedule and manual runs call the gate; CodeQL runs on pushes and pull requests; dependency review runs on pull requests.
+- `check.yml`: pull requests, the weekly schedule and manual runs call the gate; the `dense-history` job runs `npm run audit:dense-history` and `npm run audit:dense-browser` on the weekly schedule and manual runs only; CodeQL runs on pushes and pull requests; dependency review runs on pull requests.
 - `release-site.yml`: the gate with `release: true`, then `publish`, the only job with `pages: write`. `publish` checks that the revision is still current `main`, deploys, and refreshes GitHub's cached README images. It never checks out source, installs packages or rebuilds.
 - `.github/actions/setup-project/`: the one shared setup (Node 22 and the locked packages). A local action needs the checkout to exist first, so each job checks out before it calls the action.
 
