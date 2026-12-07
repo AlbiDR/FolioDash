@@ -223,6 +223,7 @@
   :root:not([data-theme-reveal]) .topbar {
     view-transition-name: toolbar;
   }
+  /* The title is part of the toolbar's still picture; its words morph once the page has changed (title-morph.tsx). */
   :root:not([data-theme-reveal]) .fund-title {
     view-transition-name: fund-title;
   }
@@ -233,10 +234,13 @@
   ::view-transition-new(root) {
     animation: none;
   }
-  ::view-transition-old(toolbar),
+  /* One copy of the toolbar is seen: two of its translucent glass on top of each other would darken it. It is the old
+   * one, held still until the page arrives, because WebKit draws no new toolbar picture during the transition. */
+  ::view-transition-old(toolbar) {
+    animation: none;
+  }
   ::view-transition-new(toolbar) {
-    animation-duration: var(--duration-short);
-    animation-timing-function: var(--ease-standard);
+    opacity: 0;
   }
   ::view-transition-old(root) {
     animation: page-leave var(--duration-short) var(--ease-standard) both;
@@ -244,6 +248,24 @@
   ::view-transition-group(fund-title) {
     animation-duration: var(--duration-medium);
     animation-timing-function: var(--ease-smooth);
+  }
+}
+/* The page title's morph (app/toolbar/title-morph.tsx), after Transitions' text morph (Transitions.dev License,
+ * Copyright (c) 2026 Jakub Antalik / Transitions.dev): the differing letters cross-blur on the state time while their
+ * width eases on the emphasis time; reduced motion never starts it. */
+.title-swap {
+  /* style-allow layout-motion: the changing part takes the new words' own width, and scaling would distort the letters */
+  transition: width var(--time-emphasis) var(--ease-settle);
+}
+.title-swap > span {
+  transition:
+    opacity var(--time-state) var(--ease-settle),
+    filter var(--time-state) var(--ease-settle);
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-swap,
+  .title-swap > span {
+    transition: none;
   }
 }
 @keyframes page-leave {

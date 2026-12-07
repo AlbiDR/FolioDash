@@ -48,7 +48,7 @@
   min-width: 0;
 }
 
-.topbar-title h1 {
+.topbar-title :is(h1, .title-morph) {
   overflow: hidden;
   font-size: var(--text-title);
   font-weight: var(--weight-semibold);

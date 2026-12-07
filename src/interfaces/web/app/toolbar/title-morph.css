@@ -1,0 +1,39 @@
+/* The page title's morph (title-morph.tsx): a copy laid exactly over the heading, in the heading's own type
+ * (app/styles/page-chrome.css), while the heading's words are transparent. The part of the title that changes holds both
+ * versions in one grid cell, so they cross-blur in place while the cell's width eases. Its motion belongs to
+ * shared/ui/motion/arrival.css. */
+.topbar-title {
+  position: relative;
+}
+.title-morph {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.title-morph[hidden] {
+  display: none;
+}
+.topbar-title h1[data-title-morphing] {
+  color: transparent;
+}
+.title-swap {
+  display: inline-grid;
+  justify-items: start;
+  vertical-align: bottom;
+}
+.title-swap > span {
+  grid-area: 1 / 1;
+  white-space: pre;
+}
+.title-swap-new {
+  opacity: 0;
+  filter: blur(var(--text-swap-blur));
+}
+.title-swap.is-morphing .title-swap-old {
+  opacity: 0;
+  filter: blur(var(--text-swap-blur));
+}
+.title-swap.is-morphing .title-swap-new {
+  opacity: 1;
+  filter: blur(0);
+}

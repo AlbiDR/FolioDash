@@ -133,6 +133,8 @@
   --motion-stagger: var(--time-stagger);
   --duration-busy: var(--time-loop);
   --motion-nudge: 2px;
+  /* How far text blurs as one word gives way to another (the title morph, Transitions' text swap soft). */
+  --text-swap-blur: 2px;
   --motion-lift: -2px;
   --motion-press: 0.98;
   --motion-control-press: 0.97;

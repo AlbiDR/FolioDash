@@ -10,6 +10,7 @@ import { usePageMotion } from "../shared/ui/use-page-motion";
 import { Icon } from "../shared/ui/icons";
 import { ThemeControl } from "./toolbar/theme-control";
 import { SourceLabel } from "./toolbar/source-label";
+import { TitleMorph } from "./toolbar/title-morph";
 import { UpdateNowButton } from "./toolbar/update-now-button";
 import { BrandMark } from "./brand-mark";
 import { glideLayout } from "../shared/motion/layout-glide";
@@ -176,6 +177,7 @@ export function AppTopbar(props: {
   setHidden: (hidden: boolean) => void;
   pageMotion: ReturnType<typeof usePageMotion>;
 }): JSX.Element {
+  const title = useRef<HTMLHeadingElement>(null);
   const {
     header,
     wide,
@@ -220,13 +222,16 @@ export function AppTopbar(props: {
         </a>
       )}
       <div class="topbar-title">
+        {/* One heading for every page, holding the current title; only a cold open plays its arrival. Its change is drawn
+            by the morph laid over it once the page has changed. A fund's name arrives from the row that opened it. */}
         <h1
-          key={pageTitle}
+          ref={title}
           id="page-title"
           class={route.name === "fund" ? "page-title-arrival fund-title" : "page-title-arrival"}
         >
           {pageTitle}
         </h1>
+        <TitleMorph text={pageTitle} immediate={route.name === "fund"} heading={title} />
       </div>
       {source !== null &&
         (data.connection === "waiting" || data.connection === "reconnect" ? (

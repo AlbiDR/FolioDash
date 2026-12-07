@@ -80,7 +80,7 @@
   .topbar:has(> .back-button) > .topbar-title {
     grid-column-start: 2;
   }
-  .topbar-title h1 {
+  .topbar-title :is(h1, .title-morph) {
     white-space: normal;
     overflow-wrap: break-word;
     text-wrap: balance;
