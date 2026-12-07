@@ -89,12 +89,19 @@ export function surfaceOf(style: CSSStyleDeclaration): Surface | null {
       : ringShadow === undefined
         ? null
         : { width: ringShadow.spread, color: ringShadow.color };
+  // A drop shadow cannot shrink its shape as a negative spread does: it blurs as much less and is fainter by the square
+  // of that share, measured in Chromium within 3% of the box shadow it stands for at every point, where the full
+  // colour drew the hero card's shadow a tenth too dark and the card's shadow jumped lighter as the morph ended.
   const outer = shadows
     .filter((shadow) => !shadow.inset && shadow.blur > 0 && !CLEAR.test(shadow.color))
-    .map(
-      (shadow) =>
-        `drop-shadow(${String(shadow.x)}px ${String(shadow.y)}px ${String(Math.max(0, shadow.blur + shadow.spread) / 2)}px ${shadow.color})`,
-    );
+    .map((shadow) => {
+      const blur = Math.max(0, shadow.blur + shadow.spread);
+      const color =
+        shadow.spread < 0
+          ? `color-mix(in srgb, ${shadow.color} ${String(Math.round((blur / shadow.blur) ** 2 * 100))}%, transparent)`
+          : shadow.color;
+      return `drop-shadow(${String(shadow.x)}px ${String(shadow.y)}px ${String(blur / 2)}px ${color})`;
+    });
   const shadow = outer.length === 0 ? null : outer.join(" ");
   if (CLEAR.test(background) && image === "none" && ring === null && shadow === null && backdrop === "none")
     return null;
@@ -162,8 +169,10 @@ export function morphRules(morph: Morph): string[] {
   const hidden = `:root[data-layout-glide]::view-transition-${morph.shows === "new" ? "old" : "new"}(${name})`;
   const shownBox = morph.shows === "new" ? after : before;
   const images = surface === null || surface.image === "none" ? [] : topLevel(surface.image);
+  // Glass is see-through, so its edge cannot lie beneath it: its helpers draw the edge and the shadow (glassRules).
+  const glass = surface !== null && surface.backdrop !== "none";
   const layers = [
-    ...(surface?.ring
+    ...(surface?.ring && !glass
       ? [{ image: `linear-gradient(${surface.ring.color}, ${surface.ring.color})`, size: "100% 100%" }]
       : []),
     ...images.map((image) => ({ image, size: `${px(shownBox.width)} ${px(shownBox.height)}` })),
@@ -195,16 +204,86 @@ export function morphRules(morph: Morph): string[] {
   const rules = [
     `@keyframes glide-box-${name} { from { transform: translate(${px(before.left)}, ${px(before.top)}); } to { transform: translate(${px(after.left)}, ${px(after.top)}); } }`,
     `@keyframes glide-clip-${name} { from { clip-path: ${clip(space, room, before.width, before.height, radius)}; } to { clip-path: ${clip(space, room, after.width, after.height, radius)}; } }`,
-    `${group} { width: ${px(space)}; height: ${px(room)}; transform: translate(${px(after.left)}, ${px(after.top)}); animation: glide-box-${name} ${timing}; z-index: ${morph.under ? "2" : "3"};${surface?.shadow && surface.backdrop === "none" ? ` filter: ${surface.shadow};` : ""} }`,
-    `${pair} { clip-path: ${clip(space, room, after.width, after.height, radius)}; animation: glide-clip-${name} ${timing}; ${paint(layers)}${surface && surface.backdrop !== "none" ? ` backdrop-filter: ${surface.backdrop};` : ""} }`,
+    // Glass blurs what lies behind its box, the other parts included, only from the box itself: the box takes the clip
+    // too, so it blurs only inside it.
+    glass
+      ? `${group} { width: ${px(space)}; height: ${px(room)}; transform: translate(${px(after.left)}, ${px(after.top)}); clip-path: ${clip(space, room, after.width, after.height, radius)}; animation: glide-box-${name} ${timing}, glide-clip-${name} ${timing}; z-index: ${morph.under ? "2" : "4"}; backdrop-filter: ${surface.backdrop}; }`
+      : `${group} { width: ${px(space)}; height: ${px(room)}; transform: translate(${px(after.left)}, ${px(after.top)}); animation: glide-box-${name} ${timing}; z-index: ${morph.under ? "2" : "3"};${surface?.shadow ? ` filter: ${surface.shadow};` : ""} }`,
+    `${pair} { clip-path: ${clip(space, room, after.width, after.height, radius)}; animation: glide-clip-${name} ${timing}; ${paint(layers)} }`,
     `${hidden} { opacity: 0; }`,
     `${shown} { opacity: 1; }`,
   ];
-  if (edge > 0) {
+  if (edge > 0 && !glass) {
     // The surface again on the picture, inside the edge: the gap between the two clips shows the edge.
     rules.push(
       `@keyframes glide-inner-${name} { from { clip-path: ${clip(space, room, before.width, before.height, radius, edge)}; } to { clip-path: ${clip(space, room, after.width, after.height, radius, edge)}; } }`,
       `${shown} { clip-path: ${clip(space, room, after.width, after.height, radius, edge)}; animation: glide-inner-${name} ${timing}; ${paint(layers.filter((layer) => layer.size !== "100% 100%"))} }`,
+    );
+  }
+  return rules;
+}
+
+const coordinate = (value: number): string => String(Math.round(value * 100) / 100);
+
+/** A rounded rectangle as one closed path, always with the same commands, so two of them morph into each other. */
+function rounded(x: number, y: number, width: number, height: number, radius: number): string {
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+  const c = coordinate;
+  const arc = `A${c(r)} ${c(r)} 0 0 1`;
+  return (
+    `M${c(x + r)} ${c(y)}H${c(x + width - r)}${arc} ${c(x + width)} ${c(y + r)}V${c(y + height - r)}` +
+    `${arc} ${c(x + width - r)} ${c(y + height)}H${c(x + r)}${arc} ${c(x)} ${c(y + height - r)}V${c(y + r)}` +
+    `${arc} ${c(x + r)} ${c(y)}Z`
+  );
+}
+
+/** How far outside its box a glass part's shadow is drawn. */
+const SHADE = 200;
+
+/** The helpers that draw a glass part's shadow and edge while it morphs (glassRules). */
+export const glassHelpers = (name: string): { readonly shade: string; readonly edge: string } => ({
+  shade: `${name}-shade`,
+  edge: `${name}-edge`,
+});
+
+/**
+ * The rules for the two helpers of a glass part, such as the toolbar, while it morphs. Its picture blurs what lies
+ * behind it, and a filter on its box for its shadow would leave it nothing to blur, while its edge drawn beneath it
+ * would show through: each is drawn by a helper box of its own that morphs with it, on the same keyframes. The shade
+ * lies beneath it: an opaque box in its shape casts its shadow, and the box itself is cut away, so only the shadow
+ * outside it shows. The edge lies above it: the ring between its outline and one its edge's width inside.
+ */
+export function glassRules(name: string, before: Box, after: Box, surface: Surface): string[] {
+  const space = Math.max(before.width, after.width);
+  const room = Math.max(before.height, after.height);
+  const radius = surface.radius;
+  const timing = "var(--time-page) var(--ease-morph) both";
+  const helpers = glassHelpers(name);
+  const rules: string[] = [];
+  const pseudo = (kind: string, helper: string): string =>
+    `:root[data-layout-glide]::view-transition-${kind}(${helper})`;
+  const box = (helper: string, z: number, extra = ""): string =>
+    `${pseudo("group", helper)} { width: ${px(space)}; height: ${px(room)}; transform: translate(${px(after.left)}, ${px(after.top)}); animation: glide-box-${name} ${timing}${extra}; z-index: ${String(z)}; }`;
+  if (surface.shadow !== null) {
+    const outside = (width: number, height: number): string =>
+      `path(evenodd, "M${String(-SHADE)} ${String(-SHADE)}H${String(space + SHADE)}V${String(room + SHADE)}H${String(-SHADE)}Z${rounded(0, 0, width, height, radius)}")`;
+    rules.push(
+      `@keyframes glide-hole-${name} { from { clip-path: ${outside(before.width, before.height)}; } to { clip-path: ${outside(after.width, after.height)}; } }`,
+      box(helpers.shade, 3, `, glide-hole-${name} ${timing}`),
+      `${pseudo("group", helpers.shade)} { filter: ${surface.shadow}; clip-path: ${outside(after.width, after.height)}; }`,
+      `${pseudo("image-pair", helpers.shade)} { clip-path: ${clip(space, room, after.width, after.height, radius)}; animation: glide-clip-${name} ${timing}; background-color: black; }`,
+      `${pseudo("new", helpers.shade)} { opacity: 0; }`,
+    );
+  }
+  if (surface.ring !== null) {
+    const edge = surface.ring.width;
+    const ring = (width: number, height: number): string =>
+      `path(evenodd, "${rounded(0, 0, width, height, radius)}${rounded(edge, edge, width - 2 * edge, height - 2 * edge, radius - edge)}")`;
+    rules.push(
+      `@keyframes glide-edge-${name} { from { clip-path: ${ring(before.width, before.height)}; } to { clip-path: ${ring(after.width, after.height)}; } }`,
+      box(helpers.edge, 5),
+      `${pseudo("image-pair", helpers.edge)} { clip-path: ${ring(after.width, after.height)}; animation: glide-edge-${name} ${timing}; background-color: ${surface.ring.color}; }`,
+      `${pseudo("new", helpers.edge)} { opacity: 0; }`,
     );
   }
   return rules;

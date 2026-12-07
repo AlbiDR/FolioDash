@@ -3,6 +3,7 @@ import {
   arriveRules,
   clearOf,
   eased,
+  glassRules,
   leaveRules,
   morphRules,
   shadowsOf,
@@ -43,9 +44,53 @@ describe("layout morph frames", () => {
       image: "none",
       radius: 16,
       ring: { width: 1, color: "rgba(16, 19, 28, 0.25)" },
-      shadow: "drop-shadow(0px 12px 12px rgba(16, 19, 28, 0.3))",
+      // The negative spread shrinks the blur and, by the square of that share, the colour.
+      shadow: "drop-shadow(0px 12px 12px color-mix(in srgb, rgba(16, 19, 28, 0.3) 56%, transparent))",
       backdrop: "none",
     });
+  });
+
+  it("keeps a shadow with no spread at its own colour", () => {
+    expect(surfaceOf(style({ ...card, "box-shadow": "rgba(16, 19, 28, 0.1) 0px 10px 40px 0px" }))?.shadow).toBe(
+      "drop-shadow(0px 10px 20px rgba(16, 19, 28, 0.1))",
+    );
+  });
+
+  it("blurs glass from its own clipped box and leaves its shadow and edge to its helpers", () => {
+    const glass = surfaceOf(
+      style({
+        ...card,
+        "background-color": "rgba(255, 255, 255, 0.62)",
+        "backdrop-filter": "blur(28px) saturate(1.9)",
+        "box-shadow": "rgba(16, 19, 28, 0.1) 0px 10px 40px 0px, rgba(255, 255, 255, 0.75) 0px 0px 0px 1px inset",
+      }),
+    );
+    if (glass === null) throw new Error("the glass has a surface");
+    const before = { left: 240, top: 32, width: 1153, height: 64 };
+    const after = { left: 32, top: 32, width: 1361, height: 64 };
+    const rules = morphRules({ name: "glide-7", before, after, surface: glass, shows: "new", under: false }).join("\n");
+    // The box blurs and clips; nothing beneath it shows through it, and no filter takes its backdrop away.
+    expect(rules).toMatch(
+      /::view-transition-group\(glide-7\) \{[^}]*clip-path: inset\([^}]*backdrop-filter: blur\(28px\)/,
+    );
+    expect(rules).toContain("animation: glide-box-glide-7 var(--time-page) var(--ease-morph) both, glide-clip-glide-7");
+    expect(rules).not.toContain("linear-gradient(rgba(255, 255, 255, 0.75)");
+    expect(rules).not.toContain("filter: drop-shadow");
+    expect(rules).toContain("z-index: 4;");
+    const helpers = glassRules("glide-7", before, after, glass).join("\n");
+    // The shade casts the shadow beneath, its own box cut away; the edge lies above, as a ring of the edge's width.
+    expect(helpers).toContain(
+      "::view-transition-group(glide-7-shade) { filter: drop-shadow(0px 10px 20px rgba(16, 19, 28, 0.1));",
+    );
+    expect(helpers).toContain('clip-path: path(evenodd, "M-200 -200H1561V264H-200ZM16 0H1345A16 16 0 0 1 1361 16');
+    expect(helpers).toContain("z-index: 3;");
+    expect(helpers).toContain("@keyframes glide-edge-glide-7");
+    expect(helpers).toContain(
+      "M16 0H1137A16 16 0 0 1 1153 16V48A16 16 0 0 1 1137 64H16A16 16 0 0 1 0 48V16A16 16 0 0 1 16 0ZM16 1H1137",
+    );
+    expect(helpers).toContain("background-color: rgba(255, 255, 255, 0.75);");
+    expect(helpers).toContain("z-index: 5;");
+    expect(helpers).not.toMatch(/@keyframes[^}]*\{[^}]*(width|height):/);
   });
 
   it("finds no surface on a part that draws none", () => {

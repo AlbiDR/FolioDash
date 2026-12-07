@@ -1,7 +1,17 @@
 import { flushSync } from "preact/compat";
 import { skipBy } from "./animate";
 import { motionMilliseconds } from "../ui/motion-timing";
-import { type Box, type Surface, arriveRules, clearOf, leaveRules, morphRules, surfaceOf } from "./layout-morph-frames";
+import {
+  type Box,
+  type Surface,
+  arriveRules,
+  clearOf,
+  glassHelpers,
+  glassRules,
+  leaveRules,
+  morphRules,
+  surfaceOf,
+} from "./layout-morph-frames";
 import { prefersReducedMotion } from "./reduced-motion";
 
 /**
@@ -43,6 +53,8 @@ interface Named {
 
 let gliding: ViewTransition | null = null;
 let named: HTMLElement[] = [];
+/** The boxes added for the change that draw a glass part's shadow and edge (glassRules), by the part's name. */
+const helpers = new Map<string, HTMLElement[]>();
 /** The parts whose surface is drawn by their clip, and what holds it away from them. */
 const stripped = new Map<HTMLElement, Animation>();
 /** The parts' rules, written once per change. Made and adopted ahead of the first change, so it starts warm. */
@@ -89,12 +101,20 @@ function inView(box: DOMRectReadOnly): boolean {
   return box.width > 0 && box.height > 0 && box.bottom > 0 && box.top < window.innerHeight;
 }
 
-const boxOf = (rect: DOMRectReadOnly): Box => ({
-  left: rect.left,
-  top: rect.top,
-  width: rect.width,
-  height: rect.height,
-});
+/**
+ * A box where its picture lines up with the page drawn after the morph, as nearly as one place can. Chromium draws text
+ * on whole device pixels down the page and draws a part's picture without the part's own fraction of a pixel, so placed
+ * where the part is, its lines of text jumped a device pixel as the morph ended. Each line rounds on its own, so no one
+ * place lines them all up: taking the next whole pixel down when the part lies up to half a pixel below a whole one, and
+ * that whole one when it lies further, left 14 parts a pixel out across six widths and scroll positions measured on the
+ * Portfolio page, against 32 as placed. Across the page, text is placed smoothly, so the left edge is kept as it is.
+ */
+const boxOf = (rect: DOMRectReadOnly): Box => {
+  const ratio = devicePixelRatio;
+  const device = rect.top * ratio;
+  const top = device - Math.floor(device) > 0.5 ? Math.floor(device) : Math.ceil(device);
+  return { left: rect.left, top: top / ratio, width: rect.width, height: rect.height };
+};
 
 /**
  * The parts to morph: those drawn in the window now. One read of their boxes, before anything changes; a part out of
@@ -126,7 +146,7 @@ const same = (one: DOMRectReadOnly, other: DOMRectReadOnly): boolean =>
   Math.abs(one.height - other.height) <= 1;
 
 /**
- * The surface a part shows: its own, or that of the one child filling it, such as the card a grid cell holds. The
+ * The surface a part shows: its own, or that of the one child in the flow filling it, such as the card a grid cell holds. The
  * element that draws it is marked, so while the morph runs it draws only its content and the morphing box draws the
  * surface (shared/ui/motion/arrival.css).
  */
@@ -138,7 +158,9 @@ function surfaceFor(part: HTMLElement, marked: HTMLElement[]): Surface | null {
       marked.push(element);
       return surface;
     }
-    const only = element.children.length === 1 ? element.firstElementChild : null;
+    // A child out of the flow, such as a heading kept only for screen readers, does not draw the part.
+    const drawn = [...element.children].filter((child) => !/^(absolute|fixed)$/.test(getComputedStyle(child).position));
+    const only = drawn.length === 1 ? drawn[0] : null;
     if (!(only instanceof HTMLElement) || !same(element.getBoundingClientRect(), only.getBoundingClientRect()))
       return null;
     element = only;
@@ -193,6 +215,7 @@ export function glideLayout(commit: () => void): void {
   });
   const parts: Named[] = plan.map((entry) => ({ ...entry, name: next() }));
   for (const entry of parts) name(entry.part, entry.name);
+  for (const entry of parts) if (entry.surface !== null && entry.surface.backdrop !== "none") help(entry);
   root.setAttribute("data-layout-glide", "");
   let transition: ViewTransition;
   try {
@@ -223,6 +246,28 @@ export function glideLayout(commit: () => void): void {
     });
 }
 
+/** An empty box on the window over a glass part, named so its helper morphs with it (glassRules). */
+function help(entry: Named): void {
+  const names = glassHelpers(entry.name);
+  const boxes = [names.shade, names.edge].map((value) => {
+    const helper = document.createElement("div");
+    helper.setAttribute("aria-hidden", "true");
+    helper.style.cssText = "position: fixed; margin: 0; pointer-events: none; contain: strict;";
+    place(helper, entry.before);
+    document.body.append(helper);
+    name(helper, value);
+    return helper;
+  });
+  helpers.set(entry.name, boxes);
+}
+
+function place(helper: HTMLElement, box: Box): void {
+  helper.style.left = `${String(box.left)}px`;
+  helper.style.top = `${String(box.top)}px`;
+  helper.style.width = `${String(box.width)}px`;
+  helper.style.height = `${String(box.height)}px`;
+}
+
 /**
  * After the change is committed: one read of the new layout, which the transition would make anyway to capture it,
  * then every part's rules in one write.
@@ -244,6 +289,8 @@ function settle(parts: readonly Named[], next: () => string): void {
       .match(/-?[\d.]+/g) ?? []
   ).map(Number);
   const rules: string[] = [];
+  /** The glass parts whose helpers draw their shadow and edge. */
+  const drawn = new Set<string>();
   const movers: { readonly before: Box; readonly after: Box }[] = [];
   const arrivals: {
     readonly part: HTMLElement;
@@ -254,10 +301,16 @@ function settle(parts: readonly Named[], next: () => string): void {
     readonly was?: string;
     readonly before?: Box;
   }[] = [];
+  // A part inside a glass part, such as the toolbar's controls, is drawn above it and its helpers, as on the page,
+  // whether it morphs, leaves or arrives: beneath them, the toolbar's surface would hide it until the morph ends.
+  const inside = (part: HTMLElement): boolean =>
+    placed.some((other) => other.part !== part && helpers.has(other.name) && other.part.contains(part));
+  const above = (value: string): string => `:root[data-layout-glide]::view-transition-group(${value}) { z-index: 6; }`;
   for (const { part, name: was, before, after, surface, hidden, unseen: wasUnseen } of placed) {
     if (after.width === 0 || after.height === 0) {
       // A part taken out of the page fades where it was.
       rules.push(...leaveRules(was, surface, before, LEAVE));
+      if (inside(part)) rules.push(above(was));
     } else if (!hidden && !wasUnseen && rearranged(before, after)) {
       // A part that changes row or column does not cross the others: it fades out where it was under its old name
       // and fades in where it lands under a new one, beneath the parts that morph, the two fades overlapping so its
@@ -266,6 +319,13 @@ function settle(parts: readonly Named[], next: () => string): void {
     } else {
       rules.push(...morphRules({ name: was, before, after, surface, shows: hidden ? "old" : "new", under: false }));
       movers.push({ before, after });
+      if (inside(part)) rules.push(above(was));
+      const glass = helpers.get(was);
+      if (glass !== undefined && surface !== null && !hidden) {
+        for (const helper of glass) place(helper, after);
+        rules.push(...glassRules(was, before, after, surface));
+        drawn.add(was);
+      }
     }
   }
   arrivals.push(...arriving.map((entry) => ({ ...entry, moved: false })));
@@ -279,6 +339,15 @@ function settle(parts: readonly Named[], next: () => string): void {
     const arrival = next();
     name(part, arrival);
     rules.push(...arriveRules(arrival, surface, box, from));
+    if (inside(part)) rules.push(...[was, arrival].flatMap((value) => (value === undefined ? [] : [above(value)])));
+  }
+  // A glass part that does not morph into a new picture shows its own: its helpers draw nothing.
+  for (const [part, boxes] of helpers) {
+    if (drawn.has(part)) continue;
+    for (const helper of boxes) {
+      const value = helper.style.getPropertyValue("view-transition-name");
+      rules.push(`:root[data-layout-glide]::view-transition-group(${value}) { animation: none; opacity: 0; }`);
+    }
   }
   strip(marked);
   warm()?.replaceSync(rules.join("\n"));
@@ -288,6 +357,8 @@ function settle(parts: readonly Named[], next: () => string): void {
 function unname(): void {
   for (const part of named) part.style.removeProperty("view-transition-name");
   named = [];
+  for (const boxes of helpers.values()) for (const helper of boxes) helper.remove();
+  helpers.clear();
   // Each surface comes back as it was, at once.
   for (const hold of stripped.values()) hold.cancel();
   stripped.clear();
