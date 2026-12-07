@@ -1,8 +1,7 @@
 import type { TidyOutcome, Workbook } from "../../../../../applications/session/session-model";
-import { readAllDirect, statementTabTitle } from "../../../../../adapters/google/direct-ledger";
+import { readAllDirect, statementTab } from "../../../../../adapters/google/direct-ledger";
 import { needsOrganization, writeGridTabs } from "../../../../../adapters/google/google-workbook";
 import { EXPENSE_VIEW_TITLE, expenseView, readExpenses } from "../../../../../adapters/google/direct-expenses";
-import { rawGrid } from "../../../../../applications/ledger/sheet-grid";
 import { previousReadableViews, readableView } from "../../../../../applications/ledger/readable-view";
 import { VIEW_TAB } from "../../../../../adapters/google/sheets-layout";
 import type { IsoDate } from "../../../../../core/values/iso-date";
@@ -133,11 +132,7 @@ export abstract class SessionTidy extends SessionAccess {
       ? await this.organizeWorkbook(view.workbook, token)
       : await writeGridTabs(this.deps.rest, token, view.workbook.id, [
           { title: VIEW_TAB, grid: readableView(view.state), legacyGrids: () => previousReadableViews(view.state) },
-          ...tabs.map((tab) => ({
-            title: statementTabTitle(tab.date),
-            grid: this.deps.present(tab.sheet),
-            legacyGrids: [rawGrid(tab.sheet)],
-          })),
+          ...tabs.map((tab) => statementTab(tab, this.deps.present)),
         ]);
     if (generation !== this.generation || this.current.workbook?.id !== view.workbook.id) return;
     const success = "status" in result ? result.status === "tidied" : result.ok;
@@ -256,11 +251,7 @@ export abstract class SessionTidy extends SessionAccess {
         ...(expenses.status === "ok"
           ? [{ title: EXPENSE_VIEW_TITLE, grid: expenseView(expenses.days, expenses.conflicts, today) }]
           : []),
-        ...months.map((month) => ({
-          title: statementTabTitle(month.date),
-          grid: this.deps.present(month.sheet),
-          legacyGrids: [rawGrid(month.sheet)],
-        })),
+        ...months.map((month) => statementTab(month, this.deps.present)),
       ],
       {
         completeOrganization: true,

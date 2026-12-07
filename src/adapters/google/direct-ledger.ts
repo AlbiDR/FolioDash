@@ -19,7 +19,7 @@ import type { IsoDate } from "../../core/values/iso-date";
 import type { RawSheet } from "../../core/statements/raw-sheet";
 import { sha256Hex } from "../../core/integrity/sha256";
 import { RowLedgerStore } from "../ledger/row-ledger-store";
-import { createWorkbook, findWorkbook, writeGridTabs, type WorkbookIdentity } from "./google-workbook";
+import { type GridTab, createWorkbook, findWorkbook, writeGridTabs, type WorkbookIdentity } from "./google-workbook";
 import { readLedgerRows, tidyLedgerTab as tidyTab } from "./workbook/ledger-rows";
 import { storeOf } from "./ledger/buffered-row-sheet";
 import { backfillOperation, recoverOperation } from "./ledger/revision-operations";
@@ -275,25 +275,12 @@ export function statementTabTitle(date: IsoDate): string {
 /** Turns a bank statement into the tab shown for it; the bank-specific reading is supplied by the caller. */
 export type PresentStatement = (sheet: RawSheet) => Grid;
 
-/** Writes the readable tabs for any number of months in two requests. Best effort: the exact statements are already in the ledger. */
-export async function mirrorStatements(
-  rest: RestClient,
-  accessToken: string,
-  workbookId: string,
-  months: readonly { readonly date: IsoDate; readonly sheet: RawSheet }[],
+/** The readable tab for one month's statement, ready for one batch with any other tabs. Best effort: the exact statement is already in the ledger. */
+export function statementTab(
+  month: { readonly date: IsoDate; readonly sheet: RawSheet },
   present: PresentStatement,
-): Promise<boolean> {
-  const written = await writeGridTabs(
-    rest,
-    accessToken,
-    workbookId,
-    months.map((month) => ({
-      title: statementTabTitle(month.date),
-      grid: present(month.sheet),
-      legacyGrids: [rawGrid(month.sheet)],
-    })),
-  );
-  return written.ok;
+): GridTab {
+  return { title: statementTabTitle(month.date), grid: present(month.sheet), legacyGrids: [rawGrid(month.sheet)] };
 }
 
 /** Hides the ledger tab if it is showing and trims its unused columns. Best effort. */

@@ -2,18 +2,40 @@ import { describe, expect, it } from "vitest";
 import type { CommitRequest } from "../../../applications/ledger/ledger-service";
 import { rawGrid } from "../../../applications/ledger/sheet-grid";
 import type { RawSheet } from "../../../core/statements/raw-sheet";
+import type { IsoDate } from "../../../core/values/iso-date";
+import type { RestClient } from "../rest";
 import {
   commitDirect,
   ensureWorkbook,
-  mirrorStatements,
   readAllDirect,
   readDirect,
+  type PresentStatement,
   refreshView,
+  statementTab,
   statementTabTitle,
   tidyLedgerTab,
 } from "../direct-ledger";
 import { LEDGER_TAB, VIEW_TAB } from "../sheets-layout";
+import { writeGridTabs } from "../google-workbook";
 import { date, first, setup, readyWorkbook } from "../../../../tests/fixtures/google-adapters/direct-ledger-support";
+
+/** Writes the readable tabs for any number of months in one batch, as the session's view refresh does. */
+async function mirrorStatements(
+  rest: RestClient,
+  token: string,
+  workbookId: string,
+  months: readonly { readonly date: IsoDate; readonly sheet: RawSheet }[],
+  present: PresentStatement,
+): Promise<boolean> {
+  return (
+    await writeGridTabs(
+      rest,
+      token,
+      workbookId,
+      months.map((month) => statementTab(month, present)),
+    )
+  ).ok;
+}
 
 describe("saving the bank statement with the month", () => {
   const sheet: RawSheet = {

@@ -9,6 +9,7 @@ import {
   readAllDirect,
   recoverRevisionDirect,
 } from "../../../../../adapters/google/direct-ledger";
+import type { RemoteCommit } from "../../../../../adapters/google/ledger-results";
 import type { AttachItem } from "../../../../../applications/ledger/ledger-service";
 import type { BackfillStatement } from "../../../../../applications/import/backfill-review";
 import type { FundCommand } from "../../../../../core/statements/import-plan";
@@ -22,6 +23,38 @@ import type {
 } from "../../../../../applications/import/import-model";
 import { NOT_SENT_TEXT, SIGN_IN_TEXT, WRITE_MINIMUM_MILLISECONDS } from "./session-policy";
 import { SessionSync } from "./session-sync";
+
+type Mirror = { readonly date: IsoDate; readonly sheet: RawSheet };
+
+const ACCOUNT_CHANGED_DURING_SAVE: RecordResult = {
+  status: "unknown",
+  message: "The account changed during this save. Check its outcome in the original workbook before another attempt.",
+};
+
+type Landed = Extract<RemoteCommit, { readonly status: "committed" | "already-committed" }>;
+
+function landed(result: RemoteCommit): result is Landed {
+  return result.status === "committed" || result.status === "already-committed";
+}
+
+/** What the import screens hear about a write Google did not commit. */
+function notCommitted(
+  result: Exclude<RemoteCommit, { readonly status: "committed" | "already-committed" | "stale" }>,
+): RecordResult {
+  switch (result.status) {
+    case "rejected":
+      return { status: "rejected", messages: result.messages };
+    case "damaged":
+      return { status: "damaged", message: result.message };
+    case "not-sent":
+      return { status: "not-saved", message: NOT_SENT_TEXT[result.failure] };
+    case "not-committed":
+    case "refused":
+      return { status: "not-saved", message: result.message };
+    case "unknown":
+      return { status: "unknown", message: result.message };
+  }
+}
 
 /** Saving to the spreadsheet: the save port the import screens use, with its receipts and read-back. */
 export abstract class SessionRecords extends SessionSync {
@@ -65,120 +98,33 @@ export abstract class SessionRecords extends SessionSync {
         expectedWorkbookId,
       ),
 
-    record: async (request: RecordRequest, commandId: string, expectedRevision: string): Promise<RecordResult> => {
-      const generation = this.generation;
-      const { workbook } = this.current;
-      if (workbook === null)
-        return { status: "not-saved", message: "Continue with Google first, so there is somewhere to save to." };
-      if (this.revisionBlocked(workbook.id))
-        return { status: "not-saved", message: "Check the previous history change before saving another statement." };
-      const signed = await this.accessToken(WRITE_MINIMUM_MILLISECONDS);
-      if (!signed.ok) return { status: "not-saved", message: SIGN_IN_TEXT[signed.reason] };
-      if (generation !== this.generation)
-        return {
-          status: "not-saved",
-          message:
-            "The account changed before saving. Nothing was submitted. Review the selected account before continuing.",
-        };
-      const deps: DirectDeps = { rest: this.deps.rest, newRevision: this.deps.newId };
-      const commit = await commitDirect(
-        deps,
-        signed.token,
-        workbook.id,
-        {
-          commandId,
-          expectedRevision,
-          statement: request.statement,
-          date: request.date,
-          commands: request.commands,
-          ...(request.source === undefined ? {} : { source: request.source }),
-        },
-        this.deps.allowDenseWrites,
-      );
-      if (generation !== this.generation)
-        return {
-          status: "unknown",
-          message:
-            "The account changed during this save. Check its outcome in the original workbook before another attempt.",
-        };
-      switch (commit.status) {
-        case "committed":
-        case "already-committed":
-          return this.readBack(
-            workbook,
-            signed.token,
-            request.source === undefined ? [] : [{ date: request.date, sheet: request.source.sheet }],
-          );
-        case "stale":
-          await this.load(workbook, signed.token, false, generation);
-          return { status: "stale" };
-        case "rejected":
-          return { status: "rejected", messages: commit.messages };
-        case "damaged":
-          return { status: "damaged", message: commit.message };
-        case "not-committed":
-          return { status: "not-saved", message: commit.message };
-        case "not-sent":
-          return { status: "not-saved", message: NOT_SENT_TEXT[commit.failure] };
-        case "refused":
-          return { status: "not-saved", message: commit.message };
-        case "unknown":
-          return { status: "unknown", message: commit.message };
-      }
-    },
+    record: (request: RecordRequest, commandId: string, expectedRevision: string): Promise<RecordResult> =>
+      this.saveStatements(
+        "Check the previous history change before saving another statement.",
+        (deps, token, workbookId) =>
+          commitDirect(
+            deps,
+            token,
+            workbookId,
+            {
+              commandId,
+              expectedRevision,
+              statement: request.statement,
+              date: request.date,
+              commands: request.commands,
+              ...(request.source === undefined ? {} : { source: request.source }),
+            },
+            this.deps.allowDenseWrites,
+          ),
+        request.source === undefined ? [] : [{ date: request.date, sheet: request.source.sheet }],
+      ),
 
-    attach: async (
-      items: readonly AttachItem[],
-      commandId: string,
-      expectedRevision: string,
-    ): Promise<RecordResult> => {
-      const generation = this.generation;
-      const { workbook } = this.current;
-      if (workbook === null)
-        return { status: "not-saved", message: "Continue with Google first, so there is somewhere to save to." };
-      if (this.revisionBlocked(workbook.id))
-        return { status: "not-saved", message: "Check the previous history change before attaching statements." };
-      const signed = await this.accessToken(WRITE_MINIMUM_MILLISECONDS);
-      if (!signed.ok) return { status: "not-saved", message: SIGN_IN_TEXT[signed.reason] };
-      if (generation !== this.generation)
-        return {
-          status: "not-saved",
-          message:
-            "The account changed before saving. Nothing was submitted. Review the selected account before continuing.",
-        };
-      const deps: DirectDeps = { rest: this.deps.rest, newRevision: this.deps.newId };
-      const commit = await attachDirect(deps, signed.token, workbook.id, { commandId, expectedRevision, items });
-      if (generation !== this.generation)
-        return {
-          status: "unknown",
-          message:
-            "The account changed during this save. Check its outcome in the original workbook before another attempt.",
-        };
-      switch (commit.status) {
-        case "committed":
-        case "already-committed":
-          return this.readBack(
-            workbook,
-            signed.token,
-            items.map((item) => ({ date: item.date, sheet: item.source.sheet })),
-          );
-        case "stale":
-          await this.load(workbook, signed.token, false, generation);
-          return { status: "stale" };
-        case "rejected":
-          return { status: "rejected", messages: commit.messages };
-        case "damaged":
-          return { status: "damaged", message: commit.message };
-        case "not-committed":
-          return { status: "not-saved", message: commit.message };
-        case "not-sent":
-          return { status: "not-saved", message: NOT_SENT_TEXT[commit.failure] };
-        case "refused":
-          return { status: "not-saved", message: commit.message };
-        case "unknown":
-          return { status: "unknown", message: commit.message };
-      }
-    },
+    attach: (items: readonly AttachItem[], commandId: string, expectedRevision: string): Promise<RecordResult> =>
+      this.saveStatements(
+        "Check the previous history change before attaching statements.",
+        (deps, token, workbookId) => attachDirect(deps, token, workbookId, { commandId, expectedRevision, items }),
+        items.map((item) => ({ date: item.date, sheet: item.source.sheet })),
+      ),
 
     statementDates: async (): Promise<ReadonlySet<IsoDate> | null> => {
       const { workbook } = this.current;
@@ -260,6 +206,33 @@ export abstract class SessionRecords extends SessionSync {
     },
   };
 
+  /** One statement write that needs no recovery receipt: sign in, send once, then read the result back. */
+  private async saveStatements(
+    blocked: string,
+    send: (deps: DirectDeps, token: string, workbookId: string) => Promise<RemoteCommit>,
+    mirror: readonly Mirror[],
+  ): Promise<RecordResult> {
+    const generation = this.generation;
+    const { workbook } = this.current;
+    if (workbook === null)
+      return { status: "not-saved", message: "Continue with Google first, so there is somewhere to save to." };
+    if (this.revisionBlocked(workbook.id)) return { status: "not-saved", message: blocked };
+    const signed = await this.accessToken(WRITE_MINIMUM_MILLISECONDS);
+    if (!signed.ok) return { status: "not-saved", message: SIGN_IN_TEXT[signed.reason] };
+    if (generation !== this.generation)
+      return {
+        status: "not-saved",
+        message:
+          "The account changed before saving. Nothing was submitted. Review the selected account before continuing.",
+      };
+    const commit = await send({ rest: this.deps.rest, newRevision: this.deps.newId }, signed.token, workbook.id);
+    if (generation !== this.generation) return ACCOUNT_CHANGED_DURING_SAVE;
+    if (landed(commit)) return this.readBack(workbook, signed.token, mirror);
+    if (commit.status !== "stale") return notCommitted(commit);
+    await this.load(workbook, signed.token, false, generation);
+    return { status: "stale" };
+  }
+
   protected revisionBlocked(workbookId: string): boolean {
     const pending = this.deps.revisionPending?.load(workbookId);
     return pending !== undefined && (!pending.ok || pending.commandId !== null);
@@ -268,7 +241,7 @@ export abstract class SessionRecords extends SessionSync {
   protected async writeRevision(
     commandId: string,
     action: (deps: DirectDeps, token: string, workbook: Workbook) => ReturnType<typeof backfillDirect>,
-    mirror: readonly { readonly date: IsoDate; readonly sheet: RawSheet }[] = [],
+    mirror: readonly Mirror[] = [],
     expectedWorkbookId?: string,
   ): Promise<RecordResult> {
     const generation = this.generation;
@@ -287,7 +260,7 @@ export abstract class SessionRecords extends SessionSync {
           "The previous history change needs checking, or this device cannot keep a recovery receipt. Nothing was submitted.",
       };
     this.set({ ...this.current, pendingRevision: commandId });
-    let result: Awaited<ReturnType<typeof backfillDirect>>;
+    let result: RemoteCommit;
     try {
       result = await action(
         {
@@ -302,12 +275,7 @@ export abstract class SessionRecords extends SessionSync {
     } catch {
       return { status: "unknown", message: "The result is not known. Check the change before trying again." };
     }
-    if (generation !== this.generation)
-      return {
-        status: "unknown",
-        message:
-          "The account changed during this save. Check its outcome in the original workbook before another attempt.",
-      };
+    if (generation !== this.generation) return ACCOUNT_CHANGED_DURING_SAVE;
     if (result.status !== "unknown" && result.status !== "committed" && result.status !== "already-committed") {
       if (!this.deps.revisionPending.clear(workbook.id, commandId))
         return {
@@ -316,35 +284,20 @@ export abstract class SessionRecords extends SessionSync {
         };
       this.set({ ...this.current, pendingRevision: null });
     }
-    switch (result.status) {
-      case "committed":
-      case "already-committed": {
-        const read = await this.readBack(workbook, signed.token, mirror);
-        if (read.status !== "recorded") return read;
-        if (!this.deps.revisionPending.clear(workbook.id, commandId))
-          return {
-            status: "unknown",
-            message:
-              "The change was recorded, but its pending receipt could not be cleared. Check the change before continuing.",
-          };
-        this.set({ ...this.current, pendingRevision: null });
-        return read;
-      }
-      case "stale":
-        await this.load(workbook, signed.token, false, generation);
-        return { status: "stale" };
-      case "rejected":
-        return { status: "rejected", messages: result.messages };
-      case "damaged":
-        return { status: "damaged", message: result.message };
-      case "not-committed":
-        return { status: "not-saved", message: result.message };
-      case "not-sent":
-        return { status: "not-saved", message: NOT_SENT_TEXT[result.failure] };
-      case "refused":
-        return { status: "not-saved", message: result.message };
-      case "unknown":
-        return { status: "unknown", message: result.message };
+    if (result.status === "stale") {
+      await this.load(workbook, signed.token, false, generation);
+      return { status: "stale" };
     }
+    if (!landed(result)) return notCommitted(result);
+    const read = await this.readBack(workbook, signed.token, mirror);
+    if (read.status !== "recorded") return read;
+    if (!this.deps.revisionPending.clear(workbook.id, commandId))
+      return {
+        status: "unknown",
+        message:
+          "The change was recorded, but its pending receipt could not be cleared. Check the change before continuing.",
+      };
+    this.set({ ...this.current, pendingRevision: null });
+    return read;
   }
 }
