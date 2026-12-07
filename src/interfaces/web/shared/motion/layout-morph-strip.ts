@@ -35,3 +35,24 @@ export function restore(): void {
   for (const hold of stripped.values()) hold.cancel();
   stripped.clear();
 }
+
+/**
+ * Ends `transition` the moment its last animation ends, and gives each part its surface back in the same step. Left to
+ * end by itself, the transition ends in the next frame's rendering and only then settles its promise: WebKit paints
+ * that frame first, the parts bare with no picture over them, and the whole page flashed as the morph ended. Its last
+ * frame is already drawn, so ending it here changes nothing seen. `current` says whether the transition is still the
+ * one being drawn.
+ */
+export function restoreAtEnd(transition: ViewTransition, current: () => boolean): void {
+  const drawn = document
+    .getAnimations()
+    .filter((animation) => (animation.effect as KeyframeEffect | null)?.pseudoElement?.startsWith("::view-transition"));
+  void Promise.all(drawn.map(async (animation) => animation.finished)).then(
+    () => {
+      if (!current()) return;
+      restore();
+      transition.skipTransition();
+    },
+    () => undefined,
+  );
+}
