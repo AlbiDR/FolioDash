@@ -78,6 +78,16 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
    - one statement `HistoryTable`, one gain/loss `toneOf` (visible change: a zero month bar becomes neutral, as everywhere else), and one `Percent` with a chip variant;
    - one `.status-dot`, one plain-button class, merged duplicate rule sets, and leading tokens instead of raw values;
    - a `useReportedLock` hook replacing six copies of the lock effect.
+
+   Done 2026-12-07. Each change was checked with the interaction, accessibility, reduced-motion and portfolio audits, the browser component tests and the README capture, whose images came out unchanged:
+   - `shared/controls/disclosure.tsx` renders the ten `.more` disclosures with their old markup. The one in the holdings card wraps its summary differently and keeps its own markup.
+   - `shared/hooks/use-reported-lock.ts` replaces four identical pairs of lock effects. `shared/ui` was at its 20-file limit, hence the two new folders. The manual-entry and backfill screens still report their lock themselves, because an unknown outcome must keep it held.
+   - `HistoryTable` has its own file and serves the fund page and the holdings card. `Pill` became `Percent` with `chip`.
+   - `presentation/tone.ts` owns `toneOf`. Visible change: a zero month bar and its readout are now neutral (muted), not green, as zero is everywhere else.
+   - Raw line heights in eight stylesheets now use the leading tokens, with the same values. The duplicate reduced-motion reset and the repeated rule sets (`.sort-button` and `.group-toggle`; `.manual-funds`, `.backfill-phase` and `.questions-body`) are merged.
+   - Kept: `.expenses-dashboard .hint`, because its higher specificity may be overriding a rule in between, and only a computed-style comparison could prove the deletion safe.
+   - Waiting for the other session's files: `.status-dot` (it touches `page-chrome.css`) and the raw line heights in `phone.css`.
+
 5. **Scripts and audits** (about 350 lines; every check keeps its coverage):
    - the three hand-built synthetic audits move onto `runSyntheticJourney`;
    - one `trackedFiles` helper for the eight `git ls-files` copies;
