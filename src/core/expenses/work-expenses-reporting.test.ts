@@ -9,7 +9,7 @@ import {
   sumExpenseAmounts,
   sumExpenseDays,
 } from "./work-expenses";
-import { cents, date, day } from "./work-expenses-builders";
+import { cents, date, day } from "../../../tests/fixtures/expenses/work-expenses-builders";
 
 describe("canonical expense reporting", () => {
   it("includes otherwise complete days with blank extras in daily, weekly and monthly averages", () => {

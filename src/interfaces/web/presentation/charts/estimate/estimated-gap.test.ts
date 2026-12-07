@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimatedGapAt, estimatedGapPath, estimatedGaps, estimatedGapValue } from "./estimated-gap";
+import { estimatedGapAt, estimatedGapPath, estimatedGaps } from "./estimated-gap";
 
 describe("illustrative midpoint path", () => {
   it("keeps recorded endpoints and applies the recorded net cash as a midpoint jump", () => {
@@ -14,11 +14,6 @@ describe("illustrative midpoint path", () => {
     if (path === null) throw new Error("Expected an illustrative path");
     expect(path.beforeCashCents).toBe(1_050_000);
     expect(path.afterCashCents).toBe(1_450_000);
-    expect(estimatedGapValue(path, 25)).toBe(1_025_000);
-    expect(estimatedGapValue(path, 50)).toBe(1_450_000);
-    expect(estimatedGapValue(path, 75)).toBe(1_475_000);
-    expect(estimatedGapValue(path, 0)).toBeNull();
-    expect(estimatedGapValue(path, 100)).toBeNull();
   });
 
   it("leaves impossible negative paths and invalid endpoints unavailable", () => {

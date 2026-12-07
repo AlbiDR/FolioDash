@@ -13,7 +13,7 @@ import { createDurableStore, createMemoryStore } from "../../src/adapters/browse
 import { dateInSheetName } from "../../src/applications/import/excel-history";
 import { statementDateCandidate } from "../../src/core/statements/statement-date";
 import { RowLedgerStore, type LedgerRow, type RowSheet } from "../../src/adapters/ledger/row-ledger-store";
-import { commitStatement, readLedger, type ServiceEnvironment } from "../../src/applications/ledger/ledger-service";
+import { commitStatement, type ServiceEnvironment } from "../../src/applications/ledger/ledger-service";
 import { EMPTY_LEDGER } from "../../src/core/portfolio/ledger";
 import { parseIsoDate } from "../../src/core/values/iso-date";
 
@@ -121,7 +121,7 @@ describe("input boundaries", () => {
     console.log("LONG commit:", JSON.stringify(outcome));
     console.log(
       "LONG ledger after:",
-      readLedger(env).status,
+      env.store.load().status,
       "sources:",
       JSON.stringify(new RowLedgerStore(fake).loadSources()).slice(0, 120),
     );

@@ -87,11 +87,6 @@ export function ownerTableRows(record: string): OwnerRow[] {
   });
 }
 
-/** The stylesheet paths listed in the owner table, relative to the web interface. */
-export function ownerTablePaths(record: string): string[] {
-  return ownerTableRows(record).map((row) => row.path);
-}
-
 /**
  * Rules: `motion-owner-missing` (a stylesheet under the web interface carries motion but has no row),
  * `motion-owner-stale` (a row names a stylesheet that no longer exists or no longer carries motion),

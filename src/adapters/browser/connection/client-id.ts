@@ -36,11 +36,3 @@ export function rememberClientId(text: string, open: () => ClientIdStore): boole
     return false;
   }
 }
-
-export function forgetClientId(open: () => ClientIdStore): void {
-  try {
-    open().removeItem(KEY);
-  } catch {
-    // Nothing to forget.
-  }
-}

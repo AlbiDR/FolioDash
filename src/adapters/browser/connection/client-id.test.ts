@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type ClientIdStore, forgetClientId, isClientId, rememberClientId, resolveClientId } from "./client-id";
+import { type ClientIdStore, isClientId, rememberClientId, resolveClientId } from "./client-id";
 
 const VALID = "1234567890-abcdef.apps.googleusercontent.com";
 const memory = (): ClientIdStore & { data: Map<string, string> } => {
@@ -31,8 +31,6 @@ describe("client id", () => {
     expect(resolveClientId("9999999999-built.apps.googleusercontent.com", () => store)).toBe(
       "9999999999-built.apps.googleusercontent.com",
     );
-    forgetClientId(() => store);
-    expect(resolveClientId("not valid", () => store)).toBe("");
   });
 
   it("does not remember something that is not a client id, and survives blocked storage", () => {
@@ -41,8 +39,5 @@ describe("client id", () => {
     expect(store.data.size).toBe(0);
     expect(resolveClientId(undefined, blocked)).toBe("");
     expect(rememberClientId(VALID, blocked)).toBe(false);
-    expect(() => {
-      forgetClientId(blocked);
-    }).not.toThrow();
   });
 });

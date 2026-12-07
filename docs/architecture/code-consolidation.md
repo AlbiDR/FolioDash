@@ -44,6 +44,15 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
    - the always-true `compatible` parameter.
 
    `work-expenses-builders.ts` moves to `tests/fixtures`.
+
+   Partly done 2026-12-07:
+   - Removed `readLedger`, `readCommandOutcome`, `forgetClientId`, `estimatedGapValue` and `ownerTablePaths`, and the dead selectors outside the files another session is editing. The builders moved to `tests/fixtures/expenses/`.
+   - Kept after checking:
+     - `compatible` is not dead: leaving it `false` stands in for an older app version, and the dense-history audit relies on that to prove such a version refuses dense history.
+     - `decimalToString` serves three test files.
+     - `mirrorStatements` waits for phase 3, where the tidy path can use it instead of its own copy.
+     - The two reporting-policy constants name policies the architecture cites.
+   - Waiting for the other session's changes to land: the layout-hold module (`layout-glide.ts`), unused tokens (`tokens.css`), and the dead selectors in `phone.css` and `page-chrome.css`.
 3. **Domain and data layers** (about 450 lines; no change to stored data):
    - one object guard instead of twelve, and one "contains every known command" check;
    - shared `iso-date` helpers (day numbers, days in month, local today) instead of six re-implementations;

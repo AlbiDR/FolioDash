@@ -6,13 +6,7 @@ import { type IsoDate, parseIsoDate } from "../../core/values/iso-date";
 import { parseIsin } from "../../core/values/isin";
 import { EMPTY_LEDGER } from "../../core/portfolio/ledger";
 import { type EuroCents, ZERO_CENTS, toEuroCents } from "../../core/values/money";
-import {
-  type CommitRequest,
-  type ServiceEnvironment,
-  commitStatement,
-  readCommandOutcome,
-  readLedger,
-} from "./ledger-service";
+import { type CommitRequest, type ServiceEnvironment, commitStatement } from "./ledger-service";
 
 function euros(value: number): EuroCents {
   const result = toEuroCents(Math.round(value * 100));
@@ -126,7 +120,7 @@ describe("committing a statement", () => {
   it("records the first statement and reads it back whole, under the lock", () => {
     const { environment, locks } = setup();
     expect(commitStatement(environment, january())).toEqual({ status: "committed", revision: "rev-1" });
-    const loaded = readLedger(environment);
+    const loaded = environment.store.load();
     expect(loaded.status === "ok" && loaded.state.revision).toBe("rev-1");
     expect(loaded.status === "ok" && loaded.state.snapshots).toHaveLength(1);
     expect(loaded.status === "ok" && loaded.ignoredTrailingRows).toBe(0);
@@ -139,7 +133,7 @@ describe("committing a statement", () => {
     commitStatement(environment, february("rev-1"));
     expect(sheet.rows.filter((row) => row.type === "SNAPSHOT")).toHaveLength(2);
     expect(sheet.rows.filter((row) => row.type === "COMMIT")).toHaveLength(2);
-    const loaded = readLedger(environment);
+    const loaded = environment.store.load();
     expect(loaded.status === "ok" && loaded.state.snapshots.map((snapshot) => snapshot.date)).toEqual([
       "2026-01-15",
       "2026-02-10",
@@ -192,13 +186,13 @@ describe("interrupted and uncertain writes", () => {
     const outcome = commitStatement(environment, february("rev-1"));
     expect(outcome.status).toBe("not-committed");
 
-    const loaded = readLedger(environment);
+    const loaded = environment.store.load();
     expect(loaded.status === "ok" && loaded.state.revision).toBe("rev-1");
     expect(loaded.status === "ok" && loaded.ignoredTrailingRows).toBeGreaterThan(0);
 
     sheet.failAppendOnCall = null;
     expect(commitStatement(environment, february("rev-1"))).toMatchObject({ status: "committed" });
-    const reloaded = readLedger(environment);
+    const reloaded = environment.store.load();
     expect(reloaded.status === "ok" && reloaded.state.snapshots).toHaveLength(2);
   });
 
@@ -227,12 +221,11 @@ describe("interrupted and uncertain writes", () => {
     expect(commitStatement(environment, january()).status).toBe("unknown");
   });
 
-  it("resolves a command whose result was lost", () => {
+  it("finds a command whose result was lost", () => {
     const { environment } = setup();
-    expect(readCommandOutcome(environment, "cmd-1")).toEqual({ status: "not-found" });
+    expect(environment.store.findCommand("cmd-1")).toBeNull();
     commitStatement(environment, january());
-    const outcome = readCommandOutcome(environment, "cmd-1");
-    expect(outcome.status === "committed" && outcome.receipt.revision).toBe("rev-1");
+    expect(environment.store.findCommand("cmd-1")?.revision).toBe("rev-1");
   });
 });
 
@@ -259,7 +252,7 @@ describe("a damaged ledger", () => {
       (row) => row.type === "SNAPSHOT" && row.revision === "rev-1",
       (row) => ({ ...row, payload: row.payload.replace("2026-01-15", "2026-01-16") }),
     );
-    expect(readLedger(environment).status).toBe("damaged");
+    expect(environment.store.load().status).toBe("damaged");
     const rowsBefore = sheet.rows.length;
     expect(commitStatement(environment, { ...february("rev-2", "cmd-3"), date: date("2026-03-10") }).status).toBe(
       "damaged",
@@ -274,7 +267,7 @@ describe("a damaged ledger", () => {
       (row) => row.type === "COMMIT" && row.revision === "rev-2",
       (row) => ({ ...row, checksum: "0".repeat(64) }),
     );
-    expect(readLedger(environment).status).toBe("damaged");
+    expect(environment.store.load().status).toBe("damaged");
   });
 
   it("is detected when the header record was edited", () => {
@@ -284,7 +277,7 @@ describe("a damaged ledger", () => {
       (row) => row.type === "META" && row.revision === "rev-2",
       (row) => ({ ...row, payload: row.payload.replace("Fund FUNDA", "Fund FUNDX") }),
     );
-    expect(readLedger(environment).status).toBe("damaged");
+    expect(environment.store.load().status).toBe("damaged");
   });
 
   it("is detected when a timeline reference is redirected", () => {
@@ -300,7 +293,7 @@ describe("a damaged ledger", () => {
         return { ...row, payload, checksum: row.checksum };
       },
     );
-    expect(readLedger(environment).status).toBe("damaged");
+    expect(environment.store.load().status).toBe("damaged");
   });
 
   it("never reinitialises itself from current data", () => {
@@ -310,7 +303,7 @@ describe("a damaged ledger", () => {
       (row) => row.type === "SNAPSHOT",
       (row) => ({ ...row, payload: "{}" }),
     );
-    expect(readLedger(environment).status).toBe("damaged");
+    expect(environment.store.load().status).toBe("damaged");
     expect(sheet.rows.length).toBeGreaterThan(0);
   });
 });
@@ -318,7 +311,7 @@ describe("a damaged ledger", () => {
 describe("an empty sheet", () => {
   it("reads as the empty ledger", () => {
     const { environment } = setup();
-    const loaded = readLedger(environment);
+    const loaded = environment.store.load();
     expect(loaded.status === "ok" && loaded.state).toEqual(EMPTY_LEDGER);
   });
 });

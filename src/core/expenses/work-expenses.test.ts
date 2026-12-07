@@ -17,7 +17,7 @@ import {
   sumExpenseAmounts,
   weekDates,
 } from "./work-expenses";
-import { cents, date, day } from "./work-expenses-builders";
+import { cents, date, day } from "../../../tests/fixtures/expenses/work-expenses-builders";
 
 describe("work-expense date arithmetic", () => {
   it("uses a Monday-based workweek without locale, clock or time-zone state", () => {

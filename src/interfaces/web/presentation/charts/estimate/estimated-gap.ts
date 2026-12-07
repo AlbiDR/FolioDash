@@ -100,17 +100,6 @@ export function estimatedGapPath(gap: EstimatedGap): EstimatedGapPath | null {
   return { start, middle: start + (end - start) / 2, end, startCents, beforeCashCents, afterCashCents, endCents };
 }
 
-/** A value strictly between the endpoints; the midpoint uses the post-movement side. */
-export function estimatedGapValue(path: EstimatedGapPath, time: number): number | null {
-  if (!Number.isFinite(time) || time <= path.start || time >= path.end) return null;
-  if (time < path.middle) {
-    const fraction = (time - path.start) / (path.middle - path.start);
-    return path.startCents + fraction * (path.beforeCashCents - path.startCents);
-  }
-  const fraction = (time - path.middle) / (path.end - path.middle);
-  return path.afterCashCents + fraction * (path.endCents - path.afterCashCents);
-}
-
 /** Locate the interval at a date without creating a point for every missing day. */
 export function estimatedGapAt(paths: readonly EstimatedGapPath[], time: number): EstimatedGapPath | null {
   if (!Number.isFinite(time)) return null;

@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  carriesMotion,
-  motionOwnerProblems,
-  ownerTablePaths,
-  ownerTableRows,
-} from "../../scripts/verify/code/motion-owners.ts";
+import { carriesMotion, motionOwnerProblems, ownerTableRows } from "../../scripts/verify/code/motion-owners.ts";
 
 const web = (path: string, text: string) => ({ path: `src/interfaces/web/${path}`, text });
 const record = (...paths: string[]): string =>
@@ -57,9 +52,9 @@ describe("carriesMotion", () => {
   });
 });
 
-describe("ownerTablePaths", () => {
+describe("ownerTableRows", () => {
   it("reads only the owner table's rows", () => {
-    expect(ownerTablePaths(record("shared/ui/motion/a.css", "app/b.css"))).toEqual([
+    expect(ownerTableRows(record("shared/ui/motion/a.css", "app/b.css")).map((row) => row.path)).toEqual([
       "shared/ui/motion/a.css",
       "app/b.css",
     ]);
@@ -75,7 +70,7 @@ describe("ownerTablePaths", () => {
     ]);
   });
   it("finds nothing without the table", () => {
-    expect(ownerTablePaths("# Motion layer\n")).toEqual([]);
+    expect(ownerTableRows("# Motion layer\n")).toEqual([]);
   });
 });
 

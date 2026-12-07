@@ -110,6 +110,7 @@ src/
 ```text
 tests/
 ├── fixtures/
+│   ├── expenses/
 │   ├── google-adapters/
 │   ├── history/
 │   └── session/

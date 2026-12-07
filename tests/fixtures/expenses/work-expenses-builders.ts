@@ -1,6 +1,6 @@
-import { type IsoDate, parseIsoDate } from "../values/iso-date";
-import { type EuroCents, toEuroCents } from "../values/money";
-import type { ExpenseDay } from "./work-expenses";
+import { type IsoDate, parseIsoDate } from "../../../src/core/values/iso-date";
+import { type EuroCents, toEuroCents } from "../../../src/core/values/money";
+import type { ExpenseDay } from "../../../src/core/expenses/work-expenses";
 
 export function date(value: string): IsoDate {
   const parsed = parseIsoDate(value);

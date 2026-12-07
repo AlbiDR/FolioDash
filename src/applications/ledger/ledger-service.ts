@@ -81,11 +81,6 @@ export type CommitOutcome =
   /** The write failed and the store could not be read afterwards. Do not retry blindly; read the command outcome first. */
   | { readonly status: "unknown"; readonly message: string };
 
-export type CommandOutcome =
-  | { readonly status: "committed"; readonly receipt: CommandReceipt }
-  | { readonly status: "not-found" }
-  | LedgerReadFailure;
-
 export function requestHash(request: CommitRequest): string {
   const base = { date: request.date, statement: request.statement, commands: request.commands };
   // The statement is part of what was asked for, so the same id with a different statement is a different request.
@@ -96,18 +91,6 @@ export function requestHash(request: CommitRequest): string {
         : { ...base, source: { sheetName: request.source.sheetName, sheet: toStoredSheet(request.source.sheet) } },
     ),
   );
-}
-
-export function readLedger(environment: ServiceEnvironment): LoadResult {
-  return environment.store.load();
-}
-
-/** Resolves a command whose result was lost, for example after a timeout. */
-export function readCommandOutcome(environment: ServiceEnvironment, commandId: string): CommandOutcome {
-  const loaded = environment.store.load();
-  if (loaded.status !== "ok") return loaded;
-  const receipt = environment.store.findCommand(commandId);
-  return receipt === null ? { status: "not-found" } : { status: "committed", receipt };
 }
 
 /**
