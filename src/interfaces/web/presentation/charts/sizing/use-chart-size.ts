@@ -74,11 +74,13 @@ export function useChartSize(
       const last = node.lastElementChild;
       if (svg === null || last === null) return null;
       // Reads only, inside the shared frame's read phase; observing a new neighbour writes nothing to the page.
+      // Only a card that joins or leaves the row changes what is observed: observing a card again would restart its
+      // observation and report it on the next frame, queueing another fill on every frame of a glide.
       const next = rowOf(node);
-      for (const other of row?.neighbours ?? []) {
-        if (next?.neighbours.includes(other) !== true) observer.unobserve(other);
-      }
-      for (const other of next?.neighbours ?? []) observer.observe(other);
+      const before = row?.neighbours ?? [];
+      const after = next?.neighbours ?? [];
+      for (const other of before) if (!after.includes(other)) observer.unobserve(other);
+      for (const other of after) if (!before.includes(other)) observer.observe(other);
       row = next;
       // Alone in its rows (a stacked phone or tablet layout), there is no neighbour to end with: the plot keeps its
       // standard height instead of the height it last held, which would otherwise hold the card open by itself.
