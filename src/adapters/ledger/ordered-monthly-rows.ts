@@ -8,6 +8,7 @@ import {
   SCHEMA,
   isDenseSchema,
 } from "./row-ledger-record";
+import { isRecord } from "../../core/values/record";
 
 function demand(condition: unknown, message: string): asserts condition {
   if (!condition) throw new DamagedLedger(message);
@@ -16,7 +17,7 @@ function demand(condition: unknown, message: string): asserts condition {
 function objectOf(payload: string): Record<string, unknown> {
   try {
     const data: unknown = JSON.parse(payload);
-    if (typeof data === "object" && data !== null && !Array.isArray(data)) return data as Record<string, unknown>;
+    if (isRecord(data)) return data;
   } catch {
     // Report invalid provider data with the same checked-read error as a wrong shape.
   }

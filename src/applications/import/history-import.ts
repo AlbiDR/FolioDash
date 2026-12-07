@@ -3,6 +3,7 @@ import type { AttachItem, CommitRequest } from "../ledger/ledger-service";
 import { applyImport } from "../../core/statements/import-plan";
 import type { IsoDate } from "../../core/values/iso-date";
 import type { LedgerState } from "../../core/portfolio/ledger";
+import { asRecord } from "../../core/values/record";
 
 /** One statement of a history file: what the review screen would have produced, with a fixed command id. */
 export type HistoryStatement = Omit<CommitRequest, "expectedRevision">;
@@ -26,8 +27,7 @@ export function parseHistory(text: string): ParsedHistory {
   } catch {
     return { ok: false, message: "This file is not a FolioDash history file." };
   }
-  const file =
-    typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
+  const file = asRecord(body);
   if (
     file === null ||
     file["kind"] !== HISTORY_FILE_KIND ||

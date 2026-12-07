@@ -9,12 +9,8 @@ import type { CheckpointReceipt } from "../../../../adapters/browser/storage/che
 import { type CheckpointCommand, activeCheckpoints } from "../../../../core/portfolio/checkpoints";
 import type { IsoDate } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
-import {
-  CheckpointSessionCore,
-  type CheckpointWriteResult,
-  UNREADABLE,
-  containsKnown,
-} from "./checkpoint/checkpoint-session-core";
+import { CheckpointSessionCore, type CheckpointWriteResult, UNREADABLE } from "./checkpoint/checkpoint-session-core";
+import { holdsEveryCommand } from "../../../../core/integrity/known-commands";
 
 /** Feature state for checkpoints. The Google connection comes from the app session. */
 export class CheckpointSession extends CheckpointSessionCore {
@@ -205,7 +201,7 @@ export class CheckpointSession extends CheckpointSessionCore {
     }
     const commands = "commands" in outcome ? outcome.commands : undefined;
     if (commands !== undefined) {
-      if (!containsKnown(commands, known)) {
+      if (!holdsEveryCommand(commands, known)) {
         const message =
           "Google's log does not include every checkpoint known on this device. Your copy and the unsent command were kept. Review the workbook before saving again.";
         this.refreshPending();

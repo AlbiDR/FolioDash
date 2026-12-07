@@ -10,7 +10,9 @@ import { callRest, wroteNothing, type RestClient } from "./rest";
 import { SHEETS } from "./workbook/sheets-api";
 import { buildExpenseView } from "./expenses/expense-view";
 import { initializeExpenseLog } from "./expenses/expense-setup";
-import { ANCHOR, HEADER, ROLE, commandOf, headToken, inspect, object } from "./expenses/expense-sheet";
+import { ANCHOR, HEADER, ROLE, commandOf, headToken, inspect } from "./expenses/expense-sheet";
+import { asRecord } from "../../core/values/record";
+import { holdsEveryCommand } from "../../core/integrity/known-commands";
 
 export const EXPENSE_LOG_TITLE = "_FolioDash expenses";
 export { EXPENSE_VIEW_TITLE } from "./sheets-layout";
@@ -86,16 +88,8 @@ export function encodeExpenseBackup(commands: readonly ExpenseCommand[]): string
     checksum: sha256Hex(canonicalJson(commands)),
   });
 }
-/** A later legitimate append must not make an acknowledged earlier command uncertain. */
-export function containsExpenseCommands(
-  actual: readonly ExpenseCommand[],
-  expected: readonly ExpenseCommand[],
-): boolean {
-  const existing = new Map(actual.map((command) => [command.id, canonicalJson(command)]));
-  return expected.every((command) => existing.get(command.id) === canonicalJson(command));
-}
 export function decodeExpenseBackup(value: unknown): ExpenseHistory | null {
-  const data = object(value);
+  const data = asRecord(value);
   if (data?.["format"] !== "foliodash-work-expenses" || data["version"] !== 1) return null;
   const history = parseExpenseHistory(data["commands"]);
   if (history === null || data["checksum"] !== sha256Hex(canonicalJson(data["commands"]))) return null;
@@ -138,7 +132,7 @@ export async function readExpenses(
   });
   if (!answer.ok)
     return { status: "unavailable", message: "Work expense records could not be read. Your saved copy was preserved." };
-  const values = object(answer.value)?.["values"];
+  const values = asRecord(answer.value)?.["values"];
   if (!Array.isArray(values) || !Array.isArray(values[0]) || values[0].join("|") !== HEADER.join("|")) return damaged();
   const commands: unknown[] = [];
   for (const raw of values.slice(1) as unknown[]) {
@@ -311,7 +305,7 @@ export async function restoreExpenses(
   const history = parseExpenseHistory(commands);
   if (history === null) return { status: "damaged", message: "The expense backup is invalid. Nothing was written." };
   const before = await readExpenses(rest, token, id);
-  if (before.status === "ok" && containsExpenseCommands(before.commands, history.commands)) return before;
+  if (before.status === "ok" && holdsEveryCommand(before.commands, history.commands)) return before;
   if (before.status !== "absent" && (before.status !== "ok" || before.commands.length !== 0)) {
     return {
       status: "damaged",
@@ -368,7 +362,7 @@ export async function restoreExpenses(
       message: "Google did not accept expense recovery. No recovery records were submitted; the backup is unchanged.",
     };
   if (read.status !== "ok") return read;
-  if (!containsExpenseCommands(read.commands, history.commands))
+  if (!holdsEveryCommand(read.commands, history.commands))
     return setup === "not-written"
       ? {
           status: "damaged",

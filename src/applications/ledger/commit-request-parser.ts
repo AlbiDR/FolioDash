@@ -5,6 +5,7 @@ import { parseIsin } from "../../core/values/isin";
 import { parseIsoDate } from "../../core/values/iso-date";
 import type { HoldingAction } from "../../core/portfolio/ledger";
 import { type EuroCents, toEuroCents } from "../../core/values/money";
+import { asRecord } from "../../core/values/record";
 
 export type ParsedRequest =
   { readonly ok: true; readonly request: CommitRequest } | { readonly ok: false; readonly message: string };
@@ -12,12 +13,6 @@ export type ParsedRequest =
 const ACTIONS: readonly string[] = ["Start", "Add", "Keep", "Close", "Reopen", "Closed"];
 const MAX_TEXT = 500;
 const MAX_FUNDS = 500;
-
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-}
 
 function cents(value: unknown): EuroCents | null {
   return typeof value === "number" ? toEuroCents(value) : null;
@@ -33,7 +28,7 @@ function text(value: unknown, maximum = MAX_TEXT): string | null {
  * browser used. A request that cannot be understood is refused, not repaired.
  */
 export function parseCommitRequest(input: unknown): ParsedRequest {
-  const body = record(input);
+  const body = asRecord(input);
   if (body === null) return { ok: false, message: "The request is not an object." };
   const fail = (message: string): ParsedRequest => ({ ok: false, message });
 
@@ -44,14 +39,14 @@ export function parseCommitRequest(input: unknown): ParsedRequest {
   const date = typeof body["date"] === "string" ? parseIsoDate(body["date"]) : null;
   if (date === null) return fail("The statement date is not a valid YYYY-MM-DD date.");
 
-  const statementInput = record(body["statement"]);
+  const statementInput = asRecord(body["statement"]);
   const fundsInput = statementInput?.["funds"];
   if (statementInput === null || !Array.isArray(fundsInput) || fundsInput.length > MAX_FUNDS) {
     return fail("The statement is missing or has too many funds.");
   }
   const funds: StatementInput["funds"][number][] = [];
   for (const entry of fundsInput as unknown[]) {
-    const fund = record(entry);
+    const fund = asRecord(entry);
     const isin = typeof fund?.["isin"] === "string" ? parseIsin(fund["isin"]) : null;
     const name = text(fund?.["name"], 160);
     const marketValue = cents(fund?.["marketValue"]);
@@ -66,7 +61,7 @@ export function parseCommitRequest(input: unknown): ParsedRequest {
   if (!Array.isArray(commandsInput) || commandsInput.length > MAX_FUNDS) return fail("The decisions are missing.");
   const commands: FundCommand[] = [];
   for (const entry of commandsInput as unknown[]) {
-    const item = record(entry);
+    const item = asRecord(entry);
     const isin = typeof item?.["isin"] === "string" ? parseIsin(item["isin"]) : null;
     const action = text(item?.["action"], 20);
     const moneyIn = cents(item?.["moneyIn"]);
@@ -100,7 +95,7 @@ export function parseCommitRequest(input: unknown): ParsedRequest {
 
   let source: StatementSource | undefined;
   if (body["source"] !== undefined) {
-    const given = record(body["source"]);
+    const given = asRecord(body["source"]);
     const sheetName = text(given?.["sheetName"], 200);
     const sheet = parseStoredSheet(given?.["sheet"]);
     if (sheetName === null || sheet === null) return fail("The bank statement is missing or not in the expected form.");

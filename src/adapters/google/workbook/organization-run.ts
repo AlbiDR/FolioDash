@@ -1,6 +1,7 @@
 import { type RestClient, type RestFailure, callRest, wroteNothing } from "../rest";
 import { ORGANIZATION_RUN_METADATA_KEY } from "../sheets-layout";
-import { SHEETS, record } from "./sheets-api";
+import { SHEETS } from "./sheets-api";
+import { asRecord } from "../../../core/values/record";
 
 /** Read-backs of a run marker after a lost answer: wait each delay, then read. */
 export interface RunConfirmation {
@@ -57,11 +58,11 @@ async function hasRunMarker(rest: RestClient, token: string, workbookId: string,
     url: `${SHEETS}/${encodeURIComponent(workbookId)}?fields=developerMetadata`,
   });
   if (!answer.ok) return false;
-  const metadata = record(answer.value)?.["developerMetadata"];
+  const metadata = asRecord(answer.value)?.["developerMetadata"];
   return (Array.isArray(metadata) ? (metadata as unknown[]) : []).some(
     (item) =>
-      record(item)?.["metadataKey"] === ORGANIZATION_RUN_METADATA_KEY &&
-      record(item)?.["metadataValue"] === runId &&
-      record(record(item)?.["location"])?.["spreadsheet"] === true,
+      asRecord(item)?.["metadataKey"] === ORGANIZATION_RUN_METADATA_KEY &&
+      asRecord(item)?.["metadataValue"] === runId &&
+      asRecord(asRecord(item)?.["location"])?.["spreadsheet"] === true,
   );
 }

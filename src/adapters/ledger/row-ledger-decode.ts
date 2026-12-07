@@ -15,6 +15,7 @@ import { type StoredSheet, parseStoredSheet } from "../../core/statements/raw-sh
 import { sha256Hex } from "../../core/integrity/sha256";
 import type { LedgerRow } from "./row-ledger-record";
 import { isDenseSchema, REVISION_SOURCES_SCHEMA, SCHEMA } from "./row-ledger-record";
+import { isRecord } from "../../core/values/record";
 
 export type Reference = readonly [index: number, checksum: string];
 
@@ -70,10 +71,6 @@ function parseJson(text: string): unknown {
   } catch {
     return damaged("A stored record is not valid JSON.");
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** The commit payload is not covered by a checksum, so its shape is checked before anything relies on it. */

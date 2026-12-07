@@ -1,12 +1,7 @@
 import type { TidyOutcome, Workbook } from "../../../../../applications/session/session-model";
 import { readAllDirect, statementTabTitle } from "../../../../../adapters/google/direct-ledger";
 import { needsOrganization, writeGridTabs } from "../../../../../adapters/google/google-workbook";
-import {
-  EXPENSE_VIEW_TITLE,
-  containsExpenseCommands,
-  expenseView,
-  readExpenses,
-} from "../../../../../adapters/google/direct-expenses";
+import { EXPENSE_VIEW_TITLE, expenseView, readExpenses } from "../../../../../adapters/google/direct-expenses";
 import { rawGrid } from "../../../../../applications/ledger/sheet-grid";
 import { previousReadableViews, readableView } from "../../../../../applications/ledger/readable-view";
 import { VIEW_TAB } from "../../../../../adapters/google/sheets-layout";
@@ -15,6 +10,7 @@ import { type RawSheet, parseStoredSheet } from "../../../../../core/statements/
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { NEEDS, ORGANIZATION_CONFIRM_DELAYS } from "./session-policy";
 import { SessionAccess } from "./session-access";
+import { holdsEveryCommand } from "../../../../../core/integrity/known-commands";
 
 /** The readable spreadsheet views and their organization: queued after a quiet moment, written once, tidied on request. */
 export abstract class SessionTidy extends SessionAccess {
@@ -233,7 +229,7 @@ export abstract class SessionTidy extends SessionAccess {
     const expenses = await readExpenses(this.deps.rest, token, workbook.id, this.expenses.state.initialized);
     if (expenses.status === "damaged" || expenses.status === "unavailable")
       return { status: "needs-attention", message: `${expenses.message} Organization was not started.` };
-    if (expenses.status === "ok" && !containsExpenseCommands(expenses.commands, this.expenses.state.commands))
+    if (expenses.status === "ok" && !holdsEveryCommand(expenses.commands, this.expenses.state.commands))
       return {
         status: "needs-attention",
         message:
@@ -298,7 +294,7 @@ export abstract class SessionTidy extends SessionAccess {
     if (
       generation === this.generation &&
       (this.current.ledger.revision !== localRevision ||
-        !containsExpenseCommands(expenses.status === "ok" ? expenses.commands : [], this.expenses.state.commands))
+        !holdsEveryCommand(expenses.status === "ok" ? expenses.commands : [], this.expenses.state.commands))
     ) {
       this.set({
         ...this.current,

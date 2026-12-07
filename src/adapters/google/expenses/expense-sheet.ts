@@ -5,19 +5,15 @@ import { EXPENSE_METADATA_KEY, EXPENSE_RECORD_ROLE } from "../sheets-layout";
 import { callRest, type RestClient } from "../rest";
 import { SHEETS } from "../workbook/sheets-api";
 import { sheetLocation } from "../workbook/tabs";
+import { asRecord } from "../../../core/values/record";
 
 export const KEY = EXPENSE_METADATA_KEY;
 export const ROLE = EXPENSE_RECORD_ROLE;
 export const ANCHOR = "enabled-v1";
 export const HEADER = ["schema", "payload", "checksum"];
 
-export function object(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-}
 export function commandOf(value: unknown): ExpenseCommand | null {
-  const item = object(value);
+  const item = asRecord(value);
   if (item === null || Object.keys(item).sort().join() !== "amounts,date,expectedRevision,id") return null;
   return parseExpenseCommand(item);
 }
@@ -48,13 +44,13 @@ export async function inspect(
       status: "unavailable",
       message: "Your work expense records could not be checked against Google. Nothing on this device was replaced.",
     };
-  const sheets = object(answer.value)?.["sheets"];
+  const sheets = asRecord(answer.value)?.["sheets"];
   if (!Array.isArray(sheets))
     return { status: "unavailable", message: "Google returned an unrecognised workbook description." };
   const tabs: Tab[] = [];
   for (const raw of sheets as unknown[]) {
-    const item = object(raw);
-    const rawProps = object(item?.["properties"]);
+    const item = asRecord(raw);
+    const rawProps = asRecord(item?.["properties"]);
     const props: Record<string, unknown> | null =
       rawProps === null ? null : { ...rawProps, sheetId: rawProps["sheetId"] ?? 0 };
     const sheetId = props?.["sheetId"];
@@ -63,7 +59,7 @@ export async function inspect(
       return { status: "unavailable", message: "Google returned an unrecognised sheet description." };
     const metadata = item?.["developerMetadata"];
     const markers = (Array.isArray(metadata) ? (metadata as unknown[]) : []).flatMap((entry): string[] => {
-      const marker = object(entry);
+      const marker = asRecord(entry);
       return marker?.["metadataKey"] === KEY &&
         typeof marker["metadataValue"] === "string" &&
         sheetLocation(marker["location"], sheetId)

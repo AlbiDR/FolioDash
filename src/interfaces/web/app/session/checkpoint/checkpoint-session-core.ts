@@ -1,4 +1,4 @@
-import { includesKnown, readCheckpoints } from "../../../../../adapters/google/direct-checkpoints";
+import { readCheckpoints } from "../../../../../adapters/google/direct-checkpoints";
 import type {
   CheckpointCopy,
   CheckpointLock,
@@ -9,6 +9,7 @@ import type { RestClient } from "../../../../../adapters/google/rest";
 import type { Workbook } from "../../../../../applications/session/session-model";
 import { type Checkpoint, type CheckpointCommand, activeCheckpoints } from "../../../../../core/portfolio/checkpoints";
 import type { IsoDate } from "../../../../../core/values/iso-date";
+import { holdsEveryCommand } from "../../../../../core/integrity/known-commands";
 
 type Access =
   | { readonly ok: true; readonly token: string; readonly workbook: Workbook }
@@ -66,10 +67,6 @@ export const UNREADABLE =
   "This device's record of a checkpoint save in progress could not be read, so nothing can be saved. It was left untouched. Reload, or use Forget this device only if you accept losing it.";
 
 /** Every command the device knows must still be in the other list, with the same content. */
-export function containsKnown(remote: readonly CheckpointCommand[], known: readonly CheckpointCommand[]): boolean {
-  return includesKnown(remote, known);
-}
-
 /** The state of the checkpoint session and what every operation shares: the device copy, the guards, `set`, `load` and the bookkeeping around them. */
 export abstract class CheckpointSessionCore {
   protected current: CheckpointSessionState;
@@ -179,7 +176,7 @@ export abstract class CheckpointSessionCore {
     initialized = true,
   ): "saved" | "stale" | "failed" {
     const stored = this.deps.store.loadCopy(id);
-    if (stored !== null && !containsKnown(commands, stored.commands)) return "stale";
+    if (stored !== null && !holdsEveryCommand(commands, stored.commands)) return "stale";
     return this.deps.store.saveCopy({ workbookId: id, commands, initialized }) ? "saved" : "failed";
   }
 
@@ -200,7 +197,7 @@ export abstract class CheckpointSessionCore {
    * copy catch up (for example with a withdrawal another device made). Returns a message when the copy could not be kept.
    */
   protected adopt(id: string, commands: readonly CheckpointCommand[]): string | null {
-    if (!containsKnown(commands, this.knownCommands(id))) return null;
+    if (!holdsEveryCommand(commands, this.knownCommands(id))) return null;
     const initialized = this.current.initialized || commands.length > 0;
     const kept = initialized ? this.persistCopy(id, commands, true) : "saved";
     this.set({ ...this.current, commands, active: activeCheckpoints(commands), initialized });
@@ -231,7 +228,7 @@ export abstract class CheckpointSessionCore {
       const missing =
         "Google is missing checkpoints already saved on this device. Your copy was kept. Review the workbook before saving another checkpoint.";
       // Known history includes what another window stored, not only this window's own view.
-      if (!containsKnown(result.commands, this.knownCommands(id))) {
+      if (!holdsEveryCommand(result.commands, this.knownCommands(id))) {
         this.set({ ...this.current, ready: false, suspect: true, message: missing });
         return;
       }

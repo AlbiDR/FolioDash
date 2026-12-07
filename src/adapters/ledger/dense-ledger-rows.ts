@@ -24,6 +24,7 @@ import {
 import { packLedgerCopy, unpackLedgerCopy } from "./compact-ledger-copy";
 import { projectMonthlyRows } from "./ordered-monthly-rows";
 import { DENSE_APPEND_SCHEMA, DENSE_ORDERED_SCHEMA, type LedgerRow, isDenseSchema } from "./row-ledger-record";
+import { isRecord } from "../../core/values/record";
 
 interface DenseHead {
   readonly state: LedgerState;
@@ -178,8 +179,8 @@ function parsedObject(payload: string): Record<string, unknown> {
   } catch {
     throw new DamagedLedger("A dense record is not JSON.");
   }
-  demand(typeof value === "object" && value !== null && !Array.isArray(value), "A dense record has an invalid shape.");
-  return value as Record<string, unknown>;
+  if (!isRecord(value)) throw new DamagedLedger("A dense record has an invalid shape.");
+  return value;
 }
 
 function denseRevision(

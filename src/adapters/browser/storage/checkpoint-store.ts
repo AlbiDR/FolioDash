@@ -5,6 +5,7 @@ import {
   parseCheckpointHistory,
 } from "../../../core/portfolio/checkpoints";
 import type { KeyValueStore } from "./ledger-cache";
+import { asRecord } from "../../../core/values/record";
 
 /**
  * What this device keeps of the checkpoint log. Everything is bound to one workbook and sits
@@ -142,8 +143,7 @@ export function createCheckpointStore(open: () => KeyValueStore, prefix: string)
           return { status: "unreadable" };
         const receipts: CheckpointReceipt[] = [];
         for (const raw of record["receipts"] as unknown[]) {
-          const entry =
-            typeof raw === "object" && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
+          const entry = asRecord(raw);
           const command = entry === null ? null : parseCheckpointCommand(entry["command"]);
           const phase = entry?.["phase"];
           if (command === null || (phase !== "sent" && phase !== "not-submitted")) return { status: "unreadable" };

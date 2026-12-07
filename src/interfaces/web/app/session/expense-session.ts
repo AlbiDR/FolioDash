@@ -2,7 +2,6 @@ import type { ExpenseDiscardOutcome, ExpenseSaveOutcome } from "../../../../appl
 import type { ExpenseCommand } from "../../../../core/expenses/work-expenses";
 import {
   checkExpense,
-  containsExpenseCommands,
   readExpenses,
   refreshExpenseView,
   restoreExpenses,
@@ -10,6 +9,7 @@ import {
 } from "../../../../adapters/google/direct-expenses";
 import { canonicalJson } from "../../../../core/integrity/canonical-json";
 import { ExpenseSessionCore } from "./expense/expense-session-core";
+import { holdsEveryCommand } from "../../../../core/integrity/known-commands";
 
 type Request = Omit<ExpenseCommand, "id">;
 
@@ -224,7 +224,7 @@ export class ExpenseSession extends ExpenseSessionCore {
     const history = this.previewBackup(text);
     if (history === null)
       return { status: "not-saved", message: "This expense backup failed its format or integrity checks." };
-    if (this.pendingRestore === null && !containsExpenseCommands(history.commands, this.current.commands))
+    if (this.pendingRestore === null && !holdsEveryCommand(history.commands, this.current.commands))
       return {
         status: "not-saved",
         message:
@@ -263,7 +263,7 @@ export class ExpenseSession extends ExpenseSessionCore {
         return { status: "unknown", message: "The account changed during recovery. Check the original workbook." };
       if (
         this.pendingRestore !== null &&
-        !(before.status === "ok" && containsExpenseCommands(before.commands, history.commands))
+        !(before.status === "ok" && holdsEveryCommand(before.commands, history.commands))
       )
         return {
           status: "unknown",
@@ -276,7 +276,7 @@ export class ExpenseSession extends ExpenseSessionCore {
       this.pendingRestore = text;
       this.keep();
       const result =
-        before.status === "ok" && containsExpenseCommands(before.commands, history.commands)
+        before.status === "ok" && holdsEveryCommand(before.commands, history.commands)
           ? before
           : await restoreExpenses(this.deps.rest, access.token, access.workbook.id, history.commands);
       if (epoch !== this.epoch)

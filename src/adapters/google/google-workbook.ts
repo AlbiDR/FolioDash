@@ -12,12 +12,13 @@ import {
   VIEW_TAB,
   WORKBOOK_TITLE,
 } from "./sheets-layout";
-import { DRIVE, SHEETS, fail, openUrl, record } from "./workbook/sheets-api";
+import { DRIVE, SHEETS, fail, openUrl } from "./workbook/sheets-api";
 import { type TabInfo, listTabs, viewMetadata } from "./workbook/tabs";
 import { readLedgerRows, tidyLedgerTab } from "./workbook/ledger-rows";
 import { numberedView, viewValues } from "./workbook/view-match";
 import { organizationRequests, technicalRequests, viewRequests } from "./workbook/grid-requests";
 import { type RunConfirmation, confirmedRun, runMarkerRequests } from "./workbook/organization-run";
+import { asRecord } from "../../core/values/record";
 
 /** Explicit discovery identity keeps local synthetic acceptance separate from the real portfolio. */
 export interface WorkbookIdentity {
@@ -48,8 +49,8 @@ export async function findWorkbook(
     const url = `${DRIVE}?q=${encodeURIComponent(query)}&fields=${encodeURIComponent("files(id)")}&orderBy=${encodeURIComponent("createdTime desc")}&pageSize=1&spaces=drive`;
     const answer = await callRest(rest, accessToken, { method: "GET", url });
     if (!answer.ok) return answer;
-    const files = record(answer.value)?.["files"];
-    const first = Array.isArray(files) ? record(files[0]) : null;
+    const files = asRecord(answer.value)?.["files"];
+    const first = Array.isArray(files) ? asRecord(files[0]) : null;
     if (typeof first?.["id"] === "string") return { ok: true, value: { id: first["id"], url: openUrl(first["id"]) } };
   }
   return { ok: true, value: null };
@@ -93,7 +94,7 @@ export async function createWorkbook(
     },
   });
   if (!created.ok) return created;
-  const id = record(created.value)?.["spreadsheetId"];
+  const id = asRecord(created.value)?.["spreadsheetId"];
   if (typeof id !== "string") return fail("unexpected");
 
   const header = await readLedgerRows(rest, accessToken, id);
@@ -146,14 +147,17 @@ async function outdatedLayout(rest: RestClient, token: string, workbookId: strin
     url: `${SHEETS}/${encodeURIComponent(workbookId)}?fields=developerMetadata`,
   });
   if (!answer.ok) return answer;
-  if (record(answer.value) === null) return fail("unexpected");
-  const metadata = record(answer.value)?.["developerMetadata"];
+  if (asRecord(answer.value) === null) return fail("unexpected");
+  const metadata = asRecord(answer.value)?.["developerMetadata"];
   const versions = (Array.isArray(metadata) ? (metadata as unknown[]) : []).filter(
     (item) =>
-      record(item)?.["metadataKey"] === ORGANIZATION_METADATA_KEY &&
-      record(record(item)?.["location"])?.["spreadsheet"] === true,
+      asRecord(item)?.["metadataKey"] === ORGANIZATION_METADATA_KEY &&
+      asRecord(asRecord(item)?.["location"])?.["spreadsheet"] === true,
   );
-  return { ok: true, value: versions.length !== 1 || record(versions[0])?.["metadataValue"] !== ORGANIZATION_VERSION };
+  return {
+    ok: true,
+    value: versions.length !== 1 || asRecord(versions[0])?.["metadataValue"] !== ORGANIZATION_VERSION,
+  };
 }
 
 function candidatesFor(existing: readonly TabInfo[], tab: GridTab): readonly TabInfo[] {
@@ -228,9 +232,9 @@ export async function writeGridTabs(
       url: `${SHEETS}/${encodeURIComponent(workbookId)}/values:batchGet?${ranges}&valueRenderOption=FORMULA`,
     });
     if (!read.ok) return read;
-    const valueRanges = record(read.value)?.["valueRanges"];
+    const valueRanges = asRecord(read.value)?.["valueRanges"];
     if (!Array.isArray(valueRanges) || valueRanges.length !== checking.length) return fail("unexpected");
-    checking.forEach((candidate, index) => values.set(candidate.id, record(valueRanges[index])?.["values"] ?? []));
+    checking.forEach((candidate, index) => values.set(candidate.id, asRecord(valueRanges[index])?.["values"] ?? []));
   }
   let consolidatedTabs = 0;
   let preservedTabs = 0;

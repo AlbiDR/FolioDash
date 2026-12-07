@@ -3,7 +3,6 @@ import type { ExpenseCommand } from "../../../../../core/expenses/work-expenses"
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { ExpenseCache } from "../../../../../adapters/browser/storage/expense-cache";
 import {
-  containsExpenseCommands,
   decodeExpenseBackup,
   encodeExpenseBackup,
   parseExpenseHistory,
@@ -11,6 +10,7 @@ import {
 import type { ExpenseHistory } from "../../../../../adapters/google/direct-expenses";
 import type { RestClient } from "../../../../../adapters/google/rest";
 import type { Workbook } from "../../../../../applications/session/session-model";
+import { holdsEveryCommand } from "../../../../../core/integrity/known-commands";
 
 export interface ExpenseSessionState extends ExpenseHistory {
   readonly ready: boolean;
@@ -133,7 +133,7 @@ export abstract class ExpenseSessionCore {
     return true;
   }
   protected containsKnownHistory(commands: readonly ExpenseCommand[]): boolean {
-    return containsExpenseCommands(commands, this.current.commands);
+    return holdsEveryCommand(commands, this.current.commands);
   }
   protected accept(result: ExpenseSaveOutcome): ExpenseSaveOutcome {
     if (result.status === "saved" || result.status === "conflict") {

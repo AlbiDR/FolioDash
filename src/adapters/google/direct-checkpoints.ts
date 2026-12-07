@@ -5,6 +5,8 @@ import { sha256Hex } from "../../core/integrity/sha256";
 import { callRest, wroteNothing, type RestClient } from "./rest";
 import { LEDGER_TAB } from "./sheets-layout";
 import { sheetLocation } from "./workbook/tabs";
+import { asRecord } from "../../core/values/record";
+import { holdsEveryCommand } from "../../core/integrity/known-commands";
 
 /**
  * Value-only checkpoints kept in their own hidden tab of the person's spreadsheet.
@@ -48,18 +50,8 @@ export type CheckpointPreflight =
   | { readonly status: "unavailable"; readonly message: string };
 
 /** Every command the device already knows must still be in Google's log, with the same content. */
-export function includesKnown(remote: readonly CheckpointCommand[], known: readonly CheckpointCommand[]): boolean {
-  const byId = new Map(remote.map((command) => [command.id, canonicalJson(command)]));
-  return known.every((command) => byId.get(command.id) === canonicalJson(command));
-}
 const MISSING_KNOWN =
   "Google is missing checkpoints already saved on this device. Nothing was sent. Your copy was kept; review the workbook before saving another checkpoint.";
-
-function object(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-}
 
 interface Tab {
   readonly id: number;
@@ -83,13 +75,13 @@ async function inspect(
       status: "unavailable",
       message: "Your checkpoints could not be checked against Google. Nothing on this device was replaced.",
     };
-  const sheets = object(answer.value)?.["sheets"];
+  const sheets = asRecord(answer.value)?.["sheets"];
   if (!Array.isArray(sheets))
     return { status: "unavailable", message: "Google returned an unrecognised workbook description." };
   const tabs: Tab[] = [];
   for (const raw of sheets as unknown[]) {
-    const item = object(raw);
-    const rawProps = object(item?.["properties"]);
+    const item = asRecord(raw);
+    const rawProps = asRecord(item?.["properties"]);
     const props: Record<string, unknown> | null =
       rawProps === null ? null : { ...rawProps, sheetId: rawProps["sheetId"] ?? 0 };
     const sheetId = props?.["sheetId"];
@@ -98,7 +90,7 @@ async function inspect(
       return { status: "unavailable", message: "Google returned an unrecognised sheet description." };
     const metadata = item?.["developerMetadata"];
     const markers = (Array.isArray(metadata) ? (metadata as unknown[]) : []).flatMap((entry): string[] => {
-      const marker = object(entry);
+      const marker = asRecord(entry);
       return marker?.["metadataKey"] === KEY &&
         typeof marker["metadataValue"] === "string" &&
         sheetLocation(marker["location"], sheetId)
@@ -149,7 +141,7 @@ export async function readCheckpoints(
   });
   if (!answer.ok)
     return { status: "unavailable", message: "Your checkpoints could not be read. Your saved copy was preserved." };
-  const values = object(answer.value)?.["values"];
+  const values = asRecord(answer.value)?.["values"];
   if (!Array.isArray(values) || !Array.isArray(values[0]) || values[0].join("|") !== HEADER.join("|")) return damaged();
   const commands: unknown[] = [];
   for (const raw of values.slice(1) as unknown[]) {
@@ -244,7 +236,7 @@ export async function preflightCheckpoint(
   if (read.status === "damaged" || read.status === "unavailable")
     return { status: "unavailable", message: read.message };
   const commands = read.status === "ok" ? read.commands : [];
-  if (!includesKnown(commands, known)) return { status: "unavailable", message: MISSING_KNOWN };
+  if (!holdsEveryCommand(commands, known)) return { status: "unavailable", message: MISSING_KNOWN };
   const admission = admitCheckpoint(commands, command, today);
   if (admission.status === "refuse") return { status: "refused", message: admission.message, commands };
   if (admission.status === "no-op") return { status: "no-op", commands };
@@ -317,7 +309,7 @@ export async function appendCheckpoint(
   }
   if (read.status !== "ok") return { status: "not-submitted", message: read.message };
   // The log read immediately before the append must still hold everything this device knows.
-  if (!includesKnown(read.commands, known)) return { status: "not-submitted", message: MISSING_KNOWN };
+  if (!holdsEveryCommand(read.commands, known)) return { status: "not-submitted", message: MISSING_KNOWN };
   const admission = admitCheckpoint(read.commands, command, today);
   if (admission.status === "refuse") return { status: "refused", message: admission.message, commands: read.commands };
   if (admission.status === "no-op") {

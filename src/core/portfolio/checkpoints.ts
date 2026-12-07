@@ -1,6 +1,7 @@
 import { canonicalJson } from "../integrity/canonical-json";
 import { type IsoDate, parseIsoDate } from "../values/iso-date";
 import { type EuroCents, toEuroCents } from "../values/money";
+import { isRecord } from "../values/record";
 
 /**
  * A checkpoint is a dated observation of the portfolio's total value and nothing
@@ -47,10 +48,6 @@ export interface Checkpoint {
 /** One marker per date on the chart: the latest active checkpoint of that date, and how many there are. */
 export interface CheckpointMarker extends Checkpoint {
   readonly count: number;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isId(value: unknown): value is string {

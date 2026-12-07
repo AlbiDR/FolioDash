@@ -2,6 +2,7 @@ import { type LedgerState, hasDenseHistory, parseLedgerState } from "../../../co
 import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";
 import { packLedgerCopy, unpackLedgerCopy } from "../../ledger/compact-ledger-copy";
+import { asRecord } from "../../../core/values/record";
 
 const KEY = "foliodash.ledger.v1";
 const VERSION = 1;
@@ -34,12 +35,6 @@ export interface LedgerCache {
   /** Returns whether the copy was kept. A blocked or full store means it was not, and nothing else breaks. */
   save(copy: DeviceCopy): boolean;
   clear(): void;
-}
-
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
 }
 
 function decodeCopy(stored: Record<string, unknown>, length: number): LedgerState | null {
@@ -84,8 +79,8 @@ export function createLedgerCache(open: () => KeyValueStore, key = KEY): LedgerC
       try {
         const text = open().getItem(key);
         if (text === null) return null;
-        const stored = record(JSON.parse(text));
-        const workbook = record(stored?.["workbook"]);
+        const stored = asRecord(JSON.parse(text));
+        const workbook = asRecord(stored?.["workbook"]);
         const ledger = stored === null ? null : decodeCopy(stored, text.length);
         // A copy that is the wrong version, the wrong shape or breaks the ledger rules is thrown away, never shown.
         if (

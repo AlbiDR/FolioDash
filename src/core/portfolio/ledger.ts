@@ -1,6 +1,7 @@
 import { type IsoDate, monthSerial, parseIsoDate } from "../values/iso-date";
 import { parseIsin } from "../values/isin";
 import { type EuroCents, addCents, subtractCents } from "../values/money";
+import { isRecord } from "../values/record";
 
 export const MAX_NAME_LENGTH = 160;
 export const MAX_COMMENT_LENGTH = 500;
@@ -208,10 +209,6 @@ function checkLifecycle(
     const closed = holding.action === "Close" && holding.status === "closed";
     if (!kept && !closed) fail("an active fund can only stay active or be explicitly closed.");
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export function isWellFormedFund(value: unknown): boolean {

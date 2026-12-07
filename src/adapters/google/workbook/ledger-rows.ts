@@ -4,8 +4,9 @@ import { DENSE_ORDERED_SCHEMA } from "../../ledger/row-ledger-record";
 import type { LedgerRow } from "../../ledger/row-ledger-store";
 import { type RestClient, type RestResult, callRest } from "../rest";
 import { LEDGER_COLUMNS, LEDGER_HEADER, LEDGER_TAB } from "../sheets-layout";
-import { SHEETS, fail, record } from "./sheets-api";
+import { SHEETS, fail } from "./sheets-api";
 import { listTabs } from "./tabs";
+import { asRecord } from "../../../core/values/record";
 
 const TYPES = new Set<string>(["META", "SNAPSHOT", "TIMELINE", "SOURCE", "COMMIT"]);
 
@@ -28,7 +29,7 @@ export async function readLedgerRows(
       ? { ok: true, value: { notALedger: true } }
       : answer;
   }
-  const values = record(answer.value)?.["values"];
+  const values = asRecord(answer.value)?.["values"];
   const lines = Array.isArray(values) ? (values as unknown[]) : [];
   const header = Array.isArray(lines[0]) ? (lines[0] as unknown[]).map(String).join("|") : "";
   if (header !== LEDGER_HEADER.join("|")) return { ok: true, value: { notALedger: true } };
@@ -50,7 +51,7 @@ export async function readLedgerRows(
 
 function isOrderedDenseProposal(rows: readonly LedgerRow[]): boolean {
   const header = rows[0];
-  return header?.type === "META" && record(JSON.parse(header.payload))?.["schema"] === DENSE_ORDERED_SCHEMA;
+  return header?.type === "META" && asRecord(JSON.parse(header.payload))?.["schema"] === DENSE_ORDERED_SCHEMA;
 }
 
 /** Appends one atomic batch. Ordered proposals use append order as their predecessor check. */
