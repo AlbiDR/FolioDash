@@ -4,13 +4,9 @@
  * compositor can animate (transform and clip-path). Nothing here touches the page.
  */
 
-/** A box on the page, in the window's coordinates. */
-export interface Box {
-  readonly left: number;
-  readonly top: number;
-  readonly width: number;
-  readonly height: number;
-}
+import { type Box, at, clip, pictureAt, px, seat, span } from "./layout-morph-seat";
+
+export type { Box } from "./layout-morph-seat";
 
 /** What a part draws around its content: drawn by its morphing box while the morph runs. */
 export interface Surface {
@@ -115,13 +111,6 @@ export function surfaceOf(style: CSSStyleDeclaration): Surface | null {
   };
 }
 
-const px = (value: number): string => `${String(Math.round(value * 100) / 100)}px`;
-
-/** The clip that shows a `width` by `height` box at the top left of a `space` by `room` one, inset by `edge`. */
-function clip(space: number, room: number, width: number, height: number, radius: number, edge = 0): string {
-  return `inset(${px(edge)} ${px(space - width + edge)} ${px(room - height + edge)} ${px(edge)} round ${px(Math.max(0, radius - edge))})`;
-}
-
 /**
  * The rules for a part that fades out where it was, showing its old picture, beneath the parts that morph: over `share`
  * of the change, starting `from` it.
@@ -158,8 +147,7 @@ export interface Morph {
  */
 export function morphRules(morph: Morph): string[] {
   const { name, before, after, surface } = morph;
-  const space = Math.max(before.width, after.width);
-  const room = Math.max(before.height, after.height);
+  const { space, room } = span(before, after);
   const radius = surface?.radius ?? 0;
   const edge = surface?.ring?.width ?? 0;
   const timing = "var(--time-page) var(--ease-morph) both";
@@ -177,6 +165,7 @@ export function morphRules(morph: Morph): string[] {
       : []),
     ...images.map((image) => ({ image, size: `${px(shownBox.width)} ${px(shownBox.height)}` })),
   ];
+  const { inside } = seat(shownBox);
   const paint = (withLayers: typeof layers): string =>
     surface === null
       ? ""
@@ -184,7 +173,7 @@ export function morphRules(morph: Morph): string[] {
           `background-color: ${surface.background};`,
           withLayers.length === 0
             ? "background-image: none;"
-            : `background-image: ${withLayers.map((layer) => layer.image).join(", ")}; background-size: ${withLayers.map((layer) => layer.size).join(", ")}; background-repeat: no-repeat;`,
+            : `background-image: ${withLayers.map((layer) => layer.image).join(", ")}; background-size: ${withLayers.map((layer) => layer.size).join(", ")}; background-position: ${withLayers.map(() => `${px(inside.x)} ${px(inside.y)}`).join(", ")}; background-repeat: no-repeat;`,
         ].join(" ");
   if (morph.shows === "old") {
     // The old picture is taken before any surface is held away (layout-morph.ts), so it carries its own background,
@@ -195,29 +184,29 @@ export function morphRules(morph: Morph): string[] {
         ? ` border-radius: ${px(radius)}; backdrop-filter: ${surface.backdrop};`
         : "";
     return [
-      `@keyframes glide-box-${name} { from { transform: translate(${px(before.left)}, ${px(before.top)}); } to { transform: translate(${px(after.left)}, ${px(after.top)}); } }`,
-      `${group} { width: ${px(before.width)}; height: ${px(before.height)}; transform: translate(${px(after.left)}, ${px(after.top)}); animation: glide-box-${name} ${timing}; z-index: ${morph.under ? "2" : "3"};${glass} }`,
+      `@keyframes glide-box-${name} { from { transform: ${at(before)}; } to { transform: ${at(after)}; } }`,
+      `${group} { width: ${px(before.width + 1)}; height: ${px(before.height + 1)}; transform: ${at(after)}; animation: glide-box-${name} ${timing}; z-index: ${morph.under ? "2" : "3"};${glass} }`,
       `${hidden} { opacity: 0; }`,
-      `${shown} { opacity: 1; }`,
+      `${shown} { opacity: 1; ${pictureAt(before)} }`,
     ];
   }
   const rules = [
-    `@keyframes glide-box-${name} { from { transform: translate(${px(before.left)}, ${px(before.top)}); } to { transform: translate(${px(after.left)}, ${px(after.top)}); } }`,
-    `@keyframes glide-clip-${name} { from { clip-path: ${clip(space, room, before.width, before.height, radius)}; } to { clip-path: ${clip(space, room, after.width, after.height, radius)}; } }`,
+    `@keyframes glide-box-${name} { from { transform: ${at(before)}; } to { transform: ${at(after)}; } }`,
+    `@keyframes glide-clip-${name} { from { clip-path: ${clip(space, room, before, radius)}; } to { clip-path: ${clip(space, room, after, radius)}; } }`,
     // Glass blurs what lies behind its box, the other parts included, only from the box itself: the box takes the clip
     // too, so it blurs only inside it.
     glass
-      ? `${group} { width: ${px(space)}; height: ${px(room)}; transform: translate(${px(after.left)}, ${px(after.top)}); clip-path: ${clip(space, room, after.width, after.height, radius)}; animation: glide-box-${name} ${timing}, glide-clip-${name} ${timing}; z-index: ${morph.under ? "2" : "4"}; backdrop-filter: ${surface.backdrop}; }`
-      : `${group} { width: ${px(space)}; height: ${px(room)}; transform: translate(${px(after.left)}, ${px(after.top)}); animation: glide-box-${name} ${timing}; z-index: ${morph.under ? "2" : "3"};${surface?.shadow ? ` filter: ${surface.shadow};` : ""} }`,
-    `${pair} { clip-path: ${clip(space, room, after.width, after.height, radius)}; animation: glide-clip-${name} ${timing}; ${paint(layers)} }`,
+      ? `${group} { width: ${px(space)}; height: ${px(room)}; transform: ${at(after)}; clip-path: ${clip(space, room, after, radius)}; animation: glide-box-${name} ${timing}, glide-clip-${name} ${timing}; z-index: ${morph.under ? "2" : "4"}; backdrop-filter: ${surface.backdrop}; }`
+      : `${group} { width: ${px(space)}; height: ${px(room)}; transform: ${at(after)}; animation: glide-box-${name} ${timing}; z-index: ${morph.under ? "2" : "3"};${surface?.shadow ? ` filter: ${surface.shadow};` : ""} }`,
+    `${pair} { clip-path: ${clip(space, room, after, radius)}; animation: glide-clip-${name} ${timing}; ${paint(layers)} }`,
     `${hidden} { opacity: 0; }`,
-    `${shown} { opacity: 1; }`,
+    `${shown} { opacity: 1; ${pictureAt(after)} }`,
   ];
   if (edge > 0 && !glass) {
     // The surface again on the picture, inside the edge: the gap between the two clips shows the edge.
     rules.push(
-      `@keyframes glide-inner-${name} { from { clip-path: ${clip(space, room, before.width, before.height, radius, edge)}; } to { clip-path: ${clip(space, room, after.width, after.height, radius, edge)}; } }`,
-      `${shown} { clip-path: ${clip(space, room, after.width, after.height, radius, edge)}; animation: glide-inner-${name} ${timing}; ${paint(layers.filter((layer) => layer.size !== "100% 100%"))} }`,
+      `@keyframes glide-inner-${name} { from { clip-path: ${clip(space, room, before, radius, edge)}; } to { clip-path: ${clip(space, room, after, radius, edge)}; } }`,
+      `${shown} { clip-path: ${clip(space, room, after, radius, edge)}; animation: glide-inner-${name} ${timing}; ${paint(layers.filter((layer) => layer.size !== "100% 100%"))} }`,
     );
   }
   return rules;
@@ -253,9 +242,15 @@ export const glassHelpers = (name: string): { readonly shade: string; readonly e
  * lies beneath it: an opaque box in its shape casts its shadow, and the box itself is cut away, so only the shadow
  * outside it shows. The edge lies above it: the ring between its outline and one its edge's width inside.
  */
-export function glassRules(name: string, before: Box, after: Box, surface: Surface): string[] {
-  const space = Math.max(before.width, after.width);
-  const room = Math.max(before.height, after.height);
+export function glassRules(
+  name: string,
+  before: Box,
+  after: Box,
+  surface: Surface,
+  /** For a glass part fading in where it lands (arriveRules): its shadow fades in with it, and its own box draws its edge. */
+  arriving: string | null = null,
+): string[] {
+  const { space, room } = span(before, after);
   const radius = surface.radius;
   const timing = "var(--time-page) var(--ease-morph) both";
   const helpers = glassHelpers(name);
@@ -263,30 +258,42 @@ export function glassRules(name: string, before: Box, after: Box, surface: Surfa
   const pseudo = (kind: string, helper: string): string =>
     `:root[data-layout-glide]::view-transition-${kind}(${helper})`;
   const box = (helper: string, z: number, extra = ""): string =>
-    `${pseudo("group", helper)} { width: ${px(space)}; height: ${px(room)}; transform: translate(${px(after.left)}, ${px(after.top)}); animation: glide-box-${name} ${timing}${extra}; z-index: ${String(z)}; }`;
+    `${pseudo("group", helper)} { width: ${px(space)}; height: ${px(room)}; transform: ${at(after)}; animation: ${arriving ?? `glide-box-${name} ${timing}`}${extra}; z-index: ${String(z)}; }`;
   if (surface.shadow !== null) {
-    const outside = (width: number, height: number): string =>
-      `path(evenodd, "M${String(-SHADE)} ${String(-SHADE)}H${String(space + SHADE)}V${String(room + SHADE)}H${String(-SHADE)}Z${rounded(0, 0, width, height, radius)}")`;
+    const outside = (part: Box): string => {
+      const { inside } = seat(part);
+      return `path(evenodd, "M${String(-SHADE)} ${String(-SHADE)}H${coordinate(space + SHADE)}V${coordinate(room + SHADE)}H${String(-SHADE)}Z${rounded(inside.x, inside.y, part.width, part.height, radius)}")`;
+    };
     rules.push(
-      `@keyframes glide-hole-${name} { from { clip-path: ${outside(before.width, before.height)}; } to { clip-path: ${outside(after.width, after.height)}; } }`,
+      `@keyframes glide-hole-${name} { from { clip-path: ${outside(before)}; } to { clip-path: ${outside(after)}; } }`,
       box(helpers.shade, 3, `, glide-hole-${name} ${timing}`),
-      `${pseudo("group", helpers.shade)} { filter: ${surface.shadow}; clip-path: ${outside(after.width, after.height)}; }`,
-      `${pseudo("image-pair", helpers.shade)} { clip-path: ${clip(space, room, after.width, after.height, radius)}; animation: glide-clip-${name} ${timing}; background-color: black; }`,
+      `${pseudo("group", helpers.shade)} { filter: ${surface.shadow}; clip-path: ${outside(after)}; }`,
+      `${pseudo("image-pair", helpers.shade)} { clip-path: ${clip(space, room, after, radius)}; animation: glide-clip-${name} ${timing}; background-color: black; }`,
       `${pseudo("new", helpers.shade)} { opacity: 0; }`,
     );
   }
-  if (surface.ring !== null) {
+  if (surface.ring !== null && arriving === null) {
     const edge = surface.ring.width;
-    const ring = (width: number, height: number): string =>
-      `path(evenodd, "${rounded(0, 0, width, height, radius)}${rounded(edge, edge, width - 2 * edge, height - 2 * edge, radius - edge)}")`;
+    const ring = (part: Box): string => {
+      const { x, y } = seat(part).inside;
+      return `path(evenodd, "${rounded(x, y, part.width, part.height, radius)}${rounded(x + edge, y + edge, part.width - 2 * edge, part.height - 2 * edge, radius - edge)}")`;
+    };
     rules.push(
-      `@keyframes glide-edge-${name} { from { clip-path: ${ring(before.width, before.height)}; } to { clip-path: ${ring(after.width, after.height)}; } }`,
+      `@keyframes glide-edge-${name} { from { clip-path: ${ring(before)}; } to { clip-path: ${ring(after)}; } }`,
       box(helpers.edge, 5),
-      `${pseudo("image-pair", helpers.edge)} { clip-path: ${ring(after.width, after.height)}; animation: glide-edge-${name} ${timing}; background-color: ${surface.ring.color}; }`,
+      `${pseudo("image-pair", helpers.edge)} { clip-path: ${ring(after)}; animation: glide-edge-${name} ${timing}; background-color: ${surface.ring.color}; }`,
       `${pseudo("new", helpers.edge)} { opacity: 0; }`,
     );
   }
   return rules;
+}
+
+/** How a part arriving fades in: from `from` of the way through the change, over the rest of it (arriveRules). */
+export function arrival(from: number): string {
+  const share = (value: number): string => String(Math.round(value * 1000) / 1000);
+  return from <= 0
+    ? "glide-arrive var(--time-page) var(--ease-arrive) both"
+    : `glide-arrive calc(var(--time-page) * ${share(1 - from)}) var(--ease-arrive) calc(var(--time-page) * ${share(from)}) both`;
 }
 
 /**
@@ -298,19 +305,25 @@ export function glassRules(name: string, before: Box, after: Box, surface: Surfa
 export function arriveRules(name: string, surface: Surface | null, box: Box, from = 0): string[] {
   const radius = surface?.radius ?? 0;
   const images = surface === null || surface.image === "none" ? [] : topLevel(surface.image);
-  const share = (value: number): string => String(Math.round(value * 1000) / 1000);
-  const timing =
-    from <= 0
-      ? "var(--time-page) var(--ease-arrive) both"
-      : `calc(var(--time-page) * ${share(1 - from)}) var(--ease-arrive) calc(var(--time-page) * ${share(from)}) both`;
+  const timing = arrival(from);
+  // Glass blurs what lies behind it from its own box, clipped to the part (morphRules); its shadow fades in with it
+  // from a helper (glassRules).
+  const glass =
+    surface !== null && surface.backdrop !== "none"
+      ? ` clip-path: ${clip(span(box, box).space, span(box, box).room, box, radius)}; backdrop-filter: ${surface.backdrop};`
+      : "";
+  const { space, room } = span(box, box);
+  const { inside } = seat(box);
+  // The picture's frame lies on the part's true edge, so its surface and its edge are drawn there; the picture inside it
+  // lies where Chromium places it (seat).
   return [
-    `:root[data-layout-glide]::view-transition-group(${name}) { z-index: 2; animation: glide-arrive ${timing}; }`,
-    `:root[data-layout-glide]::view-transition-image-pair(${name}) { clip-path: inset(0 round ${px(radius)});${
+    `:root[data-layout-glide]::view-transition-group(${name}) { width: ${px(space)}; height: ${px(room)}; transform: ${at(box)}; z-index: 2; animation: ${timing};${glass} }`,
+    `:root[data-layout-glide]::view-transition-image-pair(${name}) { inset: auto; left: ${px(inside.x)}; top: ${px(inside.y)}; width: ${px(box.width)}; height: ${px(box.height)}; clip-path: inset(0 round ${px(radius)});${
       surface === null
         ? ""
         : ` background-color: ${surface.background};${images.length === 0 ? "" : ` background-image: ${images.join(", ")}; background-size: ${images.map(() => `${px(box.width)} ${px(box.height)}`).join(", ")}; background-repeat: no-repeat;`}${surface.ring ? ` box-shadow: inset 0 0 0 ${px(surface.ring.width)} ${surface.ring.color};` : ""}`
     } }`,
-    `:root[data-layout-glide]::view-transition-new(${name}) { opacity: 1; }`,
+    `:root[data-layout-glide]::view-transition-new(${name}) { opacity: 1; ${pictureAt(box, inside)} }`,
   ];
 }
 
