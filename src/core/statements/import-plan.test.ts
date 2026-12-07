@@ -255,6 +255,14 @@ describe("rejecting bad input", () => {
     ).toHaveLength(1);
   });
 
+  it("refuses a new revision with no identifier, which only a ledger with no history may carry", () => {
+    const decisions = [command(A, "Keep"), command(B, "Keep")];
+    const result = applyImport(january(), input, date("2026-02-10"), decisions, "");
+    expect(result.ok).toBe(false);
+    expect(result.ok ? [] : result.issues.map((issue) => issue.code)).toEqual(["invalid-history"]);
+    expect(applyImport(january(), input, date("2026-02-10"), decisions, "r2").ok).toBe(true);
+  });
+
   it("rejects negative or fractional money", () => {
     const negative = { ...command(A, "Keep"), moneyIn: -1 as EuroCents };
     expect(rejected(january(), input, "2026-02-10", [negative, command(B, "Keep")])).toHaveLength(1);

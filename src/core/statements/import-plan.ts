@@ -168,6 +168,9 @@ export function applyImport(
     issues.push({ code, isin, message });
   };
 
+  // Only a ledger with no history has an empty revision; a new statement always makes a revision that names it.
+  if (revision === "") add("invalid-history", null, "A saved ledger needs a revision that names it.");
+
   const latest = state.snapshots[state.snapshots.length - 1];
   const dateIssue = statementDateIssue(date, latest?.date, cadence);
   if (dateIssue !== null) issues.push(dateIssue);

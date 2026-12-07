@@ -74,7 +74,10 @@ export interface Snapshot {
 }
 
 export interface LedgerState {
-  /** Identifies this complete revision. Empty only for a ledger with no history. */
+  /**
+   * Identifies this complete revision. Empty only for a ledger with no history: a new statement refuses an empty one
+   * (`applyImport`), while reading stays tolerant of data saved before that rule.
+   */
   readonly revision: string;
   readonly funds: readonly Fund[];
   readonly snapshots: readonly Snapshot[];
