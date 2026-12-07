@@ -184,11 +184,6 @@ async function checkReloads({ call, evaluate, origin, waitFor }: LocalBrowser): 
   }
 }
 
-const output = resolve("dist/reload-stability");
-mkdirSync(output, { recursive: true });
-writeFileSync(resolve(output, "report.json"), `${JSON.stringify(results, null, 2)}\n`);
-console.log(`Reload stability passed: ${String(results.length)} cold opens and reloads with zero layout shifts.`);
-
 // The mocked Google rows and device backup carry checksums over sorted JSON keys.
 const expense = {
   amounts: [150, 500, 150, null, null],
@@ -313,4 +308,10 @@ await withLocalBrowser(async ({ call, evaluate, origin, waitFor }) => {
   assert.deepEqual(await evaluate("window.syncNotices"), []);
   assert.equal(await evaluate("window.signInAttempted === true"), false);
 }, 4297);
+
+// The report and the verdict wait for both sessions, so a later failure can never follow a printed pass.
+const output = resolve("dist/reload-stability");
+mkdirSync(output, { recursive: true });
+writeFileSync(resolve(output, "report.json"), `${JSON.stringify(results, null, 2)}\n`);
+console.log(`Reload stability passed: ${String(results.length)} cold opens and reloads with zero layout shifts.`);
 console.log("Remembered Google reloads passed on mobile with synthetic delayed and unavailable responses.");

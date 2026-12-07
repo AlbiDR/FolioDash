@@ -121,9 +121,9 @@ async function checkSelector(page: Page, route: string, selector: string, where:
     await page.mouse.move(1, 1);
     await delay(700);
     // On a loaded runner the pill can still be sliding after the fixed wait, so it is measured where it rests.
-    await settleMotion(page);
-    const report = await page.evaluate<SelectorReport | null>(selectorScript(selector));
     const here = `${where}, ${route}, option ${String(index + 1)}`;
+    await settleMotion(page, here);
+    const report = await page.evaluate<SelectorReport | null>(selectorScript(selector));
     if (report === null) {
       expectThat(false, "no period selector on the screen", here);
       continue;
@@ -172,17 +172,28 @@ async function checkSelector(page: Page, route: string, selector: string, where:
   await buttons.nth(0).click();
 }
 
-/** Waits until nothing finite is still moving, so a box is measured where it rests and not part way through its arrival. */
-async function settleMotion(page: Page): Promise<void> {
-  await page.evaluate(`new Promise((resolve) => {
+/**
+ * Waits until nothing finite is still moving, so a box is measured where it rests and not part way through its arrival.
+ * An animation on an element that is not rendered, such as the content of a closed disclosure, cannot move a visible
+ * box; Firefox leaves it pending until the element is shown, so it is not counted.
+ */
+async function settleMotion(page: Page, where: string): Promise<void> {
+  const settled = await page.evaluate<boolean>(`new Promise((resolve) => {
     const deadline = performance.now() + 4000;
     const check = () => {
-      const moving = document.getAnimations().filter((animation) => animation.playState === "running" && animation.effect !== null && animation.effect.getComputedTiming().iterations !== Infinity);
-      if (moving.length === 0 || performance.now() > deadline) resolve(true);
+      const moving = document.getAnimations().filter((animation) => animation.playState === "running" && animation.effect !== null && animation.effect.getComputedTiming().iterations !== Infinity && !(animation.effect.target instanceof Element && !animation.effect.target.checkVisibility()));
+      if (moving.length === 0) resolve(true);
+      else if (performance.now() > deadline) resolve(false);
       else setTimeout(check, 60);
     };
     check();
   })`);
+  // A page still moving after four seconds would be measured part way through an arrival, so it is a finding itself.
+  expectThat(
+    settled,
+    "finite motion was still running four seconds later, so the boxes could not be measured at rest",
+    where,
+  );
   await delay(100);
 }
 
@@ -192,9 +203,9 @@ async function checkControls(page: Page, route: string, where: string): Promise<
   }, route);
   await delay(900);
   await page.mouse.move(1, 1);
-  await settleMotion(page);
-  const report = await page.evaluate<ControlReport>(CONTROLS);
   const here = `${where}, ${route}`;
+  await settleMotion(page, here);
+  const report = await page.evaluate<ControlReport>(CONTROLS);
   if (report.width < 1024) {
     expectThat(report.compact === 0, `${String(report.compact)} controls carry a compact hit box below 1024px`, here);
     return;

@@ -5,7 +5,7 @@ const assertions = await runSyntheticJourney({
   name: "Sale and reopening",
   entry: "tests/fixtures/sale-browser.ts",
   directory: "dist/acceptance/sale-audit",
-  port: Number(process.env["FOLIODASH_SALE_AUDIT_PORT"] ?? 4201),
+  port: Number(process.env["FOLIODASH_SALE_AUDIT_PORT"] ?? 4205),
   readySelector: ".fund-question",
   run: async ({ evaluate, waitFor, check, click, text }) => {
     // Values reach the page as percent-encoded text, which holds only characters that are inert inside a JavaScript string literal.

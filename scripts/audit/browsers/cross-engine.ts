@@ -10,6 +10,7 @@ import { extname, join, normalize, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import process from "node:process";
 import {
+  type Browser,
   type BrowserContextOptions,
   type BrowserType,
   type Page,
@@ -148,6 +149,17 @@ async function go(page: Page, route: string, demo = ""): Promise<void> {
   await settle();
 }
 
+async function openPage(browser: Browser, options: BrowserContextOptions, reduced: boolean, videos: string) {
+  const context = await browser.newContext({
+    ...options,
+    reducedMotion: reduced ? "reduce" : "no-preference",
+    serviceWorkers: "block",
+    recordVideo: { dir: videos },
+  });
+  await context.route("**/*", (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+  return { context, page: await context.newPage() };
+}
+
 async function run(profile: Profile, reduced: boolean): Promise<void> {
   const where = `${profile.name}, ${reduced ? "Reduce Motion" : "motion on"}`;
   const videos = join(OUT, `${profile.name}${reduced ? " reduced" : ""}`.replace(/[^a-z0-9]+/giu, "-").toLowerCase());
@@ -156,14 +168,11 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     headless: true,
     ...profile.launch,
   });
-  const context = await browser.newContext({
-    ...profile.options,
-    reducedMotion: reduced ? "reduce" : "no-preference",
-    serviceWorkers: "block",
-    recordVideo: { dir: videos },
+  // Until the try below owns the browser, a failed setup step must close it, or it outlives the run.
+  const { context, page } = await openPage(browser, profile.options, reduced, videos).catch(async (error: unknown) => {
+    await browser.close();
+    throw error;
   });
-  await context.route("**/*", (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
-  const page = await context.newPage();
   const errors: string[] = [];
   // WebKit reports this when a resize reflows content that is itself observed. It is the specification's own benign
   // notice (nothing was lost; the next frame delivers it), so it is not an error of the page.
