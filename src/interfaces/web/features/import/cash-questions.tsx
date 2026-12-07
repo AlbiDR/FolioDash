@@ -44,6 +44,12 @@ export function CashQuestions(props: {
   useEffect(() => {
     props.onSaveLock?.(locked);
   }, [locked, props.onSaveLock]);
+  useEffect(
+    () => () => {
+      props.onSaveLock?.(false);
+    },
+    [props.onSaveLock],
+  );
   // One id per user action. It is kept across a failed attempt so a retry cannot be recorded twice.
   const [commandId, setCommandId] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Readonly<Record<string, Answer>>>(props.initialDraft?.answers ?? {});

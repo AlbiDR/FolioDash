@@ -114,14 +114,16 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
               {state.organization.message}
             </p>
           )}
-          <details class="more">
-            <summary>What organizing changes</summary>
-            <p class="hint">
-              Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden
-              records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited
-              tabs are preserved for review. Financial records and exact imported sources are kept.
-            </p>
-          </details>
+          <div class="more">
+            <details>
+              <summary>What organizing changes</summary>
+              <p class="hint">
+                Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden
+                records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited
+                tabs are preserved for review. Financial records and exact imported sources are kept.
+              </p>
+            </details>
+          </div>
           <button type="button" disabled={busy} onClick={() => void tidy()}>
             {pending === "tidy" ? "Organizing your spreadsheet…" : "Organize spreadsheet"}
           </button>

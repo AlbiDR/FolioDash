@@ -152,11 +152,11 @@ One row is a source template; a fund-link template can render many controls. All
 | eb1277452721-1 | [account-maintenance.tsx:45](../../src/interfaces/web/features/account/account-maintenance.tsx#L45) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 8a0820cc4508-1 | [account-maintenance.tsx:59](../../src/interfaces/web/features/account/account-maintenance.tsx#L59) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 372ea5282746-1 | [account-maintenance.tsx:91](../../src/interfaces/web/features/account/account-maintenance.tsx#L91) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 8cb0058e038b-1 | [account-maintenance.tsx:118](../../src/interfaces/web/features/account/account-maintenance.tsx#L118) | summary / action | What organizing changes | SOURCE CLASSIFIED; STATES OPEN |
-| 6e71caddb2e0-1 | [account-maintenance.tsx:125](../../src/interfaces/web/features/account/account-maintenance.tsx#L125) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 26af7df33020-1 | [account-maintenance.tsx:156](../../src/interfaces/web/features/account/account-maintenance.tsx#L156) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
-| e95ba77740ec-1 | [account-maintenance.tsx:159](../../src/interfaces/web/features/account/account-maintenance.tsx#L159) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 1a946721569b-1 | [account-maintenance.tsx:169](../../src/interfaces/web/features/account/account-maintenance.tsx#L169) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| 8cb0058e038b-1 | [account-maintenance.tsx:119](../../src/interfaces/web/features/account/account-maintenance.tsx#L119) | summary / action | What organizing changes | SOURCE CLASSIFIED; STATES OPEN |
+| 6e71caddb2e0-1 | [account-maintenance.tsx:127](../../src/interfaces/web/features/account/account-maintenance.tsx#L127) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 26af7df33020-1 | [account-maintenance.tsx:158](../../src/interfaces/web/features/account/account-maintenance.tsx#L158) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
+| e95ba77740ec-1 | [account-maintenance.tsx:161](../../src/interfaces/web/features/account/account-maintenance.tsx#L161) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 1a946721569b-1 | [account-maintenance.tsx:171](../../src/interfaces/web/features/account/account-maintenance.tsx#L171) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:55](../../src/interfaces/web/features/account/demo-notice.tsx#L55) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
 | 1664e4cc3e81-1 | [demo-notice.tsx:67](../../src/interfaces/web/features/account/demo-notice.tsx#L67) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 69bba8515caf-1 | [demo-notice.tsx:77](../../src/interfaces/web/features/account/demo-notice.tsx#L77) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
@@ -253,12 +253,12 @@ One row is a source template; a fund-link template can render many controls. All
 | 9e0047017e6d-1 | [cash-fund-question.tsx:235](../../src/interfaces/web/features/import/cash-fund-question.tsx#L235) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
 | 995585f95486-1 | [cash-outcome.tsx:130](../../src/interfaces/web/features/import/cash-outcome.tsx#L130) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
 | 995585f95486-2 | [cash-outcome.tsx:143](../../src/interfaces/web/features/import/cash-outcome.tsx#L143) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
-| 08e3d6be1e14-1 | [cash-questions.tsx:237](../../src/interfaces/web/features/import/cash-questions.tsx#L237) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| f1e88e00c898-1 | [cash-questions.tsx:248](../../src/interfaces/web/features/import/cash-questions.tsx#L248) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| ee7308314b46-1 | [cash-questions.tsx:260](../../src/interfaces/web/features/import/cash-questions.tsx#L260) | summary / action | What counts as money in or out | SOURCE CLASSIFIED; STATES OPEN |
-| f97b852dc51a-1 | [cash-questions.tsx:362](../../src/interfaces/web/features/import/cash-questions.tsx#L362) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
-| 648928e928c2-1 | [cash-questions.tsx:369](../../src/interfaces/web/features/import/cash-questions.tsx#L369) | button / action | Money went in or out | SOURCE CLASSIFIED; STATES OPEN |
-| c59429585778-1 | [cash-questions.tsx:374](../../src/interfaces/web/features/import/cash-questions.tsx#L374) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| 08e3d6be1e14-1 | [cash-questions.tsx:243](../../src/interfaces/web/features/import/cash-questions.tsx#L243) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| f1e88e00c898-1 | [cash-questions.tsx:254](../../src/interfaces/web/features/import/cash-questions.tsx#L254) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| ee7308314b46-1 | [cash-questions.tsx:266](../../src/interfaces/web/features/import/cash-questions.tsx#L266) | summary / action | What counts as money in or out | SOURCE CLASSIFIED; STATES OPEN |
+| f97b852dc51a-1 | [cash-questions.tsx:368](../../src/interfaces/web/features/import/cash-questions.tsx#L368) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| 648928e928c2-1 | [cash-questions.tsx:375](../../src/interfaces/web/features/import/cash-questions.tsx#L375) | button / action | Money went in or out | SOURCE CLASSIFIED; STATES OPEN |
+| c59429585778-1 | [cash-questions.tsx:380](../../src/interfaces/web/features/import/cash-questions.tsx#L380) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 62e2711ae186-1 | [excel-confirm-stage.tsx:46](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L46) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | bbd62f65a995-1 | [excel-confirm-stage.tsx:104](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L104) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 9b4daedb1cbe-1 | [excel-confirm-stage.tsx:115](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L115) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
