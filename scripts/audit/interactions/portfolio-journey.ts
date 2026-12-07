@@ -130,6 +130,10 @@ export async function portfolioJourney({
     "(async()=>{const edges=()=>[...document.querySelectorAll('.period-results > .stat .pill')].map(pill=>pill.getBoundingClientRect().left);const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const before=edges();document.querySelector('.privacy-toggle').click();await paint();const after=edges();document.querySelector('.privacy-toggle').click();await paint();const back=edges();return before.length>=3&&[after,back].every(other=>other.length===before.length&&other.every((left,index)=>Math.abs(left-before[index])<=0.5))})()",
     "showing or hiding amounts leaves the Changes percentages in place",
   );
+  // Each fact once while reading: the card says what, the date pill says when, and the readout keeps the latest date.
+  const restDate = JSON.stringify(
+    await evaluate("document.querySelector('.portfolio-trend .chart-readout-date')?.textContent ?? null"),
+  );
   // Inspect both ends of the plot and then move the same selection with the keyboard.
   for (const endpoint of ["first-of-type", "last-of-type"]) {
     const point = (await evaluateWith((end) => {
@@ -145,47 +149,41 @@ export async function portfolioJourney({
       };
     }, endpoint)) as { x: number; y: number };
     await call("Input.dispatchMouseEvent", { type: "mouseMoved", ...point });
-    // The readout above the plot carries the values and the date pill the date and its kind: nothing over the plot
-    // repeats the values (no values card), and the two name the same observation.
     await check(
       `(() => {
       const plot=document.querySelector('.portfolio-trend .chart-plot');
-      const pill=plot.querySelector('.date-pill');
-      if (!pill || document.querySelector('.portfolio-trend .chart-inspection-tooltip')) return false;
+      const tooltip=plot.querySelector('.chart-inspection-tooltip');
+      if (!tooltip) return false;
       const guide=plot.querySelector('.chart-guide').x1.baseVal.value;
       const marks=[...plot.querySelectorAll('.chart-series circle.is-active')];
       const dots=[...plot.querySelectorAll('.chart-inspection-dot')];
-      const bounds=plot.getBoundingClientRect(), tag=pill.getBoundingClientRect();
+      const bounds=plot.getBoundingClientRect(), tip=tooltip.getBoundingClientRect();
       const exact=marks.map(mark=>Number(mark.dataset.value).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €');
       const readout=plot.previousElementSibling;
-      const rows=[...readout.querySelectorAll('.chart-readout-date')].map(row=>row.textContent.trim());
-      const kind=(pill.querySelector('.date-pill-detail > span:first-child')?.textContent ?? '').replace(/\u00a0/g,'').trim();
+      const pill=plot.querySelector('.date-pill-primary');
+      const latest=readout.querySelector('.chart-readout-date').textContent;
       return dots.length===2 && marks.length===2 &&
         dots.every((dot,i)=>dot.cx.baseVal.value===guide && dot.cy.baseVal.value===marks[i].cy.baseVal.value) &&
         plot.querySelectorAll('.chart-inspection-halo').length===2 &&
-        exact.every(value=>readout.textContent.includes(value)&&!plot.textContent.includes(value)) &&
+        exact.every(value=>tooltip.textContent.includes(value)) &&
         !readout.querySelector('[data-counting]') &&
-        pill.querySelector('.date-pill-primary').textContent.trim()===rows[0] && kind===(rows[1] ?? '').replace(/\u00a0/g,'').trim() &&
-        tag.left>=bounds.left-1 && tag.right<=bounds.right+1;
+        !!pill && !tooltip.textContent.includes(pill.textContent) &&
+        latest===${restDate} &&
+        tip.left>=bounds.left-1 && tip.right<=bounds.right+1;
     })()`,
       `Performance hover aligns the exact values, guide and halos at the ${endpoint} endpoint`,
     );
   }
   await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 0, y: 0 });
-  await check(
-    "!document.querySelector('.portfolio-trend .chart-plot .date-pill') && !document.querySelector('.portfolio-trend .chart-inspection-halo')",
-    "leaving Performance clears hover inspection",
-  );
+  await check("!document.querySelector('.chart-inspection-tooltip')", "leaving Performance clears hover inspection");
   await evaluate("document.querySelector('.portfolio-trend input[type=range]').focus({preventScroll:true})");
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Home", code: "Home" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Home", code: "Home" });
-  const readoutValues =
-    "[...document.querySelectorAll('.portfolio-trend .chart-readout-item:not(.reserved) .chart-readout-value')]";
   await check(
-    `(()=>{const slider=document.activeElement;const values=${readoutValues};return values.length>0&&slider.value==='0'&&values.every(value=>slider.getAttribute('aria-valuetext').includes(value.textContent))})()`,
-    "keyboard scrubbing shares exact Performance values with the readout",
+    "(()=>{const tip=document.querySelector('.chart-inspection-tooltip');const slider=document.activeElement;return !!tip&&slider.value==='0'&&[...tip.querySelectorAll('strong')].every(value=>slider.getAttribute('aria-valuetext').includes(value.textContent))})()",
+    "keyboard scrubbing shares exact Performance values with the tooltip",
   );
-  // The date pill and the readout keep one size at every observation, so nothing shifts as the selection moves.
+  // The tooltip and the readout keep one size at every observation, so nothing shifts as the selection moves.
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Home", code: "Home" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Home", code: "Home" });
   const observations = Number(await evaluate("document.querySelector('.portfolio-trend input[type=range]').max"));
@@ -194,7 +192,7 @@ export async function portfolioJourney({
     sizes.add(
       String(
         await evaluate(
-          "(()=>{const pill=document.querySelector('.portfolio-trend .chart-plot .date-pill');const readout=document.querySelector('.portfolio-trend .chart-readout');if(!pill||!readout)return 'missing';const p=pill.getBoundingClientRect();return p.width.toFixed(1)+'x'+p.height.toFixed(1)+'/'+readout.getBoundingClientRect().height})()",
+          "(()=>{const tip=document.querySelector('.chart-inspection-tooltip');const readout=document.querySelector('.portfolio-trend .chart-readout');return tip&&readout?tip.getBoundingClientRect().height+'/'+readout.getBoundingClientRect().height:'missing'})()",
         ),
       ),
     );
@@ -203,20 +201,17 @@ export async function portfolioJourney({
   }
   await check(
     String(observations > 10 && sizes.size === 1 && !sizes.has("missing")),
-    `the date pill and readout keep one size across ${String(observations + 1)} observations (saw ${[...sizes].join(", ")})`,
+    `the tooltip and readout keep one size across ${String(observations + 1)} observations (saw ${[...sizes].join(", ")})`,
   );
   await evaluate("document.querySelector('.privacy-toggle').click()");
   await check(
-    `(()=>{const values=${readoutValues};return values.length>0&&values.every(value=>!/[0-9]/.test(value.textContent))})()`,
-    "privacy immediately masks the readout's amounts",
+    "(()=>{const tip=document.querySelector('.chart-inspection-tooltip');return !!tip&&[...tip.querySelectorAll('strong')].every(value=>!/[0-9]/.test(value.textContent))})()",
+    "privacy immediately masks tooltip amounts",
   );
   await evaluate("document.querySelector('.privacy-toggle').click()");
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape" });
-  await check(
-    "!document.querySelector('.portfolio-trend .chart-inspection-halo') && !document.querySelector('.portfolio-trend .chart-guide')",
-    "Escape dismisses Performance inspection",
-  );
+  await check("!document.querySelector('.chart-inspection-tooltip')", "Escape dismisses Performance inspection");
   // The headline carries the change since last month beside the total.
   await check(
     "!!document.querySelector('.hero .hero-delta .pill') && document.querySelector('.hero .hero-delta').getBoundingClientRect().top>document.querySelector('.hero .hero-value').getBoundingClientRect().top",

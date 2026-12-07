@@ -116,21 +116,20 @@ export async function phoneJourney({
       )) as { x: number; y: number; left: number };
       const { x, y, left } = point;
       await call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-      const readingDate = "document.querySelector('.portfolio-trend .chart-readout-date')?.textContent";
-      const initialDate = await evaluate(readingDate);
+      const initialDate = await evaluate("document.querySelector('.portfolio-trend .date-pill-primary')?.textContent");
       await call("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: left, y }] });
       await check(
-        `${readingDate} !== ${JSON.stringify(initialDate)} && !!document.querySelector('.chart-inspection-dot')`,
+        `document.querySelector('.portfolio-trend .date-pill-primary')?.textContent !== ${JSON.stringify(initialDate)} && !!document.querySelector('.chart-inspection-dot')`,
         "touch scrub updates the Performance observation during the gesture",
       );
       await call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await delay(60);
       await check(
-        "(()=>{const plot=document.querySelector('.portfolio-trend .chart-plot');const pill=plot.querySelector('.date-pill');return !!pill&&!plot.querySelector('.chart-inspection-tooltip')&&!!plot.querySelector('.chart-guide')&&!!plot.querySelector('.chart-inspection-halo')&&pill.getBoundingClientRect().right<=plot.getBoundingClientRect().right+1})()",
-        "a touch reading keeps the Performance guide, halo and date pill visible for a moment after release",
+        "(()=>{const plot=document.querySelector('.portfolio-trend .chart-plot');const tip=plot.querySelector('.chart-inspection-tooltip');return !!tip&&!!plot.querySelector('.chart-guide')&&!!plot.querySelector('.chart-inspection-halo')&&tip.getBoundingClientRect().right<=plot.getBoundingClientRect().right+1})()",
+        "a touch reading keeps the Performance guide, halo and tooltip visible for a moment after release",
       );
       const touchReading =
-        "(()=>{const plot=document.querySelector('.portfolio-trend .chart-plot');return !!plot.querySelector('.date-pill')||!!plot.querySelector('.chart-guide')||!!plot.querySelector('.chart-inspection-halo')})()";
+        "(()=>{const plot=document.querySelector('.portfolio-trend .chart-plot');return !!plot.querySelector('.chart-inspection-tooltip')||!!plot.querySelector('.chart-guide')||!!plot.querySelector('.chart-inspection-halo')})()";
       await delay(TOUCH_LINGER_MS + 200);
       await check(`!${touchReading}`, "a touch reading leaves the Performance chart once the finger has lifted");
       await call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });

@@ -4,6 +4,7 @@ import { RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import type { ObservationName } from "./inspection/observation-name";
 import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
+import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { styleClass } from "./line-chart-layout";
@@ -20,7 +21,6 @@ export function ChartReadout(props: {
   readonly reserveKind: boolean;
   readonly show: (value: number) => string;
   readonly hidden: boolean;
-  readonly immediate: boolean;
   readonly formatValue: (value: number) => string;
 }): JSX.Element {
   const { activeTime, highlight, show } = props;
@@ -57,7 +57,6 @@ export function ChartReadout(props: {
       secondary={props.name?.kind ?? (props.reserveKind ? "\u00a0" : null)}
       items={items}
       hidden={props.hidden}
-      immediate={props.immediate}
       formatValue={props.formatValue}
     />
   );
@@ -190,4 +189,26 @@ export function ChartInspectionDots(props: {
       )}
     </g>
   );
+}
+
+export function ChartInspectionTooltip(props: {
+  readonly series: readonly PlottedSeries[];
+  readonly time: number;
+  readonly anchor: number;
+  readonly show: (value: number) => string;
+}): JSX.Element {
+  const rows = props.series.flatMap((entry) => {
+    if (entry.muted) return [];
+    const point = entry.points.find(({ time }) => time === props.time);
+    // A checkpoint's row is kept where it has no value, drawn invisible, so the tooltip never changes size.
+    return [
+      {
+        key: entry.id,
+        label: entry.label,
+        value: point === undefined ? "Unavailable" : props.show(point.value),
+        reserved: entry.markers && point === undefined,
+      },
+    ];
+  });
+  return <InspectionTooltip anchor={props.anchor} rows={rows} />;
 }

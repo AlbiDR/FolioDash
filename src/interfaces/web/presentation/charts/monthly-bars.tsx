@@ -5,6 +5,7 @@ import { ChartDateControl } from "./chart-date-control";
 import { DatePill } from "./axis/date-pill";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { InspectionReadout } from "./inspection/inspection-readout";
+import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { type ObservationName, spokenName } from "./inspection/observation-name";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { TimeAxis } from "./axis/time-axis";
@@ -131,7 +132,7 @@ export function MonthlyBars(props: {
   const selected = props.bars.find((bar) => bar.key === chosen);
   const shown = props.bars.find((bar) => bar.key === hovered) ?? selected ?? latest;
   const shownIndex = props.bars.findIndex((bar) => bar.key === shown?.key);
-  // The readout above carries a bar's value and the pill its month; the pill also stays while the slider has focus.
+  // The values card follows a bar being read, as on the Performance chart; the pill alone stays while the slider has focus.
   const reading = hovered !== null || selected !== undefined;
   const inspected = reading || dateFocused;
   const pill =
@@ -155,22 +156,22 @@ export function MonthlyBars(props: {
         resetInspection();
       }}
     >
+      {/* The readout keeps the latest month; the card beside a bar being read says what, the date pill says when. */}
       <InspectionReadout
-        date={shown === undefined ? "" : nameOf(shown).date}
-        day={shown === undefined ? undefined : nameOf(shown).day}
-        secondary={shown === undefined ? "\u00a0" : (nameOf(shown).kind ?? "\u00a0")}
+        date={latest === undefined ? "" : nameOf(latest).date}
+        day={latest === undefined ? undefined : nameOf(latest).day}
+        secondary={latest === undefined ? "\u00a0" : (nameOf(latest).kind ?? "\u00a0")}
         items={[
           {
             key: "value",
             label: props.title,
-            value: shown?.value ?? null,
-            text: shown?.value == null ? "-" : signed(shown.value),
+            value: latest?.value ?? null,
+            text: latest?.value == null ? "-" : signed(latest.value),
             format: formatCount,
-            tone: shown?.value == null ? null : shown.value >= 0 ? "gain" : "loss",
+            tone: latest?.value == null ? null : latest.value >= 0 ? "gain" : "loss",
           },
         ]}
         hidden={hidden}
-        immediate={reading}
         formatValue={formatCount}
       />
       <div class="chart-axis-plot">
@@ -218,6 +219,18 @@ export function MonthlyBars(props: {
             anchor={pill.x / WIDTH}
             row={(drawing - 12) / drawing}
             order={shownIndex}
+          />
+        )}
+        {reading && pill !== null && shown !== undefined && (
+          <InspectionTooltip
+            anchor={pill.x / WIDTH}
+            rows={[
+              {
+                key: "value",
+                label: props.valueLabel ?? props.title,
+                value: shown.value === null ? "Unavailable" : signed(shown.value),
+              },
+            ]}
           />
         )}
         <ChartDateControl

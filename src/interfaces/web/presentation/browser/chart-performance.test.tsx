@@ -99,7 +99,6 @@ it("names every observation as a day and a kind, keeps that line, and names tabl
       reserveKind={true}
       show={show}
       hidden={false}
-      immediate={true}
       formatValue={show}
     />
   );

@@ -139,7 +139,7 @@ export function ChangeTrail(props: {
         </svg>
       </div>
       {/* The window's ends sit on the trail's axis. A reading puts the shared date pill over them, carrying the change
-       * so far as its second line, since this short plot has no readout above it. */}
+       * so far as its second line: the values card would cover a plot this short. */}
       <div class="trail-axis" aria-hidden="true">
         <span class="trail-end-date">{formatDateShort(opening.date)}</span>
         <span class="trail-end-date">{formatDateShort(props.points[last]?.date ?? opening.date)}</span>

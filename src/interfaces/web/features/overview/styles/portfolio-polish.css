@@ -32,6 +32,8 @@
 .portfolio-dashboard .period-results > .card-title {
   margin-bottom: var(--space-2);
 }
+/* The readout keeps the latest statement while the plot is read, so it is not lit up as the thing being read:
+ * the values card and the date pill are. */
 .portfolio-trend .chart-readout {
   padding: var(--space-3);
   padding-bottom: calc(var(--space-3) - 1px);
@@ -39,23 +41,11 @@
   margin-bottom: var(--space-3);
   border-bottom: 1px solid var(--color-border);
 }
-.portfolio-trend .chart:focus-within .chart-readout {
-  border-radius: var(--shape-md);
-  border-bottom-color: transparent;
-  background: var(--color-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--color-inspect-edge);
-}
 @media (hover: hover) and (pointer: fine) {
   .portfolio-dashboard > .hero:hover {
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--color-hero-edge) 65%, var(--color-on-hero)),
       var(--depth-hero);
-  }
-  .portfolio-trend .chart:has(.chart-svg:hover) .chart-readout {
-    border-radius: var(--shape-md);
-    border-bottom-color: transparent;
-    background: var(--color-accent-soft);
-    box-shadow: inset 0 0 0 1px var(--color-inspect-edge);
   }
 }
 .portfolio-card-heading {

@@ -2,7 +2,6 @@ import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import { TOUCH_LINGER_MS } from "../charts/inspection/use-plot-scrub";
 import { MonthlyBars, type Bar } from "../charts/monthly-bars";
-import { PrivacyProvider } from "../privacy/privacy";
 import "../../shared/tokens.css";
 import "../../app/styles/controls-and-charts.css";
 import "../charts/bars.css";
@@ -23,17 +22,15 @@ const bars: Bar[] = [
   { key: "c", label: "Mar 26", name: { date: "1 April 2026", kind: "March 2026 close" }, value: -40 },
 ];
 
-function draw(shown = false): SVGSVGElement {
+function draw(): SVGSVGElement {
   render(
-    <PrivacyProvider hidden={!shown}>
-      <MonthlyBars
-        id="t"
-        title="Change in gain"
-        description="Synthetic change in gain by month"
-        bars={bars}
-        formatValue={(value) => `${String(value)} EUR`}
-      />
-    </PrivacyProvider>,
+    <MonthlyBars
+      id="t"
+      title="Change in gain"
+      description="Synthetic change in gain by month"
+      bars={bars}
+      formatValue={(value) => `${String(value)} EUR`}
+    />,
     host,
   );
   const svg = host.querySelector<SVGSVGElement>(".bars-svg");
@@ -51,8 +48,9 @@ function point(svg: SVGSVGElement, type: string, month: number, pointerType: str
   );
 }
 
-/** The pill names the month being read; the readout above carries its value, and no values card covers the plot. */
-const pill = () => host.querySelector(".date-pill");
+const card = () => host.querySelector(".chart-inspection-tooltip");
+// The month being read is named by the date pill; the readout above keeps the latest month.
+const readDate = () => host.querySelector(".date-pill-primary")?.textContent ?? null;
 const readoutDate = () => host.querySelector(".chart-readout-date")?.textContent;
 const settle = () =>
   new Promise<void>((resolve) =>
@@ -69,30 +67,22 @@ it("is read like the line charts: no control of its own inside the plot", () => 
   expect(host.querySelector<HTMLInputElement>("input[type='range']")?.getAttribute("aria-label")).toContain("month");
 });
 
-it("shows a reading's value in the readout and its month in the pill, with no values card over the bars", async () => {
-  const svg = draw(true);
-  await settle();
-  point(svg, "pointermove", 2, "mouse");
-  await settle();
-  expect(host.querySelector(".chart-readout")?.textContent).toContain("-40 EUR");
-  expect(pill()?.textContent).toContain("1 April 2026");
-  expect(pill()?.textContent).toContain("March 2026 close");
-  // The value is read once, above the plot: nothing over the bars repeats it.
-  expect(host.querySelector(".chart-axis-plot")?.textContent).not.toContain("-40 EUR");
-});
-
 it("follows a mouse while it hovers and lets go when it leaves", async () => {
   const svg = draw();
   // Let the first render's effects run, as they have before anyone can point.
   await settle();
   point(svg, "pointermove", 0, "mouse");
   await settle();
-  expect(readoutDate()).toBe("1 February 2026");
-  expect(pill()).not.toBeNull();
+  expect(readDate()).toBe("1 February 2026");
+  expect(card()).not.toBeNull();
+  // Each fact once: the card has no date, and the readout keeps the latest month instead of repeating the card's.
+  expect(card()?.textContent).not.toContain("February");
+  expect(readoutDate()).toBe("1 April 2026");
   svg.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
   await settle();
+  expect(readDate()).toBeNull();
   expect(readoutDate()).toBe("1 April 2026");
-  expect(pill()).toBeNull();
+  expect(card()).toBeNull();
 });
 
 it("shows the month a finger reads for a moment after it lifts, and lets go at once when the touch is cancelled", async () => {
@@ -105,18 +95,19 @@ it("shows the month a finger reads for a moment after it lifts, and lets go at o
   svg.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "touch" }));
   await settle();
   // A month with no figure can still be read.
-  expect(readoutDate()).toBe("1 March 2026");
-  expect(pill()).not.toBeNull();
+  expect(readDate()).toBe("1 March 2026");
+  expect(card()).not.toBeNull();
   vi.advanceTimersByTime(TOUCH_LINGER_MS);
   await settle();
-  expect(readoutDate()).toBe("1 April 2026");
-  expect(pill()).toBeNull();
+  expect(readDate()).toBeNull();
+  expect(card()).toBeNull();
 
   point(svg, "pointerdown", 0, "touch");
   await settle();
-  expect(readoutDate()).toBe("1 February 2026");
+  expect(readDate()).toBe("1 February 2026");
   svg.dispatchEvent(new PointerEvent("pointercancel", { pointerType: "touch" }));
   await settle();
+  expect(readDate()).toBeNull();
   expect(readoutDate()).toBe("1 April 2026");
-  expect(pill()).toBeNull();
+  expect(card()).toBeNull();
 });

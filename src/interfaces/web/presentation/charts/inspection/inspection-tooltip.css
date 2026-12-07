@@ -1,0 +1,47 @@
+/* The shared inspection card. It never takes a pointer, so the plot underneath keeps reading. */
+.chart-inspection-tooltip {
+  --chart-inspection-width: min(14rem, calc(50% - var(--space-2)));
+  position: absolute;
+  inset-block-start: var(--space-1);
+  left: min(calc(var(--chart-inspection-anchor) + var(--space-2)), calc(100% - var(--chart-inspection-width)));
+  box-sizing: border-box;
+  width: var(--chart-inspection-width);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--shape-sm);
+  box-shadow: var(--shadow-card);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.chart-inspection-tooltip[data-side="left"] {
+  left: max(0px, calc(var(--chart-inspection-anchor) - var(--chart-inspection-width) - var(--space-2)));
+}
+
+/* One line per value, whatever its length: a long name is shortened and never wraps, so a row never changes the size. */
+.chart-inspection-value {
+  display: flex;
+  justify-content: space-between;
+  column-gap: var(--space-1);
+}
+
+.chart-inspection-value > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-inspection-value > strong {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* A row's place where it has no value: kept so nothing around it moves, and never seen or read. */
+.chart-inspection-value.reserved {
+  visibility: hidden;
+}

@@ -205,7 +205,7 @@ export function OverviewView(props: {
       <div class="cell-8 portfolio-trend">
         <LineChart
           id="total-chart"
-          inspectionDots
+          inspectionTooltip
           fillHeight
           updateKey={props.range}
           title="Performance"
