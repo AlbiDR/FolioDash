@@ -173,6 +173,7 @@ describe("carryJumps", () => {
     const carry = {
       playState: "running",
       cancel: vi.fn(),
+      finish: vi.fn(),
       effect: { getComputedTiming: () => ({ endTime: 380, localTime: 80 }) },
     };
     const card = part({ left: 20, top: 1772, width: 1220, height: 300 });
@@ -209,7 +210,7 @@ describe("carryJumps", () => {
 
   it("takes back the time a slow frame lost, so a carry never skips most of its way at once", () => {
     page();
-    const carry = { playState: "running", currentTime: 0 as number | null, cancel: vi.fn() };
+    const carry = { playState: "running", currentTime: 0 as number | null, cancel: vi.fn(), finish: vi.fn() };
     const card = { ...part({ left: 640, top: 400, width: 600, height: 300 }), animate: vi.fn(() => carry) };
     expect(carryJumps(new Map([[key(card), at(20, 400, 600, 300)]]))).toBe(1);
     // A drawn frame on time moves the carry on as it was.
@@ -230,7 +231,7 @@ describe("carryJumps", () => {
     // such frame's lost time without end kept a breakpoint carry's translate on the page for seconds, so the page was
     // measured 224px out of place (release 47778536322).
     page();
-    const carry = { playState: "running", currentTime: 0 as number | null, cancel: vi.fn() };
+    const carry = { playState: "running", currentTime: 0 as number | null, cancel: vi.fn(), finish: vi.fn() };
     const card = { ...part({ left: 640, top: 400, width: 600, height: 300 }), animate: vi.fn(() => carry) };
     expect(carryJumps(new Map([[key(card), at(20, 400, 600, 300)]]))).toBe(1);
     let now = 0;
@@ -324,5 +325,27 @@ describe("carryJumps", () => {
     expect(frames).toHaveLength(0);
     stop();
     expect(preference.listeners.size).toBe(0);
+  });
+  it("ends a carry and its follow by twice the carry's length when the page draws no frame at all", () => {
+    // Release 47792172365: no frame came for seconds, so the carry sat pending at its first keyframe, 224px off.
+    page();
+    vi.useFakeTimers();
+    try {
+      const carry = playing();
+      const follow = playing();
+      const card = part({ left: 20, top: 1772, width: 1220, height: 300 });
+      card.animate.mockReturnValueOnce(carry).mockReturnValueOnce(follow);
+      expect(carryJumps(new Map([[key(card), at(20, 685, 600, 300)]]))).toBe(1);
+      card.offsetTop = 1426;
+      followCarries();
+      // No frame is ever run: only the wall clock moves.
+      vi.advanceTimersByTime(2 * 300);
+      expect(follow.finish).toHaveBeenCalledOnce();
+      expect(carry.finish).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(2 * 380 - 2 * 300);
+      expect(carry.finish).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

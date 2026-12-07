@@ -27,6 +27,7 @@ const frames = [{ opacity: 0 }, { opacity: 1 }];
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("timingFrom", () => {
@@ -106,5 +107,51 @@ describe("createMotion", () => {
   it("starts nothing where the Web Animations API is missing", () => {
     const element = { animations: [] };
     expect(createMotion(() => false).play(element as unknown as Element, frames, timing)).toBeNull();
+  });
+  it("ends a motion by twice its length on the wall clock when the page draws no frame, as a starved page does", () => {
+    // Release 47792172365: the Safari engine drew no frame for seconds, so a breakpoint carry sat pending at its first
+    // keyframe and the page was measured 224px wide of where it is laid out.
+    vi.useFakeTimers();
+    const animation = {
+      playState: "running" as AnimationPlayState,
+      cancel: vi.fn(),
+      finish: vi.fn(() => {
+        animation.playState = "finished";
+      }),
+    };
+    const element = { animate: vi.fn(() => animation) };
+    createMotion(() => false).play(element as unknown as Element, frames, timing);
+    vi.advanceTimersByTime(2 * 380 - 1);
+    expect(animation.finish).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(animation.finish).toHaveBeenCalledOnce();
+  });
+
+  it("leaves a motion that ended on its own, and calls the deadline off when the motion is stopped or replaced", () => {
+    vi.useFakeTimers();
+    const made: {
+      playState: AnimationPlayState;
+      cancel: ReturnType<typeof vi.fn>;
+      finish: ReturnType<typeof vi.fn>;
+    }[] = [];
+    const element = {
+      animate: vi.fn(() => {
+        const animation = { playState: "running" as AnimationPlayState, cancel: vi.fn(), finish: vi.fn() };
+        made.push(animation);
+        return animation;
+      }),
+    };
+    const motion = createMotion(() => false);
+    motion.play(element as unknown as Element, frames, timing);
+    motion.play(element as unknown as Element, frames, timing);
+    motion.stop(element as unknown as Element);
+    const other = makeElement();
+    const ended = { playState: "finished" as AnimationPlayState, cancel: vi.fn(), finish: vi.fn() };
+    other.animate.mockReturnValueOnce(ended);
+    motion.play(other as unknown as Element, frames, timing);
+    vi.advanceTimersByTime(10 * 380);
+    expect(made[0]?.finish).not.toHaveBeenCalled();
+    expect(made[1]?.finish).not.toHaveBeenCalled();
+    expect(ended.finish).not.toHaveBeenCalled();
   });
 });

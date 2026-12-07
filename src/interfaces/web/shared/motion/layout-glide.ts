@@ -1,4 +1,4 @@
-import { createMotion } from "./animate";
+import { createMotion, endBy } from "./animate";
 import { isLayoutHeld, onLayoutHold } from "./layout-hold";
 import { isGliding, onGlideEnd } from "./layout-morph";
 import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "./reduced-motion";
@@ -242,14 +242,13 @@ export function followCarries(): void {
     const y = carry.laid.top - laid.top;
     if (Math.abs(x) < 1 && Math.abs(y) < 1) continue;
     carry.laid = laid;
-    pace(
-      part.animate([{ translate: `${String(x)}px ${String(y)}px` }, { translate: "0px 0px" }], {
-        duration: remaining,
-        easing: layerTiming().easing,
-        composite: "add",
-      }),
-      remaining,
-    );
+    const follow = part.animate([{ translate: `${String(x)}px ${String(y)}px` }, { translate: "0px 0px" }], {
+      duration: remaining,
+      easing: layerTiming().easing,
+      composite: "add",
+    });
+    endBy(follow, remaining);
+    pace(follow, remaining);
   }
 }
 /**

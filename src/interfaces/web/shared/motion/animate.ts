@@ -36,6 +36,21 @@ function optionsFor(timing: MotionTiming): KeyframeAnimationOptions {
   };
 }
 
+/**
+ * Ends `animation` by the wall clock, at twice its length, if it is still playing then. An animation advances only when
+ * the page draws a frame, and a page may draw none for seconds, as a busy or throttled machine does: until then a
+ * pending animation shows its first keyframe, so a part carried across a breakpoint would sit drawn where it was. A
+ * timer runs without frames. Returns the way to call the deadline off.
+ */
+export function endBy(animation: Animation, duration: number): () => void {
+  const deadline = setTimeout(() => {
+    if (animation.playState === "running") animation.finish();
+  }, 2 * duration);
+  return () => {
+    clearTimeout(deadline);
+  };
+}
+
 export interface Motion {
   /**
    * Starts keyframes on an element in place of any motion it already has. Returns the animation, or null when nothing
@@ -48,22 +63,25 @@ export interface Motion {
 
 /**
  * The motion of one part of a page. An element keeps at most one motion, so a new one replaces the last and never
- * stacks on it. Reduced motion is read on every call, so a change of preference takes effect at once.
+ * stacks on it. Reduced motion is read on every call, so a change of preference takes effect at once. Every motion ends
+ * by twice its length on the wall clock, whether or not the page drew its frames.
  */
 export function createMotion(reduced: () => boolean = prefersReducedMotion): Motion {
-  const current = new WeakMap<Element, Animation>();
+  const current = new WeakMap<Element, { readonly animation: Animation; readonly callOff: () => void }>();
+  const end = (element: Element): void => {
+    const playing = current.get(element);
+    playing?.callOff();
+    playing?.animation.cancel();
+    current.delete(element);
+  };
   return {
     play(element, frames, timing) {
-      current.get(element)?.cancel();
-      current.delete(element);
+      end(element);
       if (reduced() || typeof element.animate !== "function") return null;
       const animation = element.animate(frames, optionsFor(timing));
-      current.set(element, animation);
+      current.set(element, { animation, callOff: endBy(animation, timing.duration) });
       return animation;
     },
-    stop(element) {
-      current.get(element)?.cancel();
-      current.delete(element);
-    },
+    stop: end,
   };
 }
