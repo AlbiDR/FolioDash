@@ -1,38 +1,22 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { withLocalBrowser } from "../../lib/local-browser.ts";
+import { runSyntheticJourney } from "../../lib/synthetic-harness.ts";
 
 const fixture = "tests/fixtures/history/dense-browser.ts";
 const count = 1096;
+// A temporary folder keeps the 1,096-statement journey's bundle out of dist/.
 const directory = mkdtempSync(join(tmpdir(), "foliodash-dense-browser-"));
 try {
-  execFileSync(
-    "node_modules/.bin/esbuild",
-    [
-      fixture,
-      "--bundle",
-      "--platform=browser",
-      "--format=esm",
-      "--jsx=automatic",
-      "--jsx-import-source=preact",
-      `--outfile=${join(directory, "audit.js")}`,
-    ],
-    { stdio: "pipe" },
-  );
-  const path = readFileSync("dist/web/index.html", "utf8").match(/href="(\.\/assets\/[^"/]+\.css)"/u)?.[1];
-  if (path === undefined) throw new Error("Build the app before running the browser journey.");
-  copyFileSync(resolve("dist/web", path), join(directory, "app.css"));
-  writeFileSync(
-    join(directory, "index.html"),
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="./app.css"><title>Synthetic dense history</title></head><body><div class="shell"><main class="content-inner" id="root"></main></div><script type="module" src="./audit.js"></script></body></html>',
-  );
-
-  await withLocalBrowser(
-    async ({ call, evaluate, evaluateWith, origin, waitFor }) => {
+  await runSyntheticJourney({
+    name: "Dense history",
+    entry: fixture,
+    directory,
+    port: Number(process.env["FOLIODASH_DENSE_BROWSER_PORT"] ?? 4228),
+    readySelector: "#statement-file",
+    run: async ({ evaluate, evaluateWith, waitFor }) => {
       const visible = async (label: string): Promise<boolean> =>
         (await evaluateWith((text) => document.body.innerText.includes(text), label)) === true;
       const waitText = (label: string): Promise<void> => waitFor(() => visible(label), label);
@@ -43,19 +27,6 @@ try {
           button.click();
         }, label);
       };
-      await call("Page.navigate", { url: origin });
-      await waitFor(
-        async () =>
-          (await evaluate(
-            "!!document.querySelector('#statement-file') || document.body.innerText.includes('Synthetic setup error:')",
-          )) === true,
-        "interactive import",
-      );
-      assert.equal(
-        await visible("Synthetic setup error:"),
-        false,
-        (await evaluate("document.body.innerText")) as string,
-      );
 
       await evaluate("window.denseAudit.select(0, 1)");
       await waitText("Review ready.");
@@ -132,12 +103,14 @@ try {
         console.log(`Confirmed ${String(offset + size)} of ${String(count)} through the import screen.`);
       }
 
+      // 36 calendar months plus December 2023: the first statement, on 1 January 2024, closes the month before it.
+      const months = 37;
       const metrics = await evaluate("window.denseAudit.metrics()");
       assert.deepEqual(metrics, {
         observations: count,
         allDates: true,
         sources: count,
-        monthly: 36,
+        monthly: months,
         leapMonth: "2024-01-31",
         exactDeviceCopy: true,
       });
@@ -146,16 +119,16 @@ try {
       await waitText("Replayed 1096 of 1096 statements exactly");
 
       await evaluate('window.denseAudit.show("months")');
-      await waitText("Statement 36 of 36");
-      assert.equal(await evaluate('document.querySelector(".matrix.totals thead tr").cells.length'), 38);
-      assert.equal(await evaluate('document.querySelector(".mobile-months select").options.length'), 36);
+      await waitText(`Statement ${String(months)} of ${String(months)}`);
+      assert.equal(await evaluate('document.querySelector(".matrix.totals thead tr").cells.length'), months + 2);
+      assert.equal(await evaluate('document.querySelector(".mobile-months select").options.length'), months);
       await evaluateWith(() => {
         const picker = document.querySelector<HTMLSelectElement>(".mobile-months select");
         if (picker === null) throw new Error("No statement picker");
         picker.value = "2024-02-29";
         picker.dispatchEvent(new Event("change", { bubbles: true }));
       });
-      await waitText("Statement 2 of 36");
+      await waitText(`Statement 3 of ${String(months)}`);
       assert.equal(await evaluate('document.querySelector(".month-summary time").dateTime'), "2024-02-29");
 
       await evaluate("window.denseAudit.missing()");
@@ -197,16 +170,14 @@ try {
         JSON.stringify({
           imported: count,
           verifiedSources: count,
-          monthlyColumns: 36,
+          monthlyColumns: months,
           restoredFigures: count,
           recoveredSources: 0,
           gatedReader: true,
         }),
       );
     },
-    Number(process.env["FOLIODASH_DENSE_BROWSER_PORT"] ?? 4228),
-    directory,
-  );
+  });
 } finally {
   rmSync(directory, { recursive: true, force: true });
 }

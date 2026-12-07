@@ -27,3 +27,39 @@ export const DEMO_START = `(() => {
       ${SYNTHETIC_CLIENT_ID}
       ${frozenClock("2026-11-18T12:00:00Z")}
     })();`;
+
+/** Each screen's exact page heading. A fund page has none of its own and waits for its chart instead. */
+export const SCREEN_HEADINGS: Readonly<Record<string, string>> = {
+  overview: "Portfolio",
+  months: "Month by month",
+  checkpoints: "Checkpoints",
+  expenses: "Work expenses",
+  activity: "Activity",
+  import: "Update your portfolio",
+  history: "Import a whole history",
+  connection: "Your data",
+};
+
+/**
+ * Browser code that is true once `url` has loaded and its screen has rendered with no busy notice. `heading` is the
+ * exact page heading to wait for, `null` waits for a fund page's chart, and leaving it out checks neither.
+ */
+export function screenArrived(
+  url: string,
+  heading?: string | null,
+  options: { readonly privacyToggle?: boolean } = {},
+): string {
+  const parts = [`location.href===${JSON.stringify(url)}`, "document.readyState==='complete'"];
+  if (options.privacyToggle === true) parts.push("!!document.querySelector('.privacy-toggle')");
+  parts.push(
+    "!!document.querySelector('#main-content :is(.dash,.screen,.account,.import)')",
+    "!document.querySelector('#main-content .notice[data-busy=true]')",
+  );
+  if (heading === null) parts.push("!!document.querySelector('#fund-chart-title')");
+  else if (heading !== undefined) parts.push(`document.querySelector('h1')?.textContent===${JSON.stringify(heading)}`);
+  return parts.join(" && ");
+}
+
+/** True once every finite animation has finished and no figure is still counting. */
+export const MOTION_SETTLED =
+  "document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity) && !document.querySelector('[data-counting]')";

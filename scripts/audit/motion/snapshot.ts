@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
 import { type LocalBrowser, withLocalBrowser } from "../../lib/local-browser.ts";
-import { DEMO_START } from "../../lib/demo-page.ts";
+import { DEMO_START, MOTION_SETTLED, screenArrived } from "../../lib/demo-page.ts";
 
 type Snapshot = Record<string, string>;
 
@@ -107,13 +107,7 @@ const READ = `function (withChildren) {
 }`;
 
 async function settle({ evaluate, waitFor }: LocalBrowser): Promise<void> {
-  await waitFor(
-    async () =>
-      (await evaluate(
-        "document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity) && !document.querySelector('[data-counting]')",
-      )) === true,
-    "motion settles",
-  );
+  await waitFor(async () => (await evaluate(MOTION_SETTLED)) === true, "motion settles");
 }
 
 const snapshot: Snapshot = {};
@@ -147,13 +141,7 @@ await withLocalBrowser(async (browser) => {
     for (const route of ROUTES) {
       const url = `${origin}/?demo=typical&snapshot=${route}-${String(width)}-${motion}#${route}`;
       await call("Page.navigate", { url });
-      await waitFor(
-        async () =>
-          (await evaluate(
-            `location.href===${JSON.stringify(url)} && document.readyState==='complete' && !!document.querySelector('#main-content :is(.dash,.screen,.account,.import)') && !document.querySelector('#main-content .notice[data-busy=true]')`,
-          )) === true,
-        `${route} loads`,
-      );
+      await waitFor(async () => (await evaluate(screenArrived(url))) === true, `${route} loads`);
       await evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })");
       await settle(browser);
       const prefix = `${String(width)}/${motion}/${route}`;

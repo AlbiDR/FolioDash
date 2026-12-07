@@ -11,25 +11,15 @@ import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
 import { type LocalBrowser, withLocalBrowser } from "../lib/local-browser.ts";
 import { type Ceilings, type Choreography, choreographyProblems, loweredCeilings } from "./choreography-policy.ts";
-import { DEMO_START } from "../lib/demo-page.ts";
+import { DEMO_START, MOTION_SETTLED, SCREEN_HEADINGS, screenArrived } from "../lib/demo-page.ts";
 
 const BASELINE = resolve("config/motion-baseline.json");
 const output = resolve("dist/choreography");
 const recording = process.argv.includes("--record");
 
-const TITLES: Readonly<Record<string, string>> = {
-  overview: "Portfolio",
-  months: "Month by month",
-  checkpoints: "Checkpoints",
-  expenses: "Work expenses",
-  activity: "Activity",
-  import: "Update your portfolio",
-  history: "Import a whole history",
-  connection: "Your data",
-};
 // CHOREOGRAPHY_ONLY=import,history limits a diagnostic run to some screens; the gate always measures every one.
 const ONLY = process.env["CHOREOGRAPHY_ONLY"]?.split(",") ?? [];
-const ROUTES = ["overview", "fund", ...Object.keys(TITLES).filter((route) => route !== "overview")].filter(
+const ROUTES = ["overview", "fund", ...Object.keys(SCREEN_HEADINGS).filter((route) => route !== "overview")].filter(
   (route) => ONLY.length === 0 || ONLY.includes(route),
 );
 
@@ -62,15 +52,9 @@ const address = (origin: string, hash: string, label: string): string =>
 
 async function measureArrival({ evaluate, waitFor }: LocalBrowser, hash: string, url: string): Promise<Measured> {
   const route = hash.startsWith("fund/") ? "fund" : hash;
-  const title = TITLES[route];
+  const title = SCREEN_HEADINGS[route];
   try {
-    await waitFor(
-      async () =>
-        (await evaluate(
-          `location.href===${JSON.stringify(url)} && document.readyState==='complete' && !!document.querySelector('#main-content :is(.dash,.screen,.account,.import)') && !document.querySelector('#main-content .notice[data-busy=true]') && ${title === undefined ? "!!document.querySelector('#fund-chart-title')" : `document.querySelector('h1')?.textContent===${JSON.stringify(title)}`}`,
-        )) === true,
-      `${hash} arrives`,
-    );
+    await waitFor(async () => (await evaluate(screenArrived(url, title ?? null))) === true, `${hash} arrives`);
   } catch (error) {
     // Name what the page was showing, so a timeout on a slow runner can be told apart from a real regression.
     const state = await evaluate(`JSON.stringify({
@@ -103,13 +87,7 @@ const freeze = async (call: LocalBrowser["call"], frozen: boolean): Promise<void
 };
 
 const settled = async ({ evaluate, waitFor }: LocalBrowser, label: string): Promise<void> => {
-  await waitFor(
-    async () =>
-      (await evaluate(
-        "document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity) && !document.querySelector('[data-counting]')",
-      )) === true,
-    `${label} settles`,
-  );
+  await waitFor(async () => (await evaluate(MOTION_SETTLED)) === true, `${label} settles`);
 };
 
 const measurements: Record<string, Measured> = {};

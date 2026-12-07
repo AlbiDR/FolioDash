@@ -3,6 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { LocalBrowser } from "../../lib/local-browser.ts";
 import { counters } from "./state.ts";
 import type { surveyStates } from "./survey.ts";
+import { SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
 
 export type JourneyContext = LocalBrowser & ReturnType<typeof createSteps> & ReturnType<typeof surveyStates>;
 
@@ -31,24 +32,10 @@ export function createSteps({ origin, call, evaluate, waitFor }: LocalBrowser) {
       ],
     });
     const url = `${origin}/?demo=${variant}#${route}`;
-    const title = (
-      {
-        overview: "Portfolio",
-        expenses: "Work expenses",
-        activity: "Activity",
-        months: "Month by month",
-        checkpoints: "Checkpoints",
-        import: "Update your portfolio",
-        history: "Import a whole history",
-        connection: "Your data",
-      } as Readonly<Record<string, string>>
-    )[route];
     await call("Page.navigate", { url });
     await waitFor(
       async () =>
-        (await evaluate(
-          `location.href===${JSON.stringify(url)} && document.readyState==='complete' && !!document.querySelector('.privacy-toggle') && !!document.querySelector('#main-content :is(.dash,.screen,.account,.import)') && !document.querySelector('#main-content .notice[data-busy=true]') && ${title === undefined ? "!!document.querySelector('#fund-chart-title')" : `document.querySelector('h1')?.textContent===${JSON.stringify(title)}`}`,
-        )) === true,
+        (await evaluate(screenArrived(url, SCREEN_HEADINGS[route] ?? null, { privacyToggle: true }))) === true,
       route,
     );
     await evaluate(

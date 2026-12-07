@@ -96,10 +96,10 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
 
    Partly done 2026-12-07, every check keeping its coverage (each changed audit was run and passed with its previous assertion count):
    - `scripts/lib/tracked-files.ts` replaces the eight `git ls-files` copies in the repository checks and the map generator.
-   - The backfill and expense recovery audits run on `runSyntheticJourney`. `dense-browser.ts` stays hand-built for now: it uses a temporary folder and `evaluateWith`, and moving it needs its own run of the 1,096-statement journey.
+   - The backfill, expense recovery and dense history audits run on `runSyntheticJourney`; the dense journey passes its temporary folder as the harness directory. Its month count expected 36, which predates period-close-v1: the first statement, on 1 January 2024, closes December 2023, so 37 is right and the same before and after this phase. The audit was failing on that stale figure, outside `npm run verify`.
    - `scripts/lib/demo-page.ts` holds the amounts-shown and synthetic client ID setup and the frozen clock that the choreography, motion snapshot, reload and portfolio audits installed by hand.
    - A shared `writeReport` was dropped: each report write is already one line.
-   - Still to do: `dense-browser.ts` and the shared screen-ready check.
+   - `screenArrived`, `SCREEN_HEADINGS` and `MOTION_SETTLED` in `scripts/lib/demo-page.ts` replace the screen-ready and motion-settled expressions that the interactions, choreography and motion snapshot audits each wrote out.
 
 6. **Tests**: shared statement builders and browser-test setup in `tests/fixtures` (about 250 lines).
 7. **Pending expense discard (C-9, D-1).** A session method re-reads the log and releases the pending command only when it is absent, returning its amounts to the editor. Expenses offers it beside the existing check, with a confirmation, and `docs/operations/work-expenses.md` records the recovery path. Done 2026-12-07:
