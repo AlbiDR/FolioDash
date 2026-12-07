@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
 import { Presence } from "../../shared/ui/presence";
+import { Disclosure } from "../../shared/controls/disclosure";
 
 export function ExpenseDataTools(props: {
   readonly days: number;
@@ -172,71 +173,68 @@ export function ExpenseDataTools(props: {
         <button type="button" disabled={props.commands === 0 || busy} onClick={download}>
           Download expense backup
         </button>
-        <div class="more">
-          <details>
-            <summary>Restore an expense backup</summary>
-            <p>
-              Choose a FolioDash expense backup to check it first. Selecting a file does not write to Google. Restore
-              requires your confirmation and preserves portfolio data.
-            </p>
-            <label class="field">
-              Expense backup (JSON)
-              <input
-                type="file"
-                accept=".json,application/json"
-                disabled={busy || uncertain || props.pending}
-                onChange={(event) => {
-                  void chooseBackup(event.currentTarget.files?.[0]);
-                }}
-              />
-            </label>
-            {preview !== null && (
-              <div class="review-adjustments">
+        <Disclosure summary="Restore an expense backup">
+          <p>
+            Choose a FolioDash expense backup to check it first. Selecting a file does not write to Google. Restore
+            requires your confirmation and preserves portfolio data.
+          </p>
+          <label class="field">
+            Expense backup (JSON)
+            <input
+              type="file"
+              accept=".json,application/json"
+              disabled={busy || uncertain || props.pending}
+              onChange={(event) => {
+                void chooseBackup(event.currentTarget.files?.[0]);
+              }}
+            />
+          </label>
+          {preview !== null && (
+            <div class="review-adjustments">
+              <p>
+                {preview.days} recorded days, {preview.commands} saved entries and corrections, {preview.conflicts}{" "}
+                conflicting days requiring review.
+              </p>
+              {hasHistory ? (
                 <p>
-                  {preview.days} recorded days, {preview.commands} saved entries and corrections, {preview.conflicts}{" "}
-                  conflicting days requiring review.
+                  Your expense store already contains saved history. Restore will refuse to overwrite it. Existing
+                  entries can be corrected in Expenses.
                 </p>
-                {hasHistory ? (
-                  <p>
-                    Your expense store already contains saved history. Restore will refuse to overwrite it. Existing
-                    entries can be corrected in Expenses.
-                  </p>
-                ) : (
-                  <label class="check">
-                    <input
-                      type="checkbox"
-                      checked={confirmed}
-                      disabled={busy || uncertain}
-                      onChange={(event) => {
-                        setConfirmed(event.currentTarget.checked);
-                      }}
-                    />
-                    Restore this history into my empty expense store
-                  </label>
-                )}
-                {!hasHistory && !confirmed && (
-                  <p class="hint">Tick the confirmation above to enable restore once Google is checked.</p>
-                )}
-                {(props.pending || uncertain) && (
-                  <p class="hint">Check the original operation below before starting another restore.</p>
-                )}
-                <button
-                  type="button"
-                  class="primary"
-                  disabled={busy || !confirmed || !props.ready || hasHistory || props.pending || uncertain}
-                  onClick={() => void recover()}
-                >
-                  Restore expense history
-                </button>
-              </div>
-            )}
-            {(uncertain || props.pending) && (
-              <button type="button" disabled={busy} onClick={() => void recover(true)}>
-                Check original recovery or save
+              ) : (
+                <label class="check">
+                  <input
+                    type="checkbox"
+                    checked={confirmed}
+                    disabled={busy || uncertain}
+                    onChange={(event) => {
+                      setConfirmed(event.currentTarget.checked);
+                    }}
+                  />
+                  Restore this history into my empty expense store
+                </label>
+              )}
+              {!hasHistory && !confirmed && (
+                <p class="hint">Tick the confirmation above to enable restore once Google is checked.</p>
+              )}
+              {(props.pending || uncertain) && (
+                <p class="hint">Check the original operation below before starting another restore.</p>
+              )}
+              <button
+                type="button"
+                class="primary"
+                disabled={busy || !confirmed || !props.ready || hasHistory || props.pending || uncertain}
+                onClick={() => void recover()}
+              >
+                Restore expense history
               </button>
-            )}
-          </details>
-        </div>
+            </div>
+          )}
+          {(uncertain || props.pending) && (
+            <button type="button" disabled={busy} onClick={() => void recover(true)}>
+              Check original recovery or save
+            </button>
+          )}
+        </Disclosure>
         <div role="status" aria-live="polite">
           {busy && (
             <p>

@@ -17,6 +17,8 @@ import { type Answer, BLANK, type CashReviewDraft, build } from "./cash-answers"
 import { FundQuestion } from "./cash-fund-question";
 import { CashSummary, SaveOutcome, type SaveState } from "./cash-outcome";
 import { Presence } from "../../shared/ui/presence";
+import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { Disclosure } from "../../shared/controls/disclosure";
 
 export function CashQuestions(props: {
   readonly statement: ReviewStatement;
@@ -41,15 +43,7 @@ export function CashQuestions(props: {
   const questions = useRef<HTMLElement>(null);
   const locked = saving.name === "saving" || saving.name === "unknown" || saving.name === "saved-not-reloaded";
   const stale = saving.name === "refused" && saving.outcome.status === "stale";
-  useEffect(() => {
-    props.onSaveLock?.(locked);
-  }, [locked, props.onSaveLock]);
-  useEffect(
-    () => () => {
-      props.onSaveLock?.(false);
-    },
-    [props.onSaveLock],
-  );
+  useReportedLock(locked, props.onSaveLock);
   // One id per user action. It is kept across a failed attempt so a retry cannot be recorded twice.
   const [commandId, setCommandId] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Readonly<Record<string, Answer>>>(props.initialDraft?.answers ?? {});
@@ -261,24 +255,21 @@ export function CashQuestions(props: {
               />{" "}
               No money moved
             </label>
-            <div class="more">
-              <details>
-                <summary>
-                  What counts as money in or out
-                  <span class="disclosure-description">Extra investments, partial sales, distributions, switches.</span>
-                </summary>
-                <p class="hint">
-                  Include extra investments, partial sales, cash distributions and switches. New funds and full sales
-                  are reviewed separately below. For a switch, record money received from the old fund and money added
-                  to the new one.
-                </p>
-                <p id={`${prefix}-movement-help`} class="hint">
-                  <strong>Money added</strong> is contributions and money switched into a fund.{" "}
-                  <strong>Money received</strong> is the whole amount paid out by sales, withdrawals, cash distributions
-                  and switches out, not just the profit. Enter 0 where there was none.
-                </p>
-              </details>
-            </div>
+            <Disclosure
+              summary="What counts as money in or out"
+              description="Extra investments, partial sales, distributions, switches."
+            >
+              <p class="hint">
+                Include extra investments, partial sales, cash distributions and switches. New funds and full sales are
+                reviewed separately below. For a switch, record money received from the old fund and money added to the
+                new one.
+              </p>
+              <p id={`${prefix}-movement-help`} class="hint">
+                <strong>Money added</strong> is contributions and money switched into a fund.{" "}
+                <strong>Money received</strong> is the whole amount paid out by sales, withdrawals, cash distributions
+                and switches out, not just the profit. Enter 0 where there was none.
+              </p>
+            </Disclosure>
           </fieldset>
         )}
 

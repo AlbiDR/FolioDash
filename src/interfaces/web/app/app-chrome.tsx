@@ -19,6 +19,7 @@ import { type Route, type navEntryOf, routeFrom } from "./routes";
 import { NAV, type SourceStatus, demoNoticeFor } from "./app-model";
 import type { Session } from "./session/session";
 import { advanceElapsed } from "../shared/motion/frame-clock";
+import { Disclosure } from "../shared/controls/disclosure";
 
 interface NavBounds {
   readonly top: number;
@@ -311,23 +312,20 @@ export function AppNotices(props: {
 export function DemoPicker(props: { variant: ReturnType<typeof demoVariantFrom> }): JSX.Element {
   const { variant } = props;
   return (
-    <div class="more">
-      <details class="demo-picker">
-        <summary>Explore demo portfolios</summary>
-        <nav aria-label="Demonstration portfolios">
-          <ul class="demo-nav">
-            <li class="demo-label">Demo portfolios:</li>
-            {DEMO_VARIANTS.map((entry) => (
-              <li key={entry.id}>
-                <a href={`?demo=${entry.id}#overview`} aria-current={entry.id === variant ? "page" : undefined}>
-                  {entry.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </details>
-    </div>
+    <Disclosure summary="Explore demo portfolios" class="demo-picker">
+      <nav aria-label="Demonstration portfolios">
+        <ul class="demo-nav">
+          <li class="demo-label">Demo portfolios:</li>
+          {DEMO_VARIANTS.map((entry) => (
+            <li key={entry.id}>
+              <a href={`?demo=${entry.id}#overview`} aria-current={entry.id === variant ? "page" : undefined}>
+                {entry.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </Disclosure>
   );
 }
 

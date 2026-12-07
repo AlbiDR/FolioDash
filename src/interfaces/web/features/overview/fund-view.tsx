@@ -13,6 +13,7 @@ import { Percent, SignedPair } from "./parts";
 import { Icon } from "../../shared/ui/icons";
 import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
+import { Disclosure } from "../../shared/controls/disclosure";
 
 /** Statements shown before the rest go behind a disclosure, so a long history does not push the page's end away. */
 const HISTORY_RECENT = 12;
@@ -246,17 +247,16 @@ export function FundView(props: {
           <>
             <HistoryTable rows={recent} label={`${fund.name} recent statement values`} />
             {earlier.length > 0 && (
-              <div class="more">
-                <details>
-                  <summary>
-                    Earlier statements
-                    <span class="disclosure-description">
-                      {earlier.length} more{oldest === undefined ? "" : `, back to ${formatDateLong(oldest)}`}.
-                    </span>
-                  </summary>
-                  <HistoryTable rows={earlier} label={`${fund.name} earlier statement values`} />
-                </details>
-              </div>
+              <Disclosure
+                summary="Earlier statements"
+                description={
+                  <>
+                    {earlier.length} more{oldest === undefined ? "" : `, back to ${formatDateLong(oldest)}`}.
+                  </>
+                }
+              >
+                <HistoryTable rows={earlier} label={`${fund.name} earlier statement values`} />
+              </Disclosure>
             )}
           </>
         )}

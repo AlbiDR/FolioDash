@@ -13,6 +13,7 @@ import type { RecordResult, RemoteSave } from "../../../../applications/import/i
 import { HistoryReady } from "./history-ready";
 import { type Phase, describeFailure } from "./history-phase";
 import { Presence } from "../../shared/ui/presence";
+import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 
 export function HistoryView(props: {
   readonly ledger: LedgerState;
@@ -222,15 +223,7 @@ export function HistoryView(props: {
     (phase.name === "stopped" || phase.name === "attach-stopped") &&
     (phase.failure.status === "unknown" || phase.failure.status === "saved-not-reloaded");
   const locked = phase.name === "saving" || phase.name === "attaching" || checking || uncertain;
-  useEffect(() => {
-    props.onWorkflowLock?.(locked);
-  }, [locked, props.onWorkflowLock]);
-  useEffect(
-    () => () => {
-      props.onWorkflowLock?.(false);
-    },
-    [props.onWorkflowLock],
-  );
+  useReportedLock(locked, props.onWorkflowLock);
   return (
     <section aria-labelledby="history-heading" class="import">
       <h2 id="history-heading" class="card-title">

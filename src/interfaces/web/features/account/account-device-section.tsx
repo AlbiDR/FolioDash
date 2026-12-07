@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { Icon } from "../../shared/ui/icons";
 import { Presence } from "../../shared/ui/presence";
 import type { AccountShared } from "./use-account-controller";
+import { Disclosure } from "../../shared/controls/disclosure";
 
 export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
@@ -95,20 +96,17 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
         </>
       )}
       {!signedOut && (
-        <div class="more">
-          <details>
-            <summary>How staying connected works</summary>
-            <p class="hint">
-              FolioDash stays connected on this device until you choose Forget this device. Google's access lasts an
-              hour, so it is renewed quietly on your next tap, using the account it remembers; if Google still has your
-              session, nothing needs choosing. Changes are checked when you return, reconnect to the internet and every
-              minute while visible. Finish or discard an edited draft before automatic checks resume.{" "}
-              <a href="./privacy/" target="_blank" rel="noopener">
-                Privacy policy
-              </a>
-            </p>
-          </details>
-        </div>
+        <Disclosure summary="How staying connected works">
+          <p class="hint">
+            FolioDash stays connected on this device until you choose Forget this device. Google's access lasts an hour,
+            so it is renewed quietly on your next tap, using the account it remembers; if Google still has your session,
+            nothing needs choosing. Changes are checked when you return, reconnect to the internet and every minute
+            while visible. Finish or discard an edited draft before automatic checks resume.{" "}
+            <a href="./privacy/" target="_blank" rel="noopener">
+              Privacy policy
+            </a>
+          </p>
+        </Disclosure>
       )}
     </section>
   );

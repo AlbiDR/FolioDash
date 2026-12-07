@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { Result } from "./account-result";
 import type { AccountShared } from "./use-account-controller";
+import { Disclosure } from "../../shared/controls/disclosure";
 
 export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
@@ -114,16 +115,13 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
               {state.organization.message}
             </p>
           )}
-          <div class="more">
-            <details>
-              <summary>What organizing changes</summary>
-              <p class="hint">
-                Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden
-                records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited
-                tabs are preserved for review. Financial records and exact imported sources are kept.
-              </p>
-            </details>
-          </div>
+          <Disclosure summary="What organizing changes">
+            <p class="hint">
+              Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden
+              records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited
+              tabs are preserved for review. Financial records and exact imported sources are kept.
+            </p>
+          </Disclosure>
           <button type="button" disabled={busy} onClick={() => void tidy()}>
             {pending === "tidy" ? "Organizing your spreadsheet…" : "Organize spreadsheet"}
           </button>

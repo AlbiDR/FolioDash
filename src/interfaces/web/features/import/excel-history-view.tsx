@@ -15,6 +15,7 @@ import type { CashReviewDraft } from "./cash-answers";
 import { ExcelConfirmStage } from "./excel-confirm-stage";
 import { ExcelDatesStep } from "./excel-dates-step";
 import type { DatedEntry, Failure, Stage } from "./excel-history-types";
+import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 
 export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
@@ -41,15 +42,7 @@ export function ExcelHistoryView(props: {
   const plan = planExcelHistory(entries, props.ledger, cadence);
   const locked = stage !== "dates" && stage !== "done";
 
-  useEffect(() => {
-    props.onLock(locked);
-  }, [locked, props.onLock]);
-  useEffect(
-    () => () => {
-      props.onLock(false);
-    },
-    [props.onLock],
-  );
+  useReportedLock(locked, props.onLock);
   useEffect(() => {
     heading.current?.focus();
   }, [stage, reviewIndex]);

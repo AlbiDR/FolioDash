@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { ReviewAdjustment, ReviewIssue, ReviewStatement } from "../../../../applications/import/import-model";
+import { Disclosure } from "../../shared/controls/disclosure";
 
 const MAX_CELLS_LISTED = 8;
 
@@ -110,37 +111,36 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
         </table>
       )}
 
-      <div class="more">
-        <details>
-          <summary>
-            Categories in the file
-            <span class="disclosure-description">
-              Grand total {statement.total === null ? "not in the file" : <Amount cents={statement.total} />}; why it
-              can differ from the fund value.
-            </span>
-          </summary>
-          <table class="funds" aria-label="Categories in the file">
-            <thead>
-              <tr>
-                <th scope="col">Category</th>
-                <th scope="col">Subtotal</th>
-                <th scope="col">Used by FolioDash</th>
+      <Disclosure
+        summary="Categories in the file"
+        description={
+          <>
+            Grand total {statement.total === null ? "not in the file" : <Amount cents={statement.total} />}; why it can
+            differ from the fund value.
+          </>
+        }
+      >
+        <table class="funds" aria-label="Categories in the file">
+          <thead>
+            <tr>
+              <th scope="col">Category</th>
+              <th scope="col">Subtotal</th>
+              <th scope="col">Used by FolioDash</th>
+            </tr>
+          </thead>
+          <tbody>
+            {statement.categories.map((category) => (
+              <tr key={category.label}>
+                <th scope="row">{category.label}</th>
+                <td>
+                  <Amount cents={category.subtotal} />
+                </td>
+                <td>{category.tracked ? "Yes" : "Not yet"}</td>
               </tr>
-            </thead>
-            <tbody>
-              {statement.categories.map((category) => (
-                <tr key={category.label}>
-                  <th scope="row">{category.label}</th>
-                  <td>
-                    <Amount cents={category.subtotal} />
-                  </td>
-                  <td>{category.tracked ? "Yes" : "Not yet"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      </div>
+            ))}
+          </tbody>
+        </table>
+      </Disclosure>
     </>
   );
 }

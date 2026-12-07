@@ -4,6 +4,7 @@ import type { SessionState } from "../../../applications/session/session-model";
 import type { Route } from "./routes";
 import { HistoryView, ImportView, prepareImport } from "./app-views";
 import type { Session } from "./session/session";
+import { Disclosure } from "../shared/controls/disclosure";
 
 export function ImportRoutes(props: {
   route: Route;
@@ -45,17 +46,14 @@ export function ImportRoutes(props: {
         </div>
       )}
       {(route.name === "import" || route.name === "history") && (
-        <div class="more" inert={statementLocked}>
-          <details>
-            <summary>Import an existing FolioDash JSON history file</summary>
-            <HistoryView
-              ledger={data.ledger}
-              onLedger={() => undefined}
-              save={session.save}
-              onWorkflowLock={setJsonImportLocked}
-            />
-          </details>
-        </div>
+        <Disclosure summary="Import an existing FolioDash JSON history file" inert={statementLocked}>
+          <HistoryView
+            ledger={data.ledger}
+            onLedger={() => undefined}
+            save={session.save}
+            onWorkflowLock={setJsonImportLocked}
+          />
+        </Disclosure>
       )}
     </>
   );

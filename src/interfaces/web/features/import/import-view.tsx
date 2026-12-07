@@ -14,6 +14,8 @@ import type {
   ImportReview,
   RemoteSave,
 } from "../../../../applications/import/import-model";
+import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { Disclosure } from "../../shared/controls/disclosure";
 
 type Phase =
   | { readonly name: "idle" }
@@ -49,15 +51,7 @@ export function ImportView(props: {
   const [recorded, setRecorded] = useState<IsoDate | null>(null);
   const recordedMessage = useRef<HTMLParagraphElement>(null);
   const reviewHeading = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    props.onWorkflowLock?.(batchLocked || saveLocked);
-  }, [batchLocked, saveLocked, props.onWorkflowLock]);
-  useEffect(
-    () => () => {
-      props.onWorkflowLock?.(false);
-    },
-    [props.onWorkflowLock],
-  );
+  useReportedLock(batchLocked || saveLocked, props.onWorkflowLock);
   useEffect(() => {
     if (phase.name === "reviewed") reviewHeading.current?.focus();
   }, [phase]);
@@ -246,19 +240,16 @@ export function ImportView(props: {
                 Choose bank Excel files, or a workbook with one statement per sheet.
               </p>
             </div>
-            <div class="more">
-              <details>
-                <summary>
-                  How your files are used
-                  <span class="disclosure-description">Checked in this browser; the files are not uploaded.</span>
-                </summary>
-                <p class="footnote" id="file-entry-privacy">
-                  Supported Fideuram holdings sheets are checked in this browser. The original Excel files are not
-                  uploaded; confirming an import saves the reviewed sheet contents and your decisions to your private
-                  Google spreadsheet.
-                </p>
-              </details>
-            </div>
+            <Disclosure
+              summary="How your files are used"
+              description="Checked in this browser; the files are not uploaded."
+            >
+              <p class="footnote" id="file-entry-privacy">
+                Supported Fideuram holdings sheets are checked in this browser. The original Excel files are not
+                uploaded; confirming an import saves the reviewed sheet contents and your decisions to your private
+                Google spreadsheet.
+              </p>
+            </Disclosure>
           </div>
 
           <div aria-live="polite" data-busy={phase.name === "reading"} class="status">
