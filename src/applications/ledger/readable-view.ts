@@ -1,14 +1,9 @@
 import { computeMetrics, type StatementMetrics } from "../../core/portfolio/metrics";
 import type { LedgerState } from "../../core/portfolio/ledger";
-import { toSpreadsheetSerial } from "../../core/values/iso-date";
-import type { EuroCents } from "../../core/values/money";
-import { type Grid, type GridCell, bufferedGrid, plainCell } from "./sheet-grid";
+import { type Grid, type GridCell, bufferedGrid, dateCell, euroCell, plainCell } from "./sheet-grid";
 
-const EURO = '#,##0.00" €"';
 const PERCENT = "0.00%";
-const DATE = "dd/mm/yyyy";
 
-const euros = (cents: EuroCents): GridCell => ({ value: cents / 100, format: EURO, emphasis: null });
 const percent = (value: number | null): GridCell =>
   value === null ? plainCell("") : { value, format: PERCENT, emphasis: null };
 
@@ -47,11 +42,11 @@ function reportGrid(state: LedgerState, metrics: readonly StatementMetrics[], pr
     title,
     [plainCell(notice)],
     [],
-    [label("Latest statement"), { value: toSpreadsheetSerial(latest.date), format: DATE, emphasis: null }],
+    [label("Latest statement"), dateCell(latest.date)],
     [label("Statements recorded"), plainCell(metrics.length)],
-    [label("Fund value"), euros(latest.total)],
-    [label("Net invested"), euros(latest.invested)],
-    [label("Gain"), euros(latest.gain)],
+    [label("Fund value"), euroCell(latest.total)],
+    [label("Net invested"), euroCell(latest.invested)],
+    [label("Gain"), euroCell(latest.gain)],
     [label("Gain as a share of net invested"), percent(latest.gainPercent)],
     [],
     ["Fund", "ISIN", "Status", "Value", "Net invested", "Gain", "Gain as a share of net invested"].map(head),
@@ -65,9 +60,9 @@ function reportGrid(state: LedgerState, metrics: readonly StatementMetrics[], pr
       plainCell(names.get(isin) ?? isin),
       plainCell(isin),
       plainCell(fund.status === "closed" ? "Closed" : "Active"),
-      euros(fund.value),
-      euros(fund.netInvested),
-      euros(fund.gain),
+      euroCell(fund.value),
+      euroCell(fund.netInvested),
+      euroCell(fund.gain),
       percent(fund.gainPercent),
     ]);
   }
@@ -75,10 +70,10 @@ function reportGrid(state: LedgerState, metrics: readonly StatementMetrics[], pr
   lines.push([], ["Statement date", "Fund value", "Net invested", "Gain", "Gain as a share of net invested"].map(head));
   for (const point of metrics) {
     lines.push([
-      { value: toSpreadsheetSerial(point.date), format: DATE, emphasis: null },
-      euros(point.total),
-      euros(point.invested),
-      euros(point.gain),
+      dateCell(point.date),
+      euroCell(point.total),
+      euroCell(point.invested),
+      euroCell(point.gain),
       percent(point.gainPercent),
     ]);
   }

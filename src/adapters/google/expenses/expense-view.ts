@@ -1,6 +1,13 @@
 import type { ExpenseConflict } from "../../../applications/session/expense-model";
-import { bufferedGrid, plainCell, type Grid, type GridCell } from "../../../applications/ledger/sheet-grid";
-import { toSpreadsheetSerial, type IsoDate } from "../../../core/values/iso-date";
+import {
+  bufferedGrid,
+  dateCell,
+  euroCell,
+  plainCell,
+  type Grid,
+  type GridCell,
+} from "../../../applications/ledger/sheet-grid";
+import type { IsoDate } from "../../../core/values/iso-date";
 import {
   EXPENSE_LABELS,
   EXPENSE_OPTIONAL_INDICES,
@@ -21,8 +28,7 @@ export function buildExpenseView(
   conflicts: readonly ExpenseConflict[] = [],
   today?: IsoDate,
 ): Grid {
-  const money = (amount: EuroCents | null): GridCell =>
-    amount === null ? plainCell("") : { value: amount / 100, format: '#,##0.00" €"', emphasis: null };
+  const money = (amount: EuroCents | null): GridCell => (amount === null ? plainCell("") : euroCell(amount));
   const startDate = days.toSorted((left, right) => left.date.localeCompare(right.date))[0]?.date ?? null;
   const descriptions = {
     complete: "Recorded workday",
@@ -52,7 +58,7 @@ export function buildExpenseView(
       plainCell("State", "header"),
     ],
     ...days.map((day) => [
-      { value: toSpreadsheetSerial(day.date), format: "dd/mm/yyyy", emphasis: null },
+      dateCell(day.date),
       ...day.amounts.map(money),
       money(filledExpenseFields(day.amounts) === 0 ? null : sumExpenseAmounts(day.amounts)),
       plainCell(descriptions[expenseDayKind(day, day.date, today ?? day.date, startDate)]),

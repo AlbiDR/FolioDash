@@ -1,4 +1,6 @@
 import type { RawCell, RawSheet } from "../../core/statements/raw-sheet";
+import { type IsoDate, toSpreadsheetSerial } from "../../core/values/iso-date";
+import type { EuroCents } from "../../core/values/money";
 
 export type Emphasis = "header" | "strong" | null;
 
@@ -25,6 +27,16 @@ const DEFAULT_WIDTH = 108;
 
 export function plainCell(value: string | number, emphasis: Emphasis = null): GridCell {
   return { value, format: null, emphasis };
+}
+
+/** An exact amount in euros, shown with two decimals and the euro sign. */
+export function euroCell(cents: EuroCents): GridCell {
+  return { value: cents / 100, format: '#,##0.00" €"', emphasis: null };
+}
+
+/** A real date cell, so the spreadsheet can sort and filter it, shown day first. */
+export function dateCell(date: IsoDate): GridCell {
+  return { value: toSpreadsheetSerial(date), format: "dd/mm/yyyy", emphasis: null };
 }
 
 /**

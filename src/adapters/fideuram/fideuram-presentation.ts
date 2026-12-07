@@ -1,6 +1,13 @@
-import { type Grid, type GridCell, bufferedGrid, plainCell, rawCell } from "../../applications/ledger/sheet-grid";
+import {
+  type Grid,
+  type GridCell,
+  bufferedGrid,
+  dateCell,
+  euroCell,
+  plainCell,
+  rawCell,
+} from "../../applications/ledger/sheet-grid";
 import { type Decimal, decimalToNumber } from "../../core/values/decimal";
-import { toSpreadsheetSerial } from "../../core/values/iso-date";
 import type { RawCell, RawSheet } from "../../core/statements/raw-sheet";
 import { FIDEURAM_HEADERS, type FundPosition, findHeader, interpretFideuramSheet } from "./fideuram-layout";
 import {
@@ -14,11 +21,9 @@ import {
   readRisk,
 } from "./fideuram-values";
 
-const DATE = "dd/mm/yyyy";
 const QUANTITY = "#,##0.000";
 const RATE = "0.0000";
 const PERCENT = "0.00%";
-const EURO = '#,##0.00" €"';
 
 /** Column positions in the bank's holdings layout, zero-based (B = 1). */
 const COLUMN = { C: 2, E: 4, F: 5, G: 6, H: 7, I: 8, J: 9, K: 10, L: 11, M: 12 } as const;
@@ -59,7 +64,7 @@ function typed(
   switch (column) {
     case COLUMN.F: {
       const date = only(readDate(cell, date1904));
-      return date === null ? null : { value: toSpreadsheetSerial(date), format: DATE, emphasis: null };
+      return date === null ? null : dateCell(date);
     }
     case COLUMN.G: {
       const quantity = only(readQuantity(cell));
@@ -84,7 +89,7 @@ function typed(
     }
     case COLUMN.M: {
       const cents = only(readMoney(cell, false));
-      return cents === null ? null : { value: cents / 100, format: EURO, emphasis: null };
+      return cents === null ? null : euroCell(cents);
     }
     default:
       return null;
