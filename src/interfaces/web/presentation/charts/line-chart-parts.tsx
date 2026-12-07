@@ -1,11 +1,9 @@
 import type { JSX, RefObject } from "preact";
-import type { IsoDate } from "../../../../core/values/iso-date";
 import { InspectionDot } from "./inspection/chart-crosshair";
 import { RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import type { ObservationName } from "./inspection/observation-name";
 import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
-import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { styleClass } from "./line-chart-layout";
@@ -191,41 +189,5 @@ export function ChartInspectionDots(props: {
         ),
       )}
     </g>
-  );
-}
-
-export function ChartInspectionTooltip(props: {
-  /** The date can run to a second line (an export date), so two lines are always kept for it. */
-  readonly reserveDetail: boolean;
-  readonly series: readonly PlottedSeries[];
-  readonly time: number;
-  readonly anchor: number;
-  readonly text: string;
-  readonly day?: IsoDate | undefined;
-  readonly detail?: string | null;
-  readonly show: (value: number) => string;
-}): JSX.Element {
-  const rows = props.series.flatMap((entry) => {
-    if (entry.muted) return [];
-    const point = entry.points.find(({ time }) => time === props.time);
-    // A checkpoint's row is kept where it has no value, drawn invisible, so the tooltip never changes size.
-    return [
-      {
-        key: entry.id,
-        label: entry.label,
-        value: point === undefined ? "Unavailable" : props.show(point.value),
-        reserved: entry.markers && point === undefined,
-      },
-    ];
-  });
-  return (
-    <InspectionTooltip
-      anchor={props.anchor}
-      text={props.text}
-      day={props.day}
-      detail={props.detail ?? null}
-      reserveDetail={props.reserveDetail}
-      rows={rows}
-    />
   );
 }

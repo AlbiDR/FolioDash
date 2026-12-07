@@ -1,8 +1,6 @@
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import { DatePill } from "../charts/axis/date-pill";
-import { ChartInspectionTooltip } from "../charts/line-chart-parts";
-import { computeLineChart } from "../charts/line-chart-geometry";
 import "../../shared/tokens.css";
 import "../charts/charts.css";
 import "../charts/chart-inspection.css";
@@ -85,57 +83,6 @@ it("updates the date and position immediately with reduced motion", () => {
   expect(pill.offsetLeft - start).toBeGreaterThan(100);
   expect(pill.textContent).toBe("Jun 26");
   expect(pill.getAnimations({ subtree: true })).toHaveLength(0);
-});
-
-it("glides the value tooltip between observations without changing its values", async () => {
-  host.style.width = "600px";
-  const geometry = computeLineChart(
-    [
-      {
-        id: "value",
-        label: "Value",
-        points: [
-          { time: 1, value: 100 },
-          { time: 2, value: 125 },
-        ],
-      },
-    ],
-    { width: 600, height: 200, margin: { top: 10, right: 10, bottom: 10, left: 10 }, includeZero: false },
-  );
-  const show = (value: number): string => `${String(value)} EUR`;
-  render(
-    <ChartInspectionTooltip
-      reserveDetail={false}
-      series={geometry.series}
-      time={1}
-      anchor={0.1}
-      text="May 26"
-      show={show}
-    />,
-    host,
-  );
-  const tip = host.querySelector<HTMLElement>(".chart-inspection-tooltip");
-  if (!tip) throw new Error("Tooltip is missing");
-  const start = tip.offsetLeft;
-  render(
-    <ChartInspectionTooltip
-      reserveDetail={false}
-      series={geometry.series}
-      time={2}
-      anchor={0.9}
-      text="Jun 26"
-      show={show}
-    />,
-    host,
-  );
-  expect(tip.offsetLeft - start).toBeGreaterThan(100);
-  expect(tip.textContent).toContain("125 EUR");
-  expect(tip.getAnimations().some((animation) => animation.playState === "running")).toBe(true);
-  await Promise.all(tip.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
-  const box = host.getBoundingClientRect();
-  const bounds = tip.getBoundingClientRect();
-  expect(bounds.left).toBeGreaterThanOrEqual(box.left - 1);
-  expect(bounds.right).toBeLessThanOrEqual(box.right + 1);
 });
 
 it("keeps a longer date inside the plot throughout a glide at the edge", async () => {

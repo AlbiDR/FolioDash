@@ -25,7 +25,9 @@ export interface ReadoutItem {
 
 /**
  * The observation being read, named above the chart with its values. Every chart read by pointing uses this one readout,
- * so a change to it reaches them all. While the values card is showing, `immediate` makes the figures change at once.
+ * so a change to it reaches them all. It is the one place a reading's values are shown: the date pill names the date and
+ * its kind, and no values card is drawn over the plot. While a chart is read, `immediate` makes the figures change at
+ * once.
  */
 export function InspectionReadout(props: {
   readonly date: string;

@@ -15,13 +15,7 @@ import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-g
 import { LineModeControl } from "./estimate/line-mode";
 import { useFilledGeometry, useLineChoice } from "./estimate/use-filled-line";
 import type { EstimatedGapPath } from "./estimate/estimated-gap";
-import {
-  ChartReadout,
-  ChartValueAxis,
-  ChartInspectionDots,
-  ChartInspectionTooltip,
-  ChartSeriesLayer,
-} from "./line-chart-parts";
+import { ChartReadout, ChartValueAxis, ChartInspectionDots, ChartSeriesLayer } from "./line-chart-parts";
 import { estimatedName } from "./estimate/use-estimated-inputs";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
@@ -71,7 +65,11 @@ export interface LineChartProps {
   readonly showInspectionDetails?: boolean;
   /** Text shown when there is nothing to plot. */
   readonly emptyMessage: string;
-  readonly inspectionTooltip?: boolean;
+  /**
+   * Marks the inspected observation on every line and shows the readout's values at once while it is read. The readout
+   * above the plot carries the values and the date pill the date and its kind, so no values card is drawn beside it.
+   */
+  readonly inspectionDots?: boolean;
   /** Names what the active point stands for, such as a week's statements and their range. `show` masks amounts. */
   readonly bucketNote?: (time: number, show: (value: number) => string) => string | null;
   /** Where a page key moves the active point from `time`; the chart snaps it to the nearest point in that direction. */
@@ -195,7 +193,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
       ? estimatedInspection(visibleSeries, props.estimateObservations, props.estimatedIntervals, geometry, activeTime)
       : visibleSeries;
   const inspection = activeX !== undefined && (selectedTime !== null || hoveredTime !== null);
-  const showTooltip = props.inspectionTooltip === true && inspection;
+  const showDots = props.inspectionDots === true && inspection;
   // The date pill follows the inspected observation, and stays while the date control has keyboard focus.
   const pill =
     activeX !== undefined && activeTime !== undefined && (inspection || dateFocused)
@@ -273,10 +271,10 @@ export function LineChart(props: LineChartProps): JSX.Element {
         show={show}
         hidden={hidden}
         formatValue={props.formatValue}
-        immediate={showTooltip}
+        immediate={showDots}
       />
       {props.bucketNote !== undefined && <p class="chart-bucket">{bucket}</p>}
-      <div class="chart-plot" data-inspecting={showTooltip}>
+      <div class="chart-plot" data-inspecting={showDots}>
         <svg
           ref={plot}
           class="chart-svg"
@@ -313,7 +311,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
               />
             </g>
           </g>
-          {showTooltip && <ChartInspectionDots series={inspectionSeries} time={activeTime} highlight={highlight} />}
+          {showDots && <ChartInspectionDots series={inspectionSeries} time={activeTime} highlight={highlight} />}
         </svg>
         {pill !== null && (
           <DatePill
@@ -323,16 +321,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
             anchor={pill.x / layout.width}
             row={(baseline + 20) / layout.height}
             order={activeTime ?? 0}
-          />
-        )}
-        {showTooltip && activeTime !== undefined && (
-          <ChartInspectionTooltip
-            reserveDetail={reserveKind}
-            series={inspectionSeries}
-            time={activeTime}
-            anchor={activeX / layout.width}
-            {...date}
-            show={show}
           />
         )}
         <ChartDateControl

@@ -1,5 +1,5 @@
-/* How one change built up: the line, its zero line and its ends. A reading uses the shared crosshair, dot, date pill
- * and values card, styled once in charts.css, chart-inspection.css and inspection-tooltip.css. */
+/* How one change built up: the line, its zero line and its ends. A reading uses the shared crosshair, dot and date pill,
+ * styled once in charts.css and chart-inspection.css. */
 .change-trail {
   position: relative;
   display: grid;

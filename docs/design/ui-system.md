@@ -342,3 +342,4 @@ Also checked:
 10. An amount with its percentage is `SignedPair`, on one line; make its column wide enough rather than letting the pair wrap.
 11. Labels and headings are in sentence case; a label quoted inside a sentence is lower case.
 12. The sample notice is `DemoNotice` and the jump band is `PageNav`; a screen does not draw its own.
+13. A chart read by pointing shows the reading's values once, in the readout above the plot; the date pill names the date and its kind. Nothing over the plot repeats the values (owner's decision, 2026-12-07); a plot too short for a readout, such as a Changes trail, carries its one figure in the pill.

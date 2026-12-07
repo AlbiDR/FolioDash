@@ -5,7 +5,6 @@ import { ChartDateControl } from "./chart-date-control";
 import { DatePill } from "./axis/date-pill";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { InspectionReadout } from "./inspection/inspection-readout";
-import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { type ObservationName, spokenName } from "./inspection/observation-name";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { TimeAxis } from "./axis/time-axis";
@@ -132,7 +131,7 @@ export function MonthlyBars(props: {
   const selected = props.bars.find((bar) => bar.key === chosen);
   const shown = props.bars.find((bar) => bar.key === hovered) ?? selected ?? latest;
   const shownIndex = props.bars.findIndex((bar) => bar.key === shown?.key);
-  // The values card follows a bar being read, as on the Performance chart; the pill alone stays while the slider has focus.
+  // The readout above carries a bar's value and the pill its month; the pill also stays while the slider has focus.
   const reading = hovered !== null || selected !== undefined;
   const inspected = reading || dateFocused;
   const pill =
@@ -219,22 +218,6 @@ export function MonthlyBars(props: {
             anchor={pill.x / WIDTH}
             row={(drawing - 12) / drawing}
             order={shownIndex}
-          />
-        )}
-        {reading && pill !== null && shown !== undefined && (
-          <InspectionTooltip
-            anchor={pill.x / WIDTH}
-            text={nameOf(shown).date}
-            day={nameOf(shown).day}
-            detail={nameOf(shown).kind}
-            reserveDetail
-            rows={[
-              {
-                key: "value",
-                label: props.valueLabel ?? props.title,
-                value: shown.value === null ? "Unavailable" : signed(shown.value),
-              },
-            ]}
           />
         )}
         <ChartDateControl
