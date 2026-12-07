@@ -29,7 +29,7 @@ done
 export function hookScripts(): Readonly<Record<string, string>> {
   return {
     "commit-msg": `#!/bin/sh\n${HOOK_MARKER}\nexec node scripts/verify/project/commit-message.ts "$1"\n`,
-    "pre-commit": `#!/bin/sh\n${HOOK_MARKER}\nnpm run -s format:check && npm run -s verify:structure && npm run -s verify:docs && npm run -s verify:style\n`,
+    "pre-commit": `#!/bin/sh\n${HOOK_MARKER}\nnpm run -s verify:format && npm run -s verify:structure && npm run -s verify:docs && npm run -s verify:style\n`,
     "pre-push": PRE_PUSH,
   };
 }

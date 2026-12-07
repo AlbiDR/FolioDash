@@ -8,7 +8,7 @@ Status: **Implemented as a ratchet, 2026-11-17** (organization standard, phase 3
 |---|---|---|
 | Root holds only the approved entries | `npm run verify:repository` | Blocking |
 | Layer imports follow the dependency law; no cycles | `npm run verify:repository` | Blocking |
-| Code is formatted by the pinned formatter | `npm run format:check` | Blocking |
+| Code is formatted by the pinned formatter | `npm run verify:format` | Blocking |
 | File names, folder names, file length and folder size below | `npm run verify:structure` | Ratchet: no new violation; recorded ones tolerated |
 | Motion durations, easings and colours come from tokens, and only transform and opacity animate unless a reasoned waiver says why | `npm run verify:style` | Blocking |
 | Every test file contains an assertion | `npm run verify:tests` | Blocking |

@@ -60,7 +60,7 @@ Phase 1 of the organization standard added a pinned formatter and a built-output
 
 The root is the first thing a visitor sees, so it holds only the documentation entry points, the package manifest and lockfile, the ignore file and six folders. Editor, version-manager and Git-attribute dotfiles (`.editorconfig`, `.gitattributes`, `.nvmrc`, `.vscode/`, `.prettierrc`, `.git-blame-ignore-revs`) are deliberately not adopted: the formatter configuration lives in `config/prettier.json` and is passed explicitly by the `format` scripts, `engines` in `package.json` states the Node minimum, and CI pins the Node release. The policy test rejects those dotfiles, so a later change cannot reintroduce them without a documented decision. The cost is that editors do not auto-apply the formatter on save, and GitHub's blame view does not skip the format commit automatically; use `git blame --ignore-rev fcff873` locally.
 
-`npm run format` applies the formatter and `npm run format:check` verifies it. The first repository-wide format, commit `fcff873`, is a separate mechanical commit; `verify` runs the check from the commit after it.
+`npm run format` applies the formatter and `npm run verify:format` verifies it. The first repository-wide format, commit `fcff873`, is a separate mechanical commit; `verify` runs the check from the commit after it.
 
 ## Structure ratchet, 2026-11-17
 
