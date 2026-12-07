@@ -117,6 +117,7 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
 11. **Decided items after the phases.** Each lands as its own change, in this order:
    - D-10, done 2026-12-07: `SAFE_CELL_LENGTH` (45,000) in `src/adapters/ledger/row-ledger-record.ts` is the one limit for new records in every row store; the monthly proposal header used 50,000, Google's own cell limit. A test pins the refusal.
    - D-4, done 2026-12-07: `src/core/expenses/expense-history.ts` holds the expense correction graph, its conflict token and the backup format, which lived in the Google adapter. Browser storage, the Google records and the session import them from there, and the adapter's own expense-sheet module is gone. Behaviour is unchanged and every test passes as before.
+   - D-5, done 2026-12-07: the Fideuram value check (`reconciles` in `src/adapters/fideuram/fideuram-values.ts`) computes in exact fractions. It keeps its stated tolerance, twice the rounding error of the displayed price and rate plus one cent, so separate rounding of the bank's figures still passes. Property tests in `tests/properties/fideuram-reconcile.property.test.ts` show it accepts every value the bank would print and gives the old answer everywhere except within a billionth of the limit, where floating point could round either way.
 
 ## Owner decisions
 

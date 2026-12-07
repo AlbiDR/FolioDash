@@ -1,10 +1,4 @@
-import {
-  type Decimal,
-  decimalFromParts,
-  decimalToNumber,
-  decimalsEqual,
-  parseDecimal,
-} from "../../core/values/decimal";
+import { type Decimal, decimalFromParts, decimalsEqual, parseDecimal } from "../../core/values/decimal";
 import { type IsoDate, fromSpreadsheetSerial, parseBankDate } from "../../core/values/iso-date";
 import { type EuroCents, parseDecimalAsCents, parseItalianAmount, parseUsAmount } from "../../core/values/money";
 import type { RawCell } from "../../core/statements/raw-sheet";
@@ -227,26 +221,44 @@ export function risksEqual(left: Decimal | null, right: Decimal | null): boolean
 // Bank prices and rates carry at least three decimals, even when a number cell drops trailing zeros.
 const MINIMUM_DISPLAYED_DECIMALS = 3;
 
-function halfUnitInLastPlace(value: Decimal): number {
-  return 0.5 / 10 ** Math.max(value.scale, MINIMUM_DISPLAYED_DECIMALS);
+// Exact fractions for the reconciliation inequality only: [numerator, denominator], the denominator always positive.
+type Fraction = readonly [bigint, bigint];
+const ZERO = BigInt(0);
+const ONE = BigInt(1);
+const TWO = BigInt(2);
+const TEN = BigInt(10);
+const HUNDRED = BigInt(100);
+const fraction = (value: Decimal): Fraction => [value.units, TEN ** BigInt(value.scale)];
+const times = ([a, b]: Fraction, [c, d]: Fraction): Fraction => [a * c, b * d];
+const plus = ([a, b]: Fraction, [c, d]: Fraction): Fraction => [a * d + c * b, b * d];
+const absolute = ([a, b]: Fraction): Fraction => [a < ZERO ? -a : a, b];
+// Only ever divides by a positive price or rate, so the denominator stays positive.
+const over = ([a, b]: Fraction, [c, d]: Fraction): Fraction => [a * d, b * c];
+const atMost = ([a, b]: Fraction, [c, d]: Fraction): boolean => a * d <= c * b;
+
+/** Half a unit in the last displayed place of a price or rate. */
+function halfUnitInLastPlace(value: Decimal): Fraction {
+  return [ONE, TWO * TEN ** BigInt(Math.max(value.scale, MINIMUM_DISPLAYED_DECIMALS))];
 }
 
 /**
- * Plausibility check: market value should equal quantity x price (divided by the
- * exchange rate for foreign funds). The allowed gap is twice the rounding error of
- * the displayed price and rate, plus one cent. Floating point is acceptable here
- * because nothing computed is stored.
+ * Plausibility check: market value should equal quantity x price (divided by the exchange rate for foreign funds). The
+ * allowed gap is twice the rounding error of the displayed price and rate, relative to the market value, plus one cent:
+ * that tolerance absorbs the bank rounding its displayed price, rate and value separately. The arithmetic is exact, so
+ * the same statement always gets the same answer.
  */
 export function reconciles(quantity: Decimal, price: Decimal, rate: Decimal | null, marketValue: EuroCents): boolean {
-  const priceValue = decimalToNumber(price);
-  const rateValue = rate === null ? 1 : decimalToNumber(rate);
-  if (priceValue <= 0 || rateValue <= 0) return false;
-  const expected = (decimalToNumber(quantity) * priceValue) / rateValue;
-  const actual = Number(marketValue) / 100;
-  const relativeAllowance =
-    2 * (halfUnitInLastPlace(price) / priceValue + (rate === null ? 0 : halfUnitInLastPlace(rate) / rateValue));
-  const gap = Math.abs(expected - actual);
-  return gap <= relativeAllowance * Math.abs(actual) + 0.01;
+  if (price.units <= ZERO || (rate !== null && rate.units <= ZERO)) return false;
+  const priceValue = fraction(price);
+  const rateValue: Fraction = rate === null ? [ONE, ONE] : fraction(rate);
+  const expected = over(times(fraction(quantity), priceValue), rateValue);
+  const actual: Fraction = [BigInt(marketValue), HUNDRED];
+  const relative = plus(
+    over(halfUnitInLastPlace(price), priceValue),
+    rate === null ? [ZERO, ONE] : over(halfUnitInLastPlace(rate), rateValue),
+  );
+  const allowance = plus(times(times([TWO, ONE], relative), absolute(actual)), [ONE, HUNDRED]);
+  return atMost(absolute(plus(expected, times([-ONE, ONE], actual))), allowance);
 }
 
 export interface FundValues {
