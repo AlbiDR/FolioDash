@@ -118,7 +118,8 @@ jobs:
     # runner, and Linux runners start at once where the account's five macOS jobs queue. A manual Check run can choose
     # macOS (audit-runner) to compare.
     runs-on: ${{ inputs.audit-runner }}
-    timeout-minutes: 15
+    # Room for a slow package mirror in the install step (up to 15 minutes) and the audit itself (up to 10).
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -148,10 +149,12 @@ jobs:
           "$chrome" --version
           if [[ "$RUNNER_OS" == "macOS" ]]; then sw_vers; else cat /etc/os-release; fc-match system-ui; fi
 
-      # Only the suite that runs the browser component tests needs Playwright's WebKit and Firefox (FD-030).
+      # Only the suite that runs the browser component tests needs Playwright's WebKit and Firefox (FD-030). On Linux
+      # it also installs about 130 system packages from the Ubuntu mirror, which took over 5 minutes on 2026-12-07, so
+      # it has the same 15 minutes as the cross-engine and page overflow jobs' install.
       - name: Install WebKit and Firefox for the component tests
         if: matrix.suite == 'accessibility-and-polish'
-        timeout-minutes: 5
+        timeout-minutes: 15
         run: |
           if [[ "$RUNNER_OS" == "Linux" ]]; then npx playwright install --with-deps webkit firefox; else npm run test:browser:install; fi
 
