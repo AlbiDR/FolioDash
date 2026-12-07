@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createMotion, timingFrom } from "./animate";
+import { createMotion, skipBy, timingFrom } from "./animate";
 
 const tokens: Record<string, string> = {
   "--duration-medium": "380ms",
@@ -153,5 +153,29 @@ describe("createMotion", () => {
     expect(made[0]?.finish).not.toHaveBeenCalled();
     expect(made[1]?.finish).not.toHaveBeenCalled();
     expect(ended.finish).not.toHaveBeenCalled();
+  });
+});
+
+describe("skipBy", () => {
+  it("skips a view transition still unfinished at twice its longest animation, as on a page that draws no frame", async () => {
+    vi.useFakeTimers();
+    const unfinished = { skipTransition: vi.fn(), finished: new Promise<void>(() => undefined) };
+    skipBy(unfinished as unknown as ViewTransition, 450);
+    vi.advanceTimersByTime(899);
+    expect(unfinished.skipTransition).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(unfinished.skipTransition).toHaveBeenCalledOnce();
+
+    let done = (): void => undefined;
+    const finished = {
+      skipTransition: vi.fn(),
+      finished: new Promise<void>((resolve) => {
+        done = resolve;
+      }),
+    };
+    skipBy(finished as unknown as ViewTransition, 450);
+    done();
+    await vi.advanceTimersByTimeAsync(10 * 450);
+    expect(finished.skipTransition).not.toHaveBeenCalled();
   });
 });

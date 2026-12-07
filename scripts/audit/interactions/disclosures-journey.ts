@@ -1,5 +1,6 @@
 // Disclosures, fund page and Month by month matrix journey.
 import { setTimeout as delay } from "node:timers/promises";
+import { ANIMATIONS } from "../browsers/page-overflow-probes.ts";
 import type { JourneyContext } from "./browser-steps.ts";
 
 /**
@@ -17,6 +18,16 @@ export async function disclosuresJourney({
   openDetails,
   survey,
 }: JourneyContext): Promise<void> {
+  /** The same check, naming the boxes it compared and what was moving when it fails. */
+  const keptPlace = async (expression: string, label: string): Promise<void> => {
+    try {
+      await check(expression, label);
+    } catch (error) {
+      throw new Error(`${(error as Error).message}: ${String(await evaluate("window.auditKeptPlace"))}`, {
+        cause: error,
+      });
+    }
+  };
   // The Portfolio headline says "so far" exactly while the latest month has no closing statement; Month by month leaves
   // that month out of its marks, so the marks are checked against this.
   const latestInProgress =
@@ -88,8 +99,12 @@ export async function disclosuresJourney({
     "(()=>{const legend=document.querySelector('.month-matrices .matrix-marks-legend');if(legend===null)return false;const text=legend.textContent;return legend.querySelector('.matrix-key-best')?.textContent==='Filled'&&legend.querySelector('.matrix-key-worst')?.textContent==='outlined'&&!/[0-9]/.test(text)&&text.includes('month in progress')===window.auditLatestInProgress&&text.includes('Amount marks appear only while amounts are shown.')})()",
     "a legend beside the matrix names both marks, carries no figure and says what is left out",
   );
-  await check(
-    "(async()=>{const toggle=document.querySelector('.privacy-toggle');const frame=()=>new Promise(r=>requestAnimationFrame(()=>r()));const box=()=>{const legend=document.querySelector('.matrix-marks-legend').getBoundingClientRect();const table=document.querySelector('.matrix.totals').getBoundingClientRect();return [legend.height,table.top].map(v=>Math.round(v*10)/10).join(',')};const before=box();toggle.click();await frame();const flipped=box();toggle.click();await frame();return flipped===before&&box()===before})()",
+  // The legend's height and the table's top, each as \"height,top\", go into the message when this fails, with what was
+  // moving when the first was measured: getBoundingClientRect includes a running transform.
+  await keptPlace(
+    "(async()=>{const toggle=document.querySelector('.privacy-toggle');const frame=()=>new Promise(r=>requestAnimationFrame(()=>r()));const box=()=>{const legend=document.querySelector('.matrix-marks-legend').getBoundingClientRect();const table=document.querySelector('.matrix.totals').getBoundingClientRect();return [legend.height,table.top].map(v=>Math.round(v*10)/10).join(',')};const before=box();window.auditKeptPlace='before '+before+', running then: '+(" +
+      `(${ANIMATIONS})` +
+      ".join(' | ')||'none');toggle.click();await frame();const flipped=box();toggle.click();await frame();const after=box();window.auditKeptPlace+='; flipped '+flipped+', after '+after;return flipped===before&&after===before})()",
     "the legend and the table keep their place when amounts are hidden or shown",
   );
   // Flipping the privacy choice changes the euro marks in the same render as the amounts: after one frame the toggle,

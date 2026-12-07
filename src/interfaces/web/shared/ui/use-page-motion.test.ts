@@ -30,7 +30,12 @@ function fixture() {
     opacity: "0.8",
     transform: "none",
     getPropertyValue: (name: string) =>
-      ({ "--duration-short": ".18s", "--motion-nudge": "2px", "--ease-standard": "ease-out" })[name],
+      ({
+        "--duration-short": ".18s",
+        "--duration-medium": ".38s",
+        "--motion-nudge": "2px",
+        "--ease-standard": "ease-out",
+      })[name],
   }));
   const motion = createPageMotion({ current: node as unknown as HTMLElement });
   return { motion, node, media, visibility, animations, attributes };
@@ -194,4 +199,15 @@ it("commits at once when forced to finish during a view transition, and the late
   expect(skip).toHaveBeenCalled();
   updates[0]?.();
   expect(commit).toHaveBeenCalledOnce();
+});
+
+it("skips a page change's view transition by twice its longest animation when the page draws no frame", () => {
+  // Release 47796607987: the Safari engine drew no frame for seconds, so a page change's transition stayed active and the
+  // old page's picture was measured at its old size. Fake timers stand for the wall clock; no frame is ever run.
+  const { motion, skip } = withViewTransitions();
+  motion.change(vi.fn());
+  vi.advanceTimersByTime(2 * 380 - 1);
+  expect(skip).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(1);
+  expect(skip).toHaveBeenCalledOnce();
 });

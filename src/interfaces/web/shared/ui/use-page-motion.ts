@@ -1,7 +1,7 @@
 import type { RefObject } from "preact";
 import { flushSync } from "preact/compat";
 import { useEffect, useMemo } from "preact/hooks";
-import { createMotion, type Motion, timingFrom } from "../motion/animate";
+import { createMotion, type Motion, skipBy, timingFrom } from "../motion/animate";
 import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "../motion/reduced-motion";
 
 /**
@@ -65,6 +65,7 @@ export function createPageMotion(page: RefObject<HTMLElement | null>, motion: Mo
     if (typeof document.startViewTransition === "function") {
       stop();
       pending = commit;
+      const longest = longestPageChange(element);
       try {
         const transition = document.startViewTransition(() => {
           const latest = pending;
@@ -75,6 +76,7 @@ export function createPageMotion(page: RefObject<HTMLElement | null>, motion: Mo
           }
         });
         transitioning = transition;
+        skipBy(transition, longest);
         // A transition skipped by a forced finish or replaced by a newer navigation rejects these; that is expected.
         transition.ready.catch(() => undefined);
         transition.updateCallbackDone.catch(() => undefined);
@@ -131,6 +133,14 @@ export function createPageMotion(page: RefObject<HTMLElement | null>, motion: Mo
       stop();
     },
   };
+}
+
+/** The browser's own cross-fade of the page's picture, which a page change leaves as it is. */
+const ROOT_FADE = 250;
+
+/** The longest a page change's view transition runs: the page title's morph or the browser's cross-fade (arrival.css). */
+function longestPageChange(element: Element): number {
+  return Math.max(ROOT_FADE, timingFrom(getComputedStyle(element)).duration);
 }
 
 /** One live page at a time: change pages inside a view transition, or finish the exit before replacing it, and coalesce

@@ -51,6 +51,22 @@ export function endBy(animation: Animation, duration: number): () => void {
   };
 }
 
+/**
+ * Skips `transition` by the wall clock, at twice `longest`, the longest any of its animations runs, if it has not
+ * finished by then. A view transition shows its pictures until it ends, and it advances only when the page draws a
+ * frame: a page that draws none for seconds would keep showing the old page's picture, at its old size. Skipping it
+ * still applies its change. A timer runs without frames.
+ */
+export function skipBy(transition: ViewTransition, longest: number): void {
+  const deadline = setTimeout(() => {
+    transition.skipTransition();
+  }, 2 * longest);
+  const callOff = (): void => {
+    clearTimeout(deadline);
+  };
+  transition.finished.then(callOff, callOff);
+}
+
 export interface Motion {
   /**
    * Starts keyframes on an element in place of any motion it already has. Returns the animation, or null when nothing

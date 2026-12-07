@@ -139,6 +139,26 @@ export const ANIMATIONS = `document.getAnimations().slice(0, 16).map((animation)
     Math.round(Number(animation.currentTime ?? 0)) + "/" + Math.round(Number(timing.endTime ?? 0)) + "ms " + animation.playState;
 })`;
 
+/**
+ * How many frames the page draws in half a second, for a failed assertion's message only: none means the page is not
+ * being rendered, so every animation on it sits at its start. The half second is kept by a timer, which runs without
+ * frames.
+ */
+export const FRAMES = `new Promise((done) => {
+  let frames = 0;
+  let counting = true;
+  const tick = () => {
+    if (!counting) return;
+    frames += 1;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  setTimeout(() => {
+    counting = false;
+    done(frames);
+  }, 500);
+})`;
+
 export interface Measurement {
   readonly width: number;
   readonly scrollWidth: number;

@@ -40,6 +40,7 @@ function page(options: { reduced?: boolean; transitions?: boolean; inside?: bool
   };
   let finish = (): void => undefined;
   const transition = {
+    skipTransition: vi.fn(),
     ready: Promise.resolve(),
     finished: new Promise<void>((done) => {
       finish = done;
@@ -65,6 +66,7 @@ function page(options: { reduced?: boolean; transitions?: boolean; inside?: bool
   return {
     root,
     startViewTransition,
+    skip: transition.skipTransition,
     finish: () => {
       finish();
     },
@@ -149,6 +151,24 @@ it("spreads the new theme as a circle from the button to the farthest corner, th
   await new Promise((settled) => setTimeout(settled, 0));
   expect(root.removeAttribute).toHaveBeenCalledWith("data-theme-reveal");
   expect(root.removeAttribute).toHaveBeenCalledWith("data-theme-quiet");
+});
+
+it("skips the reveal by twice its length when the page draws no frame, so the old picture never stays", async () => {
+  // Release 47796607987: a page that drew no frame for seconds kept its view transition, and its old picture, active.
+  vi.useFakeTimers();
+  try {
+    const { skip, finish } = page();
+    revealFrom(button, vi.fn());
+    vi.advanceTimersByTime(2 * 800 - 1);
+    expect(skip).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(skip).toHaveBeenCalledOnce();
+    // Skipping ends the transition; the next reveal may start.
+    finish();
+    await vi.advanceTimersByTimeAsync(0);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("applies the theme at once when the browser refuses to start the reveal", () => {

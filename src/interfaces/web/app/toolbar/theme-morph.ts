@@ -6,6 +6,7 @@
  * of the new theme. Departures from the draft are listed in theme-switch.tsx and docs/design/ui-system.md.
  */
 import { flushSync } from "preact/compat";
+import { skipBy } from "../../shared/motion/animate";
 import { prefersReducedMotion } from "../../shared/motion/reduced-motion";
 import { motionMilliseconds } from "../../shared/ui/motion-timing";
 
@@ -128,6 +129,7 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
     apply();
     return;
   }
+  skipBy(transition, duration);
   transition.ready
     .then(() => {
       root.animate(

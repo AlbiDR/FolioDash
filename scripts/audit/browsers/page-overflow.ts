@@ -20,6 +20,7 @@ import { type BrowserType, type Page, chromium, firefox, webkit } from "playwrig
 import {
   CONTROLS,
   FOCUS,
+  FRAMES,
   MEASURE,
   MOTION,
   WIDEST,
@@ -129,7 +130,8 @@ async function checkSelector(page: Page, route: string, selector: string, where:
     }
     const compact = report.width >= 1024;
     const floor = report.width < 368 ? 40 : 48;
-    expectThat(report.chosen === index, `option ${String(index + 1)} is not the chosen one`, here);
+    const starved = report.chosen === index ? "" : `; ${String(count)} buttons counted${await framesDrawn(page)}`;
+    expectThat(report.chosen === index, `option ${String(index + 1)} is not the chosen one${starved}`, here);
     expectThat(
       report.smallest >= floor - 0.5,
       `a period button is ${report.smallest.toFixed(1)}px wide, under ${String(floor)}px`,
@@ -265,7 +267,12 @@ async function motionIfFailed(page: Page, found: Measurement): Promise<string> {
   if (found.scrollWidth <= found.width && found.uncontained.length === 0 && found.past.length === 0) return "";
   const running = await page.evaluate<string[]>(MOTION);
   const widest = await page.evaluate<{ chains: string[]; state: string }>(WIDEST);
-  return `; running animations: ${running.length === 0 ? "none" : running.join(" | ")}; widest: ${widest.chains.join(" || ")}; ${widest.state}`;
+  return `; running animations: ${running.length === 0 ? "none" : running.join(" | ")}; widest: ${widest.chains.join(" || ")}; ${widest.state}${await framesDrawn(page)}`;
+}
+
+/** How many frames the page draws in half a second, for a failed check's message. */
+async function framesDrawn(page: Page): Promise<string> {
+  return `; frames in 500ms: ${String(await page.evaluate<number>(FRAMES))}`;
 }
 
 /** One independent kind of check. Each task owns a fresh context, so tasks share nothing and can run side by side. */

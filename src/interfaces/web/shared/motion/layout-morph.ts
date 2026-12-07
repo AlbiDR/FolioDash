@@ -1,4 +1,6 @@
 import { flushSync } from "preact/compat";
+import { skipBy } from "./animate";
+import { motionMilliseconds } from "../ui/motion-timing";
 import { type Box, type Surface, arriveRules, clearOf, leaveRules, morphRules, surfaceOf } from "./layout-morph-frames";
 import { prefersReducedMotion } from "./reduced-motion";
 
@@ -205,6 +207,8 @@ export function glideLayout(commit: () => void): void {
     return;
   }
   gliding = transition;
+  // Every part arrives within the page time (layout-morph-frames.ts), its delay included.
+  skipBy(transition, motionMilliseconds(getComputedStyle(root).getPropertyValue("--time-page")));
   transition.ready.catch(() => undefined);
   void transition.finished
     .catch(() => undefined)
