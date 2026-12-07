@@ -57,7 +57,9 @@ Out of scope: layout changes, new components, the timeline or scheduling ideas f
 - **Visual review.** Before and after screenshots of Portfolio, light and dark, on desktop and phone. Markup changes also re-run the README capture (UI system rule 6), because the main verification does not cover it.
 - **Audits.** The range journey asserts that a hovered card lifts (`0px -2px`) where a fine pointer exists, and that it stays unlifted where none does. Both stay as they are, because D2 keeps the lift. Reduced motion is unaffected, because this record adds no motion.
 
-## Prototype, 2026-11-21 (branch `worktree-depth-surfaces-prototype`, not merged)
+## Prototype, 2026-11-21 (not merged; superseded)
+
+Superseded by amendment 4 (2026-11-28, below), which chose the depth tiers on `main` instead. The prototype was never merged, and its branch was deleted on 2026-12-07; this section is kept as the record of what it tried.
 
 Surface contrast informed the depth system: a near-black page and a tinted card differ by 1.40:1, and the raised panel sits another 1.31:1 above the card, so four tones read as depth without borders. The implementation uses original code, assets, fonts and palette.
 
