@@ -1,9 +1,10 @@
+import type { DeviceStorage } from "../../../shared/ui/storage/device-storage";
 import { describe, expect, it } from "vitest";
-import { type ChoiceStorage, readChartChoice, writeChartChoice } from "./chart-choices";
+import { readChartChoice, writeChartChoice } from "./chart-choices";
 
-function memory(): () => ChoiceStorage {
+function memory(): () => DeviceStorage {
   const items = new Map<string, string>();
-  const store: ChoiceStorage = {
+  const store: DeviceStorage = {
     getItem: (key) => items.get(key) ?? null,
     setItem: (key, value) => {
       items.set(key, value);
@@ -32,7 +33,7 @@ describe("chart choices", () => {
     expect(readChartChoice("range", ["3M", "All"], open)).toBeNull();
     open().setItem("foliodash.chart-choices.v1", "{not json");
     expect(readChartChoice("range", ["3M"], open)).toBeNull();
-    const blocked = (): ChoiceStorage => {
+    const blocked = (): DeviceStorage => {
       throw new Error("blocked");
     };
     expect(readChartChoice("line", ["filled"], blocked)).toBeNull();

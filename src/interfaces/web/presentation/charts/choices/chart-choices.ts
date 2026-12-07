@@ -1,20 +1,15 @@
+import type { DeviceStorage } from "../../../shared/ui/storage/device-storage";
 import { useState } from "preact/hooks";
 
 const KEY = "foliodash.chart-choices.v1";
-
-/** The slice of sessionStorage used, so the behaviour can be tested and a blocked store is survivable. */
-export interface ChoiceStorage {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
 
 /** Chart choices remembered for this browser session only: the period, the point step and the line between statements. */
 export type ChartChoiceKey = "range" | "points" | "line";
 const KEYS: readonly ChartChoiceKey[] = ["range", "points", "line"];
 
-const sessionStore = (): ChoiceStorage => window.sessionStorage;
+const sessionStore = (): DeviceStorage => window.sessionStorage;
 
-function readAll(open: () => ChoiceStorage): Partial<Record<ChartChoiceKey, string>> {
+function readAll(open: () => DeviceStorage): Partial<Record<ChartChoiceKey, string>> {
   try {
     const parsed: unknown = JSON.parse(open().getItem(KEY) ?? "{}");
     if (typeof parsed !== "object" || parsed === null) return {};
@@ -34,7 +29,7 @@ function readAll(open: () => ChoiceStorage): Partial<Record<ChartChoiceKey, stri
 export function readChartChoice<T extends string>(
   key: ChartChoiceKey,
   allowed: readonly T[],
-  open: () => ChoiceStorage = sessionStore,
+  open: () => DeviceStorage = sessionStore,
 ): T | null {
   const value = readAll(open)[key];
   return allowed.find((option) => option === value) ?? null;
@@ -43,7 +38,7 @@ export function readChartChoice<T extends string>(
 export function writeChartChoice(
   key: ChartChoiceKey,
   value: string | null,
-  open: () => ChoiceStorage = sessionStore,
+  open: () => DeviceStorage = sessionStore,
 ): void {
   try {
     const next = Object.fromEntries(Object.entries(readAll(open)).filter(([stored]) => stored !== key));
@@ -58,7 +53,7 @@ export function useChartChoice<T extends string>(
   key: ChartChoiceKey,
   allowed: readonly T[],
   fallback: T,
-  open: () => ChoiceStorage = sessionStore,
+  open: () => DeviceStorage = sessionStore,
 ): readonly [T, (value: T) => void] {
   const [value, setValue] = useState<T>(() => readChartChoice(key, allowed, open) ?? fallback);
   return [

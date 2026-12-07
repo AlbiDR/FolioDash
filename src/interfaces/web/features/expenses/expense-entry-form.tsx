@@ -7,6 +7,7 @@ import {
 } from "../../../../core/expenses/work-expenses";
 import { ExpenseAmount } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
+import { MASK } from "../../presentation/privacy/privacy-choice";
 import { Presence } from "../../shared/ui/presence";
 
 export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Element {
@@ -48,7 +49,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
             type="text"
             inputMode="decimal"
             autoComplete="off"
-            value={hidden ? "••••" : editor.draft[index]}
+            value={hidden ? MASK : editor.draft[index]}
             readOnly={hidden}
             aria-readonly={hidden}
             onClick={() => {

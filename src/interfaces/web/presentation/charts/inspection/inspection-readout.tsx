@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX } from "preact";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import { AnimatedFigure } from "../../animated-figure";
 import { ChartDay } from "./chart-day";
+import type { Tone } from "../../tone";
 
 /** One value in the readout, already masked by the caller; `value` drives the figure's count and is null while hidden. */
 export interface ReadoutItem {
@@ -18,7 +19,7 @@ export interface ReadoutItem {
   readonly text: string;
   /** Formats the counting figure; the readout's own formatter by default. */
   readonly format?: (value: number) => string;
-  readonly tone?: "gain" | "loss" | null;
+  readonly tone?: Tone | null;
   /** A short note after the value, for example how many observations share it. */
   readonly note?: string | null;
 }

@@ -10,7 +10,7 @@ import { type ObservationName, spokenName } from "./inspection/observation-name"
 import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
-import { maskNumbers } from "../privacy/privacy-choice";
+import { visibleFormatter } from "../privacy/privacy-choice";
 import { type BarSnapshot } from "./motion/bar-morph";
 import { useBarMorph } from "./motion/use-bar-morph";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
@@ -91,11 +91,11 @@ export function MonthlyBars(props: {
   const plotHeight = drawing - PAD.top - PAD.bottom;
   const zeroY = span === 0 ? PAD.top + plotHeight : PAD.top + (top / span) * plotHeight;
   const barWidth = Math.min(22, band * 0.62);
-  const show = (value: number): string => (hidden ? maskNumbers(props.formatValue(value)) : props.formatValue(value));
+  const show = visibleFormatter(hidden, props.formatValue);
   const formatValue = props.formatValue;
   const formatCount = useCallback((value: number) => `${value > 0 ? "+" : ""}${formatValue(value)}`, [formatValue]);
   // The mask covers the digits only, so a hidden gain keeps its sign as before.
-  const signed = (value: number): string => (hidden ? maskNumbers(formatCount(value)) : formatCount(value));
+  const signed = visibleFormatter(hidden, formatCount);
   // The bars as the shared values table reads them: one series, a month per position.
   const tableTimes = useMemo(() => props.bars.map((_, index) => index), [props.bars]);
   const tableSeries = useMemo(
@@ -103,7 +103,10 @@ export function MonthlyBars(props: {
       {
         id: "value",
         label: props.title,
-        points: props.bars.map((bar, index) => ({ time: index, value: bar.value })),
+        points: props.bars.map((bar, index) => ({
+          time: index,
+          value: bar.value,
+        })),
       },
     ],
     [props.bars, props.title],

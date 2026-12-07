@@ -1,4 +1,4 @@
-import type { PrivacyStorage } from "../../presentation/privacy/privacy-choice";
+import type { DeviceStorage } from "../../shared/ui/storage/device-storage";
 
 const KEY = "foliodash.build.v1";
 
@@ -8,7 +8,7 @@ const KEY = "foliodash.build.v1";
  * by itself or by the button. A first start, or a store that cannot be used, says nothing.
  * Only the label is kept, never any figure.
  */
-export function updateSeen(open: () => PrivacyStorage, build: string): string | null {
+export function updateSeen(open: () => DeviceStorage, build: string): string | null {
   try {
     const store = open();
     const before = store.getItem(KEY);

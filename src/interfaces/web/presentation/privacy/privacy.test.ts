@@ -1,20 +1,17 @@
+import type { DeviceStorage } from "../../shared/ui/storage/device-storage";
 import { describe, expect, it } from "vitest";
 import type { EuroCents } from "../../../../core/values/money";
-import {
-  MASK,
-  type PrivacyStorage,
-  amountText,
-  axisLabelText,
-  maskNumbers,
-  readPrivacyChoice,
-  writePrivacyChoice,
-} from "./privacy-choice";
+import { MASK, amountText, axisLabelText, maskNumbers, readPrivacyChoice, writePrivacyChoice } from "./privacy-choice";
 
-const memory = (): PrivacyStorage & { data: Map<string, string> } => {
+const memory = (): DeviceStorage & { data: Map<string, string> } => {
   const data = new Map<string, string>();
-  return { data, getItem: (key) => data.get(key) ?? null, setItem: (key, value) => void data.set(key, value) };
+  return {
+    data,
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+  };
 };
-const blocked: () => PrivacyStorage = () => {
+const blocked: () => DeviceStorage = () => {
   throw new Error("blocked");
 };
 

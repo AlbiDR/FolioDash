@@ -9,9 +9,9 @@ import { ChangeTrail } from "../../presentation/charts/trail/change-trail";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
 import type { OverviewFund, OverviewKpi } from "./model/overview-model";
-import { Percent, SignedPair, tone } from "./parts";
+import { Percent, SignedPair } from "./parts";
 import type { ReturnsGrid } from "./model/returns-grid";
-import { toneOf } from "../../presentation/tone";
+import { toneClass, toneOf } from "../../presentation/tone";
 
 /**
  * One change under Changes: its figure, the dates it compares and, beneath, how it built up statement by statement
@@ -36,7 +36,7 @@ export function StatCard(props: {
   return (
     <div class={`stat${props.sameAs === undefined ? "" : " same"}`}>
       <p class="card-label">{label}</p>
-      <p class={`stat-value ${kpi.signed ? tone(kpi.amount) : ""}`}>
+      <p class={`stat-value ${kpi.signed ? toneClass(kpi.amount) : ""}`}>
         <Amount cents={kpi.amount} signed={kpi.signed} />
       </p>
       {kpi.amount === null ? (
@@ -78,11 +78,26 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
     term: "Fund value",
     meaning: "What your funds are worth on the latest bank statement. Cash in the account is not included.",
   },
-  { term: "Net invested", meaning: "Money you paid in, minus money you took out." },
-  { term: "Gain", meaning: "Fund value minus net invested. It includes profit already made on funds you sold." },
-  { term: "Past month", meaning: "Change in gain between actual statements around one calendar month apart." },
-  { term: "Year to date", meaning: "How much the gain changed since last December's close." },
-  { term: "Year on year", meaning: "How much the gain changed since the same month's close last year." },
+  {
+    term: "Net invested",
+    meaning: "Money you paid in, minus money you took out.",
+  },
+  {
+    term: "Gain",
+    meaning: "Fund value minus net invested. It includes profit already made on funds you sold.",
+  },
+  {
+    term: "Past month",
+    meaning: "Change in gain between actual statements around one calendar month apart.",
+  },
+  {
+    term: "Year to date",
+    meaning: "How much the gain changed since last December's close.",
+  },
+  {
+    term: "Year on year",
+    meaning: "How much the gain changed since the same month's close last year.",
+  },
   {
     term: "Percentages",
     meaning:
@@ -134,7 +149,9 @@ export function ReturnsCard(props: { readonly grid: ReturnsGrid; readonly estima
                     style={
                       cell === null || grid.largest === 0
                         ? undefined
-                        : { "--heat": String(Math.min(1, Math.abs(cell) / grid.largest)) }
+                        : {
+                            "--heat": String(Math.min(1, Math.abs(cell) / grid.largest)),
+                          }
                     }
                   >
                     {cell === null ? <span class="empty">-</span> : formatPercent(cell, { signed: true })}

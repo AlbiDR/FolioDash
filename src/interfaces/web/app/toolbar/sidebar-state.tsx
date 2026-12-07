@@ -2,7 +2,7 @@ import { type ComponentChildren, type JSX, createContext } from "preact";
 import { useContext, useEffect, useMemo, useState } from "preact/hooks";
 import { glideLayout } from "../../shared/motion/layout-morph";
 import { Icon } from "../../shared/ui/icons";
-import { readSidebarCollapsed, writeSidebarCollapsed } from "../../shared/ui/sidebar-choice";
+import { readSidebarCollapsed, writeSidebarCollapsed } from "../../shared/ui/storage/sidebar-choice";
 import { browserPrivacyStorage } from "../app-model";
 
 interface SidebarState {
@@ -13,7 +13,11 @@ interface SidebarState {
   readonly toggle: () => void;
 }
 
-const SidebarContext = createContext<SidebarState>({ collapsed: false, hidden: false, toggle: () => undefined });
+const SidebarContext = createContext<SidebarState>({
+  collapsed: false,
+  hidden: false,
+  toggle: () => undefined,
+});
 
 /** Whether the sidebar is hidden, and the way to show or hide it. */
 export function useSidebar(): SidebarState {

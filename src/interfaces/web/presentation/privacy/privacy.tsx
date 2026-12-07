@@ -1,9 +1,10 @@
+import type { DeviceStorage } from "../../shared/ui/storage/device-storage";
 import { type ComponentChildren, type JSX, createContext } from "preact";
 import { useContext, useEffect, useState } from "preact/hooks";
 import { type EuroCents, toEuroCents, ZERO_CENTS } from "../../../../core/values/money";
 import { AnimatedFigure } from "../animated-figure";
 import { Icon } from "../../shared/ui/icons";
-import { type PrivacyStorage, amountText, readPrivacyChoice, writePrivacyChoice } from "./privacy-choice";
+import { amountText, readPrivacyChoice, writePrivacyChoice } from "./privacy-choice";
 
 const PrivacyContext = createContext(true);
 
@@ -83,7 +84,7 @@ export function PrivacyToggle(props: {
 }
 
 /** Keeps the choice in state and remembers it. */
-export function usePrivacyChoice(open: () => PrivacyStorage): [boolean, (hidden: boolean) => void] {
+export function usePrivacyChoice(open: () => DeviceStorage): [boolean, (hidden: boolean) => void] {
   const [hidden, setHidden] = useState(() => readPrivacyChoice(open));
   useEffect(() => {
     writePrivacyChoice(open, hidden);

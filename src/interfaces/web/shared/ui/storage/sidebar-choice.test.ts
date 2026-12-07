@@ -1,11 +1,16 @@
+import type { DeviceStorage } from "./device-storage";
 import { describe, expect, it } from "vitest";
-import { type SidebarStorage, readSidebarCollapsed, writeSidebarCollapsed } from "./sidebar-choice";
+import { readSidebarCollapsed, writeSidebarCollapsed } from "./sidebar-choice";
 
-const memory = (): SidebarStorage & { data: Map<string, string> } => {
+const memory = (): DeviceStorage & { data: Map<string, string> } => {
   const data = new Map<string, string>();
-  return { data, getItem: (key) => data.get(key) ?? null, setItem: (key, value) => void data.set(key, value) };
+  return {
+    data,
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+  };
 };
-const blocked = (): SidebarStorage => {
+const blocked = (): DeviceStorage => {
   throw new Error("blocked");
 };
 

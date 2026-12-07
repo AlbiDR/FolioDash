@@ -4,39 +4,30 @@ import type { Session } from "./session";
 import type { ExpenseSessionState } from "./expense/expense-session-core";
 import type { CheckpointSessionState } from "./checkpoint/checkpoint-session-core";
 
-export function useExpenses(session: Session): ExpenseSessionState {
-  const [state, setState] = useState(session.expenses.state);
+/** Anything that holds a state and says when it changed: the session and each feature session. */
+interface Observable<State> {
+  readonly state: State;
+  subscribe(listener: () => void): () => void;
+}
+
+/** The store's current state, redrawn whenever it changes. */
+function useObservable<State>(store: Observable<State>): State {
+  const [state, setState] = useState(store.state);
   useEffect(() => {
-    setState(session.expenses.state);
-    return session.expenses.subscribe(() => {
-      setState(session.expenses.state);
+    setState(store.state);
+    return store.subscribe(() => {
+      setState(store.state);
     });
-  }, [session]);
+  }, [store]);
   return state;
 }
 
-export function useCheckpoints(session: Session): CheckpointSessionState {
-  const [state, setState] = useState(session.checkpoints.state);
-  useEffect(() => {
-    setState(session.checkpoints.state);
-    return session.checkpoints.subscribe(() => {
-      setState(session.checkpoints.state);
-    });
-  }, [session]);
-  return state;
-}
+export const useExpenses = (session: Session): ExpenseSessionState => useObservable(session.expenses);
+
+export const useCheckpoints = (session: Session): CheckpointSessionState => useObservable(session.checkpoints);
 
 /** The session's current state, redrawn whenever it changes. */
-export function useSession(session: Session): SessionState {
-  const [state, setState] = useState(session.state);
-  useEffect(() => {
-    setState(session.state);
-    return session.subscribe(() => {
-      setState(session.state);
-    });
-  }, [session]);
-  return state;
-}
+export const useSession = (session: Session): SessionState => useObservable(session);
 
 /** The current time, refreshed on an interval, so "synced 5 minutes ago" stays true without a reload. */
 export function useNow(intervalMilliseconds: number): number {

@@ -1,4 +1,4 @@
-import type { PrivacyStorage } from "../../presentation/privacy/privacy-choice";
+import type { DeviceStorage } from "../../shared/ui/storage/device-storage";
 
 /** The person's theme: the system's light or dark, or one of them chosen for this device. */
 export type ThemeChoice = "system" | "light" | "dark";
@@ -7,7 +7,7 @@ export type ThemeChoice = "system" | "light" | "dark";
 export const THEME_KEY = "foliodash.theme.v1";
 
 /** Follows the system unless light or dark was chosen here. Only the choice is kept, never any figure. */
-export function readThemeChoice(open: () => PrivacyStorage): ThemeChoice {
+export function readThemeChoice(open: () => DeviceStorage): ThemeChoice {
   try {
     const stored = open().getItem(THEME_KEY);
     return stored === "light" || stored === "dark" ? stored : "system";
@@ -18,7 +18,7 @@ export function readThemeChoice(open: () => PrivacyStorage): ThemeChoice {
 
 /** Remembers light or dark; the system choice is the absence of one, so it keeps following later system changes. */
 export function writeThemeChoice(
-  open: () => PrivacyStorage & { removeItem(key: string): void },
+  open: () => DeviceStorage & { removeItem(key: string): void },
   choice: ThemeChoice,
 ): void {
   try {

@@ -9,3 +9,8 @@ export function toneOf(value: number | null | undefined): Tone | null {
   if (value === null || value === undefined || value === 0) return null;
   return value > 0 ? "gain" : "loss";
 }
+
+/** The class for `toneOf`: "gain", "loss", or an empty string where there is no tone. */
+export function toneClass(value: number | null | undefined): string {
+  return toneOf(value) ?? "";
+}

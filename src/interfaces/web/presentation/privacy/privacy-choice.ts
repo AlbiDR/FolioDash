@@ -1,19 +1,14 @@
+import type { DeviceStorage } from "../../shared/ui/storage/device-storage";
 import { type EuroCents, formatEuro, formatSignedEuro } from "../../../../core/values/money";
 
 const KEY = "foliodash.privacy.v1";
-
-/** The slice of localStorage used, so the behaviour can be tested and a blocked store is survivable. */
-export interface PrivacyStorage {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
 
 /**
  * Amounts are hidden unless the person chose to show them. Hidden is the default
  * because the screen holds bank data and may be seen by others. Only the choice
  * is remembered, on this device, never any figure.
  */
-export function readPrivacyChoice(open: () => PrivacyStorage): boolean {
+export function readPrivacyChoice(open: () => DeviceStorage): boolean {
   try {
     return open().getItem(KEY) !== "shown";
   } catch {
@@ -21,7 +16,7 @@ export function readPrivacyChoice(open: () => PrivacyStorage): boolean {
   }
 }
 
-export function writePrivacyChoice(open: () => PrivacyStorage, hidden: boolean): void {
+export function writePrivacyChoice(open: () => DeviceStorage, hidden: boolean): void {
   try {
     open().setItem(KEY, hidden ? "hidden" : "shown");
   } catch {

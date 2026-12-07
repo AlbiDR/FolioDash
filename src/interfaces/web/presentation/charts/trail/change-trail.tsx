@@ -18,7 +18,7 @@ import { useChartSize } from "../sizing/use-chart-size";
 import { nearestPoint, trailGeometry } from "./trail-geometry";
 import "../chart-inspection.css";
 import "./change-trail.css";
-import { toneOf } from "../../tone";
+import { toneClass } from "../../tone";
 
 /** The trail's drawing height, in pixels; its width is the card's. */
 const HEIGHT = 56;
@@ -35,7 +35,10 @@ const INSET = 6;
 export function ChangeTrail(props: {
   /** Names the change, such as "Year to date". */
   readonly label: string;
-  readonly points: readonly { readonly date: IsoDate; readonly change: EuroCents }[];
+  readonly points: readonly {
+    readonly date: IsoDate;
+    readonly change: EuroCents;
+  }[];
   /** The date the comparison aimed for when the nearest statement is a few days away from it. */
   readonly target?: IsoDate | null | undefined;
   /** Clears the reading each time it changes, for a reset shared by the trails in one card. */
@@ -53,9 +56,17 @@ export function ChangeTrail(props: {
   const geometry = useMemo(
     () =>
       trailGeometry(
-        props.points.map((point) => ({ time: toSpreadsheetSerial(point.date), value: point.change })),
+        props.points.map((point) => ({
+          time: toSpreadsheetSerial(point.date),
+          value: point.change,
+        })),
         props.target == null ? null : toSpreadsheetSerial(props.target),
-        { left: INSET, right: width - INSET, top: INSET, bottom: HEIGHT - INSET },
+        {
+          left: INSET,
+          right: width - INSET,
+          top: INSET,
+          bottom: HEIGHT - INSET,
+        },
       ),
     [props.points, props.target, width],
   );
@@ -129,12 +140,12 @@ export function ChangeTrail(props: {
           )}
           <circle class="trail-end opening" cx={geometry.points[0]?.x ?? INSET} cy={geometry.zeroY} r={3} />
           {closing !== undefined && (
-            <circle class={`trail-end closing ${tone(closing.value)}`} cx={closing.x} cy={closing.y} r={3.5} />
+            <circle class={`trail-end closing ${toneClass(closing.value)}`} cx={closing.x} cy={closing.y} r={3.5} />
           )}
           {shown !== undefined && <ChartCrosshair id={id} x={shown.x} top={0} bottom={HEIGHT} />}
           {shown !== undefined && (
             <g class="chart-inspection-dots">
-              <InspectionDot className={`trail-dot ${tone(shown.value)}`} highlighted point={shown} />
+              <InspectionDot className={`trail-dot ${toneClass(shown.value)}`} highlighted point={shown} />
             </g>
           )}
         </svg>
@@ -181,5 +192,3 @@ export function ChangeTrail(props: {
     </div>
   );
 }
-
-const tone = (value: number): string => toneOf(value) ?? "";

@@ -3,16 +3,11 @@ import type { EuroCents } from "../../../../core/values/money";
 import { formatPercent } from "../../../../core/values/percent";
 import { AnimatedFigure } from "../../presentation/animated-figure";
 import { Amount } from "../../presentation/privacy/privacy";
-import { toneOf } from "../../presentation/tone";
-
-/** The gain or loss class for a figure, or none for zero and missing figures. */
-export function tone(value: number | null): string {
-  return toneOf(value) ?? "";
-}
+import { toneClass } from "../../presentation/tone";
 
 export function Signed(props: { readonly cents: EuroCents | null }): JSX.Element {
   return (
-    <span class={tone(props.cents)}>
+    <span class={toneClass(props.cents)}>
       <Amount cents={props.cents} signed />
     </span>
   );
@@ -51,7 +46,7 @@ export function Percent(props: {
   const chip = props.chip === true;
   return (
     <span
-      class={[chip ? "pill" : "", signed ? tone(props.ratio) : "", !chip && props.ratio === null ? "empty" : ""]
+      class={[chip ? "pill" : "", signed ? toneClass(props.ratio) : "", !chip && props.ratio === null ? "empty" : ""]
         .filter((name) => name !== "")
         .join(" ")}
     >
