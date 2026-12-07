@@ -203,10 +203,6 @@ a.icon-button {
   gap: var(--gap);
 }
 
-.cell-3 {
-  grid-column: span 3;
-}
-
 .cell-4 {
   grid-column: span 4;
 }
@@ -261,7 +257,6 @@ a.icon-button {
 }
 
 @media (max-width: 73.75rem) {
-  .cell-3,
   .cell-4 {
     grid-column: span 6;
   }
@@ -277,7 +272,6 @@ a.icon-button {
 
 /* On a phone every card takes the full width: a figure is never clipped to fit a half-width tile. */
 @media (max-width: 47.5rem) {
-  .cell-3,
   .cell-4,
   .cell-6,
   .cell-8,
@@ -286,7 +280,6 @@ a.icon-button {
   }
 }
 
-.cell-3 > .card,
 .cell-4 > .card,
 .cell-8 > .card,
 .cell-8 > .chart,

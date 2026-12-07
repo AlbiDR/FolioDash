@@ -85,7 +85,7 @@
     overflow-wrap: break-word;
     text-wrap: balance;
     font-size: var(--text-lead);
-    line-height: 1.2;
+    line-height: var(--leading-tight);
   }
   /* About 80px are left beside the controls at 320px: the dot sits close, and the short word takes two lines. */
   .topbar > .status-chip {
@@ -100,7 +100,7 @@
   .topbar > .status-chip .source-label {
     white-space: normal;
     text-wrap: balance;
-    line-height: 1.2;
+    line-height: var(--leading-tight);
   }
   .topbar-controls {
     grid-area: 2 / 1 / 3 / 3;
@@ -189,12 +189,6 @@
     min-height: var(--touch-target);
     align-content: center;
     cursor: pointer;
-  }
-  .screen-title {
-    font-size: var(--text-title);
-  }
-  .mode-row > .segmented {
-    width: 100%;
   }
   .matrix th,
   .matrix td {

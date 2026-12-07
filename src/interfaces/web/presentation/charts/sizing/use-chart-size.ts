@@ -1,6 +1,5 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
-import { onLayoutHold } from "../../../shared/motion/layout-hold";
 import { onGlideCommit } from "../../../shared/motion/layout-morph";
 import { inChartFrame } from "./chart-frame";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "../line-chart-layout";
@@ -113,8 +112,7 @@ export function useChartSize(
     };
     // While the page glides to a new width (the sidebar, a breakpoint) or the window is resized, the chart is redrawn at
     // its true width on every frame the width changes, the way Bklit's chart-parent-size does: the drawing follows the
-    // card continuously and is never stretched. When a glide announced by layout-hold.ts ends, the final width and
-    // height are measured once more in case the last frame of the glide reported nothing.
+    // card continuously and is never stretched.
     /**
      * Takes the spare height again and gives the box back its natural height if a redraw held it. It runs in the frame
      * every chart shares (chart-frame.ts): the spare height is read before any chart writes, and the measurement leaves
@@ -132,23 +130,6 @@ export function useChartSize(
       cancelFill?.();
       cancelFill = inChartFrame(refill);
     };
-    let cancelSettle: (() => void) | null = null;
-    const stopListening = onLayoutHold((holding) => {
-      if (holding) return;
-      cancelSettle?.();
-      cancelSettle = inChartFrame(() => {
-        cancelSettle = null;
-        const width = contentWidthOf();
-        const nextWidth = width > 0 ? Math.max(minWidth, Math.round(width)) : measuredWidth;
-        const widened = nextWidth !== measuredWidth;
-        if (widened) measuredWidth = nextWidth;
-        const target = fillHeight ? spare() : null;
-        return () => {
-          if (widened) setWidth(nextWidth);
-          takeHeight(target);
-        };
-      });
-    });
     // A layout morph (the sidebar) captures the page before the next frame: the width and the spare height are taken at
     // once, so the morph draws the chart at the size it keeps (layout-morph.ts).
     const stopCommitting = onGlideCommit(() => {
@@ -200,10 +181,8 @@ export function useChartSize(
     setWidth(measuredWidth);
     fill();
     return () => {
-      stopListening();
       stopCommitting();
       observer.disconnect();
-      cancelSettle?.();
       cancelFill?.();
       plot.current?.style.removeProperty("height");
     };

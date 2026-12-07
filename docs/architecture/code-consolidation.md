@@ -53,7 +53,7 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
      - `decimalToString` serves three test files.
      - `mirrorStatements` waited for phase 3, which replaced it with `statementTab`.
      - The two reporting-policy constants name policies the architecture cites.
-   - Waiting for the other session's changes to land: the layout-hold module (`layout-glide.ts`), unused tokens (`tokens.css`), and the dead selectors in `phone.css` and `page-chrome.css`.
+   - Done later on 2026-12-07, once the other session's files had landed: the layout-hold module, its test and its listeners in `layout-glide.ts` and `use-chart-size.ts` are gone (nothing has called `holdLayout` since `db9df25`); `.cell-3`, `.screen-title` and `.mode-row` are gone from `phone.css` and `page-chrome.css`; and the tokens nothing reads (`--shadow-hero`, `--secondary`, `--tertiary`, `--ambient-a` to `-c`, `--radius`, `--radius-lg` and the alias `--duration-navigation`) are removed. Tokens the UI system accepted as part of its scale stay although nothing uses them yet: `--space-local`, `--section-gap`, `--depth-flat`, `--time-hover`, `--time-exit` and `--ease-rebound`.
 
 3. **Domain and data layers** (about 450 lines; no change to stored data):
    - one object guard instead of twelve, and one "contains every known command" check;
@@ -65,7 +65,7 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
 
    Done 2026-12-07, no change to stored data or to any message:
    - `core/values/record.ts` owns `isRecord` and `asRecord`; `core/integrity/known-commands.ts` owns `holdsEveryCommand`.
-   - `iso-date.ts` exports `daysInMonth`, `dayNumber`, `fromDayNumber` and `monthStart`. The spreadsheet serial is now `dayNumber` plus a fixed offset, so there is one calendar algorithm. `interfaces/web/app/session/local-date.ts` owns the device's local date. `app.tsx` keeps its own copy until the other session's work on it lands.
+   - `iso-date.ts` exports `daysInMonth`, `dayNumber`, `fromDayNumber` and `monthStart`. The spreadsheet serial is now `dayNumber` plus a fixed offset, so there is one calendar algorithm. `interfaces/web/app/session/local-date.ts` owns the device's local date. `app.tsx` uses `deviceToday` from it too (done later on 2026-12-07).
    - `workbook/append-log.ts` holds discovery, the checked read, setup and append for both logs. Each feature keeps its own wording and decisions. The checkpoint log also used its own copy of the Sheets endpoint, which is gone.
    - `sheets-api.ts` has `quotedRange` and `valuesUrl`. `sheet-grid.ts` has `euroCell` and `dateCell`.
    - The session records save `record` and `attach` through one `saveStatements`, and map every uncommitted outcome in one `notCommitted`. The adapter's two outcome switches stay because their inputs differ.
@@ -86,7 +86,8 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
    - `presentation/tone.ts` owns `toneOf`. Visible change: a zero month bar and its readout are now neutral (muted), not green, as zero is everywhere else.
    - Raw line heights in eight stylesheets now use the leading tokens, with the same values. The duplicate reduced-motion reset and the repeated rule sets (`.sort-button` and `.group-toggle`; `.manual-funds`, `.backfill-phase` and `.questions-body`) are merged.
    - Kept: `.expenses-dashboard .hint`, because its higher specificity may be overriding a rule in between, and only a computed-style comparison could prove the deletion safe.
-   - Waiting for the other session's files: `.status-dot` (it touches `page-chrome.css`) and the raw line heights in `phone.css`.
+   - Done later on 2026-12-07: the two raw `1.2` line heights in `phone.css` use `--leading-tight`; its `1.15` matches no token and stays.
+   - Not done, after checking: one shared `.status-dot`. Giving Activity, Expenses and Your data the toolbar's dot element would also give every row the toolbar dot's settle animation and forced-colours border, a visible change; sharing the shape through one global rule would name feature classes in a global stylesheet. The four dots look the same, so each keeps its own few lines.
 
 5. **Scripts and audits** (about 350 lines; every check keeps its coverage):
    - the three hand-built synthetic audits move onto `runSyntheticJourney`;

@@ -1,5 +1,4 @@
 import { createMotion, endBy } from "./animate";
-import { isLayoutHeld, onLayoutHold } from "./layout-hold";
 import { isGliding, onGlideEnd } from "./layout-morph";
 import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "./reduced-motion";
 import { motionMilliseconds } from "../ui/motion-timing";
@@ -297,7 +296,7 @@ export function watchArrangement(): () => void {
   const resized = (): void => {
     // A layout morph draws its own change; the page is recorded once when it has been drawn.
     // Reduced motion carries nothing, so it measures nothing either.
-    if (isLayoutHeld() || isGliding() || prefersReducedMotion()) return;
+    if (isGliding() || prefersReducedMotion()) return;
     const now = document.documentElement.clientWidth;
     if (now !== width) {
       width = now;
@@ -311,11 +310,6 @@ export function watchArrangement(): () => void {
   const observer = new ResizeObserver(resized);
   observer.observe(document.documentElement);
   observer.observe(document.body);
-  const stopListening = onLayoutHold((holding) => {
-    if (holding) return;
-    width = document.documentElement.clientWidth;
-    record();
-  });
   const stopFollowing = onGlideEnd(record);
   const preference = window.matchMedia(REDUCED_MOTION_QUERY);
   const settle = (): void => {
@@ -325,7 +319,6 @@ export function watchArrangement(): () => void {
   return () => {
     preference.removeEventListener("change", settle);
     observer.disconnect();
-    stopListening();
     stopFollowing();
   };
 }

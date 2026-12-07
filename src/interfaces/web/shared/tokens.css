@@ -33,7 +33,6 @@
   --color-hero-gain: #8ce0ba;
   --color-hero-sheen: color-mix(in srgb, var(--color-on-hero) 8%, transparent);
   --color-hero-edge: color-mix(in srgb, var(--color-on-hero) 22%, transparent);
-  --shadow-hero: none;
   --card-padding: clamp(1rem, 1.7vw, 1.5rem);
   --shadow-card:
     0 1px 2px light-dark(rgba(20, 20, 24, 0.04), transparent), 0 6px 26px light-dark(transparent, rgba(0, 0, 0, 0.12));
@@ -68,8 +67,6 @@
   --color-on-accent: light-dark(#ffffff, #00143d);
   --primary-container: light-dark(#e9e9eb, #26282d);
   --on-primary-container: light-dark(#1b1c1f, #f1f1f3);
-  --secondary: light-dark(#00897b, #4fd8c4);
-  --tertiary: light-dark(#7c4dff, #b69cff);
 
   --color-gain: light-dark(#0b6e48, #3ddc97);
   --color-loss: light-dark(#bd2548, #ff6b8a);
@@ -86,11 +83,6 @@
   --glass-shadow: 0 10px 40px light-dark(rgba(16, 19, 28, 0.1), rgba(0, 0, 0, 0.5));
   --glass-blur: blur(28px) saturate(190%);
   --nav-background: var(--glass);
-
-  /* The backdrop washes are retired for the graphite palette; the names stay for the layout study's page. */
-  --ambient-a: transparent;
-  --ambient-b: transparent;
-  --ambient-c: transparent;
 
   --series-0: light-dark(#285bd4, #6ea0ff);
   --series-1: light-dark(#00a884, #3ddc97);
@@ -109,8 +101,6 @@
   /* The shell (the sidebar frame and the page header) uses the card radius. Lowered from 20px on 2026-11-28 (UI system amendment 3). */
   --shape-xl: var(--shape-lg);
   --shape-full: 999px;
-  --radius: var(--shape-sm);
-  --radius-lg: var(--shape-lg);
 
   /* Motion, named by role (docs/design/polished-by-default.md). Pick the role, not a value. Reduced motion keeps these
    * values: the global overrides remove every transition and animation, and the movement distances fall to zero. */
@@ -143,7 +133,6 @@
   --duration-short: var(--time-state);
   --duration-feedback: var(--time-emphasis);
   --duration-medium: var(--time-layer);
-  --duration-navigation: var(--time-page);
   --duration-arrival: var(--time-arrival);
   --motion-stagger: var(--time-stagger);
   --duration-busy: var(--time-loop);
@@ -233,9 +222,6 @@
 
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --ambient-a: transparent;
-    --ambient-b: transparent;
-    --ambient-c: transparent;
     --glass: var(--color-surface);
     --nav-background: var(--color-surface);
     --glass-blur: none;

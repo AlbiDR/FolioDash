@@ -23,7 +23,7 @@ import { navEntryOf, routeFrom, type Route } from "./routes";
 import { watchForUpdate } from "./platform/service-worker";
 import { updateSeen } from "./platform/update-notice";
 import { useCheckpoints, useExpenses, useNow, useSession } from "./session/use-session";
-import { toIsoDate } from "../../../core/values/iso-date";
+import { deviceToday } from "./session/local-date";
 import type { ExpenseCommand, ExpenseDay } from "../../../core/expenses/work-expenses";
 import { demoExpenses } from "./demo/demo-expenses";
 import { AppNotices, AppTopbar, ShellNav, DemoPicker, guardImportLinks } from "./app-chrome";
@@ -132,9 +132,7 @@ export function App(): JSX.Element {
     [session, importLocked, expenseLocked],
   );
   const now = useNow(60_000);
-  const localDate = new Date(now);
-  const today = toIsoDate(localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate());
-  if (today === null) throw new Error("The device date is outside FolioDash's supported range.");
+  const today = deviceToday(now);
   const [expenseDemo, setExpenseDemo] = useState<readonly ExpenseDay[]>(() => demoExpenses(today));
   const [expenseDemoHistory, setExpenseDemoHistory] = useState<readonly ExpenseCommand[]>(() =>
     demoExpenses(today).map((day) => ({
