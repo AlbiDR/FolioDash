@@ -8,38 +8,48 @@ import type { IsoDate } from "../../../../../core/values/iso-date";
 import { type RawSheet, parseStoredSheet } from "../../../../../core/statements/raw-sheet";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { NEEDS, ORGANIZATION_CONFIRM_DELAYS } from "./session-policy";
-import { SessionAccess } from "./session-access";
+import type { SessionAccess } from "./session-access";
+import type { SessionCore, SessionFeatures } from "./session-core";
 import { holdsEveryCommand } from "../../../../../core/integrity/known-commands";
 import { browserLocalDate } from "../local-date";
 
 /** The readable spreadsheet views and their organization: queued after a quiet moment, written once, tidied on request. */
-export abstract class SessionTidy extends SessionAccess {
-  protected pendingTabs = new Map<IsoDate, RawSheet>();
-  protected pendingView: { readonly workbook: Workbook; readonly state: LedgerState } | null = null;
-  protected quietTimer: ReturnType<typeof setTimeout> | null = null;
-  protected tidied: string | null = null;
-  protected organizationChecked: string | null = null;
-  protected organizationCheck: Promise<void> | null = null;
-  protected organizationPending = false;
-  protected flushing: Promise<void> | null = null;
-  protected organizing: Promise<TidyOutcome> | null = null;
+export class SessionTidy {
+  private readonly core: SessionCore;
+  private readonly access: SessionAccess;
+  private readonly features: SessionFeatures;
+  pendingTabs = new Map<IsoDate, RawSheet>();
+  pendingView: { readonly workbook: Workbook; readonly state: LedgerState } | null = null;
+  quietTimer: ReturnType<typeof setTimeout> | null = null;
+  tidied: string | null = null;
+  organizationChecked: string | null = null;
+  organizationCheck: Promise<void> | null = null;
+  organizationPending = false;
+  flushing: Promise<void> | null = null;
+  organizing: Promise<TidyOutcome> | null = null;
+
+  constructor(core: SessionCore, access: SessionAccess, features: SessionFeatures) {
+    this.core = core;
+    this.access = access;
+    this.features = features;
+  }
 
   /** Resolves when the readable tabs written after a save have finished. They never delay a save and never affect it. */
   async idle(): Promise<void> {
-    while (this.background.size > 0) await Promise.allSettled([...this.background]);
+    while (this.core.background.size > 0) await Promise.allSettled([...this.core.background]);
     if (this.quietTimer !== null) {
       clearTimeout(this.quietTimer);
       this.quietTimer = null;
     }
     await this.flushViews();
-    while (this.background.size > 0) await Promise.allSettled([...this.background]);
+    while (this.core.background.size > 0) await Promise.allSettled([...this.core.background]);
   }
 
-  protected hasPendingView(): boolean {
+  private hasPendingView(): boolean {
     return this.pendingView !== null;
   }
 
-  protected queueViews(
+  queueViews(
     workbook: Workbook,
     state: LedgerState,
     months: readonly { readonly date: IsoDate; readonly sheet: RawSheet }[],
@@ -51,11 +61,11 @@ export abstract class SessionTidy extends SessionAccess {
     if (this.quietTimer !== null) clearTimeout(this.quietTimer);
     this.quietTimer = setTimeout(() => {
       this.quietTimer = null;
-      this.later(this.flushViews());
-    }, this.deps.quietMilliseconds ?? 1500);
+      this.core.later(this.flushViews());
+    }, this.core.deps.quietMilliseconds ?? 1500);
   }
 
-  protected async scheduleOrganization(
+  async scheduleOrganization(
     workbook: Workbook,
     token: string,
     state: LedgerState,
@@ -68,11 +78,11 @@ export abstract class SessionTidy extends SessionAccess {
     }
     if (this.organizationChecked === workbook.id || this.organizationCheck !== null) return;
     const work = (async () => {
-      const needed = await needsOrganization(this.deps.rest, token, workbook.id, expectedViews);
-      if (generation !== this.generation || this.current.workbook?.id !== workbook.id) return;
+      const needed = await needsOrganization(this.core.deps.rest, token, workbook.id, expectedViews);
+      if (generation !== this.core.generation || this.core.current.workbook?.id !== workbook.id) return;
       if (!needed.ok) {
-        this.set({
-          ...this.current,
+        this.core.set({
+          ...this.core.current,
           organization: {
             status: "pending",
             message:
@@ -83,8 +93,8 @@ export abstract class SessionTidy extends SessionAccess {
       }
       this.organizationChecked = workbook.id;
       if (needed.value) {
-        this.set({
-          ...this.current,
+        this.core.set({
+          ...this.core.current,
           organization: {
             status: "pending",
             message: "Your spreadsheet views need rebuilding. Organization will run after activity settles.",
@@ -92,8 +102,8 @@ export abstract class SessionTidy extends SessionAccess {
         });
         this.queueViews(workbook, state, [], true);
       } else
-        this.set({
-          ...this.current,
+        this.core.set({
+          ...this.core.current,
           organization: {
             status: "current",
             message: "The spreadsheet uses the current layout. Saved views are maintained automatically.",
@@ -109,7 +119,7 @@ export abstract class SessionTidy extends SessionAccess {
   }
 
   /** Serialize maintenance and view writes; refused derived views wait for a later connection/save. */
-  protected flushViews(): Promise<void> {
+  private flushViews(): Promise<void> {
     if (this.flushing !== null) return this.flushing;
     const work = this.writePendingViews();
     this.flushing = work;
@@ -119,27 +129,27 @@ export abstract class SessionTidy extends SessionAccess {
     return work;
   }
 
-  protected async writePendingViews(): Promise<void> {
+  private async writePendingViews(): Promise<void> {
     const view = this.pendingView;
-    const token = this.validToken();
-    if (view === null || token === null || this.current.sheet !== "ok") return;
-    const generation = this.generation;
+    const token = this.access.validToken();
+    if (view === null || token === null || this.core.current.sheet !== "ok") return;
+    const generation = this.core.generation;
     const tabs = [...this.pendingTabs.entries()].map(([date, sheet]) => ({ date, sheet }));
     const full = this.organizationPending;
     this.pendingView = null;
     this.pendingTabs = new Map();
     const result = full
       ? await this.organizeWorkbook(view.workbook, token)
-      : await writeGridTabs(this.deps.rest, token, view.workbook.id, [
+      : await writeGridTabs(this.core.deps.rest, token, view.workbook.id, [
           { title: VIEW_TAB, grid: readableView(view.state), legacyGrids: () => previousReadableViews(view.state) },
-          ...tabs.map((tab) => statementTab(tab, this.deps.present)),
+          ...tabs.map((tab) => statementTab(tab, this.core.deps.present)),
         ]);
-    if (generation !== this.generation || this.current.workbook?.id !== view.workbook.id) return;
+    if (generation !== this.core.generation || this.core.current.workbook?.id !== view.workbook.id) return;
     const success = "status" in result ? result.status === "tidied" : result.ok;
     if (success) {
       if (!full)
-        this.set({
-          ...this.current,
+        this.core.set({
+          ...this.core.current,
           organization: {
             status: "preservedTabs" in result && result.preservedTabs ? "needs-attention" : "current",
             message:
@@ -155,7 +165,7 @@ export abstract class SessionTidy extends SessionAccess {
         "message" in result && typeof result.message === "string"
           ? result.message
           : "The readable spreadsheet views could not be refreshed. Saved records are preserved; maintenance will retry on a later connection or save.";
-      this.set({ ...this.current, organization: { status: "needs-attention", message } });
+      this.core.set({ ...this.core.current, organization: { status: "needs-attention", message } });
     }
   }
 
@@ -164,9 +174,9 @@ export abstract class SessionTidy extends SessionAccess {
    * one atomic batch. Record values and concurrent-write markers are never changed.
    */
   async tidySheet(): Promise<TidyOutcome> {
-    const { workbook } = this.current;
+    const { workbook } = this.core.current;
     if (workbook === null) return { status: "failed", message: "There is no Google Sheet to tidy yet." };
-    const signed = await this.accessToken();
+    const signed = await this.access.accessToken();
     if (!signed.ok) return { status: "sign-in-failed", reason: signed.reason };
     if (this.flushing !== null) await this.flushing;
     const pending = this.pendingView;
@@ -180,14 +190,14 @@ export abstract class SessionTidy extends SessionAccess {
     return outcome;
   }
 
-  protected organizeWorkbook(workbook: Workbook, token: string): Promise<TidyOutcome> {
+  private organizeWorkbook(workbook: Workbook, token: string): Promise<TidyOutcome> {
     if (this.organizing !== null) return this.organizing;
-    const generation = this.generation;
+    const generation = this.core.generation;
     const work = this.performOrganization(workbook, token).then((outcome) => {
-      if (generation === this.generation && outcome.status !== "tidied") {
+      if (generation === this.core.generation && outcome.status !== "tidied") {
         this.organizationPending = true;
-        this.set({
-          ...this.current,
+        this.core.set({
+          ...this.core.current,
           organization: {
             status: "needs-attention",
             message: "message" in outcome ? outcome.message : "Spreadsheet organization needs a Google connection.",
@@ -203,14 +213,14 @@ export abstract class SessionTidy extends SessionAccess {
     return work;
   }
 
-  protected async performOrganization(workbook: Workbook, token: string): Promise<TidyOutcome> {
-    const generation = this.generation;
-    const localRevision = this.current.ledger.revision;
-    this.set({
-      ...this.current,
+  private async performOrganization(workbook: Workbook, token: string): Promise<TidyOutcome> {
+    const generation = this.core.generation;
+    const localRevision = this.core.current.ledger.revision;
+    this.core.set({
+      ...this.core.current,
       organization: { status: "organizing", message: "Organizing your spreadsheet from checked records…" },
     });
-    const all = await readAllDirect(this.deps.rest, token, workbook.id, true);
+    const all = await readAllDirect(this.core.deps.rest, token, workbook.id, true);
     if (all.status === "update-required") return { status: "needs-attention", message: all.message };
     if (all.status === "damaged") return { status: "needs-attention", message: `${all.message} Nothing was changed.` };
     if (all.status === "unavailable") {
@@ -222,28 +232,33 @@ export abstract class SessionTidy extends SessionAccess {
       const sheet = parseStoredSheet(source.sheet);
       return sheet === null ? [] : [{ date: source.date, sheet }];
     });
-    const expenses = await readExpenses(this.deps.rest, token, workbook.id, this.expenses.state.initialized);
+    const expenses = await readExpenses(
+      this.core.deps.rest,
+      token,
+      workbook.id,
+      this.features.expenses.state.initialized,
+    );
     if (expenses.status === "damaged" || expenses.status === "unavailable")
       return { status: "needs-attention", message: `${expenses.message} Organization was not started.` };
-    if (expenses.status === "ok" && !holdsEveryCommand(expenses.commands, this.expenses.state.commands))
+    if (expenses.status === "ok" && !holdsEveryCommand(expenses.commands, this.features.expenses.state.commands))
       return {
         status: "needs-attention",
         message:
           "Google is missing expense corrections known on this device. Organization was not started; preserve the device copy and review the workbook.",
       };
-    const today = browserLocalDate(this.deps.now());
+    const today = browserLocalDate(this.core.deps.now());
     if (today === null)
       return {
         status: "failed",
         message: "The device date is outside the supported range. Organization was not started.",
       };
-    if (generation !== this.generation || this.current.workbook?.id !== workbook.id)
+    if (generation !== this.core.generation || this.core.current.workbook?.id !== workbook.id)
       return {
         status: "failed",
         message: "The connected account changed before organization. No layout batch was submitted.",
       };
     const written = await writeGridTabs(
-      this.deps.rest,
+      this.core.deps.rest,
       token,
       workbook.id,
       [
@@ -251,13 +266,13 @@ export abstract class SessionTidy extends SessionAccess {
         ...(expenses.status === "ok"
           ? [{ title: EXPENSE_VIEW_TITLE, grid: expenseView(expenses.days, expenses.conflicts, today) }]
           : []),
-        ...months.map((month) => statementTab(month, this.deps.present)),
+        ...months.map((month) => statementTab(month, this.core.deps.present)),
       ],
       {
         completeOrganization: true,
-        runId: this.deps.newId(),
+        runId: this.core.deps.newId(),
         confirm: {
-          delays: this.deps.organizationConfirmDelays ?? ORGANIZATION_CONFIRM_DELAYS,
+          delays: this.core.deps.organizationConfirmDelays ?? ORGANIZATION_CONFIRM_DELAYS,
           wait: (milliseconds) => new Promise((done) => setTimeout(done, milliseconds)),
         },
       },
@@ -269,11 +284,11 @@ export abstract class SessionTidy extends SessionAccess {
           written.message ??
           "Organization could not be confirmed. Google may have applied the layout if its response was lost. If a tab has an unrecognised or duplicate ownership marker, or an unmarked tab differs from the saved view, it is preserved and organization stops. Check your connection and workbook before trying again. Saved financial records are never rewritten by this action.",
       };
-    if (generation === this.generation) {
+    if (generation === this.core.generation) {
       this.organizationPending = false;
       this.organizationChecked = workbook.id;
-      this.set({
-        ...this.current,
+      this.core.set({
+        ...this.core.current,
         organization: {
           status: written.preservedTabs ? "needs-attention" : "current",
           message: written.preservedTabs
@@ -283,19 +298,19 @@ export abstract class SessionTidy extends SessionAccess {
       });
     }
     if (
-      generation === this.generation &&
-      (this.current.ledger.revision !== localRevision ||
-        !holdsEveryCommand(expenses.status === "ok" ? expenses.commands : [], this.expenses.state.commands))
+      generation === this.core.generation &&
+      (this.core.current.ledger.revision !== localRevision ||
+        !holdsEveryCommand(expenses.status === "ok" ? expenses.commands : [], this.features.expenses.state.commands))
     ) {
-      this.set({
-        ...this.current,
+      this.core.set({
+        ...this.core.current,
         organization: {
           status: "pending",
           message:
             "A save completed during organization. The newest readable views will be refreshed after activity settles.",
         },
       });
-      this.queueViews(workbook, this.current.ledger, [], true);
+      this.queueViews(workbook, this.core.current.ledger, [], true);
     }
     return {
       status: "tidied",

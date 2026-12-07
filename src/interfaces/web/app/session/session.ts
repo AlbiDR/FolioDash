@@ -1,4 +1,12 @@
-import type { ConnectOutcome, Workbook } from "../../../../applications/session/session-model";
+import type {
+  ConnectOutcome,
+  RestoreOutcome,
+  SessionState,
+  TidyOutcome,
+  VerifyOutcome,
+  Workbook,
+} from "../../../../applications/session/session-model";
+import type { RemoteSave } from "../../../../applications/import/import-model";
 import { FRESH_RENEWAL } from "../../../../applications/session/renewal-policy";
 import { EMPTY_LEDGER } from "../../../../core/portfolio/ledger";
 import { ExpenseSession } from "./expense-session";
@@ -6,8 +14,12 @@ import { CheckpointSession } from "./checkpoint-session";
 import { type CheckpointStore, createCheckpointStore } from "../../../../adapters/browser/storage/checkpoint-store";
 import type { KeyValueStore } from "../../../../adapters/browser/storage/ledger-cache";
 import { NEEDS, SIGN_IN_TEXT, type SessionDeps, WRITE_MINIMUM_MILLISECONDS } from "./stack/session-policy";
-import { initialState } from "./stack/session-core";
+import { SessionCore, initialState } from "./stack/session-core";
+import { SessionAccess } from "./stack/session-access";
+import { SessionTidy } from "./stack/session-tidy";
+import { SessionSync } from "./stack/session-sync";
 import { SessionRecords } from "./stack/session-records";
+import { SessionRestore } from "./stack/session-restore";
 import { deviceToday } from "./local-date";
 
 /** A throwaway store for a session built without one (tests, previews): nothing survives it. */
@@ -31,51 +43,133 @@ function memoryCheckpointStore(): CheckpointStore {
  * of its own. Short-lived access is kept on the device and renewed quietly on the
  * person's next click, naming the remembered account, so the connection outlasts
  * Google's one-hour token without asking them to sign in again.
+ *
+ * It is built from parts that each own their fields, all handed the one shared core: access to Google, the readable
+ * views, reading the spreadsheet and the save port. This class wires them, forgets the device and says why a feature
+ * is blocked; every other public method passes straight to the part that does the work.
  */
-export class Session extends SessionRecords {
+export class Session {
   readonly expenses: ExpenseSession;
   readonly checkpoints: CheckpointSession;
+  /** The save port the import screens use. It saves to the spreadsheet and reads the result back. */
+  readonly save: RemoteSave;
+  private readonly core: SessionCore;
+  private readonly access: SessionAccess;
+  private readonly tidy: SessionTidy;
+  private readonly sync: SessionSync;
+  private readonly restore: SessionRestore;
 
   constructor(deps: SessionDeps) {
-    super(deps, initialState(deps));
-    this.hint = deps.accountHint?.load(deps.clientId) ?? null;
-    const { workbook } = this.current;
+    // Each callback reaches a part built just below; none runs before the constructor has finished.
+    this.core = new SessionCore(deps, initialState(deps), (authorization) => {
+      this.access.unauthorized(authorization);
+    });
+    this.access = new SessionAccess(this.core, () => this.sync.refreshIfNeeded());
+    this.tidy = new SessionTidy(this.core, this.access, this);
+    this.sync = new SessionSync(this.core, this.access, this.tidy, this);
+    this.save = new SessionRecords(this.core, this.access, this.sync).save;
+    this.restore = new SessionRestore(this.core, this.access, this.sync, this);
+    this.access.hint = deps.accountHint?.load(deps.clientId) ?? null;
+    const { workbook } = this.core.current;
     if (workbook !== null) {
-      this.token = deps.googleSession?.load(deps.clientId, workbook.id, deps.now()) ?? null;
+      this.access.token = deps.googleSession?.load(deps.clientId, workbook.id, deps.now()) ?? null;
       // Remembered, but not yet confirmed this visit: the next click renews access if it is missing.
-      if (this.token === null) this.current = { ...this.current, connection: "waiting" };
+      if (this.access.token === null) this.core.current = { ...this.core.current, connection: "waiting" };
     }
     this.expenses = new ExpenseSession({
-      rest: this.deps.rest,
+      rest: this.core.deps.rest,
       newId: deps.newId,
-      workbookId: this.current.workbook?.id ?? null,
+      workbookId: this.core.current.workbook?.id ?? null,
       onViewResult: (updated) => {
         if (!updated) {
-          this.organizationPending = true;
-          this.set({
-            ...this.current,
+          this.tidy.organizationPending = true;
+          this.core.set({
+            ...this.core.current,
             organization: {
               status: "pending",
               message:
                 "Your expense entry is saved. Its readable spreadsheet view will be refreshed on the next connection or save.",
             },
           });
-        } else if (this.organizationPending && this.current.workbook !== null)
-          this.queueViews(this.current.workbook, this.current.ledger, [], true);
+        } else if (this.tidy.organizationPending && this.core.current.workbook !== null)
+          this.tidy.queueViews(this.core.current.workbook, this.core.current.ledger, [], true);
       },
       today: () => deviceToday(deps.now()),
       ...(deps.expenseCache === undefined ? {} : { cache: deps.expenseCache }),
       access: (purpose) => this.featureAccess(purpose, (blocked) => this.expenseBlockedMessage(blocked)),
     });
     this.checkpoints = new CheckpointSession({
-      rest: this.deps.rest,
+      rest: this.core.deps.rest,
       store: deps.checkpointStore ?? memoryCheckpointStore(),
       lock: deps.checkpointLock ?? { run: () => Promise.resolve({ status: "unsupported" as const }) },
       newId: deps.newId,
-      workbookId: this.current.workbook?.id ?? null,
+      workbookId: this.core.current.workbook?.id ?? null,
       today: () => deviceToday(deps.now()),
       access: (purpose) => this.featureAccess(purpose, (blocked) => this.checkpointBlockedMessage(blocked)),
     });
+  }
+
+  get state(): SessionState {
+    return this.core.state;
+  }
+
+  subscribe(listener: () => void): () => void {
+    return this.core.subscribe(listener);
+  }
+
+  /** Signs in, finds or creates the spreadsheet, and loads the ledger. This is the whole of getting started. */
+  connect(): Promise<ConnectOutcome> {
+    return this.sync.connect();
+  }
+
+  /** Confirms the saved copy against the spreadsheet. A failed or odd answer never replaces the copy. */
+  refresh(): Promise<ConnectOutcome> {
+    return this.sync.refresh();
+  }
+
+  /** A bounded read using existing access. Background work never opens OAuth or creates a workbook. */
+  refreshIfNeeded(): Promise<void> {
+    return this.sync.refreshIfNeeded();
+  }
+
+  /** Re-creates the spreadsheet, or refills an empty one, from this device's copy, after the person confirms. */
+  restoreFromDevice(): Promise<RestoreOutcome> {
+    return this.restore.restoreFromDevice();
+  }
+
+  /** Proves the saved ledger can be rebuilt from its stored bank statements. It reads only. */
+  verifyHistory(): Promise<VerifyOutcome> {
+    return this.sync.verifyHistory();
+  }
+
+  /** Checks both record stores, then rebuilds and organizes their readable views in one atomic batch. */
+  tidySheet(): Promise<TidyOutcome> {
+    return this.tidy.tidySheet();
+  }
+
+  /** Resolves when the readable tabs written after a save have finished. They never delay a save and never affect it. */
+  idle(): Promise<void> {
+    return this.tidy.idle();
+  }
+
+  /** Whether the next click should renew Google access quietly: a remembered connection with little or no access left. */
+  needsRenewal(): boolean {
+    return this.access.needsRenewal();
+  }
+
+  /** Renews Google access on a click the person made for another reason. Call it synchronously from inside the click. */
+  renewFromGesture(options: { readonly sync: boolean }): Promise<boolean> {
+    return this.access.renewFromGesture(options);
+  }
+
+  /** The network is back: a failure that was only the network is forgiven. */
+  resumeRenewal(): void {
+    this.access.resumeRenewal();
+  }
+
+  /** Takes up Google access another window of this browser stored, if it is newer than this window's. */
+  adoptStoredAccess(): boolean {
+    return this.access.adoptStoredAccess();
   }
 
   /**
@@ -89,28 +183,28 @@ export class Session extends SessionRecords {
     | { readonly ok: true; readonly token: string; readonly workbook: Workbook }
     | { readonly ok: false; readonly message: string }
   > {
-    if (this.current.workbook === null)
+    if (this.core.current.workbook === null)
       return { ok: false, message: "Continue with Google first to create or find your private FolioDash workbook." };
     if (purpose === "background") {
-      const token = this.validToken();
-      return this.current.sheet === "ok" && token !== null
-        ? { ok: true, token, workbook: this.current.workbook }
+      const token = this.access.validToken();
+      return this.core.current.sheet === "ok" && token !== null
+        ? { ok: true, token, workbook: this.core.current.workbook }
         : { ok: false, message: blocked("read") };
     }
-    if (this.current.sheet !== "ok" && purpose === "read") {
-      const outcome = await this.refresh();
+    if (this.core.current.sheet !== "ok" && purpose === "read") {
+      const outcome = await this.sync.refresh();
       if (outcome.status === "sign-in-failed") return { ok: false, message: SIGN_IN_TEXT[outcome.reason] };
     }
-    if (this.current.sheet !== "ok") return { ok: false, message: blocked(purpose) };
-    const signed = await this.accessToken(purpose === "write" ? WRITE_MINIMUM_MILLISECONDS : 0);
+    if (this.core.current.sheet !== "ok") return { ok: false, message: blocked(purpose) };
+    const signed = await this.access.accessToken(purpose === "write" ? WRITE_MINIMUM_MILLISECONDS : 0);
     return signed.ok
-      ? { ok: true, token: signed.token, workbook: this.current.workbook }
+      ? { ok: true, token: signed.token, workbook: this.core.current.workbook }
       : { ok: false, message: SIGN_IN_TEXT[signed.reason] };
   }
 
   /** Why checkpoints cannot be read or changed now. */
   private checkpointBlockedMessage(purpose: "read" | "write"): string {
-    const { sheet } = this.current;
+    const { sheet } = this.core.current;
     if (sheet !== "ok" && sheet !== "unchecked") return NEEDS[sheet];
     if (purpose === "read")
       return "Google could not check your workbook, so your saved checkpoint copy was kept. Check again shortly.";
@@ -119,7 +213,7 @@ export class Session extends SessionRecords {
 
   /** Why expenses cannot be read or changed now, in the same words the portfolio uses for its sheet. */
   private expenseBlockedMessage(purpose: "read" | "write"): string {
-    const { sheet } = this.current;
+    const { sheet } = this.core.current;
     if (sheet !== "ok" && sheet !== "unchecked") return NEEDS[sheet];
     if (purpose === "read")
       return "Google could not check your workbook, so your saved expense copy was kept. Check again shortly.";
@@ -135,16 +229,16 @@ export class Session extends SessionRecords {
       // A chooser is a new account connection, never a renewal of the previous workbook.
       // Hide and invalidate the former account before OAuth; cancellation must not expose it.
       this.forgetDevice(true, false);
-      this.chooserOnNextSignIn = true;
-      return this.connect();
+      this.access.chooserOnNextSignIn = true;
+      return this.sync.connect();
     }
-    this.organizationChecked = null;
-    this.token = null;
-    this.deps.googleSession?.clear();
-    this.chooserOnNextSignIn = false;
-    this.syncSequence++;
-    this.set({ ...this.current, connection: "renewing" });
-    return this.refresh();
+    this.tidy.organizationChecked = null;
+    this.access.token = null;
+    this.core.deps.googleSession?.clear();
+    this.access.chooserOnNextSignIn = false;
+    this.sync.syncSequence++;
+    this.core.set({ ...this.core.current, connection: "renewing" });
+    return this.sync.refresh();
   }
 
   /** Wipes everything this device holds and signs out. The spreadsheet in Google is not touched. */
@@ -158,34 +252,34 @@ export class Session extends SessionRecords {
   }
 
   private forgetDevice(announce: boolean, revoke = true): void {
-    this.generation++;
-    this.syncSequence++;
-    this.lastAutoCheck = -Infinity;
-    this.freshness = null;
-    this.verifying = null;
-    this.deps.googleSession?.clear();
-    this.deps.accountHint?.clear();
-    this.hint = null;
-    this.renewal = FRESH_RENEWAL;
-    this.chooserOnNextSignIn = false;
-    if (announce) this.deps.coordination?.announceForgotten();
-    this.signingIn = null;
-    this.connecting = null;
+    this.core.generation++;
+    this.sync.syncSequence++;
+    this.access.lastAutoCheck = -Infinity;
+    this.sync.freshness = null;
+    this.sync.verifying = null;
+    this.core.deps.googleSession?.clear();
+    this.core.deps.accountHint?.clear();
+    this.access.hint = null;
+    this.access.renewal = FRESH_RENEWAL;
+    this.access.chooserOnNextSignIn = false;
+    if (announce) this.core.deps.coordination?.announceForgotten();
+    this.access.signingIn = null;
+    this.access.connecting = null;
     this.expenses.forget();
     this.checkpoints.forget();
-    this.deps.cache.clear();
-    if (this.token !== null && announce && revoke) this.deps.revoke?.(this.token.accessToken);
-    this.token = null;
-    if (this.quietTimer !== null) clearTimeout(this.quietTimer);
-    this.quietTimer = null;
-    this.pendingView = null;
-    this.pendingTabs = new Map();
-    this.tidied = null;
-    this.organizationPending = false;
-    this.organizationChecked = null;
-    this.organizationCheck = null;
-    this.organizing = null;
-    this.set({
+    this.core.deps.cache.clear();
+    if (this.access.token !== null && announce && revoke) this.core.deps.revoke?.(this.access.token.accessToken);
+    this.access.token = null;
+    if (this.tidy.quietTimer !== null) clearTimeout(this.tidy.quietTimer);
+    this.tidy.quietTimer = null;
+    this.tidy.pendingView = null;
+    this.tidy.pendingTabs = new Map();
+    this.tidy.tidied = null;
+    this.tidy.organizationPending = false;
+    this.tidy.organizationChecked = null;
+    this.tidy.organizationCheck = null;
+    this.tidy.organizing = null;
+    this.core.set({
       mode: "signed-out",
       ledger: EMPTY_LEDGER,
       workbook: null,

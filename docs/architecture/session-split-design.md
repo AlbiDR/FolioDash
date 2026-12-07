@@ -13,6 +13,17 @@ The proposal below (a shared store and collaborators that own their fields) woul
 
 The trade-off is that inheritance keeps one object with all fields reachable from every layer, so the copied skeleton is reduced but not removed, and a collaborator design remains available if ownership boundaries are wanted later. The original proposal follows unchanged for the record.
 
+## Update, 2026-12-07: collaborators (D-9)
+
+The `Session` chain is now composition, as point 2 of the design below proposed; `ExpenseSession` and `CheckpointSession` keep their two-level split. Each layer in `src/interfaces/web/app/session/stack/` is a plain class that owns its own fields and is handed what it calls:
+
+- `SessionCore` is the one shared object: the dependencies, the current state, `generation`, the listeners and the background work. It takes an `unauthorized` callback in place of the abstract hook.
+- `SessionAccess`, `SessionTidy`, `SessionSync` and `SessionRecords` each take the core and the parts they call, in that order, and a `SessionFeatures` (the expense and checkpoint sessions) where they refresh them. Access is handed `refreshIfNeeded` as a callback in place of the abstract method it declared.
+- `SessionRestore` (restoring the device copy) moved out of `SessionSync`: it is a write, and the move keeps every file under the 400-line limit.
+- `Session` builds the parts, keeps every public method and signature, forgets the device and says why a feature is blocked; its other public methods pass straight to the part that does the work.
+
+Members only their own part uses are `private`; a member another part reads or changes is public on its owner and reached by name (`this.access.token`), so who owns each field is visible at every use. The move was checked the way the earlier split was: with each owner prefix removed, every method body compares identical to the one it replaced, and the only differences are class headers, imports and constructor wiring. The same 1,680 tests pass, and the mutation score of the session code is recorded in `docs/architecture/code-consolidation.md` against its baseline.
+
 ## Why these three are different
 
 Every other oversized file was split by moving code. These classes write the person's financial record, and each method reads and changes state that other methods also use, so a split is a change in how that state is owned. A mistake here is a duplicate write, a lost update or a save reported as failed when it was not (`WRI-3`, `WRI-4`). That is why the split is designed first and gated on evidence.

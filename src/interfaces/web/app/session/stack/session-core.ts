@@ -33,18 +33,29 @@ export function initialState(deps: SessionDeps): SessionState {
   return current;
 }
 
-/** The state every layer of the session shares: the dependencies, the current state, the listeners and the background work. */
-export abstract class SessionCore {
-  abstract readonly expenses: ExpenseSession;
-  abstract readonly checkpoints: CheckpointSession;
-  protected readonly deps: SessionDeps;
-  protected current: SessionState;
-  protected readonly listeners = new Set<() => void>();
-  protected readonly background = new Set<Promise<unknown>>();
-  protected generation = 0;
+/** The two feature sessions the portfolio session reads and refreshes. */
+export interface SessionFeatures {
+  readonly expenses: ExpenseSession;
+  readonly checkpoints: CheckpointSession;
+}
 
-  constructor(deps: SessionDeps, current: SessionState) {
+/**
+ * The state every part of the session shares: the dependencies, the current state, the listeners and the background
+ * work. Each part is handed this one object; none keeps a copy of `current` or `generation`.
+ */
+export class SessionCore {
+  readonly deps: SessionDeps;
+  current: SessionState;
+  private readonly listeners = new Set<() => void>();
+  readonly background = new Set<Promise<unknown>>();
+  /** Raised when the account or device context changes, so the result of older asynchronous work is discarded. */
+  generation = 0;
+  private readonly unauthorized: (authorization: string | undefined) => void;
+
+  /** `unauthorized` is told when Google refuses the access a request carried. */
+  constructor(deps: SessionDeps, current: SessionState, unauthorized: (authorization: string | undefined) => void) {
     this.current = current;
+    this.unauthorized = unauthorized;
     this.deps = {
       ...deps,
       rest: async (request) => {
@@ -55,10 +66,7 @@ export abstract class SessionCore {
     };
   }
 
-  /** Google refused the access this request carried. */
-  protected abstract unauthorized(authorization: string | undefined): void;
-
-  protected later(work: Promise<unknown>): void {
+  later(work: Promise<unknown>): void {
     this.background.add(work);
     void work.finally(() => {
       this.background.delete(work);
@@ -76,7 +84,7 @@ export abstract class SessionCore {
     };
   }
 
-  protected set(next: SessionState): void {
+  set(next: SessionState): void {
     const pending = next.workbook === null ? null : this.deps.revisionPending?.load(next.workbook.id);
     const withPending = pending?.ok === true ? { ...next, pendingRevision: pending.commandId } : next;
     this.current =

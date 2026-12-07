@@ -180,6 +180,44 @@ describe("connection authentication resilience", () => {
     expect(session.state.ledger.snapshots).toEqual([]);
   });
 
+  it("keeps a newer refresh when a save's read-back finishes after it, and says the save was not reloaded", async () => {
+    const { make, google } = world();
+    let saving = false;
+    let readsAfterWrite = -1;
+    let release: (() => void) | undefined;
+    let entered: (() => void) | undefined;
+    const barrier = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const started = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    const session = make({
+      rest: async (request) => {
+        // The save confirms its write with one read, then reads the ledger back; that read-back is held until the
+        // refresh below has finished.
+        if (saving && request.method === "POST") readsAfterWrite = 0;
+        else if (readsAfterWrite >= 0 && request.method === "GET" && ++readsAfterWrite === 2) {
+          readsAfterWrite = -1;
+          entered?.();
+          await barrier;
+        }
+        return google.client(request);
+      },
+    });
+    await session.connect();
+    await session.idle();
+    saving = true;
+    const save = saved(session, january);
+    await started;
+    expect(await session.refresh()).toMatchObject({ status: "connected" });
+    const refreshed = session.state;
+    release?.();
+    expect(await save).toEqual({ status: "saved-not-reloaded" });
+    expect(session.state).toBe(refreshed);
+    expect(session.state.ledger.snapshots).toHaveLength(1);
+  });
+
   it("retains the workbook and saved history if explicit reconnection is cancelled", async () => {
     const { make, store, google } = world();
     const initial = make();
