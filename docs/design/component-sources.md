@@ -19,7 +19,7 @@ Audited 2026-12-06 from each library's public source. Counts change upstream; th
 | Library | Free / paid | Best for | Stack to translate | Free-tier licence |
 |---|---|---|---|---|
 | [Astryx](https://astryx.atmeta.com) | 190 components, 92 hooks, 58 templates / none | Behaviour, motion tokens, springs, overlays, templates | StyleX (style objects close to CSS), its own Web Animations spring engine, native popover and dialog, React 19 | MIT, Meta |
-| [Bklit](https://bklit.com/docs) | 46 components, 50 recipes / none | Charts: crosshair and tooltip, grid, sparklines, legends, loading states | Hand-written SVG on d3-scale, d3-shape and d3-array (the same set FolioDash uses), Tailwind, Motion, NumberFlow | MIT for the chart code only |
+| [Bklit](https://bklit.com/docs) | 46 components, 50 recipes / none | Charts: crosshair and tooltip, grid, sparklines, legends, loading states | Hand-written SVG on d3-scale, d3-shape and d3-array (FolioDash uses the first two), Tailwind, Motion, NumberFlow | MIT for the chart code only |
 | [KokonutUI](https://kokonutui.com) | 122 / about 157 Pro | Metric cards, save and toast feedback, loaders | Tailwind v4, Motion in 73 components, 33 use React alone | MIT |
 | [Bencho](https://bencho.dev) | 43 / 149 Pro | Micro-interactions, toast stack, stacked bars | Plain CSS with variables (cheapest to port), framer-motion in 14 blocks | MIT |
 | [BoardUI](https://www.boardui.com) | 90 / 41 Pro | Dashboard anatomy, skeleton, progress, chips | Tailwind v4, React Aria, Recharts | MIT |
