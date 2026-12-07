@@ -41,7 +41,7 @@ The check is plainly blocking: any violation fails `npm run verify:structure`. I
 
 ## Commands, branches and tags
 
-- npm scripts are `<namespace>:<action>` with namespaces `verify`, `audit`, `build`, `format`, `capture` and `docs`; a script with no namespace is a developer entry point (`dev`, `test`, `lint`, `setup`, `doctor`, `health`). Generated documents are `docs:*`, generated fixtures and artifacts are `build:*`, and the built-output oracle is `verify:oracle`.
+- npm scripts are `<namespace>:<action>` with namespaces `verify`, `audit`, `build`, `format`, `capture` and `docs`; a script with no namespace is a developer entry point (`dev`, `preview`, `test`, `lint`, `setup`, `doctor`, `health`). A developer entry point may have sub-commands of its own, `<entry>:<action>`, for a step a developer runs by hand: `setup:hooks`, `setup:agents`, `test:browser`, `test:browser:install` and `preview:acceptance`. A check that `npm run verify` runs belongs under `verify`, so type checking is `verify:types` and the tooling tests are `verify:scripts`. Generated documents are `docs:*`, generated fixtures and artifacts are `build:*`, and the built-output oracle is `verify:oracle`.
 - Commit subjects are `<type>: <summary>`. Types in use: `feat`, `fix`, `docs`, `design`, `test`, `ci`, `chore`, plus `refactor` and `style`. A few early subjects are plain sentences; history is not rewritten.
 - A tag that freezes a state before a structural change is `baseline-YYYY-MM-DD`. The first one, taken on 2026-11-17 before the organization work, was first published as `checkpoint-2026-11-17`, before this rule existed and before the clash described below was noticed. It was renamed to `baseline-2026-11-17` on 2026-11-18 under the owner's delegation; the commit is the same.
 
