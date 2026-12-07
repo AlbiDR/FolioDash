@@ -203,17 +203,14 @@ export class SessionAccess {
     return true;
   }
 
+  /** Renewal changes only the connection: everything else the session knows, recovery options included, stays. */
   private afterRenewal(): SessionState {
-    const { mode, ledger, workbook, syncedAt, sheet, trailingRows } = this.core.current;
-    return {
-      mode,
-      ledger,
-      workbook,
-      syncedAt,
-      sheet,
-      trailingRows,
-      ...(mode === "online" ? { connection: "connected" as const } : {}),
+    const next: { -readonly [Key in keyof SessionState]: SessionState[Key] } = {
+      ...this.core.current,
+      connection: "connected",
     };
+    if (next.mode !== "online") delete next.connection;
+    return next;
   }
 
   /** The network is back: a failure that was only the network is forgiven. */

@@ -114,6 +114,23 @@ describe("earlier history and recovery through the session", () => {
     await session.idle();
   });
 
+  it("keeps the earlier-history recovery option through a quiet renewal", async () => {
+    const { make, log } = world();
+    const session = make();
+    await session.connect();
+    expect((await saved(session, january)).status).toBe("recorded");
+    const original = session.state.ledger.revision;
+    const operation = session.save.backfill?.bind(session.save);
+    if (operation === undefined) throw new Error("missing capability");
+    const earlier = [{ date: date("2025-12-31"), statement: statement(1000), commands: [start] }];
+    await operation(earlier, [keep], session.save.newCommandId(), original, session.state.workbook?.id ?? "");
+    await session.idle();
+    expect(session.state.recoveryTarget).toBe(original);
+    log.clock += 2 * 60 * 60 * 1000;
+    expect(await session.renewFromGesture({ sync: false })).toBe(true);
+    expect(session.state.recoveryTarget).toBe(original);
+  });
+
   it("retains an uncertain revision receipt across reload and blocks other portfolio writes", async () => {
     const { google, make } = world();
     const session = make();
