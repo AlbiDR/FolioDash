@@ -62,7 +62,10 @@ export function useChartSize(
     const contentWidth = contentWidthOf();
     let measuredWidth: number = contentWidth > 0 ? Math.max(minWidth, Math.round(contentWidth)) : LAYOUT.width;
     let cancelFill: (() => void) | null = null;
-    const row = fillHeight ? rowOf(node) : null;
+    // The cards beside the chart change with the layout (a wide window puts the hero beside it, a narrow one stacks every
+    // card), so they are read again on every fill: a list kept from a wider layout counted cards now below the chart and
+    // grew the plot to its cap.
+    let row = fillHeight ? rowOf(node) : null;
     /** Spare height the card has beyond the other content, which the plot may take. A plot that already holds its row
      * open past every neighbour gives that height back, and a card that ends above its neighbours may grow to them, so
      * the row ends with its neighbours, not with the plot, unless the plot's cap stops it first. */
@@ -70,6 +73,16 @@ export function useChartSize(
       const svg = plot.current;
       const last = node.lastElementChild;
       if (svg === null || last === null) return null;
+      // Reads only, inside the shared frame's read phase; observing a new neighbour writes nothing to the page.
+      const next = rowOf(node);
+      for (const other of row?.neighbours ?? []) {
+        if (next?.neighbours.includes(other) !== true) observer.unobserve(other);
+      }
+      for (const other of next?.neighbours ?? []) observer.observe(other);
+      row = next;
+      // Alone in its rows (a stacked phone or tablet layout), there is no neighbour to end with: the plot keeps its
+      // standard height instead of the height it last held, which would otherwise hold the card open by itself.
+      if (next === null || next.neighbours.length === 0) return floor;
       const style = getComputedStyle(node);
       const box = node.getBoundingClientRect();
       const inner = node.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
