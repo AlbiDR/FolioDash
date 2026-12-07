@@ -11,6 +11,7 @@ import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
 import { type LocalBrowser, withLocalBrowser } from "../lib/local-browser.ts";
 import { type Ceilings, type Choreography, choreographyProblems, loweredCeilings } from "./choreography-policy.ts";
+import { DEMO_START } from "../lib/demo-page.ts";
 
 const BASELINE = resolve("config/motion-baseline.json");
 const output = resolve("dist/choreography");
@@ -123,21 +124,8 @@ await withLocalBrowser(async (browser) => {
       { name: "prefers-reduced-motion", value: "no-preference" },
     ],
   });
-  // A fixed Wednesday: Expenses shows its entry form on a weekday and a notice at weekends, so the date must not vary.
-  // A synthetic client ID: every release build carries a real one, which changes Your data and the sign-in notices, so
-  // a local build without one would otherwise measure different screens from CI's.
   await call("Page.addScriptToEvaluateOnNewDocument", {
-    source: `(() => {
-      localStorage.setItem('foliodash.privacy.v1', 'shown');
-      localStorage.setItem('foliodash.client.v1', '123456-syntheticaudit.apps.googleusercontent.com');
-      const today = Date.parse('2026-11-18T12:00:00Z');
-      const NativeDate = Date;
-      window.Date = new Proxy(NativeDate, {
-        construct: (target, args, newTarget) => Reflect.construct(target, args.length ? args : [today], newTarget),
-        get: (target, key, receiver) => key === 'now' ? () => today : Reflect.get(target, key, receiver),
-        apply: () => new NativeDate(today).toString(),
-      });
-    })();`,
+    source: DEMO_START,
   });
   await call("Animation.enable");
 

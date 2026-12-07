@@ -8,6 +8,7 @@ import { dirname, resolve } from "node:path";
 import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
 import { type LocalBrowser, withLocalBrowser } from "../../lib/local-browser.ts";
+import { DEMO_START } from "../../lib/demo-page.ts";
 
 type Snapshot = Record<string, string>;
 
@@ -121,17 +122,7 @@ await withLocalBrowser(async (browser) => {
   const { call, evaluate, origin, waitFor } = browser;
   await call("Emulation.setTimezoneOverride", { timezoneId: "UTC" });
   await call("Page.addScriptToEvaluateOnNewDocument", {
-    source: `(() => {
-      localStorage.setItem('foliodash.privacy.v1', 'shown');
-      localStorage.setItem('foliodash.client.v1', '123456-syntheticaudit.apps.googleusercontent.com');
-      const today = Date.parse('2026-11-18T12:00:00Z');
-      const NativeDate = Date;
-      window.Date = new Proxy(NativeDate, {
-        construct: (target, args, newTarget) => Reflect.construct(target, args.length ? args : [today], newTarget),
-        get: (target, key, receiver) => key === 'now' ? () => today : Reflect.get(target, key, receiver),
-        apply: () => new NativeDate(today).toString(),
-      });
-    })();`,
+    source: DEMO_START,
   });
   await call("DOM.enable");
   await call("CSS.enable");

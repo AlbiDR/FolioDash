@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { type LocalBrowser, withLocalBrowser } from "../lib/local-browser.ts";
+import { SHOW_AMOUNTS, frozenClock } from "../lib/demo-page.ts";
 
 const CASES = [
   {
@@ -35,14 +36,8 @@ async function checkReloads({ call, evaluate, origin, waitFor }: LocalBrowser): 
     const setup = await call("Page.addScriptToEvaluateOnNewDocument", {
       source: `(() => {
         // A Saturday makes the initial weekend notice part of the Expenses regression.
-        localStorage.setItem('foliodash.privacy.v1', 'shown');
-        const today = Date.parse('2026-11-21T12:00:00Z');
-        const NativeDate = Date;
-        window.Date = new Proxy(NativeDate, {
-          construct: (target, args, newTarget) => Reflect.construct(target, args.length ? args : [today], newTarget),
-          get: (target, key, receiver) => key === 'now' ? () => today : Reflect.get(target, key, receiver),
-          apply: () => new NativeDate(today).toString(),
-        });
+        ${SHOW_AMOUNTS}
+        ${frozenClock("2026-11-21T12:00:00Z")}
 
         const shifts = [];
         const changes = [];

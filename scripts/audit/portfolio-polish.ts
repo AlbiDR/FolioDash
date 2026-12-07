@@ -8,6 +8,7 @@ import { assertPortfolioLayout } from "./portfolio-layout.ts";
 import { assertFundContinuity } from "./motion/continuity.ts";
 import { assertSidebarCollapse } from "./sidebar-collapse.ts";
 import { ANIMATIONS } from "./browsers/page-overflow-probes.ts";
+import { SHOW_AMOUNTS } from "../lib/demo-page.ts";
 
 const output = resolve("dist/portfolio-polish");
 mkdirSync(output, { recursive: true });
@@ -25,7 +26,7 @@ await withLocalBrowser(async (browser) => {
   await call("Animation.enable");
   await call("Animation.setPlaybackRate", { playbackRate: 0 });
   const initialCount = await call("Page.addScriptToEvaluateOnNewDocument", {
-    source: `localStorage.setItem('foliodash.privacy.v1', 'shown');
+    source: `${SHOW_AMOUNTS}
       const observer = new MutationObserver(() => {
         const frame = document.querySelector('.hero-value [data-figure-count]')?.getAttribute('data-figure-count');
         if (frame == null) return;
@@ -199,7 +200,7 @@ await withLocalBrowser(async (browser) => {
 
   // Privacy still interrupts a running count, which a cold open now starts.
   const privacy = await call("Page.addScriptToEvaluateOnNewDocument", {
-    source: `localStorage.setItem('foliodash.privacy.v1', 'shown');
+    source: `${SHOW_AMOUNTS}
       const observer = new MutationObserver(() => {
         const overlay = document.querySelector('.hero-value .figure-count[data-figure-count]');
         const toggle = document.querySelector('.privacy-toggle');
