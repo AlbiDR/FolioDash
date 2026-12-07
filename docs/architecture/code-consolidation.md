@@ -1,6 +1,6 @@
 # Code consolidation
 
-Status: written 2026-12-07 on the one-time exception branch `refactor/consolidation`, which the owner authorised for this work only. Phases 1 to 4, 6, 7, 8, 9 and 10 are done, and decided items D-4, D-5, D-6, D-7, D-9 and D-10 are done (section 11). Phase 5 is partly done. The owner decisions still open are listed in the owner decisions table.
+Status: written 2026-12-07 on the one-time exception branch `refactor/consolidation`, which the owner authorised for this work only. Phases 1 to 4, 6, 7, 8, 9 and 10 are done, and decided items D-4, D-5, D-6, D-7, D-9 and D-10 are done (section 11). Phase 5 is done. The owner decisions still open are listed in the owner decisions table.
 
 ## Purpose
 
@@ -95,7 +95,7 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
    - a shared static-site server for the Playwright audits;
    - one demo-page module (frozen date, routes, ready and settled checks) and one `writeReport`.
 
-   Partly done 2026-12-07, every check keeping its coverage (each changed audit was run and passed with its previous assertion count):
+   Done 2026-12-07, every check keeping its coverage. Closed after each named item was found in the code; the audits were run in the earlier pass, not again for the closure. One deliberate exception: `scripts/audit/health.ts` keeps its own `git ls-files -z`, because its `--compare` mode reads another checkout, which `trackedFiles()` cannot do. (each changed audit was run and passed with its previous assertion count):
    - `scripts/lib/tracked-files.ts` replaces the eight `git ls-files` copies in the repository checks and the map generator.
    - The backfill, expense recovery and dense history audits run on `runSyntheticJourney`; the dense journey passes its temporary folder as the harness directory. Its month count expected 36, which predates period-close-v1: the first statement, on 1 January 2024, closes December 2023, so 37 is right and the same before and after this phase. The audit was failing on that stale figure, outside `npm run verify`.
    - `scripts/lib/demo-page.ts` holds the amounts-shown and synthetic client ID setup and the frozen clock that the choreography, motion snapshot, reload and portfolio audits installed by hand.
