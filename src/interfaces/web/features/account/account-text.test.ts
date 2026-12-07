@@ -1,6 +1,6 @@
 import type { ConnectOutcome, RestoreOutcome } from "../../../../applications/session/session-model";
 import { describe, expect, it } from "vitest";
-import { describeConnect, describeRestore } from "./account-text";
+import { UNCONFIRMED, describeConnect, describeRestore } from "./account-text";
 
 describe("describeConnect", () => {
   it("names token renewal and superseded reads accurately", () => {
@@ -109,5 +109,13 @@ describe("describeVerify", () => {
     expect(describeVerify({ status: "failed", message: "x" }).good).toBe(false);
     expect(describeVerify({ status: "needs-attention", message: "x" }).good).toBe(false);
     expect(describeVerify({ status: "sign-in-failed", reason: "denied" }).good).toBe(false);
+  });
+});
+
+describe("UNCONFIRMED", () => {
+  it("never invites a blind retry after an action that may have written", () => {
+    expect(UNCONFIRMED.body).toContain("could not be confirmed");
+    expect(UNCONFIRMED.body).toContain("before trying again");
+    expect(UNCONFIRMED.body).not.toMatch(/nothing .*changed/iu);
   });
 });

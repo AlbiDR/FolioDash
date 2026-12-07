@@ -1,6 +1,13 @@
 import { useRef, useState } from "preact/hooks";
 import type { ConnectOutcome } from "../../../../applications/session/session-model";
-import { type Message, describeConnect, describeRestore, describeTidy, describeVerify } from "./account-text";
+import {
+  type Message,
+  UNCONFIRMED,
+  describeConnect,
+  describeRestore,
+  describeTidy,
+  describeVerify,
+} from "./account-text";
 import type { AccountViewProps } from "./account-types";
 
 /** The state and actions of the account screen. The sections only draw what this returns. */
@@ -33,11 +40,7 @@ export function useAccountController(props: AccountViewProps) {
       const outcome = await action();
       setMessage(outcome.status === "superseded" ? null : describeConnect(outcome));
     } catch {
-      setMessage({
-        good: false,
-        title: "Something went wrong",
-        body: "The result could not be confirmed. Check your spreadsheet and connection before trying again.",
-      });
+      setMessage(UNCONFIRMED);
     } finally {
       setPending(null);
     }
@@ -61,11 +64,7 @@ export function useAccountController(props: AccountViewProps) {
       );
       setConfirmRestore(false);
     } catch {
-      setMessage({
-        good: false,
-        title: "Something went wrong",
-        body: "Nothing on this device was changed. Try again.",
-      });
+      setMessage(UNCONFIRMED);
     } finally {
       setPending(null);
     }
@@ -171,11 +170,7 @@ export function useAccountController(props: AccountViewProps) {
     try {
       setCheckMessage(describeVerify(await actions.verify()));
     } catch {
-      setCheckMessage({
-        good: false,
-        title: "Something went wrong",
-        body: "The result could not be confirmed. Check your spreadsheet and connection before trying again.",
-      });
+      setCheckMessage(UNCONFIRMED);
     } finally {
       setPending(null);
     }
@@ -188,11 +183,7 @@ export function useAccountController(props: AccountViewProps) {
     try {
       setTidyMessage(describeTidy(await actions.tidy()));
     } catch {
-      setTidyMessage({
-        good: false,
-        title: "Something went wrong",
-        body: "The result could not be confirmed. Check your spreadsheet and connection before trying again.",
-      });
+      setTidyMessage(UNCONFIRMED);
     } finally {
       setPending(null);
     }

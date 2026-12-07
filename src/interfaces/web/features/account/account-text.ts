@@ -13,6 +13,16 @@ export interface Message {
   readonly body: string;
 }
 
+/**
+ * An action that threw: it may have reached Google (a restore may already have written), so the result is unknown
+ * and the person checks before trying again, never retries blindly.
+ */
+export const UNCONFIRMED: Message = {
+  good: false,
+  title: "Something went wrong",
+  body: "The result could not be confirmed. Check your spreadsheet and connection before trying again.",
+};
+
 const CALL_FAILED: Readonly<Record<string, string>> = {
   unauthorised:
     "Google no longer accepts this session. Choose Reconnect with Google. FolioDash asks for the account it remembers; if that is not the account that owns your FolioDash sheet, choose Use a different Google account.",
