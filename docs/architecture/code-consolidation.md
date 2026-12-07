@@ -62,7 +62,11 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
    - a shared static-site server for the Playwright audits;
    - one demo-page module (frozen date, routes, ready and settled checks) and one `writeReport`.
 6. **Tests**: shared statement builders and browser-test setup in `tests/fixtures` (about 250 lines).
-7. **Pending expense discard (C-9, D-1).** A session method re-reads the log and releases the pending command only when it is absent, returning its amounts to the editor. Expenses offers it beside the existing check, with a confirmation, and `docs/operations/work-expenses.md` records the recovery path.
+7. **Pending expense discard (C-9, D-1).** A session method re-reads the log and releases the pending command only when it is absent, returning its amounts to the editor. Expenses offers it beside the existing check, with a confirmation, and `docs/operations/work-expenses.md` records the recovery path. Done 2026-12-07:
+   - The session method has three session tests covering a lost request, a received save and a failed read.
+   - The rendered expense recovery audit drives the journey end to end; the request is lost before Google, and the audit now has 24 assertions.
+   - The notice and the entry card share one `ExpenseUnresolvedSave` component, so both offer the same actions.
+   - The three new buttons use the shared notice button feedback. Their states stay open in the interaction inventory until rendered state evidence exists.
 8. **Audit timing (D-3).**
 9. **Design reference for agents (D-2).**
 10. **npm script names (D-8).**

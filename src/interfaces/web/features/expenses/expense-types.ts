@@ -1,4 +1,8 @@
-import type { ExpenseConflict, ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
+import type {
+  ExpenseConflict,
+  ExpenseDiscardOutcome,
+  ExpenseSaveOutcome,
+} from "../../../../applications/session/expense-model";
 import type { IsoDate } from "../../../../core/values/iso-date";
 import type { ExpenseAmounts, ExpenseCommand, ExpenseDay } from "../../../../core/expenses/work-expenses";
 import type { ExpenseDraft } from "./expense-draft";
@@ -14,6 +18,7 @@ export interface ExpensesViewProps {
   readonly message?: string;
   readonly pending?: boolean;
   readonly onCheckPending?: () => Promise<ExpenseSaveOutcome>;
+  readonly onDiscardPending?: () => Promise<ExpenseDiscardOutcome>;
   readonly onSave: (request: SaveRequest) => Promise<ExpenseSaveOutcome>;
   readonly onRefresh?: () => Promise<void>;
   readonly onRevealAmounts?: () => void;

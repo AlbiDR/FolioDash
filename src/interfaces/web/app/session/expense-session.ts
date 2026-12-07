@@ -1,4 +1,4 @@
-import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
+import type { ExpenseDiscardOutcome, ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
 import type { ExpenseCommand } from "../../../../core/expenses/work-expenses";
 import {
   checkExpense,
@@ -166,6 +166,59 @@ export class ExpenseSession extends ExpenseSessionCore {
     const pending = this.pendingCommand;
     if (pending === null) return { status: "not-saved", message: "There is no unresolved expense save." };
     return this.save({ date: pending.date, amounts: pending.amounts, expectedRevision: pending.expectedRevision });
+  }
+  /**
+   * Releases an unresolved save that the person has chosen to give up, but only once a fresh read shows Google does not
+   * hold it. A request that still arrives later is a second version of that day, which the history already reports as
+   * a conflict to resolve, so nothing is lost or silently doubled.
+   */
+  async discardPending(): Promise<ExpenseDiscardOutcome> {
+    const pending = this.pendingCommand;
+    if (this.busy) return { status: "kept", message: "An expense operation is already running. Wait for its outcome." };
+    if (pending === null) return { status: "kept", message: "There is no unresolved expense save." };
+    this.busy = true;
+    this.sequence++;
+    const epoch = this.epoch;
+    try {
+      const access = await this.deps.access("read");
+      if (epoch !== this.epoch)
+        return { status: "kept", message: "The account changed. Check the original workbook before discarding." };
+      if (!access.ok) return { status: "kept", message: access.message };
+      if (this.workbookId !== null && this.workbookId !== access.workbook.id)
+        return { status: "kept", message: "The connected workbook changed. Reload expenses before discarding." };
+      const read = await readExpenses(this.deps.rest, access.token, access.workbook.id, this.current.initialized);
+      if (epoch !== this.epoch)
+        return { status: "kept", message: "The account changed. Check the original workbook before discarding." };
+      if (read.status !== "ok" && read.status !== "absent")
+        return { status: "kept", message: `${read.message} The unresolved save was kept.` };
+      const commands = read.status === "ok" ? read.commands : [];
+      if (commands.some((command) => command.id === pending.id))
+        return {
+          status: "kept",
+          message: "Google holds the original save after all. Check the original save to confirm it.",
+        };
+      if (!this.containsKnownHistory(commands))
+        return {
+          status: "kept",
+          message: "Google is missing expense history saved on this device, so the unresolved save was kept.",
+        };
+      this.pendingCommand = null;
+      const days = read.status === "ok" ? read.days : [];
+      this.set({
+        ...this.current,
+        ...(read.status === "ok" ? read : { days, commands: [], conflicts: [], initialized: false }),
+        ready: true,
+        cached: false,
+        message: "",
+        pending: this.pendingRestore !== null,
+      });
+      this.keep();
+      return { status: "discarded", date: pending.date, amounts: pending.amounts, days };
+    } catch {
+      return { status: "kept", message: "Google could not be checked, so the unresolved save was kept." };
+    } finally {
+      this.busy = false;
+    }
   }
   async restoreBackup(text: string): Promise<ExpenseSaveOutcome> {
     const history = this.previewBackup(text);

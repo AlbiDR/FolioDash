@@ -270,6 +270,31 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     }
   }
 
+  /** Gives up an unresolved save once Google confirms it never arrived; its amounts return to the form for review. */
+  async function discardStoredSave(): Promise<boolean> {
+    if (props.onDiscardPending === undefined || busy) return false;
+    setBusy(true);
+    try {
+      const result = await props.onDiscardPending();
+      if (result.status === "kept") {
+        setFeedback(result.message);
+        return false;
+      }
+      setPending(null);
+      setEditor({ ...editorFor(result.date, result.days), draft: expenseDraftFor(result.amounts) });
+      setWeek(result.date);
+      setFeedback(
+        "Google does not hold that save, so it was discarded. Its amounts are back in the form to save again.",
+      );
+      return true;
+    } catch {
+      setFeedback("Google could not be checked, so the unresolved save was kept.");
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   // Previous and Next step one calendar day, weekends included, so any date can be viewed. Only a workday can be recorded.
   const previousDay = shiftDate(editor.date, -1);
   const nextDay = shiftDate(editor.date, 1);
@@ -350,6 +375,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     chooseVersion,
     recoverVersion,
     checkStoredSave,
+    discardStoredSave,
     stepName,
     previousDay,
     nextDay,

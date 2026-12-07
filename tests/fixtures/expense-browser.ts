@@ -37,6 +37,7 @@ function Harness(props: { readonly session: ExpenseSession }) {
       message: state.message,
       pending: state.pending,
       onCheckPending: () => props.session.checkPending(),
+      onDiscardPending: () => props.session.discardPending(),
       onSave: (request) => props.session.save(request),
       onRefresh: () => props.session.refresh(),
     }),
@@ -82,6 +83,9 @@ async function start(): Promise<void> {
     syntheticExpenses: {
       refuseNextWrite: () => {
         google.faults.push({ match: /:append$/u, status: 403 });
+      },
+      loseNextRequest: () => {
+        google.faults.push({ match: /:append$/u, network: true });
       },
       loseNextAnswer: () => {
         google.faults.push({ match: /:append$/u, network: true, applyFirst: true });

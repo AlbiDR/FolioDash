@@ -20,6 +20,19 @@ export type ExpenseSaveOutcome =
   | { readonly status: "not-saved"; readonly message: string }
   | { readonly status: "unknown"; readonly message: string };
 
+/**
+ * Discarding a save whose outcome stayed unknown. It is released only after a fresh read shows Google does not hold it,
+ * and its amounts come back so the person can save them again; anything else keeps it pending.
+ */
+export type ExpenseDiscardOutcome =
+  | {
+      readonly status: "discarded";
+      readonly date: IsoDate;
+      readonly amounts: ExpenseAmounts;
+      readonly days: readonly ExpenseDay[];
+    }
+  | { readonly status: "kept"; readonly message: string };
+
 export type ExpenseReadOutcome =
   | { readonly status: "ok"; readonly days: readonly ExpenseDay[] }
   | { readonly status: "absent" }

@@ -5,6 +5,7 @@ import { ExpenseEntryCard } from "./expense-entry-card";
 import { ExpenseRecordCard } from "./expense-record-card";
 import { ExpenseWeekCard } from "./expense-week-card";
 import { ExpenseYearSection } from "./expense-year-section";
+import { ExpenseUnresolvedSave } from "./expense-unresolved-save";
 import type { ExpensesViewProps } from "./expense-types";
 import { useExpenseEditor } from "./use-expense-editor";
 import "./styles/base.css";
@@ -18,7 +19,7 @@ import "./styles/ledger.css";
 export function ExpensesView(props: ExpensesViewProps): JSX.Element {
   const x = useExpenseEditor(props);
   const shared = { props, x };
-  const { recordsNotice, busy, pending, yearConflictNote, checkStoredSave } = x;
+  const { recordsNotice, busy, pending, yearConflictNote, checkStoredSave, discardStoredSave } = x;
 
   return (
     <section class="dash expenses-dashboard">
@@ -38,9 +39,12 @@ export function ExpensesView(props: ExpensesViewProps): JSX.Element {
         {props.pending === true && pending === null && (
           <div class="notice notice-warning" role="status">
             <p>An earlier save is awaiting confirmation. Check that original save before editing another day.</p>
-            <button type="button" disabled={busy} onClick={() => void checkStoredSave()}>
-              Check original save
-            </button>
+            <ExpenseUnresolvedSave
+              busy={busy}
+              checkLabel="Check original save"
+              onCheck={() => void checkStoredSave()}
+              onDiscard={props.onDiscardPending === undefined ? undefined : discardStoredSave}
+            />
           </div>
         )}
       </Presence>

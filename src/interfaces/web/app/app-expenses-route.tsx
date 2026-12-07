@@ -41,6 +41,7 @@ export function ExpensesRoute(props: {
       ready={data.mode === "signed-out" || expenseData.ready}
       pending={data.mode !== "signed-out" && expenseData.pending}
       onCheckPending={() => session.expenses.checkPending()}
+      onDiscardPending={() => session.expenses.discardPending()}
       message={expenseData.message}
       onDirtyChange={setExpenseLocked}
       onRevealAmounts={() => {

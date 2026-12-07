@@ -6,6 +6,7 @@ import { Icon } from "../../shared/ui/icons";
 import { Presence } from "../../shared/ui/presence";
 import { ExpenseAmount, labelFor, workdayLabel } from "./expense-format";
 import { ExpenseEntryForm } from "./expense-entry-form";
+import { ExpenseUnresolvedSave } from "./expense-unresolved-save";
 import type { ExpenseShared } from "./use-expense-editor";
 
 export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Element {
@@ -38,6 +39,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
     openDay,
     discard,
     save,
+    discardStoredSave,
     recoverVersion,
     stepName,
     previousDay,
@@ -274,9 +276,12 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
                   : "Nothing is saved until you choose Save.")}
         </p>
         {pending !== null && (
-          <button type="button" disabled={busy} onClick={() => void save(true)}>
-            Check save outcome
-          </button>
+          <ExpenseUnresolvedSave
+            busy={busy}
+            checkLabel="Check save outcome"
+            onCheck={() => void save(true)}
+            onDiscard={props.onDiscardPending === undefined ? undefined : discardStoredSave}
+          />
         )}
       </div>
       {earlierVersions.length > 0 && (

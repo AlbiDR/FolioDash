@@ -86,6 +86,26 @@ try {
         "the draft can be saved again after a refusal",
       );
 
+      // A request lost before Google is unknown for good; once Google confirms it absent it can be discarded.
+      await evaluate("window.syntheticExpenses.loseNextRequest()");
+      await click("Save day");
+      // The entry card's own outcome actions are used; a leaving notice may still show a copy for a moment.
+      const inFeedback = (label: string): string =>
+        `[...document.querySelectorAll('.expense-save-feedback button')].find(button=>button.textContent.trim()===${JSON.stringify(label)})`;
+      for (const label of ["It never arrived", "Discard and keep amounts"]) {
+        await waitFor(async () => (await evaluate(`!!${inFeedback(label)}`)) === true, `${label} offered`);
+        await evaluate(`${inFeedback(label)}.click()`);
+      }
+      await waitFor(async () => (await evaluate(text("so it was discarded"))) === true, "discarded save message");
+      await check(
+        "window.syntheticExpenses.commands()===0 && !window.syntheticExpenses.pending()",
+        "a discarded save leaves no receipt and records nothing",
+      );
+      await check(
+        "!document.querySelector('.expense-save-button').disabled && document.getElementById('expense-0').value==='0,00'",
+        "the discarded save's amounts are back in the form, ready to save",
+      );
+
       // A lost answer is unknown: the entry is held and only the original save is checked.
       await evaluate("window.syntheticExpenses.loseAnswerAndFirstCheck()");
       await click("Save day");
