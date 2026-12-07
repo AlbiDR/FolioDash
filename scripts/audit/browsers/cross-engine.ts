@@ -4,11 +4,11 @@
 // blocks every network request that is not the local preview. It does not replace real hardware: frame pacing, real
 // touch, screen readers and the installed app are not covered, and the report says so.
 
-import { createReadStream, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
-import { extname, join, normalize, resolve } from "node:path";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import process from "node:process";
+import { serveStaticSite } from "../../lib/static-site.ts";
 import {
   type Browser,
   type BrowserContextOptions,
@@ -32,16 +32,6 @@ const ROUTES = [
   "history",
   "connection",
 ] as const;
-const TYPES: Record<string, string> = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".json": "application/json",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".webmanifest": "application/manifest+json",
-  ".txt": "text/plain",
-};
 
 interface Profile {
   readonly name: string;
@@ -82,19 +72,8 @@ const PROFILES: readonly Profile[] = [
   },
 ];
 
-const server = createServer((request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url ?? "/", "http://x").pathname)).replace(
-    /^(\.\.[/\\])+/u,
-    "",
-  );
-  let file = join(ROOT, path);
-  if (!file.startsWith(ROOT) || !existsSync(file) || statSync(file).isDirectory()) file = join(ROOT, "index.html");
-  response.setHeader("content-type", TYPES[extname(file)] ?? "application/octet-stream");
-  createReadStream(file).pipe(response);
-});
-await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-const address = server.address();
-const origin = `http://127.0.0.1:${String(typeof address === "object" && address !== null ? address.port : 0)}`;
+const site = await serveStaticSite(ROOT);
+const { origin } = site;
 
 const findings: string[] = [];
 const notes: string[] = [];
@@ -156,7 +135,7 @@ async function openPage(browser: Browser, options: BrowserContextOptions, reduce
     serviceWorkers: "block",
     recordVideo: { dir: videos },
   });
-  await context.route("**/*", (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+  await context.route("**/*", (route) => (site.owns(route.request().url()) ? route.continue() : route.abort()));
   return { context, page: await context.newPage() };
 }
 
@@ -375,7 +354,7 @@ try {
   };
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, worker));
 } finally {
-  server.close();
+  site.close();
 }
 const NOT_COVERED = [
   "real hardware frame pacing and real touch input",

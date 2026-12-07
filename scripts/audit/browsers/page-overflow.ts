@@ -11,11 +11,11 @@
 // A separate scan fails if a stylesheet sizes anything in viewport width units (`100vw` and its siblings), which is the
 // usual way a page grows by the width of a scrollbar.
 
-import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { createServer } from "node:http";
-import { extname, join, normalize, resolve } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import process from "node:process";
+import { serveStaticSite } from "../../lib/static-site.ts";
 import { type BrowserType, type Page, chromium, firefox, webkit } from "playwright";
 import {
   CONTROLS,
@@ -66,16 +66,6 @@ const CONTROL_ROUTES = [
 ] as const;
 const SCHEMES = ["dark", "light"] as const;
 const ROUTES = ["months", "overview", "fund/XSDEMOEQ0008", "connection"] as const;
-const TYPES: Record<string, string> = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".json": "application/json",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".webmanifest": "application/manifest+json",
-  ".txt": "text/plain",
-};
 const chrome = process.env["CHROME_PATH"] === undefined ? { channel: "chrome" } : {};
 const ENGINES: readonly {
   readonly name: string;
@@ -87,19 +77,8 @@ const ENGINES: readonly {
   { name: "Safari engine", type: webkit, launch: {} },
 ];
 
-const server = createServer((request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url ?? "/", "http://x").pathname)).replace(
-    /^(\.\.[/\\])+/u,
-    "",
-  );
-  let file = join(ROOT, path);
-  if (!file.startsWith(ROOT) || !existsSync(file) || statSync(file).isDirectory()) file = join(ROOT, "index.html");
-  response.setHeader("content-type", TYPES[extname(file)] ?? "application/octet-stream");
-  createReadStream(file).pipe(response);
-});
-await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-const address = server.address();
-const origin = `http://127.0.0.1:${String(typeof address === "object" && address !== null ? address.port : 0)}`;
+const site = await serveStaticSite(ROOT);
+const { origin } = site;
 
 const findings: string[] = [];
 let checks = 0;
@@ -312,7 +291,7 @@ async function runTask(
     colorScheme: scheme,
     serviceWorkers: "block",
   });
-  await context.route("**/*", (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+  await context.route("**/*", (route) => (site.owns(route.request().url()) ? route.continue() : route.abort()));
   const page = await context.newPage();
   await page.goto(`${origin}/#overview`);
   await delay(1200);
@@ -373,7 +352,7 @@ try {
     }),
   );
 } finally {
-  server.close();
+  site.close();
 }
 
 // The stylesheets never size anything in viewport width units: a page sized to 100vw is as wide as the window plus a
