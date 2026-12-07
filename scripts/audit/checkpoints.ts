@@ -212,6 +212,12 @@ const assertions = await runSyntheticJourney({
       async () => (await evaluate("!document.querySelector('.checkpoint-form input[type=text]').disabled")) === true,
       "the replacement workbook's form is writable",
     );
+    // A hidden amount field shows only the mask and cannot be typed into, so a typed figure is never on screen.
+    await check(
+      `document.querySelector(${JSON.stringify(amount)}).value==='••••' && document.querySelector(${JSON.stringify(amount)}).readOnly`,
+      "the amount field is masked and read-only while amounts are hidden",
+    );
+    await evaluate("window.syntheticCheckpoints.setHidden(false)");
     await set(amount, "99,00");
     await set(note, "private note");
     await check(`document.querySelector(${JSON.stringify(amount)}).value==='99,00'`, "a draft is on screen");
