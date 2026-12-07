@@ -1,12 +1,8 @@
 import type { IsoDate } from "../../core/values/iso-date";
 import type { ExpenseAmounts, ExpenseDay } from "../../core/expenses/work-expenses";
+import type { ExpenseConflict } from "../../core/expenses/expense-history";
 
-export interface ExpenseConflict {
-  readonly date: IsoDate;
-  /** Opaque revision of every unresolved sibling; resolution must acknowledge this whole set. */
-  readonly revision: string;
-  readonly versions: readonly { readonly revision: string; readonly amounts: ExpenseAmounts }[];
-}
+export type { ExpenseConflict };
 
 /** Acknowledged records and a rebuildable view have different success states. */
 export type ExpenseSaveOutcome =

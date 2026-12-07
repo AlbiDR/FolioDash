@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createWorkbook } from "../../../../../adapters/google/google-workbook";
-import { decodeExpenseBackup, EXPENSE_LOG_TITLE } from "../../../../../adapters/google/direct-expenses";
+import { EXPENSE_LOG_TITLE } from "../../../../../adapters/google/direct-expenses";
 import { ExpenseSession } from "../expense-session";
 import type { Workbook } from "../../../../../applications/session/session-model";
 import {
@@ -10,6 +10,7 @@ import {
   deferred,
   world,
 } from "../../../../../../tests/fixtures/session/expense-session-test-support";
+import { decodeExpenseBackup } from "../../../../../core/expenses/expense-history";
 
 describe("expense session integrity and recovery", () => {
   it("joins concurrent readiness checks so background loading and explicit reconnect finish together", async () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseExpenseCommand, type ExpenseCommand } from "../../../core/expenses/work-expenses";
 import { createExpenseCache, type ExpenseCopy } from "./expense-cache";
 import type { KeyValueStore } from "./ledger-cache";
-import { encodeExpenseBackup } from "../../google/direct-expenses";
+import { encodeExpenseBackup } from "../../../core/expenses/expense-history";
 
 function command(value: unknown): ExpenseCommand {
   const parsed = parseExpenseCommand(value);

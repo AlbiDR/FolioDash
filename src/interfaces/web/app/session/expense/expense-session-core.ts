@@ -2,15 +2,15 @@ import type { ExpenseSaveOutcome } from "../../../../../applications/session/exp
 import type { ExpenseCommand } from "../../../../../core/expenses/work-expenses";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { ExpenseCache } from "../../../../../adapters/browser/storage/expense-cache";
-import {
-  decodeExpenseBackup,
-  encodeExpenseBackup,
-  parseExpenseHistory,
-} from "../../../../../adapters/google/direct-expenses";
-import type { ExpenseHistory } from "../../../../../adapters/google/direct-expenses";
 import type { RestClient } from "../../../../../adapters/google/rest";
 import type { Workbook } from "../../../../../applications/session/session-model";
 import { holdsEveryCommand } from "../../../../../core/integrity/known-commands";
+import {
+  decodeExpenseBackup,
+  encodeExpenseBackup,
+  type ExpenseHistory,
+  parseExpenseHistory,
+} from "../../../../../core/expenses/expense-history";
 
 export interface ExpenseSessionState extends ExpenseHistory {
   readonly ready: boolean;

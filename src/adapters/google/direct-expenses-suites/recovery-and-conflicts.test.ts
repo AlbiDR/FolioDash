@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createWorkbook } from "../google-workbook";
-import {
-  decodeExpenseBackup,
-  encodeExpenseBackup,
-  EXPENSE_LOG_TITLE,
-  parseExpenseHistory,
-  readExpenses,
-  restoreExpenses,
-  saveExpense,
-} from "../direct-expenses";
+import { EXPENSE_LOG_TITLE, readExpenses, restoreExpenses, saveExpense } from "../direct-expenses";
 import type { RestClient } from "../rest";
 import {
   required,
@@ -18,6 +10,7 @@ import {
   syntheticRecovery,
   setupEmptyExpenseStore,
 } from "../../../../tests/fixtures/google-adapters/direct-expenses-support";
+import { decodeExpenseBackup, encodeExpenseBackup, parseExpenseHistory } from "../../../core/expenses/expense-history";
 
 describe("direct work expense records", () => {
   it("reconciles lost atomic setup response without adding another log", async () => {

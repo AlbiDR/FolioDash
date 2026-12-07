@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createWorkbook } from "../../../../../adapters/google/google-workbook";
-import {
-  decodeExpenseBackup,
-  encodeExpenseBackup,
-  EXPENSE_LOG_TITLE,
-  saveExpense,
-} from "../../../../../adapters/google/direct-expenses";
+import { EXPENSE_LOG_TITLE, saveExpense } from "../../../../../adapters/google/direct-expenses";
 import { ExpenseSession } from "../expense-session";
 import type { Workbook } from "../../../../../applications/session/session-model";
 import {
@@ -15,6 +10,7 @@ import {
   deferred,
   world,
 } from "../../../../../../tests/fixtures/session/expense-session-test-support";
+import { decodeExpenseBackup, encodeExpenseBackup } from "../../../../../core/expenses/expense-history";
 
 describe("expense session integrity and recovery", () => {
   it("drops the old workbook copy before exposing a different connected workbook", async () => {

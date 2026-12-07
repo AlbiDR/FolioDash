@@ -1,7 +1,7 @@
 import type { KeyValueStore } from "./ledger-cache";
 import type { ExpenseCommand } from "../../../core/expenses/work-expenses";
-import { decodeExpenseBackup, encodeExpenseBackup, parseExpenseHistory } from "../../google/direct-expenses";
 import { parseExpenseCommand } from "../../../core/expenses/work-expenses";
+import { decodeExpenseBackup, encodeExpenseBackup, parseExpenseHistory } from "../../../core/expenses/expense-history";
 
 export interface ExpenseCopy {
   readonly workbookId: string;

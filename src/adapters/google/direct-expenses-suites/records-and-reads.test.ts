@@ -5,7 +5,6 @@ import { writeGridTabs } from "../google-workbook";
 import { bufferedGrid, plainCell } from "../../../applications/ledger/sheet-grid";
 import {
   checkExpense,
-  encodeExpenseBackup,
   EXPENSE_LOG_TITLE,
   EXPENSE_VIEW_TITLE,
   readExpenses,
@@ -15,6 +14,7 @@ import {
 import { LEDGER_TAB } from "../sheets-layout";
 import { required, command, setup } from "../../../../tests/fixtures/google-adapters/direct-expenses-support";
 import { omittingSheetZero } from "../../../../tests/fixtures/google-adapters/sheet-zero";
+import { encodeExpenseBackup } from "../../../core/expenses/expense-history";
 
 describe("direct work expense records", () => {
   it("classifies old optional blanks through the current policy without changing committed records or backups", async () => {

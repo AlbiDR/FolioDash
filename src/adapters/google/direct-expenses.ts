@@ -1,21 +1,23 @@
-import type { ExpenseConflict, ExpenseSaveOutcome } from "../../applications/session/expense-model";
+import type { ExpenseSaveOutcome } from "../../applications/session/expense-model";
 import type { Grid } from "../../applications/ledger/sheet-grid";
 import { canonicalJson } from "../../core/integrity/canonical-json";
-import { sha256Hex } from "../../core/integrity/sha256";
 import type { IsoDate } from "../../core/values/iso-date";
 import type { ExpenseCommand, ExpenseDay } from "../../core/expenses/work-expenses";
+import {
+  type ExpenseConflict,
+  type ExpenseHistory,
+  exactExpenseCommand,
+  parseExpenseHistory,
+} from "../../core/expenses/expense-history";
 import { writeGridTabs } from "./google-workbook";
 import { EXPENSE_METADATA_KEY, EXPENSE_RECORD_ROLE, EXPENSE_VIEW_TITLE } from "./sheets-layout";
 import type { RestClient } from "./rest";
 import { type AppendLog, type LogWrite, appendLog, initializeLog, readLog } from "./workbook/append-log";
 import { buildExpenseView } from "./expenses/expense-view";
-import { commandOf, headToken } from "./expenses/expense-sheet";
-import { asRecord } from "../../core/values/record";
 import { holdsEveryCommand } from "../../core/integrity/known-commands";
 
 export const EXPENSE_LOG_TITLE = "_FolioDash expenses";
 export { EXPENSE_VIEW_TITLE } from "./sheets-layout";
-const MAX_COMMANDS = 100_000;
 const LOG: AppendLog = {
   key: EXPENSE_METADATA_KEY,
   role: EXPENSE_RECORD_ROLE,
@@ -24,83 +26,11 @@ const LOG: AppendLog = {
   unreadable: "Work expense records could not be read. Your saved copy was preserved.",
 };
 
-export interface ExpenseHistory {
-  readonly days: readonly ExpenseDay[];
-  readonly commands: readonly ExpenseCommand[];
-  readonly conflicts: readonly ExpenseConflict[];
-}
 export type ExpenseRead =
   | ({ readonly status: "ok"; readonly initialized: true } & ExpenseHistory)
   | { readonly status: "absent" }
   | { readonly status: "damaged" | "unavailable"; readonly message: string };
 export type DirectExpenseOutcome = ExpenseSaveOutcome & Partial<ExpenseHistory & { readonly initialized: boolean }>;
-
-/** Validates the complete correction graph. Branches remain visible until a reviewed resolution names all heads. */
-export function parseExpenseHistory(value: unknown): ExpenseHistory | null {
-  if (!Array.isArray(value) || value.length > MAX_COMMANDS) return null;
-  const commands: ExpenseCommand[] = [];
-  const ids = new Map<string, string>();
-  type Graph = {
-    heads: Set<string>;
-    nodes: Map<string, ExpenseCommand>;
-    tokens: Map<string | null, readonly string[]>;
-  };
-  const dates = new Map<IsoDate, Graph>();
-  for (const raw of value as unknown[]) {
-    const command = commandOf(raw);
-    if (command === null) return null;
-    const text = canonicalJson(command);
-    const prior = ids.get(command.id);
-    if (prior !== undefined) {
-      if (prior !== text) return null;
-      continue;
-    }
-    let graph = dates.get(command.date);
-    if (graph === undefined) {
-      graph = { heads: new Set(), nodes: new Map(), tokens: new Map([[null, []]]) };
-      dates.set(command.date, graph);
-    }
-    const parents = graph.tokens.get(command.expectedRevision);
-    if (parents === undefined) return null;
-    for (const parent of parents) graph.heads.delete(parent);
-    graph.heads.add(command.id);
-    graph.nodes.set(command.id, command);
-    graph.tokens.set(command.id, [command.id]);
-    graph.tokens.set(headToken(graph.heads), [...graph.heads]);
-    ids.set(command.id, text);
-    commands.push(command);
-  }
-  const days: ExpenseDay[] = [];
-  const conflicts: ExpenseConflict[] = [];
-  for (const [date, graph] of [...dates].sort(([left], [right]) => left.localeCompare(right))) {
-    const token = headToken(graph.heads);
-    if (token === null) return null;
-    const versions = [...graph.heads].sort().map((id) => {
-      const command = graph.nodes.get(id);
-      if (command === undefined) throw new Error("Expense graph lost a validated node.");
-      return { revision: id, amounts: command.amounts };
-    });
-    if (versions.length > 1) conflicts.push({ date, revision: token, versions });
-    else if (versions[0] !== undefined) days.push({ date, revision: token, amounts: versions[0].amounts });
-  }
-  return { days, commands, conflicts };
-}
-
-export function encodeExpenseBackup(commands: readonly ExpenseCommand[]): string {
-  return JSON.stringify({
-    format: "foliodash-work-expenses",
-    version: 1,
-    commands,
-    checksum: sha256Hex(canonicalJson(commands)),
-  });
-}
-export function decodeExpenseBackup(value: unknown): ExpenseHistory | null {
-  const data = asRecord(value);
-  if (data?.["format"] !== "foliodash-work-expenses" || data["version"] !== 1) return null;
-  const history = parseExpenseHistory(data["commands"]);
-  if (history === null || data["checksum"] !== sha256Hex(canonicalJson(data["commands"]))) return null;
-  return history;
-}
 
 const damaged = (): ExpenseRead => ({
   status: "damaged",
@@ -190,7 +120,7 @@ export async function saveExpense(
       status: "not-saved",
       message: "Future dates can be browsed, but expenses can be saved only when the day arrives.",
     };
-  if (commandOf(command) === null)
+  if (exactExpenseCommand(command) === null)
     return { status: "not-saved", message: "Enter valid weekday amounts before saving." };
   let read = await readExpenses(rest, token, id, expectedInitialized);
   if (read.status === "absent") {
