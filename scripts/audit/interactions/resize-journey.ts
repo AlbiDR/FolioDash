@@ -1,4 +1,5 @@
-// Resize journey: charts follow the sidebar glide and window resizes continuously, drawn at their true width.
+// Resize journey: charts are drawn once at their final width when the sidebar morphs the page, and follow a window
+// resize continuously, always at their true width.
 import type { JourneyContext } from "./browser-steps.ts";
 
 /** One drawn frame of the Performance plot: its laid-out size and the width its drawing was computed for. */
@@ -7,6 +8,16 @@ interface Frame {
   readonly height: number;
   readonly drawn: number;
   readonly stretched: boolean;
+}
+
+/** What the page's view transition did while the sidebar changed, read on every frame until it was still. */
+interface Morph {
+  /** Frames on which a ::view-transition-group was animating: the morph ran. */
+  readonly groupFrames: number;
+  /** Keyframes that move or resize a ::view-transition-old or -new picture, which must only cross-fade. */
+  readonly pictureMotion: readonly string[];
+  /** Elements still named for a transition, or the page still marked as gliding, once it finished. */
+  readonly leftover: number;
 }
 
 /**
@@ -19,12 +30,32 @@ interface Frame {
 async function sampleFrames(
   evaluateWith: JourneyContext["evaluateWith"],
   action: "sidebar" | "none",
-): Promise<readonly Frame[]> {
+): Promise<{ readonly frames: readonly Frame[]; readonly morph: Morph }> {
   return (await evaluateWith(async (start) => {
     const node = document.querySelector<SVGSVGElement>(".portfolio-trend .chart-svg");
-    if (!node) return [];
+    const morph = { groupFrames: 0, pictureMotion: [] as string[], leftover: 0 };
+    if (!node) return { frames: [], morph };
     const frames: { width: number; height: number; drawn: number; stretched: boolean }[] = [];
     let quiet = 0;
+    const watchMorph = (): void => {
+      let grouped = false;
+      for (const animation of document.getAnimations()) {
+        const effect = animation.effect;
+        if (!(effect instanceof KeyframeEffect) || effect.pseudoElement === null) continue;
+        if (effect.pseudoElement.startsWith("::view-transition-group")) grouped = true;
+        if (!/^::view-transition-(old|new)/.test(effect.pseudoElement)) continue;
+        for (const keyframe of effect.getKeyframes()) {
+          for (const property of ["transform", "translate", "scale", "width", "height"]) {
+            if (property in keyframe && !morph.pictureMotion.includes(`${effect.pseudoElement} ${property}`))
+              morph.pictureMotion.push(`${effect.pseudoElement} ${property}`);
+          }
+        }
+      }
+      if (grouped) {
+        morph.groupFrames += 1;
+        quiet = 0;
+      }
+    };
     const observer = new ResizeObserver(() => {
       const box = node.getBoundingClientRect();
       frames.push({
@@ -41,10 +72,14 @@ async function sampleFrames(
     while (performance.now() < deadline && quiet < 20) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
       quiet += 1;
+      watchMorph();
     }
     observer.disconnect();
-    return frames;
-  }, action)) as readonly Frame[];
+    morph.leftover =
+      document.querySelectorAll("[style*='view-transition-name']").length +
+      (document.documentElement.hasAttribute("data-layout-glide") ? 1 : 0);
+    return { frames, morph };
+  }, action)) as { readonly frames: readonly Frame[]; readonly morph: Morph };
 }
 
 /** A frame whose height leaves both neighbours by more than a few pixels in the same direction: a bounce. */
@@ -82,10 +117,11 @@ export async function resizeJourney({
     async () => (await evaluate("!!document.querySelector('.portfolio-trend .chart-svg')")) === true,
     "Performance chart for the resize journey",
   );
-  // The sidebar glides the page's width: the chart is redrawn at its true width on many frames along the way, never
-  // stretched, without its height bouncing, and ends drawn exactly at its final width. The drawing lands in the frame
-  // its box changes, so at most two frames of a glide are drawn off their box; with reduced motion the sidebar moves
-  // at once and at most one frame is. Closing and opening again leave the sidebar as the next journey expects it.
+  // The sidebar morphs the page in a view transition: the page is laid out once at its new width, so the chart is
+  // redrawn once, at its true width, and the old and new pictures only cross-fade inside their moving boxes. So the
+  // chart is drawn at no more than two widths, the old one and the final one, never stretched and never off its box; its
+  // height never bounces; and nothing stays named for the transition once it has finished. With reduced motion the
+  // sidebar changes at once and no morph runs. Closing and opening again leave the sidebar as the next journey expects.
   for (const motion of ["full", "reduced"] as const) {
     await call("Emulation.setEmulatedMedia", {
       features: [
@@ -94,25 +130,25 @@ export async function resizeJourney({
       ],
     });
     for (const direction of ["closing", "opening"]) {
-      const frames = await sampleFrames(evaluateWith, "sidebar");
+      const { frames, morph } = await sampleFrames(evaluateWith, "sidebar");
       const widths = new Set(frames.map((frame) => frame.drawn));
-      if (motion === "full") {
-        await check(
-          String(frames.length > 0 && widths.size >= 6 && frames.every((frame) => !frame.stretched)),
-          `sidebar ${direction}: Performance redraws at its true width through the glide`,
-        );
-      }
       await check(
-        String(
-          frames.length > 0 &&
-            behind(frames) <= (motion === "full" ? 2 : 1) &&
-            frames.every((frame) => !frame.stretched),
-        ),
-        `sidebar ${direction}, ${motion} motion: Performance is drawn at its box's width on every frame`,
+        String(motion === "full" ? morph.groupFrames > 0 : morph.groupFrames === 0),
+        `sidebar ${direction}, ${motion} motion: ${motion === "full" ? "the page morphs" : "no morph runs"}`,
       );
       await check(
-        String(bounces(frames) === 0 && settled(frames)),
-        `sidebar ${direction}, ${motion} motion: Performance height never bounces`,
+        String(morph.pictureMotion.length === 0),
+        `sidebar ${direction}, ${motion} motion: old and new pictures only cross-fade (${morph.pictureMotion.join(", ") || "none moved"})`,
+      );
+      await check(
+        String(
+          frames.length > 0 && widths.size <= 2 && behind(frames) === 0 && frames.every((frame) => !frame.stretched),
+        ),
+        `sidebar ${direction}, ${motion} motion: Performance is drawn once at its new width, on its box (${String(widths.size)} widths)`,
+      );
+      await check(
+        String(bounces(frames) === 0 && settled(frames) && morph.leftover === 0),
+        `sidebar ${direction}, ${motion} motion: Performance height never bounces and the morph leaves nothing named`,
       );
     }
   }
@@ -125,7 +161,7 @@ export async function resizeJourney({
       deviceScaleFactor: 1,
       mobile: false,
     });
-    frames.push(...(await sampleFrames(evaluateWith, "none")));
+    frames.push(...(await sampleFrames(evaluateWith, "none")).frames);
   }
   await check(
     String(

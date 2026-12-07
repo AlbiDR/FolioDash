@@ -13,7 +13,7 @@ import { SourceLabel } from "./toolbar/source-label";
 import { TitleMorph } from "./toolbar/title-morph";
 import { UpdateNowButton } from "./toolbar/update-now-button";
 import { BrandMark } from "./brand-mark";
-import { glideLayout } from "../shared/motion/layout-glide";
+import { SidebarToggle, useSidebar } from "./toolbar/sidebar-state";
 import { DEMO_VARIANTS, type demoVariantFrom } from "./demo/demo-portfolio";
 import { type Route, type navEntryOf, routeFrom } from "./routes";
 import { NAV, type SourceStatus, demoNoticeFor } from "./app-model";
@@ -53,6 +53,14 @@ function boundsFor(nav: HTMLElement, item: HTMLElement): NavBounds {
     bottom: itemBox.bottom - navBox.top,
     left: itemBox.left - navBox.left,
   };
+}
+
+/** The sidebar, hidden or shown as the shell says (toolbar/sidebar-state.tsx). */
+export function ShellNav(props: {
+  navigation: RefObject<HTMLElement | null>;
+  current: ReturnType<typeof navEntryOf>;
+}): JSX.Element {
+  return <AppNav navigation={props.navigation} sidebarHidden={useSidebar().hidden} current={props.current} />;
 }
 
 export function AppNav(props: {
@@ -165,8 +173,6 @@ export function AppNav(props: {
 export function AppTopbar(props: {
   header: RefObject<HTMLElement | null>;
   wide: boolean;
-  sidebarCollapsed: boolean;
-  setSidebarCollapsed: (collapsed: boolean) => void;
   route: Route;
   pageTitle: string;
   data: SessionState;
@@ -178,21 +184,7 @@ export function AppTopbar(props: {
   pageMotion: ReturnType<typeof usePageMotion>;
 }): JSX.Element {
   const title = useRef<HTMLHeadingElement>(null);
-  const {
-    header,
-    wide,
-    sidebarCollapsed,
-    setSidebarCollapsed,
-    route,
-    pageTitle,
-    data,
-    source,
-    session,
-    hidden,
-    setHidden,
-    pageMotion,
-    reviewLocked,
-  } = props;
+  const { header, wide, route, pageTitle, data, source, session, hidden, setHidden, pageMotion, reviewLocked } = props;
   return (
     <header
       ref={header}
@@ -200,22 +192,7 @@ export function AppTopbar(props: {
       // Where the figures come from, also when no status needs showing: the audits read it, nothing styles it.
       data-source={data.mode === "signed-out" ? "demo" : (data.connection ?? "connected")}
     >
-      {wide && (
-        <button
-          type="button"
-          class="icon-button sidebar-toggle"
-          aria-controls="main-nav"
-          aria-expanded={!sidebarCollapsed}
-          onClick={() => {
-            glideLayout(() => {
-              setSidebarCollapsed(!sidebarCollapsed);
-            });
-          }}
-        >
-          <Icon name="sidebar" size={20} />
-          <span class="visually-hidden">{sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}</span>
-        </button>
-      )}
+      {wide && <SidebarToggle />}
       {(route.name === "fund" || route.name === "months") && (
         <a class="icon-button back-button" href="#overview" aria-label="Back to Portfolio">
           <Icon name="back" size={20} />

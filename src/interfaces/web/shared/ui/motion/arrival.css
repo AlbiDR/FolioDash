@@ -9,19 +9,7 @@
     box-shadow var(--duration-feedback) var(--ease-smooth);
 }
 @media (min-width: 64rem) {
-  .shell {
-    /* style-allow layout-motion: the sidebar collapses by animating its grid track, so the main column reflows with it */
-    transition:
-      grid-template-columns var(--duration-medium) var(--ease-smooth),
-      background-color var(--duration-medium) var(--ease-standard);
-  }
-  .main-nav {
-    transition:
-      transform var(--duration-medium) var(--ease-smooth),
-      opacity var(--duration-short) var(--ease-smooth),
-      background-color var(--duration-medium) var(--ease-smooth),
-      box-shadow var(--duration-feedback) var(--ease-smooth);
-  }
+  /* The sidebar opens and closes in one change of layout, drawn as a view transition (the layout morph below). */
   .main-nav .brand {
     transition:
       color var(--duration-short) var(--ease-smooth),
@@ -227,22 +215,23 @@
   :root:not([data-theme-reveal]) .fund-title {
     view-transition-name: fund-title;
   }
-  ::view-transition-group(sidebar),
-  ::view-transition-old(sidebar),
-  ::view-transition-new(sidebar),
-  ::view-transition-group(toolbar),
-  ::view-transition-new(root) {
+  /* A page change only: the layout morph below moves the sidebar and the toolbar. */
+  :root:not([data-layout-glide])::view-transition-group(sidebar),
+  :root:not([data-layout-glide])::view-transition-old(sidebar),
+  :root:not([data-layout-glide])::view-transition-new(sidebar),
+  :root:not([data-layout-glide])::view-transition-group(toolbar),
+  :root:not([data-layout-glide])::view-transition-new(root) {
     animation: none;
   }
   /* One copy of the toolbar is seen: two of its translucent glass on top of each other would darken it. It is the old
    * one, held still until the page arrives, because WebKit draws no new toolbar picture during the transition. */
-  ::view-transition-old(toolbar) {
+  :root:not([data-layout-glide])::view-transition-old(toolbar) {
     animation: none;
   }
-  ::view-transition-new(toolbar) {
+  :root:not([data-layout-glide])::view-transition-new(toolbar) {
     opacity: 0;
   }
-  ::view-transition-old(root) {
+  :root:not([data-layout-glide])::view-transition-old(root) {
     animation: page-leave var(--duration-short) var(--ease-standard) both;
   }
   ::view-transition-group(fund-title) {
@@ -290,4 +279,51 @@
 :root[data-theme-reveal]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* The layout morph (shared/motion/layout-morph.ts): the sidebar opening or closing is one change of layout, drawn as a
+ * same-document view transition. The sidebar, the toolbar and its controls, and each notice, section and card on
+ * screen are captured on their own, a table with its card. Only one picture of each is drawn, the new one, at its own
+ * size and pinned to its box's top left corner, never stretched or faded into a second copy: its box travels from where
+ * it was to where it lands (transform) while the clip around it grows or shrinks from its old size to its new one
+ * (clip-path), both on the compositor, on the page time and the morph curve, which moves a part at most about 6% of its
+ * way in one frame. A part's own surface (background, edge, corners, shadow, glass) is drawn by that clip, so its edges
+ * stay crisp at every size. A part not seen after the change, the sidebar closing, travels out as it was. Each part's
+ * rules are written for the change; these hold for all of them. Input goes through to the page as it now is. Reduced
+ * motion has no transition. */
+:root[data-layout-glide]::view-transition {
+  pointer-events: none;
+}
+:root[data-layout-glide]::view-transition-group(*) {
+  z-index: 3;
+}
+/* The page's own picture lies under every part, and a part arriving into view lies under those that morph. */
+:root[data-layout-glide]::view-transition-group(root) {
+  z-index: 0;
+  animation: none;
+}
+:root[data-layout-glide]::view-transition-old(*),
+:root[data-layout-glide]::view-transition-new(*) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: 0 0;
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* The old picture is never drawn over the new one; a part's own rules show it only for a part leaving the page. */
+:root[data-layout-glide]::view-transition-old(*) {
+  opacity: 0;
+}
+
+@keyframes glide-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes glide-arrive {
+  from {
+    opacity: 0;
+  }
 }

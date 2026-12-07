@@ -8,7 +8,6 @@ import { Presence } from "../shared/ui/presence";
 import { usePageMotion } from "../shared/ui/use-page-motion";
 import { useFundTitleContinuity } from "./fund-continuity";
 import { DeferredView } from "../shared/ui/deferred-view";
-import { readSidebarCollapsed, writeSidebarCollapsed } from "../shared/ui/sidebar-choice";
 import { useMediaQuery } from "../shared/ui/use-media-query";
 import { useFocusVisibility } from "../shared/ui/use-focus-visibility";
 import { watchGoogleFreshness } from "../../../adapters/browser/connection/google-freshness";
@@ -27,7 +26,8 @@ import { useCheckpoints, useExpenses, useNow, useSession } from "./session/use-s
 import { toIsoDate } from "../../../core/values/iso-date";
 import type { ExpenseCommand, ExpenseDay } from "../../../core/expenses/work-expenses";
 import { demoExpenses } from "./demo/demo-expenses";
-import { AppNav, AppNotices, AppTopbar, DemoPicker, guardImportLinks } from "./app-chrome";
+import { AppNotices, AppTopbar, ShellNav, DemoPicker, guardImportLinks } from "./app-chrome";
+import { SidebarShell } from "./toolbar/sidebar-state";
 import { CheckpointsRoute } from "./app-checkpoints-route";
 import { ConnectionRoute } from "./app-connection-route";
 import { ExpensesRoute } from "./app-expenses-route";
@@ -198,11 +198,6 @@ export function App(): JSX.Element {
   // The chart period lasts for the browser session, across pages and reloads, until the person changes it.
   const [range, setRange] = useChartChoice("range", CHART_RANGE_IDS, "All");
   const wide = useMediaQuery("(min-width: 64rem)");
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => readSidebarCollapsed(browserPrivacyStorage));
-  const sidebarHidden = wide && sidebarCollapsed;
-  useEffect(() => {
-    writeSidebarCollapsed(browserPrivacyStorage, sidebarCollapsed);
-  }, [sidebarCollapsed]);
   const variant = demoVariantFrom(window.location.search);
   const model = data.mode === "signed-out" ? demoFor(variant) : overviewFor(data.ledger, "recorded");
   const shownCheckpoints = data.mode === "signed-out" ? demoCheckpointsFor(model) : checkpointData.active;
@@ -223,9 +218,8 @@ export function App(): JSX.Element {
 
   return (
     <PrivacyProvider hidden={hidden}>
-      <div
-        class="shell"
-        data-nav={sidebarHidden ? "collapsed" : "open"}
+      <SidebarShell
+        wide={wide}
         onClickCapture={(event) => {
           guardImportLinks(event, importLocked, route, setImportNavigationMessage);
         }}
@@ -240,7 +234,7 @@ export function App(): JSX.Element {
         >
           Skip to content
         </a>
-        <AppNav navigation={navigation} sidebarHidden={sidebarHidden} current={current} />
+        <ShellNav navigation={navigation} current={current} />
         <div class="content">
           <div class="content-inner">
             {__SYNTHETIC_ACCEPTANCE__ && (
@@ -252,8 +246,6 @@ export function App(): JSX.Element {
             <AppTopbar
               header={header}
               wide={wide}
-              sidebarCollapsed={sidebarCollapsed}
-              setSidebarCollapsed={setSidebarCollapsed}
               route={route}
               pageTitle={pageTitle}
               data={data}
@@ -359,7 +351,7 @@ export function App(): JSX.Element {
             </main>
           </div>
         </div>
-      </div>
+      </SidebarShell>
     </PrivacyProvider>
   );
 }

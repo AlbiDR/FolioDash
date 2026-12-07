@@ -32,9 +32,13 @@ import "../shared/ui/motion/screens.css";
 import "./styles/controls-compact.css";
 import { App } from "./app";
 import { watchSystemTheme } from "./platform/system-theme";
+import { watchArrangement } from "../shared/motion/layout-glide";
 
 const stopWatchingTheme = watchSystemTheme();
 if (import.meta.hot) import.meta.hot.dispose(stopWatchingTheme);
+// Parts that a breakpoint moves to another row or column are carried there when the window or device changes width.
+const stopWatchingArrangement = watchArrangement();
+if (import.meta.hot) import.meta.hot.dispose(stopWatchingArrangement);
 
 const mount = document.getElementById("app");
 if (mount === null) throw new Error("The page has no #app element to render into.");

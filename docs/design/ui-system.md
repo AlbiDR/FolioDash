@@ -230,6 +230,51 @@ Reference considered: Transitions' text morph (33) and text swap soft (34), Tran
 
 Checked: Chromium, WebKit and Firefox at 1440, slowed five times and frame by frame: the heading holds the new title within a frame of the change, the copy shows the old words through the page transition, lies on the heading to the pixel, cross-blurs into the new words as the page arrives and is removed once they settle; the heading keeps its place and width throughout. Not verified: physical devices and screen readers.
 
+## Layout motion, 2026-12-06
+
+When the arrangement changes, the parts glide to their new places instead of jumping. This covers the sidebar opening or closing, a window crossing a breakpoint, and a tablet being turned. `shared/motion/layout-glide.ts` records where each part is laid out: the page, its sections, and the children of every grid or flex container a few levels down. After the change it carries each part that jumped from its old place to its new one on `--time-layer` and `--ease-settle`, through Animate. A part that gained a column's width is revealed from its old size with a clip-path inset that keeps its corners.
+
+Only a rearrangement moves anything, meaning some part changed column or the share of its row it takes, by more than 15%. Its place and share are measured across its parent; the page root is measured across the window, so the shell's own 64rem breakpoint counts. When the page is just wider or narrower, or text rewraps on an ordinary step of a window drag, nothing moves, even though cards lower down may shift by a hundred pixels. A part inside one that moves travels with it. When the layout settles under a carry a frame later, because a chart keeps its old height for one frame, the carry is re-targeted: the part stays drawn where it is, and an added `translate` eases out the difference over the rest of the carry.
+
+- The sidebar no longer uses this carry: it is one layout morph (next section).
+- Window and device width changes are watched by `watchArrangement()`, started in `app/main.tsx`. Places are re-recorded inside the observer whenever the window, the page or one of its sections changes size, and once when a sidebar morph ends. Recording there, after layout, forces no extra style work, which had started the theme's colour transitions early. The watcher stands down while a sidebar morph is drawn and under reduced motion, where it would carry nothing.
+- A carry keeps its pace through a slow frame. When a frame is drawn more than one 60 Hz frame after the last, the carry's clock is set back by the time lost, so the part moves one frame's worth instead of jumping to where the clock says. Without it a heavy reflow frame of about 370 ms under 10x CPU slowing let a carry finish before it was ever drawn, and the layout journey failed at that rate. It now passes at 10x, 4x and 1x.
+- A breakpoint carry announces no layout hold. Charts already redraw at their true width in the frame the width changes, and a hold's end would redraw them once more after the page has settled, which the Portfolio polish audit rejects.
+- Reduced motion, a hidden page and a glide already under way change at once.
+
+The interaction audit's layout journey, in the Portfolio part after the resize journey, checks:
+
+- With reduced motion, it finds where the sections stop standing side by side and confirms the change there is immediate.
+- With full motion, narrowing and widening across that point carry the far jumps from the old place, and every section comes to rest where it is laid out.
+- Performance is drawn at its final width.
+- A drag step without a breakpoint carries nothing.
+- At the shell breakpoint the page glides into the room the sidebar leaves.
+
+Not verified: Safari and Firefox frame by frame, physical tablets turning, and parts nested in a carried card, which take their new place inside it at once.
+
+## Sidebar layout morph, 2026-12-07
+
+Owner request: the sidebar opening or closing morphs every card's box smoothly. Pictures are never stretched or shown twice, charts are drawn once at their final size, and the change is one layout commit. Reworked the same day after an independent check of the first version found doubled content mid-change, a blank card, a washed-out hero, a 167px jump and dropped frames on Months.
+
+- **One commit, drawn as a view transition.** `glideLayout()` (`shared/motion/layout-morph.ts`) names the parts on screen just for the change: the sidebar, the toolbar and its controls, the notices, the page's sections and the cards in their grids. A table is one part with its card. It then commits the new layout once inside a same-document view transition (`shared/ui/motion/arrival.css`). A second toggle finishes the first at once and starts its own; input goes through to the page as it now is.
+- **One picture per part.** The old picture is hidden from the first frame. Only the new one is drawn, at its own size, pinned to its box's top left corner, never scaled or faded into a second copy. Text and charts are in their new layout from the start and are uncovered as the box grows, or clipped as it shrinks. The UA's `plus-lighter` blend is replaced by `normal`, which caused the grey wash.
+- **Boxes move on the compositor.** Each part's group keeps one fixed size, the larger of its two boxes, and travels by `transform` alone. Its image pair is clipped with an animated `clip-path` inset from the old size to the new one, rounded to the part's own corners. No group has width or height keyframes. The rules are pure functions in `shared/motion/layout-morph-frames.ts`, written once per change into one adopted stylesheet, made ahead of the first toggle. They run on `--time-page` and `--ease-morph` (`cubic-bezier(0.37, 0, 0.63, 1)`, `shared/tokens.css`), which moves a part at most about 6% of its way in one 60 Hz frame.
+- **A part's surface is drawn by its clip.** The background, background images, an even edge (a border or an inset ring), the corners, the outer shadow (as a `drop-shadow` filter) and the glass of the sidebar and toolbar are read before the change. A grid cell with no surface takes the surface of the one child that fills it. The edge is the gap between the image pair's clip and a second clip on the picture, one edge-width inside it. While the transition is active, the element itself draws only its content: a paused Web Animation holds its background, border, shadow and glass bare, and is cancelled when the change ends. A CSS rule with `transition: none` did this first, but WebKit started a colour transition from transparent when the hold was lifted, which made the sample-portfolio notice flicker on every toggle in Safari. Animated values never start CSS transitions, so the colours stay the same through the morph in Blink and WebKit, light and dark.
+- **The sidebar travels out as it was.** A part not seen after the change, such as the closing sidebar (`opacity: 0`, translated out of the window), shows its old picture instead of its empty new one, so it slides out rather than vanishing. A part taken out of the page fades where it was.
+- **No card passes over another.** A card that changes row or column, by more than half its height or half its width, is not moved: it dissolves in place. It shows its old picture where it was and its new one where it lands, both from the same moment, the leaving copy fading on the morph curve over half the time left and the arriving one fading in on `--ease-arrive` above it, both beneath the cards that morph, so neither spot is ever empty. That moment is when no morphing box covers the landing spot any more (read along the morph curve), no earlier than 15% of the change while cards move and no later than 45%. A card that comes into view arrives the same way. A part that was not seen before the change, such as the closed sidebar, always travels.
+- **The page is not drawn again.** The sidebar's state lives in `SidebarShell` (`app/toolbar/sidebar-state.tsx`). Only the sidebar and its toggle read it, so the commit inside the transition does not re-render every page view.
+- **Not in Firefox.** Gecko drew 5 to 10 of the 27 frames in headless Firefox, with gaps up to 275 ms, so it switches at once, as reduced motion, a hidden page and a browser without view transitions do. One switch, `drawsMorph()`, recognises Gecko by its `-moz-` properties. Blink and WebKit morph. Headless WebKit draws no new picture for a named part, so WebKit's look is judged by the owner in real Safari.
+
+Reference considered: none of the approved libraries has a layout morph across a reflowing grid. The view-transition pattern follows the platform's same-document view transitions as `modern-web-guidance` describes them.
+
+Checked with Playwright on this Mac, demo data, at 1225, 1440 and 1512 on Portfolio and Months, open and close, using the performance session's frame harness:
+
+- **Slowed to 20 s:** no part is drawn twice, there are no two right edges, and no card is blank or washed out. The sidebar slides out and back.
+- **Chromium at 1x:** every frame after the first is 16.7 ms. The first frame, which captures the old picture, commits and captures the new one, takes 33 ms (one frame missed) on Months and 17 to 33 ms on Portfolio. Box steps are even, with no jump.
+- **Chromium at 4x CPU:** Months misses 2 frames in a timing-only probe and 6 to 7 in the harness, all at the start. Portfolio misses 3 to 9, at the start and while its charts redraw at the new size in the next frames.
+- **Audit:** `scripts/audit/sidebar-collapse.ts` checks the reworked design. Every part shows one picture on the first frame and 200 ms later; groups move by transform on the page time and curve, with no width or height keyframes; image pairs clip; pictures are never moved or scaled; and nothing is left named.
+- **Not verified:** real Safari (on, pending the owner's check), real Firefox on hardware (switches at once), and physical displays at 120 Hz. A first frame under 16.7 ms was not reached: a view transition renders the old capture and the new one in separate frames.
+
 ## Theme reveal, 2026-12-07
 
 Owner request: the change between light and dark "much much much smoother", an extra smooth animation.
