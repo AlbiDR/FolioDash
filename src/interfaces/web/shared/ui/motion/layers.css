@@ -279,7 +279,6 @@ details[open] > summary::before {
       box-shadow var(--duration-short) var(--ease-standard),
       translate var(--duration-short) var(--ease-smooth);
   }
-  .file-dropzone,
   .history-progress {
     transition: scale var(--duration-short) var(--ease-smooth);
   }

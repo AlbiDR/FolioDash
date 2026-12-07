@@ -6,33 +6,9 @@
     color var(--duration-short) var(--ease-smooth),
     transform var(--duration-short) var(--ease-smooth);
 }
-.segmented a {
-  transition:
-    background var(--duration-short) var(--ease-smooth),
-    color var(--duration-short) var(--ease-smooth);
-}
 .range-selector[dir="rtl"]::before,
 [dir="rtl"] .range-selector:not([dir="ltr"])::before {
   transform: translateX(calc(-1 * var(--segment-index) * (100% + 2px)));
-}
-/* 49: Import-mode destination marker. */
-.mode-row .segmented a {
-  position: relative;
-}
-.mode-row .segmented a::after {
-  content: "";
-  position: absolute;
-  left: 25%;
-  right: 25%;
-  bottom: 4px;
-  height: 2px;
-  background: var(--color-accent);
-  border-radius: var(--shape-full);
-  transform: scaleX(0);
-  transition: transform var(--duration-short) var(--ease-standard);
-}
-.mode-row .segmented a[aria-current="page"]::after {
-  transform: scaleX(1);
 }
 /* 54: Native file-picker button hover feedback. */
 .field input::file-selector-button {
@@ -76,11 +52,6 @@
 }
 .expense-field:focus-within .expense-input {
   color: var(--color-accent);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .file-dropzone:focus-within {
-    scale: 1.005;
-  }
 }
 /* The numbered inventory in docs/operations/interactions.md owns the original additions.
  * This layer only changes feedback. It never delays an action or interpolates money.

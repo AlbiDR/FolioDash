@@ -85,46 +85,6 @@
   box-shadow: var(--shadow-handle);
 }
 
-.segmented a {
-  display: grid;
-  place-items: center;
-  min-width: 2.9rem;
-  height: 1.9rem;
-  padding: 0 var(--space-3);
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
-  border-radius: var(--shape-full);
-}
-
-.segmented a[aria-current="page"] {
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow-handle);
-}
-
-.mode-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-}
-
-.control-label {
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-@media (max-width: 47.5rem) {
-  .control-label {
-    display: none;
-  }
-}
-
 /* ---------- Allocation and bars ---------- */
 
 .donut {
