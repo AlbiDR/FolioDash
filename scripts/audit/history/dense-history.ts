@@ -91,9 +91,10 @@ assert.deepEqual(verification.differing, []);
 assert.deepEqual(verification.unreadable, []);
 const overview = overviewFromLedger(saved.history.state, "recorded");
 assert.equal(overview.dates.length, 1096);
-assert.equal(overview.months.length, 36);
-assert.equal(overview.months[1]?.date, "2024-02-29");
-assert.equal(overview.months[1].previousDate, "2024-01-31");
+assert.equal(overview.months.length, 37);
+// The first statement, on 1 January 2024, closes December 2023, so the opening point is the first month.
+assert.equal(overview.months[2]?.date, "2024-02-29");
+assert.equal(overview.months[2].previousDate, "2024-01-31");
 assert.equal(overview.months.at(-1)?.date, "2026-12-31");
 
 const backup = await readLedgerRows(google.client, google.token, workbook.id);
@@ -124,7 +125,7 @@ console.log(
   JSON.stringify({
     transport: "synthetic Google",
     observations: 1096,
-    monthlyRows: 36,
+    monthlyRows: 37,
     retainedSources: 1096,
     receipts: 1096,
     sourceMatches: verification.matching,
