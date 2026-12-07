@@ -96,6 +96,7 @@ src/
         │   │   └── trail/
         │   └── privacy/
         ├── public/
+        │   ├── fonts/
         │   ├── icons/
         │   ├── privacy/
         │   └── social/

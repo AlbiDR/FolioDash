@@ -63,7 +63,7 @@ Every piece of text is one of these roles. A component picks a role and does not
 | Figure | `--text-figure` | 28px | A primary figure inside a card |
 | Display | `--text-display` | 32px to 48px, fluid | The headline value only |
 
-Weights are 400, 500 and 600 (`--weight-regular`, `--weight-medium`, `--weight-semibold`); 500 is used only by the sidebar item under a pointer, so nothing else grows into it, and the duplicate `--weight-bold` is removed (see Amendments 2 and 3 below). Line heights are `--leading-tight` (1.2) for headings and figures, `--leading-title` (1.3, defined, not yet used) for a title that can wrap, and `--leading-body` (1.5) for text. Spacing is a 4px scale with a 12px step (`--space-2-5`) and three tiers (`--space-local` 8px, `--space-group` 16px, `--space-section` 40px); `--section-gap` is the one distance between sections and now names the section tier.
+The body font is Inter (FD-032, see [Body font, 2026-12-07](#body-font-2026-12-07)). Weights are 400, 500 and 600 (`--weight-regular`, `--weight-medium`, `--weight-semibold`); 500 is used only by the sidebar item under a pointer, so nothing else grows into it, and the duplicate `--weight-bold` is removed (see Amendments 2 and 3 below). Line heights are `--leading-tight` (1.2) for headings and figures, `--leading-title` (1.3, defined, not yet used) for a title that can wrap, and `--leading-body` (1.5) for text. Spacing is a 4px scale with a 12px step (`--space-2-5`) and three tiers (`--space-local` 8px, `--space-group` 16px, `--space-section` 40px); `--section-gap` is the one distance between sections and now names the section tier.
 
 ### Shape and controls
 
@@ -295,6 +295,17 @@ Checked with a probe that counts frames as the sidebar harness does and samples 
 - **WebKit:** even steps, at most 49 px. Six to ten frames run over 16.7 ms (worst 40 to 80 ms), because it draws the clip on the main thread.
 - **Firefox headless:** clean at 375 (at most one drop at 120 Hz). At 1440 it drops 7 to 11 frames, the same view-transition compositing cost as the sidebar morph.
 - Not verified: real Safari and Firefox, physical displays.
+
+## Body font, 2026-12-07
+
+Owner decision (FD-032): ship one web font so every platform, every audit runner and every README screenshot sets the same text, kept as close as possible to the system font FolioDash used before.
+
+- **Why not SF Pro itself.** The previous stack started with the system font, SF Pro, which only Apple devices have. Windows, Android, Linux and the CI runners drew a different face, so the README screenshots, captured on Linux, did not match the app, and the rendered audits had to run on macOS for their text geometry. Apple's licence allows SF Pro only on Apple platforms, so it cannot be shipped as a web font.
+- **Inter, scaled to SF Pro's width.** `public/fonts/inter-latin.woff2` is Inter 4.001 (SIL Open Font License 1.1, notice in `public/fonts/inter-license.txt` beside it), cut to the weights 400 to 600 and to Latin, Latin-1, Latin Extended-A, general punctuation, currency signs and arrows: 70 KB, down from 352 KB, with the `opsz` and `wght` axes and the figure features (`tnum`, `case`, `frac`, `zero` and others) kept. Inter sets text 1.5 to 6% wider than SF Pro, depending on size and weight, about 3% on average, so its `@font-face` (in `shared/tokens.css`) has `size-adjust: 97%`. Nothing else in the stylesheet changes.
+- **Measured before the choice** in Chrome on macOS with the synthetic demo, on every text block of Portfolio light and dark, the phone layout, Expenses and Import. At 97%, no line re-wrapped on any desktop screen and the page height did not change; on the phone one fund name ("Demo Listed Infrastructure") fits one line instead of two. Inter at its own size re-wrapped three blocks on each Portfolio view and made the page 21 px taller.
+- **Loading.** `index.html` preloads the file, and the face uses `font-display: swap`: until it arrives the system font is drawn, which on an Apple device is the same width, so the swap moves nothing there. The service worker lists every built file, so the font is kept offline with the app. The chart axes already measure their labels again when a font finishes loading (`use-axis-labels.ts`, `use-value-axis.ts`).
+- **Component tests draw it too.** `config/vitest.browser.config.ts` serves the app's public folder, so the browser component tests draw Inter in Chromium, WebKit and Firefox. Before, the font's URL went unserved there and each engine fell back to its own system font: on a Linux runner the Checkpoints test measured its Withdraw button 7 px off in WebKit and Firefox. `shared/ui/browser/body-font.test.tsx` fails if the face, any of its three weights or its 97% size stops loading.
+- **Not verified:** real Safari, Firefox, Windows and Android devices, which now draw Inter where each drew its own system font before.
 
 ## Evidence
 
