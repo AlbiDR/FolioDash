@@ -34,7 +34,7 @@ Order and colours are maintained whenever a readable view is written:
 2. Work expenses, when enabled: teal.
 3. Bank statements, newest date first: blue.
 4. Other personal tabs, retaining their relative order.
-5. Hidden portfolio and enabled expense records: grey.
+5. Hidden portfolio, enabled expense and checkpoint records: grey.
 
 Technical records receive readable headers, fixed widths and one frozen header row. Their values, checksums, append history and concurrency named ranges are preserved. Organization never deletes record rows, financial tabs or other personal tabs. Source-backed Bank duplicates can be consolidated under the policy below; unrecognised contents are preserved.
 
@@ -58,7 +58,6 @@ Live Google, the owner's workbook, two-account, simultaneous-device and physical
 
 Local verification: `npm run verify` passed on macOS with Node 26.13.0, including 831 tests in 65 files, repository/contributor/punctuation checks, all TypeScript targets, lint, Pages composition tests, production build, PWA checks and Apps Script bundle verification. `git diff --check` passed. CI on Node 22/24 and deployment are separate evidence; no browser or live Google formatting acceptance is asserted by these checks.
 
-
 ## Consolidation and automatic maintenance amendment, 2026-11-09
 
 The owner explicitly requested that the application consolidate the numbered Bank tabs and impose its own consistent formatting, and accepted automatic maintenance. This authorizes consolidation of verified, rebuildable Bank views, not financial-record deletion or changes to original evidence. It supersedes the earlier presentation policy that always left generated numbered copies in place.
@@ -78,7 +77,6 @@ The Google response reader also accepts an omitted default-valued sheet ID of ze
 Updated local verification: `npm run verify` passed on macOS / Node 26.13.0 with 841 tests in 65 files, including a local expense save paused against an in-flight full layout batch. If a local portfolio/expense save completes during organization, a fresh rebuild is queued after activity settles. Known expense corrections missing from Google stop maintenance before submission. This is local orchestration evidence, not simultaneous-device provider proof.
 
 A fresh-profile headless Chromium check of the production interface, using only a synthetic local device copy and blocking external requests, confirmed the automatic-maintenance explanation and organizer control at 1280 pixels and at 320 pixels with 200% root text size; neither page had horizontal overflow. The screenshots stayed in ignored local acceptance output. This did not connect to Google or verify sheet rendering. `git diff --check` passed; CI and deployment remain separate runs.
-
 
 ## Summary migration correction, 2026-11-09
 

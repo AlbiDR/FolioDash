@@ -1,5 +1,11 @@
 import { type RestClient, type RestResult, callRest } from "../rest";
-import { EXPENSE_METADATA_KEY, EXPENSE_RECORD_ROLE, VIEW_METADATA_KEY } from "../sheets-layout";
+import {
+  CHECKPOINT_METADATA_KEY,
+  CHECKPOINT_RECORD_ROLE,
+  EXPENSE_METADATA_KEY,
+  EXPENSE_RECORD_ROLE,
+  VIEW_METADATA_KEY,
+} from "../sheets-layout";
 import { SHEETS } from "./sheets-api";
 import { asRecord } from "../../../core/values/record";
 
@@ -11,6 +17,7 @@ export interface TabInfo {
   readonly viewRoles: readonly string[];
   readonly financialRecords: boolean;
   readonly expenseRecords: boolean;
+  readonly checkpointRecords: boolean;
 }
 
 export function viewMetadata(sheetId: number, role: string): Record<string, unknown> {
@@ -62,6 +69,14 @@ export async function listTabs(
         sheetLocation(value["location"], typeof sheetId === "number" ? sheetId : -1)
       );
     });
+    const checkpointRecords = (Array.isArray(metadata) ? metadata : []).some((item: unknown) => {
+      const value = asRecord(item);
+      return (
+        value?.["metadataKey"] === CHECKPOINT_METADATA_KEY &&
+        value["metadataValue"] === CHECKPOINT_RECORD_ROLE &&
+        sheetLocation(value["location"], typeof sheetId === "number" ? sheetId : -1)
+      );
+    });
     const viewRoles = (Array.isArray(metadata) ? metadata : []).flatMap((item: unknown): string[] => {
       const value = asRecord(item);
       const location = asRecord(value?.["location"]);
@@ -82,6 +97,7 @@ export async function listTabs(
             viewRoles,
             financialRecords,
             expenseRecords,
+            checkpointRecords,
           },
         ]
       : [];

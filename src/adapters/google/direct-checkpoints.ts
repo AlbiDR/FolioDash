@@ -3,6 +3,7 @@ import { type CheckpointCommand, admitCheckpoint, parseCheckpointHistory } from 
 import type { IsoDate } from "../../core/values/iso-date";
 import type { RestClient } from "./rest";
 import { holdsEveryCommand } from "../../core/integrity/known-commands";
+import { CHECKPOINT_METADATA_KEY, CHECKPOINT_RECORD_ROLE } from "./sheets-layout";
 import { type AppendLog, appendLog, initializeLog, readLog } from "./workbook/append-log";
 
 /**
@@ -14,10 +15,9 @@ import { type AppendLog, appendLog, initializeLog, readLog } from "./workbook/ap
  */
 
 export const CHECKPOINT_LOG_TITLE = "_FolioDash checkpoints";
-export const CHECKPOINT_METADATA_KEY = "foliodash.checkpoints";
 const LOG: AppendLog = {
   key: CHECKPOINT_METADATA_KEY,
-  role: "records-v1",
+  role: CHECKPOINT_RECORD_ROLE,
   title: CHECKPOINT_LOG_TITLE,
   unreachable: "Your checkpoints could not be checked against Google. Nothing on this device was replaced.",
   unreadable: "Your checkpoints could not be read. Your saved copy was preserved.",

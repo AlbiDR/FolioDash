@@ -76,6 +76,21 @@ describe("checkpoints sharing a session with the portfolio and expenses", () => 
     await another.idle();
   });
 
+  it("tidying the sheet hides the checkpoint log again and keeps it after the readable tabs, like the expense log", async () => {
+    const { make, google, request } = world();
+    const session = make();
+    await session.connect();
+    await session.checkpoints.refresh();
+    expect((await session.checkpoints.add(request)).status).toBe("saved");
+    const id = session.state.workbook?.id ?? "";
+    const tab = google.tab(id, CHECKPOINT_LOG_TITLE);
+    if (tab === undefined) throw new Error("setup failed");
+    tab.hidden = false;
+    expect((await session.tidySheet()).status).toBe("tidied");
+    expect(google.tab(id, CHECKPOINT_LOG_TITLE)?.hidden).toBe(true);
+    await session.idle();
+  });
+
   it("C4 leaves the ledger tab and the expense log untouched", async () => {
     const { make, google, request } = world();
     const session = make();

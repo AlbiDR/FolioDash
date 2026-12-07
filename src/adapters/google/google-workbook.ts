@@ -322,6 +322,7 @@ export async function writeGridTabs(
         viewRoles: [title],
         financialRecords: false,
         expenseRecords: false,
+        checkpointRecords: false,
       });
       requests.push({
         addSheet: { properties: { sheetId, title, gridProperties: { rowCount: rows, columnCount: columns } } },

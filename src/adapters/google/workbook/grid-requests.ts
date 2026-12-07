@@ -19,6 +19,10 @@ function roleOrder(role: string): string {
         : `3${role}`;
 }
 
+/** The tabs that hold FolioDash's own records: kept hidden, formatted as data and placed after every readable tab. */
+const isTechnicalTab = (tab: TabInfo): boolean =>
+  tab.title === LEDGER_TAB || tab.expenseRecords || tab.checkpointRecords;
+
 /** Move managed views to the front, preserving personal tabs' relative order. */
 export function organizationRequests(tabs: readonly TabInfo[]): unknown[] {
   const views = tabs
@@ -28,7 +32,7 @@ export function organizationRequests(tabs: readonly TabInfo[]): unknown[] {
       const right = roleOrder(b.viewRoles[0] ?? "");
       return left.startsWith("2") && right.startsWith("2") ? right.localeCompare(left) : left.localeCompare(right);
     });
-  const technical = tabs.filter((tab) => tab.title === LEDGER_TAB || tab.expenseRecords);
+  const technical = tabs.filter((tab) => isTechnicalTab(tab));
   const managed = new Set([...views, ...technical].map((tab) => tab.id));
   const ordered = [...views, ...tabs.filter((tab) => !managed.has(tab.id)), ...technical];
   // Bringing each desired tab to index zero in reverse order avoids Google's
@@ -57,7 +61,7 @@ export function organizationRequests(tabs: readonly TabInfo[]): unknown[] {
 
 export function technicalRequests(tabs: readonly TabInfo[]): unknown[] {
   return tabs
-    .filter((tab) => tab.title === LEDGER_TAB || tab.expenseRecords)
+    .filter((tab) => isTechnicalTab(tab))
     .flatMap((tab) => [
       {
         updateSheetProperties: {
@@ -91,7 +95,7 @@ export function technicalRequests(tabs: readonly TabInfo[]): unknown[] {
           fields: "userEnteredFormat",
         },
       },
-      ...widthRequests(tab.id, tab.expenseRecords ? [90, 600, 260] : [90, 120, 600, 260]),
+      ...widthRequests(tab.id, tab.expenseRecords || tab.checkpointRecords ? [90, 600, 260] : [90, 120, 600, 260]),
     ]);
 }
 

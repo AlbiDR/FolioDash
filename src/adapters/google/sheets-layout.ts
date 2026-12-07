@@ -17,6 +17,10 @@ export const EXPENSE_VIEW_TITLE = "Work expenses";
 export const EXPENSE_METADATA_KEY = "foliodash.expenses";
 export const EXPENSE_RECORD_ROLE = "records-v1";
 
+/** The checkpoint log's ownership marker, shared by its storage and the workbook organizer. */
+export const CHECKPOINT_METADATA_KEY = "foliodash.checkpoints";
+export const CHECKPOINT_RECORD_ROLE = "records-v1";
+
 /** Rebuild old readable views once when their presentation contract changes. */
 export const ORGANIZATION_METADATA_KEY = "foliodash.organization";
 export const ORGANIZATION_VERSION = "4";
