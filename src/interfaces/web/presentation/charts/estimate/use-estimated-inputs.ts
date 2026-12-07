@@ -3,12 +3,13 @@ import type { ChartSeries } from "../line-chart-geometry";
 import type { EstimatedGapPath } from "./estimated-gap";
 import { estimateExtents } from "./estimated-gap-layer";
 import type { LineMode } from "./line-mode";
-import { formatDateLong, parseIsoDate } from "../../../../../core/values/iso-date";
+import { parseIsoDate } from "../../../../../core/values/iso-date";
+import { dayName, type ObservationName } from "../inspection/observation-name";
 
-/** Names an inspected date between statements with the shared date format; it is not an observation. */
-export function estimatedDateLabel(time: number): string {
+/** Names an inspected day between statements in the shape of an observation's name; it is not an observation. */
+export function estimatedName(time: number): ObservationName {
   const date = parseIsoDate(new Date(time).toISOString().slice(0, 10));
-  return date === null ? "" : formatDateLong(date);
+  return date === null ? { date: "", kind: "Estimated" } : dayName(date, "Estimated");
 }
 
 function sortedTimes(series: readonly ChartSeries[]): readonly number[] {

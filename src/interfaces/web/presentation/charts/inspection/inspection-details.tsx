@@ -1,6 +1,7 @@
 import { memo } from "preact/compat";
 import type { ComponentChildren, JSX } from "preact";
 import type { ChartSeries } from "../line-chart-geometry";
+import { ChartDay } from "./chart-day";
 import type { ObservationName } from "./observation-name";
 
 /** What one observation of a chart is: a recorded date (the default) or a month. Words in the tools and table follow it. */
@@ -77,7 +78,11 @@ function ChartValuesRow(props: {
   return (
     <tr>
       <th scope="row">
-        <ChartDate label={props.name.date} />
+        {props.name.day === undefined ? (
+          <ChartDate label={props.name.date} />
+        ) : (
+          <ChartDay day={props.name.day} month="long" class="chart-date-primary" />
+        )}
         {props.name.kind !== null && <span class="chart-date-detail">{props.name.kind}</span>}
       </th>
       {props.series.map((entry) => {

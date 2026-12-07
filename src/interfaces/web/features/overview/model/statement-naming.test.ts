@@ -117,8 +117,16 @@ describe("chart naming", () => {
   const name = observationName(model.dates, model.labels);
 
   it("X2: names a statement by its exact day, and a close by the month it closes", () => {
-    expect(name(utcTime(date("2026-09-15")))).toEqual({ date: "15 September 2026", kind: "Statement" });
-    expect(name(utcTime(date("2026-11-01")))).toEqual({ date: "1 November 2026", kind: "October 2026 close" });
+    expect(name(utcTime(date("2026-09-15")))).toEqual({
+      date: "15 September 2026",
+      day: "2026-09-15",
+      kind: "Statement",
+    });
+    expect(name(utcTime(date("2026-11-01")))).toEqual({
+      date: "01 November 2026",
+      day: "2026-11-01",
+      kind: "October 2026 close",
+    });
   });
 
   it("X1: a calendar position that is not a statement keeps its calendar label", () => {

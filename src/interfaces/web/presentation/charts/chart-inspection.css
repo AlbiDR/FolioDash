@@ -154,6 +154,41 @@
   text-align: right;
 }
 
+/*
+ * A chart's day in fixed slots (inspection/chart-day.tsx): two tabular digits, a month as wide as the widest month (May
+ * in three letters in the popups, September in full in a values table), and four tabular digits. Every day takes one width, so a popup never resizes while a chart is read, and a
+ * values table's days, months and years line up. The month's sizer is generated content, so it is never read or copied.
+ */
+.chart-day {
+  display: inline-grid;
+  grid-template-columns: auto auto auto;
+  column-gap: 0.3em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chart-day-month {
+  display: inline-grid;
+}
+
+.chart-day-month > span,
+.chart-day-month::after {
+  grid-area: 1 / 1;
+}
+
+.chart-day-month::after {
+  visibility: hidden;
+}
+
+/* The widest month, in full and in three letters, measured in Chrome, Firefox and Safari at every weight used. */
+.chart-day-month-long::after {
+  content: "September";
+}
+
+.chart-day-month-short::after {
+  content: "May";
+}
+
 .chart-date-detail {
   color: var(--color-muted);
   font-size: var(--text-caption);

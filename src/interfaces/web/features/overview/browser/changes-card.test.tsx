@@ -95,7 +95,7 @@ it("gives the card one tools section: a table with a column per change and a res
   // to show them.
   const rowsShown = [...host.querySelectorAll(".chart-values tbody tr")];
   const cells = rowsShown.map((row) => [...row.children].map((cell) => cell.textContent));
-  expect(cells.map((row) => row[0])).toEqual(["1 January 2026", "1 February 2026", "2 March 2026"]);
+  expect(cells.map((row) => row[0])).toEqual(["01 January 2026", "01 February 2026", "02 March 2026"]);
   const gaps = rowsShown.map((row) => row.children[1]?.querySelector(":scope > .visually-hidden:only-child") ?? null);
   expect(gaps.map((gap) => gap?.textContent ?? null)).toEqual(["No statement on this date", null, null]);
   expect(

@@ -1,6 +1,8 @@
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
+import type { IsoDate } from "../../../../../core/values/iso-date";
 import { useGlide } from "../motion/use-glide";
+import { ChartDay } from "./chart-day";
 import "./inspection-tooltip.css";
 
 /** One line of the tooltip: what is read and its value, already formatted and masked by the caller. */
@@ -21,6 +23,8 @@ export function InspectionTooltip(props: {
   /** Position along the plot, 0 to 1. The card sits on whichever side has more room. */
   readonly anchor: number;
   readonly text: string;
+  /** The calendar day `text` names, when it names one: shown in fixed slots, so the card keeps one width. */
+  readonly day?: IsoDate | undefined;
   readonly detail?: string | null;
   /** The date can run to a second line (an export date), so two lines are always kept for it. */
   readonly reserveDetail: boolean;
@@ -38,7 +42,7 @@ export function InspectionTooltip(props: {
       style={{ "--chart-inspection-anchor": `${String(props.anchor * 100)}%` }}
     >
       <span class="chart-inspection-date">
-        {props.text}
+        {props.day === undefined ? props.text : <ChartDay day={props.day} month="short" />}
         {props.detail != null && <span class="date-pill-detail">{props.detail}</span>}
       </span>
       {props.rows.map((row) => (

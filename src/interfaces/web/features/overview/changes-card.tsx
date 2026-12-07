@@ -1,8 +1,9 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import { formatDateLong, type IsoDate, toSpreadsheetSerial } from "../../../../core/values/iso-date";
+import { type IsoDate, toSpreadsheetSerial } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
 import { ChartInspectionDetails } from "../../presentation/charts/inspection/inspection-details";
+import { dayName } from "../../presentation/charts/inspection/observation-name";
 import type { ChartSeries } from "../../presentation/charts/line-chart-geometry";
 import { usePrivacy } from "../../presentation/privacy/privacy";
 import { amountText } from "../../presentation/privacy/privacy-choice";
@@ -99,7 +100,7 @@ export function ChangesCard(props: { readonly rows: readonly ChangeRow[]; readon
           times={times}
           nameObservation={(time) => {
             const date = dates.get(time);
-            return { date: date === undefined ? "" : formatDateLong(date), kind: null };
+            return date === undefined ? { date: "", kind: null } : dayName(date, null);
           }}
           show={(value) => amountText(value as EuroCents, hidden, true)}
         />

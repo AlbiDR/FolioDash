@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { availableRanges, type ChartRange, rangeStart } from "./model/chart/chart-range";
 import { ChangeCue } from "../../shared/ui/change-cue";
+import { ChartDay } from "../../presentation/charts/inspection/chart-day";
 import { LineChart } from "../../presentation/charts/line-chart";
 import type { ChartSeries } from "../../presentation/charts/line-chart-geometry";
 import { estimatedGaps } from "../../presentation/charts/estimate/estimated-gap";
@@ -37,7 +38,9 @@ function HistoryTable(props: {
         <tbody>
           {props.rows.map((row) => (
             <tr key={row.date}>
-              <th scope="row">{formatDateLong(row.date)}</th>
+              <th scope="row">
+                <ChartDay day={row.date} month="long" />
+              </th>
               <td>
                 <Amount cents={row.value} />
               </td>

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   compareIsoDates,
+  dateDigitParts,
+  formatDateDigits,
   formatDateLong,
   formatDateShort,
   formatMonthShort,
@@ -119,8 +121,16 @@ describe("display", () => {
   });
 
   it("shortens the month, never the day or year, for a narrow reading", () => {
-    expect(formatDateShort(date("2026-11-01"))).toBe("1 Nov 2026");
+    expect(formatDateShort(date("2026-11-01"))).toBe("01 Nov 2026");
     expect(formatDateShort(date("2025-09-30"))).toBe("30 Sep 2025");
+  });
+
+  it("gives a chart's day two digits, so days, months and years line up from one reading to the next", () => {
+    expect(formatDateDigits(date("2026-11-01"))).toBe("01 November 2026");
+    expect(formatDateDigits(date("2025-09-30"))).toBe("30 September 2025");
+    expect(dateDigitParts(date("2026-05-07"))).toEqual({ day: "07", month: "May", year: "2026" });
+    expect(dateDigitParts(date("2026-09-04"), "short")).toEqual({ day: "04", month: "Sep", year: "2026" });
+    expect(dateDigitParts(date("2026-09-04"), "long").month).toBe("September");
   });
 
   it("puts the weekday before a day-first date, with no comma", () => {

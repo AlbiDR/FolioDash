@@ -158,6 +158,7 @@ export function MonthlyBars(props: {
     >
       <InspectionReadout
         date={shown === undefined ? "" : nameOf(shown).date}
+        day={shown === undefined ? undefined : nameOf(shown).day}
         secondary={shown === undefined ? "\u00a0" : (nameOf(shown).kind ?? "\u00a0")}
         items={[
           {
@@ -212,6 +213,7 @@ export function MonthlyBars(props: {
         {pill !== null && shown !== undefined && (
           <DatePill
             text={nameOf(shown).date}
+            day={nameOf(shown).day}
             detail={nameOf(shown).kind}
             reserveDetail
             anchor={pill.x / WIDTH}
@@ -223,6 +225,7 @@ export function MonthlyBars(props: {
           <InspectionTooltip
             anchor={pill.x / WIDTH}
             text={nameOf(shown).date}
+            day={nameOf(shown).day}
             detail={nameOf(shown).kind}
             reserveDetail
             rows={[

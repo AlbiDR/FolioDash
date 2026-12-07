@@ -22,7 +22,7 @@ import {
   ChartInspectionTooltip,
   ChartSeriesLayer,
 } from "./line-chart-parts";
-import { estimatedDateLabel } from "./estimate/use-estimated-inputs";
+import { estimatedName } from "./estimate/use-estimated-inputs";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { type ObservationName, spokenName } from "./inspection/observation-name";
@@ -205,13 +205,13 @@ export function LineChart(props: LineChartProps): JSX.Element {
   // A day between statements is named as estimated, in the same shape as a statement or a checkpoint.
   const nameOf = (time: number): ObservationName =>
     estimateMode && !times.includes(time)
-      ? { date: estimatedDateLabel(time), kind: "Estimated" }
+      ? estimatedName(time)
       : (props.nameObservation?.(time) ?? { date: props.formatTime(time), kind: null });
   const observation = (time: number): string => spokenName(nameOf(time));
   const name = activeTime === undefined ? null : nameOf(activeTime);
   // Where observations have kinds, every popup keeps the kind's line, so moving between kinds never resizes them.
   const reserveKind = props.nameObservation !== undefined || line.offered;
-  const date = { text: name?.date ?? "", detail: name?.kind ?? null };
+  const date = { text: name?.date ?? "", day: name?.day, detail: name?.kind ?? null };
   const details = reserveKind
     ? [
         ...new Set(

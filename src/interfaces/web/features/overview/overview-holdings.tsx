@@ -1,9 +1,9 @@
 import type { JSX, RefObject } from "preact";
 import { useRef } from "preact/hooks";
-import { formatDateLong } from "../../../../core/values/iso-date";
 import { Icon } from "../../shared/ui/icons";
 import { MobileHoldings } from "./mobile-holdings";
 import { useHoldingsMotion } from "./use-holdings-motion";
+import { ChartDay } from "../../presentation/charts/inspection/chart-day";
 import { Sparkline } from "../../presentation/charts/sparkline";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { ChartRange } from "./model/chart/chart-range";
@@ -348,7 +348,9 @@ export function HoldingsCard(props: {
                         const index = Math.max(0, dates.length - 3) + offset;
                         return (
                           <tr key={date}>
-                            <th scope="row">{formatDateLong(date)}</th>
+                            <th scope="row">
+                              <ChartDay day={date} month="long" />
+                            </th>
                             <td>
                               <Amount cents={fund.values[index] ?? null} />
                             </td>

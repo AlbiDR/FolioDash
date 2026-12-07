@@ -1,13 +1,7 @@
-import {
-  type IsoDate,
-  formatDateLong,
-  formatMonthShort,
-  formatMonthYear,
-  toIsoDate,
-} from "../../../../../../core/values/iso-date";
+import { type IsoDate, formatMonthShort, formatMonthYear, toIsoDate } from "../../../../../../core/values/iso-date";
 import { type EuroCents, formatEuro, toEuroCents } from "../../../../../../core/values/money";
 import { type StatementLabel, reportingMonths } from "../../../../../../core/statements/statement-labels";
-import type { ObservationName } from "../../../../presentation/charts/inspection/observation-name";
+import { type ObservationName, dayName } from "../../../../presentation/charts/inspection/observation-name";
 
 export function utcTime(date: IsoDate): number {
   return Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)));
@@ -77,11 +71,8 @@ export function observationName(
     const statement = byTime.get(time);
     const checkpoint = checkpoints.get(time);
     if (statement !== undefined)
-      return {
-        date: formatDateLong(statement.date),
-        kind: checkpoint === undefined ? statement.kind : `${statement.kind} and checkpoint`,
-      };
-    if (checkpoint !== undefined) return { date: formatDateLong(checkpoint), kind: "Checkpoint" };
+      return dayName(statement.date, checkpoint === undefined ? statement.kind : `${statement.kind} and checkpoint`);
+    if (checkpoint !== undefined) return dayName(checkpoint, "Checkpoint");
     return { date: monthLabel(time), kind: null };
   };
 }

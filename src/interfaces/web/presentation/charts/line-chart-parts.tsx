@@ -1,4 +1,5 @@
 import type { JSX, RefObject } from "preact";
+import type { IsoDate } from "../../../../core/values/iso-date";
 import { InspectionDot } from "./inspection/chart-crosshair";
 import { RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
 import { InspectionReadout } from "./inspection/inspection-readout";
@@ -54,6 +55,7 @@ export function ChartReadout(props: {
   return (
     <InspectionReadout
       date={props.name?.date ?? ""}
+      day={props.name?.day}
       secondary={props.name?.kind ?? (props.reserveKind ? "\u00a0" : null)}
       items={items}
       hidden={props.hidden}
@@ -199,6 +201,7 @@ export function ChartInspectionTooltip(props: {
   readonly time: number;
   readonly anchor: number;
   readonly text: string;
+  readonly day?: IsoDate | undefined;
   readonly detail?: string | null;
   readonly show: (value: number) => string;
 }): JSX.Element {
@@ -219,6 +222,7 @@ export function ChartInspectionTooltip(props: {
     <InspectionTooltip
       anchor={props.anchor}
       text={props.text}
+      day={props.day}
       detail={props.detail ?? null}
       reserveDetail={props.reserveDetail}
       rows={rows}

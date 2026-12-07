@@ -131,10 +131,36 @@ export function formatDateLong(date: IsoDate): string {
   return `${String(day)} ${monthName(month)} ${String(year)}`;
 }
 
-/** Display only, where a full date must fit a narrow reading, for example `1 Nov 2026`. */
+/**
+ * Display only, the day a chart reads, for example `01 November 2026`. The day always has two digits, so dates read
+ * one after another while scrubbing a chart, and listed down a values table, keep their days, months and years aligned.
+ */
+export function formatDateDigits(date: IsoDate): string {
+  const { year, month, day } = parts(date);
+  return `${String(day).padStart(2, "0")} ${monthName(month)} ${String(year)}`;
+}
+
+/**
+ * The parts of a chart's day, for the fixed slots each is shown in: `01`, `November` or `Nov`, and `2026`. The short
+ * month is the first three letters, as in formatDateShort.
+ */
+export function dateDigitParts(
+  date: IsoDate,
+  month: "long" | "short" = "long",
+): { readonly day: string; readonly month: string; readonly year: string } {
+  const named = parts(date);
+  const name = monthName(named.month);
+  return {
+    day: String(named.day).padStart(2, "0"),
+    month: month === "long" ? name : name.slice(0, 3),
+    year: String(named.year),
+  };
+}
+
+/** Display only, a chart's day where a full date must fit a narrow reading, for example `01 Nov 2026`. */
 export function formatDateShort(date: IsoDate): string {
   const { year, month, day } = parts(date);
-  return `${String(day)} ${monthName(month).slice(0, 3)} ${String(year)}`;
+  return `${String(day).padStart(2, "0")} ${monthName(month).slice(0, 3)} ${String(year)}`;
 }
 
 const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;

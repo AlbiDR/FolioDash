@@ -1,5 +1,7 @@
 import type { ComponentChildren, JSX } from "preact";
+import type { IsoDate } from "../../../../../core/values/iso-date";
 import { AnimatedFigure } from "../../animated-figure";
+import { ChartDay } from "./chart-day";
 
 /** One value in the readout, already masked by the caller; `value` drives the figure's count and is null while hidden. */
 export interface ReadoutItem {
@@ -27,6 +29,8 @@ export interface ReadoutItem {
  */
 export function InspectionReadout(props: {
   readonly date: string;
+  /** The calendar day `date` names, when it names one: shown in fixed slots, so the values beside it never move. */
+  readonly day?: IsoDate | undefined;
   /** A second line under the date, for example the statement's reporting role. */
   readonly secondary?: string | null;
   readonly items: readonly ReadoutItem[];
@@ -36,7 +40,9 @@ export function InspectionReadout(props: {
 }): JSX.Element {
   return (
     <div class="chart-readout" aria-hidden="true">
-      <span class="chart-readout-date">{props.date}</span>
+      <span class="chart-readout-date">
+        {props.day === undefined ? props.date : <ChartDay day={props.day} month="short" />}
+      </span>
       {props.secondary != null && <span class="chart-readout-date">{props.secondary}</span>}
       {props.items.map((item) => (
         <span

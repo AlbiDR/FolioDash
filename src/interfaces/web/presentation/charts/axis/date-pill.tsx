@@ -1,6 +1,8 @@
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../../shared/motion/animate";
+import type { IsoDate } from "../../../../../core/values/iso-date";
+import { ChartDay } from "../inspection/chart-day";
 import { useGlide } from "../motion/use-glide";
 import "./date-pill.css";
 
@@ -12,11 +14,15 @@ function measurePill(node: HTMLElement): void {
 
 /**
  * The date of the observation being inspected, sitting on the time axis under the crosshair. It is laid out on the
- * exact observation: moving to another one glides the drawing across, and each character that changes rolls in from
- * the side the date came from. Reduced motion draws both at once. `anchor` is the observation's share of the width.
+ * exact observation: moving to another one glides the drawing across. A day is shown in fixed slots (chart-day.tsx), so
+ * the pill keeps one width, and only the part that changed, the day, the month or the year, rolls in from the side the
+ * date came from; any other label rolls each character that changed. Reduced motion draws both at once. `anchor` is
+ * the observation's share of the width.
  */
 export function DatePill(props: {
   readonly text: string;
+  /** The calendar day `text` names, when it names one: shown in fixed slots. */
+  readonly day?: IsoDate | undefined;
   readonly detail?: string | null;
   /** Keep the second line, and a steady width, whether or not this observation has a detail, so moving between kinds
    * of observation never resizes the pill. */
@@ -33,7 +39,11 @@ export function DatePill(props: {
 }): JSX.Element {
   const pill = useRef<HTMLSpanElement>(null);
   const [motion] = useState(() => createMotion());
-  const previous = useRef({ text: props.text, order: props.order });
+  const previous = useRef<{ text: string; order: number; parts: readonly string[] }>({
+    text: props.text,
+    order: props.order,
+    parts: [],
+  });
   // Measure before painting a changed label; the observer handles viewport or font-size changes.
   useLayoutEffect(() => {
     if (pill.current !== null) measurePill(pill.current);
@@ -72,15 +82,19 @@ export function DatePill(props: {
   );
   useLayoutEffect(() => {
     const node = pill.current;
-    const { text: before, order } = previous.current;
-    previous.current = { text: props.text, order: props.order };
+    const { text: before, order, parts: partsBefore } = previous.current;
+    // A day changes part by part; any other label character by character. Each keeps its own slot, so only what
+    // changed moves: a day turning from 9 to 10 no longer shifts, and rolls, every character after it.
+    const slots = node === null ? [] : [...node.querySelectorAll<HTMLElement>("[data-part], [data-char]")];
+    const parts = slots.map((slot) => slot.textContent);
+    previous.current = { text: props.text, order: props.order, parts };
     if (node === null || before === props.text) return;
     const forward = props.order >= order;
     const style = getComputedStyle(node);
-    node.querySelectorAll<HTMLElement>("[data-char]").forEach((character, index) => {
-      if (before[index] === character.textContent) return;
+    slots.forEach((slot, index) => {
+      if (partsBefore[index] === parts[index]) return;
       motion.play(
-        character,
+        slot,
         [
           {
             transform: `translateY(${forward ? "0.6em" : "-0.6em"})`,
@@ -105,12 +119,16 @@ export function DatePill(props: {
     >
       <span class="date-pill-content">
         <span class="date-pill-primary">
-          {Array.from(props.text).map((character, index) => (
-            // Position is the identity: a changed character is the same slot rolling to a new value.
-            <span key={index} data-char="">
-              {character}
-            </span>
-          ))}
+          {props.day === undefined ? (
+            Array.from(props.text).map((character, index) => (
+              // Position is the identity: a changed character is the same slot rolling to a new value.
+              <span key={index} data-char="">
+                {character}
+              </span>
+            ))
+          ) : (
+            <ChartDay day={props.day} month="short" />
+          )}
         </span>
         {(props.detail != null || props.reserveDetail === true) && (
           <span class="date-pill-detail">

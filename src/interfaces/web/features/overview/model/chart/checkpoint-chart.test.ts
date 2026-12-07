@@ -88,12 +88,21 @@ describe("checkpoint markers on the chart", () => {
     const labels = statementLabels(dates);
     const name = observationName(dates, labels, [date("2026-10-10"), date("2026-11-01")]);
     // Every kind takes the same shape: the exact day, then what it is.
-    expect(name(utcTime(date("2026-10-10")))).toEqual({ date: "10 October 2026", kind: "Checkpoint" });
+    expect(name(utcTime(date("2026-10-10")))).toEqual({
+      date: "10 October 2026",
+      day: "2026-10-10",
+      kind: "Checkpoint",
+    });
     expect(name(utcTime(date("2026-11-01")))).toEqual({
-      date: "1 November 2026",
+      date: "01 November 2026",
+      day: "2026-11-01",
       kind: "October 2026 close and checkpoint",
     });
-    expect(name(utcTime(date("2026-09-15")))).toEqual({ date: "15 September 2026", kind: "Statement" });
+    expect(name(utcTime(date("2026-09-15")))).toEqual({
+      date: "15 September 2026",
+      day: "2026-09-15",
+      kind: "Statement",
+    });
     // A position that is neither keeps its calendar label.
     expect(name(utcTime(date("2026-10-01")))).toEqual({ date: monthLabel(utcTime(date("2026-10-01"))), kind: null });
   });

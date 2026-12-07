@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
 import {
   type IsoDate,
+  formatDateDigits,
   formatDateLong,
   formatDateShort,
   toSpreadsheetSerial,
@@ -144,7 +145,8 @@ export function ChangeTrail(props: {
         <span class="trail-end-date">{formatDateShort(props.points[last]?.date ?? opening.date)}</span>
         {shown !== undefined && reading !== undefined && (
           <DatePill
-            text={formatDateLong(reading.date)}
+            text={formatDateDigits(reading.date)}
+            day={reading.date}
             detail={amountText(reading.change, hidden, true)}
             reserveDetail
             anchor={shown.x / width}
