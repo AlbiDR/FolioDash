@@ -2,10 +2,10 @@
 // is empty, so the check is plainly blocking (docs/architecture/cleanstack.md STD-6): any violation fails.
 //   npm run verify:structure
 
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import process from "node:process";
 import { structureViolations, type CodeFile, type StructureOptions } from "./structure-policy.ts";
+import { trackedFiles } from "../../lib/tracked-files.ts";
 
 const CONFIG = "config/structure.json";
 
@@ -36,15 +36,8 @@ function readOptions(): StructureOptions {
 }
 
 const options = readOptions();
-const paths = [
-  ...new Set(
-    execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { encoding: "utf8" }).split(
-      "\0",
-    ),
-  ),
-].filter(
+const paths = trackedFiles().filter(
   (file) =>
-    existsSync(file) &&
     options.namedAreas.some((area) => file.startsWith(`${area}/`)) &&
     options.codeExtensions.some((extension) => file.endsWith(extension)),
 );

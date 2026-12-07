@@ -1,19 +1,13 @@
 // Checks the documentation against the repository: links and heading anchors resolve, backticked repository
 // paths exist, and every document is reachable from docs/README.md. See docs/architecture/naming-contract.md.
 
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import process from "node:process";
 import { renderMap } from "../../docs/repository-map-render.ts";
 import { ruleProblems, linkProblems, orphanProblems, pathProblems, type DocumentFile } from "./docs-policy.ts";
+import { trackedFiles } from "../../lib/tracked-files.ts";
 
-const files = [
-  ...new Set(
-    execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { encoding: "utf8" }).split(
-      "\0",
-    ),
-  ),
-].filter((file) => file !== "" && existsSync(file));
+const files = trackedFiles();
 const known = new Set(files);
 const folders = new Set(
   files.flatMap((file) =>

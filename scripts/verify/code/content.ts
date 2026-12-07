@@ -1,11 +1,11 @@
 // Scans tracked files, and the built output when it exists, for credentials and financial identifiers
 // (docs/architecture/cleanstack.md PRV-1, GAT-5). Matched text is never printed, only where it was found.
 
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import { contentProblems, type ContentFile } from "./content-policy.ts";
+import { trackedFiles } from "../../lib/tracked-files.ts";
 
 const BUILT = ["dist/web"];
 
@@ -16,13 +16,7 @@ function filesUnder(directory: string): string[] {
   });
 }
 
-const tracked = [
-  ...new Set(
-    execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { encoding: "utf8" }).split(
-      "\0",
-    ),
-  ),
-].filter((file) => file !== "" && existsSync(file));
+const tracked = trackedFiles();
 const built = BUILT.filter(existsSync).flatMap(filesUnder);
 const read = (path: string): ContentFile | null => {
   const bytes = readFileSync(path);

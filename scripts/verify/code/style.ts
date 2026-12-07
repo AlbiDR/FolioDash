@@ -3,19 +3,13 @@
 // waiver written beside the declaration (see style-policy.ts). It also keeps the motion layer's owner table complete:
 // every stylesheet that carries motion, including a `<style>` block in a page, has one owner (see motion-owners.ts).
 
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import process from "node:process";
 import { MOTION_OWNER_RECORD, motionOwnerProblems } from "./motion-owners.ts";
 import { styleViolations, TOKEN_FILES, tokenDrift } from "./style-policy.ts";
+import { trackedFiles } from "../../lib/tracked-files.ts";
 
-const tracked = [
-  ...new Set(
-    execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { encoding: "utf8" }).split(
-      "\0",
-    ),
-  ),
-].filter((file) => file.startsWith("src/") && existsSync(file));
+const tracked = trackedFiles().filter((file) => file.startsWith("src/"));
 
 const stylesheets = tracked
   .filter((file) => file.endsWith(".css"))

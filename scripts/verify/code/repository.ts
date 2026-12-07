@@ -1,15 +1,9 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import process from "node:process";
 import { architectureProblems, pathProblems } from "./repository-policy.ts";
+import { trackedFiles } from "../../lib/tracked-files.ts";
 
-// Include new, non-ignored files so local verification also checks unstaged additions.
-const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], {
-  encoding: "utf8",
-  maxBuffer: 64 * 1024 * 1024,
-})
-  .split("\0")
-  .filter((file) => file.length > 0 && existsSync(file));
+const files = trackedFiles();
 const sources = files
   .filter((file) => /\.(?:tsx?|css)$/.test(file))
   .map((file) => ({ file, text: readFileSync(file, "utf8") }));

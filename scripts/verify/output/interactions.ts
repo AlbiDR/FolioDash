@@ -1,17 +1,11 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { discoverInteractions, inventoryTable } from "./interaction-inventory.ts";
+import { trackedFiles } from "../../lib/tracked-files.ts";
 
 const document = "docs/design/interaction-coverage.md";
 const start = "<!-- interaction-inventory:start -->";
 const end = "<!-- interaction-inventory:end -->";
-const paths = [
-  ...new Set(
-    execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { encoding: "utf8" }).split(
-      "\0",
-    ),
-  ),
-].filter((file) => file.startsWith("src/interfaces/web/") && /\.(tsx|html)$/.test(file) && existsSync(file));
+const paths = trackedFiles().filter((file) => file.startsWith("src/interfaces/web/") && /\.(tsx|html)$/.test(file));
 const entries = discoverInteractions(paths.map((file) => ({ file, text: readFileSync(file, "utf8") })));
 const unclassified = entries.filter((entry) => entry.family === "unclassified");
 if (unclassified.length)
