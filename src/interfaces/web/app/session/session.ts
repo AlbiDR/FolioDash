@@ -13,7 +13,7 @@ import { ExpenseSession } from "./expense-session";
 import { CheckpointSession } from "./checkpoint-session";
 import { type CheckpointStore, createCheckpointStore } from "../../../../adapters/browser/storage/checkpoint-store";
 import type { KeyValueStore } from "../../../../adapters/browser/storage/ledger-cache";
-import { NEEDS, SIGN_IN_TEXT, type SessionDeps, WRITE_MINIMUM_MILLISECONDS } from "./stack/session-policy";
+import { NEEDS, type SessionDeps, WRITE_MINIMUM_MILLISECONDS, signInFailed } from "./stack/session-policy";
 import { SessionCore, initialState } from "./stack/session-core";
 import { SessionAccess } from "./stack/session-access";
 import { SessionTidy } from "./stack/session-tidy";
@@ -193,13 +193,18 @@ export class Session {
     }
     if (this.core.current.sheet !== "ok" && purpose === "read") {
       const outcome = await this.sync.refresh();
-      if (outcome.status === "sign-in-failed") return { ok: false, message: SIGN_IN_TEXT[outcome.reason] };
+      if (outcome.status === "sign-in-failed")
+        return { ok: false, message: signInFailed(outcome.reason, "Nothing was changed.") };
     }
     if (this.core.current.sheet !== "ok") return { ok: false, message: blocked(purpose) };
     const signed = await this.access.accessToken(purpose === "write" ? WRITE_MINIMUM_MILLISECONDS : 0);
     return signed.ok
       ? { ok: true, token: signed.token, workbook: this.core.current.workbook }
-      : { ok: false, message: SIGN_IN_TEXT[signed.reason] };
+      : // A write here may be the check of an unresolved save, so say only that nothing new was sent.
+        {
+          ok: false,
+          message: signInFailed(signed.reason, purpose === "write" ? "Nothing was sent." : "Nothing was changed."),
+        };
   }
 
   /** Why checkpoints cannot be read or changed now. */

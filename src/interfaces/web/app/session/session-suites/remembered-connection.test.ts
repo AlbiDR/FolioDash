@@ -213,11 +213,30 @@ describe("a remembered connection that stays connected", () => {
     const march: RecordRequest = { date: date("2026-03-31"), statement: statement(1200), commands: [keep] };
     const refused = await saved(refusing, march);
     expect(refused.status).toBe("not-saved");
-    expect(refused.status === "not-saved" ? refused.message : "").toContain("nothing was saved");
+    expect(refused.status === "not-saved" ? refused.message : "").toContain("Nothing was saved.");
     expect(b.google.calls).toHaveLength(calls);
     // The access that is still valid keeps serving reads.
     expect(await refusing.refresh()).toMatchObject({ status: "connected" });
   });
+
+  it.each(["blocked", "timeout", "denied", "closed", "unavailable"] as const)(
+    "never claims nothing was saved while checking an outcome when sign-in is %s",
+    async (reason) => {
+      const b = browser();
+      const session = b.make({ googleSession: b.googleSession, signIn: b.answering(b.granted) });
+      await session.connect();
+      await saved(session, january);
+      await session.idle();
+      b.log.clock += 3 * HOUR;
+      const checking = b.make({
+        googleSession: b.googleSession,
+        signIn: b.answering(() => ({ ok: false, reason })),
+      });
+      const outcome = await checking.save.check("an-earlier-save");
+      expect(outcome.status).toBe("cannot-tell");
+      expect("message" in outcome ? outcome.message.toLowerCase() : "").not.toContain("saved");
+    },
+  );
 
   it("a rejected token does not erase newer access another window stored", async () => {
     const b = browser();

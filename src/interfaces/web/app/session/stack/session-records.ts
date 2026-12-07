@@ -21,7 +21,7 @@ import type {
   RecordResult,
   RemoteSave,
 } from "../../../../../applications/import/import-model";
-import { NOT_SENT_TEXT, SIGN_IN_TEXT, WRITE_MINIMUM_MILLISECONDS } from "./session-policy";
+import { NOT_SENT_TEXT, WRITE_MINIMUM_MILLISECONDS, signInFailed } from "./session-policy";
 import type { SessionAccess } from "./session-access";
 import type { SessionCore } from "./session-core";
 import type { SessionSync } from "./session-sync";
@@ -165,7 +165,7 @@ export class SessionRecords {
           return { status: "cannot-tell", message: "A different history change needs checking first." };
         const signed = await this.access.accessToken();
         if (!signed.ok)
-          return { status: "cannot-tell", message: SIGN_IN_TEXT[signed.reason].replace(", so nothing was saved", "") };
+          return { status: "cannot-tell", message: signInFailed(signed.reason, "The change was not checked.") };
         const outcome = await outcomeDirect(this.core.deps.rest, signed.token, workbook.id, commandId, true);
         switch (outcome.status) {
           case "not-found":
@@ -237,7 +237,7 @@ export class SessionRecords {
       return { status: "not-saved", message: "Continue with Google first, so there is somewhere to save to." };
     if (this.revisionBlocked(workbook.id)) return { status: "not-saved", message: blocked };
     const signed = await this.access.accessToken(WRITE_MINIMUM_MILLISECONDS);
-    if (!signed.ok) return { status: "not-saved", message: SIGN_IN_TEXT[signed.reason] };
+    if (!signed.ok) return { status: "not-saved", message: signInFailed(signed.reason, "Nothing was saved.") };
     if (generation !== this.core.generation)
       return {
         status: "not-saved",
@@ -273,7 +273,7 @@ export class SessionRecords {
       return { status: "not-saved", message: "Continue with Google first, so there is somewhere to save to." };
     if (expectedWorkbookId !== undefined && workbook.id !== expectedWorkbookId) return { status: "stale" };
     const signed = await this.access.accessToken(WRITE_MINIMUM_MILLISECONDS);
-    if (!signed.ok) return { status: "not-saved", message: SIGN_IN_TEXT[signed.reason] };
+    if (!signed.ok) return { status: "not-saved", message: signInFailed(signed.reason, "Nothing was saved.") };
     if (generation !== this.core.generation)
       return { status: "not-saved", message: "The account changed before saving. Nothing was submitted." };
     if (this.core.deps.revisionPending === undefined || !this.core.deps.revisionPending.begin(workbook.id, commandId))
