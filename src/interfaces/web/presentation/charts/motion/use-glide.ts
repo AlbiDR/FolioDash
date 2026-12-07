@@ -42,11 +42,41 @@ export function samePosition(left: GlidePosition, right: GlidePosition): boolean
   return Math.abs(left.x - right.x) < NEGLIGIBLE && Math.abs(left.y - right.y) < NEGLIGIBLE;
 }
 
-function carriedOffset(node: Element, style: CSSStyleDeclaration): GlidePosition {
-  const running = node.getAnimations().some((animation) => animation.playState === "running");
-  if (!running || style.transform === "none") return REST;
-  const matrix = new DOMMatrix(style.transform);
-  return { x: matrix.m41, y: matrix.m42 };
+/** A glide this hook started: the animation and the offset it started from. */
+interface Running {
+  readonly animation: Animation;
+  readonly from: GlidePosition;
+}
+
+/**
+ * How far a running glide has still to go, from its own timing: the offset it started from, scaled by the eased share
+ * left. Reading the element's computed transform or its animations instead flushes the page's style on every move of
+ * a pointer, and the drawing then waits for it.
+ */
+export function remainingOffset(from: GlidePosition, progress: number | null | undefined): GlidePosition {
+  if (progress == null) return REST;
+  const left = 1 - progress;
+  return { x: from.x * left, y: from.y * left };
+}
+
+function carriedOffset(glide: Running | null): GlidePosition {
+  if (glide === null || glide.animation.playState !== "running") return REST;
+  return remainingOffset(glide.from, glide.animation.effect?.getComputedTiming().progress);
+}
+
+/**
+ * The size the element's plot is drawn at, as one comparable value. An SVG chart redraws its viewBox at its measured
+ * width and height, so the attribute tells a redraw at a new size without laying out the page. An HTML element has just
+ * been measured by its caller, so reading its parent's size costs no further layout. Height counts as well as width:
+ * a chart that fills its card takes its new height a frame after its new width, which moves what sits on it again.
+ */
+function plotSize(node: Element): string | null {
+  if (node instanceof SVGElement) {
+    const box = node.ownerSVGElement?.viewBox.baseVal;
+    return box === undefined ? null : `${String(box.width)}x${String(box.height)}`;
+  }
+  const parent = node.parentElement;
+  return parent === null ? null : `${String(parent.clientWidth)}x${String(parent.clientHeight)}`;
 }
 
 /**
@@ -64,20 +94,22 @@ export function useGlide(
   const [motion] = useState(() => createMotion());
   const last = useRef<GlidePosition | null>(null);
   const moved = useRef(Number.NEGATIVE_INFINITY);
-  const frameWidth = useRef<number | null>(null);
+  const frameSize = useRef<string | null>(null);
+  const glide = useRef<Running | null>(null);
   useLayoutEffect(() => {
     const node = ref.current;
     const next = node === null ? null : measure(node);
     const previous = last.current;
     last.current = next;
-    // The plot it sits in changed width, as while the sidebar glides or the window resizes: the chart is redrawn at
-    // each width, so the element is drawn at its new place at once instead of gliding behind the resize.
-    const frame = node instanceof SVGElement ? node.ownerSVGElement : node?.parentElement;
-    const width = frame?.getBoundingClientRect().width ?? null;
-    const resized = frameWidth.current !== null && width !== frameWidth.current;
-    frameWidth.current = width;
+    // The plot it sits in changed size, as while the sidebar glides, the window resizes or a filled chart takes its new
+    // height: the chart is redrawn at each size, so the element is drawn at its new place at once instead of gliding
+    // behind the resize.
+    const size = node === null ? null : plotSize(node);
+    const resized = frameSize.current !== null && size !== frameSize.current;
+    frameSize.current = size;
     if (node !== null && resized) {
       motion.stop(node);
+      glide.current = null;
       return;
     }
     if (node === null || next === null || previous === null) return;
@@ -88,8 +120,7 @@ export function useGlide(
       following = continuous(moved.current, now);
       moved.current = now;
     }
-    const style = getComputedStyle(node);
-    const carried = carriedOffset(node, style);
+    const carried = carriedOffset(glide.current);
     // During a continuous movement the element is drawn at its new place at once: only what a running glide has left
     // carries on. Restarting the glide with each move would hold the drawing still behind the pointer.
     const offset = following ? carried : glideOffset(previous, next, carried);
@@ -97,14 +128,17 @@ export function useGlide(
     const from = constrain?.(node, next, offset) ?? offset;
     if (samePosition(from, REST)) {
       motion.stop(node);
+      glide.current = null;
       return;
     }
     if ((following || samePosition(previous, next)) && samePosition(from, carried)) return;
-    motion.play(
+    // The tokens are read only when a glide starts, never on a move drawn in place.
+    const animation = motion.play(
       node,
       [{ transform: `translate(${String(from.x)}px, ${String(from.y)}px)` }, { transform: "translate(0px, 0px)" }],
-      timingFrom(style, "--duration-medium", "--ease-smooth"),
+      timingFrom(getComputedStyle(node), "--duration-medium", "--ease-smooth"),
     );
+    glide.current = animation === null ? null : { animation, from };
   });
   useLayoutEffect(
     () => () => {

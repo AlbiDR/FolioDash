@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONTINUOUS_MS, continuous, glideOffset, samePosition } from "./use-glide";
+import { CONTINUOUS_MS, continuous, glideOffset, remainingOffset, samePosition } from "./use-glide";
 
 describe("glideOffset", () => {
   it("draws the element where it was while it is laid out where it is now", () => {
@@ -34,5 +34,18 @@ describe("continuous", () => {
     expect(continuous(1000, 1016)).toBe(true);
     expect(continuous(1000, 1000 + CONTINUOUS_MS)).toBe(false);
     expect(continuous(1000, 1400)).toBe(false);
+  });
+});
+
+describe("remainingOffset", () => {
+  it("leaves the share of the starting offset the eased progress has not covered", () => {
+    expect(remainingOffset({ x: -60, y: 10 }, 0)).toEqual({ x: -60, y: 10 });
+    expect(remainingOffset({ x: -60, y: 10 }, 0.75)).toEqual({ x: -15, y: 2.5 });
+    expect(remainingOffset({ x: -60, y: 10 }, 1)).toEqual({ x: -0, y: 0 });
+  });
+
+  it("carries nothing when the glide has no progress to read", () => {
+    expect(remainingOffset({ x: -60, y: 10 }, null)).toEqual({ x: 0, y: 0 });
+    expect(remainingOffset({ x: -60, y: 10 }, undefined)).toEqual({ x: 0, y: 0 });
   });
 });
