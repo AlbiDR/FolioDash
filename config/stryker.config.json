@@ -6,7 +6,7 @@
   },
   "mutate": ["src/core/**/*.ts", "!src/core/**/*.test.ts", "!src/core/**/*-builders.ts"],
   "coverageAnalysis": "perTest",
-  "ignorePatterns": ["dist", ".claude", ".git", "docs", "scripts", "private", ".Monthly Exports"],
+  "ignorePatterns": ["dist", ".git", "docs", "scripts", "private", ".Monthly Exports"],
   "tempDirName": "dist/stryker-tmp",
   "cleanTempDir": true,
   "reporters": ["clear-text", "json"],

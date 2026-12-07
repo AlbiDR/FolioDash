@@ -1,9 +1,4 @@
 {
-  "marketplaces": [
-    { "name": "googlechrome", "source": "GoogleChrome/modern-web-guidance" },
-    { "name": "heydamir", "source": "heydamir/unslop" }
-  ],
-  "plugins": ["modern-web-guidance@googlechrome", "unslop@heydamir"],
   "skills": [
     {
       "name": "modern-web-guidance",
