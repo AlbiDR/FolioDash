@@ -1,6 +1,6 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
-import { onGlideCommit } from "../../../shared/motion/layout-morph";
+import { onSlideEnd, onSlideStart } from "../../../shared/motion/sidebar-slide";
 import { inChartFrame } from "./chart-frame";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "../line-chart-layout";
 
@@ -69,7 +69,7 @@ export function useChartSize(
     /** Spare height the card has beyond the other content, which the plot may take. A plot that already holds its row
      * open past every neighbour gives that height back, and a card that ends above its neighbours may grow to them, so
      * the row ends with its neighbours, not with the plot, unless the plot's cap stops it first. */
-    const spare = (): number | null => {
+    const spare = (width = measuredWidth): number | null => {
       const svg = plot.current;
       const last = node.lastElementChild;
       if (svg === null || last === null) return null;
@@ -95,7 +95,7 @@ export function useChartSize(
         svg.getBoundingClientRect().height;
       return Math.max(
         floor,
-        Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(inner - other + slack(row))),
+        Math.min(FILL_MAX_HEIGHT, Math.round(width * FILL_MAX_RATIO), Math.floor(inner - other + slack(row))),
       );
     };
     /** Sets the filled height to `target`, unless it is within a rounding of the current one. */
@@ -110,7 +110,7 @@ export function useChartSize(
     const fill = (): void => {
       if (fillHeight) takeHeight(spare());
     };
-    // While the page glides to a new width (the sidebar, a breakpoint) or the window is resized, the chart is redrawn at
+    // While the page changes width (the sidebar sliding, a breakpoint) or the window is resized, the chart is redrawn at
     // its true width on every frame the width changes, the way Bklit's chart-parent-size does: the drawing follows the
     // card continuously and is never stretched.
     /**
@@ -130,19 +130,27 @@ export function useChartSize(
       cancelFill?.();
       cancelFill = inChartFrame(refill);
     };
-    // A layout morph (the sidebar) captures the page before the next frame: the width and the spare height are taken at
-    // once, so the morph draws the chart at the size it keeps (layout-morph.ts).
-    const stopCommitting = onGlideCommit(() => {
+    // While the sidebar slides, the width goes from where it was to where it ends and the filled height goes with it,
+    // from the height drawn now to the height the final layout gives (taken just before the slide, when the page is laid
+    // out as it will end). Taking the spare height on each frame instead moved the plot a pixel or two either way and
+    // then by the whole remainder when the slide ended.
+    let slide: { readonly from: number; readonly to: number; readonly top: number; readonly bottom: number } | null =
+      null;
+    const stopStarting = onSlideStart(() => {
       cancelFill?.();
       cancelFill = null;
-      const width = contentWidthOf();
-      const nextWidth = width > 0 ? Math.max(minWidth, Math.round(width)) : measuredWidth;
-      if (nextWidth !== measuredWidth) {
-        measuredWidth = nextWidth;
-        setWidth(nextWidth);
-      }
-      plot.current?.style.removeProperty("height");
-      fill();
+      slide = null;
+      const svg = plot.current;
+      if (!fillHeight || svg === null) return;
+      const to = Math.max(minWidth, Math.round(contentWidthOf()));
+      const bottom = spare(to);
+      const view = svg.viewBox.baseVal;
+      if (bottom === null || view.width <= 0 || to === measuredWidth) return;
+      slide = { from: measuredWidth, to, top: view.height * (measuredWidth / view.width), bottom };
+    });
+    const stopEnding = onSlideEnd(() => {
+      slide = null;
+      if (fillHeight) queueRefill();
     });
     const observer = new ResizeObserver((entries) => {
       // A neighbour settling, such as a chart beside this one finishing its first layout, changes the row's height.
@@ -159,6 +167,13 @@ export function useChartSize(
         return;
       }
       measuredWidth = nextWidth;
+      if (slide !== null) {
+        const share = Math.min(1, Math.max(0, (nextWidth - slide.from) / (slide.to - slide.from)));
+        plot.current?.style.removeProperty("height");
+        setWidth(nextWidth);
+        setFilledHeight(Math.round(slide.top + (slide.bottom - slide.top) * share));
+        return;
+      }
       // Until the redraw at the new width lands, the box keeps the height its drawing is computed for: the old
       // drawing's proportions would otherwise change the card's height for that one frame. A plot narrower than
       // `minWidth` is scaled down by the browser and keeps its natural height.
@@ -181,7 +196,8 @@ export function useChartSize(
     setWidth(measuredWidth);
     fill();
     return () => {
-      stopCommitting();
+      stopStarting();
+      stopEnding();
       observer.disconnect();
       cancelFill?.();
       plot.current?.style.removeProperty("height");

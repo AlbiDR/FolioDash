@@ -121,7 +121,7 @@
   --ease-arrive: cubic-bezier(0.22, 0.7, 0.32, 1); /* arrivals */
   --ease-glide: cubic-bezier(0.45, 0, 0.55, 1); /* a small part that leaves rest and returns */
   /* a whole section changing place and size: soft at both ends, never more than about 6% of the way in one frame over
-     --time-page (the layout morph, shared/ui/motion/arrival.css) */
+     --time-page (the sidebar slide, shared/motion/sidebar-slide.ts) */
   --ease-morph: cubic-bezier(0.37, 0, 0.63, 1);
   --ease-rebound: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots: only a selected chart mark's bounded rebound */
   /* Earlier names, kept as aliases until every stylesheet uses the roles (phase 3). */

@@ -1,6 +1,6 @@
 import { type ComponentChildren, type JSX, createContext } from "preact";
-import { useContext, useEffect, useMemo, useState } from "preact/hooks";
-import { glideLayout } from "../../shared/motion/layout-morph";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { slideSidebar } from "../../shared/motion/sidebar-slide";
 import { Icon } from "../../shared/ui/icons";
 import { readSidebarCollapsed, writeSidebarCollapsed } from "../../shared/ui/storage/sidebar-choice";
 import { browserPrivacyStorage } from "../app-model";
@@ -26,8 +26,8 @@ export function useSidebar(): SidebarState {
 
 /**
  * The app's shell, which owns whether the sidebar is shown. Only the parts that read it here, the sidebar and its
- * toggle, draw again when it changes; the page is passed in as it was last drawn and is not drawn again, so the
- * change commits at once inside its layout morph (shared/motion/layout-morph.ts).
+ * toggle, draw again when it changes; the page is passed in as it was last drawn and is not drawn again. The change
+ * commits at once and the page lays itself out into the new room over the slide (shared/motion/sidebar-slide.ts).
  */
 export function SidebarShell(props: {
   readonly wide: boolean;
@@ -39,20 +39,30 @@ export function SidebarShell(props: {
     writeSidebarCollapsed(browserPrivacyStorage, collapsed);
   }, [collapsed]);
   const hidden = props.wide && collapsed;
+  const shell = useRef<HTMLDivElement>(null);
+  const column = useRef<number | null>(null);
+  // The sidebar's column slides from the width it had to the width the new state gives it, in the commit's own frame.
+  // Narrow screens have no column (the shell is not a grid there), and a change of screen width is not a slide.
+  useLayoutEffect(() => {
+    const element = shell.current;
+    if (element === null) return;
+    const now = parseFloat(getComputedStyle(element).gridTemplateColumns);
+    const before = column.current;
+    column.current = Number.isNaN(now) ? null : now;
+    if (before !== null && !Number.isNaN(now) && Math.abs(before - now) > 1) slideSidebar(element, before, now);
+  }, [hidden]);
   const state = useMemo<SidebarState>(
     () => ({
       collapsed,
       hidden,
       toggle: () => {
-        glideLayout(() => {
-          setCollapsed((now) => !now);
-        });
+        setCollapsed((now) => !now);
       },
     }),
     [collapsed, hidden],
   );
   return (
-    <div class="shell" data-nav={hidden ? "collapsed" : "open"} onClickCapture={props.onClickCapture}>
+    <div ref={shell} class="shell" data-nav={hidden ? "collapsed" : "open"} onClickCapture={props.onClickCapture}>
       <SidebarContext.Provider value={state}>{props.children}</SidebarContext.Provider>
     </div>
   );

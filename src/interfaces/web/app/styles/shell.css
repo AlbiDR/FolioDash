@@ -142,14 +142,23 @@ select:focus-visible {
   min-width: 0;
 }
 
+/* The sidebar's column. It is a registered length so the slide (shared/motion/sidebar-slide.ts) can animate it and the
+ * page lays out for real at every frame. */
+@property --nav-w {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 208px; /* 13rem: an initial value may not use a relative unit */
+}
+
 @media (min-width: 64rem) {
   .shell {
+    --nav-w: 13rem;
     display: grid;
-    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-columns: var(--nav-w) minmax(0, 1fr);
   }
 
   .shell[data-nav="collapsed"] {
-    grid-template-columns: 0 minmax(0, 1fr);
+    --nav-w: 0px;
   }
 
   .shell[data-nav="collapsed"] .main-nav {

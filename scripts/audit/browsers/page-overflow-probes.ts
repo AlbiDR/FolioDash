@@ -120,7 +120,7 @@ export const WIDEST = `(() => {
   return {
     chains,
     state: "view transition " + (document.activeViewTransition ? "active" : root.matches?.(":active-view-transition") ? "active" : "none") +
-      "; " + ["data-theme", "data-theme-quiet", "data-theme-reveal", "data-layout-glide"].map(attribute).join(", ") +
+      "; " + ["data-theme", "data-theme-quiet", "data-theme-reveal"].map(attribute).join(", ") +
       "; color-scheme=" + getComputedStyle(root).colorScheme + "; notice " + colours,
   };
 })()`;
