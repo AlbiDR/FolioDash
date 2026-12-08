@@ -1,3 +1,4 @@
+import { optionOf } from "../../../../../core/values/collections";
 import type { DeviceStorage } from "../../../shared/ui/storage/device-storage";
 import { useState } from "preact/hooks";
 
@@ -32,7 +33,7 @@ export function readChartChoice<T extends string>(
   open: () => DeviceStorage = sessionStore,
 ): T | null {
   const value = readAll(open)[key];
-  return allowed.find((option) => option === value) ?? null;
+  return optionOf(allowed, value);
 }
 
 export function writeChartChoice(

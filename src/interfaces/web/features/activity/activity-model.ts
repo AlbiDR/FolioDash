@@ -6,6 +6,7 @@ import {
   monthKey,
   type IsoDate,
 } from "../../../../core/values/iso-date";
+import { groupBy, optionOf } from "../../../../core/values/collections";
 import { formatEuro, type EuroCents } from "../../../../core/values/money";
 import {
   EXPENSE_LABELS,
@@ -62,16 +63,27 @@ export function categoryLabel(index: number): string {
 }
 
 export function parseActivityStatus(value: string): ActivityStatus {
-  return ACTIVITY_STATUSES.find((status) => status === value) ?? "all";
+  return optionOf(ACTIVITY_STATUSES, value) ?? "all";
 }
 
 export function parseActivitySort(value: string): ActivitySort {
-  return ACTIVITY_SORTS.find((sort) => sort === value) ?? "newest";
+  return optionOf(ACTIVITY_SORTS, value) ?? "newest";
 }
 
+type EntryStatus = ReturnType<typeof expenseEntryStatus>;
+
 /** A day is activity only when at least one category has a recorded amount; an unentered day is not a record. */
+function recordedEntries(
+  days: readonly ExpenseDay[],
+): readonly { readonly day: ExpenseDay; readonly status: EntryStatus }[] {
+  return days.flatMap((day) => {
+    const status = expenseEntryStatus(day.amounts);
+    return status.filled > 0 ? [{ day, status }] : [];
+  });
+}
+
 export function recordedDays(days: readonly ExpenseDay[]): readonly ExpenseDay[] {
-  return days.filter((day) => expenseEntryStatus(day.amounts).filled > 0);
+  return recordedEntries(days).map((entry) => entry.day);
 }
 
 /** Months that have recorded activity, newest first. */
@@ -107,8 +119,7 @@ function compareRows(sort: ActivitySort): (left: ActivityRow, right: ActivityRow
 /** Filters and sorts the recorded days. Missing categories are reported, never filled in. */
 export function activityRows(days: readonly ExpenseDay[], options: ActivityOptions): readonly ActivityRow[] {
   const query = options.query.trim().toLowerCase();
-  const rows = recordedDays(days).flatMap((day): ActivityRow[] => {
-    const status = expenseEntryStatus(day.amounts);
+  const rows = recordedEntries(days).flatMap(({ day, status }): ActivityRow[] => {
     if (options.status === "complete" && !status.complete) return [];
     if (options.status === "partial" && !status.partial) return [];
     if (options.month !== "" && monthKey(day.date) !== options.month) return [];
@@ -126,14 +137,8 @@ export function activityRows(days: readonly ExpenseDay[], options: ActivityOptio
 
 /** Groups rows by their Monday, in the order the rows already have, so the chosen sort carries into the groups. */
 export function activityWeeks(rows: readonly ActivityRow[]): readonly ActivityWeek[] {
-  const groups = new Map<IsoDate, ActivityRow[]>();
-  for (const row of rows) {
-    const start = weekDates(row.day.date)[0] ?? row.day.date;
-    const group = groups.get(start);
-    if (group === undefined) groups.set(start, [row]);
-    else group.push(row);
-  }
-  return [...groups].map(([start, weekRows]) => ({ start, rows: weekRows }));
+  const weeks = groupBy(rows, (row) => weekDates(row.day.date)[0] ?? row.day.date);
+  return [...weeks].map(([start, weekRows]) => ({ start, rows: weekRows }));
 }
 
 /** The days the screen reads: the synthetic sample while signed out, otherwise the person's own recorded days. */

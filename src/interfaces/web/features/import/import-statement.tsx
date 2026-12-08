@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { ReviewAdjustment, ReviewIssue, ReviewStatement } from "../../../../applications/import/import-model";
+import { groupBy } from "../../../../core/values/collections";
 import { Disclosure } from "../../shared/controls/disclosure";
 
 const MAX_CELLS_LISTED = 8;
@@ -20,13 +21,10 @@ const ISSUE_TITLE: Readonly<Record<string, string>> = {
 };
 
 function groupAdjustments(adjustments: readonly ReviewAdjustment[]): { message: string; cells: string[] }[] {
-  const groups = new Map<string, string[]>();
-  for (const adjustment of adjustments) {
-    const cells = groups.get(adjustment.message) ?? [];
-    if (adjustment.cell !== null) cells.push(adjustment.cell);
-    groups.set(adjustment.message, cells);
-  }
-  return [...groups].map(([message, cells]) => ({ message, cells }));
+  return [...groupBy(adjustments, (adjustment) => adjustment.message)].map(([message, items]) => ({
+    message,
+    cells: items.flatMap((item) => (item.cell === null ? [] : [item.cell])),
+  }));
 }
 
 export function Issues(props: { readonly issues: readonly ReviewIssue[] }): JSX.Element {
