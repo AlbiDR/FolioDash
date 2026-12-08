@@ -31,7 +31,7 @@ The feedback CSS keeps its present owners for now. A later step inventories the 
 ## Rules for every motion
 
 - Durations and easings come from tokens. A primitive takes a token name, never a number. Colours come from colour tokens.
-- Only properties that do not force layout may animate, as UXC-12 now states: transform, opacity and paint-only properties such as colour, shadow and border colour. Layout-forcing properties never animate. Any paint-only transition is named in its design record.
+- Only properties that do not force layout may animate, as UXC-12 now states: transform, opacity and paint-only properties such as colour, shadow and border colour. Layout-forcing properties never animate, except the sidebar slide's one registered column width (Layout changes below). Any paint-only transition is named in its design record.
 - Reduced motion removes all transition and movement, and visible state still changes (UXC-13).
 - Privacy hiding, validation and every financial value update immediately (UXC-5). A chart morph animates presentation only. Its settled state must equal the exact projection that the unanimated chart draws.
 - Pure timing and geometry live in `.ts` files with their own tests. React hooks stay thin and only connect a controller to a render.
@@ -80,6 +80,29 @@ The original seventeen stylesheets carry transitions, animations or keyframes. T
 | `public/privacy/index.html`             | link underline, shadow and press feedback on the standalone privacy page, in its own `<style>` block                                                                                                                                                                                                                                         | [Privacy policy](../operations/privacy-policy.md)   |
 
 Since 2026-11-26 `npm run verify:style` keeps this table complete (`scripts/verify/code/motion-owners.ts`). A stylesheet under the web interface, or a page's own `<style>` block, that declares a transition or an animation (vendor-prefixed or not), defines keyframes or entry styles, or redefines a motion token fails the check until it has exactly one row here with an owner. A row whose stylesheet is gone or no longer moves fails too. The token file needs a row only if motion other than its token definitions is written into it.
+
+## Layout changes (2026-12-08)
+
+A change of layout, such as the sidebar opening, is the one place a layout property is animated, and only as the owner-approved exception in the sidebar slide (`ui-system.md`). The rules, learned from three failed designs and one that held:
+
+- Animate real layout, not a picture. A same-document view transition, a snapshot crossfade or a clip reveal draws every card as a bitmap of one layout, so reflowed content jumps, labels are drawn twice or the picture blinks. Two repairs inside that design failed review; the design was replaced.
+- Animate one registered custom property (`@property`, a real `<length>` with an initial value in `px`, never `rem`) through the Web Animations API on the page time and morph curve, and let the grid follow it. Everything inside lays out for real on each frame, and charts redraw at their true width through their resize observer.
+- Move the element that leaves (the sidebar) with `transform` and `opacity` on the compositor, on the same timing, never with a CSS transition that can drift from the layout.
+- Start the animation from a layout effect that reads the column before and after, so the first frame is already the first step. Narrow layouts and width changes are not slides; reduced motion changes at once.
+- Values that follow the layout (a chart's filled height, a card's size) are never rounded to whole units, and are eased while a slide runs, or they step by pixels.
+- Anything re-created during a transition (a notice, a figure) must not replay its arrival on top of it, and a counting figure must not change its line count.
+- View transitions are for page changes. Name only what holds still (sidebar, toolbar), and never name an element that a layout slide moves.
+
+## How to diagnose a motion defect
+
+An owner recording is the evidence; read it before guessing.
+
+1. Extract the frames of the recording (AVFoundation decodes it natively on macOS) and tile or diff them around the moment: this shows what moved, in which frame, and for how many frames.
+2. Reproduce in two engines: Chromium with `Page.startScreencast` or per-frame `requestAnimationFrame` sampling of bounding boxes, and Playwright WebKit for the Safari engine. A defect that shows only in Safari is common; a headless run that is clean does not clear it.
+3. Slow the motion by scrubbing `document.getAnimations()` with `currentTime`. Changing `playbackRate` does not slow a layout animation.
+4. Measure per-frame steps (a plot's height, a card's width) and the worst frame time. A fix is a number, for example a worst frame of 33 ms against 50 to 67 ms, never "looks smooth".
+5. Run local browser audits one at a time: they bind the same port.
+6. Say what stayed unverified (real Safari, 120 Hz, a physical device) until the owner has tested it.
 
 ## Proof
 

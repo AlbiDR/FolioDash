@@ -232,7 +232,7 @@ Checked: Chromium, WebKit and Firefox at 1440, slowed five times and frame by fr
 
 ## Layout motion, 2026-12-06
 
-When the arrangement changes, the parts glide to their new places instead of jumping. This covers the sidebar opening or closing, a window crossing a breakpoint, and a tablet being turned. `shared/motion/layout-glide.ts` records where each part is laid out: the page, its sections, and the children of every grid or flex container a few levels down. After the change it carries each part that jumped from its old place to its new one on `--time-layer` and `--ease-settle`, through Animate. A part that gained a column's width is revealed from its old size with a clip-path inset that keeps its corners.
+When the arrangement changes, the parts glide to their new places instead of jumping. This covers a window crossing a breakpoint and a tablet being turned. The sidebar opening or closing is not part of it any more: it slides by real layout (the sidebar slide section). `shared/motion/layout-glide.ts` records where each part is laid out: the page, its sections, and the children of every grid or flex container a few levels down. After the change it carries each part that jumped from its old place to its new one on `--time-layer` and `--ease-settle`, through Animate. A part that gained a column's width is revealed from its old size with a clip-path inset that keeps its corners.
 
 Only a rearrangement moves anything, meaning some part changed column or the share of its row it takes, by more than 15%. Its place and share are measured across its parent; the page root is measured across the window, so the shell's own 64rem breakpoint counts. When the page is just wider or narrower, or text rewraps on an ordinary step of a window drag, nothing moves, even though cards lower down may shift by a hundred pixels. A part inside one that moves travels with it. When the layout settles under a carry a frame later, because a chart keeps its old height for one frame, the carry is re-targeted: the part stays drawn where it is, and an added `translate` eases out the difference over the rest of the carry.
 
@@ -281,7 +281,7 @@ Checked with a probe that counts frames as the sidebar harness does and samples 
 - **Chromium at 1x:** the reveal's frames are all 16.7 ms, and Portfolio drops none. The first frame, which captures and restyles the page, waits one frame on Portfolio, two or three on the first switch after load, and one or two on Months.
 - **Chromium at 4x:** only that first frame is over 16.7 ms. It was 8 to 21 dropped frames per switch; it is now 2 to 9, all in that first frame.
 - **WebKit:** even steps, at most 49 px. Six to ten frames run over 16.7 ms (worst 40 to 80 ms), because it draws the clip on the main thread.
-- **Firefox headless:** clean at 375 (at most one drop at 120 Hz). At 1440 it drops 7 to 11 frames, the same view-transition compositing cost as the sidebar morph.
+- **Firefox headless:** clean at 375 (at most one drop at 120 Hz). At 1440 it drops 7 to 11 frames, the same view-transition compositing cost as the former sidebar morph (replaced by the sidebar slide).
 - Not verified: real Safari and Firefox, physical displays.
 
 ## Body font, 2026-12-07
@@ -342,3 +342,7 @@ Also checked:
 11. Labels and headings are in sentence case; a label quoted inside a sentence is lower case.
 12. The sample notice is `DemoNotice` and the jump band is `PageNav`; a screen does not draw its own.
 13. A chart read by pointing shows each fact once. Where it has a values card (Performance, Monthly change in gain), the card beside the point carries the values and nothing else, the date pill on the time axis carries the date and its kind, and the readout above keeps the latest observation. Where it has no card (Value of each fund, a fund's own chart), the readout follows the reading and carries the values. A plot too short for either, such as a Changes trail, carries its one figure in the pill. Owner's decision, 2026-12-07, replacing the same day's readout-only version (`9e0a39b`): the owner prefers the floating card.
+14. A change of layout is animated as real layout, never as a picture of it. A view transition or snapshot cannot show content that reflows, so it jumps, ghosts or draws labels twice (Layout changes in `motion-layer.md`; the sidebar slide above). View transitions stay for page changes only.
+15. A figure that counts up keeps one line (`white-space: nowrap` on `.figure-slot`): wrapping while its digits change width makes its card start taller and shrink.
+16. A chart that fills the space its neighbours leave draws in unrounded units and eases its height while a slide runs (`use-chart-size.ts`, `monthly-bars.tsx`); a rounded unit steps the height by whole pixels on every frame.
+17. A notice already on screen carries on across a page change (`notice-continued`); a re-created notice must not replay its arrival over the page-change transition, which Safari drew as a dark flash.
