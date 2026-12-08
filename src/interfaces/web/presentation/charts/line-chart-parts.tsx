@@ -7,7 +7,8 @@ import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
-import { styleClass } from "./line-chart-layout";
+import { SeriesSwatch } from "./chart-legend";
+import { seriesClass } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
 import { VALUE_LABEL_GAP } from "./use-value-axis";
 
@@ -31,16 +32,8 @@ export function ChartReadout(props: {
       {
         key: entry.id,
         label: entry.label,
-        mark: (
-          <svg class="chart-swatch" viewBox="0 0 32 8" aria-hidden="true">
-            {entry.markers ? (
-              <rect class="checkpoint-swatch" x="12" y="0" width="8" height="8" transform="rotate(45 16 4)" />
-            ) : (
-              <line x1="0" x2="32" y1="4" y2="4" />
-            )}
-          </svg>
-        ),
-        className: `${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}`,
+        mark: <SeriesSwatch markers={entry.markers} />,
+        className: seriesClass(index, entry),
         highlighted: highlight === entry.id,
         // A checkpoint's place is kept where it has no value, drawn invisible, so the readout never changes size.
         reserved: entry.markers && point === undefined,
@@ -88,7 +81,7 @@ export function ChartSeriesLayer(props: {
         return (
           <g
             key={entry.id}
-            class={`chart-series ${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}${entry.muted ? " muted" : ""}${ringed ? " ringed" : ""}${props.highlight !== null && props.highlight !== entry.id ? " unfocused" : ""}`}
+            class={`chart-series ${seriesClass(index, entry)}${entry.muted ? " muted" : ""}${ringed ? " ringed" : ""}${props.highlight !== null && props.highlight !== entry.id ? " unfocused" : ""}`}
             data-series={entry.id}
             {...(filled === null ? {} : { "data-line": props.filledOn === true ? "filled" : "recorded" })}
           >
@@ -181,7 +174,7 @@ export function ChartInspectionDots(props: {
         entry.muted || entry.markers ? null : (
           <InspectionDot
             key={entry.id}
-            className={`${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}`}
+            className={seriesClass(index, entry)}
             highlighted={props.highlight === null || props.highlight === entry.id}
             point={entry.points.find(({ time }) => time === props.time)}
           />

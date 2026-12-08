@@ -16,3 +16,8 @@ const STYLE_COUNT = 8;
 export function styleClass(index: number, slot: number | null): string {
   return `series-${String((slot ?? index) % STYLE_COUNT)}`;
 }
+
+/** A series' colour slot plus its dashed look: the one class string every mark of that series carries. */
+export function seriesClass(index: number, entry: { readonly slot: number | null; readonly dashed: boolean }): string {
+  return `${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}`;
+}
