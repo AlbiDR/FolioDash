@@ -16,6 +16,9 @@ interface Morph {
   readonly leftover: number;
 }
 
+/** Distinct widths a full slide must draw: the slide lasts a fixed time, so a device slowed tenfold draws fewer frames. */
+const drawnWidthsNeeded = Number(process.env["AUDIT_CPU_THROTTLE"] ?? "1") > 1 ? 4 : 8;
+
 /**
  * Samples the Performance plot on every frame its box changes, after `action` changes the page, until it has been still
  * for 20 frames. Each sample is read inside the frame, from a resize observer made after the chart's own: it runs after
@@ -108,7 +111,7 @@ export async function resizeJourney({
       await check(
         String(
           frames.length > 0 &&
-            (motion === "full" ? widths.size >= 8 : widths.size <= 2) &&
+            (motion === "full" ? widths.size >= drawnWidthsNeeded : widths.size <= 2) &&
             behind(frames) === 0 &&
             frames.every((frame) => !frame.stretched),
         ),
@@ -116,7 +119,7 @@ export async function resizeJourney({
       );
       await check(
         String(bounces(frames) === 0 && settled(frames) && morph.leftover === 0),
-        `sidebar ${direction}, ${motion} motion: Performance height never bounces and nothing is left named`,
+        `sidebar ${direction}, ${motion} motion: Performance height never bounces and nothing is left named (${String(bounces(frames))} bounces, settled ${String(settled(frames))}, ${String(morph.leftover)} named)`,
       );
     }
   }
