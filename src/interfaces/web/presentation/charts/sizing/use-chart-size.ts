@@ -1,6 +1,6 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
-import { onSlideEnd, onSlideStart } from "../../../shared/motion/sidebar-slide";
+import { isSliding } from "../../../shared/motion/sidebar-slide";
 import { inChartFrame } from "./chart-frame";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "../line-chart-layout";
 
@@ -69,7 +69,7 @@ export function useChartSize(
     /** Spare height the card has beyond the other content, which the plot may take. A plot that already holds its row
      * open past every neighbour gives that height back, and a card that ends above its neighbours may grow to them, so
      * the row ends with its neighbours, not with the plot, unless the plot's cap stops it first. */
-    const spare = (width = measuredWidth): number | null => {
+    const spare = (): number | null => {
       const svg = plot.current;
       const last = node.lastElementChild;
       if (svg === null || last === null) return null;
@@ -95,17 +95,49 @@ export function useChartSize(
         svg.getBoundingClientRect().height;
       return Math.max(
         floor,
-        Math.min(FILL_MAX_HEIGHT, Math.round(width * FILL_MAX_RATIO), Math.floor(inner - other + slack(row))),
+        Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(inner - other + slack(row))),
       );
+    };
+    /** The filled height now drawn, and where the smoothing below is taking it. */
+    let shown: number | null = null;
+    let goal: number | null = null;
+    let smoothing = 0;
+    /**
+     * While the sidebar slides, and until the height has reached its goal, the height closes on the goal by a quarter of
+     * the way a frame, and never by less than a pixel and a half: what the layout beside the chart does in steps (a
+     * neighbour's legend wrapping, a heading taking a second line) moves the plot by a few pixels at once, which read as
+     * a tremble on the chart, so the plot follows it smoothly instead.
+     */
+    const approach = (): void => {
+      smoothing = 0;
+      if (goal === null) return;
+      const from = shown ?? goal;
+      const gap = goal - from;
+      if (Math.abs(gap) <= 0.5) {
+        shown = goal;
+        setFilledHeight(goal);
+        return;
+      }
+      shown = from + Math.sign(gap) * Math.min(Math.abs(gap), Math.max(1.5, Math.abs(gap) * 0.25));
+      setFilledHeight(shown);
+      smoothing = requestAnimationFrame(approach);
     };
     /** Sets the filled height to `target`, unless it is within a rounding of the current one. */
     const takeHeight = (target: number | null): void => {
       if (target === null) return;
-      setFilledHeight((current) =>
-        (current !== null && Math.abs(current - target) <= 2) || (current === null && target === floor)
-          ? current
-          : target,
-      );
+      if (smoothing !== 0 || isSliding()) {
+        goal = target;
+        if (smoothing === 0) smoothing = requestAnimationFrame(approach);
+        return;
+      }
+      setFilledHeight((current) => {
+        const next =
+          (current !== null && Math.abs(current - target) <= 2) || (current === null && target === floor)
+            ? current
+            : target;
+        shown = next;
+        return next;
+      });
     };
     const fill = (): void => {
       if (fillHeight) takeHeight(spare());
@@ -130,28 +162,6 @@ export function useChartSize(
       cancelFill?.();
       cancelFill = inChartFrame(refill);
     };
-    // While the sidebar slides, the width goes from where it was to where it ends and the filled height goes with it,
-    // from the height drawn now to the height the final layout gives (taken just before the slide, when the page is laid
-    // out as it will end). Taking the spare height on each frame instead moved the plot a pixel or two either way and
-    // then by the whole remainder when the slide ended.
-    let slide: { readonly from: number; readonly to: number; readonly top: number; readonly bottom: number } | null =
-      null;
-    const stopStarting = onSlideStart(() => {
-      cancelFill?.();
-      cancelFill = null;
-      slide = null;
-      const svg = plot.current;
-      if (!fillHeight || svg === null) return;
-      const to = Math.max(minWidth, Math.round(contentWidthOf()));
-      const bottom = spare(to);
-      const view = svg.viewBox.baseVal;
-      if (bottom === null || view.width <= 0 || to === measuredWidth) return;
-      slide = { from: measuredWidth, to, top: view.height * (measuredWidth / view.width), bottom };
-    });
-    const stopEnding = onSlideEnd(() => {
-      slide = null;
-      if (fillHeight) queueRefill();
-    });
     const observer = new ResizeObserver((entries) => {
       // A neighbour settling, such as a chart beside this one finishing its first layout, changes the row's height.
       if (fillHeight && entries.some((other) => other.target !== node)) queueRefill();
@@ -166,19 +176,15 @@ export function useChartSize(
         if (fillHeight) queueRefill();
         return;
       }
+      const before = measuredWidth;
       measuredWidth = nextWidth;
-      if (slide !== null) {
-        const share = Math.min(1, Math.max(0, (nextWidth - slide.from) / (slide.to - slide.from)));
-        plot.current?.style.removeProperty("height");
-        setWidth(nextWidth);
-        setFilledHeight(Math.round(slide.top + (slide.bottom - slide.top) * share));
-        return;
-      }
       // Until the redraw at the new width lands, the box keeps the height its drawing is computed for: the old
       // drawing's proportions would otherwise change the card's height for that one frame. A plot narrower than
       // `minWidth` is scaled down by the browser and keeps its natural height.
+      // Only a drawing made at its true width has a height in pixels to hold: one scaled to its box (the bars) changes
+      // height with its width, and holding it at its units' height made it step between two heights on every frame.
       const svg = plot.current;
-      if (svg !== null && entry.contentRect.width >= minWidth) {
+      if (svg !== null && entry.contentRect.width >= minWidth && Math.abs(svg.viewBox.baseVal.width - before) < 1) {
         svg.style.height = `${String(svg.viewBox.baseVal.height)}px`;
       }
       // Redraw now, before this frame is painted: the render runs in the microtask after this delivery, so the drawing
@@ -196,8 +202,7 @@ export function useChartSize(
     setWidth(measuredWidth);
     fill();
     return () => {
-      stopStarting();
-      stopEnding();
+      cancelAnimationFrame(smoothing);
       observer.disconnect();
       cancelFill?.();
       plot.current?.style.removeProperty("height");

@@ -6,23 +6,11 @@ const COLUMN = "--nav-w";
 
 const motion = createMotion();
 const endings = new Set<() => void>();
-const startings = new Set<() => void>();
 let current: Animation | null = null;
 
 /** Whether the page is laying itself out into the room the sidebar leaves or takes. */
 export function isSliding(): boolean {
   return current !== null;
-}
-
-/**
- * Calls `listener` just before a slide starts, while the page is still laid out as it will end: a chart reads its final
- * width and height there, and spreads the change over the slide. It is not called when the layout changes at once.
- */
-export function onSlideStart(listener: () => void): () => void {
-  startings.add(listener);
-  return () => {
-    startings.delete(listener);
-  };
 }
 
 /** Calls `listener` each time a slide has ended, and returns the way to stop. */
@@ -41,7 +29,6 @@ export function onSlideEnd(listener: () => void): () => void {
  */
 export function slideSidebar(shell: HTMLElement, from: number, to: number): void {
   if (prefersReducedMotion()) return;
-  for (const listener of startings) listener();
   const timing = timingFrom(getComputedStyle(shell), "--time-page", "--ease-morph");
   const animation = motion.play(shell, [{ [COLUMN]: `${String(from)}px` }, { [COLUMN]: `${String(to)}px` }], timing);
   current = animation;

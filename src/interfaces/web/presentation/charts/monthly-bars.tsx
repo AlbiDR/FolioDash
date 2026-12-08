@@ -69,7 +69,9 @@ export function MonthlyBars(props: {
   const plot = useRef<SVGSVGElement>(null);
   // The drawing scales with its width, so a filled height becomes a taller drawing in the same units.
   const { width, filledHeight } = useChartSize(container, plot, props.fillHeight === true, 200, 0);
-  const drawing = Math.max(HEIGHT, filledHeight === null ? HEIGHT : Math.round((filledHeight * WIDTH) / width));
+  // Not rounded: a whole number of units is a box height that steps by a pixel or so between widths, which showed as the
+  // plot trembling while the page changed width.
+  const drawing = Math.max(HEIGHT, filledHeight === null ? HEIGHT : (filledHeight * WIDTH) / width);
   const band = (WIDTH - PAD.side * 2) / Math.max(1, props.bars.length);
   // The reading lands on the month whose band is under the pointer, even one with no figure.
   const scrub = usePlotScrub<string>({
