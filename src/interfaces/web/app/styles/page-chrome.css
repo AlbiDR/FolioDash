@@ -299,10 +299,14 @@ a.icon-button {
 .animated-figure {
   font-variant-numeric: tabular-nums;
 }
+/* One line, always: the slot's width is its exact text's, so its min-content cannot be narrower than its text. Without
+ * this, the slot of a figure that counts up could be sized narrower than its text in a shrink-to-fit parent, wrap its
+ * unit under its digits, and make the card taller until the count ended, though the figure at rest fits on one line. */
 .figure-slot {
   display: inline-block;
   position: relative;
   max-inline-size: 100%;
+  white-space: nowrap;
 }
 .animated-figure[data-counting] .figure-exact {
   opacity: 0;
