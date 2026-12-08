@@ -116,7 +116,11 @@ describe("layout morph frames", () => {
     expect(rules).toContain("::view-transition-group(glide-1) { width: 600px; height: 300px;");
     // A part that changes size dissolves from its old picture, its own edge cut away, instead of hiding it.
     expect(rules).toContain(
-      "::view-transition-old(glide-1) { opacity: 1; z-index: 1; object-position: 0px 0px; clip-path: inset(1px 201px 1px 1px round 15px); animation: glide-leave calc(var(--time-page) * 0.5) ease-out both; }",
+      "::view-transition-old(glide-1) { opacity: 1; z-index: 1; object-position: 0px 0px; clip-path: inset(1px 201px 1px 1px round 15px); animation: glide-leave calc(var(--time-page) * 0.14) ease-in both; }",
+    );
+    // Its new picture fades in once the old one is nearly gone, so no label is drawn twice.
+    expect(rules).toContain(
+      "::view-transition-new(glide-1) { opacity: 1; object-position: 0px 0px; animation: glide-arrive calc(var(--time-page) * 0.3) var(--ease-arrive) calc(var(--time-page) * 0.1) both; }",
     );
     // The ring shows between the outer clip and the inner one, a pixel inside it.
     expect(rules).toContain("inset(1px 201px 1px 1px round 15px)");
@@ -168,7 +172,7 @@ describe("layout morph frames", () => {
       under: false,
     }).join("\n");
     expect(rules).toContain("to { transform: translate(30px, 476px); }");
-    expect(rules).toContain("::view-transition-new(glide-7) { opacity: 1; object-position: 1px 1px; }");
+    expect(rules).toContain("::view-transition-new(glide-7) { opacity: 1; object-position: 1px 1px;");
   });
 
   it("fades a part coming into view beneath the parts that morph and above those leaving", () => {

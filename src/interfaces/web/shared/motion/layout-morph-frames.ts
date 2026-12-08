@@ -190,6 +190,7 @@ export function morphRules(morph: Morph): string[] {
       `${shown} { opacity: 1; ${pictureAt(before)} }`,
     ];
   }
+  const changes = resized(before, after) && !glass;
   const rules = [
     `@keyframes glide-box-${name} { from { transform: ${at(before)}; } to { transform: ${at(after)}; } }`,
     `@keyframes glide-clip-${name} { from { clip-path: ${clip(space, room, before, radius)}; } to { clip-path: ${clip(space, room, after, radius)}; } }`,
@@ -199,19 +200,16 @@ export function morphRules(morph: Morph): string[] {
       ? `${group} { width: ${px(space)}; height: ${px(room)}; transform: ${at(after)}; clip-path: ${clip(space, room, after, radius)}; animation: glide-box-${name} ${timing}, glide-clip-${name} ${timing}; z-index: ${morph.under ? "2" : "4"}; backdrop-filter: ${surface.backdrop}; }`
       : `${group} { width: ${px(space)}; height: ${px(room)}; transform: ${at(after)}; animation: glide-box-${name} ${timing}; z-index: ${morph.under ? "2" : "3"};${surface?.shadow ? ` filter: ${surface.shadow};` : ""} }`,
     `${pair} { clip-path: ${clip(space, room, after, radius)}; animation: glide-clip-${name} ${timing}; ${paint(layers)} }`,
-    // A part that changes size dissolves from its old picture into its new one inside the clip, instead of showing its
-    // new layout from the first frame: what the new layout moves (a button at the right edge, a chart redrawn at its
-    // new width) would jump there in one frame, and what both pictures draw in the same place stays as it was.
-    resized(before, after) && !glass
-      ? dissolve(hidden, before, space, room, radius, edge)
-      : `${hidden} { opacity: 0; }`,
-    `${shown} { opacity: 1; ${pictureAt(after)} }`,
+    // A part that changes size fades from its old picture to its new one inside the clip, not showing its new layout
+    // from the first frame, where what it moves (a button at the right edge, a chart redrawn) would jump in one frame.
+    changes ? dissolve(hidden, before, space, room, radius, edge) : `${hidden} { opacity: 0; }`,
+    `${shown} { opacity: 1; ${pictureAt(after)}${changes ? ` animation: ${FADE_IN};` : ""} }`,
   ];
   if (edge > 0 && !glass) {
     // The surface again on the picture, inside the edge: the gap between the two clips shows the edge.
     rules.push(
       `@keyframes glide-inner-${name} { from { clip-path: ${clip(space, room, before, radius, edge)}; } to { clip-path: ${clip(space, room, after, radius, edge)}; } }`,
-      `${shown} { clip-path: ${clip(space, room, after, radius, edge)}; animation: glide-inner-${name} ${timing}; ${paint(layers.filter((layer) => layer.size !== "100% 100%"))} }`,
+      `${shown} { clip-path: ${clip(space, room, after, radius, edge)}; animation: glide-inner-${name} ${timing}${changes ? `, ${FADE_IN}` : ""}; ${paint(layers.filter((layer) => layer.size !== "100% 100%"))} }`,
     );
   }
   return rules;
@@ -222,16 +220,13 @@ function resized(before: Box, after: Box): boolean {
   return Math.abs(after.width - before.width) > 1 || Math.abs(after.height - before.height) > 1;
 }
 
-/** How much of the change the old picture takes to dissolve into the new one beneath it. */
-const DISSOLVE = 0.5;
+/** Shares of the change: the old picture fades out, then the new one in, with hardly any overlap (no label twice). */
+const DISSOLVE = 0.14;
+const FADE_IN = "glide-arrive calc(var(--time-page) * 0.3) var(--ease-arrive) calc(var(--time-page) * 0.1) both";
 
-/**
- * The old picture of a part that changes size, drawn above its new one where it was, fading out on the first part of
- * the change. Its own surface (edge and shadow) is cut away, since the clip draws the surface, so only its content shows.
- */
+/** The old picture of a part that changes size, above its new one where it was, with its own surface cut away. */
 function dissolve(old: string, before: Box, space: number, room: number, radius: number, edge: number): string {
-  const share = String(DISSOLVE);
-  return `${old} { opacity: 1; z-index: 1; ${pictureAt(before)} clip-path: ${clip(space, room, before, radius, edge)}; animation: glide-leave calc(var(--time-page) * ${share}) ease-out both; }`;
+  return `${old} { opacity: 1; z-index: 1; ${pictureAt(before)} clip-path: ${clip(space, room, before, radius, edge)}; animation: glide-leave calc(var(--time-page) * ${String(DISSOLVE)}) ease-in both; }`;
 }
 
 const coordinate = (value: number): string => String(Math.round(value * 100) / 100);
