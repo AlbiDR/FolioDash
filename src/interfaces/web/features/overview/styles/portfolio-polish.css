@@ -118,18 +118,26 @@
 /* Narrower cards down to 30rem (a tablet, the sidebar-open desktop) treat the readout the same way, for the same edge,
  * whether the line choice sits beside it (chart-header.css) or on its own row above it. Phones keep the hairline. */
 @container chart-header (30rem <= width < 47rem) {
-  .portfolio-trend .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) {
+  .portfolio-trend .chart-with-controls:has(> .line-options:is([data-count="1"], [data-count="2"]) + .chart-readout) {
     /* Where the readout's text starts below the top of its grid row: its padding less the 8px it reaches up. */
     --readout-inset: calc(var(--space-3) - var(--space-2));
   }
-  .portfolio-trend .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .chart-readout {
+  .portfolio-trend
+    .chart-with-controls:has(> .line-options:is([data-count="1"], [data-count="2"]) + .chart-readout)
+    > .chart-readout {
     margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
     border-bottom-color: transparent;
   }
 }
 /* On a phone the readout keeps its margin and its full padding above the text. */
 @container chart-header (width < 30rem) {
-  .portfolio-trend .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) {
+  .portfolio-trend .chart-with-controls:has(> .line-options:is([data-count="1"], [data-count="2"]) + .chart-readout) {
     --readout-inset: calc(var(--space-2) + var(--space-3));
+  }
+}
+/* The readout's text starts as far below the top of its row at 47rem and wider when the two line options sit over it. */
+@container chart-header (47rem <= width) {
+  .portfolio-trend .chart-with-controls:has(> .line-options[data-count="2"] + .chart-readout) {
+    --readout-inset: calc(var(--space-3) - var(--space-2));
   }
 }
