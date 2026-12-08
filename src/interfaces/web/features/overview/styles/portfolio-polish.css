@@ -105,32 +105,11 @@
   }
 }
 
-/* The chart's period pills and, for a history with several statements in a month, how many statements one point
- * stands for. Stacked and right-aligned beside the title, the full width of the card when it is narrow. */
-.chart-control-stack {
-  display: grid;
-  gap: var(--space-2);
-  justify-items: end;
-}
-/* On a wide card the stack opens into the chart's header grid (charts.css): the period stays beside the title and the
- * points choice drops to the readout's rows, under the line choice. Same container condition as that grid. */
+/* On a wide card the readout's inspection surface keeps its padding but reaches out by it, so its text starts on the
+ * title's line and its first line sits level with the line choice beside it. Its hairline goes too: beside the controls
+ * it would stop short of the card's right edge. Without it the surface reaches down by its padding as well, so the
+ * values sit as close to the plot as on a fund's chart. Same container condition as the header grid (chart-header.css). */
 @container chart-header (min-width: 47rem) {
-  .chart-with-controls > .chart-controls:has(> .chart-control-stack),
-  .chart-with-controls .chart-control-stack {
-    display: contents;
-  }
-  .chart-with-controls .chart-control-stack > .range-selector {
-    grid-area: 1 / 2 / auto / -1;
-    justify-self: end;
-  }
-  .chart-with-controls .chart-control-stack > .points-control {
-    grid-area: 3 / 3;
-    justify-self: end;
-  }
-  /* The readout's inspection surface keeps its padding but reaches out by it, so its text starts on the title's line
-   * and its first line sits level with the line choice beside it. */
-  /* Its hairline goes too: beside the controls it would stop short of the card's right edge. Without it the surface
-   * reaches down by its padding as well, so the values sit as close to the plot as on a fund's chart. */
   .portfolio-trend .chart-with-controls > .chart-readout {
     margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
     border-bottom-color: transparent;
@@ -139,45 +118,18 @@
 /* Narrower cards down to 30rem (a tablet, the sidebar-open desktop) treat the readout the same way, for the same edge,
  * whether the line choice sits beside it (chart-header.css) or on its own row above it. Phones keep the hairline. */
 @container chart-header (30rem <= width < 47rem) {
-  .portfolio-trend .chart-with-controls:has(> .line-mode + .chart-readout) {
+  .portfolio-trend .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) {
     /* Where the readout's text starts below the top of its grid row: its padding less the 8px it reaches up. */
     --readout-inset: calc(var(--space-3) - var(--space-2));
   }
-  .portfolio-trend .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-readout {
+  .portfolio-trend .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .chart-readout {
     margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
     border-bottom-color: transparent;
   }
 }
 /* On a phone the readout keeps its margin and its full padding above the text. */
 @container chart-header (width < 30rem) {
-  .portfolio-trend .chart-with-controls:has(> .line-mode + .chart-readout) {
+  .portfolio-trend .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) {
     --readout-inset: calc(var(--space-2) + var(--space-3));
-  }
-}
-.points-control {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-muted);
-  font-size: var(--text-small);
-}
-.points-control select {
-  min-height: var(--touch-target);
-  padding: 0 var(--space-3);
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--shape-md);
-}
-.points-control select:focus-visible {
-  border-color: var(--color-accent);
-}
-@media (max-width: 23rem) {
-  .chart-control-stack {
-    justify-items: stretch;
-  }
-  .points-control {
-    justify-content: space-between;
   }
 }

@@ -157,8 +157,8 @@
 .motion-range-select button[aria-pressed="true"] {
   animation: motion-range-confirm var(--duration-feedback) var(--ease-smooth);
 }
-/* The chart's line choice confirms only once a person chooses (estimate/line-mode.tsx). */
-.line-mode:not(.chosen) .motion-range-select button[aria-pressed="true"] {
+/* The chart's line options confirm only once a person chooses (charts/choices/line-options.tsx). */
+.line-choice:not(.chosen) .motion-range-select button[aria-pressed="true"] {
   animation: none;
 }
 @keyframes motion-range-confirm {

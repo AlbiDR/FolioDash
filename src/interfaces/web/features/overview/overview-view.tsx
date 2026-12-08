@@ -17,7 +17,6 @@ import {
   pageTarget,
 } from "./model/chart/chart-points";
 import { useChartChoice } from "../../presentation/charts/choices/chart-choices";
-import { PointsControl } from "./points-control";
 import { PageNav } from "../../shared/ui/page-nav";
 import { type MonthMetric, NO_MARKERS, dashboardFor } from "./model/dashboard-data";
 import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
@@ -216,7 +215,17 @@ export function OverviewView(props: {
             points === undefined || points === "day" ? "" : ` Each point is the last statement of a ${points}.`
           }`}
           range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
-          controls={severalPerMonth ? <PointsControl value={points ?? "day"} onChange={setPointsChoice} /> : undefined}
+          {...(severalPerMonth
+            ? {
+                interval: {
+                  value: points ?? "day",
+                  options: GRANULARITIES.map((option) => ({ id: option.id, label: option.choice })),
+                  onChange: (id: string) => {
+                    setPointsChoice(id as Granularity);
+                  },
+                },
+              }
+            : {})}
           description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
           series={d.totalSeries}
           estimatedIntervals={d.estimatedIntervals}

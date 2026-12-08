@@ -7,16 +7,19 @@ const assertions = await runSyntheticJourney({
   directory: "dist/acceptance/points-audit",
   port: Number(process.env["FOLIODASH_POINTS_AUDIT_PORT"] ?? 4204),
   readySelector: ".hero-value",
-  run: async ({ evaluate, waitFor, check }) => {
+  run: async ({ call, evaluate, waitFor, check }) => {
     // The performance chart's own values table; other charts on the page keep theirs.
     const rows = "document.querySelectorAll('[aria-labelledby=\"total-chart-values-heading\"] tbody tr').length";
-    const select = "document.querySelector('.points-control select')";
+    // The interval choice is a segmented control: its value is the pressed segment, read as the step it names.
+    const current =
+      "({Daily:'day',Weekly:'week',Monthly:'month'})[document.querySelector('.line-interval button[aria-pressed=true]')?.textContent.trim()]";
     const settle = async (expression: string, label: string): Promise<void> => {
       await waitFor(async () => (await evaluate(expression)) === true, label);
     };
     const choose = async (value: string): Promise<void> => {
+      const label = { day: "Daily", week: "Weekly", month: "Monthly" }[value];
       await evaluate(
-        `(()=>{const s=${select};s.value='${value}';s.dispatchEvent(new Event('change',{bubbles:true}))})()`,
+        `[...document.querySelectorAll('.line-interval button')].find(b=>b.textContent.trim()==='${String(label)}').click()`,
       );
     };
     const range = async (label: string): Promise<void> => {
@@ -33,7 +36,7 @@ const assertions = await runSyntheticJourney({
     await openValues();
 
     // A dense history: the period sets the step, one point stands for each month or week.
-    await check(`${select}!==null && ${select}.value==='month'`, "a dense history offers the step, monthly over All");
+    await check(`${current}==='month'`, "a dense history offers the step, monthly over All");
     await settle(`${rows}===5`, "five monthly points from July to November");
     await check(
       "document.querySelector('.chart-note').textContent.includes('last statement of a month')",
@@ -83,9 +86,9 @@ const assertions = await runSyntheticJourney({
 
     // Owner direction 2026-12-06: a chosen step lasts for the session, across period changes.
     await range("3M");
-    await settle(`${select}.value==='day'`, "the chosen step holds when the period changes");
+    await settle(`${current}==='day'`, "the chosen step holds when the period changes");
     await range("All");
-    await settle(`${select}.value==='day' && ${rows}===128`, "and holds on the way back to all");
+    await settle(`${current}==='day' && ${rows}===128`, "and holds on the way back to all");
     await check(
       "JSON.parse(sessionStorage.getItem('foliodash.chart-choices.v1')??'{}').points==='day'",
       "the step is remembered for the session",
@@ -128,11 +131,27 @@ const assertions = await runSyntheticJourney({
       "the period pills keep their size beside the new control",
     );
 
+    // The period, then what one point stands for, then the line between points: the same order in every layout of the
+    // header, inside the card, never overlapping, and the two line choices share the card's edges where they stack.
+    for (const width of [1000, 700, 390]) {
+      await call("Emulation.setDeviceMetricsOverride", {
+        width,
+        height: 900,
+        deviceScaleFactor: 1,
+        mobile: width < 600,
+      });
+      await settle(
+        "(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.chart-controls .range-selector'),b=r('.line-interval .segmented'),c=r('.line-mode .segmented'),card=r('.portfolio-trend .chart');return !!(a&&b&&c&&card)&&a.top<b.top&&(b.bottom<=c.top+1||b.right<=c.left+1)&&b.left>=card.left&&c.right<=card.right+1&&(b.bottom<=c.top+1?Math.abs(b.right-c.right)<=1:true)})()",
+        `${String(width)}px: the period, the interval and the line choice keep their order, stay inside the card and do not overlap`,
+      );
+    }
+    await call("Emulation.clearDeviceMetricsOverride");
+
     // One statement a month sees none of it, and a complete month states only its change since the last close.
     await evaluate("window.syntheticPoints.mount('monthly')");
     await settle("!!document.querySelector('.hero-value')", "a history with a statement a month");
     await openValues();
-    await check("document.querySelector('.points-control')===null", "no step is offered for a statement a month");
+    await check("document.querySelector('.line-interval')===null", "no step is offered for a statement a month");
     await settle(`${rows}===5`, "one point per statement");
     await check(
       "(()=>{const lines=[...document.querySelectorAll('.hero-delta')].map(e=>e.textContent);return lines.length===1&&lines[0].includes('Since last month’s close, 31 Oct')})()",

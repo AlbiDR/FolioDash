@@ -1,15 +1,3 @@
-/* The line choice sits under the chart period on its own row, aligned with it, so the period never wraps around it. */
-.chart > .line-mode {
-  display: flex;
-  justify-content: flex-end;
-  /* Compact segmented pills reach 9px above and below for touch (controls-compact.css); the extra space keeps the two
-   * groups' hit boxes apart instead of overlapping. */
-  margin-top: var(--space-2);
-}
-.chart-with-controls > .line-mode {
-  flex: 1 1 100%;
-}
-
 /* The value line is drawn twice, filled between statements and recorded only; just the chosen one shows. */
 .chart-series[data-line="filled"] .recorded-shape,
 .chart-series[data-line="recorded"] .filled-shape {

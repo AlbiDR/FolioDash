@@ -16,10 +16,12 @@ export const GRANULARITIES: readonly {
   readonly id: Granularity;
   readonly label: string;
   readonly adjective: string;
+  /** The segment of the interval control, which reads as "one point per" and the period. */
+  readonly choice: string;
 }[] = [
-  { id: "day", label: "Day", adjective: "daily" },
-  { id: "week", label: "Week", adjective: "weekly" },
-  { id: "month", label: "Month", adjective: "monthly" },
+  { id: "day", label: "Day", adjective: "daily", choice: "Daily" },
+  { id: "week", label: "Week", adjective: "weekly", choice: "Weekly" },
+  { id: "month", label: "Month", adjective: "monthly", choice: "Monthly" },
 ];
 
 /** Each range's own step: weekly up to a year, monthly beyond it, so a point stays readable at any length. */

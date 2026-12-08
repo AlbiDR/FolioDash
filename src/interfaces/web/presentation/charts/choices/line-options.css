@@ -1,0 +1,36 @@
+/* The line options (line-options.tsx): the point interval and the line choice as one group. Where the group sits is
+ * decided by the chart header (chart-header.css); this file owns what is inside it. */
+.line-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+}
+/* Compact segmented pills reach 9px above and below for touch (controls-compact.css); the extra space keeps the two
+ * groups' hit boxes apart instead of overlapping. */
+.chart > .line-options {
+  margin-top: var(--space-2);
+}
+.chart-with-controls > .line-options {
+  flex: 1 1 100%;
+}
+/* Two choices share the row in equal halves, and each takes the full width where they do not fit side by side, so
+ * their edges line up with the period above them. */
+.line-options[data-count="2"] > .line-choice {
+  flex: 1 1 12rem;
+}
+.line-options[data-count="2"] .segmented {
+  width: 100%;
+}
+/* Beside the readout of a wide card the two choices are one column of the same width, right-aligned under the period,
+ * so their edges line up. */
+@container chart-header (min-width: 47rem) {
+  .line-options[data-count="2"] {
+    display: grid;
+    justify-items: stretch;
+  }
+  .line-options[data-count="2"] > .line-choice {
+    flex: none;
+  }
+}

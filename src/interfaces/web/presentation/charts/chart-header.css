@@ -57,10 +57,14 @@
     justify-self: end;
     margin-left: 0;
   }
-  .chart-with-controls > .line-mode {
+  .chart-with-controls > .line-options {
     grid-area: 2 / 3;
     justify-self: end;
     margin-top: 0;
+  }
+  /* The point interval and the line choice together span the readout's two rows, one above the other. */
+  .chart-with-controls > .line-options[data-count="2"] {
+    grid-row: 2 / span 2;
   }
   .chart-with-controls > .chart-readout {
     grid-column: 1 / 3;
@@ -75,27 +79,27 @@
  * lines stop short of it. Below 23rem the date column would be too narrow, so the choice keeps a row of its own; from
  * 36rem the title keeps its whole line beside the period pills, which otherwise take a full row under it. */
 @container chart-header (23rem <= width < 47rem) {
-  .chart-with-controls:has(> .line-mode + .chart-readout) {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) {
     --line-mode-height: calc(var(--touch-target) + 2 * var(--segment-pad, 3px));
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
     gap: var(--space-2) var(--space-3);
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout) > * {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > * {
     grid-column: 1 / -1;
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-title {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .chart-title {
     grid-row: 1;
     align-self: center;
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-controls {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .chart-controls {
     grid-row: 2;
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-readout {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .chart-readout {
     grid-row: 3;
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout) > .line-mode {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .line-options {
     position: relative;
     z-index: 1;
     grid-area: 3 / 2;
@@ -103,7 +107,7 @@
     /* Level with the readout's first line, inside its surface's padding (portfolio-polish.css). */
     margin-top: calc(var(--readout-inset, 0px) + var(--mode-drop, 0px));
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-readout::before {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .chart-readout::before {
     content: "";
     grid-row: 1;
     grid-column: -2 / -1;
@@ -111,38 +115,41 @@
     align-self: start;
     block-size: calc(var(--line-mode-height) + var(--mode-drop, 0px) + var(--space-1));
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout)
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout)
     > .chart-readout:has(> .chart-readout-date + .chart-readout-date)::before {
     grid-row: 1 / span 2;
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-readout > .chart-readout-date {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .chart-readout > .chart-readout-date {
     grid-row: 1;
     grid-column: 1 / -1;
     padding-inline-end: calc(10rem + var(--space-3));
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-readout > .chart-readout-date + .chart-readout-date {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout)
+    > .chart-readout
+    > .chart-readout-date
+    + .chart-readout-date {
     grid-row: 2;
   }
 }
 @container chart-header (36rem <= width < 47rem) {
-  .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-title {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .chart-title {
     grid-column: 1;
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-controls {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .chart-controls {
     grid-area: 1 / 2;
     justify-self: end;
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-readout {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .chart-readout {
     grid-row: 2;
   }
-  .chart-with-controls:has(> .line-mode + .chart-readout) > .line-mode {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .line-options {
     grid-row: 2;
   }
 }
 /* Wider windows draw the readout as a wrapping row (charts.css); here it needs the grid that holds the spacer. */
 @media (width > 47.5rem) {
   @container chart-header (23rem <= width < 47rem) {
-    .chart-with-controls:has(> .line-mode + .chart-readout) > .chart-readout {
+    .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) > .chart-readout {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
     }
@@ -151,7 +158,7 @@
 /* Compact controls are 36px. Their 48px hit boxes reach 6px past the group, so the choice keeps 12px from the period
  * pills above it. */
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
-  .chart-with-controls:has(> .line-mode + .chart-readout) {
+  .chart-with-controls:has(> .line-options[data-count="1"] + .chart-readout) {
     --line-mode-height: var(--control-compact);
     --mode-drop: max(0px, 4px - var(--readout-inset, 0px));
   }

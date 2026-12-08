@@ -267,6 +267,18 @@ Owner request: the sidebar opening or closing must not make the chart, the hero 
 - **Cost:** per toggle frame at 1x, with the demo data, about 10 ms of main-thread work. Charts that fill a row read their neighbours once per frame through `boxOf` (`presentation/charts/sizing/chart-frame.ts`), which measures each element once in the shared read phase, and the grid cell is found once and checked by one style read: task time over four toggles fell from 1.72 s to 1.39 s. What remains is the layout and style the slide itself needs; containment (`contain: layout style paint` on cards) changed nothing. At 4x CPU slowing the slide still draws at about 30 fps.
 - **Audit:** `scripts/audit/sidebar-collapse.ts` checks that no view transition runs, that the column animation lasts the page time on the morph curve, that both the column and the widest card pass through many values with no frame covering most of the change, that each ends on its exact track, and that reopening restores the exact one.
 
+## Line options, 2026-12-08
+
+Owner request: the period, the "Filled or Recorded" choice and the "Points" choice swapped places as the window changed, and on a phone they stacked as three differently shaped, ragged controls. Reconsidered as one piece, by what each one means:
+
+- **Period (1M to All)** decides which stretch of history is drawn. It is the chart's primary control and stays beside the title.
+- **Interval** decides what one point stands for. It was a native select labelled "Points" whose first option, "Every statement", is exactly one point per day, so it is now Daily, Weekly and Monthly, words that need no caption. It is offered only where a month holds several statements.
+- **Line choice (Filled or Recorded)** decides how the line crosses the days between points. It is unchanged in wording and meaning.
+
+The interval and the line choice both describe how the line is built, so they are one group (`LineOptions`, `presentation/charts/choices/line-options.tsx`) of the same segmented control as the period, in one order everywhere: the period, then the interval, then the line choice. Beside the readout of a wide card they are one column of equal width under the period; in a narrower card they share one row in equal halves under it; on a phone each takes the full width, in line with the period pills above. With the interval absent (every demo, and any history with a statement a month) the line choice keeps the place it had, laid over the readout's top right, so that card does not change. The select, its label and the stack that held it are removed, and so is the CSS that placed them.
+
+Considered first: Bklit's SegmentedControl, already the source of the period (`astryx-reference.md`, 2026-12-06 range control); nothing new is ported or added. Departure from the earlier note that a select supplies the platform picker: three short options are a segmented choice, and a select hid the current step behind a tap. Rendered evidence: the chart points audit places the three controls in order, inside the card and apart at 1000, 700 and 390px. Not verified: a physical phone and a screen reader.
+
 ## Theme reveal, 2026-12-07
 
 Owner request: the change between light and dark "much much much smoother", an extra smooth animation.
@@ -347,3 +359,4 @@ Also checked:
 15. A figure that counts up keeps one line (`white-space: nowrap` on `.figure-slot`): wrapping while its digits change width makes its card start taller and shrink.
 16. A chart that fills the space its neighbours leave draws in unrounded units and eases its height while a slide runs (`use-chart-size.ts`, `monthly-bars.tsx`); a rounded unit steps the height by whole pixels on every frame.
 17. A notice already on screen carries on across a page change (`notice-continued`); a re-created notice must not replay its arrival over the page-change transition, which Safari drew as a dark flash. The interaction audit's route change journey (`scripts/audit/interactions/route-change-journey.ts`) checks it on four page changes: no arrival animation, and the notice's top edge and the toolbar never move.
+18. Controls that decide how a chart line is built (the point interval, the line choice) are one group in `LineOptions`, in the order period, interval, line choice in every layout; a new one joins that group instead of getting its own place in the header.

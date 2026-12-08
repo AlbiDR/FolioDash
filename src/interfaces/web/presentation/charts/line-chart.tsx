@@ -4,7 +4,7 @@ import { dropRepeatedLabels } from "./axis/axis-labels";
 import { DatePill } from "./axis/date-pill";
 import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
-import type { ComponentChildren, JSX } from "preact";
+import type { JSX } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
@@ -12,7 +12,6 @@ import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
 import { LAYOUT } from "./line-chart-layout";
 import { ChartLegend } from "./chart-legend";
 import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
-import { LineModeControl } from "./estimate/line-mode";
 import { useFilledGeometry, useLineChoice } from "./estimate/use-filled-line";
 import type { EstimatedGapPath } from "./estimate/estimated-gap";
 import {
@@ -29,6 +28,7 @@ import { type ObservationName, spokenName } from "./inspection/observation-name"
 import { ChartDateControl } from "./chart-date-control";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { type ChartRangeChoice, chartControls } from "./chart-controls";
+import { type ChartIntervalChoice, LineOptions } from "./choices/line-options";
 
 import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./sizing/use-chart-size";
@@ -48,8 +48,8 @@ export interface LineChartProps {
   readonly note?: string;
   /** The chart's time range, drawn by the chart itself so every chart with a range shows the same control in the same place. */
   readonly range?: ChartRangeChoice;
-  /** A further control that governs only this chart, shown with the range beside the title. */
-  readonly controls?: ComponentChildren;
+  /** What one point stands for, offered where a month holds several statements; shown with the line choice. */
+  readonly interval?: ChartIntervalChoice;
   readonly series: readonly ChartSeries[];
   readonly estimatedIntervals?: readonly EstimatedGapPath[];
   readonly estimateObservations?: readonly ChartSeries[];
@@ -255,7 +255,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   return (
     <figure
       ref={container}
-      class={props.controls === undefined && props.range === undefined ? "chart" : "chart chart-with-controls"}
+      class={props.range === undefined && props.interval === undefined ? "chart" : "chart chart-with-controls"}
       tabIndex={-1}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || (selectedTime === null && hoveredTime === null && highlight === null)) return;
@@ -267,10 +267,11 @@ export function LineChart(props: LineChartProps): JSX.Element {
         {props.title}
         {props.axisUnit !== undefined && <span class="chart-axis-unit"> {props.axisUnit}</span>}
       </figcaption>
-      {(props.range !== undefined || props.controls !== undefined) && (
-        <div class="chart-controls">{chartControls(props.range, props.controls)}</div>
-      )}
-      {line.offered && <LineModeControl value={line.mode} onChange={line.setMode} />}
+      {props.range !== undefined && <div class="chart-controls">{chartControls(props.range)}</div>}
+      <LineOptions
+        interval={props.interval}
+        mode={line.offered ? { value: line.mode, onChange: line.setMode } : undefined}
+      />
       {props.subtitle !== undefined && <p class="chart-subtitle">{props.subtitle}</p>}
       <ChartReadout
         series={readoutTime === activeTime ? inspectionSeries : visibleSeries}
