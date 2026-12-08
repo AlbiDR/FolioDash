@@ -2,6 +2,7 @@ import type { JSX, RefObject } from "preact";
 import type { HistoryStatement } from "../../../../applications/import/history-import";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import type { Phase } from "./history-phase";
+import { countOf } from "../../presentation/count-text";
 
 /** What a chosen history file holds and what saving it will do. Starting is offered only when a save is possible. */
 export function HistoryReady(props: {
@@ -20,8 +21,7 @@ export function HistoryReady(props: {
       <p>
         {fileName} holds {phase.statements.length} statements, from {formatDateLong(phase.statements[0]?.date as never)}{" "}
         to {formatDateLong(phase.statements[phase.statements.length - 1]?.date as never)}. Your spreadsheet already
-        holds {phase.alreadyRecorded}; {phase.toSave.length} new {phase.toSave.length === 1 ? "month" : "months"} will
-        be saved.
+        holds {phase.alreadyRecorded}; {countOf(phase.toSave.length, "new month")} will be saved.
       </p>
       {withSource && (
         <p>
@@ -36,7 +36,7 @@ export function HistoryReady(props: {
         props.onStart !== undefined && (
           <button type="button" class="primary" onClick={props.onStart}>
             {phase.toSave.length > 0
-              ? `Save ${String(phase.toSave.length)} new ${phase.toSave.length === 1 ? "month" : "months"} and attach bank statements`
+              ? `Save ${countOf(phase.toSave.length, "new month")} and attach bank statements`
               : "Check and attach bank statements"}
           </button>
         )

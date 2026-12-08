@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { Result } from "./account-result";
 import type { AccountShared } from "./use-account-controller";
 import { Disclosure } from "../../shared/controls/disclosure";
+import { countOf } from "../../presentation/count-text";
 
 export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
@@ -142,7 +143,7 @@ export function AccountRestore(p: { readonly shared: AccountShared }): JSX.Eleme
           <h3 class="card-title">Restore your Google Sheet</h3>
           <p class="card-subtitle">
             {state.sheet === "missing" ? "Your sheet cannot be opened." : "Your sheet is empty."} This device still has{" "}
-            {statements} {statements === 1 ? "statement" : "statements"}.
+            {countOf(statements, "statement")}.
           </p>
           <p>
             Restoring writes the copy on this device{" "}

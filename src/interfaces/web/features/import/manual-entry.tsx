@@ -7,6 +7,7 @@ import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy
 import { CashQuestions } from "./cash-questions";
 import type { RemoteSave, ReviewStatement } from "../../../../applications/import/import-model";
 import { type ManualRow, prepareManualStatement } from "./manual-statement";
+import { countOf } from "../../presentation/count-text";
 
 interface EntryRow extends ManualRow {
   readonly id: string;
@@ -285,9 +286,7 @@ export function ManualEntry(props: {
           <p role="alert">Confirm that no funds are held, or add a fund.</p>
         )}
         <div class="manual-total" data-complete={result.ok} aria-live="polite">
-          <span>
-            {rows.length} {rows.length === 1 ? "fund" : "funds"}
-          </span>
+          <span>{countOf(rows.length, "fund")}</span>
           <strong>
             {result.ok ? <Amount cents={result.statement.fundsSubtotal} /> : "Complete the values to see the total"}
           </strong>

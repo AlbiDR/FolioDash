@@ -3,6 +3,7 @@ import { Amount } from "../../presentation/privacy/privacy";
 import type { ReviewAdjustment, ReviewIssue, ReviewStatement } from "../../../../applications/import/import-model";
 import { groupBy } from "../../../../core/values/collections";
 import { Disclosure } from "../../shared/controls/disclosure";
+import { countOf } from "../../presentation/count-text";
 
 const MAX_CELLS_LISTED = 8;
 
@@ -54,9 +55,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
         <p class="statement-figure-value">
           <Amount cents={statement.fundsSubtotal} />
         </p>
-        <p class="statement-figure-meta">
-          {statement.funds.length} {statement.funds.length === 1 ? "fund" : "funds"} found
-        </p>
+        <p class="statement-figure-meta">{countOf(statement.funds.length, "fund")} found</p>
       </div>
 
       {adjustments.length > 0 && (

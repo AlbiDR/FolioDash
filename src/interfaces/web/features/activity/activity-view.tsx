@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useMemo, useRef, useState } from "preact/hooks";
 import { EXPENSE_LABELS, type ExpenseDay } from "../../../../core/expenses/work-expenses";
 import { AnimatedFigure, formatFigureCount } from "../../presentation/animated-figure";
 import { Amount } from "../../presentation/privacy/privacy";
@@ -20,6 +20,8 @@ import {
   type ActivityStatus,
 } from "./activity-model";
 import "./styles/activity.css";
+import { countOf } from "../../presentation/count-text";
+import { useArrivingKeys } from "../../shared/motion/arriving-rows";
 
 export interface ActivityViewProps {
   readonly days: readonly ExpenseDay[];
@@ -35,10 +37,6 @@ const SORT_LABELS: Readonly<Record<ActivitySort, string>> = {
   oldest: "Oldest first",
   largest: "Largest first",
 };
-
-function countOf(count: number, unit: string): string {
-  return `${String(count)} ${unit}${count === 1 ? "" : "s"}`;
-}
 
 function detailOf(row: ActivityRow): string {
   return row.complete
@@ -79,14 +77,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
   // fades in, and a day that stays is never re-faded (FD-029, phase 6).
   const list = useRef<HTMLElement>(null);
   useRowGlide(list, ".activity-row", JSON.stringify([status, month, query, sort]));
-  const listedBefore = useRef<ReadonlySet<string> | null>(null);
-  const fresh: ReadonlySet<string> =
-    listedBefore.current === null
-      ? new Set()
-      : new Set(rows.filter((row) => !listedBefore.current?.has(row.day.date)).map((row) => row.day.date));
-  useLayoutEffect(() => {
-    listedBefore.current = new Set(rows.map((row) => row.day.date));
-  });
+  const fresh = useArrivingKeys(rows.map((row) => row.day.date));
 
   return (
     <section class="dash activity-dashboard" aria-label="Recorded activity">

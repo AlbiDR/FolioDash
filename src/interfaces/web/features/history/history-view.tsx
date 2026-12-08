@@ -16,6 +16,7 @@ import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { SaveProgress } from "../../shared/controls/save-progress";
 import { Presence } from "../../shared/ui/presence";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { countOf } from "../../presentation/count-text";
 
 export function HistoryView(props: {
   readonly ledger: LedgerState;
@@ -294,12 +295,9 @@ export function HistoryView(props: {
         )}
         {phase.name === "done" && (
           <p>
-            Done:{" "}
-            {phase.attached > 0
-              ? `${String(phase.attached)} bank ${phase.attached === 1 ? "statement" : "statements"} attached, `
-              : ""}
-            {phase.saved} {phase.saved === 1 ? "month" : "months"} saved to your spreadsheet and read back. The Overview
-            now shows the ledger the spreadsheet holds.
+            Done: {phase.attached > 0 ? `${countOf(phase.attached, "bank statement")} attached, ` : ""}
+            {countOf(phase.saved, "month")} saved to your spreadsheet and read back. The Overview now shows the ledger
+            the spreadsheet holds.
           </p>
         )}
       </div>

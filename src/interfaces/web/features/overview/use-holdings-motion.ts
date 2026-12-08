@@ -1,10 +1,10 @@
 import type { RefObject } from "preact";
-import { useLayoutEffect, useRef } from "preact/hooks";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
 import type { HoldingsSort } from "./model/holdings-sort";
 import type { OverviewFund } from "./model/overview-model";
+import { useArrivingKeys } from "../../shared/motion/arriving-rows";
 
 /** Below this many listed funds a table with sold funds stays one block; from here it is grouped. */
 const GROUP_FROM = 6;
@@ -29,16 +29,8 @@ export function useHoldingsMotion(
   },
 ) {
   const { funds, held, listedFunds, query, holdingsSort, closedOpen } = input;
-  // Funds not listed in the previous render are new in this one (a search returned them, or the closed block opened).
-  // Only they fade in; a row that stays keeps its element and is never re-faded.
-  const listedBefore = useRef<ReadonlySet<string> | null>(null);
-  const fresh: ReadonlySet<string> =
-    listedBefore.current === null
-      ? new Set()
-      : new Set(listedFunds.filter((fund) => !listedBefore.current?.has(fund.isin)).map((fund) => fund.isin));
-  useLayoutEffect(() => {
-    listedBefore.current = new Set(listedFunds.map((fund) => fund.isin));
-  });
+  // Funds a search returned, or the opened closed block brought in, fade in; a row that stays is never faded again.
+  const fresh = useArrivingKeys(listedFunds.map((fund) => fund.isin));
   // Surviving keyed rows also glide when a search or the closed-fund fold changes their positions. New rows draw
   // immediately; their figures are never tweened. The shared controller carries an interrupted glide forward.
   /** Long lists with funds you have sold read as two blocks, each with its count; a short list stays one table. */

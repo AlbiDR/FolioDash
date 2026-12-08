@@ -6,6 +6,7 @@ import type {
   VerifyOutcome,
 } from "../../../../applications/session/session-model";
 import { formatDateLong, formatMonthYear } from "../../../../core/values/iso-date";
+import { countOf } from "../../presentation/count-text";
 
 export interface Message {
   readonly good: boolean;
@@ -64,12 +65,12 @@ export function describeConnect(outcome: ConnectOutcome): Message {
         return {
           good: true,
           title: "Updated from your Google Sheet",
-          body: `Loaded ${String(outcome.statements)} ${outcome.statements === 1 ? "statement" : "statements"}.`,
+          body: `Loaded ${countOf(outcome.statements, "statement")}.`,
         };
       return {
         good: true,
         title: "Already up to date",
-        body: `Your saved copy matches your Google Sheet (${String(outcome.statements)} ${outcome.statements === 1 ? "statement" : "statements"}).`,
+        body: `Your saved copy matches your Google Sheet (${countOf(outcome.statements, "statement")}).`,
       };
     case "sign-in-failed":
       return { good: false, title: "Not signed in", body: SIGN_IN[outcome.reason] ?? "Sign-in did not complete." };
@@ -115,8 +116,6 @@ export const SHEET_TEXT: Readonly<Record<SheetStatus, string>> = {
   "not-a-ledger": "Not a FolioDash sheet",
 };
 
-const plural = (count: number, one: string, many: string): string => `${String(count)} ${count === 1 ? one : many}`;
-
 /** What the history check says: how many months rebuild exactly, and, plainly, which cannot be checked or do not match. */
 export function describeVerify(outcome: VerifyOutcome): Message {
   switch (outcome.status) {
@@ -139,7 +138,7 @@ export function describeVerify(outcome: VerifyOutcome): Message {
         lines.push(`Saved bank statements could not be read for ${report.unreadable.map(format).join(", ")}.`);
       if (report.withoutStatement > 0) {
         lines.push(
-          `${plural(report.withoutStatement, `${unit} has`, `${unit}s have`)} no attached bank statement. This can happen with manual entry, older entries or a device-copy restoration. ${report.withoutStatement === 1 ? `That ${unit} cannot` : `Those ${unit}s cannot`} be replayed from a bank document; the saved records still pass validation.`,
+          `${countOf(report.withoutStatement, `${unit} has`, `${unit}s have`)} no attached bank statement. This can happen with manual entry, older entries or a device-copy restoration. ${report.withoutStatement === 1 ? `That ${unit} cannot` : `Those ${unit}s cannot`} be replayed from a bank document; the saved records still pass validation.`,
         );
       }
       const clean = report.differing.length === 0 && report.unreadable.length === 0;
@@ -158,7 +157,7 @@ export function describeVerify(outcome: VerifyOutcome): Message {
           ...(noSources
             ? []
             : [
-                `Replayed ${String(report.matching)} of ${plural(report.months, unit, `${unit}s`)} exactly from attached bank statements.`,
+                `Replayed ${String(report.matching)} of ${countOf(report.months, unit)} exactly from attached bank statements.`,
               ]),
           ...lines,
         ].join(" "),
@@ -178,12 +177,12 @@ export function describeTidy(outcome: TidyOutcome): Message {
     case "tidied": {
       const rest =
         outcome.withoutStatement > 0
-          ? ` ${plural(outcome.withoutStatement, "month has", "months have")} no kept statement, so there is no tab for ${outcome.withoutStatement === 1 ? "it" : "them"}.`
+          ? ` ${countOf(outcome.withoutStatement, "month has", "months have")} no kept statement, so there is no tab for ${outcome.withoutStatement === 1 ? "it" : "them"}.`
           : "";
       return {
         good: (outcome.preservedTabs ?? 0) === 0,
         title: outcome.preservedTabs ? "Organized; some tabs need review" : "Spreadsheet organized",
-        body: `The portfolio summary, ${plural(outcome.months, "bank tab", "bank tabs")} and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.${outcome.consolidatedTabs ? ` ${plural(outcome.consolidatedTabs, "verified duplicate tab was", "verified duplicate tabs were")} consolidated.` : ""}${outcome.preservedTabs ? ` ${plural(outcome.preservedTabs, "unrecognised tab was", "unrecognised tabs were")} preserved for review.` : ""}${rest}`,
+        body: `The portfolio summary, ${countOf(outcome.months, "bank tab")} and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.${outcome.consolidatedTabs ? ` ${countOf(outcome.consolidatedTabs, "verified duplicate tab was", "verified duplicate tabs were")} consolidated.` : ""}${outcome.preservedTabs ? ` ${countOf(outcome.preservedTabs, "unrecognised tab was", "unrecognised tabs were")} preserved for review.` : ""}${rest}`,
       };
     }
   }

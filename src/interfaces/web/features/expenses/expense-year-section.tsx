@@ -3,6 +3,7 @@ import { formatDateLong } from "../../../../core/values/iso-date";
 import { EXPENSE_LABELS } from "../../../../core/expenses/work-expenses";
 import { ExpenseAmount } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
+import { countOf } from "../../presentation/count-text";
 
 export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { x } = p.shared;
@@ -41,7 +42,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
               <p class="hint">
                 All recorded amounts in this year.
                 {report.partialDays > 0
-                  ? ` Includes known amounts from ${String(report.partialDays)} incomplete ${report.partialDays === 1 ? "day" : "days"}.`
+                  ? ` Includes known amounts from ${countOf(report.partialDays, "incomplete day")}.`
                   : ""}
               </p>
             </div>
@@ -70,7 +71,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 {
                   title: "Average daily",
                   amount: report.averageDaily,
-                  note: `${String(report.completeDays)} recorded ${report.completeDays === 1 ? "workday" : "workdays"}, including zero-cost days. Optional costs may be blank.`,
+                  note: `${countOf(report.completeDays, "recorded workday")}, including zero-cost days. Optional costs may be blank.`,
                   unavailable: "Record a complete workday to see your daily average.",
                 },
                 {
@@ -78,7 +79,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                   amount: report.averageWeekly,
                   note:
                     policy === "completed-periods"
-                      ? `${String(report.eligibleWeeks)} completed eligible ${report.eligibleWeeks === 1 ? "week" : "weeks"}.`
+                      ? `${countOf(report.eligibleWeeks, "completed eligible week")}.`
                       : "Typical five-day week, estimated from your daily average.",
                   unavailable: "No eligible completed week yet.",
                 },
@@ -87,7 +88,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                   amount: report.averageMonthly,
                   note:
                     policy === "completed-periods"
-                      ? `${String(report.eligibleMonths)} completed eligible ${report.eligibleMonths === 1 ? "month" : "months"}.`
+                      ? `${countOf(report.eligibleMonths, "completed eligible month")}.`
                       : "Typical month, estimated from the year's weekdays.",
                   unavailable: "No eligible completed month yet.",
                 },

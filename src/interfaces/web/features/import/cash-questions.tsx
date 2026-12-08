@@ -19,6 +19,7 @@ import { CashSummary, SaveOutcome, type SaveState } from "./cash-outcome";
 import { Presence } from "../../shared/ui/presence";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { Disclosure } from "../../shared/controls/disclosure";
+import { countOf } from "../../presentation/count-text";
 
 export function CashQuestions(props: {
   readonly statement: ReviewStatement;
@@ -336,7 +337,7 @@ export function CashQuestions(props: {
               ? "Every fund is answered. Ready to continue."
               : rows.length === 0
                 ? "No funds to answer."
-                : `${String(answered)} of ${String(rows.length)} ${rows.length === 1 ? "fund" : "funds"} answered.`}
+                : `${String(answered)} of ${countOf(rows.length, "fund")} answered.`}
         </p>
         <dl class="facts stacked">
           <div>

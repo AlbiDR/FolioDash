@@ -9,6 +9,7 @@ import { ExpenseAmount } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 import { useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import { Presence } from "../../shared/ui/presence";
+import { countOf } from "../../presentation/count-text";
 
 export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -118,7 +119,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
             </span>
             {entryStatus.partial && (
               <span class="expense-state needs-review">
-                {missingRequired} {missingRequired === 1 ? "daily cost needs" : "daily costs need"} review
+                {countOf(missingRequired, "daily cost needs", "daily costs need")} review
               </span>
             )}
             <span class="expense-state expense-zero-slot" aria-hidden={hidden || !entryStatus.complete || total !== 0}>

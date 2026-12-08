@@ -9,6 +9,7 @@ import {
 import { Icon } from "../../shared/ui/icons";
 import { ExpenseAmount, shortDate, weekLabelFor } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
+import { countOf } from "../../presentation/count-text";
 
 export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -116,7 +117,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
             ? "Resolve this week’s conflicting versions before its total can be shown."
             : "Known amounts only."}
           {weekPartial > 0
-            ? ` ${String(weekPartial)} ${weekPartial === 1 ? "day needs" : "days need"} review.`
+            ? ` ${countOf(weekPartial, "day needs", "days need")} review.`
             : " Zero-cost workdays count."}
         </p>
       </div>
