@@ -291,6 +291,16 @@ Owner report: with the point interval offered, the chart twitched as the sidebar
 Checked: light and dark, hover and focus, the resize journey, the chart points audit, portfolio and phone interaction audits. Not verified: real Safari, a physical phone.
 
 
+## Sample notice on a theme change, 2026-12-08
+
+Owner report: the sample notice twitched when the theme changed, in Safari, as it once did on a page change (rule 17).
+
+- **Cause.** Measured per frame in Playwright WebKit: as the theme reveal ended, WebKit started the notice's tone transition (`background-color` and `box-shadow`, 180 ms) from the style of the notice's own icon, a solid tone with no edge, so the whole notice flashed grey and faded back, in both directions. The sample notice is the one element whose `::before` is anchor-positioned (its icon follows the first line of the sentence), and with the anchor removed nothing started. Chromium started nothing. Holding transitions off longer, with a zero duration or without pseudo-elements did not help: the restart comes from WebKit placing the icon again, not from the theme's hold.
+- **Fix.** The sample notice never changes tone, so it has no tone transition (`shared/ui/motion/layers.css`). Every other notice keeps its tone transition, and the icon stays anchored.
+- **Check.** The cross-engine audit flips the theme on the Portfolio in every engine and fails if anything starts on the sample notice or moves it. Without the fix it fails in the Safari engine.
+
+Not verified: real Safari, a physical phone.
+
 ## Theme reveal, 2026-12-07
 
 Owner request: the change between light and dark "much much much smoother", an extra smooth animation.

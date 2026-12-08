@@ -193,6 +193,12 @@ details[open] > summary::before {
     background-color var(--duration-short) var(--ease-smooth),
     box-shadow var(--duration-short) var(--ease-smooth);
 }
+/* The sample notice never changes tone, so it has no tone to ease. Its icon is anchored to its first line, and WebKit
+ * restarts this transition from that icon's own style (a solid tone and no edge) when it places the icon again, as at
+ * the end of the theme reveal: in Safari the whole notice flashed grey for 180ms (ui-system.md, 2026-12-08). */
+.demo-notice {
+  transition: none;
+}
 .review-problem {
   transition:
     background-color var(--duration-short) var(--ease-smooth),

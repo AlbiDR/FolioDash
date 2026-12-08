@@ -21,6 +21,7 @@ import {
   webkit,
 } from "playwright";
 import { WAIT } from "../../lib/audit-timing.ts";
+import { themeChangeOnNotice } from "./theme-change-probe.ts";
 
 const ROOT = resolve("dist/web");
 const OUT = resolve("dist/cross-engine");
@@ -318,9 +319,19 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
       await delay(WAIT.engineStep);
       expectThat((await opened()) !== was, "a disclosure did not open or close", where);
     }
-    // Jump link on the Portfolio: it lands on the section and moves focus there.
+    // The Portfolio, opened afresh and still: a theme change leaves the sample notice alone, during the reveal and when
+    // it ends (theme-change-probe.ts), and a jump link lands on its section and moves focus there.
     await open(page, `${origin}/#overview`);
     await settle();
+    const themed = await themeChangeOnNotice(page);
+    await settle();
+    if (themed === null) notes.push(`${where}: the sample notice or the theme control was not shown`);
+    else
+      expectThat(
+        themed.started.length === 0 && themed.moved === 0,
+        `a theme change moved the sample notice (${String(themed.moved)} frames) or started on it: ${themed.started.join(", ")}`,
+        where,
+      );
     const jump = page.locator(".page-nav button").first();
     if ((await jump.count()) > 0 && (await jump.isVisible())) {
       await jump.click();

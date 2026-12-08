@@ -33,6 +33,7 @@ The feedback CSS keeps its present owners for now. A later step inventories the 
 - Durations and easings come from tokens. A primitive takes a token name, never a number. Colours come from colour tokens.
 - Only properties that do not force layout may animate, as UXC-12 now states: transform, opacity and paint-only properties such as colour, shadow and border colour. Layout-forcing properties never animate, except the sidebar slide's one registered column width (Layout changes below). Any paint-only transition is named in its design record.
 - Reduced motion removes all transition and movement, and visible state still changes (UXC-13).
+- An element whose `::before` or `::after` is anchor-positioned takes no transition of its own: WebKit can restart it from the pseudo-element's style when it places the pseudo-element again (the sample notice, `ui-system.md`, 2026-12-08).
 - Privacy hiding, validation and every financial value update immediately (UXC-5). A chart morph animates presentation only. Its settled state must equal the exact projection that the unanimated chart draws.
 - Pure timing and geometry live in `.ts` files with their own tests. React hooks stay thin and only connect a controller to a render.
 - The shared primitives add no DOM attributes. Browser audits find motion through `element.getAnimations()` and wait for it to empty, rather than waiting a fixed time. The audits already do this for the chart morphs, the holdings glide and the bar morph.
