@@ -272,6 +272,12 @@ export function AppNotices(props: {
     connect,
   } = props;
   const sample = data.mode === "signed-out" ? demoNoticeFor(route) : null;
+  // A notice already on screen carries on across a page change: it does not arrive again over the old page.
+  const shown = useRef(false);
+  const continued = shown.current && sample !== null;
+  useLayoutEffect(() => {
+    shown.current = sample !== null;
+  });
   return (
     <>
       <AppUpdateNotices
@@ -285,6 +291,7 @@ export function AppNotices(props: {
         {sample !== null && (
           <DemoNotice
             key={route.name}
+            continued={continued}
             thing={sample.thing}
             next={sample.next}
             clientConfigured={clientConfigured}

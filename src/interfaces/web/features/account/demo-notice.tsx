@@ -21,6 +21,8 @@ export function DemoNotice(props: {
   readonly onConnected?: () => void;
   /** Added after a failed connection, for a screen that keeps work in progress. */
   readonly keptNote?: string;
+  /** Already on screen on the previous page: carries on without arriving again. */
+  readonly continued?: boolean;
 }): JSX.Element {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -45,7 +47,11 @@ export function DemoNotice(props: {
   }
 
   return (
-    <div class="notice demo-notice" role="status" data-busy={busy}>
+    <div
+      class={props.continued === true ? "notice demo-notice notice-continued" : "notice demo-notice"}
+      role="status"
+      data-busy={busy}
+    >
       <p>
         This is a sample {props.thing}.{" "}
         {busy ? (

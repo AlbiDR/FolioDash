@@ -61,6 +61,9 @@ details[open] > summary::before {
 .expense-note {
   animation: disclosure-enter var(--duration-short) var(--ease-smooth);
 }
+.notice.notice-continued {
+  animation: none;
+}
 /* 33: Inspection crosshair entrance. It is always laid out on the exact observation; moving between observations
  * glides only the drawing (use-glide), and the date and values change at once. */
 .chart-guide {
