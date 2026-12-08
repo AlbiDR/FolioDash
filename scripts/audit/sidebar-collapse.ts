@@ -4,8 +4,9 @@ import type { LocalBrowser } from "../lib/local-browser.ts";
 /**
  * The sidebar collapse is one layout morph (src/interfaces/web/shared/motion/layout-morph.ts), both ways: the toggle
  * starts a view transition in which the sidebar, the toolbar and the cards on screen are each captured on their own,
- * and each shows one picture only, from the first frame and again later on: no part is ever drawn twice, as an old and
- * a new copy over each other. Each part's box travels by transform alone, on the page time and the morph curve, and its
+ * and each shows one picture, from the first frame and again later on, except that a part which changes size dissolves
+ * from its old picture into its new one while its clip grows or shrinks, so its content never jumps to its new layout
+ * in one frame. No other part is drawn twice, as an old and a new copy over each other. Each part's box travels by transform alone, on the page time and the morph curve, and its
  * clip grows or shrinks by clip-path: no box is resized with width or height keyframes, and no picture is moved, scaled
  * or stretched. It settles with no part left named, the collapsed sidebar releases its track and reopening restores the
  * exact one. A later stylesheet once replaced the sidebar's motion with colour-only transitions, so the collapse snapped
@@ -77,7 +78,12 @@ export async function assertSidebarCollapse(
     for (const p of [...of('old'), ...of('new')])
       if (p.props.some((q) => ['transform', 'translate', 'scale', 'width', 'height'].includes(q))) problems.push(p.pseudo + ' is moved, scaled or stretched');
     for (const [moment, state] of [['at once', first], ['after 200ms', later]])
-      state.names.forEach((n, i) => { if (state.shown[i] > 1) problems.push(n + ' shows two pictures ' + moment); });
+      // A part that changes size dissolves from its old picture into its new one, so it may show both, but only while
+      // the old one fades out; any other part shows one picture only.
+      state.names.forEach((n, i) => {
+        const fades = state.animations.some((a) => a.pseudo === '::view-transition-old(' + n + ')' && a.props.includes('opacity'));
+        if (state.shown[i] > 1 && !fades) problems.push(n + ' shows two pictures ' + moment);
+      });
     return problems.length === 0 ? 'ok:' + first.names.length : problems.join('; ');
   })()`;
   const track = "parseFloat(getComputedStyle(document.querySelector('.shell')).gridTemplateColumns)";

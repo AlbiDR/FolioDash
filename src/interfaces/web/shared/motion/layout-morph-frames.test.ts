@@ -114,10 +114,26 @@ describe("layout morph frames", () => {
       "clip-path: inset(0px 200px 0px 0px round 16px); } to { clip-path: inset(0px 0px 0px 0px round 16px)",
     );
     expect(rules).toContain("::view-transition-group(glide-1) { width: 600px; height: 300px;");
-    expect(rules).toContain("::view-transition-old(glide-1) { opacity: 0; }");
+    // A part that changes size dissolves from its old picture, its own edge cut away, instead of hiding it.
+    expect(rules).toContain(
+      "::view-transition-old(glide-1) { opacity: 1; z-index: 1; object-position: 0px 0px; clip-path: inset(1px 201px 1px 1px round 15px); animation: glide-leave calc(var(--time-page) * 0.5) ease-out both; }",
+    );
     // The ring shows between the outer clip and the inner one, a pixel inside it.
     expect(rules).toContain("inset(1px 201px 1px 1px round 15px)");
     expect(rules).not.toMatch(/@keyframes[^}]*\{[^}]*(width|height):/);
+  });
+
+  it("hides the old picture of a part that keeps its size, which has no layout to dissolve from", () => {
+    const rules = morphRules({
+      name: "glide-3",
+      before: { left: 200, top: 100, width: 400, height: 300 },
+      after: { left: 50, top: 100, width: 400, height: 300 },
+      surface: surfaceOf(style(card)),
+      shows: "new",
+      under: false,
+    }).join("\n");
+    expect(rules).toContain("::view-transition-old(glide-3) { opacity: 0; }");
+    expect(rules).not.toContain("glide-leave");
   });
 
   it("shows the old picture of a part not seen after the change, and draws a reflowed part beneath", () => {

@@ -199,7 +199,12 @@ export function morphRules(morph: Morph): string[] {
       ? `${group} { width: ${px(space)}; height: ${px(room)}; transform: ${at(after)}; clip-path: ${clip(space, room, after, radius)}; animation: glide-box-${name} ${timing}, glide-clip-${name} ${timing}; z-index: ${morph.under ? "2" : "4"}; backdrop-filter: ${surface.backdrop}; }`
       : `${group} { width: ${px(space)}; height: ${px(room)}; transform: ${at(after)}; animation: glide-box-${name} ${timing}; z-index: ${morph.under ? "2" : "3"};${surface?.shadow ? ` filter: ${surface.shadow};` : ""} }`,
     `${pair} { clip-path: ${clip(space, room, after, radius)}; animation: glide-clip-${name} ${timing}; ${paint(layers)} }`,
-    `${hidden} { opacity: 0; }`,
+    // A part that changes size dissolves from its old picture into its new one inside the clip, instead of showing its
+    // new layout from the first frame: what the new layout moves (a button at the right edge, a chart redrawn at its
+    // new width) would jump there in one frame, and what both pictures draw in the same place stays as it was.
+    resized(before, after) && !glass
+      ? dissolve(hidden, before, space, room, radius, edge)
+      : `${hidden} { opacity: 0; }`,
     `${shown} { opacity: 1; ${pictureAt(after)} }`,
   ];
   if (edge > 0 && !glass) {
@@ -210,6 +215,23 @@ export function morphRules(morph: Morph): string[] {
     );
   }
   return rules;
+}
+
+/** Whether a part's box changes size by more than a pixel, so its new layout differs from its old one. */
+function resized(before: Box, after: Box): boolean {
+  return Math.abs(after.width - before.width) > 1 || Math.abs(after.height - before.height) > 1;
+}
+
+/** How much of the change the old picture takes to dissolve into the new one beneath it. */
+const DISSOLVE = 0.5;
+
+/**
+ * The old picture of a part that changes size, drawn above its new one where it was, fading out on the first part of
+ * the change. Its own surface (edge and shadow) is cut away, since the clip draws the surface, so only its content shows.
+ */
+function dissolve(old: string, before: Box, space: number, room: number, radius: number, edge: number): string {
+  const share = String(DISSOLVE);
+  return `${old} { opacity: 1; z-index: 1; ${pictureAt(before)} clip-path: ${clip(space, room, before, radius, edge)}; animation: glide-leave calc(var(--time-page) * ${share}) ease-out both; }`;
 }
 
 const coordinate = (value: number): string => String(Math.round(value * 100) / 100);
