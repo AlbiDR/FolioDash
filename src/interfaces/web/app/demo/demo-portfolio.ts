@@ -4,9 +4,9 @@ import {
   applyImport,
   planImport,
 } from "../../../../core/statements/import-plan";
-import { type IsoDate, toIsoDate } from "../../../../core/values/iso-date";
+import { type IsoDate, fromSpreadsheetSerial, toIsoDate, toSpreadsheetSerial } from "../../../../core/values/iso-date";
 import { parseIsin } from "../../../../core/values/isin";
-import { EMPTY_LEDGER, type LedgerState } from "../../../../core/portfolio/ledger";
+import { EMPTY_LEDGER, type LedgerState, type StatementCadence } from "../../../../core/portfolio/ledger";
 import { type EuroCents, ZERO_CENTS, toEuroCents } from "../../../../core/values/money";
 import type { OverviewModel } from "../../features/overview/model/overview-model";
 import { overviewFromLedger } from "../session/overview-from-ledger";
@@ -16,7 +16,7 @@ import { overviewFromLedger } from "../session/overview-from-ledger";
  * the real ledger rules and shown through the real metrics, so the demo uses the
  * same path as a user's data. It holds no real names, amounts or identifiers.
  */
-export type DemoVariant = "typical" | "single" | "many" | "different" | "long" | "empty";
+export type DemoVariant = "typical" | "single" | "many" | "different" | "long" | "frequent" | "empty";
 
 export const DEMO_VARIANTS: readonly { readonly id: DemoVariant; readonly label: string }[] = [
   { id: "typical", label: "Typical, funds added and closed" },
@@ -24,6 +24,7 @@ export const DEMO_VARIANTS: readonly { readonly id: DemoVariant; readonly label:
   { id: "many", label: "Twelve funds" },
   { id: "different", label: "A completely different set" },
   { id: "long", label: "Three years of history" },
+  { id: "frequent", label: "A statement every week" },
   { id: "empty", label: "No statements yet" },
 ];
 
@@ -82,16 +83,38 @@ function valueAt(spec: DemoFundSpec, index: number): number {
   );
 }
 
-function ledgerFor(specs: readonly DemoFundSpec[], count: number, firstYear = 2025): LedgerState {
+/** A statement every seven days from a Friday, so most months hold four or five and the chart's point interval is a choice. */
+function weeklyDates(count: number): IsoDate[] {
+  const first = toIsoDate(2025, 1, 3);
+  if (first === null) throw new Error("demo date out of range");
+  return Array.from({ length: count }, (_, index) => {
+    const date = fromSpreadsheetSerial(toSpreadsheetSerial(first) + index * 7, false);
+    if (date === null) throw new Error("demo date out of range");
+    return date;
+  });
+}
+
+/**
+ * The ledger recorded on `dates`. A fund's start, end and growth are counted in months, so `monthsAt` says how many
+ * months a statement is into the history: its position for one statement a month, a quarter of a month per week. The
+ * `valuation-date` cadence lets several statements fall in one month, as for a history recorded by valuation date.
+ */
+function ledgerFor(
+  specs: readonly DemoFundSpec[],
+  dates: readonly IsoDate[],
+  monthsAt: (index: number) => number = (index) => index,
+  cadence: StatementCadence = "monthly",
+): LedgerState {
   let ledger = EMPTY_LEDGER;
-  statementDates(count, firstYear).forEach((date, index) => {
+  dates.forEach((date, index) => {
+    const month = monthsAt(index);
     const listed = specs.filter(
-      (spec) => index >= spec.startIndex && (spec.endIndex === null || index <= spec.endIndex),
+      (spec) => month >= spec.startIndex && (spec.endIndex === null || month <= spec.endIndex),
     );
     const funds = listed.map((spec) => ({
       isin: demoIsin(spec.code),
       name: spec.name,
-      marketValue: cents(valueAt(spec, index)),
+      marketValue: cents(valueAt(spec, month)),
     }));
     const subtotal = toEuroCents(funds.reduce((sum, fund) => sum + fund.marketValue, 0));
     if (subtotal === null) throw new Error("demo subtotal out of range");
@@ -119,7 +142,7 @@ function ledgerFor(specs: readonly DemoFundSpec[], count: number, firstYear = 20
           return { ...base, action: "Keep" };
       }
     });
-    const result = applyImport(ledger, statement, date, commands, `demo-${String(index)}`);
+    const result = applyImport(ledger, statement, date, commands, `demo-${String(index)}`, cadence);
     if (!result.ok) throw new Error(`demo ledger rejected: ${JSON.stringify(result.issues)}`);
     ledger = result.state;
   });
@@ -250,6 +273,33 @@ const LONG: readonly DemoFundSpec[] = [
   },
 ];
 
+/** Three funds held throughout, recorded every week: the one demo where a month holds several statements. */
+const FREQUENT: readonly DemoFundSpec[] = [
+  { ...GLOBAL_EQUITY, monthlyGrowth: 0.006, swing: 0.012, marketExposure: 1 },
+  {
+    name: "Demo Euro Bonds",
+    code: "DEMOBD",
+    startIndex: 0,
+    endIndex: null,
+    startValue: 8000,
+    monthlyGrowth: 0.002,
+    invested: 8000,
+    swing: 0.004,
+    marketExposure: 0.25,
+  },
+  {
+    name: "Demo Emerging Markets",
+    code: "DEMOEM",
+    startIndex: 0,
+    endIndex: null,
+    startValue: 6600,
+    monthlyGrowth: -0.002,
+    invested: 6800,
+    swing: 0.03,
+    marketExposure: 1.2,
+  },
+];
+
 const DIFFERENT: readonly DemoFundSpec[] = [
   {
     name: "Example Property Income",
@@ -303,15 +353,17 @@ const MANY: readonly DemoFundSpec[] = Array.from({ length: 12 }, (_, index) => (
 export function demoLedger(variant: DemoVariant): LedgerState {
   switch (variant) {
     case "typical":
-      return ledgerFor(TYPICAL, 46, 2023);
+      return ledgerFor(TYPICAL, statementDates(46, 2023));
     case "single":
-      return ledgerFor([GLOBAL_EQUITY], 6);
+      return ledgerFor([GLOBAL_EQUITY], statementDates(6, 2025));
     case "many":
-      return ledgerFor(MANY, 10);
+      return ledgerFor(MANY, statementDates(10, 2025));
     case "different":
-      return ledgerFor(DIFFERENT, 9);
+      return ledgerFor(DIFFERENT, statementDates(9, 2025));
     case "long":
-      return ledgerFor(LONG, 30);
+      return ledgerFor(LONG, statementDates(30, 2025));
+    case "frequent":
+      return ledgerFor(FREQUENT, weeklyDates(70), (index) => (index * 7) / 30.4, "valuation-date");
     case "empty":
       return EMPTY_LEDGER;
   }

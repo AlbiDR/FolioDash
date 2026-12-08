@@ -144,4 +144,14 @@ export async function resizeJourney({
     ),
     "window resize: Performance follows without its height bouncing",
   );
+  // The demo with a statement every week offers the point interval: the period, the interval and the line choice, in
+  // that order, in the card beside the hero (the widths of the card are checked by the chart points audit).
+  await visit("overview", 1440, "frequent");
+  await waitFor(
+    async () =>
+      (await evaluate(
+        "(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.portfolio-trend .range-selector'),b=r('.line-interval .segmented'),c=r('.line-mode .segmented');return !!(a&&b&&c)&&a.top<b.top&&b.top<=c.top+1&&(b.bottom<=c.top+1||b.right<=c.left+1)})()",
+      )) === true,
+    "the point interval is offered in order on the demo with a statement every week",
+  );
 }
