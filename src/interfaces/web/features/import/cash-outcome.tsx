@@ -3,6 +3,7 @@ import type { FundCommand, PlanRow, applyImport } from "../../../../core/stateme
 import type { RecordResult, RemoteSave } from "../../../../applications/import/import-model";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
 import { Amount } from "../../presentation/privacy/privacy";
+import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { Presence } from "../../shared/ui/presence";
 
 const ACTION_TEXT: Readonly<Record<FundCommand["action"], string>> = {
@@ -81,7 +82,7 @@ export function SaveOutcome(props: {
   readonly save: RemoteSave | undefined;
   readonly checkSave: (save: RemoteSave) => Promise<void>;
 }): JSX.Element {
-  const { saving, checkSave } = props;
+  const { saving, save, checkSave } = props;
   return (
     <>
       <Presence show={saving.name === "not-saved"}>
@@ -126,23 +127,17 @@ export function SaveOutcome(props: {
               The statement was recorded in your spreadsheet, but the ledger could not be read back. Do not record it
               again. Checking reads your spreadsheet and writes nothing.
             </p>
-            {props.save !== undefined && (
-              <button type="button" onClick={() => void checkSave(props.save as RemoteSave)}>
-                Check what happened
-              </button>
-            )}
+            {save !== undefined && <CheckSaveButton onCheck={() => void checkSave(save)} />}
           </div>
         )}
       </Presence>
-      <Presence show={saving.name === "unknown" && props.save !== undefined}>
-        {saving.name === "unknown" && props.save !== undefined && (
+      <Presence show={saving.name === "unknown" && save !== undefined}>
+        {saving.name === "unknown" && save !== undefined && (
           <div class="review-problem" role="alert">
             <h4>The result is not known</h4>
             <p>{saving.message}</p>
             <p>Do not try again yet. Checking reads your spreadsheet and writes nothing.</p>
-            <button type="button" onClick={() => void checkSave(props.save as RemoteSave)}>
-              Check what happened
-            </button>
+            <CheckSaveButton onCheck={() => void checkSave(save)} />
           </div>
         )}
       </Presence>

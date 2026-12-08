@@ -21,6 +21,7 @@ import { BackfillDone } from "./backfill-done";
 import { BackfillMore } from "./backfill-more";
 import { BackfillPreview } from "./backfill-preview";
 import { BackfillValuesForm } from "./backfill-values-form";
+import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { Presence } from "../../shared/ui/presence";
 
 /** Guided review of an earlier manual statement and the former opening month. */
@@ -344,14 +345,11 @@ export function BackfillEntry(props: {
         {stage === "unknown" && (
           <>
             <p>Do not submit this change again until its outcome is checked.</p>
-            <button
-              type="button"
-              onClick={() => {
+            <CheckSaveButton
+              onCheck={() => {
                 void check();
               }}
-            >
-              Check what happened
-            </button>
+            />
           </>
         )}
         {stage === "restart" && (

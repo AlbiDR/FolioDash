@@ -4,6 +4,8 @@ import type { RemoteSave } from "../../../../applications/import/import-model";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { Failure, Stage } from "./excel-history-types";
+import { CheckSaveButton } from "../../shared/controls/check-save-button";
+import { SaveProgress } from "../../shared/controls/save-progress";
 import { Presence } from "../../shared/ui/presence";
 
 /** From the final confirmation to the end: the saves in progress, a pause with its way on, or the finished history. */
@@ -18,7 +20,7 @@ export function ExcelConfirmStage(props: {
   readonly checking: boolean;
   readonly check: (save: RemoteSave) => Promise<void>;
 }): JSX.Element {
-  const { stage, statements, saved, saveRemaining, failure, uncertain, checking, check } = props;
+  const { stage, statements, saved, save, saveRemaining, failure, uncertain, checking, check } = props;
   return (
     <>
       <p>
@@ -40,14 +42,14 @@ export function ExcelConfirmStage(props: {
             Confirm to save these statements, including their bank-sheet contents and your reviewed cash decisions, to
             your connected Google spreadsheet.
           </p>
-          {props.save === undefined ? (
+          {save === undefined ? (
             <p class="notice notice-warning">Connect to Google before saving. No history has been saved.</p>
           ) : (
             <button
               type="button"
               class="primary"
               onClick={() => {
-                void saveRemaining(props.save as RemoteSave);
+                void saveRemaining(save);
               }}
             >
               Confirm and save {statements.length} statements
@@ -61,15 +63,7 @@ export function ExcelConfirmStage(props: {
             Saving and checking statement {Math.min(saved + 1, statements.length)} of {statements.length}. Keep this
             page open.
           </p>
-          <div
-            class="history-progress"
-            role="progressbar"
-            aria-label="Statements confirmed saved"
-            aria-valuemin={0}
-            aria-valuemax={Math.max(1, statements.length)}
-            aria-valuenow={saved}
-            style={{ "--completion": `${String((saved / Math.max(1, statements.length)) * 100)}%` }}
-          />
+          <SaveProgress saved={saved} total={statements.length} />
         </div>
       )}
       <Presence show={stage === "stopped"}>
@@ -100,22 +94,19 @@ export function ExcelConfirmStage(props: {
             {failure?.status === "damaged" && (
               <p>{failure.message} Do not save more until your history is recovered.</p>
             )}
-            {uncertain && props.save !== undefined && (
-              <button
-                type="button"
-                disabled={checking}
-                onClick={() => {
-                  void check(props.save as RemoteSave);
+            {uncertain && save !== undefined && (
+              <CheckSaveButton
+                checking={checking}
+                onCheck={() => {
+                  void check(save);
                 }}
-              >
-                {checking ? "Checking the save…" : "Check what happened"}
-              </button>
+              />
             )}
-            {(failure === null || failure.status === "not-saved") && props.save !== undefined && (
+            {(failure === null || failure.status === "not-saved") && save !== undefined && (
               <button
                 type="button"
                 onClick={() => {
-                  void saveRemaining(props.save as RemoteSave);
+                  void saveRemaining(save);
                 }}
               >
                 Resume remaining statements

@@ -12,6 +12,8 @@ import type { LedgerState } from "../../../../core/portfolio/ledger";
 import type { RecordResult, RemoteSave } from "../../../../applications/import/import-model";
 import { HistoryReady } from "./history-ready";
 import { type Phase, describeFailure } from "./history-phase";
+import { CheckSaveButton } from "../../shared/controls/check-save-button";
+import { SaveProgress } from "../../shared/controls/save-progress";
 import { Presence } from "../../shared/ui/presence";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 
@@ -224,6 +226,7 @@ export function HistoryView(props: {
     (phase.failure.status === "unknown" || phase.failure.status === "saved-not-reloaded");
   const locked = phase.name === "saving" || phase.name === "attaching" || checking || uncertain;
   useReportedLock(locked, props.onWorkflowLock);
+  const { save } = props;
   return (
     <section aria-labelledby="history-heading" class="import">
       <h2 id="history-heading" class="card-title">
@@ -234,8 +237,8 @@ export function HistoryView(props: {
         checked with the same rules as a single import, and each save is read back. It can be repeated safely: it
         resumes after what the spreadsheet already holds.
       </p>
-      <Presence show={props.save === undefined}>
-        {props.save === undefined && (
+      <Presence show={save === undefined}>
+        {save === undefined && (
           <p class="notice notice-warning" role="status">
             Connect to your spreadsheet on the Your data screen first. Nothing can be saved until then.
           </p>
@@ -247,7 +250,7 @@ export function HistoryView(props: {
           id="history-file"
           type="file"
           accept=".json,application/json"
-          disabled={busy || uncertain || props.save === undefined}
+          disabled={busy || uncertain || save === undefined}
           onChange={(event) => {
             const input = event.currentTarget;
             const file = input.files?.[0];
@@ -272,9 +275,7 @@ export function HistoryView(props: {
           phase={phase}
           fileName={fileName}
           heading={resultHeading}
-          {...(props.save === undefined
-            ? {}
-            : { onStart: () => void start(props.save as RemoteSave, phase.statements, phase.toSave) })}
+          {...(save === undefined ? {} : { onStart: () => void start(save, phase.statements, phase.toSave) })}
         />
       )}
       <div aria-live="polite" class="status" data-busy={busy}>
@@ -288,15 +289,7 @@ export function HistoryView(props: {
             <p>
               Saving… {phase.saved} of {phase.total} saved. Keep this page open.
             </p>
-            <div
-              class="history-progress"
-              role="progressbar"
-              aria-label="Statements confirmed saved"
-              aria-valuemin={0}
-              aria-valuemax={Math.max(1, phase.total)}
-              aria-valuenow={phase.saved}
-              style={{ "--completion": `${String((phase.saved / Math.max(1, phase.total)) * 100)}%` }}
-            />
+            <SaveProgress saved={phase.saved} total={phase.total} />
           </div>
         )}
         {phase.name === "done" && (
@@ -318,22 +311,15 @@ export function HistoryView(props: {
               Statement dated {formatDateLong(phase.statement.date)}: {describeFailure(phase.failure)} Nothing after it
               was attempted.
             </p>
-            {uncertain && props.save !== undefined && (
+            {uncertain && save !== undefined && (
               <>
                 <p>Do not start again yet. Checking reads your spreadsheet and writes nothing.</p>
-                <button
-                  type="button"
-                  disabled={checking}
-                  onClick={() =>
-                    void check(
-                      props.save as RemoteSave,
-                      (phase as { statement: HistoryStatement }).statement,
-                      phase.statements,
-                    )
+                <CheckSaveButton
+                  checking={checking}
+                  onCheck={() =>
+                    void check(save, (phase as { statement: HistoryStatement }).statement, phase.statements)
                   }
-                >
-                  {checking ? "Checking the save…" : "Check what happened"}
-                </button>
+                />
               </>
             )}
             {!uncertain && <p>Choose the file again to resume from what the spreadsheet holds.</p>}
@@ -345,16 +331,13 @@ export function HistoryView(props: {
           <div class="review-problem" role="alert">
             <h3>{uncertain ? "Check the bank-statement attachment" : "The bank statements were not attached"}</h3>
             <p>{describeFailure(phase.failure)}</p>
-            {uncertain && props.save !== undefined ? (
+            {uncertain && save !== undefined ? (
               <>
                 <p>Do not start again yet. Checking reads your spreadsheet and writes nothing.</p>
-                <button
-                  type="button"
-                  disabled={checking}
-                  onClick={() => void checkAttach(props.save as RemoteSave, phase.commandId, phase.statements)}
-                >
-                  {checking ? "Checking the save…" : "Check what happened"}
-                </button>
+                <CheckSaveButton
+                  checking={checking}
+                  onCheck={() => void checkAttach(save, phase.commandId, phase.statements)}
+                />
               </>
             ) : (
               <p>Choose the file again to try again.</p>
