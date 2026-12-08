@@ -24,6 +24,7 @@ import { readLedgerRows, tidyLedgerTab as tidyTab } from "./workbook/ledger-rows
 import { storeOf } from "./ledger/buffered-row-sheet";
 import { backfillOperation, recoverOperation } from "./ledger/revision-operations";
 import { DenseStore, compatibleStore } from "./ledger/dense-store";
+import { outcomeOf, rejected, unwritten, written } from "./ledger/operation-outcome";
 import { writeOnce } from "./ledger/write-once";
 import type { RemoteCommit, RemoteOutcome, RemoteRead } from "./ledger-results";
 import { VIEW_TAB } from "./sheets-layout";
@@ -107,22 +108,17 @@ export async function fenceRevisionDirect(
     workbookId,
     ({ store }) => {
       const current = store.load();
-      if (current.status !== "ok") return { result: { status: "refused", message: current.message }, wrote: false };
+      if (current.status !== "ok") return unwritten({ status: "refused", message: current.message });
       const existing = store.findCommand(commandId);
-      if (existing !== null)
-        return { result: { status: "already-committed", revision: existing.revision }, wrote: false };
+      if (existing !== null) return unwritten({ status: "already-committed", revision: existing.revision });
       const priorFence = store.findCommand(fenceId);
       if (priorFence !== null)
-        return {
-          result:
-            priorFence.requestHash === fenceHash
-              ? { status: "already-committed", revision: priorFence.revision }
-              : { status: "rejected", messages: ["The safety receipt does not match the pending revision."] },
-          wrote: false,
-        };
+        return priorFence.requestHash === fenceHash
+          ? unwritten({ status: "already-committed", revision: priorFence.revision })
+          : rejected("The safety receipt does not match the pending revision.");
       const revision = deps.newRevision();
       store.publish({ ...current.state, revision }, { commandId: fenceId, revision, requestHash: fenceHash });
-      return { result: { status: "committed", revision }, wrote: true };
+      return written(revision);
     },
   );
   if (result.status !== "committed" && result.status !== "already-committed" && result.status !== "stale")
@@ -149,27 +145,11 @@ export function commitDirect(
     workbookId,
     (environment) => {
       const outcome = commitStatement(environment, request, allowDenseWrites ? "valuation-date" : "monthly");
-      switch (outcome.status) {
-        case "committed":
-          return { result: { status: "committed", revision: outcome.revision }, wrote: true };
-        case "already-committed":
-          return { result: { status: "already-committed", revision: outcome.revision }, wrote: false };
-        case "stale":
-          return { result: { status: "stale" }, wrote: false };
-        case "rejected":
-          return {
-            result: { status: "rejected", messages: outcome.issues.map((issue) => issue.message).slice(0, 10) },
-            wrote: false,
-          };
-        case "update-required":
-          return { result: { status: "refused", message: outcome.message }, wrote: false };
-        case "damaged":
-          return { result: { status: "damaged", message: outcome.message }, wrote: false };
-        case "not-committed":
-          return { result: { status: "not-committed", message: outcome.message }, wrote: false };
-        case "unknown":
-          return { result: { status: "unknown", message: outcome.message }, wrote: false };
-      }
+      return outcomeOf(
+        outcome.status === "rejected"
+          ? { status: "rejected", messages: outcome.issues.map((issue) => issue.message).slice(0, 10) }
+          : outcome,
+      );
     },
     allowDenseWrites ? (sheet) => new DenseStore(sheet) : undefined,
   );
@@ -185,27 +165,7 @@ export function attachDirect(
   workbookId: string,
   request: AttachRequest,
 ): Promise<RemoteCommit> {
-  return writeOnce(deps, accessToken, workbookId, (environment) => {
-    const outcome = attachStatements(environment, request);
-    switch (outcome.status) {
-      case "attached":
-        return { result: { status: "committed", revision: outcome.revision }, wrote: true };
-      case "already-attached":
-        return { result: { status: "already-committed", revision: outcome.revision }, wrote: false };
-      case "stale":
-        return { result: { status: "stale" }, wrote: false };
-      case "rejected":
-        return { result: { status: "rejected", messages: outcome.messages }, wrote: false };
-      case "update-required":
-        return { result: { status: "refused", message: outcome.message }, wrote: false };
-      case "damaged":
-        return { result: { status: "damaged", message: outcome.message }, wrote: false };
-      case "not-committed":
-        return { result: { status: "not-committed", message: outcome.message }, wrote: false };
-      case "unknown":
-        return { result: { status: "unknown", message: outcome.message }, wrote: false };
-    }
-  });
+  return writeOnce(deps, accessToken, workbookId, (environment) => outcomeOf(attachStatements(environment, request)));
 }
 
 /** Restore a reviewed historical revision as a new revision, including its bank sources. */

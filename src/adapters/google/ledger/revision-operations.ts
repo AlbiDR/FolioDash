@@ -6,14 +6,7 @@ import { sha256Hex } from "../../../core/integrity/sha256";
 import type { FundCommand } from "../../../core/statements/import-plan";
 import { toStoredSheet } from "../../../core/statements/raw-sheet";
 import { RowLedgerStore } from "../../ledger/row-ledger-store";
-import type { RemoteCommit } from "../ledger-results";
-
-/** One ledger operation as writeOnce runs it: the result to report and whether rows were added. */
-type Outcome = { readonly result: RemoteCommit; readonly wrote: boolean };
-type Operation = (environment: ServiceEnvironment) => Outcome;
-
-const unwritten = (result: RemoteCommit): Outcome => ({ result, wrote: false });
-const rejected = (message: string): Outcome => unwritten({ status: "rejected", messages: [message] });
+import { type Operation, type Outcome, rejected, unwritten, written } from "./operation-outcome";
 
 /** A store read that did not come back ok: damaged data stays damaged, anything else is a refusal. */
 function unreadable(read: { readonly status: string; readonly message: string }): Outcome {
@@ -58,7 +51,7 @@ function publishing(revision: string, failureMessage: string, publish: () => voi
   } catch {
     return rejected(failureMessage);
   }
-  return { result: { status: "committed", revision }, wrote: true };
+  return written(revision);
 }
 
 export function recoverOperation(

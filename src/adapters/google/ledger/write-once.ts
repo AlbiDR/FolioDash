@@ -6,6 +6,7 @@ import { type RestClient, type RestFailure, wroteNothing } from "../rest";
 import type { LedgerRow } from "../../ledger/row-ledger-record";
 import { appendLedgerRows, readLedgerRows } from "../workbook/ledger-rows";
 import { type BufferedRowSheet, storeOf } from "./buffered-row-sheet";
+import type { Operation } from "./operation-outcome";
 
 /** The part of the direct dependencies that one guarded write uses. */
 export interface WriteDeps {
@@ -42,7 +43,7 @@ export async function writeOnce(
   deps: WriteDeps,
   accessToken: string,
   workbookId: string,
-  operate: (environment: ServiceEnvironment) => { readonly result: RemoteCommit; readonly wrote: boolean },
+  operate: Operation,
   makeStore?: (sheet: BufferedRowSheet) => LedgerStore,
 ): Promise<RemoteCommit> {
   const before = await readLedgerRows(deps.rest, accessToken, workbookId);

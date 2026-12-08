@@ -8,6 +8,7 @@ import { type WorkbookIdentity, createWorkbook, findWorkbook } from "../google-w
 import { readLedgerRows } from "../workbook/ledger-rows";
 import { storeOf } from "./buffered-row-sheet";
 import { DenseStore } from "./dense-store";
+import { rejected, unwritten, written } from "./operation-outcome";
 import { type WriteDeps, writeOnce } from "./write-once";
 
 export type RestoreResult =
@@ -59,19 +60,14 @@ export async function restoreDirect(
     workbook.id,
     ({ store }) => {
       const current = store.load();
-      if (current.status !== "ok") return { result: { status: "refused", message: current.message }, wrote: false };
+      if (current.status !== "ok") return unwritten({ status: "refused", message: current.message });
       const prior = store.findCommand(receipt.commandId);
-      if (prior !== null && prior.revision === receipt.revision && prior.requestHash === receipt.requestHash)
-        return { result: { status: "already-committed", revision }, wrote: false };
-      if (current.state.snapshots.length > 0)
-        return {
-          result: { status: "rejected", messages: ["The spreadsheet already holds statements."] },
-          wrote: false,
-        };
+      if (matches(prior, receipt)) return unwritten({ status: "already-committed", revision });
+      if (current.state.snapshots.length > 0) return rejected("The spreadsheet already holds statements.");
       if (prior !== null)
-        return { result: { status: "refused", message: "The recovery identifier is already in use." }, wrote: false };
+        return unwritten({ status: "refused", message: "The recovery identifier is already in use." });
       store.publish(expected, receipt);
-      return { result: { status: "committed", revision }, wrote: true };
+      return written(revision);
     },
     dense ? (sheet) => new DenseStore(sheet, "restore") : undefined,
   );
@@ -89,15 +85,22 @@ export async function restoreDirect(
   return ledger === null ? { status: "unknown", workbook } : { status: "restored", workbook, ledger };
 }
 
-function confirmedRestore(
-  store: RowLedgerStore,
-  expected: LedgerState,
-  receipt: { readonly commandId: string; readonly revision: string; readonly requestHash: string },
-): LedgerState | null {
+/** The identity of one restore write, the same on every retry of one copy. */
+type Receipt = { readonly commandId: string; readonly revision: string; readonly requestHash: string };
+
+/** Whether a recorded command is this very restore. */
+function matches(
+  found: { readonly revision: string; readonly requestHash: string } | null | undefined,
+  receipt: Receipt,
+): boolean {
+  return found?.revision === receipt.revision && found.requestHash === receipt.requestHash;
+}
+
+function confirmedRestore(store: RowLedgerStore, expected: LedgerState, receipt: Receipt): LedgerState | null {
   const latest = store.load();
   if (latest.status !== "ok") return null;
   const committed = store.findCommand(receipt.commandId);
-  if (committed?.revision !== receipt.revision || committed.requestHash !== receipt.requestHash) return null;
+  if (!matches(committed, receipt)) return null;
   const saved = store.loadRevision(receipt.revision);
   if (saved.status !== "ok" || canonicalJson(saved.state) !== canonicalJson(expected)) return null;
   return latest.state;
@@ -106,12 +109,12 @@ function confirmedRestore(
 function confirmedDenseRestore(
   rows: readonly LedgerRow[],
   expected: LedgerState,
-  receipt: { readonly commandId: string; readonly revision: string; readonly requestHash: string },
+  receipt: Receipt,
 ): LedgerState | null {
   try {
     const latest = readDenseHistory(rows);
     const committed = latest.receipts.get(receipt.commandId);
-    if (committed?.revision !== receipt.revision || committed.requestHash !== receipt.requestHash) return null;
+    if (!matches(committed, receipt)) return null;
     const end = rows.findIndex((row) => row.type === "COMMIT" && row.revision === receipt.revision);
     if (end < 0) return null;
     const restored = end + 1 === rows.length ? latest : readDenseHistory(rows.slice(0, end + 1));
