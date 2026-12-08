@@ -49,6 +49,14 @@
   --shadow-card-lift:
     0 4px 14px light-dark(rgba(20, 20, 24, 0.06), transparent), 0 14px 36px light-dark(transparent, rgba(0, 0, 0, 0.34));
   --shadow-handle: 0 1px 3px rgba(0, 0, 0, 0.18);
+  /* The segmented control (shared/ui/range-selector.tsx): a flat track, and a raised surface on the chosen segment that is
+   * lighter than the track in both themes, with a hairline edge so it holds its shape on either. */
+  --segment-track: var(--color-surface-2);
+  --segment-thumb: light-dark(#ffffff, #3f4149);
+  --segment-thumb-shadow:
+    0 1px 2px light-dark(rgba(16, 19, 28, 0.12), rgba(0, 0, 0, 0.45)),
+    inset 0 0 0 1px light-dark(rgba(16, 19, 28, 0.05), rgba(255, 255, 255, 0.09));
+  --segment-hover: color-mix(in srgb, var(--color-text) 4.5%, transparent);
   --color-surface: light-dark(#ffffff, #1a1b1e);
   --surface-low: light-dark(#f7f7f8, #141416);
   --color-surface-2: light-dark(#f1f1f2, #232428);

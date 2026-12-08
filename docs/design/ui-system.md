@@ -281,6 +281,16 @@ The demo "A statement every week" (`?demo=frequent`, in the demo picker) records
 
 Considered first: Bklit's SegmentedControl, already the source of the period (`astryx-reference.md`, 2026-12-06 range control); nothing new is ported or added. Departure from the earlier note that a select supplies the platform picker: three short options are a segmented choice, and a select hid the current step behind a tap. Rendered evidence: the chart points audit places the three controls in order, inside the card and apart at 1000, 700 and 390px. Not verified: a physical phone and a screen reader.
 
+## Line options hold their height, segments polished, 2026-12-08
+
+Owner report: with the point interval offered, the chart twitched as the sidebar closed, and the range selector looked unpolished and incoherent.
+
+- **No jump across 47rem.** With two options the group was a column beside the readout from 47rem and an overlay on its top right below it, 47px taller than the wide form, so the plot moved as a sliding sidebar crossed that width. The two options now keep the overlay at every width from 23rem (`--line-row-height` is the one height both layouts share); stacked below 37rem, side by side from it, with the date rows reserving the room. The resize journey measures the height per frame.
+- **One segmented look** from tokens in `shared/tokens.css`: `--segment-track`, `--segment-thumb` (white in light, a step lighter than the track in dark, where the old thumb was nearly invisible), `--segment-thumb-shadow` and `--segment-hover`. Digits are tabular, so 1M to All keep their width. Hover is a quiet tint with no lift or ring; the selected option does not change on hover; keyboard focus is an inner 2px accent ring that stays inside the track. The global control ring no longer applies to segments, which are one control, not separate buttons.
+
+Checked: light and dark, hover and focus, the resize journey, the chart points audit, portfolio and phone interaction audits. Not verified: real Safari, a physical phone.
+
+
 ## Theme reveal, 2026-12-07
 
 Owner request: the change between light and dark "much much much smoother", an extra smooth animation.

@@ -6,7 +6,7 @@
   grid-auto-columns: 1fr;
   gap: var(--segment-gap, 2px);
   padding: var(--segment-pad, 3px);
-  background: var(--color-surface-2);
+  background: var(--segment-track);
   border-radius: var(--shape-full);
 }
 
@@ -17,6 +17,7 @@
   font: inherit;
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
   color: var(--color-muted);
   background: transparent;
   border: 0;
@@ -80,9 +81,9 @@
 }
 
 .segmented button[aria-pressed="true"] {
-  background: var(--color-surface);
+  background: var(--segment-thumb);
   color: var(--color-text);
-  box-shadow: var(--shadow-handle);
+  box-shadow: var(--segment-thumb-shadow);
 }
 
 /* ---------- Allocation and bars ---------- */

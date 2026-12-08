@@ -92,8 +92,8 @@
     (100% - 2 * var(--segment-pad, 3px) - (var(--segment-count) - 1) * var(--segment-gap, 2px)) / var(--segment-count)
   );
   border-radius: inherit;
-  background: var(--color-surface);
-  box-shadow: 0 1px 3px var(--color-border);
+  background: var(--segment-thumb);
+  box-shadow: var(--segment-thumb-shadow);
   transform: translateX(calc(var(--segment-index) * (100% + var(--segment-gap, 2px))));
   /* style-allow layout-motion: the selection pill is sized from the segment count, so it animates its width when the options change; scaling would distort its rounded ends */
   transition:
@@ -122,8 +122,8 @@
   width: min(var(--indicator-width), 100%);
   height: var(--indicator-height);
   border-radius: calc(var(--shape-xs) - var(--segment-pad, 3px));
-  background: var(--color-surface);
-  box-shadow: var(--shadow-handle);
+  background: var(--segment-thumb);
+  box-shadow: var(--segment-thumb-shadow);
   translate: var(--indicator-left) var(--indicator-top);
   pointer-events: none;
   /* style-allow layout-motion: the surface takes the chosen segment's own width, which differs per label; scaling would distort its rounded ends */
