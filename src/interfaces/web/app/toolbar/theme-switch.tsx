@@ -15,13 +15,12 @@
  */
 import type { JSX } from "preact";
 import { useId, useRef } from "preact/hooks";
+import { type DrawnTheme, type ThemeChoice, otherTheme, resolvedTheme } from "../platform/system-theme";
 import { planMorph, revealFrom, snapshot } from "./theme-morph";
 import "./theme-switch.css";
 
-export type ThemeOption = "system" | "light" | "dark";
-
-const RAY_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
-const RAYS = RAY_ANGLES.map((deg) => {
+const RAYS = Array.from({ length: 8 }, (_, index) => {
+  const deg = index * 45;
   const rad = (deg * Math.PI) / 180;
   const at = (r: number) => ({
     x: Number((12 + r * Math.cos(rad)).toFixed(2)),
@@ -31,8 +30,8 @@ const RAYS = RAY_ANGLES.map((deg) => {
 });
 
 /** What each half of the control chooses: the icon the opposite theme, Auto the device's theme or, when on, off again. */
-export function nextChoice(half: "flip" | "auto", choice: ThemeOption, shown: "light" | "dark"): ThemeOption {
-  if (half === "flip") return shown === "dark" ? "light" : "dark";
+export function nextChoice(half: "flip" | "auto", choice: ThemeChoice, shown: DrawnTheme): ThemeChoice {
+  if (half === "flip") return otherTheme(shown);
   // Turning Auto off keeps the theme on screen, now chosen.
   return choice === "system" ? shown : "system";
 }
@@ -42,20 +41,20 @@ export function nextChoice(half: "flip" | "auto", choice: ThemeOption, shown: "l
  * other one; Auto, a toggle, follows the device's theme and moves to it at once.
  */
 export function ThemeSwitch(props: {
-  readonly choice: ThemeOption;
-  readonly shown: "light" | "dark";
+  readonly choice: ThemeChoice;
+  readonly shown: DrawnTheme;
   /** The device's own theme, which Auto follows. */
-  readonly system: "light" | "dark";
-  readonly onChoose: (choice: ThemeOption) => void;
+  readonly system: DrawnTheme;
+  readonly onChoose: (choice: ThemeChoice) => void;
 }): JSX.Element {
   const mask = `${useId()}-moon`;
   const icon = useRef<SVGSVGElement>(null);
   const auto = props.choice === "system";
-  const other = props.shown === "dark" ? "light" : "dark";
+  const other = otherTheme(props.shown);
   const press = (half: "flip" | "auto", button: HTMLButtonElement): void => {
     const next = nextChoice(half, props.choice, props.shown);
     if (next === props.choice) return;
-    const toDark = next === "dark" || (next === "system" && props.system === "dark");
+    const toDark = resolvedTheme(next, props.system === "dark") === "dark";
     const changes = toDark !== (props.shown === "dark");
     // The icon's poses and timings are read now, before the change, so the change itself reads nothing.
     const play = changes

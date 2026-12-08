@@ -30,9 +30,17 @@ export function writeThemeChoice(
   }
 }
 
+/** A theme as drawn: what a choice comes to once the system's own is known. */
+export type DrawnTheme = "light" | "dark";
+
 /** The theme a choice draws now. */
-export function resolvedTheme(choice: ThemeChoice, systemDark: boolean): "light" | "dark" {
+export function resolvedTheme(choice: ThemeChoice, systemDark: boolean): DrawnTheme {
   return choice === "system" ? (systemDark ? "dark" : "light") : choice;
+}
+
+/** The other drawn theme. */
+export function otherTheme(theme: DrawnTheme): DrawnTheme {
+  return theme === "dark" ? "light" : "dark";
 }
 
 /**

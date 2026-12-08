@@ -21,13 +21,15 @@ export function ThemeControl(): JSX.Element {
   // System by default; a chosen light or dark is kept on this device and drawn from the first frame (index.html).
   const [theme, setTheme] = useState<ThemeChoice>(() => readThemeChoice(browserPrivacyStorage));
   const systemDark = useMediaQuery("(prefers-color-scheme: dark)");
+  const adopt = (choice: ThemeChoice): void => {
+    applyThemeChoice(choice);
+    setTheme(choice);
+  };
   // A choice made in another tab of the app applies here too.
   useEffect(() => {
     const follow = (event: StorageEvent): void => {
       if (event.key !== null && event.key !== THEME_KEY) return;
-      const choice = readThemeChoice(browserPrivacyStorage);
-      applyThemeChoice(choice);
-      setTheme(choice);
+      adopt(readThemeChoice(browserPrivacyStorage));
     };
     window.addEventListener("storage", follow);
     return () => {
@@ -38,11 +40,10 @@ export function ThemeControl(): JSX.Element {
     <ThemeSwitch
       choice={theme}
       shown={resolvedTheme(theme, systemDark)}
-      system={systemDark ? "dark" : "light"}
+      system={resolvedTheme("system", systemDark)}
       onChoose={(choice) => {
         writeThemeChoice(browserPrivacyStorage, choice);
-        applyThemeChoice(choice);
-        setTheme(choice);
+        adopt(choice);
       }}
     />
   );
