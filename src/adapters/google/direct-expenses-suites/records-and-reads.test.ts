@@ -177,6 +177,16 @@ describe("direct work expense records", () => {
     expect(google.callsMatching(/:append/u)).toHaveLength(count);
   });
 
+  it("confirms only the identical command when checking a save, and checking never appends", async () => {
+    const { google, id } = await setup();
+    await saveExpense(google.client, google.token, id, command("one"));
+    const count = google.callsMatching(/:append/u).length;
+    expect((await checkExpense(google.client, google.token, id, command("one"))).status).toBe("saved");
+    const changed = command("one", undefined, null, [1, 0, 0, 0, 0]);
+    expect((await checkExpense(google.client, google.token, id, changed)).status).toBe("not-saved");
+    expect(google.callsMatching(/:append/u)).toHaveLength(count);
+  });
+
   it("distinguishes a rejected save from uncertain commit", async () => {
     const { google, id } = await setup();
     google.faults.push({ match: /:append/u, status: 403 });

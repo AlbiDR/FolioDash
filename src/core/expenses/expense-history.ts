@@ -1,6 +1,7 @@
 // The work expense correction graph and its backup format: pure rules that the Google records, the browser copy and the
 // session all read the same way.
 import { canonicalJson } from "../integrity/canonical-json";
+import { sameCommand } from "../integrity/known-commands";
 import { sha256Hex } from "../integrity/sha256";
 import type { IsoDate } from "../values/iso-date";
 import { asRecord } from "../values/record";
@@ -38,7 +39,7 @@ export function headToken(heads: ReadonlySet<string>): string | null {
 export function parseExpenseHistory(value: unknown): ExpenseHistory | null {
   if (!Array.isArray(value) || value.length > MAX_COMMANDS) return null;
   const commands: ExpenseCommand[] = [];
-  const ids = new Map<string, string>();
+  const ids = new Map<string, ExpenseCommand>();
   type Graph = {
     heads: Set<string>;
     nodes: Map<string, ExpenseCommand>;
@@ -48,10 +49,9 @@ export function parseExpenseHistory(value: unknown): ExpenseHistory | null {
   for (const raw of value as unknown[]) {
     const command = exactExpenseCommand(raw);
     if (command === null) return null;
-    const text = canonicalJson(command);
     const prior = ids.get(command.id);
     if (prior !== undefined) {
-      if (prior !== text) return null;
+      if (!sameCommand(prior, command)) return null;
       continue;
     }
     let graph = dates.get(command.date);
@@ -66,7 +66,7 @@ export function parseExpenseHistory(value: unknown): ExpenseHistory | null {
     graph.nodes.set(command.id, command);
     graph.tokens.set(command.id, [command.id]);
     graph.tokens.set(headToken(graph.heads), [...graph.heads]);
-    ids.set(command.id, text);
+    ids.set(command.id, command);
     commands.push(command);
   }
   const days: ExpenseDay[] = [];

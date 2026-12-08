@@ -1,4 +1,4 @@
-import { canonicalJson } from "../integrity/canonical-json";
+import { sameCommand } from "../integrity/known-commands";
 import { type IsoDate, parseIsoDate } from "../values/iso-date";
 import { type EuroCents, toEuroCents } from "../values/money";
 import { isRecord } from "../values/record";
@@ -103,18 +103,17 @@ export interface CheckpointHistory {
  */
 export function parseCheckpointHistory(value: unknown): CheckpointHistory | null {
   if (!Array.isArray(value) || value.length > MAX_PHYSICAL_ROWS) return null;
-  const seen = new Map<string, string>();
+  const seen = new Map<string, CheckpointCommand>();
   const commands: CheckpointCommand[] = [];
   for (const raw of value as unknown[]) {
     const command = parseCheckpointCommand(raw);
     if (command === null) return null;
-    const text = canonicalJson(command);
     const prior = seen.get(command.id);
     if (prior !== undefined) {
-      if (prior !== text) return null;
+      if (!sameCommand(prior, command)) return null;
       continue;
     }
-    seen.set(command.id, text);
+    seen.set(command.id, command);
     commands.push(command);
     if (commands.length > READ_SAFE_LIMIT) return null;
   }
@@ -163,7 +162,7 @@ export function admitCheckpoint(
     return { status: "refuse", message: "Enter a valid date, an amount and a short plain note." };
   const prior = commands.find((entry) => entry.id === command.id);
   if (prior !== undefined) {
-    return canonicalJson(prior) === canonicalJson(command)
+    return sameCommand(prior, command)
       ? { status: "no-op" }
       : { status: "refuse", message: "That save identifier already belongs to a different checkpoint." };
   }

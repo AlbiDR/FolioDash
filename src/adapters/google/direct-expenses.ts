@@ -1,6 +1,5 @@
 import type { ExpenseSaveOutcome } from "../../applications/session/expense-model";
 import type { Grid } from "../../applications/ledger/sheet-grid";
-import { canonicalJson } from "../../core/integrity/canonical-json";
 import type { IsoDate } from "../../core/values/iso-date";
 import type { ExpenseCommand, ExpenseDay } from "../../core/expenses/work-expenses";
 import {
@@ -14,7 +13,7 @@ import { EXPENSE_METADATA_KEY, EXPENSE_RECORD_ROLE, EXPENSE_VIEW_TITLE } from ".
 import type { RestClient } from "./rest";
 import { type AppendLog, type LogWrite, appendLog, initializeLog, readLog } from "./workbook/append-log";
 import { buildExpenseView } from "./expenses/expense-view";
-import { holdsEveryCommand } from "../../core/integrity/known-commands";
+import { holdsEveryCommand, sameCommand } from "../../core/integrity/known-commands";
 
 export const EXPENSE_LOG_TITLE = "_FolioDash expenses";
 export { EXPENSE_VIEW_TITLE } from "./sheets-layout";
@@ -102,7 +101,7 @@ export async function checkExpense(
       message:
         "That command is not visible in Google yet. Keep the draft and check again; do not submit it as a new save.",
     };
-  if (canonicalJson(prior) !== canonicalJson(command))
+  if (!sameCommand(prior, command))
     return {
       status: "not-saved",
       message: "That save identifier already belongs to different amounts. Nothing further was written.",
@@ -143,7 +142,7 @@ export async function saveExpense(
   if (read.status !== "ok") return { status: "not-saved", message: read.message };
   const prior = read.commands.find((item) => item.id === command.id);
   if (prior !== undefined) {
-    if (canonicalJson(prior) !== canonicalJson(command))
+    if (!sameCommand(prior, command))
       return { status: "not-saved", message: "That save identifier already belongs to a different entry." };
     return saved(rest, token, id, read, command, today);
   }

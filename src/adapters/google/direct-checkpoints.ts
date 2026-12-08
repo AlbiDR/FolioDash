@@ -1,8 +1,7 @@
-import { canonicalJson } from "../../core/integrity/canonical-json";
 import { type CheckpointCommand, admitCheckpoint, parseCheckpointHistory } from "../../core/portfolio/checkpoints";
 import type { IsoDate } from "../../core/values/iso-date";
 import type { RestClient } from "./rest";
-import { holdsEveryCommand } from "../../core/integrity/known-commands";
+import { holdsEveryCommand, sameCommand } from "../../core/integrity/known-commands";
 import { CHECKPOINT_METADATA_KEY, CHECKPOINT_RECORD_ROLE } from "./sheets-layout";
 import { type AppendLog, appendLog, initializeLog, readLog } from "./workbook/append-log";
 
@@ -118,7 +117,7 @@ export async function checkCheckpoint(
       status: "unknown",
       message: "That checkpoint is not visible in Google yet. Check again; do not submit it as a new one.",
     };
-  if (canonicalJson(prior) !== canonicalJson(command))
+  if (!sameCommand(prior, command))
     return {
       status: "conflict",
       message:

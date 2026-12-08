@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { holdsEveryCommand } from "./known-commands";
+import { holdsEveryCommand, sameCommand } from "./known-commands";
 
 const a = { id: "a", amount: 1 };
 const b = { id: "b", amount: 2 };
@@ -15,5 +15,12 @@ describe("holdsEveryCommand", () => {
   });
   it("compares by canonical content, not key order", () => {
     expect(holdsEveryCommand([{ amount: 1, id: "a" }], [a])).toBe(true);
+  });
+});
+
+describe("sameCommand", () => {
+  it("matches the same content in any key order and refuses different content under one id", () => {
+    expect(sameCommand(a, { amount: 1, id: "a" })).toBe(true);
+    expect(sameCommand(a, { id: "a", amount: 9 })).toBe(false);
   });
 });
