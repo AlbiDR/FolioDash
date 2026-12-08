@@ -53,18 +53,13 @@ function measureGlyphs(node: SVGGElement): { readonly font: string; readonly gly
   return { font, glyphs: measured };
 }
 
-/** Each label's width from what has been measured, or null when some label has not been measured yet. */
-function widthsFrom(labels: readonly AxisLabel[], known: FontGlyphs): Record<string, number> | null {
-  const widths: Record<string, number> = {};
-  for (const label of labels) {
-    const width = known.widths.get(label.text);
-    if (width === undefined) return null;
-    widths[label.key] = width;
-  }
-  return widths;
+/** The glyphs measured in this font, when they hold every label's text; null while any text is still unmeasured. */
+function coveringGlyphs(font: string | null, labels: readonly AxisLabel[]): FontGlyphs | null {
+  const known = font === null ? undefined : glyphs.get(font);
+  return known !== undefined && labels.every((label) => known.widths.has(label.text)) ? known : null;
 }
 
-/** Like widthsFrom, but leaving out a label that cannot be measured yet. */
+/** Each label's width from what has been measured, leaving out a label that cannot be measured yet. */
 function knownWidths(labels: readonly AxisLabel[], known: FontGlyphs): Record<string, number> {
   const widths: Record<string, number> = {};
   for (const label of labels) {
@@ -114,10 +109,9 @@ export function useAxisLabels(labels: readonly AxisLabel[], left: number, right:
       take(knownWidths(current.current, found.glyphs), found.glyphs.gap);
     };
     // Every text already measured in this font: nothing to read from the page.
-    const known = font.current === null ? undefined : glyphs.get(font.current);
-    const remembered = known === undefined ? null : widthsFrom(labels, known);
-    if (known !== undefined && remembered !== null) take(remembered, known.gap);
-    else measure();
+    const known = coveringGlyphs(font.current, labels);
+    if (known === null) measure();
+    else take(knownWidths(labels, known), known.gap);
     let cancel: (() => void) | null = null;
     const schedule = (): void => {
       cancel?.();
@@ -127,13 +121,9 @@ export function useAxisLabels(labels: readonly AxisLabel[], left: number, right:
         return undefined;
       });
     };
-    /** Labels a closed disclosure hid can be measured once it opens, which resizes the chart. */
-    const missing = (): boolean => {
-      const glyphsNow = font.current === null ? undefined : glyphs.get(font.current);
-      return glyphsNow === undefined || widthsFrom(current.current, glyphsNow) === null;
-    };
+    // Labels a closed disclosure hid can be measured once it opens, which resizes the chart.
     const observer = new ResizeObserver(() => {
-      if (missing()) schedule();
+      if (coveringGlyphs(font.current, current.current) === null) schedule();
     });
     if (node.ownerSVGElement !== null) observer.observe(node.ownerSVGElement);
     // New glyphs arrived: what was measured in the fallback font no longer holds.
