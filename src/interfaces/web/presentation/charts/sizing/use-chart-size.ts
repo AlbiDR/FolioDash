@@ -1,21 +1,36 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
 import { isSliding } from "../../../shared/motion/sidebar-slide";
-import { inChartFrame } from "./chart-frame";
+import { boxOf, inChartFrame } from "./chart-frame";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "../line-chart-layout";
 
-/** The chart's grid cell and the cells beside it in the same rows, if it sits in a grid. */
-function rowOf(node: HTMLElement): { readonly cell: Element; readonly neighbours: readonly Element[] } | null {
+const cells = new WeakMap<HTMLElement, HTMLElement>();
+
+/** The ancestor of `node` that is a cell of a grid. It is found by walking up once and checked by one style read after:
+ * it only changes if a breakpoint turns the grid into something else. */
+function cellOf(node: HTMLElement): HTMLElement {
+  const known = cells.get(node);
+  const grid = known?.parentElement;
+  if (known !== undefined && grid !== null && grid !== undefined && getComputedStyle(grid).display.endsWith("grid")) {
+    return known;
+  }
   let cell: HTMLElement = node;
   while (cell.parentElement !== null && !getComputedStyle(cell.parentElement).display.endsWith("grid")) {
     cell = cell.parentElement;
   }
+  cells.set(node, cell);
+  return cell;
+}
+
+/** The chart's grid cell and the cells beside it in the same rows, if it sits in a grid. */
+function rowOf(node: HTMLElement): { readonly cell: Element; readonly neighbours: readonly Element[] } | null {
+  const cell = cellOf(node);
   const grid = cell.parentElement;
   if (grid === null) return null;
-  const box = cell.getBoundingClientRect();
+  const box = boxOf(cell);
   const neighbours = [...grid.children].filter((other) => {
     if (other === cell) return false;
-    const top = other.getBoundingClientRect().top;
+    const top = boxOf(other).top;
     return top >= box.top - 1 && top < box.bottom - 1;
   });
   return { cell, neighbours };
@@ -28,8 +43,8 @@ function rowOf(node: HTMLElement): { readonly cell: Element; readonly neighbours
  */
 function slack(row: ReturnType<typeof rowOf>): number {
   if (row === null || row.neighbours.length === 0) return 0;
-  const bottom = Math.max(...row.neighbours.map((other) => other.getBoundingClientRect().bottom));
-  return bottom - row.cell.getBoundingClientRect().bottom;
+  const bottom = Math.max(...row.neighbours.map((other) => boxOf(other).bottom));
+  return bottom - boxOf(row.cell).bottom;
 }
 
 /**
@@ -86,13 +101,9 @@ export function useChartSize(
       // standard height instead of the height it last held, which would otherwise hold the card open by itself.
       if (next === null || next.neighbours.length === 0) return floor;
       const style = getComputedStyle(node);
-      const box = node.getBoundingClientRect();
+      const box = boxOf(node);
       const inner = node.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-      const other =
-        last.getBoundingClientRect().bottom -
-        box.top -
-        parseFloat(style.paddingTop) -
-        svg.getBoundingClientRect().height;
+      const other = boxOf(last).bottom - box.top - parseFloat(style.paddingTop) - boxOf(svg).height;
       return Math.max(
         floor,
         Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(inner - other + slack(row))),
