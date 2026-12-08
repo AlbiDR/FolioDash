@@ -1,9 +1,15 @@
 import type { JSX } from "preact";
 import { useMaskedAmountInput } from "../../presentation/privacy/privacy";
+import { RadioChoices } from "../../shared/controls/radio-choices";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
 import type { ReviewStatement } from "../../../../applications/import/import-model";
 import type { DraftRow } from "./backfill-types";
 import type { ManualRow } from "./manual-statement";
+
+const METHODS = [
+  ["manual", "Enter manually"],
+  ["file", "Import a bank statement"],
+] as const;
 
 /** The first step: how the earlier month is supplied, its date and, when typed in, its funds. */
 export function BackfillValuesForm(props: {
@@ -18,7 +24,7 @@ export function BackfillValuesForm(props: {
   readonly rows: readonly DraftRow[];
   readonly setRows: (update: (current: readonly DraftRow[]) => readonly DraftRow[]) => void;
   readonly update: (id: number, field: keyof ManualRow, value: string) => void;
-  readonly pendingFocus: { current: string | null };
+  readonly focusAfterRender: (id: string) => void;
 }): JSX.Element {
   const maskedAmount = useMaskedAmountInput();
   const {
@@ -33,34 +39,13 @@ export function BackfillValuesForm(props: {
     rows,
     setRows,
     update,
-    pendingFocus,
+    focusAfterRender,
   } = props;
   return (
     <form onSubmit={nextValues}>
       <fieldset class="choice">
         <legend>How would you like to add this month?</legend>
-        <label>
-          <input
-            type="radio"
-            name="backfill-method"
-            checked={mode === "manual"}
-            onChange={() => {
-              setMode("manual");
-            }}
-          />{" "}
-          Enter manually
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="backfill-method"
-            checked={mode === "file"}
-            onChange={() => {
-              setMode("file");
-            }}
-          />{" "}
-          Import a bank statement
-        </label>
+        <RadioChoices name="backfill-method" value={mode} choices={METHODS} onChoose={setMode} />
       </fieldset>
       {mode === "file" && (
         <div class="field">
@@ -133,7 +118,7 @@ export function BackfillValuesForm(props: {
               aria-label={`Remove ${row.name.trim() || `fund ${String(index + 1)}`} from this draft`}
               onClick={() => {
                 const next = rows[index + 1] ?? rows[index - 1];
-                pendingFocus.current = next === undefined ? "backfill-add-fund" : `backfill-name-${String(next.id)}`;
+                focusAfterRender(next === undefined ? "backfill-add-fund" : `backfill-name-${String(next.id)}`);
                 setRows((current) => current.filter((item) => item.id !== row.id));
               }}
             >
@@ -147,7 +132,7 @@ export function BackfillValuesForm(props: {
           type="button"
           onClick={() => {
             const id = Math.max(0, ...rows.map((row) => row.id)) + 1;
-            pendingFocus.current = `backfill-name-${String(id)}`;
+            focusAfterRender(`backfill-name-${String(id)}`);
             setRows((current) => [...current, { id, name: "", isin: "", amount: "" }]);
           }}
         >

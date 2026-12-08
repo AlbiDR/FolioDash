@@ -19,7 +19,13 @@ import { CashSummary, SaveOutcome, type SaveState } from "./cash-outcome";
 import { Presence } from "../../shared/ui/presence";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { Disclosure } from "../../shared/controls/disclosure";
+import { RadioChoices } from "../../shared/controls/radio-choices";
 import { countOf } from "../../presentation/count-text";
+
+const MONEY_MOVED_CHOICES = [
+  ["yes", "Yes, money went in or out"],
+  ["no", "No money moved"],
+] as const;
 
 export function CashQuestions(props: {
   readonly statement: ReviewStatement;
@@ -234,28 +240,12 @@ export function CashQuestions(props: {
         {needsMoneyQuestion && (
           <fieldset class="choice" disabled={locked} aria-invalid={attempted && moneyMoved === "" ? "true" : undefined}>
             <legend>Did money go in or out?</legend>
-            <label>
-              <input
-                type="radio"
-                name={`${prefix}-money-moved`}
-                checked={moneyMoved === "yes"}
-                onChange={() => {
-                  setMoneyMoved("yes");
-                }}
-              />{" "}
-              Yes, money went in or out
-            </label>
-            <label>
-              <input
-                type="radio"
-                name={`${prefix}-money-moved`}
-                checked={moneyMoved === "no"}
-                onChange={() => {
-                  setMoneyMoved("no");
-                }}
-              />{" "}
-              No money moved
-            </label>
+            <RadioChoices
+              name={`${prefix}-money-moved`}
+              value={moneyMoved}
+              choices={MONEY_MOVED_CHOICES}
+              onChoose={setMoneyMoved}
+            />
             <Disclosure
               summary="What counts as money in or out"
               description="Extra investments, partial sales, distributions, switches."

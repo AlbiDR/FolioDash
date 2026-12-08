@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import type { PlanRow } from "../../../../core/statements/import-plan";
+import { RadioChoices } from "../../shared/controls/radio-choices";
 import { Presence } from "../../shared/ui/presence";
 import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import { type Answer, amount } from "./cash-answers";
@@ -39,6 +40,15 @@ function AmountField(props: {
   );
 }
 
+const SOLD_CHOICES = [
+  ["yes", "Yes, fully sold"],
+  ["no", "No, I did not sell it"],
+] as const;
+const ZERO_CHOICES = [
+  ["keep", "Keep it active at zero"],
+  ["close", "It was fully sold"],
+] as const;
+
 const DETECTION_TEXT: Readonly<Record<PlanRow["detected"], string>> = {
   Opening: "Starting balance",
   New: "New fund",
@@ -60,6 +70,18 @@ export function FundQuestion(props: {
 }): JSX.Element {
   const { row, answer, error, showMoney, attempted, locked, prefix, update } = props;
   const id = (suffix: string): string => `${prefix}-${suffix}-${row.isin}`;
+  // Asked once the fund is known to be fully sold, whether it left the statement or stayed at zero value.
+  const saleProceeds = (
+    <AmountField
+      id={id("sale-proceeds")}
+      label="Total money received from the sale"
+      hint="Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received."
+      value={answer.moneyOut}
+      onInput={(value) => {
+        update(row.isin, { moneyOut: value });
+      }}
+    />
+  );
   return (
     <fieldset
       class="fund-question"
@@ -126,77 +148,29 @@ export function FundQuestion(props: {
       {row.detected === "Missing" && (
         <>
           <p>This fund is not included in your update. Did you sell all of it?</p>
-          <label>
-            <input
-              type="radio"
-              name={id("sold")}
-              checked={answer.sold === "yes"}
-              onChange={() => {
-                update(row.isin, { sold: "yes" });
-              }}
-            />{" "}
-            Yes, fully sold
-          </label>
-          <label>
-            <input
-              type="radio"
-              name={id("sold")}
-              checked={answer.sold === "no"}
-              onChange={() => {
-                update(row.isin, { sold: "no" });
-              }}
-            />{" "}
-            No, I did not sell it
-          </label>
-          {answer.sold === "yes" && (
-            <AmountField
-              id={id("sale-proceeds")}
-              label="Total money received from the sale"
-              hint="Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received."
-              value={answer.moneyOut}
-              onInput={(value) => {
-                update(row.isin, { moneyOut: value });
-              }}
-            />
-          )}
+          <RadioChoices
+            name={id("sold")}
+            value={answer.sold}
+            choices={SOLD_CHOICES}
+            onChoose={(sold) => {
+              update(row.isin, { sold });
+            }}
+          />
+          {answer.sold === "yes" && saleProceeds}
         </>
       )}
       {row.detected === "Held" && row.value === 0 && (
         <>
           <p>This update lists the fund at zero value. Do you still hold it?</p>
-          <label>
-            <input
-              type="radio"
-              name={id("zero")}
-              checked={answer.zero === "keep"}
-              onChange={() => {
-                update(row.isin, { zero: "keep" });
-              }}
-            />{" "}
-            Keep it active at zero
-          </label>
-          <label>
-            <input
-              type="radio"
-              name={id("zero")}
-              checked={answer.zero === "close"}
-              onChange={() => {
-                update(row.isin, { zero: "close" });
-              }}
-            />{" "}
-            It was fully sold
-          </label>
-          {answer.zero === "close" && (
-            <AmountField
-              id={id("sale-proceeds")}
-              label="Total money received from the sale"
-              hint="Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received."
-              value={answer.moneyOut}
-              onInput={(value) => {
-                update(row.isin, { moneyOut: value });
-              }}
-            />
-          )}
+          <RadioChoices
+            name={id("zero")}
+            value={answer.zero}
+            choices={ZERO_CHOICES}
+            onChoose={(zero) => {
+              update(row.isin, { zero });
+            }}
+          />
+          {answer.zero === "close" && saleProceeds}
         </>
       )}
       {row.detected === "Reappeared" && (

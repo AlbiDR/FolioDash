@@ -22,6 +22,7 @@ import { BackfillMore } from "./backfill-more";
 import { BackfillPreview } from "./backfill-preview";
 import { BackfillValuesForm } from "./backfill-values-form";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
+import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { Presence } from "../../shared/ui/presence";
 
 /** Guided review of an earlier manual statement and the former opening month. */
@@ -40,15 +41,10 @@ export function BackfillEntry(props: {
   const [date, setDate] = useState("");
   const [stage, setStage] = useState<Stage>("values");
   const phase = useRef<HTMLDivElement>(null);
-  const pendingFocus = useRef<string | null>(null);
   useEffect(() => {
     phase.current?.focus({ preventScroll: true });
   }, [stage]);
-  useEffect(() => {
-    if (pendingFocus.current === null) return;
-    document.getElementById(pendingFocus.current)?.focus({ preventScroll: true });
-    pendingFocus.current = null;
-  }, [rows]);
+  const focusAfterRender = useFocusAfterRender();
   const [problem, setProblem] = useState("");
   const [early, setEarly] = useState<readonly RecordRequest[]>([]);
   const [earlyLedger, setEarlyLedger] = useState<LedgerState>(EMPTY_LEDGER);
@@ -271,7 +267,7 @@ export function BackfillEntry(props: {
             rows={rows}
             setRows={setRows}
             update={update}
-            pendingFocus={pendingFocus}
+            focusAfterRender={focusAfterRender}
           />
         )}
         {stage === "opening" && chosen !== null && selectedStatement !== undefined && (

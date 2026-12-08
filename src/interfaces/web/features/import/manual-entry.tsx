@@ -1,6 +1,6 @@
 import { Presence } from "../../shared/ui/presence";
 import type { JSX } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy";
@@ -8,6 +8,7 @@ import { CashQuestions } from "./cash-questions";
 import type { RemoteSave, ReviewStatement } from "../../../../applications/import/import-model";
 import { type ManualRow, prepareManualStatement } from "./manual-statement";
 import { countOf } from "../../presentation/count-text";
+import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 
 interface EntryRow extends ManualRow {
   readonly id: string;
@@ -29,7 +30,7 @@ export function ManualEntry(props: {
 }): JSX.Element {
   const maskedAmount = useMaskedAmountInput();
   const sequence = useRef(0);
-  const pendingFocus = useRef<string | null>(null);
+  const focusAfterRender = useFocusAfterRender();
   const blank = (): EntryRow => ({
     id: `new-${String(++sequence.current)}`,
     known: false,
@@ -56,14 +57,6 @@ export function ManualEntry(props: {
   } | null>(null);
   const result = prepareManualStatement(rows);
   const chosen = parseIsoDate(date);
-  useEffect(() => {
-    if (pendingFocus.current === null) return;
-    const node = document.getElementById(pendingFocus.current);
-    if (node === null) return;
-    node.focus({ preventScroll: true });
-    node.scrollIntoView({ block: "nearest", behavior: "instant" });
-    pendingFocus.current = null;
-  }, [rows, removed, editing, review, savedDate]);
 
   function update(id: string, field: keyof ManualRow, value: string): void {
     setRows((current) => current.map((row) => (row.id === id ? { ...row, [field]: value } : row)));
@@ -73,12 +66,12 @@ export function ManualEntry(props: {
     event.preventDefault();
     setAttempted(true);
     if (chosen === null || !result.ok || (rows.length === 0 && !emptyConfirmed)) return;
-    pendingFocus.current = "manual-review-heading";
+    focusAfterRender("manual-review-heading");
     setReview({ statement: result.statement, date: chosen, key: JSON.stringify([chosen, rows]) });
     setEditing(false);
   }
   function recorded(next: LedgerState): void {
-    pendingFocus.current = "manual-recorded";
+    focusAfterRender("manual-recorded");
     setSavedDate(date);
     setRows(startingRows(next));
     setDate("");
@@ -210,7 +203,7 @@ export function ManualEntry(props: {
                   }
                   aria-describedby={row.known ? `${row.id}-removal-help` : undefined}
                   onClick={() => {
-                    pendingFocus.current = "undo-removed-fund";
+                    focusAfterRender("undo-removed-fund");
                     setRemoved({ row, index });
                     setRows((current) => current.filter((item) => item.id !== row.id));
                     setEmptyConfirmed(false);
@@ -233,7 +226,7 @@ export function ManualEntry(props: {
                 id="undo-removed-fund"
                 type="button"
                 onClick={() => {
-                  pendingFocus.current = `${removed.row.id}-${removed.row.known ? "value" : "name"}`;
+                  focusAfterRender(`${removed.row.id}-${removed.row.known ? "value" : "name"}`);
                   setRestoredId(removed.row.id);
                   setRows((current) => [
                     ...current.slice(0, removed.index),
@@ -252,7 +245,7 @@ export function ManualEntry(props: {
           type="button"
           onClick={() => {
             const row = blank();
-            pendingFocus.current = `${row.id}-name`;
+            focusAfterRender(`${row.id}-name`);
             setRows((current) => [...current, row]);
           }}
         >
@@ -312,7 +305,7 @@ export function ManualEntry(props: {
             type="button"
             disabled={saveLocked}
             onClick={() => {
-              pendingFocus.current = "manual-date";
+              focusAfterRender("manual-date");
               setEditing(true);
             }}
           >
