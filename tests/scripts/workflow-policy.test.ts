@@ -3,7 +3,9 @@ import {
   actionVersionConflicts,
   checkoutsKeepingCredentials,
   jobsWithoutTimeout,
+  playwrightImageMismatches,
   unpinnedActions,
+  unpinnedImages,
   workflowNameViolations,
 } from "../../scripts/verify/project/workflow-policy";
 
@@ -36,6 +38,34 @@ describe("pinned actions", () => {
   it("gives the line number and ignores text that only mentions uses", () => {
     const workflow = "name: x\n# uses: actions/checkout@v4 in a comment\n      - uses: a/b@v1";
     expect(unpinnedActions(workflow)).toEqual(["line 3: a/b@v1"]);
+  });
+});
+
+describe("pinned container images", () => {
+  const DIGEST = `sha256:${"b".repeat(64)}`;
+
+  it("accepts an image pinned by digest, in the long and the shorthand form, and ignores a bare container key", () => {
+    const workflow = [
+      "    container:",
+      `      image: mcr.microsoft.com/playwright:v1.65.1-noble@${DIGEST} # v1.65.1`,
+      "      options: --ipc=host",
+      `    container: "node@${DIGEST}"`,
+    ].join("\n");
+    expect(unpinnedImages(workflow)).toEqual([]);
+  });
+
+  it.each(["mcr.microsoft.com/playwright:v1.65.1-noble", "node:22", "${{ matrix.image }}"])("reports %s", (image) => {
+    expect(unpinnedImages(`    container:\n      image: ${image}`)).toEqual([`line 2: ${image}`]);
+  });
+});
+
+describe("Playwright image version", () => {
+  it("accepts the image of the installed release and reports another one", () => {
+    const workflow = `      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:${"c".repeat(64)}`;
+    expect(playwrightImageMismatches(workflow, "1.65.1")).toEqual([]);
+    expect(playwrightImageMismatches(workflow, "1.66.0")).toEqual([
+      "playwright image v1.65.1 for installed playwright 1.66.0",
+    ]);
   });
 });
 

@@ -1,0 +1,449 @@
+name: CI
+
+# The one workflow. It judges every change and releases main: each push to main is verified on its own run (a newer
+# push never cancels an older one, so every commit gets its own verdict), and the site is published from the run of
+# the commit that is still current main. Pull requests, the weekly drift check and manual runs use the same jobs.
+#
+# Where things run (docs/operations/github-actions.md):
+# - Chrome lanes run on the plain runner, which ships Google Chrome.
+# - WebKit and Firefox lanes run in the pinned Playwright image, which ships those engines and their system libraries,
+#   so no job installs a browser or a package from the Ubuntu mirror.
+# - The site is built once; every lane, the screenshots and the Pages site read that same artifact.
+
+# Manual runs only while it is tried beside check.yml and release-site.yml, which it then replaces.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Publish the verified site afterwards (main only). Use it to release a changed repository variable.
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  # A pull request's newer push replaces its older run. Every other run has a group of its own: pushes to main are never
+  # cancelled, and publication is serialised by the publish job instead.
+  group: ${{ github.event_name == 'pull_request' && format('ci-{0}', github.ref) || format('ci-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Public by design (docs/operations/repository-configuration.md). The build bakes it in, and the remembered-session
+  # fixture of the Chrome audits must match it.
+  VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.release.outputs.release }}
+      chrome-lanes: ${{ steps.lanes.outputs.chrome }}
+      playwright-lanes: ${{ steps.lanes.outputs.playwright }}
+    steps:
+      - name: Decide whether this run releases
+        id: release
+        env:
+          EVENT: ${{ github.event_name }}
+          RELEASE_INPUT: ${{ inputs.release }}
+        run: |
+          release=false
+          if [[ "$GITHUB_REF" == "refs/heads/main" && ( "$EVENT" == "push" || ( "$EVENT" == "workflow_dispatch" && "$RELEASE_INPUT" == "true" ) ) ]]; then
+            release=true
+          fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
+      - name: Require the public client ID for a release
+        if: steps.release.outputs.release == 'true'
+        run: |
+          if [[ -z "$VITE_GOOGLE_CLIENT_ID" ]]; then
+            echo "::error::Set the public repository variable VITE_GOOGLE_CLIENT_ID before releasing."
+            exit 1
+          fi
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
+
+      - name: List the audit lanes
+        id: lanes
+        run: |
+          printf 'chrome=%s\n' "$(node scripts/audit/rendered.ts --lanes chrome)" >> "$GITHUB_OUTPUT"
+          printf 'playwright=%s\n' "$(node scripts/audit/rendered.ts --lanes playwright)" >> "$GITHUB_OUTPUT"
+
+      - name: Build the production site
+        run: npm run build
+
+      - name: Keep the built site for the lanes and the release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-build
+          path: dist/web
+          retention-days: 1
+          if-no-files-found: error
+
+  verify:
+    name: Verify the source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Contributor attribution reads the complete history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
+
+      - name: Check the workflow definitions
+        run: npm run verify:workflows
+
+      - name: Verify the source
+        run: npm run verify
+
+      - name: Audit dependencies
+        run: npm run audit:dependencies
+
+  chrome:
+    name: ${{ matrix.title }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.build.outputs.chrome-lanes) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
+
+      - name: Take the built site from the build job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-build
+          path: dist/web
+
+      - name: Show the Chrome and the fonts this lane uses
+        run: |
+          google-chrome --version
+          fc-match system-ui
+
+      # Recording video needs Playwright's ffmpeg, a small download from Playwright's own servers, never the mirror.
+      - name: Fetch Playwright's ffmpeg for the video this lane records
+        if: matrix.video
+        run: npx playwright install ffmpeg
+
+      - name: Run the lane
+        env:
+          LANE: ${{ matrix.lane }}
+        run: npm run audit:rendered -- "$LANE"
+
+      - name: Keep the evidence of a failed lane
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-${{ matrix.lane }}
+          path: |
+            dist/
+            !dist/web/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  playwright:
+    name: ${{ matrix.title }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.build.outputs.playwright-lanes) }}
+    runs-on: ubuntu-24.04
+    # Playwright's own image for the installed release (npm run verify:workflows checks the version and the digest):
+    # WebKit, Firefox, ffmpeg and every system library they need, in one pull instead of 180 packages from the mirror.
+    # The runner's own user (1001) owns the workspace, as Playwright's GitHub Actions recipe sets.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --user 1001 --ipc=host
+    timeout-minutes: 12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
+
+      - name: Take the built site from the build job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-build
+          path: dist/web
+
+      - name: Run the lane
+        env:
+          LANE: ${{ matrix.lane }}
+        run: npm run audit:rendered -- "$LANE"
+
+      - name: Keep the evidence of a failed lane
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-${{ matrix.lane }}
+          path: |
+            dist/
+            !dist/web/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # A failed capture fails the run, so it is seen, but never holds back a release: the screenshots are documentation and
+  # the checked app is still published (owner decision, 2026-11-26), with the live site's screenshots carried over.
+  screenshots:
+    name: README screenshots
+    if: github.event_name != 'schedule'
+    needs: build
+    outputs:
+      captured: ${{ steps.captured.outputs.captured }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
+
+      - name: Take the built site from the build job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-build
+          path: dist/web
+
+      - name: Capture current README views
+        timeout-minutes: 3
+        run: npm run capture:readme
+
+      - name: Check the screenshots with the release assembly
+        run: npm run build:pages
+
+      - name: Keep the checked screenshots for the release
+        if: needs.build.outputs.release == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: readme-screenshots
+          path: dist/readme
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Report the screenshots as captured
+        id: captured
+        run: echo 'captured=true' >> "$GITHUB_OUTPUT"
+
+  site:
+    name: Assemble the Pages site
+    if: ${{ !cancelled() && needs.build.outputs.release == 'true' && needs.build.result == 'success' }}
+    needs: [build, screenshots]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
+
+      - name: Take the built site from the build job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-build
+          path: dist/web
+
+      - name: Take this revision's checked screenshots
+        if: needs.screenshots.outputs.captured == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: readme-screenshots
+          path: dist/readme
+
+      - name: Assemble the checked app and this revision's README images
+        if: needs.screenshots.outputs.captured == 'true'
+        run: npm run build:pages
+
+      - name: Assemble the checked app and the live site's README images
+        if: needs.screenshots.outputs.captured != 'true'
+        run: |
+          site="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+          echo "::warning::README screenshots could not be captured for this revision, so the site keeps the screenshots of the previous release."
+          npm run build:pages -- --carry-over "$site"
+          printf 'README screenshots could not be captured for `%s`. The checked app is published with the screenshots of the previous release; see the README screenshots job.\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the Pages site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist/pages
+          retention-days: 1
+
+  publish:
+    name: Publish the site
+    # Every check must have passed. The screenshots may have failed: the site job then carried the live images over.
+    if: >-
+      ${{ !cancelled() && needs.build.outputs.release == 'true' && needs.verify.result == 'success'
+      && needs.chrome.result == 'success' && needs.playwright.result == 'success' && needs.site.result == 'success' }}
+    needs: [build, verify, chrome, playwright, site]
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # This job never checks out source, installs packages or rebuilds: it deploys the artifact the checks audited.
+      - name: Check this revision is still current
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$current_sha" == "$GITHUB_SHA" ]]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'current=false' >> "$GITHUB_OUTPUT"
+            printf 'Skipped site publication for superseded revision `%s`. Current main is `%s`.\n' "$GITHUB_SHA" "$current_sha" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Deploy to GitHub Pages
+        if: steps.revision.outputs.current == 'true'
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          timeout: 600000
+
+      - name: Record the released revision
+        if: steps.deployment.outcome == 'success'
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          printf 'Published the verified site for `%s`: %s\n' "$GITHUB_SHA" "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
+
+      # Best effort. GitHub's image proxy keeps each README image for ten minutes at every location, so without this the
+      # README can keep showing the previous screenshots after a release. Only this release's own image URLs are purged.
+      - name: Refresh GitHub's cached copies of the README images
+        if: steps.deployment.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          html="$RUNNER_TEMP/readme.html"
+          urls="$RUNNER_TEMP/readme-image-urls.txt"
+          gh api "repos/$GITHUB_REPOSITORY/readme" -H 'Accept: application/vnd.github.html+json' > "$html"
+          python3 - "$html" > "$urls" <<'PY'
+          import os, re, sys
+          prefix = os.environ["PAGE_URL"].rstrip("/") + "/readme/"
+          seen = set()
+          for url, encoded in re.findall(r"(https://camo\.githubusercontent\.com/[0-9a-f]+/([0-9a-f]+))", open(sys.argv[1], encoding="utf-8").read()):
+              try:
+                  target = bytes.fromhex(encoded).decode()
+              except ValueError:
+                  continue
+              if target.startswith(prefix) and url not in seen:
+                  seen.add(url)
+                  print(url)
+          PY
+          total=0
+          purged=0
+          while read -r url; do
+            total=$((total + 1))
+            if curl -fsS --max-time 20 -X PURGE "$url" > /dev/null; then purged=$((purged + 1)); else echo "::warning::Could not purge one cached README image."; fi
+          done < "$urls"
+          printf 'Refreshed %s of %s cached README images.\n' "$purged" "$total" >> "$GITHUB_STEP_SUMMARY"
+
+  # Independent of the checks, so an application failure never suppresses the security analysis. Not a Pages dependency.
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialise CodeQL
+        uses: github/codeql-action/init@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        with:
+          languages: javascript-typescript
+          build-mode: none
+
+      - name: Analyse
+        uses: github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        with:
+          category: "/language:javascript-typescript"
+
+  # The two dense history audits replay a 1,096-statement archive, which is slower than a push needs. They run weekly
+  # and on a manual run that does not release, so a break shows within seven days (owner decision, 2026-12-07).
+  dense-history:
+    name: Dense history audits
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.release)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
+
+      - name: Replay the archive against the synthetic Google
+        run: npm run audit:dense-history
+
+      - name: Replay the archive in Chrome
+        timeout-minutes: 30
+        run: npm run audit:dense-browser
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Same moderate-or-greater threshold as npm run audit:dependencies.
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        with:
+          fail-on-severity: moderate

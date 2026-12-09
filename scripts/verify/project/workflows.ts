@@ -21,7 +21,9 @@ import {
   actionVersionConflicts,
   checkoutsKeepingCredentials,
   jobsWithoutTimeout,
+  playwrightImageMismatches,
   unpinnedActions,
+  unpinnedImages,
   workflowNameViolations,
 } from "./workflow-policy.ts";
 
@@ -107,12 +109,22 @@ try {
     const texts = new Map<string, string>();
     for (const file of [...files, ...compositeActions]) texts.set(file, readFileSync(file, "utf8"));
     broken.push(...actionVersionConflicts(texts));
+    // The lockfile names the playwright release npm ci installs; the Playwright image must ship that release's browsers.
+    const playwright =
+      (
+        JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")) as {
+          packages: Record<string, { version?: string } | undefined>;
+        }
+      ).packages["node_modules/playwright"]?.version ?? "";
     for (const file of files) {
       const text = texts.get(file) ?? "";
       broken.push(...workflowNameViolations(basename(file), text));
       for (const job of jobsWithoutTimeout(text)) broken.push(`${file}: job ${job} has no timeout-minutes`);
       for (const line of checkoutsKeepingCredentials(text))
         broken.push(`${file}: line ${String(line)}: checkout keeps its credentials (persist-credentials: false)`);
+      for (const image of unpinnedImages(text))
+        broken.push(`${file}: container image is not pinned to a digest (${image})`);
+      for (const mismatch of playwrightImageMismatches(text, playwright)) broken.push(`${file}: ${mismatch}`);
     }
     for (const file of [...files, ...compositeActions]) {
       const text = texts.get(file) ?? "";

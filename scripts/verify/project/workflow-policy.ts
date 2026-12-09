@@ -17,6 +17,36 @@ export function unpinnedActions(workflow: string): string[] {
 }
 
 /**
+ * Job container images that are not pinned to a digest. A tag can be pushed again, so the same commit could run in a
+ * different image; a digest cannot change. A container written as an expression is reported too, since it cannot be read.
+ */
+export function unpinnedImages(workflow: string): string[] {
+  const unpinned: string[] = [];
+  workflow.split("\n").forEach((line, index) => {
+    // `container: <image>` shorthand, or `image:` under a job or service container. A bare `container:` opens a mapping.
+    const match = /^\s+(?:container|image):[ \t]*([^\s#][^#]*?)[ \t]*(?:#.*)?$/.exec(line);
+    if (match === null) return;
+    const reference = (match[1] ?? "").replace(/^["']|["']$/g, "");
+    if (/^[\w./:-]+@sha256:[0-9a-f]{64}$/.test(reference)) return;
+    unpinned.push(`line ${String(index + 1)}: ${reference}`);
+  });
+  return unpinned;
+}
+
+/**
+ * Playwright container images whose version is not the installed `playwright` package's. Its browsers are built for
+ * one release, so an image of another release would drive engines the installed package does not expect.
+ */
+export function playwrightImageMismatches(workflow: string, installed: string): string[] {
+  const mismatched: string[] = [];
+  for (const match of workflow.matchAll(/mcr\.microsoft\.com\/playwright:v([\w.-]+?)-[a-z]+(?=@|\s|$)/gmu)) {
+    if (match[1] !== installed)
+      mismatched.push(`playwright image v${match[1] ?? ""} for installed playwright ${installed}`);
+  }
+  return mismatched;
+}
+
+/**
  * A workflow's file name is the kebab-case form of its display name, so the Actions page, the file list and the
  * documents name one thing the same way. The display name starts with a capital and uses single spaces only.
  */
