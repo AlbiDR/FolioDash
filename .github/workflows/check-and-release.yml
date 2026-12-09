@@ -1,4 +1,4 @@
-name: CI
+name: Check and release
 
 # The one workflow. It judges every change and releases main: each push to main is verified on its own run (a newer
 # push never cancels an older one, so every commit gets its own verdict), and the site is published from the run of
@@ -30,7 +30,7 @@ permissions:
 concurrency:
   # A pull request's newer push replaces its older run. Every other run has a group of its own: pushes to main are never
   # cancelled, and publication is serialised by the publish job instead.
-  group: ${{ github.event_name == 'pull_request' && format('ci-{0}', github.ref) || format('ci-{0}', github.run_id) }}
+  group: ${{ github.event_name == 'pull_request' && format('check-and-release-{0}', github.ref) || format('check-and-release-{0}', github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:

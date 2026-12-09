@@ -3,7 +3,7 @@ import process from "node:process";
 
 // Every rendered check CI runs, in lanes. A lane is one CI job, and the engine it needs decides where that job runs:
 // Chrome lanes on the plain Linux runner, which ships Google Chrome, and WebKit and Firefox lanes in the Playwright image
-// that ci.yml pins, which ships those engines with their system libraries. So no job installs a browser or a system
+// that check-and-release.yml pins, which ships those engines with their system libraries. So no job installs a browser or a system
 // package. The lanes are balanced by measured time (docs/operations/github-actions.md#lanes): rebalance them when an
 // audit grows or arrives, and keep a new audit in the lane of the engine it needs.
 //   npm run audit:rendered                      every lane, one after another, as CI runs them in parallel

@@ -4,7 +4,7 @@ Implemented 2026-11-05 under the owner's Actions architecture request. This docu
 
 ## Purpose
 
-One workflow, `ci.yml` (display name `CI`), does the three jobs of the Actions system since 2026-12-09:
+One workflow, `check-and-release.yml` (display name `Check and release`), does the three jobs of the Actions system since 2026-12-09. It was named `CI` (`ci.yml`) for its first three runs that day, which the record below calls CI #1 to #3, and the owner renamed it:
 
 1. **Judge every change.** Every push to `main`, every pull request and every manual run builds the site once, verifies the source, runs every rendered audit lane and CodeQL. A pull request also gets dependency review.
 2. **Release the verified site.** A push to `main`, or a manual run on `main` with `release` ticked, publishes the site that those same checks audited. Nothing else publishes.
@@ -33,7 +33,7 @@ The site is built once and every consumer reads that build: what the lanes audit
 
 ```mermaid
 flowchart LR
-    push[Push to main] --> ci[ci.yml]
+    push[Push to main] --> ci[check-and-release.yml]
     pr[Pull request] --> ci
     weekly[Weekly] --> ci
     manual[Manual] --> ci
@@ -107,7 +107,7 @@ The README references the stable Pages URLs under `https://albidr.github.io/Foli
 | Manual run on any branch | Build, verify, every lane, README screenshots, CodeQL, dense history audits | Never |
 | Manual run on `main` with `release` ticked | Build, verify, every lane, README screenshots, CodeQL | After every check passes, if still current `main` |
 
-To release a changed public OAuth client ID or publish the site by hand, update any needed repository variable, then open **Actions > CI > Run workflow**, select `main`, tick **release** and confirm **Run workflow**. A rerun of an older revision cannot roll back current main: the publish job checks the live branch SHA first. Rerunning failed jobs within a day can reuse the run's artifacts; after they expire, start a fresh run on current main.
+To release a changed public OAuth client ID or publish the site by hand, update any needed repository variable, then open **Actions > Check and release > Run workflow**, select `main`, tick **release** and confirm **Run workflow**. A rerun of an older revision cannot roll back current main: the publish job checks the live branch SHA first. Rerunning failed jobs within a day can reuse the run's artifacts; after they expire, start a fresh run on current main.
 
 The owner directed a single `main` branch for normal work. Local checks run before a direct push; CI still verifies the pushed revision and blocks publication on failure. GitHub does not require a status check for `main`.
 
@@ -132,7 +132,7 @@ The owner asked for the whole Actions setup to be reconsidered because it was sl
 What they showed:
 
 - **Push to published site:** median 256 seconds, 90th percentile 582, longest 1,071, over 98 successful release runs. 25 release runs failed and 17 were cancelled.
-- **Every browser job installed its browsers.** Eight jobs per run ran `npx playwright install --with-deps webkit firefox`, which fetches about 180 packages (138 MB) from the Ubuntu mirror. It took 44 seconds at the median and 92 at the 90th percentile, and twice the mirror slowed so far that the five-minute step limit killed the job. Four of those jobs only needed the Chrome the runner already has. On the same commit, `b37425a`, the old workflow's Firefox job spent 6 minutes 3 seconds in that step and Release site #305 published after 7 minutes 50 seconds. The first `ci.yml` run finished every check in 3 minutes 32 seconds while sharing runners with it.
+- **Every browser job installed its browsers.** Eight jobs per run ran `npx playwright install --with-deps webkit firefox`, which fetches about 180 packages (138 MB) from the Ubuntu mirror. It took 44 seconds at the median and 92 at the 90th percentile, and twice the mirror slowed so far that the five-minute step limit killed the job. Four of those jobs only needed the Chrome the runner already has. On the same commit, `b37425a`, the old workflow's Firefox job spent 6 minutes 3 seconds in that step and Release site #305 published after 7 minutes 50 seconds. The new workflow's first run finished every check in 3 minutes 32 seconds while sharing runners with it.
 - **The macOS runners failed six runs** before 2026-12-07: the account runs five macOS jobs at once, shared by every run, and queued jobs timed out. The lanes have run on Linux since 2026-12-07, so that cause is gone, and the manual macOS option is retired with `check.yml`.
 - **Most red runs were not flakes.** 18 failed runs were classified in detail, and some had more than one cause. 7 held a real regression and 7 an audit that a change had broken, such as a stale README capture override, a test drawing in a fallback font or a step that outgrew its limit. Only 4 held a timing flake and 2 the mirror. The real regressions were caught only after the push, because `npm run verify` does not run the rendered audits ([GAT-4](../architecture/cleanstack.md)).
 - **Cancellation hid which commit broke main.** A newer push cancelled the older run, so a regression first showed red on a later, innocent commit.
@@ -141,7 +141,7 @@ What they showed:
 
 What changed:
 
-- **One workflow.** `ci.yml` replaced `check.yml`, `release-site.yml` and `verify.yml`; one file names every job, condition and permission.
+- **One workflow.** `check-and-release.yml` replaced `check.yml`, `release-site.yml` and `verify.yml`; one file names every job, condition and permission.
 - **No installs.** Chrome lanes run on the plain runner and WebKit and Firefox lanes in the pinned Playwright image, so no job reaches the Ubuntu mirror. The [lanes](#lanes) are grouped by engine and come from `scripts/audit/rendered.ts`.
 - **One verdict per commit.** Pushes to `main` are never cancelled, so every commit gets its own result; see [Cancellation](#cancellation-and-current-revisions).
 - **Screenshot failures are visible.** A failed README capture marks the run failed and still never holds back the release.
