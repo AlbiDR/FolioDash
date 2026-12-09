@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
@@ -8,8 +8,21 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
     setupFiles: ["tests/setup/fast-check.ts"],
+    // Two projects, so `npm test` measures coverage only where it is reported. The tooling tests in tests/scripts test
+    // scripts/, which coverage does not measure, and V8 coverage slowed their per-pixel PNG checks tenfold (78 s against
+    // 8 s for the Pages assembly test), so they run in their own pass without it.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
+          exclude: [...configDefaults.exclude, "tests/scripts/**"],
+        },
+      },
+      { extends: true, test: { name: "scripts", include: ["tests/scripts/**/*.test.ts"] } },
+    ],
     // Measured on every `npm test`; scripts/verify/code/coverage.ts holds the ratchet.
     coverage: {
       provider: "v8",
