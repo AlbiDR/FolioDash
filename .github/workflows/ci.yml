@@ -10,8 +10,12 @@ name: CI
 #   so no job installs a browser or a package from the Ubuntu mirror.
 # - The site is built once; every lane, the screenshots and the Pages site read that same artifact.
 
-# Manual runs only while it is tried beside check.yml and release-site.yml, which it then replaces.
 on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "11 5 * * 3"
   workflow_dispatch:
     inputs:
       release:
@@ -413,6 +417,7 @@ jobs:
   dense-history:
     name: Dense history audits
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.release)
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -423,6 +428,13 @@ jobs:
 
       - name: Set up the project
         uses: ./.github/actions/setup-project
+
+      # The browser replay serves the built site.
+      - name: Download the built site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-build
+          path: dist/web
 
       - name: Replay the archive against the synthetic Google
         run: npm run audit:dense-history

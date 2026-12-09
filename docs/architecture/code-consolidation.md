@@ -126,7 +126,7 @@ Each phase is one or more commits on this branch, each passing `npm run verify` 
 12. **The nine questions the review left open, answered by the owner 2026-12-07.** Each lands as its own change:
    - Dense archive publisher: `publishDenseWorkbookArchive` is in `tests/fixtures/history/dense-workbook.ts`, since only the dense audit and one test call it.
    - `d3-array`: removed as a direct dependency. `d3-scale` still brings it in, and ARC-7 says so.
-   - Dense history audits: `check.yml` runs `npm run audit:dense-history` and `npm run audit:dense-browser` on the weekly schedule and manual runs. The first failed on a stale month count (it expects 37 now, as period close gives).
+   - Dense history audits: `ci.yml` (until 2026-12-09 `check.yml`) runs `npm run audit:dense-history` and `npm run audit:dense-browser` on the weekly schedule and manual runs. The first failed on a stale month count (it expects 37 now, as period close gives).
    - Script tests: the eight Node-runner tests moved to Vitest in `tests/scripts` (42 cases, assertion messages kept), and `verify:scripts` is gone. The Pages test has its own 60 second timeout because it shares the machine with the whole suite.
    - `format:check` is `verify:format`. The installed git hooks are shared between checkouts, so run `npm run setup:hooks` after this lands on `main`.
    - Empty ledger revisions: `applyImport` refuses a revision with no identifier. Reading stays tolerant of data saved before the rule, and the Google row store already refused empty revisions on save.

@@ -25,7 +25,7 @@ describe("lean root and artifact policy", () => {
         core,
         "scripts/build.ts",
         "tests/fixtures/Synthetic.ts",
-        ".github/workflows/verify.yml",
+        ".github/workflows/ci.yml",
       ]),
     ).toEqual([]);
   });

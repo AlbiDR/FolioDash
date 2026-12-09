@@ -21,8 +21,9 @@ interface Lane {
   readonly video?: true;
 }
 
-// Each lane is a runner, about 20 seconds of setup and a share of the account's concurrent jobs. With the other jobs of
-// a run (build, verify, CodeQL, screenshots, site, publish) twelve lanes keep a run near sixteen jobs.
+// Each lane is a runner, about 20 seconds of setup and a share of the account's concurrent jobs. With the six other jobs
+// of a release (build, verify, CodeQL, screenshots, site, publish) twelve lanes make eighteen jobs, under the twenty a
+// free account runs at once.
 const MAX_LANES = 12;
 
 const RECOVERY: readonly Command[] = [
@@ -43,15 +44,15 @@ export const LANES: Readonly<Record<string, Lane>> = {
     engine: "chrome",
     commands: [["audit:interactions", "records"], ["audit:reload-stability"]],
   },
-  "chrome-interactions-phone-and-choreography": {
-    engine: "chrome",
-    commands: [["audit:interactions", "phone"], ["audit:choreography"]],
-  },
+  "chrome-interactions-phone": { engine: "chrome", commands: [["audit:interactions", "phone"]] },
   "chrome-accessibility-and-polish": {
     engine: "chrome",
     commands: [["audit:accessibility"], ["audit:portfolio-polish"]],
   },
-  "chrome-reduced-motion-and-recovery": { engine: "chrome", commands: [["audit:reduced-motion"], ...RECOVERY] },
+  "chrome-motion-and-recovery": {
+    engine: "chrome",
+    commands: [["audit:reduced-motion"], ["audit:choreography"], ...RECOVERY],
+  },
   "chrome-page-overflow": { engine: "chrome", commands: [["audit:page-overflow", "Chrome"]] },
   "chrome-cross-engine": {
     engine: "chrome",
@@ -107,15 +108,6 @@ function run(lanes: readonly string[]): void {
   }
 }
 
-// Retired with check.yml, release-site.yml and verify.yml: the five suites those workflows still name.
-const LEGACY_SUITES: Readonly<Record<string, readonly Command[]>> = {
-  "interactions-portfolio": [["audit:interactions", "portfolio"]],
-  "interactions-records-and-reload": [["audit:interactions", "records"], ["audit:reload-stability"]],
-  "interactions-phone-and-choreography": [["audit:interactions", "phone"], ["audit:choreography"]],
-  "accessibility-and-polish": [["audit:accessibility"], ["audit:portfolio-polish"], ["test:browser"]],
-  "reduced-motion-and-recovery": [["audit:reduced-motion"], ...RECOVERY],
-};
-
 const [first, second] = process.argv.slice(2);
 if (Object.keys(LANES).length > MAX_LANES)
   throw new Error(`Rendered audits need at most ${String(MAX_LANES)} lanes; see MAX_LANES.`);
@@ -126,11 +118,6 @@ if (first === "--lanes") {
   if (family.length === 0) throw new Error(`Unknown engine family: ${String(second)}. Use chrome or playwright.`);
   const include = family.map(([name, lane]) => ({ lane: name, title: title(name, lane), video: lane.video === true }));
   console.log(JSON.stringify({ include }));
-} else if (first === "--matrix") {
-  console.log(JSON.stringify({ suite: Object.keys(LEGACY_SUITES) }));
-} else if (first !== undefined && LEGACY_SUITES[first] !== undefined) {
-  for (const [script, ...args] of LEGACY_SUITES[first] ?? [])
-    execFileSync("npm", ["run", script, ...(args.length > 0 ? ["--", ...args] : [])], { stdio: "inherit" });
 } else if (first === undefined) {
   run(Object.keys(LANES));
 } else if (LANES[first] !== undefined) {

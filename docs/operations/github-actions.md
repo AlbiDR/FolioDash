@@ -4,42 +4,78 @@ Implemented 2026-11-05 under the owner's Actions architecture request. This docu
 
 ## Purpose
 
-The workflow set does three jobs, and each has one workflow that owns it:
+One workflow, `ci.yml` (display name `CI`), does the three jobs of the Actions system since 2026-12-09:
 
-1. **Judge every change.** `check.yml` runs the shared gate for pull requests, the weekly schedule and manual runs, and runs CodeQL on the source. For a pull request it also runs dependency review.
-2. **Release the verified site.** `release-site.yml` runs the same gate on a push to `main` or a manual run on `main`, then publishes the site that the gate audited. Nothing else publishes.
-3. **Find drift.** The weekly run in `check.yml` catches a dependency, browser or runner change between pushes. It also runs the two dense history audits, which replay a 1,096-statement archive and are too slow for every push (owner decision, 2026-12-07). One of them failed unnoticed before they had a schedule.
+1. **Judge every change.** Every push to `main`, every pull request and every manual run builds the site once, verifies the source, runs every rendered audit lane and CodeQL. A pull request also gets dependency review.
+2. **Release the verified site.** A push to `main`, or a manual run on `main` with `release` ticked, publishes the site that those same checks audited. Nothing else publishes.
+3. **Find drift.** The weekly run (Wednesday 05:11 UTC) catches a dependency, browser or runner change between pushes, and runs the two dense history audits, which replay a 1,096-statement archive and are too slow for every push (owner decision, 2026-12-07). A manual run without `release` runs them too.
+
+It replaced `check.yml`, `release-site.yml` and the reusable `verify.yml`; the reasons and the measurements are in [Consolidation, 2026-12-09](#consolidation-2026-12-09). Sections dated earlier describe those workflows and are kept as history.
 
 ## Structure
 
-- `verify.yml`: the reusable gate, called with `release: true` or `false`. It defines eight jobs: `workflows` lints every workflow; `build` builds the site once and keeps it as the `web-build` artifact; `verify` runs `npm run verify` and the dependency audit on the source; `audit` expands into parallel Linux jobs that run the rendered suites on the `web-build` artifact; `screenshots` captures and validates README views on pull requests and releases using the same artifact; `site`, on releases only, assembles and uploads the Pages artifact. `cross-engine` and `page-overflow` are the two further jobs: each runs its Playwright audit on Linux, one job per engine profile for cross-engine. A failed `screenshots` job fails a pull request but not a release (see [Automatic README screenshots](#automatic-readme-screenshots)).
-- `check.yml`: pull requests, the weekly schedule and manual runs call the gate; the `dense-history` job runs `npm run audit:dense-history` and `npm run audit:dense-browser` on the weekly schedule and manual runs only; CodeQL runs on pushes and pull requests; dependency review runs on pull requests.
-- `release-site.yml`: the gate with `release: true`, then `publish`, the only job with `pages: write`. `publish` checks that the revision is still current `main`, deploys, and refreshes GitHub's cached README images. It never checks out source, installs packages or rebuilds.
-- `.github/actions/setup-project/`: the one shared setup (Node 22 and the locked packages). A local action needs the checkout to exist first, so each job checks out before it calls the action.
+| Job | Runs on | What it does |
+|---|---|---|
+| `build` (Build the site) | plain runner | Decides whether the run releases, lists the audit lanes, builds the site once and keeps it as the `web-build` artifact |
+| `verify` (Verify the source) | plain runner | `npm run verify:workflows`, `npm run verify` with complete history, and the dependency audit |
+| `chrome` (Chrome: ...) | plain runner, which ships Google Chrome | One job per Chrome lane, on the `web-build` artifact |
+| `playwright` (WebKit: ..., Firefox: ...) | the pinned Playwright image | One job per WebKit or Firefox lane, on the `web-build` artifact |
+| `screenshots` (README screenshots) | plain runner | Captures and checks the README views on pushes, pull requests and manual runs |
+| `site` (Assemble the Pages site) | plain runner | Releases only: assembles the checked app and the README images into the Pages artifact |
+| `publish` (Publish the site) | plain runner | Releases only: the only job with `pages: write`. It checks that the revision is still current `main`, deploys and refreshes GitHub's cached README images. It never checks out source, installs packages or rebuilds |
+| `codeql` (CodeQL) | plain runner | Security analysis, independent of every other job |
+| `dense-history` (Dense history audits) | plain runner | Weekly and on a manual run without `release`, on the `web-build` artifact |
+| `dependency-review` (Dependency review) | plain runner | Pull requests only |
 
-The site is built once and every consumer reads that build. The audits and the Pages site both come from the `web-build` artifact, so what the audits test is what is published. The gate still runs `npm run verify` on the source as before.
+`.github/actions/setup-project/` is the one shared setup (Node 22 and the locked packages). A local action needs the checkout to exist first, so each job checks out before it calls it.
 
-The jobs run in parallel where they can. In a release, `screenshots` and then `site` run alongside `verify` and `audit`, and `publish` waits for every suite and the rest of the gate. Each suite gets its own runner, preview server and browser profile. The matrix trades additional runner setup time for a shorter critical path.
+The site is built once and every consumer reads that build: what the lanes audit is what is published. No job installs a browser or a system package. The plain runner already has Google Chrome, and the WebKit and Firefox lanes run in `mcr.microsoft.com/playwright`, the image Playwright publishes for each release, which carries WebKit, Firefox, ffmpeg and every system library they need. The image is pinned by digest, and `npm run verify:workflows` fails if a container image is not pinned to a digest or if the Playwright image's version differs from the installed `playwright` package. Updating Playwright therefore means updating the image tag and digest in the same change (see [dependencies](dependencies.md)). The image is pulled as the runner's own user (`--user 1001`), as Playwright's own GitHub Actions recipe does, so the workspace keeps its owner. A Chrome lane that records video fetches Playwright's ffmpeg with `npx playwright install ffmpeg`, a small download from Playwright's servers that needs no system package.
 
 ```mermaid
 flowchart LR
-    pr[Pull request / weekly / manual] --> check[check.yml: gate]
-    push[Push to main] --> codeql[check.yml: CodeQL only]
-    push --> release[release-site.yml: gate with release]
-    manual[Manual on main] --> release
-    check --> gate[verify.yml]
-    release --> gate
-    gate --> build[build: web-build artifact]
-    build --> audit[audit: parallel Linux suites]
-    build --> screenshots[screenshots: README capture, PRs and releases]
+    push[Push to main] --> ci[ci.yml]
+    pr[Pull request] --> ci
+    weekly[Weekly] --> ci
+    manual[Manual] --> ci
+    ci --> build[build: web-build artifact]
+    ci --> verify[verify: npm run verify]
+    ci --> codeql[CodeQL]
+    build --> chrome[Chrome lanes: plain runner]
+    build --> playwright[WebKit and Firefox lanes: Playwright image]
+    build --> screenshots[README screenshots]
+    build --> dense[dense history: weekly and manual]
     screenshots -. fresh images, or the live set if capture failed .-> site[site: Pages assembly, releases]
-    gate --> verify[verify: npm run verify]
-    release --> publish[publish: Pages deploy, if still current main]
+    verify --> publish[publish: Pages deploy, if still current main]
+    chrome --> publish
+    playwright --> publish
+    site --> publish
 ```
 
-[The rendered audit runner](../../scripts/audit/rendered.ts) owns suite membership. `npm run audit:rendered` runs every suite locally, and `npm run audit:rendered -- accessibility-and-polish` runs a single suite. CI generates its matrix from the same runner and reports each suite separately. The suites cover interactions, recovery and other synthetic journeys, accessibility, reduced motion and portfolio polish. There are five suites because each one pays about a minute to start a runner and install its browser, and the runner refuses a sixth (a manual macOS run is also limited to five concurrent jobs here). The interaction audit runs in three parts, one in each of three suites, and the suites are balanced by measured time (see [Gate timing](#gate-timing-2026-11-26)). The audits use the Chrome that `scripts/lib/local-browser.ts` finds (the `CHROME_PATH` override, or the platform default). The suites run on `ubuntu-24.04` since 2026-12-07. The app ships its body font (FD-032, [ui-system.md](../design/ui-system.md)), so the text geometry they assert no longer depends on the runner's fonts; the Linux trial (Check run 311, `9db5003`) passed every suite, each starting within about a minute. Before that they ran on `macos-15`, where the account's limit of five concurrent macOS jobs, shared by every run, left releases queued until they timed out. A manual Check run (`workflow_dispatch`) can set `audit-runner` to `macos-15` to compare. On Linux the headless Chrome reports no fine pointer, so the range selector's hover lift is asserted only as absent there (`scripts/audit/interactions/range-selector-journey.ts`). Check runs are grouped per event, so a manual run no longer cancels the push run's CodeQL analysis.
+## Lanes
 
-Both builds receive the public repository variable `VITE_GOOGLE_CLIENT_ID`. A release fails with a redacted configuration error if it is empty. A pull request or weekly run can verify without a release client ID. No Google token, credential or private workbook data enters this path.
+[The rendered audit runner](../../scripts/audit/rendered.ts) owns lane membership. A lane is one CI job: a list of audits for one engine. `npm run audit:rendered` runs every lane locally, one after another, and `npm run audit:rendered -- chrome-page-overflow` runs one. CI reads its two matrices from the same file (`node scripts/audit/rendered.ts --lanes chrome` and `--lanes playwright`), so a lane added there appears in CI without a workflow change. A lane runs all its audits and reports every failure at the end, so one failed audit never hides another.
+
+The runner refuses more than twelve lanes: with the six other jobs of a release that is eighteen jobs, and a free account runs twenty at once. When an audit grows or a new one arrives, put it in a lane of the engine it needs and rebalance by measured time instead of adding lanes.
+
+Measured on the first run (CI #1, `b37425a`, 2026-12-09); the two lanes changed after it are estimated from its audit times. The time is the lane's audits alone. Each job adds about 10 seconds of setup, and the image pull adds 23 to 40 seconds to a WebKit or Firefox job:
+
+| Lane | Audits | Measured |
+|---|---|---|
+| `chrome-interactions-portfolio` | interaction part `portfolio` | 53 s |
+| `chrome-interactions-records-and-reload` | interaction part `records`, reload stability | 80 s |
+| `chrome-interactions-phone` | interaction part `phone` | about 55 s (110 s with choreography, before the move) |
+| `chrome-accessibility-and-polish` | accessibility, portfolio polish | 60 s |
+| `chrome-motion-and-recovery` | reduced motion, choreography, the other seven recovery audits | about 95 s (39 s before choreography moved in) |
+| `chrome-page-overflow` | page overflow in Chrome | 91 s |
+| `chrome-cross-engine` | cross-engine audit (Chrome on Pixel), component tests in Chromium | 49 s |
+| `webkit-page-overflow` | page overflow in the Safari engine | 109 s |
+| `webkit-cross-engine` | cross-engine audit (Safari engine, desktop and iPhone), component tests in WebKit | 50 s |
+| `firefox-page-overflow` | page overflow in Firefox | 96 s |
+| `firefox-cross-engine` | cross-engine audit (Firefox), component tests in Firefox | 44 s |
+
+The WebKit page overflow lane is the longest: about 150 seconds including the image pull. The audits use the Chrome that `scripts/lib/local-browser.ts` finds (the `CHROME_PATH` override, or the platform default). The app ships its body font (FD-032, [ui-system.md](../design/ui-system.md)), so the text geometry they assert does not depend on the runner's fonts. On Linux the headless Chrome reports no fine pointer, so the range selector's hover lift is asserted only as absent there (`scripts/audit/interactions/range-selector-journey.ts`).
+
+Every build receives the public repository variable `VITE_GOOGLE_CLIENT_ID`. A release fails with a redacted configuration error if it is empty. A pull request or weekly run can verify without it. No Google token, credential or private workbook data enters this path.
 
 ## Automatic README screenshots
 
@@ -59,34 +95,68 @@ The artifact boundary is explicit:
 
 `npm run build:pages` validates the screenshot set, PNG integrity and dimensions, rejects unexpected files and symlinks, and checks the app and image bytes against the capture receipt. It then verifies the staged app bytes and final file tree. Capture and assembly each reject changes to the original application after its pre-capture fingerprint. The added delivery images are outside the verified application build and its generated precache list; they do not alter its fingerprint or require changing the PWA integrity check. This does not change the worker's existing same-origin runtime cache behavior. See [PWA boundaries](pwa.md).
 
-The README references the stable Pages URLs under `https://albidr.github.io/FolioDash/readme/`. Images refresh with each release whose capture succeeds. Since 2026-11-26 (owner decision) a failed capture no longer prevents publication: the screenshots are documentation, and capture failures (browser start-up, timeouts, profile races) had blocked releases of an app that passed every check. On a release the `screenshots` job may fail; the `site` job then runs `npm run build:pages -- --carry-over <live site>`, which downloads the `readme/` images and receipt the live site already serves (only the names in `scripts/docs/readme-views.ts`) and publishes them unchanged beside the new app. Every image, framing and receipt check still applies, and the images must match the receipt they were published with; only the two checks that tie the receipt to this revision and this app are skipped, because the images belong to an earlier release. The run shows the failed `Validate README screenshots` job, a warning, and a summary line naming the revision. If the live set cannot be fetched or no longer matches the manifest (a view was added since the last release), the release still fails rather than publish a README with a broken image. Pull requests keep failing on screenshot problems, and a failed assembly of fresh images still prevents publication. No workflow edits the README, commits generated PNGs or receives `contents: write`. Pull-request runs validate screenshot framing and integrity using the release assembly command. Weekly runs skip screenshot capture. Publication stays in the release workflow. GitHub's image proxy keeps each image for ten minutes at every location, so after a deployment the README could keep showing the previous screenshots. The last step of the `publish` job in `release-site.yml` therefore reads the README's rendered image links through the API and sends GitHub's cache-purge request for each one that points at this release's `readme/` folder. It needs only the workflow's read-only token, never fails the release, and reports how many images it refreshed in the run summary. A browser's own copy can still last up to ten minutes. The hosted screenshot URL is the release output.
+The README references the stable Pages URLs under `https://albidr.github.io/FolioDash/readme/`. Images refresh with each release whose capture succeeds. Since 2026-11-26 (owner decision) a failed capture no longer prevents publication: the screenshots are documentation, and capture failures (browser start-up, timeouts, profile races) had blocked releases of an app that passed every check. On a release the `screenshots` job may fail; the `site` job then runs `npm run build:pages -- --carry-over <live site>`, which downloads the `readme/` images and receipt the live site already serves (only the names in `scripts/docs/readme-views.ts`) and publishes them unchanged beside the new app. Every image, framing and receipt check still applies, and the images must match the receipt they were published with; only the two checks that tie the receipt to this revision and this app are skipped, because the images belong to an earlier release. The run shows the failed `README screenshots` job, a warning, and a summary line naming the revision. Since 2026-12-09 that failure also marks the run failed: before, the job was allowed to fail on a release and the run stayed green, and capture failed unseen on eight releases in a row. If the live set cannot be fetched or no longer matches the manifest (a view was added since the last release), the release still fails rather than publish a README with a broken image. Pull requests keep failing on screenshot problems, and a failed assembly of fresh images still prevents publication. No workflow edits the README, commits generated PNGs or receives `contents: write`. Pull-request runs validate screenshot framing and integrity using the release assembly command. Weekly runs skip screenshot capture. Publication stays in the `publish` job. GitHub's image proxy keeps each image for ten minutes at every location, so after a deployment the README could keep showing the previous screenshots. The last step of the `publish` job therefore reads the README's rendered image links through the API and sends GitHub's cache-purge request for each one that points at this release's `readme/` folder. It needs only the workflow's read-only token, never fails the release, and reports how many images it refreshed in the run summary. A browser's own copy can still last up to ten minutes. The hosted screenshot URL is the release output.
 
 ## Trigger and permission contract
 
-| Entry point | Quality checks | Site publication |
+| Entry point | Checks | Site publication |
 |---|---|---|
-| Pull request, including forks | `check.yml`: gate (lint, verify, dependency audit, audit) and CodeQL, dependency review and README screenshot validation | Never |
-| Push to `main` | `check.yml`: CodeQL only; `release-site.yml`: gate, then publish | After the gate passes, if still current `main` |
-| Weekly schedule | `check.yml`: gate and CodeQL | Never |
-| Manual `check` on any branch | `check.yml`: gate and CodeQL | Never |
-| Manual `Release site` on current `main` | `release-site.yml`: gate with release, then publish | After the gate passes, if still current `main` |
-| Manual `Release site` on another branch | Gate and publish skipped | Never |
+| Push to `main` | Build, verify, every lane, README screenshots, CodeQL | After every check passes, if still current `main` |
+| Pull request, including forks | Build, verify, every lane, README screenshots, CodeQL, dependency review | Never |
+| Weekly schedule | Build, verify, every lane, CodeQL, dense history audits | Never |
+| Manual run on any branch | Build, verify, every lane, README screenshots, CodeQL, dense history audits | Never |
+| Manual run on `main` with `release` ticked | Build, verify, every lane, README screenshots, CodeQL | After every check passes, if still current `main` |
 
-To release a changed public OAuth client ID or manually publish the site, update any needed repository variable, then open **Actions > Release site > Run workflow**, select `main`, and confirm **Run workflow**. `release-site.yml` runs the same gate as a push to `main` and then publishes. A rerun of an older revision cannot roll back current main: the publish job checks the live branch SHA first. Rerunning failed jobs within a day can reuse the run's existing artifact; after artifact expiry, start a fresh Release site run on current main.
+To release a changed public OAuth client ID or publish the site by hand, update any needed repository variable, then open **Actions > CI > Run workflow**, select `main`, tick **release** and confirm **Run workflow**. A rerun of an older revision cannot roll back current main: the publish job checks the live branch SHA first. Rerunning failed jobs within a day can reuse the run's artifacts; after they expire, start a fresh run on current main.
 
-The owner directed a single `main` branch for normal work. Local checks run before a direct push; the release gate still verifies the pushed revision and blocks publication on failure. GitHub does not require a pre-push status check for `main`.
+The owner directed a single `main` branch for normal work. Local checks run before a direct push; CI still verifies the pushed revision and blocks publication on failure. GitHub does not require a status check for `main`.
 
-The default token is read-only. Only the Pages deployment job receives `pages: write` and `id-token: write`; its GitHub API revision check also needs `contents: read`. The Node jobs execute repository code without deployment permissions or secrets. CodeQL separately receives `security-events: write` to upload analysis. Actions remain pinned to full commit SHAs, checkout credentials are not persisted, and no privileged PR deployment is used.
+The default token is read-only. Only the publish job receives `pages: write` and `id-token: write`; its GitHub API revision check also needs `contents: read`. The Node jobs execute repository code without deployment permissions or secrets. CodeQL separately receives `security-events: write` to upload analysis. Actions are pinned to full commit SHAs and the container image to a digest, checkout credentials are not persisted, and no privileged pull-request deployment is used.
 
-CodeQL runs independently so an application-check failure does not suppress security analysis. Its completion is not a Pages dependency, and scan upload success does not mean every security finding is resolved. Dependency review and npm audit both use moderate-or-greater severity; dependency review explains newly introduced PR risks while the audit examines the installed production dependency tree (development tooling is excluded while picomatch has no patched release; see dependencies.md). Neither substitutes for review of action/tool updates.
+CodeQL runs independently so an application-check failure does not suppress security analysis. Its completion is not a Pages dependency, and scan upload success does not mean every security finding is resolved. Dependency review and npm audit both use moderate-or-greater severity; dependency review explains newly introduced pull-request risks while the audit examines the installed production dependency tree (development tooling is excluded while picomatch has no patched release; see dependencies.md). Neither substitutes for review of action/tool updates.
 
 ## Cancellation and current revisions
 
-New pushes can supersede in-progress push verification for releases. Manual release verification uses a separate group. The publish job acquires its own concurrency slot after verification, so a newer push can start checking while publication is in progress.
+A push to `main` is never cancelled: each run has a concurrency group of its own, so every commit gets its own verdict. Until 2026-12-09 a newer push cancelled the older run, and a regression then showed up first on a later commit that had not caused it. A pull request's newer push still replaces its older run.
 
-Pages serializes only the deployment job, with `cancel-in-progress: false`. After acquiring that slot, it reads current main through the GitHub API and publishes only if the run SHA still matches. A superseded run records an explicit skip in the summary; an API failure blocks publication. A successful deployment records its SHA and URL in the summary. A branch can still advance after the final check; an already-started deployment completes and the next verified revision follows. This is not an atomic lock on Git pushes.
+Pages serializes only the publish job (group `pages`, `cancel-in-progress: false`). After acquiring that slot it reads current main through the GitHub API and publishes only if the run SHA still matches. A superseded run records an explicit skip in the summary; an API failure blocks publication. A successful deployment records its SHA and URL in the summary. A branch can still advance after the final check; an already-started deployment completes and the next verified revision follows. This is not an atomic lock on Git pushes.
 
-GitHub concurrency permits one running and one pending job by default; a newer pending job can replace the previous pending job, and dispatch order is not a guarantee of deployment order. The current-revision check therefore remains necessary. See [GitHub concurrency behavior](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
+GitHub concurrency permits one running and one pending job per group; a newer pending job replaces the previous pending one, and dispatch order is not a guarantee of deployment order. The current-revision check therefore remains necessary. See [GitHub concurrency behavior](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
+
+Two pushes close together now both run in full. A release run is seventeen jobs and the account runs twenty at once, so the second run's jobs wait for runners to free up; that costs minutes, not a verdict.
+
+## Consolidation, 2026-12-09
+
+The owner asked for the whole Actions setup to be reconsidered because it was slow and failed too often. The 300 runs from 2026-11-28 to 2026-12-08 were read job by job first.
+
+What they showed:
+
+- **Push to published site:** median 256 seconds, 90th percentile 582, longest 1,071, over 98 successful release runs. 25 release runs failed and 17 were cancelled.
+- **Every browser job installed its browsers.** Eight jobs per run ran `npx playwright install --with-deps webkit firefox`, which fetches about 180 packages (138 MB) from the Ubuntu mirror. It took 44 seconds at the median and 92 at the 90th percentile, and twice the mirror slowed so far that the five-minute step limit killed the job. Four of those jobs only needed the Chrome the runner already has. On the same commit, `b37425a`, the old workflow's Firefox job spent 6 minutes 3 seconds in that step and Release site #305 published after 7 minutes 50 seconds. The first `ci.yml` run finished every check in 3 minutes 32 seconds while sharing runners with it.
+- **The macOS runners failed six runs** before 2026-12-07: the account runs five macOS jobs at once, shared by every run, and queued jobs timed out. The lanes have run on Linux since 2026-12-07, so that cause is gone, and the manual macOS option is retired with `check.yml`.
+- **Most red runs were not flakes.** 18 failed runs were classified in detail, and some had more than one cause. 7 held a real regression and 7 an audit that a change had broken, such as a stale README capture override, a test drawing in a fallback font or a step that outgrew its limit. Only 4 held a timing flake and 2 the mirror. The real regressions were caught only after the push, because `npm run verify` does not run the rendered audits ([GAT-4](../architecture/cleanstack.md)).
+- **Cancellation hid which commit broke main.** A newer push cancelled the older run, so a regression first showed red on a later, innocent commit.
+- **The README capture failed unseen.** It was allowed to fail on a release without marking the run, and stayed broken for eight releases.
+- **Verify was slow.** It had grown to about 190 seconds because the tooling tests ran under V8 coverage, which slowed the Pages assembly test from 8 seconds to 78. Coverage measures only `src/`, so they gained nothing from it.
+
+What changed:
+
+- **One workflow.** `ci.yml` replaced `check.yml`, `release-site.yml` and `verify.yml`; one file names every job, condition and permission.
+- **No installs.** Chrome lanes run on the plain runner and WebKit and Firefox lanes in the pinned Playwright image, so no job reaches the Ubuntu mirror. The [lanes](#lanes) are grouped by engine and come from `scripts/audit/rendered.ts`.
+- **One verdict per commit.** Pushes to `main` are never cancelled, so every commit gets its own result; see [Cancellation](#cancellation-and-current-revisions).
+- **Screenshot failures are visible.** A failed README capture marks the run failed and still never holds back the release.
+- **Faster tests.** `npm test` runs the tooling tests in a second pass without coverage: 15 seconds locally instead of 86, and the verify job took 103 seconds on CI.
+- **Guards.** `npm run verify:workflows` now fails on a container image without a digest and on a Playwright image whose version differs from the installed package.
+- **A break fixed.** The weekly dense history job, added on 2026-12-07, could not have passed: since `19ca496` the browser replay serves the built site, and the job never built it. It had not run yet. It now reads the `web-build` artifact.
+
+The first run, CI #1 on `b37425a`, passed every lane, the screenshots, verify and CodeQL, and its WebKit and Firefox jobs pulled the image in 23 to 40 seconds. Its lanes queued for up to two minutes behind the old workflow's run, so its times measure the jobs, not a release. The first release run of `ci.yml` measures push to published site.
+
+Not changed, and still open:
+
+- **Real regressions still land red after the push.** Running a lane locally before pushing (`npm run audit:rendered -- <lane>`) catches them earlier; GAT-4 already asks for that on interface changes.
+- **Two timing flakes are still live.** They are in the interaction audit's portfolio part: the sidebar slide's height sampling in `scripts/audit/interactions/resize-journey.ts` and the notice sampling in `route-change-journey.ts`. A fix needs frame measurements, never a looser assertion, so it was not made here.
+- **Node versions.** The workflow runs Node 22 only, while [AGENTS.md](../../AGENTS.md) says 22 and 24; that is still the owner's call.
+- **Browsers.** Real Safari, Firefox and phones are not tested; the lanes test the engines.
 
 ## Apps Script removal, 2026-11-19
 
@@ -176,7 +246,7 @@ The audit times measured in that run, from the start of each audit to the end of
 | `accessibility-and-polish` | accessibility, portfolio polish | 85 s |
 | `reduced-motion-and-recovery` | reduced motion and the other seven recovery audits | 100 s |
 
-`node scripts/audit/rendered.ts --matrix` fails if a sixth suite is added, so the limit cannot be exceeded silently. When an audit grows or a new one arrives, rebalance the five suites instead of adding one. The run for this change reports the result.
+`node scripts/audit/rendered.ts --matrix` failed if a sixth suite was added. The suites became engine lanes on 2026-12-09; see [Lanes](#lanes).
 
 ### Cross-engine audit in parallel, 2026-11-28
 

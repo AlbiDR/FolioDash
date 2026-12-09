@@ -42,6 +42,8 @@ Together they add about 20 MB to `node_modules` (`playwright-core` is 14 MB) and
 
 Addendum 2026-11-27 (owner request): the same tests also run in Playwright's WebKit and Firefox builds. They are downloaded by `npm run test:browser:install` into Playwright's cache (about 620 MB, outside the repository and not committed), and on CI only in the `accessibility-and-polish` suite and the cross-engine and page-overflow jobs. No new package is added.
 
+Addendum 2026-12-09 (owner request to make CI faster and steadier): CI no longer downloads them. The WebKit and Firefox lanes run in `mcr.microsoft.com/playwright:v1.65.1-noble`, the container image the Playwright project publishes for each release (Apache-2.0, like the package), pinned in `.github/workflows/ci.yml` by its digest. It carries those builds, ffmpeg and their system libraries, so no job installs about 180 packages from the Ubuntu mirror any more. The image is about 1 GB compressed and is pulled only by those four jobs. It is a CI environment, not a dependency: nothing from it enters `node_modules` or the application. `npm run verify:workflows` fails if its version differs from the installed `playwright` package, so the tag and digest change with every Playwright update. Read a new digest from the registry (`mcr.microsoft.com/v2/playwright/manifests/v<version>-noble`, the `Docker-Content-Digest` header) and never use a floating tag.
+
 ## Test layer, 2026-11-18
 
 Added for phase 7 of the organization standard. All are development dependencies, installed with `--ignore-scripts`, exact-pinned, and none ships in the application.
