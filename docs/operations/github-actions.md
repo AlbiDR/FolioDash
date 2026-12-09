@@ -57,23 +57,23 @@ flowchart LR
 
 The runner refuses more than twelve lanes: with the six other jobs of a release that is eighteen jobs, and a free account runs twenty at once. When an audit grows or a new one arrives, put it in a lane of the engine it needs and rebalance by measured time instead of adding lanes.
 
-Measured on the first run (CI #1, `b37425a`, 2026-12-09); the two lanes changed after it are estimated from its audit times. The time is the lane's audits alone. Each job adds about 10 seconds of setup, and the image pull adds 23 to 40 seconds to a WebKit or Firefox job:
+Measured on the first release run (CI #2, `952a309`, 2026-12-09). The time is the lane's audits alone. Each job adds about 15 seconds of checkout and setup, and the image pull adds about 21 seconds to a WebKit or Firefox job:
 
 | Lane | Audits | Measured |
 |---|---|---|
-| `chrome-interactions-portfolio` | interaction part `portfolio` | 53 s |
-| `chrome-interactions-records-and-reload` | interaction part `records`, reload stability | 80 s |
-| `chrome-interactions-phone` | interaction part `phone` | about 55 s (110 s with choreography, before the move) |
-| `chrome-accessibility-and-polish` | accessibility, portfolio polish | 60 s |
-| `chrome-motion-and-recovery` | reduced motion, choreography, the other seven recovery audits | about 95 s (39 s before choreography moved in) |
-| `chrome-page-overflow` | page overflow in Chrome | 91 s |
-| `chrome-cross-engine` | cross-engine audit (Chrome on Pixel), component tests in Chromium | 49 s |
-| `webkit-page-overflow` | page overflow in the Safari engine | 109 s |
-| `webkit-cross-engine` | cross-engine audit (Safari engine, desktop and iPhone), component tests in WebKit | 50 s |
-| `firefox-page-overflow` | page overflow in Firefox | 96 s |
-| `firefox-cross-engine` | cross-engine audit (Firefox), component tests in Firefox | 44 s |
+| `chrome-interactions-portfolio` | interaction part `portfolio` | 54 s |
+| `chrome-interactions-records-and-reload` | interaction part `records`, reload stability | 84 s |
+| `chrome-interactions-phone` | interaction part `phone` | 46 s |
+| `chrome-accessibility-and-polish` | accessibility, portfolio polish | 61 s |
+| `chrome-motion-and-recovery` | reduced motion, choreography, the other seven recovery audits | 106 s |
+| `chrome-page-overflow` | page overflow in Chrome | 96 s |
+| `chrome-cross-engine` | cross-engine audit (Chrome on Pixel), component tests in Chromium | 51 s |
+| `webkit-page-overflow` | page overflow in the Safari engine | 94 s |
+| `webkit-cross-engine` | cross-engine audit (Safari engine, desktop and iPhone), component tests in WebKit | 47 s |
+| `firefox-page-overflow` | page overflow in Firefox | 91 s |
+| `firefox-cross-engine` | cross-engine audit (Firefox), component tests in Firefox | 46 s |
 
-The WebKit page overflow lane is the longest: about 150 seconds including the image pull. The audits use the Chrome that `scripts/lib/local-browser.ts` finds (the `CHROME_PATH` override, or the platform default). The app ships its body font (FD-032, [ui-system.md](../design/ui-system.md)), so the text geometry they assert does not depend on the runner's fonts. On Linux the headless Chrome reports no fine pointer, so the range selector's hover lift is asserted only as absent there (`scripts/audit/interactions/range-selector-journey.ts`).
+The WebKit page overflow job is the longest, 141 seconds with the image pull, and sets the release time with the build before it and the deployment after it. The audits use the Chrome that `scripts/lib/local-browser.ts` finds (the `CHROME_PATH` override, or the platform default). The app ships its body font (FD-032, [ui-system.md](../design/ui-system.md)), so the text geometry they assert does not depend on the runner's fonts. On Linux the headless Chrome reports no fine pointer, so the range selector's hover lift is asserted only as absent there (`scripts/audit/interactions/range-selector-journey.ts`).
 
 Every build receives the public repository variable `VITE_GOOGLE_CLIENT_ID`. A release fails with a redacted configuration error if it is empty. A pull request or weekly run can verify without it. No Google token, credential or private workbook data enters this path.
 
@@ -149,7 +149,7 @@ What changed:
 - **Guards.** `npm run verify:workflows` now fails on a container image without a digest and on a Playwright image whose version differs from the installed package.
 - **A break fixed.** The weekly dense history job, added on 2026-12-07, could not have passed: since `19ca496` the browser replay serves the built site, and the job never built it. It had not run yet. It now reads the `web-build` artifact.
 
-The first run, CI #1 on `b37425a`, passed every lane, the screenshots, verify and CodeQL, and its WebKit and Firefox jobs pulled the image in 23 to 40 seconds. Its lanes queued for up to two minutes behind the old workflow's run, so its times measure the jobs, not a release. The first release run of `ci.yml` measures push to published site.
+The first run, CI #1 on `b37425a`, passed every lane, the screenshots, verify and CodeQL, and its WebKit and Firefox jobs pulled the image in 23 to 40 seconds. Its lanes queued for up to two minutes behind the old workflow's run, so its times measure the jobs, not a release. The first release run, CI #2 on `952a309`, went from push to published site in 3 minutes 22 seconds with every job green and none queued, against a median of 4 minutes 16 seconds and a 90th percentile of 9 minutes 42 seconds before. One run is not a distribution: the gain to expect is mostly in the tail, which the mirror set.
 
 Not changed, and still open:
 
