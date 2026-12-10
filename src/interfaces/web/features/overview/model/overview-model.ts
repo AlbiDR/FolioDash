@@ -34,8 +34,12 @@ export interface OverviewFundLatest {
 }
 
 export interface OverviewFund {
+  /** The fund's identity (FIN-1). Names below are display text only, and two funds may share one. */
   readonly isin: string;
+  /** The short name shown wherever the fund is named, from core `fundNames`. */
   readonly name: string;
+  /** The bank's own product name, shown under the short name in Holdings. */
+  readonly fullName: string;
   readonly status: HoldingStatus;
   /** One entry per statement date. Null means the fund was not held (or is closed and no longer shown). */
   readonly values: readonly (EuroCents | null)[];

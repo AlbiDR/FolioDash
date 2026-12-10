@@ -134,6 +134,53 @@ describe("overviewFromLedger", () => {
   });
 });
 
+describe("fund names", () => {
+  it("names every demo fund by its short name and carries its full name, keyed by ISIN", () => {
+    for (const variant of ["typical", "many", "different"] as const) {
+      const model = demoPortfolio(variant);
+      for (const fund of model.funds) {
+        expect(fund.name.length).toBeGreaterThan(0);
+        expect(fund.fullName.length).toBeGreaterThan(0);
+      }
+      expect(new Set(model.funds.map((fund) => fund.isin)).size).toBe(model.funds.length);
+    }
+    const typical = demoPortfolio("typical");
+    expect(typical.funds.find((fund) => fund.name === "Demo Global Equity")?.fullName).toBe("Demo Global Equity");
+  });
+
+  it("keeps a preferred name given at import as the short name and the statement's name as the full name", () => {
+    let isin = "";
+    for (let digit = 0; digit < 10 && isin === ""; digit++) isin = parseIsin(`XSNAME00000${String(digit)}`) ?? "";
+    const cents = toEuroCents(10_000) ?? ZERO_CENTS;
+    const date = parseIsoDate("2026-01-30");
+    if (date === null) throw new Error("bad date");
+    const result = applyImport(
+      EMPTY_LEDGER,
+      {
+        funds: [{ isin, name: "Example Global Equity Fund, Class R Accumulating", marketValue: cents }],
+        fundsSubtotal: cents,
+      },
+      date,
+      [
+        {
+          isin,
+          action: "Start",
+          name: "Example Equity",
+          moneyIn: ZERO_CENTS,
+          moneyOut: ZERO_CENTS,
+          comment: "",
+          openingNetInvested: cents,
+        },
+      ],
+      "names",
+    );
+    if (!result.ok) throw new Error(JSON.stringify(result.issues));
+    expect(overviewFromLedger(result.state, "recorded").funds).toMatchObject([
+      { isin, name: "Example Equity", fullName: "Example Global Equity Fund, Class R Accumulating" },
+    ]);
+  });
+});
+
 describe("headline", () => {
   const build = (...entries: readonly (readonly [string, number])[]) => {
     const fund = (() => {

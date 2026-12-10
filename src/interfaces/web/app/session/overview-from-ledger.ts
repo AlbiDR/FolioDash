@@ -1,4 +1,5 @@
 import { type LedgerState, cashUnmoved } from "../../../../core/portfolio/ledger";
+import { fundNames } from "../../../../core/portfolio/fund-names";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
 import { computePastMonthComparison, computePeriodCloseMetrics } from "../../../../core/portfolio/period-close";
@@ -37,9 +38,11 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
 
   const funds: OverviewFund[] = state.funds.map((fund) => {
     const current = latest?.funds[fund.isin];
+    const names = fundNames(fund);
     return {
       isin: fund.isin,
-      name: fund.name,
+      name: names.short,
+      fullName: names.full,
       status: current?.status ?? "active",
       // A fund shows no value before it was held, nor after the statement that closed it.
       values: state.snapshots.map((snapshot) => {
