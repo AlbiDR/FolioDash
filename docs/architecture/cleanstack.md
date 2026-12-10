@@ -1,12 +1,12 @@
 # FolioDash architecture (CleanStack)
 
-| | |
-|---|---|
-| **Status** | **Revision 2026-11-18, in force from that date under the owner's delegation of the reorganization; the owner's own confirmation is still to be recorded.** It replaces the draft of 2026-11-01. Section 15 states which decisions the owner has already made. Nothing here authorises provisioning, publication, real-data migration or licensing. |
-| **Type** | Authoritative Design Reference (ADR): the one place that states what FolioDash is, how it is built and the standards every change must keep |
-| **Scope** | The PWA, the calculation kernel, import, private persistence, synchronisation, recovery, the repository and the engineering standards |
-| **Decisions** | `FD-nnn` identifiers refer to the owner's private decision register |
-| **Map** | [Documentation map](../README.md) lists the subordinate documents; the [repository map](repository-map.md) shows the real folders and layer imports |
+|               |                                                                                                                                                                                                                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**    | **Revision 2026-11-18, in force from that date under the owner's delegation of the reorganization; the owner's own confirmation is still to be recorded.** It replaces the draft of 2026-11-01. Section 15 states which decisions the owner has already made. Nothing here authorises provisioning, publication, real-data migration or licensing. |
+| **Type**      | Authoritative Design Reference (ADR): the one place that states what FolioDash is, how it is built and the standards every change must keep                                                                                                                                                                                                        |
+| **Scope**     | The PWA, the calculation kernel, import, private persistence, synchronisation, recovery, the repository and the engineering standards                                                                                                                                                                                                              |
+| **Decisions** | `FD-nnn` identifiers refer to the owner's private decision register                                                                                                                                                                                                                                                                                |
+| **Map**       | [Documentation map](../README.md) lists the subordinate documents; the [repository map](repository-map.md) shows the real folders and layer imports                                                                                                                                                                                                |
 
 ## 0. How to use this document
 
@@ -96,7 +96,8 @@ layers:
     forbidden_imports: [adapters, server, other-web-features]
   - id: web/app
     path: src/interfaces/web/app
-    allowed_imports: [applications, core, adapters, web/shared, web/presentation, web/features]
+    allowed_imports:
+      [applications, core, adapters, web/shared, web/presentation, web/features]
     role: composition-root
   - id: web/service-worker
     path: src/interfaces/web/service-worker
@@ -129,18 +130,19 @@ The root is the first thing a visitor sees, so it is an entry and control surfac
 - **REP-6** `LICENSE` and `CHANGELOG.md` appear when licensing (FD-011, Open) and releases exist. Reusing legacy source needs a licence and provenance review.
 - **REP-7** File and folder names, file length, folder size, domain grouping and vocabulary follow the [naming and structure contract](naming-contract.md), enforced by `npm run verify:structure`.
 
-| Content | Home |
-|---|---|
-| Introduction and pointers | `README.md` |
-| Agent working agreement | `AGENTS.md` |
-| Source in the layers of section 4.1 | `src/` |
-| Public passthrough assets | `src/interfaces/web/public/` |
-| Unit tests | beside their subject |
-| Cross-layer tests and synthetic fixtures | `tests/` |
-| Executable tooling, by purpose | `scripts/verify`, `audit`, `artifacts`, `docs`, `lib` |
-| Tool and deployment settings, reached by explicit path | `config/` |
-| Documents | `docs/architecture`, `docs/design`, `docs/operations` |
-| Repository-host metadata and workflows | `.github/` |
+| Content                                                       | Home                                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------- |
+| Introduction and pointers                                     | `README.md`                                           |
+| Agent working agreement                                       | `AGENTS.md`                                           |
+| Source in the layers of section 4.1                           | `src/`                                                |
+| Public passthrough assets                                     | `src/interfaces/web/public/`                          |
+| Unit tests                                                    | beside their subject                                  |
+| Cross-layer tests and synthetic fixtures                      | `tests/`                                              |
+| Executable tooling, by purpose                                | `scripts/verify`, `audit`, `artifacts`, `docs`, `lib` |
+| Tool and deployment settings, reached by explicit path        | `config/`                                             |
+| Documents                                                     | `docs/architecture`, `docs/design`, `docs/operations` |
+| Synthetic design mockups cited by a design document, PNG only | `docs/design/images/`                                 |
+| Repository-host metadata and workflows                        | `.github/`                                            |
 
 ## 5. Financial and temporal contract
 
@@ -302,19 +304,19 @@ These standards bind every future change, and every future session MUST follow t
 
 The organization standard is adopted in eleven phases. All eleven phases are in place. A later change to the standard is an amendment (section 0), not a twelfth phase.
 
-| Phase | Result | State |
-|---|---|---|
-| 1 | Pinned formatter and the byte oracle (`npm run verify:oracle`); lean root kept | Implemented |
-| 2 | Repository formatted once; formatting gated | Implemented |
-| 3 | Naming and structure contract with a ratchet (STD-6) | Implemented |
-| 4 | Kebab-case files, concept folders, scripts by purpose, script namespaces | Implemented |
-| 5 | Oversized files split, the three session classes last, as verbatim base-class splits ([design](session-split-design.md)) | Implemented |
-| 6 | Documentation check, generated repository map, this revision, rule IDs | Implemented |
-| 7 | Coverage ratchet, property tests, accessibility audit in CI, kernel mutation floor, workflow-reference gate; component tests, visual baselines and a browser matrix decided against or deferred ([testing](../operations/testing.md)) | Implemented, with a mutation backlog |
-| 8 | Style ratchet for motion tokens, colour tokens and cheap properties; reduced-motion audit in CI; primitives-only controls, Stylelint and a feature generator decided against for now ([testing](../operations/testing.md)) | Implemented |
-| 9 | Content scan of tracked files and built output, pinned-action check, commit-subject check with opt-in local hooks. GitHub settings inspected read-only and unchanged: Dependabot version updates and required checks stay off by the owner's decision | Implemented; hooks not installed |
-| 10 | Every rule whose record emptied became plainly blocking: style (ten exceptions resolved) and accessibility. The structure record emptied last, when the session classes were split, so that check is plainly blocking too. Two records remain, with their reasons: the coverage and mutation floors, which are ratchets by nature | Implemented, with two recorded floors |
-| 11 | Health scorecard (`npm run health`), `npm run setup` and `npm run doctor`, a measured before and after, and this record | Implemented |
+| Phase | Result                                                                                                                                                                                                                                                                                                                            | State                                 |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| 1     | Pinned formatter and the byte oracle (`npm run verify:oracle`); lean root kept                                                                                                                                                                                                                                                    | Implemented                           |
+| 2     | Repository formatted once; formatting gated                                                                                                                                                                                                                                                                                       | Implemented                           |
+| 3     | Naming and structure contract with a ratchet (STD-6)                                                                                                                                                                                                                                                                              | Implemented                           |
+| 4     | Kebab-case files, concept folders, scripts by purpose, script namespaces                                                                                                                                                                                                                                                          | Implemented                           |
+| 5     | Oversized files split, the three session classes last, as verbatim base-class splits ([design](session-split-design.md))                                                                                                                                                                                                          | Implemented                           |
+| 6     | Documentation check, generated repository map, this revision, rule IDs                                                                                                                                                                                                                                                            | Implemented                           |
+| 7     | Coverage ratchet, property tests, accessibility audit in CI, kernel mutation floor, workflow-reference gate; component tests, visual baselines and a browser matrix decided against or deferred ([testing](../operations/testing.md))                                                                                             | Implemented, with a mutation backlog  |
+| 8     | Style ratchet for motion tokens, colour tokens and cheap properties; reduced-motion audit in CI; primitives-only controls, Stylelint and a feature generator decided against for now ([testing](../operations/testing.md))                                                                                                        | Implemented                           |
+| 9     | Content scan of tracked files and built output, pinned-action check, commit-subject check with opt-in local hooks. GitHub settings inspected read-only and unchanged: Dependabot version updates and required checks stay off by the owner's decision                                                                             | Implemented; hooks not installed      |
+| 10    | Every rule whose record emptied became plainly blocking: style (ten exceptions resolved) and accessibility. The structure record emptied last, when the session classes were split, so that check is plainly blocking too. Two records remain, with their reasons: the coverage and mutation floors, which are ratchets by nature | Implemented, with two recorded floors |
+| 11    | Health scorecard (`npm run health`), `npm run setup` and `npm run doctor`, a measured before and after, and this record                                                                                                                                                                                                           | Implemented                           |
 
 ## 13. Proof obligations and release gates
 
@@ -350,56 +352,56 @@ The organization standard is adopted in eleven phases. All eleven phases are in 
 
 States are the owner's, taken from the private register. "In the repository" is what the code and documents show today. A decision the owner has not made is not settled here.
 
-| FD | Subject | Register state | In the repository |
-|---|---|---|---|
-| 001 | Product boundary and delivery | Proposed | Implemented as SCO-1 to SCO-6 |
-| 002 | Dependency law | Proposed | Implemented and enforced (ARC-9) |
-| 003 | Cloud privacy and encryption | Constrained by FD-013; review pending | Disclosed (PRV-5, PRV-9); review Open |
-| 004 | Original-source retention | Open in detail | Exact statement stored per FD-019; archive Open |
-| 005 | Authentication and sessions | Open | Google sign-in only; revocation and recovery Open |
-| 006 | Snapshot granularity | Proposed | Implemented (FIN-14) |
-| 007 | Reporting and migration policy | Accepted for `legacy-parity-v1`; all else Open | Implemented (FIN-17) |
-| 008 | Stack, hosting, dependencies | Partly selected | Implemented (ARC-7); hosting details Open |
-| 009 | Backup, restore, deletion, retention | Open | Not implemented as a gate |
-| 010 | Offline and update behaviour | Proposed | Implemented (OFF-1 to OFF-5) |
-| 011 | Licence, authorship, reuse | Open | No licence file (REP-6) |
-| 012 | Quality targets and test environment | Proposed | Measurements Open |
-| 013 | Google-backed application | Direction selected | Implemented (ARC-1, ARC-2) |
-| 014 | Browser to Apps Script route | Removed 2026-11-19 | Superseded by FD-017; the service and its deploy workflow were removed by the owner's decision |
-| 015 | Lean repository root | Principle selected | Implemented and enforced (REP-1, REP-2) |
-| 016 | Apps Script source sync | Removed 2026-11-19 | Removed with the Apps Script service |
-| 017 | Direct browser-to-Google storage | Accepted; not verified on real Google | Implemented (ARC-2); live proof Open |
-| 018 | Browser copy of the ledger | Accepted | Implemented (PRV-5) |
-| 019 | Each month keeps its exact statement | Accepted; not verified on real Google | Implemented (IMP-9); live proof Open |
-| 020 | Work expenses tracker | Implementation authorised | Implemented locally; live proof Open |
-| 021 | Persistent access and competing saves | Owner-requested; tab-only storage superseded by FD-022 | Implemented locally; live race proof Open |
-| 022 | Remembered Google connection | Owner-requested | Implemented locally; real renewal not verified |
-| 026 | Value-only checkpoints | Owner-requested | Implemented locally; live behaviour Open |
+| FD  | Subject                               | Register state                                         | In the repository                                                                              |
+| --- | ------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| 001 | Product boundary and delivery         | Proposed                                               | Implemented as SCO-1 to SCO-6                                                                  |
+| 002 | Dependency law                        | Proposed                                               | Implemented and enforced (ARC-9)                                                               |
+| 003 | Cloud privacy and encryption          | Constrained by FD-013; review pending                  | Disclosed (PRV-5, PRV-9); review Open                                                          |
+| 004 | Original-source retention             | Open in detail                                         | Exact statement stored per FD-019; archive Open                                                |
+| 005 | Authentication and sessions           | Open                                                   | Google sign-in only; revocation and recovery Open                                              |
+| 006 | Snapshot granularity                  | Proposed                                               | Implemented (FIN-14)                                                                           |
+| 007 | Reporting and migration policy        | Accepted for `legacy-parity-v1`; all else Open         | Implemented (FIN-17)                                                                           |
+| 008 | Stack, hosting, dependencies          | Partly selected                                        | Implemented (ARC-7); hosting details Open                                                      |
+| 009 | Backup, restore, deletion, retention  | Open                                                   | Not implemented as a gate                                                                      |
+| 010 | Offline and update behaviour          | Proposed                                               | Implemented (OFF-1 to OFF-5)                                                                   |
+| 011 | Licence, authorship, reuse            | Open                                                   | No licence file (REP-6)                                                                        |
+| 012 | Quality targets and test environment  | Proposed                                               | Measurements Open                                                                              |
+| 013 | Google-backed application             | Direction selected                                     | Implemented (ARC-1, ARC-2)                                                                     |
+| 014 | Browser to Apps Script route          | Removed 2026-11-19                                     | Superseded by FD-017; the service and its deploy workflow were removed by the owner's decision |
+| 015 | Lean repository root                  | Principle selected                                     | Implemented and enforced (REP-1, REP-2)                                                        |
+| 016 | Apps Script source sync               | Removed 2026-11-19                                     | Removed with the Apps Script service                                                           |
+| 017 | Direct browser-to-Google storage      | Accepted; not verified on real Google                  | Implemented (ARC-2); live proof Open                                                           |
+| 018 | Browser copy of the ledger            | Accepted                                               | Implemented (PRV-5)                                                                            |
+| 019 | Each month keeps its exact statement  | Accepted; not verified on real Google                  | Implemented (IMP-9); live proof Open                                                           |
+| 020 | Work expenses tracker                 | Implementation authorised                              | Implemented locally; live proof Open                                                           |
+| 021 | Persistent access and competing saves | Owner-requested; tab-only storage superseded by FD-022 | Implemented locally; live race proof Open                                                      |
+| 022 | Remembered Google connection          | Owner-requested                                        | Implemented locally; real renewal not verified                                                 |
+| 026 | Value-only checkpoints                | Owner-requested                                        | Implemented locally; live behaviour Open                                                       |
 
 Open decisions that gate work: FD-004, FD-005, FD-009 and FD-011. Real-data migration, cloud provisioning, publication changes and licensing each need the owner's explicit authority; this document is not that authority.
 
 ## 16. Amendment record
 
-| Date | Basis | Change |
-|---|---|---|
-| 2026-12-09 | Owner request: one reliable CI | One workflow, `check-and-release.yml`, replaces the Check, Release site and reusable Verify workflows. GAT-4 names the engine lanes and states that a failed README capture fails the run. No gate is removed or weakened; [GitHub Actions](../operations/github-actions.md#consolidation-2026-12-09) records why and what was measured |
-| 2026-12-06 | Owner-approved Changes redesign | Each change under Changes shows how it built up at every recorded statement in its own comparison window, from zero at the opening statement to exactly its figure, read from the canonical `computeGainTrail`. It no longer follows the chart period. Rows sharing an opening statement say so instead of repeating a trail. Figures and methodology are unchanged. |
-| 2026-12-06 | Owner direction: filled by default | UXC-7 makes the illustration between recorded values the default value line, drawn in the chart's own style, with a segmented Filled or Recorded choice beside the chart period. Chart period, point step and line choice last for the browser session. Inspection leans toward recorded observations. Estimates still never enter records or calculations. |
-| 2026-12-06 | Owner-approved illustrative chart overlay | UXC-7 permits an optional, explicitly labelled midpoint cash-timing illustration between eligible recorded values. Actual gaps remain gaps in reporting and by default; estimated values never enter the ledger or financial calculations. The existing return methodology stays unchanged. |
-| 2026-12-02 | Owner-approved rolling comparison | The Past month card compares actual statements nearest one calendar month apart within seven days, ties earlier, labels approximations and leaves missing history unavailable. Calendar-month reporting remains under FIN-16; estimated returns retain FIN-13. |
-| 2026-11-21 | README screenshot preflight | GAT-4 runs the release screenshot capture and assembly on pull requests. The screenshot check is required for merging to main. |
-| 2026-11-01 | FD-013 | Google Sheets and Apps Script replace the provider-neutral cloud proposal; GitHub secrets are not a browser runtime bridge |
-| 2026-11-01 | FD-017, FD-018, FD-019 | The browser talks to Google directly under `drive.file`; the device copy is an accelerator; each month keeps its exact statement |
-| 2026-11-04 | Organization audit | Presentation ownership and the repository policy (ARC-13, REP-1) |
-| 2026-11-05 | FD-021 | Short-lived access survives a reload; the write batch claims its predecessor |
-| 2026-11-07 | FD-022 | The connection is remembered on the device and renewed on the next click; refresh tokens are not used |
-| 2026-11-17 | Organization standard, phases 1 to 6 | Formatter, byte oracle, naming and structure contract with a ratchet, kebab-case and concept folders, oversized files split, documentation check and generated map |
-| 2026-11-18 | Organization standard, phase 7 | Coverage and accessibility ratchets, property tests, kernel mutation floor, one test runner layout and a workflow-reference gate (GAT-3, GAT-4, GAT-6) |
-| 2026-11-18 | Organization standard, phase 11 | Health scorecard, setup and doctor commands (STD-16); all eleven phases in place |
-| 2026-11-18 | Organization standard, phase 10 | The style and accessibility records are gone and both checks are blocking; layout transitions carry reasoned waivers (UXC-12) |
-| 2026-11-18 | Organization standard, phase 9 | Content scan as a gate (GAT-5), pinned-action check, commit-subject check and opt-in local hooks (STD-4) |
-| 2026-11-18 | Organization standard, phase 8 | Style ratchet for motion and colour tokens and cheap properties, reduced-motion audit (UXC-12, UXC-13) |
-| 2026-11-19 | Apps Script removal | The Apps Script service, its client and its deploy workflow removed by the owner's decision; ARC-3 amended. The FD-017 live proof is still open |
-| 2026-11-19 | Workflow redesign | Check and Release site workflows; the site is built once and shared by the audits and Pages; the audits run as one script |
-| 2026-11-19 | Motion layer, owner decision | UXC-12 restated to match `verify:style`: layout-forcing properties never animate, and transform, opacity and paint-only properties may. The gate and its checks are unchanged |
-| 2026-11-18 | Owner request | Principles revised by the owner (PRN-1 to PRN-14); this document restructured into addressable rules with permanent IDs, brought up to the current state and given its engineering standards (section 12) |
+| Date       | Basis                                     | Change                                                                                                                                                                                                                                                                                                                                                               |
+| ---------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-09 | Owner request: one reliable CI            | One workflow, `check-and-release.yml`, replaces the Check, Release site and reusable Verify workflows. GAT-4 names the engine lanes and states that a failed README capture fails the run. No gate is removed or weakened; [GitHub Actions](../operations/github-actions.md#consolidation-2026-12-09) records why and what was measured                              |
+| 2026-12-06 | Owner-approved Changes redesign           | Each change under Changes shows how it built up at every recorded statement in its own comparison window, from zero at the opening statement to exactly its figure, read from the canonical `computeGainTrail`. It no longer follows the chart period. Rows sharing an opening statement say so instead of repeating a trail. Figures and methodology are unchanged. |
+| 2026-12-06 | Owner direction: filled by default        | UXC-7 makes the illustration between recorded values the default value line, drawn in the chart's own style, with a segmented Filled or Recorded choice beside the chart period. Chart period, point step and line choice last for the browser session. Inspection leans toward recorded observations. Estimates still never enter records or calculations.          |
+| 2026-12-06 | Owner-approved illustrative chart overlay | UXC-7 permits an optional, explicitly labelled midpoint cash-timing illustration between eligible recorded values. Actual gaps remain gaps in reporting and by default; estimated values never enter the ledger or financial calculations. The existing return methodology stays unchanged.                                                                          |
+| 2026-12-02 | Owner-approved rolling comparison         | The Past month card compares actual statements nearest one calendar month apart within seven days, ties earlier, labels approximations and leaves missing history unavailable. Calendar-month reporting remains under FIN-16; estimated returns retain FIN-13.                                                                                                       |
+| 2026-11-21 | README screenshot preflight               | GAT-4 runs the release screenshot capture and assembly on pull requests. The screenshot check is required for merging to main.                                                                                                                                                                                                                                       |
+| 2026-11-01 | FD-013                                    | Google Sheets and Apps Script replace the provider-neutral cloud proposal; GitHub secrets are not a browser runtime bridge                                                                                                                                                                                                                                           |
+| 2026-11-01 | FD-017, FD-018, FD-019                    | The browser talks to Google directly under `drive.file`; the device copy is an accelerator; each month keeps its exact statement                                                                                                                                                                                                                                     |
+| 2026-11-04 | Organization audit                        | Presentation ownership and the repository policy (ARC-13, REP-1)                                                                                                                                                                                                                                                                                                     |
+| 2026-11-05 | FD-021                                    | Short-lived access survives a reload; the write batch claims its predecessor                                                                                                                                                                                                                                                                                         |
+| 2026-11-07 | FD-022                                    | The connection is remembered on the device and renewed on the next click; refresh tokens are not used                                                                                                                                                                                                                                                                |
+| 2026-11-17 | Organization standard, phases 1 to 6      | Formatter, byte oracle, naming and structure contract with a ratchet, kebab-case and concept folders, oversized files split, documentation check and generated map                                                                                                                                                                                                   |
+| 2026-11-18 | Organization standard, phase 7            | Coverage and accessibility ratchets, property tests, kernel mutation floor, one test runner layout and a workflow-reference gate (GAT-3, GAT-4, GAT-6)                                                                                                                                                                                                               |
+| 2026-11-18 | Organization standard, phase 11           | Health scorecard, setup and doctor commands (STD-16); all eleven phases in place                                                                                                                                                                                                                                                                                     |
+| 2026-11-18 | Organization standard, phase 10           | The style and accessibility records are gone and both checks are blocking; layout transitions carry reasoned waivers (UXC-12)                                                                                                                                                                                                                                        |
+| 2026-11-18 | Organization standard, phase 9            | Content scan as a gate (GAT-5), pinned-action check, commit-subject check and opt-in local hooks (STD-4)                                                                                                                                                                                                                                                             |
+| 2026-11-18 | Organization standard, phase 8            | Style ratchet for motion and colour tokens and cheap properties, reduced-motion audit (UXC-12, UXC-13)                                                                                                                                                                                                                                                               |
+| 2026-11-19 | Apps Script removal                       | The Apps Script service, its client and its deploy workflow removed by the owner's decision; ARC-3 amended. The FD-017 live proof is still open                                                                                                                                                                                                                      |
+| 2026-11-19 | Workflow redesign                         | Check and Release site workflows; the site is built once and shared by the audits and Pages; the audits run as one script                                                                                                                                                                                                                                            |
+| 2026-11-19 | Motion layer, owner decision              | UXC-12 restated to match `verify:style`: layout-forcing properties never animate, and transform, opacity and paint-only properties may. The gate and its checks are unchanged                                                                                                                                                                                        |
+| 2026-11-18 | Owner request                             | Principles revised by the owner (PRN-1 to PRN-14); this document restructured into addressable rules with permanent IDs, brought up to the current state and given its engineering standards (section 12)                                                                                                                                                            |

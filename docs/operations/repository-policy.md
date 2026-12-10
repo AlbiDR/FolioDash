@@ -4,19 +4,19 @@ Implemented 2026-11-04 under the owner's organization audit request. Architectur
 
 ## Current ownership
 
-| Home | Present responsibility |
-|---|---|
-| `src/core/` | Pure financial values, ledger invariants and canonical calculations |
-| `src/applications/` | Use cases, ports and shared workflow contracts; source and session value contracts |
-| `src/adapters/` | External formats, Google transport, ledger persistence and concrete browser identity/storage under `browser/` |
-| `src/interfaces/web/app/` | Browser composition, routing, session orchestration and infrastructure wiring; concrete browser identity/storage implementations belong in adapters |
-| `src/interfaces/web/features/` | Isolated account, import, history and overview workflows; overview data selection and chart ranges |
-| `src/interfaces/web/presentation/` | Domain-aware chart and amount/privacy presentation shared by workflows |
-| `src/interfaces/web/shared/` | Domain-blind UI primitives, memoization and tokens |
-| `src/interfaces/web/service-worker/` | Public-asset cache policy and worker entry |
-| `src/interfaces/web/public/` | Public passthrough assets beside the configured Vite web entry |
-| `tests/` | Synthetic fixtures and checks spanning layers; unit tests stay adjacent to their subject |
-| `scripts/`, `config/`, `docs/`, `.github/` | Tooling, explicitly addressed settings, documentation and GitHub discovery metadata |
+| Home                                       | Present responsibility                                                                                                                              |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core/`                                | Pure financial values, ledger invariants and canonical calculations                                                                                 |
+| `src/applications/`                        | Use cases, ports and shared workflow contracts; source and session value contracts                                                                  |
+| `src/adapters/`                            | External formats, Google transport, ledger persistence and concrete browser identity/storage under `browser/`                                       |
+| `src/interfaces/web/app/`                  | Browser composition, routing, session orchestration and infrastructure wiring; concrete browser identity/storage implementations belong in adapters |
+| `src/interfaces/web/features/`             | Isolated account, import, history and overview workflows; overview data selection and chart ranges                                                  |
+| `src/interfaces/web/presentation/`         | Domain-aware chart and amount/privacy presentation shared by workflows                                                                              |
+| `src/interfaces/web/shared/`               | Domain-blind UI primitives, memoization and tokens                                                                                                  |
+| `src/interfaces/web/service-worker/`       | Public-asset cache policy and worker entry                                                                                                          |
+| `src/interfaces/web/public/`               | Public passthrough assets beside the configured Vite web entry                                                                                      |
+| `tests/`                                   | Synthetic fixtures and checks spanning layers; unit tests stay adjacent to their subject                                                            |
+| `scripts/`, `config/`, `docs/`, `.github/` | Tooling, explicitly addressed settings, documentation and GitHub discovery metadata                                                                 |
 
 There are no empty directories for future migrations or services. Local user-supplied legacy/private folders are not production dependencies and are outside this audit's migration authority.
 
@@ -32,7 +32,7 @@ The UI external-package allowlist covers the selected Preact and d3 modules. Cor
 
 ## Filesystem compartment checks
 
-The path check also rejects case-colliding files or directory names, documentation outside named documentation sections, non-configuration content in `config/`, non-TypeScript content in tooling/tests, loose adapters outside a named integration directory and Markdown inside production source. New binary fixtures need a reviewed policy exception; they are not automatically allowed merely because they are called synthetic. These checks enforce location and naming, not the semantic contents of a file.
+The path check also rejects case-colliding files or directory names, documentation outside named documentation sections, non-configuration content in `config/`, non-TypeScript content in tooling/tests, loose adapters outside a named integration directory and Markdown inside production source. New binary fixtures need a reviewed policy exception; they are not automatically allowed merely because they are called synthetic. The one exception so far, approved by the owner on 2026-12-10, is synthetic design mockups: PNG files with lowercase hyphenated names, directly in `docs/design/images/`, each cited by a design document. They must be drawn from invented data only, never a screenshot of real figures, because the content check cannot read images. These checks enforce location and naming, not the semantic contents of a file.
 
 Browser identity, client-ID storage and ledger-cache implementations and their adjacent tests now live in `src/adapters/browser/`. The web compiler includes that environment; the pure runtime compiler excludes it. All TypeScript configuration files are now type-checked and linted, including the Vitest configuration. The tooling compiler inherits web settings because the history benchmark imports the actual web projection/geometry pipeline; it retains Node types for tools. No root entry, empty future layer or production package was added.
 
@@ -72,19 +72,19 @@ The root is the first thing a visitor sees, so it holds only the documentation e
 
 Measured on 2026-11-18 against the tag `baseline-2026-11-17`, taken before the organization work:
 
-| Measure | Checkpoint | Now |
-|---|---|---|
-| Root entries | 11 | 11 |
-| Files over 400 lines | 19 | 3 |
-| Folders over 20 code files | 6 | 0 |
-| Most code files in one folder | 35 | 20 |
-| Largest code file (lines) | 1,773 | 1,512 |
-| 95th percentile file (lines) | 434 | 342 |
-| Test files | 93 | 127 |
-| Addressable rules (IDs) | 0 | 155 |
-| Steps in `npm run verify` | 11 | 18 |
-| Production dependencies | 4 | 4 |
-| Development dependencies | 11 | 17 |
+| Measure                       | Checkpoint | Now   |
+| ----------------------------- | ---------- | ----- |
+| Root entries                  | 11         | 11    |
+| Files over 400 lines          | 19         | 3     |
+| Folders over 20 code files    | 6          | 0     |
+| Most code files in one folder | 35         | 20    |
+| Largest code file (lines)     | 1,773      | 1,512 |
+| 95th percentile file (lines)  | 434        | 342   |
+| Test files                    | 93         | 127   |
+| Addressable rules (IDs)       | 0          | 155   |
+| Steps in `npm run verify`     | 11         | 18    |
+| Production dependencies       | 4          | 4     |
+| Development dependencies      | 11         | 17    |
 
 Raw line totals are not compared: Prettier expanded the code and stylesheets, and about 150 files were added, mostly tests and policy modules. The checkpoint figure of 19 files over the limit was counted before formatting; with the formatter applied the same files would have numbered 35, so the real reduction is larger than the table shows. The three files that remained at that point, the session classes, were split afterwards ([Session split design](../architecture/session-split-design.md)), so none is over the limit now.
 

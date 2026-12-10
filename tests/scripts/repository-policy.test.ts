@@ -67,6 +67,19 @@ describe("filesystem compartments", () => {
   ])("rejects misplaced content %s", (file) => {
     expect(pathProblems([file]).length).toBeGreaterThan(0);
   });
+  it("accepts synthetic design mockups as PNG in the design images folder only", () => {
+    expect(pathProblems(["docs/design/images/portfolio-variant-d.png"])).toEqual([]);
+  });
+  it.each([
+    "docs/design/portfolio-variant-d.png",
+    "docs/architecture/images/diagram.png",
+    "docs/design/images/mockup.jpg",
+    "docs/design/images/mockup.svg",
+    "docs/design/images/Mockup Final.png",
+    "docs/design/images/nested/mockup.png",
+  ])("rejects a design image outside the exception %s", (file) => {
+    expect(pathProblems([file]).length).toBeGreaterThan(0);
+  });
   it("rejects filenames that collide on case-insensitive filesystems", () => {
     expect(pathProblems(["src/core/Money.ts", "src/core/money.ts"]).join("\n")).toContain("case-colliding");
     expect(pathProblems(["src/core/Money.ts", "src/Core/Percent.ts"]).join("\n")).toContain("case-colliding");
@@ -165,7 +178,10 @@ describe("dependency law", () => {
   it("lets adjacent tests cross layers without granting production the same permission", () => {
     expect(
       architectureProblems([
-        { file: "src/core/Money.test.ts", text: 'import "vitest"; import "../../tests/fixtures/Synthetic";' },
+        {
+          file: "src/core/Money.test.ts",
+          text: 'import "vitest"; import "../../tests/fixtures/Synthetic";',
+        },
       ]),
     ).toEqual([]);
   });

@@ -7,8 +7,15 @@ This page records every decision taken while redesigning the mobile Portfolio sc
 ## How to use this page
 
 - Implement **variant D**, the final mockup. Variant C is the same screen before the polish pass described under [Variant D polish](#variant-d-polish). Variants A and B were the owner's earlier drafts, kept only for reference.
-- The mockups and their generators are the owner's local files and are not in this repository. They used invented and anonymised figures. This page deliberately names no real fund, amount, date or identifier; examples use made-up values.
-- FolioDash's own contracts stay authoritative: the [UI system](ui-system.md), [interaction coverage](interaction-coverage.md), the [motion layer](motion-layer.md), [polished by default](polished-by-default.md), [component sources](component-sources.md), privacy hiding and exact financial geometry. Where a decision here conflicts with one of them, it is listed under [Conflicts to resolve](#conflicts-to-resolve) and needs an owner decision; it does not silently override them.
+- **The picture of the target** is in this repository, drawn from an invented history so it holds no real fund, amount, date or identifier:
+  - [Variant D, the whole page](images/portfolio-variant-d.png), in its default state.
+  - [Monthly change in gain with November selected](images/portfolio-variant-d-gain-november.png), the state with gaining and losing funds.
+
+  Every figure in them is consistent: the funds add up to the Fund value, each gain is value minus net invested, and the bars, by-fund rows, monthly cells and year totals all come from the same month-by-month changes. Where a picture and this page disagree, this page wins. The pictures draw the monotone curve and the statement rings but not the line-end fades or any motion, which still apply.
+
+- The owner's working mockups, drawn over their own data, stay on their machine and never enter the repository. This page names no real fund, amount, date or identifier; examples use made-up values.
+- [The implementation brief](portfolio-redesign-implementation.md) maps each card to today's code and sets the build order and the proof each step needs.
+- FolioDash's own contracts stay authoritative: the [UI system](ui-system.md), [interaction coverage](interaction-coverage.md), the [motion layer](motion-layer.md), [polished by default](polished-by-default.md), [component sources](component-sources.md), privacy hiding and exact financial geometry. Where a decision here conflicts with one of them, it is listed under [Settled conflicts](#settled-conflicts) with the owner's ruling; any new one needs an owner decision and does not silently override them.
 - Sizes quoted here are mockup pixels. The mockups are 1080 pixels wide, roughly 2.8 mockup pixels per point, so a 112-pixel button is about 40pt. Translate them onto the existing type, spacing and shape tokens rather than copying the numbers.
 - [From the original screen to variant D](#from-the-original-screen-to-variant-d) lists every visible difference between the screen as shipped and variant D, so the implementation can check that each one is applied.
 - Every figure in the new layout (by-fund changes, monthly returns, year totals) comes from the canonical shared calculations. The interface never computes its own version.
@@ -76,7 +83,7 @@ From top to bottom:
 
 - **Dividers:** use them in vertical lists where the eye travels from a label on the left to a value on the right. Do not use them inside grids or legends. Two lines that look alike never carry different meanings.
 - **Colour only where it encodes something** visible in that card.
-- **Figure pairs:** the euro amount is semibold and the stronger of the two. The percentage sits beside it, smaller and lighter. This applies to headlines, Holdings and By fund.
+- **Figure pairs:** the euro amount is semibold and the stronger of the two. The percentage sits beside it, smaller and lighter. This applies to headlines, Holdings and By fund. The Fund value card's ledger is the exception: there the amount and the percentage are the same size and weight, in two aligned columns.
 - **Charts share one month scale.** All three charts place the same quarterly labels (for example Oct, Jan, Apr, Jul, Oct with two-digit years) at the same x positions, with the same style and ticks. No other month label appears on any axis, including the selected or current month.
 - **Charts share one axis style:**
   - Value labels on the right, right-aligned to the card margin.
@@ -103,16 +110,35 @@ From top to bottom:
   - the Performance Fund value line, with its fill, end dot and legend key.
 - **Navigation selection is neutral, not blue.** The section bar and the tab bar use a filled background with white text.
 - **Gains and losses:** green means gain and red means loss, on both the amount and the percentage. The red matches the Fund value card's red. Sign and position must also carry the meaning, never colour alone.
-- **Fund colours avoid the three reserved hues**: blue (accent), green (gain) and red (loss). Each fund keeps one colour across the whole page: share bar, colour keys, lines, dotted lines and end dots. Slots follow Holdings' default order:
+- **Fund colours are a system, not a list** (owner direction 2026-12-10: keep blue, green and red reserved; scale without issues; look good). Each fund keeps one colour across the whole page and every screen: share bar, colour keys, lines, dotted lines and end dots.
+  - **Reserved colours:** the accent blue, the gain green and the loss red are never a fund colour. Every fund colour keeps an OKLab distance of at least 0.08 from each of them.
+  - **Five hue anchors**, in this order so neighbouring slots differ most: magenta, cyan, orange, purple, yellow. The first four are the colours the owner approved on the mockups.
+  - **Three tiers derived by rule** from each anchor in OKLCH: base (the anchor), pale (lightness +0.12, chroma halved) and deep (lightness -0.14, chroma ×0.85). That gives 15 slots: the five base colours, then the five pale, then the five deep.
+  - **Light theme:** the same hues at fixed lightness (base 0.56, pale 0.63, deep 0.45), chroma reduced to stay in gamut. Provisional until the light theme is designed.
+  - **Contrast:** every slot keeps at least 3:1 against its card in both themes (non-text contrast).
+  - **Slot order:** a fund's slot is its position in Holdings' default order, held funds first and closed funds after them. With more than 15 funds the slots repeat from 1, and "Highlight a line" tells funds apart.
+  - **Tokens:** fund colours are their own tokens, separate from the chart series tokens, so the Performance line keeps the accent and Expenses categories are unaffected. Forced-colours mode keeps today's fallback.
+  - [The palette, measured and drawn on both themes](images/portfolio-fund-palette.png).
 
-  | Slot | Colour  | Mock value |
-  | ---- | ------- | ---------- |
-  | 1    | Magenta | `#e07bd6`  |
-  | 2    | Cyan    | `#4ec9dc`  |
-  | 3    | Orange  | `#f5b24a`  |
-  | 4    | Purple  | `#a78bfa`  |
+  | Slot | Name         | Dark      | Light     |
+  | ---- | ------------ | --------- | --------- |
+  | 1    | Magenta      | `#e07bd6` | `#a74b9f` |
+  | 2    | Cyan         | `#4ec9dc` | `#008393` |
+  | 3    | Orange       | `#f5b24a` | `#9c6901` |
+  | 4    | Purple       | `#a78bfa` | `#7a5fc3` |
+  | 5    | Yellow       | `#e8d45e` | `#857501` |
+  | 6    | Pale magenta | `#edb9e6` | `#b16eaa` |
+  | 7    | Pale cyan    | `#b3e7f0` | `#4a96a3` |
+  | 8    | Pale orange  | `#ffe3bd` | `#ac803f` |
+  | 9    | Pale purple  | `#c9bef7` | `#8d7bc6` |
+  | 10   | Pale yellow  | `#f2eab4` | `#978a3f` |
+  | 11   | Deep magenta | `#aa58a2` | `#83297d` |
+  | 12   | Deep cyan    | `#349aaa` | `#03616c` |
+  | 13   | Deep orange  | `#bf8933` | `#734c02` |
+  | 14   | Deep purple  | `#7c65be` | `#5c3e9f` |
+  | 15   | Deep yellow  | `#b7a747` | `#625603` |
 
-  More funds need a longer palette that follows the same rule.
+  The closest pairs are pale orange and pale yellow, and deep orange and deep yellow; they only meet in portfolios of ten funds or more.
 
   Rejected: blue for a fund (it clashed with the accent), mint for a fund (it clashed with gains), and turning the accent white to keep a blue fund.
 
@@ -142,12 +168,14 @@ From top to bottom:
 - Every change carries a sign.
 - Axis labels use the same format, in round, evenly spaced steps (for example 40k, 42k … 56k, or -1k, 0, +1k, +2k).
 - **Dates:**
-  - Short form, without a leading zero: "8 Dec 2026". It replaces "As of 8 December 2026", and the "08 Dec 2026" lines with their double space are removed from the charts.
+  - One short form everywhere, without a leading zero: "8 Dec 2026" (owner decision 2026-12-10). About this data uses it too ("since 1 Jul 2025"). It replaces "As of 8 December 2026", and the "08 Dec 2026" lines with their double space are removed from the charts.
   - Charts and cards carry no dates of their own; the last-import date appears once, on the Fund value card.
 
 ## Header
 
-- **Layout:** one row. The "Portfolio" title is on the left. On the right, in order: sync, theme and hide-values buttons, flush to the edge and vertically centred on the title. The gap between buttons is 16 at mockup scale.
+- **Layout:** one row, on every screen (owner decision 2026-12-10). On the left: the back button where the screen has one (the Fund and Months screens), then the title. On the right, in order: the Google sync status chip (only when the connection needs attention, as today), "Get the latest version" (only in the released app, as today), the theme switch and the hide-values button, flush to the edge and vertically centred on the title. The gap between buttons is 16 at mockup scale.
+  - The mockup's first button, drawn as a circular arrow, is "Get the latest version", not sync.
+  - Every button keeps a 48 by 48 CSS-pixel hit box, the touch-target contract in [web quality](../operations/web-quality.md).
   - The original put the title above the buttons, on two rows.
   - The title is larger than in the original, so it balances the buttons.
 - **Panel:** the header keeps its own panel, with rounded bottom corners and a hairline border.
@@ -160,12 +188,12 @@ From top to bottom:
 
 The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One name per concept.
 
-1. **Title line:** "Fund value · <last import date> · <n> funds". The title matches the other card titles in size and weight; the date and fund count are muted.
+1. **Title line:** "Fund value · <latest statement date> · <n> funds". The title matches the other card titles in size and weight; the date and fund count are muted.
 2. **Hero value:** the largest element on the page.
 3. **Net invested:** small and quiet, directly under the hero and vertically close to it.
 4. **Total gain row:** amount and percentage, the strongest row in the ledger.
 5. **Strong divider.**
-6. **"Month so far":** the change since the last close.
+6. **"Month so far":** the change since the last close. The same words head the Monthly change in gain card (owner decision 2026-12-10).
 7. **"Last month":** from the second-to-last close to the last close.
 8. **"Add statement":** a full-width button at the bottom of the card.
 
@@ -213,7 +241,8 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 - One centred row of chips between the Fund value card and Performance: **Performance, Holdings, Trends**.
 - **Selection:** neutral, with a filled chip and white text. Unselected chips are outlined and grey.
 - **Behaviour:** in the app the bar stays pinned under the header, its highlight follows the section on screen, and "Trends" scrolls to Value of each fund.
-- **Tap targets:** the visible chip is about 32pt tall, and its tap area extends towards 44pt.
+- **Tap targets:** the visible chip is about 32pt tall, with a 48 by 48 CSS-pixel hit box, as the touch-target contract in [web quality](../operations/web-quality.md) requires.
+- **Every screen:** the section bar replaces the page navigation shared with Expenses and Your data, so those screens get it too (owner decision 2026-12-10).
 - Month by month and Checkpoints are not in the bar; they live in About this data.
 - **Rejected:** the two-row "Jump to" card, a scrolling bar that mixes page sections with other views, and "Trends and comparisons" as a chip label.
 
@@ -243,7 +272,7 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
   - The range control changed from a grey segmented bar with a boxed "All" to plain text tabs.
   - Granularity changed from "Daily / Weekly / Monthly" in a segmented pill on its own row to the D W M dot slider on the range row.
 - **Removed:**
-  - The Estimated/Statements toggle, called "Filled / Recorded" in the original (see [Conflicts to resolve](#conflicts-to-resolve)).
+  - The "Days between statements" choice (Filled or Recorded), shown in the original as a "Statement" row, from the card face. It moves into "Chart tools and values" (see [Settled conflicts](#settled-conflicts)).
   - The summary sentence under the chart ("<month>: n statements, lowest …, highest …, close …").
   - The "Statement" caption.
   - The "EUR" tag and the date.
@@ -274,7 +303,7 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 - **Fund container:** one rounded outline per fund, with equal gaps between containers and no dividers between funds. The whole container is tappable.
   - **Top part, tinted:**
     - On the left: the nickname (semibold, white), then the full fund name (very small, one line) and the identifier (same size, dimmest). About 9pt is the floor for these.
-    - On the right: the value (semibold, white) with its change percentage beneath, right-aligned with padding equal to the left.
+    - On the right: the value (semibold, white) with its gain percentage beneath (gain divided by net invested), right-aligned with padding equal to the left.
     - The nickname and the value are the only semibold text in the fund.
   - **Lower part, unfilled:** three columns, **Gain**, **Net invested** and **Share**, with small dim labels and regular values. Gain is green or red.
     - Share has a small square colour key in the fund's colour. Square, not round, so it does not read as a status light.
@@ -298,7 +327,10 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 ## Nicknames
 
 - **Where they appear:** each fund shows a short nickname everywhere: the share bar, Value of each fund and By fund. The full name and the identifier appear only in Holdings, under the nickname.
-- **Where they come from:** not decided (see [Open](#open)).
+- **Where they come from (owner decision 2026-12-10):** derived from the full fund name by default, and the user can rename one. The user's name is stored in a new optional field; when it is empty the derived name is shown.
+  - Identity stays the ISIN (FIN-1): a nickname is display text only, never a key, and two funds may share one.
+  - The new stored field changes the data model, so it needs its own decision record, a schema and migration plan, and the documented recovery path before it is built. Until then, ship the derived name only.
+  - The derivation rule (which words of the name to keep) is not drawn; propose it with examples before building.
 
 ## Value of each fund
 
@@ -316,17 +348,19 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
   - The hatch stays.
   - Each fund line has statement rings and a solid end dot in its colour; the dotted net-invested lines have neither.
 - **Collapsible text:** "Dotted line: net invested. A gap in a line means the fund was not held that month."
-- **In the app:** the legend values will probably follow the point being inspected.
+- **Inspection:** the legend figures always show the latest statement, like the Performance figures; reading a point shows it in the chart's own values card, as today.
+- **"Highlight a line" holds** the legend buttons that highlight one fund, as the [UI system](ui-system.md) describes, and the collapsible text below. The two-by-two legend on the card face is not interactive.
 - **Rejected:** a three-line caption explaining solid and dotted lines, keys beside names instead of values, and renaming "Net invested" to "Invested".
 
 ## Monthly change in gain
 
 - **Header figures:**
-  - A grey label: "This month so far" by default, or the selected month's name (for example "November 2026").
+  - A grey label: "Month so far" by default (the same words as the Fund value card), or the selected month's name (for example "November 2026").
   - The total for that month, large, with its percentage beside it, smaller. It is green for a gain and red for a loss.
   - It is the only large figure in the card.
 - **By fund (formerly the What moved card):**
   - A small "By fund" label, then one row per fund: the white nickname on the left, and the change on the right (euros semibold, percentage lighter, green or red). The rows have no chevrons and no dividers.
+  - **Tapping a row opens that fund** (owner decision 2026-12-10), as the What moved rows did. There is still no chevron: the row shows it is tappable through its hover, focus and press feedback under [interaction coverage](interaction-coverage.md), and its accessible name says it opens the fund.
   - The original What moved card stressed the percentage and the euro amount the other way round. Its subtitle "Largest changes since last month's close" is gone.
   - Rows are ordered by size of move, largest first, whatever the sign.
   - With many funds, show the largest few plus an "N others" row, so the rows still add up.
@@ -343,7 +377,13 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
   - The selected bar is bright and the others are dimmed.
   - The unfinished current month keeps its bar, after a faint dashed vertical divider and a small extra gap. It has no axis label.
   - The value axis is signed and on the right (for example +2k, +1k, 0, -1k), with a solid zero line.
-- **Collapsible text:** "Chart tools and values", holding: "Tap a bar to see that month, by fund. A month has no bar when there is no statement from the month before it."
+- **Collapsible text:** "Chart tools and values", holding: "Tap a bar to see that month, by fund. A month has no bar when there is no statement from the month before it." The values table stays inside it.
+- **Selecting a month:**
+  - The latest month is selected by default.
+  - Tapping a bar selects its month. Tapping the selected bar again, or pressing Escape, returns to the latest month.
+  - The bars are one keyboard stop; the arrow keys move between months, and Home and End jump to the first and last.
+  - A selection survives a range change while its month is still in range; otherwise the latest month is selected again.
+- **How many By fund rows:** up to five funds. With more, the five largest moves, then one "<n> others" row with the sum of the rest, which is not tappable.
 - **Rejected:**
   - By-fund bars:
     - Bars as a share of the total (impossible when a month mixes gains and losses).
@@ -362,10 +402,11 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 ## Monthly returns
 
 - **Layout:** no sideways scrolling.
-  - Year blocks run newest first. Each year has a white heading with its total on the right in green or red: "Year to date" for the current year, and "<first month> to Dec" for a partial first year.
-  - Year totals are compounded from the months, never summed.
+  - Year blocks run newest first. Each year has a white heading with its total on the right in green or red: "Year to date" for the current year, and "<first month with a return> to Dec" for a partial first year (the first statement's month has no return, so in a history starting in July it reads "Aug to Dec").
+  - Year totals are compounded from the months, never summed. They include the unfinished month, as Year to date does today, and come from the canonical calculation in core (see the [implementation brief](portfolio-redesign-implementation.md)).
 - **Cells:** each month is a cell with its name on top and its return below. Two rows of six cells (January to June, July to December) keep fixed calendar positions.
-  - A half-year with no data is left out.
+  - A half-year with no data is left out. Inside a shown half-year, a month with no return (before the first statement, or with no close before it) is a dimmed cell with its name and a dash.
+  - A year with no return is left out. The card shows as soon as one month has a return.
   - The unfinished month has a dashed outline and reads "<Mon> so far".
 - **Colour:** green and red in four steps each, with thresholds at 0,5%, 1,5% and 3%.
 - **Colour key:** under the grid. Its eight swatches run losses on the left and gains on the right, with a wider gap at zero, labelled -3%, -1,5%, -0,5%, 0, +0,5%, +1,5%, +3%. It uses the same layout as the by-fund bars.
@@ -407,18 +448,41 @@ The owner commissioned this pass (an "unslop" audit, which found only light issu
   - Signature: the dotted net-invested line, the baseline every value is read against. It is used only for net invested.
 - **Left alone:** the hatch, the fund colours, the heatmap, green and red, and the card order.
 
-## Conflicts to resolve
+## Parts of today's screen the mockups did not show
 
-These decisions touch earlier owner decisions or contracts. Settle each one before implementing it.
+The code has two parts that never appeared in the owner's screenshot. The owner ruled on both on 2026-12-10.
 
-- **Estimated/Statements toggle removed.** This reverses the line-choice control in the [chart history journey](chart-history-journey.md) (owner direction 2026-12-06). Decide which line the chart draws, and whether the choice moves into "Chart tools and values".
-- **Mockup lines are straight.** The decided monotone curve, line-end fades and entrance from the [design studies](design-studies.md) still apply unless the owner says otherwise.
-- **Header button size.** The buttons are about 40pt, below the 44pt touch target. Keep the visual size and extend the tap area, as for the section chips.
+- **The Changes card is removed.** It showed Past month, Year to date and Year on year, each in euros and percent with a small trail. Past month is the Fund value card's "Month so far"; Year to date is now the Monthly returns year total (a percentage only). Year on year is no longer shown on Portfolio. Its calculations in core stay, untouched.
+- **The Needs attention notice goes first, under the header and above the Fund value card**, and only when there is something to act on. It follows the shared card rules.
+
+## Settled conflicts
+
+These decisions touched earlier owner decisions or contracts. The owner ruled on each on 2026-12-10.
+
+- **The "Days between statements" choice (Filled or Recorded) moves into "Chart tools and values".** The card face no longer shows it. The choice from the [chart history journey](chart-history-journey.md) (owner direction 2026-12-06) stays available inside the collapsible row, so nothing it decided is lost. The filled line stays the default, as the 2026-12-06 direction and CleanStack UXC-7 set (owner confirmation 2026-12-10); Recorded is chosen inside the row.
+- **Line charts use the decided monotone curve**, with the line-end fades and entrance from the [design studies](design-studies.md). The repository pictures draw the curve; the earlier mockups drew straight segments only because they were drawn by hand.
+- **Statement rings stay** on every value line, as in the design studies; variant D's polish pass had removed them (see [Rules shared by every card](#rules-shared-by-every-card)).
+- **Header buttons keep their drawn size (about 40pt) with a 48 by 48 CSS-pixel hit box**, as for the section chips; the touch-target contract in [web quality](../operations/web-quality.md) sets 48, not 44.
+- **No full pills.** The [UI system](ui-system.md) says buttons, chips and segmented controls are pills; variant D, which the owner accepted, uses one control radius with nested radii instead. Amend the UI system's shape rule in the same change that applies it.
+- **Shared components change on every screen** (owner decision 2026-12-10): the header, the section bar, the range tabs and the line chart look the same wherever they are used. Each screen that uses one is checked in the same step.
+- **The other charts follow the Performance range** (owner decision 2026-12-10), as they do today: Performance, Monthly change in gain and Value of each fund share one time scale for the chosen range and point step. Time labels are quarterly for 1Y, 3Y and All, monthly for 3M, 6M and YTD, and weekly for 1M. The quarterly ticks in the pictures are the All range.
+
+## Defaults set for the build
+
+The dry run of these documents on 2026-12-10 found behaviour nobody had decided. These defaults follow the existing contracts and today's code; the owner may change any of them.
+
+- **Dates in chart inspection** (the date pill and the values table) keep the padded day ("01 Nov 2026"), so dates stay aligned while a chart is scrubbed. Every other date uses the short form.
+- **Fund value card states:**
+  - When the latest statement closes its month, the ledger shows one month row named after that month (for example "November"), with no "Last month" row.
+  - When the month before has no close, the "Month so far" row reads "No close for <Month>" in the secondary colour, as today's card does.
+  - With a single statement, the month rows are left out.
+- **Closed funds** sit after held funds in Holdings, in the same container, with secondary-colour figures. Their lines end where they closed.
+- **Narrow screens (below 375 pixels):** the range tabs keep their scoped 40-pixel exception in the web quality contract, and the D W M slider moves to its own row under the tabs when the row does not fit. Provisional until narrow screens are designed.
+- **The section bar** highlights the section on screen; at the top of the page that is Performance, as drawn.
 
 ## Open
 
 - **Wording:**
-  - "Month so far" (Fund value card) and "This month so far" (gain card) are not yet harmonised.
   - If every monthly percentage is an estimate, use "Payments in or out during a month can make its percentage approximate" instead of the "How it's measured" text above.
 - **Data and visibility:**
   - Show "closed" only when the count is above zero.
@@ -428,18 +492,15 @@ These decisions touch earlier owner decisions or contracts. Settle each one befo
 - **Collapsible rows:**
   - In variant D their labels are white. Secondary grey was offered and not answered.
   - The expanded state (chevron up, text below) has not been drawn.
-- **Dates:** About this data's context line writes the first statement as "1 July 2025", while the Fund value card uses the short form "8 Dec 2026". Pick one.
-- **Navigation lost with What moved:** the original What moved rows had chevrons and opened the fund. By fund rows have none. Decide whether they stay tappable, and how that is shown.
 - **Header panel:** a flat header without its own panel was suggested and never tried.
-- **Nicknames:** where they come from (set by the user, derived from the name, or both), and the stored field to hold them, are a product decision.
+- **Nicknames:** the derivation rule and the decision record for the stored field (see [Nicknames](#nicknames)).
 - **Long histories:**
   - Monthly change in gain with many years of data. Proposed, not answered:
     - A compressed timeline: the latest 12 months at full width, older months thinner and closer, with year markers and a cue where the compression starts.
-    - All charts following the Performance range.
     - Grouping into quarters when bars get too thin.
   - The owner noted that bar width carries no value, so thinner older bars are a legitimate way to scale.
-- **Many funds:** the share bar gets slivers and needs a longer palette.
-- **Month rollover:** what the gain card's header and rows show on the first days of a new month.
+- **Many funds:** the share bar gets slivers; the colour system covers 15 funds before repeating.
+- **Month rollover:** what the gain card's header and rows show on the first days of a new month (the Fund value card's states are set under [Defaults set for the build](#defaults-set-for-the-build)).
 - **Other:**
   - Monthly change in gain and Monthly returns overlap (euros and percentages by month). They are kept separate for now.
   - An "as of" date next to the Performance figures was suggested and not answered.
@@ -477,7 +538,7 @@ Every visible difference between the screen as shipped on 2026-12-09 and variant
 | What moved                    | Its own card with a subtitle, full names and chevrons                                                                                                                                                                                 | "By fund" rows inside Monthly change in gain, with diverging bars and no chevrons                                                                                                                 |
 | About this data               | Subtitle, three fact rows (statements, first statement, funds ever held), Month by month                                                                                                                                              | One context line, then Month by month, Checkpoints and What the numbers mean                                                                                                                      |
 | "Trends and comparisons"      | A heading and subtitle between cards                                                                                                                                                                                                  | Removed                                                                                                                                                                                           |
-| Monthly change in gain header | A subtitle and hint, the date, "Statement", "Change in gain", then the figure                                                                                                                                                         | "This month so far" or the selected month, then the total and percentage                                                                                                                          |
+| Monthly change in gain header | A subtitle and hint, the date, "Statement", "Change in gain", then the figure                                                                                                                                                         | "Month so far" or the selected month, then the total and percentage                                                                                                                               |
 | Monthly change in gain chart  | Full-colour bars, no value axis, irregular month labels                                                                                                                                                                               | Dimmed bars with the selected one bright, a signed value axis, the shared labels, and a divider before the current month                                                                          |
 | Value of each fund            | "EUR", a three-sentence explanation, the date, "Statement", and a legend of key, full name and value                                                                                                                                  | A two-by-two legend: nickname, dotted key with net invested, solid key with value; the axis from zero                                                                                             |
 | Monthly returns               | Explanation above a table with a Year column and month columns, oldest year first, scrolling sideways                                                                                                                                 | Year blocks newest first with year totals, self-labelled month cells in two rows of six, a colour key, and "How it's measured"                                                                    |

@@ -156,5 +156,6 @@ config/
 docs/
 ├── architecture/
 ├── design/
+│   └── images/
 └── operations/
 ```

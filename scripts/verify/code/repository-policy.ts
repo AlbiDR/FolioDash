@@ -24,7 +24,13 @@ export function pathProblems(files: readonly string[]): string[] {
       if (existing !== undefined && existing !== prefix) problems.push(`${file}: case-colliding path with ${existing}`);
       casing.set(folded, prefix);
     }
-    if (file.startsWith("docs/") && !/^docs\/(?:README\.md|(?:architecture|design|operations)\/.+\.md)$/.test(file))
+    // The one binary exception: synthetic design mockups, PNG only, beside the design documents that cite them.
+    if (
+      file.startsWith("docs/") &&
+      !/^docs\/(?:README\.md|(?:architecture|design|operations)\/.+\.md|design\/images\/[a-z0-9]+(?:-[a-z0-9]+)*\.png)$/.test(
+        file,
+      )
+    )
       problems.push(`${file}: documentation belongs in a named documentation section`);
     if (file.startsWith("config/") && !/\.(?:json|ts)$/.test(file))
       problems.push(`${file}: configuration directory contains non-configuration content`);
