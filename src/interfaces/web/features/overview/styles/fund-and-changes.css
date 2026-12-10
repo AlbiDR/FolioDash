@@ -103,7 +103,7 @@
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   /* The amount's width never comes from the figure: it holds the widest change it can show, masked or real, up to
-   * −123.456,78 € (6.83em), so showing or hiding amounts never moves the percentages beside it. */
+   * −123.456,78€ (6.83em), so showing or hiding amounts never moves the percentages beside it. */
   min-inline-size: 7em;
 }
 .stat > .pill {

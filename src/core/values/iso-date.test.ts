@@ -8,6 +8,7 @@ import {
   daysInMonth,
   formatDateDigits,
   formatDateLong,
+  formatDateBrief,
   formatDateShort,
   formatDayMonth,
   formatMonthShort,
@@ -155,6 +156,10 @@ describe("display", () => {
   it("shortens the month, never the day or year, for a narrow reading", () => {
     expect(formatDateShort(date("2026-11-01"))).toBe("01 Nov 2026");
     expect(formatDateShort(date("2025-09-30"))).toBe("30 Sep 2025");
+  });
+  it("writes the brief date with a short month and no leading zero", () => {
+    expect(formatDateBrief(date("2026-12-08"))).toBe("8 Dec 2026");
+    expect(formatDateBrief(date("2025-07-15"))).toBe("15 Jul 2025");
   });
 
   it("gives a chart's day two digits, so days, months and years line up from one reading to the next", () => {

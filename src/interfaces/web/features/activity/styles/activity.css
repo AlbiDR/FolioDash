@@ -186,8 +186,8 @@
   display: none;
 }
 @container activity-list (min-width: 44rem) {
-  /* Each track holds the widest amount it can show, masked or real: a category up to 999,99 € in the small size
-   * (4rem), a day's total up to 12.345,67 € (6rem). The narrowest row is then 42.5rem (6 + 22 + 5.5 + 6 + three 1rem
+  /* Each track holds the widest amount it can show, masked or real: a category up to 999,99€ in the small size
+   * (4rem), a day's total up to 12.345,67€ (6rem). The narrowest row is then 42.5rem (6 + 22 + 5.5 + 6 + three 1rem
    * gaps), so the date keeps 1.5rem of slack at the switch. */
   .activity-row,
   .activity-columns {

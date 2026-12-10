@@ -14,9 +14,9 @@ describe("chart axis text", () => {
   });
 
   it("writes an amount in euros with Italian notation, rounded to the cent", () => {
-    expect(euroLabel(1234.5)).toBe("1.234,50 €");
-    expect(euroLabel(-0.004)).toBe("0,00 €");
-    expect(euroLabel(0.005)).toBe("0,01 €");
+    expect(euroLabel(1234.5)).toBe("1.234,50€");
+    expect(euroLabel(-0.004)).toBe("0,00€");
+    expect(euroLabel(0.005)).toBe("0,01€");
   });
 
   it("returns no label for an amount that cannot be exact cents", () => {

@@ -78,7 +78,7 @@ const assertions = await runSyntheticJourney({
       "gain and loss cells",
     );
     await check(
-      "[...document.querySelectorAll('.returns-cell')].every(cell=>cell.textContent.trim()==='-'||/^[+-]?\\d+,\\d\\d %$/.test(cell.textContent.trim()))",
+      "[...document.querySelectorAll('.returns-cell')].every(cell=>cell.textContent.trim()==='-'||/^[+-]?\\d+,\\d\\d%$/.test(cell.textContent.trim()))",
       "every filled cell writes its signed percentage, so the tint is never the only cue",
     );
   },

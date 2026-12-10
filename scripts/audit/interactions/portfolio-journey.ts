@@ -123,7 +123,7 @@ export async function portfolioJourney({
   // one edge shared by every row, however short the amount. Text edges are measured, since the amount's box has a fixed
   // width; the sample's amounts share a width, so one is shortened for the measurement and then put back.
   await check(
-    "(()=>{const rows=[...document.querySelectorAll('.period-results > .stat')];const value=rows[0]?.querySelector('.stat-value');if(rows.length<3||!value)return false;const kept=[...value.childNodes];value.textContent='+9,65 €';const box=(row,selector)=>row.querySelector(selector)?.getBoundingClientRect().left;const text=(row,selector)=>{const node=row.querySelector(selector);if(!node)return undefined;const range=document.createRange();range.selectNodeContents(node);return range.getBoundingClientRect().left};const pill=box(rows[0],'.pill');const aligned=pill!==undefined&&rows.every(row=>{const label=text(row,'.card-label');const own=box(row,'.pill');return label!==undefined&&own!==undefined&&Math.abs(own-pill)<=1&&[text(row,'.stat-value'),text(row,'.stat-caption')].every(left=>left!==undefined&&Math.abs(left-label)<=1)});value.replaceChildren(...kept);return aligned})()",
+    "(()=>{const rows=[...document.querySelectorAll('.period-results > .stat')];const value=rows[0]?.querySelector('.stat-value');if(rows.length<3||!value)return false;const kept=[...value.childNodes];value.textContent='+9,65€';const box=(row,selector)=>row.querySelector(selector)?.getBoundingClientRect().left;const text=(row,selector)=>{const node=row.querySelector(selector);if(!node)return undefined;const range=document.createRange();range.selectNodeContents(node);return range.getBoundingClientRect().left};const pill=box(rows[0],'.pill');const aligned=pill!==undefined&&rows.every(row=>{const label=text(row,'.card-label');const own=box(row,'.pill');return label!==undefined&&own!==undefined&&Math.abs(own-pill)<=1&&[text(row,'.stat-value'),text(row,'.stat-caption')].every(left=>left!==undefined&&Math.abs(left-label)<=1)});value.replaceChildren(...kept);return aligned})()",
     "each Changes amount starts on its label's left edge and the percentages share one edge",
   );
   // Showing or hiding amounts never moves the percentages: the amount's width does not come from the figure or mask.
@@ -159,7 +159,7 @@ export async function portfolioJourney({
       const marks=[...plot.querySelectorAll('.chart-series circle.is-active')];
       const dots=[...plot.querySelectorAll('.chart-inspection-dot')];
       const bounds=plot.getBoundingClientRect(), tip=tooltip.getBoundingClientRect();
-      const exact=marks.map(mark=>Number(mark.dataset.value).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €');
+      const exact=marks.map(mark=>Number(mark.dataset.value).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+'€');
       const readout=plot.previousElementSibling;
       const pill=plot.querySelector('.date-pill-primary');
       const latest=readout.querySelector('.chart-readout-date').textContent;
@@ -271,7 +271,7 @@ export async function portfolioJourney({
   );
   await delay(WAIT.pointer);
   await check(
-    "(()=>{const input=document.querySelectorAll('.period-results .change-trail .chart-date-control input')[1];const start=input.getAttribute('aria-valuetext');input.blur();return / 0,00 € since /.test(start)&&start!==window.auditTrailEnd})()",
+    "(()=>{const input=document.querySelectorAll('.period-results .change-trail .chart-date-control input')[1];const start=input.getAttribute('aria-valuetext');input.blur();return / 0,00€ since /.test(start)&&start!==window.auditTrailEnd})()",
     "the keys read a change trail from zero at its opening statement",
   );
   await check(

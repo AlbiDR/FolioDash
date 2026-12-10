@@ -44,13 +44,13 @@ describe("amountText", () => {
 
   it("hides the number but keeps the currency symbol", () => {
     const hidden = amountText(cents, true);
-    expect(hidden).toBe(`${MASK} €`);
+    expect(hidden).toBe(`${MASK}€`);
     expect(hidden).not.toMatch(/\d/u);
   });
 
   it("keeps a sign, since the figure is still read as a gain or a loss, and hides every digit", () => {
-    expect(amountText(cents, true, true)).toBe(`+${MASK} €`);
-    expect(amountText(-5 as EuroCents, true)).toBe(`-${MASK} €`);
+    expect(amountText(cents, true, true)).toBe(`+${MASK}€`);
+    expect(amountText(-5 as EuroCents, true)).toBe(`-${MASK}€`);
     for (const value of [0, 1, 99, 100, 123456, 987654321, -123456]) {
       expect(amountText(value as EuroCents, true, true)).not.toMatch(/\d/u);
     }
@@ -64,8 +64,8 @@ describe("amountText", () => {
 
 describe("maskNumbers", () => {
   it("replaces only the number in an already formatted amount", () => {
-    expect(maskNumbers("25.743,52 €")).toBe(`${MASK} €`);
-    expect(maskNumbers("-806,82 €")).toBe(`-${MASK} €`);
+    expect(maskNumbers("25.743,52€")).toBe(`${MASK}€`);
+    expect(maskNumbers("-806,82€")).toBe(`-${MASK}€`);
   });
 });
 

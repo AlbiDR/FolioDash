@@ -174,6 +174,12 @@ export function formatDateLong(date: IsoDate): string {
   return `${String(day)} ${monthName(month)} ${String(year)}`;
 }
 
+/** Display only, the one short form for a date outside chart inspection, for example `8 Dec 2026`. No leading zero. */
+export function formatDateBrief(date: IsoDate): string {
+  const { year, month, day } = parts(date);
+  return `${String(day)} ${monthName(month).slice(0, 3)} ${String(year)}`;
+}
+
 /**
  * Display only, the day a chart reads, for example `01 November 2026`. The day always has two digits, so dates read
  * one after another while scrubbing a chart, and listed down a values table, keep their days, months and years aligned.
