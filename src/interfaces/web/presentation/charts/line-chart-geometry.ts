@@ -1,5 +1,6 @@
 import { scaleLinear, scaleUtc } from "d3-scale";
-import { curveLinear, line } from "d3-shape";
+import { curveLinear, curveStepAfter, line } from "d3-shape";
+import { monotoneSegments } from "./estimate/monotone";
 
 /** Domain-blind chart input: times are UTC milliseconds, values are plain numbers. */
 export interface ChartPoint {
@@ -17,11 +18,17 @@ export interface ChartPoint {
 export interface ChartSeries {
   readonly id: string;
   readonly label: string;
-  /** Draw dashed. For a series that is a different measure, never for the same measure from another source. */
+  /**
+   * Draw dashed. For a series that is a different measure, never for the same measure from another source. A dashed
+   * series is drawn in steps: it is net invested wherever it is used, which changes only when money is added.
+   */
   readonly dashed?: boolean;
   /** The palette slot, so a companion series can share its fund's colour. Defaults to the series' position. */
   readonly slot?: number;
-  /** A quiet companion line (dotted, faded) in the colour of its slot. It is left out of the legend and the readout. */
+  /**
+   * A quiet companion line (dotted, faded) in the colour of its slot, drawn in steps like a dashed one (a fund's net
+   * invested). It is left out of the legend and the readout.
+   */
   readonly muted?: boolean;
   /** Observations to read, not a line to follow: drawn as separate markers, never joined, and left out of the inline legend. */
   readonly markers?: boolean;
@@ -34,6 +41,12 @@ export interface ChartLayout {
   readonly margin: { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number };
   /** Extend the value axis to include zero. Off for series where the baseline carries no meaning. */
   readonly includeZero: boolean;
+  /**
+   * Draw plain value lines as the decided monotone curve (design-studies.md, Curve; portfolio-mobile-redesign.md,
+   * Settled conflicts). Off where the chart offers the Recorded line, which joins its statements straight (owner,
+   * 2026-12-06), and for sparklines, which are not line charts.
+   */
+  readonly rounded?: boolean;
 }
 
 export interface PlottedPoint {
@@ -146,13 +159,36 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     .ticks(TICK_TARGET)
     .filter((value) => value - minValue > span * TICK_CLEARANCE && maxValue - value > span * TICK_CLEARANCE);
   const yTickValues = [minValue, ...between, maxValue];
-  // Recorded observations are joined by straight segments: only what was recorded is drawn, corner for corner. The
-  // filled line, which illustrates the days between statements, is the rounded one (estimate/estimated-gap-layer.tsx).
+  // Where a chart offers the Recorded line, recorded observations are joined by straight segments: only what was
+  // recorded is drawn, corner for corner, and the filled line, which illustrates the days between statements, is the
+  // rounded one (estimate/estimated-gap-layer.tsx). A chart without that choice draws its value lines as the same
+  // monotone curve, which passes through every statement and never goes beyond the two values it joins. Net invested
+  // (dashed, or a quiet companion) changes only when money is added, so it holds its value until the next statement.
   const straight = line<PlottedPoint>()
     .x((point) => point.x)
     .y((point) => point.y)
     .curve(curveLinear)
     .digits(2);
+  const stepped = line<PlottedPoint>()
+    .x((point) => point.x)
+    .y((point) => point.y)
+    .curve(curveStepAfter)
+    .digits(2);
+  const rounded = (run: readonly PlottedPoint[]): string => {
+    const at = (x: number, y: number): string => `${String(round(x))},${String(round(y))}`;
+    const first = run[0] as PlottedPoint;
+    return monotoneSegments(run).reduce(
+      (path, { c1, c2, to }) => `${path}C${at(c1.x, c1.y)},${at(c2.x, c2.y)},${at(to.x, to.y)}`,
+      `M${at(first.x, first.y)}`,
+    );
+  };
+  const draw = (entry: ChartSeries, run: readonly PlottedPoint[]): string | null => {
+    if (run.length < 2 || entry.markers === true) return null;
+    if (entry.dashed === true || entry.muted === true) return stepped(run);
+    // The curve needs strictly increasing x; two observations on one spot are joined straight instead.
+    const increasing = run.every((point, index) => index === 0 || point.x > (run[index - 1] as PlottedPoint).x);
+    return layout.rounded === true && increasing ? rounded(run) : straight(run);
+  };
 
   const plotted = series.map((entry): PlottedSeries => {
     const ordered = entry.points.toSorted((left, right) => left.time - right.time);
@@ -162,7 +198,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     const base = round(plot.top + plot.height);
     let run: PlottedPoint[] = [];
     const flush = (): void => {
-      const drawn = run.length >= 2 && entry.markers !== true ? straight(run) : null;
+      const drawn = draw(entry, run);
       const first = run[0];
       const last = run[run.length - 1];
       if (drawn !== null && first !== undefined && last !== undefined) {

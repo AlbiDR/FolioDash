@@ -150,7 +150,7 @@ export async function resizeJourney({
   await waitFor(
     async () =>
       (await evaluate(
-        "(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.portfolio-trend .range-selector'),b=r('.line-interval .segmented'),c=r('.line-mode .segmented');return !!(a&&b&&c)&&a.top<b.top&&b.top<=c.top+1&&(b.bottom<=c.top+1||b.right<=c.left+1)})()",
+        "(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.portfolio-trend .range-selector'),b=r('.line-interval .range-tabs'),c=r('.line-mode .range-tabs');return !!(a&&b&&c)&&a.top<b.top&&b.top<=c.top+1&&(b.bottom<=c.top+1||b.right<=c.left+1)})()",
       )) === true,
     "the point interval is offered in order on the demo with a statement every week",
   );

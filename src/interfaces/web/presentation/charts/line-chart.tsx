@@ -119,8 +119,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
         height: width < 480 ? 200 : plotHeight,
         includeZero,
         margin: { ...LAYOUT.margin, right: valueAxis.margin },
+        rounded: !line.offered,
       }),
-    [chartSeries, width, plotHeight, includeZero, valueAxis.margin],
+    [chartSeries, width, plotHeight, includeZero, valueAxis.margin, line.offered],
   );
   const axis = useAxisLabels(
     dropRepeatedLabels(

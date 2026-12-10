@@ -174,19 +174,61 @@ describe("recorded lines", () => {
   const spiky = [10, 12, 30, 5, 6, 40, 38, 8];
   const days = [0, 30, 61, 91, 122, 152, 183, 213];
 
-  it("join every series with straight segments through each recorded point", () => {
-    const geometry = computeLineChart(
-      [
-        series("value", spiky, days),
-        { ...series("invested", spiky, days), dashed: true },
-        { ...series("companion", spiky, days), muted: true },
-      ],
-      layout,
-    );
-    for (const entry of geometry.series) {
-      expect(entry.paths[0]).not.toMatch(/C/);
-      for (const point of entry.points) expect(entry.paths[0]).toContain(`${String(point.x)},${String(point.y)}`);
+  it("join a value line with straight segments through each recorded point by default", () => {
+    const geometry = computeLineChart([series("value", spiky, days)], layout);
+    const [entry] = geometry.series;
+    expect(entry?.paths[0]).not.toMatch(/C/);
+    for (const point of entry?.points ?? []) expect(entry?.paths[0]).toContain(`${String(point.x)},${String(point.y)}`);
+  });
+
+  it("draw a value line as the monotone curve through every statement where the chart asks for it", () => {
+    const geometry = computeLineChart([series("value", spiky, days)], { ...layout, rounded: true });
+    const [entry] = geometry.series;
+    const path = entry?.paths[0] ?? "";
+    expect(path.startsWith("M")).toBe(true);
+    for (const point of entry?.points ?? []) expect(path).toContain(`${String(point.x)},${String(point.y)}`);
+    // Every control point stays between the two statements its segment joins, so the curve never overshoots them.
+    const numbers = (path.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+    const points = entry?.points ?? [];
+    expect(numbers.length).toBe(2 + (points.length - 1) * 6);
+    for (let segment = 0; segment < points.length - 1; segment++) {
+      const from = points[segment];
+      const to = points[segment + 1];
+      if (from === undefined || to === undefined) continue;
+      const low = Math.min(from.y, to.y) - 0.01;
+      const high = Math.max(from.y, to.y) + 0.01;
+      for (const control of [3, 5]) {
+        const y = numbers[2 + segment * 6 + control] ?? NaN;
+        expect(y).toBeGreaterThanOrEqual(low);
+        expect(y).toBeLessThanOrEqual(high);
+      }
     }
+  });
+
+  it("draw net invested, dashed or quiet, in steps that hold each value until the next statement", () => {
+    for (const rounded of [false, true]) {
+      const geometry = computeLineChart(
+        [
+          { ...series("invested", spiky, days), dashed: true },
+          { ...series("companion", spiky, days), muted: true },
+        ],
+        { ...layout, rounded },
+      );
+      for (const entry of geometry.series) {
+        const path = entry.paths[0] ?? "";
+        expect(path).not.toMatch(/C/);
+        entry.points.forEach((point, index) => {
+          expect(path).toContain(`${String(point.x)},${String(point.y)}`);
+          const before = entry.points[index - 1];
+          if (before !== undefined) expect(path).toContain(`${String(point.x)},${String(before.y)}`);
+        });
+      }
+    }
+  });
+
+  it("joins two observations on one spot straight even where the curve is asked for", () => {
+    const geometry = computeLineChart([series("value", [10, 12, 14], [0, 0, 30])], { ...layout, rounded: true });
+    expect(geometry.series[0]?.paths[0]).not.toMatch(/C/);
   });
 
   it("still breaks the line at a missing observation", () => {

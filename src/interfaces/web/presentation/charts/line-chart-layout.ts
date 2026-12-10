@@ -21,3 +21,33 @@ export function styleClass(index: number, slot: number | null): string {
 export function seriesClass(index: number, entry: { readonly slot: number | null; readonly dashed: boolean }): string {
   return `${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}`;
 }
+
+/** Most statements a chart's history may hold for its value lines to carry a ring on each (design-studies.md). */
+export const RING_MAX_STATEMENTS = 24;
+
+/** A plain value line: not net invested (dashed), not a quiet companion, not a set of checkpoint markers. */
+export function isValueLine(entry: {
+  readonly dashed: boolean;
+  readonly muted: boolean;
+  readonly markers: boolean;
+}): boolean {
+  return !entry.dashed && !entry.muted && !entry.markers;
+}
+
+/**
+ * Whether a chart's value lines carry a ring on each statement. The rule counts the statements of the chart's whole
+ * history, across its value lines, not one line's points and not the width: every value line of one chart has rings or
+ * none does, so a fund held for a few months is not ringed beside funds that are not, and a first measurement of the
+ * width cannot switch them on.
+ */
+export function statementRings(
+  series: readonly {
+    readonly dashed: boolean;
+    readonly muted: boolean;
+    readonly markers: boolean;
+    readonly points: readonly { readonly time: number }[];
+  }[],
+): boolean {
+  const times = new Set(series.filter(isValueLine).flatMap((entry) => entry.points.map(({ time }) => time)));
+  return times.size <= RING_MAX_STATEMENTS;
+}

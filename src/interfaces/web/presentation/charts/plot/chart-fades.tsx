@@ -2,11 +2,6 @@ import { memo } from "preact/compat";
 import type { JSX } from "preact";
 import type { ChartGeometry } from "../line-chart-geometry";
 
-/**
- * Most statements in a line that still carry a ring each. It counts statements, not width: a width-dependent rule would
- * switch the rings on or off when the chart is first measured, and that switch would animate.
- */
-export const RING_MAX_STATEMENTS = 24;
 export const RING_RADIUS = 3.2;
 /** Where a value line is solid: it fades out over the first and last tenth of the plot. */
 const LINE_FADE: readonly (readonly [number, number])[] = [

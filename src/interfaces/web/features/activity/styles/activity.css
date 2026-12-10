@@ -51,18 +51,17 @@
 .activity-field.activity-status {
   flex: 0 0 auto;
 }
-/* On a phone the status filter takes its own row and its three options share the card's width, so the control never
- * runs past the card whatever the font. The selection pill is sized in percentages of the group, so it still lands on
- * the chosen option. */
+/* On a phone the status filter takes its own row and its three tabs share the card's width, so the control never runs
+ * past the card whatever the font. The underline is measured from the chosen label, so it still lands under it. */
 @media (max-width: 30rem) {
   .activity-field.activity-status {
     flex: 1 1 100%;
   }
-  .activity-status .segmented.range-selector {
+  .activity-status .range-tabs {
     display: grid;
     width: 100%;
   }
-  .activity-status .segmented.range-selector button {
+  .activity-status .range-tabs > button {
     min-width: 0;
     padding-inline: 0;
   }

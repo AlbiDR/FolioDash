@@ -29,51 +29,99 @@
   scale: var(--motion-control-press);
 }
 
-/* The period selector on the narrowest screens. Six pills at the 48px target need 304px, and a 320px screen leaves the
- * card 256px, so below 23rem (368px) the pills share the width the card has, with no gap or padding between them: 40px
- * each at 320px even where a scrollbar takes 15px, and wider as the screen does. This exception covers this one control
- * only (docs/operations/web-quality.md); WCAG 2.5.8 asks for 24px. The selection surface is measured from the chosen
- * pill (range-selector.tsx), so it stays on it. */
+/* Range tabs (shared/ui/range-selector.tsx; docs/design/portfolio-mobile-redesign.md, Performance): plain text tabs
+ * along a thin line, the chosen one accent and semibold over a short accent underline. Each tab is its own 48 by 48 hit
+ * box, so nothing reaches past it; the label rests just above the line. No track, no surface and no pill. */
+.range-tabs {
+  --tab-underline: 2px;
+  --tab-height: var(--touch-target);
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.range-tabs > button {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: var(--touch-target);
+  height: var(--tab-height);
+  padding: 0 var(--space-2) var(--space-1);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--shape-md);
+  cursor: pointer;
+}
+/* The thin line: each tab draws its own stretch, so tabs that wrap onto a second row keep one under each row. */
+.range-tabs > button::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-border);
+}
+.range-tabs > button[aria-pressed="true"] {
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}
+/* Every tab reserves its label's semibold width under the label, so choosing a tab never moves its neighbours. */
+.range-tab-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.range-tab-label::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--weight-semibold);
+  user-select: none;
+}
+@media (forced-colors: active) {
+  .range-tabs > .tab-underline {
+    background: Highlight;
+  }
+  .range-tabs > button::before {
+    background: GrayText;
+  }
+}
+
+/* The period tabs on the narrowest screens. Six tabs at the 48px target need 288px, and a 320px screen leaves the card
+ * 256px, so below 23rem (368px) the tabs share the width the card has: 40px each at 320px even where a scrollbar takes
+ * 15px, and wider as the screen does. This exception covers this one control only (docs/operations/web-quality.md);
+ * WCAG 2.5.8 asks for 24px. The underline is measured from the chosen label (range-selector.tsx), so it stays under it. */
 @media (max-width: 23rem) {
-  .chart-controls .segmented.range-selector {
-    --segment-gap: 0px;
-    --segment-pad: 0px;
+  .chart-controls .range-tabs {
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     width: 100%;
   }
-  .chart-controls .segmented.range-selector button {
+  .chart-controls .range-tabs > button {
     min-width: 0;
     padding-inline: 0;
   }
 }
 
-/* A period control that wraps under the chart title takes the row's full width and its pills share it; beside the
- * title its row is only as wide as the pills, so nothing changes there (chart-header.css). The wide header grid places
- * the control itself. */
-@container chart-header (width < 47rem) {
-  .chart-with-controls > .chart-controls .range-selector {
-    justify-self: stretch;
-    width: 100%;
-  }
-}
-
 /* Seven options need two rows on a phone to keep each target at least 48px wide: four share the first row and the
- * other three grow to fill the second, so neither row ends short. The measured selection surface follows the chosen
- * pill onto either row. */
+ * other three grow to fill the second, so neither row ends short. Each row keeps its own line, and the measured
+ * underline follows the chosen tab onto either row. */
 @media (max-width: 27rem) {
-  .chart-with-controls > .chart-controls:has(.range-selector button:nth-child(7)) {
+  .chart-with-controls > .chart-controls:has(.range-tabs > button:nth-child(7)) {
     flex: 1 1 100%;
     margin-left: 0;
   }
-  .chart-controls .range-selector:has(button:nth-child(7)) {
-    --segment-gap: 0px;
-    --segment-pad: 0px;
+  .chart-controls .range-tabs:has(> button:nth-child(7)) {
     display: flex;
     flex-wrap: wrap;
     width: 100%;
   }
-  .chart-controls .range-selector:has(button:nth-child(7)) > button {
+  .chart-controls .range-tabs:has(> button:nth-child(7)) > button {
     flex: 1 1 24%;
     min-width: 0;
     padding-inline: 0;
