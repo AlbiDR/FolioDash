@@ -52,6 +52,16 @@ export interface OverviewFund {
   readonly latest: OverviewFundLatest | null;
 }
 
+/** One fund's change in one month row, from the same core period-close row as the portfolio's figures. */
+export interface OverviewMonthFund {
+  readonly isin: string;
+  readonly status: HoldingStatus;
+  /** The change in the fund's gain since the previous month's close; null when the month has no close before it. */
+  readonly monthlyGain: EuroCents | null;
+  /** Null as well when the fund was not held throughout the month, or was closed or reopened in it. */
+  readonly monthlyGainPercent: number | null;
+}
+
 /** The portfolio's figures at one statement, as the monthly summary shows them. */
 export interface OverviewMonth {
   /** The statement that closes this month. */
@@ -71,6 +81,11 @@ export interface OverviewMonth {
   readonly previousDate: IsoDate | null;
   readonly yearToDateFrom: IsoDate | null;
   readonly yearOverYearFrom: IsoDate | null;
+  /**
+   * Every fund held at this month's close, in the model's fund order. Their `monthlyGain` values add up exactly to the
+   * month's `monthlyGain`, so they can be shown as its breakdown.
+   */
+  readonly funds: readonly OverviewMonthFund[];
 }
 
 /** One comparison the headline states: the change in gain between two month closes, with the dates it spans. */

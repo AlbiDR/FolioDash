@@ -181,6 +181,60 @@ describe("fund names", () => {
   });
 });
 
+describe("per-fund month rows", () => {
+  it("gives every month each fund's change in gain, adding up exactly to the month's change", () => {
+    for (const variant of ["typical", "single", "many", "different", "long", "frequent"] as const) {
+      const model = demoPortfolio(variant);
+      expect(model.months.length).toBeGreaterThan(1);
+      for (const month of model.months) {
+        expect(month.funds.length).toBeGreaterThan(0);
+        if (month.monthlyGain === null) {
+          expect(month.funds.every((fund) => fund.monthlyGain === null)).toBe(true);
+          continue;
+        }
+        const sum = month.funds.reduce((total, fund) => total + (fund.monthlyGain ?? Number.NaN), 0);
+        expect(sum).toBe(month.monthlyGain);
+      }
+    }
+  });
+
+  it("lists funds in the model's order, keyed by ISIN, with gains and losses in the same month", () => {
+    const model = demoPortfolio("typical");
+    const order = model.funds.map((fund) => fund.isin);
+    for (const month of model.months) {
+      const isins = month.funds.map((fund) => fund.isin);
+      expect(isins).toEqual(order.filter((isin) => isins.includes(isin)));
+    }
+    const mixed = model.months.filter(
+      (month) =>
+        month.funds.some((fund) => (fund.monthlyGain ?? 0) > 0) &&
+        month.funds.some((fund) => (fund.monthlyGain ?? 0) < 0),
+    );
+    expect(mixed.length).toBeGreaterThan(0);
+  });
+
+  it("ends with the same rows the latest figures already show for each fund", () => {
+    const model = demoPortfolio("typical");
+    const last = model.months.at(-1);
+    for (const fund of model.funds) {
+      const row = last?.funds.find((entry) => entry.isin === fund.isin);
+      expect(row?.monthlyGain).toBe(fund.latest?.monthlyGain);
+      expect(row?.monthlyGainPercent).toBe(fund.latest?.monthlyGainPercent);
+    }
+  });
+
+  it("gives no percentage to a fund in the month it was closed", () => {
+    const model = demoPortfolio("typical");
+    const closedIn = model.funds.find((fund) => fund.name === "Demo Tech Growth");
+    // Closed on statement 5 (see the first test above).
+    const month = model.months.find((entry) => entry.date === model.dates[5]);
+    const row = month?.funds.find((fund) => fund.isin === closedIn?.isin);
+    expect(row?.status).toBe("closed");
+    expect(row?.monthlyGain).not.toBeNull();
+    expect(row?.monthlyGainPercent).toBeNull();
+  });
+});
+
 describe("headline", () => {
   const build = (...entries: readonly (readonly [string, number])[]) => {
     const fund = (() => {

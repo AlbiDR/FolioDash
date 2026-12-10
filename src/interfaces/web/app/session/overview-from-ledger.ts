@@ -157,6 +157,20 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
       previousDate: entry.previousDate,
       yearToDateFrom: entry.yearToDateFrom,
       yearOverYearFrom: entry.yearOverYearFrom,
+      // Each fund's change comes from the same period-close row, so the rows sum to the month's change in gain.
+      funds: state.funds.flatMap((fund) => {
+        const row = entry.funds[fund.isin];
+        return row === undefined
+          ? []
+          : [
+              {
+                isin: fund.isin,
+                status: row.status,
+                monthlyGain: row.monthlyGain,
+                monthlyGainPercent: row.monthlyGainPercent,
+              },
+            ];
+      }),
     })),
     headline,
     estimated: metrics.some((entry) => entry.estimated),
