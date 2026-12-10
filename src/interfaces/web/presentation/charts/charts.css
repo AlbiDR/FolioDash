@@ -214,6 +214,53 @@
   --series-color: var(--series-7);
 }
 
+/* A series that is one fund takes that fund's own colour (fund-colours.ts), the same on every card. */
+.fund-1 {
+  --series-color: var(--fund-1);
+}
+.fund-2 {
+  --series-color: var(--fund-2);
+}
+.fund-3 {
+  --series-color: var(--fund-3);
+}
+.fund-4 {
+  --series-color: var(--fund-4);
+}
+.fund-5 {
+  --series-color: var(--fund-5);
+}
+.fund-6 {
+  --series-color: var(--fund-6);
+}
+.fund-7 {
+  --series-color: var(--fund-7);
+}
+.fund-8 {
+  --series-color: var(--fund-8);
+}
+.fund-9 {
+  --series-color: var(--fund-9);
+}
+.fund-10 {
+  --series-color: var(--fund-10);
+}
+.fund-11 {
+  --series-color: var(--fund-11);
+}
+.fund-12 {
+  --series-color: var(--fund-12);
+}
+.fund-13 {
+  --series-color: var(--fund-13);
+}
+.fund-14 {
+  --series-color: var(--fund-14);
+}
+.fund-15 {
+  --series-color: var(--fund-15);
+}
+
 /* Only a series that is a different measure (net invested against value) is dashed, in a quiet grey. */
 .chart-series.dashed,
 .chart-legend-item.dashed,

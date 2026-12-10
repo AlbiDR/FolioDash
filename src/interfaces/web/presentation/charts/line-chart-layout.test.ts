@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RING_MAX_STATEMENTS, isValueLine, statementRings } from "./line-chart-layout";
+import { RING_MAX_STATEMENTS, isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 
 const line = (times: readonly number[], kind: { dashed?: boolean; muted?: boolean; markers?: boolean } = {}) => ({
   dashed: kind.dashed === true,
@@ -35,5 +35,17 @@ describe("statement rings", () => {
     expect(
       [value, line([], { dashed: true }), line([], { muted: true }), line([], { markers: true })].map(isValueLine),
     ).toEqual([true, false, false, false]);
+  });
+});
+
+describe("series colour class", () => {
+  it("follows the position of an ordinary series and repeats after eight", () => {
+    expect(seriesClass(1, { slot: null, fundSlot: null, dashed: false })).toBe("series-1");
+    expect(seriesClass(9, { slot: null, fundSlot: null, dashed: true })).toBe("series-1 dashed");
+  });
+
+  it("takes a fund's own colour whatever the series' position", () => {
+    expect(seriesClass(0, { slot: 5, fundSlot: 12, dashed: false })).toBe("fund-12");
+    expect(seriesClass(7, { slot: null, fundSlot: 12, dashed: false })).toBe("fund-12");
   });
 });

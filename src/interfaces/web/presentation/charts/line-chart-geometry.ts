@@ -26,6 +26,11 @@ export interface ChartSeries {
   /** The palette slot, so a companion series can share its fund's colour. Defaults to the series' position. */
   readonly slot?: number;
   /**
+   * The fund colour, 1 to 15 (`--fund-N`), for a series that is one fund. A fund keeps its colour on every card, so
+   * it does not follow the series' position (fund-colours.ts). It wins over `slot`.
+   */
+  readonly fundSlot?: number;
+  /**
    * A quiet companion line (dotted, faded) in the colour of its slot, drawn in steps like a dashed one (a fund's net
    * invested). It is left out of the legend and the readout.
    */
@@ -64,6 +69,7 @@ export interface PlottedSeries {
   readonly label: string;
   readonly dashed: boolean;
   readonly slot: number | null;
+  readonly fundSlot: number | null;
   readonly muted: boolean;
   readonly markers: boolean;
   /** One path per unbroken run of two or more points. A gap always splits the line. */
@@ -255,6 +261,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
       label: entry.label,
       dashed: entry.dashed === true,
       slot: entry.slot ?? null,
+      fundSlot: entry.fundSlot ?? null,
       muted: entry.muted === true,
       markers: entry.markers === true,
       paths,

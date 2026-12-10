@@ -13,13 +13,16 @@ export const FILL_MAX_RATIO = 0.75;
 // The palette repeats after this many series.
 const STYLE_COUNT = 8;
 
-export function styleClass(index: number, slot: number | null): string {
-  return `series-${String((slot ?? index) % STYLE_COUNT)}`;
+export function styleClass(index: number, slot: number | null, fundSlot: number | null = null): string {
+  return fundSlot === null ? `series-${String((slot ?? index) % STYLE_COUNT)}` : `fund-${String(fundSlot)}`;
 }
 
 /** A series' colour slot plus its dashed look: the one class string every mark of that series carries. */
-export function seriesClass(index: number, entry: { readonly slot: number | null; readonly dashed: boolean }): string {
-  return `${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}`;
+export function seriesClass(
+  index: number,
+  entry: { readonly slot: number | null; readonly fundSlot: number | null; readonly dashed: boolean },
+): string {
+  return `${styleClass(index, entry.slot, entry.fundSlot)}${entry.dashed ? " dashed" : ""}`;
 }
 
 /** Most statements a chart's history may hold for its value lines to carry a ring on each (design-studies.md). */

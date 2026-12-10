@@ -244,6 +244,7 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 - **Tap targets:** the visible chip is about 32pt tall, with a 48 by 48 CSS-pixel hit box, as the touch-target contract in [web quality](../operations/web-quality.md) requires.
 - **Every screen:** the section bar replaces the page navigation shared with Expenses and Your data, so those screens get it too (owner decision 2026-12-10).
 - Month by month and Checkpoints are not in the bar; they live in About this data.
+- **Fund colours in step 6 (2026-12-10):** the 15 `--fund-N` tokens and the slot rule were built first (`fund-colours.ts`). Step 6 puts them to use: a series that is one fund carries `fundSlot` and the class `fund-N`, so the Value of each fund lines, their dotted net invested companions and their keys take the fund's colour from Holdings' default order, the same on every card. The Allocation donut keeps stepping down from the accent until step 7 removes it, and the Fund page's own chart keeps the accent line, since it shows one fund.
 - **Defaults taken when it was built (2026-12-10):** the highlight follows the section crossing the middle of the screen, and a tapped chip stays selected while the page glides to its section. On a phone the header scrolls away, so the bar pins at the top as a flush band with a hairline under it while pinned. On wider screens the header floats and stays, so the bar pins under it as a glass capsule around the chips. The chip labels are the section titles shortened to one word.
 - **Rejected:** the two-row "Jump to" card, a scrolling bar that mixes page sections with other views, and "Trends and comparisons" as a chip label.
 
@@ -339,7 +340,19 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 - **Where they come from (owner decision 2026-12-10):** derived from the full fund name by default, and the user can rename one. The user's name is stored in a new optional field; when it is empty the derived name is shown.
   - Identity stays the ISIN (FIN-1): a nickname is display text only, never a key, and two funds may share one.
   - The new stored field changes the data model, so it needs its own decision record, a schema and migration plan, and the documented recovery path before it is built. Until then, ship the derived name only.
-  - The derivation rule (which words of the name to keep) is not drawn; propose it with examples before building.
+  - **The derivation rule, proposed and built as a default (2026-12-10; the owner can change it):** a name the user chose at import (the shown name differs from the bank's full name) is kept as written. Otherwise the nickname comes from the full name by dropping what is in brackets, the share-class and legal words (UCITS, ETF, ETC, ETN, SICAV, PLC, Acc, Accumulating, Dist, Distributing, Capitalisation, Hedged), the currency codes (USD, EUR, GBP, CHF) and "Class X", then keeping the first three words. A single capital letter at the end (a share class) goes only from a name of more than three words, so "Demo Fund A" and "Demo Fund B" stay apart. A name with nothing left keeps its full name. Examples:
+
+    | Full name                                     | Nickname                |
+    | --------------------------------------------- | ----------------------- |
+    | Vanguard FTSE All-World UCITS ETF USD Acc     | Vanguard FTSE All-World |
+    | Demo Global Equity Fund, Class R Accumulating | Demo Global Equity      |
+    | iShares Core MSCI World UCITS ETF (Acc)       | iShares Core MSCI       |
+    | Example Short Duration Bond Fund EUR Hedged D | Example Short Duration  |
+    | Demo Euro Bonds                               | Demo Euro Bonds         |
+
+    The rule keeps the provider's name and can drop the more telling word ("MSCI World" loses "World"). A list of provider names to drop would fix that, but it is a list to keep up to date, so it is not built.
+
+  - **Built in step 6:** the rule is `deriveNickname` in `src/core/portfolio/fund-names.ts`, used by `fundNames` for the short name every screen shows. The stored, user-edited field is not built.
 
 ## Value of each fund
 
