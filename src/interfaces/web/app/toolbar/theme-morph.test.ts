@@ -153,6 +153,25 @@ it("spreads the new theme as a circle from the button to the farthest corner, th
   expect(root.removeAttribute).toHaveBeenCalledWith("data-theme-quiet");
 });
 
+it("gives the glass a solid tint for the reveal in WebKit only, which draws no backdrop blur in a view transition", async () => {
+  const webkit = "Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+  const chrome = "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
+  const ios = "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/130.0 Mobile/15E148 Safari/604.1";
+  for (const [agent, expected] of [
+    [webkit, true],
+    [ios, true],
+    [chrome, false],
+  ] as const) {
+    vi.stubGlobal("navigator", { userAgent: agent });
+    const { root, finish } = page();
+    revealFrom(button, vi.fn());
+    expect(root.setAttribute.mock.calls.some(([name]) => name === "data-theme-blurless")).toBe(expected);
+    finish();
+    await new Promise((settled) => setTimeout(settled, 0));
+    if (expected) expect(root.removeAttribute).toHaveBeenCalledWith("data-theme-blurless");
+  }
+});
+
 it("skips the reveal by twice its length when the page draws no frame, so the old picture never stays", async () => {
   // Release 47796607987: a page that drew no frame for seconds kept its view transition, and its old picture, active.
   vi.useFakeTimers();

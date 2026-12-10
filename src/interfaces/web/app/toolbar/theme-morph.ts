@@ -14,6 +14,18 @@ const ANIMATED = ["opacity", "scale", "translate"] as const;
 const REVEALING = "data-theme-reveal";
 /** Set with the new theme, in the same style change: no colour transition is started under the reveal. */
 const QUIET = "data-theme-quiet";
+/**
+ * Set for the reveal in WebKit, which draws no backdrop blur while any view transition runs (WebKit bug 302256), so the
+ * toolbar and sidebar glass would lose its blur and read as a glitch. The stylesheet gives the glass a more solid tint
+ * for the reveal instead (shared/ui/motion/arrival.css); Chromium and Firefox keep the blur and are left alone.
+ */
+const BLURLESS = "data-theme-blurless";
+
+/** True in WebKit (Safari, and every browser on iOS), which is the engine without a backdrop blur in view transitions. */
+export function dropsBackdropInTransitions(): boolean {
+  const agent = typeof navigator === "undefined" ? "" : navigator.userAgent;
+  return /AppleWebKit/.test(agent) && !/Chrome\/|Chromium|Edg\//.test(agent);
+}
 
 export type Snapshot = Map<Element, Keyframe>;
 
@@ -115,6 +127,7 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
   const easing = token("--ease-morph");
   const root = document.documentElement;
   root.setAttribute(REVEALING, "");
+  if (dropsBackdropInTransitions()) root.setAttribute(BLURLESS, "");
   revealing = true;
   let transition: ViewTransition;
   try {
@@ -125,6 +138,7 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
   } catch {
     root.removeAttribute(REVEALING);
     root.removeAttribute(QUIET);
+    root.removeAttribute(BLURLESS);
     revealing = false;
     apply();
     return;
@@ -150,6 +164,7 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
     .finally(() => {
       root.removeAttribute(REVEALING);
       root.removeAttribute(QUIET);
+      root.removeAttribute(BLURLESS);
       revealing = false;
     });
 }

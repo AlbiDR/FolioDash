@@ -314,6 +314,10 @@ The Portfolio redesign ([decisions](portfolio-mobile-redesign.md), statement mar
 
 Unchanged and already as decided: no rings on net-invested lines, which end in a dot (Performance and Fund page) or in nothing (the quiet fund lines); the line-end fades over the first and last tenth; the left-to-right entrance.
 
+## Theme reveal in Safari: the glass does not lose its blur, 2026-12-10
+
+Owner report: in Safari the toolbar lost its blurred glass while the theme circle ran. Cause: WebKit draws no `backdrop-filter` while any view transition is active ([WebKit bug 302256](https://bugs.webkit.org/show_bug.cgi?id=302256)), so every frosted surface turns see-through for the reveal's 0.8 s. Chromium and Playwright's WebKit build do not show it. Owner decision (opaque glass in Safari): `revealFrom` sets `data-theme-blurless` on the root, for WebKit only (Safari and every browser on iOS, by user agent), and `arrival.css` gives `--glass` and `--nav-background` a 92% solid tint of the surface colour while it is set, the same swap the tokens make where a browser has no backdrop blur at all. The attribute is removed with the reveal's other two. Chromium and Firefox keep the real blur. Not verified in Safari itself: Playwright WebKit confirms the attribute and the tint, but not the picture, so the owner checks it on a Mac.
+
 ## Fund value card at every width, 2026-12-10
 
 Where the dashboard is narrower than 70rem the card has a whole row above Performance. It must not leave half of itself empty (owner, 2026-12-10), so from 45rem of dashboard width its content is two columns, the title, the value and the action on the left (the value column never narrower than 20rem, so the value never wraps) and the ledger on the right (20 to 28rem); a narrower card is one column that uses its whole width. Beside Performance (70rem and wider) it is one column as before. The portfolio layout audit checks at every width that the value stays on one line and the ledger ends on the card's inner right edge.
