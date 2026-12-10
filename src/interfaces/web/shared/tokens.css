@@ -103,6 +103,25 @@
   --series-6: light-dark(#4a56e2, #8590ff);
   --series-7: light-dark(#a2845e, #ac8e68);
 
+  /* Fund colours: one slot per fund across every screen, by its place in Holdings' default order (see
+     docs/design/portfolio-mobile-redesign.md, "Colour"). Base, pale, then deep tiers of five hues; never the
+     accent blue, gain green or loss red. Separate from the series colours above. Light values are provisional. */
+  --fund-1: light-dark(#a74b9f, #e07bd6); /* Magenta */
+  --fund-2: light-dark(#008393, #4ec9dc); /* Cyan */
+  --fund-3: light-dark(#9c6901, #f5b24a); /* Orange */
+  --fund-4: light-dark(#7a5fc3, #a78bfa); /* Purple */
+  --fund-5: light-dark(#857501, #e8d45e); /* Yellow */
+  --fund-6: light-dark(#b16eaa, #edb9e6); /* Pale magenta */
+  --fund-7: light-dark(#4a96a3, #b3e7f0); /* Pale cyan */
+  --fund-8: light-dark(#ac803f, #ffe3bd); /* Pale orange */
+  --fund-9: light-dark(#8d7bc6, #c9bef7); /* Pale purple */
+  --fund-10: light-dark(#978a3f, #f2eab4); /* Pale yellow */
+  --fund-11: light-dark(#83297d, #aa58a2); /* Deep magenta */
+  --fund-12: light-dark(#03616c, #349aaa); /* Deep cyan */
+  --fund-13: light-dark(#734c02, #bf8933); /* Deep orange */
+  --fund-14: light-dark(#5c3e9f, #7c65be); /* Deep purple */
+  --fund-15: light-dark(#625603, #b7a747); /* Deep yellow */
+
   /* Shapes: concentric steps, so an inner radius is its container's radius minus the padding. */
   --shape-xs: 8px;
   --shape-sm: 8px;
@@ -253,6 +272,21 @@
     --series-5: CanvasText;
     --series-6: CanvasText;
     --series-7: CanvasText;
+    --fund-1: CanvasText;
+    --fund-2: CanvasText;
+    --fund-3: CanvasText;
+    --fund-4: CanvasText;
+    --fund-5: CanvasText;
+    --fund-6: CanvasText;
+    --fund-7: CanvasText;
+    --fund-8: CanvasText;
+    --fund-9: CanvasText;
+    --fund-10: CanvasText;
+    --fund-11: CanvasText;
+    --fund-12: CanvasText;
+    --fund-13: CanvasText;
+    --fund-14: CanvasText;
+    --fund-15: CanvasText;
   }
 }
 

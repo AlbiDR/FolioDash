@@ -18,6 +18,7 @@ function fund(
   return {
     isin: name,
     name,
+    fullName: name,
     status,
     values: [],
     netInvested: [],
