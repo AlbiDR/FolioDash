@@ -213,10 +213,10 @@ export async function portfolioJourney({
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape" });
   await check("!document.querySelector('.chart-inspection-tooltip')", "Escape dismisses Performance inspection");
-  // The headline carries the change since last month beside the total.
+  // The Fund value card's ledger carries the month's change, amount and percentage, under the total.
   await check(
-    "!!document.querySelector('.hero .hero-delta .pill') && document.querySelector('.hero .hero-delta').getBoundingClientRect().top>document.querySelector('.hero .hero-value').getBoundingClientRect().top",
-    "the hero shows the month's change beside the total",
+    "!!document.querySelector('.hero .fund-ledger-month .fund-ledger-percent') && document.querySelector('.hero .fund-ledger-month').getBoundingClientRect().top>document.querySelector('.hero .hero-value').getBoundingClientRect().top",
+    "the Fund value card shows the month's change under the total",
   );
   // Each held fund shows its weight as a bar that matches its percentage, and a trend line under its value; the rail names what moved most.
   await check(

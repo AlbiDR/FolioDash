@@ -1,12 +1,6 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import {
-  formatDateLong,
-  formatDayMonth,
-  formatMonthYear,
-  type IsoDate,
-  monthSerial,
-} from "../../../../core/values/iso-date";
+import { type IsoDate, monthSerial } from "../../../../core/values/iso-date";
 import { reportingMonths } from "../../../../core/statements/statement-labels";
 import { availableRanges, type ChartRange } from "./model/chart/chart-range";
 import {
@@ -21,17 +15,16 @@ import { PageNav } from "../../shared/ui/page-nav";
 import { type MonthMetric, NO_MARKERS, dashboardFor } from "./model/dashboard-data";
 import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
 import { LineChart } from "../../presentation/charts/line-chart";
-import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
 import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { OverviewKpi, OverviewModel } from "./model/overview-model";
-import { SignedPair } from "./parts";
 import { portfolioAttention } from "./model/attention";
 import { returnsGrid } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
 import { AboutDataCard, AllocationCard, Glossary, MoversCard } from "./overview-cards";
 import { ChangesCard } from "./changes-card";
+import { FundValueCard } from "./fund-value-card";
 import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
 import "./styles/portfolio-polish.css";
@@ -147,62 +140,25 @@ export function OverviewView(props: {
 
   return (
     <section aria-labelledby="overview-heading" class="dash portfolio-dashboard">
-      <div class="card hero cell-4">
-        <div class="hero-header">
-          <h2 id="overview-heading" class="hero-context">
-            As of {formatDateLong(lastDate)}
-          </h2>
-          <a class="hero-action" href="#import">
-            <Icon name="import" size={18} /> Add statement
-          </a>
-        </div>
-        <p class="hero-label">
-          Total fund value <span class="hero-label-note">excluding account cash</span>
-        </p>
-        <p class="hero-value">
-          <Amount cents={latestTotal.value} />
-        </p>
-        {headline.current !== null ? (
-          <p class="hero-delta">
-            <SignedPair cents={headline.current.gain} ratio={headline.current.percent} missingRatio="hide" />
-            <span class="hero-delta-label">
-              {headline.inProgress
-                ? `This month so far, ${formatDayMonth(headline.current.date)}`
-                : `Since last month’s close, ${formatDayMonth(headline.current.since)}`}
-            </span>
-          </p>
-        ) : (
-          headline.missingClose !== null && (
-            <p class="hero-delta">
-              <span class="hero-delta-label">No close recorded for {formatMonthYear(headline.missingClose)}</span>
-            </p>
-          )
+      <Presence show={attention.length > 0} class="cell-12">
+        {attention.length > 0 && (
+          <section class="attention" aria-label="Needs attention">
+            {attention.map((item) => (
+              <p key={item.id} class="notice notice-warning" role="status">
+                {item.message} <a href={item.href}>{item.action}</a>
+              </p>
+            ))}
+          </section>
         )}
-        {headline.previous !== null && (
-          <p class="hero-delta hero-delta-previous">
-            <SignedPair cents={headline.previous.gain} ratio={headline.previous.percent} missingRatio="hide" />
-            <span class="hero-delta-label">Last month’s close, {formatDayMonth(headline.previous.date)}</span>
-          </p>
-        )}
-        <div class="hero-gain">
-          <p class="hero-label">Total gain</p>
-          <p class="hero-sub">
-            {gain !== undefined && <SignedPair cents={gain.amount} ratio={gain.percent} missingRatio="dash" />}
-          </p>
-        </div>
-        <dl class="facts">
-          <div>
-            <dt>Net invested</dt>
-            <dd>
-              <Amount cents={latestTotal.invested} />
-            </dd>
-          </div>
-          <div>
-            <dt>Funds held</dt>
-            <dd>{held.length}</dd>
-          </div>
-        </dl>
-      </div>
+      </Presence>
+      <FundValueCard
+        lastDate={lastDate}
+        value={latestTotal.value}
+        invested={latestTotal.invested}
+        gain={gain}
+        headline={headline}
+        fundCount={held.length}
+      />
 
       <div class="cell-8 portfolio-trend">
         <LineChart
@@ -277,17 +233,6 @@ export function OverviewView(props: {
         })}
         estimated={props.model.estimated}
       />
-      <Presence show={attention.length > 0} class="cell-12">
-        {attention.length > 0 && (
-          <section class="attention" aria-label="Needs attention">
-            {attention.map((item) => (
-              <p key={item.id} class="notice notice-warning" role="status">
-                {item.message} <a href={item.href}>{item.action}</a>
-              </p>
-            ))}
-          </section>
-        )}
-      </Presence>
       <section class="portfolio-explore cell-12" aria-labelledby="portfolio-explore-heading">
         <h2 id="portfolio-explore-heading" class="visually-hidden">
           Explore your portfolio

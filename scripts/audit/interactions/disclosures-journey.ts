@@ -29,10 +29,10 @@ export async function disclosuresJourney({
       });
     }
   };
-  // The Portfolio headline says "so far" exactly while the latest month has no closing statement; Month by month leaves
+  // The Fund value card says "Month so far" exactly while the latest month has no closing statement; Month by month leaves
   // that month out of its marks, so the marks are checked against this.
   const latestInProgress =
-    (await evaluate("document.querySelector('.hero-delta-label')?.textContent.includes('so far')===true")) === true;
+    (await evaluate("document.querySelector('.fund-ledger-month dt')?.textContent==='Month so far'")) === true;
   await openDetails();
   await survey("Portfolio / desktop / disclosures open");
   await check(

@@ -31,6 +31,8 @@
   --color-on-hero: #f6f6f7;
   --color-hero-muted: #b7bac1;
   --color-hero-gain: #8ce0ba;
+  /* A loss on the summary card, as pale as its gain: 6.47:1 on the dark card, 7.9:1 on the light theme's. */
+  --color-hero-loss: #ff8fa6;
   --color-hero-sheen: color-mix(in srgb, var(--color-on-hero) 8%, transparent);
   --color-hero-edge: color-mix(in srgb, var(--color-on-hero) 22%, transparent);
   --card-padding: clamp(1rem, 1.7vw, 1.5rem);

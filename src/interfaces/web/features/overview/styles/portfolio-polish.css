@@ -5,26 +5,11 @@
   padding: var(--card-padding);
   background: radial-gradient(ellipse at top right, var(--color-hero-sheen), transparent 70%), var(--color-hero);
 }
-.portfolio-dashboard .hero-header {
-  padding-bottom: var(--space-2);
-  margin-bottom: var(--space-2);
-}
 .portfolio-dashboard .hero-value {
   letter-spacing: -0.045em;
 }
 .portfolio-dashboard .hero-action {
   background: var(--color-hero-sheen);
-}
-.portfolio-dashboard .hero-delta {
-  align-items: baseline;
-}
-.portfolio-dashboard .hero-delta-label {
-  flex-basis: 100%;
-}
-.portfolio-dashboard .hero-gain,
-.portfolio-dashboard .hero .facts {
-  padding-top: var(--space-3);
-  margin-top: var(--space-4);
 }
 .portfolio-dashboard .period-results {
   background: var(--color-surface);

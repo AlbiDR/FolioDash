@@ -1,6 +1,6 @@
 # Portfolio redesign: implementation brief
 
-Status: **In progress on the `portfolio-redesign` branch, 2026-12-10.** Steps 1 (formats) and 2 (header) are built; steps 3 to 12 are not started. This brief turns the [Portfolio mobile redesign](portfolio-mobile-redesign.md) into work on today's code. The decisions page says what the screen must look like and why; this page says where that lives in the code, in what order to change it, and how each step is proven. Where they disagree, the decisions page wins and this page is corrected.
+Status: **In progress on the `portfolio-redesign` branch, 2026-12-10.** Steps 1 (formats), 2 (header) and 3 (Fund value card) are built; steps 4 to 12 are not started. The fund colour tokens, nicknames, per-fund monthly rows and year totals (parts of steps 6, 9 and 10), and the range tabs and line chart marks, are being built in parallel on their own branches. This brief turns the [Portfolio mobile redesign](portfolio-mobile-redesign.md) into work on today's code. The decisions page says what the screen must look like and why; this page says where that lives in the code, in what order to change it, and how each step is proven. Where they disagree, the decisions page wins and this page is corrected.
 
 ## Read first
 

@@ -5,6 +5,7 @@
 /* ---------- The summary: one headline figure, then the rest of the story ---------- */
 .hero {
   --hero-gain: var(--color-hero-gain);
+  --hero-loss: var(--color-hero-loss);
   --hero-rule: color-mix(in srgb, var(--color-hero-muted) 40%, transparent);
   display: flex;
   flex-direction: column;
@@ -20,7 +21,7 @@
   color: var(--hero-gain);
 }
 .hero .loss {
-  color: var(--color-on-hero);
+  color: var(--hero-loss);
 }
 .hero .masked {
   color: inherit;
@@ -35,7 +36,7 @@
 }
 .hero .pill.loss {
   background: transparent;
-  color: var(--color-on-hero);
+  color: var(--hero-loss);
 }
 
 /* The date or identity on the left, the one action that belongs to this summary on the right. */
@@ -98,36 +99,6 @@
   font-size: var(--text-small);
   line-height: var(--leading-body);
 }
-.hero-delta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-body);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-.hero-delta-label {
-  color: var(--color-hero-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-regular);
-}
-/* The month before, once the latest month is still in progress: a quieter second line under the month so far. */
-/* What the figure leaves out, beside its label instead of on a line of its own. */
-.hero-label-note {
-  color: var(--color-hero-muted);
-  font-weight: var(--weight-regular);
-}
-.hero-delta-previous {
-  margin-top: var(--space-1);
-  font-size: var(--text-small);
-}
-.hero-gain {
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--hero-rule);
-}
 .hero-sub {
   display: flex;
   flex-wrap: wrap;
@@ -154,4 +125,98 @@
 }
 .hero .copy-feedback:not(:empty) {
   margin-bottom: var(--space-2);
+}
+
+/* ---------- Fund value: the Portfolio's summary (portfolio-mobile-redesign.md, Fund value card) ----------
+ * The title line carries the latest statement's date and the number of funds held. Under the value, a ledger: every
+ * amount starts on one shared edge and every percentage on a second one, both towards the right, so the widest
+ * percentage ends at the card's inner margin. Net invested sits close under the value, quiet; Total gain is the strongest
+ * row after the value, with its amount and percentage at one size; a strong rule closes it, and a fainter one parts the
+ * two month rows. */
+.fund-value {
+  --ledger-strong-rule: color-mix(in srgb, var(--color-on-hero) 32%, transparent);
+}
+/* Where a wider layout gives the card a whole row, the ledger and its action keep a phone card's reading width rather
+ * than pushing the figures to the far edge. A phone's card is narrower than this, so it is not affected. */
+.fund-value :is(.fund-ledger, .fund-value-action) {
+  max-inline-size: 30rem;
+}
+.fund-value-title {
+  margin: 0;
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+.fund-value-context {
+  color: var(--color-hero-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+}
+.fund-value .hero-value {
+  margin-top: var(--space-2);
+}
+.fund-ledger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  column-gap: var(--space-2-5);
+  margin: var(--space-1) 0 0;
+  font-variant-numeric: tabular-nums;
+}
+/* Each row takes the ledger's three tracks, so its amount and percentage line up with every other row's. */
+.fund-ledger-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+.fund-ledger :is(dt, dd) {
+  margin: 0;
+}
+/* A label wraps only where its row cannot hold it, at a narrow width or beside very large figures. */
+.fund-ledger dt {
+  min-width: 0;
+  color: var(--color-hero-muted);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.fund-ledger-amount {
+  grid-column: 2;
+  font-size: var(--text-body);
+}
+.fund-ledger-percent {
+  grid-column: 3;
+  font-size: var(--text-body);
+}
+.fund-ledger-note {
+  grid-column: 2 / -1;
+  color: var(--color-hero-muted);
+  font-size: var(--text-small);
+}
+.fund-ledger-gain {
+  padding: var(--space-4) 0 var(--space-3);
+  border-bottom: 1px solid var(--ledger-strong-rule);
+}
+.fund-ledger-gain dt {
+  color: var(--color-on-hero);
+  font-size: var(--text-body);
+}
+.fund-ledger-gain :is(.fund-ledger-amount, .fund-ledger-percent) {
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+}
+.fund-ledger-month {
+  padding: var(--space-3) 0;
+}
+.fund-ledger-month + .fund-ledger-month {
+  border-top: 1px solid var(--hero-rule);
+}
+/* The one action that belongs to the summary, the width of the card at its foot. */
+.fund-value .fund-value-action {
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-3);
+  border-color: var(--color-hero-edge);
+  border-radius: var(--shape-md);
+  font-size: var(--text-body);
 }

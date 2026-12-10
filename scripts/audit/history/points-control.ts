@@ -121,10 +121,10 @@ const assertions = await runSyntheticJourney({
     );
     await range("All");
 
-    // The headline names the month so far and the month before it, by their dates.
+    // The Fund value card's ledger states the month so far and the month before it.
     await check(
-      "(()=>{const text=[...document.querySelectorAll('.hero-delta')].map(e=>e.textContent).join('|');return text.includes('This month so far, 5 Nov')&&text.includes('Last month’s close, 31 Oct')})()",
-      "the headline states the month so far and last month's close",
+      "(()=>{const labels=[...document.querySelectorAll('.fund-ledger-month dt')].map(e=>e.textContent);return labels.join('|')==='Month so far|Last month'})()",
+      "the Fund value card states the month so far and last month",
     );
     await check(
       "[...document.querySelectorAll('.range-selector button')].every(b=>b.getBoundingClientRect().height>=24)",
@@ -147,15 +147,15 @@ const assertions = await runSyntheticJourney({
     }
     await call("Emulation.clearDeviceMetricsOverride");
 
-    // One statement a month sees none of it, and a complete month states only its change since the last close.
+    // One statement a month sees none of it, and a complete month states only its own change, under its name.
     await evaluate("window.syntheticPoints.mount('monthly')");
     await settle("!!document.querySelector('.hero-value')", "a history with a statement a month");
     await openValues();
     await check("document.querySelector('.line-interval')===null", "no step is offered for a statement a month");
     await settle(`${rows}===5`, "one point per statement");
     await check(
-      "(()=>{const lines=[...document.querySelectorAll('.hero-delta')].map(e=>e.textContent);return lines.length===1&&lines[0].includes('Since last month’s close, 31 Oct')})()",
-      "a complete month states one change, since the last close",
+      "(()=>{const labels=[...document.querySelectorAll('.fund-ledger-month dt')].map(e=>e.textContent);const date=document.querySelector('.fund-value-context').textContent.split(' · ')[1]??'';return labels.length===1&&labels[0].slice(0,3)===date.split(' ')[1]})()",
+      "a complete month states one change, named after the month",
     );
   },
 }).then((count) => count);
