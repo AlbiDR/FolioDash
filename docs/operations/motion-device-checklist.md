@@ -30,7 +30,7 @@ Do each step and say **yes or no** to the question after it.
 3. **Change things on the page.** On Portfolio change the chart period (1M, 1Y, All). Type a few letters in the "Find a fund" box, then clear it. Do the rows slide and fade instead of jumping? Do rows that stay put stay calm?
 4. **Open and close things.** On Your data open "Forget this device" and cancel it. Open and close any section with a small arrow. Does it grow and shrink instead of popping?
 5. **Hide the amounts.** Tap the eye or privacy button. Do the numbers disappear immediately?
-6. **Jump links.** On Portfolio tap "Holdings" under "Jump to". Does the page glide there?
+6. **Section bar.** On Portfolio tap "Holdings" in the row of chips under the Fund value card. Does the page glide there, and does the row stay at the top while you scroll?
 
 If anything looked wrong, stop the recording, note **which step** and **what you saw** ("step 3, the rows jumped when I typed").
 

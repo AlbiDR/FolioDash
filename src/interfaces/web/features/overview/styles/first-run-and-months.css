@@ -130,6 +130,20 @@
     grid-column: 1 / 6;
     grid-row: 2;
   }
+  /* Needs attention comes first; while it shows, the composition starts one row lower. The section bar follows the
+   * composition, as the page navigation did. */
+  .portfolio-dashboard > .portfolio-attention {
+    grid-row: 1;
+  }
+  .portfolio-dashboard:has(> .portfolio-attention) > .hero {
+    grid-row: 2;
+  }
+  .portfolio-dashboard:has(> .portfolio-attention) > .portfolio-trend {
+    grid-row: 2 / 4;
+  }
+  .portfolio-dashboard:has(> .portfolio-attention) > .period-results {
+    grid-row: 3;
+  }
 }
 @media (min-width: 47.501rem) {
   .portfolio-trend > .chart {

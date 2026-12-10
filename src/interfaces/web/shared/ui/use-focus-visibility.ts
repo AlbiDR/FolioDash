@@ -18,6 +18,13 @@ export function useFocusVisibility(
       const element = header.current;
       return element !== null && getComputedStyle(element).position === "sticky" ? element : null;
     };
+    // The section bar (PageNav) pins under the header while its screen scrolls; focus is kept clear of it while pinned.
+    const pinnedSectionBar = (): number => {
+      const bar = document.querySelector(".page-nav");
+      if (bar === null) return 0;
+      const bounds = bar.getBoundingClientRect();
+      return bounds.top <= parseFloat(getComputedStyle(bar).top) + 1 ? bounds.bottom : 0;
+    };
     const measure = (): void => {
       const element = stickyHeader();
       const clearance =
@@ -40,7 +47,7 @@ export function useFocusVisibility(
         if (!target.isConnected || document.activeElement !== target) return;
         const bounds = target.getBoundingClientRect();
         const inset = parseFloat(getComputedStyle(root).fontSize) / 2;
-        const upper = (stickyHeader()?.getBoundingClientRect().bottom ?? 0) + inset;
+        const upper = Math.max(stickyHeader()?.getBoundingClientRect().bottom ?? 0, pinnedSectionBar()) + inset;
         const nav = navigation.current;
         const lower =
           nav !== null && getComputedStyle(nav).position === "fixed"

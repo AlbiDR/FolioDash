@@ -244,6 +244,7 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 - **Tap targets:** the visible chip is about 32pt tall, with a 48 by 48 CSS-pixel hit box, as the touch-target contract in [web quality](../operations/web-quality.md) requires.
 - **Every screen:** the section bar replaces the page navigation shared with Expenses and Your data, so those screens get it too (owner decision 2026-12-10).
 - Month by month and Checkpoints are not in the bar; they live in About this data.
+- **Defaults taken when it was built (2026-12-10):** the highlight follows the section crossing the middle of the screen, and a tapped chip stays selected while the page glides to its section. On a phone the header scrolls away, so the bar pins at the top as a flush band with a hairline under it while pinned. On wider screens the header floats and stays, so the bar pins under it as a glass capsule around the chips. The chip labels are the section titles shortened to one word.
 - **Rejected:** the two-row "Jump to" card, a scrolling bar that mixes page sections with other views, and "Trends and comparisons" as a chip label.
 
 ## Performance

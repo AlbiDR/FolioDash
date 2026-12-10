@@ -29,7 +29,6 @@
   /* 40px: 8px or more of clear space. */
   .shell
     :is(
-      .page-nav .page-nav-item,
       .month-actions button,
       .expense-date-controls button,
       .expense-note-actions button,
@@ -75,7 +74,6 @@
       .expense-card-heading > button,
       .expense-review-link,
       .details > button,
-      .page-nav .page-nav-item,
       .month-actions button,
       .expense-date-controls button,
       .expense-note-actions button,
@@ -93,7 +91,6 @@
       .expense-card-heading > button,
       .expense-review-link,
       .details > button,
-      .page-nav .page-nav-item,
       .month-actions button,
       .expense-date-controls button,
       .expense-note-actions button,

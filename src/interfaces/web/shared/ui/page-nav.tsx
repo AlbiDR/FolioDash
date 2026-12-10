@@ -1,62 +1,111 @@
 import type { JSX } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { prefersReducedMotion } from "../motion/reduced-motion";
-import { Icon } from "./icons";
 
 /**
- * In-page orientation for a long screen, in one band on every screen that has one: each jump scrolls to a section
- * heading and moves focus there without changing the route, so the address bar and bookmarks stay as they are.
- * Links to related screens close the band after a divider. They share the jumps' pill and take a chevron, so a place on
- * this page and a different screen read apart by shape, not by colour or fill.
+ * The section bar: one centred row of chips on every screen that has sections (portfolio-mobile-redesign.md, Section
+ * bar). Each chip scrolls to its section's heading and moves focus there without changing the route, so the address
+ * bar and bookmarks stay as they are. The chip of the section on screen is the current one: the first until a later
+ * section reaches the middle of the viewport. A tapped chip stays current while the page glides to its section, so the
+ * sections passed on the way do not flicker through the bar, and a section the page cannot bring to the middle (the
+ * last one, near the end of the page) still reads as the one chosen.
+ *
+ * The chips are buttons, not fragment links, because the app routes on the address's fragment; so the section on screen
+ * is found with an IntersectionObserver, the fallback the platform's own scroll-spy (`:target-current`) documents, and
+ * mirrored in `aria-current`.
  */
 export function PageNav(props: {
   readonly items: readonly { readonly id: string; readonly label: string }[];
-  readonly links?: readonly { readonly href: string; readonly label: string }[];
 }): JSX.Element {
-  const links = props.links ?? [];
+  const [current, setCurrent] = useState(props.items[0]?.id ?? "");
+  const ids = props.items.map((item) => item.id).join(" ");
+  const jumping = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    // A section is the card or section around its heading, or the disclosure itself when the target is one; the one
+    // crossing the middle of the viewport is on screen.
+    const sections = new Map<Element, string>();
+    for (const item of props.items) {
+      const target = document.getElementById(item.id);
+      if (target === null) continue;
+      const section = target instanceof HTMLDetailsElement ? target : target.closest(".card, section");
+      sections.set(section ?? target, item.id);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = sections.get(entry.target);
+          if (entry.isIntersecting && id !== undefined && jumping.current === null) setCurrent(id);
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    for (const section of sections.keys()) observer.observe(section);
+    return () => {
+      observer.disconnect();
+      jumping.current?.();
+    };
+    // The items are compared by their ids: a new array with the same sections observes the same elements.
+  }, [ids]);
   return (
-    <div class="page-nav">
-      <nav class="page-nav-jumps" aria-label="On this page">
-        <p class="page-nav-label" aria-hidden="true">
-          Jump to
-        </p>
-        <ul>
-          {props.items.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                class="page-nav-item"
-                onClick={() => {
-                  const target = document.getElementById(item.id);
-                  if (target === null) return;
-                  // A disclosure is opened first and its summary focused, so the jump lands on readable content.
-                  if (target instanceof HTMLDetailsElement) target.open = true;
-                  // The page glides to the section; reduced motion jumps at once.
-                  target.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
-                  if (target instanceof HTMLDetailsElement)
-                    target.querySelector("summary")?.focus({ preventScroll: true });
-                  else target.focus({ preventScroll: true });
-                }}
-              >
-                {item.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      {links.length > 0 && (
-        <nav class="page-nav-links" aria-label="Related screens">
-          <ul>
-            {links.map((link) => (
-              <li key={link.href}>
-                <a class="page-nav-item" href={link.href}>
-                  <span>{link.label}</span>
-                  <Icon name="chevron" size={16} />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-    </div>
+    <nav class="page-nav" aria-label="Sections">
+      <ul class="page-nav-jumps">
+        {props.items.map((item) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              class="page-nav-item"
+              aria-current={item.id === current ? "location" : undefined}
+              onClick={() => {
+                const target = document.getElementById(item.id);
+                if (target === null) return;
+                setCurrent(item.id);
+                holdUntilScrollEnds(jumping);
+                // A disclosure is opened first and its summary focused, so the jump lands on readable content.
+                if (target instanceof HTMLDetailsElement) target.open = true;
+                // The page glides to the section; reduced motion jumps at once. The pinned bar's height is kept clear
+                // by the page's scroll padding.
+                target.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+                if (target instanceof HTMLDetailsElement) {
+                  target.querySelector("summary")?.focus({ preventScroll: true });
+                  return;
+                }
+                // A chart's caption is not focusable by itself; it takes focus only from here.
+                if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+                target.focus({ preventScroll: true });
+              }}
+            >
+              {item.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
+}
+
+/**
+ * Keeps the chosen chip while a jump scrolls. Where the browser reports `scrollend`, the hold lasts until that event; a
+ * jump that does not move the page releases at once after a short wait. Elsewhere it lasts until the page has been still
+ * for that same wait.
+ */
+function holdUntilScrollEnds(jumping: { current: (() => void) | null }): void {
+  const STILL_MS = 250;
+  const reportsEnd = "onscrollend" in window;
+  // A second tap during a jump replaces the first one's hold.
+  jumping.current?.();
+  let timer = 0;
+  const release = (): void => {
+    jumping.current = null;
+    window.clearTimeout(timer);
+    window.removeEventListener("scroll", moved);
+    window.removeEventListener("scrollend", release);
+  };
+  const moved = (): void => {
+    window.clearTimeout(timer);
+    if (!reportsEnd) timer = window.setTimeout(release, STILL_MS);
+  };
+  jumping.current = release;
+  timer = window.setTimeout(release, STILL_MS);
+  window.addEventListener("scroll", moved, { passive: true });
+  if (reportsEnd) window.addEventListener("scrollend", release);
 }

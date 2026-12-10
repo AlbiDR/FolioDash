@@ -8,80 +8,102 @@
   min-width: 0;
 }
 
-/* ---------- In-page jump links ----------
- * One band on every screen that has one (`PageNav`): the jumps on the left, related screens on the right after a
- * divider. Every item is the same outlined pill, quiet and labelled, so it reads as a place to go and never as an
- * action; a screen link adds a chevron. The band follows the card surface's glass. */
+/* ---------- The section bar (PageNav) ----------
+ * One centred row of chips on every screen that has sections: Portfolio, Expenses and Your data
+ * (portfolio-mobile-redesign.md, Section bar). Selection is neutral: the chip of the section on screen is filled, in the
+ * text colour; the others are outlined and muted. A chip is drawn 32px high inside a 48px row, and its hit box takes
+ * the row's whole height (web quality, touch targets). The bar stays pinned under the header while its screen scrolls:
+ * here a glass capsule around the chips, under the floating header; on a phone a flush band at the top once the header
+ * has scrolled away. The page's scroll padding keeps a section it jumps to clear of it. */
 .dash > .page-nav {
   grid-column: 1 / -1;
 }
 .page-nav {
-  container: page-nav / inline-size;
+  --section-chip: 2rem;
+  --section-bar-inset: calc((var(--touch-target) - var(--section-chip)) / 2);
+  position: sticky;
+  top: calc(var(--header-clearance, 0px) + var(--space-2));
+  z-index: 9;
+  container: section-bar / scroll-state;
+}
+html:has(.page-nav) {
+  scroll-padding-top: calc(var(--header-clearance, 0px) + var(--space-2) + var(--touch-target) + var(--space-3));
+}
+.page-nav-jumps {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) var(--card-padding);
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--shape-lg);
-  background: var(--glass);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-shadow);
-}
-.page-nav-jumps,
-.page-nav-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  min-width: 0;
-}
-.page-nav-links {
-  padding-inline-start: var(--space-3);
-  border-inline-start: 1px solid var(--color-border);
-}
-@container page-nav (width < 44rem) {
-  .page-nav-links {
-    flex-basis: 100%;
-    padding: var(--space-2) 0 0;
-    border-inline-start: 0;
-    border-top: 1px solid var(--color-border);
-  }
-}
-.page-nav-label {
-  margin: 0 var(--space-1) 0 0;
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-}
-.page-nav ul {
-  display: flex;
-  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-2);
-  margin: 0;
-  padding: 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: var(--section-bar-inset);
   list-style: none;
+  border-radius: calc(var(--shape-md) + var(--section-bar-inset));
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 0 0 1px var(--glass-edge);
 }
 .page-nav .page-nav-item {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  min-height: var(--touch-target);
+  justify-content: center;
+  height: var(--section-chip);
+  min-height: var(--section-chip);
+  min-width: var(--touch-target);
   padding: 0 var(--space-3);
   color: var(--color-muted);
   background: transparent;
   border: 1px solid var(--color-border);
-  border-radius: var(--shape-full);
+  border-radius: var(--shape-md);
   font: inherit;
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
-  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
-.page-nav a.page-nav-item {
-  padding-inline-end: var(--space-2);
+/* The hit box: the row's full 48px height and the chip's width, at least 48px, so neighbouring boxes never overlap. */
+.page-nav .page-nav-item::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--section-chip) - var(--touch-target)) / 2 - 1px) -1px;
+}
+.page-nav .page-nav-item[aria-current] {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-text) 16%, transparent);
+}
+
+/* A phone: the header scrolls away like a large title, so the bar pins at the top, below the status bar of an installed
+ * app, across the page's full width, on the page background so content passes under it. Where the browser can tell, a hairline appears under the bar while it
+ * is pinned. Kept here rather than in phone.css, which loads before this sheet. */
+@media (max-width: 47.5rem) {
+  .page-nav {
+    top: env(safe-area-inset-top, 0px);
+    margin-inline: calc(-1 * max(var(--page-inset), env(safe-area-inset-left)));
+  }
+  .page-nav-jumps {
+    width: auto;
+    padding: var(--section-bar-inset) max(var(--page-inset), env(safe-area-inset-right)) var(--section-bar-inset)
+      max(var(--page-inset), env(safe-area-inset-left));
+    border-radius: 0;
+    background: var(--color-background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: inset 0 -1px 0 transparent;
+  }
+  @container section-bar scroll-state(stuck: top) {
+    .page-nav-jumps {
+      box-shadow: inset 0 -1px 0 var(--color-border);
+    }
+  }
+  html:has(.page-nav) {
+    scroll-padding-top: calc(var(--touch-target) + var(--space-3) + env(safe-area-inset-top));
+  }
 }
 
 /* ---------- Notices: one family ----------
@@ -284,8 +306,9 @@
   :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):not(:disabled):hover {
     background: color-mix(in srgb, var(--color-accent) 86%, var(--color-text));
   }
-  .page-nav .page-nav-item:hover {
-    background: var(--color-accent-soft);
-    color: var(--color-accent);
+  /* Neutral like the selection: a chip under a pointer takes the text colour on a light tint, never the accent. */
+  .page-nav .page-nav-item:not([aria-current]):hover {
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
+    color: var(--color-text);
   }
 }

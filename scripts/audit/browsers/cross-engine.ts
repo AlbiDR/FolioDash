@@ -22,6 +22,7 @@ import {
 } from "playwright";
 import { WAIT } from "../../lib/audit-timing.ts";
 import { themeChangeOnNotice } from "./theme-change-probe.ts";
+import { SMALL_TOUCH_TARGETS } from "./touch-target-probe.ts";
 
 const ROOT = resolve("dist/web");
 const OUT = resolve("dist/cross-engine");
@@ -246,15 +247,10 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     }
     if (original !== null) await page.setViewportSize(original);
     await settle();
-    // Touch targets on a phone: every visible control is easy to hit.
+    // Touch targets on a phone: every visible control is easy to hit (touch-target-probe.ts).
     if (profile.phone) {
       await go(page, "overview");
-      const small = await page.evaluate<
-        string[]
-      >(`[...document.querySelectorAll("button, a[href], summary")].filter((el) => {
-        const box = el.getBoundingClientRect();
-        return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("[inert]") && box.height < 40 && !(el instanceof SVGElement) && getComputedStyle(el).display !== "inline" && !el.classList.contains("stretched") && !el.classList.contains("visually-hidden");
-      }).slice(0, 4).map((el) => el.tagName.toLowerCase() + "." + String(el.className).split(" ")[0] + " " + el.textContent.trim().slice(0, 20) + " " + Math.round(el.getBoundingClientRect().height))`);
+      const small = await page.evaluate<string[]>(SMALL_TOUCH_TARGETS);
       expectThat(small.length === 0, `controls under 40 pixels tall: ${small.join("; ")}`, where);
     }
     // Holdings search with many funds: rows that no longer match leave (fading where motion is on), then are gone.

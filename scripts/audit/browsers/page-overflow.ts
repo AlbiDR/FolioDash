@@ -187,10 +187,12 @@ async function checkControls(page: Page, route: string, where: string): Promise<
   const here = `${where}, ${route}`;
   await settleMotion(page, here);
   const report = await page.evaluate<ControlReport>(CONTROLS);
-  if (report.width < 1024) {
-    expectThat(report.compact === 0, `${String(report.compact)} controls carry a compact hit box below 1024px`, here);
-    return;
-  }
+  // Below 1024px only the section bar's chips carry a hit box, so every rule after this one checks theirs alone there.
+  expectThat(
+    report.width >= 1024 || report.compact === 0,
+    `${String(report.compact)} controls carry a compact hit box below 1024px`,
+    here,
+  );
   expectThat(report.small.length === 0, `hit boxes under 48px: ${report.small.join("; ")}`, here);
   expectThat(report.tall.length === 0, `compact controls taller than 40px: ${report.tall.join("; ")}`, here);
   expectThat(report.offCentre.length === 0, `hit boxes off centre: ${report.offCentre.join("; ")}`, here);

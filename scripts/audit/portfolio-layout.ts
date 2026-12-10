@@ -138,24 +138,30 @@ export async function assertPortfolioLayout(
   }
   if (screen.name !== "sidebar-constrained") return undefined;
   const hierarchy = (await evaluate(`(() => {
+    // The section bar pins under the header once the page scrolls, so its place in the flow is read at the top.
+    const scrolled = window.scrollY;
+    window.scrollTo({ top: 0, behavior: 'instant' });
     const dashboard = document.querySelector('.portfolio-dashboard');
     const hero = dashboard.querySelector('.hero').getBoundingClientRect();
     const chart = dashboard.querySelector('.portfolio-trend').getBoundingClientRect();
     const changes = dashboard.querySelector('.period-results').getBoundingClientRect();
+    // The section bar sits between the summary and the chart (portfolio-mobile-redesign.md, Section bar).
+    const bar = dashboard.querySelector(':scope > .page-nav').getBoundingClientRect();
     const gap = parseFloat(getComputedStyle(dashboard).gap);
     const near = (a, b) => Math.abs(a - b) < 1;
+    window.scrollTo({ top: scrolled, behavior: 'instant' });
     return {
       dashboardWidth: dashboard.getBoundingClientRect().width,
       heroWidth: hero.width,
       stacked: near(hero.left, chart.left) && near(hero.right, chart.right)
-        && near(chart.top - hero.bottom, gap) && near(changes.top - chart.bottom, gap),
+        && near(bar.top - hero.bottom, gap) && near(chart.top - bar.bottom, gap) && near(changes.top - chart.bottom, gap),
     };
   })()`)) as { dashboardWidth: number; heroWidth: number; stacked: boolean };
   assert.ok(hierarchy.dashboardWidth < 70 * 16, "sidebar-constrained: dashboard is below its wide-layout threshold");
   assert.equal(
     hierarchy.stacked,
     true,
-    `sidebar-constrained: summary, chart and changes retain full-width hierarchy (${JSON.stringify(hierarchy)})`,
+    `sidebar-constrained: summary, section bar, chart and changes retain full-width hierarchy (${JSON.stringify(hierarchy)})`,
   );
   assert.ok(hierarchy.heroWidth >= 40 * 16, "sidebar-constrained: summary has a readable minimum inline size");
   return { name: "sidebar-constrained hierarchy", result: hierarchy };

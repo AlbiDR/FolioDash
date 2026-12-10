@@ -313,6 +313,10 @@ export function AboutDataCard(props: { readonly dates: readonly IsoDate[]; reado
         <span>Month by month</span>
         <Icon name="chevron" size={18} />
       </a>
+      <a class="row-link plain" href="#checkpoints">
+        <span>Checkpoints</span>
+        <Icon name="chevron" size={18} />
+      </a>
     </div>
   );
 }

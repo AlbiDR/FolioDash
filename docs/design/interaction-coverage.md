@@ -287,7 +287,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 4f824f8506d8-1 | [overview-cards.tsx:192](../../src/interfaces/web/features/overview/overview-cards.tsx#L192) | a / action | mover | SOURCE CLASSIFIED; STATES OPEN                                       |
 | b203d838d099-1 | [overview-cards.tsx:257](../../src/interfaces/web/features/overview/overview-cards.tsx#L257) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN                                       |
 | 83fd99994c75-1 | [overview-cards.tsx:312](../../src/interfaces/web/features/overview/overview-cards.tsx#L312) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN                                       |
-| 79d1b03ed21a-1 | [overview-cards.tsx:325](../../src/interfaces/web/features/overview/overview-cards.tsx#L325) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN                                       |
+| fa942d9876c9-1 | [overview-cards.tsx:316](../../src/interfaces/web/features/overview/overview-cards.tsx#L316) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 79d1b03ed21a-1 | [overview-cards.tsx:329](../../src/interfaces/web/features/overview/overview-cards.tsx#L329) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN                                       |
 | f9deda2cfc0c-1 | [overview-holdings.tsx:95](../../src/interfaces/web/features/overview/overview-holdings.tsx#L95) | a / action | stretched | SOURCE CLASSIFIED; STATES OPEN                                       |
 | df5f93250bb8-1 | [overview-holdings.tsx:158](../../src/interfaces/web/features/overview/overview-holdings.tsx#L158) | input / field | fund-search | SOURCE CLASSIFIED; STATES OPEN                                       |
 | 2cc174d3262d-1 | [overview-holdings.tsx:176](../../src/interfaces/web/features/overview/overview-holdings.tsx#L176) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN                                       |
@@ -326,8 +327,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 387ee8e5dee8-1 | [use-focus-after-render.test.tsx:30](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L30) | button / action | Next step | SOURCE CLASSIFIED; STATES OPEN |
 | b2d00cd8d0db-1 | [use-focus-after-render.test.tsx:40](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L40) | input / field | New field | SOURCE CLASSIFIED; STATES OPEN |
 | c40ccf39b1a8-1 | [deferred-view.tsx:13](../../src/interfaces/web/shared/ui/deferred-view.tsx#L13) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN                                       |
-| acf2678485d1-1 | [page-nav.tsx:25](../../src/interfaces/web/shared/ui/page-nav.tsx#L25) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN                                       |
-| da2ea025c193-1 | [page-nav.tsx:51](../../src/interfaces/web/shared/ui/page-nav.tsx#L51) | a / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN                                       |
+| 04f1d0b9ccaa-1 | [page-nav.tsx:54](../../src/interfaces/web/shared/ui/page-nav.tsx#L54) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
 | a337f0db5759-1 | [range-selector.tsx:107](../../src/interfaces/web/shared/ui/range-selector.tsx#L107) | button / period-option | Dynamic label; inspect owning component | P1: Chrome states and chart journey PASS; devices/other engines OPEN |
 
 <!-- interaction-inventory:end -->

@@ -325,20 +325,27 @@ export async function portfolioJourney({
     "analysis cards end with their content instead of stretching into empty space",
   );
   await evaluate(
-    "[...document.querySelectorAll('.portfolio-explore .page-nav button')].find(button=>button.textContent==='Holdings').click()",
+    "[...document.querySelectorAll('.portfolio-dashboard > .page-nav button')].find(button=>button.textContent==='Holdings').click()",
   );
   await check(
     "document.activeElement?.id==='holdings-heading' && location.hash==='#overview'",
-    "portfolio orientation moves focus to holdings without changing route",
+    "the section bar moves focus to holdings without changing route",
+  );
+  await waitFor(
+    async () =>
+      (await evaluate(
+        "document.querySelector('.portfolio-dashboard > .page-nav [aria-current]')?.textContent==='Holdings'",
+      )) === true,
+    "the section bar marks the section it moved to",
   );
   await evaluate(
-    "[...document.querySelectorAll('.portfolio-explore .page-nav button')].find(button=>button.textContent==='Trends and comparisons').click()",
+    "[...document.querySelectorAll('.portfolio-dashboard > .page-nav button')].find(button=>button.textContent==='Trends').click()",
   );
   await check(
-    "document.activeElement?.id==='portfolio-analysis' && !!document.querySelector('.dashboard-analysis .analysis-grid') && !document.querySelector('#portfolio-analysis')?.closest('details:not([open])')",
-    "portfolio orientation focuses visible trends",
+    "document.activeElement?.id==='funds-chart-title' && !!document.activeElement.closest('.dashboard-analysis') && !document.activeElement.closest('details:not([open])')",
+    "the section bar focuses the visible value of each fund",
   );
-  await evaluate("document.querySelector('.page-nav-links a[href*=months]').click()");
+  await evaluate("document.querySelector('.about-data a[href*=months]').click()");
   await waitFor(
     async () =>
       (await evaluate("location.hash==='#months' && !!document.querySelector('.mobile-months select')")) === true,

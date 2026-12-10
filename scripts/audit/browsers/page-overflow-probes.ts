@@ -240,7 +240,8 @@ export interface FocusReport {
  * drawn 36px or 40px high and carries a hit box, an ::after laid over it. From 1024px: every hit box is at least 48 by 48,
  * the control is no taller than 40px, the hit box is centred on it, no hit box overlaps another control's box, and no
  * hit box is cut by an ancestor that clips or reaches past the window. Below 1024px no control has a hit box at all and the
- * controls are the usual 48px.
+ * controls are the usual 48px. The one exception is the section bar's chips (web-quality.md, Section bar): they carry a
+ * hit box at every width, are not counted as compact, and their hit boxes are held to the same rules at every width.
  */
 export const CONTROLS = `(() => {
   // The content of a closed disclosure is not on screen, though some engines still give it a box.
@@ -270,7 +271,7 @@ export const CONTROLS = `(() => {
   const found = { width: window.innerWidth, compact: 0, small: [], tall: [], offCentre: [], overlaps: [], clipped: [], rows: [] };
   for (const item of boxes) {
     if (!item.hit) continue;
-    found.compact += 1;
+    if (!item.element.matches(".page-nav-item")) found.compact += 1;
     if (item.rect.w < 47.5 || item.rect.h < 47.5) found.small.push(item.name + " " + Math.round(item.rect.w) + "x" + Math.round(item.rect.h));
     if (item.box.height > 40.5) found.tall.push(item.name + " " + Math.round(item.box.height) + "px");
     // Beside a taller field in the same row, a compact control shares its vertical centre.

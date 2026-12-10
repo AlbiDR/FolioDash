@@ -140,7 +140,7 @@ export function OverviewView(props: {
 
   return (
     <section aria-labelledby="overview-heading" class="dash portfolio-dashboard">
-      <Presence show={attention.length > 0} class="cell-12">
+      <Presence show={attention.length > 0} class="portfolio-attention cell-12">
         {attention.length > 0 && (
           <section class="attention" aria-label="Needs attention">
             {attention.map((item) => (
@@ -158,6 +158,13 @@ export function OverviewView(props: {
         gain={gain}
         headline={headline}
         fundCount={held.length}
+      />
+      <PageNav
+        items={[
+          { id: "total-chart-title", label: "Performance" },
+          { id: "holdings-heading", label: "Holdings" },
+          { id: "funds-chart-title", label: "Trends" },
+        ]}
       />
 
       <div class="cell-8 portfolio-trend">
@@ -233,22 +240,6 @@ export function OverviewView(props: {
         })}
         estimated={props.model.estimated}
       />
-      <section class="portfolio-explore cell-12" aria-labelledby="portfolio-explore-heading">
-        <h2 id="portfolio-explore-heading" class="visually-hidden">
-          Explore your portfolio
-        </h2>
-        <PageNav
-          items={[
-            { id: "holdings-heading", label: "Holdings" },
-            { id: "allocation-heading", label: "Allocation" },
-            { id: "portfolio-analysis", label: "Trends and comparisons" },
-          ]}
-          links={[
-            { href: "#months", label: "Month by month" },
-            { href: "#checkpoints", label: "Checkpoints" },
-          ]}
-        />
-      </section>
       <HoldingsCard
         funds={funds}
         dates={dates}
