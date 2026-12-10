@@ -170,8 +170,9 @@
   }
 }
 
-/* Keep selection separate from hover/focus. The moving pill remains visible throughout. */
-.shell .segmented.range-selector button {
+/* Keep selection separate from hover/focus. The moving pill or underline remains visible throughout. Two classes, so
+ * the family wins over the generic action rule above whatever order the layers load in. */
+.shell :is(.range-tabs, .segmented).range-selector button {
   --interaction-family: period-option;
 }
 .shell .range-selector button[aria-pressed="true"] {
@@ -180,24 +181,28 @@
 .shell .range-selector button:not(:disabled):active {
   scale: var(--motion-control-press);
 }
-/* A segmented option answers hover with a quiet tint and focus with a ring inside its own edge: the selection surface is
- * measured from the option's resting box, so a lifted label would float above it, and the shared outer halo would draw a
- * heavy frame around one segment of a group. The chosen option keeps its raised surface under either. */
-.shell .segmented.range-selector > button:not(:disabled):is(:hover, :focus-visible) {
+/* A segmented option or a range tab answers hover with a quiet tint and focus with a ring inside its own edge: the
+ * selection pill or underline is measured from the option's resting box, so a lifted label would float off it, and the
+ * shared outer halo would draw a heavy frame around one option of a group. A chosen segment keeps its raised surface
+ * under either; a chosen tab keeps its accent and takes the tint like the others, since it has no surface of its own. */
+.shell :is(.range-tabs, .segmented).range-selector > button:not(:disabled):is(:hover, :focus-visible) {
   translate: 0 0;
   color: var(--color-text);
 }
-.shell .segmented.range-selector > button:not(:disabled):hover {
+.shell :is(.range-tabs, .segmented).range-selector > button:not(:disabled):hover {
   background: var(--segment-hover);
   box-shadow: none;
 }
 .shell .segmented.range-selector > button[aria-pressed="true"]:not(:disabled):hover {
   background: transparent;
 }
+.shell .range-tabs > button[aria-pressed="true"]:not(:disabled):is(:hover, :focus-visible) {
+  color: var(--color-accent);
+}
 /* The ring is a shadow, so it is the only ring: a transparent outline takes the place of the browser's own outer focus
  * ring, which would otherwise frame this one from outside and spill past the track, and forced colours draw that
  * outline where they drop the shadow. */
-.shell .segmented.range-selector > button:not(:disabled):focus-visible {
+.shell :is(.range-tabs, .segmented).range-selector > button:not(:disabled):focus-visible {
   box-shadow: inset 0 0 0 2px var(--color-accent);
   outline: 2px solid transparent;
   outline-offset: -2px;

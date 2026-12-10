@@ -104,8 +104,8 @@ const assertions = await runSyntheticJourney({
       "the line is filled between statements by default",
     );
     await check(
-      "document.querySelector('.line-mode .segmented[role=group]')?.getAttribute('aria-label')==='Days between statements'",
-      "the line choice is a named segmented control, not a checkbox",
+      "document.querySelector('.line-mode .range-tabs[role=group]')?.getAttribute('aria-label')==='Days between statements'",
+      "the line choice is a named group of range tabs, not a checkbox",
     );
     await evaluate(`${lineButton("Recorded")}.click()`);
     await settle(
@@ -128,7 +128,7 @@ const assertions = await runSyntheticJourney({
     );
     await check(
       "[...document.querySelectorAll('.range-selector button')].every(b=>b.getBoundingClientRect().height>=24)",
-      "the period pills keep their size beside the new control",
+      "the period tabs keep their size beside the new control",
     );
 
     // The period, then what one point stands for, then the line between points: the same order in every layout of the
@@ -141,7 +141,7 @@ const assertions = await runSyntheticJourney({
         mobile: width < 600,
       });
       await settle(
-        "(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.chart-controls .range-selector'),b=r('.line-interval .segmented'),c=r('.line-mode .segmented'),card=r('.portfolio-trend .chart');return !!(a&&b&&c&&card)&&a.top<b.top&&(b.bottom<=c.top+1||b.right<=c.left+1)&&b.left>=card.left&&c.right<=card.right+1&&(b.bottom<=c.top+1?Math.abs(b.right-c.right)<=1:true)})()",
+        "(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.chart-controls .range-selector'),b=r('.line-interval .range-tabs'),c=r('.line-mode .range-tabs'),card=r('.portfolio-trend .chart');return !!(a&&b&&c&&card)&&a.top<b.top&&(b.bottom<=c.top+1||b.right<=c.left+1)&&b.left>=card.left&&c.right<=card.right+1&&(b.bottom<=c.top+1?Math.abs(b.right-c.right)<=1:true)})()",
         `${String(width)}px: the period, the interval and the line choice keep their order, stay inside the card and do not overlap`,
       );
     }

@@ -7,8 +7,8 @@
   justify-content: flex-end;
   gap: var(--space-2) var(--space-3);
 }
-/* Compact segmented pills reach 9px above and below for touch (controls-compact.css); the extra space keeps the two
- * groups' hit boxes apart instead of overlapping. */
+/* Compact range tabs reach 6px above and below for touch (controls-compact.css); the extra space keeps the two groups'
+ * hit boxes apart instead of overlapping. */
 .chart > .line-options {
   margin-top: var(--space-2);
 }
@@ -20,7 +20,7 @@
 .line-options[data-count="2"] > .line-choice {
   flex: 1 1 12rem;
 }
-.line-options[data-count="2"] .segmented {
+.line-options[data-count="2"] .range-tabs {
   width: 100%;
 }
 /* Over the readout's top right (23rem and wider, chart-header.css) the two choices keep their own widths, side by side
@@ -32,7 +32,7 @@
   .line-options[data-count="2"] > .line-choice {
     flex: none;
   }
-  .line-options[data-count="2"] .segmented {
+  .line-options[data-count="2"] .range-tabs {
     width: auto;
   }
 }

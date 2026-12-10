@@ -71,12 +71,12 @@
 /* Narrower cards (a tablet, a large phone, the Portfolio chart with the sidebar open): the line choice shares the date's
  * row, the date and kind lines on the left and the choice on the right, and the readout's values start below the taller
  * of the two. The choice is laid over the readout's top right, where an empty spacer as tall as the choice holds the
- * date rows open (`--line-mode-height`: 54px at touch size, 36px compact), so a value never runs under it, and the date
+ * date rows open (`--line-mode-height`: 48px at touch size, 36px compact), so a value never runs under it, and the date
  * lines stop short of it. Below 23rem the date column would be too narrow, so the choice keeps a row of its own; from
  * 36rem the title keeps its whole line beside the period pills, which otherwise take a full row under it. */
 @container chart-header (23rem <= width < 47rem) {
   .chart-with-controls:has(> .line-options:is([data-count="1"], [data-count="2"]) + .chart-readout) {
-    --line-row-height: calc(var(--touch-target) + 2 * var(--segment-pad, 3px));
+    --line-row-height: var(--touch-target);
     --line-mode-height: var(--line-row-height);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -175,7 +175,7 @@
  * header 47px taller than just below 47rem. Side by side they are 26rem wide, so the date lines stop short of them. */
 @container chart-header (47rem <= width) {
   .chart-with-controls:has(> .line-options[data-count="2"] + .chart-readout) {
-    --line-row-height: calc(var(--touch-target) + 2 * var(--segment-pad, 3px));
+    --line-row-height: var(--touch-target);
     --line-mode-height: var(--line-row-height);
     grid-template-columns: minmax(0, 1fr) auto;
   }

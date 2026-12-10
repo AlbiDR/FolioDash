@@ -6,8 +6,8 @@
     color var(--duration-short) var(--ease-smooth),
     transform var(--duration-short) var(--ease-smooth);
 }
-.range-selector[dir="rtl"]::before,
-[dir="rtl"] .range-selector:not([dir="ltr"])::before {
+.segmented.range-selector[dir="rtl"]::before,
+[dir="rtl"] .segmented.range-selector:not([dir="ltr"])::before {
   transform: translateX(calc(-1 * var(--segment-index) * (100% + 2px)));
 }
 /* 54: Native file-picker button hover feedback. */
@@ -73,15 +73,13 @@
     color-mix(in srgb, currentcolor 14%, transparent)
   );
 }
-/* One moving selection surface. RangeSelector measures the chosen segment and the surface (.segment-indicator) slides
- * to it, after Bklit UI's SegmentedControl (MIT, Copyright (c) 2026 uixmat; register in astryx-reference.md). Arrow,
- * Home and End keys live in RangeSelector. The equal-width ::before pill below serves only the Import entry method,
- * which draws its own group without the measured surface. */
+/* The Import entry method's selection surface: an equal-width ::before pill that its view places with --segment-index
+ * and --segment-count (import-view.tsx). The range tabs (RangeSelector) draw a measured underline instead, below. */
 .range-selector {
   position: relative;
   isolation: isolate;
 }
-.range-selector::before {
+.segmented.range-selector::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -100,47 +98,37 @@
     transform var(--duration-feedback) var(--ease-smooth),
     width var(--duration-short) var(--ease-smooth);
 }
-/* The measured form: segments as wide as their labels, Bklit's 8px track with the surface concentric inside it. */
-.range-selector:has(> .segment-indicator) {
-  grid-auto-columns: auto;
-  border-radius: var(--shape-xs);
-}
-.range-selector:has(> .segment-indicator)::before {
-  content: none;
-}
-.range-selector:has(> .segment-indicator) > button {
-  border-radius: calc(var(--shape-xs) - var(--segment-pad, 3px));
-}
-.range-selector > .segment-indicator {
+/* Range tabs (RangeSelector, docs/design/portfolio-mobile-redesign.md, Performance): plain text tabs along a thin line.
+ * The chosen tab is accent and semibold with a short accent underline, measured from its label and sliding to it, after
+ * Bklit UI's SegmentedControl (MIT, Copyright (c) 2026 uixmat; register in astryx-reference.md). Arrow, Home and End keys
+ * live in RangeSelector. */
+.range-tabs > .tab-underline {
   position: absolute;
-  z-index: -1;
   top: 0;
-  /* The surface never reaches past its group, even with a measurement from a wider layout that the next resize callback
+  /* The underline never reaches past its group, even with a measurement from a wider layout that the next resize callback
    * has not replaced yet (WebKit at 320px on CI kept the 1440px one and widened the page). Left stays 0 whenever the
    * measurement fits, so only the translate moves. */
   left: min(0px, 100% - var(--indicator-left) - min(var(--indicator-width), 100%));
   width: min(var(--indicator-width), 100%);
-  height: var(--indicator-height);
-  border-radius: calc(var(--shape-xs) - var(--segment-pad, 3px));
-  background: var(--segment-thumb);
-  box-shadow: var(--segment-thumb-shadow);
-  translate: var(--indicator-left) var(--indicator-top);
+  height: var(--tab-underline);
+  border-radius: var(--tab-underline);
+  background: var(--color-accent);
+  translate: var(--indicator-left) calc(var(--indicator-top) - var(--tab-underline));
   pointer-events: none;
-  /* style-allow layout-motion: the surface takes the chosen segment's own width, which differs per label; scaling would distort its rounded ends */
+  /* style-allow layout-motion: the underline takes the chosen label's own width, which differs per label; scaling would distort its rounded ends */
   transition:
     translate var(--duration-feedback) var(--ease-smooth),
-    width var(--duration-feedback) var(--ease-smooth),
-    height var(--duration-feedback) var(--ease-smooth);
+    width var(--duration-feedback) var(--ease-smooth);
 }
-/* A re-measure after a resize, a late font or a new direction puts the surface on the choice at once (range-selector.tsx). */
-.range-selector > .segment-indicator[data-instant] {
+/* A re-measure after a resize, a late font or a new direction puts the underline on the choice at once (range-selector.tsx). */
+.range-tabs > .tab-underline[data-instant] {
   transition: none;
 }
-.range-selector > .segment-indicator[hidden] {
+.range-tabs > .tab-underline[hidden] {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .range-selector > .segment-indicator {
+  .range-tabs > .tab-underline {
     transition: none;
   }
 }
@@ -150,6 +138,15 @@
 }
 .range-selector button {
   position: relative;
+}
+.range-tabs > button {
+  transition:
+    color var(--duration-short) var(--ease-smooth),
+    background var(--duration-short) var(--ease-smooth),
+    box-shadow var(--duration-short) var(--ease-smooth);
+}
+.range-tabs > button::before {
+  transition: background var(--duration-short) var(--ease-smooth);
 }
 /* A reporting-window change is an explicit selection, not a generic button
  * press. The recipe is shared by every RangeSelector consumer and never

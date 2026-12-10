@@ -118,38 +118,39 @@ async function checkSelector(page: Page, route: string, selector: string, where:
       `a period button is ${report.smallest.toFixed(1)}px wide, under ${String(floor)}px`,
       here,
     );
-    expectThat(report.drift <= 0.5, `the selection pill is ${report.drift.toFixed(2)}px off the chosen button`, here);
+    expectThat(report.drift <= 0.5, `the underline is ${report.drift.toFixed(2)}px off the chosen label`, here);
     expectThat(
-      report.pillWidthDrift <= 0.5,
-      `the selection pill is ${report.pillWidthDrift.toFixed(2)}px wider or narrower than its button`,
+      report.underlineWidthDrift <= 0.5,
+      `the underline is ${report.underlineWidthDrift.toFixed(2)}px wider or narrower than its label`,
       here,
     );
     expectThat(
-      report.topDrift <= 0.5,
-      `the selection pill is ${report.topDrift.toFixed(2)}px off the button's top`,
+      report.bottomDrift <= 0.5,
+      `the underline is ${report.bottomDrift.toFixed(2)}px off the tab's bottom edge`,
       here,
     );
     expectThat(
-      report.pillHeightDrift <= 0.5,
-      `the selection pill is ${report.pillHeightDrift.toFixed(2)}px taller or shorter than its button`,
+      report.underlineHeightDrift <= 0.5,
+      `the underline is ${report.underlineHeightDrift.toFixed(2)}px off its 2px height`,
       here,
     );
-    // The compact tier: a 36px group of 30px pills from 1024px, the 48px pills below it.
+    // The compact tier: 36px tabs, so a 36px group, from 1024px; the 48px tabs below it. A tab has no track around it
+    // since the 2026-12-10 redesign, so the tab is the group's height (it was a 30px pill in a 36px track).
     expectThat(
-      compact ? report.group <= 36.5 && report.height <= 30.5 : report.height >= 47.5,
-      `the group is ${report.group.toFixed(1)}px and its pills ${report.height.toFixed(1)}px at ${String(report.width)}px`,
+      compact ? report.group <= 36.5 && report.height <= 36.5 : report.height >= 47.5,
+      `the group is ${report.group.toFixed(1)}px and its tabs ${report.height.toFixed(1)}px at ${String(report.width)}px`,
       here,
     );
     expectThat(report.pastCard <= 0.5, `the selector reaches ${report.pastCard.toFixed(1)}px past its card`, here);
   }
-  // Keyboard focus: an arrow key moves it to the next pill, and its ring must be drawn and not cut off.
+  // Keyboard focus: an arrow key moves it to the next tab, and its ring must be drawn and not cut off.
   await buttons.nth(0).click();
   await page.keyboard.press("ArrowRight");
   await delay(WAIT.move);
   const focus = await page.evaluate<FocusReport | null>(FOCUS);
   const here = `${where}, ${route}, keyboard focus`;
-  expectThat(focus !== null && focus.drawn, "the focused period pill shows no focus ring", here);
-  expectThat(focus !== null && !focus.cut, "the focus ring of a period pill is cut off by its container", here);
+  expectThat(focus !== null && focus.drawn, "the focused period tab shows no focus ring", here);
+  expectThat(focus !== null && !focus.cut, "the focus ring of a period tab is cut off by its container", here);
   await buttons.nth(0).click();
 }
 

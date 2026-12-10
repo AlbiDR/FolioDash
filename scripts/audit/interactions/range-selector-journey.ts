@@ -24,7 +24,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   );
   await check(
     "window.auditSelector.getAnimations({subtree:true}).some(a=>a.transitionProperty==='translate'&&a.playState==='running')",
-    "selection pill is moving between positions",
+    "selection underline is moving between positions",
   );
   await check(
     "window.auditChart.querySelector('.chart-svg').getAnimations().some(a=>a.playState==='running')",
@@ -156,14 +156,14 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await waitFor(
     async () =>
       (await evaluate(
-        "(()=>{window.auditSelector.querySelector('.segment-indicator').getBoundingClientRect();return window.auditSelector.getAnimations({subtree:true}).every(a=>a.playState!=='running')})()",
+        "(()=>{window.auditSelector.querySelector('.tab-underline').getBoundingClientRect();return window.auditSelector.getAnimations({subtree:true}).every(a=>a.playState!=='running')})()",
       )) === true,
-    "RTL selection pill animation settlement",
+    "RTL selection underline animation settlement",
   );
-  // The measured surface covers the chosen segment exactly as drawn, focused: a period option does not lift on focus.
+  // The measured underline sits under the chosen label exactly as drawn, focused: a period tab does not lift on focus.
   await check(
-    "(()=>{const s=window.auditSelector.querySelector('.segment-indicator').getBoundingClientRect(),a=document.activeElement,b=a.getBoundingClientRect();return a.matches(':focus-visible')&&Math.abs(s.left-b.left)<1&&Math.abs(s.width-b.width)<1&&Math.abs(s.top-b.top)<1&&Math.abs(s.height-b.height)<1})()",
-    "RTL selection pill aligns with the selected option",
+    "(()=>{const s=window.auditSelector.querySelector('.tab-underline').getBoundingClientRect(),a=document.activeElement,b=a.getBoundingClientRect(),l=a.querySelector('.range-tab-label').getBoundingClientRect();return a.matches(':focus-visible')&&Math.abs(s.left-l.left)<1&&Math.abs(s.width-l.width)<1&&Math.abs(s.bottom-b.bottom)<1})()",
+    "RTL selection underline sits under the selected label",
   );
   await evaluate("window.auditSelector.dir='ltr';window.auditOption.focus()");
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });

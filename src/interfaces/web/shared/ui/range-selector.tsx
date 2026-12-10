@@ -1,6 +1,8 @@
 // Source: Bklit UI SegmentedControl (github.com/bklit/bklit-ui, apps/web/components/ui/segmented-control.tsx).
 // MIT License, Copyright (c) 2026 uixmat. Ported to Preact with FolioDash tokens; departures are recorded in
 // docs/design/astryx-reference.md (pattern register) and the library notice is kept in docs/design/component-sources.md.
+// Since the Portfolio redesign (docs/design/portfolio-mobile-redesign.md, Performance) the measured indicator is drawn as
+// a short underline under the chosen tab's label instead of a raised surface behind the whole segment.
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
@@ -8,28 +10,51 @@ interface IndicatorBox {
   readonly left: number;
   readonly top: number;
   readonly width: number;
-  readonly height: number;
-  /** Whether the surface slides there: only a new choice or new options do; a re-measure puts it there at once. */
+  /** Whether the underline slides there: only a new choice or new options do; a re-measure puts it there at once. */
   readonly slide?: boolean;
 }
 
 const sameBox = (a: IndicatorBox | null, b: IndicatorBox | null): boolean =>
-  a?.left === b?.left && a?.top === b?.top && a?.width === b?.width && a?.height === b?.height;
+  a?.left === b?.left && a?.top === b?.top && a?.width === b?.width;
+
+/** A tab's own scale (press feedback or the confirmation pulse), so a measurement can undo it. */
+function scaleOf(element: Element): number {
+  const value = Number.parseFloat(getComputedStyle(element).scale);
+  return Number.isFinite(value) && value > 0 ? value : 1;
+}
 
 /**
- * The chosen segment's layout box inside the group (its offset parent, positioned in state-fields.css). Layout offsets
- * ignore transforms, so a press or confirm scale on the segment never moves the surface.
+ * Where the chosen tab's label sits inside the group (its containing block, positioned in state-fields.css): the
+ * underline is as wide as the label and lies on the tab's bottom edge, the thin line every tab draws. The label is
+ * centred at a fractional position, so it is read from its drawn box, to the hundredth of a pixel, not from whole-pixel
+ * offsets. A tab scales about its centre (press, confirmation), which keeps the label's centre where it is, so only the
+ * width is divided by that scale; and the group's own drawn width against its layout width undoes any scale an ancestor
+ * applies while it arrives. The bottom edge is a layout offset, which no transform moves.
  */
 function chosenBox(group: HTMLElement): IndicatorBox | null {
   const chosen = group.querySelector<HTMLElement>(':scope > button[aria-pressed="true"]');
   if (chosen === null || chosen.offsetWidth === 0) return null;
-  return { left: chosen.offsetLeft, top: chosen.offsetTop, width: chosen.offsetWidth, height: chosen.offsetHeight };
+  const label = chosen.querySelector<HTMLElement>(":scope > .range-tab-label");
+  if (label === null) return null;
+  const frame = group.getBoundingClientRect();
+  const drawn = label.getBoundingClientRect();
+  // The computed width is the fractional layout width, which no transform changes (the group has no padding or border).
+  const ancestor = frame.width / Number.parseFloat(getComputedStyle(group).width) || 1;
+  const width = drawn.width / ancestor / scaleOf(chosen);
+  const centre = (drawn.left + drawn.width / 2 - frame.left) / ancestor - group.clientLeft;
+  const hundredth = (value: number): number => Math.round(value * 100) / 100;
+  return {
+    left: hundredth(centre - width / 2),
+    top: chosen.offsetTop + chosen.offsetHeight,
+    width: hundredth(width),
+  };
 }
 
 /**
- * A segmented control: one option is always selected. Each segment is as wide as its own label and one surface slides
- * to the chosen segment, measured rather than assumed, so segments of different widths, a second row or a new font
- * still leave it exactly on the choice.
+ * Range tabs: one option is always selected. Plain text tabs along a thin line; the chosen one is accent and semibold
+ * with a short accent underline that slides to it, measured rather than assumed, so tabs of different widths, a second
+ * row or a new font still leave it exactly under the choice. Each tab reserves its semibold width, so choosing one never
+ * moves its neighbours.
  */
 export function RangeSelector<Id extends string>(props: {
   readonly label: string;
@@ -40,7 +65,7 @@ export function RangeSelector<Id extends string>(props: {
   const root = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<IndicatorBox | null>(null);
 
-  // A new choice or a new set of options moves the surface: measured once after that render, and never on a render
+  // A new choice or a new set of options moves the underline: measured once after that render, and never on a render
   // that changes neither, so a parent re-rendering (a chart under a moving pointer) reads no layout here.
   const optionsKey = props.options.map((option) => `${option.id}\u0000${option.label}`).join("\u0001");
   useLayoutEffect(() => {
@@ -61,17 +86,17 @@ export function RangeSelector<Id extends string>(props: {
       setBox((previous) => (sameBox(previous, next) ? previous : next && { ...next, slide: false }));
     };
     const resize = new ResizeObserver(update);
-    const observeSegments = (): void => {
+    const observeTabs = (): void => {
       resize.disconnect();
       resize.observe(group);
-      for (const segment of group.querySelectorAll(":scope > button")) resize.observe(segment);
+      for (const tab of group.querySelectorAll(":scope > button")) resize.observe(tab);
     };
     const mutation = new MutationObserver((records) => {
-      if (records.some((record) => record.type === "childList")) observeSegments();
+      if (records.some((record) => record.type === "childList")) observeTabs();
       update();
     });
     mutation.observe(group, { childList: true, attributeFilter: ["dir"] });
-    observeSegments();
+    observeTabs();
     return () => {
       resize.disconnect();
       mutation.disconnect();
@@ -81,7 +106,7 @@ export function RangeSelector<Id extends string>(props: {
   return (
     <div
       ref={root}
-      class="segmented range-selector motion-range-select"
+      class="range-selector range-tabs motion-range-select"
       role="group"
       aria-label={props.label}
       onKeyDown={(event) => {
@@ -113,11 +138,13 @@ export function RangeSelector<Id extends string>(props: {
             props.onChange(option.id);
           }}
         >
-          {option.label}
+          <span class="range-tab-label" data-label={option.label}>
+            {option.label}
+          </span>
         </button>
       ))}
       <span
-        class="segment-indicator"
+        class="tab-underline"
         aria-hidden="true"
         hidden={box === null}
         data-instant={box?.slide === true ? undefined : ""}
@@ -125,7 +152,6 @@ export function RangeSelector<Id extends string>(props: {
           "--indicator-left": `${String(box?.left ?? 0)}px`,
           "--indicator-top": `${String(box?.top ?? 0)}px`,
           "--indicator-width": `${String(box?.width ?? 0)}px`,
-          "--indicator-height": `${String(box?.height ?? 0)}px`,
         }}
       />
     </div>
