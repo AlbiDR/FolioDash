@@ -1,0 +1,111 @@
+/* The Monthly change in gain card (portfolio-mobile-redesign.md): the chosen month's figures, the funds it came from with
+ * diverging bars, then the bars of every month. Motion and interaction states are in shared/ui/motion/. */
+.month-change-header {
+  margin-bottom: var(--space-3);
+}
+.month-change-label {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+/* The only large figure in the card, with its percentage beside it, smaller. */
+.month-change-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-1) 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.month-change-amount {
+  font-size: var(--text-figure);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+.month-change-percent {
+  font-size: var(--text-lead);
+}
+.month-by-fund {
+  margin-bottom: var(--space-3);
+}
+.month-by-fund-label {
+  margin: 0 0 var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+/* No dividers and no chevrons: the rows are told apart by their spacing and by the bars. */
+.month-fund-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.month-fund {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--shape-sm);
+  color: inherit;
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+.month-fund-name {
+  overflow-wrap: anywhere;
+}
+.month-fund-figures {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+.month-fund-figures > :first-child {
+  font-weight: var(--weight-semibold);
+}
+.month-fund-percent {
+  color: var(--color-muted);
+}
+.month-fund-percent .gain,
+.month-fund-percent .loss {
+  color: inherit;
+}
+/* The diverging bar: a small rounded pill at zero, slightly taller than the track and lined up from row to row, a lane
+ * either side, a gain growing right and a loss growing left, each starting just clear of the pill. */
+.diverge {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-1);
+  block-size: 0.5rem;
+}
+.diverge-lane {
+  display: flex;
+  align-items: center;
+  block-size: 0.25rem;
+}
+.diverge-lane.left {
+  justify-content: flex-end;
+}
+.diverge-pill {
+  inline-size: 0.25rem;
+  block-size: 0.5rem;
+  background: var(--color-muted);
+  border-radius: var(--shape-full);
+  opacity: 0.6;
+}
+.diverge-bar {
+  display: block;
+  block-size: 100%;
+  background: var(--color-gain);
+  border-radius: var(--shape-full);
+}
+.diverge-bar.loss {
+  background: var(--color-loss);
+}
+.diverge-lane.left .diverge-bar {
+  transform-origin: right center;
+}

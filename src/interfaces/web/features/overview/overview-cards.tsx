@@ -2,8 +2,7 @@ import type { JSX } from "preact";
 import { formatDateLong, type IsoDate, SHORT_MONTH_NAMES } from "../../../../core/values/iso-date";
 import { formatPercent } from "../../../../core/values/percent";
 import { Icon } from "../../shared/ui/icons";
-import type { OverviewFund, OverviewKpi } from "./model/overview-model";
-import { SignedPair } from "./parts";
+import type { OverviewKpi } from "./model/overview-model";
 import type { ReturnsGrid } from "./model/returns-grid";
 import { toneOf } from "../../presentation/tone";
 
@@ -98,45 +97,6 @@ export function ReturnsCard(props: { readonly grid: ReturnsGrid; readonly estima
       </div>
       {props.estimated && <p class="footnote">Cash timing affects percentage estimates</p>}
     </div>
-  );
-}
-
-/** How many funds the card names: enough to say what drove the month, few enough to read at a glance. */
-const MOVERS_SHOWN = 3;
-
-/**
- * The funds that changed most since last month's close, by the size of their change. It only orders figures the
- * model already holds; a fund with no previous close has no month-on-month change and is left out.
- */
-export function MoversCard(props: { readonly funds: readonly OverviewFund[] }): JSX.Element | null {
-  const movers = props.funds
-    .filter((fund) => fund.latest?.monthlyGain !== null && fund.latest?.monthlyGain !== undefined)
-    .sort((a, b) => Math.abs(Number(b.latest?.monthlyGain ?? 0)) - Math.abs(Number(a.latest?.monthlyGain ?? 0)))
-    .slice(0, MOVERS_SHOWN);
-  if (movers.length === 0) return null;
-  return (
-    <section class="card movers-card" aria-labelledby="movers-heading">
-      <h3 id="movers-heading" class="card-title">
-        What moved
-      </h3>
-      <p class="card-subtitle">Largest changes since last month's close.</p>
-      <ul class="movers">
-        {movers.map((fund) => (
-          <li key={fund.isin}>
-            <a class="mover" href={`#fund/${fund.isin}`}>
-              <span class="mover-name">{fund.name}</span>
-              <SignedPair
-                class="mover-figures"
-                cents={fund.latest?.monthlyGain ?? null}
-                ratio={fund.latest?.monthlyGainPercent ?? null}
-                missingRatio="dash"
-              />
-              <Icon name="chevron" size={18} />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

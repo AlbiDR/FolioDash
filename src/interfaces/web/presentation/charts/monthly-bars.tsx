@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { scaleLinear } from "d3-scale";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
 import { ChartDateControl } from "./chart-date-control";
@@ -10,7 +11,7 @@ import { type ObservationName, spokenName } from "./inspection/observation-name"
 import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { TimeAxis } from "./axis/time-axis";
 import { useAxisLabels } from "./axis/use-axis-labels";
-import { visibleFormatter } from "../privacy/privacy-choice";
+import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type BarSnapshot } from "./motion/bar-morph";
 import { useBarMorph } from "./motion/use-bar-morph";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
@@ -40,7 +41,9 @@ function named(bar: Bar): string {
 
 const WIDTH = 360;
 const HEIGHT = 168;
-const PAD = { top: 10, bottom: 24, side: 6 } as const;
+// The right margin holds the value axis; the unfinished month sits after a small extra gap.
+const PAD = { top: 10, bottom: 24, side: 6, right: 34 } as const;
+const PENDING_GAP = 10;
 
 /**
  * Bars above and below a zero line, gains in the gain colour and losses in the
@@ -61,6 +64,16 @@ export function MonthlyBars(props: {
   readonly updateKey?: string;
   /** Grow the plot into height the card is given beside a taller neighbour, never below its own proportions. */
   readonly fillHeight?: boolean;
+  /** Drawn in place of the readout above the bars, for example the card's own header figures. */
+  readonly figures?: JSX.Element;
+  /** Told the bar chosen by a tap or the slider (null for the latest month); a bar that leaves the range is dropped. */
+  readonly onChoose?: (key: string | null) => void;
+  /** The month still in progress: set apart by a dashed divider and a small gap, and given no axis label. */
+  readonly pendingKey?: string | null;
+  /** Text at the head of the chart tools, under their buttons. */
+  readonly note?: string;
+  /** The signed short label of a value on the axis, for example `+2k`. */
+  readonly formatAxisValue?: (value: number) => string;
 }): JSX.Element {
   const hidden = usePrivacy();
   const [dateFocused, setDateFocused] = useState(false);
@@ -72,27 +85,39 @@ export function MonthlyBars(props: {
   // Not rounded: a whole number of units is a box height that steps by a pixel or so between widths, which showed as the
   // plot trembling while the page changed width.
   const drawing = Math.max(HEIGHT, filledHeight === null ? HEIGHT : (filledHeight * WIDTH) / width);
-  const band = (WIDTH - PAD.side * 2) / Math.max(1, props.bars.length);
+  const pendingIndex = props.bars.findIndex((bar) => bar.key === props.pendingKey);
+  const gap = pendingIndex < 0 ? 0 : PENDING_GAP;
+  const band = (WIDTH - PAD.side - PAD.right - gap) / Math.max(1, props.bars.length);
+  // A bar's left edge before centring: the unfinished month is moved over by the extra gap.
+  const bandLeft = (index: number): number =>
+    PAD.side + band * index + (pendingIndex >= 0 && index >= pendingIndex ? gap : 0);
   // The reading lands on the month whose band is under the pointer, even one with no figure.
-  const scrub = usePlotScrub<string>({
-    width: WIDTH,
-    pick: (x) => {
-      const index = Math.min(props.bars.length - 1, Math.max(0, Math.floor((x - PAD.side) / band)));
-      return props.bars[index]?.key ?? null;
-    },
-  });
+  const indexAt = (x: number): number => {
+    const shifted = pendingIndex >= 0 && x >= bandLeft(pendingIndex) ? x - gap : x;
+    return Math.min(props.bars.length - 1, Math.max(0, Math.floor((shifted - PAD.side) / band)));
+  };
+  const scrub = usePlotScrub<string>({ width: WIDTH, pick: (x) => props.bars[indexAt(x)]?.key ?? null });
   const { hovered, selected: chosen, setHovered, setSelected } = scrub;
   useEffect(() => {
     setSelected((current) => (props.bars.some((bar) => bar.key === current) ? current : null));
     setHovered(null);
   }, [props.bars, setSelected, setHovered]);
+  const { onChoose } = props;
+  useEffect(() => {
+    onChoose?.(chosen);
+  }, [chosen, onChoose]);
   const present = props.bars.flatMap((bar) => (bar.value === null ? [] : [bar.value]));
-  const top = Math.max(0, ...present);
-  const bottom = Math.min(0, ...present);
+  // A signed axis of round steps around the bars, with the zero line among them.
+  const scale = scaleLinear()
+    .domain([Math.min(0, ...present), Math.max(0, ...present)])
+    .nice(3);
+  const [bottom = 0, top = 0] = scale.domain();
+  const ticks = scale.ticks(3);
   const span = top - bottom;
   const plotHeight = drawing - PAD.top - PAD.bottom;
   const zeroY = span === 0 ? PAD.top + plotHeight : PAD.top + (top / span) * plotHeight;
   const barWidth = Math.min(22, band * 0.62);
+  const formatTick = props.formatAxisValue ?? ((value: number) => String(value));
   const show = visibleFormatter(hidden, props.formatValue);
   const formatValue = props.formatValue;
   const formatCount = useCallback((value: number) => `${value > 0 ? "+" : ""}${formatValue(value)}`, [formatValue]);
@@ -114,20 +139,18 @@ export function MonthlyBars(props: {
     [props.bars, props.title],
   );
   const axis = useAxisLabels(
-    props.bars.map((bar, index) => ({
-      key: bar.key,
-      text: bar.label,
-      x: PAD.side + band * (index + 0.5),
-    })),
+    props.bars.flatMap((bar, index) =>
+      index === pendingIndex ? [] : [{ key: bar.key, text: bar.label, x: bandLeft(index) + band / 2 }],
+    ),
     PAD.side,
-    WIDTH - PAD.side,
+    WIDTH - PAD.right,
     present.length > 0,
   );
 
   // The bars as drawn now, so a change of period can move the months that stay and fade in the ones that appear.
   const snapshot: BarSnapshot = {
     keys: props.bars.map((bar) => bar.key),
-    xs: props.bars.map((_, index) => PAD.side + band * index + (band - barWidth) / 2),
+    xs: props.bars.map((_, index) => bandLeft(index) + (band - barWidth) / 2),
     frame: span === 0 ? null : { zeroY, scale: plotHeight / span },
   };
   useBarMorph(plot, snapshot, props.updateKey);
@@ -144,7 +167,7 @@ export function MonthlyBars(props: {
   const inspected = reading || dateFocused;
   const pill =
     shown !== undefined && shownIndex >= 0 && inspected
-      ? { x: PAD.side + band * (shownIndex + 0.5), text: shown.label }
+      ? { x: bandLeft(shownIndex) + band / 2, text: shown.label }
       : null;
   function resetInspection(): void {
     setHovered(null);
@@ -163,24 +186,28 @@ export function MonthlyBars(props: {
         resetInspection();
       }}
     >
-      {/* The readout keeps the latest month; the card beside a bar being read says what, the date pill says when. */}
-      <InspectionReadout
-        date={latest === undefined ? "" : nameOf(latest).date}
-        day={latest === undefined ? undefined : nameOf(latest).day}
-        secondary={latest === undefined ? "\u00a0" : (nameOf(latest).kind ?? "\u00a0")}
-        items={[
-          {
-            key: "value",
-            label: props.title,
-            value: latest?.value ?? null,
-            text: latest?.value == null ? "-" : signed(latest.value),
-            format: formatCount,
-            tone: toneOf(latest?.value),
-          },
-        ]}
-        hidden={hidden}
-        formatValue={formatCount}
-      />
+      {props.figures ?? (
+        <>
+          {/* The readout keeps the latest month; the card beside a bar being read says what, the date pill says when. */}
+          <InspectionReadout
+            date={latest === undefined ? "" : nameOf(latest).date}
+            day={latest === undefined ? undefined : nameOf(latest).day}
+            secondary={latest === undefined ? "\u00a0" : (nameOf(latest).kind ?? "\u00a0")}
+            items={[
+              {
+                key: "value",
+                label: props.title,
+                value: latest?.value ?? null,
+                text: latest?.value == null ? "-" : signed(latest.value),
+                format: formatCount,
+                tone: toneOf(latest?.value),
+              },
+            ]}
+            hidden={hidden}
+            formatValue={formatCount}
+          />
+        </>
+      )}
       <div class="chart-axis-plot">
         <svg
           ref={plot}
@@ -189,15 +216,52 @@ export function MonthlyBars(props: {
           role="img"
           aria-label={props.description}
           {...scrub.handlers}
+          onClick={(event) => {
+            // A tap or click on a month chooses it; on the chosen month again, it lets go and the latest shows.
+            const box = event.currentTarget.getBoundingClientRect();
+            if (box.width === 0) return;
+            const key = props.bars[indexAt(((event.clientX - box.left) * WIDTH) / box.width)]?.key ?? null;
+            setSelected((current) => (key === null || key === current ? null : key));
+          }}
         >
-          <line class="bars-zero" x1={PAD.side} x2={WIDTH - PAD.side} y1={zeroY} y2={zeroY} />
+          {ticks
+            .filter((tick) => tick !== 0)
+            .map((tick) => {
+              const y = zeroY - (tick / (span === 0 ? 1 : span)) * plotHeight;
+              return <line key={tick} class="bars-guide" x1={PAD.side} x2={WIDTH - PAD.right} y1={y} y2={y} />;
+            })}
+          {ticks.map((tick) => (
+            <text
+              key={`label-${String(tick)}`}
+              class="bars-axis-label"
+              x={WIDTH - 2}
+              y={zeroY - (tick / (span === 0 ? 1 : span)) * plotHeight}
+              text-anchor="end"
+              dominant-baseline="central"
+            >
+              {axisLabelText(tick === 0 ? "0" : formatTick(tick), hidden)}
+            </text>
+          ))}
+          <line class="bars-zero" x1={PAD.side} x2={WIDTH - PAD.right} y1={zeroY} y2={zeroY} />
+          {pendingIndex >= 0 && (
+            <line
+              class="bars-divider"
+              x1={bandLeft(pendingIndex) - gap / 2}
+              x2={bandLeft(pendingIndex) - gap / 2}
+              y1={PAD.top}
+              y2={drawing - PAD.bottom}
+            />
+          )}
           {props.bars.map((bar, index) => {
-            const x = PAD.side + band * index + (band - barWidth) / 2;
+            const x = bandLeft(index) + (band - barWidth) / 2;
             const value = bar.value;
             const height = value === null || span === 0 ? 0 : (Math.abs(value) / span) * plotHeight;
             const y = value === null ? zeroY : value >= 0 ? zeroY - height : zeroY;
             return (
-              <g key={bar.key} class={`bars-item${bar.key === shown?.key ? " is-active" : ""}`}>
+              <g
+                key={bar.key}
+                class={`bars-item${bar.key === shown?.key ? " is-active" : ""}${bar.key === (selected ?? latest)?.key ? " is-selected" : ""}`}
+              >
                 {value !== null && (
                   <rect
                     class={`bar ${toneOf(value) ?? ""} ${chartArrivalClass("bar")}`}
@@ -269,6 +333,7 @@ export function MonthlyBars(props: {
         id={props.id}
         title={props.title}
         step="month"
+        {...(props.note === undefined ? {} : { note: props.note })}
         resetDisabled={!reading}
         onReset={resetInspection}
         series={tableSeries}

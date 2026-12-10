@@ -1,0 +1,100 @@
+import type { JSX } from "preact";
+import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
+import { toneOf } from "../../presentation/tone";
+import type { MonthChange, MonthChangeRow } from "./model/month-change/month-change";
+import { Percent, Signed } from "./parts";
+
+/**
+ * The card's header (portfolio-mobile-redesign.md, Monthly change in gain): a grey label naming the month, then the
+ * month's change large with its percentage beside it, green for a gain and red for a loss. It is the only large figure
+ * in the card.
+ */
+export function MonthChangeHeader(props: { readonly change: MonthChange }): JSX.Element {
+  const { change } = props;
+  return (
+    <div class="month-change-header">
+      <p class="month-change-label">{change.label}</p>
+      <p class="month-change-total">
+        <span class="month-change-amount">
+          <Signed cents={change.gain} />
+        </span>
+        <span class="month-change-percent">
+          <Percent ratio={change.percent} signed />
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/** One fund's size of move: a small pill at zero, and a bar growing from it to the right for a gain, left for a loss. */
+function Diverging(props: { readonly row: MonthChangeRow }): JSX.Element {
+  const tone = toneOf(props.row.gain);
+  const bar = (
+    <span
+      class={`diverge-bar ${tone ?? ""} ${chartArrivalClass("segment")}`}
+      style={{ inlineSize: `${String(Math.round(props.row.size * 1000) / 10)}%` }}
+    />
+  );
+  return (
+    <span class="diverge" aria-hidden="true">
+      <span class="diverge-lane left">{tone === "loss" && bar}</span>
+      <span class="diverge-pill" />
+      <span class="diverge-lane right">{tone !== "loss" && bar}</span>
+    </span>
+  );
+}
+
+function RowFigures(props: { readonly row: MonthChangeRow }): JSX.Element {
+  return (
+    <span class="month-fund-figures">
+      <Signed cents={props.row.gain} />
+      {props.row.percent !== null && (
+        <span class="month-fund-percent">
+          <Percent ratio={props.row.percent} signed />
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * Where the month's change came from, fund by fund, largest move first (owner decision 2026-12-10: a row opens its
+ * fund; there is no chevron, and its hover, focus and press feedback and its accessible name say so). The rows are
+ * shown only when they add up to the header's total, so a breakdown is never invented. A row that sums the funds that
+ * did not fit opens nothing.
+ */
+export function MonthByFund(props: { readonly change: MonthChange }): JSX.Element | null {
+  const { change } = props;
+  if (change.rows.length === 0) return null;
+  return (
+    <div class="month-by-fund">
+      <p class="month-by-fund-label">By fund</p>
+      <ul class="month-fund-list">
+        {change.rows.map((row, index) => (
+          <li
+            key={`${change.key}-${row.isin ?? "others"}`}
+            class={chartArrivalClass("rise")}
+            style={chartArrivalOrder(index)}
+          >
+            {row.isin === null ? (
+              <div class="month-fund">
+                <span class="month-fund-name">{row.name}</span>
+                <RowFigures row={row} />
+                <Diverging row={row} />
+              </div>
+            ) : (
+              <a class="month-fund" href={`#fund/${row.isin}`}>
+                <span class="month-fund-name">
+                  {row.name}
+                  <span class="visually-hidden">, open fund</span>
+                </span>
+                <RowFigures row={row} />
+                <Diverging row={row} />
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

@@ -1,12 +1,12 @@
 import type { JSX } from "preact";
 import type { ChartRange } from "./model/chart/chart-range";
 import { LineChart } from "../../presentation/charts/line-chart";
-import { MonthlyBars } from "../../presentation/charts/monthly-bars";
 import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { dashboardFor } from "./model/dashboard-data";
 import type { OverviewModel } from "./model/overview-model";
 import type { ReturnsGrid } from "./model/returns-grid";
 import { FundLegend } from "./fund-legend";
+import { MonthlyChangeCard } from "./monthly-change-card";
 import { ReturnsCard } from "./overview-cards";
 
 export function AnalysisSection(props: {
@@ -18,27 +18,9 @@ export function AnalysisSection(props: {
 }): JSX.Element {
   const { bars, grid } = props;
   return (
-    <section class="cell-12 dashboard-analysis" aria-labelledby="portfolio-analysis">
-      <h2 id="portfolio-analysis" class="card-title" tabIndex={-1}>
-        Trends and comparisons
-      </h2>
-      <p class="card-subtitle">Monthly movement, fund performance and the data behind your portfolio.</p>
+    <section class="cell-12 dashboard-analysis" aria-label="Trends">
       <div class="dash analysis-grid">
-        <div class="card cell-6 monthly-card">
-          <h3 class="card-title">Monthly change in gain</h3>
-          <p class="card-subtitle">How much your gain changed each month. Hover or tap a bar to read it.</p>
-          <MonthlyBars
-            id="monthly-bars"
-            title="Change in gain"
-            valueLabel="Change"
-            description="Bars for the change in gain each month: above the line is a gain, below is a loss."
-            bars={bars}
-            updateKey={props.range}
-            formatValue={euroLabel}
-            fillHeight
-          />
-          <p class="footnote">A month has no bar when there is no statement from the month before it.</p>
-        </div>
+        <MonthlyChangeCard model={props.model} range={props.range} bars={bars} />
 
         <div class="cell-6">
           <LineChart

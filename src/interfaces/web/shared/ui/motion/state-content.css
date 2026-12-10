@@ -332,3 +332,23 @@
 .mobile-holdings .holding:focus-visible {
   outline: none;
 }
+
+/* A By fund row on the Monthly change card opens its fund: there is no chevron, so the row shows it is tappable by its
+ * surface on hover, a faint press, and a ring on keyboard focus. */
+.month-fund {
+  transition:
+    background-color var(--duration-feedback) var(--ease-smooth),
+    scale var(--duration-feedback) var(--ease-smooth);
+}
+a.month-fund:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+a.month-fund:active {
+  scale: var(--motion-press);
+}
+@media (hover: hover) and (pointer: fine) {
+  a.month-fund:hover {
+    background: var(--color-surface-2);
+  }
+}

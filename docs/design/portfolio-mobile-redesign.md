@@ -432,6 +432,14 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
     - Hiding regular labels to make room.
     - Removing the current month's bar.
 
+### Step 9 as built, 2026-12-10
+
+- **Model.** `features/overview/model/month-change.ts` is pure: for a month it returns the label ("Month so far" for the latest month while it has no closing statement, otherwise the month and year), the total and percentage, and the By fund rows from `OverviewMonth.funds`. The rows are ordered by absolute size, the first five are named, the rest are summed into one "n others" row that opens nothing, and the rows are returned only when they add up to the month's total exactly, otherwise none, so a breakdown is never invented. Bar lengths are the share of the largest move, with a minimum stub of 6%.
+- **Card.** `monthly-change-card.tsx` owns the chosen month; `month-change-rows.tsx` draws the header, the rows and the diverging bars. A row is a link to `#fund/ISIN` with the accessible name "<nickname>, open fund"; the sum row is plain text. There is no chevron and no divider; hover shows a surface, press scales by `--motion-press`, and a ring marks keyboard focus (`state-content.css`).
+- **Bars.** `MonthlyBars` gained `figures` (replaces its own readout), `onChoose`, `pendingKey`, `note` and `formatAxisValue`. A tap on a bar chooses its month, a tap on the chosen bar again lets go, and Escape inside the chart lets go as before. The unfinished month sits after a dashed divider and an extra gap and has no axis label. A signed value axis (round steps, solid zero line, faint guides) is on the right and masks its numbers when amounts are hidden.
+- **Layout consequence.** The rail beside Holdings now holds About this data alone, so at intermediate widths it spans the dashboard instead of leaving half a row empty. The "Trends and comparisons" heading and subtitle are gone and the Trends section-bar button now focuses the card's title.
+- **Checked:** the model tests, the Portfolio journey (card, rows adding up, a tap on a bar and a second tap), the layout audit at each width, and the usual gate. **Not checked:** the card on a physical phone, and keyboard arrow stepping through months against the new selection in a screen reader.
+
 ## Monthly returns
 
 - **Layout:** no sideways scrolling.

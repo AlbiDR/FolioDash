@@ -22,7 +22,7 @@ import { portfolioAttention } from "./model/attention";
 import { returnsGrid } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
-import { AboutDataCard, Glossary, MoversCard } from "./overview-cards";
+import { AboutDataCard, Glossary } from "./overview-cards";
 import { FundValueCard } from "./fund-value-card";
 import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
@@ -136,7 +136,7 @@ export function OverviewView(props: {
         items={[
           { id: "total-chart-title", label: "Performance" },
           { id: "holdings-heading", label: "Holdings" },
-          { id: "funds-chart-title", label: "Trends" },
+          { id: "monthly-change-title", label: "Trends" },
         ]}
       />
 
@@ -222,7 +222,6 @@ export function OverviewView(props: {
       />
 
       <div class="cell-4 portfolio-rail">
-        <MoversCard funds={held} />
         <AboutDataCard dates={props.model.dates} fundCount={props.model.funds.length} />
       </div>
 

@@ -202,7 +202,7 @@ export async function portfolioJourney({
     "!!document.querySelector('.hero .fund-ledger-month .fund-ledger-percent') && document.querySelector('.hero .fund-ledger-month').getBoundingClientRect().top>document.querySelector('.hero .hero-value').getBoundingClientRect().top",
     "the Fund value card shows the month's change under the total",
   );
-  // Each held fund shows its weight as a bar that matches its percentage, and a trend line under its value; the rail names what moved most.
+  // Each held fund shows its weight as a bar that matches its percentage, and a trend line under its value; the Monthly change in gain card below names what moved most.
   await check(
     "(()=>{const rows=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.closed):not(.holdings-group)')];const pcts=rows.map(row=>parseFloat(row.children[2].textContent.replace(/\\./g,'').replace(',','.')));const top=Math.max(...pcts);return rows.length>0&&rows.every((row,i)=>{const bar=row.querySelector('.share-bar > span');return !!bar&&Math.abs(parseFloat(bar.style.inlineSize)-pcts[i]/top*100)<0.2&&row.querySelector('.share-bar').getAttribute('aria-hidden')==='true'})&&Math.abs(parseFloat(rows[pcts.indexOf(top)].querySelector('.share-bar > span').style.inlineSize)-100)<0.01})()",
     "each held fund's weight bar compares its share with the largest holding",
@@ -211,9 +211,33 @@ export async function portfolioJourney({
     "(()=>{const lines=[...document.querySelectorAll('.desktop-holdings .holdings-table td .sparkline')];return lines.length>0&&lines.every(line=>line.getAttribute('aria-hidden')==='true'&&!!line.querySelector('.spark-line'))})()",
     "held funds show a decorative trend line under their value",
   );
+  // The decided Monthly change in gain card (portfolio-mobile-redesign.md): it replaces What moved, its header names the
+  // month and gives the one large figure, and the By fund rows add up to that figure, largest move first, each opening
+  // its fund except the summed "others" row.
+  const monthCard = `(()=>{const n=t=>{const neg=/[\u2212-]/.test(t);const v=parseFloat(t.replace(/\\./g,'').replace(/[^0-9,]/g,'').replace(',','.'));return neg?-v:v};const card=document.querySelector('.monthly-card');const rows=[...card.querySelectorAll('.month-fund')];const gain=r=>n(r.querySelector('.month-fund-figures').firstElementChild.textContent);const total=n(card.querySelector('.month-change-amount').textContent);const linked=rows.filter(r=>r.matches('a'));const shown=linked.map(gain).map(Math.abs);return !document.querySelector('.movers-card')&&!document.getElementById('portfolio-analysis')&&!card.closest('.portfolio-rail')&&!!document.querySelector('.portfolio-rail .about-data')&&rows.length>=1&&rows.length<=6&&linked.every(a=>a.getAttribute('href').startsWith('#fund/'))&&rows.length-linked.length<=1&&shown.every((v,i)=>i===0||shown[i-1]>=v)&&Math.abs(rows.reduce((sum,r)=>sum+gain(r),0)-total)<0.02&&!card.querySelector('.month-fund-list svg')&&!!card.querySelector('.bars-axis-label')})()`;
   await check(
-    "(()=>{const card=document.querySelector('.movers-card');const links=[...card.querySelectorAll('a.mover')];const size=a=>Math.abs(parseFloat(a.querySelector('.mover-figures').firstElementChild.textContent.replace(/[^0-9,]/g,'').replace(',','.')));return links.length>=1&&links.length<=3&&links.every(a=>a.getAttribute('href').startsWith('#fund/'))&&links.every((a,i)=>i===0||size(links[i-1])>=size(a))&&!!card.closest('.portfolio-rail')?.querySelector('.about-data')})()",
-    "the rail names up to three funds by size of change, each linking to its fund, beside Holdings",
+    monthCard,
+    "the Monthly change in gain card gives the month's figure and funds that add up to it, with no chevrons",
+  );
+  // Tapping a bar chooses its month and the figures follow; tapping it again returns to the latest month.
+  await evaluate(
+    "(()=>{const svg=document.querySelector('.monthly-card .bars-svg');const bars=[...svg.querySelectorAll('.bar')];const box=bars[bars.length-8].getBoundingClientRect();const frame=svg.getBoundingClientRect();window.__monthLabel=document.querySelector('.month-change-label').textContent;svg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:box.left+box.width/2,clientY:frame.top+frame.height/2}))})()",
+  );
+  await waitFor(
+    async () =>
+      (await evaluate(
+        "/^[A-Z][a-z]+ \\d{4}$/.test(document.querySelector('.month-change-label')?.textContent??'')&&document.querySelector('.month-change-label').textContent!==window.__monthLabel",
+      )) === true,
+    "tapping a bar chooses its month",
+  );
+  await check(monthCard, "a chosen month's rows still add up to its figure");
+  await evaluate(
+    "(()=>{const svg=document.querySelector('.monthly-card .bars-svg');const bars=[...svg.querySelectorAll('.bar')];const box=bars[bars.length-8].getBoundingClientRect();const frame=svg.getBoundingClientRect();svg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:box.left+box.width/2,clientY:frame.top+frame.height/2}))})()",
+  );
+  await waitFor(
+    async () =>
+      (await evaluate("document.querySelector('.month-change-label')?.textContent===window.__monthLabel")) === true,
+    "tapping the chosen bar again returns to the latest month",
   );
   // The total row repeats the portfolio's own figures and agrees with the rows it sums.
   await check(
@@ -279,8 +303,8 @@ export async function portfolioJourney({
     "[...document.querySelectorAll('.portfolio-dashboard > .page-nav button')].find(button=>button.textContent==='Trends').click()",
   );
   await check(
-    "document.activeElement?.id==='funds-chart-title' && !!document.activeElement.closest('.dashboard-analysis') && !document.activeElement.closest('details:not([open])')",
-    "the section bar focuses the visible value of each fund",
+    "document.activeElement?.id==='monthly-change-title' && !!document.activeElement.closest('.dashboard-analysis') && !document.activeElement.closest('details:not([open])')",
+    "the section bar focuses the Monthly change in gain card, the first of the trends",
   );
   // The decided Value of each fund (portfolio-mobile-redesign.md): a two-column legend of nickname, dotted key with what was
   // put in, solid key with what it is worth, a value axis that starts at 0, and the explanation inside Highlight a line.

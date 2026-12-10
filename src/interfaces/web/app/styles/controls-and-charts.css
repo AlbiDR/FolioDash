@@ -250,7 +250,9 @@ fieldset p .amount,
 .facts .amount,
 .statement-figure .amount,
 .disclosure-description .amount,
-.holding .amount {
+.holding .amount,
+.month-change-total .amount,
+.month-fund-figures .amount {
   min-width: 0;
   max-width: 100%;
   text-align: inherit;

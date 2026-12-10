@@ -81,7 +81,8 @@ src/
         │   └── overview/
         │       ├── browser/
         │       ├── model/
-        │       │   └── chart/
+        │       │   ├── chart/
+        │       │   └── month-change/
         │       └── styles/
         ├── presentation/
         │   ├── browser/
