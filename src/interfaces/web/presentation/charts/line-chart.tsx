@@ -65,8 +65,8 @@ export interface LineChartProps {
   readonly includeZero?: boolean;
   /** Start the axis at zero; lines stay on or above it (line-chart-geometry.ts). */
   readonly zeroFloor?: boolean;
-  /** Drawn in place of the readout, for example a legend that always shows the latest figures. */
-  readonly figures?: JSX.Element;
+  /** Drawn in place of the readout, told which line is highlighted, for a legend that always shows the latest figures. */
+  readonly figures?: (state: { readonly highlight: string | null }) => JSX.Element;
   /** Text under the highlight buttons of a chart without tools. */
   readonly highlightNote?: string;
   /** Fill the area under the first series, as Apple's Stocks does. */
@@ -271,7 +271,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         {props.title}
       </figcaption>
       {props.subtitle !== undefined && <p class="chart-subtitle">{props.subtitle}</p>}
-      {props.figures ?? (
+      {props.figures?.({ highlight }) ?? (
         <ChartReadout
           series={readoutTime === activeTime ? inspectionSeries : visibleSeries}
           activeTime={readoutTime}

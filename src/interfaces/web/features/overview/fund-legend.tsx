@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { Amount } from "../../presentation/privacy/privacy";
+import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 import { fundColourSlots } from "./model/fund-colours";
 import type { OverviewFund } from "./model/overview-model";
 
@@ -7,16 +8,26 @@ import type { OverviewFund } from "./model/overview-model";
  * The key to "Value of each fund" (portfolio-mobile-redesign.md, Value of each fund): two columns, and per held fund the
  * nickname, a dotted key beside what was put in, and a solid key beside what it is worth now. It reads "put in this,
  * now worth that" and always shows the latest statement; the chart's values card shows the point being read. It is not
- * interactive: the buttons that highlight one line are in the chart's own "Highlight a line".
+ * interactive: the buttons that highlight one line are in the chart's own "Highlight a line", and highlighting one steps
+ * the other funds back here too.
  */
-export function FundLegend(props: { readonly funds: readonly OverviewFund[] }): JSX.Element | null {
+export function FundLegend(props: {
+  readonly funds: readonly OverviewFund[];
+  /** The line highlighted in the chart (a fund's ISIN, or its net-invested companion), if any. */
+  readonly highlight: string | null;
+}): JSX.Element | null {
   const slots = fundColourSlots(props.funds);
   const held = props.funds.filter((fund) => fund.status === "active" && fund.latest !== null);
   if (held.length === 0) return null;
   return (
     <ul class="fund-legend">
-      {held.map((fund) => (
-        <li key={fund.isin} class={`fund-${String(slots.get(fund.isin) ?? 1)}`}>
+      {held.map((fund, index) => (
+        <li
+          key={fund.isin}
+          class={`fund-${String(slots.get(fund.isin) ?? 1)} ${chartArrivalClass("rise")}`}
+          style={chartArrivalOrder(index)}
+          data-dim={props.highlight !== null && props.highlight !== fund.isin ? "" : undefined}
+        >
           <span class="fund-legend-name">{fund.name}</span>
           <span class="fund-legend-invested">
             <svg class="fund-legend-key dotted" viewBox="0 0 16 4" aria-hidden="true">

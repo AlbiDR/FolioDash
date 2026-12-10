@@ -102,14 +102,42 @@
   }
 }
 
+/* A share bar fills in from the left, one segment after another in the fund order, each growing from its own left edge.
+   A fund row or legend entry rises into place the same way, in the same semantic order. */
+.motion-share-segment,
+.motion-fund-rise {
+  animation-duration: var(--duration-arrival);
+  animation-timing-function: var(--ease-arrival);
+  animation-fill-mode: backwards;
+  animation-delay: calc(
+    var(--section-arrival-delay, 0ms) + min(var(--motion-index, 0), 12) * var(--motion-stagger) / 2
+  );
+}
+.motion-share-segment {
+  animation-name: bar-grow;
+  transform-origin: left center;
+}
+.motion-fund-rise {
+  animation-name: fund-rise;
+}
+@keyframes fund-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(4 * var(--motion-nudge));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .motion-bar-rise,
-  .motion-marker-arrive {
+  .motion-marker-arrive,
+  .motion-share-segment,
+  .motion-fund-rise {
     animation: none;
   }
 }
 
 /* Chart growth on a page entered from inside the app takes the quicker arrival too (FD-029, decision 2). */
-#main-content[data-arrival="entered"] :is(.plot-arrive, .plot-sweep, .share-bar > span, .motion-bar-rise) {
+#main-content[data-arrival="entered"]
+  :is(.plot-arrive, .plot-sweep, .share-bar > span, .motion-bar-rise, .motion-share-segment, .motion-fund-rise) {
   animation-duration: var(--duration-medium);
 }

@@ -293,3 +293,42 @@
     translate: 0 -1px;
   }
 }
+
+/* Fund containers on a phone: hover takes the fund's own colour into the border and a faint tint into the top, the chevron
+ * nudges toward where the row goes, a press sinks the whole container, and keyboard focus rings the container itself,
+ * because its clipped corners would cut an outline drawn on the link inside. */
+.mobile-holdings > li {
+  transition:
+    border-color var(--duration-feedback) var(--ease-smooth),
+    scale var(--duration-feedback) var(--ease-smooth);
+}
+.mobile-holdings .holding-top {
+  transition: background-color var(--duration-feedback) var(--ease-smooth);
+}
+.mobile-holdings .holding-detail > svg {
+  transition:
+    translate var(--duration-feedback) var(--ease-smooth),
+    color var(--duration-feedback) var(--ease-smooth);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mobile-holdings > li:hover {
+    border-color: color-mix(in srgb, var(--series-color) 65%, var(--color-border));
+  }
+  .mobile-holdings > li:hover .holding-top {
+    background: color-mix(in srgb, var(--series-color) 8%, var(--surface-low));
+  }
+  .mobile-holdings > li:hover .holding-detail > svg {
+    translate: var(--motion-nudge) 0;
+    color: var(--color-text);
+  }
+}
+.mobile-holdings > li:has(> .holding:active) {
+  scale: var(--motion-press);
+}
+.mobile-holdings > li:has(> .holding:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.mobile-holdings .holding:focus-visible {
+  outline: none;
+}

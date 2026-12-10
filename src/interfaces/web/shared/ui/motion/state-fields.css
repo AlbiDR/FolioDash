@@ -264,3 +264,17 @@ input[type="radio"]:checked {
     scale: 0.98;
   }
 }
+
+/* The Holdings sort on a phone is a light text control: the words ease to full strength on hover, dip on press, and the
+ * chevron turns over while the system's list is open. */
+.holdings-sort-face {
+  transition:
+    color var(--duration-feedback) var(--ease-smooth),
+    opacity var(--duration-feedback) var(--ease-smooth);
+}
+.holdings-sort-face > svg {
+  transition: rotate var(--duration-feedback) var(--ease-smooth);
+}
+.holdings-sort-mobile:has(> select:focus) > .holdings-sort-face > svg {
+  rotate: 270deg;
+}

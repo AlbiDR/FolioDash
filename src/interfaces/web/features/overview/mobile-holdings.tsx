@@ -3,6 +3,7 @@ import type { OverviewFund } from "./model/overview-model";
 import { Icon } from "../../shared/ui/icons";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Percent, Signed } from "./parts";
+import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 
 /**
  * The phone's holdings: one rounded container per fund (portfolio-mobile-redesign.md, Holdings). A tinted top part
@@ -17,15 +18,32 @@ export function MobileHoldings(props: {
   readonly fresh: ReadonlySet<string>;
   /** Funds that have just left the list: they stay while they fade out. */
   readonly leaving: ReadonlySet<string>;
+  /** Told which fund is pointed at or focused (null when none), so the share bar can set it apart. */
+  readonly onPoint: (isin: string | null) => void;
 }): JSX.Element {
   return (
     <ul class="mobile-holdings">
-      {props.funds.map((fund) => (
+      {props.funds.map((fund, index) => (
         <li
           key={fund.isin}
-          class={props.leaving.has(fund.isin) ? "row-leaving" : props.fresh.has(fund.isin) ? "holding-new" : undefined}
+          class={`fund-${String(props.slots.get(fund.isin) ?? 1)} ${chartArrivalClass("rise")}${
+            props.leaving.has(fund.isin) ? " row-leaving" : props.fresh.has(fund.isin) ? " holding-new" : ""
+          }`}
+          style={chartArrivalOrder(index)}
           inert={props.leaving.has(fund.isin)}
           aria-hidden={props.leaving.has(fund.isin) ? true : undefined}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") props.onPoint(fund.isin);
+          }}
+          onPointerLeave={() => {
+            props.onPoint(null);
+          }}
+          onFocusIn={() => {
+            props.onPoint(fund.isin);
+          }}
+          onFocusOut={() => {
+            props.onPoint(null);
+          }}
         >
           <a href={`#fund/${fund.isin}`} class="holding">
             <span class="holding-top">

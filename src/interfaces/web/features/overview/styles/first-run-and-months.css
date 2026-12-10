@@ -155,9 +155,6 @@
   .hero-action:hover:not(:disabled) {
     background: color-mix(in srgb, var(--color-on-hero) 14%, transparent);
   }
-  .holding:hover {
-    background: var(--color-surface-2);
-  }
   .row-link:hover {
     color: var(--color-accent);
   }

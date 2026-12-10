@@ -210,3 +210,24 @@
     transition-duration: var(--duration-feedback);
   }
 }
+
+/* The Holdings share bar: the segment of the fund pointed at or focused grows a little taller and the others step back.
+ * Only opacity and scale move, so the segments' widths stay exactly their shares. */
+.holdings-share > span {
+  transition:
+    opacity var(--duration-feedback) var(--ease-smooth),
+    scale var(--duration-feedback) var(--ease-smooth);
+}
+.holdings-share[data-pointing] > span:not([data-active]) {
+  opacity: 0.35;
+}
+.holdings-share > span[data-active] {
+  scale: 1 1.5;
+}
+/* The key to Value of each fund steps the other funds back while one line is highlighted. */
+.fund-legend > li {
+  transition: opacity var(--duration-feedback) var(--ease-smooth);
+}
+.fund-legend > li[data-dim] {
+  opacity: 0.4;
+}

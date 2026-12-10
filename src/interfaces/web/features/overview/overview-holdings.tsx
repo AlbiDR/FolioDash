@@ -1,5 +1,5 @@
 import type { JSX, RefObject } from "preact";
-import { useRef } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { Icon } from "../../shared/ui/icons";
 import { MobileHoldings } from "./mobile-holdings";
 import { useHoldingsMotion } from "./use-holdings-motion";
@@ -65,6 +65,8 @@ export function HoldingsCard(props: {
     gain,
   } = props;
   const card = useRef<HTMLDivElement>(null);
+  // The fund pointed at or focused, which the share bar sets apart from the others.
+  const [pointed, setPointed] = useState<string | null>(null);
   const {
     fresh,
     grouped,
@@ -93,6 +95,18 @@ export function HoldingsCard(props: {
       class={`${fund.status === "closed" ? "closed" : ""}${fresh.has(fund.isin) ? " holding-new" : ""}${leaving.has(fund.isin) ? " row-leaving" : ""}`.trim()}
       inert={leaving.has(fund.isin)}
       aria-hidden={leaving.has(fund.isin) ? true : undefined}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setPointed(fund.isin);
+      }}
+      onPointerLeave={() => {
+        setPointed(null);
+      }}
+      onFocusIn={() => {
+        setPointed(fund.isin);
+      }}
+      onFocusOut={() => {
+        setPointed(null);
+      }}
     >
       <th scope="row">
         <a href={`#fund/${fund.isin}`} class="stretched">
@@ -185,7 +199,7 @@ export function HoldingsCard(props: {
           </div>
         )}
       </div>
-      <HoldingsShareBar segments={shareSegments(funds)} />
+      <HoldingsShareBar segments={shareSegments(funds)} pointed={pointed} />
       {funds.length >= SEARCH_FROM && (
         <div class="field fund-search">
           <label for="fund-search">Find a fund</label>
@@ -226,7 +240,13 @@ export function HoldingsCard(props: {
       {funds.length > 0 && listedFunds.length === 0 && (
         <p class="empty-note search-empty">No funds match. Try another name or ISIN.</p>
       )}
-      <MobileHoldings funds={phoneFunds} slots={fundColourSlots(funds)} fresh={fresh} leaving={phoneLeaving} />
+      <MobileHoldings
+        funds={phoneFunds}
+        slots={fundColourSlots(funds)}
+        fresh={fresh}
+        leaving={phoneLeaving}
+        onPoint={setPointed}
+      />
       {funds.length === 0 ? (
         <p class="empty-note">No funds are held.</p>
       ) : (

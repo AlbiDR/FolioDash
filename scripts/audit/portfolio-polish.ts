@@ -113,9 +113,10 @@ await withLocalBrowser(async (browser) => {
       line: read('.portfolio-trend .plot-sweep', 'plot-sweep', 'clipPath'),
       bars: read('.bars .bar.motion-bar-rise', 'plot-rise'),
       weight: read('.share-bar > span', 'bar-grow'),
+      segments: read('.holdings-share > span', 'bar-grow'),
     };
   })()`)) as { staggeredText: boolean } & Record<
-    "line" | "bars" | "weight",
+    "line" | "bars" | "weight" | "segments",
     { from: string; middle: string; end: string } | null
   >;
   assert.ok(details.staggeredText, "headline and supporting text arrive at different times");
@@ -127,6 +128,7 @@ await withLocalBrowser(async (browser) => {
   for (const [name, from] of [
     ["bars", "1 0"],
     ["weight", "0 1"],
+    ["segments", "0 1"],
   ] as const) {
     const mark = details[name];
     assert.equal(mark?.from, from, `${name} starts collapsed`);
