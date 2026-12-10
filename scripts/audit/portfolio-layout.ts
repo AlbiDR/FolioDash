@@ -42,6 +42,22 @@ export async function assertPortfolioLayout(
       && trends ? "ok" : "wide-geometry";
   })()`);
   assert.equal(gridAligned, "ok", `${screen.name}: holdings and supporting cards align to the dashboard grid`);
+  // The Fund value card never leaves a void: its figures end on the card's inner right edge whether it sits beside the
+  // Performance card, spans a row in two columns, or is one column, and its value is never broken across two lines.
+  const hero = await evaluate(`(() => {
+    const card = document.querySelector('.portfolio-dashboard > .fund-value');
+    const style = getComputedStyle(card);
+    const box = card.getBoundingClientRect();
+    const inner = box.right - parseFloat(style.paddingRight);
+    const ledger = card.querySelector('.fund-ledger').getBoundingClientRect();
+    const value = card.querySelector('.hero-value');
+    const lines = Math.round(value.getBoundingClientRect().height / parseFloat(getComputedStyle(value).lineHeight));
+    if (lines !== 1) return "the value wraps onto " + lines + " lines";
+    if (Math.abs(ledger.right - inner) > 1) return "the ledger leaves " + Math.round(inner - ledger.right) + "px empty on the right";
+    if (value.scrollWidth > value.clientWidth + 1) return "the value overflows its column";
+    return "ok";
+  })()`);
+  assert.equal(hero, "ok", `${screen.name}: the Fund value card fills its width without wrapping the value`);
   if (screen.name !== "sidebar-constrained") return undefined;
   const hierarchy = (await evaluate(`(() => {
     // The section bar pins under the header once the page scrolls, so its place in the flow is read at the top.

@@ -314,6 +314,10 @@ The Portfolio redesign ([decisions](portfolio-mobile-redesign.md), statement mar
 
 Unchanged and already as decided: no rings on net-invested lines, which end in a dot (Performance and Fund page) or in nothing (the quiet fund lines); the line-end fades over the first and last tenth; the left-to-right entrance.
 
+## Fund value card at every width, 2026-12-10
+
+Where the dashboard is narrower than 70rem the card has a whole row above Performance. It must not leave half of itself empty (owner, 2026-12-10), so from 45rem of dashboard width its content is two columns, the title, the value and the action on the left (the value column never narrower than 20rem, so the value never wraps) and the ledger on the right (20 to 28rem); a narrower card is one column that uses its whole width. Beside Performance (70rem and wider) it is one column as before. The portfolio layout audit checks at every width that the value stays on one line and the ledger ends on the card's inner right edge.
+
 ## Value of each fund, 2026-12-10
 
 Step 8. The card is the title, a two-column legend (per held fund: the nickname, then a dotted key in the fund colour beside what was put in, small and muted, then a solid key beside what it is worth now, large and semibold), the chart on an axis that starts at 0, and "Highlight a line" with the explanation inside it. The legend shows the latest statement and is not interactive; the figures in the chart's values card follow the point being read. Details are in [the decisions](portfolio-mobile-redesign.md).

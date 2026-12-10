@@ -136,10 +136,31 @@
 .fund-value {
   --ledger-strong-rule: color-mix(in srgb, var(--color-on-hero) 32%, transparent);
 }
-/* Where a wider layout gives the card a whole row, the ledger and its action keep a phone card's reading width rather
- * than pushing the figures to the far edge. A phone's card is narrower than this, so it is not affected. */
-.fund-value :is(.fund-ledger, .fund-value-action) {
-  max-inline-size: 30rem;
+/* Where the dashboard gives the card a whole row (below 70rem of dashboard width it sits above the Performance card
+ * instead of beside it) the card must not leave half of itself empty: its content becomes two columns, the title, the
+ * value and the action on the left and the ledger on the right, and the ledger keeps a comfortable reading width. A
+ * narrower card is one column that uses its whole width, so no width in between leaves a void. */
+@container portfolio-dashboard (min-width: 45rem) and (max-width: 69.999rem) {
+  .portfolio-dashboard > .fund-value {
+    display: grid;
+    /* The value column never goes below what the largest figure needs, so the value never wraps. */
+    grid-template-columns: minmax(20rem, 1fr) minmax(20rem, 28rem);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+  .portfolio-dashboard > .fund-value > :is(.fund-value-title, .hero-value, .fund-value-action) {
+    grid-column: 1;
+  }
+  .portfolio-dashboard > .fund-value > .fund-ledger {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin-top: 0;
+  }
+  .portfolio-dashboard > .fund-value > .fund-value-action {
+    align-self: end;
+    max-inline-size: 24rem;
+  }
 }
 .fund-value-title {
   margin: 0;
