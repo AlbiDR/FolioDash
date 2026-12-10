@@ -314,6 +314,10 @@ The Portfolio redesign ([decisions](portfolio-mobile-redesign.md), statement mar
 
 Unchanged and already as decided: no rings on net-invested lines, which end in a dot (Performance and Fund page) or in nothing (the quiet fund lines); the line-end fades over the first and last tenth; the left-to-right entrance.
 
+## Value of each fund, 2026-12-10
+
+Step 8. The card is the title, a two-column legend (per held fund: the nickname, then a dotted key in the fund colour beside what was put in, small and muted, then a solid key beside what it is worth now, large and semibold), the chart on an axis that starts at 0, and "Highlight a line" with the explanation inside it. The legend shows the latest statement and is not interactive; the figures in the chart's values card follow the point being read. Details are in [the decisions](portfolio-mobile-redesign.md).
+
 ## Holdings, 2026-12-10
 
 Step 7 of the Portfolio redesign ([decisions](portfolio-mobile-redesign.md), Holdings). The card is the title alone, then a context line with the counts ("7 held · 1 closed", the second dimmer) and, on a phone, a text sort control; then the share bar, one segment per held fund in its own colour; then a rounded container per fund; then Recent fund history as the collapsible row, between a divider above and below. Each container has a tinted top part (nickname and value, semibold, with the full name, identifier and gain percentage) and an unfilled lower part (Gain, Net invested, Share with a square colour key, and the chevron). Equal gaps, no dividers between funds. The Allocation card is removed: its ring, legend, motion and styles are deleted, and the share bar says the same thing in one line. The wide layout keeps its table.

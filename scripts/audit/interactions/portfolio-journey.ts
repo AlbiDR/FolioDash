@@ -282,6 +282,12 @@ export async function portfolioJourney({
     "document.activeElement?.id==='funds-chart-title' && !!document.activeElement.closest('.dashboard-analysis') && !document.activeElement.closest('details:not([open])')",
     "the section bar focuses the visible value of each fund",
   );
+  // The decided Value of each fund (portfolio-mobile-redesign.md): a two-column legend of nickname, dotted key with what was
+  // put in, solid key with what it is worth, a value axis that starts at 0, and the explanation inside Highlight a line.
+  await check(
+    "(()=>{const fig=document.getElementById('funds-chart-title').closest('figure');const legend=fig.querySelector('.fund-legend');const items=[...legend.children];const cols=new Set(items.map(li=>Math.round(li.getBoundingClientRect().left))).size;const labels=[...fig.querySelectorAll('.chart-grid text')].map(t=>t.textContent);const note=fig.querySelector('.chart-highlight .chart-note')?.textContent??'';const stroke=(el)=>getComputedStyle(el).stroke;return items.length>0&&cols===2&&items.every(li=>li.querySelector('.fund-legend-key.dotted')&&li.querySelector('.fund-legend-value .fund-legend-key:not(.dotted)')&&stroke(li.querySelector('.dotted'))===stroke(li.querySelector('.fund-legend-value svg')))&&labels[0]==='0'&&!labels.some(t=>t.startsWith('-'))&&note.startsWith('Dotted line: net invested.')&&!fig.querySelector('.chart-subtitle')&&!legend.matches('[aria-hidden=true]')})()",
+    "Value of each fund reads put in and now worth in two columns, on an axis from 0",
+  );
   await evaluate("document.querySelector('.about-data a[href*=months]').click()");
   await waitFor(
     async () =>

@@ -45,4 +45,19 @@ describe("chart geometry", () => {
     const chart = computeLineChart([line("a", [100, 200])], { ...LAYOUT, includeZero: true });
     expect(chart.yTicks.some((tick) => tick.value === 0)).toBe(true);
   });
+
+  it("starts a zero-floor axis at zero and draws a value below zero on the baseline, keeping its figure", () => {
+    const chart = computeLineChart([line("a", [500, 800]), line("b", [-300, 400])], { ...LAYOUT, zeroFloor: true });
+    const baseline = chart.plot.top + chart.plot.height;
+    expect(chart.domain?.value[0]).toBe(0);
+    expect(chart.yTicks.every((tick) => tick.value >= 0)).toBe(true);
+    const below = chart.series[1]?.points[0];
+    expect(below?.value).toBe(-300);
+    expect(below?.y).toBe(Math.round(baseline * 100) / 100);
+  });
+
+  it("starts a zero-floor axis at zero even when every value is far above it", () => {
+    const chart = computeLineChart([line("a", [9000, 9500])], { ...LAYOUT, zeroFloor: true });
+    expect(chart.domain?.value[0]).toBe(0);
+  });
 });

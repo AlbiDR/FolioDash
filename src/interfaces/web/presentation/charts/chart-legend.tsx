@@ -43,3 +43,19 @@ export function ChartLegend(props: {
     </ul>
   );
 }
+
+/** The highlight buttons in a disclosure of their own, for a chart that offers no tools; the chart's own note follows. */
+export function ChartHighlightDetails(props: {
+  readonly legend: JSX.Element;
+  readonly choices: JSX.Element | null;
+  readonly note: string | undefined;
+}): JSX.Element {
+  return (
+    <details class="chart-table chart-highlight">
+      <summary>Highlight a line</summary>
+      {props.legend}
+      {props.choices}
+      {props.note !== undefined && <p class="chart-note">{props.note}</p>}
+    </details>
+  );
+}

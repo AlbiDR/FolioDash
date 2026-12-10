@@ -1,0 +1,39 @@
+import type { JSX } from "preact";
+import { Amount } from "../../presentation/privacy/privacy";
+import { fundColourSlots } from "./model/fund-colours";
+import type { OverviewFund } from "./model/overview-model";
+
+/**
+ * The key to "Value of each fund" (portfolio-mobile-redesign.md, Value of each fund): two columns, and per held fund the
+ * nickname, a dotted key beside what was put in, and a solid key beside what it is worth now. It reads "put in this,
+ * now worth that" and always shows the latest statement; the chart's values card shows the point being read. It is not
+ * interactive: the buttons that highlight one line are in the chart's own "Highlight a line".
+ */
+export function FundLegend(props: { readonly funds: readonly OverviewFund[] }): JSX.Element | null {
+  const slots = fundColourSlots(props.funds);
+  const held = props.funds.filter((fund) => fund.status === "active" && fund.latest !== null);
+  if (held.length === 0) return null;
+  return (
+    <ul class="fund-legend">
+      {held.map((fund) => (
+        <li key={fund.isin} class={`fund-${String(slots.get(fund.isin) ?? 1)}`}>
+          <span class="fund-legend-name">{fund.name}</span>
+          <span class="fund-legend-invested">
+            <svg class="fund-legend-key dotted" viewBox="0 0 16 4" aria-hidden="true">
+              <line x1="1" x2="15" y1="2" y2="2" />
+            </svg>
+            <span class="visually-hidden">Net invested </span>
+            <Amount cents={fund.latest?.netInvested ?? null} />
+          </span>
+          <span class="fund-legend-value">
+            <svg class="fund-legend-key" viewBox="0 0 16 4" aria-hidden="true">
+              <line x1="1" x2="15" y1="2" y2="2" />
+            </svg>
+            <span class="visually-hidden">Value </span>
+            <Amount cents={fund.latest?.value ?? null} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -11,6 +11,21 @@ import { SeriesSwatch } from "./chart-legend";
 import { isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
 
+/** The values at one time, spoken: each plain line's label and figure, or "Unavailable" where it has no point there. */
+export function describeValues(
+  series: readonly PlottedSeries[],
+  time: number | undefined,
+  show: (value: number) => string,
+): string {
+  return series
+    .filter((entry) => !entry.muted)
+    .map((entry) => {
+      const point = entry.points.find((candidate) => candidate.time === time);
+      return `${entry.label}: ${point === undefined ? "Unavailable" : show(point.value)}${point?.detail == null ? "" : ` (${point.detail})`}`;
+    })
+    .join("; ");
+}
+
 export function ChartReadout(props: {
   readonly series: readonly PlottedSeries[];
   readonly activeTime: number | undefined;

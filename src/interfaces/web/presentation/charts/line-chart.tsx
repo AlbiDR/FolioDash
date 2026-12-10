@@ -10,12 +10,13 @@ import { usePrivacy } from "../privacy/privacy";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
 import { LAYOUT } from "./line-chart-layout";
-import { ChartLegend } from "./chart-legend";
+import { ChartHighlightDetails, ChartLegend } from "./chart-legend";
 import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
 import { useFilledGeometry, useLineChoice } from "./estimate/use-filled-line";
 import type { EstimatedGapPath } from "./estimate/estimated-gap";
 import {
   ChartReadout,
+  describeValues,
   ChartValueAxis,
   ChartInspectionDots,
   ChartInspectionTooltip,
@@ -62,6 +63,12 @@ export interface LineChartProps {
   readonly formatAxisValue?: (value: number) => string;
   /** Extend the value axis to zero. Off by default: the axis fits the data. */
   readonly includeZero?: boolean;
+  /** Start the axis at zero; lines stay on or above it (line-chart-geometry.ts). */
+  readonly zeroFloor?: boolean;
+  /** Drawn in place of the readout, for example a legend that always shows the latest figures. */
+  readonly figures?: JSX.Element;
+  /** Text under the highlight buttons of a chart without tools. */
+  readonly highlightNote?: string;
   /** Fill the area under the first series, as Apple's Stocks does. */
   readonly fillFirst?: boolean;
   /** Grow the plot to use height the card is given beside taller neighbours, never shrinking below the standard height. */
@@ -105,10 +112,11 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const layout = { ...LAYOUT, width, height: width < 480 ? 200 : plotHeight };
   // Drawing geometry depends only on the series and the axis choice, so reading values by hovering does not redo it.
   const includeZero = props.includeZero ?? false;
+  const zeroFloor = props.zeroFloor === true;
   const formatAxisValue = props.formatAxisValue ?? props.formatValue;
   const valueAxisKey = useMemo(
-    () => ({ series: chartSeries, includeZero, formatAxisValue, hidden }),
-    [chartSeries, includeZero, formatAxisValue, hidden],
+    () => ({ series: chartSeries, includeZero: includeZero || zeroFloor, formatAxisValue, hidden }),
+    [chartSeries, includeZero, zeroFloor, formatAxisValue, hidden],
   );
   const valueAxis = useValueAxis(valueAxisKey);
   const geometry = useMemo(
@@ -117,10 +125,11 @@ export function LineChart(props: LineChartProps): JSX.Element {
         width,
         height: width < 480 ? 200 : plotHeight,
         includeZero,
+        zeroFloor,
         margin: { ...LAYOUT.margin, right: valueAxis.margin },
         rounded: !line.offered,
       }),
-    [chartSeries, width, plotHeight, includeZero, valueAxis.margin, line.offered],
+    [chartSeries, width, plotHeight, includeZero, zeroFloor, valueAxis.margin, line.offered],
   );
   const axis = useAxisLabels(
     dropRepeatedLabels(
@@ -227,13 +236,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
       ]
     : undefined;
   const bucket = activeTime === undefined ? null : (props.bucketNote?.(activeTime, show) ?? null);
-  const valueSummary = inspectionSeries
-    .filter((entry) => !entry.muted)
-    .map((entry) => {
-      const point = entry.points.find((candidate) => candidate.time === activeTime);
-      return `${entry.label}: ${point === undefined ? "Unavailable" : show(point.value)}${point?.detail == null ? "" : ` (${point.detail})`}`;
-    })
-    .join("; ");
+  const valueSummary = describeValues(inspectionSeries, activeTime, show);
   function resetInspection(): void {
     setScrubbed(null);
     setHovered(null);
@@ -268,14 +271,16 @@ export function LineChart(props: LineChartProps): JSX.Element {
         {props.title}
       </figcaption>
       {props.subtitle !== undefined && <p class="chart-subtitle">{props.subtitle}</p>}
-      <ChartReadout
-        series={readoutTime === activeTime ? inspectionSeries : visibleSeries}
-        activeTime={readoutTime}
-        highlight={highlight}
-        show={show}
-        hidden={hidden}
-        formatValue={props.formatValue}
-      />
+      {props.figures ?? (
+        <ChartReadout
+          series={readoutTime === activeTime ? inspectionSeries : visibleSeries}
+          activeTime={readoutTime}
+          highlight={highlight}
+          show={show}
+          hidden={hidden}
+          formatValue={props.formatValue}
+        />
+      )}
       {(props.range !== undefined || props.interval !== undefined) && (
         <div class="chart-controls">
           {props.range !== undefined && chartControls(props.range)}
@@ -368,13 +373,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           {...(props.pageTarget === undefined ? {} : { pageTarget: props.pageTarget })}
         />
       </div>
-      {!tools && (
-        <details class="chart-table chart-highlight">
-          <summary>Highlight a line</summary>
-          {legend}
-          {modeChoice}
-        </details>
-      )}
+      {!tools && <ChartHighlightDetails legend={legend} choices={modeChoice} note={props.highlightNote} />}
       {tools && (
         <ChartInspectionDetails
           id={props.id}

@@ -380,6 +380,10 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 - **Inspection:** the legend figures always show the latest statement, like the Performance figures; reading a point shows it in the chart's own values card, as today.
 - **"Highlight a line" holds** the legend buttons that highlight one fund, as the [UI system](ui-system.md) describes, and the collapsible text below. The two-by-two legend on the card face is not interactive.
 - **Rejected:** a three-line caption explaining solid and dotted lines, keys beside names instead of values, and renaming "Net invested" to "Invested".
+- **Built in step 8 (2026-12-10):**
+  - The legend is `fund-legend.tsx`, drawn in place of the chart's readout through the chart's `figures` slot. It lists held funds only, in Holdings' default order and each fund's colour; a closed fund has no value or net-invested figure to put in a legend, and its line is still in the chart and in Highlight a line. The figures are the latest statement's and are masked with the amounts when privacy hides them.
+  - The axis uses a new `zeroFloor` option on the line chart: it starts at 0, and a value below zero (a fund sold for more than was put into it has a negative net invested) is drawn on the baseline while its exact figure stays in the values card and the table. Charts that fit their data tightly, Performance among them, are unchanged.
+  - The old subtitle ("Solid line: a fund's value...") is gone from the card face; its text is now the note inside Highlight a line.
 
 ## Monthly change in gain
 

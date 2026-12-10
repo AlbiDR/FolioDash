@@ -47,6 +47,12 @@ export interface ChartLayout {
   /** Extend the value axis to include zero. Off for series where the baseline carries no meaning. */
   readonly includeZero: boolean;
   /**
+   * Start the value axis at zero and keep every line on or above it: a value below zero is drawn on the baseline, and
+   * its exact figure stays in the values card and the table. For charts of what was put in and what it is worth, where a
+   * zero start is the honest baseline.
+   */
+  readonly zeroFloor?: boolean;
+  /**
    * Draw plain value lines as the decided monotone curve (design-studies.md, Curve; portfolio-mobile-redesign.md,
    * Settled conflicts). Off where the chart offers the Recorded line, which joins its statements straight (owner,
    * 2026-12-06), and for sparklines, which are not line charts.
@@ -163,7 +169,10 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     minTime -= DAY_MS;
     maxTime += DAY_MS;
   }
-  if (layout.includeZero) {
+  if (layout.zeroFloor === true) {
+    minValue = 0;
+    maxValue = Math.max(maxValue, 0);
+  } else if (layout.includeZero) {
     minValue = Math.min(minValue, 0);
     maxValue = Math.max(maxValue, 0);
   }
@@ -250,7 +259,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
         detail: point.detail ?? null,
         role: point.role ?? null,
         x: round(xScale(new Date(point.time))),
-        y: round(yScale(point.value)),
+        y: round(yScale(layout.zeroFloor === true ? Math.max(0, point.value) : point.value)),
       };
       points.push(placed);
       run.push(placed);

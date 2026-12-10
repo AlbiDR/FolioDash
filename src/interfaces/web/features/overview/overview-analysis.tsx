@@ -6,6 +6,7 @@ import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/c
 import type { dashboardFor } from "./model/dashboard-data";
 import type { OverviewModel } from "./model/overview-model";
 import type { ReturnsGrid } from "./model/returns-grid";
+import { FundLegend } from "./fund-legend";
 import { ReturnsCard } from "./overview-cards";
 
 export function AnalysisSection(props: {
@@ -44,9 +45,11 @@ export function AnalysisSection(props: {
             id="funds-chart"
             updateKey={props.range}
             title="Value of each fund"
-            subtitle="Solid line: a fund's value. Dotted line, same colour: what you have put into it. A gap means it was not held that month."
             description="One solid line per fund showing its value over time, and a faint dotted line in the same colour for the money invested in it. A fund that was not held leaves a gap."
             series={props.fundSeries}
+            zeroFloor
+            figures={<FundLegend funds={props.model.funds} />}
+            highlightNote="Dotted line: net invested. A gap in a line means the fund was not held that month."
             formatTime={monthLabel}
             nameObservation={observationName(props.model.dates, props.model.labels)}
             formatValue={euroLabel}
