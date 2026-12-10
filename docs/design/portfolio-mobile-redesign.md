@@ -320,6 +320,13 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
     - The chevron sits at the right end of this row, centred on it.
 - **Bottom:** the same gap as between funds, a divider, then "Recent fund history" as the collapsible row.
 - **Wording:** "closed" (rejected: "sold", "left", "ever held"). "Share", not "Share of portfolio".
+- **Built in step 7 (2026-12-10), with the defaults taken:**
+  - The phone list (the container query below 42rem) is the decided layout. The wide table keeps its columns and sort headers, and takes the new header (title alone, then "<n> held · <n> closed") and the share bar at every width. The Allocation card, its ring and legend are deleted everywhere.
+  - The sort is a light text control ("Sort Value" with a small chevron, "Sort Default" before a choice) over an invisible native picker, so a tap opens the system's own list, on phones only.
+  - The share bar is one flex segment per held fund, in Holdings' default order and each fund's colour, 8px high with 2px gaps. It is hidden from assistive technology: every fund's Share figure carries the same number.
+  - The full name line shows only when it differs from the nickname, so a fund whose name was kept as the bank wrote it shows its identifier alone under it. The identifier and the full name are both the muted text colour: a dimmer third step would fall under the 4.5:1 text contrast.
+  - The search field (from seven funds) stays between the share bar and the first fund, as the brief says; the old explanatory sentence under the title is gone, with the "<n> held" chip.
+  - A closed fund keeps a container: its value, an empty gain percentage and a dash for Share with no key.
 - **Rejected:**
   - Separation:
     - Dividers between funds.

@@ -3,11 +3,10 @@
  * stylesheet. Components choose a semantic recipe and supply their visual
  * order; they do not spell CSS class names or timing values themselves.
  */
-export type ChartArrivalRecipe = "bar" | "ring-slice" | "marker";
+export type ChartArrivalRecipe = "bar" | "marker";
 
 const CLASSES: Readonly<Record<ChartArrivalRecipe, string>> = {
   bar: "motion-bar-rise",
-  "ring-slice": "motion-ring-slice",
   marker: "motion-marker-arrive",
 };
 

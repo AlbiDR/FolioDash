@@ -1,20 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoPortfolio } from "../../../app/demo/demo-portfolio";
-import { allocation, computeDashboard, metricSeries } from "./dashboard-data";
-
-describe("allocation", () => {
-  it("lists only funds still held, largest first, and the shares add up to one", () => {
-    const slices = allocation(demoPortfolio("typical"));
-    expect(slices).toHaveLength(7);
-    expect(slices.map((slice) => slice.name)).not.toContain("Demo Tech Growth");
-    expect(slices.reduce((sum, slice) => sum + slice.share, 0)).toBeCloseTo(1, 10);
-    expect(slices[0]?.value).toBeGreaterThan(slices[1]?.value ?? Infinity);
-  });
-
-  it("is empty when nothing is held", () => {
-    expect(allocation(demoPortfolio("empty"))).toEqual([]);
-  });
-});
+import { computeDashboard, metricSeries } from "./dashboard-data";
 
 describe("metricSeries", () => {
   it("keeps a missing figure as a gap and converts cents to euros", () => {
@@ -52,7 +38,7 @@ describe("dashboardFor", () => {
     expect(dashboardFor(demoPortfolio("many"), "All")).not.toBe(first);
   });
 
-  it("covers every widget from one model: totals, funds, allocation, bars and trends", async () => {
+  it("covers every widget from one model: totals, funds, bars and trends", async () => {
     const { computeDashboard } = await import("./dashboard-data");
     const model = demoPortfolio("typical");
     const dashboard = computeDashboard(model, "All");

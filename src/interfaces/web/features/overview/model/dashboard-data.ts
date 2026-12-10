@@ -1,5 +1,5 @@
 import { formatMonthShort, type IsoDate, utcMidnight } from "../../../../../core/values/iso-date";
-import { centsToEuros, type EuroCents } from "../../../../../core/values/money";
+import { centsToEuros } from "../../../../../core/values/money";
 import { observationName } from "./chart/chart-data";
 import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLabelsByDate } from "./overview-model";
 import type { Bar } from "../../../presentation/charts/monthly-bars";
@@ -35,28 +35,6 @@ export function checkpointSeries(
   };
 }
 
-export interface AllocationSlice {
-  readonly isin: string;
-  readonly name: string;
-  readonly value: EuroCents;
-  /** Share of the active funds' value, 0 to 1. */
-  readonly share: number;
-}
-
-/**
- * The funds still held, largest first, with the share core metrics give them. Closed funds hold nothing and are left
- * out; the latest statement's subtotal is exactly what the funds hold, so the shares of what is left sum to one.
- */
-export function allocation(model: OverviewModel): AllocationSlice[] {
-  return model.funds
-    .flatMap((fund) =>
-      fund.status === "closed" || fund.latest === null || fund.latest.value <= 0 || fund.latest.share === null
-        ? []
-        : [{ isin: fund.isin, name: fund.name, value: fund.latest.value, share: fund.latest.share }],
-    )
-    .sort((left, right) => right.value - left.value);
-}
-
 export type MonthMetric = "gain" | "monthlyGain" | "yearToDateGain" | "yearOverYearGain";
 
 /** One metric of the selected monthly rows in euros. A missing figure stays a gap. */
@@ -82,7 +60,6 @@ export interface Dashboard {
   /** All recorded portfolio observations, independent of the visible sampling step. */
   readonly estimateObservations: readonly ChartSeries[];
   readonly fundSeries: readonly ChartSeries[];
-  readonly slices: readonly AllocationSlice[];
   readonly bars: readonly Bar[];
   readonly heroTrend: readonly (number | null)[];
   /** What each weekly or monthly point stands for, by its time. Empty when every statement is a point. */
@@ -191,7 +168,6 @@ export function computeDashboard(
         points: indexes.map((index) => ({ time: timeAt(index), value: centsToEuros(fund.values[index] ?? null) })),
       })),
     ],
-    slices: allocation(model),
     bars: metricSeries(reportingMonths, "monthlyGain").map((entry) => {
       const name = labels.get(entry.date);
       return {

@@ -19,6 +19,9 @@ import {
   nextSort,
 } from "./model/holdings-sort";
 import { HistoryTable } from "./history-table";
+import { HoldingsShareBar } from "./holdings-share-bar";
+import { fundColourSlots } from "./model/fund-colours";
+import { shareSegments } from "./model/share-segments";
 
 /** A search box is only worth its space once a list is long enough to need one. */
 const SEARCH_FROM = 7;
@@ -141,16 +144,48 @@ export function HoldingsCard(props: {
 
   return (
     <div class="card cell-8 portfolio-holdings" ref={card}>
-      <div class="portfolio-card-heading">
-        <h3 id="holdings-heading" class="card-title" tabIndex={-1}>
-          Holdings
-        </h3>
-        <span class="portfolio-count">{held.length} held</span>
+      <h3 id="holdings-heading" class="card-title" tabIndex={-1}>
+        Holdings
+      </h3>
+      <div class="holdings-context">
+        <p class="holdings-count">
+          {held.length} held<span class="holdings-closed"> · {funds.length - held.length} closed</span>
+        </p>
+        {funds.length > 1 && (
+          <div class="holdings-sort-mobile">
+            <label class="visually-hidden" for="holdings-sort">
+              Sort holdings
+            </label>
+            <span class="holdings-sort-face" aria-hidden="true">
+              Sort{" "}
+              <span class="holdings-sort-field">
+                {holdingsSort === null ? "Default" : SORT_LABELS[holdingsSort.key]}
+              </span>
+              <Icon name="chevron" size={16} />
+            </span>
+            <select
+              id="holdings-sort"
+              value={holdingsSort === null ? "" : `${holdingsSort.key}:${holdingsSort.direction}`}
+              onChange={(event) => {
+                const [key, direction] = event.currentTarget.value.split(":");
+                setHoldingsSort(
+                  key === undefined || key === ""
+                    ? null
+                    : { key: key as HoldingsSortKey, direction: direction === "asc" ? "asc" : "desc" },
+                );
+              }}
+            >
+              <option value="">{describeSort(null)}</option>
+              {PHONE_SORTS.map((sort) => (
+                <option key={`${sort.key}:${sort.direction}`} value={`${sort.key}:${sort.direction}`}>
+                  {describeSort(sort)}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
-      <p class="card-subtitle">
-        Latest statement. Select a fund to see its performance and history. Share bars compare each fund with your
-        largest holding.
-      </p>
+      <HoldingsShareBar segments={shareSegments(funds)} />
       {funds.length >= SEARCH_FROM && (
         <div class="field fund-search">
           <label for="fund-search">Find a fund</label>
@@ -185,37 +220,13 @@ export function HoldingsCard(props: {
           </p>
         </div>
       )}
-      {funds.length > 1 && (
-        <div class="field holdings-sort-mobile">
-          <label for="holdings-sort">Sort holdings</label>
-          <select
-            id="holdings-sort"
-            value={holdingsSort === null ? "" : `${holdingsSort.key}:${holdingsSort.direction}`}
-            onChange={(event) => {
-              const [key, direction] = event.currentTarget.value.split(":");
-              setHoldingsSort(
-                key === undefined || key === ""
-                  ? null
-                  : { key: key as HoldingsSortKey, direction: direction === "asc" ? "asc" : "desc" },
-              );
-            }}
-          >
-            <option value="">{describeSort(null)}</option>
-            {PHONE_SORTS.map((sort) => (
-              <option key={`${sort.key}:${sort.direction}`} value={`${sort.key}:${sort.direction}`}>
-                {describeSort(sort)}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
       <p class="visually-hidden" role="status" aria-atomic="true">
         {holdingsSort === null ? "" : `Holdings sorted by ${describeSort(holdingsSort)}.`}
       </p>
       {funds.length > 0 && listedFunds.length === 0 && (
         <p class="empty-note search-empty">No funds match. Try another name or ISIN.</p>
       )}
-      <MobileHoldings funds={phoneFunds} fresh={fresh} leaving={phoneLeaving} />
+      <MobileHoldings funds={phoneFunds} slots={fundColourSlots(funds)} fresh={fresh} leaving={phoneLeaving} />
       {funds.length === 0 ? (
         <p class="empty-note">No funds are held.</p>
       ) : (

@@ -1,10 +1,6 @@
-import { AnimatedFigure, formatFigureCount } from "../../presentation/animated-figure";
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
 import { formatDateLong, type IsoDate, SHORT_MONTH_NAMES } from "../../../../core/values/iso-date";
 import { formatPercent } from "../../../../core/values/percent";
-import { type AllocationSlice } from "./model/dashboard-data";
-import { Donut } from "../../presentation/charts/donut";
 import { Icon } from "../../shared/ui/icons";
 import type { OverviewFund, OverviewKpi } from "./model/overview-model";
 import { SignedPair } from "./parts";
@@ -44,7 +40,6 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
   },
 ];
 
-/** Keep allocation inspection local, so pointer movement does not rerender the other charts. */
 /**
  * Month-on-month change by calendar year and month, as the sheet's matrix gives it, with each cell tinted by the size
  * of the move. The signed figure is always written in the cell, so the tint is only a quick read of where the big
@@ -142,88 +137,6 @@ export function MoversCard(props: { readonly funds: readonly OverviewFund[] }): 
         ))}
       </ul>
     </section>
-  );
-}
-
-export function AllocationCard(props: { readonly slices: readonly AllocationSlice[] }): JSX.Element {
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [focused, setFocused] = useState<string | null>(null);
-  const active = props.slices.find((slice) => slice.isin === (hovered ?? focused));
-  function focusSlice(id: string | null): void {
-    setFocused(id);
-    if (id !== null) setHovered(null);
-  }
-  return (
-    <div class="card allocation-card">
-      <h3 id="allocation-heading" class="card-title" tabIndex={-1}>
-        Allocation
-      </h3>
-      <p class="card-subtitle">Share of total fund value. Select a fund to explore.</p>
-      {props.slices.length === 0 ? (
-        <p class="empty-note">No fund is held.</p>
-      ) : (
-        <>
-          <Donut
-            label="Share of the portfolio by fund"
-            slices={props.slices.map((slice) => ({
-              id: slice.isin,
-              label: slice.name,
-              value: slice.value,
-              href: `#fund/${slice.isin}`,
-              description: `${slice.name}: ${formatPercent(slice.share)}. View fund.`,
-            }))}
-            activeId={active?.isin ?? null}
-            onHover={setHovered}
-            onFocus={focusSlice}
-            centre={
-              <>
-                <span class="donut-number">
-                  <AnimatedFigure
-                    value={active === undefined ? props.slices.length : null}
-                    text={active === undefined ? formatFigureCount(props.slices.length) : formatPercent(active.share)}
-                    format={formatFigureCount}
-                  />
-                </span>
-                <span class="donut-caption">
-                  {active === undefined ? (props.slices.length === 1 ? "fund" : "funds") : "of portfolio"}
-                </span>
-              </>
-            }
-          />
-          <ul class="legend" data-inspecting={active !== undefined}>
-            {props.slices.map((slice, index) => (
-              <li key={slice.isin}>
-                <a
-                  href={`#fund/${slice.isin}`}
-                  data-active={active?.isin === slice.isin}
-                  onPointerEnter={(event) => {
-                    if (event.pointerType !== "touch") setHovered(slice.isin);
-                  }}
-                  onPointerLeave={() => {
-                    setHovered(null);
-                  }}
-                  onFocus={() => {
-                    focusSlice(slice.isin);
-                  }}
-                  onBlur={() => {
-                    focusSlice(null);
-                  }}
-                >
-                  <span class={`dot series-${String(index % 8)}`} aria-hidden="true" />
-                  <span class="legend-name">{slice.name}</span>
-                  <AnimatedFigure
-                    class="legend-value"
-                    value={slice.share}
-                    text={formatPercent(slice.share)}
-                    format={formatPercent}
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </div>
   );
 }
 

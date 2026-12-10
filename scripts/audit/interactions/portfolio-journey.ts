@@ -212,8 +212,8 @@ export async function portfolioJourney({
     "held funds show a decorative trend line under their value",
   );
   await check(
-    "(()=>{const card=document.querySelector('.movers-card');const links=[...card.querySelectorAll('a.mover')];const size=a=>Math.abs(parseFloat(a.querySelector('.mover-figures').firstElementChild.textContent.replace(/[^0-9,]/g,'').replace(',','.')));return links.length>=1&&links.length<=3&&links.every(a=>a.getAttribute('href').startsWith('#fund/'))&&links.every((a,i)=>i===0||size(links[i-1])>=size(a))&&!!card.closest('.portfolio-rail')?.querySelector('.allocation-card')})()",
-    "the rail names up to three funds by size of change, each linking to its fund, beside allocation",
+    "(()=>{const card=document.querySelector('.movers-card');const links=[...card.querySelectorAll('a.mover')];const size=a=>Math.abs(parseFloat(a.querySelector('.mover-figures').firstElementChild.textContent.replace(/[^0-9,]/g,'').replace(',','.')));return links.length>=1&&links.length<=3&&links.every(a=>a.getAttribute('href').startsWith('#fund/'))&&links.every((a,i)=>i===0||size(links[i-1])>=size(a))&&!!card.closest('.portfolio-rail')?.querySelector('.about-data')})()",
+    "the rail names up to three funds by size of change, each linking to its fund, beside Holdings",
   );
   // The total row repeats the portfolio's own figures and agrees with the rows it sums.
   await check(

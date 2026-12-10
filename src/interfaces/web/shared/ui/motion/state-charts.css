@@ -1,18 +1,6 @@
 /* State, chart family: legends, readouts, marks and inspection.
  * Role owner under docs/design/polished-by-default.md; rules keep their original relative order (phase 3). */
-/* 14: Allocation legend row feedback. */
-.legend a {
-  border-radius: var(--shape-sm);
-  transition: background var(--duration-short) var(--ease-smooth);
-}
-.legend a:focus-visible {
-  background: var(--color-accent-soft);
-}
-@media (hover: hover) and (pointer: fine) {
-  .legend a:hover {
-    background: var(--color-accent-soft);
-  }
-}
+
 /* 19: Date pill focus halo, shown while the invisible date control has keyboard focus. */
 .date-pill-content {
   transition: box-shadow var(--duration-short) var(--ease-smooth);
@@ -104,22 +92,6 @@
 .chart-time-axis .chart-tick {
   transition: opacity var(--duration-medium) var(--ease-smooth);
 }
-/* 77: Allocation legend dot acknowledges hover/focus. */
-.legend .dot {
-  transition: transform var(--duration-short) var(--ease-smooth);
-}
-.legend a:focus-visible .dot {
-  transform: scale(1.12);
-}
-@media (hover: hover) and (pointer: fine) {
-  .legend a:hover .dot {
-    transform: scale(1.12);
-  }
-}
-/* 78: Allocation legend dot press. */
-.legend a:active .dot {
-  transform: scale(0.9);
-}
 /* 81: Holdings share bar brightens on inspection, never changing its width. */
 .share-bar > span {
   opacity: 0.7;
@@ -148,63 +120,6 @@
   /* style-allow layout-motion: stroke width changes paint only and never layout, and gives the inspected line its emphasis */
   transition: stroke-width var(--duration-feedback) var(--ease-smooth);
 }
-/* Inspection dims the other slices and grows the active one outward; allocation angles never change. */
-.donut-centre {
-  pointer-events: none;
-}
-.donut[data-inspecting="true"] .donut-number {
-  font-size: max(var(--text-body), min(1.5rem, 13cqi));
-}
-.donut-slice {
-  stroke: var(--color-surface);
-  stroke-width: 0;
-}
-/* The slice sits in a group translated to the ring's centre, so origin 0 0 is the ring's centre and a scaled slice grows
-   straight outward on its own angles. The default origin (its own box, or the view-box centre) slid it onto its
-   neighbours. The growth is a held state, not a rebound, and the svg may draw past its box so the grown rim is not cut. */
-.donut .donut-slice {
-  transform-origin: 0 0;
-  /* style-allow layout-motion: stroke width changes paint only and never layout, and draws the keyboard focus ring on a slice */
-  transition:
-    opacity var(--duration-short) var(--ease-smooth),
-    stroke-width var(--duration-short) var(--ease-smooth),
-    scale var(--duration-short) var(--ease-smooth);
-}
-.donut svg {
-  overflow: visible;
-}
-.donut .donut-slice[data-active="true"] {
-  scale: 1.15;
-}
-.donut[data-inspecting="true"] .donut-slice:not([data-active="true"]) {
-  opacity: 0.4;
-}
-.donut a:focus-visible {
-  outline: none;
-}
-.donut a:focus-visible .donut-slice {
-  stroke: var(--color-text);
-  stroke-width: 3;
-}
-.donut a:active .donut-slice {
-  opacity: 0.7;
-}
-.allocation-card .legend a {
-  min-height: var(--touch-target);
-}
-.allocation-card .legend a[data-active="true"] {
-  background: var(--color-accent-soft);
-}
-.allocation-card .legend a[data-active="true"] .dot {
-  transform: scale(1.12);
-}
-.allocation-card .legend a:active .dot {
-  transform: scale(0.9);
-}
-.allocation-card .legend-name {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
 @media (hover: hover) and (pointer: fine) {
   .row-link:hover {
     background-color: var(--color-accent-soft);
@@ -225,14 +140,6 @@
     background-color var(--duration-medium) var(--ease-smooth),
     border-color var(--duration-feedback) var(--ease-smooth);
 }
-.legend-name {
-  transition: color var(--duration-short) var(--ease-standard);
-}
-.legend .dot {
-  transition:
-    transform var(--duration-feedback) var(--ease-smooth),
-    opacity var(--duration-short) var(--ease-smooth);
-}
 .chart-swatch {
   transition:
     translate var(--duration-short) var(--ease-standard),
@@ -251,12 +158,6 @@
       scale var(--duration-press) var(--ease-smooth),
       rotate var(--duration-short) var(--ease-smooth);
   }
-  .legend .dot {
-    transition:
-      transform var(--duration-feedback) var(--ease-smooth),
-      opacity var(--duration-short) var(--ease-smooth),
-      scale var(--duration-press) var(--ease-smooth);
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   @media (hover: hover) and (pointer: fine) {
@@ -271,9 +172,6 @@
   }
   .chart-legend-button:focus-visible .chart-swatch {
     rotate: 5deg;
-  }
-  .legend a:active .dot {
-    scale: 0.88;
   }
   .chart-reset:active {
     scale: var(--motion-control-press);

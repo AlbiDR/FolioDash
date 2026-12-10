@@ -112,11 +112,10 @@ await withLocalBrowser(async (browser) => {
       staggeredText: !!title && !!supporting && title.effect.getTiming().delay < supporting.effect.getTiming().delay,
       line: read('.portfolio-trend .plot-sweep', 'plot-sweep', 'clipPath'),
       bars: read('.bars .bar.motion-bar-rise', 'plot-rise'),
-      allocation: read('.donut-arrive', 'ring-grow'),
       weight: read('.share-bar > span', 'bar-grow'),
     };
   })()`)) as { staggeredText: boolean } & Record<
-    "line" | "bars" | "allocation" | "weight",
+    "line" | "bars" | "weight",
     { from: string; middle: string; end: string } | null
   >;
   assert.ok(details.staggeredText, "headline and supporting text arrive at different times");
@@ -127,7 +126,6 @@ await withLocalBrowser(async (browser) => {
   assert.equal(sweep.end, "none", "line settles to canonical geometry");
   for (const [name, from] of [
     ["bars", "1 0"],
-    ["allocation", "0"],
     ["weight", "0 1"],
   ] as const) {
     const mark = details[name];

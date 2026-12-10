@@ -1,5 +1,5 @@
 /* Portfolio composition: retain the selected blue/glass baseline, its density and every financial projection.
- * Surface light and inspection feedback are paint only. Chart paths, allocation angles and values stay exact.
+ * Surface light and inspection feedback are paint only. Chart paths and values stay exact.
  * Depth comes from the shared tiers in tokens.css: a card takes the card tier, the hero the hero tier. */
 .portfolio-dashboard > .hero {
   padding: var(--card-padding);
@@ -16,60 +16,5 @@
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--color-hero-edge) 65%, var(--color-on-hero)),
       var(--depth-hero);
-  }
-}
-.portfolio-card-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-.portfolio-card-heading > .card-title {
-  margin: 0;
-}
-.portfolio-count {
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--shape-full);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-.portfolio-dashboard .donut-centre {
-  isolation: isolate;
-  pointer-events: none;
-}
-.portfolio-dashboard .donut-centre::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 20%;
-  border-radius: var(--shape-full);
-  background: var(--surface-low);
-  box-shadow: inset 0 0 0 1px var(--color-border);
-}
-.portfolio-dashboard .allocation-card .legend a {
-  padding-inline: var(--space-1);
-  border-radius: var(--shape-sm);
-}
-.portfolio-dashboard .allocation-card .legend a[data-active="true"] {
-  background: var(--color-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--color-inspect-edge);
-}
-.portfolio-dashboard .allocation-card .legend a[data-active="true"] .legend-value {
-  color: var(--color-text);
-}
-@media (forced-colors: active) {
-  .portfolio-dashboard > .hero,
-  .portfolio-dashboard .allocation-card {
-    background: Canvas;
-    color: CanvasText;
-    border: 1px solid CanvasText;
-  }
-  .portfolio-dashboard .donut-centre::before {
-    background: Canvas;
   }
 }

@@ -22,6 +22,7 @@ import {
 } from "playwright";
 import { WAIT } from "../../lib/audit-timing.ts";
 import { themeChangeOnNotice } from "./theme-change-probe.ts";
+import { HOLDINGS_FIT } from "./holdings-fit-probe.ts";
 import { SMALL_TOUCH_TARGETS } from "./touch-target-probe.ts";
 
 const ROOT = resolve("dist/web");
@@ -216,34 +217,19 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         expectThat(moving.length === 0, `Reduce Motion left motion on: ${moving.join(", ")}`, here);
       }
     }
-    // The allocation ring and its legend fit their card: nothing overflows and no fund name breaks inside a word.
+    // Holdings fits its card at every width: nothing overflows sideways, the share bar and each fund's container stay
+    // inside it and no fund name breaks inside a word.
     await go(page, "overview");
     const original = page.viewportSize();
-    const allocationAt = async (width: number): Promise<string> => {
+    const holdingsAt = async (width: number): Promise<string> => {
       await page.setViewportSize({ width, height: original?.height ?? 900 });
       await page.evaluate("document.fonts.ready");
       await delay(WAIT.engineStep);
-      return page.evaluate<string>(`(() => {
-      const card = document.querySelector(".allocation-card");
-      if (!card) return "missing";
-      const box = card.getBoundingClientRect();
-      const ring = card.querySelector(".donut").getBoundingClientRect();
-      const names = [...card.querySelectorAll(".legend-name")];
-      if (card.scrollWidth > card.clientWidth + 1) return "the card overflows sideways";
-      if (ring.left < box.left - 1 || ring.right > box.right + 1) return "the ring leaves the card";
-      // A word wider than its box is split mid-word: measure each word in the name's own font.
-      const context = document.createElement("canvas").getContext("2d");
-      const cut = names.filter((n) => {
-        context.font = getComputedStyle(n).font;
-        const widest = Math.max(...n.textContent.split(/\\s+/u).map((word) => context.measureText(word).width));
-        return n.scrollWidth > n.clientWidth + 1 || n.clientWidth < widest - 1;
-      }).length;
-      return cut > 0 ? "a fund name is cut off" : "ok";
-    })()`);
+      return page.evaluate<string>(HOLDINGS_FIT);
     };
     for (const width of [320, 380, 600, 700, 1000]) {
-      const allocation = await allocationAt(width);
-      expectThat(allocation === "ok", `the allocation card at ${String(width)} pixels: ${allocation}`, where);
+      const holdings = await holdingsAt(width);
+      expectThat(holdings === "ok", `the Holdings card at ${String(width)} pixels: ${holdings}`, where);
     }
     if (original !== null) await page.setViewportSize(original);
     await settle();

@@ -22,7 +22,7 @@ import { portfolioAttention } from "./model/attention";
 import { returnsGrid } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
-import { AboutDataCard, AllocationCard, Glossary, MoversCard } from "./overview-cards";
+import { AboutDataCard, Glossary, MoversCard } from "./overview-cards";
 import { FundValueCard } from "./fund-value-card";
 import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
@@ -88,7 +88,7 @@ export function OverviewView(props: {
   const severalPerMonth = hasSeveralPerMonth(dates);
   const points = severalPerMonth ? (pointsChoice === "auto" ? autoGranularity(props.range) : pointsChoice) : undefined;
   const d = dashboardFor(props.model, props.range, markers, points);
-  const { held, slices, bars } = d;
+  const { held, bars } = d;
   const query = fundQuery.trim().toLocaleLowerCase("en");
   const listedFunds = sortHoldings(
     [...d.held, ...d.closed].filter((fund) => `${fund.name} ${fund.isin}`.toLocaleLowerCase("en").includes(query)),
@@ -222,7 +222,6 @@ export function OverviewView(props: {
       />
 
       <div class="cell-4 portfolio-rail">
-        <AllocationCard slices={slices} />
         <MoversCard funds={held} />
         <AboutDataCard dates={props.model.dates} fundCount={props.model.funds.length} />
       </div>

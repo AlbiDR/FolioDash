@@ -4,7 +4,6 @@ import { chartArrivalClass, chartArrivalOrder } from "./recipe";
 describe("chart arrival recipes", () => {
   it("exposes only the named chart recipe classes", () => {
     expect(chartArrivalClass("bar")).toBe("motion-bar-rise");
-    expect(chartArrivalClass("ring-slice")).toBe("motion-ring-slice");
     expect(chartArrivalClass("marker")).toBe("motion-marker-arrive");
   });
 

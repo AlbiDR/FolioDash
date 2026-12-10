@@ -94,6 +94,16 @@ export async function phoneJourney({
         "getComputedStyle(document.querySelector('.holdings-sort-mobile')).display!=='none'&&getComputedStyle(document.querySelector('.desktop-holdings')).display==='none'",
         "phone holdings offer one sort list instead of table headers",
       );
+      // The decided Holdings (portfolio-mobile-redesign.md): the counts and a text sort on one line, a share bar of
+      // one coloured segment per held fund, and a rounded container per fund with its Share key in the same colour.
+      await check(
+        "(()=>{const card=document.querySelector('.portfolio-holdings');const ctx=card.querySelector('.holdings-context');const counts=card.querySelector('.holdings-count').textContent;const sort=card.querySelector('.holdings-sort-face');const bar=card.querySelector('.holdings-share');const held=card.querySelectorAll('.mobile-holdings > li').length;const a=ctx.getBoundingClientRect(),s=sort.getBoundingClientRect();return /^\\d+ held · \\d+ closed$/u.test(counts)&&Math.abs((s.top+s.bottom)/2-(a.top+a.bottom)/2)<a.height/2&&s.right<=a.right+0.5&&bar.getBoundingClientRect().top>=a.bottom-1&&bar.children.length>0&&bar.children.length<=held})()",
+        "Holdings reads its counts and sort on one line, then the share bar",
+      );
+      await check(
+        "(()=>{const items=[...document.querySelectorAll('.portfolio-holdings .mobile-holdings > li')];const gaps=items.slice(1).map((li,i)=>li.getBoundingClientRect().top-items[i].getBoundingClientRect().bottom);const colour=(el)=>getComputedStyle(el).backgroundColor;const segments=[...document.querySelectorAll('.holdings-share > span')];const keys=items.map(li=>li.querySelector('.holding-key')).filter(Boolean);const unique=new Set(segments.map(colour));const keyed=keys.every(key=>segments.some(seg=>colour(seg)===colour(key)));return items.length>1&&items.every(li=>parseFloat(getComputedStyle(li).borderTopWidth)>0&&getComputedStyle(li).borderRadius!=='0px')&&gaps.every(g=>Math.abs(g-gaps[0])<1&&g>0)&&unique.size===segments.length&&keyed&&document.querySelector('.portfolio-holdings .mobile-holdings .holding-detail svg')!==null})()",
+        "each fund is one rounded container with equal gaps, and its Share key matches its bar segment",
+      );
       await evaluate(
         "window.auditPhoneNames=()=>[...document.querySelectorAll('.mobile-holdings .holding-name')].map(n=>n.textContent).join('|');window.auditPhoneDefault=window.auditPhoneNames();(()=>{const select=document.getElementById('holdings-sort');select.value='gainPercent:asc';select.dispatchEvent(new Event('change',{bubbles:true}))})()",
       );

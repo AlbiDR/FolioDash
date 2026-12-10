@@ -37,9 +37,6 @@
   .portfolio-dashboard > .portfolio-rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .portfolio-dashboard > .portfolio-rail > .allocation-card:not(:only-child) {
-    grid-row: span 2;
-  }
   .analysis-grid > :is(.cell-4, .cell-8) {
     grid-column: 1 / -1;
   }

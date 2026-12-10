@@ -22,7 +22,6 @@
 
 .plot-arrive,
 .plot-sweep,
-.donut-arrive,
 .share-bar > span {
   animation-duration: var(--duration-arrival);
   animation-timing-function: var(--ease-arrival);
@@ -38,7 +37,6 @@
  * re-inventing timing or reduced-motion behaviour.
  */
 .motion-bar-rise,
-.motion-ring-slice,
 .motion-marker-arrive {
   /* Marks follow their region's arrival in semantic order, half a stagger step apart and at most twelve steps, so a
      long history arrives in the same time as a short one. */
@@ -47,7 +45,6 @@
   );
 }
 
-/* A selected ring slice grows outward about the ring's centre; see state-charts.css. */
 .motion-bar-rise {
   /* Monthly bars grow from their exact zero line, including losses. */
   animation-name: plot-rise;
@@ -55,13 +52,6 @@
   animation-timing-function: var(--ease-arrival);
   animation-fill-mode: backwards;
   transform-origin: 0 var(--plot-arrival-origin);
-}
-.motion-ring-slice {
-  animation-name: ring-slice-arrive;
-  animation-duration: var(--duration-arrival);
-  animation-timing-function: var(--ease-arrival);
-  animation-fill-mode: backwards;
-  transform-origin: center;
 }
 .motion-marker-arrive {
   animation-name: marker-arrive;
@@ -78,10 +68,6 @@
 /* A value line is revealed from left to right: the same marks, uncovered, never resized. */
 .plot-sweep {
   animation-name: plot-sweep;
-}
-.donut-arrive {
-  animation-name: ring-grow;
-  transform-origin: 0 0;
 }
 .share-bar > span {
   animation-name: bar-grow;
@@ -104,20 +90,9 @@
     filter: blur(0);
   }
 }
-@keyframes ring-grow {
-  from {
-    scale: 0;
-  }
-}
 @keyframes bar-grow {
   from {
     scale: 0 1;
-  }
-}
-@keyframes ring-slice-arrive {
-  from {
-    opacity: var(--motion-reveal-opacity);
-    scale: 0.88;
   }
 }
 @keyframes marker-arrive {
@@ -129,14 +104,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .motion-bar-rise,
-  .motion-ring-slice,
   .motion-marker-arrive {
     animation: none;
   }
 }
 
 /* Chart growth on a page entered from inside the app takes the quicker arrival too (FD-029, decision 2). */
-#main-content[data-arrival="entered"]
-  :is(.plot-arrive, .plot-sweep, .donut-arrive, .share-bar > span, .motion-bar-rise, .motion-ring-slice) {
+#main-content[data-arrival="entered"] :is(.plot-arrive, .plot-sweep, .share-bar > span, .motion-bar-rise) {
   animation-duration: var(--duration-medium);
 }

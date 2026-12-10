@@ -1,0 +1,79 @@
+/* ---------- Allocation: the ring and its legend ---------- */
+
+/* ---------- Reference rows: trends, definitions, the demo picker ---------- */
+.analysis-grid {
+  margin-top: var(--space-3);
+}
+/* Cards size to their content: a short list beside a tall chart ends where its content ends instead of stretching into empty space. */
+.analysis-grid {
+  align-items: start;
+}
+/* The two trend charts end together: the monthly card takes its row's height and gives the spare to its bars' plot
+ * (MonthlyBars fillHeight), the way the Performance plot fills its card. Nothing is left empty. */
+.analysis-grid > .monthly-card {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.analysis-grid > .monthly-card > .bars {
+  flex: 1 1 auto;
+}
+/* The analysis charts use the dashboard's one-third and two-thirds tracks.
+ * A wider multi-fund chart gives its legend room without inflating its neighbor. */
+@media (min-width: 73.751rem) {
+  .analysis-grid > .cell-6:first-child {
+    grid-column: span 4;
+  }
+  .analysis-grid > .cell-6:nth-child(2) {
+    grid-column: span 8;
+  }
+}
+.glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: var(--space-2) 0 0;
+}
+.glossary dt {
+  font-weight: var(--weight-semibold);
+}
+.glossary dd {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+}
+.glossary-subheading {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+.dashboard-glossary > .hint {
+  margin-top: var(--space-3);
+}
+.demo-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: var(--space-1) 0 var(--space-2);
+  list-style: none;
+  font-size: var(--text-small);
+}
+.demo-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding-inline: var(--space-2);
+  border-radius: var(--shape-sm);
+  text-decoration: none;
+}
+.demo-nav a[aria-current="page"] {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+.demo-label {
+  flex-basis: 100%;
+  color: var(--color-muted);
+  font-weight: var(--weight-semibold);
+}

@@ -4,9 +4,15 @@ import { Icon } from "../../shared/ui/icons";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Percent, Signed } from "./parts";
 
-/** The phone's holdings preserve the same figures and keyed fund identity as the desktop table. */
+/**
+ * The phone's holdings: one rounded container per fund (portfolio-mobile-redesign.md, Holdings). A tinted top part
+ * names the fund and gives its value over its gain percentage; the lower part reads Gain, Net invested and Share, with
+ * the chevron at the right end. The figures and the keyed fund identity are the desktop table's.
+ */
 export function MobileHoldings(props: {
   readonly funds: readonly OverviewFund[];
+  /** Each fund's colour slot by ISIN, from Holdings' default order, for the Share key. */
+  readonly slots: ReadonlyMap<string, number>;
   /** Funds that were not listed before this render: only they fade in, so a search never re-fades the rows that stay. */
   readonly fresh: ReadonlySet<string>;
   /** Funds that have just left the list: they stay while they fade out. */
@@ -22,21 +28,25 @@ export function MobileHoldings(props: {
           aria-hidden={props.leaving.has(fund.isin) ? true : undefined}
         >
           <a href={`#fund/${fund.isin}`} class="holding">
-            <span class="holding-id">
-              <span class="holding-name">{fund.name}</span>
-              <span class="holding-meta">{fund.status === "closed" ? `Closed · ${fund.isin}` : fund.isin}</span>
-            </span>
-            <span class="holding-headline">
-              <span class="holding-value">
-                <span class="visually-hidden">Value </span>
-                <Amount cents={fund.latest?.value ?? null} />
+            <span class="holding-top">
+              <span class="holding-id">
+                <span class="holding-name">{fund.name}</span>
+                {fund.fullName !== fund.name && <span class="holding-meta">{fund.fullName}</span>}
+                <span class="holding-meta holding-isin">
+                  {fund.status === "closed" ? `Closed · ${fund.isin}` : fund.isin}
+                </span>
               </span>
-              <span>
-                <span class="visually-hidden">Gain percent </span>
-                <Percent ratio={fund.latest?.gainPercent ?? null} signed chip />
+              <span class="holding-headline">
+                <span class="holding-value">
+                  <span class="visually-hidden">Value </span>
+                  <Amount cents={fund.latest?.value ?? null} />
+                </span>
+                <span>
+                  <span class="visually-hidden">Gain percent </span>
+                  <Percent ratio={fund.latest?.gainPercent ?? null} signed />
+                </span>
               </span>
             </span>
-            <Icon name="chevron" size={18} />
             <span class="holding-detail">
               <span class="holding-fact">
                 <span class="holding-label">Gain</span>
@@ -47,9 +57,17 @@ export function MobileHoldings(props: {
                 <Amount cents={fund.latest?.netInvested ?? null} />
               </span>
               <span class="holding-fact">
-                <span class="holding-label">Share of portfolio</span>
-                {fund.status === "closed" ? "-" : <Percent ratio={fund.latest?.share ?? null} />}
+                <span class="holding-label">Share</span>
+                {fund.status === "closed" ? (
+                  "-"
+                ) : (
+                  <span class="holding-share">
+                    <span class={`holding-key fund-${String(props.slots.get(fund.isin) ?? 1)}`} aria-hidden="true" />
+                    <Percent ratio={fund.latest?.share ?? null} />
+                  </span>
+                )}
               </span>
+              <Icon name="chevron" size={18} />
             </span>
           </a>
         </li>
