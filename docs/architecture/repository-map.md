@@ -92,8 +92,7 @@ src/
         │   │   ├── inspection/
         │   │   ├── motion/
         │   │   ├── plot/
-        │   │   ├── sizing/
-        │   │   └── trail/
+        │   │   └── sizing/
         │   └── privacy/
         ├── public/
         │   ├── fonts/

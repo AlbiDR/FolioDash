@@ -43,99 +43,6 @@ export async function assertPortfolioLayout(
       && trends ? "ok" : "wide-geometry";
   })()`);
   assert.equal(gridAligned, "ok", `${screen.name}: holdings and supporting cards align to the dashboard grid`);
-  if (screen.name === "changes-expanded") {
-    const trends = (await evaluate(`(() => {
-      const card = document.querySelector('.period-results');
-      // A change without a figure, such as year on year before a year of history, has no trail to measure.
-      const stats = [...card.querySelectorAll('.stat')].filter(stat => stat.querySelector('.change-trail') !== null);
-      const missing = [...card.querySelectorAll('.stat')].filter(stat => stat.querySelector('.change-trail') === null && !stat.classList.contains('same') && !stat.querySelector('.stat-value .empty'));
-      const width = card.getBoundingClientRect().width;
-      return {
-        width,
-        missing: missing.length,
-        trends: stats.map(stat => {
-          const chart = stat.querySelector('.change-trail').getBoundingClientRect();
-          const pill = stat.querySelector('.pill');
-          // The figure's own glyphs, not its box: the box keeps a fixed width, so only the text shows where it starts.
-          const glyphs = document.createRange();
-          glyphs.selectNodeContents(stat.querySelector('.stat-value'));
-          const value = glyphs.getBoundingClientRect();
-          const label = stat.querySelector('.card-label')?.getBoundingClientRect();
-          const pillBox = pill?.getBoundingClientRect();
-          return {
-            chartWidth: chart.width,
-            chartLeft: chart.left,
-            chartRight: chart.right,
-            rowLeft: stat.getBoundingClientRect().left,
-            rowRight: stat.getBoundingClientRect().right,
-            pillPresent: pill !== null,
-            valueLeft: value.left,
-            valueRight: value.right,
-            valueWidth: value.width,
-            labelLeft: label?.left ?? null,
-            pillLeft: pillBox?.left ?? null,
-            pillBeforeChart: pillBox === undefined || pillBox.right < chart.left,
-          };
-        }),
-      };
-    })()`)) as {
-      width: number;
-      missing: number;
-      trends: {
-        chartWidth: number;
-        chartLeft: number;
-        chartRight: number;
-        rowLeft: number;
-        rowRight: number;
-        pillPresent: boolean;
-        valueLeft: number;
-        valueRight: number;
-        valueWidth: number;
-        labelLeft: number | null;
-        pillLeft: number | null;
-        pillBeforeChart: boolean;
-      }[];
-    };
-    assert.ok(
-      trends.width >= 28 * 16 && trends.width < 38 * 16,
-      "changes-expanded: card is in the expanded-trend range",
-    );
-    assert.ok(
-      trends.missing === 0 &&
-        trends.trends.length >= 2 &&
-        trends.trends.every((trend) => trend.chartWidth >= 10 * 16 && trend.pillBeforeChart),
-      `changes-expanded: trend panels expand without displacing their percentages (${JSON.stringify(trends)})`,
-    );
-    const aligned = trends.trends.filter((trend) => trend.pillPresent);
-    assert.ok(
-      trends.trends.every(
-        (trend) =>
-          Math.abs(trend.chartLeft - (trends.trends[0]?.chartLeft ?? 0)) < 1 &&
-          Math.abs(trend.chartRight - (trends.trends[0]?.chartRight ?? 0)) < 1 &&
-          Math.abs(trend.rowLeft - (trends.trends[0]?.rowLeft ?? 0)) < 1 &&
-          Math.abs(trend.rowRight - (trends.trends[0]?.rowRight ?? 0)) < 1,
-      ),
-      "changes-expanded: chart edges and row separator edges align",
-    );
-    assert.ok(
-      // Each amount's text starts on its own label's left edge and on one edge shared by every row (the owner's
-      // 2026-12-06 decision, docs/design/ui-system.md), ends before its percentage, and the percentages start on one grid
-      // line whatever the amounts' digits. This screen shows the amounts of the many-funds sample, whose figures differ
-      // in width; with equal widths any alignment would pass, so the screen must keep at least two widths.
-      new Set(aligned.map((trend) => Math.round(trend.valueWidth))).size >= 2 &&
-        aligned.every(
-          (trend) =>
-            trend.labelLeft !== null &&
-            trend.pillLeft !== null &&
-            Math.abs(trend.valueLeft - trend.labelLeft) < 1 &&
-            Math.abs(trend.valueLeft - (aligned[0]?.valueLeft ?? trend.valueLeft)) < 1 &&
-            trend.valueRight <= trend.pillLeft,
-        ) &&
-        aligned.every((trend) => Math.abs((trend.pillLeft ?? 0) - (aligned[0]?.pillLeft ?? trend.pillLeft ?? 0)) < 1),
-      `changes-expanded: numeric columns stay aligned when figures have different widths (${JSON.stringify(trends)})`,
-    );
-    return { name: "changes-expanded trends", result: trends };
-  }
   if (screen.name !== "sidebar-constrained") return undefined;
   const hierarchy = (await evaluate(`(() => {
     // The section bar pins under the header once the page scrolls, so its place in the flow is read at the top.
@@ -144,7 +51,6 @@ export async function assertPortfolioLayout(
     const dashboard = document.querySelector('.portfolio-dashboard');
     const hero = dashboard.querySelector('.hero').getBoundingClientRect();
     const chart = dashboard.querySelector('.portfolio-trend').getBoundingClientRect();
-    const changes = dashboard.querySelector('.period-results').getBoundingClientRect();
     // The section bar sits between the summary and the chart (portfolio-mobile-redesign.md, Section bar).
     const bar = dashboard.querySelector(':scope > .page-nav').getBoundingClientRect();
     const gap = parseFloat(getComputedStyle(dashboard).gap);
@@ -154,14 +60,14 @@ export async function assertPortfolioLayout(
       dashboardWidth: dashboard.getBoundingClientRect().width,
       heroWidth: hero.width,
       stacked: near(hero.left, chart.left) && near(hero.right, chart.right)
-        && near(bar.top - hero.bottom, gap) && near(chart.top - bar.bottom, gap) && near(changes.top - chart.bottom, gap),
+        && near(bar.top - hero.bottom, gap) && near(chart.top - bar.bottom, gap),
     };
   })()`)) as { dashboardWidth: number; heroWidth: number; stacked: boolean };
   assert.ok(hierarchy.dashboardWidth < 70 * 16, "sidebar-constrained: dashboard is below its wide-layout threshold");
   assert.equal(
     hierarchy.stacked,
     true,
-    `sidebar-constrained: summary, section bar, chart and changes retain full-width hierarchy (${JSON.stringify(hierarchy)})`,
+    `sidebar-constrained: summary, section bar and chart retain full-width hierarchy (${JSON.stringify(hierarchy)})`,
   );
   assert.ok(hierarchy.heroWidth >= 40 * 16, "sidebar-constrained: summary has a readable minimum inline size");
   return { name: "sidebar-constrained hierarchy", result: hierarchy };

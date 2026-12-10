@@ -15,7 +15,7 @@ import "./styles/phone.css";
 import "./styles/content-and-notices.css";
 import "../features/overview/styles/summary.css";
 import "../features/overview/styles/holdings-and-attention.css";
-import "../features/overview/styles/fund-and-changes.css";
+import "../features/overview/styles/fund.css";
 import "../features/overview/styles/holdings-rows.css";
 import "../features/overview/styles/allocation-and-references.css";
 import "../features/overview/styles/first-run-and-months.css";

@@ -153,13 +153,13 @@ export function computeDashboard(
       })),
     ),
     estimateObservations: [
-      { id: "value", label: "Portfolio value", points: allIndexes.map(valuePoint) },
+      { id: "value", label: "Fund value", points: allIndexes.map(valuePoint) },
       { id: "invested", label: "Net invested", dashed: true, points: allIndexes.map(investedPoint) },
     ],
     totalSeries: [
       {
         id: "value",
-        label: "Portfolio value",
+        label: "Fund value",
         points: indexes.map(valuePoint),
       },
       {

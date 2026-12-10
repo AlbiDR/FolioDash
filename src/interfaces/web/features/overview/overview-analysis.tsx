@@ -51,7 +51,6 @@ export function AnalysisSection(props: {
             nameObservation={observationName(props.model.dates, props.model.labels)}
             formatValue={euroLabel}
             formatAxisValue={euroAxisLabel}
-            axisUnit="EUR"
             showInspectionDetails={false}
             emptyMessage="No fund has a value to plot yet."
           />

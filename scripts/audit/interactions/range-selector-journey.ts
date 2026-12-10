@@ -180,7 +180,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "reduced motion draws a period change at once without a morph",
   );
   const reducedCard = (await evaluate(
-    "(()=>{window.auditCard=document.querySelector('.period-results');window.auditCard.scrollIntoView({block:'center',behavior:'instant'});const r=window.auditCard.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()",
+    "(()=>{window.auditCard=document.querySelector('.portfolio-holdings');window.auditCard.scrollIntoView({block:'center',behavior:'instant'});const r=window.auditCard.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()",
   )) as { x: number; y: number };
   await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: reducedCard.x, y: reducedCard.y });
   await delay(WAIT.frame);

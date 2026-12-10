@@ -71,7 +71,7 @@ it("does not rebuild a stable values table on re-render, but updates immediately
   expect(host.textContent).toContain("250 EUR");
 });
 
-it("names every observation as a day and a kind, keeps that line, and names table rows the same way", () => {
+it("reads the figures without a date, and names table rows as a day and a kind", () => {
   const history: ChartSeries[] = [
     {
       id: "value",
@@ -90,26 +90,21 @@ it("names every observation as a day and a kind, keeps that line, and names tabl
     includeZero: false,
   });
   const show = (value: number) => String(value);
-  const readout = (activeTime: number, name: ObservationName | null) => (
+  // The figures carry values only: the latest statement's date is on the Fund value card and the date pill names any
+  // other (portfolio-mobile-redesign.md, Performance).
+  render(
     <ChartReadout
       series={plotted.series}
-      activeTime={activeTime}
+      activeTime={0}
       highlight={null}
-      name={name}
-      reserveKind={true}
       show={show}
       hidden={false}
       formatValue={show}
-    />
+    />,
+    host,
   );
-  const lines = () => [...host.querySelectorAll(".chart-readout-date")].map((line) => line.textContent);
-  render(readout(0, { date: "31 January 2026", kind: "January 2026 close" }), host);
-  expect(lines()).toEqual(["31 January 2026", "January 2026 close"]);
-  render(readout(2, { date: "2 February 2026", kind: "Checkpoint" }), host);
-  expect(lines()).toEqual(["2 February 2026", "Checkpoint"]);
-  // A chart with kinds keeps the kind's line where an observation has none, so the readout never changes height.
-  render(readout(1, { date: "Feb 26", kind: null }), host);
-  expect(lines()).toEqual(["Feb 26", "\u00a0"]);
+  expect(host.querySelector(".chart-readout-date")).toBeNull();
+  expect([...host.querySelectorAll(".chart-readout-value")].map((value) => value.textContent)).toContain("100");
   // The values table names its rows the same way, so a row reads as the popups do.
   const names: Record<number, ObservationName> = {
     0: { date: "31 January 2026", kind: "January 2026 close" },

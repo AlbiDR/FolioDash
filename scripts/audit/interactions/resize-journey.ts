@@ -144,14 +144,15 @@ export async function resizeJourney({
     ),
     "window resize: Performance follows without its height bouncing",
   );
-  // The demo with a statement every week offers the point interval: the period, the interval and the line choice, in
-  // that order, in the card beside the hero (the widths of the card are checked by the chart points audit).
+  // The demo with a statement every week offers the point step: the period's tabs and the D W M dots on one control
+  // row, the dots at its right edge, in the card beside the hero (the narrower cards are checked by the chart points
+  // audit).
   await visit("overview", 1440, "frequent");
   await waitFor(
     async () =>
       (await evaluate(
-        "(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.portfolio-trend .range-selector'),b=r('.line-interval .range-tabs'),c=r('.line-mode .range-tabs');return !!(a&&b&&c)&&a.top<b.top&&b.top<=c.top+1&&(b.bottom<=c.top+1||b.right<=c.left+1)})()",
+        "(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.portfolio-trend .chart-controls > .range-selector'),b=r('.portfolio-trend .line-interval .range-tabs'),row=r('.portfolio-trend .chart-controls');return !!(a&&b&&row)&&Math.abs(a.bottom-b.bottom)<1&&a.right<=b.left&&Math.abs(b.right-row.right)<1})()",
       )) === true,
-    "the point interval is offered in order on the demo with a statement every week",
+    "the point step shares the period's row on the demo with a statement every week",
   );
 }

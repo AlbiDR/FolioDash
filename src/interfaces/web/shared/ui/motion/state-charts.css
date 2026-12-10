@@ -312,8 +312,3 @@
     transition-duration: var(--duration-feedback);
   }
 }
-/* Change trail: its reading glides with the shared crosshair, dot and date pill; the window's ends fade out
- * under the date pill and back, as the time axis labels do. Opacity only. */
-.change-trail .trail-end-date {
-  transition: opacity var(--duration-medium) var(--ease-smooth);
-}

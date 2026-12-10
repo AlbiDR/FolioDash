@@ -1,44 +1,14 @@
-/* The line options (line-options.tsx): the point interval and the line choice as one group. Where the group sits is
- * decided by the chart header (chart-header.css); this file owns what is inside it. */
-.line-options {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2) var(--space-3);
+/* The chart's two choices (line-options.tsx). The point step sits at the right of the control row, where the chart
+ * header puts it (chart-header.css); the line choice sits inside "Chart tools and values", under the key, with its
+ * label above it (portfolio-mobile-redesign.md, Settled conflicts). */
+.line-mode {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
 }
-/* Compact range tabs reach 6px above and below for touch (controls-compact.css); the extra space keeps the two groups'
- * hit boxes apart instead of overlapping. */
-.chart > .line-options {
-  margin-top: var(--space-2);
-}
-.chart-with-controls > .line-options {
-  flex: 1 1 100%;
-}
-/* Two choices share the row in equal halves, and each takes the full width where they do not fit side by side, so
- * their edges line up with the period above them. */
-.line-options[data-count="2"] > .line-choice {
-  flex: 1 1 12rem;
-}
-.line-options[data-count="2"] .range-tabs {
-  width: 100%;
-}
-/* Over the readout's top right (23rem and wider, chart-header.css) the two choices keep their own widths, side by side
- * from 37rem and stacked below it. */
-@container chart-header (23rem <= width) {
-  .line-options[data-count="2"] {
-    flex-wrap: nowrap;
-  }
-  .line-options[data-count="2"] > .line-choice {
-    flex: none;
-  }
-  .line-options[data-count="2"] .range-tabs {
-    width: auto;
-  }
-}
-@container chart-header (23rem <= width < 37rem) {
-  .line-options[data-count="2"] {
-    flex-direction: column;
-    align-items: flex-end;
-  }
+.line-choice-label {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
 }

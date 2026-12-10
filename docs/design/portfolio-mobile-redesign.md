@@ -277,6 +277,14 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
   - The summary sentence under the chart ("<month>: n statements, lowest …, highest …, close …").
   - The "Statement" caption.
   - The "EUR" tag and the date.
+- **Defaults taken when it was built (2026-12-10):**
+  - The figures show only the lines' values. Checkpoint values are read in the tooltip and the values table, so no empty slot is held for them.
+  - Fund value is drawn at the title size (22) and semibold; Net invested at the lead size (18) and regular, in the text colour.
+  - Each dot of the D W M step is a 48 by 48 tab, named in full (Daily, Weekly, Monthly) for assistive technology. Where the six range tabs and the three dots do not fit on one row at that size, which includes 375 and 390 pixel phones, the dots take the right end of a second row instead of shrinking a target. This departs from the picture; see [Open](#open).
+  - The line choice sits under the key inside "Chart tools and values", labelled "Days between statements".
+  - The value axis rounds a small buffer around the data outward to the next round step (5k steps on the typical demo), and month labels fall on January, April, July and October over histories longer than eight months, on January alone past three years, and on every month below eight.
+  - The same header, figures and axis apply to the Fund page's chart and Value of each fund, because the line chart is shared.
+  - The lines behind a chart are soft, never flat (owner feedback the same day): the hatch keeps its fade toward the top and bottom and is softened toward the left and right as well, and the dotted guides fade in from the plot's left edge. An even hatch over the full height was tried while building and reverted.
 - **Rejected:**
   - For the controls:
     - Two full-width control rows.
@@ -500,6 +508,7 @@ The dry run of these documents on 2026-12-10 found behaviour nobody had decided.
   - In variant D their labels are white. Secondary grey was offered and not answered.
   - The expanded state (chevron up, text below) has not been drawn.
 - **Header panel:** a flat header without its own panel was suggested and never tried.
+- **Performance control row on phones (found while building step 5, 2026-12-10):** the picture puts the six range tabs and the D W M dots on one row at 390 pixels, and the build defaults above move the dots to their own row only below 375. Six tabs at the 48-pixel touch target take 288 of the 326 pixels a 390 card has (311 at 375), so one row is only possible with narrower targets: about 38 to 40 pixels per tab and 24 per dot, like the 40-pixel exception the range tabs already have below 23rem. That needs an owner-delegated exception in [web quality](../operations/web-quality.md). Until then the dots take the right end of a second row on phones.
 - **Nicknames:** the derivation rule and the decision record for the stored field (see [Nicknames](#nicknames)).
 - **Long histories:**
   - Monthly change in gain with many years of data. Proposed, not answered:

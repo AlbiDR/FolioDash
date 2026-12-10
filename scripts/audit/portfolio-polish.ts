@@ -111,13 +111,12 @@ await withLocalBrowser(async (browser) => {
     return {
       staggeredText: !!title && !!supporting && title.effect.getTiming().delay < supporting.effect.getTiming().delay,
       line: read('.portfolio-trend .plot-sweep', 'plot-sweep', 'clipPath'),
-      trail: read('.change-trail .plot-arrive', 'plot-rise'),
       bars: read('.bars .bar.motion-bar-rise', 'plot-rise'),
       allocation: read('.donut-arrive', 'ring-grow'),
       weight: read('.share-bar > span', 'bar-grow'),
     };
   })()`)) as { staggeredText: boolean } & Record<
-    "line" | "trail" | "bars" | "allocation" | "weight",
+    "line" | "bars" | "allocation" | "weight",
     { from: string; middle: string; end: string } | null
   >;
   assert.ok(details.staggeredText, "headline and supporting text arrive at different times");
@@ -127,7 +126,6 @@ await withLocalBrowser(async (browser) => {
   assert.notEqual(sweep.middle, sweep.from, "line is uncovered through an intermediate frame");
   assert.equal(sweep.end, "none", "line settles to canonical geometry");
   for (const [name, from] of [
-    ["trail", "1 0"],
     ["bars", "1 0"],
     ["allocation", "0"],
     ["weight", "0 1"],
@@ -292,7 +290,7 @@ await withLocalBrowser(async (browser) => {
     { name: "desktop-light", width: 1440, scheme: "light", variant: "many", text: 100 },
     { name: "desktop-wide", width: 1920, scheme: "dark", variant: "many", text: 100 },
     { name: "tablet-dark", width: 768, scheme: "dark", variant: "typical", text: 100 },
-    { name: "changes-expanded", width: 600, scheme: "dark", variant: "many", text: 100 },
+    { name: "tablet-narrow", width: 600, scheme: "dark", variant: "many", text: 100 },
     { name: "tablet-wide", width: 1000, scheme: "light", variant: "many", text: 100 },
     { name: "sidebar-constrained", width: 1181, scheme: "dark", variant: "many", text: 100 },
     { name: "desktop-edge", width: 1400, scheme: "dark", variant: "many", text: 100 },
@@ -334,15 +332,18 @@ await withLocalBrowser(async (browser) => {
       await evaluate(`(() => {
       const svg=document.querySelector('.portfolio-trend .chart-svg');if(!svg)return true;
       const edge=svg.viewBox.baseVal.width;
-      const ticks=[...svg.querySelectorAll('.chart-value-axis > g')].map(group=>{
-        const label=group.querySelector('text');
+      // Right-aligned to the card margin (portfolio-mobile-redesign.md, Rules shared by every card): every label ends on
+      // one edge 3 to 6px inside the drawing, the widest starts 7 to 9px after the plot, and none comes closer.
+      const ticks=[...svg.querySelectorAll('.chart-value-axis > g > text')].map(label=>{
         const plotEdge=svg.querySelector('.chart-backdrop rect');
         return {gap:label.getBBox().x-(plotEdge.x.baseVal.value+plotEdge.width.baseVal.value),
           end:label.getBBox().x+label.getBBox().width};
       });
-      const outerGap=edge-Math.max(...ticks.map(tick=>tick.end));
-      return ticks.length>0 && outerGap>=3 && outerGap<=6 &&
-        ticks.every(tick=>tick.gap>=7 && tick.gap<=9);
+      const ends=ticks.map(tick=>tick.end);
+      const outerGap=edge-Math.max(...ends);
+      const widest=Math.min(...ticks.map(tick=>tick.gap));
+      return ticks.length>0 && outerGap>=3 && outerGap<=6 && Math.max(...ends)-Math.min(...ends)<=0.5 &&
+        widest>=7 && widest<=9 && ticks.every(tick=>tick.gap>=7);
     })()`),
       true,
       `${screen.name}: value-axis labels fit with a compact gutter and clear the plot edge`,
@@ -375,19 +376,6 @@ await withLocalBrowser(async (browser) => {
       writeFileSync(resolve(output, `${screen.name}-full.png`), Buffer.from(String(full["data"]), "base64"));
     }
     results.push({ name: screen.name, result: layout });
-    if (["narrow", "phone-dark", "changes-expanded", "sidebar-constrained", "desktop-dark"].includes(screen.name)) {
-      await evaluate("document.querySelector('.period-results').scrollIntoView({block:'center',behavior:'instant'})");
-      const card = (await evaluate(`(() => {
-        const r = document.querySelector('.period-results').getBoundingClientRect();
-        return {x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height};
-      })()`)) as { x: number; y: number; width: number; height: number };
-      const shot = await call("Page.captureScreenshot", {
-        format: "png",
-        captureBeyondViewport: true,
-        clip: { ...card, scale: 1 },
-      });
-      writeFileSync(resolve(output, `changes-${screen.name}.png`), Buffer.from(String(shot["data"]), "base64"));
-    }
   }
 }, 4248);
 

@@ -2,7 +2,8 @@
 // MIT License, Copyright (c) 2026 uixmat. Ported to Preact with FolioDash tokens; departures are recorded in
 // docs/design/astryx-reference.md (pattern register) and the library notice is kept in docs/design/component-sources.md.
 // Since the Portfolio redesign (docs/design/portfolio-mobile-redesign.md, Performance) the measured indicator is drawn as
-// a short underline under the chosen tab's label instead of a raised surface behind the whole segment.
+// a short underline under the chosen tab's label instead of a raised surface behind the whole segment, and the same
+// control draws the point step as a row of dots (the "dots" look): one control, one keyboard and state contract.
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
@@ -55,13 +56,19 @@ function chosenBox(group: HTMLElement): IndicatorBox | null {
  * with a short accent underline that slides to it, measured rather than assumed, so tabs of different widths, a second
  * row or a new font still leave it exactly under the choice. Each tab reserves its semibold width, so choosing one never
  * moves its neighbours.
+ *
+ * The "dots" look draws each option as a letter over a dot on the same thin line, with no underline (the Performance
+ * point step, D W M): the chosen dot is an accent disc in a thin ring and its letter accent and semibold. Each option
+ * then shows its `short` letter and is named by its full label.
  */
 export function RangeSelector<Id extends string>(props: {
   readonly label: string;
-  readonly options: readonly { readonly id: Id; readonly label: string }[];
+  readonly options: readonly { readonly id: Id; readonly label: string; readonly short?: string }[];
   readonly value: Id;
   readonly onChange: (id: Id) => void;
+  readonly look?: "tabs" | "dots";
 }): JSX.Element {
+  const dots = props.look === "dots";
   const root = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<IndicatorBox | null>(null);
 
@@ -106,7 +113,7 @@ export function RangeSelector<Id extends string>(props: {
   return (
     <div
       ref={root}
-      class="range-selector range-tabs motion-range-select"
+      class={`range-selector range-tabs motion-range-select${dots ? " range-dots" : ""}`}
       role="group"
       aria-label={props.label}
       onKeyDown={(event) => {
@@ -138,9 +145,19 @@ export function RangeSelector<Id extends string>(props: {
             props.onChange(option.id);
           }}
         >
-          <span class="range-tab-label" data-label={option.label}>
-            {option.label}
-          </span>
+          {dots ? (
+            <>
+              <span class="range-dot-letter" aria-hidden="true" data-label={option.short ?? option.label}>
+                {option.short ?? option.label}
+              </span>
+              <span class="range-dot" aria-hidden="true" />
+              <span class="visually-hidden">{option.label}</span>
+            </>
+          ) : (
+            <span class="range-tab-label" data-label={option.label}>
+              {option.label}
+            </span>
+          )}
         </button>
       ))}
       <span

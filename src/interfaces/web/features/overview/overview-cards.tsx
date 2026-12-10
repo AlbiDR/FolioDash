@@ -5,72 +5,11 @@ import { formatDateLong, type IsoDate, SHORT_MONTH_NAMES } from "../../../../cor
 import { formatPercent } from "../../../../core/values/percent";
 import { type AllocationSlice } from "./model/dashboard-data";
 import { Donut } from "../../presentation/charts/donut";
-import { ChangeTrail } from "../../presentation/charts/trail/change-trail";
-import { Amount } from "../../presentation/privacy/privacy";
 import { Icon } from "../../shared/ui/icons";
 import type { OverviewFund, OverviewKpi } from "./model/overview-model";
-import { Percent, SignedPair } from "./parts";
+import { SignedPair } from "./parts";
 import type { ReturnsGrid } from "./model/returns-grid";
-import { toneClass, toneOf } from "../../presentation/tone";
-
-/**
- * One change under Changes: its figure, the dates it compares and, beneath, how it built up statement by statement
- * from the statement it is measured against. The trail ends exactly on the figure, whatever the chart period.
- */
-export function StatCard(props: {
-  readonly kpi: OverviewKpi;
-  readonly caption: string;
-  /** Why the figure may be missing, said in plain words, so a dash is never a mystery. */
-  readonly unavailable: string;
-  /** Another change this one starts from the same statement as, so the two figures are the same. */
-  readonly sameAs?: string | undefined;
-  /** Clears the trail's reading each time it changes; see `ChangeTrail`. */
-  readonly resetSignal?: number | undefined;
-  readonly onReading?: ((reading: boolean) => void) | undefined;
-}): JSX.Element {
-  const { kpi } = props;
-  const label =
-    kpi.label === "Past month" && kpi.comparisonTarget !== kpi.comparedWith && kpi.comparedWith != null
-      ? "Approximately one month"
-      : kpi.label;
-  return (
-    <div class={`stat${props.sameAs === undefined ? "" : " same"}`}>
-      <p class="card-label">{label}</p>
-      <p class={`stat-value ${kpi.signed ? toneClass(kpi.amount) : ""}`}>
-        <Amount cents={kpi.amount} signed={kpi.signed} />
-      </p>
-      {kpi.amount === null ? (
-        <p class="stat-caption">{props.unavailable}</p>
-      ) : (
-        <>
-          {kpi.signed && kpi.percent !== null ? (
-            <Percent ratio={kpi.percent} signed chip />
-          ) : (
-            <span class="pill">-</span>
-          )}
-          <p class="stat-caption">
-            {props.sameAs !== undefined && kpi.comparedWith != null
-              ? `Same as ${props.sameAs.toLowerCase()}: both start from ${formatDateLong(kpi.comparedWith)}`
-              : kpi.comparedWith === undefined || kpi.comparedWith === null
-                ? props.caption
-                : kpi.comparisonEnd != null
-                  ? `${formatDateLong(kpi.comparedWith)} to ${formatDateLong(kpi.comparisonEnd)}${kpi.comparisonTarget != null && kpi.comparisonTarget !== kpi.comparedWith ? ` (target ${formatDateLong(kpi.comparisonTarget)})` : ""}`
-                  : `Since ${formatDateLong(kpi.comparedWith)}`}
-          </p>
-        </>
-      )}
-      {props.sameAs === undefined && kpi.trail !== undefined && kpi.amount !== null && (
-        <ChangeTrail
-          label={label}
-          points={kpi.trail}
-          target={kpi.comparisonTarget}
-          resetSignal={props.resetSignal}
-          onReading={props.onReading}
-        />
-      )}
-    </div>
-  );
-}
+import { toneOf } from "../../presentation/tone";
 
 /** The meaning of every figure, in plain words. The exact definitions stay one click further down. */
 const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] = [

@@ -11,21 +11,6 @@
 .portfolio-dashboard .hero-action {
   background: var(--color-hero-sheen);
 }
-.portfolio-dashboard .period-results {
-  background: var(--color-surface);
-}
-.portfolio-dashboard .period-results > .card-title {
-  margin-bottom: var(--space-2);
-}
-/* The readout keeps the latest statement while the plot is read, so it is not lit up as the thing being read:
- * the values card and the date pill are. */
-.portfolio-trend .chart-readout {
-  padding: var(--space-3);
-  padding-bottom: calc(var(--space-3) - 1px);
-  margin-top: var(--space-2);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-}
 @media (hover: hover) and (pointer: fine) {
   .portfolio-dashboard > .hero:hover {
     box-shadow:
@@ -79,50 +64,12 @@
 }
 @media (forced-colors: active) {
   .portfolio-dashboard > .hero,
-  .portfolio-dashboard .allocation-card,
-  .portfolio-trend .chart-readout {
+  .portfolio-dashboard .allocation-card {
     background: Canvas;
     color: CanvasText;
     border: 1px solid CanvasText;
   }
   .portfolio-dashboard .donut-centre::before {
     background: Canvas;
-  }
-}
-
-/* On a wide card the readout's inspection surface keeps its padding but reaches out by it, so its text starts on the
- * title's line and its first line sits level with the line choice beside it. Its hairline goes too: beside the controls
- * it would stop short of the card's right edge. Without it the surface reaches down by its padding as well, so the
- * values sit as close to the plot as on a fund's chart. Same container condition as the header grid (chart-header.css). */
-@container chart-header (min-width: 47rem) {
-  .portfolio-trend .chart-with-controls > .chart-readout {
-    margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
-    border-bottom-color: transparent;
-  }
-}
-/* Narrower cards down to 30rem (a tablet, the sidebar-open desktop) treat the readout the same way, for the same edge,
- * whether the line choice sits beside it (chart-header.css) or on its own row above it. Phones keep the hairline. */
-@container chart-header (30rem <= width < 47rem) {
-  .portfolio-trend .chart-with-controls:has(> .line-options:is([data-count="1"], [data-count="2"]) + .chart-readout) {
-    /* Where the readout's text starts below the top of its grid row: its padding less the 8px it reaches up. */
-    --readout-inset: calc(var(--space-3) - var(--space-2));
-  }
-  .portfolio-trend
-    .chart-with-controls:has(> .line-options:is([data-count="1"], [data-count="2"]) + .chart-readout)
-    > .chart-readout {
-    margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
-    border-bottom-color: transparent;
-  }
-}
-/* On a phone the readout keeps its margin and its full padding above the text. */
-@container chart-header (width < 30rem) {
-  .portfolio-trend .chart-with-controls:has(> .line-options:is([data-count="1"], [data-count="2"]) + .chart-readout) {
-    --readout-inset: calc(var(--space-2) + var(--space-3));
-  }
-}
-/* The readout's text starts as far below the top of its row at 47rem and wider when the two line options sit over it. */
-@container chart-header (47rem <= width) {
-  .portfolio-trend .chart-with-controls:has(> .line-options[data-count="2"] + .chart-readout) {
-    --readout-inset: calc(var(--space-3) - var(--space-2));
   }
 }

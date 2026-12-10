@@ -32,11 +32,6 @@
   stroke-width: 2;
 }
 
-/* A checkpoint's place where it has no value: kept so nothing around it moves, and never seen or read. */
-.chart-readout-item.reserved {
-  visibility: hidden;
-}
-
 /* Disclosure controls and values are distinct reading surfaces. */
 .chart-table {
   margin-top: var(--space-2);

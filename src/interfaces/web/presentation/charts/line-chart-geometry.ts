@@ -92,10 +92,31 @@ export function arrivalBaseline(geometry: ChartGeometry): number {
   return geometry.plot.top + geometry.plot.height * zero;
 }
 
-/** Headroom above the highest and below the lowest value, as a share of the range. Deliberately small. */
+/** Headroom above the highest and below the lowest value, as a share of the range, before the axis rounds outward. */
 const VALUE_BUFFER = 0.03;
-/** An intermediate tick closer than this share of the range to an end tick is dropped, so labels do not collide. */
-const TICK_CLEARANCE = 0.14;
+
+const MONTH_MS = 30.44 * DAY_MS;
+
+/**
+ * One month scale for every line chart (portfolio-mobile-redesign.md, Rules shared by every card): the first of January,
+ * April, July and October over a history of more than eight months, every January past three years, and every month
+ * below that. Fewer than two such boundaries (a period of a month or so) leaves the scale's own ticks, whose month
+ * names repeat and are dropped (axis-labels.ts). Which labels fit is decided where they are drawn, never here.
+ */
+function monthTicks(minTime: number, maxTime: number): Date[] | null {
+  const months = (maxTime - minTime) / MONTH_MS;
+  const every = months > 36 ? 12 : months > 8 ? 3 : 1;
+  const start = new Date(minTime);
+  const ticks: Date[] = [];
+  let month = Math.ceil((start.getUTCFullYear() * 12 + start.getUTCMonth()) / every) * every;
+  for (;;) {
+    const time = Date.UTC(Math.floor(month / 12), month % 12, 1);
+    if (time > maxTime) break;
+    if (time >= minTime) ticks.push(new Date(time));
+    month += every;
+  }
+  return ticks.length >= 2 ? ticks : null;
+}
 
 function round(value: number): number {
   return Math.round(value * 100) / 100;
@@ -149,16 +170,20 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
   const xScale = scaleUtc()
     .domain([new Date(minTime), new Date(maxTime)])
     .range([plot.left, plot.left + plot.width]);
-  // The axis runs from the lowest to the highest plotted value plus a small buffer. It is not rounded outwards.
+  // Round, evenly spaced steps (portfolio-mobile-redesign.md, Rules shared by every card): the axis spans a rounded range
+  // around the data, a small buffer rounded outward to the next step, and labels only those steps, never the latest or
+  // highest value, which the end dot and the figures above the chart carry. The buffer never crosses zero, so values
+  // that are never negative never get a negative step, and a zero end stays at zero.
   const buffer = (maxValue - minValue) * VALUE_BUFFER;
   const yScale = scaleLinear()
-    .domain([minValue - buffer, maxValue + buffer])
+    .domain([
+      minValue >= 0 ? Math.max(0, minValue - buffer) : minValue - buffer,
+      maxValue <= 0 ? Math.min(0, maxValue + buffer) : maxValue + buffer,
+    ])
+    .nice(TICK_TARGET)
     .range([plot.top + plot.height, plot.top]);
-  const span = maxValue - minValue;
-  const between = yScale
-    .ticks(TICK_TARGET)
-    .filter((value) => value - minValue > span * TICK_CLEARANCE && maxValue - value > span * TICK_CLEARANCE);
-  const yTickValues = [minValue, ...between, maxValue];
+  const yTickValues = yScale.ticks(TICK_TARGET);
+  const [lowValue, highValue] = yScale.domain() as [number, number];
   // Where a chart offers the Recorded line, recorded observations are joined by straight segments: only what was
   // recorded is drawn, corner for corner, and the filled line, which illustrates the days between statements, is the
   // rounded one (estimate/estimated-gap-layer.tsx). A chart without that choice draws its value lines as the same
@@ -241,14 +266,15 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
   return {
     empty: false,
     plot,
-    xTicks: xScale
-      .ticks(Math.max(2, Math.min(TICK_TARGET, Math.floor(plot.width / 110))))
-      .map((date) => ({ time: date.getTime(), x: round(xScale(date)) })),
+    xTicks: (monthTicks(minTime, maxTime) ?? xScale.ticks(Math.max(2, Math.floor(plot.width / 110)))).map((date) => ({
+      time: date.getTime(),
+      x: round(xScale(date)),
+    })),
     yTicks: yTickValues.map((value) => ({ value, y: round(yScale(value)) })),
     series: plotted,
     domain: {
       time: [minTime, maxTime],
-      value: [minValue - buffer, maxValue + buffer],
+      value: [lowValue, highValue],
     },
   };
 }

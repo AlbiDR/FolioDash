@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { LAYOUT } from "./line-chart-layout";
 
 export const VALUE_LABEL_GAP = 8;
-const VALUE_LABEL_EDGE = 4;
+export const VALUE_LABEL_EDGE = 4;
 
 /** Reserve only enough plot width for the visible value labels and their clearance. */
 export function useValueAxis(labelKey: object) {

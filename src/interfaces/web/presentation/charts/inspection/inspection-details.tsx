@@ -126,6 +126,8 @@ export function ChartInspectionDetails(props: {
   readonly step?: InspectionStep;
   readonly note?: string;
   readonly legend?: ComponentChildren;
+  /** Choices about how the chart is drawn, such as the line between statements, kept here rather than on its face. */
+  readonly choices?: ComponentChildren;
   /** How this chart is explored by keyboard and pointer; the slider and Escape by default. */
   readonly hint?: string;
   /** A closing note on the tools, for example how the legend highlights a line. */
@@ -146,6 +148,7 @@ export function ChartInspectionDetails(props: {
           {props.note !== undefined && <p class="chart-note">{props.note}</p>}
         </div>
         {props.legend}
+        {props.choices}
         <div class="chart-inspection-actions">
           <button class="quiet-action chart-reset" type="button" disabled={props.resetDisabled} onClick={props.onReset}>
             Reset chart inspection

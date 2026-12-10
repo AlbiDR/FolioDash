@@ -12,7 +12,7 @@ import {
 } from "./model/chart/chart-points";
 import { useChartChoice } from "../../presentation/charts/choices/chart-choices";
 import { PageNav } from "../../shared/ui/page-nav";
-import { type MonthMetric, NO_MARKERS, dashboardFor } from "./model/dashboard-data";
+import { NO_MARKERS, dashboardFor } from "./model/dashboard-data";
 import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
 import { LineChart } from "../../presentation/charts/line-chart";
 import { Icon } from "../../shared/ui/icons";
@@ -23,38 +23,11 @@ import { returnsGrid } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
 import { AboutDataCard, AllocationCard, Glossary, MoversCard } from "./overview-cards";
-import { ChangesCard } from "./changes-card";
 import { FundValueCard } from "./fund-value-card";
 import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
 import "./styles/portfolio-polish.css";
 import { Presence } from "../../shared/ui/presence";
-
-const STATS: readonly {
-  readonly label: string;
-  readonly metric: MonthMetric;
-  readonly caption: string;
-  readonly unavailable: string;
-}[] = [
-  {
-    label: "Past month",
-    metric: "monthlyGain",
-    caption: "Change over the past month.",
-    unavailable: "No statement within seven days of the opening date.",
-  },
-  {
-    label: "Year to date",
-    metric: "yearToDateGain",
-    caption: "Change since last December's close.",
-    unavailable: "Needs last December's close or a January statement.",
-  },
-  {
-    label: "Year on year",
-    metric: "yearOverYearGain",
-    caption: "Change since the same month's close last year.",
-    unavailable: "Needs a close from the same month last year.",
-  },
-];
 
 /**
  * The dashboard: every widget reads from one model and one time range, and
@@ -174,7 +147,7 @@ export function OverviewView(props: {
           fillHeight
           updateKey={props.range}
           title="Performance"
-          note={`Fund value against net invested. The chart period applies to this chart only; each change under Changes keeps its own window.${
+          note={`Fund value against net invested.${
             points === undefined || points === "day" ? "" : ` Each point is the last statement of a ${points}.`
           }`}
           range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
@@ -182,7 +155,11 @@ export function OverviewView(props: {
             ? {
                 interval: {
                   value: points ?? "day",
-                  options: GRANULARITIES.map((option) => ({ id: option.id, label: option.choice })),
+                  options: GRANULARITIES.map((option) => ({
+                    id: option.id,
+                    label: option.choice,
+                    short: option.label.slice(0, 1),
+                  })),
                   onChange: (id: string) => {
                     setPointsChoice(id as Granularity);
                   },
@@ -219,27 +196,10 @@ export function OverviewView(props: {
               })}
           formatValue={euroLabel}
           formatAxisValue={euroAxisLabel}
-          axisUnit="EUR"
           emptyMessage="There is nothing to plot yet."
         />
       </div>
 
-      <ChangesCard
-        rows={STATS.flatMap((stat) => {
-          const entry = kpi(stat.label);
-          if (entry === undefined) return [];
-          // In December, year on year and year to date both start from last December's close.
-          const yearToDate = kpi("Year to date");
-          const sameAs =
-            stat.label === "Year on year" &&
-            entry.comparedWith != null &&
-            entry.comparedWith === yearToDate?.comparedWith
-              ? "Year to date"
-              : undefined;
-          return [{ kpi: entry, caption: stat.caption, unavailable: stat.unavailable, sameAs }];
-        })}
-        estimated={props.model.estimated}
-      />
       <HoldingsCard
         funds={funds}
         dates={dates}

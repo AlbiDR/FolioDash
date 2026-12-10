@@ -1,8 +1,8 @@
 import type { JSX, RefObject } from "preact";
+import { useId } from "preact/hooks";
 import { InspectionDot } from "./inspection/chart-crosshair";
 import { RING_RADIUS } from "./plot/chart-fades";
 import { InspectionReadout } from "./inspection/inspection-readout";
-import type { ObservationName } from "./inspection/observation-name";
 import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
@@ -10,49 +10,35 @@ import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { SeriesSwatch } from "./chart-legend";
 import { isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
-import { VALUE_LABEL_GAP } from "./use-value-axis";
 
 export function ChartReadout(props: {
   readonly series: readonly PlottedSeries[];
   readonly activeTime: number | undefined;
   readonly highlight: string | null;
-  /** The observation being read, in the shape every popup uses. */
-  readonly name: ObservationName | null;
-  /** Keep the kind's line even where it is empty, so the readout never changes height between kinds. */
-  readonly reserveKind: boolean;
   readonly show: (value: number) => string;
   readonly hidden: boolean;
   readonly formatValue: (value: number) => string;
 }): JSX.Element {
   const { activeTime, highlight, show } = props;
+  // The figures are the lines' values (portfolio-mobile-redesign.md, Performance): a quiet companion line and the
+  // checkpoint markers are read in the tooltip and the values table instead.
   const items = props.series.flatMap((entry, index) => {
-    if (entry.muted) return [];
+    if (entry.muted || entry.markers) return [];
     const point = entry.points.find((candidate) => candidate.time === activeTime);
     return [
       {
         key: entry.id,
         label: entry.label,
-        mark: <SeriesSwatch markers={entry.markers} />,
+        mark: <SeriesSwatch markers={false} />,
         className: seriesClass(index, entry),
         highlighted: highlight === entry.id,
-        // A checkpoint's place is kept where it has no value, drawn invisible, so the readout never changes size.
-        reserved: entry.markers && point === undefined,
         value: point?.value ?? null,
         text: point === undefined ? "-" : show(point.value),
         note: point?.detail == null || point.role !== null ? null : point.detail,
       },
     ];
   });
-  return (
-    <InspectionReadout
-      date={props.name?.date ?? ""}
-      day={props.name?.day}
-      secondary={props.name?.kind ?? (props.reserveKind ? "\u00a0" : null)}
-      items={items}
-      hidden={props.hidden}
-      formatValue={props.formatValue}
-    />
-  );
+  return <InspectionReadout items={items} hidden={props.hidden} formatValue={props.formatValue} />;
 }
 
 /** The one rendering boundary from plotted series to their SVG marks. */
@@ -134,9 +120,22 @@ export function ChartSeriesLayer(props: {
   );
 }
 
+/** How strong a value-axis guide is along the plot: nothing at the left edge, full from a little past the middle. */
+const RULE_FADE: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [0.55, 1],
+  [1, 1],
+];
+
+/**
+ * The value axis (portfolio-mobile-redesign.md, Rules shared by every card): a faint dotted guide across the plot at each
+ * round step, the lowest one solid as the baseline, and each step's label right-aligned to the card's margin.
+ */
 export function ChartValueAxis(props: {
   readonly group: RefObject<SVGGElement | null>;
   readonly geometry: ChartGeometry;
+  /** Where the labels end: the drawing's right edge, less the labels' edge clearance. */
+  readonly right: number;
   readonly format: (value: number) => string;
   /** The tick's label as it reads when amounts are shown, so neighbours that round to the same label print once. */
   readonly distinct: (value: number) => string;
@@ -144,18 +143,31 @@ export function ChartValueAxis(props: {
   const { plot, yTicks } = props.geometry;
   const edge = plot.left + plot.width;
   const printed = printedTickLabels(yTicks.map((tick) => props.distinct(tick.value)));
+  const bottom = plot.top + plot.height;
+  // The guides fade in from the plot's left edge and reach their strength toward the labels they lead to, as the hatch
+  // fades toward the top and bottom (owner feedback 2026-12-10: the lines behind a chart soft and shaded, never flat).
+  const fade = `${useId()}-rule-fade`;
   return (
     <g ref={props.group} class="chart-value-axis">
+      <defs>
+        <linearGradient id={fade} gradientUnits="userSpaceOnUse" x1={plot.left} x2={edge} y1={0} y2={0}>
+          {RULE_FADE.map(([offset, opacity]) => (
+            <stop key={offset} class="chart-rule-stop" offset={offset} stop-opacity={opacity} />
+          ))}
+        </linearGradient>
+      </defs>
       {yTicks.map((tick, index) => (
         <g key={tick.value}>
+          <line
+            class={Math.abs(tick.y - bottom) < 0.5 ? "chart-rule chart-baseline" : "chart-rule"}
+            x1={plot.left}
+            x2={edge}
+            y1={tick.y}
+            y2={tick.y}
+            style={{ stroke: `url(#${fade})` }}
+          />
           {printed[index] === true && (
-            <text
-              class="chart-tick"
-              x={edge + VALUE_LABEL_GAP}
-              y={tick.y}
-              text-anchor="start"
-              dominant-baseline="middle"
-            >
+            <text class="chart-tick" x={props.right} y={tick.y} text-anchor="end" dominant-baseline="middle">
               {props.format(tick.value)}
             </text>
           )}

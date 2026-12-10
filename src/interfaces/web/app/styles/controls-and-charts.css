@@ -70,12 +70,13 @@
   font-weight: var(--weight-semibold);
 }
 /* Every tab reserves its label's semibold width under the label, so choosing a tab never moves its neighbours. */
-.range-tab-label {
+.range-tab-label,
+.range-dot-letter {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
 }
-.range-tab-label::after {
+:is(.range-tab-label, .range-dot-letter)::after {
   content: attr(data-label);
   height: 0;
   overflow: hidden;
@@ -83,12 +84,56 @@
   font-weight: var(--weight-semibold);
   user-select: none;
 }
+
+/* The point step (RangeSelector's "dots" look; portfolio-mobile-redesign.md, Performance): the letters D W M on the
+ * period labels' baseline, each over a dot on the period's thin line, which runs from the first dot to the last with no
+ * fill. A dot is a small hollow grey ring; the chosen one is an accent disc in a darker disc with a thin ring, and its
+ * letter takes the tabs' accent and semibold. Each option keeps the 48px tab, so its hit box is the whole tab. */
+.range-dots > button {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-inline: 0;
+}
+.range-dots > button:first-of-type::before {
+  inset-inline-start: 50%;
+}
+.range-dots > button:last-of-type::before {
+  inset-inline-end: 50%;
+}
+.range-dot {
+  position: absolute;
+  bottom: 0.5px;
+  left: 50%;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  translate: -50% 50%;
+  border: 1.5px solid var(--color-muted);
+  border-radius: var(--shape-full);
+  background: var(--color-surface);
+}
+.range-dots > button[aria-pressed="true"] > .range-dot {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow:
+    0 0 0 2.5px color-mix(in srgb, var(--color-accent) 22%, var(--color-surface)),
+    0 0 0 3.5px color-mix(in srgb, var(--color-accent) 55%, var(--color-surface));
+}
+
 @media (forced-colors: active) {
   .range-tabs > .tab-underline {
     background: Highlight;
   }
   .range-tabs > button::before {
     background: GrayText;
+  }
+  .range-dot {
+    border-color: GrayText;
+    background: Canvas;
+  }
+  .range-dots > button[aria-pressed="true"] > .range-dot {
+    border-color: Highlight;
+    background: Highlight;
   }
 }
 
@@ -97,12 +142,12 @@
  * 15px, and wider as the screen does. This exception covers this one control only (docs/operations/web-quality.md);
  * WCAG 2.5.8 asks for 24px. The underline is measured from the chosen label (range-selector.tsx), so it stays under it. */
 @media (max-width: 23rem) {
-  .chart-controls .range-tabs {
+  .chart-controls > .range-tabs {
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     width: 100%;
   }
-  .chart-controls .range-tabs > button {
+  .chart-controls > .range-tabs > button {
     min-width: 0;
     padding-inline: 0;
   }
@@ -112,16 +157,12 @@
  * other three grow to fill the second, so neither row ends short. Each row keeps its own line, and the measured
  * underline follows the chosen tab onto either row. */
 @media (max-width: 27rem) {
-  .chart-with-controls > .chart-controls:has(.range-tabs > button:nth-child(7)) {
-    flex: 1 1 100%;
-    margin-left: 0;
-  }
-  .chart-controls .range-tabs:has(> button:nth-child(7)) {
+  .chart-controls > .range-tabs:has(> button:nth-child(7)) {
     display: flex;
     flex-wrap: wrap;
     width: 100%;
   }
-  .chart-controls .range-tabs:has(> button:nth-child(7)) > button {
+  .chart-controls > .range-tabs:has(> button:nth-child(7)) > button {
     flex: 1 1 24%;
     min-width: 0;
     padding-inline: 0;
@@ -260,7 +301,6 @@
 
 /* Where an amount sits next to a label it takes its own width and may wrap rather than clip. */
 .hero .amount,
-.stat .amount,
 .hint .amount,
 .footnote .amount,
 fieldset p .amount,

@@ -101,11 +101,12 @@ export async function portfolioJourney({
   }
   await visit("overview");
   await survey("Portfolio / desktop / initial");
-  // The wide Performance card spans the hero and Changes rows: its plot uses the spare height instead of leaving a void.
+  // The wide Performance card sits beside the Fund value card and ends level with it: its plot uses the spare height
+  // instead of leaving a void (the plot fills whatever the Fund value card leaves), never shorter than a phone's 200px.
   await waitFor(
     async () =>
       (await evaluate(
-        "(()=>{const card=document.querySelector('.portfolio-trend .chart');const last=card.lastElementChild.getBoundingClientRect();return card.getBoundingClientRect().bottom-last.bottom<=40&&document.querySelector('.portfolio-trend .chart-svg').getBoundingClientRect().height>300})()",
+        "(()=>{const card=document.querySelector('.portfolio-trend .chart');const last=card.lastElementChild.getBoundingClientRect();const hero=document.querySelector('.portfolio-dashboard > .hero').getBoundingClientRect();return card.getBoundingClientRect().bottom-last.bottom<=40&&Math.abs(card.getBoundingClientRect().bottom-hero.bottom)<1&&document.querySelector('.portfolio-trend .chart-svg').getBoundingClientRect().height>=200})()",
       )) === true,
     "wide Performance plot filling its card",
   );
@@ -113,27 +114,10 @@ export async function portfolioJourney({
     "(()=>{const svg=document.querySelector('.portfolio-trend .chart-svg');const box=svg.getBoundingClientRect();return box.height<=box.width*0.75+1&&box.height<=601})()",
     "filled Performance plot stays a wide, bounded shape",
   );
-  // The alignment below holds once a Change row has room (24rem); a stacked card at this desktop width is a failure in
-  // itself, not a reason to skip.
-  await check(
-    "(()=>{const card=document.querySelector('.period-results');return !!card&&card.getBoundingClientRect().width>=24*parseFloat(getComputedStyle(document.documentElement).fontSize)})()",
-    "the Changes card is wide enough for its rows' shared columns",
-  );
-  // Every Changes row starts its amount's text on the left edge of its label's and dates' text, and its percentage on
-  // one edge shared by every row, however short the amount. Text edges are measured, since the amount's box has a fixed
-  // width; the sample's amounts share a width, so one is shortened for the measurement and then put back.
-  await check(
-    "(()=>{const rows=[...document.querySelectorAll('.period-results > .stat')];const value=rows[0]?.querySelector('.stat-value');if(rows.length<3||!value)return false;const kept=[...value.childNodes];value.textContent='+9,65€';const box=(row,selector)=>row.querySelector(selector)?.getBoundingClientRect().left;const text=(row,selector)=>{const node=row.querySelector(selector);if(!node)return undefined;const range=document.createRange();range.selectNodeContents(node);return range.getBoundingClientRect().left};const pill=box(rows[0],'.pill');const aligned=pill!==undefined&&rows.every(row=>{const label=text(row,'.card-label');const own=box(row,'.pill');return label!==undefined&&own!==undefined&&Math.abs(own-pill)<=1&&[text(row,'.stat-value'),text(row,'.stat-caption')].every(left=>left!==undefined&&Math.abs(left-label)<=1)});value.replaceChildren(...kept);return aligned})()",
-    "each Changes amount starts on its label's left edge and the percentages share one edge",
-  );
-  // Showing or hiding amounts never moves the percentages: the amount's width does not come from the figure or mask.
-  await check(
-    "(async()=>{const edges=()=>[...document.querySelectorAll('.period-results > .stat .pill')].map(pill=>pill.getBoundingClientRect().left);const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const before=edges();document.querySelector('.privacy-toggle').click();await paint();const after=edges();document.querySelector('.privacy-toggle').click();await paint();const back=edges();return before.length>=3&&[after,back].every(other=>other.length===before.length&&other.every((left,index)=>Math.abs(left-before[index])<=0.5))})()",
-    "showing or hiding amounts leaves the Changes percentages in place",
-  );
-  // Each fact once while reading: the card says what, the date pill says when, and the readout keeps the latest date.
-  const restDate = JSON.stringify(
-    await evaluate("document.querySelector('.portfolio-trend .chart-readout-date')?.textContent ?? null"),
+  // Each fact once while reading: the card says what, the date pill says when, and the figures above keep the latest
+  // statement. They name no date (portfolio-mobile-redesign.md, Performance).
+  const restFigures = JSON.stringify(
+    await evaluate("document.querySelector('.portfolio-trend .chart-readout')?.textContent ?? null"),
   );
   // Inspect both ends of the plot and then move the same selection with the keyboard.
   for (const endpoint of ["first-of-type", "last-of-type"]) {
@@ -160,16 +144,16 @@ export async function portfolioJourney({
       const dots=[...plot.querySelectorAll('.chart-inspection-dot')];
       const bounds=plot.getBoundingClientRect(), tip=tooltip.getBoundingClientRect();
       const exact=marks.map(mark=>Number(mark.dataset.value).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+'€');
-      const readout=plot.previousElementSibling;
+      const readout=plot.parentElement.querySelector('.chart-readout');
       const pill=plot.querySelector('.date-pill-primary');
-      const latest=readout.querySelector('.chart-readout-date').textContent;
+      const latest=readout.textContent;
       return dots.length===2 && marks.length===2 &&
         dots.every((dot,i)=>dot.cx.baseVal.value===guide && dot.cy.baseVal.value===marks[i].cy.baseVal.value) &&
         plot.querySelectorAll('.chart-inspection-halo').length===2 &&
         exact.every(value=>tooltip.textContent.includes(value)) &&
         !readout.querySelector('[data-counting]') &&
         !!pill && !tooltip.textContent.includes(pill.textContent) &&
-        latest===${restDate} &&
+        latest===${restFigures} && !readout.querySelector('.chart-readout-date') &&
         tip.left>=bounds.left-1 && tip.right<=bounds.right+1;
     })()`,
       `Performance hover aligns the exact values, guide and halos at the ${endpoint} endpoint`,
@@ -226,53 +210,6 @@ export async function portfolioJourney({
   await check(
     "(()=>{const lines=[...document.querySelectorAll('.desktop-holdings .holdings-table td .sparkline')];return lines.length>0&&lines.every(line=>line.getAttribute('aria-hidden')==='true'&&!!line.querySelector('.spark-line'))})()",
     "held funds show a decorative trend line under their value",
-  );
-  // Each change shows how it built up since its opening statement, ends on its own figure and keeps its window when
-  // the chart period changes. A pointer and the keys read recorded statements only.
-  await check(
-    "(()=>{const rows=[...document.querySelectorAll('.period-results .stat')];return rows.length===3&&rows.every(row=>{const input=row.querySelector('.change-trail .chart-date-control input');const figure=row.querySelector('.stat-value').textContent.trim();return !!input&&input.type==='range'&&input.getAttribute('aria-valuetext').includes(figure)})})()",
-    "every change trail ends exactly on its row's figure",
-  );
-  await check(
-    "(()=>{window.auditTrails=[...document.querySelectorAll('.period-results .change-trail')].map(t=>t.querySelector('.trail-axis').textContent+'#'+t.querySelector('.chart-date-control input').max).join('|');[...document.querySelectorAll('.range-selector button')].find(b=>b.textContent.trim()==='3M').click();return true})()",
-    "the chart period changes with change trails on the page",
-  );
-  await waitFor(
-    async () =>
-      (await evaluate(
-        "document.querySelector('.range-selector button[aria-pressed=\"true\"]')?.textContent.trim()==='3M'",
-      )) === true,
-    "the chart period is three months",
-  );
-  await check(
-    "[...document.querySelectorAll('.period-results .change-trail')].map(t=>t.querySelector('.trail-axis').textContent+'#'+t.querySelector('.chart-date-control input').max).join('|')===window.auditTrails",
-    "change trails keep their own windows when the chart period changes",
-  );
-  await evaluate(
-    "[...document.querySelectorAll('.range-selector button')].find(b=>b.textContent.trim()==='All').click()",
-  );
-  const trail = (await evaluate(
-    "(()=>{const plot=document.querySelectorAll('.period-results .change-trail-plot')[1];plot.scrollIntoView({block:'center',behavior:'instant'});const r=plot.getBoundingClientRect();return {x:r.left+r.width*0.07,y:r.top+r.height/2,right:r.right-1}})()",
-  )) as { x: number; y: number; right: number };
-  await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: trail.x, y: trail.y });
-  await delay(WAIT.pointer);
-  await check(
-    "(()=>{const t=document.querySelectorAll('.period-results .change-trail')[1];const text=t.querySelector('.date-pill')?.textContent??'';return t.classList.contains('reading')&&/\\d{4}/.test(text)&&text.includes('€')&&!!t.querySelector('.chart-crosshair')&&!!t.querySelector('.chart-inspection-dot')})()",
-    "pointing at a change trail reads the nearest recorded statement with the shared crosshair, dot and date pill",
-  );
-  await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: trail.right + 200, y: trail.y });
-  await delay(WAIT.pointer);
-  await check(
-    "!document.querySelectorAll('.period-results .change-trail')[1].classList.contains('reading')",
-    "leaving a change trail returns it to its window's ends",
-  );
-  await evaluate(
-    "(()=>{const input=document.querySelectorAll('.period-results .change-trail .chart-date-control input')[1];window.auditTrailEnd=input.getAttribute('aria-valuetext');input.focus();input.value='0';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
-  );
-  await delay(WAIT.pointer);
-  await check(
-    "(()=>{const input=document.querySelectorAll('.period-results .change-trail .chart-date-control input')[1];const start=input.getAttribute('aria-valuetext');input.blur();return / 0,00€ since /.test(start)&&start!==window.auditTrailEnd})()",
-    "the keys read a change trail from zero at its opening statement",
   );
   await check(
     "(()=>{const card=document.querySelector('.movers-card');const links=[...card.querySelectorAll('a.mover')];const size=a=>Math.abs(parseFloat(a.querySelector('.mover-figures').firstElementChild.textContent.replace(/[^0-9,]/g,'').replace(',','.')));return links.length>=1&&links.length<=3&&links.every(a=>a.getAttribute('href').startsWith('#fund/'))&&links.every((a,i)=>i===0||size(links[i-1])>=size(a))&&!!card.closest('.portfolio-rail')?.querySelector('.allocation-card')})()",

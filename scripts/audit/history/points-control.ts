@@ -10,16 +10,16 @@ const assertions = await runSyntheticJourney({
   run: async ({ call, evaluate, waitFor, check }) => {
     // The performance chart's own values table; other charts on the page keep theirs.
     const rows = "document.querySelectorAll('[aria-labelledby=\"total-chart-values-heading\"] tbody tr').length";
-    // The interval choice is a segmented control: its value is the pressed segment, read as the step it names.
+    // The point step is the D W M dots: its value is the pressed dot, read by the full name each dot carries.
     const current =
-      "({Daily:'day',Weekly:'week',Monthly:'month'})[document.querySelector('.line-interval button[aria-pressed=true]')?.textContent.trim()]";
+      "({Daily:'day',Weekly:'week',Monthly:'month'})[document.querySelector('.line-interval button[aria-pressed=true] .visually-hidden')?.textContent.trim()]";
     const settle = async (expression: string, label: string): Promise<void> => {
       await waitFor(async () => (await evaluate(expression)) === true, label);
     };
     const choose = async (value: string): Promise<void> => {
       const label = { day: "Daily", week: "Weekly", month: "Monthly" }[value];
       await evaluate(
-        `[...document.querySelectorAll('.line-interval button')].find(b=>b.textContent.trim()==='${String(label)}').click()`,
+        `[...document.querySelectorAll('.line-interval button')].find(b=>b.querySelector('.visually-hidden')?.textContent.trim()==='${String(label)}').click()`,
       );
     };
     const range = async (label: string): Promise<void> => {
@@ -37,6 +37,10 @@ const assertions = await runSyntheticJourney({
 
     // A dense history: the period sets the step, one point stands for each month or week.
     await check(`${current}==='month'`, "a dense history offers the step, monthly over All");
+    await check(
+      "(()=>{const group=document.querySelector('.line-interval .range-tabs[role=group]');const dots=[...group.querySelectorAll('button')];return group.classList.contains('range-dots')&&group.getAttribute('aria-label')==='One point per'&&dots.map(b=>b.querySelector('.range-dot-letter').textContent).join('')==='DWM'&&dots.every(b=>b.querySelector('.range-dot-letter').getAttribute('aria-hidden')==='true'&&!!b.querySelector('.range-dot'))})()",
+      "the step is drawn as the letters D W M over dots, each named in full",
+    );
     await settle(`${rows}===5`, "five monthly points from July to November");
     await check(
       "document.querySelector('.chart-note').textContent.includes('last statement of a month')",
@@ -44,34 +48,32 @@ const assertions = await runSyntheticJourney({
     );
     await choose("week");
     await settle(`${rows}===19`, "nineteen weekly points");
-    // At the weekly step the readout names the week and the range of its statements, and PageDown goes back a month.
+    // At the weekly step the date control's spoken value names the week and the range of its statements, and PageDown
+    // goes back a month. The card face no longer shows that sentence (portfolio-mobile-redesign.md, Performance).
     const slider = "document.querySelector('input[type=range]')";
     const press = async (key: string): Promise<void> => {
       await evaluate(
         `(()=>{const s=${slider};s.focus();s.dispatchEvent(new KeyboardEvent('keydown',{key:'${key}',bubbles:true,cancelable:true}))})()`,
       );
     };
-    const bucket = "(document.querySelector('.chart-bucket')?.textContent??'')";
+    const bucket = `(${slider}?.getAttribute('aria-valuetext')??'')`;
     await settle(
-      `${bucket}.startsWith('Week of 2 Nov: 4 statements, lowest') && ${bucket}.includes('highest') && ${bucket}.includes('close')`,
-      "the weekly readout names the week, its statements and their range",
+      `${bucket}.includes('Week of 2 Nov: 4 statements, lowest') && ${bucket}.includes('highest') && ${bucket}.includes('close')`,
+      "the spoken value names the week, its statements and their range",
     );
-    await check(
-      `${slider}.getAttribute('aria-valuetext').includes('Week of 2 Nov: 4 statements')`,
-      "the spoken value names the week",
-    );
+    await check("document.querySelector('.chart-bucket')===null", "the card face shows no summary sentence");
     await press("PageDown");
     await settle(
-      `${bucket}.startsWith('Week of 28 Sep: 7 statements')`,
+      `${bucket}.includes('Week of 28 Sep: 7 statements')`,
       "PageDown goes back about a month at the weekly step",
     );
     await press("PageUp");
-    await settle(`${bucket}.startsWith('Week of 2 Nov')`, "PageUp comes forward again");
+    await settle(`${bucket}.includes('Week of 2 Nov')`, "PageUp comes forward again");
     await choose("month");
-    await settle(`${bucket}.startsWith('November 2026: 5 statements')`, "the monthly readout names the month");
+    await settle(`${bucket}.includes('November 2026: 5 statements')`, "the monthly spoken value names the month");
     await choose("day");
     await settle(`${rows}===128`, "every statement at the daily step");
-    await check("document.querySelector('.chart-bucket')===null", "no bucket readout when every statement is a point");
+    await check(`!/: \\d+ statements/.test(${bucket})`, "no summary of statements when every statement is a point");
     const before = "Number(document.querySelector('input[type=range]').value)";
     await settle(`${before}===127`, "the daily slider opens on the latest statement");
     await press("PageDown");
@@ -94,7 +96,8 @@ const assertions = await runSyntheticJourney({
       "the step is remembered for the session",
     );
 
-    // The value line is filled between statements by default, and the choice is part of the chart's own controls.
+    // The value line is filled between statements by default, and the choice sits inside the chart's "Chart tools and
+    // values", never on the card face (portfolio-mobile-redesign.md, Settled conflicts).
     const lineButton = (label: string): string =>
       `[...document.querySelectorAll('.line-mode button')].find(b=>b.textContent.trim()==='${label}')`;
     const line = "document.querySelector('.portfolio-trend [data-line]')";
@@ -106,6 +109,10 @@ const assertions = await runSyntheticJourney({
     await check(
       "document.querySelector('.line-mode .range-tabs[role=group]')?.getAttribute('aria-label')==='Days between statements'",
       "the line choice is a named group of range tabs, not a checkbox",
+    );
+    await check(
+      "(()=>{const mode=document.querySelector('.portfolio-trend .line-mode');return !!mode&&mode.closest('details')?.querySelector('summary')?.textContent.includes('Chart tools and values')===true&&!document.querySelector('.portfolio-trend .chart-controls .line-mode')})()",
+      "the line choice sits inside Chart tools and values, not on the card face",
     );
     await evaluate(`${lineButton("Recorded")}.click()`);
     await settle(
@@ -131,8 +138,9 @@ const assertions = await runSyntheticJourney({
       "the period tabs keep their size beside the new control",
     );
 
-    // The period, then what one point stands for, then the line between points: the same order in every layout of the
-    // header, inside the card, never overlapping, and the two line choices share the card's edges where they stack.
+    // One control row: the period on the left and the step at the right edge, where the value labels end. Where the six
+    // 48px tabs and the three dots do not fit beside each other (a phone), the step keeps the right edge on the next
+    // row rather than shrinking a target below 48px. Both stay inside the card and never overlap.
     for (const width of [1000, 700, 390]) {
       await call("Emulation.setDeviceMetricsOverride", {
         width,
@@ -141,8 +149,8 @@ const assertions = await runSyntheticJourney({
         mobile: width < 600,
       });
       await settle(
-        "(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.chart-controls .range-selector'),b=r('.line-interval .range-tabs'),c=r('.line-mode .range-tabs'),card=r('.portfolio-trend .chart');return !!(a&&b&&c&&card)&&a.top<b.top&&(b.bottom<=c.top+1||b.right<=c.left+1)&&b.left>=card.left&&c.right<=card.right+1&&(b.bottom<=c.top+1?Math.abs(b.right-c.right)<=1:true)})()",
-        `${String(width)}px: the period, the interval and the line choice keep their order, stay inside the card and do not overlap`,
+        `(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.portfolio-trend .chart-controls > .range-selector'),b=r('.portfolio-trend .line-interval .range-tabs'),row=r('.portfolio-trend .chart-controls'),card=r('.portfolio-trend .chart');if(!(a&&b&&row&&card))return false;const beside=Math.abs(a.bottom-b.bottom)<1&&a.right<=b.left;const below=b.top>=a.bottom-1;return (beside||(${String(width)}<700&&below))&&Math.abs(b.right-row.right)<1&&a.left>=card.left&&b.right<=card.right&&[...document.querySelectorAll('.portfolio-trend .line-interval button')].every(t=>t.getBoundingClientRect().width>=47.5&&t.getBoundingClientRect().height>=47.5)})()`,
+        `${String(width)}px: the period and the step share the control row, the step at its right edge, every target 48px`,
       );
     }
     await call("Emulation.clearDeviceMetricsOverride");

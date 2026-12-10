@@ -1,5 +1,5 @@
 import "./chart-inspection.css";
-import { useValueAxis } from "./use-value-axis";
+import { VALUE_LABEL_EDGE, useValueAxis } from "./use-value-axis";
 import { dropRepeatedLabels } from "./axis/axis-labels";
 import { DatePill } from "./axis/date-pill";
 import { TimeAxis } from "./axis/time-axis";
@@ -28,7 +28,7 @@ import { type ObservationName, spokenName } from "./inspection/observation-name"
 import { ChartDateControl } from "./chart-date-control";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { type ChartRangeChoice, chartControls } from "./chart-controls";
-import { type ChartIntervalChoice, LineOptions } from "./choices/line-options";
+import { type ChartIntervalChoice, LineModeChoice, PointStep } from "./choices/line-options";
 
 import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./sizing/use-chart-size";
@@ -60,7 +60,6 @@ export interface LineChartProps {
   readonly formatValue: (value: number) => string;
   /** Short axis labels may use k/M; the exact formatter still owns the readout, accessible name and values table. */
   readonly formatAxisValue?: (value: number) => string;
-  readonly axisUnit?: string;
   /** Extend the value axis to zero. Off by default: the axis fits the data. */
   readonly includeZero?: boolean;
   /** Fill the area under the first series, as Apple's Stocks does. */
@@ -76,7 +75,7 @@ export interface LineChartProps {
    * date pill when, and the readout above keeps the latest observation, so each fact is shown once.
    */
   readonly inspectionTooltip?: boolean;
-  /** Names what the active point stands for, such as a week's statements and their range. `show` masks amounts. */
+  /** What the active point stands for (a week's statements and range), spoken by the date control. `show` masks amounts. */
   readonly bucketNote?: (time: number, show: (value: number) => string) => string | null;
   /** Where a page key moves the active point from `time`; the chart snaps it to the nearest point in that direction. */
   readonly pageTarget?: (time: number, direction: 1 | -1) => number;
@@ -214,10 +213,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
       : (props.nameObservation?.(time) ?? { date: props.formatTime(time), kind: null });
   const observation = (time: number): string => spokenName(nameOf(time));
   const name = activeTime === undefined ? null : nameOf(activeTime);
-  // Each fact is shown once while reading: the values card says what, the date pill says when. Where the chart has a
-  // card, the readout above keeps the latest observation instead of repeating the card's values.
+  // Each fact is shown once while reading: the values card says what, the date pill says when (the readout names no
+  // date). Where the chart has a card, the readout above keeps the latest observation instead of repeating its values.
   const readoutTime = props.inspectionTooltip === true ? lastTime : activeTime;
-  const readoutName = readoutTime === undefined ? null : nameOf(readoutTime);
   // Where observations have kinds, every popup keeps the kind's line, so moving between kinds never resizes them.
   const reserveKind = props.nameObservation !== undefined || line.offered;
   const date = { text: name?.date ?? "", day: name?.day, detail: name?.kind ?? null };
@@ -244,6 +242,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
   // The readout above already names every line, so the legend is only the highlight buttons. They live with the
   // chart tools, or in a disclosure of their own where a chart offers no tools, never as a second list of names.
   const tools = props.showInspectionDetails ?? true;
+  // How the line crosses the days between statements is chosen inside the chart's disclosure, never on its face.
+  const modeChoice = line.offered ? <LineModeChoice value={line.mode} onChange={line.setMode} /> : null;
   const legend = (
     <ChartLegend
       series={geometry.series}
@@ -266,25 +266,22 @@ export function LineChart(props: LineChartProps): JSX.Element {
     >
       <figcaption class="chart-title" id={titleId}>
         {props.title}
-        {props.axisUnit !== undefined && <span class="chart-axis-unit"> {props.axisUnit}</span>}
       </figcaption>
-      {props.range !== undefined && <div class="chart-controls">{chartControls(props.range)}</div>}
-      <LineOptions
-        interval={props.interval}
-        mode={line.offered ? { value: line.mode, onChange: line.setMode } : undefined}
-      />
       {props.subtitle !== undefined && <p class="chart-subtitle">{props.subtitle}</p>}
       <ChartReadout
         series={readoutTime === activeTime ? inspectionSeries : visibleSeries}
         activeTime={readoutTime}
         highlight={highlight}
-        name={readoutName}
-        reserveKind={reserveKind}
         show={show}
         hidden={hidden}
         formatValue={props.formatValue}
       />
-      {props.bucketNote !== undefined && <p class="chart-bucket">{bucket}</p>}
+      {(props.range !== undefined || props.interval !== undefined) && (
+        <div class="chart-controls">
+          {props.range !== undefined && chartControls(props.range)}
+          {props.interval !== undefined && <PointStep interval={props.interval} />}
+        </div>
+      )}
       <div class="chart-plot" data-inspecting={showTooltip}>
         <svg
           ref={plot}
@@ -300,6 +297,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
             <ChartValueAxis
               group={valueAxis.group}
               geometry={geometry}
+              right={layout.width - VALUE_LABEL_EDGE}
               format={(value) => axisLabelText(formatAxisValue(value), hidden)}
               distinct={formatAxisValue}
             />
@@ -374,6 +372,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         <details class="chart-table chart-highlight">
           <summary>Highlight a line</summary>
           {legend}
+          {modeChoice}
         </details>
       )}
       {tools && (
@@ -382,6 +381,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           title={props.title}
           {...(props.note === undefined ? {} : { note: props.note })}
           legend={legend}
+          choices={modeChoice}
           toolNote="Select a legend name to highlight its line. Select it again to show all equally. The scale stays the same. Lines between statements are drawn smoothly; only the marked points are recorded values."
           resetDisabled={selectedTime === null && hoveredTime === null && highlight === null}
           onReset={() => {
