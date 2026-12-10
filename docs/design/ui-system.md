@@ -303,6 +303,17 @@ The Portfolio redesign ([decisions](portfolio-mobile-redesign.md), Performance a
 
 Considered first: the measured indicator of Bklit's SegmentedControl, already the source of this control ([Astryx reference](astryx-reference.md), 2026-12-06 range control), kept and drawn as an underline. The `modern-web-guidance` anchor-positioned underline was read and not used: its transition is not supported in Firefox, and the measured underline already has engine-wide proof.
 
+## Line chart marks, 2026-12-10
+
+The Portfolio redesign ([decisions](portfolio-mobile-redesign.md), statement marks and Settled conflicts) keeps the [design studies](design-studies.md) chart look. Comparing the drawn lines with both pages found four gaps, now closed on every line chart (Performance, Value of each fund and the Fund page); the sparklines are not line charts and are unchanged.
+
+- **Net invested is a step line.** A dashed net-invested line and a fund's quiet dotted one hold their value until the next statement and then step (`curveStepAfter`), as the design studies set and the pictures draw. Since 2026-12-06 they had been joined straight, which drew money as if it arrived gradually.
+- **Value lines are the monotone curve where no Recorded line is offered.** Value of each fund draws each fund as the decided monotone curve (`estimate/monotone.ts`, the same tangents as the filled line), through every statement and never beyond the two values it joins. Where a chart offers the Filled or Recorded choice, Recorded still joins its statements straight, as the owner asked on 2026-12-06, and Filled is the curve; the default stays Filled.
+- **Rings are decided once per chart.** The 24-statement rule counts the statements of the chart's whole history across its value lines (`statementRings` in `line-chart-layout.ts`), so a fund held for a few months is no longer ringed beside funds that are not.
+- **A month close is a hollow ring.** Every statement of a value line is a hollow ring in the line's colour; only the newest is a solid end dot. A close keeps its modestly stronger mark ([chart history journey](chart-history-journey.md)) as a larger ring with a 2px edge instead of a solid dot.
+
+Unchanged and already as decided: no rings on net-invested lines, which end in a dot (Performance and Fund page) or in nothing (the quiet fund lines); the line-end fades over the first and last tenth; the left-to-right entrance.
+
 ## Sample notice on a theme change, 2026-12-08
 
 Owner report: the sample notice twitched when the theme changed, in Safari, as it once did on a page change (rule 17).

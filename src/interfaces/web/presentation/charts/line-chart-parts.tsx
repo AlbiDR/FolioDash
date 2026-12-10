@@ -1,6 +1,6 @@
 import type { JSX, RefObject } from "preact";
 import { InspectionDot } from "./inspection/chart-crosshair";
-import { RING_MAX_STATEMENTS, RING_RADIUS } from "./plot/chart-fades";
+import { RING_RADIUS } from "./plot/chart-fades";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import type { ObservationName } from "./inspection/observation-name";
 import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
@@ -8,7 +8,7 @@ import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { SeriesSwatch } from "./chart-legend";
-import { seriesClass } from "./line-chart-layout";
+import { isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
 import { VALUE_LABEL_GAP } from "./use-value-axis";
 
@@ -70,13 +70,15 @@ export function ChartSeriesLayer(props: {
   /** Show the filled line in place of the recorded one. Both stay drawn so switching crossfades. */
   readonly filledOn?: boolean;
 }): JSX.Element {
+  // One ring decision for the whole chart (line-chart-layout.ts).
+  const ringHistory = statementRings(props.series);
   return (
     <>
       {props.series.map((entry, index) => {
         // A plain value line fades out at both ends; a dashed, quiet or marker series keeps its own look.
-        const plain = !entry.dashed && !entry.muted && !entry.markers;
+        const plain = isValueLine(entry);
         // A ring on each statement, only for a short enough history that they stay apart.
-        const ringed = plain && entry.points.length > 1 && entry.points.length <= RING_MAX_STATEMENTS;
+        const ringed = plain && ringHistory && entry.points.length > 1;
         const filled = index === 0 && props.filled != null ? props.filled : null;
         return (
           <g

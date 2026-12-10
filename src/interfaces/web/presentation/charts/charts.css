@@ -145,9 +145,11 @@
   stroke-width: 1.5;
 }
 
+/* A month close is a statement too, so it is hollow like the others (portfolio-mobile-redesign.md, statement marks); it
+ * keeps its modestly stronger mark (chart-history-journey.md) as a larger ring with a firmer edge, not a solid dot. Only
+ * the newest statement is solid. */
 .chart-series.ringed circle.is-close:not(.is-last, .is-active) {
-  fill: var(--series-color);
-  stroke: var(--color-surface);
+  stroke-width: 2;
 }
 
 /* A checkpoint is one observation, not part of a line: a diamond that is always visible, never joined to its neighbours. */

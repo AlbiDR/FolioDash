@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { RING_MAX_STATEMENTS, isValueLine, statementRings } from "./line-chart-layout";
+
+const line = (times: readonly number[], kind: { dashed?: boolean; muted?: boolean; markers?: boolean } = {}) => ({
+  dashed: kind.dashed === true,
+  muted: kind.muted === true,
+  markers: kind.markers === true,
+  points: times.map((time) => ({ time })),
+});
+const days = (from: number, count: number): number[] => Array.from({ length: count }, (_, index) => from + index);
+
+describe("statement rings", () => {
+  it("rings every value line of a history of at most 24 statements", () => {
+    expect(statementRings([line(days(0, RING_MAX_STATEMENTS))])).toBe(true);
+    expect(statementRings([line(days(0, RING_MAX_STATEMENTS + 1))])).toBe(false);
+  });
+
+  it("counts the chart's whole history, so a short line beside a long one is not ringed alone", () => {
+    const long = line(days(0, 20));
+    const late = line(days(15, 10));
+    expect(statementRings([long, late])).toBe(false);
+    expect(statementRings([line(days(0, 12)), line(days(6, 12))])).toBe(true);
+  });
+
+  it("leaves net invested, quiet companions and checkpoints out of the count", () => {
+    const value = line(days(0, 20));
+    expect(
+      statementRings([
+        value,
+        line(days(100, 20), { dashed: true }),
+        line(days(200, 20), { muted: true }),
+        line(days(300, 20), { markers: true }),
+      ]),
+    ).toBe(true);
+    expect(
+      [value, line([], { dashed: true }), line([], { muted: true }), line([], { markers: true })].map(isValueLine),
+    ).toEqual([true, false, false, false]);
+  });
+});
