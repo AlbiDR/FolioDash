@@ -55,6 +55,7 @@ From top to bottom:
   7. One collapsible row, then the card edge.
 
   Figures always come before controls and charts.
+
 - **Context line:** extra facts go on one grey line under the title, separated by "·" (for example "4 held · 0 closed"). The exception is the Fund value card, whose facts sit on the title line itself.
 - **No open captions.** Every explanation and tap hint sits inside the card's collapsible row. Never put a note under a list: it reads as belonging to the last item.
 - **Cut duplicate subtitles and instructions.** These were removed and stay removed:
@@ -72,6 +73,7 @@ From top to bottom:
   - **Sort field.**
 
   The owner asked whether the down chevron reads as "already open"; it was kept for consistency.
+
 - **Dividers:** use them in vertical lists where the eye travels from a label on the left to a value on the right. Do not use them inside grids or legends. Two lines that look alike never carry different meanings.
 - **Colour only where it encodes something** visible in that card.
 - **Figure pairs:** the euro amount is semibold and the stronger of the two. The percentage sits beside it, smaller and lighter. This applies to headlines, Holdings and By fund.
@@ -82,6 +84,11 @@ From top to bottom:
   - Quarterly ticks.
   - Round, evenly spaced steps. The axis never labels the latest or highest value (the original showed "56,1k" and "30,9k" at the top); the end dot and the figures above the chart carry it.
   - The hatched backdrop stays on both line charts; the owner said "leave the hatch". It covers the whole plot height; in the original it fell short.
+- **Statement marks on line charts:** every value line has a ring on each recorded statement, as the [design studies](design-studies.md) decided: none when the history has more than 24 statements.
+  - The ring is hollow, in the line's colour, with the card colour inside, so the line reads through it.
+  - The newest statement keeps its larger solid end dot instead of a ring.
+  - Net-invested lines (dashed or dotted) have no rings; they end in a dot only.
+  - Variant D's polish pass had removed the rings. On 2026-12-10 the owner noticed the loss, and they were restored on both line charts.
 - **Value-axis range by chart:**
   - Performance spans a rounded range around its data, not from zero.
   - Value of each fund starts at zero, because it compares funds of very different sizes.
@@ -98,34 +105,36 @@ From top to bottom:
 - **Gains and losses:** green means gain and red means loss, on both the amount and the percentage. The red matches the Fund value card's red. Sign and position must also carry the meaning, never colour alone.
 - **Fund colours avoid the three reserved hues**: blue (accent), green (gain) and red (loss). Each fund keeps one colour across the whole page: share bar, colour keys, lines, dotted lines and end dots. Slots follow Holdings' default order:
 
-  | Slot | Colour | Mock value |
-  |---|---|---|
-  | 1 | Magenta | `#e07bd6` |
-  | 2 | Cyan | `#4ec9dc` |
-  | 3 | Orange | `#f5b24a` |
-  | 4 | Purple | `#a78bfa` |
+  | Slot | Colour  | Mock value |
+  | ---- | ------- | ---------- |
+  | 1    | Magenta | `#e07bd6`  |
+  | 2    | Cyan    | `#4ec9dc`  |
+  | 3    | Orange  | `#f5b24a`  |
+  | 4    | Purple  | `#a78bfa`  |
 
   More funds need a longer palette that follows the same rule.
 
   Rejected: blue for a fund (it clashed with the accent), mint for a fund (it clashed with gains), and turning the accent white to keep a blue fund.
+
 - **Text colour:** three roles only:
 
-  | Role | Mock value | Used for |
-  |---|---|---|
-  | Primary | white | titles, figures, labels |
-  | Secondary | `#b3b4b9` | supporting text |
-  | Muted | `#8b8e96` | meta, axis labels, chevrons, identifiers |
+  | Role      | Mock value | Used for                                 |
+  | --------- | ---------- | ---------------------------------------- |
+  | Primary   | white      | titles, figures, labels                  |
+  | Secondary | `#b3b4b9`  | supporting text                          |
+  | Muted     | `#8b8e96`  | meta, axis labels, chevrons, identifiers |
 
   Near-white in-between greys collapse into primary.
+
 - **Surfaces:** these keep the original app's look. Use the existing surface tokens; the mock values are approximations of them.
 
-  | Surface | Treatment | Mock value |
-  |---|---|---|
-  | Page | Darkest | `#0e0e10` |
-  | Header and tab bar panels | Their own panel colour, with a hairline border and rounded outer corners | `#16171b` |
-  | Ordinary cards | Card colour with a hairline border, large radius | `#1a1b1f`, border `#393a3e` |
-  | Fund value card | A lighter surface step with no border, no sheen and no shade | `#2b2c31` |
-  | Holdings fund containers | A hairline outline; only the top part is tinted | `#212226`, outline `#2c2d33` |
+  | Surface                   | Treatment                                                                | Mock value                   |
+  | ------------------------- | ------------------------------------------------------------------------ | ---------------------------- |
+  | Page                      | Darkest                                                                  | `#0e0e10`                    |
+  | Header and tab bar panels | Their own panel colour, with a hairline border and rounded outer corners | `#16171b`                    |
+  | Ordinary cards            | Card colour with a hairline border, large radius                         | `#1a1b1f`, border `#393a3e`  |
+  | Fund value card           | A lighter surface step with no border, no sheen and no shade             | `#2b2c31`                    |
+  | Holdings fund containers  | A hairline outline; only the top part is tinted                          | `#212226`, outline `#2c2d33` |
 
 ## Number formatting
 
@@ -133,7 +142,7 @@ From top to bottom:
 - Every change carries a sign.
 - Axis labels use the same format, in round, evenly spaced steps (for example 40k, 42k … 56k, or -1k, 0, +1k, +2k).
 - **Dates:**
-  - Short form, without a leading zero: "8 Dec 2026". It replaces "As of 8 December 2026", and the "08 Dec  2026" lines with their double space are removed from the charts.
+  - Short form, without a leading zero: "8 Dec 2026". It replaces "As of 8 December 2026", and the "08 Dec 2026" lines with their double space are removed from the charts.
   - Charts and cards carry no dates of their own; the last-import date appears once, on the Fund value card.
 
 ## Header
@@ -163,6 +172,7 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 **Ledger columns:** amounts are left-aligned on one shared edge, and percentages are left-aligned on a second one. Both columns sit towards the right, so the widest percentage ends close to the card's inner margin.
 
 **Ledger details:**
+
 - Labels sit on the left: "Net invested" small and grey, "Total gain" white, the two month labels grey.
 - The Total gain amount and percentage are the strongest figures after the hero.
 - The divider under Total gain is strong; the one between the two month rows is fainter.
@@ -173,6 +183,7 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 **Removed:** "Excluding account cash", the separate funds-held row (the count is on the title line), dates on the ledger labels, and ▲ and ▼ markers.
 
 **Rejected:**
+
 - Layout:
   - Two-by-two tiles.
   - A green gain pill.
@@ -226,6 +237,7 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 - **Chart:**
   - The Fund value line is blue, with a soft blue fill below it.
   - Net invested is a grey dashed step line ending in a grey dot.
+  - The Fund value line has statement rings and a solid end dot (see [the shared rules](#rules-shared-by-every-card)).
 - **What changed from the original:**
   - The legend's "Portfolio value" became "Fund value".
   - The range control changed from a grey segmented bar with a boxed "All" to plain text tabs.
@@ -297,11 +309,12 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
   3. A solid key beside the current value, large, white and semibold, the same size as in Holdings.
 
   The legend reads "put in this, now worth that". It has no dividers.
+
 - **Chart:**
   - One line per fund, plus a dotted net-invested line for every fund.
   - The value axis starts at 0.
   - The hatch stays.
-  - Only the end of each line has a dot.
+  - Each fund line has statement rings and a solid end dot in its colour; the dotted net-invested lines have neither.
 - **Collapsible text:** "Dotted line: net invested. A gap in a line means the fund was not held that month."
 - **In the app:** the legend values will probably follow the point being inspected.
 - **Rejected:** a three-line caption explaining solid and dotted lines, keys beside names instead of values, and renaming "Net invested" to "Invested".
@@ -388,7 +401,7 @@ The owner commissioned this pass (an "unslop" audit, which found only light issu
   - No full pills.
   - Button borders are quiet hairlines.
 - **Fund value card:** a lighter surface step only, with no radial sheen and no top shade.
-- **Line charts:** end dots only (see [Conflicts to resolve](#conflicts-to-resolve)).
+- **Line charts:** the pass removed the statement rings and kept only end dots. The owner reversed that on 2026-12-10; the rings are back.
 - **Direction:**
   - Character: exact, calm, discreet.
   - Signature: the dotted net-invested line, the baseline every value is read against. It is used only for net invested.
@@ -399,7 +412,6 @@ The owner commissioned this pass (an "unslop" audit, which found only light issu
 These decisions touch earlier owner decisions or contracts. Settle each one before implementing it.
 
 - **Estimated/Statements toggle removed.** This reverses the line-choice control in the [chart history journey](chart-history-journey.md) (owner direction 2026-12-06). Decide which line the chart draws, and whether the choice moves into "Chart tools and values".
-- **End dots only.** This conflicts with the statement rings of the chart look decided in the [design studies](design-studies.md), which mark recorded statements when there are at most 24. Rings mark which points are recorded rather than drawn between statements, so removing them needs an explicit decision.
 - **Mockup lines are straight.** The decided monotone curve, line-end fades and entrance from the [design studies](design-studies.md) still apply unless the owner says otherwise.
 - **Header button size.** The buttons are about 40pt, below the 44pt touch target. Keep the visual size and extend the tap area, as for the section chips.
 
@@ -441,35 +453,35 @@ These decisions touch earlier owner decisions or contracts. Settle each one befo
 
 Every visible difference between the screen as shipped on 2026-12-09 and variant D, top to bottom. Use it as a checklist during implementation. Each row's reasoning is in its section above.
 
-| Area | Original | Variant D |
-|---|---|---|
-| Page order | Header, summary card, Performance, Jump to, Holdings, Allocation, What moved, About this data, "Trends and comparisons" heading, Monthly change in gain, Value of each fund, Monthly returns, "What the numbers mean" footer, tab bar | Header, Fund value, section bar, Performance, Holdings, Value of each fund, Monthly change in gain, Monthly returns, About this data, tab bar |
-| Header | Title on its own row above three round buttons | One row: larger title on the left, three squircle buttons on the right |
-| Summary card name | None; the hero was labelled "Total fund value excluding account cash" | "Fund value · <date> · <n> funds" |
-| Summary card date | "As of <long date>" beside an Add statement pill at the top | Short date on the title line; Add statement is a full-width button at the bottom |
-| Summary card order | Value, this month, last month, Total gain, then Net invested and Funds held side by side | Value, Net invested, Total gain, divider, Month so far, Last month, Add statement |
-| Month rows | Figures above their labels, with dates in the labels; last month's loss in white | Labels on the left, amounts and percentages in two aligned columns, no dates; losses red |
-| Summary card surface | Lighter card with a radial sheen | The same lighter surface, with no sheen |
-| Navigation | A "Jump to" card after Performance with five wrapping chips, including Month by month and Checkpoints | A centred, pinned section bar with three chips before Performance; Month by month and Checkpoints moved into About this data |
-| Performance header | "Performance EUR" | "Performance" |
-| Performance controls | Segmented range bar; a date beside a Daily/Weekly/Monthly pill; a "Statement" row with a Filled/Recorded toggle | Text range tabs and the D W M dot slider on one row; no date and no toggle |
-| Performance legend | "Portfolio value" and Net invested, with a divider below | "Fund value" (primary) and Net invested (secondary), with no divider |
-| Performance summary | A sentence with the month's statement count, lowest, highest and close | Removed |
-| Performance axes | Top label was the exact latest value; one month label | Round, even steps; five quarterly labels shared with every chart |
-| Chart markers | A dot or ring on every statement | End dots only (a conflict to resolve) |
-| Disclosure rows | A right chevron before the label, no divider; captions open below | A divider, the label at the left edge and a down chevron at the right; captions hidden inside |
-| Holdings header | Title with a "4 held" pill, a three-line description, then a boxed "Sort holdings" field | Title, then "<n> held · <n> closed" with a light "Sort <field>" control on the same line, then the share bar |
-| Holdings funds | The full name in bold over two lines, an identifier, and value and change on the right; Gain and Net invested side by side, with Share of portfolio below; dividers between funds | A container per fund: nickname, small full name and identifier, value and change in a tinted top part; Gain, Net invested and Share in one row below, with the chevron; no dividers between funds |
-| Holdings footer | "Recent fund history" with a description under it | "Recent fund history" collapsible row, with no description |
-| Allocation | Its own card: a blue-shaded donut with the fund count in the centre and a dotted list | Removed; a share bar in Holdings and a colour key beside each Share |
-| What moved | Its own card with a subtitle, full names and chevrons | "By fund" rows inside Monthly change in gain, with diverging bars and no chevrons |
-| About this data | Subtitle, three fact rows (statements, first statement, funds ever held), Month by month | One context line, then Month by month, Checkpoints and What the numbers mean |
-| "Trends and comparisons" | A heading and subtitle between cards | Removed |
-| Monthly change in gain header | A subtitle and hint, the date, "Statement", "Change in gain", then the figure | "This month so far" or the selected month, then the total and percentage |
-| Monthly change in gain chart | Full-colour bars, no value axis, irregular month labels | Dimmed bars with the selected one bright, a signed value axis, the shared labels, and a divider before the current month |
-| Value of each fund | "EUR", a three-sentence explanation, the date, "Statement", and a legend of key, full name and value | A two-by-two legend: nickname, dotted key with net invested, solid key with value; the axis from zero |
-| Monthly returns | Explanation above a table with a Year column and month columns, oldest year first, scrolling sideways | Year blocks newest first with year totals, self-labelled month cells in two rows of six, a colour key, and "How it's measured" |
-| What the numbers mean | A footer on full-width dividers | The last row of About this data |
-| Fund colours | Blue, mint, orange and purple in the charts; the donut in shades of blue | Magenta, cyan, orange and purple everywhere |
-| Numbers | A space before € and % (`12.345,67 €`, `+1,59 %`) | No space (`12.345,67€`, `+1,59%`) |
-| Tab bar | Five items with Portfolio active | Unchanged |
+| Area                          | Original                                                                                                                                                                                                                              | Variant D                                                                                                                                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page order                    | Header, summary card, Performance, Jump to, Holdings, Allocation, What moved, About this data, "Trends and comparisons" heading, Monthly change in gain, Value of each fund, Monthly returns, "What the numbers mean" footer, tab bar | Header, Fund value, section bar, Performance, Holdings, Value of each fund, Monthly change in gain, Monthly returns, About this data, tab bar                                                     |
+| Header                        | Title on its own row above three round buttons                                                                                                                                                                                        | One row: larger title on the left, three squircle buttons on the right                                                                                                                            |
+| Summary card name             | None; the hero was labelled "Total fund value excluding account cash"                                                                                                                                                                 | "Fund value · <date> · <n> funds"                                                                                                                                                                 |
+| Summary card date             | "As of <long date>" beside an Add statement pill at the top                                                                                                                                                                           | Short date on the title line; Add statement is a full-width button at the bottom                                                                                                                  |
+| Summary card order            | Value, this month, last month, Total gain, then Net invested and Funds held side by side                                                                                                                                              | Value, Net invested, Total gain, divider, Month so far, Last month, Add statement                                                                                                                 |
+| Month rows                    | Figures above their labels, with dates in the labels; last month's loss in white                                                                                                                                                      | Labels on the left, amounts and percentages in two aligned columns, no dates; losses red                                                                                                          |
+| Summary card surface          | Lighter card with a radial sheen                                                                                                                                                                                                      | The same lighter surface, with no sheen                                                                                                                                                           |
+| Navigation                    | A "Jump to" card after Performance with five wrapping chips, including Month by month and Checkpoints                                                                                                                                 | A centred, pinned section bar with three chips before Performance; Month by month and Checkpoints moved into About this data                                                                      |
+| Performance header            | "Performance EUR"                                                                                                                                                                                                                     | "Performance"                                                                                                                                                                                     |
+| Performance controls          | Segmented range bar; a date beside a Daily/Weekly/Monthly pill; a "Statement" row with a Filled/Recorded toggle                                                                                                                       | Text range tabs and the D W M dot slider on one row; no date and no toggle                                                                                                                        |
+| Performance legend            | "Portfolio value" and Net invested, with a divider below                                                                                                                                                                              | "Fund value" (primary) and Net invested (secondary), with no divider                                                                                                                              |
+| Performance summary           | A sentence with the month's statement count, lowest, highest and close                                                                                                                                                                | Removed                                                                                                                                                                                           |
+| Performance axes              | Top label was the exact latest value; one month label                                                                                                                                                                                 | Round, even steps; five quarterly labels shared with every chart                                                                                                                                  |
+| Chart markers                 | A dot or ring on every statement                                                                                                                                                                                                      | A hollow ring on every statement of a value line and a solid end dot; none on net-invested lines                                                                                                  |
+| Disclosure rows               | A right chevron before the label, no divider; captions open below                                                                                                                                                                     | A divider, the label at the left edge and a down chevron at the right; captions hidden inside                                                                                                     |
+| Holdings header               | Title with a "4 held" pill, a three-line description, then a boxed "Sort holdings" field                                                                                                                                              | Title, then "<n> held · <n> closed" with a light "Sort <field>" control on the same line, then the share bar                                                                                      |
+| Holdings funds                | The full name in bold over two lines, an identifier, and value and change on the right; Gain and Net invested side by side, with Share of portfolio below; dividers between funds                                                     | A container per fund: nickname, small full name and identifier, value and change in a tinted top part; Gain, Net invested and Share in one row below, with the chevron; no dividers between funds |
+| Holdings footer               | "Recent fund history" with a description under it                                                                                                                                                                                     | "Recent fund history" collapsible row, with no description                                                                                                                                        |
+| Allocation                    | Its own card: a blue-shaded donut with the fund count in the centre and a dotted list                                                                                                                                                 | Removed; a share bar in Holdings and a colour key beside each Share                                                                                                                               |
+| What moved                    | Its own card with a subtitle, full names and chevrons                                                                                                                                                                                 | "By fund" rows inside Monthly change in gain, with diverging bars and no chevrons                                                                                                                 |
+| About this data               | Subtitle, three fact rows (statements, first statement, funds ever held), Month by month                                                                                                                                              | One context line, then Month by month, Checkpoints and What the numbers mean                                                                                                                      |
+| "Trends and comparisons"      | A heading and subtitle between cards                                                                                                                                                                                                  | Removed                                                                                                                                                                                           |
+| Monthly change in gain header | A subtitle and hint, the date, "Statement", "Change in gain", then the figure                                                                                                                                                         | "This month so far" or the selected month, then the total and percentage                                                                                                                          |
+| Monthly change in gain chart  | Full-colour bars, no value axis, irregular month labels                                                                                                                                                                               | Dimmed bars with the selected one bright, a signed value axis, the shared labels, and a divider before the current month                                                                          |
+| Value of each fund            | "EUR", a three-sentence explanation, the date, "Statement", and a legend of key, full name and value                                                                                                                                  | A two-by-two legend: nickname, dotted key with net invested, solid key with value; the axis from zero                                                                                             |
+| Monthly returns               | Explanation above a table with a Year column and month columns, oldest year first, scrolling sideways                                                                                                                                 | Year blocks newest first with year totals, self-labelled month cells in two rows of six, a colour key, and "How it's measured"                                                                    |
+| What the numbers mean         | A footer on full-width dividers                                                                                                                                                                                                       | The last row of About this data                                                                                                                                                                   |
+| Fund colours                  | Blue, mint, orange and purple in the charts; the donut in shades of blue                                                                                                                                                              | Magenta, cyan, orange and purple everywhere                                                                                                                                                       |
+| Numbers                       | A space before € and % (`12.345,67 €`, `+1,59 %`)                                                                                                                                                                                     | No space (`12.345,67€`, `+1,59%`)                                                                                                                                                                 |
+| Tab bar                       | Five items with Portfolio active                                                                                                                                                                                                      | Unchanged                                                                                                                                                                                         |
