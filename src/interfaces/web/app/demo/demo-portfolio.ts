@@ -4,7 +4,8 @@ import {
   applyImport,
   planImport,
 } from "../../../../core/statements/import-plan";
-import { type IsoDate, fromSpreadsheetSerial, toIsoDate, toSpreadsheetSerial } from "../../../../core/values/iso-date";
+import type { IsoDate } from "../../../../core/values/iso-date";
+import { denseRecentDates, statementDates, weeklyDates } from "./demo-dates";
 import { parseIsin } from "../../../../core/values/isin";
 import { EMPTY_LEDGER, type LedgerState, type StatementCadence } from "../../../../core/portfolio/ledger";
 import { type EuroCents, ZERO_CENTS, toEuroCents } from "../../../../core/values/money";
@@ -58,14 +59,6 @@ function demoIsin(code: string): string {
   throw new Error("no valid check digit");
 }
 
-function statementDates(count: number, firstYear: number): IsoDate[] {
-  return Array.from({ length: count }, (_, index) => {
-    const date = toIsoDate(firstYear + Math.floor(index / 12), (index % 12) + 1, 15);
-    if (date === null) throw new Error("demo date out of range");
-    return date;
-  });
-}
-
 /** Shared synthetic market with a correction, a recovery and a smaller later setback. */
 function marketAt(index: number): number {
   const correction = 0.19 * Math.exp(-(((index - 12) / 4) ** 2));
@@ -81,17 +74,6 @@ function valueAt(spec: DemoFundSpec, index: number): number {
     (1 + (spec.swing ?? 0) * Math.sin(index * 1.7)) *
     (1 + (spec.marketExposure ?? 0) * marketChange)
   );
-}
-
-/** A statement every seven days from a Friday, so most months hold four or five and the chart's point interval is a choice. */
-function weeklyDates(count: number): IsoDate[] {
-  const first = toIsoDate(2025, 1, 3);
-  if (first === null) throw new Error("demo date out of range");
-  return Array.from({ length: count }, (_, index) => {
-    const date = fromSpreadsheetSerial(toSpreadsheetSerial(first) + index * 7, false);
-    if (date === null) throw new Error("demo date out of range");
-    return date;
-  });
 }
 
 /**
@@ -349,11 +331,17 @@ const MANY: readonly DemoFundSpec[] = Array.from({ length: 12 }, (_, index) => (
   invested: 3000 + index * 1400,
 }));
 
+/** The default demo: a monthly history whose last months also hold early-month statements, so no feature is hidden. */
+function typicalLedger(): LedgerState {
+  const { dates, months } = denseRecentDates(46, 2023, 4);
+  return ledgerFor(TYPICAL, dates, (index) => months[index] ?? index, "valuation-date");
+}
+
 /** The synthetic ledger behind a demo variant, built by the real ledger rules. */
 export function demoLedger(variant: DemoVariant): LedgerState {
   switch (variant) {
     case "typical":
-      return ledgerFor(TYPICAL, statementDates(46, 2023));
+      return typicalLedger();
     case "single":
       return ledgerFor([GLOBAL_EQUITY], statementDates(6, 2025));
     case "many":

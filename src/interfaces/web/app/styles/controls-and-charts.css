@@ -137,35 +137,48 @@
   }
 }
 
-/* The period tabs on the narrowest screens. Six tabs at the 48px target need 288px, and a 320px screen leaves the card
- * 256px, so below 23rem (368px) the tabs share the width the card has: 40px each at 320px even where a scrollbar takes
- * 15px, and wider as the screen does. This exception covers this one control only (docs/operations/web-quality.md);
- * WCAG 2.5.8 asks for 24px. The underline is measured from the chosen label (range-selector.tsx), so it stays under it. */
-@media (max-width: 23rem) {
+/* The Performance control row on a phone (owner decision 2026-12-10: one row, never wrapped; docs/operations/web-quality.md).
+ * Six tabs and the three point dots at the 48px target need 432px, and a phone's card leaves 256 to 326px, so below 40rem
+ * the tabs and the dots share the row's width and shrink together, in proportion to their 48px bases: about 35px each at
+ * 390px, 34px at 375px and 28px at 320px, with every target keeping its full 48px height. Seven tabs (3Y added) share
+ * the same row. The floor is 24px, which WCAG 2.5.8 asks for. This covers these two controls only. The underline is
+ * measured from the chosen label (range-selector.tsx), so it stays under it at any width. */
+@media (max-width: 40rem) {
+  .chart-controls {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
   .chart-controls > .range-tabs {
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
-    width: 100%;
+    flex: 1 1 calc(var(--touch-target) * 6);
+    min-width: 0;
   }
-  .chart-controls > .range-tabs > button {
+  .chart-controls > .range-tabs:has(> button:nth-child(7)) {
+    flex-basis: calc(var(--touch-target) * 7);
+  }
+  .chart-controls > .line-interval {
+    flex: 0 1 calc(var(--touch-target) * 3);
+    min-width: 0;
+  }
+  .chart-controls > .line-interval .range-dots {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .chart-controls :is(.range-tabs, .range-dots) > button {
     min-width: 0;
     padding-inline: 0;
   }
 }
 
-/* Seven options need two rows on a phone to keep each target at least 48px wide: four share the first row and the
- * other three grow to fill the second, so neither row ends short. Each row keeps its own line, and the measured
- * underline follows the chosen tab onto either row. */
-@media (max-width: 27rem) {
-  .chart-controls > .range-tabs:has(> button:nth-child(7)) {
-    display: flex;
-    flex-wrap: wrap;
-    width: 100%;
+/* Below 23rem (368px) the labels are a step smaller so neighbours keep a gap at 25px a tab (YTD beside 6M), and the
+ * tabs and the dots touch: seven tabs and three dots beside a desktop scrollbar at 320px leave 241px, 24.1px each. */
+@media (max-width: 23rem) {
+  .chart-controls {
+    gap: 0;
   }
-  .chart-controls > .range-tabs:has(> button:nth-child(7)) > button {
-    flex: 1 1 24%;
-    min-width: 0;
-    padding-inline: 0;
+  .chart-controls :is(.range-tabs, .range-dots) > button {
+    font-size: var(--text-caption);
   }
 }
 

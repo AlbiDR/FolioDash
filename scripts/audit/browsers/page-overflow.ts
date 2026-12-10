@@ -45,8 +45,8 @@ const SELECTORS: readonly {
   readonly selector: string;
   readonly widths?: readonly number[];
 }[] = [
-  { route: "overview", selector: ".chart-controls .range-selector" },
-  { route: "fund/XSDEMOEQ0008", selector: ".chart-controls .range-selector" },
+  { route: "overview", selector: ".chart-controls > .range-selector" },
+  { route: "fund/XSDEMOEQ0008", selector: ".chart-controls > .range-selector" },
   // Activity's status filter does not reflow at narrow widths, so one narrow width and the tier's edges are enough.
   {
     route: "activity",
@@ -110,7 +110,10 @@ async function checkSelector(page: Page, route: string, selector: string, where:
       continue;
     }
     const compact = report.width >= 1024;
-    const floor = report.width < 368 ? 40 : 48;
+    // Below 40rem the Performance tabs and the step's dots share one row and shrink together to a 24px floor (WCAG 2.5.8;
+    // docs/operations/web-quality.md, owner decision 2026-12-10); the Activity status filter keeps its own 40px floor.
+    const sharedRow = selector.includes(".chart-controls") && report.width < 640;
+    const floor = sharedRow ? 24 : report.width < 368 ? 40 : 48;
     const starved = report.chosen === index ? "" : `; ${String(count)} buttons counted${await framesDrawn(page)}`;
     expectThat(report.chosen === index, `option ${String(index + 1)} is not the chosen one${starved}`, here);
     expectThat(

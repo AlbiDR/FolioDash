@@ -61,9 +61,15 @@ describe("overviewFromLedger", () => {
     expect(model.kpis.every((kpi) => kpi.note.length > 0)).toBe(true);
   });
 
-  it("reports one monthly summary and one net invested value per statement, with the same gaps as the fund values", () => {
+  it("reports one monthly summary per month, closed on its last statement, and one net invested value per statement, with the same gaps as the fund values", () => {
     const model = demoPortfolio("typical");
-    expect(model.months.map((month) => month.date)).toEqual(model.dates);
+    // The default showcase holds several statements in its last months, so a month closes on one of them (the one
+    // nearest its end, period-close-v1): each close is a recorded statement, in order, and the last is the latest.
+    const closes = model.months.map((month) => month.date);
+    expect(closes.every((date) => model.dates.includes(date))).toBe(true);
+    expect(closes).toEqual([...closes].sort());
+    expect(new Set(closes).size).toBe(closes.length);
+    expect(closes.at(-1)).toBe(model.dates.at(-1));
     for (const fund of model.funds) {
       expect(fund.netInvested.map((value) => value === null)).toEqual(fund.values.map((value) => value === null));
     }
@@ -72,7 +78,9 @@ describe("overviewFromLedger", () => {
 
   it("shows several years of gains and losses in the default showcase", () => {
     const model = demoPortfolio("typical");
-    expect(model.dates).toHaveLength(46);
+    // 46 months, the last four with two more statements each, early in the month.
+    expect(model.dates).toHaveLength(54);
+    expect(model.months).toHaveLength(46);
     expect(model.dates.at(0)).toBe("2023-01-15");
     expect(model.dates.at(-1)).toBe("2026-10-15");
     expect(model.funds).toHaveLength(8);

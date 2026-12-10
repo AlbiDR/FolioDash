@@ -138,10 +138,10 @@ const assertions = await runSyntheticJourney({
       "the period tabs keep their size beside the new control",
     );
 
-    // One control row: the period on the left and the step at the right edge, where the value labels end. Where the six
-    // 48px tabs and the three dots do not fit beside each other (a phone), the step keeps the right edge on the next
-    // row rather than shrinking a target below 48px. Both stay inside the card and never overlap.
-    for (const width of [1000, 700, 390]) {
+    // One control row at every width, never wrapped: the period on the left and the step at the right edge, where the
+    // value labels end. Below 40rem the tabs and the dots share the row's width and shrink together, each at least 24px
+    // wide and every one the full 48px high (docs/operations/web-quality.md). Both stay inside the card, never overlap.
+    for (const width of [1000, 700, 390, 320]) {
       await call("Emulation.setDeviceMetricsOverride", {
         width,
         height: 900,
@@ -149,8 +149,8 @@ const assertions = await runSyntheticJourney({
         mobile: width < 600,
       });
       await settle(
-        `(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.portfolio-trend .chart-controls > .range-selector'),b=r('.portfolio-trend .line-interval .range-tabs'),row=r('.portfolio-trend .chart-controls'),card=r('.portfolio-trend .chart');if(!(a&&b&&row&&card))return false;const beside=Math.abs(a.bottom-b.bottom)<1&&a.right<=b.left;const below=b.top>=a.bottom-1;return (beside||(${String(width)}<700&&below))&&Math.abs(b.right-row.right)<1&&a.left>=card.left&&b.right<=card.right&&[...document.querySelectorAll('.portfolio-trend .line-interval button')].every(t=>t.getBoundingClientRect().width>=47.5&&t.getBoundingClientRect().height>=47.5)})()`,
-        `${String(width)}px: the period and the step share the control row, the step at its right edge, every target 48px`,
+        `(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.portfolio-trend .chart-controls > .range-selector'),b=r('.portfolio-trend .line-interval .range-tabs'),row=r('.portfolio-trend .chart-controls'),card=r('.portfolio-trend .chart');if(!(a&&b&&row&&card))return false;const beside=Math.abs(a.bottom-b.bottom)<1&&a.right<=b.left;const floor=${String(width)}<640?24:47.5;return beside&&Math.abs(b.right-row.right)<1&&a.left>=card.left&&b.right<=card.right&&[...document.querySelectorAll('.portfolio-trend .chart-controls button')].every(t=>t.getBoundingClientRect().width>=floor-0.5&&t.getBoundingClientRect().height>=47.5)})()`,
+        `${String(width)}px: the period and the step share one row, the step at its right edge, every target 48px high and at least ${String(width < 640 ? 24 : 48)}px wide`,
       );
     }
     await call("Emulation.clearDeviceMetricsOverride");

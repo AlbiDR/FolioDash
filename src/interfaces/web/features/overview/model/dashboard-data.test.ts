@@ -59,7 +59,8 @@ describe("dashboardFor", () => {
     expect(dashboard.totalSeries.map((entry) => entry.id)).toEqual(["value", "invested"]);
     expect(dashboard.fundSeries).toHaveLength(model.funds.length * 2);
     expect(dashboard.fundSeries.filter((entry) => entry.muted === true)).toHaveLength(model.funds.length);
-    expect(dashboard.bars).toHaveLength(model.dates.length);
+    // Bars are monthly, one per month closed; the hero trend has a point for every statement.
+    expect(dashboard.bars).toHaveLength(model.months.length);
     expect(dashboard.heroTrend).toHaveLength(model.dates.length);
     expect(Object.keys(dashboard.holdingTrends)).toHaveLength(model.funds.length);
   });
