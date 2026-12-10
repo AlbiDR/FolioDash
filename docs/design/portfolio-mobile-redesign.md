@@ -478,6 +478,12 @@ The dry run of these documents on 2026-12-10 found behaviour nobody had decided.
   - With a single statement, the month rows are left out.
 - **Closed funds** sit after held funds in Holdings, in the same container, with secondary-colour figures. Their lines end where they closed.
 - **Narrow screens (below 375 pixels):** the range tabs keep their scoped 40-pixel exception in the web quality contract, and the D W M slider moves to its own row under the tabs when the row does not fit. Provisional until narrow screens are designed.
+- **Header on phones (set while building step 2, 2026-12-10):**
+  - The buttons are drawn 40 by 40 with 8 between them, so their 48 by 48 hit boxes meet and never overlap. The theme switch is 40 tall and keeps two 48-wide halves.
+  - The title uses the title size (22). A title longer than ten characters ("Work expenses", "Update your portfolio", a fund's name) takes up to two lines at the lead size (18), or the body size (16) beside a back button, then an ellipsis. The bar is 56 tall on every screen.
+  - The sync status chip does not fit beside the title at 375, so while it shows it takes its own row under the title, with its short word on one line. The bar is one row again when the status clears.
+  - Below 336 pixels the buttons take a second row at the right edge. Provisional until narrow screens are designed.
+  - The squircle radius (12, with 8 for the theme switch's thumb) applies to the header's buttons at every width, including the wide window.
 - **The section bar** highlights the section on screen; at the top of the page that is Performance, as drawn.
 
 ## Open

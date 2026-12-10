@@ -56,12 +56,11 @@
     }
   }
 
-  /* A flush bar of two rows: the title, then the controls with any status at the far end. The second row is always
-   * there, so a status appearing or clearing moves nothing; its short word may take two lines of the 48px row. */
+  /* A flush bar of one row on every screen: the back button where the screen has one and the title on the left, and
+   * the controls at the far edge. */
   .topbar {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
-    gap: var(--space-1) var(--space-2);
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
     min-height: 3.5rem;
     margin-inline: calc(-1 * max(var(--page-inset), env(safe-area-inset-left)));
     margin-top: calc(-1 * max(var(--page-inset), env(safe-area-inset-top)));
@@ -69,47 +68,78 @@
       var(--space-1) max(var(--page-inset), env(safe-area-inset-left));
     border-radius: 0 0 var(--shape-lg) var(--shape-lg);
   }
-
-  .topbar > .back-button {
-    grid-area: 1 / 1;
-  }
   .topbar-title {
-    grid-area: 1 / 1 / 2 / -1;
-    min-width: 0;
+    flex: 1 1 0;
   }
-  .topbar:has(> .back-button) > .topbar-title {
-    grid-column-start: 2;
+  /* A title too long for one line beside the controls (a fund's name, "Update your portfolio") takes two lines of the
+   * smaller size, then an ellipsis: both fit the 48px row, so the bar is the same height on every screen. The whole
+   * title is the heading's accessible text either way. */
+  .topbar-title .title-long {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
-  .topbar-title :is(h1, .title-morph) {
+  .topbar-title :is(.title-long, .title-long + .title-morph) {
     white-space: normal;
     overflow-wrap: break-word;
-    text-wrap: balance;
     font-size: var(--text-lead);
     line-height: var(--leading-tight);
   }
-  /* About 80px are left beside the controls at 320px: the dot sits close, and the short word takes two lines. */
+  /* Beside a back button the room is 48px narrower, so a long title there steps down once more. */
+  .topbar:has(> .back-button) .topbar-title :is(.title-long, .title-long + .title-morph) {
+    font-size: var(--text-body);
+  }
+  /* Below 21rem (a 320px phone) the title and the controls no longer share a row: the controls take a second row, at
+   * the far edge, as the bar was before the one-row header. */
+  @container topbar (max-width: 21rem) {
+    .topbar-title {
+      min-height: var(--control-crowded);
+      align-content: center;
+    }
+    .topbar-controls {
+      flex-basis: 100%;
+      justify-content: flex-end;
+    }
+  }
+  /* A status has no room beside the title and the controls on a phone, so while one shows it takes a row of its own
+   * under them, its short word whole on one line. The bar is one row again when the status clears. */
   .topbar > .status-chip {
-    grid-area: 2 / 3;
-    justify-self: end;
-    gap: var(--space-1);
-    min-width: 0;
-    max-width: 100%;
-    padding-inline: var(--space-1);
-    font-size: var(--text-caption);
+    order: 1;
+    flex: 1 0 100%;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    padding-inline: 0;
   }
-  .topbar > .status-chip .source-label {
-    white-space: normal;
-    text-wrap: balance;
-    line-height: var(--leading-tight);
-  }
+  /* The controls are drawn 40px, so they do not overpower the title, and each keeps a 48px by 48px hit box: an ::after
+   * laid over the control. With 8px between them the hit boxes meet and never overlap. The theme control's halves stay
+   * 48px wide and share an edge, so their hit boxes reach only up and down. */
   .topbar-controls {
-    grid-area: 2 / 1 / 3 / 3;
-    gap: var(--space-1);
-    margin-left: 0;
+    gap: var(--space-2);
   }
-  .topbar .privacy-toggle {
-    width: var(--touch-target);
-    height: var(--touch-target);
+  .shell .topbar :is(.icon-button, .privacy-toggle) {
+    position: relative;
+    width: var(--control-crowded);
+    min-width: var(--control-crowded);
+    height: var(--control-crowded);
+    min-height: var(--control-crowded);
+  }
+  .shell .topbar .theme-split {
+    height: var(--control-crowded);
+  }
+  .shell .topbar .theme-half {
+    position: relative;
+    min-height: 0;
+  }
+  .shell .topbar :is(.icon-button, .privacy-toggle)::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--control-crowded) - var(--touch-target)) / 2);
+  }
+  .shell .topbar .theme-half::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--control-crowded) - var(--touch-target)) / 2) 0;
   }
   .source-full {
     display: none;

@@ -53,21 +53,22 @@ Measured on the build that already contained the structural redesign, with the s
 
 Every piece of text is one of these roles. A component picks a role and does not invent a size. They are tokens in `shared/tokens.css`.
 
-| Role | Token | Size | Used for |
-|---|---|---|---|
-| Caption | `--text-caption` | 12px | Chips, units, step names |
-| Small | `--text-small` | 14px | Labels, hints, footnotes, secondary rows |
-| Body | `--text-body` | 16px | Reading text, buttons, field text |
-| Lead | `--text-lead` | 18px | Section and card titles |
-| Title | `--text-title` | 22px | Screen sections, the selected day, an average |
-| Figure | `--text-figure` | 28px | A primary figure inside a card |
-| Display | `--text-display` | 32px to 48px, fluid | The headline value only |
+| Role    | Token            | Size                | Used for                                      |
+| ------- | ---------------- | ------------------- | --------------------------------------------- |
+| Caption | `--text-caption` | 12px                | Chips, units, step names                      |
+| Small   | `--text-small`   | 14px                | Labels, hints, footnotes, secondary rows      |
+| Body    | `--text-body`    | 16px                | Reading text, buttons, field text             |
+| Lead    | `--text-lead`    | 18px                | Section and card titles                       |
+| Title   | `--text-title`   | 22px                | Screen sections, the selected day, an average |
+| Figure  | `--text-figure`  | 28px                | A primary figure inside a card                |
+| Display | `--text-display` | 32px to 48px, fluid | The headline value only                       |
 
 The body font is Inter (FD-032, see [Body font, 2026-12-07](#body-font-2026-12-07)). Weights are 400, 500 and 600 (`--weight-regular`, `--weight-medium`, `--weight-semibold`); 500 is used only by the sidebar item under a pointer, so nothing else grows into it, and the duplicate `--weight-bold` is removed (see Amendments 2 and 3 below). Line heights are `--leading-tight` (1.2) for headings and figures, `--leading-title` (1.3, defined, not yet used) for a title that can wrap, and `--leading-body` (1.5) for text. Spacing is a 4px scale with a 12px step (`--space-2-5`) and three tiers (`--space-local` 8px, `--space-group` 16px, `--space-section` 40px); `--section-gap` is the one distance between sections and now names the section tier.
 
 ### Shape and controls
 
 - Buttons, chips and segmented controls are pills. Fields are 12px. Cards are 16px. Nothing else invents a radius.
+  - **Amended 2026-12-10 (Portfolio redesign, owner decision "no full pills").** Controls move to one control radius, a squircle (`--shape-md`, 12px), with the nested radius (`--shape-sm`, 8px) for a part inset 4px inside one. The toolbar's controls use it now, on every screen and width; the remaining buttons, chips and segmented controls follow in the redesign's later steps and stay pills until then. See [Portfolio mobile redesign](portfolio-mobile-redesign.md).
 - One button system, defined once with zero specificity so a component only overrides what it needs: tonal by default, `.primary` filled for the one main action of a group, `.quiet` text-only for a minor action. Targets stay 48px, except the compact desktop tier below (wide window and fine pointer only).
 - A field is a labelled input with its own surface, never a box around one. A group of related fields sits in one tinted `fieldset`; its legend is the group's heading inside the box. An amount field shows its euro sign inside the input, not as a second label.
 
@@ -210,7 +211,8 @@ Not verified: Safari and Firefox (without `:active-view-transition` the title ma
 Owner's redesign of the theme control, with the toolbar findings of the cross-engine audit folded in.
 
 - **Theme: one control, two halves (owner's pick).** The popover is gone. The left half is the sun and moon icon showing the theme drawn now: a press switches straight to the other theme and leaves Auto. The right half, Auto, is a toggle (`aria-pressed`): on, the page follows the device and moves to its theme at once; pressed again, it turns off and keeps the theme on screen as the chosen one. A raised thumb sits behind the half in use and glides between them on `--time-state` and `--ease-settle`; the whole control lifts under a pointer or focus like the toolbar's other controls, and its halves keep the shared focus ring without lifting on their own, so the thumb stays under them. Each half is a full 48px target, as the toolbar's icon buttons are. The circle reveal spreads from the pressed half only when the drawn theme changes; reduced motion switches at once. Storage, the pre-paint script and the cross-tab sync are unchanged.
-- **One toolbar row, a status that moves nothing.** From 47.5rem the bar is one row that never wraps: the title gives way (ellipsis) to a status that appears, and below a 60rem bar (a container query) the status shows its short word. On phones the bar always has two rows, the title and then the controls with any status at the far end, so a status appearing or clearing moves nothing; there its short word may take two lines and is cut with an ellipsis only where a classic scrollbar leaves too little room. The status words use the muted colour, and the amber dot takes `--color-caution-mark`, a deeper amber on light (3.66:1 on the bar, from 2.07:1).
+- **One toolbar row, a status that moves nothing.** From 47.5rem the bar is one row that never wraps: the title gives way (ellipsis) to a status that appears, and below a 60rem bar (a container query) the status shows its short word. Until 2026-12-10 the bar on phones always had two rows, the title and then the controls with any status at the far end; the note below replaces that. The status words use the muted colour, and the amber dot takes `--color-caution-mark`, a deeper amber on light (3.66:1 on the bar, from 2.07:1).
+  - **Phones, 2026-12-10 (Portfolio redesign step 2).** Below 47.5rem the bar is also one row on every screen: the back button where there is one, the title, and the controls at the far edge, drawn 40px with 48px by 48px hit boxes (an `::after` over each; the theme control's halves stay 48px wide and extend only up and down). A title longer than ten characters takes two lines at the lead size, or the body size beside a back button, then an ellipsis. A status takes its own row under the title while it shows, so on a phone its arrival does add 48px to the bar. A bar narrower than 21rem (a 320px phone) puts the controls on a second row. Measured in local Chrome at 320, 375 and 390px on the synthetic demo: the bar is 56px on all seven screens at 375 and 390px and 88px at 320px, no title is cut except a fund name longer than two lines, and the page never scrolls sideways. Not verified: WebKit and Firefox by eye, a physical phone, a real status (the status row was checked with a placed element), 200% text.
 - **Get the latest version answers on the button.** For as long as the answer is kept (four seconds), the arrows give way to a tick drawn along its stroke ("This is the latest version") or a mark (offline, or no service worker), with a small settle on `--time-emphasis`; under focus the arrows turn a little, as the privacy eye does. Reduced motion shows the answer at once.
 - **Bottom navigation labels never break inside a word.** Each label stays on one line using the item's whole width; a bar narrower than 24rem (a 360px phone or less) draws them at 11px, as tab bars do. The 48px targets are unchanged.
 - **The privacy page keeps following the device's theme.** Reading the chosen theme before paint needs a script, and the PWA check keeps that page free of any script (it is the static policy Google's consent screen links to), so it is left as it was.
@@ -290,7 +292,6 @@ Owner report: with the point interval offered, the chart twitched as the sidebar
 
 Checked: light and dark, hover and focus, the resize journey, the chart points audit, portfolio and phone interaction audits. Not verified: real Safari, a physical phone.
 
-
 ## Sample notice on a theme change, 2026-12-08
 
 Owner report: the sample notice twitched when the theme changed, in Safari, as it once did on a page change (rule 17).
@@ -336,14 +337,14 @@ Scratch measuring harness kept outside the repository: headless Google Chrome ov
 
 Before and after, 375px wide, demo data:
 
-| Screen | Page height | Font sizes | Font weights |
-|---|---|---|---|
-| Portfolio | 3031 to 2733 | 13 to 9 | 5 to 3 |
-| Work expenses | 3646 to 2860 | 11 to 6 | 4 to 2 |
-| Month by month | 1396 to 1439 | 5 to 3 | 4 to 2 |
-| Your data | 1348 to 1337 | 5 to 3 | 4 to 3 |
-| Import | 942 to 949 | 6 to 5 | 4 to 3 |
-| Import history | 872 to 879 | 5 to 5 | 4 to 3 |
+| Screen         | Page height  | Font sizes | Font weights |
+| -------------- | ------------ | ---------- | ------------ |
+| Portfolio      | 3031 to 2733 | 13 to 9    | 5 to 3       |
+| Work expenses  | 3646 to 2860 | 11 to 6    | 4 to 2       |
+| Month by month | 1396 to 1439 | 5 to 3     | 4 to 2       |
+| Your data      | 1348 to 1337 | 5 to 3     | 4 to 3       |
+| Import         | 942 to 949   | 6 to 5     | 4 to 3       |
+| Import history | 872 to 879   | 5 to 5     | 4 to 3       |
 
 Card counts, cards inside cards (zero everywhere) and page-level horizontal overflow (none at 320, 375, 430, 768 and 1440) did not change. Month by month and the import screens grew slightly where a heading, a notice or a banner replaced a bare line; nothing was hidden to make a number smaller.
 

@@ -171,6 +171,9 @@ export function AppNav(props: {
   );
 }
 
+/** The longest title that fits one line beside the controls on a 375px phone, such as "Portfolio" or "Your data". */
+const LONG_TITLE = 10;
+
 export function AppTopbar(props: {
   header: RefObject<HTMLElement | null>;
   wide: boolean;
@@ -205,7 +208,14 @@ export function AppTopbar(props: {
         <h1
           ref={title}
           id="page-title"
-          class={route.name === "fund" ? "page-title-arrival fund-title" : "page-title-arrival"}
+          class={[
+            "page-title-arrival",
+            route.name === "fund" ? "fund-title" : "",
+            // A phone's one-row bar gives a long title two lines of the smaller size (app/styles/phone.css).
+            pageTitle.length > LONG_TITLE ? "title-long" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
         >
           {pageTitle}
         </h1>

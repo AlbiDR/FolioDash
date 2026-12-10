@@ -1,6 +1,6 @@
 # Portfolio redesign: implementation brief
 
-Status: **Ready to plan, 2026-12-10. Not started.** This brief turns the [Portfolio mobile redesign](portfolio-mobile-redesign.md) into work on today's code. The decisions page says what the screen must look like and why; this page says where that lives in the code, in what order to change it, and how each step is proven. Where they disagree, the decisions page wins and this page is corrected.
+Status: **In progress on the `portfolio-redesign` branch, 2026-12-10.** Steps 1 (formats) and 2 (header) are built; steps 3 to 12 are not started. This brief turns the [Portfolio mobile redesign](portfolio-mobile-redesign.md) into work on today's code. The decisions page says what the screen must look like and why; this page says where that lives in the code, in what order to change it, and how each step is proven. Where they disagree, the decisions page wins and this page is corrected.
 
 ## Read first
 
