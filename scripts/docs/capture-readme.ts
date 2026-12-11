@@ -7,6 +7,7 @@ import { readFiles, treeDigest, writeCaptureReceipt } from "../artifacts/pages.t
 import { type LocalBrowser, withLocalBrowser } from "../lib/local-browser.ts";
 import { CAPTURED, type CapturedView, type RouteName } from "./readme-views.ts";
 import { WAIT } from "../lib/audit-timing.ts";
+import { TIME_DRIVEN_MOTION } from "../lib/demo-page.ts";
 
 // Every README image is drawn without the page background, so the cards sit on GitHub's own light or dark canvas.
 // Opaque surfaces replace frosted glass, which would otherwise show whatever lies behind the picture through the bar.
@@ -93,7 +94,7 @@ async function capture(
   await waitFor(
     async () =>
       (await evaluate(
-        "document.querySelector('.privacy-toggle')?.getAttribute('aria-pressed') === 'false' && document.getAnimations().every(animation => animation.playState !== 'running')",
+        `document.querySelector('.privacy-toggle')?.getAttribute('aria-pressed') === 'false' && ${TIME_DRIVEN_MOTION}.every(animation => animation.playState !== 'running')`,
       )) === true,
     "visible demo values and idle rendering",
   );

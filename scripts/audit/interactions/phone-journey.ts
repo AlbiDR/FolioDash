@@ -101,7 +101,7 @@ export async function phoneJourney({
         "Holdings reads its counts and sort on one line, then the share bar",
       );
       await check(
-        "(()=>{const items=[...document.querySelectorAll('.portfolio-holdings .mobile-holdings > li')];const gaps=items.slice(1).map((li,i)=>li.getBoundingClientRect().top-items[i].getBoundingClientRect().bottom);const colour=(el)=>getComputedStyle(el).backgroundColor;const segments=[...document.querySelectorAll('.holdings-share > span')];const keys=items.map(li=>li.querySelector('.holding-key')).filter(Boolean);const unique=new Set(segments.map(colour));const keyed=keys.every(key=>segments.some(seg=>colour(seg)===colour(key)));return items.length>1&&items.every(li=>parseFloat(getComputedStyle(li).borderTopWidth)>0&&getComputedStyle(li).borderRadius!=='0px')&&gaps.every(g=>Math.abs(g-gaps[0])<1&&g>0)&&unique.size===segments.length&&keyed&&document.querySelector('.portfolio-holdings .mobile-holdings .holding-detail svg')!==null})()",
+        "(()=>{const items=[...document.querySelectorAll('.portfolio-holdings .mobile-holdings > li')];const gaps=items.slice(1).map((li,i)=>li.getBoundingClientRect().top-items[i].getBoundingClientRect().bottom);const colour=(el)=>getComputedStyle(el).backgroundColor;const segments=[...document.querySelectorAll('.holdings-share-source > span')];const keys=items.map(li=>li.querySelector('.holding-key')).filter(Boolean);const unique=new Set(segments.map(colour));const keyed=keys.every(key=>segments.some(seg=>colour(seg)===colour(key)));return items.length>1&&items.every(li=>parseFloat(getComputedStyle(li).borderTopWidth)>0&&getComputedStyle(li).borderRadius!=='0px')&&gaps.every(g=>Math.abs(g-gaps[0])<1&&g>0)&&unique.size===segments.length&&keyed&&document.querySelector('.portfolio-holdings .mobile-holdings .holding-detail svg')!==null})()",
         "each fund is one rounded container with equal gaps, and its Share key matches its bar segment",
       );
       // Pointing at or focusing a fund sets its segment of the bar apart and steps the others back, and lets go again.
@@ -110,7 +110,7 @@ export async function phoneJourney({
       );
       await delay(WAIT.move);
       await check(
-        "(()=>{const bar=document.querySelector('.holdings-share');const own=[...bar.children].filter(s=>s.hasAttribute('data-active'));return bar.hasAttribute('data-pointing')&&own.length===1&&getComputedStyle(own[0]).scale==='1 1.5'&&[...bar.children].filter(s=>s!==own[0]).every(s=>parseFloat(getComputedStyle(s).opacity)<0.5)})()",
+        "(()=>{const bars=[...document.querySelectorAll('.holdings-share')];return bars.length===2&&bars.every(bar=>{const own=[...bar.children].filter(s=>s.hasAttribute('data-active'));return bar.hasAttribute('data-pointing')&&own.length===1&&getComputedStyle(own[0]).scale==='1 1.5'&&[...bar.children].filter(s=>s!==own[0]).every(s=>parseFloat(getComputedStyle(s).opacity)<0.5)})})()",
         "focusing a fund sets its share bar segment apart and steps the others back",
       );
       await evaluate(
@@ -118,7 +118,7 @@ export async function phoneJourney({
       );
       await delay(WAIT.move);
       await check(
-        "(()=>{const bar=document.querySelector('.holdings-share');return !bar.hasAttribute('data-pointing')&&[...bar.children].every(s=>getComputedStyle(s).opacity==='1'&&getComputedStyle(s).scale==='none')})()",
+        "(()=>{const bars=[...document.querySelectorAll('.holdings-share')];return bars.length===2&&bars.every(bar=>!bar.hasAttribute('data-pointing')&&[...bar.children].every(s=>getComputedStyle(s).opacity==='1'&&getComputedStyle(s).scale==='none'))})()",
         "leaving the fund lets the share bar settle back",
       );
       await evaluate(

@@ -22,12 +22,13 @@
   --section-chip: 2rem;
   --section-bar-inset: calc((var(--touch-target) - var(--section-chip)) / 2);
   position: sticky;
-  top: calc(var(--header-clearance, 0px) + var(--space-2));
+  top: var(--section-nav-top);
   z-index: 9;
   container: section-bar / scroll-state;
 }
 html:has(.page-nav) {
-  scroll-padding-top: calc(var(--header-clearance, 0px) + var(--space-2) + var(--touch-target) + var(--space-3));
+  --section-nav-top: calc(var(--header-clearance, 0px) + var(--space-2));
+  scroll-padding-top: calc(var(--section-nav-top) + var(--touch-target) + var(--space-3));
 }
 .page-nav-jumps {
   display: flex;
@@ -83,7 +84,6 @@ html:has(.page-nav) {
  * is pinned. Kept here rather than in phone.css, which loads before this sheet. */
 @media (max-width: 47.5rem) {
   .page-nav {
-    top: env(safe-area-inset-top, 0px);
     margin-inline: calc(-1 * max(var(--page-inset), env(safe-area-inset-left)));
   }
   .page-nav-jumps {
@@ -102,7 +102,7 @@ html:has(.page-nav) {
     }
   }
   html:has(.page-nav) {
-    scroll-padding-top: calc(var(--touch-target) + var(--space-3) + env(safe-area-inset-top));
+    --section-nav-top: env(safe-area-inset-top, 0px);
   }
 }
 

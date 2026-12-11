@@ -1,5 +1,5 @@
 import type { RefObject } from "preact";
-import { useEffect } from "preact/hooks";
+import { useLayoutEffect } from "preact/hooks";
 
 /**
  * Keep keyboard focus clear of sticky chrome, including after zoom and resizing. Only focus the keyboard moved is
@@ -10,7 +10,7 @@ export function useFocusVisibility(
   header: RefObject<HTMLElement | null>,
   navigation: RefObject<HTMLElement | null>,
 ): void {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     const previous = root.style.getPropertyValue("--header-clearance");
     let frame = 0;
@@ -60,6 +60,7 @@ export function useFocusVisibility(
     };
     const observer = new ResizeObserver(measure);
     if (header.current !== null) observer.observe(header.current);
+    // The pinned section navigation and its scroll timelines need the header inset on their first frame.
     measure();
     window.addEventListener("resize", measure);
     document.addEventListener("focusin", revealFocus);

@@ -1,8 +1,10 @@
 // Control inspection: samples every rendered control at rest, hover, focus, press and release.
 import type { LocalBrowser } from "../../lib/local-browser.ts";
+import { TIME_DRIVEN_MOTION } from "../../lib/demo-page.ts";
 import { counters, problems, report, type RenderedControl } from "./state.ts";
 
 export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
+  const settled = `${TIME_DRIVEN_MOTION}.every(a=>a.playState!=='running'||a.effect?.getComputedTiming().iterations===Infinity)`;
   const snapshot = async (assign = false): Promise<RenderedControl[]> =>
     (await evaluate(`(()=>{
     const selector='button,a[href],input:not([type="hidden"]),select,textarea,summary,[role="button"],[role="tab"],[role="switch"],[role="checkbox"],[role="radio"],[role="menuitem"],[role="option"],[role="slider"],[role="link"],[tabindex]:not([tabindex="-1"]),.chart-svg';
@@ -14,13 +16,7 @@ export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
     // Owner journeys intentionally focus the active period and Undo. CSS state sampling must
     // start unfocused; otherwise applying focus again tests an already-active state.
     await evaluate("document.activeElement?.blur();getComputedStyle(document.documentElement).opacity");
-    await waitFor(
-      async () =>
-        (await evaluate(
-          "document.getAnimations().every(a=>a.playState!=='running'||a.effect?.getComputedTiming().iterations===Infinity)",
-        )) === true,
-      `${state}: neutral animation settlement`,
-    );
+    await waitFor(async () => (await evaluate(settled)) === true, `${state}: neutral animation settlement`);
     const rest = await snapshot(true);
     report.push({ state, controls: rest });
     const document = await call("DOM.getDocument");
@@ -33,13 +29,7 @@ export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
       );
       // Flush style and let the browser begin its transitions before checking their actual completion.
       await evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
-      await waitFor(
-        async () =>
-          (await evaluate(
-            "document.getAnimations().every(a=>a.playState!=='running'||a.effect?.getComputedTiming().iterations===Infinity)",
-          )) === true,
-        `${state}: forced state animation settlement`,
-      );
+      await waitFor(async () => (await evaluate(settled)) === true, `${state}: forced state animation settlement`);
     };
     const hover =
       !process.argv.includes("--focus-only") &&
@@ -51,13 +41,7 @@ export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
     await force(["active"]);
     const pressed = await snapshot();
     await force([]);
-    await waitFor(
-      async () =>
-        (await evaluate(
-          "document.getAnimations().every(a=>a.playState!=='running'||a.effect?.getComputedTiming().iterations===Infinity)",
-        )) === true,
-      `${state}: release animation settlement`,
-    );
+    await waitFor(async () => (await evaluate(settled)) === true, `${state}: release animation settlement`);
     const released = await snapshot();
     const animates = (before: RenderedControl, after: RenderedControl | undefined): boolean => {
       if (after === undefined) return false;

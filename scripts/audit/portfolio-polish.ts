@@ -8,7 +8,7 @@ import { assertPortfolioLayout } from "./portfolio-layout.ts";
 import { assertFundContinuity } from "./motion/continuity.ts";
 import { assertSidebarCollapse } from "./sidebar-collapse.ts";
 import { ANIMATIONS } from "./browsers/page-overflow-probes.ts";
-import { SHOW_AMOUNTS } from "../lib/demo-page.ts";
+import { SHOW_AMOUNTS, TIME_DRIVEN_MOTION } from "../lib/demo-page.ts";
 
 const output = resolve("dist/portfolio-polish");
 mkdirSync(output, { recursive: true });
@@ -113,7 +113,7 @@ await withLocalBrowser(async (browser) => {
       line: read('.portfolio-trend .plot-sweep', 'plot-sweep', 'clipPath'),
       bars: read('.bars .bar.motion-bar-rise', 'plot-rise'),
       weight: read('.share-bar > span', 'bar-grow'),
-      segments: read('.holdings-share > span', 'bar-grow'),
+      segments: read('.holdings-share-source > span', 'bar-grow'),
     };
   })()`)) as { staggeredText: boolean } & Record<
     "line" | "bars" | "weight" | "segments",
@@ -226,14 +226,14 @@ await withLocalBrowser(async (browser) => {
 
   await visit("overview", 1440, "many");
   await waitFor(
-    async () => (await evaluate("document.getAnimations().every(a=>a.playState!=='running')")) === true,
+    async () => (await evaluate(`${TIME_DRIVEN_MOTION}.every(a=>a.playState!=='running')`)) === true,
     "settled cards",
   );
   results.push({ name: "sidebar collapse and reopen", result: await assertSidebarCollapse(browser) });
   results.push({ name: "holding row opens its fund as one transition", result: await assertFundContinuity(browser) });
   await visit("overview", 1440, "many");
   await waitFor(
-    async () => (await evaluate("document.getAnimations().every(a=>a.playState!=='running')")) === true,
+    async () => (await evaluate(`${TIME_DRIVEN_MOTION}.every(a=>a.playState!=='running')`)) === true,
     "settled cards after returning",
   );
   await evaluate(`(() => {

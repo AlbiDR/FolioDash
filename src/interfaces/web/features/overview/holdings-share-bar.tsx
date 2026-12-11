@@ -1,5 +1,8 @@
 import type { JSX } from "preact";
+import { createPortal } from "preact/compat";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
+import { connectHoldingsShareMotion } from "./holdings-share-motion";
 import type { ShareSegment } from "./model/share-segments";
 
 /**
@@ -14,17 +17,54 @@ export function HoldingsShareBar(props: {
   /** The fund pointed at or focused in the list below, if any. */
   readonly pointed: string | null;
 }): JSX.Element | null {
-  if (props.segments.length === 0) return null;
+  const bar = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  const hasSegments = props.segments.length > 0;
+
+  useLayoutEffect(() => {
+    setHost(bar.current?.closest(".portfolio-dashboard")?.querySelector<HTMLElement>(".page-nav") ?? null);
+  }, [hasSegments]);
+
+  useLayoutEffect(() => {
+    if (host === null || bar.current === null || dock.current === null) return;
+    return connectHoldingsShareMotion(bar.current, dock.current, host);
+  }, [host, hasSegments]);
+
+  if (!hasSegments) return null;
   return (
-    <div class="holdings-share" aria-hidden="true" data-pointing={props.pointed === null ? undefined : ""}>
-      {props.segments.map((segment, index) => (
-        <span
-          key={segment.isin}
-          class={`fund-${String(segment.slot)} ${chartArrivalClass("segment")}`}
-          data-active={props.pointed === segment.isin ? "" : undefined}
-          style={{ flexGrow: segment.share, ...chartArrivalOrder(index) }}
-        />
-      ))}
-    </div>
+    <>
+      <div
+        ref={bar}
+        class="holdings-share holdings-share-source"
+        aria-hidden="true"
+        data-pointing={props.pointed === null ? undefined : ""}
+      >
+        {props.segments.map((segment, index) => (
+          <span
+            key={segment.isin}
+            class={`fund-${String(segment.slot)} ${chartArrivalClass("segment")}`}
+            data-active={props.pointed === segment.isin ? "" : undefined}
+            style={{ flexGrow: segment.share, ...chartArrivalOrder(index) }}
+          />
+        ))}
+      </div>
+      {host !== null &&
+        createPortal(
+          <div ref={dock} class="holdings-nav-share-wrap" aria-hidden="true">
+            <div class="holdings-share holdings-nav-share" data-pointing={props.pointed === null ? undefined : ""}>
+              {props.segments.map((segment) => (
+                <span
+                  key={segment.isin}
+                  class={`fund-${String(segment.slot)}`}
+                  data-active={props.pointed === segment.isin ? "" : undefined}
+                  style={{ flexGrow: segment.share }}
+                />
+              ))}
+            </div>
+          </div>,
+          host,
+        )}
+    </>
   );
 }

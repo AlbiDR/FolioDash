@@ -213,6 +213,49 @@
 
 /* The Holdings share bar: the segment of the fund pointed at or focused grows a little taller and the others step back.
  * Only opacity and scale move, so the segments' widths stay exactly their shares. */
+.holdings-nav-share {
+  transition: none;
+}
+
+/* Use the source edge for movement and the surface reveal. Visibility and the parked bar do not depend on a timeline. */
+[data-holdings-native-morph] {
+  --holdings-share-range: exit-crossing calc(-1 * var(--holdings-share-travel)) exit-crossing 0px;
+  timeline-scope: --holdings-share-entry;
+}
+[data-holdings-native-morph] .holdings-share-source {
+  view-timeline: --holdings-share-entry block;
+  view-timeline-inset: calc(var(--section-nav-top) + var(--holdings-share-dock-start)) 0px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-holdings-native-morph] .holdings-nav-share {
+    animation: holdings-share-dock auto linear both;
+    animation-timeline: --holdings-share-entry;
+    animation-range: var(--holdings-share-range);
+  }
+  [data-holdings-native-morph] .holdings-nav-share::before {
+    animation: holdings-share-show auto linear both;
+    animation-timeline: --holdings-share-entry;
+    animation-range: exit-crossing -24px exit-crossing 0px;
+  }
+  @keyframes holdings-share-show {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes holdings-share-dock {
+    from {
+      transform: translate(var(--holdings-share-shift), var(--holdings-share-travel))
+        scaleX(var(--holdings-share-scale));
+    }
+    to {
+      transform: translate(0, 0) scaleX(1);
+    }
+  }
+}
+
 .holdings-share > span {
   transition:
     opacity var(--duration-feedback) var(--ease-smooth),

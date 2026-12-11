@@ -92,6 +92,52 @@
   block-size: 0.5rem;
   margin-block: var(--space-1) var(--space-3);
 }
+.holdings-nav-share-wrap {
+  --share-pad-block: 0.5rem;
+  --share-pad-inline: 0.75rem;
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  right: 0;
+  width: min(100%, 21rem);
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: var(--share-pad-block) var(--share-pad-inline);
+  pointer-events: none;
+  opacity: 0;
+}
+.holdings-nav-share-wrap[data-visible] {
+  opacity: var(--holdings-share-opacity, 1);
+}
+.holdings-share-source[data-share-relayed] {
+  opacity: 0;
+}
+.holdings-nav-share::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--share-pad-block)) calc(-1 * var(--share-pad-inline));
+  background: var(--color-surface);
+  border-radius: var(--shape-md);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  opacity: 0;
+}
+.holdings-nav-share {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  block-size: 0.5rem;
+  transform-origin: left center;
+}
+/* Park the drawing even if its animation stalls. Keep the tracks attached so a reversal resumes at the scroll position. */
+.holdings-nav-share-wrap[data-docked] .holdings-nav-share {
+  transform: none !important;
+}
+.holdings-nav-share-wrap[data-docked] .holdings-nav-share::before {
+  opacity: 1 !important;
+}
+.holdings-nav-share > span {
+  position: relative;
+}
 .holdings-share > span {
   flex: 1 1 0;
   min-inline-size: 2px;

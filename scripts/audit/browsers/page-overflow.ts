@@ -158,7 +158,7 @@ async function checkSelector(page: Page, route: string, selector: string, where:
 }
 
 /**
- * Waits until nothing finite is still moving, so a box is measured where it rests and not part way through its arrival.
+ * Waits until nothing time-driven and finite is still moving, so a box is measured where it rests. Scroll is held still.
  * An animation on an element that is not rendered, such as the content of a closed disclosure, cannot move a visible
  * box; Firefox leaves it pending until the element is shown, so it is not counted.
  */
@@ -166,7 +166,7 @@ async function settleMotion(page: Page, where: string): Promise<void> {
   const settled = await page.evaluate<boolean>(`new Promise((resolve) => {
     const deadline = performance.now() + 4000;
     const check = () => {
-      const moving = document.getAnimations().filter((animation) => animation.playState === "running" && animation.effect !== null && animation.effect.getComputedTiming().iterations !== Infinity && !(animation.effect.target instanceof Element && !animation.effect.target.checkVisibility()));
+      const moving = document.getAnimations().filter((animation) => animation.timeline instanceof DocumentTimeline && animation.playState === "running" && animation.effect !== null && animation.effect.getComputedTiming().iterations !== Infinity && !(animation.effect.target instanceof Element && !animation.effect.target.checkVisibility()));
       if (moving.length === 0) resolve(true);
       else if (performance.now() > deadline) resolve(false);
       else setTimeout(check, 60);

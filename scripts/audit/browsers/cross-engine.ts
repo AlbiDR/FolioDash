@@ -23,6 +23,7 @@ import {
 import { WAIT } from "../../lib/audit-timing.ts";
 import { themeChangeOnNotice } from "./theme-change-probe.ts";
 import { HOLDINGS_FIT } from "./holdings-fit-probe.ts";
+import { inspectShareBar } from "./holdings-share-probe.ts";
 import { SMALL_TOUCH_TARGETS } from "./touch-target-probe.ts";
 
 const ROOT = resolve("dist/web");
@@ -179,8 +180,17 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     // still loading on a slow machine may start its arrival late, so the page itself watches every frame for an
     // animation instead of this script sampling one instant.
     await page.addInitScript(`window.__sawAnimation = false;
-      const watch = () => { if (document.getAnimations().length > 0) window.__sawAnimation = true; else requestAnimationFrame(watch); };
-      requestAnimationFrame(watch);`);
+      const watch = () => { if (document.getAnimations().some(a => a.timeline instanceof DocumentTimeline)) window.__sawAnimation = true; else requestAnimationFrame(watch); };
+      requestAnimationFrame(watch);
+      const readFirstInset = () => {
+        const nav = document.querySelector('.page-nav');
+        const header = document.querySelector('.topbar');
+        if (!nav || !header) { requestAnimationFrame(readFirstInset); return; }
+        const headerStyle = getComputedStyle(header);
+        const bottom = header.getBoundingClientRect().height + parseFloat(headerStyle.top);
+        window.__firstInsetClearsHeader = headerStyle.position !== 'sticky' || parseFloat(getComputedStyle(nav).top) >= bottom;
+      };
+      requestAnimationFrame(readFirstInset);`);
     await open(page, `${origin}/#overview`);
     await settle();
     const sawAnimation = (await page.evaluate("window.__sawAnimation")) === true;
@@ -190,6 +200,11 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
       where,
     );
     if (!reduced) expectThat(sawAnimation, "nothing animated while the Portfolio arrived", where);
+    expectThat(
+      (await page.evaluate("window.__firstInsetClearsHeader")) === true,
+      "the section navigation used a late inset during its first frame",
+      where,
+    );
     expectThat(
       (await page.evaluate(
         "document.querySelector('meta[name=viewport]')?.content.includes('interactive-widget=resizes-content')",
@@ -242,6 +257,8 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     // Holdings search with many funds: rows that no longer match leave (fading where motion is on), then are gone.
     await open(page, `${origin}/?demo=many#overview`);
     await settle();
+    const shareBarProblems = await page.evaluate(inspectShareBar);
+    expectThat(shareBarProblems.length === 0, `Holdings share bar: ${shareBarProblems.join("; ")}`, where);
     const search = page.locator("#fund-search");
     if ((await search.count()) > 0 && (await search.isVisible())) {
       const rowsSelector = ".desktop-holdings .holdings-table tbody tr:not(.holdings-group), .mobile-holdings > li";
