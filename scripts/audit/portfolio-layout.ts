@@ -12,29 +12,30 @@ export async function assertPortfolioLayout(
   const gridAligned = await evaluate(`(() => {
     const dashboard = document.querySelector('.portfolio-dashboard');
     const holdings = dashboard.querySelector('.portfolio-holdings').getBoundingClientRect();
-    const rail = dashboard.querySelector('.portfolio-rail').getBoundingClientRect();
-    const cards = [...dashboard.querySelector('.portfolio-rail').children].map(e => e.getBoundingClientRect());
+    const about = dashboard.querySelector(':scope > .about-data').getBoundingClientRect();
+    const section = dashboard.querySelector('.dashboard-analysis').getBoundingClientRect();
     const analysis = dashboard.querySelector('.analysis-grid');
     const analysisCards = [...analysis.children].map(e => e.getBoundingClientRect());
     const gap = parseFloat(getComputedStyle(dashboard).gap);
     const near = (a, b) => Math.abs(a - b) < 1;
-    // The rail holds About this data alone (What moved became the Monthly change in gain card among the trends). Wide, it
-    // is a column beside Holdings; on intermediate widths and on a phone it spans the dashboard beneath it.
-    if (cards.length !== 1) return "wrong-card-count";
-    const [about] = cards;
+    // Holdings and About this data each span the dashboard's width, About this data last, as reference material beneath the
+    // trends; there is no rail beside Holdings.
     // Trends: the two charts share a row, and the monthly returns grid, shown from two calendar years of history, spans
     // exactly their width beneath them.
     const [bars, funds, returns] = analysisCards;
     if (analysisCards.length !== 2 && analysisCards.length !== 3) return "wrong-analysis-count";
     const trends = near(bars.top, funds.top) && (returns === undefined || (near(returns.left, bars.left)
       && near(returns.right, funds.right) && near(returns.top - Math.max(bars.bottom, funds.bottom), gap)));
-    const besideHoldings = near(rail.left - holdings.right, gap);
-    if (!besideHoldings) return near(holdings.left, rail.left) && near(holdings.right, rail.right)
-      && near(about.left, rail.left) && near(about.right, rail.right) ? "ok" : "stacked-geometry";
-    return near(holdings.top, rail.top) && near(about.left, rail.left) && near(about.right, rail.right)
-      && trends ? "ok" : "wide-geometry";
+    const full = (box) => near(box.left, section.left) && near(box.right, section.right);
+    // The two trend charts share a row only while the dashboard is wide (70rem, its container rule); narrower, they stack.
+    const wide = dashboard.clientWidth >= 70 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return full(holdings) && full(about) && about.top >= section.bottom && (!wide || trends) ? "ok" : "geometry";
   })()`);
-  assert.equal(gridAligned, "ok", `${screen.name}: holdings and supporting cards align to the dashboard grid`);
+  assert.equal(
+    gridAligned,
+    "ok",
+    `${screen.name}: Holdings and About this data span the dashboard grid, About this data last`,
+  );
   // The Fund value card never leaves a void: its figures end on the card's inner right edge whether it sits beside the
   // Performance card, spans a row in two columns, or is one column, and its value is never broken across two lines.
   const hero = await evaluate(`(() => {

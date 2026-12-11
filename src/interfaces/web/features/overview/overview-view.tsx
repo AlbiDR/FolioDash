@@ -22,7 +22,7 @@ import { portfolioAttention } from "./model/attention";
 import { returnsYears } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
-import { AboutDataCard, Glossary } from "./overview-cards";
+import { AboutDataCard } from "./about-data-card";
 import { FundValueCard } from "./fund-value-card";
 import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
@@ -228,13 +228,9 @@ export function OverviewView(props: {
         range={props.range}
       />
 
-      <div class="cell-4 portfolio-rail">
-        <AboutDataCard dates={props.model.dates} fundCount={props.model.funds.length} />
-      </div>
-
       <AnalysisSection model={props.model} range={props.range} bars={bars} fundSeries={d.fundSeries} years={years} />
 
-      <Glossary kpis={kpis} />
+      <AboutDataCard dates={props.model.dates} fundCount={props.model.funds.length} kpis={kpis} />
     </section>
   );
 }

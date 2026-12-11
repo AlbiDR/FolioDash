@@ -473,6 +473,12 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
   - **What the numbers mean**, with a down chevron, last.
 - **Rejected:** three full-width fact rows, and a three-column statistics strip.
 
+### Step 11 as built, 2026-12-11
+
+- **Card.** `about-data-card.tsx` is the last card on the page, full width. Its context line reads "<n> statements since 15 Jan 2023 · <n> funds ever held" (one statement and one fund in the singular, the date in the one brief form from `formatDateBrief`). Month by month and Checkpoints are rows with a right chevron; What the numbers mean is last, opens in place and holds the plain meanings, the exact definitions and the note about month closes, with its chevron on the right pointing down and turning up when open.
+- **Removed:** the free-standing "What the numbers mean" footer and the rail beside Holdings, which held only this card. Holdings now spans the dashboard's width at every size, so there is no half-row to fill and the intermediate-width rail rules are gone.
+- **Checked:** the Portfolio journey (last card, context line, rows, the details opening), the layout audit at each width, and the usual gate. **Not checked:** a physical phone.
+
 ## Tab bar
 
 Unchanged from the original: **Portfolio, Expenses, Activity, Import, Your data**, with icons above labels and the active item on a filled, neutral background. The page ends 40 pixels above it.

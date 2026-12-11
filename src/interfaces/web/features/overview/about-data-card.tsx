@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
+import { formatDateBrief, type IsoDate } from "../../../../core/values/iso-date";
 import { Icon } from "../../shared/ui/icons";
 import type { OverviewKpi } from "./model/overview-model";
 
@@ -41,27 +41,28 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
  * of the move. The signed figure is always written in the cell, so the tint is only a quick read of where the big
  * months were. It appears once the history spans two calendar years, where a row of months is no longer the bars above.
  */
-/** Where the figures come from: how many statements, since when, and how many funds. */
-export function AboutDataCard(props: { readonly dates: readonly IsoDate[]; readonly fundCount: number }): JSX.Element {
+const plural = (count: number, one: string, many: string): string => `${String(count)} ${count === 1 ? one : many}`;
+
+/**
+ * The decided About this data card (portfolio-mobile-redesign.md), the last card on the page as reference material: a
+ * context line, then three rows. Month by month and Checkpoints open their views with a right chevron; What the
+ * numbers mean, last, opens in place with a down chevron and holds the plain meanings and the exact definitions.
+ */
+export function AboutDataCard(props: {
+  readonly dates: readonly IsoDate[];
+  readonly fundCount: number;
+  readonly kpis: readonly OverviewKpi[];
+}): JSX.Element {
   const first = props.dates[0];
   return (
-    <div class="card about-data">
+    <div class="card cell-12 about-data">
       <h3 class="card-title">About this data</h3>
-      <p class="card-subtitle">Where these figures come from.</p>
-      <dl class="facts stacked">
-        <div>
-          <dt>Statements recorded</dt>
-          <dd>{props.dates.length}</dd>
-        </div>
-        <div>
-          <dt>First statement</dt>
-          <dd>{first === undefined ? "-" : formatDateLong(first)}</dd>
-        </div>
-        <div>
-          <dt>Funds ever held</dt>
-          <dd>{props.fundCount}</dd>
-        </div>
-      </dl>
+      <p class="about-context">
+        {plural(props.dates.length, "statement", "statements")}
+        {first === undefined ? "" : ` since ${formatDateBrief(first)}`}
+        {" · "}
+        {plural(props.fundCount, "fund", "funds")} ever held
+      </p>
       <a class="row-link plain" href="#months">
         <span>Month by month</span>
         <Icon name="chevron" size={18} />
@@ -70,15 +71,7 @@ export function AboutDataCard(props: { readonly dates: readonly IsoDate[]; reado
         <span>Checkpoints</span>
         <Icon name="chevron" size={18} />
       </a>
-    </div>
-  );
-}
-
-export function Glossary(props: { readonly kpis: readonly OverviewKpi[] }): JSX.Element {
-  const { kpis } = props;
-  return (
-    <div class="more cell-12">
-      <details class="dashboard-glossary">
+      <details class="about-numbers dashboard-glossary">
         <summary>What the numbers mean</summary>
         <dl class="glossary">
           {GLOSSARY.map((entry) => (
@@ -88,9 +81,9 @@ export function Glossary(props: { readonly kpis: readonly OverviewKpi[] }): JSX.
             </div>
           ))}
         </dl>
-        <h3 class="glossary-subheading">Exact definitions</h3>
+        <h4 class="glossary-subheading">Exact definitions</h4>
         <dl class="glossary">
-          {kpis.map((entry) => (
+          {props.kpis.map((entry) => (
             <div key={entry.label}>
               <dt>{entry.label}</dt>
               <dd>{entry.note}</dd>

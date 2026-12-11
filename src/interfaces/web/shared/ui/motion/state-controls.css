@@ -228,3 +228,23 @@ summary:focus-visible {
     translate: 0 1px;
   }
 }
+
+/* What the numbers mean is the last row of About this data: its chevron sits on the right like the other rows' and
+ * points down, turning up while the row is open. */
+.about-numbers > summary {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  font-weight: var(--weight-semibold);
+}
+.about-numbers > summary::before {
+  margin: 0 0.25rem;
+  color: var(--color-muted);
+  transform: rotate(45deg);
+}
+.about-numbers[open] > summary::before {
+  transform: rotate(225deg);
+}

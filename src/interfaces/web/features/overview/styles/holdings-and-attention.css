@@ -14,26 +14,8 @@
   border-radius: inherit;
   background: var(--color-accent);
 }
-.portfolio-rail {
-  display: grid;
-  gap: var(--gap);
-  align-self: start;
-  align-content: start;
-  min-width: 0;
-}
-/* The shared cell rule gives direct cards a full height. The rail is content
- * sized, so its cards must keep their own height instead of filling that row. */
-.portfolio-dashboard > .portfolio-rail > .card {
-  height: auto;
-}
-/* On intermediate screens the holdings table spans the dashboard. Keep the
- * supporting card on that same grid instead of leaving an empty half-row: the
- * rail holds only About this data, so it takes the whole row. */
+/* On intermediate screens the analysis cards share the dashboard's whole width. */
 @container portfolio-dashboard (min-width: 47.501rem) and (max-width: 69.999rem) {
-  .portfolio-dashboard > .portfolio-holdings.cell-8,
-  .portfolio-dashboard > .portfolio-rail {
-    grid-column: 1 / -1;
-  }
   .analysis-grid > :is(.cell-4, .cell-8) {
     grid-column: 1 / -1;
   }

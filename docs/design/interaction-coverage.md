@@ -273,6 +273,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 1d4c3cc72be0-1 | [manual-entry.tsx:256](../../src/interfaces/web/features/import/manual-entry.tsx#L256) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN                                       |
 | d65f630467b4-1 | [manual-entry.tsx:291](../../src/interfaces/web/features/import/manual-entry.tsx#L291) | button / action | Continue to movements and review | SOURCE CLASSIFIED; STATES OPEN                                       |
 | b563d78136e3-1 | [manual-entry.tsx:304](../../src/interfaces/web/features/import/manual-entry.tsx#L304) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
+| 909fdf5c8972-1 | [about-data-card.tsx:66](../../src/interfaces/web/features/overview/about-data-card.tsx#L66) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| aaa256587ae2-1 | [about-data-card.tsx:70](../../src/interfaces/web/features/overview/about-data-card.tsx#L70) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 013760c368cd-1 | [about-data-card.tsx:75](../../src/interfaces/web/features/overview/about-data-card.tsx#L75) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN |
 | 5ca0ebf6e904-1 | [fund-value-card.tsx:111](../../src/interfaces/web/features/overview/fund-value-card.tsx#L111) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
 | 39403a2e60f3-1 | [fund-view.tsx:116](../../src/interfaces/web/features/overview/fund-view.tsx#L116) | button / action | hero-action | SOURCE CLASSIFIED; STATES OPEN                                       |
 | 399094bfaa4d-1 | [fund-view.tsx:224](../../src/interfaces/web/features/overview/fund-view.tsx#L224) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN                                       |
@@ -286,9 +289,6 @@ One row is a source template; a fund-link template can render many controls. All
 | 36aa1201392b-1 | [months-view.tsx:258](../../src/interfaces/web/features/overview/months-view.tsx#L258) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN                                       |
 | e31f7b55bac2-1 | [months-view.tsx:269](../../src/interfaces/web/features/overview/months-view.tsx#L269) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN                                       |
 | 4eeac9ba431c-1 | [months-view.tsx:327](../../src/interfaces/web/features/overview/months-view.tsx#L327) | a / action | row-link | SOURCE CLASSIFIED; STATES OPEN                                       |
-| 83fd99994c75-1 | [overview-cards.tsx:65](../../src/interfaces/web/features/overview/overview-cards.tsx#L65) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN                                       |
-| fa942d9876c9-1 | [overview-cards.tsx:69](../../src/interfaces/web/features/overview/overview-cards.tsx#L69) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 79d1b03ed21a-1 | [overview-cards.tsx:82](../../src/interfaces/web/features/overview/overview-cards.tsx#L82) | summary / action | What the numbers mean | SOURCE CLASSIFIED; STATES OPEN                                       |
 | f9deda2cfc0c-1 | [overview-holdings.tsx:112](../../src/interfaces/web/features/overview/overview-holdings.tsx#L112) | a / action | stretched | SOURCE CLASSIFIED; STATES OPEN                                       |
 | da704f763dd4-1 | [overview-holdings.tsx:180](../../src/interfaces/web/features/overview/overview-holdings.tsx#L180) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN                                       |
 | df5f93250bb8-1 | [overview-holdings.tsx:207](../../src/interfaces/web/features/overview/overview-holdings.tsx#L207) | input / field | fund-search | SOURCE CLASSIFIED; STATES OPEN                                       |

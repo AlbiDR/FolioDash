@@ -157,7 +157,7 @@ export function HoldingsCard(props: {
   );
 
   return (
-    <div class="card cell-8 portfolio-holdings" ref={card}>
+    <div class="card cell-12 portfolio-holdings" ref={card}>
       <h3 id="holdings-heading" class="card-title" tabIndex={-1}>
         Holdings
       </h3>

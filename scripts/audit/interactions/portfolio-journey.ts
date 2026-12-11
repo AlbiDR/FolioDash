@@ -214,7 +214,7 @@ export async function portfolioJourney({
   // The decided Monthly change in gain card (portfolio-mobile-redesign.md): it replaces What moved, its header names the
   // month and gives the one large figure, and the By fund rows add up to that figure, largest move first, each opening
   // its fund except the summed "others" row.
-  const monthCard = `(()=>{const n=t=>{const neg=/[\u2212-]/.test(t);const v=parseFloat(t.replace(/\\./g,'').replace(/[^0-9,]/g,'').replace(',','.'));return neg?-v:v};const card=document.querySelector('.monthly-card');const rows=[...card.querySelectorAll('.month-fund')];const gain=r=>n(r.querySelector('.month-fund-figures').firstElementChild.textContent);const total=n(card.querySelector('.month-change-amount').textContent);const linked=rows.filter(r=>r.matches('a'));const shown=linked.map(gain).map(Math.abs);return !document.querySelector('.movers-card')&&!document.getElementById('portfolio-analysis')&&!card.closest('.portfolio-rail')&&!!document.querySelector('.portfolio-rail .about-data')&&rows.length>=1&&rows.length<=6&&linked.every(a=>a.getAttribute('href').startsWith('#fund/'))&&rows.length-linked.length<=1&&shown.every((v,i)=>i===0||shown[i-1]>=v)&&Math.abs(rows.reduce((sum,r)=>sum+gain(r),0)-total)<0.02&&!card.querySelector('.month-fund-list svg')&&!!card.querySelector('.bars-axis-label')})()`;
+  const monthCard = `(()=>{const n=t=>{const neg=/[\u2212-]/.test(t);const v=parseFloat(t.replace(/\\./g,'').replace(/[^0-9,]/g,'').replace(',','.'));return neg?-v:v};const card=document.querySelector('.monthly-card');const rows=[...card.querySelectorAll('.month-fund')];const gain=r=>n(r.querySelector('.month-fund-figures').firstElementChild.textContent);const total=n(card.querySelector('.month-change-amount').textContent);const linked=rows.filter(r=>r.matches('a'));const shown=linked.map(gain).map(Math.abs);return !document.querySelector('.movers-card')&&!document.getElementById('portfolio-analysis')&&!document.querySelector('.portfolio-rail')&&!!document.querySelector('.portfolio-dashboard > .about-data')&&rows.length>=1&&rows.length<=6&&linked.every(a=>a.getAttribute('href').startsWith('#fund/'))&&rows.length-linked.length<=1&&shown.every((v,i)=>i===0||shown[i-1]>=v)&&Math.abs(rows.reduce((sum,r)=>sum+gain(r),0)-total)<0.02&&!card.querySelector('.month-fund-list svg')&&!!card.querySelector('.bars-axis-label')})()`;
   await check(
     monthCard,
     "the Monthly change in gain card gives the month's figure and funds that add up to it, with no chevrons",
@@ -311,6 +311,17 @@ export async function portfolioJourney({
   await check(
     "(()=>{const fig=document.getElementById('funds-chart-title').closest('figure');const legend=fig.querySelector('.fund-legend');const items=[...legend.children];const cols=new Set(items.map(li=>Math.round(li.getBoundingClientRect().left))).size;const labels=[...fig.querySelectorAll('.chart-grid text')].map(t=>t.textContent);const note=fig.querySelector('.chart-highlight .chart-note')?.textContent??'';const stroke=(el)=>getComputedStyle(el).stroke;return items.length>0&&cols===2&&items.every(li=>li.querySelector('.fund-legend-key.dotted')&&li.querySelector('.fund-legend-value .fund-legend-key:not(.dotted)')&&stroke(li.querySelector('.dotted'))===stroke(li.querySelector('.fund-legend-value svg')))&&labels[0]==='0'&&!labels.some(t=>t.startsWith('-'))&&note.startsWith('Dotted line: net invested.')&&!fig.querySelector('.chart-subtitle')&&!legend.matches('[aria-hidden=true]')})()",
     "Value of each fund reads put in and now worth in two columns, on an axis from 0",
+  );
+  // The decided About this data card: the last card, a context line, Month by month and Checkpoints with a right chevron,
+  // What the numbers mean last and opening in place, and no free-standing footer under it.
+  await check(
+    "(()=>{const card=document.querySelector('.portfolio-dashboard > .about-data');const parts=[...card.children].map(e=>e.className.split(' ')[0]||e.tagName.toLowerCase());const rows=[...card.querySelectorAll('a.row-link')];return card===card.parentElement.lastElementChild&&/^\\d+ statements? since \\d{1,2} [A-Z][a-z]{2} \\d{4} \u00b7 \\d+ funds? ever held$/.test(card.querySelector('.about-context').textContent.trim())&&rows.map(r=>r.textContent.trim()).join()==='Month by month,Checkpoints'&&rows.every(r=>!!r.querySelector('svg'))&&card.lastElementChild.matches('details.about-numbers')&&card.lastElementChild.querySelector('summary').textContent.trim()==='What the numbers mean'&&!document.querySelector('.portfolio-dashboard > .more')})()",
+    "About this data is the last card, with its context line, two linked rows and What the numbers mean last",
+  );
+  await evaluate("document.querySelector('.about-numbers > summary').click()");
+  await check(
+    "(()=>{const d=document.querySelector('.about-numbers');return d.open&&d.querySelectorAll('.glossary dt').length>5&&d.textContent.includes('Exact definitions')})()",
+    "What the numbers mean opens in place with the plain meanings and the exact definitions",
   );
   await evaluate("document.querySelector('.about-data a[href*=months]').click()");
   await waitFor(
