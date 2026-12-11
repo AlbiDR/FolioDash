@@ -19,7 +19,7 @@ import { Icon } from "../../shared/ui/icons";
 import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { OverviewKpi, OverviewModel } from "./model/overview-model";
 import { portfolioAttention } from "./model/attention";
-import { returnsGrid } from "./model/returns-grid";
+import { returnsYears } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
 import { AboutDataCard, Glossary } from "./overview-cards";
@@ -106,10 +106,17 @@ export function OverviewView(props: {
   // Membership is decided across every statement, so it is looked up by date rather than recomputed for the rows.
   const serials = reportingMonths(dates);
   const reported = new Map(dates.map((date, index) => [date, serials[index] ?? monthSerial(date)]));
-  const grid = returnsGrid(
-    months.map((month) => reported.get(month.date) ?? monthSerial(month.date)),
-    months.map((month) => month.monthlyGainPercent),
-  );
+  const lastMonth = months.at(-1);
+  const years = returnsYears({
+    reportingMonths: months.map((month) => reported.get(month.date) ?? monthSerial(month.date)),
+    changes: months.map((month) => month.monthlyGainPercent),
+    totals: props.model.yearTotals,
+    pending:
+      props.model.headline.inProgress && lastMonth !== undefined
+        ? (reported.get(lastMonth.date) ?? monthSerial(lastMonth.date))
+        : null,
+    currentYear: props.today === undefined ? null : Math.floor(monthSerial(props.today) / 12),
+  });
 
   return (
     <section aria-labelledby="overview-heading" class="dash portfolio-dashboard">
@@ -225,7 +232,7 @@ export function OverviewView(props: {
         <AboutDataCard dates={props.model.dates} fundCount={props.model.funds.length} />
       </div>
 
-      <AnalysisSection model={props.model} range={props.range} bars={bars} fundSeries={d.fundSeries} grid={grid} />
+      <AnalysisSection model={props.model} range={props.range} bars={bars} fundSeries={d.fundSeries} years={years} />
 
       <Glossary kpis={kpis} />
     </section>

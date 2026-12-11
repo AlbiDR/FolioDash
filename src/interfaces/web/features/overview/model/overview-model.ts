@@ -1,3 +1,4 @@
+import type { YearTotal } from "../../../../../core/portfolio/period-close";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { HoldingStatus } from "../../../../../core/portfolio/ledger";
 import type { EuroCents } from "../../../../../core/values/money";
@@ -129,6 +130,8 @@ export interface OverviewModel {
   readonly kpis: readonly OverviewKpi[];
   /** Reporting rows, each carrying the date of the statement used for it. */
   readonly months: readonly OverviewMonth[];
+  /** Each calendar year's total return, newest last, from core (`computeYearTotals`). */
+  readonly yearTotals: readonly YearTotal[];
   readonly headline: OverviewHeadline;
   /** True when any cash moved, so percentages depend on assumed timing. */
   readonly estimated: boolean;

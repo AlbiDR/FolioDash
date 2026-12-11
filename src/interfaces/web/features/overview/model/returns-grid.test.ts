@@ -1,50 +1,68 @@
 import { describe, expect, it } from "vitest";
-import { returnsGrid } from "./returns-grid";
-import { reportingMonths, statementLabels } from "../../../../../core/statements/statement-labels";
+import { returnBand, returnsYears } from "./returns-grid";
+import { reportingMonths } from "../../../../../core/statements/statement-labels";
 import { date as day } from "../../../../../../tests/fixtures/ledger-builders";
 
-describe("returns grid", () => {
+const total = (year: number, percent: number | null, partial = false, firstMonth: number | null = 1) => ({
+  year,
+  percent,
+  firstMonth,
+  partial,
+  to: day(`${String(year)}-12-31`),
+});
+
+describe("returns years", () => {
   const dates = [day("2025-11-15"), day("2025-12-15"), day("2026-01-15"), day("2026-02-15")];
+  const input = {
+    reportingMonths: reportingMonths(dates),
+    changes: [null, 0.01, -0.02, 0.005],
+    totals: [total(2025, 0.01, true, 12), total(2026, -0.015)],
+    pending: null,
+    currentYear: 2026,
+  };
 
-  it("places each change under its calendar year and month without changing it", () => {
-    const grid = returnsGrid(reportingMonths(dates), [null, 0.01, -0.02, 0.005]);
-    expect(grid.rows.map((row) => row.year)).toEqual([2025, 2026]);
-    expect(grid.rows[0]?.cells[10]).toBeNull();
-    expect(grid.rows[0]?.cells[11]).toBe(0.01);
-    expect(grid.rows[1]?.cells[0]).toBe(-0.02);
-    expect(grid.rows[1]?.cells[1]).toBe(0.005);
-    expect(grid.largest).toBe(0.02);
+  it("runs newest first and takes each total from core, never from the cells", () => {
+    const years = returnsYears(input);
+    expect(years.map((year) => year.year)).toEqual([2026, 2025]);
+    expect(years[0]?.total).toBe(-0.015);
+    expect(years[1]?.total).toBe(0.01);
   });
 
-  it("names a statement exported in the first days of a month after the month it closes", () => {
-    const early = [day("2026-01-31"), day("2026-03-02")];
-    const labels = statementLabels(early);
-    const grid = returnsGrid(reportingMonths(early), [null, 0.03]);
-    expect(labels[1]?.kind).toBe("closes-previous-month");
-    expect(grid.rows[0]?.cells[1]).toBe(0.03);
-    expect(grid.rows[0]?.cells[2]).toBeNull();
+  it("names the current year Year to date and a first year that began part-way by its first month", () => {
+    const years = returnsYears(input);
+    expect(years[0]?.heading).toBe("Year to date");
+    expect(years[1]?.heading).toBe("Dec to Dec");
+    expect(returnsYears({ ...input, currentYear: 2027 }).map((year) => year.heading)).toEqual(["2026", "Dec to Dec"]);
   });
 
-  it("keeps a row for a year with no statements between the first and last", () => {
-    const sparse = [day("2024-06-15"), day("2026-06-15")];
-    const grid = returnsGrid(reportingMonths(sparse), [null, 0.01]);
-    expect(grid.rows.map((row) => row.year)).toEqual([2024, 2025, 2026]);
-    expect(grid.rows[1]?.cells.every((cell) => cell === null)).toBe(true);
+  it("keeps fixed calendar positions and leaves a half-year with no return out", () => {
+    const [latest, earlier] = returnsYears(input);
+    expect(latest?.halves).toHaveLength(1);
+    expect(latest?.halves[0]?.map((cell) => cell.name)).toEqual(["Jan", "Feb", "Mar", "Apr", "May", "Jun"]);
+    expect(latest?.halves[0]?.map((cell) => cell.percent)).toEqual([-0.02, 0.005, null, null, null, null]);
+    expect(earlier?.halves).toHaveLength(1);
+    expect(earlier?.halves[0]?.[0]?.name).toBe("Jul");
+    expect(earlier?.halves[0]?.[5]?.percent).toBe(0.01);
   });
 
-  it("reports a late export in the month it closes, as its name does", () => {
-    // 10 February is exported after January ended and before any statement closed it; 3 March closes February.
-    const late = [day("2025-12-31"), day("2026-02-10"), day("2026-03-03")];
-    const grid = returnsGrid(reportingMonths(late), [null, 0.01, 0.02]);
-    expect(statementLabels(late).map((label) => label.kind)).toEqual([
-      "closes-month",
-      "closes-previous-month",
-      "closes-previous-month",
-    ]);
-    expect(grid.rows[1]?.cells.slice(0, 3)).toEqual([0.01, 0.02, null]);
+  it("marks the month in progress and names it so far", () => {
+    const [latest] = returnsYears({ ...input, pending: 2026 * 12 + 1 });
+    const cell = latest?.halves[0]?.[1];
+    expect(cell?.pending).toBe(true);
+    expect(cell?.name).toBe("Feb so far");
+    expect(latest?.halves[0]?.[0]?.pending).toBe(false);
   });
 
-  it("is empty with no statements", () => {
-    expect(returnsGrid([], [])).toEqual({ rows: [], largest: 0 });
+  it("leaves out a year with no return, and has no years with none at all", () => {
+    expect(returnsYears({ ...input, changes: [null, null, null, null] })).toEqual([]);
+    expect(returnsYears({ ...input, changes: [null, null, 0.01, null] }).map((year) => year.year)).toEqual([2026]);
+    expect(returnsYears({ ...input, reportingMonths: [], changes: [], totals: [] })).toEqual([]);
+  });
+
+  it("colours a move in four steps by its size alone, at 0,5, 1,5 and 3 percent", () => {
+    expect([0.0049, 0.005, 0.0149, 0.015, 0.0299, 0.03, 0.2].map(returnBand)).toEqual([1, 2, 2, 3, 3, 4, 4]);
+    expect(returnBand(-0.0149)).toBe(returnBand(0.0149));
+    const [latest] = returnsYears(input);
+    expect(latest?.halves[0]?.map((cell) => cell.band)).toEqual([3, 2, null, null, null, null]);
   });
 });

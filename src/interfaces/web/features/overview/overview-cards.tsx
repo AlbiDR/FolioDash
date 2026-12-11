@@ -1,10 +1,7 @@
 import type { JSX } from "preact";
-import { formatDateLong, type IsoDate, SHORT_MONTH_NAMES } from "../../../../core/values/iso-date";
-import { formatPercent } from "../../../../core/values/percent";
+import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
 import { Icon } from "../../shared/ui/icons";
 import type { OverviewKpi } from "./model/overview-model";
-import type { ReturnsGrid } from "./model/returns-grid";
-import { toneOf } from "../../presentation/tone";
 
 /** The meaning of every figure, in plain words. The exact definitions stay one click further down. */
 const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] = [
@@ -44,62 +41,6 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
  * of the move. The signed figure is always written in the cell, so the tint is only a quick read of where the big
  * months were. It appears once the history spans two calendar years, where a row of months is no longer the bars above.
  */
-export function ReturnsCard(props: { readonly grid: ReturnsGrid; readonly estimated: boolean }): JSX.Element {
-  const { grid } = props;
-  return (
-    <div class="card cell-12 returns-card">
-      <h3 id="returns-heading" class="card-title">
-        Monthly returns
-      </h3>
-      <p class="card-subtitle">
-        Change since the previous month’s close, by calendar year and month. A darker cell is a larger move.
-      </p>
-      <div class="table-scroll flat" role="region" aria-labelledby="returns-heading" tabIndex={0}>
-        <table class="returns-table">
-          <thead>
-            <tr>
-              <th scope="col" class="returns-year">
-                Year
-              </th>
-              {SHORT_MONTH_NAMES.map((month) => (
-                <th key={month} scope="col">
-                  {month}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {grid.rows.map((row) => (
-              <tr key={row.year}>
-                <th scope="row" class="returns-year">
-                  {row.year}
-                </th>
-                {row.cells.map((cell, index) => (
-                  <td
-                    key={SHORT_MONTH_NAMES[index]}
-                    class="returns-cell"
-                    data-tone={toneOf(cell) ?? "none"}
-                    style={
-                      cell === null || grid.largest === 0
-                        ? undefined
-                        : {
-                            "--heat": String(Math.min(1, Math.abs(cell) / grid.largest)),
-                          }
-                    }
-                  >
-                    {cell === null ? <span class="empty">-</span> : formatPercent(cell, { signed: true })}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {props.estimated && <p class="footnote">Cash timing affects percentage estimates</p>}
-    </div>
-  );
-}
-
 /** Where the figures come from: how many statements, since when, and how many funds. */
 export function AboutDataCard(props: { readonly dates: readonly IsoDate[]; readonly fundCount: number }): JSX.Element {
   const first = props.dates[0];

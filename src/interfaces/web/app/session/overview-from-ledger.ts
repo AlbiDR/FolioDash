@@ -2,7 +2,11 @@ import { type LedgerState, cashUnmoved } from "../../../../core/portfolio/ledger
 import { fundNames } from "../../../../core/portfolio/fund-names";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
-import { computePastMonthComparison, computePeriodCloseMetrics } from "../../../../core/portfolio/period-close";
+import {
+  computePastMonthComparison,
+  computePeriodCloseMetrics,
+  computeYearTotals,
+} from "../../../../core/portfolio/period-close";
 import { reportingMonths, statementLabels } from "../../../../core/statements/statement-labels";
 import { type IsoDate, monthStart } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
@@ -142,6 +146,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
     funds,
     totals: metrics.map((entry) => ({ value: entry.total, invested: entry.invested, cashUnmoved: !entry.estimated })),
     kpis,
+    yearTotals: computeYearTotals(state),
     months: months.map((entry) => ({
       date: entry.date,
       period: periodOf(entry.date),

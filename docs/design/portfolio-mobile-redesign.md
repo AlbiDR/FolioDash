@@ -457,6 +457,13 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
   - The caption "A darker cell is a larger move", which was wrong: stronger colour is the larger move.
   - Open captions under the grid.
 
+### Step 10 as built, 2026-12-10
+
+- **Model.** `model/returns-grid.ts` is pure: `returnsYears` lays the month-on-month changes out as year blocks, newest first, from the month each statement reports, with fixed calendar positions (January to June, July to December). Each year's total is core's `computeYearTotals` (`OverviewModel.yearTotals`), never summed or compounded from the cells, so the current year's total is exactly Year to date. A half-year with no return and a year with no return are left out. `returnBand` colours a move in four steps from its size alone, at 0,5%, 1,5% and 3%.
+- **Card.** `returns-card.tsx`: a heading with the total on the right ("Year to date", "<Mon> to Dec" for a first year that began part-way, otherwise the year), two rows of six self-labelled cells, a dimmed dash cell for a month with no return (with a hidden "no return" for assistive technology), a dashed outline and "<Mon> so far" for the unfinished month, the eight-swatch key with a wider gap at zero, and "How it's measured" in a collapsible row. The sideways-scrolling table, its subtitle and the "Cash timing" footnote are gone.
+- **Rule change:** the card now shows as soon as one month has a return, not from two calendar years of history; the audits say so.
+- **Checked:** model tests, the signals and holdings journeys, the usual gate. **Not checked:** a physical phone, and the contrast of the strongest band against the text in both themes beyond the accessibility audit.
+
 ## About this data
 
 - **Position:** at the bottom of the page, as reference material.

@@ -65,10 +65,11 @@ const assertions = await runSyntheticJourney({
       "attention items use the shared warning notice",
     );
 
-    // Three calendar years of recorded history show the monthly returns grid.
+    // Three calendar years of recorded history show three year blocks, newest first, each in rows of six months, and
+    // the colour key under them.
     await check(
-      "(()=>{const rows=[...document.querySelectorAll('.returns-table tbody tr')];return rows.length===3&&rows.map(r=>r.querySelector('th').textContent).join(',')==='2025,2026,2027'&&rows.every(r=>r.querySelectorAll('td').length===12)})()",
-      "three years of history make a three-row monthly returns grid",
+      "(()=>{const years=[...document.querySelectorAll('.returns-card .returns-year')];return years.length===3&&years.every(y=>y.querySelector('.returns-year-title')&&[...y.querySelectorAll('.returns-half')].every(h=>h.children.length===6))&&document.querySelectorAll('.returns-key-swatches li').length===8&&!document.querySelector('.returns-table')})()",
+      "three years of history make three year blocks of six-month rows with a colour key",
     );
     await waitFor(
       async () =>
@@ -78,7 +79,7 @@ const assertions = await runSyntheticJourney({
       "gain and loss cells",
     );
     await check(
-      "[...document.querySelectorAll('.returns-cell')].every(cell=>cell.textContent.trim()==='-'||/^[+-]?\\d+,\\d\\d%$/.test(cell.textContent.trim()))",
+      "[...document.querySelectorAll('.returns-cell-value')].every(cell=>/^(-no return|[+-]?\\d+,\\d\\d%)$/.test(cell.textContent.trim()))",
       "every filled cell writes its signed percentage, so the tint is never the only cue",
     );
   },

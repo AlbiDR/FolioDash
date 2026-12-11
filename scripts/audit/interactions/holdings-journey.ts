@@ -125,20 +125,20 @@ export async function holdingsJourney({
     "[...document.querySelectorAll('.mobile-holdings > li')].some(li=>li.getAnimations().some(a=>a.playState==='running'))",
     "the phone holdings list glides to its new order",
   );
-  // Short histories have no returns grid; three years of demo history show it, with no reminder (the demo's dates are synthetic), and its figures are the Month by month matrix's own.
+  // The decided Monthly returns card shows as soon as one month has a return, so even a short history has its year block; three years of demo history show three, with no reminder (the demo's dates are synthetic), and their figures are the Month by month matrix's own.
   await check(
-    "!document.querySelector('.returns-card') && !document.querySelector('.attention')",
-    "a history within one calendar year has no returns grid and demo data asks for nothing",
+    "document.querySelectorAll('.returns-card .returns-year').length>=1 && !document.querySelector('.attention')",
+    "a short history shows its year block as soon as one month has a return, and demo data asks for nothing",
   );
   await visit("overview", 1440, "long");
   await openDetails();
   await check(
-    "(()=>{const rows=[...document.querySelectorAll('.returns-table tbody tr')];return rows.length===3&&rows.every(row=>row.querySelectorAll('td').length===12)&&!document.querySelector('.attention')&&document.querySelector('.returns-card').getBoundingClientRect().width>600})()",
-    "three years of demo history show the monthly returns grid and no reminder",
+    "(()=>{const years=[...document.querySelectorAll('.returns-card .returns-year')];const sorted=years.map(y=>parseInt(y.querySelector('.returns-year-title').textContent,10)).filter(n=>!Number.isNaN(n));return years.length>=3&&sorted.every((n,i)=>i===0||sorted[i-1]>n)&&years.every(y=>[...y.querySelectorAll('.returns-half')].every(h=>h.children.length===6))&&!document.querySelector('.attention')&&document.documentElement.scrollWidth<=window.innerWidth})()",
+    "three years of demo history show year blocks, newest first, in rows of six, with no reminder and no sideways scroll",
   );
   await survey("Portfolio / three years / monthly returns");
   await evaluate(
-    "window.auditGridValues=[...document.querySelectorAll('.returns-cell')].map(cell=>cell.textContent.trim()).filter(text=>text!=='-')",
+    "window.auditGridValues=[...document.querySelectorAll('.returns-card .returns-year')].reverse().flatMap(year=>[...year.querySelectorAll('.returns-cell-value')]).map(cell=>cell.textContent.trim()).filter(text=>!text.endsWith('no return'))",
   );
   await evaluate("location.hash='#months'");
   await waitFor(

@@ -4,19 +4,19 @@ import { LineChart } from "../../presentation/charts/line-chart";
 import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { dashboardFor } from "./model/dashboard-data";
 import type { OverviewModel } from "./model/overview-model";
-import type { ReturnsGrid } from "./model/returns-grid";
+import type { ReturnsYear } from "./model/returns-grid";
 import { FundLegend } from "./fund-legend";
 import { MonthlyChangeCard } from "./monthly-change-card";
-import { ReturnsCard } from "./overview-cards";
+import { ReturnsCard } from "./returns-card";
 
 export function AnalysisSection(props: {
   readonly model: OverviewModel;
   readonly range: ChartRange;
   readonly bars: ReturnType<typeof dashboardFor>["bars"];
   readonly fundSeries: ReturnType<typeof dashboardFor>["fundSeries"];
-  readonly grid: ReturnsGrid;
+  readonly years: readonly ReturnsYear[];
 }): JSX.Element {
-  const { bars, grid } = props;
+  const { bars, years } = props;
   return (
     <section class="cell-12 dashboard-analysis" aria-label="Trends">
       <div class="dash analysis-grid">
@@ -41,7 +41,7 @@ export function AnalysisSection(props: {
           />
         </div>
 
-        {grid.rows.length >= 2 && <ReturnsCard grid={grid} estimated={props.model.estimated} />}
+        {years.length > 0 && <ReturnsCard years={years} />}
       </div>
     </section>
   );
