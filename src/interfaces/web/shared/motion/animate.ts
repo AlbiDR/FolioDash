@@ -5,7 +5,8 @@ import { prefersReducedMotion } from "./reduced-motion";
 export interface MotionTiming {
   readonly duration: number;
   readonly easing: string;
-  /** How the motion holds its end state. Omitted, the motion ends and the element returns to rest. */
+  /** How the motion holds its end state, or with `backwards` its first keyframe until it starts. Omitted, it holds
+   * neither: the motion ends and the element returns to rest. */
   readonly fill?: FillMode;
   /** How the motion combines with the element's other transforms. Omitted, it replaces them. */
   readonly composite?: CompositeOperation;
