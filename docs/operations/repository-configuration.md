@@ -49,7 +49,7 @@ Attribution failure blocks the dependent site deployment. The main merge policy 
 
 | Workflow or file | What it does |
 |---|---|
-| `check-and-release.yml` | The one workflow. It judges every push, pull request, weekly run and manual run (build, `npm run verify`, dependency audit, rendered audit lanes, README screenshots, CodeQL, and dependency review on pull requests), and publishes `main` to Pages after every check passes. A manual run on `main` publishes only when `release` is ticked; no other branch publishes |
+| `check-and-release.yml` | The one workflow. It judges every push, pull request, weekly run and manual run (build, `npm run verify`, dependency audit, rendered audit lanes, README screenshots, CodeQL, and dependency review on pull requests), and publishes `main` to Pages after every check passes. A manual run publishes only when `release` is ticked, and it publishes the branch picked in "Use workflow from" (`main` is the default); only a push to `main` releases without that manual choice |
 | `.github/actions/setup-project/` | The one shared setup: Node 22 and the locked packages |
 
 It replaced `check.yml`, `release-site.yml` and `verify.yml` on 2026-12-09 ([GitHub Actions](github-actions.md#consolidation-2026-12-09)).
