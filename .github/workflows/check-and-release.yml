@@ -2,7 +2,7 @@ name: Check and release
 
 # The one workflow. It judges every change and releases main: each push to main is verified on its own run (a newer
 # push never cancels an older one, so every commit gets its own verdict), and the site is published from the run of
-# the commit that is still current main. Pull requests, the weekly drift check and manual runs use the same jobs.
+# the commit that is still the head of the released branch (main unless a run is started by hand on another). Pull requests, the weekly drift check and manual runs use the same jobs.
 #
 # Where things run (docs/operations/github-actions.md):
 # - Chrome lanes run on the plain runner, which ships Google Chrome.
@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Publish the verified site afterwards (main only). Use it to release a changed repository variable.
+        description: Publish the verified site afterwards. Runs on the branch picked in "Use workflow from" (main by default), so choosing another branch releases that branch. Also use it to release a changed repository variable.
         required: false
         default: false
         type: boolean
@@ -59,7 +59,9 @@ jobs:
           RELEASE_INPUT: ${{ inputs.release }}
         run: |
           release=false
-          if [[ "$GITHUB_REF" == "refs/heads/main" && ( "$EVENT" == "push" || ( "$EVENT" == "workflow_dispatch" && "$RELEASE_INPUT" == "true" ) ) ]]; then
+          # A push to main always releases. Any other branch releases only when picked by hand with the box ticked.
+          if [[ "$GITHUB_REF" == "refs/heads/main" && "$EVENT" == "push" ]] \
+            || [[ "$GITHUB_REF" == refs/heads/* && "$EVENT" == "workflow_dispatch" && "$RELEASE_INPUT" == "true" ]]; then
             release=true
           fi
           echo "release=$release" >> "$GITHUB_OUTPUT"
@@ -332,12 +334,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq '.object.sha')
           if [[ "$current_sha" == "$GITHUB_SHA" ]]; then
             echo 'current=true' >> "$GITHUB_OUTPUT"
           else
             echo 'current=false' >> "$GITHUB_OUTPUT"
-            printf 'Skipped site publication for superseded revision `%s`. Current main is `%s`.\n' "$GITHUB_SHA" "$current_sha" >> "$GITHUB_STEP_SUMMARY"
+            printf 'Skipped site publication for superseded revision `%s`. The current head of `%s` is `%s`.\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$current_sha" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Deploy to GitHub Pages
