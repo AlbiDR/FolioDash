@@ -230,7 +230,9 @@ export function MonthlyBars(props: {
             // A tap or click on a month chooses it; on the chosen month again, it lets go and the latest shows.
             const box = event.currentTarget.getBoundingClientRect();
             if (box.width === 0) return;
-            const key = props.bars[indexAt(((event.clientX - box.left) * WIDTH) / box.width)]?.key ?? null;
+            const bar = props.bars[indexAt(((event.clientX - box.left) * WIDTH) / box.width)];
+            // A month with no bar (no statement before it) has nothing to show, so a click on its slot chooses nothing.
+            const key = bar === undefined || bar.value === null ? null : bar.key;
             setSelected((current) => (key === null || key === current ? null : key));
           }}
         >

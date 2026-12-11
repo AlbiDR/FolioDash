@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { demoPortfolio } from "../../../../app/demo/demo-portfolio";
+import { DEMO_VARIANTS, demoPortfolio } from "../../../../app/demo/demo-portfolio";
 import { FUND_ROWS_SHOWN, monthChange } from "./month-change";
 
 describe("monthChange", () => {
@@ -64,5 +64,28 @@ describe("monthChange", () => {
   it("has nothing to say for an unknown month or a history without a change", () => {
     expect(monthChange(model, "1999-01-01" as never)).toBeNull();
     expect(monthChange({ ...model, months: [] }, null)).toBeNull();
+  });
+});
+
+describe("monthChange across every demo", () => {
+  it("breaks every month with a change down by fund, adding up to it exactly", () => {
+    for (const { id } of DEMO_VARIANTS) {
+      const model = demoPortfolio(id);
+      for (const month of model.months) {
+        if (month.monthlyGain === null) continue;
+        const change = monthChange(model, month.date);
+        const label = `${id} ${month.date}`;
+        expect(change?.gain, label).toBe(month.monthlyGain);
+        // A month that has funds with a figure must show them; one without any shows no breakdown at all.
+        const withFigure = month.funds.filter((fund) => fund.monthlyGain !== null);
+        if (withFigure.length > 0) {
+          expect(change?.rows.length, label).toBeGreaterThan(0);
+          expect(
+            change?.rows.reduce((total, row) => total + row.gain, 0),
+            label,
+          ).toBe(month.monthlyGain);
+        }
+      }
+    }
   });
 });
