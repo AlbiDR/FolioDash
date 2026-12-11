@@ -479,6 +479,17 @@ The card's name is "Fund value"; it replaces "Portfolio value" everywhere. One n
 - **Removed:** the free-standing "What the numbers mean" footer and the rail beside Holdings, which held only this card. Holdings now spans the dashboard's width at every size, so there is no half-row to fill and the intermediate-width rail rules are gone.
 - **Checked:** the Portfolio journey (last card, context line, rows, the details opening), the layout audit at each width, and the usual gate. **Not checked:** a physical phone.
 
+### Step 12 as built, 2026-12-11
+
+The sweep measured every Portfolio card against "Rules shared by every card" in the rendered page and fixed what differed:
+
+- **One collapsible row.** Chart tools and values (both bar and line charts), Highlight a line, Recent fund history, How it's measured and What the numbers mean now share one rule (`state-controls.css`): a divider above, the label on the card's left text edge, a down chevron on the right edge that turns up when open. Before, five of the six had a left chevron and none had a divider.
+- **No open captions, no stale subtitles.** Recent fund history lost its description ("Value and net invested for up to three recent statements"), which the decisions cut. The "<n> of <n> funds. Filters holdings and recent fund history" line under the Holdings search is now visually hidden but still announced as a status.
+- **One month scale.** The monthly bars label the same months as the line charts, by one shared rule (`monthScaleStep`): January only past three years, January, April, July and October past eight months, every month below that. The month in progress has no label. Each bar now carries its reporting month serial for this.
+- **Figure pairs.** In Holdings and By fund the percentage is now smaller and lighter than the euro amount beside it; the Fund value ledger keeps its documented exception.
+- **Already compliant, measured:** nothing heavier than 600 anywhere on the page, no "EUR" tag, one left text edge for every card title, no other removed subtitle left.
+- **Not swept here:** type sizes mapped to the nine mockup sizes, and the radius and hairline pass of variant D, were not re-derived; they were applied card by card in steps 2 to 11.
+
 ## Tab bar
 
 Unchanged from the original: **Portfolio, Expenses, Activity, Import, Your data**, with icons above labels and the active item on a filled, neutral background. The page ends 40 pixels above it.

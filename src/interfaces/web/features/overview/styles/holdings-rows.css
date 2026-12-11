@@ -233,6 +233,11 @@
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
 }
+/* A figure pair: the percentage is smaller and lighter than the euro amount it belongs to. */
+.holding-headline > :not(.holding-value) {
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+}
 /* The lower part is unfilled: Gain, Net invested and Share, with the chevron at the right end of the row. */
 .holding-detail {
   display: grid;
@@ -274,8 +279,10 @@
   font-size: var(--text-caption);
   font-weight: var(--weight-regular);
 }
+/* Its details row carries the divider and the gap above it, like every card's last row. */
 .recent-fund-history {
-  margin-top: var(--space-3);
+  margin-top: 0;
+  border-block: 0;
 }
 /* A statement list: a date on the left, figures on the right, the same rows as Holdings. */
 .statement-table th:first-child {

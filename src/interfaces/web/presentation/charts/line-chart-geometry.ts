@@ -109,6 +109,11 @@ const VALUE_BUFFER = 0.03;
 
 const MONTH_MS = 30.44 * DAY_MS;
 
+/** Every how many months the shared month scale labels: 12 past three years, 3 past eight months, otherwise 1. */
+export function monthScaleStep(spanInMonths: number): 1 | 3 | 12 {
+  return spanInMonths > 36 ? 12 : spanInMonths > 8 ? 3 : 1;
+}
+
 /**
  * One month scale for every line chart (portfolio-mobile-redesign.md, Rules shared by every card): the first of January,
  * April, July and October over a history of more than eight months, every January past three years, and every month
@@ -116,8 +121,7 @@ const MONTH_MS = 30.44 * DAY_MS;
  * names repeat and are dropped (axis-labels.ts). Which labels fit is decided where they are drawn, never here.
  */
 function monthTicks(minTime: number, maxTime: number): Date[] | null {
-  const months = (maxTime - minTime) / MONTH_MS;
-  const every = months > 36 ? 12 : months > 8 ? 3 : 1;
+  const every = monthScaleStep((maxTime - minTime) / MONTH_MS);
   const start = new Date(minTime);
   const ticks: Date[] = [];
   let month = Math.ceil((start.getUTCFullYear() * 12 + start.getUTCMonth()) / every) * every;

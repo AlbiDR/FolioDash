@@ -10,6 +10,7 @@ import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { type ObservationName, spokenName } from "./inspection/observation-name";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { TimeAxis } from "./axis/time-axis";
+import { monthScaleStep } from "./line-chart-geometry";
 import { useAxisLabels } from "./axis/use-axis-labels";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type BarSnapshot } from "./motion/bar-morph";
@@ -27,6 +28,8 @@ export interface Bar {
   readonly name?: ObservationName;
   /** Null is a month with no figure: no bar, never a zero bar. */
   readonly value: number | null;
+  /** The reporting month as a month serial (year times 12 plus the month, from 0), which the shared month scale reads. */
+  readonly month?: number;
 }
 
 /** The bar's observation name; one without a name is named by its label, with its detail as the kind. */
@@ -138,9 +141,16 @@ export function MonthlyBars(props: {
     ],
     [props.bars, props.title],
   );
+  // The same month scale as the line charts: January, April, July and October over a long history, every January past
+  // three years. A history too short to name two of them labels every month. The month in progress has no label.
+  const months = props.bars.flatMap((bar) => (bar.month === undefined ? [] : [bar.month]));
+  const step = monthScaleStep(months.length === 0 ? 0 : Math.max(...months) - Math.min(...months));
+  const scaled = props.bars.filter((bar) => bar.month !== undefined && bar.month % step === 0).length >= 2;
   const axis = useAxisLabels(
     props.bars.flatMap((bar, index) =>
-      index === pendingIndex ? [] : [{ key: bar.key, text: bar.label, x: bandLeft(index) + band / 2 }],
+      index === pendingIndex || (scaled && (bar.month === undefined || bar.month % step !== 0))
+        ? []
+        : [{ key: bar.key, text: bar.label, x: bandLeft(index) + band / 2 }],
     ),
     PAD.side,
     WIDTH - PAD.right,

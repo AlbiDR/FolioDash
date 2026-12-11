@@ -1,4 +1,4 @@
-import { formatMonthShort, type IsoDate, utcMidnight } from "../../../../../core/values/iso-date";
+import { formatMonthShort, type IsoDate, monthSerial, utcMidnight } from "../../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../../core/values/money";
 import { observationName } from "./chart/chart-data";
 import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLabelsByDate } from "./overview-model";
@@ -170,12 +170,14 @@ export function computeDashboard(
     ],
     bars: metricSeries(reportingMonths, "monthlyGain").map((entry) => {
       const name = labels.get(entry.date);
+      const period = months.find((month) => month.date === entry.date)?.period;
       return {
         key: entry.date,
         label: name?.short ?? formatMonthShort(entry.date),
         detail: name?.detail ?? null,
         name: nameOf(utcMidnight(entry.date)),
         value: entry.value,
+        ...(period === undefined ? {} : { month: monthSerial(period) }),
       };
     }),
     heroTrend: indexes.map((index) => centsToEuros(totals[index]?.value ?? null)),

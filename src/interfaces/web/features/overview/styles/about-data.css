@@ -5,9 +5,3 @@
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
-.about-data > :is(.row-link, .about-numbers) {
-  padding-inline: var(--space-1);
-}
-.about-numbers > :not(summary) {
-  padding-inline: var(--space-1);
-}

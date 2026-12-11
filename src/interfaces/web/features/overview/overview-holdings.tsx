@@ -226,7 +226,7 @@ export function HoldingsCard(props: {
               Clear search
             </button>
           </div>
-          <p id="fund-search-help" class="hint" role="status" aria-atomic="true">
+          <p id="fund-search-help" class="hint visually-hidden" role="status" aria-atomic="true">
             <span key={listedFunds.length} class="filter-count">
               {listedFunds.length} of {funds.length} funds.
             </span>{" "}
@@ -352,10 +352,7 @@ export function HoldingsCard(props: {
         <div class="more recent-fund-history">
           <details>
             <summary>
-              <span>
-                Recent fund history
-                <span class="disclosure-description">Value and net invested for up to three recent statements.</span>
-              </span>
+              <span>Recent fund history</span>
             </summary>
             {listedFunds.map((fund) => (
               <section key={fund.isin} class="recent-fund-history-group" aria-label={`${fund.name} recent history`}>

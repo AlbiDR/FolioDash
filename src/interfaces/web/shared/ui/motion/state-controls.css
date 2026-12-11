@@ -229,22 +229,28 @@ summary:focus-visible {
   }
 }
 
-/* What the numbers mean is the last row of About this data: its chevron sits on the right like the other rows' and
- * points down, turning up while the row is open. */
-.about-numbers > summary {
+/* The one collapsible row every card ends with (portfolio-mobile-redesign.md, Rules shared by every card): a divider
+ * above it, its label on the card's left text edge and a down chevron on the right edge, turning up while it is open. */
+:is(.chart-table, .returns-method, .about-numbers, .recent-fund-history > details) {
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+:is(.chart-table, .returns-method, .about-numbers, .recent-fund-history > details) > summary {
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   min-height: var(--touch-target);
+  padding: 0;
   font-weight: var(--weight-semibold);
 }
-.about-numbers > summary::before {
-  margin: 0 0.25rem;
+:is(.chart-table, .returns-method, .about-numbers, .recent-fund-history > details) > summary::before {
+  flex: none;
+  margin: 0 0.25rem 0 0;
   color: var(--color-muted);
   transform: rotate(45deg);
 }
-.about-numbers[open] > summary::before {
+:is(.chart-table, .returns-method, .about-numbers, .recent-fund-history > details)[open] > summary::before {
   transform: rotate(225deg);
 }
