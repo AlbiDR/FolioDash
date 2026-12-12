@@ -64,6 +64,54 @@ A lost recovery response is reconciled against the original commands, including 
 
 Consented workbook restoration includes cached expense correction history when a missing workbook is replaced, including spending-only accounts. Portfolio figures still exclude original bank-source statements from their existing device copy, as disclosed before restoration. The two feature recoveries are separately confirmed: a failure after portfolio restoration reports that partial result rather than declaring the whole workbook restored. Unknown expense outcomes block workbook recovery until checked.
 
+## Scope and boundaries
+
+- The tracker covers onsite work costs on Monday to Friday, with five fixed categories: Outbound commute, Lunch, Inbound commute, Dinner and Other expenses. Custom categories, labels, advanced filters, budgets, bank connections, weekend tracking and wider spending analysis are out of scope.
+- Dates are date-only and amounts are exact EUR cents, through the shared date and money primitives. Spending is never a portfolio cash movement and never changes a performance calculation.
+- A confirmed zero and an unentered amount are different. Working does not imply paying for transport or food, so a blank is never turned into a zero, in storage, tables or charts.
+- Calculations live in the pure domain model (`src/core/expenses/work-expenses.ts`). Readable tabs are projections of confirmed records, not a second authority, and no independent spreadsheet formula repeats a calculation.
+- The portfolio ledger stays schema 1. Expense records are never added to it and its validation is never relaxed to accept them. A workbook with expenses but no statements is usable, and no statements never means no data.
+- Existing workbook safeguards: a new workbook carries the ledger header in its creation request, followed by a header read-back. An older incomplete or unrecognised ledger is refused, not repaired or adopted by name. Generated views carry sheet-scoped developer metadata with the key `foliodash.view`, so visible names can change. An unmarked tab, including one from an older build, is preserved, and a new view takes the next free numbered name such as `FolioDash (2)`. Duplicate or ambiguous markers, and any attempt to target the ledger, are refused before the write. Markers prevent accidents; they are not a security boundary.
+- Nothing here copies the legacy spreadsheet's formulas. Its totals were inconsistent in places (some blocks left out Other expenses, some weekly totals were text), so every metric is checked against independently calculated examples. Reading the legacy workbook is read-only and importing it needs its own consent.
+
+## Day meaning and save state
+
+Day meaning and save state are independent. A saved partial day still needs review, and a complete unsaved draft is not part of any report. The account source chip describes the connection and stands for neither.
+
+| Day meaning | Shown as | Amount treatment |
+|---|---|---|
+| Empty current weekday | Not entered yet | No zero total; entry prompt |
+| Entirely blank past weekday inside tracked history | No onsite work | Explicit text, not a zero-cost workday |
+| Recorded workday | The recorded total | Includes EUR 0,00 for explicit zeroes |
+| Partial day | Needs review, with the missing-field count | Recorded so far; no guessed total |
+| Empty future weekday | Future date | May hold an unsaved draft; no confirmed future spending |
+
+Dates before tracked history are labelled Before tracking, never inferred as no work. A missing, corrupt or unreadable stored record is a data-access problem, never evidence of a blank day. Today stays open until it is past under the date-only local-date policy, which lives in the canonical model.
+
+| Save state | Feedback and permitted action |
+|---|---|
+| Unchanged | No unsaved warning and no write on navigation |
+| Edited draft | Unsaved changes beside the action; reports still use confirmed records |
+| Saving | Real progress, duplicate submission prevented, draft retained |
+| Saved | Shown only after authoritative acknowledgement and read-back |
+| Known not saved | The reason, values retained, the supported recovery action |
+| Outcome unknown | Checking the outcome; the same command is reconciled before any retry |
+| Saved, view unavailable | The entry is saved; the view can be rebuilt safely |
+
+## Entry and review rules
+
+1. Opening Expenses shows Today with a real date and either the stored entry or an untouched form. A fresh form has no zero placeholders and creates no records.
+2. Every field has a permanent label, EUR context and a visible difference between blank and an entered 0. Typing keeps editable text. Enter and Tab never save the form.
+3. With blanks remaining, the draft total reads Recorded so far, not a daily total. Zero counts as filled. Saving does not advance to another day.
+4. Date controls sit outside the field tab sequence, keep focus on the activated control and announce the new date. A date change never saves.
+5. Leaving a changed draft (another date, report year or route) offers Keep editing, Save, or Discard, and only for changed drafts. A draft survives authentication failures. Financial writes are never queued offline.
+6. Opening an existing day fills every stored field exactly. A correction previews changed fields and keeps the previous revision. There is no silent last-write-wins across devices.
+7. Clearing the last amount of a saved day changes its meaning to no work, so it is an explicit correction with a review of that consequence and a recovery path, never an incidental blur.
+8. A partial day is reviewed in the original five-field editor with its missing fields named. Filling a field, entering an explicit 0 or recording an exception follows the domain policy, and no generic Dismiss makes a financial ambiguity disappear.
+9. Incomplete days use calm "Needs review" language and keep the entered evidence. Ordinary omissions are not styled as danger.
+10. The privacy choice covers readouts, chart annotations, table alternatives and screen-reader output. Editing an existing amount while hidden needs an explicit Show amounts to edit step that keeps the draft. Masking never leaks a value through an accessible name, tooltip or chart table.
+11. Motion supports orientation only: amounts and chart geometry are never tweened, nothing implies a save before it is confirmed, a busy indicator follows the real operation, and reduced motion keeps every state change and its text. Feedback follows the shared [interaction system](interactions.md).
+
 ## Evidence and remaining acceptance
 
 Verification on 2026-11-05: `npm run verify` passed with 712 tests across 55 files, type checks, strict lint, repository/contributor/punctuation policies and production/PWA/retained Apps Script builds. The final production Chrome rerun passed all 36 layout and interaction assertions. Independent calculation, storage/session and rendered-UI reviews informed fixes before this passing run; they are not live-provider acceptance.
@@ -83,13 +131,13 @@ Automated evidence uses synthetic data only:
 
 Local production Chrome checks exercise the real renderer with the labelled in-memory demo at 320, 390, 760 and 1440 CSS pixels in light/dark, reduced motion and 200% root text. They cover navigation targets, form/amount overflow, zero/partial saves, draft guards, correction review, previous-version recovery, privacy reveal, keyboard interaction and the four main destinations. Browser probes and screenshots live outside the repository; they are session evidence rather than a committed browser CI suite. The production demo writes only to component memory and is visibly separate from private records.
 
-Not verified by those checks: real expense Google authorisation, provider metadata persistence/quotas/latency, actual two-device Google races, physical phone keyboard/smoothness, screen-reader wording and Firefox/WebKit support. No migration or live private-data write was performed. Those release gates retain their scope from the [preparation contract](../architecture/work-expenses-tracker.md) and [web quality contract](web-quality.md).
+Not verified by those checks: real expense Google authorisation, provider metadata persistence/quotas/latency, actual two-device Google races, physical phone keyboard/smoothness, screen-reader wording and Firefox/WebKit support. No migration or live private-data write was performed. Those release gates keep their scope under the [web quality contract](web-quality.md).
 
 API references checked during implementation: Google's [batch update contract](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate), [values append](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append), and [developer metadata guide](https://developers.google.com/workspace/sheets/api/guides/metadata). These explain the protocol; the synthetic adapter tests do not substitute for real-provider acceptance.
 
 ## Dashboard and editor refinement, 2026-11-06
 
-The owner's expense UX/UI review is implemented in the [experience revision](../design/work-expenses-experience.md#experience-revision-2026-11-06). Desktop now leads with the annual recap and grouped averages, then the editor and compact week panel. Mobile visually prioritises entry/week before the static report cards. The reporting-year control is separate from the selected day/week. Required and optional fields stay directly accessible, with container-based reflow, shorter copy and a shared primary save/reveal position that preserves the privacy footprint. Empty connection feedback no longer creates an empty warning, and cached mode offers an explicit reconnect action. Core reporting, optional-only completion, exact cents and commit/recovery paths are unchanged.
+The owner's expense UX/UI review of 2026-11-06 is implemented. Desktop now leads with the annual recap and grouped averages, then the editor and compact week panel. Mobile visually prioritises entry/week before the static report cards. The reporting-year control is separate from the selected day/week. Required and optional fields stay directly accessible, with container-based reflow, shorter copy and a shared primary save/reveal position that preserves the privacy footprint. Empty connection feedback no longer creates an empty warning, and cached mode offers an explicit reconnect action. Core reporting, optional-only completion, exact cents and commit/recovery paths are unchanged.
 
 Verification record:
 
