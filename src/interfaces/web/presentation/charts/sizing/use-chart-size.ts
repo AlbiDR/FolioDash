@@ -96,7 +96,7 @@ function naturalHeightOf(card: Element): number {
   const last = holder?.lastElementChild ?? holder;
   const cardStyle = getComputedStyle(card);
   const height =
-    (last === null || last === undefined
+    (last === null
       ? boxOf(card).height
       : boxOf(last).bottom + parseFloat(cardStyle.paddingBottom) + parseFloat(cardStyle.borderBottomWidth) - top) -
     grown;
