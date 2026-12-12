@@ -121,7 +121,7 @@ Owner direction: the Expenses screen looked machine-made, so it was audited with
 
 ## Consolidation amendments, 2026-11-28
 
-Accepted on the owner's delegation, in the [consolidation plan](consolidation-plan.md) (phase 1). Each can be reversed by the owner.
+Accepted on the owner's delegation, in the 2026-11-28 consolidation plan (phase 1). Each can be reversed by the owner.
 
 - **Amendment 2, spacing: accepted.** The 4px scale gains the 12px step as `--space-2-5`, because there was no whole number between `--space-2` and `--space-3` and authors filled the gap with 0.6 to 0.9rem literals (28 distinct literal values, 66 literal uses against 405 token uses in the 2026-11-28 audit; rendered, 410 of 2,579 padding and gap values on Portfolio at 1440px were off the 4px grid). Three tiers sit over the single section distance: `--space-local` (8px), `--space-group` (16px) and `--space-section` (40px). `--section-gap` is kept and now points at the section tier.
 - **Amendment 3, type roles: accepted in part.** `--weight-bold` was the same value as `--weight-semibold` (600), so it is removed and its users, including the portfolio study page, use `--weight-semibold`; nothing renders differently. `--leading-title` (1.3) is defined for titles that can wrap, and is applied to none yet, because applying it changes rendered heights. One heading recipe per level and one card title size are still to do.
