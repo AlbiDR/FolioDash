@@ -87,6 +87,9 @@
   display: flex;
   align-items: center;
   block-size: 0.25rem;
+  /* The empty track: the bar exists on both sides of zero and the colour fills part of it, so a small move still reads. */
+  background: color-mix(in srgb, var(--color-muted) 18%, transparent);
+  border-radius: var(--shape-full);
 }
 .diverge-lane.left {
   justify-content: flex-end;
