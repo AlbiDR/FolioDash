@@ -1,5 +1,6 @@
 import { type Motion, type MotionTiming } from "../../../shared/motion/animate";
-import { type ChartView, type MorphTransform, cameraViews, mapTo } from "./geometry-morph";
+import { type HeldFade, holdFillFade } from "./camera-paint";
+import { type ChartView, type MorphTransform, cameraViews, mapAlong, mapTo } from "./geometry-morph";
 import type { ChartGeometry } from "../line-chart-geometry";
 
 /** A camera morph in flight: the views it passes through, the drawing it moves, and the way to end it now. */
@@ -76,6 +77,22 @@ export function cameraFrames(
   return [...frames.slice(0, -1), start, frames[frames.length - 1] as Keyframe];
 }
 
+/** Gives each id in a copy a name of its own and points the copy's paint at it, so no id repeats the layer's. */
+function renameIds(copy: Element): void {
+  const renamed = [...copy.querySelectorAll("[id]")].map((element) => {
+    const from = element.id;
+    element.id = `${from}-copy`;
+    return from;
+  });
+  if (renamed.length === 0) return;
+  for (const element of copy.querySelectorAll("[style]")) {
+    let style = element.getAttribute("style") ?? "";
+    for (const id of renamed)
+      for (const end of [")", '"', "'"]) style = style.split(`#${id}${end}`).join(`#${id}-copy${end}`);
+    element.setAttribute("style", style);
+  }
+}
+
 /**
  * Flies the camera from `from` to `to`. The settled drawing in `node` (drawn in `to`) arrives; a copy of the old one,
  * `ghost`, drawn in `ghostDrawing`, leaves beneath it, both on the same views so every mark follows the zoom. Both are
@@ -91,6 +108,8 @@ export function flyCamera(options: {
   readonly from: ChartView;
   readonly to: ChartView;
   readonly clip: string | null;
+  /** The foot of the plot, where the fills fade out, in the chart's coordinates. */
+  readonly foot: number;
   readonly timing: MotionTiming;
 }): Flight | null {
   const { motion, node, frame, ghost, from, to } = options;
@@ -103,12 +122,14 @@ export function flyCamera(options: {
   // Ends the flight once: a flight ended by a newer one must not undo the newer one's attributes when its animation's
   // `finished` settles a moment later.
   let over = false;
+  const holds: { held: HeldFade | null; drawing: ChartView }[] = [];
   const finish = (): void => {
     if (over) return;
     over = true;
     node.removeAttribute("data-morphing");
     frame?.removeAttribute("clip-path");
     ghost?.remove();
+    for (const { held } of holds) held?.release();
   };
   node.setAttribute("data-morphing", "");
   if (frame !== null && options.clip !== null) frame.setAttribute("clip-path", `url(#${options.clip})`);
@@ -118,11 +139,11 @@ export function flyCamera(options: {
     copy.setAttribute("aria-hidden", "true");
     copy.setAttribute("pointer-events", "none");
     // The copy is of the previous render, which may hold amounts the next one hides: it is a picture, so it carries
-    // none (privacy hides amounts at once), and no ids that would repeat the layer's.
-    copy.querySelectorAll("[id], [data-value]").forEach((element) => {
-      element.removeAttribute("id");
+    // none (privacy hides amounts at once), and ids of its own, so its fills keep the copy's gradients, not the layer's.
+    copy.querySelectorAll("[data-value]").forEach((element) => {
       element.removeAttribute("data-value");
     });
+    renameIds(copy);
     node.parentNode?.insertBefore(copy, node);
     motion.play(copy, cameraFrames(views, options.ghostDrawing, "leaving"), options.timing);
   }
@@ -131,6 +152,22 @@ export function flyCamera(options: {
     finish();
     return null;
   }
+  // The fills' fades follow the camera, frame by frame, so each fades out where the settled chart's does.
+  holds.push({ held: holdFillFade(node, options.foot), drawing: to });
+  if (copy !== null && options.ghostDrawing !== null) {
+    holds.push({ held: holdFillFade(copy, options.foot), drawing: options.ghostDrawing });
+  }
+  const lay = (): void => {
+    const progress = animation.effect?.getComputedTiming().progress ?? 0;
+    for (const { held, drawing } of holds) held?.follow(mapAlong(views, drawing, progress));
+  };
+  lay();
+  const follow = (): void => {
+    if (over) return;
+    lay();
+    requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
   const end = (): void => {
     animation.cancel();
     finish();

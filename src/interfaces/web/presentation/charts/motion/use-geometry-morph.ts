@@ -68,6 +68,7 @@ export function useGeometryMorph(
       from,
       to,
       clip,
+      foot: to.plot.top + to.plot.height,
       // A change of scale across a whole chart: the longer, softer-ended move of a section changing size.
       timing: timingFrom(getComputedStyle(node), "--time-arrival", "--ease-morph"),
     });
