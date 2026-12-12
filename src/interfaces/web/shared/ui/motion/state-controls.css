@@ -20,9 +20,6 @@
 .questions-body > .summary {
   animation: motion-label var(--duration-feedback) var(--ease-smooth);
 }
-.group-toggle > svg {
-  transition: transform var(--duration-short) var(--ease-smooth);
-}
 button {
   min-width: var(--touch-target);
 }

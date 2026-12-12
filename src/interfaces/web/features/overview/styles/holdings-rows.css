@@ -10,23 +10,22 @@
 .fund-search > .hint {
   line-height: var(--leading-body);
 }
-.mobile-holdings {
-  display: none;
+/* One rounded container per fund with equal gaps and no dividers between funds, in as many columns as the card's
+ * width holds: one on a phone, more on a wide screen. The boxes are the phone's, whatever the width. */
+.holdings-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  gap: var(--space-2-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-/* One rounded container per fund with equal gaps and no dividers between funds. */
-.mobile-holdings {
-  gap: var(--space-3);
-}
-.mobile-holdings > li {
+.holdings-list > li {
   border: 1px solid var(--color-border);
   border-radius: var(--shape-lg);
   overflow: clip;
 }
-/* The header's context line: the counts on the left, the sort as a light text control on the right (phone only; the
- * table sorts by its column headers). */
+/* The header's context line: the counts on the left, the sort as a light text control on the right. */
 .holdings-context {
   display: flex;
   align-items: center;
@@ -43,11 +42,11 @@
 .holdings-closed {
   color: var(--color-muted);
 }
-/* Sorting: column headers on the table, one list on a phone. Both change the same order. The words are drawn and the
- * native picker sits over them, invisible, so a tap opens the system's own list. */
-.holdings-sort-mobile {
+/* Sorting: one list at every width. The words are drawn and the native picker sits over them, invisible, so a tap
+ * opens the system's own list. */
+.holdings-sort {
   position: relative;
-  display: none;
+  display: flex;
   align-items: center;
   min-height: var(--touch-target);
 }
@@ -64,7 +63,7 @@
 .holdings-sort-face > svg {
   rotate: 90deg;
 }
-.holdings-sort-mobile > select {
+.holdings-sort > select {
   position: absolute;
   inset: 0;
   inline-size: 100%;
@@ -72,17 +71,17 @@
   opacity: 0;
   cursor: pointer;
 }
-.holdings-sort-mobile:has(> select:focus-visible) > .holdings-sort-face {
+.holdings-sort:has(> select:focus-visible) > .holdings-sort-face {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
   border-radius: var(--shape-sm);
 }
 @media (hover: hover) {
-  .holdings-sort-mobile:hover > .holdings-sort-face {
+  .holdings-sort:hover > .holdings-sort-face {
     color: var(--color-text);
   }
 }
-.holdings-sort-mobile:has(> select:active) > .holdings-sort-face {
+.holdings-sort:has(> select:active) > .holdings-sort-face {
   opacity: 0.7;
 }
 /* The share bar: one segment per held fund, as wide as its share, in the fund's colour. */
@@ -152,52 +151,6 @@
   border-start-end-radius: var(--shape-full);
   border-end-end-radius: var(--shape-full);
 }
-/* The column sort and the group toggle are plain text buttons in the table's own type. */
-.sort-button,
-.group-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-1);
-  border: 0;
-  border-radius: var(--shape-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-}
-/* A short label in a 48px target is pushed to the column's own edge, never centred, so a header reads on the same line
- * as the names or figures under it. */
-.holdings-table th:first-child .sort-button {
-  justify-content: start;
-  margin-inline-start: calc(var(--space-1) * -1);
-}
-.holdings-table thead th:not(:first-child) .sort-button {
-  justify-content: end;
-  margin-inline-end: calc(var(--space-1) * -1);
-}
-.holdings-table thead th[aria-sort="ascending"] .sort-button::after {
-  content: "\2191" / "";
-}
-.holdings-table thead th[aria-sort="descending"] .sort-button::after {
-  content: "\2193" / "";
-}
-.holdings-table thead th[aria-sort]:not([aria-sort="none"]) {
-  color: var(--color-text);
-}
-@container holdings (max-width: 42rem) {
-  .desktop-holdings {
-    display: none;
-  }
-  .mobile-holdings {
-    display: grid;
-  }
-  .holdings-sort-mobile {
-    display: flex;
-  }
-}
 .holding {
   display: block;
   color: inherit;
@@ -209,7 +162,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   column-gap: var(--space-3);
-  padding: var(--space-3);
+  padding: var(--space-2-5);
   background: var(--surface-low);
 }
 .holding-id {
@@ -244,7 +197,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr)) 1.125rem;
   align-items: center;
   column-gap: var(--space-2);
-  padding: var(--space-3);
+  padding: var(--space-2-5);
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
@@ -273,8 +226,10 @@
   background: var(--series-color);
   border-radius: 2px;
 }
+/* The identifier lines sit close under the name, as in the mockup. */
 .holding-meta {
   display: block;
+  line-height: var(--leading-tight);
   color: var(--color-muted);
   font-size: var(--text-caption);
   font-weight: var(--weight-regular);

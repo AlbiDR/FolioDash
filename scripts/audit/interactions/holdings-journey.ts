@@ -33,97 +33,72 @@ export async function holdingsJourney({
   await visit("overview", 1440, "many");
   await openDetails();
   await survey("Portfolio / twelve funds / search and disclosures");
-  // With twelve funds the total still equals the sum of its rows; a search hides it behind an explanation instead of a partial sum.
+  // The boxes are the only list, at every width: one per fund, held funds first, then the closed ones.
   await check(
-    "(()=>{const n=text=>parseFloat(text.replace(/[^0-9,\\-]/g,'').replace(',','.'));const body=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.holdings-group)')];const total=document.querySelector('.desktop-holdings .holdings-table tfoot tr.holdings-total');const sum=index=>body.reduce((acc,row)=>acc+(Number.isNaN(n(row.children[index].textContent))?0:n(row.children[index].textContent)),0);return body.length>=10&&!!total&&Math.abs(n(total.children[1].textContent)-sum(1))<0.05&&Math.abs(n(total.children[4].textContent)-sum(4))<0.05&&Math.abs(n(total.children[5].textContent)-sum(5))<0.05})()",
-    "twelve funds: the total row still equals the sum of its rows",
+    "(()=>{const boxes=[...document.querySelectorAll('.holdings-list > li')];const closed=boxes.map(box=>box.textContent.includes('Closed \\u00b7'));const firstClosed=closed.indexOf(true);return boxes.length>=10&&firstClosed>0&&closed.slice(firstClosed).every(Boolean)&&!document.querySelector('.holdings-table:not(.statement-table)')})()",
+    "twelve funds: one box each, held funds first and closed funds after, and no table",
   );
-  // Rows a search removes stay while they fade, then leave: watch for the marker, then check none remain and the list shrank.
+  // Boxes a search removes stay while they fade, then leave: watch for the marker, then check none remain and the list shrank.
   await evaluate(
-    "(()=>{window.auditLeaving=false;window.auditRowsBefore=document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.holdings-group)').length;new MutationObserver(()=>{if(document.querySelector('.desktop-holdings .holdings-table tbody tr.row-leaving'))window.auditLeaving=true}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})})()",
+    "(()=>{window.auditLeaving=false;window.auditRowsBefore=document.querySelectorAll('.holdings-list > li').length;new MutationObserver(()=>{if(document.querySelector('.holdings-list > li.row-leaving'))window.auditLeaving=true}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})})()",
   );
   await evaluate(
     "(()=>{const input=document.getElementById('fund-search');input.value='Fund A';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
   await delay(WAIT.layout);
   await check(
-    "window.auditLeaving===true&&!document.querySelector('.desktop-holdings .holdings-table tr.row-leaving')&&document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.holdings-group)').length<window.auditRowsBefore",
-    "rows a search removes fade out in place and are gone afterwards",
-  );
-  await check(
-    "(()=>{const foot=document.querySelector('.desktop-holdings .holdings-table tfoot');return foot.querySelectorAll('td[colspan]').length===1&&foot.textContent.includes('Totals cover every fund')&&!foot.querySelector('.pill')})()",
-    "a search replaces the totals with an explanation instead of a partial sum",
+    "window.auditLeaving===true&&!document.querySelector('.holdings-list > li.row-leaving')&&document.querySelectorAll('.holdings-list > li').length<window.auditRowsBefore",
+    "boxes a search removes fade out in place and are gone afterwards",
   );
   await evaluate(
     "(()=>{const input=document.getElementById('fund-search');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
   await delay(WAIT.layout);
-  await check(
-    "!!document.querySelector('.desktop-holdings .holdings-table tfoot .pill')",
-    "clearing the search brings the totals back",
-  );
-  // Twelve funds with two sold read as two blocks with their counts; the sold block folds away without changing the total.
-  await check(
-    "(()=>{const heads=[...document.querySelectorAll('.desktop-holdings .holdings-group')];const text=heads.map(row=>row.textContent.replace(/\\s+/g,' ').trim());const held=document.querySelectorAll('#holdings-held-rows tr:not(.holdings-group)').length;const closed=document.querySelectorAll('#holdings-closed-rows tr:not(.holdings-group)').length;return heads.length===2&&text[0].startsWith('Held funds')&&text[0].endsWith(String(held))&&text[1].startsWith('Closed funds')&&text[1].endsWith(String(closed))&&held>0&&closed>0&&document.querySelector('.group-toggle').getAttribute('aria-expanded')==='true'})()",
-    "long holdings lists group held and closed funds with their counts",
-  );
-  await evaluate("document.querySelector('.group-toggle').click()");
-  await delay(WAIT.move);
-  await check(
-    "document.querySelector('.group-toggle').getAttribute('aria-expanded')==='false'&&document.querySelectorAll('#holdings-closed-rows tr:not(.holdings-group)').length===0&&!!document.querySelector('.desktop-holdings .holdings-table tfoot .pill')",
-    "folding the closed funds keeps the total row",
-  );
-  await evaluate("document.querySelector('.group-toggle').click()");
-  await delay(WAIT.move);
-  await check(
-    "document.querySelector('.group-toggle').getAttribute('aria-expanded')==='true'&&document.querySelectorAll('#holdings-closed-rows tr:not(.holdings-group)').length>0",
-    "opening the closed funds shows them again",
-  );
-  // A re-sort glides every row to its new place together: no row waits, each row keeps the text it shows, and the order is the one the header names.
+  // A re-sort glides every box to its new place together: no box waits, each keeps the text it shows, and the choice names the order.
   await evaluate(
-    "window.auditRows=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.holdings-group)')];window.auditRowText=window.auditRows.map(r=>r.textContent);window.auditHeader=label=>[...document.querySelectorAll('.holdings-table thead .sort-button')].find(b=>b.textContent.trim()===label);window.auditHeader('Value').click()",
+    "window.auditRows=[...document.querySelectorAll('.holdings-list > li')];window.auditRowText=window.auditRows.map(r=>r.textContent);window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};window.auditSort('value:desc')",
   );
   await delay(WAIT.frame);
   await check(
     "window.auditRows.some(r=>r.getAnimations().some(a=>a.playState==='running'))",
-    "a holdings re-sort glides rows to their new places",
+    "a holdings re-sort glides boxes to their new places",
   );
   await check(
-    "window.auditRows.flatMap(r=>r.getAnimations()).every(a=>a.effect.getComputedTiming().delay===0)&&new Set(window.auditRows.flatMap(r=>r.getAnimations()).map(a=>a.effect.getComputedTiming().duration)).size<=1",
-    "gliding rows share one duration and none waits for another",
+    "(()=>{const glides=window.auditRows.flatMap(r=>r.getAnimations()).filter(a=>a.effect.getKeyframes().some(k=>'transform' in k));return glides.length>0&&glides.every(a=>a.effect.getComputedTiming().delay===0)&&new Set(glides.map(a=>a.effect.getComputedTiming().duration)).size<=1})()",
+    "gliding boxes share one duration and none waits for another",
   );
   await check(
     "window.auditRows.every((r,i)=>r.textContent===window.auditRowText[i])",
-    "gliding rows keep the text and figures they show",
+    "gliding boxes keep the text and figures they show",
   );
   await check(
-    "window.auditHeader('Value').closest('th').getAttribute('aria-sort')==='descending'",
-    "the re-sorted header names the order the rows now follow",
+    "document.getElementById('holdings-sort').value==='value:desc'&&document.querySelector('.holdings-sort-field').textContent.trim()==='Value'",
+    "the sort control names the order the boxes now follow",
   );
   await waitFor(
     async () =>
       (await evaluate(
         "window.auditRows.every(r=>r.getAnimations().length===0&&getComputedStyle(r).transform==='none')",
       )) === true,
-    "re-sorted rows settle with no transform",
+    "re-sorted boxes settle with no transform",
   );
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  await evaluate("window.auditHeader('Gain').click()");
+  await evaluate("window.auditSort('gain:desc')");
   await delay(WAIT.frame);
   await check(
     "window.auditRows.every(r=>r.getAnimations().length===0)",
     "reduced motion re-sorts holdings at once without a glide",
   );
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
-  // The phone's list uses the same glide: its order follows the sort choice and its rows move together.
+  // On a phone the same boxes sit in one column and glide the same way.
   await visit("overview", 390, "many");
   await evaluate(
-    "(()=>{const select=document.getElementById('holdings-sort');select.value='value:desc';select.dispatchEvent(new Event('change',{bubbles:true}))})()",
+    "window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};window.auditSort('value:desc')",
   );
   await delay(WAIT.frame);
   await check(
-    "[...document.querySelectorAll('.mobile-holdings > li')].some(li=>li.getAnimations().some(a=>a.playState==='running'))",
-    "the phone holdings list glides to its new order",
+    "[...document.querySelectorAll('.holdings-list > li')].some(li=>li.getAnimations().some(a=>a.playState==='running'))&&new Set([...document.querySelectorAll('.holdings-list > li')].map(li=>Math.round(li.getBoundingClientRect().left))).size===1",
+    "the phone holdings list is one column and glides to its new order",
   );
   // The decided Monthly returns card shows as soon as one month has a return, so even a short history has its year block; three years of demo history show three, with no reminder (the demo's dates are synthetic), and their figures are the Month by month matrix's own.
   await check(

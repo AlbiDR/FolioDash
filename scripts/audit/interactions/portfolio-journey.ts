@@ -202,14 +202,10 @@ export async function portfolioJourney({
     "!!document.querySelector('.hero .fund-ledger-month .fund-ledger-percent') && document.querySelector('.hero .fund-ledger-month').getBoundingClientRect().top>document.querySelector('.hero .hero-value').getBoundingClientRect().top",
     "the Fund value card shows the month's change under the total",
   );
-  // Each held fund shows its weight as a bar that matches its percentage, and a trend line under its value; the Monthly change in gain card below names what moved most.
+  // Each held fund's box gives its share with a colour key, and the shares of the held funds add up to the whole.
   await check(
-    "(()=>{const rows=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.closed):not(.holdings-group)')];const pcts=rows.map(row=>parseFloat(row.children[2].textContent.replace(/\\./g,'').replace(',','.')));const top=Math.max(...pcts);return rows.length>0&&rows.every((row,i)=>{const bar=row.querySelector('.share-bar > span');return !!bar&&Math.abs(parseFloat(bar.style.inlineSize)-pcts[i]/top*100)<0.2&&row.querySelector('.share-bar').getAttribute('aria-hidden')==='true'})&&Math.abs(parseFloat(rows[pcts.indexOf(top)].querySelector('.share-bar > span').style.inlineSize)-100)<0.01})()",
-    "each held fund's weight bar compares its share with the largest holding",
-  );
-  await check(
-    "(()=>{const lines=[...document.querySelectorAll('.desktop-holdings .holdings-table td .sparkline')];return lines.length>0&&lines.every(line=>line.getAttribute('aria-hidden')==='true'&&!!line.querySelector('.spark-line'))})()",
-    "held funds show a decorative trend line under their value",
+    "(()=>{const boxes=[...document.querySelectorAll('.holdings-list > li')].filter(li=>!li.textContent.includes('Closed \\u00b7'));const shares=boxes.map(li=>parseFloat(li.querySelector('.holding-share').textContent.replace(/\\./g,'').replace(',','.')));return boxes.length>0&&boxes.every(li=>!!li.querySelector('.holding-share .holding-key'))&&Math.abs(shares.reduce((a,b)=>a+b,0)-100)<0.6})()",
+    "each held fund's box shows its share with a colour key, and the shares add up to the whole",
   );
   // The decided Monthly change in gain card (portfolio-mobile-redesign.md): it replaces What moved, its header names the
   // month and gives the one large figure, and the By fund rows add up to that figure, largest move first, each opening
@@ -239,42 +235,42 @@ export async function portfolioJourney({
       (await evaluate("document.querySelector('.month-change-label')?.textContent===window.__monthLabel")) === true,
     "tapping the chosen bar again returns to the latest month",
   );
-  // The total row repeats the portfolio's own figures and agrees with the rows it sums.
+  // The boxes add up to the Fund value card's headline, which stays the one place the total is shown.
   await check(
-    "(()=>{const n=text=>parseFloat(text.replace(/[^0-9,\\-]/g,'').replace(',','.'));const body=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.holdings-group)')];const total=document.querySelector('.desktop-holdings .holdings-table tfoot tr.holdings-total');const sum=index=>body.reduce((acc,row)=>acc+(Number.isNaN(n(row.children[index].textContent))?0:n(row.children[index].textContent)),0);return !!total&&total.children[1].textContent===document.querySelector('.hero .hero-value').textContent&&Math.abs(n(total.children[1].textContent)-sum(1))<0.02&&Math.abs(n(total.children[4].textContent)-sum(4))<0.02&&Math.abs(n(total.children[5].textContent)-sum(5))<0.02})()",
-    "the holdings total row matches the headline and the sum of its rows",
+    "(()=>{const n=text=>parseFloat(text.replace(/[^0-9,\\-]/g,'').replace(',','.'));const boxes=[...document.querySelectorAll('.holdings-list > li')];const sum=boxes.reduce((acc,li)=>acc+(Number.isNaN(n(li.querySelector('.holding-value').textContent.replace('Value','')))?0:n(li.querySelector('.holding-value').textContent.replace('Value',''))),0);return boxes.length>0&&Math.abs(n(document.querySelector('.hero-value').textContent)-sum)<0.05})()",
+    "the fund boxes add up to the Fund value headline",
   );
   await check(
-    "document.querySelector('#holdings-held-rows .holdings-group-count')?.textContent.trim()==='7' && document.querySelector('#holdings-closed-rows .holdings-group-count')?.textContent.trim()==='1'",
-    "the default showcase groups seven held funds and one closed fund",
+    "(()=>{const boxes=[...document.querySelectorAll('.holdings-list > li')];return boxes.length===8&&boxes.filter(li=>li.textContent.includes('Closed \\u00b7')).length===1&&!document.querySelector('.holdings-table:not(.statement-table), .holdings-group')})()",
+    "the default showcase lists seven held funds and one closed fund as boxes, with no table",
   );
-  // The holdings table fits its card: every column keeps its full figure and nothing is clipped at the card edge.
+  // The boxes fit their card: nothing sideways, and no name or figure is clipped at a box edge.
   await check(
-    "(()=>{const region=document.querySelector('.desktop-holdings');return getComputedStyle(region).display!=='none'&&region.scrollWidth<=region.clientWidth+1&&[...region.querySelectorAll('td, th')].every(cell=>cell.scrollWidth<=cell.clientWidth+1)})()",
-    "no holdings figure is clipped by its column or the card edge",
+    "(()=>{const list=document.querySelector('.holdings-list');return getComputedStyle(list).display==='grid'&&list.scrollWidth<=list.clientWidth+1&&[...list.querySelectorAll('.holding-fact, .holding-value, .holding-headline')].every(part=>part.scrollWidth<=part.clientWidth+1)})()",
+    "no holdings figure is clipped by its box or the card edge",
   );
-  // Holdings sort: a header sorts, repeating reverses, a third choice restores the saved order, and the order is announced.
+  // Holdings sort, from the one control: a choice sorts, the order is announced, and the default order comes back.
   await evaluate(
-    "window.auditHoldingNames=()=>[...document.querySelectorAll('.desktop-holdings .holdings-table tbody th a')].map(a=>a.textContent)",
+    "window.auditHoldingNames=()=>[...document.querySelectorAll('.holdings-list .holding-name')].map(a=>a.textContent);window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};window.auditPercents=()=>[...document.querySelectorAll('.holdings-list > li:not(.row-leaving)')].filter(li=>!li.textContent.includes('Closed \\u00b7')).map(li=>parseFloat(li.querySelector('.holding-headline').lastElementChild.textContent.replace('Gain percent','').replace('+','').replace(/\\./g,'').replace(',','.').replace(/[^0-9.\\-]/g,'')))",
   );
   await evaluate("window.auditDefaultOrder=window.auditHoldingNames().join('|')");
-  await evaluate("[...document.querySelectorAll('.sort-button')].find(button=>button.textContent==='Gain %').click()");
+  await evaluate("window.auditSort('gainPercent:desc')");
   await delay(WAIT.move);
   await check(
-    "(()=>{const th=[...document.querySelectorAll('.desktop-holdings .holdings-table thead th')].find(n=>n.textContent.trim()==='Gain %');const held=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.closed):not(.holdings-group)')].map(row=>parseFloat(row.children[3].textContent.replace('+','').replace('.','').replace(',','.')));const last=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.holdings-group)')].at(-1);return th.getAttribute('aria-sort')==='descending'&&held.length>1&&held.every((value,index)=>index===0||held[index-1]>=value)&&last.classList.contains('closed')&&[...document.querySelectorAll('[role=status]')].some(n=>n.textContent.includes('sorted by Gain %, highest first'))})()",
-    "a column sorts holdings high to low, keeps sold funds last and announces it",
+    "(()=>{const held=window.auditPercents();const names=document.querySelectorAll('.holdings-list > li');const last=names[names.length-1];return held.length>1&&held.every((v,i)=>i===0||held[i-1]>=v)&&last.textContent.includes('Closed \\u00b7')&&document.querySelector('.holdings-sort-field').textContent.trim()==='Gain %'&&document.body.textContent.includes('Holdings sorted by Gain %, highest first.')})()",
+    "a choice sorts holdings high to low, keeps sold funds last and announces it",
   );
-  await evaluate("[...document.querySelectorAll('.sort-button')].find(button=>button.textContent==='Gain %').click()");
+  await evaluate("window.auditSort('gainPercent:asc')");
   await delay(WAIT.move);
   await check(
-    "[...document.querySelectorAll('.desktop-holdings .holdings-table thead th')].find(n=>n.textContent.trim()==='Gain %').getAttribute('aria-sort')==='ascending'",
-    "choosing the column again reverses it",
+    "(()=>{const held=window.auditPercents();return held.every((v,i)=>i===0||held[i-1]<=v)&&document.body.textContent.includes('Holdings sorted by Gain %, lowest first.')})()",
+    "choosing the reverse order sorts low to high",
   );
-  await evaluate("[...document.querySelectorAll('.sort-button')].find(button=>button.textContent==='Gain %').click()");
+  await evaluate("window.auditSort('')");
   await delay(WAIT.move);
   await check(
-    "window.auditHoldingNames().join('|')===window.auditDefaultOrder && [...document.querySelectorAll('.desktop-holdings .holdings-table thead th')].every(n=>n.getAttribute('aria-sort')==='none')",
-    "a third choice restores the saved order",
+    "window.auditHoldingNames().join('|')===window.auditDefaultOrder",
+    "the default order restores the saved order",
   );
   // Journey order: summary and performance, then the fund list, then analysis. Analysis cards end with their content.
   await check(
@@ -339,7 +335,7 @@ export async function portfolioJourney({
   );
   await visit("overview", 1440, "different");
   await check(
-    "document.querySelectorAll('.desktop-holdings .holdings-group').length===0 && document.querySelectorAll('.desktop-holdings tbody th a').length===4",
-    "a short list stays one table without group headers",
+    "document.querySelectorAll('.holdings-list > li').length===4&&!document.querySelector('.holdings-group')",
+    "a short list is four boxes, with no group headers",
   );
 }

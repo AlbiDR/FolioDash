@@ -69,8 +69,6 @@ export interface Dashboard {
   readonly metricTimes: readonly number[];
   readonly held: readonly OverviewFund[];
   readonly closed: readonly OverviewFund[];
-  /** Each fund's value over the whole history in euros, for the small trend in its row. */
-  readonly holdingTrends: Readonly<Record<string, readonly (number | null)[]>>;
 }
 
 /**
@@ -201,9 +199,6 @@ export function computeDashboard(
     },
     held: funds.filter((fund) => fund.status !== "closed"),
     closed: funds.filter((fund) => fund.status === "closed"),
-    holdingTrends: Object.fromEntries(
-      funds.map((fund) => [fund.isin, fund.values.map((value) => centsToEuros(value))]),
-    ),
   };
 }
 

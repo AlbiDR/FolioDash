@@ -95,17 +95,6 @@ table {
   border-bottom: 0;
 }
 
-.holdings-table tr.closed {
-  color: var(--color-muted);
-}
-
-.holdings-table .sparkline {
-  display: block;
-  width: 6rem;
-  height: 1.5rem;
-  margin: var(--space-1) 0 0 auto;
-}
-
 .stretched {
   color: inherit;
   text-decoration: none;
@@ -115,50 +104,6 @@ table {
   content: "";
   position: absolute;
   inset: 0;
-}
-
-.share-bar {
-  display: inline-block;
-  width: 3.5rem;
-  height: 0.4rem;
-  margin-right: var(--space-2);
-  overflow: hidden;
-  vertical-align: middle;
-  background: var(--surface-high);
-  border-radius: var(--shape-full);
-}
-
-.share-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--color-accent);
-  border-radius: var(--shape-full);
-}
-
-.sparkline {
-  color: var(--color-muted);
-}
-
-.sparkline.gain {
-  color: var(--color-gain);
-}
-
-.sparkline.loss {
-  color: var(--color-loss);
-}
-
-.spark-line {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.spark-area {
-  fill: currentColor;
-  opacity: 0.12;
 }
 
 .definitions {

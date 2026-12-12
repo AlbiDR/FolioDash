@@ -48,7 +48,6 @@ export function OverviewView(props: {
   // A chosen step lasts for the session, across periods and pages; until one is chosen each period has its own.
   const [pointsChoice, setPointsChoice] = useChartChoice<Granularity | "auto">("points", POINT_CHOICES, "auto");
   const [holdingsSort, setHoldingsSort] = useState<HoldingsSort | null>(null);
-  const [closedOpen, setClosedOpen] = useState(true);
   const searchInput = useRef<HTMLInputElement>(null);
   function clearSearch(): void {
     setFundQuery("");
@@ -218,15 +217,8 @@ export function OverviewView(props: {
         setFundQuery={setFundQuery}
         holdingsSort={holdingsSort}
         setHoldingsSort={setHoldingsSort}
-        closedOpen={closedOpen}
-        setClosedOpen={setClosedOpen}
         searchInput={searchInput}
         clearSearch={clearSearch}
-        latestTotal={latestTotal}
-        gain={gain}
-        fundSeries={d.fundSeries}
-        shownTimes={d.shownTimes}
-        range={props.range}
       />
 
       <AnalysisSection model={props.model} range={props.range} bars={bars} fundSeries={d.fundSeries} years={years} />

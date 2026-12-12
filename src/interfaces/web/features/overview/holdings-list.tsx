@@ -10,7 +10,7 @@ import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/
  * names the fund and gives its value over its gain percentage; the lower part reads Gain, Net invested and Share, with
  * the chevron at the right end. The figures and the keyed fund identity are the desktop table's.
  */
-export function MobileHoldings(props: {
+export function HoldingsList(props: {
   readonly funds: readonly OverviewFund[];
   /** Each fund's colour slot by ISIN, from Holdings' default order, for the Share key. */
   readonly slots: ReadonlyMap<string, number>;
@@ -22,7 +22,7 @@ export function MobileHoldings(props: {
   readonly onPoint: (isin: string | null) => void;
 }): JSX.Element {
   return (
-    <ul class="mobile-holdings">
+    <ul class="holdings-list">
       {props.funds.map((fund, index) => (
         <li
           key={fund.isin}

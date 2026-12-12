@@ -112,11 +112,10 @@ await withLocalBrowser(async (browser) => {
       staggeredText: !!title && !!supporting && title.effect.getTiming().delay < supporting.effect.getTiming().delay,
       line: read('.portfolio-trend .plot-sweep', 'plot-sweep', 'clipPath'),
       bars: read('.bars .bar.motion-bar-rise', 'plot-rise'),
-      weight: read('.share-bar > span', 'bar-grow'),
       segments: read('.holdings-share-source > span', 'bar-grow'),
     };
   })()`)) as { staggeredText: boolean } & Record<
-    "line" | "bars" | "weight" | "segments",
+    "line" | "bars" | "segments",
     { from: string; middle: string; end: string } | null
   >;
   assert.ok(details.staggeredText, "headline and supporting text arrive at different times");
@@ -127,7 +126,6 @@ await withLocalBrowser(async (browser) => {
   assert.equal(sweep.end, "none", "line settles to canonical geometry");
   for (const [name, from] of [
     ["bars", "1 0"],
-    ["weight", "0 1"],
     ["segments", "0 1"],
   ] as const) {
     const mark = details[name];
@@ -237,12 +235,12 @@ await withLocalBrowser(async (browser) => {
     "settled cards after returning",
   );
   await evaluate(`(() => {
-    const rows=[...document.querySelectorAll('.desktop-holdings tbody tr:not(.holdings-group):not(.closed)')];
+    const rows=[...document.querySelectorAll('.holdings-list > li')].filter(li=>!li.textContent.includes('Closed \\u00b7'));
     window.polishRow=rows[1];window.polishText=window.polishRow.textContent;
     window.polishHeadline=document.querySelector('.hero-value').textContent;
     window.polishPaths=[...document.querySelectorAll('.portfolio-trend path.line')].map(p=>p.getAttribute('d'));
     const input=document.getElementById('fund-search');
-    input.value=window.polishRow.querySelector('a').textContent.trim();input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.value=window.polishRow.querySelector('.holding-name').textContent.trim();input.dispatchEvent(new Event('input',{bubbles:true}));
   })()`);
   await waitFor(
     async () => (await evaluate("window.polishRow.getAnimations().some(a=>a.playState==='running')")) === true,
@@ -274,9 +272,7 @@ await withLocalBrowser(async (browser) => {
     "clear search",
   );
   assert.equal(
-    await evaluate(
-      "[...document.querySelectorAll('.desktop-holdings tbody tr')].every(r=>r.getAnimations().length===0)",
-    ),
+    await evaluate("[...document.querySelectorAll('.holdings-list > li')].every(r=>r.getAnimations().length===0)"),
     true,
     "reduced motion clears search immediately",
   );

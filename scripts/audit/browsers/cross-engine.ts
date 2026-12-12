@@ -261,7 +261,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     expectThat(shareBarProblems.length === 0, `Holdings share bar: ${shareBarProblems.join("; ")}`, where);
     const search = page.locator("#fund-search");
     if ((await search.count()) > 0 && (await search.isVisible())) {
-      const rowsSelector = ".desktop-holdings .holdings-table tbody tr:not(.holdings-group), .mobile-holdings > li";
+      const rowsSelector = ".holdings-list > li";
       const visibleRows = async (): Promise<number> =>
         Number(
           await page.evaluate(

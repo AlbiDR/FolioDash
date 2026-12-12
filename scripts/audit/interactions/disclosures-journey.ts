@@ -46,7 +46,7 @@ export async function disclosuresJourney({
   );
   await evaluate("document.querySelector('.privacy-toggle').click()");
   const fund = (await evaluate(
-    "[...document.querySelectorAll('.holdings-table a')].find(link=>link.textContent.trim()==='Demo Global Equity')?.getAttribute('href')",
+    "[...document.querySelectorAll('.holdings-list a')].find(link=>link.querySelector('.holding-name').textContent.trim()==='Demo Global Equity')?.getAttribute('href')",
   )) as string;
   await visit(fund.slice(1));
   await openDetails();

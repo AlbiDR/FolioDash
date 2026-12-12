@@ -55,7 +55,7 @@ export interface ChartLayout {
   /**
    * Draw plain value lines as the decided monotone curve (design-studies.md, Curve; portfolio-mobile-redesign.md,
    * Settled conflicts). Off where the chart offers the Recorded line, which joins its statements straight (owner,
-   * 2026-12-06), and for sparklines, which are not line charts.
+   * 2026-12-06).
    */
   readonly rounded?: boolean;
 }

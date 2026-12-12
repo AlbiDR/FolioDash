@@ -56,7 +56,6 @@ describe("dashboardFor", () => {
     // Bars are monthly, one per month closed; the hero trend has a point for every statement.
     expect(dashboard.bars).toHaveLength(model.months.length);
     expect(dashboard.heroTrend).toHaveLength(model.dates.length);
-    expect(Object.keys(dashboard.holdingTrends)).toHaveLength(model.funds.length);
   });
 
   it("limits the series to the range but keeps each fund's trend over the whole history", async () => {

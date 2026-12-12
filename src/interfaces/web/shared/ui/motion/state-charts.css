@@ -92,19 +92,6 @@
 .chart-time-axis .chart-tick {
   transition: opacity var(--duration-medium) var(--ease-smooth);
 }
-/* 81: Holdings share bar brightens on inspection, never changing its width. */
-.share-bar > span {
-  opacity: 0.7;
-  transition: opacity var(--duration-short) var(--ease-standard);
-}
-.holdings-table tr:focus-within .share-bar > span {
-  opacity: 1;
-}
-@media (hover: hover) and (pointer: fine) {
-  .holdings-table tr:hover .share-bar > span {
-    opacity: 1;
-  }
-}
 /* 88: Chart-reset action confirms that inspection is now active. */
 .chart-reset:not(:disabled) {
   animation: motion-edge var(--duration-feedback) var(--ease-smooth);
@@ -113,13 +100,6 @@
  * and the links and buttons inside them carry it. On fine pointers a card lifts on hover; that rule lives in
  * refinement.css (2026-11-19).
  */
-.spark-area {
-  transition: opacity var(--duration-feedback) var(--ease-smooth);
-}
-.spark-line {
-  /* style-allow layout-motion: stroke width changes paint only and never layout, and gives the inspected line its emphasis */
-  transition: stroke-width var(--duration-feedback) var(--ease-smooth);
-}
 @media (hover: hover) and (pointer: fine) {
   .row-link:hover {
     background-color: var(--color-accent-soft);

@@ -275,6 +275,6 @@ input[type="radio"]:checked {
 .holdings-sort-face > svg {
   transition: rotate var(--duration-feedback) var(--ease-smooth);
 }
-.holdings-sort-mobile:has(> select:focus) > .holdings-sort-face > svg {
+.holdings-sort:has(> select:focus) > .holdings-sort-face > svg {
   rotate: 270deg;
 }

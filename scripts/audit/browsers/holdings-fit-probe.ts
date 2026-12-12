@@ -9,9 +9,9 @@ export const HOLDINGS_FIT = `(() => {
       if (!bar) return "no share bar";
       const strip = bar.getBoundingClientRect();
       if (strip.left < box.left - 1 || strip.right > box.right + 1) return "the share bar leaves the card";
-      const phone = getComputedStyle(card.querySelector(".mobile-holdings")).display !== "none";
+      const phone = getComputedStyle(card.querySelector(".holdings-list")).display !== "none";
       if (!phone) return "ok";
-      const outside = [...card.querySelectorAll(".mobile-holdings > li")].filter((item) => {
+      const outside = [...card.querySelectorAll(".holdings-list > li")].filter((item) => {
         const place = item.getBoundingClientRect();
         return place.left < box.left - 1 || place.right > box.right + 1;
       }).length;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeSort, nextSort, sortHoldings } from "./holdings-sort";
+import { describeSort, sortHoldings } from "./holdings-sort";
 import type { OverviewFund } from "./overview-model";
 import { toEuroCents, type EuroCents } from "../../../../../core/values/money";
 
@@ -95,15 +95,6 @@ describe("holdings sort", () => {
       "Gamma",
       "Old",
     ]);
-  });
-
-  it("cycles a column through its first direction, the reverse and the default order", () => {
-    const first = nextSort(null, "value");
-    expect(first).toEqual({ key: "value", direction: "desc" });
-    expect(nextSort(first, "value")).toEqual({ key: "value", direction: "asc" });
-    expect(nextSort(nextSort(first, "value"), "value")).toBeNull();
-    expect(nextSort(first, "gain")).toEqual({ key: "gain", direction: "desc" });
-    expect(nextSort(null, "name")).toEqual({ key: "name", direction: "asc" });
   });
 
   it("describes each order in words", () => {
