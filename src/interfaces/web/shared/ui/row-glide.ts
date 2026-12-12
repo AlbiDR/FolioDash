@@ -14,13 +14,22 @@ export function glideDistance(previousTop: number, carriedOffset: number, nowTop
   return Math.abs(distance) < MIN_DISTANCE ? 0 : distance;
 }
 
-/** The vertical translation a computed CSS transform carries, or zero when it carries none. */
-export function translationY(transform: string): number {
+/** The translation a computed CSS transform carries along one axis (the matrix's 5th value for x, 6th for y), or zero. */
+function translation(transform: string, index: 4 | 5): number {
   const match = /^matrix\(([^)]*)\)$/u.exec(transform.trim());
   if (match === null) return 0;
-  const translation = (match[1] ?? "").split(",")[5];
-  const value = translation === undefined ? Number.NaN : Number.parseFloat(translation);
+  const value = Number.parseFloat((match[1] ?? "").split(",")[index] ?? "");
   return Number.isFinite(value) ? value : 0;
+}
+
+/** The vertical translation a computed CSS transform carries, or zero when it carries none. */
+export function translationY(transform: string): number {
+  return translation(transform, 5);
+}
+
+/** The horizontal translation a computed CSS transform carries, or zero when it carries none. */
+export function translationX(transform: string): number {
+  return translation(transform, 4);
 }
 
 export interface RowGlide {
@@ -29,7 +38,8 @@ export interface RowGlide {
 }
 
 /**
- * Glides rows to their new places when the order they are shown in changes.
+ * Glides rows to their new places when the order they are shown in changes, or when the width puts them in another
+ * column. A row moves along both axes by the distance it was drawn from; a list in one column never moves sideways.
  * Each row keeps its element, so it leaves from where it is drawn (including a
  * glide still running) and arrives where it now sits. Every row shares one
  * duration and none waits for another. Only position moves: a row's text and
@@ -46,6 +56,7 @@ export function createRowGlide(
   motion: Motion = createMotion(),
 ): RowGlide {
   const restingTops = new WeakMap<Element, number>();
+  const restingLefts = new WeakMap<Element, number>();
   const settle = createSettle<null>();
   return {
     settle(orderKey) {
@@ -54,26 +65,37 @@ export function createRowGlide(
       if (node === null) return;
       const timing = timingFrom(getComputedStyle(node));
       // Measure within the card: its arrival motion, page scroll or a notice above it must not become a row glide.
-      const rootTop = node.getBoundingClientRect().top;
+      const rootBox = node.getBoundingClientRect();
+      const rootTop = rootBox.top;
       for (const row of node.querySelectorAll<HTMLElement>(rowSelector)) {
         // A glide still running is part of what the row shows now: read it first. When the order changed, retire it so the
         // row is measured where it rests; otherwise the running glide is subtracted from the measurement.
-        const carried = translationY(getComputedStyle(row).transform);
+        const transform = getComputedStyle(row).transform;
+        const carried = translationY(transform);
+        const carriedX = translationX(transform);
         if (changed) motion.stop(row);
         const box = row.getBoundingClientRect();
         if (box.height === 0) {
           restingTops.delete(row);
+          restingLefts.delete(row);
           continue;
         }
         const top = box.top - rootTop - (changed ? 0 : carried);
+        const left = box.left - rootBox.left - (changed ? 0 : carriedX);
         const previous = restingTops.get(row);
+        const previousLeft = restingLefts.get(row);
         restingTops.set(row, top);
+        restingLefts.set(row, left);
         if (!changed || previous === undefined) continue;
         const distance = glideDistance(previous, carried, top);
-        if (distance === 0) continue;
+        const sideways = previousLeft === undefined ? 0 : glideDistance(previousLeft, carriedX, left);
+        if (distance === 0 && sideways === 0) continue;
         motion.play(
           row,
-          [{ transform: `translateY(${distance.toFixed(2)}px)` }, { transform: "translateY(0px)" }],
+          [
+            { transform: `translate(${sideways.toFixed(2)}px, ${distance.toFixed(2)}px)` },
+            { transform: "translate(0px, 0px)" },
+          ],
           timing,
         );
       }

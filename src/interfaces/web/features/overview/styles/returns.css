@@ -1,5 +1,8 @@
 /* The Monthly returns card (portfolio-mobile-redesign.md): year blocks newest first, two rows of six month cells each,
  * green and red in four steps, a colour key and a collapsible note. Nothing scrolls sideways. */
+.returns-card {
+  container: returns / inline-size;
+}
 .returns-years {
   display: grid;
   gap: var(--space-4);
@@ -25,6 +28,17 @@
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
+}
+/* A card wide enough for a whole year in one row (twelve cells as wide as a phone's six) puts the two halves side by
+ * side under the year's heading; a lone half keeps its own cell width. Narrower, they stack as two rows of six. */
+@container returns (min-width: 50rem) {
+  .returns-year {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-1);
+  }
+  .returns-year-head {
+    grid-column: 1 / -1;
+  }
 }
 .returns-half {
   display: grid;

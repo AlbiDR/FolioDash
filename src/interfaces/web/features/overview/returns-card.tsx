@@ -1,4 +1,8 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
+import { useColumnCount } from "../../shared/motion/column-count";
+import { useHeightGlide } from "../../shared/motion/height-glide";
+import { useRowGlide } from "../../shared/ui/use-row-glide";
 import { formatPercent } from "../../../../core/values/percent";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 import { toneClass } from "../../presentation/tone";
@@ -91,12 +95,18 @@ function ColourKey(): JSX.Element {
  * collapsible row. Nothing scrolls sideways.
  */
 export function ReturnsCard(props: { readonly years: readonly ReturnsYear[] }): JSX.Element {
+  // A wide card puts a year's two halves side by side. When its width changes that (the sidebar sliding, a resize) the
+  // headings and halves glide to their new places and the block eases to its new height, so what is below follows.
+  const years = useRef<HTMLDivElement>(null);
+  const columns = useColumnCount(years, ".returns-year");
+  useHeightGlide(years, String(columns));
+  useRowGlide(years, ".returns-year-head, .returns-half", String(columns));
   return (
     <div class="card cell-12 returns-card">
       <h3 id="returns-heading" class="card-title">
         Monthly returns
       </h3>
-      <div class="returns-years">
+      <div class="returns-years" ref={years}>
         {props.years.map((year, index) => (
           <Year key={year.year} year={year} order={index} />
         ))}

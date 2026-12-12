@@ -176,6 +176,12 @@
 .fund-value .hero-value {
   margin-top: var(--space-2);
 }
+/* The card shares a row with the Performance card, so it can be taller than its content. Its ledger takes the spare
+ * height and its rows share it, centred in their rules, and the action stays at the foot: the card reads as designed
+ * at any height, and a row added later is simply one more to share it. */
+.fund-value > .fund-ledger {
+  flex: 1 1 auto;
+}
 .fund-ledger {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content max-content;
@@ -189,6 +195,7 @@
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: baseline;
+  align-content: center;
 }
 .fund-ledger :is(dt, dd) {
   margin: 0;

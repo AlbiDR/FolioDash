@@ -627,3 +627,11 @@ The wide Holdings table was a default taken in step 7, not an owner decision, an
 - **Deleted with the table:** the column sort headers, the Total row (the Fund value card above is the one place the total is shown), the Held/Closed group rows and the closed-funds fold (closed funds follow the held ones in the same grid), the per-fund `Sparkline` (Value of each fund is where each fund's line is read, so a 96 by 24 copy duplicated it and existed only on wide screens) and `holdingTrends`.
 - **One sort.** The "Sort <field>" control is the only sort and shows at every width; its options are `SORT_CHOICES`.
 - **One motion set.** A search, a re-sort and a change in the number of columns all move the same boxes: they glide together and the card eases to its new height. The column count changes once while the sidebar slides; the boxes and the card height ease through it in Chromium and WebKit instead of snapping (measured per painted frame at 1100, 1280 and 1440px).
+
+## Wide screens fill what they are given (2026-12-12)
+
+The rule for every card: a card sharing a row takes the row's height (equal heights keep the edges clean as content changes), and its content either flexes into the space or pins to an edge, never packed at the top with a void after it. A part whose columns follow the card's width never changes what it shows, only how many columns it uses; when a width change moves it, it glides (the one `createRowGlide`, now along both axes, and `useColumnCount` in `shared/motion`).
+
+- **Fund value** (wide, beside Performance): the ledger takes the spare height and its rows share it, centred between their rules; the action stays at the foot. Below 70rem the card is its own height and nothing changes.
+- **Value of each fund legend:** `repeat(auto-fill, minmax(max(6.5rem, 22%), 1fr))`, two columns on a phone and four on a wide card; each fund spans three rows of the legend's own (subgrid), so a wrapped name lines every column's figures up. The legend eases to its new height and the funds glide when the count changes.
+- **Monthly returns:** from a card 50rem wide (a container query) a year's two halves sit side by side, one row of twelve cells as wide as a phone's six; narrower they stack as two rows of six. A year with one half keeps its own cell width.

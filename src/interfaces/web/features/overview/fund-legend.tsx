@@ -1,11 +1,15 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
+import { useColumnCount } from "../../shared/motion/column-count";
+import { useHeightGlide } from "../../shared/motion/height-glide";
+import { useRowGlide } from "../../shared/ui/use-row-glide";
 import { Amount } from "../../presentation/privacy/privacy";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 import { fundColourSlots } from "./model/fund-colours";
 import type { OverviewFund } from "./model/overview-model";
 
 /**
- * The key to "Value of each fund" (portfolio-mobile-redesign.md, Value of each fund): two columns, and per held fund the
+ * The key to "Value of each fund" (portfolio-mobile-redesign.md, Value of each fund): as many columns as the card holds, and per held fund the
  * nickname, a dotted key beside what was put in, and a solid key beside what it is worth now. It reads "put in this,
  * now worth that" and always shows the latest statement; the chart's values card shows the point being read. It is not
  * interactive: the buttons that highlight one line are in the chart's own "Highlight a line", and highlighting one steps
@@ -18,9 +22,15 @@ export function FundLegend(props: {
 }): JSX.Element | null {
   const slots = fundColourSlots(props.funds);
   const held = props.funds.filter((fund) => fund.status === "active" && fund.latest !== null);
+  // The card's width decides the columns. When it changes them (the sidebar sliding, a resize) the funds glide to their
+  // new places and the legend eases to its new height, so the chart below it follows instead of jumping.
+  const list = useRef<HTMLUListElement>(null);
+  const columns = useColumnCount(list);
+  useHeightGlide(list, String(columns));
+  useRowGlide(list, ":scope > li", String(columns));
   if (held.length === 0) return null;
   return (
-    <ul class="fund-legend">
+    <ul class="fund-legend" ref={list}>
       {held.map((fund, index) => (
         <li
           key={fund.isin}

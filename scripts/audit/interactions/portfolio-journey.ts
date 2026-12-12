@@ -305,8 +305,23 @@ export async function portfolioJourney({
   // The decided Value of each fund (portfolio-mobile-redesign.md): a two-column legend of nickname, dotted key with what was
   // put in, solid key with what it is worth, a value axis that starts at 0, and the explanation inside Highlight a line.
   await check(
-    "(()=>{const fig=document.getElementById('funds-chart-title').closest('figure');const legend=fig.querySelector('.fund-legend');const items=[...legend.children];const cols=new Set(items.map(li=>Math.round(li.getBoundingClientRect().left))).size;const labels=[...fig.querySelectorAll('.chart-grid text')].map(t=>t.textContent);const note=fig.querySelector('.chart-highlight .chart-note')?.textContent??'';const stroke=(el)=>getComputedStyle(el).stroke;return items.length>0&&cols===2&&items.every(li=>li.querySelector('.fund-legend-key.dotted')&&li.querySelector('.fund-legend-value .fund-legend-key:not(.dotted)')&&stroke(li.querySelector('.dotted'))===stroke(li.querySelector('.fund-legend-value svg')))&&labels[0]==='0'&&!labels.some(t=>t.startsWith('-'))&&note.startsWith('Dotted line: net invested.')&&!fig.querySelector('.chart-subtitle')&&!legend.matches('[aria-hidden=true]')})()",
-    "Value of each fund reads put in and now worth in two columns, on an axis from 0",
+    "(()=>{const fig=document.getElementById('funds-chart-title').closest('figure');const legend=fig.querySelector('.fund-legend');const items=[...legend.children];const cols=new Set(items.map(li=>Math.round(li.getBoundingClientRect().left))).size;const labels=[...fig.querySelectorAll('.chart-grid text')].map(t=>t.textContent);const note=fig.querySelector('.chart-highlight .chart-note')?.textContent??'';const stroke=(el)=>getComputedStyle(el).stroke;return items.length>0&&cols>=2&&items.every(li=>li.querySelector('.fund-legend-key.dotted')&&li.querySelector('.fund-legend-value .fund-legend-key:not(.dotted)')&&stroke(li.querySelector('.dotted'))===stroke(li.querySelector('.fund-legend-value svg')))&&labels[0]==='0'&&!labels.some(t=>t.startsWith('-'))&&note.startsWith('Dotted line: net invested.')&&!fig.querySelector('.chart-subtitle')&&!legend.matches('[aria-hidden=true]')})()",
+    "Value of each fund reads put in and now worth in two or more columns, on an axis from 0",
+  );
+  // A wide screen fills what it is given: the Fund value card shares the Performance card's height with its action at the
+  // foot and no empty band under it, the legend takes more columns with every fund's figures on shared rows, and each
+  // year of returns is one row of twelve.
+  await check(
+    "(()=>{const hero=document.querySelector('.hero');const last=[...hero.children].at(-1);return hero.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom<=parseFloat(getComputedStyle(hero).paddingBottom)+2})()",
+    "the Fund value card keeps its action at its foot with no empty band under it",
+  );
+  await check(
+    "(()=>{const items=[...document.querySelectorAll('.fund-legend > li')];const rows=new Map();items.forEach(li=>{const k=Math.round(li.getBoundingClientRect().top);rows.set(k,[...(rows.get(k)??[]),li])});const cols=new Set(items.map(li=>Math.round(li.getBoundingClientRect().left))).size;return cols>=3&&[...rows.values()].every(row=>new Set(row.map(li=>Math.round(li.querySelector('.fund-legend-value').getBoundingClientRect().top))).size===1)})()",
+    "the legend of a wide card has three or more columns, with every fund's figures on shared rows",
+  );
+  await check(
+    "[...document.querySelectorAll('.returns-year')].every(year=>{const halves=[...year.querySelectorAll('.returns-half')];return halves.length<2||Math.round(halves[0].getBoundingClientRect().top)===Math.round(halves[1].getBoundingClientRect().top)})",
+    "each year of returns is one row of twelve on a wide card",
   );
   // The decided About this data card: the last card, a context line, Month by month and Checkpoints with a right chevron,
   // What the numbers mean last and opening in place, and no free-standing footer under it.

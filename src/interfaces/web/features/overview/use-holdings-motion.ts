@@ -1,5 +1,5 @@
 import type { RefObject } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useColumnCount } from "../../shared/motion/column-count";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
@@ -9,27 +9,6 @@ import { useArrivingKeys } from "../../shared/motion/arriving-rows";
 
 /** The boxes a re-sort or a search moves: one per fund, at every width. */
 const GLIDING_ROWS = ".holdings-list > li";
-
-/** How many columns the boxes sit in now: the card's width decides, and it changes while the sidebar slides. */
-function useColumnCount(card: RefObject<HTMLElement | null>): number {
-  const [columns, setColumns] = useState(0);
-  useEffect(() => {
-    const node = card.current;
-    if (node === null || typeof ResizeObserver === "undefined") return;
-    const measure = (): void => {
-      const list = node.querySelector(".holdings-list");
-      if (list === null) return;
-      setColumns(getComputedStyle(list).gridTemplateColumns.split(" ").length);
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    measure();
-    return () => {
-      observer.disconnect();
-    };
-  }, [card]);
-  return columns;
-}
 
 /**
  * How the Holdings card moves when what it lists changes: new boxes fade in, boxes that leave stay while they fade,
@@ -46,7 +25,7 @@ export function useHoldingsMotion(
   },
 ) {
   const { listedFunds, query, holdingsSort } = input;
-  const columns = useColumnCount(card);
+  const columns = useColumnCount(card, ".holdings-list");
   // Funds a search returned fade in; a box that stays is never faded again.
   const fresh = useArrivingKeys(listedFunds.map((fund) => fund.isin));
   // Boxes that leave (a search no longer matches them) stay while they fade, then the boxes after them glide up.
