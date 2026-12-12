@@ -4,7 +4,7 @@ import { structureViolations, type StructureOptions } from "../../scripts/verify
 const options: StructureOptions = {
   codeExtensions: [".ts", ".tsx", ".css"],
   namedAreas: ["src"],
-  maxLinesPerFile: 400,
+  maxLinesPerFile: 500,
   maxCodeFilesPerDirectory: 3,
 };
 const file = (path: string, lines = 10): { path: string; lines: number } => ({ path, lines });
@@ -48,7 +48,7 @@ describe("directory names", () => {
 
 describe("size limits", () => {
   it("rejects a file over the line limit but not one at the limit", () => {
-    expect(structureViolations([file("src/a.ts", 400), file("src/b.ts", 401)], options)).toEqual([
+    expect(structureViolations([file("src/a.ts", 500), file("src/b.ts", 501)], options)).toEqual([
       "max-lines src/b.ts",
     ]);
   });

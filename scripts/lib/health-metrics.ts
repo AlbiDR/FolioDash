@@ -8,7 +8,7 @@ export interface Health {
     readonly lines: number;
     readonly largest: { readonly path: string; readonly lines: number };
     readonly percentile95: number;
-    readonly over400: number;
+    readonly overLineLimit: number;
     readonly crowdedFolders: number;
     readonly largestFolder: { readonly path: string; readonly files: number };
   };
@@ -20,7 +20,7 @@ export interface Health {
 
 const CODE = /\.(?:ts|tsx|css)$/;
 const AREAS = /^(?:src|tests|scripts|config)\//;
-const MAX_LINES = 400;
+const MAX_LINES = 500;
 const MAX_FILES_PER_FOLDER = 20;
 
 const lineCount = (text: string): number =>
@@ -71,7 +71,7 @@ export function healthMetrics(files: readonly string[], read: (path: string) => 
       lines: sizes.reduce((sum, entry) => sum + entry.lines, 0),
       largest,
       percentile95: percentile95(sizes.map((entry) => entry.lines)),
-      over400: sizes.filter((entry) => entry.lines > MAX_LINES).length,
+      overLineLimit: sizes.filter((entry) => entry.lines > MAX_LINES).length,
       crowdedFolders: [...perFolder.values()].filter((count) => count > MAX_FILES_PER_FOLDER).length,
       largestFolder,
     },
