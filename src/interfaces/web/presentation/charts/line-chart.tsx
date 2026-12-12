@@ -156,6 +156,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
     geometry.empty || valueAxis.ready,
     seriesFrame,
     clipId,
+    { value: valueAxis.group, time: axis.group, id: props.id, hidden },
   );
   const along = useFilledGeometry(geometry, props.estimatedIntervals, props.estimateObservations, estimateMode, times);
   const xByTime = positionsByTime(geometry.series);

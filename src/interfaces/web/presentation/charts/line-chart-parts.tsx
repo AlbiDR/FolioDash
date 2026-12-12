@@ -175,7 +175,7 @@ export function ChartValueAxis(props: {
         </linearGradient>
       </defs>
       {yTicks.map((tick, index) => (
-        <g key={tick.value}>
+        <g key={tick.value} data-tick={tick.value} data-y={tick.y}>
           <line
             class={Math.abs(tick.y - bottom) < 0.5 ? "chart-rule chart-baseline" : "chart-rule"}
             x1={plot.left}
