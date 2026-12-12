@@ -15,6 +15,17 @@
   display: flex;
   flex-direction: column;
 }
+/* Value of each fund stretches to the row too, its card's background filling the space under its content when the
+ * card beside it is taller than its plot may grow. The plot sizes itself from the card height it is given, not from
+ * the stretched card (use-chart-size.ts). */
+.analysis-grid > .cell-6:nth-child(2) {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+}
+.analysis-grid > .cell-6:nth-child(2) > .chart {
+  flex: 1 1 auto;
+}
 .analysis-grid > .monthly-card > .bars {
   flex: 1 1 auto;
 }

@@ -50,7 +50,7 @@ function rowOf(node: HTMLElement): { readonly cell: Element; readonly neighbours
  */
 function slack(row: ReturnType<typeof rowOf>): number {
   if (row === null || row.neighbours.length === 0) return 0;
-  const bottom = Math.max(...row.neighbours.map((other) => boxOf(other).bottom));
+  const bottom = Math.max(...row.neighbours.map((other) => boxOf(other).top + naturalHeightOf(other)));
   return bottom - boxOf(row.cell).bottom;
 }
 
@@ -60,6 +60,15 @@ function slack(row: ReturnType<typeof rowOf>): number {
  * would end at by itself, which does not change with what this chart does, so reading it cannot feed back.
  */
 function naturalHeightOf(card: Element): number {
+  const top = boxOf(card).top;
+  // A card holding a chart directly (stretched to its row, its background fills the space below its content) ends where
+  // its content ends, which does not depend on the row.
+  const figure = card.querySelector(":scope > figure.chart");
+  const end = figure?.lastElementChild;
+  if (figure !== null && end !== null && end !== undefined) {
+    const style = getComputedStyle(figure);
+    return boxOf(end).bottom + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth) - top;
+  }
   const plotNode = card.querySelector("[data-natural-plot]");
   const height = boxOf(card).height;
   if (plotNode === null) return height;
