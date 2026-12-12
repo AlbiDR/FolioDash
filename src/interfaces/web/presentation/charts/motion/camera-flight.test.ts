@@ -12,13 +12,14 @@ describe("crossFade", () => {
     expect(crossFade(1)).toEqual({ arriving: 1, leaving: 0 });
   });
 
-  it("lets the new drawing arrive before the old one has gone, so the chart is never emptier than either", () => {
-    for (const progress of [0.1, 0.25, 0.5, 0.75, 0.9]) {
+  it("keeps the leading drawing whole until the last stretch, so the chart never dims mid-move", () => {
+    for (const progress of [0.1, 0.25, 0.5, 0.9, 0.998])
+      expect(crossFade(progress)).toEqual({ arriving: 0, leaving: 1 });
+    for (const progress of [0.9995, 0.9998]) {
       const { arriving, leaving } = crossFade(progress);
-      expect(arriving + leaving).toBeGreaterThanOrEqual(0.99);
+      expect(arriving).toBeGreaterThan(0);
+      expect(arriving + leaving).toBeCloseTo(1, 9);
     }
-    const early = crossFade(0.2);
-    expect(early.arriving).toBeGreaterThan(0);
   });
 });
 
@@ -27,7 +28,8 @@ describe("cameraFrames", () => {
 
   it("gives one keyframe per view, the last of the drawn view being the identity", () => {
     const frames = cameraFrames(views, short, "arriving");
-    expect(frames).toHaveLength(views.length);
+    // One keyframe per view, and one more where the fade begins.
+    expect(frames).toHaveLength(views.length + 1);
     expect(frames.at(-1)?.transform).toBe("matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)");
     expect(frames[0]?.opacity).toBe("0");
     expect(frames.at(-1)?.opacity).toBe("1");

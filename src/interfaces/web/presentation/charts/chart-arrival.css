@@ -169,3 +169,16 @@
   animation: none;
   transition: none;
 }
+
+/*
+ * The value line fades out at both plot edges with a gradient drawn in the chart's own coordinates, so under the camera
+ * it would zoom with the drawing and its fade would sweep across the whole plot, washing the line out until it snapped
+ * back at the end. While a drawing flies the line is whole; when it lands the edges fade out gently.
+ */
+.chart-fade-stop {
+  transition: stop-opacity var(--time-state) var(--ease-state);
+}
+
+[data-morphing] .chart-fade-stop {
+  stop-opacity: 1;
+}

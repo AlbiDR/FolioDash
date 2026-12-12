@@ -20,12 +20,24 @@ const smooth = (value: number): number => {
   return clamped * clamped * (3 - 2 * clamped);
 };
 
+/** Where along the camera's way the drawings trade places: the last sliver, since a zoom on a log scale keeps the new
+ * drawing sliding for its final moments, and its edge must not show over the old one while it does. */
+const HANDOVER = 0.999;
+
 /**
- * How far the new drawing has faded in at `progress` of the camera's way, and so how far the old one has faded out: the
- * two cross-fade over the middle of the move, the new one arriving first, so the picture is never emptier than either.
+ * How far the new drawing has faded in at `progress` of the camera's way, and so how far the old one has faded out. They
+ * trade places only over the last few percent, when both sit in the same place (earlier, the new drawing's edge would
+ * show as a step across the old one): until then the drawing that leads is whole and opaque, so the chart reads as
+ * one picture zooming, never one deleted and another generated.
  */
 export function crossFade(progress: number): { readonly arriving: number; readonly leaving: number } {
-  return { arriving: smooth((progress - 0.05) / 0.6), leaving: 1 - smooth((progress - 0.3) / 0.65) };
+  const arriving = smooth((progress - HANDOVER) / (1 - HANDOVER));
+  return { arriving, leaving: 1 - arriving };
+}
+
+/** The time a view spans, which decides which of two drawings is the whole picture that the other is a part of. */
+function span(view: ChartView): number {
+  return view.time[1] - view.time[0];
 }
 
 /**
@@ -38,15 +50,30 @@ export function cameraFrames(
   fade: "arriving" | "leaving" | null,
 ): Keyframe[] {
   const last = Math.max(1, views.length - 1);
-  return views.map((view, index) => {
-    const map = mapTo(drawing, view);
-    return {
-      transform: matrix(map),
-      "--camera-x": String(map.scaleX),
-      "--camera-y": String(map.scaleY),
-      ...(fade === null ? {} : { opacity: String(crossFade(index / last)[fade]) }),
-    };
+  const frameAt = (offset: number, map: MorphTransform): Keyframe => ({
+    offset,
+    transform: matrix(map),
+    "--camera-x": String(map.scaleX),
+    "--camera-y": String(map.scaleY),
+    ...(fade === null ? {} : { opacity: String(crossFade(offset)[fade]) }),
   });
+  const frames = views.map((view, index) => frameAt(index / last, mapTo(drawing, view)));
+  // The fade has its own keyframe where it starts, on the straight line the animation draws between its neighbours, so
+  // it changes nothing about where the drawing is.
+  const before = views.at(-2);
+  const end = views.at(-1);
+  if (fade === null || before === undefined || end === undefined) return frames;
+  const from = mapTo(drawing, before);
+  const to = mapTo(drawing, end);
+  const share = (HANDOVER - (last - 1) / last) * last;
+  const mix = (a: number, b: number): number => a + (b - a) * share;
+  const start = frameAt(HANDOVER, {
+    scaleX: mix(from.scaleX, to.scaleX),
+    scaleY: mix(from.scaleY, to.scaleY),
+    translateX: mix(from.translateX, to.translateX),
+    translateY: mix(from.translateY, to.translateY),
+  });
+  return [...frames.slice(0, -1), start, frames[frames.length - 1] as Keyframe];
 }
 
 /**
@@ -68,6 +95,11 @@ export function flyCamera(options: {
 }): Flight | null {
   const { motion, node, frame, ghost, from, to } = options;
   const views = cameraViews(from, to);
+  // The drawing that spans more time holds the other's data, so it leads, opaque from the first frame to the last. Zooming
+  // out that is the new one, which starts exactly where the old one was and needs no copy of it. Zooming in it is the old
+  // one, which flies to the new view while the new one, a part of it, only takes over at the end.
+  const oldLeads = ghost !== null && options.ghostDrawing !== null && span(options.ghostDrawing) > span(to);
+  const copy = oldLeads ? ghost : null;
   // Ends the flight once: a flight ended by a newer one must not undo the newer one's attributes when its animation's
   // `finished` settles a moment later.
   let over = false;
@@ -80,21 +112,21 @@ export function flyCamera(options: {
   };
   node.setAttribute("data-morphing", "");
   if (frame !== null && options.clip !== null) frame.setAttribute("clip-path", `url(#${options.clip})`);
-  if (ghost !== null && options.ghostDrawing !== null) {
-    ghost.setAttribute("data-morphing", "");
-    ghost.classList.add("camera-ghost");
-    ghost.setAttribute("aria-hidden", "true");
-    ghost.setAttribute("pointer-events", "none");
+  if (copy !== null && options.ghostDrawing !== null) {
+    copy.setAttribute("data-morphing", "");
+    copy.classList.add("camera-ghost");
+    copy.setAttribute("aria-hidden", "true");
+    copy.setAttribute("pointer-events", "none");
     // The copy is of the previous render, which may hold amounts the next one hides: it is a picture, so it carries
     // none (privacy hides amounts at once), and no ids that would repeat the layer's.
-    ghost.querySelectorAll("[id], [data-value]").forEach((element) => {
+    copy.querySelectorAll("[id], [data-value]").forEach((element) => {
       element.removeAttribute("id");
       element.removeAttribute("data-value");
     });
-    node.parentNode?.insertBefore(ghost, node);
-    motion.play(ghost, cameraFrames(views, options.ghostDrawing, "leaving"), options.timing);
+    node.parentNode?.insertBefore(copy, node);
+    motion.play(copy, cameraFrames(views, options.ghostDrawing, "leaving"), options.timing);
   }
-  const animation = motion.play(node, cameraFrames(views, to, ghost === null ? null : "arriving"), options.timing);
+  const animation = motion.play(node, cameraFrames(views, to, copy === null ? null : "arriving"), options.timing);
   if (animation === null) {
     finish();
     return null;

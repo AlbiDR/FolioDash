@@ -7,8 +7,8 @@ import { type ChartView, isIdentity, mapTo, viewAlong, viewOf } from "./geometry
 import type { ChartGeometry } from "../line-chart-geometry";
 
 /**
- * Morphs the drawn series from the previous period's view to the new one when the period changes, as a camera: the old
- * drawing zooms away as the new one zooms into place and fades in over it, every view on the way draws the data exactly,
+ * Morphs the drawn series from the previous period's view to the new one when the period changes, as a camera: the
+ * drawing that spans more time zooms whole and opaque, and the other takes over at the end, every view on the way draws the data exactly,
  * and the marks stay round (camera-flight.ts, geometry-morph.ts). Only transforms and opacity move; the settled geometry
  * is the exact one computed for the new period. A period chosen while a morph still runs starts from the view on screen
  * at that moment, so an interrupted morph never jumps. First paint, reduced motion and browsers without the animation
@@ -68,7 +68,8 @@ export function useGeometryMorph(
       from,
       to,
       clip,
-      timing: timingFrom(getComputedStyle(node)),
+      // A change of scale across a whole chart: the longer, softer-ended move of a section changing size.
+      timing: timingFrom(getComputedStyle(node), "--time-arrival", "--ease-morph"),
     });
   });
   useLayoutEffect(
