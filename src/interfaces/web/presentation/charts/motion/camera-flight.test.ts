@@ -53,7 +53,10 @@ describe("cameraFrames", () => {
 });
 
 describe("clipRect", () => {
-  it("pads the plot for the marks on its edge", () => {
-    expect(clipRect(plot, 10)).toEqual({ x: 0, y: 0, width: 320, height: 120 });
+  it("pads the plot only above and to the right, so nothing shows past the left or bottom axis", () => {
+    const clip = clipRect(plot, 10);
+    expect(clip).toEqual({ x: 10, y: 0, width: 310, height: 110 });
+    expect(clip.x).toBe(plot.left);
+    expect(clip.y + clip.height).toBe(plot.top + plot.height);
   });
 });
