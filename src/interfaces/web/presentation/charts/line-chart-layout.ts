@@ -70,3 +70,24 @@ export function nearestTime(xByTime: ReadonlyMap<number, number>, x: number): nu
   }
   return nearest;
 }
+
+/** Where each time's point sits along the plot, across every series. */
+export function positionsByTime(
+  series: readonly { readonly points: readonly { readonly time: number; readonly x: number }[] }[],
+): Map<number, number> {
+  return new Map(series.flatMap((entry) => entry.points.map((point) => [point.time, point.x] as const)));
+}
+
+/** The newest of `times` that a line (not a checkpoint) has an observation at, else the newest time. */
+export function latestLineTime(
+  series: readonly {
+    readonly markers?: boolean | undefined;
+    readonly points: readonly { readonly time: number }[];
+  }[],
+  times: readonly number[],
+): number | undefined {
+  const lineTimes = new Set(
+    series.filter((entry) => entry.markers !== true).flatMap((entry) => entry.points.map((point) => point.time)),
+  );
+  return times.findLast((time) => lineTimes.has(time)) ?? times[times.length - 1];
+}

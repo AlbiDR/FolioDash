@@ -141,3 +141,31 @@
   :is(.plot-arrive, .plot-sweep, .share-bar > span, .motion-bar-rise, .motion-share-segment, .motion-fund-rise) {
   animation-duration: var(--duration-medium);
 }
+
+/* The camera between two periods (motion/camera-flight.ts): the marks cancel the layer's own scale, so a dot stays round
+ * and the same size (a checkpoint diamond stays a diamond) while its place follows the zoom, and the lines keep their width. The old drawing, kept as a ghost
+ * beneath the new one while they cross-fade, never replays an arrival or a transition. */
+@property --camera-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --camera-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+[data-morphing] .chart-series :is(circle, .checkpoint-marker) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(1 / var(--camera-x)), calc(1 / var(--camera-y)));
+  transition: none;
+}
+[data-morphing] .chart-series path.line {
+  vector-effect: non-scaling-stroke;
+}
+.camera-ghost,
+.camera-ghost * {
+  animation: none;
+  transition: none;
+}

@@ -61,7 +61,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   );
   // A real period change morphs the plotted lines between axes and settles to no transform at all.
   await evaluate(
-    "window.auditLayer=window.auditChart.querySelector('.chart-svg > g:not([class])');[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()",
+    "window.auditLayer=window.auditChart.querySelector('.chart-svg > g:not([class]) > g:not([class])');[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()",
   );
   await delay(WAIT.frame);
   await check(

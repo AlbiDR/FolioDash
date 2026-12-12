@@ -5,6 +5,7 @@ import { RING_RADIUS } from "./plot/chart-fades";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
+import { clipRect } from "./motion/camera-flight";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { SeriesSwatch } from "./chart-legend";
@@ -235,4 +236,14 @@ export function ChartInspectionTooltip(props: {
     ];
   });
   return <InspectionTooltip anchor={props.anchor} rows={rows} />;
+}
+
+/** The plot's rectangle, padded for the marks on its edge, that the series are clipped to while the camera moves. */
+export function PlotClip(props: { readonly id: string; readonly plot: ChartGeometry["plot"] }): JSX.Element {
+  const { x, y, width, height } = clipRect(props.plot);
+  return (
+    <clipPath id={props.id}>
+      <rect x={x} y={y} width={width} height={height} />
+    </clipPath>
+  );
 }

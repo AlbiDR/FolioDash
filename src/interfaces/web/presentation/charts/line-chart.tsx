@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
-import { LAYOUT, nearestTime } from "./line-chart-layout";
+import { LAYOUT, latestLineTime, nearestTime, positionsByTime } from "./line-chart-layout";
 import { ChartHighlightDetails, ChartLegend } from "./chart-legend";
 import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
 import { useFilledGeometry, useLineChoice } from "./estimate/use-filled-line";
@@ -21,6 +21,7 @@ import {
   ChartInspectionDots,
   ChartInspectionTooltip,
   ChartSeriesLayer,
+  PlotClip,
 } from "./line-chart-parts";
 import { estimatedName } from "./estimate/use-estimated-inputs";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
@@ -100,6 +101,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const hidden = usePrivacy();
   const plot = useRef<SVGSVGElement>(null);
   const seriesLayer = useRef<SVGGElement>(null);
+  const seriesFrame = useRef<SVGGElement>(null);
   useUpdateFade(plot, props.updateKey, hidden);
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
@@ -146,18 +148,21 @@ export function LineChart(props: LineChartProps): JSX.Element {
     !geometry.empty,
   );
   // Changing the line choice can change the axes, so it morphs like a period change.
-  useGeometryMorph(seriesLayer, geometry, `${props.updateKey ?? ""}|${line.mode}`, geometry.empty || valueAxis.ready);
-  const along = useFilledGeometry(geometry, props.estimatedIntervals, props.estimateObservations, estimateMode, times);
-  const xByTime = new Map(
-    geometry.series.flatMap((entry) => entry.points.map((point) => [point.time, point.x] as const)),
+  const clipId = `${props.id}-plot-clip`;
+  useGeometryMorph(
+    seriesLayer,
+    geometry,
+    `${props.updateKey ?? ""}|${line.mode}`,
+    geometry.empty || valueAxis.ready,
+    seriesFrame,
+    clipId,
   );
+  const along = useFilledGeometry(geometry, props.estimatedIntervals, props.estimateObservations, estimateMode, times);
+  const xByTime = positionsByTime(geometry.series);
   // A filled line reads the day under the pointer; otherwise the reading lands on the nearest recorded point.
   const scrub = usePlotScrub<number>({
     width: layout.width,
-    pick: (x, timeStamp) => {
-      const day = along.timeAt(x, timeStamp);
-      return day ?? nearestTime(xByTime, x);
-    },
+    pick: (x, timeStamp) => along.timeAt(x, timeStamp) ?? nearestTime(xByTime, x),
     onLeave: () => {
       along.release();
     },
@@ -181,10 +186,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
     );
   }
   // The chart opens on the latest line observation, not on a checkpoint that happens to be newer.
-  const lineTimes = new Set(
-    props.series.filter((entry) => entry.markers !== true).flatMap((entry) => entry.points.map((point) => point.time)),
-  );
-  const lastTime = times.findLast((time) => lineTimes.has(time)) ?? times[times.length - 1];
+  const lastTime = latestLineTime(props.series, times);
   const available = (time: number | null): time is number =>
     time !== null &&
     (times.includes(time) || (estimateMode && time >= (times[0] ?? Infinity) && time <= (times.at(-1) ?? -Infinity)));
@@ -302,21 +304,24 @@ export function LineChart(props: LineChartProps): JSX.Element {
             <TimeAxis group={axis.group} labels={axis.labels} y={baseline + 20} pill={pill} />
           </g>
           {inspection && <ChartCrosshair id={props.id} x={activeX} top={geometry.plot.top} bottom={baseline} />}
-          <g ref={seriesLayer}>
-            <g class="plot-sweep">
-              <ChartSeriesLayer
-                id={props.id}
-                plot={geometry.plot}
-                series={visibleSeries}
-                filled={along.filled}
-                filledOn={estimateMode}
-                activeTime={activeTime}
-                lastTime={lastTime}
-                fillFirst={props.fillFirst === true}
-                hidden={hidden}
-                highlight={highlight}
-                {...(props.rings === undefined ? {} : { rings: props.rings })}
-              />
+          <PlotClip id={clipId} plot={geometry.plot} />
+          <g ref={seriesFrame}>
+            <g ref={seriesLayer}>
+              <g class="plot-sweep">
+                <ChartSeriesLayer
+                  id={props.id}
+                  plot={geometry.plot}
+                  series={visibleSeries}
+                  filled={along.filled}
+                  filledOn={estimateMode}
+                  activeTime={activeTime}
+                  lastTime={lastTime}
+                  fillFirst={props.fillFirst === true}
+                  hidden={hidden}
+                  highlight={highlight}
+                  {...(props.rings === undefined ? {} : { rings: props.rings })}
+                />
+              </g>
             </g>
           </g>
           {showTooltip && <ChartInspectionDots series={inspectionSeries} time={activeTime} highlight={highlight} />}
