@@ -76,6 +76,12 @@ export interface LineChartProps {
   readonly fillFirst?: boolean;
   /** Grow the plot to use height the card is given beside taller neighbours, never shrinking below the standard height. */
   readonly fillHeight?: boolean;
+  /**
+   * With `fillHeight`, beside neighbours: the card's height with its disclosures closed, in pixels. The plot takes what
+   * the rest of the card leaves, whatever the neighbours measure, so an opened disclosure grows the card and closing it
+   * gives the height back.
+   */
+  readonly matchHeight?: number;
   /** Offer chart tools and the complete date-by-series table when the chart has a small enough data shape to be useful. */
   readonly showInspectionDetails?: boolean;
   /** Text shown when there is nothing to plot. */
@@ -111,15 +117,23 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const container = useRef<HTMLElement>(null);
   const fillHeight = props.fillHeight === true;
   const show = useMemo(() => visibleFormatter(hidden, props.formatValue), [hidden, props.formatValue]);
-  const { width, filledHeight } = useChartSize(container, plot, fillHeight);
+  const { width, filledHeight } = useChartSize(container, plot, fillHeight, 200, LAYOUT.height, props.matchHeight);
   const plotHeight = fillHeight && filledHeight !== null ? filledHeight : LAYOUT.height;
-  const layout = { ...LAYOUT, width, height: width < 480 ? 200 : plotHeight };
+  // A plot narrower than 480 pixels is a phone's, drawn at 200 high, unless its card height is set beside a neighbour.
+  const narrowHeight = props.matchHeight !== undefined && filledHeight !== null ? filledHeight : 200;
+  const drawnHeight = width < 480 ? narrowHeight : plotHeight;
+  const layout = { ...LAYOUT, width, height: drawnHeight };
   // Drawing geometry depends only on the series and the axis choice, so reading values by hovering does not redo it.
   const includeZero = props.includeZero ?? false;
   const zeroFloor = props.zeroFloor === true;
   const formatAxisValue = props.formatAxisValue ?? props.formatValue;
   const valueAxisKey = useMemo(
-    () => ({ series: chartSeries, includeZero: includeZero || zeroFloor, formatAxisValue, hidden }),
+    () => ({
+      series: chartSeries,
+      includeZero: includeZero || zeroFloor,
+      formatAxisValue,
+      hidden,
+    }),
     [chartSeries, includeZero, zeroFloor, formatAxisValue, hidden],
   );
   const valueAxis = useValueAxis(valueAxisKey);
@@ -127,7 +141,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
     () =>
       computeLineChart(chartSeries, {
         width,
-        height: width < 480 ? 200 : plotHeight,
+        height: drawnHeight,
         includeZero,
         zeroFloor,
         margin: { ...LAYOUT.margin, right: valueAxis.margin },
@@ -215,7 +229,10 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const nameOf = (time: number): ObservationName =>
     estimateMode && !times.includes(time)
       ? estimatedName(time)
-      : (props.nameObservation?.(time) ?? { date: props.formatTime(time), kind: null });
+      : (props.nameObservation?.(time) ?? {
+          date: props.formatTime(time),
+          kind: null,
+        });
   const observation = (time: number): string => spokenName(nameOf(time));
   const name = activeTime === undefined ? null : nameOf(activeTime);
   // Each fact is shown once while reading: the values card says what, the date pill says when (the readout names no
@@ -223,7 +240,11 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const readoutTime = props.inspectionTooltip === true ? lastTime : activeTime;
   // Where observations have kinds, every popup keeps the kind's line, so moving between kinds never resizes them.
   const reserveKind = props.nameObservation !== undefined || line.offered;
-  const date = { text: name?.date ?? "", day: name?.day, detail: name?.kind ?? null };
+  const date = {
+    text: name?.date ?? "",
+    day: name?.day,
+    detail: name?.kind ?? null,
+  };
   const details = reserveKind
     ? [
         ...new Set(

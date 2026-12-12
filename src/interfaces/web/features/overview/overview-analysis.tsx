@@ -9,6 +9,14 @@ import { FundLegend } from "./fund-legend";
 import { MonthlyChangeCard } from "./monthly-change-card";
 import { ReturnsCard } from "./returns-card";
 
+/**
+ * Value of each fund is drawn to this card height beside Monthly change in gain, which is never taller than this with
+ * its panel closed (684 to 744 pixels measured from 800 to 1920 wide). The monthly card takes the row's height and gives
+ * the difference to its bars, which hand it back when a panel closes, so the two end together; an opened panel grows
+ * the row for both.
+ */
+const FUND_CHART_CARD_HEIGHT = 750;
+
 export function AnalysisSection(props: {
   readonly model: OverviewModel;
   readonly range: ChartRange;
@@ -25,6 +33,8 @@ export function AnalysisSection(props: {
         <div class="cell-6">
           <LineChart
             id="funds-chart"
+            fillHeight
+            matchHeight={FUND_CHART_CARD_HEIGHT}
             updateKey={props.range}
             title="Value of each fund"
             description="One solid line per fund showing its value over time, and a faint dotted line in the same colour for the money invested in it. A fund that was not held leaves a gap."

@@ -58,6 +58,7 @@ export function useChartSize(
   fillHeight: boolean,
   minWidth = 200,
   floor: number = LAYOUT.height,
+  matchHeight?: number,
 ): { readonly width: number; readonly filledHeight: number | null } {
   const [width, setWidth] = useState<number>(LAYOUT.width);
   const [filledHeight, setFilledHeight] = useState<number | null>(null);
@@ -99,11 +100,31 @@ export function useChartSize(
       row = next;
       // Alone in its rows (a stacked phone or tablet layout), there is no neighbour to end with: the plot keeps its
       // standard height instead of the height it last held, which would otherwise hold the card open by itself.
-      if (next === null || next.neighbours.length === 0) return floor;
+      // A plot narrower than 480 pixels is drawn at 200 high, as a phone's is, so a set card height has the same floor.
+      const least = matchHeight !== undefined && measuredWidth < 480 ? 200 : floor;
+      if (next === null || next.neighbours.length === 0) return least;
       const style = getComputedStyle(node);
       const box = boxOf(node);
       const inner = node.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
       const other = boxOf(last).bottom - box.top - parseFloat(style.paddingTop) - boxOf(svg).height;
+      if (matchHeight !== undefined) {
+        // The card's height is set, not read from its neighbours: the plot is what the height leaves once the rest of the
+        // card is counted with its disclosures closed (whatever height each one has now, so one that is still animating shut counts as it is), so opening one grows the card and closing it gives that back.
+        const opened = [...node.querySelectorAll("details")].reduce((sum, details) => {
+          const summary = details.querySelector("summary");
+          return sum + Math.max(0, boxOf(details).height - (summary === null ? 0 : boxOf(summary).height));
+        }, 0);
+        const frame =
+          node.offsetHeight - node.clientHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+        return Math.max(
+          least,
+          Math.min(
+            FILL_MAX_HEIGHT,
+            Math.round(measuredWidth * FILL_MAX_RATIO),
+            Math.floor(matchHeight - frame - (other - opened)),
+          ),
+        );
+      }
       return Math.max(
         floor,
         Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(inner - other + slack(row))),
