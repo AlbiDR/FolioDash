@@ -1,4 +1,4 @@
-// Cross-engine audit (this replaces the manual device checklist, closed by the owner on 2026-11-27): the checks a person would otherwise make by hand on
+// Cross-engine audit (docs/operations/motion-device-guide.md): the checks a person would otherwise make by hand on
 // other browsers, run in Playwright's WebKit (Safari's engine), Firefox and Chromium, at desktop and phone sizes with
 // touch, with motion on and with Reduce Motion on. It records a video of every run. It uses the synthetic demo only and
 // blocks every network request that is not the local preview. It does not replace real hardware: frame pacing, real
