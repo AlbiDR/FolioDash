@@ -90,7 +90,16 @@ function naturalHeightOf(card: Element): number {
     return boxOf(end).bottom + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth) - top;
   }
   const plotNode = card.querySelector("[data-natural-plot]");
-  const height = boxOf(card).height - grown;
+  // Where its last content ends, not where the row ends: a card stretched to its row has spare height below its content
+  // until its own plot and rows take it, and counting that spare as content held the row at its old height.
+  const holder = card.lastElementChild;
+  const last = holder?.lastElementChild ?? holder;
+  const cardStyle = getComputedStyle(card);
+  const height =
+    (last === null || last === undefined
+      ? boxOf(card).height
+      : boxOf(last).bottom + parseFloat(cardStyle.paddingBottom) + parseFloat(cardStyle.borderBottomWidth) - top) -
+    grown;
   if (plotNode === null) return height;
   const natural = Number(plotNode.getAttribute("data-natural-plot"));
   return height - Math.max(0, boxOf(plotNode).height - natural);
@@ -185,10 +194,13 @@ export function useChartSize(
         // beside an opened panel grows with it instead of staying as it was.
         // The neighbour's plot growing or giving back changes that height without changing its card's, so it is observed.
         for (const card of next.neighbours) {
-          const plotNode = card.querySelector("[data-natural-plot]");
-          if (plotNode !== null && !watched.has(plotNode)) {
-            watched.add(plotNode);
-            observer.observe(plotNode);
+          // What sets the neighbour's own height, not the height the row gave it: its plot, and each panel that opens in it
+          // (a stretched card keeps its height while its panel closes, so its own box says nothing).
+          for (const part of card.querySelectorAll("[data-natural-plot], details")) {
+            if (!watched.has(part)) {
+              watched.add(part);
+              observer.observe(part);
+            }
           }
         }
         const beside = Math.max(0, ...next.neighbours.map(naturalHeightOf));
