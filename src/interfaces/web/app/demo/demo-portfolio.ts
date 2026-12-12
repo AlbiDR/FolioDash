@@ -331,9 +331,12 @@ const MANY: readonly DemoFundSpec[] = Array.from({ length: 12 }, (_, index) => (
   invested: 3000 + index * 1400,
 }));
 
-/** The default demo: a monthly history whose last months also hold early-month statements, so no feature is hidden. */
+/**
+ * The default demo: a monthly history whose last months also hold early-month statements, the last two of them one
+ * every second day, so no feature is hidden (the owner develops against this portfolio).
+ */
 function typicalLedger(): LedgerState {
-  const { dates, months } = denseRecentDates(46, 2023, 4);
+  const { dates, months } = denseRecentDates(46, 2023, 4, 2);
   return ledgerFor(TYPICAL, dates, (index) => months[index] ?? index, "valuation-date");
 }
 

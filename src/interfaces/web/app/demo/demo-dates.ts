@@ -11,19 +11,23 @@ export function statementDates(count: number, firstYear: number): IsoDate[] {
 
 /**
  * Monthly statements like `statementDates`, with two more early in each of the last `denseMonths` months (the 1st and
- * the 8th), so the history shows what a month with several statements looks like and the point step is offered. Each
+ * the 8th), so the history shows what a month with several statements looks like and the point step is offered. The
+ * last `everyOtherDayMonths` of those months hold a statement every second day instead (the 1st, 3rd, 5th and so on up
+ * to the 13th), the habit of someone who records often, so Daily, Weekly and Monthly give three different charts. Each
  * entry says how many months it is into the history, for `ledgerFor`.
  */
 export function denseRecentDates(
   count: number,
   firstYear: number,
   denseMonths: number,
+  everyOtherDayMonths = 0,
 ): { dates: IsoDate[]; months: number[] } {
   const monthly = statementDates(count, firstYear);
   const entries: { date: IsoDate; month: number }[] = [];
   monthly.forEach((date, index) => {
     if (index >= count - denseMonths) {
-      for (const day of [1, 8]) {
+      const frequent = index >= count - everyOtherDayMonths;
+      for (const day of frequent ? [1, 3, 5, 7, 9, 11, 13] : [1, 8]) {
         const early = toIsoDate(firstYear + Math.floor(index / 12), (index % 12) + 1, day);
         if (early === null) throw new Error("demo date out of range");
         entries.push({ date: early, month: index + (day - 15) / 30.4 });

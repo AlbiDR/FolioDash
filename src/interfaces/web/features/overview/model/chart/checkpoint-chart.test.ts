@@ -121,7 +121,7 @@ describe("checkpoint markers on the chart", () => {
       date("2023-07-25"),
       date("2024-07-25"),
       date("2025-07-25"),
-      date("2026-08-11"),
+      date("2026-09-15"),
     ]);
     expect(demoCheckpoints(demoPortfolio("empty"))).toEqual([]);
   });

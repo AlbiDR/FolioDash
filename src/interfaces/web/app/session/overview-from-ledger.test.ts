@@ -78,8 +78,9 @@ describe("overviewFromLedger", () => {
 
   it("shows several years of gains and losses in the default showcase", () => {
     const model = demoPortfolio("typical");
-    // 46 months, the last four with two more statements each, early in the month.
-    expect(model.dates).toHaveLength(54);
+    // 46 months, the last four with extra early-month statements: two each, and seven each (every second day) in the
+    // last two.
+    expect(model.dates).toHaveLength(64);
     expect(model.months).toHaveLength(46);
     expect(model.dates.at(0)).toBe("2023-01-15");
     expect(model.dates.at(-1)).toBe("2026-10-15");
