@@ -13,6 +13,12 @@ Authority: [CleanStack](../architecture/cleanstack.md) UXC-1, UXC-4, UXC-5, UXC-
 - **Reduced motion has no single reader.** Six modules call `window.matchMedia` directly. `presence.tsx` uses the reactive `use-media-query.ts` hook. Both readings must become one.
 - **Proof was brittle in one specific way.** On 2026-11-19 a hover check failed in CI for two runs. It assumed a fine pointer that CI's headless renderer does not report, and it waited on fixed delays. The lesson is to assert the preconditions the check depends on, and to wait for the state rather than for time. Pure functions in `motion-timing.ts`, `row-glide.ts`, `bar-morph.ts` and the chart geometry already have millisecond tests, so the timing logic is the part that can be proven cheaply.
 
+### The line chart's period change is a camera (2026-12-12)
+
+A change of period or line choice no longer squeezes the old picture onto the new one along a straight path. `geometry-morph.ts` treats each chart as a view (its two axes and where its plot sits) and `use-geometry-morph.ts` moves a camera between the two: every view on the way draws the data exactly, each axis zooms at a steady rate on a log scale about the day both periods share, and the plot moves in a straight line. A month that opens onto ten years therefore moves as steadily as ten years closing onto a month. A zoom is sampled at up to 24 keyframes and a pan at its two ends. A period chosen while a morph is still running starts from the view on screen at that moment (`viewAlong`), not from where the last morph began, so an interrupted morph never jumps. Only the series layer's transform moves and the settled geometry is still the exact one computed for the new period.
+
+Proof, in Chromium and WebKit with real clicks: a zoom from All to 1M runs 24 frames from scale 0.077 to 1 with no frame jump beyond the easing's own peak; an interruption 110 ms into a zoom keeps the latest point within 3px across the switch.
+
 ## Decision
 
 Add one shared motion layer, a small set of primitives, not an animation library.
