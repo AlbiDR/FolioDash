@@ -4,6 +4,9 @@ import { isSliding } from "../../../shared/motion/sidebar-slide";
 import { boxOf, inChartFrame } from "./chart-frame";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "../line-chart-layout";
 
+/** The share of a card's spare height that its plot takes when the card has rows that grow beside it. */
+const SPREAD_SHARE = 0.5;
+
 const cells = new WeakMap<HTMLElement, HTMLElement>();
 
 /** The ancestor of `node` that is a cell of a grid. It is found by walking up once and checked by one style read after:
@@ -145,6 +148,21 @@ export function useChartSize(
         return Math.max(
           least,
           Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(card - frame - other)),
+        );
+      }
+      // A card with rows that grow (`data-spread-rows`) shares its spare height between them and the plot: the rows' own
+      // growth is left out of what is measured, and the plot takes half of what lies above its natural height, so the
+      // rows take the rest by themselves and a long panel opening beside the card does not stretch the plot alone.
+      const rows = node.querySelector("[data-spread-rows]");
+      const natural = Number(svg.getAttribute("data-natural-plot"));
+      if (rows !== null && natural > 0) {
+        const content = [...rows.children].reduce((sum, item) => sum + boxOf(item.firstElementChild ?? item).height, 0);
+        const grown = Math.max(0, boxOf(rows).height - content);
+        const total = inner - (other - grown) + slack(row);
+        const shared = natural + Math.max(0, total - natural) * SPREAD_SHARE;
+        return Math.max(
+          floor,
+          Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(shared)),
         );
       }
       return Math.max(

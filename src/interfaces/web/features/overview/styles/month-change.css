@@ -28,6 +28,26 @@
 .month-by-fund {
   margin-bottom: var(--space-3);
 }
+/* Height the card is given beyond its content is shared between these rows and the bars' plot (use-chart-size.ts): the
+ * rows take what the plot leaves, each row growing equally with its content centred. */
+.analysis-grid > .monthly-card > .bars {
+  display: flex;
+  flex-direction: column;
+}
+.analysis-grid > .monthly-card .month-by-fund {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.analysis-grid > .monthly-card .month-fund-list {
+  flex: 1 1 auto;
+  grid-auto-rows: 1fr;
+}
+.analysis-grid > .monthly-card .month-fund-list > li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 .month-by-fund-label {
   margin: 0 0 var(--space-1);
   color: var(--color-muted);

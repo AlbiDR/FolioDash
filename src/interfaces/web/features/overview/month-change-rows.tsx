@@ -69,7 +69,7 @@ export function MonthByFund(props: { readonly change: MonthChange }): JSX.Elemen
   return (
     <div class="month-by-fund">
       <p class="month-by-fund-label">By fund</p>
-      <ul class="month-fund-list">
+      <ul class="month-fund-list" data-spread-rows>
         {change.rows.map((row, index) => (
           <li
             key={`${change.key}-${row.isin ?? "others"}`}
