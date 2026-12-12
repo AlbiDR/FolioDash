@@ -245,6 +245,30 @@ html:has(.page-nav) {
 .demo-notice > p:first-child {
   anchor-name: --demo-notice-text;
 }
+/* The update notices do the same: the button sits beside the sentence once they fit, and drops under it only when they
+ * do not (a phone, or the longer sentence with a locked import). anchor-scope keeps each notice's icon on its own
+ * sentence when both are shown at once. */
+.app-update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  anchor-scope: --app-update-text;
+}
+.app-update > p {
+  flex: 1 1 18rem;
+  margin: 0;
+  anchor-name: --app-update-text;
+}
+.app-update > button:not(.primary) {
+  flex: none;
+  margin: 0;
+  padding-inline: var(--space-3);
+}
+.app-update::before {
+  position-anchor: --app-update-text;
+  top: calc(anchor(top) + 0.125rem);
+}
 .demo-notice > .field-error {
   flex-basis: 100%;
 }
