@@ -1,6 +1,12 @@
 // The repository's health, measured from its files alone: no test run, no network, the same answer twice.
 // It is pure so it can be tested, and so it can be pointed at an older checkout to compare a before and an after.
 
+/** The size limits of config/structure.json that the scorecard counts against. */
+export interface HealthLimits {
+  readonly maxLinesPerFile: number;
+  readonly maxCodeFilesPerDirectory: number;
+}
+
 export interface Health {
   readonly rootEntries: number;
   readonly code: {
@@ -20,8 +26,6 @@ export interface Health {
 
 const CODE = /\.(?:ts|tsx|css)$/;
 const AREAS = /^(?:src|tests|scripts|config)\//;
-const MAX_LINES = 500;
-const MAX_FILES_PER_FOLDER = 20;
 
 const lineCount = (text: string): number =>
   text.endsWith("\n") ? text.split("\n").length - 1 : text.split("\n").length;
@@ -41,8 +45,13 @@ export function countRuleIds(adr: string): number {
 /**
  * @param files tracked paths, relative to the repository root
  * @param read file text, or null when the file cannot be read
+ * @param limits the size limits to count against, the same for every checkout that is compared
  */
-export function healthMetrics(files: readonly string[], read: (path: string) => string | null): Health {
+export function healthMetrics(
+  files: readonly string[],
+  read: (path: string) => string | null,
+  limits: HealthLimits,
+): Health {
   const code = files.filter((file) => AREAS.test(file) && CODE.test(file));
   const sizes = code.map((path) => ({ path, lines: lineCount(read(path) ?? "") }));
   const largest = sizes.reduce((best, entry) => (entry.lines > best.lines ? entry : best), { path: "", lines: 0 });
@@ -71,8 +80,8 @@ export function healthMetrics(files: readonly string[], read: (path: string) => 
       lines: sizes.reduce((sum, entry) => sum + entry.lines, 0),
       largest,
       percentile95: percentile95(sizes.map((entry) => entry.lines)),
-      overLineLimit: sizes.filter((entry) => entry.lines > MAX_LINES).length,
-      crowdedFolders: [...perFolder.values()].filter((count) => count > MAX_FILES_PER_FOLDER).length,
+      overLineLimit: sizes.filter((entry) => entry.lines > limits.maxLinesPerFile).length,
+      crowdedFolders: [...perFolder.values()].filter((count) => count > limits.maxCodeFilesPerDirectory).length,
       largestFolder,
     },
     tests: { files: files.filter((file) => /\.test\.tsx?$/.test(file)).length },

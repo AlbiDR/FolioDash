@@ -8,6 +8,33 @@ export interface StructureOptions {
   readonly maxCodeFilesPerDirectory: number;
 }
 
+/** The limits and areas in config/structure.json, the one place they are written. */
+export function parseStructureOptions(json: string, source = "config/structure.json"): StructureOptions {
+  const raw: unknown = JSON.parse(json);
+  if (typeof raw !== "object" || raw === null) throw new Error(`${source} must be an object.`);
+  const record = raw as Record<string, unknown>;
+  const strings = (key: string): string[] => {
+    const value = record[key];
+    if (!Array.isArray(value) || !value.every((item): item is string => typeof item === "string")) {
+      throw new Error(`${source}: ${key} must be an array of strings.`);
+    }
+    return value;
+  };
+  const number = (key: string): number => {
+    const value = record[key];
+    if (typeof value !== "number" || !Number.isInteger(value) || value < 1) {
+      throw new Error(`${source}: ${key} must be a positive integer.`);
+    }
+    return value;
+  };
+  return {
+    codeExtensions: strings("codeExtensions"),
+    namedAreas: strings("namedAreas"),
+    maxLinesPerFile: number("maxLinesPerFile"),
+    maxCodeFilesPerDirectory: number("maxCodeFilesPerDirectory"),
+  };
+}
+
 export interface CodeFile {
   readonly path: string;
   readonly lines: number;

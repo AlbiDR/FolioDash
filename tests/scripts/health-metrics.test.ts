@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { countRuleIds, healthMetrics, percentile95 } from "../../scripts/lib/health-metrics";
+import { countRuleIds, healthMetrics, percentile95, type HealthLimits } from "../../scripts/lib/health-metrics";
 
 const lines = (count: number): string => "x\n".repeat(count);
+const limits: HealthLimits = { maxLinesPerFile: 500, maxCodeFilesPerDirectory: 20 };
 
 describe("percentile95", () => {
   it("is the nearest-rank value, and zero for nothing", () => {
@@ -35,7 +36,7 @@ describe("healthMetrics", () => {
       devDependencies: { vitest: "5.0.0", prettier: "3.0.0" },
     }),
   };
-  const health = healthMetrics(Object.keys(sources), (path) => sources[path] ?? null);
+  const health = healthMetrics(Object.keys(sources), (path) => sources[path] ?? null, limits);
 
   it("measures code, tests, documents and the root", () => {
     expect(health.rootEntries).toBe(6);
@@ -52,7 +53,11 @@ describe("healthMetrics", () => {
 
   it("finds a folder with too many code files", () => {
     const many = Array.from({ length: 21 }, (_, i) => `src/crowd/f${String(i)}.ts`);
-    const crowded = healthMetrics([...many, "package.json"], (path) => (path === "package.json" ? "{}" : lines(1)));
+    const crowded = healthMetrics(
+      [...many, "package.json"],
+      (path) => (path === "package.json" ? "{}" : lines(1)),
+      limits,
+    );
     expect(crowded.code.crowdedFolders).toBe(1);
     expect(crowded.code.largestFolder).toEqual({ path: "src/crowd", files: 21 });
   });
