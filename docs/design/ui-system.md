@@ -348,7 +348,7 @@ Step 7 of the Portfolio redesign ([decisions](portfolio-mobile-redesign.md), Hol
 
 ## Performance header and value axis, 2026-12-10
 
-Step 5 of the Portfolio redesign ([decisions](portfolio-mobile-redesign.md), Performance and Rules shared by every card; [brief](portfolio-redesign-implementation.md)). `LineChart` is shared, so the Fund page's chart and Value of each fund take the same header and axis.
+Step 5 of the Portfolio redesign ([decisions](portfolio-mobile-redesign.md), Performance and Rules shared by every card). `LineChart` is shared, so the Fund page's chart and Value of each fund take the same header and axis.
 
 - **One order at every width.** The title alone on its line, the figures, one control row, the plot, then the card's one collapsible row (`chart-header.css`). The header grids that floated the line choice over the readout's top right from 23rem, 37rem and 47rem are gone, so a sidebar sliding across a width can no longer rearrange the header.
 - **Figures, not a readout.** The figures name no date, no kind ("Statement", "Checkpoint") and no "EUR" tag: the latest statement's date is on the Fund value card and the date pill names any other. Fund value is the primary figure (title size, semibold) and Net invested the secondary one (regular), each label above its figure with its line key. Checkpoint values and quiet companion lines are read in the tooltip and the values table, so the empty band that held a checkpoint's place at rest is gone (noted as dead space on 2026-12-07). The Portfolio readout's own surface, padding and hairline went with it: no divider between figures and controls.

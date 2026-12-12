@@ -1,6 +1,6 @@
 # Mockup workflow
 
-How a screen is designed on pictures before it is built. It was used for the [Portfolio mobile redesign](portfolio-mobile-redesign.md), where a picture was changed in minutes and the decisions were taken on it, and the code was written afterwards from [the implementation brief](portfolio-redesign-implementation.md).
+How a screen is designed on pictures before it is built. It was used for the [Portfolio mobile redesign](portfolio-mobile-redesign.md), where a picture was changed in minutes and the decisions were taken on it, and the code was written afterwards from the decided pictures and rules.
 
 ## When to use it
 
