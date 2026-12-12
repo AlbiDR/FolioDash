@@ -4,7 +4,7 @@ Status: **Implemented 2026-11-08 and checked in an emulated browser. Physical-de
 Date: 2026-11-08
 Owner request: "The UI is currently very messy ... confusion, crammed sections, unclear hierarchies, unorganized UX, questionable user journey ... many layers of UI/UX polish and plenty of hierarchical organization that is thought out and put together strategically."
 
-This is the design system the screens are now built from. It follows the [structural redesign](structural-ui-redesign.md), which fixed the order of each screen and the container policy. That pass moved blocks around; this one made the pieces they are made of consistent, so that a screen is assembled from a few parts instead of styled one block at a time. It is a presentation change. Financial calculations, parsers, persistence, Google access, save and recovery semantics, consent flows, routes and destinations are untouched. Every figure still comes from the canonical models, and every screenshot and measurement uses synthetic data.
+This is the design system the screens are now built from. Its screen frame and container policy are set out under Screen structure below. Beyond placing blocks, it makes the pieces they are made of consistent, so that a screen is assembled from a few parts instead of styled one block at a time. It is a presentation change. Financial calculations, parsers, persistence, Google access, save and recovery semantics, consent flows, routes and destinations are untouched. Every figure still comes from the canonical models, and every screenshot and measurement uses synthetic data.
 
 Astryx is a recurring reference for structure and interactions; the [reference and pattern register](astryx-reference.md) records adaptations. FolioDash tokens own the Apple-inspired translucent navigation and floating controls, with solid, readable financial surfaces.
 
@@ -93,6 +93,20 @@ A card is allowed for the one primary group of a screen, a chart, a list scanned
 ### Wide screens
 
 Reading screens (Import, Your data) keep a 52rem line length. Dashboards use the twelve-column grid with source order unchanged.
+
+### Screen structure
+
+Every destination is built phone first from the same frame.
+
+- **Page frame.** A compact top bar holds the title, the data status and the privacy control, then the content follows in sections. The bar's title is the page's only level-one heading; sections use level-two headings that say something the bar does not. There is no eyebrow-plus-heading intro block.
+- **Status and privacy** stay in the bar on every screen. On phones the status chip shows a short word ("Demo", "Synced", "Tap to sync", "Offline copy", "Reconnect", "Needs attention"), while its accessible name and tooltip keep the full sentence, and Your data states the full detail. The privacy control is an icon button with an accessible name.
+- **Containers.** A card is a solid surface for the one primary group of a screen, a chart, a list scanned row by row, or an outcome panel. Everything else is spacing, a section heading, a hairline divider or a row. No card sits inside a card, and a form field is a labelled input, not a boxed wrapper around one.
+- **Disclosures** are native `details` and `summary` elements, drawn as a plain row with a heading. They hold reference material only: frequent figures and actions are never behind one, and none hides a figure that is visible elsewhere.
+- **Order.** The DOM order is the reading, tab and visual order. CSS `order` is not used on primary content, and wide-screen grid placement keeps source order, left to right and top to bottom.
+- **Material.** Glass (translucency and blur) belongs to navigation and header surfaces. Financial cards, forms and chart surfaces stay solid. Reduced transparency, forced colours and browsers without `backdrop-filter` get opaque surfaces and no blur.
+- **Space and wrapping.** Row heights follow content and nothing shrinks below the type scale. Long names and long amounts wrap inside their card instead of being clipped, and a word on a one-word button never breaks (`white-space: nowrap`, with a grid sized for it). Layouts clear the safe-area insets and the bottom navigation.
+- **Demo and empty data.** Demo data is labelled in the status and the statement context. A connected account with no history shows an import-led empty state and never falls back to demo balances. Unavailable values keep a visible reason, and a failed chart keeps its tables.
+- **Disclosed charts.** A chart keeps its readout, plot, keyboard date slider and legend visible. Reset, the detailed keyboard guidance and the complete values table live in the "Chart tools and values" disclosure where it earns its place; a many-series chart such as Value of each fund has neither, because the slider, live readout and legend are the readable way to inspect it.
 
 ## What changed on each screen
 

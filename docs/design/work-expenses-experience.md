@@ -1,6 +1,6 @@
 # Work expenses in FolioDash: consolidated experience plan
 
-> **Partly superseded on 2026-11-08 by [Structural UI and UX redesign](structural-ui-redesign.md).** That brief replaces the layout in this document's "Experience revision, 2026-11-06" section and the composition table in section 2: report cards no longer lead the DOM and are not reordered with CSS, Previous and Next step one calendar day (weekends can be viewed; the earlier "browse Monday-Friday" rule no longer applies), the reporting-year control moves from the page intro to the reporting section, and entry fields are no longer boxed wrappers. The day-meaning and persistence vocabulary, privacy, correction, recovery and reporting-policy rules, and the product narrative remain in force. The text below is kept unchanged as the historical record.
+> **Partly superseded on 2026-11-08 by the structural redesign of 2026-11-08 (now the Screen structure rules in [UI system](ui-system.md)).** That brief replaces the layout in this document's "Experience revision, 2026-11-06" section and the composition table in section 2: report cards no longer lead the DOM and are not reordered with CSS, Previous and Next step one calendar day (weekends can be viewed; the earlier "browse Monday-Friday" rule no longer applies), the reporting-year control moves from the page intro to the reporting section, and entry fields are no longer boxed wrappers. The day-meaning and persistence vocabulary, privacy, correction, recovery and reporting-policy rules, and the product narrative remain in force. The text below is kept unchanged as the historical record.
 
 Date: 2026-11-04
 
@@ -43,7 +43,7 @@ Source reviewed at preparation revision `ebef320`: `app.tsx`, `routes.ts`, `over
 
 ## 2. Dashboard composition and visual strategy
 
-Use the existing twelve-column desktop grid and content-driven card heights. Choose card width by importance and reading needs. Recompose into a single readable phone sequence; do not shrink a desktop mosaic until its labels fit poorly. The [mobile dashboard](mobile-dashboard.md) and [web quality contract](../operations/web-quality.md) own responsive and accessibility rules.
+Use the existing twelve-column desktop grid and content-driven card heights. Choose card width by importance and reading needs. Recompose into a single readable phone sequence; do not shrink a desktop mosaic until its labels fit poorly. The mobile dashboard and [web quality contract](../operations/web-quality.md) own responsive and accessibility rules.
 
 ```mermaid
 flowchart TD
