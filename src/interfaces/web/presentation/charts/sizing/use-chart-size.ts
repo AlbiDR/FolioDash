@@ -48,6 +48,19 @@ function slack(row: ReturnType<typeof rowOf>): number {
 }
 
 /**
+ * A neighbouring card's height without what its own plot has taken beyond the plot's natural height (the plot says
+ * that height in `data-natural-plot`). A card whose plot fills its row is as tall as the row; this is the height it
+ * would end at by itself, which does not change with what this chart does, so reading it cannot feed back.
+ */
+function naturalHeightOf(card: Element): number {
+  const plotNode = card.querySelector("[data-natural-plot]");
+  const height = boxOf(card).height;
+  if (plotNode === null) return height;
+  const natural = Number(plotNode.getAttribute("data-natural-plot"));
+  return height - Math.max(0, boxOf(plotNode).height - natural);
+}
+
+/**
  * The plot's measured width, and the height it may fill when its card is stretched beside taller neighbours. A width
  * below `minWidth` is drawn at `minWidth` and scaled down by the browser. `floor` is the least height the fill returns;
  * a chart whose own height follows its width passes 0 and keeps the larger of the two.
@@ -82,6 +95,7 @@ export function useChartSize(
     // card), so they are read again on every fill: a list kept from a wider layout counted cards now below the chart and
     // grew the plot to its cap.
     let row = fillHeight ? rowOf(node) : null;
+    const watched = new Set<Element>();
     /** Spare height the card has beyond the other content, which the plot may take. A plot that already holds its row
      * open past every neighbour gives that height back, and a card that ends above its neighbours may grow to them, so
      * the row ends with its neighbours, not with the plot, unless the plot's cap stops it first. */
@@ -116,13 +130,21 @@ export function useChartSize(
         }, 0);
         const frame =
           node.offsetHeight - node.clientHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+        // A neighbour taller than that by itself (its own panel open) is matched, up to the plot's cap, so the card
+        // beside an opened panel grows with it instead of staying as it was.
+        // The neighbour's plot growing or giving back changes that height without changing its card's, so it is observed.
+        for (const card of next.neighbours) {
+          const plotNode = card.querySelector("[data-natural-plot]");
+          if (plotNode !== null && !watched.has(plotNode)) {
+            watched.add(plotNode);
+            observer.observe(plotNode);
+          }
+        }
+        const beside = Math.max(0, ...next.neighbours.map(naturalHeightOf));
+        const card = Math.max(matchHeight + opened, beside);
         return Math.max(
           least,
-          Math.min(
-            FILL_MAX_HEIGHT,
-            Math.round(measuredWidth * FILL_MAX_RATIO),
-            Math.floor(matchHeight - frame - (other - opened)),
-          ),
+          Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(card - frame - other)),
         );
       }
       return Math.max(

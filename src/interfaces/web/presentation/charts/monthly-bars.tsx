@@ -222,6 +222,7 @@ export function MonthlyBars(props: {
         <svg
           ref={plot}
           class="bars-svg"
+          data-natural-plot={String((HEIGHT * width) / WIDTH)}
           viewBox={`0 0 ${String(WIDTH)} ${String(drawing)}`}
           role="img"
           aria-label={props.description}
