@@ -41,7 +41,8 @@ export function isValueLine(entry: {
  * Whether a chart's value lines carry a ring on each statement. The rule counts the statements of the chart's whole
  * history, across its value lines, not one line's points and not the width: every value line of one chart has rings or
  * none does, so a fund held for a few months is not ringed beside funds that are not, and a first measurement of the
- * width cannot switch them on.
+ * width cannot switch them on. A chart that lets the reader choose how granular its points are (Performance) rings every
+ * point it plots, however many: the choice is the way to thin them, and every point is a record.
  */
 export function statementRings(
   series: readonly {
@@ -50,7 +51,22 @@ export function statementRings(
     readonly markers: boolean;
     readonly points: readonly { readonly time: number }[];
   }[],
+  rings: "auto" | "always" = "auto",
 ): boolean {
+  if (rings === "always") return true;
   const times = new Set(series.filter(isValueLine).flatMap((entry) => entry.points.map(({ time }) => time)));
   return times.size <= RING_MAX_STATEMENTS;
+}
+
+/** The time whose point sits nearest to `x`, or null when there are no points. */
+export function nearestTime(xByTime: ReadonlyMap<number, number>, x: number): number | null {
+  let nearest: number | null = null;
+  let distance = Number.POSITIVE_INFINITY;
+  for (const [time, at] of xByTime) {
+    if (Math.abs(at - x) < distance) {
+      distance = Math.abs(at - x);
+      nearest = time;
+    }
+  }
+  return nearest;
 }

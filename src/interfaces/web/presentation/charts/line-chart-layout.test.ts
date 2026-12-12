@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RING_MAX_STATEMENTS, isValueLine, seriesClass, statementRings } from "./line-chart-layout";
+import { RING_MAX_STATEMENTS, isValueLine, nearestTime, seriesClass, statementRings } from "./line-chart-layout";
 
 const line = (times: readonly number[], kind: { dashed?: boolean; muted?: boolean; markers?: boolean } = {}) => ({
   dashed: kind.dashed === true,
@@ -13,6 +13,11 @@ describe("statement rings", () => {
   it("rings every value line of a history of at most 24 statements", () => {
     expect(statementRings([line(days(0, RING_MAX_STATEMENTS))])).toBe(true);
     expect(statementRings([line(days(0, RING_MAX_STATEMENTS + 1))])).toBe(false);
+  });
+
+  it("rings every point of a chart whose reader chooses the granularity, however many", () => {
+    expect(statementRings([line(days(0, RING_MAX_STATEMENTS * 20))], "always")).toBe(true);
+    expect(statementRings([line(days(0, RING_MAX_STATEMENTS * 20))], "auto")).toBe(false);
   });
 
   it("counts the chart's whole history, so a short line beside a long one is not ringed alone", () => {
@@ -47,5 +52,18 @@ describe("series colour class", () => {
   it("takes a fund's own colour whatever the series' position", () => {
     expect(seriesClass(0, { slot: 5, fundSlot: 12, dashed: false })).toBe("fund-12");
     expect(seriesClass(7, { slot: null, fundSlot: 12, dashed: false })).toBe("fund-12");
+  });
+});
+
+describe("nearestTime", () => {
+  it("picks the time whose point is closest, and nothing when there are no points", () => {
+    const points = new Map([
+      [10, 100],
+      [20, 200],
+      [30, 300],
+    ]);
+    expect(nearestTime(points, 240)).toBe(20);
+    expect(nearestTime(points, 260)).toBe(30);
+    expect(nearestTime(new Map(), 5)).toBeNull();
   });
 });

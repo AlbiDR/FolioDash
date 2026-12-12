@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
-import { LAYOUT } from "./line-chart-layout";
+import { LAYOUT, nearestTime } from "./line-chart-layout";
 import { ChartHighlightDetails, ChartLegend } from "./chart-legend";
 import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
 import { useFilledGeometry, useLineChoice } from "./estimate/use-filled-line";
@@ -38,6 +38,8 @@ import { useUpdateFade } from "./use-update-fade";
 
 export interface LineChartProps {
   readonly id: string;
+  /** `always` puts a ring on every plotted point, for a chart whose reader chooses the granularity. Default: only a short history. */
+  readonly rings?: "auto" | "always";
   readonly title: string;
   /** Presentation cue for a changed period; plotted observations update immediately. */
   readonly updateKey?: string;
@@ -154,16 +156,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
     width: layout.width,
     pick: (x, timeStamp) => {
       const day = along.timeAt(x, timeStamp);
-      if (day !== null) return day;
-      let nearest: number | null = null;
-      let distance = Number.POSITIVE_INFINITY;
-      for (const [time, at] of xByTime) {
-        if (Math.abs(at - x) < distance) {
-          distance = Math.abs(at - x);
-          nearest = time;
-        }
-      }
-      return nearest;
+      return day ?? nearestTime(xByTime, x);
     },
     onLeave: () => {
       along.release();
@@ -322,6 +315,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
                 fillFirst={props.fillFirst === true}
                 hidden={hidden}
                 highlight={highlight}
+                {...(props.rings === undefined ? {} : { rings: props.rings })}
               />
             </g>
           </g>

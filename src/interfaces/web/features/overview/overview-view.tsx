@@ -154,6 +154,7 @@ export function OverviewView(props: {
           fillHeight
           updateKey={props.range}
           title="Performance"
+          rings="always"
           note={`Fund value against net invested.${
             points === undefined || points === "day" ? "" : ` Each point is the last statement of a ${points}.`
           }`}

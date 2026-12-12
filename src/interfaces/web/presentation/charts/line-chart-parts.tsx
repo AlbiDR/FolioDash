@@ -70,9 +70,11 @@ export function ChartSeriesLayer(props: {
   readonly filled?: FilledLine | null;
   /** Show the filled line in place of the recorded one. Both stay drawn so switching crossfades. */
   readonly filledOn?: boolean;
+  /** `always` rings every plotted point; the default rings a short enough history (line-chart-layout.ts). */
+  readonly rings?: "auto" | "always";
 }): JSX.Element {
   // One ring decision for the whole chart (line-chart-layout.ts).
-  const ringHistory = statementRings(props.series);
+  const ringHistory = statementRings(props.series, props.rings);
   return (
     <>
       {props.series.map((entry, index) => {
