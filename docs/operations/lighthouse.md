@@ -1,13 +1,15 @@
 # Lighthouse verification
 
-Scores describe a named build, page, environment and run. A rounded 100 is not proof of full accessibility, physical Android smoothness or a functioning Google save. Do not change audit categories, throttle settings, privacy policy or reduced-motion preferences to manufacture a score.
+This document gives the reproducible Lighthouse settings for the signed-out production site, the loading design that the first audit produced, and the measured evidence. Scores describe a named build, page, environment and run. A rounded 100 is not proof of full accessibility, physical Android smoothness or a functioning Google save. Do not change audit categories, throttle settings, privacy policy or reduced-motion preferences to manufacture a score.
 
-## Baseline and changes
+Status: **Reference with measured lab evidence for revision `fc64a54` (signed-out production homepage, Lighthouse 13.6.0). The live-provider, user-data and physical-device acceptance gates remain separate and open.**
+
+## Baseline and loading design
 
 The live signed-out homepage on revision `4dc5a19` measured 98 Performance, 99 Accessibility, 100 Best Practices and 100 SEO in Lighthouse 13.6.0's default mobile profile. The heading-order failure was the onboarding H3 immediately following the page H1.
 
-- Onboarding and the empty-account next-step headings now use H2, matching the actual page hierarchy.
-- Import, history and account screens use on-demand modules. The XLSX reader loads when a file is selected. Startup scripts decrease from approximately 74.7 KiB gzip to 62.1 KiB across the entry and shared chunks, around 17 percent.
+- Onboarding and the empty-account next-step headings use H2, matching the actual page hierarchy.
+- Import, history and account screens use on-demand modules. The XLSX reader loads when a file is selected. Startup scripts went from approximately 74.7 KiB gzip to 62.1 KiB across the entry and shared chunks, around 17 percent.
 - Deferred screens have an accessible loading state and a readable module-download failure recovery. Main navigation remains available. Financial write errors and unknown outcomes retain their existing handling.
 - The PWA build still lists every generated chunk in its cache. Browser checks confirm that unvisited import/history/account modules load offline after installation. A deliberately blocked account chunk produces recovery text, not an empty screen.
 - Financial metrics, motion preferences, the signed-out demonstration and authentication/privacy boundaries are unchanged.
@@ -25,6 +27,8 @@ The Vite preview serves index.html for absent paths, including robots.txt. That 
 
 ## Evidence
 
+Recorded at the time of the audit:
+
 - `npm run verify`: 536 tests and all source/build/PWA gates pass.
 - Local browser checks: manual draft/review retention, fund removal undo, chart reset with unchanged geometry, keyboard controls, mobile layouts, offline loading of every deferred route, and recovery after a blocked module pass.
 - Optimized local mobile audit: Performance 100, Accessibility 100 and Best Practices 100. Preview SEO is subject to the robots response described above; local scores are not deployed evidence.
@@ -32,13 +36,13 @@ The Vite preview serves index.html for absent paths, including robots.txt. That 
 
 ## Production results
 
-| Run | Performance | Accessibility | Best Practices | SEO |
-| --- | ---: | ---: | ---: | ---: |
-| Initial optimized mobile | 98 | 100 | 100 | 100 |
-| Mobile confirmation 1 | 98 | 100 | 100 | 100 |
-| Mobile confirmation 2 | 100 | 100 | 100 | 100 |
-| Mobile confirmation 3 | 100 | 100 | 100 | 100 |
-| Desktop confirmation | 100 | 100 | 100 | 100 |
+| Run                      | Performance | Accessibility | Best Practices | SEO |
+| ------------------------ | ----------: | ------------: | -------------: | --: |
+| Initial optimized mobile |          98 |           100 |            100 | 100 |
+| Mobile confirmation 1    |          98 |           100 |            100 | 100 |
+| Mobile confirmation 2    |         100 |           100 |            100 | 100 |
+| Mobile confirmation 3    |         100 |           100 |            100 | 100 |
+| Desktop confirmation     |         100 |           100 |            100 | 100 |
 
 The target of 100 in all four categories was observed on both device profiles. The full series is retained here: mobile Performance varied from 98 to 100, so this is not a guarantee that every later run scores 100. The mobile confirmation series measured first contentful paint of 1.3s, 0.8s and 1.1s, with Speed Index 3.8s, 0.8s and 1.1s respectively. It reported no run warnings. A performance-only diagnostic also reached 100, but is excluded from the full-category evidence above.
 

@@ -6,22 +6,22 @@ Status: **Reference guide. No real-device results are recorded yet.** Until a ro
 
 ## What is already checked
 
-| Checked on synthetic data | Where |
-|---|---|
-| Every screen's arrival, in-app entry, data changes, layers and reduced motion, in headless Google Chrome | the rendered audits, locally and on CI's macOS runners ([testing](testing.md)) |
-| The same audited screens and motion in Playwright's WebKit (Safari's engine), Firefox and Chrome, at desktop size and emulated as an iPhone 15 and a Pixel 7, with motion on and with Reduce Motion | `npm run audit:cross-engine` |
-| Motion components mounted in real Chrome, WebKit and Firefox (change cue, Presence, count-up, page motion, busy indicators, disclosure) | `npm run test:browser` |
-| Slow-frame behaviour of the navigation pill, reproduced by CPU throttling | `AUDIT_CPU_THROTTLE`, see [the sidebar journey flake](../design/polished-by-default.md#the-sidebar-journey-flake-2026-11-27) |
+| Checked on synthetic data                                                                                                                                                                           | Where                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Every screen's arrival, in-app entry, data changes, layers and reduced motion, in headless Google Chrome                                                                                            | the rendered audits, locally and on CI's macOS runners ([testing](testing.md))                                               |
+| The same audited screens and motion in Playwright's WebKit (Safari's engine), Firefox and Chrome, at desktop size and emulated as an iPhone 15 and a Pixel 7, with motion on and with Reduce Motion | `npm run audit:cross-engine`                                                                                                 |
+| Motion components mounted in real Chrome, WebKit and Firefox (change cue, Presence, count-up, page motion, busy indicators, disclosure)                                                             | `npm run test:browser`                                                                                                       |
+| Slow-frame behaviour of the navigation pill, reproduced by CPU throttling                                                                                                                           | `AUDIT_CPU_THROTTLE`, see [the sidebar journey flake](../design/polished-by-default.md#the-sidebar-journey-flake-2026-11-27) |
 
 ## What only a person can check
 
-| Not covered by the automated runs | Why it matters |
-|---|---|
+| Not covered by the automated runs                     | Why it matters                                                                                                                                             |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Safari and Firefox as whole products, and real phones | Emulation is not hardware. Engines run view transitions, entry styles, individual transform properties and animated disclosures differently, or not at all |
-| Physical devices | Frame pacing, touch, safe areas, edge-swipe back |
-| Screen readers | Notices enter and leave through a wrapper, so announcements, focus and the pressed state of the selectors need assistive technology |
-| The installed app (PWA) | Standalone window, update flow, launch animation |
-| The deployed origin | The published demo is built by CI but has not been walked on a device |
+| Physical devices                                      | Frame pacing, touch, safe areas, edge-swipe back                                                                                                           |
+| Screen readers                                        | Notices enter and leave through a wrapper, so announcements, focus and the pressed state of the selectors need assistive technology                        |
+| The installed app (PWA)                               | Standalone window, update flow, launch animation                                                                                                           |
+| The deployed origin                                   | The published demo is built by CI but has not been walked on a device                                                                                      |
 
 Real data and real Google are out of scope here; the connected flows have their own [onboarding acceptance](onboarding-acceptance.md).
 
@@ -42,22 +42,22 @@ Real data and real Google are out of scope here; the connected flows have their 
 
 Run motion on and Reduce Motion on as separate runs, and where the device offers them also cover Reduce transparency, Increase contrast, forced colours, the largest text size and dark mode.
 
-| Platform | Reduce Motion |
-|---|---|
-| iPhone, iPad | Settings, Accessibility, Motion, Reduce Motion |
-| Mac | System Settings, Accessibility, Display, Reduce motion |
-| Android | Settings, Accessibility, Remove animations (wording varies) |
-| Windows | Settings, Accessibility, Visual effects, Animation effects off |
+| Platform     | Reduce Motion                                                  |
+| ------------ | -------------------------------------------------------------- |
+| iPhone, iPad | Settings, Accessibility, Motion, Reduce Motion                 |
+| Mac          | System Settings, Accessibility, Display, Reduce motion         |
+| Android      | Settings, Accessibility, Remove animations (wording varies)    |
+| Windows      | Settings, Accessibility, Visual effects, Animation effects off |
 
 ## Matrix
 
-| Tier | Engine | Device |
-|---|---|---|
-| A | Safari | Mac, current macOS |
-| A | Safari | iPhone, current iOS |
-| A | Chrome | A physical Android phone, ideally mid or low range |
-| B | Firefox | Desktop |
-| B | Screen readers | VoiceOver on Safari (Mac and iPhone), TalkBack on Chrome (Android), NVDA on Firefox (Windows) |
+| Tier | Engine         | Device                                                                                        |
+| ---- | -------------- | --------------------------------------------------------------------------------------------- |
+| A    | Safari         | Mac, current macOS                                                                            |
+| A    | Safari         | iPhone, current iOS                                                                           |
+| A    | Chrome         | A physical Android phone, ideally mid or low range                                            |
+| B    | Firefox        | Desktop                                                                                       |
+| B    | Screen readers | VoiceOver on Safari (Mac and iPhone), TalkBack on Chrome (Android), NVDA on Firefox (Windows) |
 
 Tier A is the minimum for saying motion is verified on a device. Tier B is optional; VoiceOver on a Mac is the first reader to try.
 
@@ -91,23 +91,23 @@ Run each on every device in the matrix, once with motion and once with Reduce Mo
 
 Each feature below is guarded or has a fallback. A run records which of the two behaviours the engine shows; either is acceptable if the rest of the check passes.
 
-| Feature | Where | With support | Without |
-|---|---|---|---|
-| Same-document view transitions | `src/interfaces/web/shared/ui/use-page-motion.ts`, `src/interfaces/web/shared/ui/motion/arrival.css` | Sidebar and toolbar hold still, the page fades out, a holding row's name moves into the fund title | The page fades out and the next arrives; focus still lands on the page |
-| Entry styles (`@starting-style`) | `src/interfaces/web/shared/ui/motion/state-controls.css`, used by Presence | A notice or layer grows in | It appears without growing; leaving is unaffected |
-| Animated disclosure (`interpolate-size`, `::details-content`, behind `@supports`) | `src/interfaces/web/shared/ui/motion/layers.css` | A details panel opens and closes smoothly | It opens at once with a short fade |
-| Registered `--section-arrival-delay` | `src/interfaces/web/app/styles/page-chrome.css` | Sections arrive in reading order | Delays fall back to zero; sections still arrive |
-| Glass (`backdrop-filter`, with reduced-transparency and unsupported fallbacks) | `src/interfaces/web/shared/tokens.css`, `src/interfaces/web/app/styles/shell.css` | Translucent navigation | Opaque surfaces, no blur |
-| Individual `scale`, `translate`, `rotate` | the state files in `src/interfaces/web/shared/ui/motion/` | Press, hover and focus movement | Colour and outline feedback remain; the small movements do not |
-| Hover only on a fine pointer | all stylesheets | Hover feedback with a mouse | On touch nothing sticks; press feedback only |
+| Feature                                                                           | Where                                                                                                | With support                                                                                       | Without                                                                |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Same-document view transitions                                                    | `src/interfaces/web/shared/ui/use-page-motion.ts`, `src/interfaces/web/shared/ui/motion/arrival.css` | Sidebar and toolbar hold still, the page fades out, a holding row's name moves into the fund title | The page fades out and the next arrives; focus still lands on the page |
+| Entry styles (`@starting-style`)                                                  | `src/interfaces/web/shared/ui/motion/state-controls.css`, used by Presence                           | A notice or layer grows in                                                                         | It appears without growing; leaving is unaffected                      |
+| Animated disclosure (`interpolate-size`, `::details-content`, behind `@supports`) | `src/interfaces/web/shared/ui/motion/layers.css`                                                     | A details panel opens and closes smoothly                                                          | It opens at once with a short fade                                     |
+| Registered `--section-arrival-delay`                                              | `src/interfaces/web/app/styles/page-chrome.css`                                                      | Sections arrive in reading order                                                                   | Delays fall back to zero; sections still arrive                        |
+| Glass (`backdrop-filter`, with reduced-transparency and unsupported fallbacks)    | `src/interfaces/web/shared/tokens.css`, `src/interfaces/web/app/styles/shell.css`                    | Translucent navigation                                                                             | Opaque surfaces, no blur                                               |
+| Individual `scale`, `translate`, `rotate`                                         | the state files in `src/interfaces/web/shared/ui/motion/`                                            | Press, hover and focus movement                                                                    | Colour and outline feedback remain; the small movements do not         |
+| Hover only on a fine pointer                                                      | all stylesheets                                                                                      | Hover feedback with a mouse                                                                        | On touch nothing sticks; press feedback only                           |
 
 ## Recording results
 
 Copy a row per run. Leave a row out rather than writing a result that was not observed. Send the recordings, or the part showing a problem, with the rows.
 
 | Check | Engine and version | Device and OS | OS settings | Build | Date | Result | Evidence | Notes |
-|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | |
+| ----- | ------------------ | ------------- | ----------- | ----- | ---- | ------ | -------- | ----- |
+|       |                    |               |             |       |      |        |          |       |
 
 ## What a result allows
 
