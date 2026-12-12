@@ -3,14 +3,8 @@
 .holdings-table tbody tr {
   transition: background var(--duration-short) var(--ease-smooth);
 }
-/* 11: Phone holding row press. */
-.holdings-list a {
-  transition: background var(--duration-press) var(--ease-smooth);
-  border-radius: var(--shape-sm);
-}
-.holdings-list a:active {
-  background: var(--color-accent-soft);
-}
+/* 11: Phone holding row press. The container answers (border, tint, sink: see "Fund containers" below); the link inside
+ * adds no colour of its own, because a second tint with its own corners showed as a band that did not fit the container. */
 /* 12: Action chevrons acknowledge hover and keyboard focus. */
 .row-link > svg,
 .holdings-list a > svg {
@@ -139,9 +133,6 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .matrix tbody tr:hover {
-    background-color: var(--color-accent-soft);
-  }
-  .holdings-list a:hover {
     background-color: var(--color-accent-soft);
   }
 }
@@ -325,6 +316,15 @@
 }
 .holdings-list .holding:focus-visible {
   outline: none;
+}
+/* The container carries every response, so the link inside takes none of the shared control feedback: its lift moved
+ * the row up inside the clipped container, and its inset ring and shadow drew a dark edge that did not follow the
+ * container's corners. */
+.shell .holdings-list > li > a.holding[href]:is(:hover, :active, :focus-visible) {
+  translate: none;
+  scale: none;
+  filter: none;
+  box-shadow: none;
 }
 
 /* A By fund row on the Monthly change card opens its fund: there is no chevron, so the row shows it is tappable by its
