@@ -1,6 +1,6 @@
 # Portfolio mobile redesign
 
-Status: **Accepted by the owner as the design target, 2026-12-10. Not implemented.** Every decision below was taken on static mockups, not in the app. Nothing here has been checked in a browser, on a device, with a screen reader, at 320 pixels or at 200% text.
+Status: **Accepted by the owner as the design target, 2026-12-10, and built on the `portfolio-redesign` branch (all twelve steps of the implementation brief, by 2026-12-12).** Every decision below was taken on static mockups, not in the app. Checks on a device, with a screen reader, at 320 pixels and at 200% text are not recorded on this page.
 
 This page records every decision taken while redesigning the mobile Portfolio screen across the design sessions of 2026-12-09 and 2026-12-10, so the implementation can apply all of them without rerunning the reviews. It lists what was decided, what was rejected (so it is not proposed again) and what is still open.
 
