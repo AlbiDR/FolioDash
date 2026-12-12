@@ -30,7 +30,7 @@ export function FundLegend(props: {
   useRowGlide(list, ":scope > li", String(columns));
   if (held.length === 0) return null;
   return (
-    <ul class="fund-legend" ref={list}>
+    <ul class="fund-legend" ref={list} data-spread-rows="grid" data-spread-cap="1.6">
       {held.map((fund, index) => (
         <li
           key={fund.isin}

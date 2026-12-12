@@ -14,11 +14,13 @@
 /* Each fund takes three rows of the legend's own, so a name that wraps in one column lines every column's figures up
  * on the same rows. The space between funds is the padding under each. */
 .fund-legend > li {
+  align-self: start;
   display: grid;
   grid-row: span 3;
   grid-template-rows: subgrid;
   row-gap: 0.125rem;
-  padding-block-end: var(--space-3);
+  /* The chart may add to this beside a taller card (use-chart-size.ts, --spread-pad). */
+  padding-block-end: calc(var(--space-3) + var(--spread-pad, 0px));
   min-width: 0;
 }
 .fund-legend-name {
