@@ -4,6 +4,9 @@ import { isSliding } from "../../../shared/motion/sidebar-slide";
 import { boxOf, inChartFrame } from "./chart-frame";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "../line-chart-layout";
 
+/** How far above or below a row's edge a card may sit and still belong to that row (a hovered card is lifted). */
+const ROW_TOLERANCE = 8;
+
 /** The share of a card's spare height that its plot takes when the card has rows that grow beside it. */
 const SPREAD_SHARE = 0.5;
 
@@ -34,7 +37,8 @@ function rowOf(node: HTMLElement): { readonly cell: Element; readonly neighbours
   const neighbours = [...grid.children].filter((other) => {
     if (other === cell) return false;
     const top = boxOf(other).top;
-    return top >= box.top - 1 && top < box.bottom - 1;
+    // A card lifted by its hover feedback sits a pixel or two above its row; the next row starts a whole gap below.
+    return top >= box.top - ROW_TOLERANCE && top < box.bottom - ROW_TOLERANCE;
   });
   return { cell, neighbours };
 }
@@ -197,7 +201,9 @@ export function useChartSize(
     /** Sets the filled height to `target`, unless it is within a rounding of the current one. */
     const takeHeight = (target: number | null): void => {
       if (target === null) return;
-      if (smoothing !== 0 || isSliding()) {
+      // A plot that shares its row with a disclosure glides to its new height too: a panel opening beside it changes the
+      // height it may take at once, which was a step of tens of pixels in the drawing.
+      if (smoothing !== 0 || isSliding() || (fillHeight && shown !== null && Math.abs(shown - target) > 12)) {
         goal = target;
         if (smoothing === 0) smoothing = requestAnimationFrame(approach);
         return;
