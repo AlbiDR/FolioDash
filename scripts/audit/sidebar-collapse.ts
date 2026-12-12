@@ -18,11 +18,12 @@ export async function assertSidebarCollapse(
   const track = "parseFloat(getComputedStyle(document.querySelector('.shell')).gridTemplateColumns)";
   // Toggles, then records the column and the card width on every frame until nothing runs on the shell.
   const toggle = `(() => {
-    const run = (window.sidebarSlide = { done: false, columns: [], widths: [], transition: false, animated: null });
+    const run = (window.sidebarSlide = { done: false, columns: [], widths: [], times: [], transition: false, animated: null });
     const card = () => [...document.querySelectorAll('.content-inner section, .content-inner article')]
       .sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];
-    const frame = () => {
+    const frame = (now) => {
       const shell = document.querySelector('.shell');
+      run.times.push(now);
       run.columns.push(${track});
       run.widths.push(card()?.getBoundingClientRect().width ?? 0);
       if (document.activeViewTransition || document.documentElement.hasAttribute('data-layout-glide')) run.transition = true;
@@ -50,6 +51,7 @@ export async function assertSidebarCollapse(
     const run = (await evaluate("window.sidebarSlide")) as {
       readonly columns: readonly number[];
       readonly widths: readonly number[];
+      readonly times: readonly number[];
       readonly transition: boolean;
       readonly animated: {
         readonly duration: number;
@@ -72,18 +74,10 @@ export async function assertSidebarCollapse(
       ["column", run.columns],
       ["card width", run.widths],
     ] as const) {
-      const distinct = new Set(values.map((value) => Math.round(value))).size;
-      assert.ok(
-        distinct >= 8,
-        `sidebar ${direction}: the ${name} passes through ${String(distinct)} values, so it moves continuously`,
+      steps = Math.max(
+        steps,
+        assertSteadySlide(`sidebar ${direction}: the ${name}`, values, run.times, run.animated.time),
       );
-      const total = Math.abs((values.at(-1) ?? 0) - (values[0] ?? 0));
-      const jump = Math.max(...values.slice(1).map((value, index) => Math.abs(value - (values[index] ?? 0))));
-      assert.ok(
-        jump <= total * 0.3 + 1,
-        `sidebar ${direction}: the ${name} jumps ${String(Math.round(jump))}px of ${String(Math.round(total))}px in one frame`,
-      );
-      steps = Math.max(steps, distinct);
     }
     assert.equal(await evaluate(track), target, `sidebar ${direction} ends on its exact track`);
     await waitFor(
@@ -93,4 +87,39 @@ export async function assertSidebarCollapse(
   }
   assert.equal(await evaluate(track), openTrack, "reopened sidebar restores its exact track");
   return { openTrack, steps };
+}
+
+/** The steepest the morph curve (cubic-bezier(0.37, 0, 0.63, 1)) runs, as a multiple of a straight slide, with slack. */
+const STEEPEST = 2;
+
+/**
+ * A slide moves continuously: it passes through many values and never jumps further in a frame than the time that frame
+ * took allows. The reading is by time, not by frame count, because a slide is a function of the page's time, so a runner
+ * that draws a frame in a tenth of a second moves a third of the way in it without anything having snapped. A snap is
+ * still caught: a jump the elapsed time cannot explain, at any frame rate. Returns how many distinct values it passed.
+ */
+export function assertSteadySlide(
+  label: string,
+  values: readonly number[],
+  times: readonly number[],
+  duration: number,
+): number {
+  const gaps = times.slice(1).map((time, index) => time - (times[index] ?? time));
+  const distinct = new Set(values.map((value) => Math.round(value))).size;
+  // The values a slide can pass through are limited by how often the page drew; at the usual rate that is many.
+  const needed = Math.min(8, Math.max(3, Math.floor(duration / Math.max(...gaps, 1))));
+  assert.ok(
+    distinct >= needed,
+    `${label} passes through ${String(distinct)} values (${String(needed)} needed), so it moves continuously`,
+  );
+  const total = Math.abs((values.at(-1) ?? 0) - (values[0] ?? 0));
+  values.slice(1).forEach((value, index) => {
+    const jump = Math.abs(value - (values[index] ?? 0));
+    const allowed = total * Math.min(1, (STEEPEST * (gaps[index] ?? 0)) / duration) + 1;
+    assert.ok(
+      jump <= allowed,
+      `${label} jumps ${String(Math.round(jump))}px of ${String(Math.round(total))}px in one ${String(Math.round(gaps[index] ?? 0))}ms frame`,
+    );
+  });
+  return distinct;
 }

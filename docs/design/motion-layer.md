@@ -99,6 +99,7 @@ A change of layout, such as the sidebar opening, is the one place a layout prope
 - Fill the slide backwards. The new state is committed before the slide starts, so its first keyframe is all that holds the old layout, and Chromium can resolve the start a fraction of a millisecond after the frame's own time. Without a fill that frame lays the page out once at its new width (2026-12-10, the sidebar slide in `ui-system.md`).
 - Values that follow the layout (a chart's filled height, a card's size) are never rounded to whole units, and are eased while a slide runs, or they step by pixels.
 - Anything re-created during a transition (a notice, a figure) must not replay its arrival on top of it, and a counting figure must not change its line count.
+- Prove continuity by time, not by frame count. A slide is a function of the page's time, so a runner that draws a frame in 100 ms moves a third of the way in it with nothing wrong (the CI flake of 2026-12-11, "the column jumps 72px of 208px in one frame", reproduced locally by throttling the CPU four times: frames of 117 ms jumped 39%). The sidebar audit therefore allows each frame the share of the slide its own elapsed time explains, at the morph curve's steepest, and still fails a snap at any frame rate.
 - View transitions are for page changes. Name only what holds still (sidebar, toolbar), and never name an element that a layout slide moves.
 
 ## How to diagnose a motion defect
