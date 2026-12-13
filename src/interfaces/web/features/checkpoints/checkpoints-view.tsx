@@ -60,11 +60,21 @@ export function CheckpointsView(props: {
   const [outcome, setOutcome] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
+  // What the last withdrawal took off the chart, so one press can record it again. It lasts until the next action.
+  type Withdrawn = { date: IsoDate; cents: EuroCents; note: string };
+  const [undo, showUndo] = useState<Withdrawn | null>(null);
+  // The press that records it again takes it here at once, so a second press before the screen updates finds nothing.
+  const undoable = useRef<Withdrawn | null>(null);
+  const setUndo = (next: Withdrawn | null): void => {
+    undoable.current = next;
+    showUndo(next);
+  };
   const amountInput = useRef<HTMLInputElement>(null);
 
   async function save(event: Event): Promise<void> {
     event.preventDefault();
     setOutcome("");
+    setUndo(null);
     const parsedDate = parseIsoDate(date);
     const cents = parseItalianAmount(amount);
     if (parsedDate === null) {
@@ -97,14 +107,33 @@ export function CheckpointsView(props: {
   }
 
   async function withdraw(id: string): Promise<void> {
+    const entry = entries.find((candidate) => candidate.id === id);
     setConfirming(null);
     setOutcome("");
     setProblem("");
+    setUndo(null);
     setBusy(true);
     const result = await props.onVoid(id);
     setBusy(false);
-    if (result.status === "saved") setOutcome("Checkpoint withdrawn.");
-    else if (result.status === "no-change") setOutcome("That checkpoint was already withdrawn.");
+    if (result.status === "saved") {
+      if (entry !== undefined) setUndo({ date: entry.date, cents: entry.cents, note: entry.note });
+      else setOutcome("Checkpoint withdrawn.");
+    } else if (result.status === "no-change") setOutcome("That checkpoint was already withdrawn.");
+    else setProblem(result.message);
+  }
+
+  /** Records the withdrawn checkpoint again as a new one. It is an ordinary save, so an unknown outcome is handled as any. */
+  async function restore(): Promise<void> {
+    const back = undoable.current;
+    if (back === null) return;
+    setUndo(null);
+    setOutcome("");
+    setProblem("");
+    setBusy(true);
+    const result = await props.onAdd(back);
+    setBusy(false);
+    if (result.status === "saved") setOutcome("Checkpoint restored.");
+    else if (result.status === "no-change") setOutcome("Nothing to change.");
     else setProblem(result.message);
   }
 
@@ -295,6 +324,16 @@ export function CheckpointsView(props: {
               </ul>
             </>
           )}
+          <Presence show={undo !== null}>
+            {undo !== null && (
+              <p class="notice checkpoint-undo" role="status">
+                <span>Checkpoint withdrawn.</span>
+                <button type="button" class="quiet-action" disabled={blocked} onClick={() => void restore()}>
+                  Undo
+                </button>
+              </p>
+            )}
+          </Presence>
           <CardDisclosure summary="About checkpoints">
             <p class="footnote">
               If a workbook is ever recreated from this device, checkpoints are not restored into it. This list stays on

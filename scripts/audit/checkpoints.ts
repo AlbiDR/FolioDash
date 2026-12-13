@@ -75,6 +75,31 @@ const assertions = await runSyntheticJourney({
       "a withdrawn checkpoint leaves the list and stays in the log",
     );
 
+    // Undo records the withdrawn checkpoint again, once, and the notice then goes.
+    await check(
+      "[...document.querySelectorAll('.checkpoint-undo button')].map(b=>b.textContent.trim()).join()==='Undo'",
+      "a withdrawal offers Undo",
+    );
+    await click("Undo");
+    await waitFor(
+      async () =>
+        (await evaluate(
+          "document.querySelectorAll('.checkpoint-list > li').length===2 && !document.querySelector('.checkpoint-undo') && window.syntheticCheckpoints.remoteCommands()===4",
+        )) === true,
+      "Undo records the checkpoint again once and the notice goes",
+    );
+    await evaluate("document.querySelector('.checkpoint-list > li button.quiet-action').click()");
+    await evaluate(
+      "[...document.querySelectorAll('.checkpoint-confirm button')].find(b=>b.textContent.trim()==='Withdraw').click()",
+    );
+    await waitFor(
+      async () =>
+        (await evaluate(
+          "document.querySelectorAll('.checkpoint-list > li').length===1 && window.syntheticCheckpoints.remoteCommands()===5",
+        )) === true,
+      "the checkpoint is withdrawn again",
+    );
+
     // Privacy hides the amounts in the list at once.
     await evaluate("window.syntheticCheckpoints.setHidden(true)");
     await check("!!document.querySelector('.checkpoint-list .amount.masked')", "hiding amounts masks the list");

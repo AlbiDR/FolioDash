@@ -131,6 +131,17 @@
     color: var(--color-text);
   }
 }
+/* The notice after a withdrawal: its words on the left, Undo on the right, on the line the row had. */
+.checkpoint-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block: var(--space-3) 0;
+}
+.checkpoint-undo > .quiet-action {
+  flex: none;
+}
 .checkpoint-confirm {
   grid-column: 1 / -1;
   grid-row: 3;

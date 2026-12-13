@@ -167,14 +167,15 @@ One row is a source template; a fund-link template can render many controls. All
 | 96b48440953a-1 | [activity-view.tsx:115](../../src/interfaces/web/features/activity/activity-view.tsx#L115) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | aacae9081f0e-1 | [checkpoints-preserved.tsx:109](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L109) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
 | d12f8f03fdda-1 | [checkpoints-preserved.tsx:136](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L136) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
-| cf7a6afc5921-1 | [checkpoints-view.tsx:170](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L170) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
-| f9bd2f9a23de-1 | [checkpoints-view.tsx:179](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L179) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 5267f7169908-1 | [checkpoints-view.tsx:191](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L191) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 2d6e7a441ed7-1 | [checkpoints-view.tsx:207](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L207) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 55a4a17869f1-1 | [checkpoints-view.tsx:219](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L219) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
-| a1faa757a9e8-1 | [checkpoints-view.tsx:268](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L268) | button / action | Withdraw | SOURCE CLASSIFIED; STATES OPEN |
-| f742351aba49-1 | [checkpoints-view.tsx:271](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L271) | button / action | Keep | SOURCE CLASSIFIED; STATES OPEN |
-| 69fd8dab50bd-1 | [checkpoints-view.tsx:281](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L281) | button / action | {'Withdraw the checkpoint of ${formatDateLong(entry.date)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| cf7a6afc5921-1 | [checkpoints-view.tsx:199](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L199) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
+| f9bd2f9a23de-1 | [checkpoints-view.tsx:208](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L208) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 5267f7169908-1 | [checkpoints-view.tsx:220](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L220) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 2d6e7a441ed7-1 | [checkpoints-view.tsx:236](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L236) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 55a4a17869f1-1 | [checkpoints-view.tsx:248](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L248) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
+| a1faa757a9e8-1 | [checkpoints-view.tsx:297](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L297) | button / action | Withdraw | SOURCE CLASSIFIED; STATES OPEN |
+| f742351aba49-1 | [checkpoints-view.tsx:300](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L300) | button / action | Keep | SOURCE CLASSIFIED; STATES OPEN |
+| 69fd8dab50bd-1 | [checkpoints-view.tsx:310](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L310) | button / action | {'Withdraw the checkpoint of ${formatDateLong(entry.date)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| dfad9d22aac0-1 | [checkpoints-view.tsx:331](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L331) | button / action | Undo | SOURCE CLASSIFIED; STATES OPEN |
 | e7f0ed9b6deb-1 | [expense-data-tools.tsx:161](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L161) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4bc397f59864-1 | [expense-data-tools.tsx:173](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L173) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
 | 7088bdbc3e39-1 | [expense-data-tools.tsx:183](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L183) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

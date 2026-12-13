@@ -109,3 +109,42 @@ it("lists short dates and keeps the device note in one collapsed row", () => {
   expect(row.open).toBe(false);
   expect(row.textContent).toContain("If a workbook is ever recreated from this device");
 });
+
+it("offers Undo after a withdrawal, which records the same checkpoint again once and then goes", async () => {
+  const added: { date: string; cents: number; note: string }[] = [];
+  const saved = (): Promise<CheckpointAction> => Promise.resolve({ status: "saved", message: "" });
+  host.style.width = "900px";
+  render(
+    <CheckpointsView
+      signedOut={false}
+      state={state}
+      today={isoDate("2026-12-06")}
+      onAdd={(request) => {
+        added.push({ date: request.date, cents: request.cents, note: request.note });
+        return saved();
+      }}
+      onVoid={saved}
+      onCheck={settled}
+      preservedText={() => ""}
+    />,
+    host,
+  );
+  expect(host.querySelector(".checkpoint-undo")).toBeNull();
+  (host.querySelector(".checkpoint-list > li .quiet-action") as HTMLButtonElement).click();
+  await vi.waitFor(() => {
+    expect(host.querySelector(".checkpoint-confirm")).not.toBeNull();
+  });
+  (host.querySelector(".checkpoint-confirm button") as HTMLButtonElement).click();
+  await vi.waitFor(() => {
+    expect(host.querySelector(".checkpoint-undo")?.textContent).toContain("Checkpoint withdrawn.");
+  });
+  const undo = host.querySelector(".checkpoint-undo button") as HTMLButtonElement;
+  expect(undo.textContent).toBe("Undo");
+  undo.click();
+  undo.click();
+  await vi.waitFor(() => {
+    expect(host.querySelector(".checkpoint-undo")).toBeNull();
+  });
+  expect(added).toEqual([{ date: "2026-06-25", cents: 5303446, note: "Synthetic" }]);
+  expect(host.querySelector(".checkpoint-feedback")?.textContent).toBe("Checkpoint restored.");
+});
