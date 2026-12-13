@@ -1,0 +1,220 @@
+import type { JSX } from "preact";
+import { useLayoutEffect, useRef } from "preact/hooks";
+import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
+import { CardDisclosure } from "../../../shared/controls/card-disclosure";
+import type { OverviewModel } from "../model/overview-model";
+import { Percent, Signed } from "../parts";
+import { columnClass } from "../model/month-columns";
+import { MarksLegend, cellMark, growthMarks } from "./months-marks";
+import { StatementHeading } from "./months-parts";
+
+/**
+ * Compare all months: the portfolio's growth table and the funds' value table in one card, their columns shared so they
+ * scroll as one, opened on the newest statement. The statement chosen in the picker is tinted and ringed in both.
+ */
+export function CompareMonths(props: { readonly model: OverviewModel; readonly index: number }): JSX.Element {
+  const { funds, months } = props.model;
+  const { index } = props;
+  const dates = months.map((month) => month.date);
+  // Year rules follow the month each column reports, so an early export closing December stays in its year.
+  const periods = months.map((month) => month.period);
+  const observationIndexes = new Map(props.model.dates.map((date, position) => [date, position]));
+  const observationAt = (date: (typeof dates)[number]): number => observationIndexes.get(date) ?? -1;
+  const labels = dates.map((date) => props.model.labels[observationAt(date)]);
+  const amountsHidden = usePrivacy();
+  const latestInProgress = props.model.headline.inProgress;
+  const totalsScroll = useRef<HTMLDivElement>(null);
+  const fundsScroll = useRef<HTMLDivElement>(null);
+  // The newest statement is the one most often wanted, and it is the last column: open on it, as the sheet's last column is.
+  // Layout can still settle after the first paint (fonts, scrollbars, a window resize), so keep following the end until the person scrolls.
+  const followNewest = useRef(true);
+  useLayoutEffect(() => {
+    const regions = [totalsScroll.current, fundsScroll.current].filter(
+      (region): region is HTMLDivElement => region !== null,
+    );
+    followNewest.current = true;
+    const toEnd = (): void => {
+      if (followNewest.current) for (const region of regions) region.scrollLeft = region.scrollWidth;
+    };
+    const stop = (): void => {
+      followNewest.current = false;
+    };
+    toEnd();
+    const observer = new ResizeObserver(toEnd);
+    for (const region of regions) {
+      observer.observe(region);
+      const table = region.querySelector("table");
+      if (table !== null) observer.observe(table);
+      for (const type of ["wheel", "touchstart", "pointerdown", "keydown"])
+        region.addEventListener(type, stop, { passive: true });
+    }
+    return () => {
+      observer.disconnect();
+      for (const region of regions)
+        for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) region.removeEventListener(type, stop);
+    };
+  }, [dates.length]);
+  /**
+   * Both tables share the same statement columns, so they scroll as one. They can differ in width by a few pixels
+   * (number widths vary with the font), so a table at its end sends the other to its own end rather than to a
+   * position that may fall short of it. Setting an equal position fires no event, so the two never echo.
+   */
+  const follow =
+    (other: { readonly current: HTMLDivElement | null }) =>
+    (event: Event): void => {
+      const source = event.currentTarget as HTMLDivElement;
+      const target = other.current;
+      if (target === null) return;
+      const atEnd = source.scrollLeft >= source.scrollWidth - source.clientWidth - 1;
+      const position = atEnd ? Math.max(0, target.scrollWidth - target.clientWidth) : source.scrollLeft;
+      if (Math.abs(target.scrollLeft - position) >= 1) target.scrollLeft = position;
+    };
+  return (
+    <section class="card month-matrices" aria-labelledby="month-comparison-heading">
+      <h2 id="month-comparison-heading" class="card-title">
+        Compare all months
+      </h2>
+      <p class="card-subtitle">
+        Scroll inside either table: they move together and open on the newest statement. The statement chosen in the
+        picker is tinted.
+      </p>
+      <div class="matrix-block">
+        <div
+          ref={totalsScroll}
+          onScroll={follow(fundsScroll)}
+          class="table-scroll flat"
+          role="region"
+          aria-label="Portfolio totals by month"
+          tabIndex={0}
+        >
+          <table class="matrix totals" aria-label="Portfolio totals by month">
+            <thead>
+              <tr>
+                <th scope="col" class="matrix-label">
+                  Portfolio
+                </th>
+                <th scope="col">Measure</th>
+                {dates.map((date, position) => (
+                  <th key={date} scope="col" class={columnClass(periods, position, index)}>
+                    <StatementHeading label={labels[position]} date={date} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="matrix-first matrix-headline">
+                <th scope="row" class="matrix-label">
+                  Total portfolio value
+                </th>
+                <th scope="row">Currency</th>
+                {months.map((month, position) => (
+                  <td key={month.date} class={columnClass(periods, position, index)}>
+                    <Amount cents={month.value} />
+                  </td>
+                ))}
+              </tr>
+              {(
+                [
+                  ["investment", "gain", "gainPercent"],
+                  ["previous month", "monthlyGain", "monthlyGainPercent"],
+                  ["current year", "yearToDateGain", "yearToDatePercent"],
+                  ["previous year", "yearOverYearGain", "yearOverYearPercent"],
+                ] as const
+              ).flatMap(([label, amountKey, percentKey]) => {
+                const marks = growthMarks(months, amountKey, percentKey, { amountsHidden, latestInProgress });
+                return [
+                  <tr key={`${label}-currency`} class="matrix-first">
+                    <th scope="row" rowSpan={2} class="matrix-label">
+                      Growth from {label}
+                    </th>
+                    <th scope="row">Currency</th>
+                    {months.map((month, position) => {
+                      const { cls, text } = cellMark(marks.amount, position, "amount");
+                      return (
+                        <td key={month.date} class={`${columnClass(periods, position, index)}${cls}`}>
+                          <span class="matrix-figure">
+                            <Signed cents={month[amountKey]} />
+                          </span>
+                          {text}
+                        </td>
+                      );
+                    })}
+                  </tr>,
+                  <tr key={`${label}-percent`}>
+                    <th scope="row">Percentage</th>
+                    {months.map((month, position) => {
+                      const { cls, text } = cellMark(marks.percent, position, "percent");
+                      return (
+                        <td key={month.date} class={`${columnClass(periods, position, index)}${cls}`}>
+                          <span class="matrix-figure">
+                            <Percent ratio={month[percentKey]} signed />
+                          </span>
+                          {text}
+                        </td>
+                      );
+                    })}
+                  </tr>,
+                ];
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="matrix-block">
+        <div
+          ref={fundsScroll}
+          onScroll={follow(totalsScroll)}
+          class="table-scroll flat"
+          role="region"
+          aria-label="Fund history by month"
+          tabIndex={0}
+        >
+          <table class="matrix" aria-label="Value and net invested by fund and month">
+            <thead>
+              <tr>
+                <th scope="col" class="matrix-label">
+                  Fund
+                </th>
+                <th scope="col">Measure</th>
+                {dates.map((date, position) => (
+                  <th key={date} scope="col" class={columnClass(periods, position, index)}>
+                    <StatementHeading label={labels[position]} date={date} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {funds.flatMap((fund) => [
+                <tr key={`${fund.isin}-value`} class="matrix-first">
+                  <th scope="row" rowSpan={2} class="matrix-label">
+                    {fund.name}
+                  </th>
+                  <th scope="row">Value</th>
+                  {dates.map((date, position) => (
+                    <td key={date} class={columnClass(periods, position, index)}>
+                      <Amount cents={fund.values[observationAt(date)] ?? null} />
+                    </td>
+                  ))}
+                </tr>,
+                <tr key={`${fund.isin}-net`} class="matrix-secondary">
+                  <th scope="row">Net invested</th>
+                  {dates.map((date, position) => (
+                    <td key={date} class={columnClass(periods, position, index)}>
+                      <Amount cents={fund.netInvested[observationAt(date)] ?? null} />
+                    </td>
+                  ))}
+                </tr>,
+              ])}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="footnote">
+        A dash means the figure cannot be calculated from the statements recorded. Average growth is not shown yet.
+      </p>
+      <CardDisclosure summary="How the marks work">
+        <MarksLegend latestInProgress={latestInProgress} />
+      </CardDisclosure>
+    </section>
+  );
+}

@@ -173,6 +173,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
                 status: row.status,
                 monthlyGain: row.monthlyGain,
                 monthlyGainPercent: row.monthlyGainPercent,
+                point: metrics[dates.indexOf(entry.date)]?.funds[fund.isin] ?? null,
               },
             ];
       }),

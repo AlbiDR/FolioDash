@@ -54,7 +54,7 @@ export async function disclosuresJourney({
   // scatters extra statement days through its early months, so the count is only bounded below (the 64 of the regular
   // monthly and recent-month statements); every date still has to be strictly older than the one before it.
   await check(
-    "(()=>{const hero=document.querySelector('.value-card');const chart=document.querySelector('#fund-chart, .chart');const history=document.querySelector('.fund-history');return !!hero&&!!chart&&!!history&&!!(hero.compareDocumentPosition(chart)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(chart.compareDocumentPosition(history)&Node.DOCUMENT_POSITION_FOLLOWING)&&hero.querySelectorAll('.value-ledger-row').length===5})()",
+    "(()=>{const hero=document.querySelector('.value-card');const chart=document.querySelector('#fund-chart, .chart');const history=document.querySelector('.fund-history');return !!hero&&!!chart&&!!history&&!!(hero.compareDocumentPosition(chart)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(chart.compareDocumentPosition(history)&Node.DOCUMENT_POSITION_FOLLOWING)&&hero.querySelectorAll('.value-ledger-row').length===4&&!!hero.querySelector('.value-card-isin .isin-code')})()",
     "fund page leads with its Fund value card, then the chart, then its history",
   );
   await check(

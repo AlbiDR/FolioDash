@@ -17,23 +17,75 @@
 }
 
 /* ---------- Month by month ---------- */
+/* One column in the reading order of a phone: the picker, the statement, its funds, then Compare all months. A wide
+ * screen puts the picker and the statement beside the comparison and runs the funds under them. The page answers to its
+ * own width, as the Portfolio does, so a sidebar slide or a breakpoint never leaves it in between. */
+.months-frame {
+  container: months / inline-size;
+}
 .months {
   display: grid;
   gap: var(--space-3);
 }
-.mobile-months {
+@container months (min-width: 62rem) {
+  .months {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      "picker compare"
+      "statement compare"
+      "funds funds";
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+  }
+  .months > .statement-picker {
+    grid-area: picker;
+  }
+  .months > .month-summary {
+    grid-area: statement;
+    /* The statement ends level with the comparison; its ledger rows share the height. */
+    align-self: stretch;
+  }
+  .months > .month-matrices {
+    grid-area: compare;
+  }
+  .months > .month-funds-card {
+    grid-area: funds;
+  }
+}
+.statement-picker {
   display: grid;
   gap: var(--space-3);
 }
-@media (min-width: 47.501rem) {
-  .mobile-months {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: end;
-  }
-  .mobile-months > .statement-position,
-  .mobile-months > .month-summary {
-    grid-column: 1 / -1;
-  }
+.statement-picker > :is(.card-title, .card-subtitle) {
+  margin: 0;
+}
+.statement-picker > .card-title {
+  margin-bottom: calc(-1 * var(--space-2));
+}
+.statement-select {
+  position: relative;
+  display: block;
+}
+/* The statement ring marks the open statement here and above its column in the tables. */
+.statement-ring,
+.matrix thead th.matrix-selected::before {
+  display: inline-block;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  box-sizing: border-box;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+}
+.statement-ring {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.statement-select > select {
+  inline-size: 100%;
+  padding-inline-start: calc(var(--space-3) + 0.5rem + var(--space-2));
 }
 .statement-position {
   margin: 0;
@@ -52,27 +104,39 @@
   gap: var(--space-1);
   padding-inline: var(--space-2);
   white-space: nowrap;
+  /* Neutral tonal buttons: blue is only the selection (portfolio-mobile-redesign.md, Month by month). */
+  background: var(--surface-low);
+  color: var(--color-text);
 }
-.month-funds-heading {
-  margin: var(--space-3) 0 var(--space-1);
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
+@media (hover: hover) and (pointer: fine) {
+  .month-actions button:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-text) 10%, var(--surface-low));
+  }
 }
-.month-funds {
+/* The statement card shares the Portfolio value card's surface. Its rows share the spare height on a wide screen. */
+.months > .month-summary {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+/* The funds card holds the Portfolio's boxes, so it takes the Holdings card's container and gaps. */
+.month-funds-card > .card-subtitle {
+  margin: 0 0 var(--space-2);
+}
+.matrix thead th.matrix-selected::before {
+  margin-inline-end: var(--space-2);
+  vertical-align: 0.0625rem;
+}
+/* One card holds both tables; they are parted by a gap, not by a second card's frame. */
+.month-matrices > .matrix-block + .matrix-block {
+  margin-top: var(--space-4);
+}
+.month-matrices > .card-title,
+.month-matrices > .card-subtitle {
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
-.month-funds > li {
-  padding-block: var(--space-1);
-}
-.month-funds > li + li {
-  border-top: 1px solid var(--color-border);
-}
-.month-funds .facts.stacked > div {
-  min-height: 2.5rem;
-  padding-block: var(--space-1);
+.month-matrices > .card-subtitle {
+  margin-bottom: var(--space-3);
 }
 .row-link {
   display: flex;
@@ -87,9 +151,6 @@
 .row-link svg {
   flex: none;
   color: var(--color-muted);
-}
-.month-matrices > .card {
-  margin-top: var(--space-3);
 }
 
 /* ---------- Portfolio composition ---------- */

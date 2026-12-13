@@ -238,7 +238,7 @@ async function measure(page: Page, route: string, where: string): Promise<void> 
   expectThat(found.past.length === 0, `boxes past the right edge: ${found.past.join("; ")}${moving}`, here);
   if (route !== "months") return;
   // A statement dated off the usual mid-month day gets its date as visually hidden text in its column header
-  // (features/overview/months-parts.tsx). That text is absolutely positioned, so unless the scroller around the table is
+  // (features/overview/months/months-parts.tsx). That text is absolutely positioned, so unless the scroller around the table is
   // its containing block it escapes the scroller and widens the page by the width of the table (reported on 2026-11-28 for a
   // history of 86 statements). The synthetic demo has none, so the same markup is added to every statement column.
   await page.evaluate(`for (const th of document.querySelectorAll('.matrix thead th:nth-child(n + 3)')) {

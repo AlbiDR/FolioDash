@@ -1,0 +1,37 @@
+import type { JSX } from "preact";
+import { useState } from "preact/hooks";
+import type { IsoDate } from "../../../../../core/values/iso-date";
+import type { OverviewModel } from "../model/overview-model";
+import { CompareMonths } from "./compare-months";
+import { MonthFunds } from "./month-funds";
+import { StatementCard } from "./statement-card";
+import { StatementPicker } from "./statement-picker";
+
+/**
+ * Month by month (portfolio-mobile-redesign.md): the picker, the chosen statement as a value card, its funds as the
+ * Portfolio's Holdings boxes, then Compare all months, in the reading order of a phone; on a wide card the picker and
+ * the statement stand beside the comparison and the funds run under them.
+ */
+export function MonthsView(props: { readonly model: OverviewModel }): JSX.Element {
+  const { months } = props.model;
+  const dates = months.map((month) => month.date);
+  const [selected, setSelected] = useState<IsoDate | "">("");
+  const date = dates.find((entry) => entry === selected) ?? dates[dates.length - 1];
+  const index = dates.findIndex((entry) => entry === date);
+  const month = months[index];
+  const observation = props.model.dates.indexOf(date as IsoDate);
+  return (
+    <section class="screen months-frame" aria-label="Statements by month">
+      {month === undefined ? (
+        <p>No statements have been imported yet.</p>
+      ) : (
+        <div class="months">
+          <StatementPicker dates={dates} index={index} onSelect={setSelected} />
+          <StatementCard month={month} invested={props.model.totals[observation]?.invested ?? null} />
+          <MonthFunds funds={props.model.funds} month={month} />
+          <CompareMonths model={props.model} index={index} />
+        </div>
+      )}
+    </section>
+  );
+}

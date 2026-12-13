@@ -48,10 +48,10 @@ it("names the card Fund value with the fund's latest statement date", () => {
   expect(host.querySelector("h2")?.textContent).toBe("Fund value");
 });
 
-it("keeps the Portfolio value card's ledger: net invested, gain, month on month, then the share and the ISIN", () => {
+it("keeps the Portfolio value card's ledger: net invested, gain, month on month and the share; the ISIN is in the foot", () => {
   const card = show();
   const labels = [...card.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
-  expect(labels).toEqual(["Net invested", "Gain", "Month on month", "Share of portfolio", "ISIN"]);
+  expect(labels).toEqual(["Net invested", "Gain", "Month on month", "Share of portfolio"]);
   const percents = [...card.querySelectorAll(".value-ledger-percent")].map((cell) => cell.textContent);
   expect(percents).toEqual(["+10,75%", "-1,40%"]);
   expect(card.querySelectorAll(".value-ledger-month .loss")).toHaveLength(2);
@@ -73,25 +73,26 @@ it("explains how the figures are measured in the card's one collapsible row, clo
 it("copies the ISIN and says so", async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   vi.stubGlobal("navigator", { clipboard: { writeText } });
-  const button = show().querySelector(".value-card-action") as HTMLButtonElement;
-  expect(button.textContent).toBe("Copy ISIN");
+  const button = show().querySelector(".value-card-copy") as HTMLButtonElement;
+  expect(button.getAttribute("aria-label")).toBe("Copy ISIN");
+  expect(button.closest(".value-card-isin")?.textContent).toContain("XSDEMOEQ0008");
   await act(() => {
     button.click();
     return Promise.resolve();
   });
   expect(writeText).toHaveBeenCalledWith("XSDEMOEQ0008");
-  expect(host.querySelector(".value-card-action")?.textContent).toBe("Copied");
+  expect(host.querySelector(".value-card-copy")?.getAttribute("aria-label")).toBe("ISIN copied");
   vi.unstubAllGlobals();
 });
 
 it("says when the ISIN could not be copied, and leaves the button usable", async () => {
   vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } });
-  const button = show().querySelector(".value-card-action") as HTMLButtonElement;
+  const button = show().querySelector(".value-card-copy") as HTMLButtonElement;
   await act(() => {
     button.click();
     return Promise.resolve();
   });
   expect(host.querySelector(".copy-result")?.textContent).toBe("Could not copy. Select and copy the ISIN above.");
-  expect((host.querySelector(".value-card-action") as HTMLButtonElement).disabled).toBe(false);
+  expect((host.querySelector(".value-card-copy") as HTMLButtonElement).disabled).toBe(false);
   vi.unstubAllGlobals();
 });

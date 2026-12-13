@@ -304,11 +304,55 @@
 /* A figure that still cannot fit scrolls inside the card; it is never clipped or broken. */
 .value-card .hero-value {
   overflow-x: auto;
+  /* Clipped, not scrolled, vertically: a scrollbar must not appear beside a figure that fits. The comma's tail stays. */
+  overflow-y: clip;
+  padding-block-end: 0.1em;
+  margin-block-end: -0.1em;
   white-space: nowrap;
 }
 .value-card .hero-value .amount {
   white-space: nowrap;
   overflow-wrap: normal;
+}
+/* The foot of a Fund value card: the ISIN with Copy beside it, and the one collapsible row on the same line where the
+ * card has room. Where it has not, the row wraps beneath; opened, it takes a line of its own. */
+.value-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--hero-rule);
+}
+.value-card-isin {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+}
+.value-card-isin-label {
+  color: var(--color-hero-muted);
+  font-size: var(--text-small);
+}
+.value-card-foot > details.card-disclosure {
+  flex: 1 1 9.5rem;
+  margin-top: 0;
+  border-top: 0;
+}
+.value-card-foot > details.card-disclosure[open] {
+  flex-basis: 100%;
+  border-top: 1px solid var(--hero-rule);
+}
+.value-card-copy {
+  flex: none;
+  background: transparent;
+  color: var(--color-hero-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .value-card-copy:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-on-hero) 14%, transparent);
+    color: var(--color-on-hero);
+  }
 }
 /* The one action that belongs to the summary, the width of the card at its foot. */
 .value-card .value-card-action {

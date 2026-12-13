@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
-import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
-import type { StatementLabel } from "../../../../core/statements/statement-labels";
-import type { OverviewModel } from "./model/overview-model";
+import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
+import type { StatementLabel } from "../../../../../core/statements/statement-labels";
+import type { OverviewModel } from "../model/overview-model";
 
 /** A column heading: the short name, with the exact export date for anyone who cannot see it. */
 export function StatementHeading(props: {

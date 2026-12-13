@@ -13,7 +13,7 @@ import { Session } from "../../../src/interfaces/web/app/session/session";
 import { useSession } from "../../../src/interfaces/web/app/session/use-session";
 import { AccountView } from "../../../src/interfaces/web/features/account/account-view";
 import { ImportView } from "../../../src/interfaces/web/features/import/import-view";
-import { MonthsView } from "../../../src/interfaces/web/features/overview/months-view";
+import { MonthsView } from "../../../src/interfaces/web/features/overview/months/months-view";
 import { PrivacyProvider } from "../../../src/interfaces/web/presentation/privacy/privacy";
 import { FakeGoogle } from "../fake-google";
 import { syntheticSheet } from "../synthetic-fideuram-sheet";

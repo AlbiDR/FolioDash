@@ -3,7 +3,7 @@ import { useRef, useState } from "preact/hooks";
 import { formatDateBrief, type IsoDate } from "../../../../../core/values/iso-date";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { CardDisclosure } from "../../../shared/controls/card-disclosure";
-import { ChangeCue } from "../../../shared/ui/change-cue";
+import { Icon } from "../../../shared/ui/icons";
 import type { OverviewFund } from "../model/overview-model";
 import { Percent } from "../parts";
 import { ChangeFigures, FactRow, LedgerRow } from "./value-ledger";
@@ -43,7 +43,7 @@ export function FundValueCard(props: {
     }
   }
   const copied = copyFeedback?.isin === fund.isin && copyFeedback.ok;
-  const label = copying ? "Copying…" : copied ? "Copied" : "Copy ISIN";
+  const label = copying ? "Copying ISIN" : copied ? "ISIN copied" : "Copy ISIN";
   return (
     <div class="card hero value-card cell-4">
       <h2 id="fund-value-heading" class="value-card-title">
@@ -71,20 +71,7 @@ export function FundValueCard(props: {
             <Percent ratio={latest?.share ?? null} />
           </>
         </FactRow>
-        <FactRow label="ISIN">
-          <span class="isin-code">{fund.isin}</span>
-        </FactRow>
       </dl>
-      <button
-        class="hero-action value-card-action"
-        type="button"
-        disabled={copying}
-        onClick={() => {
-          void copyIsin(fund.isin);
-        }}
-      >
-        <ChangeCue value={label}>{label}</ChangeCue>
-      </button>
       <p class="copy-feedback" role="status" aria-atomic="true">
         {copying
           ? "Copying ISIN…"
@@ -94,9 +81,27 @@ export function FundValueCard(props: {
               </span>
             )}
       </p>
-      <CardDisclosure summary="How it's measured">
-        <p>Net invested is cash in minus cash out. Gain % is measured against it.</p>
-      </CardDisclosure>
+      <div class="value-card-foot">
+        <div class="value-card-isin">
+          <span class="value-card-isin-label">ISIN</span>
+          <span class="isin-code">{fund.isin}</span>
+          <button
+            class="value-card-copy"
+            type="button"
+            aria-label={label}
+            title={label}
+            disabled={copying}
+            onClick={() => {
+              void copyIsin(fund.isin);
+            }}
+          >
+            <Icon name={copied ? "check" : "copy"} size={18} />
+          </button>
+        </div>
+        <CardDisclosure summary="How it's measured">
+          <p>Net invested is cash in minus cash out. Gain % is measured against it.</p>
+        </CardDisclosure>
+      </div>
     </div>
   );
 }

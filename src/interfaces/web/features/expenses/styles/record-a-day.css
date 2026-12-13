@@ -3,9 +3,11 @@
   container: expense-editor / inline-size;
   scroll-margin-top: var(--space-3);
 }
+/* Side by side, Record a day and Your week are one height: whichever is taller sets it, so neither leaves a ragged
+ * edge. Stacked, each is its own row and this changes nothing. */
 .expense-entry,
 .expense-week {
-  align-self: start;
+  align-self: stretch;
 }
 .expense-entry .expense-date {
   font-size: var(--text-title);

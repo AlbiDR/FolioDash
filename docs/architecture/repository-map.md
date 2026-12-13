@@ -85,6 +85,7 @@ src/
         │       ├── model/
         │       │   ├── chart/
         │       │   └── month-change/
+        │       ├── months/
         │       └── styles/
         ├── presentation/
         │   ├── browser/

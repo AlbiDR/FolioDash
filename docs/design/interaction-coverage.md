@@ -214,10 +214,8 @@ One row is a source template; a fund-link template can render many controls. All
 | af95713683f8-1 | [expense-week-card.tsx:56](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L56) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
 | 7d630460e628-1 | [expense-week-card.tsx:75](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L75) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 2148479db261-1 | [expense-week-card.tsx:125](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L125) | a / action | Review incomplete or conflicting days | SOURCE CLASSIFIED; STATES OPEN |
-| 2007ac045a9f-1 | [expense-year-section.tsx:20](../../src/interfaces/web/features/expenses/expense-year-section.tsx#L20) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 339f9529a16e-1 | [expense-year-section.tsx:117](../../src/interfaces/web/features/expenses/expense-year-section.tsx#L117) | summary / action | Where it goes | SOURCE CLASSIFIED; STATES OPEN |
-| c43b28fa17d7-1 | [expense-year-section.tsx:147](../../src/interfaces/web/features/expenses/expense-year-section.tsx#L147) | summary / action | How these summaries work | SOURCE CLASSIFIED; STATES OPEN |
-| 7b00178c2559-1 | [expense-year-section.tsx:150](../../src/interfaces/web/features/expenses/expense-year-section.tsx#L150) | select / field | expense-policy | SOURCE CLASSIFIED; STATES OPEN |
+| 2007ac045a9f-1 | [expense-year-section.tsx:21](../../src/interfaces/web/features/expenses/expense-year-section.tsx#L21) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| fc6a62ec2cea-1 | [expense-year-section.tsx:146](../../src/interfaces/web/features/expenses/expense-year-section.tsx#L146) | select / field | expense-policy | SOURCE CLASSIFIED; STATES OPEN |
 | 7d4c744251af-1 | [expenses-view.tsx:31](../../src/interfaces/web/features/expenses/expenses-view.tsx#L31) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |
 | ccd32c1faf68-1 | [history-ready.tsx:37](../../src/interfaces/web/features/history/history-ready.tsx#L37) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 9de14cdeb715-1 | [history-view.tsx:250](../../src/interfaces/web/features/history/history-view.tsx#L250) | input / field | history-file | SOURCE CLASSIFIED; STATES OPEN |
@@ -276,19 +274,18 @@ One row is a source template; a fund-link template can render many controls. All
 | b563d78136e3-1 | [manual-entry.tsx:304](../../src/interfaces/web/features/import/manual-entry.tsx#L304) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
 | 909fdf5c8972-1 | [about-data-card.tsx:67](../../src/interfaces/web/features/overview/about-data-card.tsx#L67) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | aaa256587ae2-1 | [about-data-card.tsx:71](../../src/interfaces/web/features/overview/about-data-card.tsx#L71) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 5cb02f4ce315-1 | [fund-value-card.tsx:78](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L78) | button / action | hero-action value-card-action | SOURCE CLASSIFIED; STATES OPEN |
+| f1a69df78918-1 | [fund-value-card.tsx:88](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L88) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 4e29a3f987b9-1 | [portfolio-value-card.tsx:86](../../src/interfaces/web/features/overview/cards/portfolio-value-card.tsx#L86) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
-| 399094bfaa4d-1 | [fund-view.tsx:190](../../src/interfaces/web/features/overview/fund-view.tsx#L190) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 399094bfaa4d-1 | [fund-view.tsx:185](../../src/interfaces/web/features/overview/fund-view.tsx#L185) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | 37b9628c4afe-1 | [history-table.tsx:23](../../src/interfaces/web/features/overview/history-table.tsx#L23) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 259bd84390b8-1 | [holdings-list.tsx:48](../../src/interfaces/web/features/overview/holdings-list.tsx#L48) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
 | c0250b714c88-1 | [month-change-rows.tsx:86](../../src/interfaces/web/features/overview/month-change-rows.tsx#L86) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
-| 44e2440d3b95-1 | [months-view.tsx:89](../../src/interfaces/web/features/overview/months-view.tsx#L89) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
-| 05a5b7625c52-1 | [months-view.tsx:171](../../src/interfaces/web/features/overview/months-view.tsx#L171) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
-| 07ea2365793b-1 | [months-view.tsx:231](../../src/interfaces/web/features/overview/months-view.tsx#L231) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| d126bd399f6c-1 | [months-view.tsx:247](../../src/interfaces/web/features/overview/months-view.tsx#L247) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
-| 36aa1201392b-1 | [months-view.tsx:258](../../src/interfaces/web/features/overview/months-view.tsx#L258) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
-| e31f7b55bac2-1 | [months-view.tsx:269](../../src/interfaces/web/features/overview/months-view.tsx#L269) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
-| 4eeac9ba431c-1 | [months-view.tsx:327](../../src/interfaces/web/features/overview/months-view.tsx#L327) | a / action | row-link | SOURCE CLASSIFIED; STATES OPEN |
+| e96ad733727a-1 | [compare-months.tsx:82](../../src/interfaces/web/features/overview/months/compare-months.tsx#L82) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
+| 25bb7bde60a6-1 | [compare-months.tsx:164](../../src/interfaces/web/features/overview/months/compare-months.tsx#L164) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
+| 073f33f3e2d8-1 | [statement-picker.tsx:34](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L34) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 79cf421c777e-1 | [statement-picker.tsx:51](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L51) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
+| 3c0944f58611-1 | [statement-picker.tsx:55](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L55) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
+| c28569ac3f19-1 | [statement-picker.tsx:59](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L59) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
 | 67f64a81561c-1 | [overview-holdings.tsx:74](../../src/interfaces/web/features/overview/overview-holdings.tsx#L74) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN |
 | df5f93250bb8-1 | [overview-holdings.tsx:101](../../src/interfaces/web/features/overview/overview-holdings.tsx#L101) | input / field | fund-search | SOURCE CLASSIFIED; STATES OPEN |
 | 2cc174d3262d-1 | [overview-holdings.tsx:119](../../src/interfaces/web/features/overview/overview-holdings.tsx#L119) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
@@ -311,7 +308,8 @@ One row is a source template; a fund-link template can render many controls. All
 | ed2d1530e46f-1 | [index.html:243](../../src/interfaces/web/public/privacy/index.html#L243) | a / action | github.com/AlbiDR/FolioDash | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-2 | [index.html:247](../../src/interfaces/web/public/privacy/index.html#L247) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
 | 145a635bff48-1 | [index.html:249](../../src/interfaces/web/public/privacy/index.html#L249) | a / action | Back to FolioDash | SOURCE CLASSIFIED; STATES OPEN |
-| d829b512e3bb-1 | [card-disclosure.tsx:25](../../src/interfaces/web/shared/controls/card-disclosure.tsx#L25) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 462d090f9db3-1 | [card-disclosure.tsx:26](../../src/interfaces/web/shared/controls/card-disclosure.tsx#L26) | details / scroll-region | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
+| d829b512e3bb-1 | [card-disclosure.tsx:31](../../src/interfaces/web/shared/controls/card-disclosure.tsx#L31) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | b4dacb54c94a-1 | [check-save-button.tsx:10](../../src/interfaces/web/shared/controls/check-save-button.tsx#L10) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | ffe5317f5b8a-1 | [disclosure.tsx:20](../../src/interfaces/web/shared/controls/disclosure.tsx#L20) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 2490521e984f-1 | [radio-choices.tsx:18](../../src/interfaces/web/shared/controls/radio-choices.tsx#L18) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

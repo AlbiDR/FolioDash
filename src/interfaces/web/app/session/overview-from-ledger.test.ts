@@ -198,6 +198,17 @@ describe("fund names", () => {
 });
 
 describe("per-fund month rows", () => {
+  it("carries each fund's own figures at the statement that closes the month, from the same metrics as the totals", () => {
+    const model = demoPortfolio("typical");
+    for (const month of model.months) {
+      const points = month.funds.flatMap((fund) => (fund.point === null ? [] : [fund.point]));
+      expect(points).toHaveLength(month.funds.length);
+      // The funds' values add up to the statement's total, and each gain is its value less its net invested.
+      expect(points.reduce((total, point) => total + point.value, 0)).toBe(month.value);
+      for (const point of points) expect(point.gain).toBe(point.value - point.netInvested);
+    }
+  });
+
   it("gives every month each fund's change in gain, adding up exactly to the month's change", () => {
     for (const variant of ["typical", "single", "many", "different", "long", "frequent"] as const) {
       const model = demoPortfolio(variant);

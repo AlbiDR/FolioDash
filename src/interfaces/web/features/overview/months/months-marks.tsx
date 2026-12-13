@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
-import type { OverviewMonth } from "./model/overview-model";
-import { type MarkBasis, RANKED_ROWS, type RowMarks, rankedFigures, rowMarks } from "./model/row-marks";
+import type { OverviewMonth } from "../model/overview-model";
+import { type MarkBasis, RANKED_ROWS, type RowMarks, rankedFigures, rowMarks } from "../model/row-marks";
 
 const NO_MARKS: RowMarks = { best: new Set(), worst: new Set() };
 

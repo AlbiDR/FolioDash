@@ -18,10 +18,16 @@ export function CardDisclosure(props: {
   readonly summary: ComponentChildren;
   /** Classes that name this row for its own card's layout (for example `chart-table`). */
   readonly class?: string;
+  /** Lets a page link or scroll to this row (the Expenses page navigation does). */
+  readonly id?: string;
   readonly children: ComponentChildren;
 }): JSX.Element {
   return (
-    <details class={props.class === undefined ? "card-disclosure" : `card-disclosure ${props.class}`}>
+    <details
+      id={props.id}
+      tabIndex={props.id === undefined ? undefined : -1}
+      class={props.class === undefined ? "card-disclosure" : `card-disclosure ${props.class}`}
+    >
       <summary>{props.summary}</summary>
       {props.children}
     </details>

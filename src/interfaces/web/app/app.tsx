@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { FundView } from "../features/overview/fund-view";
-import { MonthsView } from "../features/overview/months-view";
+import { MonthsView } from "../features/overview/months/months-view";
 import { OverviewView } from "../features/overview/overview-view";
 import { PrivacyProvider, usePrivacyChoice } from "../presentation/privacy/privacy";
 import { Presence } from "../shared/ui/presence";

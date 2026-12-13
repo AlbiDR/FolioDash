@@ -4,6 +4,7 @@ import { EXPENSE_LABELS } from "../../../../core/expenses/work-expenses";
 import { ExpenseAmount } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
+import { CardDisclosure } from "../../shared/controls/card-disclosure";
 
 export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { x } = p.shared;
@@ -55,6 +56,37 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
               </p>
               <p class="hint">Daily average × {report.weekdaysInYear} weekdays. Holidays and leave are not deducted.</p>
             </div>
+            <CardDisclosure id="expense-breakdown" class="expense-breakdown" summary="Where it goes">
+              <p class="card-subtitle">
+                Recorded amounts by category in {year}. Partial entries retain their known amounts.
+              </p>
+              <ul class="expense-category-list">
+                {EXPENSE_LABELS.map((label, index) => {
+                  const amount = report.categoryTotals[index] ?? null;
+                  const maximum = Math.max(1, ...report.categoryTotals.map((value) => value ?? 0));
+                  return (
+                    <li key={label}>
+                      <div>
+                        <span>{label}</span>
+                        <ExpenseAmount cents={reportReady && report.totalYearly !== null ? amount : null} />
+                      </div>
+                      {reportReady && report.totalYearly !== null && (
+                        <span class="expense-category-track" aria-hidden="true">
+                          <span
+                            class={`expense-category-bar expense-category-${String(index)}`}
+                            data-masked={hidden}
+                            style={{ width: hidden ? "100%" : `${String(((amount ?? 0) / maximum) * 100)}%` }}
+                          />
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p class="hint">
+                Bar lengths compare categories within this year; they do not imply good or bad spending.
+              </p>
+            </CardDisclosure>
           </article>
           <section class="card expense-averages" aria-labelledby="expense-averages-heading">
             <div class="expense-card-heading">
@@ -108,76 +140,45 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 </div>
               ))}
             </div>
+            <CardDisclosure class="expense-definitions" summary="How these summaries work">
+              <div class="expense-policy-control">
+                <label for="expense-policy">Weekly and monthly view</label>
+                <select
+                  id="expense-policy"
+                  value={policy}
+                  onChange={(event) => {
+                    setPolicy(
+                      event.currentTarget.value === "typical-periods" ? "typical-periods" : "completed-periods",
+                    );
+                  }}
+                >
+                  <option value="completed-periods">Actual completed periods</option>
+                  <option value="typical-periods">Estimated typical periods</option>
+                </select>
+              </div>
+              <p>
+                Daily averages use complete days: either dinner or other expenses is entered, or both commutes and lunch
+                are recorded. Explicit zeroes count. Optional costs can complete a day on their own; other blanks stay
+                blank. All entered costs are included. A blank past weekday inside your tracked history means no onsite
+                work. Incomplete routine entries without optional costs stay visible for review and do not count in
+                averages.
+              </p>
+              <p>
+                {policy === "completed-periods"
+                  ? "Weekly and monthly averages use completed periods with recorded workdays, wholly inside the year's tracked history. Periods containing an incomplete entry are excluded."
+                  : "Typical weeks use five times your daily average. Typical months use the year's weekday count divided by twelve. These are estimates, not averages of actual completed periods."}
+              </p>
+              <p>
+                Annual spending includes every known amount; the projection uses complete workdays only. Future entries
+                are excluded. All figures use exact cents and rounded displayed averages.
+              </p>
+              {report.startDate !== null && (
+                <p>Tracked history begins {formatDateLong(report.startDate)}. Earlier dates have no coverage.</p>
+              )}
+            </CardDisclosure>
           </section>
         </div>
       </section>
-
-      <div class="more cell-12">
-        <details class="expense-breakdown" id="expense-breakdown" tabIndex={-1}>
-          <summary>Where it goes</summary>
-          <p class="card-subtitle">
-            Recorded amounts by category in {year}. Partial entries retain their known amounts.
-          </p>
-          <ul class="expense-category-list">
-            {EXPENSE_LABELS.map((label, index) => {
-              const amount = report.categoryTotals[index] ?? null;
-              const maximum = Math.max(1, ...report.categoryTotals.map((value) => value ?? 0));
-              return (
-                <li key={label}>
-                  <div>
-                    <span>{label}</span>
-                    <ExpenseAmount cents={reportReady && report.totalYearly !== null ? amount : null} />
-                  </div>
-                  {reportReady && report.totalYearly !== null && (
-                    <span class="expense-category-track" aria-hidden="true">
-                      <span
-                        class={`expense-category-bar expense-category-${String(index)}`}
-                        data-masked={hidden}
-                        style={{ width: hidden ? "100%" : `${String(((amount ?? 0) / maximum) * 100)}%` }}
-                      />
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          <p class="hint">Bar lengths compare categories within this year; they do not imply good or bad spending.</p>
-        </details>
-        <details class="expense-definitions">
-          <summary>How these summaries work</summary>
-          <div class="expense-policy-control">
-            <label for="expense-policy">Weekly and monthly view</label>
-            <select
-              id="expense-policy"
-              value={policy}
-              onChange={(event) => {
-                setPolicy(event.currentTarget.value === "typical-periods" ? "typical-periods" : "completed-periods");
-              }}
-            >
-              <option value="completed-periods">Actual completed periods</option>
-              <option value="typical-periods">Estimated typical periods</option>
-            </select>
-          </div>
-          <p>
-            Daily averages use complete days: either dinner or other expenses is entered, or both commutes and lunch are
-            recorded. Explicit zeroes count. Optional costs can complete a day on their own; other blanks stay blank.
-            All entered costs are included. A blank past weekday inside your tracked history means no onsite work.
-            Incomplete routine entries without optional costs stay visible for review and do not count in averages.
-          </p>
-          <p>
-            {policy === "completed-periods"
-              ? "Weekly and monthly averages use completed periods with recorded workdays, wholly inside the year's tracked history. Periods containing an incomplete entry are excluded."
-              : "Typical weeks use five times your daily average. Typical months use the year's weekday count divided by twelve. These are estimates, not averages of actual completed periods."}
-          </p>
-          <p>
-            Annual spending includes every known amount; the projection uses complete workdays only. Future entries are
-            excluded. All figures use exact cents and rounded displayed averages.
-          </p>
-          {report.startDate !== null && (
-            <p>Tracked history begins {formatDateLong(report.startDate)}. Earlier dates have no coverage.</p>
-          )}
-        </details>
-      </div>
     </>
   );
 }

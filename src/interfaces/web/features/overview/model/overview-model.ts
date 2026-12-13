@@ -61,6 +61,8 @@ export interface OverviewMonthFund {
   readonly monthlyGain: EuroCents | null;
   /** Null as well when the fund was not held throughout the month, or was closed or reopened in it. */
   readonly monthlyGainPercent: number | null;
+  /** The fund's own figures at the statement that closes the month, from the same core metrics as `latest`. */
+  readonly point: OverviewFundLatest | null;
 }
 
 /** The portfolio's figures at one statement, as the monthly summary shows them. */

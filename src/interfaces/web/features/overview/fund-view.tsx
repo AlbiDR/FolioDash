@@ -68,31 +68,26 @@ export function FundView(props: {
     };
   });
   const estimateIntervals = estimatedGaps(estimateEndpoints);
-  const series: ChartSeries[] = [
-    {
-      id: "value",
-      label: "Fund value",
-      points: indexes.map((index) => {
-        const date = dates[index] as IsoDate;
-        const period = closes.get(date);
-        return {
-          time: timeAt(index),
-          value: centsToEuros(fund.values[index] ?? null),
-          breakBefore: estimateEndpoints[index - start]?.breakBefore ?? true,
-          role: period === undefined ? "statement" : "close",
-        };
-      }),
-    },
-    {
-      id: "invested",
-      label: "Net invested",
-      dashed: true,
-      points: indexes.map((index) => ({
-        time: timeAt(index),
-        value: centsToEuros(fund.netInvested[index] ?? null),
-      })),
-    },
+  const valuePoint = (index: number) => {
+    const period = closes.get(dates[index] as IsoDate);
+    return {
+      time: timeAt(index),
+      value: centsToEuros(fund.values[index] ?? null),
+      breakBefore: estimateEndpoints[index - start]?.breakBefore ?? true,
+      role: period === undefined ? ("statement" as const) : ("close" as const),
+    };
+  };
+  const investedPoint = (index: number) => ({
+    time: timeAt(index),
+    value: centsToEuros(fund.netInvested[index] ?? null),
+  });
+  const seriesOf = (at: readonly number[]): ChartSeries[] => [
+    { id: "value", label: "Fund value", points: at.map(valuePoint) },
+    { id: "invested", label: "Net invested", dashed: true, points: at.map(investedPoint) },
   ];
+  const series = seriesOf(indexes);
+  // The estimate marks are read against every statement, as the Portfolio's chart does, not only the ones drawn.
+  const everyStatement = seriesOf(shown.map((_, offset) => start + offset));
   const buckets: ReadonlyMap<number, PointBucket> =
     step.points === "week" || step.points === "month"
       ? new Map(
@@ -139,7 +134,7 @@ export function FundView(props: {
           description="Two lines over time for this fund: its value, and the cash invested in it, dashed."
           series={series}
           estimatedIntervals={estimateIntervals}
-          estimateObservations={series}
+          estimateObservations={everyStatement}
           fillFirst
           formatTime={monthLabel}
           nameObservation={observationName(props.model.dates, props.model.labels)}
