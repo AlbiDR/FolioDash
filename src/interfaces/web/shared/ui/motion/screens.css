@@ -1,18 +1,6 @@
 /* Screens: the motion of screen styles that load after control feedback (the Portfolio polish and the expense screens).
  * Role owner under docs/design/polished-by-default.md; moved here in phase 3, move 4, in the original order. */
 
-/* From features/overview/styles/portfolio-polish.css. */
-.portfolio-trend .chart-readout {
-  transition:
-    background-color var(--duration-feedback) var(--ease-smooth),
-    box-shadow var(--duration-feedback) var(--ease-smooth);
-}
-@media (prefers-reduced-motion: reduce) {
-  .portfolio-trend .chart-readout {
-    transition: none;
-  }
-}
-
 /* From features/expenses/styles/categories-and-record.css. */
 @keyframes expense-date-cue {
   from {

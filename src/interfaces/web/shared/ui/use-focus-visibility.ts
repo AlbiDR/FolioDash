@@ -1,5 +1,5 @@
 import type { RefObject } from "preact";
-import { useEffect } from "preact/hooks";
+import { useLayoutEffect } from "preact/hooks";
 
 /**
  * Keep keyboard focus clear of sticky chrome, including after zoom and resizing. Only focus the keyboard moved is
@@ -10,13 +10,20 @@ export function useFocusVisibility(
   header: RefObject<HTMLElement | null>,
   navigation: RefObject<HTMLElement | null>,
 ): void {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     const previous = root.style.getPropertyValue("--header-clearance");
     let frame = 0;
     const stickyHeader = (): HTMLElement | null => {
       const element = header.current;
       return element !== null && getComputedStyle(element).position === "sticky" ? element : null;
+    };
+    // The section bar (PageNav) pins under the header while its screen scrolls; focus is kept clear of it while pinned.
+    const pinnedSectionBar = (): number => {
+      const bar = document.querySelector(".page-nav");
+      if (bar === null) return 0;
+      const bounds = bar.getBoundingClientRect();
+      return bounds.top <= parseFloat(getComputedStyle(bar).top) + 1 ? bounds.bottom : 0;
     };
     const measure = (): void => {
       const element = stickyHeader();
@@ -40,7 +47,7 @@ export function useFocusVisibility(
         if (!target.isConnected || document.activeElement !== target) return;
         const bounds = target.getBoundingClientRect();
         const inset = parseFloat(getComputedStyle(root).fontSize) / 2;
-        const upper = (stickyHeader()?.getBoundingClientRect().bottom ?? 0) + inset;
+        const upper = Math.max(stickyHeader()?.getBoundingClientRect().bottom ?? 0, pinnedSectionBar()) + inset;
         const nav = navigation.current;
         const lower =
           nav !== null && getComputedStyle(nav).position === "fixed"
@@ -53,6 +60,7 @@ export function useFocusVisibility(
     };
     const observer = new ResizeObserver(measure);
     if (header.current !== null) observer.observe(header.current);
+    // The pinned section navigation and its scroll timelines need the header inset on their first frame.
     measure();
     window.addEventListener("resize", measure);
     document.addEventListener("focusin", revealFocus);

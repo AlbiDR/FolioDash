@@ -1,5 +1,5 @@
 /**
- * Display only. A ratio such as 0.1111 becomes `11,11 %`, in Italian notation.
+ * Display only. A ratio such as 0.1111 becomes `11,11%`, in Italian notation with no space before the sign.
  * Null means the figure is unavailable and shows a dash; it is never zero.
  */
 export function formatPercent(ratio: number | null, options: { readonly signed?: boolean } = {}): string {
@@ -8,5 +8,5 @@ export function formatPercent(ratio: number | null, options: { readonly signed?:
   const whole = String(Math.floor(hundredths / 100)).replace(/\B(?=(\d{3})+(?!\d))/gu, ".");
   const fraction = String(hundredths % 100).padStart(2, "0");
   const sign = hundredths === 0 ? "" : ratio < 0 ? "-" : options.signed === true ? "+" : "";
-  return `${sign}${whole},${fraction} %`;
+  return `${sign}${whole},${fraction}%`;
 }

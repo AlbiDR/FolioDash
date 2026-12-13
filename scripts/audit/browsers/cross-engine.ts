@@ -1,4 +1,4 @@
-// Cross-engine audit (docs/operations/motion-device-checklist.md): the checks a person would otherwise make by hand on
+// Cross-engine audit (docs/operations/motion-device-guide.md): the checks a person would otherwise make by hand on
 // other browsers, run in Playwright's WebKit (Safari's engine), Firefox and Chromium, at desktop and phone sizes with
 // touch, with motion on and with Reduce Motion on. It records a video of every run. It uses the synthetic demo only and
 // blocks every network request that is not the local preview. It does not replace real hardware: frame pacing, real
@@ -22,6 +22,9 @@ import {
 } from "playwright";
 import { WAIT } from "../../lib/audit-timing.ts";
 import { themeChangeOnNotice } from "./theme-change-probe.ts";
+import { HOLDINGS_FIT } from "./holdings-fit-probe.ts";
+import { inspectShareBar } from "./holdings-share-probe.ts";
+import { SMALL_TOUCH_TARGETS } from "./touch-target-probe.ts";
 
 const ROOT = resolve("dist/web");
 const OUT = resolve("dist/cross-engine");
@@ -177,8 +180,17 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     // still loading on a slow machine may start its arrival late, so the page itself watches every frame for an
     // animation instead of this script sampling one instant.
     await page.addInitScript(`window.__sawAnimation = false;
-      const watch = () => { if (document.getAnimations().length > 0) window.__sawAnimation = true; else requestAnimationFrame(watch); };
-      requestAnimationFrame(watch);`);
+      const watch = () => { if (document.getAnimations().some(a => a.timeline instanceof DocumentTimeline)) window.__sawAnimation = true; else requestAnimationFrame(watch); };
+      requestAnimationFrame(watch);
+      const readFirstInset = () => {
+        const nav = document.querySelector('.page-nav');
+        const header = document.querySelector('.topbar');
+        if (!nav || !header) { requestAnimationFrame(readFirstInset); return; }
+        const headerStyle = getComputedStyle(header);
+        const bottom = header.getBoundingClientRect().height + parseFloat(headerStyle.top);
+        window.__firstInsetClearsHeader = headerStyle.position !== 'sticky' || parseFloat(getComputedStyle(nav).top) >= bottom;
+      };
+      requestAnimationFrame(readFirstInset);`);
     await open(page, `${origin}/#overview`);
     await settle();
     const sawAnimation = (await page.evaluate("window.__sawAnimation")) === true;
@@ -188,6 +200,11 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
       where,
     );
     if (!reduced) expectThat(sawAnimation, "nothing animated while the Portfolio arrived", where);
+    expectThat(
+      (await page.evaluate("window.__firstInsetClearsHeader")) === true,
+      "the section navigation used a late inset during its first frame",
+      where,
+    );
     expectThat(
       (await page.evaluate(
         "document.querySelector('meta[name=viewport]')?.content.includes('interactive-widget=resizes-content')",
@@ -215,54 +232,39 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         expectThat(moving.length === 0, `Reduce Motion left motion on: ${moving.join(", ")}`, here);
       }
     }
-    // The allocation ring and its legend fit their card: nothing overflows and no fund name breaks inside a word.
+    // Holdings fits its card at every width: nothing overflows sideways, the share bar and each fund's container stay
+    // inside it and no fund name breaks inside a word.
     await go(page, "overview");
     const original = page.viewportSize();
-    const allocationAt = async (width: number): Promise<string> => {
+    // Read once the card has come to rest at the new width: the cards glide to it as real layout (motion-layer.md), and on
+    // a slow runner a fixed wait could read a fund's container mid-glide. A card that never fits still fails.
+    const holdingsAt = async (width: number): Promise<string> => {
       await page.setViewportSize({ width, height: original?.height ?? 900 });
       await page.evaluate("document.fonts.ready");
       await delay(WAIT.engineStep);
-      return page.evaluate<string>(`(() => {
-      const card = document.querySelector(".allocation-card");
-      if (!card) return "missing";
-      const box = card.getBoundingClientRect();
-      const ring = card.querySelector(".donut").getBoundingClientRect();
-      const names = [...card.querySelectorAll(".legend-name")];
-      if (card.scrollWidth > card.clientWidth + 1) return "the card overflows sideways";
-      if (ring.left < box.left - 1 || ring.right > box.right + 1) return "the ring leaves the card";
-      // A word wider than its box is split mid-word: measure each word in the name's own font.
-      const context = document.createElement("canvas").getContext("2d");
-      const cut = names.filter((n) => {
-        context.font = getComputedStyle(n).font;
-        const widest = Math.max(...n.textContent.split(/\\s+/u).map((word) => context.measureText(word).width));
-        return n.scrollWidth > n.clientWidth + 1 || n.clientWidth < widest - 1;
-      }).length;
-      return cut > 0 ? "a fund name is cut off" : "ok";
-    })()`);
+      await page.waitForFunction(`${HOLDINGS_FIT} === "ok"`, undefined, { timeout: WAIT.still }).catch(() => undefined);
+      return page.evaluate<string>(HOLDINGS_FIT);
     };
     for (const width of [320, 380, 600, 700, 1000]) {
-      const allocation = await allocationAt(width);
-      expectThat(allocation === "ok", `the allocation card at ${String(width)} pixels: ${allocation}`, where);
+      const holdings = await holdingsAt(width);
+      expectThat(holdings === "ok", `the Holdings card at ${String(width)} pixels: ${holdings}`, where);
     }
     if (original !== null) await page.setViewportSize(original);
     await settle();
-    // Touch targets on a phone: every visible control is easy to hit.
+    // Touch targets on a phone: every visible control is easy to hit (touch-target-probe.ts).
     if (profile.phone) {
       await go(page, "overview");
-      const small = await page.evaluate<
-        string[]
-      >(`[...document.querySelectorAll("button, a[href], summary")].filter((el) => {
-        const box = el.getBoundingClientRect();
-        return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("[inert]") && box.height < 40 && !(el instanceof SVGElement) && getComputedStyle(el).display !== "inline" && !el.classList.contains("stretched") && !el.classList.contains("visually-hidden");
-      }).slice(0, 4).map((el) => el.tagName.toLowerCase() + "." + String(el.className).split(" ")[0] + " " + el.textContent.trim().slice(0, 20) + " " + Math.round(el.getBoundingClientRect().height))`);
+      const small = await page.evaluate<string[]>(SMALL_TOUCH_TARGETS);
       expectThat(small.length === 0, `controls under 40 pixels tall: ${small.join("; ")}`, where);
     }
     // Holdings search with many funds: rows that no longer match leave (fading where motion is on), then are gone.
     await open(page, `${origin}/?demo=many#overview`);
     await settle();
+    const shareBarProblems = await page.evaluate(inspectShareBar);
+    expectThat(shareBarProblems.length === 0, `Holdings share bar: ${shareBarProblems.join("; ")}`, where);
     const search = page.locator("#fund-search");
     if ((await search.count()) > 0 && (await search.isVisible())) {
-      const rowsSelector = ".desktop-holdings .holdings-table tbody tr:not(.holdings-group), .mobile-holdings > li";
+      const rowsSelector = ".holdings-list > li";
       const visibleRows = async (): Promise<number> =>
         Number(
           await page.evaluate(
@@ -316,7 +318,10 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         summary.evaluate((element) => (element.parentElement as HTMLDetailsElement).open);
       const was = await opened();
       await summary.click();
-      await delay(WAIT.engineStep);
+      // A close stays open while its height shrinks (use-disclosure-close.ts, about half a second), so wait for the
+      // change rather than a fixed step a slow runner can outlast. One that never opens or closes still fails.
+      const deadline = Date.now() + WAIT.still;
+      while ((await opened()) === was && Date.now() < deadline) await delay(50);
       expectThat((await opened()) !== was, "a disclosure did not open or close", where);
     }
     // The Portfolio, opened afresh and still: a theme change leaves the sample notice alone, during the reveal and when

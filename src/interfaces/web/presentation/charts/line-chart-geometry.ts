@@ -1,5 +1,6 @@
 import { scaleLinear, scaleUtc } from "d3-scale";
-import { curveLinear, line } from "d3-shape";
+import { curveLinear, curveStepAfter, line } from "d3-shape";
+import { monotoneSegments } from "./estimate/monotone";
 
 /** Domain-blind chart input: times are UTC milliseconds, values are plain numbers. */
 export interface ChartPoint {
@@ -17,11 +18,22 @@ export interface ChartPoint {
 export interface ChartSeries {
   readonly id: string;
   readonly label: string;
-  /** Draw dashed. For a series that is a different measure, never for the same measure from another source. */
+  /**
+   * Draw dashed. For a series that is a different measure, never for the same measure from another source. A dashed
+   * series is drawn in steps: it is net invested wherever it is used, which changes only when money is added.
+   */
   readonly dashed?: boolean;
   /** The palette slot, so a companion series can share its fund's colour. Defaults to the series' position. */
   readonly slot?: number;
-  /** A quiet companion line (dotted, faded) in the colour of its slot. It is left out of the legend and the readout. */
+  /**
+   * The fund colour, 1 to 15 (`--fund-N`), for a series that is one fund. A fund keeps its colour on every card, so
+   * it does not follow the series' position (fund-colours.ts). It wins over `slot`.
+   */
+  readonly fundSlot?: number;
+  /**
+   * A quiet companion line (dotted, faded) in the colour of its slot, drawn in steps like a dashed one (a fund's net
+   * invested). It is left out of the legend and the readout.
+   */
   readonly muted?: boolean;
   /** Observations to read, not a line to follow: drawn as separate markers, never joined, and left out of the inline legend. */
   readonly markers?: boolean;
@@ -34,6 +46,18 @@ export interface ChartLayout {
   readonly margin: { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number };
   /** Extend the value axis to include zero. Off for series where the baseline carries no meaning. */
   readonly includeZero: boolean;
+  /**
+   * Start the value axis at zero and keep every line on or above it: a value below zero is drawn on the baseline, and
+   * its exact figure stays in the values card and the table. For charts of what was put in and what it is worth, where a
+   * zero start is the honest baseline.
+   */
+  readonly zeroFloor?: boolean;
+  /**
+   * Draw plain value lines as the decided monotone curve (design-studies.md, Curve; portfolio-mobile-redesign.md,
+   * Settled conflicts). Off where the chart offers the Recorded line, which joins its statements straight (owner,
+   * 2026-12-06).
+   */
+  readonly rounded?: boolean;
 }
 
 export interface PlottedPoint {
@@ -51,6 +75,7 @@ export interface PlottedSeries {
   readonly label: string;
   readonly dashed: boolean;
   readonly slot: number | null;
+  readonly fundSlot: number | null;
   readonly muted: boolean;
   readonly markers: boolean;
   /** One path per unbroken run of two or more points. A gap always splits the line. */
@@ -79,10 +104,35 @@ export function arrivalBaseline(geometry: ChartGeometry): number {
   return geometry.plot.top + geometry.plot.height * zero;
 }
 
-/** Headroom above the highest and below the lowest value, as a share of the range. Deliberately small. */
+/** Headroom above the highest and below the lowest value, as a share of the range, before the axis rounds outward. */
 const VALUE_BUFFER = 0.03;
-/** An intermediate tick closer than this share of the range to an end tick is dropped, so labels do not collide. */
-const TICK_CLEARANCE = 0.14;
+
+const MONTH_MS = 30.44 * DAY_MS;
+
+/** Every how many months the shared month scale labels: 12 past three years, 3 past eight months, otherwise 1. */
+export function monthScaleStep(spanInMonths: number): 1 | 3 | 12 {
+  return spanInMonths > 36 ? 12 : spanInMonths > 8 ? 3 : 1;
+}
+
+/**
+ * One month scale for every line chart (portfolio-mobile-redesign.md, Rules shared by every card): the first of January,
+ * April, July and October over a history of more than eight months, every January past three years, and every month
+ * below that. Fewer than two such boundaries (a period of a month or so) leaves the scale's own ticks, whose month
+ * names repeat and are dropped (axis-labels.ts). Which labels fit is decided where they are drawn, never here.
+ */
+function monthTicks(minTime: number, maxTime: number): Date[] | null {
+  const every = monthScaleStep((maxTime - minTime) / MONTH_MS);
+  const start = new Date(minTime);
+  const ticks: Date[] = [];
+  let month = Math.ceil((start.getUTCFullYear() * 12 + start.getUTCMonth()) / every) * every;
+  for (;;) {
+    const time = Date.UTC(Math.floor(month / 12), month % 12, 1);
+    if (time > maxTime) break;
+    if (time >= minTime) ticks.push(new Date(time));
+    month += every;
+  }
+  return ticks.length >= 2 ? ticks : null;
+}
 
 function round(value: number): number {
   return Math.round(value * 100) / 100;
@@ -123,7 +173,10 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     minTime -= DAY_MS;
     maxTime += DAY_MS;
   }
-  if (layout.includeZero) {
+  if (layout.zeroFloor === true) {
+    minValue = 0;
+    maxValue = Math.max(maxValue, 0);
+  } else if (layout.includeZero) {
     minValue = Math.min(minValue, 0);
     maxValue = Math.max(maxValue, 0);
   }
@@ -136,23 +189,50 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
   const xScale = scaleUtc()
     .domain([new Date(minTime), new Date(maxTime)])
     .range([plot.left, plot.left + plot.width]);
-  // The axis runs from the lowest to the highest plotted value plus a small buffer. It is not rounded outwards.
+  // Round, evenly spaced steps (portfolio-mobile-redesign.md, Rules shared by every card): the axis spans a rounded range
+  // around the data, a small buffer rounded outward to the next step, and labels only those steps, never the latest or
+  // highest value, which the end dot and the figures above the chart carry. The buffer never crosses zero, so values
+  // that are never negative never get a negative step, and a zero end stays at zero.
   const buffer = (maxValue - minValue) * VALUE_BUFFER;
   const yScale = scaleLinear()
-    .domain([minValue - buffer, maxValue + buffer])
+    .domain([
+      minValue >= 0 ? Math.max(0, minValue - buffer) : minValue - buffer,
+      maxValue <= 0 ? Math.min(0, maxValue + buffer) : maxValue + buffer,
+    ])
+    .nice(TICK_TARGET)
     .range([plot.top + plot.height, plot.top]);
-  const span = maxValue - minValue;
-  const between = yScale
-    .ticks(TICK_TARGET)
-    .filter((value) => value - minValue > span * TICK_CLEARANCE && maxValue - value > span * TICK_CLEARANCE);
-  const yTickValues = [minValue, ...between, maxValue];
-  // Recorded observations are joined by straight segments: only what was recorded is drawn, corner for corner. The
-  // filled line, which illustrates the days between statements, is the rounded one (estimate/estimated-gap-layer.tsx).
+  const yTickValues = yScale.ticks(TICK_TARGET);
+  const [lowValue, highValue] = yScale.domain() as [number, number];
+  // Where a chart offers the Recorded line, recorded observations are joined by straight segments: only what was
+  // recorded is drawn, corner for corner, and the filled line, which illustrates the days between statements, is the
+  // rounded one (estimate/estimated-gap-layer.tsx). A chart without that choice draws its value lines as the same
+  // monotone curve, which passes through every statement and never goes beyond the two values it joins. Net invested
+  // (dashed, or a quiet companion) changes only when money is added, so it holds its value until the next statement.
   const straight = line<PlottedPoint>()
     .x((point) => point.x)
     .y((point) => point.y)
     .curve(curveLinear)
     .digits(2);
+  const stepped = line<PlottedPoint>()
+    .x((point) => point.x)
+    .y((point) => point.y)
+    .curve(curveStepAfter)
+    .digits(2);
+  const rounded = (run: readonly PlottedPoint[]): string => {
+    const at = (x: number, y: number): string => `${String(round(x))},${String(round(y))}`;
+    const first = run[0] as PlottedPoint;
+    return monotoneSegments(run).reduce(
+      (path, { c1, c2, to }) => `${path}C${at(c1.x, c1.y)},${at(c2.x, c2.y)},${at(to.x, to.y)}`,
+      `M${at(first.x, first.y)}`,
+    );
+  };
+  const draw = (entry: ChartSeries, run: readonly PlottedPoint[]): string | null => {
+    if (run.length < 2 || entry.markers === true) return null;
+    if (entry.dashed === true || entry.muted === true) return stepped(run);
+    // The curve needs strictly increasing x; two observations on one spot are joined straight instead.
+    const increasing = run.every((point, index) => index === 0 || point.x > (run[index - 1] as PlottedPoint).x);
+    return layout.rounded === true && increasing ? rounded(run) : straight(run);
+  };
 
   const plotted = series.map((entry): PlottedSeries => {
     const ordered = entry.points.toSorted((left, right) => left.time - right.time);
@@ -162,7 +242,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     const base = round(plot.top + plot.height);
     let run: PlottedPoint[] = [];
     const flush = (): void => {
-      const drawn = run.length >= 2 && entry.markers !== true ? straight(run) : null;
+      const drawn = draw(entry, run);
       const first = run[0];
       const last = run[run.length - 1];
       if (drawn !== null && first !== undefined && last !== undefined) {
@@ -183,7 +263,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
         detail: point.detail ?? null,
         role: point.role ?? null,
         x: round(xScale(new Date(point.time))),
-        y: round(yScale(point.value)),
+        y: round(yScale(layout.zeroFloor === true ? Math.max(0, point.value) : point.value)),
       };
       points.push(placed);
       run.push(placed);
@@ -194,6 +274,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
       label: entry.label,
       dashed: entry.dashed === true,
       slot: entry.slot ?? null,
+      fundSlot: entry.fundSlot ?? null,
       muted: entry.muted === true,
       markers: entry.markers === true,
       paths,
@@ -205,14 +286,15 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
   return {
     empty: false,
     plot,
-    xTicks: xScale
-      .ticks(Math.max(2, Math.min(TICK_TARGET, Math.floor(plot.width / 110))))
-      .map((date) => ({ time: date.getTime(), x: round(xScale(date)) })),
+    xTicks: (monthTicks(minTime, maxTime) ?? xScale.ticks(Math.max(2, Math.floor(plot.width / 110)))).map((date) => ({
+      time: date.getTime(),
+      x: round(xScale(date)),
+    })),
     yTicks: yTickValues.map((value) => ({ value, y: round(yScale(value)) })),
     series: plotted,
     domain: {
       time: [minTime, maxTime],
-      value: [minValue - buffer, maxValue + buffer],
+      value: [lowValue, highValue],
     },
   };
 }

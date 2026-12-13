@@ -24,6 +24,10 @@ export async function routeChangeJourney({
         return rect === undefined ? "" : `${String(Math.round(rect.top))},${String(Math.round(rect.height))}`;
       };
       const before = { notice: box(".demo-notice"), toolbar: box(".topbar") };
+      // The notice is drawn again for each page (keyed by route), so the one on screen now belongs to the old page and
+      // can still be there for a frame on a slow runner. Only the new page's notice is judged on how it arrived; every
+      // frame still counts for the place the notice and the toolbar hold.
+      const old = document.querySelector(".demo-notice");
       const link = document.querySelector<HTMLAnchorElement>(`.main-nav a[href="#${route}"]`);
       link?.click();
       let arrivals = 0;
@@ -34,14 +38,17 @@ export async function routeChangeJourney({
         await new Promise((resolve) => requestAnimationFrame(resolve));
         const notice = document.querySelector(".demo-notice");
         if (notice === null) continue;
+        if (box(".demo-notice").split(",")[0] !== before.notice.split(",")[0] || box(".topbar") !== before.toolbar)
+          moved += 1;
+        if (notice === old) continue;
         if (
           notice.getAnimations().some((animation) => (animation as CSSAnimation).animationName === "disclosure-enter")
         )
           arrivals += 1;
         if (!notice.classList.contains("notice-continued")) continued = false;
-        if (box(".demo-notice").split(",")[0] !== before.notice.split(",")[0] || box(".topbar") !== before.toolbar)
-          moved += 1;
       }
+      // A new page's notice that never appeared is not one that carried on.
+      if (document.querySelector(".demo-notice") === old) continued = false;
       return { arrivals, continued, moved };
     }, target)) as Watch;
     await waitFor(async () => (await evaluate(`location.hash === '#${target}'`)) === true, `route change to ${target}`);

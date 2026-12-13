@@ -29,7 +29,15 @@ export function onSlideEnd(listener: () => void): () => void {
  */
 export function slideSidebar(shell: HTMLElement, from: number, to: number): void {
   if (prefersReducedMotion()) return;
-  const timing = timingFrom(getComputedStyle(shell), "--time-page", "--ease-morph");
+  // The state is already committed, so until the slide starts its first keyframe is all that holds the old layout.
+  // Chromium starts the column's animation with the sidebar's compositor animation and can resolve their start time a
+  // fraction of a millisecond after the frame's own time; with no fill the column then applied nothing for that frame,
+  // the page was laid out once at the new width and the charts were drawn there (the resize journey's sidebar bounce,
+  // 2026-12-10). Filling backwards holds the first keyframe until the start and nothing after the end.
+  const timing = {
+    ...timingFrom(getComputedStyle(shell), "--time-page", "--ease-morph"),
+    fill: "backwards",
+  } as const;
   const animation = motion.play(shell, [{ [COLUMN]: `${String(from)}px` }, { [COLUMN]: `${String(to)}px` }], timing);
   current = animation;
   if (animation === null) {

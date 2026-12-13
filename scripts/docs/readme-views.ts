@@ -35,7 +35,7 @@ export const VIEWS: Readonly<Record<RouteName, ViewEntry>> = {
     file: "hero",
     mobile: "portfolio-mobile.png",
     crop: {
-      include: ".demo-notice,.hero,.portfolio-trend,.period-results",
+      include: ".demo-notice,.hero,.portfolio-trend",
       hide: ".dashboard-analysis",
     },
   },

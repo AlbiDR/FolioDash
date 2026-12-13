@@ -1,5 +1,5 @@
 import "./chart-inspection.css";
-import { useValueAxis } from "./use-value-axis";
+import { VALUE_LABEL_EDGE, useValueAxis } from "./use-value-axis";
 import { dropRepeatedLabels } from "./axis/axis-labels";
 import { DatePill } from "./axis/date-pill";
 import { TimeAxis } from "./axis/time-axis";
@@ -9,17 +9,19 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
-import { LAYOUT } from "./line-chart-layout";
-import { ChartLegend } from "./chart-legend";
+import { LAYOUT, latestLineTime, nearestTime, positionsByTime } from "./line-chart-layout";
+import { ChartHighlightDetails, ChartLegend } from "./chart-legend";
 import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
 import { useFilledGeometry, useLineChoice } from "./estimate/use-filled-line";
 import type { EstimatedGapPath } from "./estimate/estimated-gap";
 import {
   ChartReadout,
+  describeValues,
   ChartValueAxis,
   ChartInspectionDots,
   ChartInspectionTooltip,
   ChartSeriesLayer,
+  PlotClip,
 } from "./line-chart-parts";
 import { estimatedName } from "./estimate/use-estimated-inputs";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
@@ -28,7 +30,7 @@ import { type ObservationName, spokenName } from "./inspection/observation-name"
 import { ChartDateControl } from "./chart-date-control";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { type ChartRangeChoice, chartControls } from "./chart-controls";
-import { type ChartIntervalChoice, LineOptions } from "./choices/line-options";
+import { type ChartIntervalChoice, LineModeChoice, PointStep } from "./choices/line-options";
 
 import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./sizing/use-chart-size";
@@ -37,6 +39,8 @@ import { useUpdateFade } from "./use-update-fade";
 
 export interface LineChartProps {
   readonly id: string;
+  /** `always` puts a ring on every plotted point, for a chart whose reader chooses the granularity. Default: only a short history. */
+  readonly rings?: "auto" | "always";
   readonly title: string;
   /** Presentation cue for a changed period; plotted observations update immediately. */
   readonly updateKey?: string;
@@ -60,13 +64,24 @@ export interface LineChartProps {
   readonly formatValue: (value: number) => string;
   /** Short axis labels may use k/M; the exact formatter still owns the readout, accessible name and values table. */
   readonly formatAxisValue?: (value: number) => string;
-  readonly axisUnit?: string;
   /** Extend the value axis to zero. Off by default: the axis fits the data. */
   readonly includeZero?: boolean;
+  /** Start the axis at zero; lines stay on or above it (line-chart-geometry.ts). */
+  readonly zeroFloor?: boolean;
+  /** Drawn in place of the readout, told which line is highlighted, for a legend that always shows the latest figures. */
+  readonly figures?: (state: { readonly highlight: string | null }) => JSX.Element;
+  /** Text under the highlight buttons of a chart without tools. */
+  readonly highlightNote?: string;
   /** Fill the area under the first series, as Apple's Stocks does. */
   readonly fillFirst?: boolean;
   /** Grow the plot to use height the card is given beside taller neighbours, never shrinking below the standard height. */
   readonly fillHeight?: boolean;
+  /**
+   * With `fillHeight`, beside neighbours: the card's height with its disclosures closed, in pixels. The plot takes what
+   * the rest of the card leaves, whatever the neighbours measure, so an opened disclosure grows the card and closing it
+   * gives the height back.
+   */
+  readonly matchHeight?: number;
   /** Offer chart tools and the complete date-by-series table when the chart has a small enough data shape to be useful. */
   readonly showInspectionDetails?: boolean;
   /** Text shown when there is nothing to plot. */
@@ -76,7 +91,7 @@ export interface LineChartProps {
    * date pill when, and the readout above keeps the latest observation, so each fact is shown once.
    */
   readonly inspectionTooltip?: boolean;
-  /** Names what the active point stands for, such as a week's statements and their range. `show` masks amounts. */
+  /** What the active point stands for (a week's statements and range), spoken by the date control. `show` masks amounts. */
   readonly bucketNote?: (time: number, show: (value: number) => string) => string | null;
   /** Where a page key moves the active point from `time`; the chart snaps it to the nearest point in that direction. */
   readonly pageTarget?: (time: number, direction: 1 | -1) => number;
@@ -92,6 +107,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const hidden = usePrivacy();
   const plot = useRef<SVGSVGElement>(null);
   const seriesLayer = useRef<SVGGElement>(null);
+  const seriesFrame = useRef<SVGGElement>(null);
   useUpdateFade(plot, props.updateKey, hidden);
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
@@ -101,26 +117,37 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const container = useRef<HTMLElement>(null);
   const fillHeight = props.fillHeight === true;
   const show = useMemo(() => visibleFormatter(hidden, props.formatValue), [hidden, props.formatValue]);
-  const { width, filledHeight } = useChartSize(container, plot, fillHeight);
+  const { width, filledHeight } = useChartSize(container, plot, fillHeight, 200, LAYOUT.height, props.matchHeight);
   const plotHeight = fillHeight && filledHeight !== null ? filledHeight : LAYOUT.height;
-  const layout = { ...LAYOUT, width, height: width < 480 ? 200 : plotHeight };
+  // A plot narrower than 480 pixels is a phone's, drawn at 200 high, unless its card height is set beside a neighbour.
+  const narrowHeight = props.matchHeight !== undefined && filledHeight !== null ? filledHeight : 200;
+  const drawnHeight = width < 480 ? narrowHeight : plotHeight;
+  const layout = { ...LAYOUT, width, height: drawnHeight };
   // Drawing geometry depends only on the series and the axis choice, so reading values by hovering does not redo it.
   const includeZero = props.includeZero ?? false;
+  const zeroFloor = props.zeroFloor === true;
   const formatAxisValue = props.formatAxisValue ?? props.formatValue;
   const valueAxisKey = useMemo(
-    () => ({ series: chartSeries, includeZero, formatAxisValue, hidden }),
-    [chartSeries, includeZero, formatAxisValue, hidden],
+    () => ({
+      series: chartSeries,
+      includeZero: includeZero || zeroFloor,
+      formatAxisValue,
+      hidden,
+    }),
+    [chartSeries, includeZero, zeroFloor, formatAxisValue, hidden],
   );
   const valueAxis = useValueAxis(valueAxisKey);
   const geometry = useMemo(
     () =>
       computeLineChart(chartSeries, {
         width,
-        height: width < 480 ? 200 : plotHeight,
+        height: drawnHeight,
         includeZero,
+        zeroFloor,
         margin: { ...LAYOUT.margin, right: valueAxis.margin },
+        rounded: !line.offered,
       }),
-    [chartSeries, width, plotHeight, includeZero, valueAxis.margin],
+    [chartSeries, width, plotHeight, includeZero, zeroFloor, valueAxis.margin, line.offered],
   );
   const axis = useAxisLabels(
     dropRepeatedLabels(
@@ -135,27 +162,22 @@ export function LineChart(props: LineChartProps): JSX.Element {
     !geometry.empty,
   );
   // Changing the line choice can change the axes, so it morphs like a period change.
-  useGeometryMorph(seriesLayer, geometry, `${props.updateKey ?? ""}|${line.mode}`, geometry.empty || valueAxis.ready);
-  const along = useFilledGeometry(geometry, props.estimatedIntervals, props.estimateObservations, estimateMode, times);
-  const xByTime = new Map(
-    geometry.series.flatMap((entry) => entry.points.map((point) => [point.time, point.x] as const)),
+  const clipId = `${props.id}-plot-clip`;
+  useGeometryMorph(
+    seriesLayer,
+    geometry,
+    `${props.updateKey ?? ""}|${line.mode}`,
+    geometry.empty || valueAxis.ready,
+    seriesFrame,
+    clipId,
+    { value: valueAxis.group, time: axis.group, id: props.id, hidden },
   );
+  const along = useFilledGeometry(geometry, props.estimatedIntervals, props.estimateObservations, estimateMode, times);
+  const xByTime = positionsByTime(geometry.series);
   // A filled line reads the day under the pointer; otherwise the reading lands on the nearest recorded point.
   const scrub = usePlotScrub<number>({
     width: layout.width,
-    pick: (x, timeStamp) => {
-      const day = along.timeAt(x, timeStamp);
-      if (day !== null) return day;
-      let nearest: number | null = null;
-      let distance = Number.POSITIVE_INFINITY;
-      for (const [time, at] of xByTime) {
-        if (Math.abs(at - x) < distance) {
-          distance = Math.abs(at - x);
-          nearest = time;
-        }
-      }
-      return nearest;
-    },
+    pick: (x, timeStamp) => along.timeAt(x, timeStamp) ?? nearestTime(xByTime, x),
     onLeave: () => {
       along.release();
     },
@@ -179,10 +201,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
     );
   }
   // The chart opens on the latest line observation, not on a checkpoint that happens to be newer.
-  const lineTimes = new Set(
-    props.series.filter((entry) => entry.markers !== true).flatMap((entry) => entry.points.map((point) => point.time)),
-  );
-  const lastTime = times.findLast((time) => lineTimes.has(time)) ?? times[times.length - 1];
+  const lastTime = latestLineTime(props.series, times);
   const available = (time: number | null): time is number =>
     time !== null &&
     (times.includes(time) || (estimateMode && time >= (times[0] ?? Infinity) && time <= (times.at(-1) ?? -Infinity)));
@@ -210,16 +229,22 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const nameOf = (time: number): ObservationName =>
     estimateMode && !times.includes(time)
       ? estimatedName(time)
-      : (props.nameObservation?.(time) ?? { date: props.formatTime(time), kind: null });
+      : (props.nameObservation?.(time) ?? {
+          date: props.formatTime(time),
+          kind: null,
+        });
   const observation = (time: number): string => spokenName(nameOf(time));
   const name = activeTime === undefined ? null : nameOf(activeTime);
-  // Each fact is shown once while reading: the values card says what, the date pill says when. Where the chart has a
-  // card, the readout above keeps the latest observation instead of repeating the card's values.
+  // Each fact is shown once while reading: the values card says what, the date pill says when (the readout names no
+  // date). Where the chart has a card, the readout above keeps the latest observation instead of repeating its values.
   const readoutTime = props.inspectionTooltip === true ? lastTime : activeTime;
-  const readoutName = readoutTime === undefined ? null : nameOf(readoutTime);
   // Where observations have kinds, every popup keeps the kind's line, so moving between kinds never resizes them.
   const reserveKind = props.nameObservation !== undefined || line.offered;
-  const date = { text: name?.date ?? "", day: name?.day, detail: name?.kind ?? null };
+  const date = {
+    text: name?.date ?? "",
+    day: name?.day,
+    detail: name?.kind ?? null,
+  };
   const details = reserveKind
     ? [
         ...new Set(
@@ -228,13 +253,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
       ]
     : undefined;
   const bucket = activeTime === undefined ? null : (props.bucketNote?.(activeTime, show) ?? null);
-  const valueSummary = inspectionSeries
-    .filter((entry) => !entry.muted)
-    .map((entry) => {
-      const point = entry.points.find((candidate) => candidate.time === activeTime);
-      return `${entry.label}: ${point === undefined ? "Unavailable" : show(point.value)}${point?.detail == null ? "" : ` (${point.detail})`}`;
-    })
-    .join("; ");
+  const valueSummary = describeValues(inspectionSeries, activeTime, show);
   function resetInspection(): void {
     setScrubbed(null);
     setHovered(null);
@@ -243,6 +262,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
   // The readout above already names every line, so the legend is only the highlight buttons. They live with the
   // chart tools, or in a disclosure of their own where a chart offers no tools, never as a second list of names.
   const tools = props.showInspectionDetails ?? true;
+  // How the line crosses the days between statements is chosen inside the chart's disclosure, never on its face.
+  const modeChoice = line.offered ? <LineModeChoice value={line.mode} onChange={line.setMode} /> : null;
   const legend = (
     <ChartLegend
       series={geometry.series}
@@ -255,6 +276,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
   return (
     <figure
       ref={container}
+      // In the markup, not set by the sizing hook's effect: a neighbour measured before that effect ran read this card's
+      // unsized box and took a height it gave back a frame later, after the page had appeared.
+      data-match-height={props.matchHeight}
       class={props.range === undefined && props.interval === undefined ? "chart" : "chart chart-with-controls"}
       tabIndex={-1}
       onKeyDown={(event) => {
@@ -265,25 +289,24 @@ export function LineChart(props: LineChartProps): JSX.Element {
     >
       <figcaption class="chart-title" id={titleId}>
         {props.title}
-        {props.axisUnit !== undefined && <span class="chart-axis-unit"> {props.axisUnit}</span>}
       </figcaption>
-      {props.range !== undefined && <div class="chart-controls">{chartControls(props.range)}</div>}
-      <LineOptions
-        interval={props.interval}
-        mode={line.offered ? { value: line.mode, onChange: line.setMode } : undefined}
-      />
       {props.subtitle !== undefined && <p class="chart-subtitle">{props.subtitle}</p>}
-      <ChartReadout
-        series={readoutTime === activeTime ? inspectionSeries : visibleSeries}
-        activeTime={readoutTime}
-        highlight={highlight}
-        name={readoutName}
-        reserveKind={reserveKind}
-        show={show}
-        hidden={hidden}
-        formatValue={props.formatValue}
-      />
-      {props.bucketNote !== undefined && <p class="chart-bucket">{bucket}</p>}
+      {props.figures?.({ highlight }) ?? (
+        <ChartReadout
+          series={readoutTime === activeTime ? inspectionSeries : visibleSeries}
+          activeTime={readoutTime}
+          highlight={highlight}
+          show={show}
+          hidden={hidden}
+          formatValue={props.formatValue}
+        />
+      )}
+      {(props.range !== undefined || props.interval !== undefined) && (
+        <div class="chart-controls">
+          {props.range !== undefined && chartControls(props.range)}
+          {props.interval !== undefined && <PointStep interval={props.interval} />}
+        </div>
+      )}
       <div class="chart-plot" data-inspecting={showTooltip}>
         <svg
           ref={plot}
@@ -299,26 +322,31 @@ export function LineChart(props: LineChartProps): JSX.Element {
             <ChartValueAxis
               group={valueAxis.group}
               geometry={geometry}
+              right={layout.width - VALUE_LABEL_EDGE}
               format={(value) => axisLabelText(formatAxisValue(value), hidden)}
               distinct={formatAxisValue}
             />
             <TimeAxis group={axis.group} labels={axis.labels} y={baseline + 20} pill={pill} />
           </g>
           {inspection && <ChartCrosshair id={props.id} x={activeX} top={geometry.plot.top} bottom={baseline} />}
-          <g ref={seriesLayer}>
-            <g class="plot-sweep">
-              <ChartSeriesLayer
-                id={props.id}
-                plot={geometry.plot}
-                series={visibleSeries}
-                filled={along.filled}
-                filledOn={estimateMode}
-                activeTime={activeTime}
-                lastTime={lastTime}
-                fillFirst={props.fillFirst === true}
-                hidden={hidden}
-                highlight={highlight}
-              />
+          <PlotClip id={clipId} plot={geometry.plot} />
+          <g ref={seriesFrame}>
+            <g ref={seriesLayer}>
+              <g class="plot-sweep">
+                <ChartSeriesLayer
+                  id={props.id}
+                  plot={geometry.plot}
+                  series={visibleSeries}
+                  filled={along.filled}
+                  filledOn={estimateMode}
+                  activeTime={activeTime}
+                  lastTime={lastTime}
+                  fillFirst={props.fillFirst === true}
+                  hidden={hidden}
+                  highlight={highlight}
+                  {...(props.rings === undefined ? {} : { rings: props.rings })}
+                />
+              </g>
             </g>
           </g>
           {showTooltip && <ChartInspectionDots series={inspectionSeries} time={activeTime} highlight={highlight} />}
@@ -369,18 +397,14 @@ export function LineChart(props: LineChartProps): JSX.Element {
           {...(props.pageTarget === undefined ? {} : { pageTarget: props.pageTarget })}
         />
       </div>
-      {!tools && (
-        <details class="chart-table chart-highlight">
-          <summary>Highlight a line</summary>
-          {legend}
-        </details>
-      )}
+      {!tools && <ChartHighlightDetails legend={legend} choices={modeChoice} note={props.highlightNote} />}
       {tools && (
         <ChartInspectionDetails
           id={props.id}
           title={props.title}
           {...(props.note === undefined ? {} : { note: props.note })}
           legend={legend}
+          choices={modeChoice}
           toolNote="Select a legend name to highlight its line. Select it again to show all equally. The scale stays the same. Lines between statements are drawn smoothly; only the marked points are recorded values."
           resetDisabled={selectedTime === null && hoveredTime === null && highlight === null}
           onReset={() => {

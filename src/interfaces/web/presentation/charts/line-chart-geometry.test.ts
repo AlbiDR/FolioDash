@@ -81,11 +81,12 @@ describe("computeLineChart", () => {
     expect(computeLineChart(data, layout)).toEqual(computeLineChart(data, layout));
   });
 
-  it("reduces date labels at phone widths while preserving every observation and value bound", () => {
+  it("keeps one month scale at every width while preserving every observation and value bound", () => {
     const data = [series("fund", [100, 105, 102, 110], [0, 31, 62, 365])];
     const phone = computeLineChart(data, { ...layout, width: 260, includeZero: false });
     const desktop = computeLineChart(data, { ...layout, width: 900, includeZero: false });
-    expect(phone.xTicks.length).toBeLessThan(desktop.xTicks.length);
+    // Which labels fit is decided where they are drawn (axis-labels.ts); the ticks themselves are the same months.
+    expect(phone.xTicks.map((tick) => tick.time)).toEqual(desktop.xTicks.map((tick) => tick.time));
     expect(phone.series[0]?.points.map((point) => [point.time, point.value])).toEqual(
       desktop.series[0]?.points.map((point) => [point.time, point.value]),
     );
@@ -96,29 +97,74 @@ describe("computeLineChart", () => {
     }
   });
 
-  describe("fitted value axis", () => {
+  it("marks the first of January, April, July and October over a history of more than eight months", () => {
+    const months = (from: number, count: number) =>
+      Array.from({ length: count }, (_, index) => Date.UTC(2025, from + index, 15));
+    const year = computeLineChart(
+      [series("a", [1, 2, 3], [0, 0, 0])].map((entry) => entry),
+      layout,
+    );
+    expect(year.xTicks.length).toBeGreaterThan(0);
+    const times = months(6, 17);
+    const long = computeLineChart(
+      [{ id: "a", label: "a", points: times.map((time, index) => ({ time, value: index })) }],
+      layout,
+    );
+    expect(long.xTicks.map((tick) => new Date(tick.time).toISOString().slice(0, 10))).toEqual([
+      "2025-10-01",
+      "2026-01-01",
+      "2026-04-01",
+      "2026-07-01",
+      "2026-10-01",
+    ]);
+    const short = computeLineChart(
+      [{ id: "a", label: "a", points: months(0, 4).map((time, index) => ({ time, value: index })) }],
+      layout,
+    );
+    expect(short.xTicks.map((tick) => new Date(tick.time).getUTCMonth())).toEqual([1, 2, 3]);
+  });
+
+  describe("rounded value axis", () => {
     const fitted: ChartLayout = { ...layout, includeZero: false };
     const data = [
       series("a", [50_000, 52_000, 56_000], [0, 31, 62]),
       series("b", [43_000, 43_500, 50_500], [0, 31, 62]),
     ];
 
-    it("starts and ends at the lowest and highest plotted values, not at rounded numbers", () => {
+    it("labels round, evenly spaced steps, not the lowest or highest plotted value", () => {
       const geometry = computeLineChart(data, fitted);
       const values = geometry.yTicks.map((tick) => tick.value);
-      expect(Math.min(...values)).toBe(43_000);
-      expect(Math.max(...values)).toBe(56_000);
+      const step = (values[1] ?? 0) - (values[0] ?? 0);
+      expect([1_000, 2_000, 5_000, 10_000]).toContain(step);
+      values.forEach((value, index) => {
+        expect(value % step).toBe(0);
+        if (index > 0) expect(value - (values[index - 1] ?? 0)).toBe(step);
+      });
+      expect(values).not.toContain(43_000);
+      expect(values).not.toContain(56_000);
     });
 
-    it("leaves only a small buffer above the highest and below the lowest point", () => {
+    it("spans a rounded range around the data, not from zero, by at most one step on each side", () => {
       const geometry = computeLineChart(data, fitted);
+      const [low, high] = geometry.domain?.value ?? [0, 0];
+      const values = geometry.yTicks.map((tick) => tick.value);
+      const step = (values[1] ?? 0) - (values[0] ?? 0);
+      expect([low, high]).toEqual([values[0], values[values.length - 1]]);
+      expect(low).toBeGreaterThan(0);
+      expect(43_000 - low).toBeLessThanOrEqual(step);
+      expect(high - 56_000).toBeLessThanOrEqual(step);
       const ys = geometry.series.flatMap((entry) => entry.points.map((point) => point.y));
-      const { top, height } = geometry.plot;
-      expect((Math.min(...ys) - top) / height).toBeLessThan(0.06);
-      expect((top + height - Math.max(...ys)) / height).toBeLessThan(0.06);
+      expect(Math.min(...ys)).toBeGreaterThan(geometry.plot.top);
+      expect(Math.max(...ys)).toBeLessThan(geometry.plot.top + geometry.plot.height);
     });
 
-    it("keeps tick labels apart: no intermediate tick sits next to an end tick", () => {
+    it("never draws a negative step for values that are never negative", () => {
+      const geometry = computeLineChart([series("closing", [17_000, 9_000, 120], [0, 31, 62])], fitted);
+      expect(geometry.domain?.value[0]).toBe(0);
+      expect(Math.min(...geometry.yTicks.map((tick) => tick.value))).toBe(0);
+    });
+
+    it("keeps tick labels apart", () => {
       const geometry = computeLineChart(data, fitted);
       const ys = geometry.yTicks.map((tick) => tick.y).sort((left, right) => left - right);
       for (let index = 1; index < ys.length; index++) {
@@ -166,7 +212,8 @@ it("lays out 150,000 observations across many series without dropping points or 
   expect(geometry.series).toHaveLength(100);
   expect(geometry.series.reduce((count, entry) => count + entry.points.length, 0)).toBe(150_000);
   expect(Math.min(...geometry.yTicks.map((tick) => tick.value))).toBe(0);
-  expect(Math.max(...geometry.yTicks.map((tick) => tick.value))).toBe(149_999);
+  expect(geometry.domain?.value[1]).toBeGreaterThanOrEqual(149_999);
+  expect(Math.max(...geometry.yTicks.map((tick) => tick.value)) % 10_000).toBe(0);
   expect(geometry.series[99]?.points[1499]?.value).toBe(149_999);
 });
 
@@ -174,19 +221,61 @@ describe("recorded lines", () => {
   const spiky = [10, 12, 30, 5, 6, 40, 38, 8];
   const days = [0, 30, 61, 91, 122, 152, 183, 213];
 
-  it("join every series with straight segments through each recorded point", () => {
-    const geometry = computeLineChart(
-      [
-        series("value", spiky, days),
-        { ...series("invested", spiky, days), dashed: true },
-        { ...series("companion", spiky, days), muted: true },
-      ],
-      layout,
-    );
-    for (const entry of geometry.series) {
-      expect(entry.paths[0]).not.toMatch(/C/);
-      for (const point of entry.points) expect(entry.paths[0]).toContain(`${String(point.x)},${String(point.y)}`);
+  it("join a value line with straight segments through each recorded point by default", () => {
+    const geometry = computeLineChart([series("value", spiky, days)], layout);
+    const [entry] = geometry.series;
+    expect(entry?.paths[0]).not.toMatch(/C/);
+    for (const point of entry?.points ?? []) expect(entry?.paths[0]).toContain(`${String(point.x)},${String(point.y)}`);
+  });
+
+  it("draw a value line as the monotone curve through every statement where the chart asks for it", () => {
+    const geometry = computeLineChart([series("value", spiky, days)], { ...layout, rounded: true });
+    const [entry] = geometry.series;
+    const path = entry?.paths[0] ?? "";
+    expect(path.startsWith("M")).toBe(true);
+    for (const point of entry?.points ?? []) expect(path).toContain(`${String(point.x)},${String(point.y)}`);
+    // Every control point stays between the two statements its segment joins, so the curve never overshoots them.
+    const numbers = (path.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+    const points = entry?.points ?? [];
+    expect(numbers.length).toBe(2 + (points.length - 1) * 6);
+    for (let segment = 0; segment < points.length - 1; segment++) {
+      const from = points[segment];
+      const to = points[segment + 1];
+      if (from === undefined || to === undefined) continue;
+      const low = Math.min(from.y, to.y) - 0.01;
+      const high = Math.max(from.y, to.y) + 0.01;
+      for (const control of [3, 5]) {
+        const y = numbers[2 + segment * 6 + control] ?? NaN;
+        expect(y).toBeGreaterThanOrEqual(low);
+        expect(y).toBeLessThanOrEqual(high);
+      }
     }
+  });
+
+  it("draw net invested, dashed or quiet, in steps that hold each value until the next statement", () => {
+    for (const rounded of [false, true]) {
+      const geometry = computeLineChart(
+        [
+          { ...series("invested", spiky, days), dashed: true },
+          { ...series("companion", spiky, days), muted: true },
+        ],
+        { ...layout, rounded },
+      );
+      for (const entry of geometry.series) {
+        const path = entry.paths[0] ?? "";
+        expect(path).not.toMatch(/C/);
+        entry.points.forEach((point, index) => {
+          expect(path).toContain(`${String(point.x)},${String(point.y)}`);
+          const before = entry.points[index - 1];
+          if (before !== undefined) expect(path).toContain(`${String(point.x)},${String(before.y)}`);
+        });
+      }
+    }
+  });
+
+  it("joins two observations on one spot straight even where the curve is asked for", () => {
+    const geometry = computeLineChart([series("value", [10, 12, 14], [0, 0, 30])], { ...layout, rounded: true });
+    expect(geometry.series[0]?.paths[0]).not.toMatch(/C/);
   });
 
   it("still breaks the line at a missing observation", () => {

@@ -4,38 +4,12 @@
 
 import { readFileSync } from "node:fs";
 import process from "node:process";
-import { structureViolations, type CodeFile, type StructureOptions } from "./structure-policy.ts";
+import { parseStructureOptions, structureViolations, type CodeFile } from "./structure-policy.ts";
 import { trackedFiles } from "../../lib/tracked-files.ts";
 
 const CONFIG = "config/structure.json";
 
-function strings(value: unknown, name: string): string[] {
-  if (!Array.isArray(value) || !value.every((item): item is string => typeof item === "string")) {
-    throw new Error(`${name} must be an array of strings.`);
-  }
-  return value;
-}
-
-function readOptions(): StructureOptions {
-  const raw: unknown = JSON.parse(readFileSync(CONFIG, "utf8"));
-  if (typeof raw !== "object" || raw === null) throw new Error(`${CONFIG} must be an object.`);
-  const record = raw as Record<string, unknown>;
-  const number = (key: string): number => {
-    const value = record[key];
-    if (typeof value !== "number" || !Number.isInteger(value) || value < 1) {
-      throw new Error(`${CONFIG}: ${key} must be a positive integer.`);
-    }
-    return value;
-  };
-  return {
-    codeExtensions: strings(record["codeExtensions"], "codeExtensions"),
-    namedAreas: strings(record["namedAreas"], "namedAreas"),
-    maxLinesPerFile: number("maxLinesPerFile"),
-    maxCodeFilesPerDirectory: number("maxCodeFilesPerDirectory"),
-  };
-}
-
-const options = readOptions();
+const options = parseStructureOptions(readFileSync(CONFIG, "utf8"), CONFIG);
 const paths = trackedFiles().filter(
   (file) =>
     options.namedAreas.some((area) => file.startsWith(`${area}/`)) &&

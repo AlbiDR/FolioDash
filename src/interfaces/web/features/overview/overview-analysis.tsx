@@ -1,63 +1,57 @@
 import type { JSX } from "preact";
 import type { ChartRange } from "./model/chart/chart-range";
 import { LineChart } from "../../presentation/charts/line-chart";
-import { MonthlyBars } from "../../presentation/charts/monthly-bars";
 import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { dashboardFor } from "./model/dashboard-data";
 import type { OverviewModel } from "./model/overview-model";
-import type { ReturnsGrid } from "./model/returns-grid";
-import { ReturnsCard } from "./overview-cards";
+import type { ReturnsYear } from "./model/returns-grid";
+import { FundLegend } from "./fund-legend";
+import { MonthlyChangeCard } from "./monthly-change-card";
+import { ReturnsCard } from "./returns-card";
+
+/**
+ * Value of each fund is drawn to this card height beside Monthly change in gain, which is never taller than this with
+ * its panel closed (684 to 744 pixels measured from 800 to 1920 wide). The monthly card takes the row's height and gives
+ * the difference to its bars, which hand it back when a panel closes, so the two end together; an opened panel grows
+ * the row for both.
+ */
+const FUND_CHART_CARD_HEIGHT = 750;
 
 export function AnalysisSection(props: {
   readonly model: OverviewModel;
   readonly range: ChartRange;
   readonly bars: ReturnType<typeof dashboardFor>["bars"];
   readonly fundSeries: ReturnType<typeof dashboardFor>["fundSeries"];
-  readonly grid: ReturnsGrid;
+  readonly years: readonly ReturnsYear[];
 }): JSX.Element {
-  const { bars, grid } = props;
+  const { bars, years } = props;
   return (
-    <section class="cell-12 dashboard-analysis" aria-labelledby="portfolio-analysis">
-      <h2 id="portfolio-analysis" class="card-title" tabIndex={-1}>
-        Trends and comparisons
-      </h2>
-      <p class="card-subtitle">Monthly movement, fund performance and the data behind your portfolio.</p>
+    <section class="cell-12 dashboard-analysis" aria-label="Trends">
       <div class="dash analysis-grid">
-        <div class="card cell-6 monthly-card">
-          <h3 class="card-title">Monthly change in gain</h3>
-          <p class="card-subtitle">How much your gain changed each month. Hover or tap a bar to read it.</p>
-          <MonthlyBars
-            id="monthly-bars"
-            title="Change in gain"
-            valueLabel="Change"
-            description="Bars for the change in gain each month: above the line is a gain, below is a loss."
-            bars={bars}
-            updateKey={props.range}
-            formatValue={euroLabel}
-            fillHeight
-          />
-          <p class="footnote">A month has no bar when there is no statement from the month before it.</p>
-        </div>
+        <MonthlyChangeCard model={props.model} range={props.range} bars={bars} />
 
         <div class="cell-6">
           <LineChart
             id="funds-chart"
+            fillHeight
+            matchHeight={FUND_CHART_CARD_HEIGHT}
             updateKey={props.range}
             title="Value of each fund"
-            subtitle="Solid line: a fund's value. Dotted line, same colour: what you have put into it. A gap means it was not held that month."
             description="One solid line per fund showing its value over time, and a faint dotted line in the same colour for the money invested in it. A fund that was not held leaves a gap."
             series={props.fundSeries}
+            zeroFloor
+            figures={({ highlight }) => <FundLegend funds={props.model.funds} highlight={highlight} />}
+            highlightNote="Dotted line: net invested. A gap in a line means the fund was not held that month."
             formatTime={monthLabel}
             nameObservation={observationName(props.model.dates, props.model.labels)}
             formatValue={euroLabel}
             formatAxisValue={euroAxisLabel}
-            axisUnit="EUR"
             showInspectionDetails={false}
             emptyMessage="No fund has a value to plot yet."
           />
         </div>
 
-        {grid.rows.length >= 2 && <ReturnsCard grid={grid} estimated={props.model.estimated} />}
+        {years.length > 0 && <ReturnsCard years={years} />}
       </div>
     </section>
   );

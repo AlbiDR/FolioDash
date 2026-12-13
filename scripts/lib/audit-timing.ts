@@ -1,5 +1,5 @@
 // Every fixed wait the rendered audits use, named by what it waits for, at the length each audit used before they
-// were shared (phase 8 of docs/architecture/code-consolidation.md). Change a wait here, never at a call site. Waits
+// were shared (phase 8 of the 2026-12-07 consolidation). Change a wait here, never at a call site. Waits
 // inside browser code an audit installs (synthetic latency, in-page polling) stay with that code.
 import { setTimeout as delay } from "node:timers/promises";
 import { MOTION_SETTLED } from "./demo-page.ts";

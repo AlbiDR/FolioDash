@@ -81,7 +81,8 @@ src/
         │   └── overview/
         │       ├── browser/
         │       ├── model/
-        │       │   └── chart/
+        │       │   ├── chart/
+        │       │   └── month-change/
         │       └── styles/
         ├── presentation/
         │   ├── browser/
@@ -92,8 +93,7 @@ src/
         │   │   ├── inspection/
         │   │   ├── motion/
         │   │   ├── plot/
-        │   │   ├── sizing/
-        │   │   └── trail/
+        │   │   └── sizing/
         │   └── privacy/
         ├── public/
         │   ├── fonts/
@@ -140,6 +140,7 @@ scripts/
 │   ├── interactions/
 │   └── motion/
 ├── docs/
+│   └── mockups/
 ├── lib/
 ├── setup/
 └── verify/

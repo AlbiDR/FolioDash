@@ -44,17 +44,26 @@ const frames = (): Promise<void> =>
     });
   });
 
+/** Whether the underline is drawn under the chosen tab's label, within half a pixel, on the tab's bottom edge. */
 function indicatorOn(label: string): boolean {
-  const indicator = host.querySelector<HTMLElement>(".segment-indicator");
+  const indicator = host.querySelector<HTMLElement>(".tab-underline");
   const chosen = [...host.querySelectorAll("button")].find((button) => button.textContent === label);
-  if (indicator === null || chosen === undefined || indicator.hidden) return false;
+  const text = chosen?.querySelector<HTMLElement>(".range-tab-label");
+  if (indicator === null || chosen === undefined || text === null || text === undefined || indicator.hidden)
+    return false;
+  const group = host.querySelector<HTMLElement>(".range-tabs")?.getBoundingClientRect();
+  const drawn = text.getBoundingClientRect();
+  const left = Number.parseFloat(indicator.style.getPropertyValue("--indicator-left"));
+  const width = Number.parseFloat(indicator.style.getPropertyValue("--indicator-width"));
   return (
-    indicator.style.getPropertyValue("--indicator-left") === `${String(chosen.offsetLeft)}px` &&
-    indicator.style.getPropertyValue("--indicator-width") === `${String(chosen.offsetWidth)}px`
+    group !== undefined &&
+    Math.abs(left - (drawn.left - group.left)) <= 0.5 &&
+    Math.abs(width - drawn.width) <= 0.5 &&
+    indicator.style.getPropertyValue("--indicator-top") === `${String(chosen.offsetTop + chosen.offsetHeight)}px`
   );
 }
 
-it("measures one surface onto the chosen segment and follows a new choice", async () => {
+it("measures one underline under the chosen tab's label and follows a new choice", async () => {
   const labels = [
     { id: "short", label: "1M" },
     { id: "long", label: "Since the first statement" },
@@ -62,7 +71,7 @@ it("measures one surface onto the chosen segment and follows a new choice", asyn
   render(<RangeSelector label="Range" options={labels} value="short" onChange={vi.fn()} />, host);
   await frames();
   expect(indicatorOn("1M")).toBe(true);
-  expect(host.querySelector(".segment-indicator")?.getAttribute("aria-hidden")).toBe("true");
+  expect(host.querySelector(".tab-underline")?.getAttribute("aria-hidden")).toBe("true");
   render(<RangeSelector label="Range" options={labels} value="long" onChange={vi.fn()} />, host);
   await frames();
   expect(indicatorOn("Since the first statement")).toBe(true);

@@ -1,5 +1,6 @@
 import { memo } from "preact/compat";
 import type { ComponentChildren, JSX } from "preact";
+import { CardDisclosure } from "../../../shared/controls/card-disclosure";
 import type { ChartSeries } from "../line-chart-geometry";
 import { ChartDay } from "./chart-day";
 import type { ObservationName } from "./observation-name";
@@ -126,6 +127,8 @@ export function ChartInspectionDetails(props: {
   readonly step?: InspectionStep;
   readonly note?: string;
   readonly legend?: ComponentChildren;
+  /** Choices about how the chart is drawn, such as the line between statements, kept here rather than on its face. */
+  readonly choices?: ComponentChildren;
   /** How this chart is explored by keyboard and pointer; the slider and Escape by default. */
   readonly hint?: string;
   /** A closing note on the tools, for example how the legend highlights a line. */
@@ -138,14 +141,14 @@ export function ChartInspectionDetails(props: {
   readonly show: (value: number) => string;
 }): JSX.Element {
   return (
-    <details class="chart-table">
-      <summary>Chart tools and values</summary>
+    <CardDisclosure class="chart-table" summary="Chart tools and values">
       <div class="chart-tools">
         <div class="chart-tools-heading">
           <h3>Chart tools</h3>
           {props.note !== undefined && <p class="chart-note">{props.note}</p>}
         </div>
         {props.legend}
+        {props.choices}
         <div class="chart-inspection-actions">
           <button class="quiet-action chart-reset" type="button" disabled={props.resetDisabled} onClick={props.onReset}>
             Reset chart inspection
@@ -166,6 +169,6 @@ export function ChartInspectionDetails(props: {
         nameObservation={props.nameObservation}
         show={props.show}
       />
-    </details>
+    </CardDisclosure>
   );
 }

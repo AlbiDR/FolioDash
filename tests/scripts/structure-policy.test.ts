@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { structureViolations, type StructureOptions } from "../../scripts/verify/code/structure-policy";
+import {
+  parseStructureOptions,
+  structureViolations,
+  type StructureOptions,
+} from "../../scripts/verify/code/structure-policy";
 
 const options: StructureOptions = {
   codeExtensions: [".ts", ".tsx", ".css"],
   namedAreas: ["src"],
-  maxLinesPerFile: 400,
+  maxLinesPerFile: 500,
   maxCodeFilesPerDirectory: 3,
 };
 const file = (path: string, lines = 10): { path: string; lines: number } => ({ path, lines });
@@ -48,12 +52,36 @@ describe("directory names", () => {
 
 describe("size limits", () => {
   it("rejects a file over the line limit but not one at the limit", () => {
-    expect(structureViolations([file("src/a.ts", 400), file("src/b.ts", 401)], options)).toEqual([
+    expect(structureViolations([file("src/a.ts", 500), file("src/b.ts", 501)], options)).toEqual([
       "max-lines src/b.ts",
     ]);
   });
   it("rejects a directory with more code files than the limit, counting only direct children", () => {
     const direct = ["a", "b", "c", "d"].map((name) => file(`src/core/${name}.ts`));
     expect(structureViolations([...direct, file("src/core/deep/e.ts")], options)).toEqual(["max-files src/core"]);
+  });
+});
+
+describe("the limits file", () => {
+  const valid = {
+    codeExtensions: [".ts"],
+    namedAreas: ["src"],
+    maxLinesPerFile: 500,
+    maxCodeFilesPerDirectory: 20,
+  };
+
+  it("is read into the options the policy uses", () => {
+    expect(parseStructureOptions(JSON.stringify(valid))).toEqual(valid);
+  });
+
+  it("names the file and the key when a limit is not a positive integer", () => {
+    const broken = JSON.stringify({ ...valid, maxLinesPerFile: 0 });
+    expect(() => parseStructureOptions(broken, "limits.json")).toThrow(
+      "limits.json: maxLinesPerFile must be a positive integer.",
+    );
+    expect(() => parseStructureOptions(JSON.stringify({ ...valid, namedAreas: "src" }))).toThrow(
+      "config/structure.json: namedAreas must be an array of strings.",
+    );
+    expect(() => parseStructureOptions("null")).toThrow("config/structure.json must be an object.");
   });
 });

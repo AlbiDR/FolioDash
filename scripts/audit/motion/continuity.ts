@@ -14,8 +14,8 @@ export async function assertFundContinuity(
     return { title: "(no view transitions in this browser)", groups: [] };
   }
   const seen = (await evaluate(`new Promise((resolve) => {
-    const link = document.querySelector('.desktop-holdings a[href^="#fund/"]');
-    const name = link.textContent.trim();
+    const link = document.querySelector('.holdings-list a[href^="#fund/"]');
+    const name = link.querySelector('.holding-name').textContent.trim();
     const pseudo = new Set();
     const deadline = performance.now() + 1500;
     link.click();

@@ -15,3 +15,30 @@
 .bars-item.is-active .bar {
   opacity: 1;
 }
+
+/* The chosen month is bright and the others step back; reading one by hovering brings it forward without choosing it. */
+.bars-item:not(.is-selected) .bar {
+  opacity: 0.45;
+}
+.bars-item.is-active .bar {
+  opacity: 1;
+}
+
+/* The value axis: faint steps, a solid zero line, signed short labels on the right, and a dashed divider before the
+ * month that is still in progress. */
+.bars-guide {
+  stroke: var(--color-border);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.bars-axis-label {
+  fill: var(--color-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.bars-divider {
+  stroke: var(--color-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.6;
+}

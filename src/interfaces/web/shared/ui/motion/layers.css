@@ -18,6 +18,11 @@ summary,
 details[open] > :not(summary) {
   animation: disclosure-enter var(--duration-short) var(--ease-smooth);
 }
+/* A disclosure whose height is animated by script (use-disclosure-close.ts, an engine without interpolate-size) fades its
+ * content with that motion instead, as the native transition does. */
+details[data-height-motion] > :not(summary) {
+  animation: none;
+}
 @keyframes disclosure-enter {
   from {
     opacity: 0;
@@ -33,7 +38,7 @@ details[open] > :not(summary) {
 summary::-webkit-details-marker {
   display: none;
 }
-details[open] > summary::before {
+details[open]:not([data-closing]) > summary::before {
   transform: rotate(45deg);
 }
 /* 28: Only actual reading/saving work gets a spinner, never a simulated percentage. */
@@ -210,19 +215,30 @@ details[open] > summary::before {
   details {
     interpolate-size: allow-keywords;
   }
+  /* A whole section changing size, so the morph role: soft at both ends over the page time. On the state curve most of a
+   * tall panel moved in its first frames and it read as a jump. The content box contains its children's margins: a
+   * clipped box does not, so the first child's top margin stood outside it and the section jumped by that margin as
+   * it began to open and again after it closed. */
   details::details-content {
+    display: flow-root;
     block-size: 0;
     opacity: 0;
     overflow: clip;
     /* style-allow layout-motion: a native disclosure opens and closes by animating its content box to and from its auto height, which no transform can do without distorting the text */
     transition:
-      block-size var(--duration-medium) var(--ease-standard),
+      block-size var(--time-page) var(--ease-morph),
       opacity var(--duration-feedback) var(--ease-standard),
-      content-visibility var(--duration-medium) allow-discrete;
+      content-visibility var(--time-page) allow-discrete;
   }
   details[open]::details-content {
     block-size: auto;
     opacity: 1;
+  }
+  /* Closing: the disclosure stays open while its content shrinks, because WebKit gives a closed disclosure's content no
+   * room during its transition and the panel dropped at once (use-disclosure-close.ts closes it when this ends). */
+  details[open][data-closing]::details-content {
+    block-size: 0;
+    opacity: 0;
   }
   /* The content box owns the reveal; avoid a second animation on every child. */
   details[open] > :not(summary) {

@@ -9,15 +9,23 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { healthMetrics, type Health } from "../lib/health-metrics.ts";
+import { parseStructureOptions } from "../verify/code/structure-policy.ts";
+
+// One ruler for every checkout compared: the limits of this checkout, read from the file the structure check reads.
+const limits = parseStructureOptions(readFileSync("config/structure.json", "utf8"));
 
 function measure(root: string): Health {
   const files = execFileSync("git", ["-C", root, "ls-files", "-z"], { encoding: "utf8", maxBuffer: 1 << 28 })
     .split("\0")
     .filter((file) => file !== "" && existsSync(join(root, file)));
-  return healthMetrics(files, (path) => {
-    const full = join(root, path);
-    return existsSync(full) ? readFileSync(full, "utf8") : null;
-  });
+  return healthMetrics(
+    files,
+    (path) => {
+      const full = join(root, path);
+      return existsSync(full) ? readFileSync(full, "utf8") : null;
+    },
+    limits,
+  );
 }
 
 interface Row {
@@ -33,8 +41,12 @@ const ROWS: readonly Row[] = [
   { label: "Code lines", value: (h) => h.code.lines, better: null },
   { label: "Largest code file (lines)", value: (h) => h.code.largest.lines, better: "lower" },
   { label: "95th percentile file (lines)", value: (h) => h.code.percentile95, better: "lower" },
-  { label: "Files over 400 lines", value: (h) => h.code.over400, better: "lower" },
-  { label: "Folders over 20 code files", value: (h) => h.code.crowdedFolders, better: "lower" },
+  { label: `Files over ${String(limits.maxLinesPerFile)} lines`, value: (h) => h.code.overLineLimit, better: "lower" },
+  {
+    label: `Folders over ${String(limits.maxCodeFilesPerDirectory)} code files`,
+    value: (h) => h.code.crowdedFolders,
+    better: "lower",
+  },
   { label: "Most code files in one folder", value: (h) => h.code.largestFolder.files, better: "lower" },
   { label: "Test files", value: (h) => h.tests.files, better: "higher" },
   { label: "Documents", value: (h) => h.docs.documents, better: null },

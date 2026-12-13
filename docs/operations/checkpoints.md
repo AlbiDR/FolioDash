@@ -1,8 +1,8 @@
 # Checkpoints
 
-A checkpoint is the total value of the portfolio's funds on a day between two statements. It is **value only**: it includes any money paid in or taken out, and it has no gain, percentage or return. It never changes a statement, a figure or the ledger.
+A checkpoint is the total value of the portfolio's funds on a day between two statements. It is **value only**: it includes any money paid in or taken out, and it has no gain, percentage or return. It never changes a statement, a figure or the ledger. This page describes what the person sees, where the data lives, how a save is made safe, and what has been checked.
 
-Decision: FD-026 (the owner's private register).
+Status: **Implemented (FD-026, in the maintainer's private register). Checked with synthetic data only; not verified against real Google or on a physical device.**
 
 ## What the person sees
 
@@ -40,6 +40,6 @@ Decision: FD-026 (the owner's private register).
 
 ## Evidence and open items
 
-Checked with synthetic data only: the log format and its failure paths on the Google test double, the device store and lock, the session (ambiguous saves, reload, two windows, workbook change and restart, Forget, storage refusal, an unreadable receipt, a stale window, a known checkpoint missing from Google), the chart markers, the rendered interaction audit, and a rendered checkpoint journey (`npm run audit:checkpoints`) that drives the real screen and session in Chrome with the real Web Locks API: invalid and valid saves, several checkpoints on a day, withdrawal with confirmation, a lost answer, a reload, a delayed arrival, a refusal, an unreadable receipt, a deleted log, a replaced workbook and privacy.
+**Checked** with synthetic data only: the log format and its failure paths on the Google test double, the device store and lock, the session (ambiguous saves, reload, two windows, workbook change and restart, Forget, storage refusal, an unreadable receipt, a stale window, a known checkpoint missing from Google), the chart markers, the rendered interaction audit, and a rendered checkpoint journey (`npm run audit:checkpoints`) that drives the real screen and session in Chrome with the real Web Locks API: invalid and valid saves, several checkpoints on a day, withdrawal with confirmation, a lost answer, a reload, a delayed arrival, a refusal, an unreadable receipt, a deleted log, a replaced workbook and privacy.
 
 **Not verified:** behaviour against real Google (initialisation, hidden tab, concurrent appends), Web Locks across real browser windows, how the chart looks with markers on a phone and a physical device, and CI rendering on the first run.

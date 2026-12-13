@@ -1,7 +1,8 @@
-import { render } from "preact";
+import { render, type JSX } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import "../../tokens.css";
 import "../motion/layers.css";
+import { useDisclosureClose } from "../use-disclosure-close";
 
 const host = document.createElement("div");
 document.body.append(host);
@@ -41,4 +42,68 @@ it("opens with its content height animated where the engine supports it and with
       "disclosure-enter",
     );
   }
+});
+
+function ClosingDisclosure(props: { readonly open?: boolean }): JSX.Element {
+  useDisclosureClose();
+  return (
+    <details open={props.open ?? true}>
+      <summary>More</summary>
+      <p style={{ blockSize: "200px", margin: 0 }}>Body</p>
+    </details>
+  );
+}
+
+/** Waits until the effects have run: the listener is attached after the first paint, as every effect is. */
+const afterPaint = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+it("closes with its height animated and stays open until it has shrunk, in every engine", async () => {
+  render(<ClosingDisclosure />, host);
+  const details = host.querySelector("details") as HTMLDetailsElement;
+  const summary = details.querySelector("summary") as HTMLElement;
+  await afterPaint();
+  const full = details.getBoundingClientRect().height;
+  summary.click();
+  // The panel keeps its room while it shrinks, so what is below it moves with it instead of jumping. An engine with
+  // animated automatic heights shrinks the content box; one without (Safari 27.3, Firefox) animates the disclosure's
+  // own height instead, so the close is animated in both.
+  expect(details.open).toBe(true);
+  expect(details.hasAttribute("data-closing")).toBe(true);
+  await vi.waitFor(() => {
+    const height = details.getBoundingClientRect().height;
+    expect(height).toBeGreaterThan(summary.getBoundingClientRect().height + 1);
+    expect(height).toBeLessThan(full - 1);
+  });
+  await vi.waitFor(() => {
+    expect(details.open).toBe(false);
+    expect(details.hasAttribute("data-closing")).toBe(false);
+  });
+  expect(details.getAnimations()).toHaveLength(0);
+});
+
+it("opens with its height animated where the engine cannot animate to an automatic height", async () => {
+  if (CSS.supports("interpolate-size: allow-keywords")) return;
+  render(<ClosingDisclosure open={false} />, host);
+  const details = host.querySelector("details") as HTMLDetailsElement;
+  const summary = details.querySelector("summary") as HTMLElement;
+  await afterPaint();
+  const closed = details.getBoundingClientRect().height;
+  summary.click();
+  expect(details.open).toBe(true);
+  // It passes through heights between closed and open (the paragraph alone is 200px), then rests at its own height.
+  await vi.waitFor(() => {
+    const height = details.getBoundingClientRect().height;
+    expect(height).toBeGreaterThan(closed + 1);
+    expect(height).toBeLessThan(closed + 199);
+  });
+  await vi.waitFor(() => {
+    expect(details.getAnimations()).toHaveLength(0);
+  });
+  expect(details.getBoundingClientRect().height).toBeGreaterThanOrEqual(closed + 200);
+  // Its content does not play its entrance once the height has arrived: that dropped the text 4px with a blur and a
+  // fade from nothing as it settled (the maintainer's Safari, 2026-12-13).
+  const paragraph = details.querySelector("p") as HTMLElement;
+  await afterPaint();
+  expect(paragraph.getAnimations()).toHaveLength(0);
+  expect(getComputedStyle(paragraph).animationName).toBe("none");
 });

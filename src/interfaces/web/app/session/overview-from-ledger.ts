@@ -1,7 +1,12 @@
 import { type LedgerState, cashUnmoved } from "../../../../core/portfolio/ledger";
+import { fundNames } from "../../../../core/portfolio/fund-names";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
-import { computePastMonthComparison, computePeriodCloseMetrics } from "../../../../core/portfolio/period-close";
+import {
+  computePastMonthComparison,
+  computePeriodCloseMetrics,
+  computeYearTotals,
+} from "../../../../core/portfolio/period-close";
 import { reportingMonths, statementLabels } from "../../../../core/statements/statement-labels";
 import { type IsoDate, monthStart } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
@@ -37,9 +42,11 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
 
   const funds: OverviewFund[] = state.funds.map((fund) => {
     const current = latest?.funds[fund.isin];
+    const names = fundNames(fund);
     return {
       isin: fund.isin,
-      name: fund.name,
+      name: names.short,
+      fullName: names.full,
       status: current?.status ?? "active",
       // A fund shows no value before it was held, nor after the statement that closed it.
       values: state.snapshots.map((snapshot) => {
@@ -139,6 +146,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
     funds,
     totals: metrics.map((entry) => ({ value: entry.total, invested: entry.invested, cashUnmoved: !entry.estimated })),
     kpis,
+    yearTotals: computeYearTotals(state),
     months: months.map((entry) => ({
       date: entry.date,
       period: periodOf(entry.date),
@@ -154,6 +162,20 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
       previousDate: entry.previousDate,
       yearToDateFrom: entry.yearToDateFrom,
       yearOverYearFrom: entry.yearOverYearFrom,
+      // Each fund's change comes from the same period-close row, so the rows sum to the month's change in gain.
+      funds: state.funds.flatMap((fund) => {
+        const row = entry.funds[fund.isin];
+        return row === undefined
+          ? []
+          : [
+              {
+                isin: fund.isin,
+                status: row.status,
+                monthlyGain: row.monthlyGain,
+                monthlyGainPercent: row.monthlyGainPercent,
+              },
+            ];
+      }),
     })),
     headline,
     estimated: metrics.some((entry) => entry.estimated),

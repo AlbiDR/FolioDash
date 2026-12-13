@@ -6,18 +6,8 @@ export interface HoldingsSort {
   readonly direction: "asc" | "desc";
 }
 
-/** Desktop columns in reading order: the fund, what it is worth, its weight, then how it has done. */
-export const HOLDINGS_COLUMNS: readonly HoldingsSortKey[] = [
-  "name",
-  "value",
-  "share",
-  "gainPercent",
-  "gain",
-  "netInvested",
-];
-
-/** The phone's list offers the orders people ask for, one choice instead of six headers. */
-export const PHONE_SORTS: readonly HoldingsSort[] = [
+/** The orders people ask for, as the choices of the sort control at every width. */
+export const SORT_CHOICES: readonly HoldingsSort[] = [
   { key: "name", direction: "asc" },
   { key: "value", direction: "desc" },
   { key: "share", direction: "desc" },
@@ -27,7 +17,7 @@ export const PHONE_SORTS: readonly HoldingsSort[] = [
   { key: "netInvested", direction: "desc" },
 ];
 
-/** What each sortable column is called, in the words the headers and announcements use. */
+/** What each sort field is called, in the words the sort control and its announcements use. */
 export const SORT_LABELS: Readonly<Record<HoldingsSortKey, string>> = {
   name: "Fund",
   value: "Value",
@@ -37,20 +27,7 @@ export const SORT_LABELS: Readonly<Record<HoldingsSortKey, string>> = {
   netInvested: "Net invested",
 };
 
-/** A name reads best from A to Z; a figure from largest to smallest. */
-function firstDirection(key: HoldingsSortKey): "asc" | "desc" {
-  return key === "name" ? "asc" : "desc";
-}
-
-/** Choosing a column sorts it, choosing it again reverses it, and a third time returns to the saved order. */
-export function nextSort(current: HoldingsSort | null, key: HoldingsSortKey): HoldingsSort | null {
-  if (current === null || current.key !== key) return { key, direction: firstDirection(key) };
-  return current.direction === firstDirection(key)
-    ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
-    : null;
-}
-
-/** The words a sort announces and the phone's list shows, for example "Value, highest first". */
+/** The words a sort announces and the sort control shows, for example "Value, highest first". */
 export function describeSort(sort: HoldingsSort | null): string {
   if (sort === null) return "Default order";
   if (sort.key === "name") return sort.direction === "asc" ? "Fund, A to Z" : "Fund, Z to A";

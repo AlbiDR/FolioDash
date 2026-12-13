@@ -9,7 +9,7 @@ import { SHOW_AMOUNTS, frozenClock } from "../lib/demo-page.ts";
 const CASES = [
   {
     route: "overview",
-    selector: ".hero, .portfolio-trend, .chart-svg, .portfolio-explore",
+    selector: ".hero, .portfolio-trend, .chart-svg, .portfolio-dashboard > .page-nav",
   },
   { route: "activity", selector: ".activity-list, .activity-totals" },
   {

@@ -1,3 +1,4 @@
+import type { YearTotal } from "../../../../../core/portfolio/period-close";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { HoldingStatus } from "../../../../../core/portfolio/ledger";
 import type { EuroCents } from "../../../../../core/values/money";
@@ -34,8 +35,12 @@ export interface OverviewFundLatest {
 }
 
 export interface OverviewFund {
+  /** The fund's identity (FIN-1). Names below are display text only, and two funds may share one. */
   readonly isin: string;
+  /** The short name shown wherever the fund is named, from core `fundNames`. */
   readonly name: string;
+  /** The bank's own product name, shown under the short name in Holdings. */
+  readonly fullName: string;
   readonly status: HoldingStatus;
   /** One entry per statement date. Null means the fund was not held (or is closed and no longer shown). */
   readonly values: readonly (EuroCents | null)[];
@@ -46,6 +51,16 @@ export interface OverviewFund {
   /** Per statement, as `OverviewModel.totals[].cashUnmoved` for this fund alone; absent means unknown. */
   readonly cashUnmoved?: readonly boolean[];
   readonly latest: OverviewFundLatest | null;
+}
+
+/** One fund's change in one month row, from the same core period-close row as the portfolio's figures. */
+export interface OverviewMonthFund {
+  readonly isin: string;
+  readonly status: HoldingStatus;
+  /** The change in the fund's gain since the previous month's close; null when the month has no close before it. */
+  readonly monthlyGain: EuroCents | null;
+  /** Null as well when the fund was not held throughout the month, or was closed or reopened in it. */
+  readonly monthlyGainPercent: number | null;
 }
 
 /** The portfolio's figures at one statement, as the monthly summary shows them. */
@@ -67,6 +82,11 @@ export interface OverviewMonth {
   readonly previousDate: IsoDate | null;
   readonly yearToDateFrom: IsoDate | null;
   readonly yearOverYearFrom: IsoDate | null;
+  /**
+   * Every fund held at this month's close, in the model's fund order. Their `monthlyGain` values add up exactly to the
+   * month's `monthlyGain`, so they can be shown as its breakdown.
+   */
+  readonly funds: readonly OverviewMonthFund[];
 }
 
 /** One comparison the headline states: the change in gain between two month closes, with the dates it spans. */
@@ -110,6 +130,8 @@ export interface OverviewModel {
   readonly kpis: readonly OverviewKpi[];
   /** Reporting rows, each carrying the date of the statement used for it. */
   readonly months: readonly OverviewMonth[];
+  /** Each calendar year's total return, newest last, from core (`computeYearTotals`). */
+  readonly yearTotals: readonly YearTotal[];
   readonly headline: OverviewHeadline;
   /** True when any cash moved, so percentages depend on assumed timing. */
   readonly estimated: boolean;

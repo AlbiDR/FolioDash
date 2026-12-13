@@ -38,7 +38,7 @@ Throughout, figures, readouts, privacy hiding and the values table are unaffecte
 
 ## Portfolio composition (revision 02 proposal, 2026-11-21)
 
-An isolated responsive desktop and phone Portfolio, made in a separate worktree. It was never applied as such: the chosen direction was implemented in the production interface as the [Portfolio refinement](portfolio-refinement.md).
+An isolated responsive desktop and phone Portfolio, made in a separate worktree. It was never applied as such: the chosen direction was implemented in the production interface (the Portfolio refinement of 2026-11-21).
 
 The owner rejected revision 01 as too plain and named the running many-fund demo (`?demo=many#overview`) as the visual baseline: floating glass navigation, a saturated blue summary, dark tonal surfaces and a chart-led layout. Revision 02 restored those and was reviewed dark-first. It did not show that the owner preferred it, and it changed no application navigation or chart.
 

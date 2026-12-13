@@ -274,6 +274,14 @@
 :root[data-theme-quiet] ::after {
   transition: none !important;
 }
+/* WebKit draws no backdrop blur during a view transition (WebKit bug 302256): the toolbar, the sidebar and the section bar
+ * would turn from frosted to see-through for the reveal. Their glass takes a more solid tint for its length instead, the
+ * same swap the tokens make where a browser has no backdrop blur at all (shared/tokens.css). theme-morph.ts sets this
+ * for WebKit only. */
+:root[data-theme-blurless] {
+  --glass: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  --nav-background: var(--glass);
+}
 :root[data-theme-reveal]::view-transition-old(root),
 :root[data-theme-reveal]::view-transition-new(root) {
   animation: none;

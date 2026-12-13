@@ -1,0 +1,59 @@
+/* The key to "Value of each fund": as many columns as the card holds (two on a phone), no dividers. Per fund the nickname, what was put in (dotted key, small
+ * and muted) and what it is worth now (solid key, the semibold figure Holdings uses). Always the latest statement. */
+.fund-legend {
+  display: grid;
+  /* A column is at least 6.5rem (two on a phone) and about a fifth of the card, so a wide card shows four, not a crowd of
+   * narrow ones that wrap every name. */
+  grid-template-columns: repeat(auto-fill, minmax(max(6.5rem, 22%), 1fr));
+  column-gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+/* Each fund takes three rows of the legend's own, so a name that wraps in one column lines every column's figures up
+ * on the same rows. The space between funds is the padding under each. */
+.fund-legend > li {
+  align-self: start;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0.125rem;
+  /* The chart may add to this beside a taller card (use-chart-size.ts, --spread-pad). */
+  padding-block-end: calc(var(--space-3) + var(--spread-pad, 0px));
+  min-width: 0;
+}
+.fund-legend-name {
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.fund-legend-invested,
+.fund-legend-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.fund-legend-invested {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+.fund-legend-value {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+.fund-legend-key {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 0.25rem;
+  stroke: var(--series-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.fund-legend-key.dotted {
+  stroke-dasharray: 0.1 4;
+}
+/* The legend's figures sit next to their keys, not in the reserved right-aligned block the readout uses. */
+.fund-legend .amount {
+  min-width: 0;
+  text-align: start;
+}

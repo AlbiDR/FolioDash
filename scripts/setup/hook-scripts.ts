@@ -12,7 +12,7 @@ const PRE_PUSH = `#!/bin/sh
 ${HOOK_MARKER}
 check=scripts/verify/project/contributors.ts
 if ! grep -q -- "--range" "$check" 2>/dev/null; then
-  echo "This checkout predates the attribution check on push; bring it up to date with origin/main, then push again." >&2
+  echo "This checkout predates the attribution check on push; bring it up to date with origin/stable, then push again." >&2
   exit 1
 fi
 while read -r local_ref local_sha remote_ref remote_sha; do

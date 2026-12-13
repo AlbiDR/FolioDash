@@ -17,13 +17,18 @@ describe("overviewFromLedger", () => {
     const model = demoPortfolio("typical");
     const closed = model.funds.find((fund) => fund.name === "Demo Tech Growth");
     const bonds = model.funds.find((fund) => fund.name === "Demo Euro Bonds");
-    // Held for statements 0 to 4, closed on statement 5 (value zero), absent afterwards.
-    expect(closed?.values.slice(0, 5).every((value) => value !== null && value > 0)).toBe(true);
-    expect(closed?.values.slice(6).every((value) => value === null)).toBe(true);
-    expect(closed?.values[5]).toBe(0);
+    // Held until the statement that closed it (value zero), absent afterwards. Statements fall on scattered days, so
+    // the closing one is found by its zero value.
+    const closing = closed?.values.findIndex((value) => value === 0) ?? -1;
+    expect(closing).toBeGreaterThan(0);
+    expect(closed?.values.slice(0, closing).every((value) => value !== null && value > 0)).toBe(true);
+    expect(closed?.values.slice(closing + 1).every((value) => value === null)).toBe(true);
     expect(closed?.status).toBe("closed");
-    // Added on statement 2.
-    expect(bonds?.values.slice(0, 3).map((value) => value === null)).toEqual([true, true, false]);
+    // Added part-way in: nothing before its first statement, a value from it on.
+    const added = bonds?.values.findIndex((value) => value !== null) ?? -1;
+    expect(added).toBeGreaterThan(0);
+    expect(bonds?.values.slice(0, added).every((value) => value === null)).toBe(true);
+    expect(bonds?.values.slice(added).every((value) => value !== null)).toBe(true);
   });
 
   it("keeps a closed fund's realised result in the totals while its own percentage may be unavailable", () => {
@@ -61,9 +66,15 @@ describe("overviewFromLedger", () => {
     expect(model.kpis.every((kpi) => kpi.note.length > 0)).toBe(true);
   });
 
-  it("reports one monthly summary and one net invested value per statement, with the same gaps as the fund values", () => {
+  it("reports one monthly summary per month, closed on its last statement, and one net invested value per statement, with the same gaps as the fund values", () => {
     const model = demoPortfolio("typical");
-    expect(model.months.map((month) => month.date)).toEqual(model.dates);
+    // The default showcase holds several statements in its last months, so a month closes on one of them (the one
+    // nearest its end, period-close-v1): each close is a recorded statement, in order, and the last is the latest.
+    const closes = model.months.map((month) => month.date);
+    expect(closes.every((date) => model.dates.includes(date))).toBe(true);
+    expect(closes).toEqual([...closes].sort());
+    expect(new Set(closes).size).toBe(closes.length);
+    expect(closes.at(-1)).toBe(model.dates.at(-1));
     for (const fund of model.funds) {
       expect(fund.netInvested.map((value) => value === null)).toEqual(fund.values.map((value) => value === null));
     }
@@ -72,7 +83,12 @@ describe("overviewFromLedger", () => {
 
   it("shows several years of gains and losses in the default showcase", () => {
     const model = demoPortfolio("typical");
-    expect(model.dates).toHaveLength(46);
+    // 46 months, the earlier ones with up to three extra statements on scattered days, the last four with early-month
+    // statements: two each, and seven each (every second day) in the last two.
+    expect(model.dates.length).toBeGreaterThan(64);
+    expect(new Set(model.dates).size).toBe(model.dates.length);
+    expect(model.dates).toEqual([...model.dates].sort());
+    expect(model.months).toHaveLength(46);
     expect(model.dates.at(0)).toBe("2023-01-15");
     expect(model.dates.at(-1)).toBe("2026-10-15");
     expect(model.funds).toHaveLength(8);
@@ -131,6 +147,108 @@ describe("overviewFromLedger", () => {
     const yearToDate = model.kpis.find((kpi) => kpi.label === "Year to date");
     expect(yearToDate).toMatchObject({ amount: 900, comparedWith: "2025-12-30" });
     expect(yearToDate?.note).toContain("last December's close");
+  });
+});
+
+describe("fund names", () => {
+  it("names every demo fund by its short name and carries its full name, keyed by ISIN", () => {
+    for (const variant of ["typical", "many", "different"] as const) {
+      const model = demoPortfolio(variant);
+      for (const fund of model.funds) {
+        expect(fund.name.length).toBeGreaterThan(0);
+        expect(fund.fullName.length).toBeGreaterThan(0);
+      }
+      expect(new Set(model.funds.map((fund) => fund.isin)).size).toBe(model.funds.length);
+    }
+    const typical = demoPortfolio("typical");
+    expect(typical.funds.find((fund) => fund.name === "Demo Global Equity")?.fullName).toBe("Demo Global Equity");
+  });
+
+  it("keeps a preferred name given at import as the short name and the statement's name as the full name", () => {
+    let isin = "";
+    for (let digit = 0; digit < 10 && isin === ""; digit++) isin = parseIsin(`XSNAME00000${String(digit)}`) ?? "";
+    const cents = toEuroCents(10_000) ?? ZERO_CENTS;
+    const date = parseIsoDate("2026-01-30");
+    if (date === null) throw new Error("bad date");
+    const result = applyImport(
+      EMPTY_LEDGER,
+      {
+        funds: [{ isin, name: "Example Global Equity Fund, Class R Accumulating", marketValue: cents }],
+        fundsSubtotal: cents,
+      },
+      date,
+      [
+        {
+          isin,
+          action: "Start",
+          name: "Example Equity",
+          moneyIn: ZERO_CENTS,
+          moneyOut: ZERO_CENTS,
+          comment: "",
+          openingNetInvested: cents,
+        },
+      ],
+      "names",
+    );
+    if (!result.ok) throw new Error(JSON.stringify(result.issues));
+    expect(overviewFromLedger(result.state, "recorded").funds).toMatchObject([
+      { isin, name: "Example Equity", fullName: "Example Global Equity Fund, Class R Accumulating" },
+    ]);
+  });
+});
+
+describe("per-fund month rows", () => {
+  it("gives every month each fund's change in gain, adding up exactly to the month's change", () => {
+    for (const variant of ["typical", "single", "many", "different", "long", "frequent"] as const) {
+      const model = demoPortfolio(variant);
+      expect(model.months.length).toBeGreaterThan(1);
+      for (const month of model.months) {
+        expect(month.funds.length).toBeGreaterThan(0);
+        if (month.monthlyGain === null) {
+          expect(month.funds.every((fund) => fund.monthlyGain === null)).toBe(true);
+          continue;
+        }
+        const sum = month.funds.reduce((total, fund) => total + (fund.monthlyGain ?? Number.NaN), 0);
+        expect(sum).toBe(month.monthlyGain);
+      }
+    }
+  });
+
+  it("lists funds in the model's order, keyed by ISIN, with gains and losses in the same month", () => {
+    const model = demoPortfolio("typical");
+    const order = model.funds.map((fund) => fund.isin);
+    for (const month of model.months) {
+      const isins = month.funds.map((fund) => fund.isin);
+      expect(isins).toEqual(order.filter((isin) => isins.includes(isin)));
+    }
+    const mixed = model.months.filter(
+      (month) =>
+        month.funds.some((fund) => (fund.monthlyGain ?? 0) > 0) &&
+        month.funds.some((fund) => (fund.monthlyGain ?? 0) < 0),
+    );
+    expect(mixed.length).toBeGreaterThan(0);
+  });
+
+  it("ends with the same rows the latest figures already show for each fund", () => {
+    const model = demoPortfolio("typical");
+    const last = model.months.at(-1);
+    for (const fund of model.funds) {
+      const row = last?.funds.find((entry) => entry.isin === fund.isin);
+      expect(row?.monthlyGain).toBe(fund.latest?.monthlyGain);
+      expect(row?.monthlyGainPercent).toBe(fund.latest?.monthlyGainPercent);
+    }
+  });
+
+  it("gives no percentage to a fund in the month it was closed", () => {
+    const model = demoPortfolio("typical");
+    const closedIn = model.funds.find((fund) => fund.name === "Demo Tech Growth");
+    // Closed on the statement whose value is zero (see the first test above).
+    const closing = closedIn?.values.findIndex((value) => value === 0) ?? -1;
+    const month = model.months.find((entry) => entry.date === model.dates[closing]);
+    const row = month?.funds.find((fund) => fund.isin === closedIn?.isin);
+    expect(row?.status).toBe("closed");
+    expect(row?.monthlyGain).not.toBeNull();
+    expect(row?.monthlyGainPercent).toBeNull();
   });
 });
 

@@ -13,29 +13,12 @@
   line-height: var(--leading-body);
 }
 
-.chart-axis-unit {
-  margin-inline-start: var(--space-2);
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-regular);
-}
-
-/* What the active weekly or monthly point stands for. It keeps a line of room so stepping never moves the plot. */
-.chart-bucket {
-  min-height: 1.25rem;
-  margin: 0 0 var(--space-2);
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
-}
-
 .chart-readout {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
-  min-height: 3.5rem;
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
   font-variant-numeric: tabular-nums;
 }
 
@@ -66,6 +49,16 @@
   font-weight: var(--weight-semibold);
 }
 
+/* A value against what was put in (portfolio-mobile-redesign.md, Performance): the value is the primary figure, large
+ * and semibold beside its solid key; net invested, the dashed line, is secondary, smaller and regular. */
+.chart-readout:has(> .chart-readout-item.dashed) > .chart-readout-item:not(.dashed) .chart-readout-value {
+  font-size: var(--text-title);
+  letter-spacing: -0.02em;
+}
+.chart-readout > .chart-readout-item.dashed .chart-readout-value {
+  font-weight: var(--weight-regular);
+}
+
 .chart-svg {
   display: block;
   width: 100%;
@@ -79,6 +72,24 @@
   stroke: var(--color-grid);
   stroke-width: 1;
   stroke-opacity: 0.55;
+}
+
+/* A guide at each round step of the value axis: faint and dotted, the lowest one solid as the baseline. Its stroke is a
+ * gradient that fades it in from the left (line-chart-parts.tsx); the stops take the muted colour. */
+.chart-rule-stop {
+  stop-color: var(--color-muted);
+}
+.chart-grid .chart-rule {
+  stroke-opacity: 0.45;
+  stroke-dasharray: 0 4;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+.chart-grid .chart-rule.chart-baseline {
+  stroke-opacity: 0.35;
+  stroke-dasharray: none;
+  stroke-linecap: butt;
+  stroke-width: 1;
 }
 
 /* The hatch that replaces grid rules: plain lines in the muted colour, faded at the top and bottom by a gradient on the stroke. */
@@ -145,9 +156,11 @@
   stroke-width: 1.5;
 }
 
+/* A month close is a statement too, so it is hollow like the others (portfolio-mobile-redesign.md, statement marks); it
+ * keeps its modestly stronger mark (chart-history-journey.md) as a larger ring with a firmer edge, not a solid dot. Only
+ * the newest statement is solid. */
 .chart-series.ringed circle.is-close:not(.is-last, .is-active) {
-  fill: var(--series-color);
-  stroke: var(--color-surface);
+  stroke-width: 2;
 }
 
 /* A checkpoint is one observation, not part of a line: a diamond that is always visible, never joined to its neighbours. */
@@ -199,6 +212,53 @@
 }
 .series-7 {
   --series-color: var(--series-7);
+}
+
+/* A series that is one fund takes that fund's own colour (fund-colours.ts), the same on every card. */
+.fund-1 {
+  --series-color: var(--fund-1);
+}
+.fund-2 {
+  --series-color: var(--fund-2);
+}
+.fund-3 {
+  --series-color: var(--fund-3);
+}
+.fund-4 {
+  --series-color: var(--fund-4);
+}
+.fund-5 {
+  --series-color: var(--fund-5);
+}
+.fund-6 {
+  --series-color: var(--fund-6);
+}
+.fund-7 {
+  --series-color: var(--fund-7);
+}
+.fund-8 {
+  --series-color: var(--fund-8);
+}
+.fund-9 {
+  --series-color: var(--fund-9);
+}
+.fund-10 {
+  --series-color: var(--fund-10);
+}
+.fund-11 {
+  --series-color: var(--fund-11);
+}
+.fund-12 {
+  --series-color: var(--fund-12);
+}
+.fund-13 {
+  --series-color: var(--fund-13);
+}
+.fund-14 {
+  --series-color: var(--fund-14);
+}
+.fund-15 {
+  --series-color: var(--fund-15);
 }
 
 /* Only a series that is a different measure (net invested against value) is dashed, in a quiet grey. */
@@ -292,6 +352,9 @@
   .chart-readout-value {
     font-size: var(--text-body);
     overflow-wrap: anywhere;
+  }
+  .chart-readout > .chart-readout-item.dashed .chart-readout-value {
+    font-size: var(--text-lead);
   }
   .chart-legend {
     gap: var(--space-2);

@@ -1,6 +1,8 @@
 # Growth assessment and synthetic history measurements
 
-Recorded 2026-11-04. Architecture authority: [CleanStack](../architecture/cleanstack.md). Quality targets and supported devices remain open under FD-012 in the owner's private decision register. These measurements are engineering evidence, not accepted product capacity or a Google quota guarantee.
+How the app behaves as history and fund counts grow: a reproducible synthetic benchmark, the causes found and fixed, the limits that remain, and a dense-chart inspection measurement. Architecture authority: [CleanStack](../architecture/cleanstack.md). Quality targets and supported devices remain open under FD-012 in the maintainer's private decision register.
+
+Status: **Measured locally on synthetic data (recorded 2026-11-04; dense-chart sample 2026-12-02). These are engineering evidence, not accepted product capacity or a Google quota guarantee.**
 
 ## Reproduce
 
@@ -17,16 +19,16 @@ The pipeline measures ledger validation, canonical metrics, overview projection,
 Environment: Apple M3 Pro, macOS arm64, Node 26.13.0. Baseline: `2e92105`; after: the commit containing this record. Independent runs on the same machine, same fixtures and seven samples per operation. Times are milliseconds and rounded to two decimals below; the command prints three decimals.
 
 | Months / funds | Holdings | Chart points | Metrics median before / after | Overview median before / after | Geometry median before / after |
-|---|---:|---:|---:|---:|---:|
-| 120 / 10 | 1,200 | 2,400 | 0.80 / 0.13 | 0.97 / 0.18 | 1.04 / 0.97 |
-| 360 / 50 | 18,000 | 36,000 | 12.03 / 4.97 | 11.41 / 4.90 | 13.71 / 12.73 |
-| 1,200 / 100 | 120,000 | 240,000 | 103.89 / 33.46 | 109.27 / 42.29 | Argument-limit crash / 93.49 |
+| -------------- | -------: | -----------: | ----------------------------: | -----------------------------: | -----------------------------: |
+| 120 / 10       |    1,200 |        2,400 |                   0.80 / 0.13 |                    0.97 / 0.18 |                    1.04 / 0.97 |
+| 360 / 50       |   18,000 |       36,000 |                  12.03 / 4.97 |                   11.41 / 4.90 |                  13.71 / 12.73 |
+| 1,200 / 100    |  120,000 |      240,000 |                103.89 / 33.46 |                 109.27 / 42.29 |   Argument-limit crash / 93.49 |
 
 | After, months / funds | Metrics p95 | Overview p95 | Geometry p95 | Validated ledger read median / p95 | Serialized ledger characters |
-|---|---:|---:|---:|---:|---:|
-| 120 / 10 | 0.41 | 0.36 | 1.42 | 13.05 / 13.54 | 182,197 |
-| 360 / 50 | 6.74 | 5.22 | 13.06 | 174.01 / 187.55 | 2,636,677 |
-| 1,200 / 100 | 34.68 | 44.81 | 124.70 | 1,098.34 / 1,158.69 | 17,482,839 |
+| --------------------- | ----------: | -----------: | -----------: | ---------------------------------: | ---------------------------: |
+| 120 / 10              |        0.41 |         0.36 |         1.42 |                      13.05 / 13.54 |                      182,197 |
+| 360 / 50              |        6.74 |         5.22 |        13.06 |                    174.01 / 187.55 |                    2,636,677 |
+| 1,200 / 100           |       34.68 |        44.81 |       124.70 |                1,098.34 / 1,158.69 |                   17,482,839 |
 
 The 100-year case is a stress case, not a plausible supported-history promise. The largest case's validation median was 9.06 ms, dashboard-data median 21.29 ms and serialization median 26.17 ms. The remaining ledger-read cost includes parsing and checksum verification; this assessment does not remove or weaken integrity checks.
 
@@ -43,12 +45,19 @@ Chart bounds previously flattened observed points and spread each dimension into
 - **History replay:** rebuild and verification invoke canonical validation over growing history prefixes. That work can grow faster than a simple read. Measure source-backed histories separately before moving work to a worker or designing incremental replay; do not skip validation to reduce latency.
 - **Rendering and interaction:** SVG point counts and UI table/card counts grow with history and fund count. Node geometry success is not a rendering budget. Measure supported browsers and devices before choosing aggregation, virtualization or a worker; any aggregation must preserve financial meaning and accessible source values.
 - **Composition and contracts:** the present app shell and session orchestrator have current composition responsibilities. Their line counts alone do not justify more layers. Extract a cohesive use case when unrelated workflows share behavior or when a change cannot be tested without constructing the whole shell. Do not allow features to import one another to avoid designing a contract.
-- **Provider lifecycle:** the Apps Script implementation was removed on 2026-11-19 by owner decision. Additional providers require a present need and narrow ports, not parallel feature implementations.
+- **Provider lifecycle:** the Apps Script implementation was removed on 2026-11-19 by maintainer decision. Additional providers require a present need and narrow ports, not parallel feature implementations.
 
 Organized growth means a change has an owner, respects dependency and environment boundaries, has representative synthetic correctness evidence, and records any new capacity assumptions. The next capacity work should follow measured browser, source-replay or provider pressure rather than add infrastructure in anticipation.
 
-## Dense chart inspection, 2026-12-02
+## Dense chart inspection
 
-A local synthetic Chrome test on macOS used 1,096 daily statements and dispatched 60 pointer moves across the chart, one per animation frame. Chrome DevTools Performance metrics reported 354 ms of aggregate script time before and 106 ms after memoizing the values table and omitting invisible point circles; total measured task time was 577 ms and 268 ms respectively. These are single runs, not a statistical benchmark or a measurement of actual scrolling. The source fixture was `tests/fixtures/history/points-browser.ts`, temporarily extended to 1,096 dates outside the repository. No personal data was used.
+A local synthetic Chrome test on macOS (2026-12-02) used 1,096 daily statements and dispatched 60 pointer moves across the chart, one per animation frame. The source fixture was `tests/fixtures/history/points-browser.ts`, temporarily extended to 1,096 dates outside the repository. No personal data was used.
 
-The date and values table remains complete and updates for privacy and data changes. Browser component tests cover these changes and exact active and latest point coordinates. The hatch spacing changed from 6 to 12 chart units to reduce closely spaced diagonal lines; before and after were visually inspected in a local WebKit render at a simulated 2x device scale. The user's physical device, real scrolling and the reported artifact are not verified.
+| Chrome DevTools Performance metric | Before | After memoizing the values table and omitting invisible point circles |
+| ---------------------------------- | -----: | --------------------------------------------------------------------: |
+| Aggregate script time              | 354 ms |                                                                106 ms |
+| Total measured task time           | 577 ms |                                                                268 ms |
+
+These are single runs, not a statistical benchmark or a measurement of actual scrolling.
+
+The date and values table remains complete and updates for privacy and data changes. Browser component tests cover these changes and exact active and latest point coordinates. Hatch spacing is 12 chart units, up from 6, to reduce closely spaced diagonal lines; both were visually inspected in a local WebKit render at a simulated 2x device scale. The user's physical device, real scrolling and the reported artifact are not verified.

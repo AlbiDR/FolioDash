@@ -194,7 +194,6 @@ export function FundView(props: {
           nameObservation={observationName(props.model.dates, props.model.labels)}
           formatValue={euroLabel}
           formatAxisValue={euroAxisLabel}
-          axisUnit="EUR"
           emptyMessage="This fund has no value to plot yet."
         />
       </div>

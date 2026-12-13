@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRowGlide, glideDistance, translationY } from "./row-glide";
+import { createRowGlide, glideDistance, translationX, translationY } from "./row-glide";
 
 describe("glideDistance", () => {
   it("starts a row where it was drawn and ends it where it now sits", () => {
@@ -19,6 +19,14 @@ describe("glideDistance", () => {
   });
 });
 
+describe("translationX", () => {
+  it("reads the horizontal translation of a computed matrix, and zero when none applies", () => {
+    expect(translationX("matrix(1, 0, 0, 1, 4, 30)")).toBe(4);
+    expect(translationX("matrix(1, 0, 0, 1, -12.5, 0)")).toBe(-12.5);
+    expect(translationX("none")).toBe(0);
+  });
+});
+
 describe("translationY", () => {
   it("reads the vertical translation of a computed matrix", () => {
     expect(translationY("matrix(1, 0, 0, 1, 0, -12.5)")).toBe(-12.5);
@@ -34,14 +42,15 @@ describe("translationY", () => {
 });
 
 /** A row as the controller sees it: a box, a running transform and a fake Web Animations `animate`. */
-function makeRow(top: number, height = 40) {
+function makeRow(top: number, height = 40, left = 0) {
   const animations: { keyframes: unknown; options: unknown; cancel: ReturnType<typeof vi.fn> }[] = [];
   const row = {
     top,
+    left,
     height,
     transform: "none",
     animations,
-    getBoundingClientRect: () => ({ top: row.top, height: row.height }),
+    getBoundingClientRect: () => ({ top: row.top, left: row.left, height: row.height }),
     animate: vi.fn((keyframes: unknown, options: unknown) => {
       const animation = { keyframes, options, cancel: vi.fn() };
       animations.push(animation);
@@ -55,7 +64,7 @@ function setup(
   rows: ReturnType<typeof makeRow>[],
   { reduced = false, rootTop = () => 0 }: { reduced?: boolean; rootTop?: () => number } = {},
 ) {
-  const node = { querySelectorAll: () => rows, getBoundingClientRect: () => ({ top: rootTop() }) };
+  const node = { querySelectorAll: () => rows, getBoundingClientRect: () => ({ top: rootTop(), left: 0 }) };
   vi.stubGlobal("window", { scrollY: 0, matchMedia: () => ({ matches: reduced }) });
   vi.stubGlobal("getComputedStyle", (element: { transform?: string }) => ({
     transform: element.transform ?? "none",
@@ -82,8 +91,8 @@ describe("createRowGlide", () => {
     row.top = 240;
     glide.settle("sorted");
     expect(row.animate.mock.calls[0]?.[0]).toEqual([
-      { transform: "translateY(20.00px)" },
-      { transform: "translateY(0px)" },
+      { transform: "translate(0.00px, 20.00px)" },
+      { transform: "translate(0px, 0px)" },
     ]);
   });
   it("records resting positions on the first settle without moving anything", () => {
@@ -100,8 +109,21 @@ describe("createRowGlide", () => {
     glide.settle("value:desc");
     expect(row.animate).toHaveBeenCalledOnce();
     expect(row.animate.mock.calls[0]).toEqual([
-      [{ transform: "translateY(60.00px)" }, { transform: "translateY(0px)" }],
+      [{ transform: "translate(0.00px, 60.00px)" }, { transform: "translate(0px, 0px)" }],
       { duration: 380, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+    ]);
+  });
+
+  it("also glides a row sideways when a change in columns moves it to another column", () => {
+    const row = makeRow(100, 40, 300);
+    const glide = setup([row]);
+    glide.settle("3");
+    row.top = 20;
+    row.left = 0;
+    glide.settle("4");
+    expect(row.animate.mock.calls[0]?.[0]).toEqual([
+      { transform: "translate(300.00px, 80.00px)" },
+      { transform: "translate(0px, 0px)" },
     ]);
   });
 
@@ -128,7 +150,7 @@ describe("createRowGlide", () => {
     glide.settle("share:desc");
     expect(first.cancel).toHaveBeenCalledOnce();
     expect(row.animate).toHaveBeenLastCalledWith(
-      [{ transform: "translateY(60.00px)" }, { transform: "translateY(0px)" }],
+      [{ transform: "translate(0.00px, 60.00px)" }, { transform: "translate(0px, 0px)" }],
       expect.any(Object),
     );
   });
@@ -146,8 +168,8 @@ describe("createRowGlide", () => {
     row.transform = "none";
     glide.settle("value:desc");
     expect(row.animate.mock.calls[0]?.[0]).toEqual([
-      { transform: "translateY(40.00px)" },
-      { transform: "translateY(0px)" },
+      { transform: "translate(0.00px, 40.00px)" },
+      { transform: "translate(0px, 0px)" },
     ]);
   });
 

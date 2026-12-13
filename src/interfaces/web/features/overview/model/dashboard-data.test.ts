@@ -1,20 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoPortfolio } from "../../../app/demo/demo-portfolio";
-import { allocation, computeDashboard, metricSeries } from "./dashboard-data";
-
-describe("allocation", () => {
-  it("lists only funds still held, largest first, and the shares add up to one", () => {
-    const slices = allocation(demoPortfolio("typical"));
-    expect(slices).toHaveLength(7);
-    expect(slices.map((slice) => slice.name)).not.toContain("Demo Tech Growth");
-    expect(slices.reduce((sum, slice) => sum + slice.share, 0)).toBeCloseTo(1, 10);
-    expect(slices[0]?.value).toBeGreaterThan(slices[1]?.value ?? Infinity);
-  });
-
-  it("is empty when nothing is held", () => {
-    expect(allocation(demoPortfolio("empty"))).toEqual([]);
-  });
-});
+import { computeDashboard, metricSeries } from "./dashboard-data";
 
 describe("metricSeries", () => {
   it("keeps a missing figure as a gap and converts cents to euros", () => {
@@ -52,16 +38,24 @@ describe("dashboardFor", () => {
     expect(dashboardFor(demoPortfolio("many"), "All")).not.toBe(first);
   });
 
-  it("covers every widget from one model: totals, funds, allocation, bars and trends", async () => {
+  it("covers every widget from one model: totals, funds, bars and trends", async () => {
     const { computeDashboard } = await import("./dashboard-data");
     const model = demoPortfolio("typical");
     const dashboard = computeDashboard(model, "All");
     expect(dashboard.totalSeries.map((entry) => entry.id)).toEqual(["value", "invested"]);
     expect(dashboard.fundSeries).toHaveLength(model.funds.length * 2);
     expect(dashboard.fundSeries.filter((entry) => entry.muted === true)).toHaveLength(model.funds.length);
-    expect(dashboard.bars).toHaveLength(model.dates.length);
+    // A fund keeps one colour: its value line and its dotted net invested line share the slot Holdings' order gives it.
+    const slots = new Map(
+      dashboard.fundSeries.filter((entry) => entry.muted !== true).map((entry) => [entry.id, entry.fundSlot]),
+    );
+    expect(new Set(slots.values()).size).toBe(model.funds.length);
+    for (const entry of dashboard.fundSeries.filter((item) => item.muted === true)) {
+      expect(entry.fundSlot).toBe(slots.get(entry.id.replace("-invested", "")));
+    }
+    // Bars are monthly, one per month closed; the hero trend has a point for every statement.
+    expect(dashboard.bars).toHaveLength(model.months.length);
     expect(dashboard.heroTrend).toHaveLength(model.dates.length);
-    expect(Object.keys(dashboard.holdingTrends)).toHaveLength(model.funds.length);
   });
 
   it("limits the series to the range but keeps each fund's trend over the whole history", async () => {

@@ -1,7 +1,7 @@
 // Checks commit subjects against the convention (docs/architecture/cleanstack.md STD-4).
 //   node scripts/verify/project/commit-message.ts <message-file>   what a commit-msg hook passes; it first takes out
 //                                                                  every credit the attribution policy refuses
-//   node scripts/verify/project/commit-message.ts --range <range>  every commit in a range such as origin/main..HEAD
+//   node scripts/verify/project/commit-message.ts --range <range>  every commit in a range such as origin/stable..HEAD
 // Early history is not rewritten, so a range is checked only when asked for.
 
 import { execFileSync } from "node:child_process";

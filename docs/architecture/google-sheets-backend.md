@@ -21,13 +21,13 @@ GitHub Actions secrets are available to authorised workflow jobs, not privately 
 
 The intended separation is:
 
-| Item | Owner/location | Browser visibility |
-|---|---|---|
-| Source, tests, static UI | GitHub repository/build | Delivered frontend code is inspectable |
-| Public OAuth client ID and deployment identifier | Reviewed public configuration | Expected; these are not access credentials |
-| User Google access token | Short-lived authenticated browser session | Required by the authorised client; not a shared secret |
-| Optional deployment credential | Restricted CI secret store | Never emitted into frontend artifacts |
-| Imports, ledger and cash records | User-owned private Google workbook | Returned only through authenticated authorised access |
+| Item                                             | Owner/location                            | Browser visibility                                     |
+| ------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------ |
+| Source, tests, static UI                         | GitHub repository/build                   | Delivered frontend code is inspectable                 |
+| Public OAuth client ID and deployment identifier | Reviewed public configuration             | Expected; these are not access credentials             |
+| User Google access token                         | Short-lived authenticated browser session | Required by the authorised client; not a shared secret |
+| Optional deployment credential                   | Restricted CI secret store                | Never emitted into frontend artifacts                  |
+| Imports, ledger and cash records                 | User-owned private Google workbook        | Returned only through authenticated authorised access  |
 
 Actions may test/build/deploy code. They must not fetch bank data to build a dashboard, publish private exports, hold every user's Google refresh token, or serve as a per-interaction financial request queue. Workflow redaction is not a guarantee against credential leakage. [GitHub Actions security](https://docs.github.com/en/actions/reference/security/secure-use)
 
@@ -82,11 +82,11 @@ The owner requires the workbook to be readable and consistently organized as wel
 
 Proposed minimum roles, not final tab names or a migration to run now:
 
-| Role | Contents | Authority |
-|---|---|---|
-| Bank import tabs | Approved imported source representation, statement date and provenance | Evidence; not automatically confirmed financial history |
-| Technical ledger | Committed valuations, opening balances, cash movements, lifecycle, corrections and command receipts | Financial source of truth |
-| Technical metadata | Schema/policy version, workbook identity and revision/index information | Supporting state; never enough to reconstruct missing history |
+| Role               | Contents                                                                                            | Authority                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Bank import tabs   | Approved imported source representation, statement date and provenance                              | Evidence; not automatically confirmed financial history       |
+| Technical ledger   | Committed valuations, opening balances, cash movements, lifecycle, corrections and command receipts | Financial source of truth                                     |
+| Technical metadata | Schema/policy version, workbook identity and revision/index information                             | Supporting state; never enough to reconstruct missing history |
 
 No dashboard/chart/helper-table tabs are required for the new interface. Hidden/protected technical tabs reduce accidents; they are not a security barrier against workbook owners/editors. Missing or corrupt ledger data stops financial writes; the service must not silently reinitialise it from current bank values.
 
@@ -118,15 +118,15 @@ Browser calculations support responsive previews and views; the trusted Apps Scr
 
 The proposed service exposes operations by purpose, not arbitrary spreadsheet ranges:
 
-| Operation | Required outcome |
-|---|---|
-| Connect/check workbook | Authorised caller-bound identity, schema, compatibility and capabilities |
-| Read portfolio | Coherent committed revision, policy and bounded records |
-| Inspect candidate import | Typed validation findings and expected-revision review context |
-| Commit import | Idempotent acknowledgement or typed conflict/failure |
-| Read command outcome | Resolve a timeout without blindly importing again |
-| Correct/restore | Explicitly reviewed, versioned and recoverable change |
-| Export backup | Complete authorised ledger and declared evidence coverage |
+| Operation                | Required outcome                                                         |
+| ------------------------ | ------------------------------------------------------------------------ |
+| Connect/check workbook   | Authorised caller-bound identity, schema, compatibility and capabilities |
+| Read portfolio           | Coherent committed revision, policy and bounded records                  |
+| Inspect candidate import | Typed validation findings and expected-revision review context           |
+| Commit import            | Idempotent acknowledgement or typed conflict/failure                     |
+| Read command outcome     | Resolve a timeout without blindly importing again                        |
+| Correct/restore          | Explicitly reviewed, versioned and recoverable change                    |
+| Export backup            | Complete authorised ledger and declared evidence coverage                |
 
 Every remotely callable handler checks its boundary independently. Accepting an arbitrary function name, caller-supplied account identifier, cell range or sheet ID must not bypass the workbook binding. Audit the actual callable surface of the chosen deployment, including generated helpers.
 
@@ -169,7 +169,7 @@ Proved by tests against the in-memory sheet: interruption before the commit reco
 
 ### 7.2 FD-021 direct-writer amendment (2026-11-05)
 
-FD-021 introduced a named-range predecessor claim plus typed ledger append. The live result in section 7.3 supersedes the original uniqueness assumption. FD-021 also permits a bounded access session and foreground/reconnect polling. FD-022 (2026-11-07) moved that session from tab-only storage to the device, with quiet renewal on the next click. The [operational contract and evidence](../operations/google-setup.md#persistent-tab-session-and-two-device-freshness-fd-021-2026-11-05) owns the session details and limits.
+FD-021 introduced a named-range predecessor claim plus typed ledger append. The live result in section 7.3 supersedes the original uniqueness assumption. FD-021 also permits a bounded access session and foreground/reconnect polling. FD-022 (2026-11-07) moved that session from tab-only storage to the device, with quiet renewal on the next click. The [operational contract and evidence](../operations/google-setup.md#sign-in-and-access-rules) owns the session details and limits.
 
 ### 7.3 Ordered dated proposals
 
@@ -222,17 +222,17 @@ The user's local `.Monthly Exports` folder is private material outside the appli
 
 **All gates below are NOT RUN.** Documentation is not deployment evidence.
 
-| Gate | Required proof |
-|---|---|
-| G1 Hosting | Actual Pages plan/source visibility and origin policy are acceptable; no private data/credential in the production artifact |
-| G2 Google auth | Real browser consent, allowed scopes, denial, expiry/regrant and correct caller identity on Mac and Android |
-| G3 Runtime bridge | Deployed synthetic API executable is callable/readable from the real PWA origin without anonymous execution, secret embedding or CORS workarounds |
-| G4 Workbook isolation | Two Google accounts, each private workbook: no access or binding leakage across users; tampered IDs and insufficient access fail closed |
-| G5 Commit safety | Duplicate concurrent commands, two-device stale review, partial writes, manual changes, corrupt commit and lost acknowledgement are correctly reconciled |
-| G6 Read freshness | Coherent reads survive racing commits; refresh/reconnect finds the latest confirmed revision and flags incompatible manual edits |
-| G7 Import/migration | Bounded synthetic Excel input and read-only legacy migration preserve money, dates, cash provenance, lifecycle and policy |
-| G8 Recovery | Complete portable restore, revoked access, deleted/corrupted workbook and service quota failures have tested non-destructive paths |
-| G9 UX/performance | Real production chart rendering, responsive install/update flow and measured read/import latency, not spreadsheet-formatting timings |
+| Gate                  | Required proof                                                                                                                                           |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Hosting            | Actual Pages plan/source visibility and origin policy are acceptable; no private data/credential in the production artifact                              |
+| G2 Google auth        | Real browser consent, allowed scopes, denial, expiry/regrant and correct caller identity on Mac and Android                                              |
+| G3 Runtime bridge     | Deployed synthetic API executable is callable/readable from the real PWA origin without anonymous execution, secret embedding or CORS workarounds        |
+| G4 Workbook isolation | Two Google accounts, each private workbook: no access or binding leakage across users; tampered IDs and insufficient access fail closed                  |
+| G5 Commit safety      | Duplicate concurrent commands, two-device stale review, partial writes, manual changes, corrupt commit and lost acknowledgement are correctly reconciled |
+| G6 Read freshness     | Coherent reads survive racing commits; refresh/reconnect finds the latest confirmed revision and flags incompatible manual edits                         |
+| G7 Import/migration   | Bounded synthetic Excel input and read-only legacy migration preserve money, dates, cash provenance, lifecycle and policy                                |
+| G8 Recovery           | Complete portable restore, revoked access, deleted/corrupted workbook and service quota failures have tested non-destructive paths                       |
+| G9 UX/performance     | Real production chart rendering, responsive install/update flow and measured read/import latency, not spreadsheet-formatting timings                     |
 
 Start with a synthetic workbook and one authenticated read through the actual proposed browser route. Prove G2/G3 before building the full dashboard. Add a single idempotent synthetic commit and G4/G5 next. Broader user support waits for real second-account onboarding, consent/review limits and a documented maintenance path.
 

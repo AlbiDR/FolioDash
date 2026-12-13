@@ -1,5 +1,5 @@
-import { formatMonthShort, type IsoDate, utcMidnight } from "../../../../../core/values/iso-date";
-import { centsToEuros, type EuroCents } from "../../../../../core/values/money";
+import { formatMonthShort, type IsoDate, monthSerial, utcMidnight } from "../../../../../core/values/iso-date";
+import { centsToEuros } from "../../../../../core/values/money";
 import { observationName } from "./chart/chart-data";
 import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLabelsByDate } from "./overview-model";
 import type { Bar } from "../../../presentation/charts/monthly-bars";
@@ -7,6 +7,7 @@ import type { ChartSeries } from "../../../presentation/charts/line-chart-geomet
 import { estimatedGaps, type EstimatedGapPath } from "../../../presentation/charts/estimate/estimated-gap";
 import { type ChartRange, rangeFromDate, rangeStart } from "./chart/chart-range";
 import { type Granularity, type PointBucket, pointBuckets, pointIndexes } from "./chart/chart-points";
+import { fundColourSlots } from "./fund-colours";
 import { memoizeLast } from "../../../shared/ui/memo";
 import type { CheckpointMarker } from "../../../../../core/portfolio/checkpoints";
 
@@ -34,28 +35,6 @@ export function checkpointSeries(
   };
 }
 
-export interface AllocationSlice {
-  readonly isin: string;
-  readonly name: string;
-  readonly value: EuroCents;
-  /** Share of the active funds' value, 0 to 1. */
-  readonly share: number;
-}
-
-/**
- * The funds still held, largest first, with the share core metrics give them. Closed funds hold nothing and are left
- * out; the latest statement's subtotal is exactly what the funds hold, so the shares of what is left sum to one.
- */
-export function allocation(model: OverviewModel): AllocationSlice[] {
-  return model.funds
-    .flatMap((fund) =>
-      fund.status === "closed" || fund.latest === null || fund.latest.value <= 0 || fund.latest.share === null
-        ? []
-        : [{ isin: fund.isin, name: fund.name, value: fund.latest.value, share: fund.latest.share }],
-    )
-    .sort((left, right) => right.value - left.value);
-}
-
 export type MonthMetric = "gain" | "monthlyGain" | "yearToDateGain" | "yearOverYearGain";
 
 /** One metric of the selected monthly rows in euros. A missing figure stays a gap. */
@@ -81,7 +60,6 @@ export interface Dashboard {
   /** All recorded portfolio observations, independent of the visible sampling step. */
   readonly estimateObservations: readonly ChartSeries[];
   readonly fundSeries: readonly ChartSeries[];
-  readonly slices: readonly AllocationSlice[];
   readonly bars: readonly Bar[];
   readonly heroTrend: readonly (number | null)[];
   /** What each weekly or monthly point stands for, by its time. Empty when every statement is a point. */
@@ -91,8 +69,6 @@ export interface Dashboard {
   readonly metricTimes: readonly number[];
   readonly held: readonly OverviewFund[];
   readonly closed: readonly OverviewFund[];
-  /** Each fund's value over the whole history in euros, for the small trend in its row. */
-  readonly holdingTrends: Readonly<Record<string, readonly (number | null)[]>>;
 }
 
 /**
@@ -108,6 +84,7 @@ export function computeDashboard(
   granularity?: Granularity,
 ): Dashboard {
   const { dates, funds, totals, months } = model;
+  const colours = fundColourSlots(funds);
   const start = rangeStart(dates, range);
   // The statements that stand for a point: each one, or the last of every week or month inside the range.
   const indexes =
@@ -153,13 +130,13 @@ export function computeDashboard(
       })),
     ),
     estimateObservations: [
-      { id: "value", label: "Portfolio value", points: allIndexes.map(valuePoint) },
+      { id: "value", label: "Fund value", points: allIndexes.map(valuePoint) },
       { id: "invested", label: "Net invested", dashed: true, points: allIndexes.map(investedPoint) },
     ],
     totalSeries: [
       {
         id: "value",
-        label: "Portfolio value",
+        label: "Fund value",
         points: indexes.map(valuePoint),
       },
       {
@@ -175,29 +152,30 @@ export function computeDashboard(
     ],
     // Each fund's money invested is drawn beneath its value, in the same colour, dotted and faded.
     fundSeries: [
-      ...funds.map((fund, slot) => ({
+      ...funds.map((fund) => ({
         id: `${fund.isin}-invested`,
         label: `${fund.name}: net invested`,
-        slot,
+        fundSlot: colours.get(fund.isin) ?? 1,
         muted: true,
         points: indexes.map((index) => ({ time: timeAt(index), value: centsToEuros(fund.netInvested[index] ?? null) })),
       })),
-      ...funds.map((fund, slot) => ({
+      ...funds.map((fund) => ({
         id: fund.isin,
         label: fund.name,
-        slot,
+        fundSlot: colours.get(fund.isin) ?? 1,
         points: indexes.map((index) => ({ time: timeAt(index), value: centsToEuros(fund.values[index] ?? null) })),
       })),
     ],
-    slices: allocation(model),
     bars: metricSeries(reportingMonths, "monthlyGain").map((entry) => {
       const name = labels.get(entry.date);
+      const period = months.find((month) => month.date === entry.date)?.period;
       return {
         key: entry.date,
         label: name?.short ?? formatMonthShort(entry.date),
         detail: name?.detail ?? null,
         name: nameOf(utcMidnight(entry.date)),
         value: entry.value,
+        ...(period === undefined ? {} : { month: monthSerial(period) }),
       };
     }),
     heroTrend: indexes.map((index) => centsToEuros(totals[index]?.value ?? null)),
@@ -221,9 +199,6 @@ export function computeDashboard(
     },
     held: funds.filter((fund) => fund.status !== "closed"),
     closed: funds.filter((fund) => fund.status === "closed"),
-    holdingTrends: Object.fromEntries(
-      funds.map((fund) => [fund.isin, fund.values.map((value) => centsToEuros(value))]),
-    ),
   };
 }
 

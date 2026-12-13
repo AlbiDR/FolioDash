@@ -3,27 +3,21 @@
 .holdings-table tbody tr {
   transition: background var(--duration-short) var(--ease-smooth);
 }
-/* 11: Phone holding row press. */
-.mobile-holdings a {
-  transition: background var(--duration-press) var(--ease-smooth);
-  border-radius: var(--shape-sm);
-}
-.mobile-holdings a:active {
-  background: var(--color-accent-soft);
-}
+/* 11: Phone holding row press. The container answers (border, tint, sink: see "Fund containers" below); the link inside
+ * adds no colour of its own, because a second tint with its own corners showed as a band that did not fit the container. */
 /* 12: Action chevrons acknowledge hover and keyboard focus. */
 .row-link > svg,
-.mobile-holdings a > svg {
+.holdings-list a > svg {
   flex-shrink: 0;
   transition: transform var(--duration-short) var(--ease-smooth);
 }
 .row-link:focus-visible > svg,
-.mobile-holdings a:focus-visible > svg {
+.holdings-list a:focus-visible > svg {
   transform: translateX(3px);
 }
 @media (hover: hover) and (pointer: fine) {
   .row-link:hover > svg,
-  .mobile-holdings a:hover > svg {
+  .holdings-list a:hover > svg {
     transform: translateX(3px);
   }
 }
@@ -57,14 +51,12 @@
   }
 }
 /* 65: Funds newly listed (a search returned them, or the closed block opened) fade in; rows that stay are not re-faded. */
-.mobile-holdings > li.holding-new,
-.holdings-table tbody > tr.holding-new,
+.holdings-list > li.holding-new,
 .activity-row.row-new {
   animation: motion-fade var(--duration-cue) var(--ease-standard);
 }
 /* Rows that have just left stay while they fade (use-leaving-rows), then the rows below glide up. */
-.mobile-holdings > li.row-leaving,
-.holdings-table tbody > tr.row-leaving,
+.holdings-list > li.row-leaving,
 .checkpoint-list > li.row-leaving {
   animation: motion-fade-out var(--duration-cue) var(--ease-standard) forwards;
   pointer-events: none;
@@ -77,10 +69,6 @@
 /* 67: Browser-recorded summary settles after the actual local record completes. */
 .recorded {
   animation: motion-label var(--duration-feedback) var(--ease-standard);
-}
-/* 82: Keyboard-focused holdings row gets the existing row transition too. */
-.holdings-table tbody tr:focus-within {
-  background: var(--color-surface-2);
 }
 /* 83: Wide-table scroll region focus boundary. */
 .table-scroll {
@@ -95,11 +83,11 @@
 .holding-name {
   transition: color var(--duration-short) var(--ease-standard);
 }
-.mobile-holdings a:focus-visible .holding-name {
+.holdings-list a:focus-visible .holding-name {
   color: var(--color-accent);
 }
 @media (hover: hover) and (pointer: fine) {
-  .mobile-holdings a:hover .holding-name {
+  .holdings-list a:hover .holding-name {
     color: var(--color-accent);
   }
 }
@@ -145,9 +133,6 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .matrix tbody tr:hover {
-    background-color: var(--color-accent-soft);
-  }
-  .mobile-holdings a:hover {
     background-color: var(--color-accent-soft);
   }
 }
@@ -259,7 +244,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .row-link > svg,
-  .mobile-holdings a > svg,
+  .holdings-list a > svg,
   .month-step > svg {
     transition:
       transform var(--duration-short) var(--ease-smooth),
@@ -271,7 +256,7 @@
       translate var(--duration-short) var(--ease-smooth);
   }
   .row-link:active > svg,
-  .mobile-holdings a:active > svg {
+  .holdings-list a:active > svg {
     scale: 0.88;
   }
   .month-step:active > svg {
@@ -291,5 +276,89 @@
   }
   .expense-conflict:focus-within {
     translate: 0 -1px;
+  }
+}
+
+/* Fund containers on a phone: hover takes the fund's own colour into the border and a faint tint into the top, the chevron
+ * nudges toward where the row goes, a press sinks the whole container, and keyboard focus rings the container itself,
+ * because its clipped corners would cut an outline drawn on the link inside. */
+.holdings-list > li {
+  transition:
+    border-color var(--duration-feedback) var(--ease-smooth),
+    scale var(--duration-feedback) var(--ease-smooth);
+}
+.holdings-list .holding-top {
+  transition: background-color var(--duration-feedback) var(--ease-smooth);
+}
+.holdings-list .holding-detail > svg {
+  transition:
+    translate var(--duration-feedback) var(--ease-smooth),
+    color var(--duration-feedback) var(--ease-smooth);
+}
+@media (hover: hover) and (pointer: fine) {
+  .holdings-list > li:hover {
+    border-color: color-mix(in srgb, var(--series-color) 65%, var(--color-border));
+  }
+  .holdings-list > li:hover .holding-top {
+    background: color-mix(in srgb, var(--series-color) 8%, var(--surface-low));
+  }
+  .holdings-list > li:hover .holding-detail > svg {
+    translate: var(--motion-nudge) 0;
+    color: var(--color-text);
+  }
+}
+.holdings-list > li:has(> .holding:active) {
+  scale: var(--motion-press);
+}
+.holdings-list > li:has(> .holding:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.holdings-list .holding:focus-visible {
+  outline: none;
+}
+/* The container carries every response, so the link inside takes none of the shared control feedback: its lift moved
+ * the row up inside the clipped container, and its inset ring and shadow drew a dark edge that did not follow the
+ * container's corners. */
+.shell .holdings-list > li > a.holding[href]:is(:hover, :active, :focus-visible) {
+  translate: none;
+  scale: none;
+  filter: none;
+  box-shadow: none;
+}
+/* The link answers too, in the fund's colour and inside the container's clipped corners, so it has the container's
+ * shape: a faint tint on hover and keyboard focus, a deeper one while pressed. */
+.shell .holdings-list > li > a.holding[href] {
+  transition: background-color var(--duration-feedback) var(--ease-smooth);
+}
+.shell .holdings-list > li > a.holding[href]:focus-visible {
+  background-color: color-mix(in srgb, var(--series-color) 5%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .shell .holdings-list > li > a.holding[href]:hover {
+    background-color: color-mix(in srgb, var(--series-color) 5%, transparent);
+  }
+}
+.shell .holdings-list > li > a.holding[href]:active {
+  background-color: color-mix(in srgb, var(--series-color) 12%, transparent);
+}
+
+/* A By fund row on the Monthly change card opens its fund: there is no chevron, so the row shows it is tappable by its
+ * surface on hover, a faint press, and a ring on keyboard focus. */
+.month-fund {
+  transition:
+    background-color var(--duration-feedback) var(--ease-smooth),
+    scale var(--duration-feedback) var(--ease-smooth);
+}
+a.month-fund:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+a.month-fund:active {
+  scale: var(--motion-press);
+}
+@media (hover: hover) and (pointer: fine) {
+  a.month-fund:hover {
+    background: var(--color-surface-2);
   }
 }

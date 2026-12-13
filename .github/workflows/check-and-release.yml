@@ -1,8 +1,8 @@
 name: Check and release
 
-# The one workflow. It judges every change and releases main: each push to main is verified on its own run (a newer
+# The one workflow. It judges every change and releases stable: each push to stable or beta is verified on its own run (a newer
 # push never cancels an older one, so every commit gets its own verdict), and the site is published from the run of
-# the commit that is still the head of the released branch (main unless a run is started by hand on another). Pull requests, the weekly drift check and manual runs use the same jobs.
+# the commit that is still the head of the released branch (stable unless a run is started by hand on another, such as beta). Pull requests, the weekly drift check and manual runs use the same jobs.
 #
 # Where things run (docs/operations/github-actions.md):
 # - Chrome lanes run on the plain runner, which ships Google Chrome.
@@ -12,14 +12,14 @@ name: Check and release
 
 on:
   push:
-    branches: [main]
+    branches: [stable, beta]
   pull_request:
   schedule:
     - cron: "11 5 * * 3"
   workflow_dispatch:
     inputs:
       release:
-        description: Publish the verified site afterwards. Runs on the branch picked in "Use workflow from" (main by default), so choosing another branch releases that branch. Also use it to release a changed repository variable.
+        description: Publish the verified site afterwards. Runs on the branch picked in "Use workflow from" (stable by default), so choosing another branch such as beta releases that branch. Also use it to release a changed repository variable.
         required: false
         default: false
         type: boolean
@@ -28,7 +28,7 @@ permissions:
   contents: read
 
 concurrency:
-  # A pull request's newer push replaces its older run. Every other run has a group of its own: pushes to main are never
+  # A pull request's newer push replaces its older run. Every other run has a group of its own: pushes to stable and beta are never
   # cancelled, and publication is serialised by the publish job instead.
   group: ${{ github.event_name == 'pull_request' && format('check-and-release-{0}', github.ref) || format('check-and-release-{0}', github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -59,8 +59,8 @@ jobs:
           RELEASE_INPUT: ${{ inputs.release }}
         run: |
           release=false
-          # A push to main always releases. Any other branch releases only when picked by hand with the box ticked.
-          if [[ "$GITHUB_REF" == "refs/heads/main" && "$EVENT" == "push" ]] \
+          # A push to stable always releases. Any other branch releases only when picked by hand with the box ticked.
+          if [[ "$GITHUB_REF" == "refs/heads/stable" && "$EVENT" == "push" ]] \
             || [[ "$GITHUB_REF" == refs/heads/* && "$EVENT" == "workflow_dispatch" && "$RELEASE_INPUT" == "true" ]]; then
             release=true
           fi

@@ -101,11 +101,12 @@ export async function portfolioJourney({
   }
   await visit("overview");
   await survey("Portfolio / desktop / initial");
-  // The wide Performance card spans the hero and Changes rows: its plot uses the spare height instead of leaving a void.
+  // The wide Performance card sits beside the Fund value card and ends level with it: its plot uses the spare height
+  // instead of leaving a void (the plot fills whatever the Fund value card leaves), never shorter than a phone's 200px.
   await waitFor(
     async () =>
       (await evaluate(
-        "(()=>{const card=document.querySelector('.portfolio-trend .chart');const last=card.lastElementChild.getBoundingClientRect();return card.getBoundingClientRect().bottom-last.bottom<=40&&document.querySelector('.portfolio-trend .chart-svg').getBoundingClientRect().height>300})()",
+        "(()=>{const card=document.querySelector('.portfolio-trend .chart');const last=card.lastElementChild.getBoundingClientRect();const hero=document.querySelector('.portfolio-dashboard > .hero').getBoundingClientRect();return card.getBoundingClientRect().bottom-last.bottom<=40&&Math.abs(card.getBoundingClientRect().bottom-hero.bottom)<1&&document.querySelector('.portfolio-trend .chart-svg').getBoundingClientRect().height>=200})()",
       )) === true,
     "wide Performance plot filling its card",
   );
@@ -113,27 +114,10 @@ export async function portfolioJourney({
     "(()=>{const svg=document.querySelector('.portfolio-trend .chart-svg');const box=svg.getBoundingClientRect();return box.height<=box.width*0.75+1&&box.height<=601})()",
     "filled Performance plot stays a wide, bounded shape",
   );
-  // The alignment below holds once a Change row has room (24rem); a stacked card at this desktop width is a failure in
-  // itself, not a reason to skip.
-  await check(
-    "(()=>{const card=document.querySelector('.period-results');return !!card&&card.getBoundingClientRect().width>=24*parseFloat(getComputedStyle(document.documentElement).fontSize)})()",
-    "the Changes card is wide enough for its rows' shared columns",
-  );
-  // Every Changes row starts its amount's text on the left edge of its label's and dates' text, and its percentage on
-  // one edge shared by every row, however short the amount. Text edges are measured, since the amount's box has a fixed
-  // width; the sample's amounts share a width, so one is shortened for the measurement and then put back.
-  await check(
-    "(()=>{const rows=[...document.querySelectorAll('.period-results > .stat')];const value=rows[0]?.querySelector('.stat-value');if(rows.length<3||!value)return false;const kept=[...value.childNodes];value.textContent='+9,65 €';const box=(row,selector)=>row.querySelector(selector)?.getBoundingClientRect().left;const text=(row,selector)=>{const node=row.querySelector(selector);if(!node)return undefined;const range=document.createRange();range.selectNodeContents(node);return range.getBoundingClientRect().left};const pill=box(rows[0],'.pill');const aligned=pill!==undefined&&rows.every(row=>{const label=text(row,'.card-label');const own=box(row,'.pill');return label!==undefined&&own!==undefined&&Math.abs(own-pill)<=1&&[text(row,'.stat-value'),text(row,'.stat-caption')].every(left=>left!==undefined&&Math.abs(left-label)<=1)});value.replaceChildren(...kept);return aligned})()",
-    "each Changes amount starts on its label's left edge and the percentages share one edge",
-  );
-  // Showing or hiding amounts never moves the percentages: the amount's width does not come from the figure or mask.
-  await check(
-    "(async()=>{const edges=()=>[...document.querySelectorAll('.period-results > .stat .pill')].map(pill=>pill.getBoundingClientRect().left);const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const before=edges();document.querySelector('.privacy-toggle').click();await paint();const after=edges();document.querySelector('.privacy-toggle').click();await paint();const back=edges();return before.length>=3&&[after,back].every(other=>other.length===before.length&&other.every((left,index)=>Math.abs(left-before[index])<=0.5))})()",
-    "showing or hiding amounts leaves the Changes percentages in place",
-  );
-  // Each fact once while reading: the card says what, the date pill says when, and the readout keeps the latest date.
-  const restDate = JSON.stringify(
-    await evaluate("document.querySelector('.portfolio-trend .chart-readout-date')?.textContent ?? null"),
+  // Each fact once while reading: the card says what, the date pill says when, and the figures above keep the latest
+  // statement. They name no date (portfolio-mobile-redesign.md, Performance).
+  const restFigures = JSON.stringify(
+    await evaluate("document.querySelector('.portfolio-trend .chart-readout')?.textContent ?? null"),
   );
   // Inspect both ends of the plot and then move the same selection with the keyboard.
   for (const endpoint of ["first-of-type", "last-of-type"]) {
@@ -159,17 +143,17 @@ export async function portfolioJourney({
       const marks=[...plot.querySelectorAll('.chart-series circle.is-active')];
       const dots=[...plot.querySelectorAll('.chart-inspection-dot')];
       const bounds=plot.getBoundingClientRect(), tip=tooltip.getBoundingClientRect();
-      const exact=marks.map(mark=>Number(mark.dataset.value).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €');
-      const readout=plot.previousElementSibling;
+      const exact=marks.map(mark=>Number(mark.dataset.value).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+'€');
+      const readout=plot.parentElement.querySelector('.chart-readout');
       const pill=plot.querySelector('.date-pill-primary');
-      const latest=readout.querySelector('.chart-readout-date').textContent;
+      const latest=readout.textContent;
       return dots.length===2 && marks.length===2 &&
         dots.every((dot,i)=>dot.cx.baseVal.value===guide && dot.cy.baseVal.value===marks[i].cy.baseVal.value) &&
         plot.querySelectorAll('.chart-inspection-halo').length===2 &&
         exact.every(value=>tooltip.textContent.includes(value)) &&
         !readout.querySelector('[data-counting]') &&
         !!pill && !tooltip.textContent.includes(pill.textContent) &&
-        latest===${restDate} &&
+        latest===${restFigures} && !readout.querySelector('.chart-readout-date') &&
         tip.left>=bounds.left-1 && tip.right<=bounds.right+1;
     })()`,
       `Performance hover aligns the exact values, guide and halos at the ${endpoint} endpoint`,
@@ -213,107 +197,80 @@ export async function portfolioJourney({
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape" });
   await check("!document.querySelector('.chart-inspection-tooltip')", "Escape dismisses Performance inspection");
-  // The headline carries the change since last month beside the total.
+  // The Fund value card's ledger carries the month's change, amount and percentage, under the total.
   await check(
-    "!!document.querySelector('.hero .hero-delta .pill') && document.querySelector('.hero .hero-delta').getBoundingClientRect().top>document.querySelector('.hero .hero-value').getBoundingClientRect().top",
-    "the hero shows the month's change beside the total",
+    "!!document.querySelector('.hero .fund-ledger-month .fund-ledger-percent') && document.querySelector('.hero .fund-ledger-month').getBoundingClientRect().top>document.querySelector('.hero .hero-value').getBoundingClientRect().top",
+    "the Fund value card shows the month's change under the total",
   );
-  // Each held fund shows its weight as a bar that matches its percentage, and a trend line under its value; the rail names what moved most.
+  // Each held fund's box gives its share with a colour key, and the shares of the held funds add up to the whole.
   await check(
-    "(()=>{const rows=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.closed):not(.holdings-group)')];const pcts=rows.map(row=>parseFloat(row.children[2].textContent.replace(/\\./g,'').replace(',','.')));const top=Math.max(...pcts);return rows.length>0&&rows.every((row,i)=>{const bar=row.querySelector('.share-bar > span');return !!bar&&Math.abs(parseFloat(bar.style.inlineSize)-pcts[i]/top*100)<0.2&&row.querySelector('.share-bar').getAttribute('aria-hidden')==='true'})&&Math.abs(parseFloat(rows[pcts.indexOf(top)].querySelector('.share-bar > span').style.inlineSize)-100)<0.01})()",
-    "each held fund's weight bar compares its share with the largest holding",
+    "(()=>{const boxes=[...document.querySelectorAll('.holdings-list > li')].filter(li=>!li.textContent.includes('Closed \\u00b7'));const shares=boxes.map(li=>parseFloat(li.querySelector('.holding-share').textContent.replace(/\\./g,'').replace(',','.')));return boxes.length>0&&boxes.every(li=>!!li.querySelector('.holding-share .holding-key'))&&Math.abs(shares.reduce((a,b)=>a+b,0)-100)<0.6})()",
+    "each held fund's box shows its share with a colour key, and the shares add up to the whole",
   );
+  // The decided Monthly change in gain card (portfolio-mobile-redesign.md): it replaces What moved, its header names the
+  // month and gives the one large figure, and the By fund rows add up to that figure, largest move first, each opening
+  // its fund except the summed "others" row.
+  const monthCard = `(()=>{const n=t=>{const neg=/[\u2212-]/.test(t);const v=parseFloat(t.replace(/\\./g,'').replace(/[^0-9,]/g,'').replace(',','.'));return neg?-v:v};const card=document.querySelector('.monthly-card');const rows=[...card.querySelectorAll('.month-fund')];const gain=r=>n(r.querySelector('.month-fund-figures').firstElementChild.textContent);const total=n(card.querySelector('.month-change-amount').textContent);const linked=rows.filter(r=>r.matches('a'));const shown=linked.map(gain).map(Math.abs);return !document.querySelector('.movers-card')&&!document.getElementById('portfolio-analysis')&&!document.querySelector('.portfolio-rail')&&!!document.querySelector('.portfolio-dashboard > .about-data')&&rows.length>=1&&rows.length<=6&&linked.every(a=>a.getAttribute('href').startsWith('#fund/'))&&rows.length-linked.length<=1&&shown.every((v,i)=>i===0||shown[i-1]>=v)&&Math.abs(rows.reduce((sum,r)=>sum+gain(r),0)-total)<0.02&&!card.querySelector('.month-fund-list svg')&&!!card.querySelector('.bars-axis-label')})()`;
   await check(
-    "(()=>{const lines=[...document.querySelectorAll('.desktop-holdings .holdings-table td .sparkline')];return lines.length>0&&lines.every(line=>line.getAttribute('aria-hidden')==='true'&&!!line.querySelector('.spark-line'))})()",
-    "held funds show a decorative trend line under their value",
+    monthCard,
+    "the Monthly change in gain card gives the month's figure and funds that add up to it, with no chevrons",
   );
-  // Each change shows how it built up since its opening statement, ends on its own figure and keeps its window when
-  // the chart period changes. A pointer and the keys read recorded statements only.
-  await check(
-    "(()=>{const rows=[...document.querySelectorAll('.period-results .stat')];return rows.length===3&&rows.every(row=>{const input=row.querySelector('.change-trail .chart-date-control input');const figure=row.querySelector('.stat-value').textContent.trim();return !!input&&input.type==='range'&&input.getAttribute('aria-valuetext').includes(figure)})})()",
-    "every change trail ends exactly on its row's figure",
-  );
-  await check(
-    "(()=>{window.auditTrails=[...document.querySelectorAll('.period-results .change-trail')].map(t=>t.querySelector('.trail-axis').textContent+'#'+t.querySelector('.chart-date-control input').max).join('|');[...document.querySelectorAll('.range-selector button')].find(b=>b.textContent.trim()==='3M').click();return true})()",
-    "the chart period changes with change trails on the page",
+  // Tapping a bar chooses its month and the figures follow; tapping it again returns to the latest month.
+  await evaluate(
+    "(()=>{const svg=document.querySelector('.monthly-card .bars-svg');const bars=[...svg.querySelectorAll('.bar')];const box=bars[bars.length-8].getBoundingClientRect();const frame=svg.getBoundingClientRect();window.__monthLabel=document.querySelector('.month-change-label').textContent;svg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:box.left+box.width/2,clientY:frame.top+frame.height/2}))})()",
   );
   await waitFor(
     async () =>
       (await evaluate(
-        "document.querySelector('.range-selector button[aria-pressed=\"true\"]')?.textContent.trim()==='3M'",
+        "/^[A-Z][a-z]+ \\d{4}$/.test(document.querySelector('.month-change-label')?.textContent??'')&&document.querySelector('.month-change-label').textContent!==window.__monthLabel",
       )) === true,
-    "the chart period is three months",
+    "tapping a bar chooses its month",
   );
-  await check(
-    "[...document.querySelectorAll('.period-results .change-trail')].map(t=>t.querySelector('.trail-axis').textContent+'#'+t.querySelector('.chart-date-control input').max).join('|')===window.auditTrails",
-    "change trails keep their own windows when the chart period changes",
-  );
+  await check(monthCard, "a chosen month's rows still add up to its figure");
   await evaluate(
-    "[...document.querySelectorAll('.range-selector button')].find(b=>b.textContent.trim()==='All').click()",
+    "(()=>{const svg=document.querySelector('.monthly-card .bars-svg');const bars=[...svg.querySelectorAll('.bar')];const box=bars[bars.length-8].getBoundingClientRect();const frame=svg.getBoundingClientRect();svg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:box.left+box.width/2,clientY:frame.top+frame.height/2}))})()",
   );
-  const trail = (await evaluate(
-    "(()=>{const plot=document.querySelectorAll('.period-results .change-trail-plot')[1];plot.scrollIntoView({block:'center',behavior:'instant'});const r=plot.getBoundingClientRect();return {x:r.left+r.width*0.07,y:r.top+r.height/2,right:r.right-1}})()",
-  )) as { x: number; y: number; right: number };
-  await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: trail.x, y: trail.y });
-  await delay(WAIT.pointer);
+  await waitFor(
+    async () =>
+      (await evaluate("document.querySelector('.month-change-label')?.textContent===window.__monthLabel")) === true,
+    "tapping the chosen bar again returns to the latest month",
+  );
+  // The boxes add up to the Fund value card's headline, which stays the one place the total is shown.
   await check(
-    "(()=>{const t=document.querySelectorAll('.period-results .change-trail')[1];const text=t.querySelector('.date-pill')?.textContent??'';return t.classList.contains('reading')&&/\\d{4}/.test(text)&&text.includes('€')&&!!t.querySelector('.chart-crosshair')&&!!t.querySelector('.chart-inspection-dot')})()",
-    "pointing at a change trail reads the nearest recorded statement with the shared crosshair, dot and date pill",
+    "(()=>{const n=text=>parseFloat(text.replace(/[^0-9,\\-]/g,'').replace(',','.'));const boxes=[...document.querySelectorAll('.holdings-list > li')];const sum=boxes.reduce((acc,li)=>acc+(Number.isNaN(n(li.querySelector('.holding-value').textContent.replace('Value','')))?0:n(li.querySelector('.holding-value').textContent.replace('Value',''))),0);return boxes.length>0&&Math.abs(n(document.querySelector('.hero-value').textContent)-sum)<0.05})()",
+    "the fund boxes add up to the Fund value headline",
   );
-  await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: trail.right + 200, y: trail.y });
-  await delay(WAIT.pointer);
   await check(
-    "!document.querySelectorAll('.period-results .change-trail')[1].classList.contains('reading')",
-    "leaving a change trail returns it to its window's ends",
+    "(()=>{const boxes=[...document.querySelectorAll('.holdings-list > li')];return boxes.length===8&&boxes.filter(li=>li.textContent.includes('Closed \\u00b7')).length===1&&!document.querySelector('.holdings-table:not(.statement-table), .holdings-group')})()",
+    "the default showcase lists seven held funds and one closed fund as boxes, with no table",
   );
+  // The boxes fit their card: nothing sideways, and no name or figure is clipped at a box edge.
+  await check(
+    "(()=>{const list=document.querySelector('.holdings-list');return getComputedStyle(list).display==='grid'&&list.scrollWidth<=list.clientWidth+1&&[...list.querySelectorAll('.holding-fact, .holding-value, .holding-headline')].every(part=>part.scrollWidth<=part.clientWidth+1)})()",
+    "no holdings figure is clipped by its box or the card edge",
+  );
+  // Holdings sort, from the one control: a choice sorts, the order is announced, and the default order comes back.
   await evaluate(
-    "(()=>{const input=document.querySelectorAll('.period-results .change-trail .chart-date-control input')[1];window.auditTrailEnd=input.getAttribute('aria-valuetext');input.focus();input.value='0';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
-  );
-  await delay(WAIT.pointer);
-  await check(
-    "(()=>{const input=document.querySelectorAll('.period-results .change-trail .chart-date-control input')[1];const start=input.getAttribute('aria-valuetext');input.blur();return / 0,00 € since /.test(start)&&start!==window.auditTrailEnd})()",
-    "the keys read a change trail from zero at its opening statement",
-  );
-  await check(
-    "(()=>{const card=document.querySelector('.movers-card');const links=[...card.querySelectorAll('a.mover')];const size=a=>Math.abs(parseFloat(a.querySelector('.mover-figures').firstElementChild.textContent.replace(/[^0-9,]/g,'').replace(',','.')));return links.length>=1&&links.length<=3&&links.every(a=>a.getAttribute('href').startsWith('#fund/'))&&links.every((a,i)=>i===0||size(links[i-1])>=size(a))&&!!card.closest('.portfolio-rail')?.querySelector('.allocation-card')})()",
-    "the rail names up to three funds by size of change, each linking to its fund, beside allocation",
-  );
-  // The total row repeats the portfolio's own figures and agrees with the rows it sums.
-  await check(
-    "(()=>{const n=text=>parseFloat(text.replace(/[^0-9,\\-]/g,'').replace(',','.'));const body=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.holdings-group)')];const total=document.querySelector('.desktop-holdings .holdings-table tfoot tr.holdings-total');const sum=index=>body.reduce((acc,row)=>acc+(Number.isNaN(n(row.children[index].textContent))?0:n(row.children[index].textContent)),0);return !!total&&total.children[1].textContent===document.querySelector('.hero .hero-value').textContent&&Math.abs(n(total.children[1].textContent)-sum(1))<0.02&&Math.abs(n(total.children[4].textContent)-sum(4))<0.02&&Math.abs(n(total.children[5].textContent)-sum(5))<0.02})()",
-    "the holdings total row matches the headline and the sum of its rows",
-  );
-  await check(
-    "document.querySelector('#holdings-held-rows .holdings-group-count')?.textContent.trim()==='7' && document.querySelector('#holdings-closed-rows .holdings-group-count')?.textContent.trim()==='1'",
-    "the default showcase groups seven held funds and one closed fund",
-  );
-  // The holdings table fits its card: every column keeps its full figure and nothing is clipped at the card edge.
-  await check(
-    "(()=>{const region=document.querySelector('.desktop-holdings');return getComputedStyle(region).display!=='none'&&region.scrollWidth<=region.clientWidth+1&&[...region.querySelectorAll('td, th')].every(cell=>cell.scrollWidth<=cell.clientWidth+1)})()",
-    "no holdings figure is clipped by its column or the card edge",
-  );
-  // Holdings sort: a header sorts, repeating reverses, a third choice restores the saved order, and the order is announced.
-  await evaluate(
-    "window.auditHoldingNames=()=>[...document.querySelectorAll('.desktop-holdings .holdings-table tbody th a')].map(a=>a.textContent)",
+    "window.auditHoldingNames=()=>[...document.querySelectorAll('.holdings-list .holding-name')].map(a=>a.textContent);window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};window.auditPercents=()=>[...document.querySelectorAll('.holdings-list > li:not(.row-leaving)')].filter(li=>!li.textContent.includes('Closed \\u00b7')).map(li=>parseFloat(li.querySelector('.holding-headline').lastElementChild.textContent.replace('Gain percent','').replace('+','').replace(/\\./g,'').replace(',','.').replace(/[^0-9.\\-]/g,'')))",
   );
   await evaluate("window.auditDefaultOrder=window.auditHoldingNames().join('|')");
-  await evaluate("[...document.querySelectorAll('.sort-button')].find(button=>button.textContent==='Gain %').click()");
+  await evaluate("window.auditSort('gainPercent:desc')");
   await delay(WAIT.move);
   await check(
-    "(()=>{const th=[...document.querySelectorAll('.desktop-holdings .holdings-table thead th')].find(n=>n.textContent.trim()==='Gain %');const held=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.closed):not(.holdings-group)')].map(row=>parseFloat(row.children[3].textContent.replace('+','').replace('.','').replace(',','.')));const last=[...document.querySelectorAll('.desktop-holdings .holdings-table tbody tr:not(.holdings-group)')].at(-1);return th.getAttribute('aria-sort')==='descending'&&held.length>1&&held.every((value,index)=>index===0||held[index-1]>=value)&&last.classList.contains('closed')&&[...document.querySelectorAll('[role=status]')].some(n=>n.textContent.includes('sorted by Gain %, highest first'))})()",
-    "a column sorts holdings high to low, keeps sold funds last and announces it",
+    "(()=>{const held=window.auditPercents();const names=document.querySelectorAll('.holdings-list > li');const last=names[names.length-1];return held.length>1&&held.every((v,i)=>i===0||held[i-1]>=v)&&last.textContent.includes('Closed \\u00b7')&&document.querySelector('.holdings-sort-field').textContent.trim()==='Gain %'&&document.body.textContent.includes('Holdings sorted by Gain %, highest first.')})()",
+    "a choice sorts holdings high to low, keeps sold funds last and announces it",
   );
-  await evaluate("[...document.querySelectorAll('.sort-button')].find(button=>button.textContent==='Gain %').click()");
+  await evaluate("window.auditSort('gainPercent:asc')");
   await delay(WAIT.move);
   await check(
-    "[...document.querySelectorAll('.desktop-holdings .holdings-table thead th')].find(n=>n.textContent.trim()==='Gain %').getAttribute('aria-sort')==='ascending'",
-    "choosing the column again reverses it",
+    "(()=>{const held=window.auditPercents();return held.every((v,i)=>i===0||held[i-1]<=v)&&document.body.textContent.includes('Holdings sorted by Gain %, lowest first.')})()",
+    "choosing the reverse order sorts low to high",
   );
-  await evaluate("[...document.querySelectorAll('.sort-button')].find(button=>button.textContent==='Gain %').click()");
+  await evaluate("window.auditSort('')");
   await delay(WAIT.move);
   await check(
-    "window.auditHoldingNames().join('|')===window.auditDefaultOrder && [...document.querySelectorAll('.desktop-holdings .holdings-table thead th')].every(n=>n.getAttribute('aria-sort')==='none')",
-    "a third choice restores the saved order",
+    "window.auditHoldingNames().join('|')===window.auditDefaultOrder",
+    "the default order restores the saved order",
   );
   // Journey order: summary and performance, then the fund list, then analysis. Analysis cards end with their content.
   await check(
@@ -325,20 +282,59 @@ export async function portfolioJourney({
     "analysis cards end with their content instead of stretching into empty space",
   );
   await evaluate(
-    "[...document.querySelectorAll('.portfolio-explore .page-nav button')].find(button=>button.textContent==='Holdings').click()",
+    "[...document.querySelectorAll('.portfolio-dashboard > .page-nav button')].find(button=>button.textContent==='Holdings').click()",
   );
   await check(
     "document.activeElement?.id==='holdings-heading' && location.hash==='#overview'",
-    "portfolio orientation moves focus to holdings without changing route",
+    "the section bar moves focus to holdings without changing route",
+  );
+  await waitFor(
+    async () =>
+      (await evaluate(
+        "document.querySelector('.portfolio-dashboard > .page-nav [aria-current]')?.textContent==='Holdings'",
+      )) === true,
+    "the section bar marks the section it moved to",
   );
   await evaluate(
-    "[...document.querySelectorAll('.portfolio-explore .page-nav button')].find(button=>button.textContent==='Trends and comparisons').click()",
+    "[...document.querySelectorAll('.portfolio-dashboard > .page-nav button')].find(button=>button.textContent==='Trends').click()",
   );
   await check(
-    "document.activeElement?.id==='portfolio-analysis' && !!document.querySelector('.dashboard-analysis .analysis-grid') && !document.querySelector('#portfolio-analysis')?.closest('details:not([open])')",
-    "portfolio orientation focuses visible trends",
+    "document.activeElement?.id==='monthly-change-title' && !!document.activeElement.closest('.dashboard-analysis') && !document.activeElement.closest('details:not([open])')",
+    "the section bar focuses the Monthly change in gain card, the first of the trends",
   );
-  await evaluate("document.querySelector('.page-nav-links a[href*=months]').click()");
+  // The decided Value of each fund (portfolio-mobile-redesign.md): a two-column legend of nickname, dotted key with what was
+  // put in, solid key with what it is worth, a value axis that starts at 0, and the explanation inside Highlight a line.
+  await check(
+    "(()=>{const fig=document.getElementById('funds-chart-title').closest('figure');const legend=fig.querySelector('.fund-legend');const items=[...legend.children];const cols=new Set(items.map(li=>Math.round(li.getBoundingClientRect().left))).size;const labels=[...fig.querySelectorAll('.chart-grid text')].map(t=>t.textContent);const note=fig.querySelector('.chart-highlight .chart-note')?.textContent??'';const stroke=(el)=>getComputedStyle(el).stroke;return items.length>0&&cols>=2&&items.every(li=>li.querySelector('.fund-legend-key.dotted')&&li.querySelector('.fund-legend-value .fund-legend-key:not(.dotted)')&&stroke(li.querySelector('.dotted'))===stroke(li.querySelector('.fund-legend-value svg')))&&labels[0]==='0'&&!labels.some(t=>t.startsWith('-'))&&note.startsWith('Dotted line: net invested.')&&!fig.querySelector('.chart-subtitle')&&!legend.matches('[aria-hidden=true]')})()",
+    "Value of each fund reads put in and now worth in two or more columns, on an axis from 0",
+  );
+  // A wide screen fills what it is given: the Fund value card shares the Performance card's height with its action at the
+  // foot and no empty band under it, the legend takes more columns with every fund's figures on shared rows, and each
+  // year of returns is one row of twelve.
+  await check(
+    "(()=>{const hero=document.querySelector('.hero');const last=[...hero.children].at(-1);return hero.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom<=parseFloat(getComputedStyle(hero).paddingBottom)+2})()",
+    "the Fund value card keeps its action at its foot with no empty band under it",
+  );
+  await check(
+    "(()=>{const items=[...document.querySelectorAll('.fund-legend > li')];const rows=new Map();items.forEach(li=>{const k=Math.round(li.getBoundingClientRect().top);rows.set(k,[...(rows.get(k)??[]),li])});const cols=new Set(items.map(li=>Math.round(li.getBoundingClientRect().left))).size;return cols>=3&&[...rows.values()].every(row=>new Set(row.map(li=>Math.round(li.querySelector('.fund-legend-value').getBoundingClientRect().top))).size===1)})()",
+    "the legend of a wide card has three or more columns, with every fund's figures on shared rows",
+  );
+  await check(
+    "[...document.querySelectorAll('.returns-year')].every(year=>{const halves=[...year.querySelectorAll('.returns-half')];return halves.length<2||Math.round(halves[0].getBoundingClientRect().top)===Math.round(halves[1].getBoundingClientRect().top)})",
+    "each year of returns is one row of twelve on a wide card",
+  );
+  // The decided About this data card: the last card, a context line, Month by month and Checkpoints with a right chevron,
+  // What the numbers mean last and opening in place, and no free-standing footer under it.
+  await check(
+    "(()=>{const card=document.querySelector('.portfolio-dashboard > .about-data');const parts=[...card.children].map(e=>e.className.split(' ')[0]||e.tagName.toLowerCase());const rows=[...card.querySelectorAll('a.row-link')];return card===card.parentElement.lastElementChild&&/^\\d+ statements? since \\d{1,2} [A-Z][a-z]{2} \\d{4} \u00b7 \\d+ funds? ever held$/.test(card.querySelector('.about-context').textContent.trim())&&rows.map(r=>r.textContent.trim()).join()==='Month by month,Checkpoints'&&rows.every(r=>!!r.querySelector('svg'))&&card.lastElementChild.matches('details.about-numbers')&&card.lastElementChild.querySelector('summary').textContent.trim()==='What the numbers mean'&&!document.querySelector('.portfolio-dashboard > .more')})()",
+    "About this data is the last card, with its context line, two linked rows and What the numbers mean last",
+  );
+  await evaluate("document.querySelector('.about-numbers > summary').click()");
+  await check(
+    "(()=>{const d=document.querySelector('.about-numbers');return d.open&&d.querySelectorAll('.glossary dt').length>5&&d.textContent.includes('Exact definitions')})()",
+    "What the numbers mean opens in place with the plain meanings and the exact definitions",
+  );
+  await evaluate("document.querySelector('.about-data a[href*=months]').click()");
   await waitFor(
     async () =>
       (await evaluate("location.hash==='#months' && !!document.querySelector('.mobile-months select')")) === true,
@@ -354,7 +350,7 @@ export async function portfolioJourney({
   );
   await visit("overview", 1440, "different");
   await check(
-    "document.querySelectorAll('.desktop-holdings .holdings-group').length===0 && document.querySelectorAll('.desktop-holdings tbody th a').length===4",
-    "a short list stays one table without group headers",
+    "document.querySelectorAll('.holdings-list > li').length===4&&!document.querySelector('.holdings-group')",
+    "a short list is four boxes, with no group headers",
   );
 }

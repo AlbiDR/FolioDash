@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { countRuleIds, healthMetrics, percentile95 } from "../../scripts/lib/health-metrics";
+import { countRuleIds, healthMetrics, percentile95, type HealthLimits } from "../../scripts/lib/health-metrics";
 
 const lines = (count: number): string => "x\n".repeat(count);
+const limits: HealthLimits = { maxLinesPerFile: 500, maxCodeFilesPerDirectory: 20 };
 
 describe("percentile95", () => {
   it("is the nearest-rank value, and zero for nothing", () => {
@@ -22,7 +23,7 @@ describe("rule IDs", () => {
 describe("healthMetrics", () => {
   const sources: Record<string, string> = {
     "src/a.ts": lines(10),
-    "src/big.ts": lines(450),
+    "src/big.ts": lines(550),
     "src/ui/x.css": lines(5),
     "tests/t.test.ts": lines(3),
     "scripts/s.ts": lines(2),
@@ -35,12 +36,12 @@ describe("healthMetrics", () => {
       devDependencies: { vitest: "5.0.0", prettier: "3.0.0" },
     }),
   };
-  const health = healthMetrics(Object.keys(sources), (path) => sources[path] ?? null);
+  const health = healthMetrics(Object.keys(sources), (path) => sources[path] ?? null, limits);
 
   it("measures code, tests, documents and the root", () => {
     expect(health.rootEntries).toBe(6);
-    expect(health.code).toMatchObject({ files: 5, lines: 470, over400: 1, crowdedFolders: 0 });
-    expect(health.code.largest).toEqual({ path: "src/big.ts", lines: 450 });
+    expect(health.code).toMatchObject({ files: 5, lines: 570, overLineLimit: 1, crowdedFolders: 0 });
+    expect(health.code.largest).toEqual({ path: "src/big.ts", lines: 550 });
     expect(health.tests.files).toBe(1);
     expect(health.docs).toEqual({ documents: 2, ruleIds: 2 });
   });
@@ -52,7 +53,11 @@ describe("healthMetrics", () => {
 
   it("finds a folder with too many code files", () => {
     const many = Array.from({ length: 21 }, (_, i) => `src/crowd/f${String(i)}.ts`);
-    const crowded = healthMetrics([...many, "package.json"], (path) => (path === "package.json" ? "{}" : lines(1)));
+    const crowded = healthMetrics(
+      [...many, "package.json"],
+      (path) => (path === "package.json" ? "{}" : lines(1)),
+      limits,
+    );
     expect(crowded.code.crowdedFolders).toBe(1);
     expect(crowded.code.largestFolder).toEqual({ path: "src/crowd", files: 21 });
   });

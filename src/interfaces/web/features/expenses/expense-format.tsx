@@ -51,8 +51,8 @@ export function weekLabelFor(kind: ReturnType<typeof expenseDayKind>): string {
 // A public maximum value sets one intrinsic wrapping footprint in both privacy states. It never measures or
 // copies an actual private figure. Annual figures reserve the largest safe amount; amounts that sit in a row with
 // a label (a day, a week, an average) reserve a shorter public maximum, so the label keeps its room.
-const EXPENSE_AMOUNT_RESERVE = "90.071.992.547.409,91 €";
-const EXPENSE_AMOUNT_COMPACT_RESERVE = "999.999,99 €";
+const EXPENSE_AMOUNT_RESERVE = "90.071.992.547.409,91€";
+const EXPENSE_AMOUNT_COMPACT_RESERVE = "999.999,99€";
 export function ExpenseAmount(props: Parameters<typeof Amount>[0] & { readonly compact?: boolean }): JSX.Element {
   const { compact, ...amount } = props;
   return (

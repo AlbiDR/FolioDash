@@ -32,13 +32,11 @@
   stroke-width: 2;
 }
 
-/* A checkpoint's place where it has no value: kept so nothing around it moves, and never seen or read. */
-.chart-readout-item.reserved {
-  visibility: hidden;
-}
-
 /* Disclosure controls and values are distinct reading surfaces. */
 .chart-table {
+  /* Its own formatting context, so the bottom margin of what it holds stays inside its box: a margin collapsing out of
+   * an open panel made the card 8px taller than its parts, which the plot sizing (use-chart-size.ts) cannot see. */
+  display: flow-root;
   margin-top: var(--space-2);
   font-size: var(--text-small);
 }

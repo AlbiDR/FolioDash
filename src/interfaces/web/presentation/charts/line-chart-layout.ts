@@ -13,11 +13,81 @@ export const FILL_MAX_RATIO = 0.75;
 // The palette repeats after this many series.
 const STYLE_COUNT = 8;
 
-export function styleClass(index: number, slot: number | null): string {
-  return `series-${String((slot ?? index) % STYLE_COUNT)}`;
+export function styleClass(index: number, slot: number | null, fundSlot: number | null = null): string {
+  return fundSlot === null ? `series-${String((slot ?? index) % STYLE_COUNT)}` : `fund-${String(fundSlot)}`;
 }
 
 /** A series' colour slot plus its dashed look: the one class string every mark of that series carries. */
-export function seriesClass(index: number, entry: { readonly slot: number | null; readonly dashed: boolean }): string {
-  return `${styleClass(index, entry.slot)}${entry.dashed ? " dashed" : ""}`;
+export function seriesClass(
+  index: number,
+  entry: { readonly slot: number | null; readonly fundSlot: number | null; readonly dashed: boolean },
+): string {
+  return `${styleClass(index, entry.slot, entry.fundSlot)}${entry.dashed ? " dashed" : ""}`;
+}
+
+/** Most statements a chart's history may hold for its value lines to carry a ring on each (design-studies.md). */
+export const RING_MAX_STATEMENTS = 24;
+
+/** A plain value line: not net invested (dashed), not a quiet companion, not a set of checkpoint markers. */
+export function isValueLine(entry: {
+  readonly dashed: boolean;
+  readonly muted: boolean;
+  readonly markers: boolean;
+}): boolean {
+  return !entry.dashed && !entry.muted && !entry.markers;
+}
+
+/**
+ * Whether a chart's value lines carry a ring on each statement. The rule counts the statements of the chart's whole
+ * history, across its value lines, not one line's points and not the width: every value line of one chart has rings or
+ * none does, so a fund held for a few months is not ringed beside funds that are not, and a first measurement of the
+ * width cannot switch them on. A chart that lets the reader choose how granular its points are (Performance) rings every
+ * point it plots, however many: the choice is the way to thin them, and every point is a record.
+ */
+export function statementRings(
+  series: readonly {
+    readonly dashed: boolean;
+    readonly muted: boolean;
+    readonly markers: boolean;
+    readonly points: readonly { readonly time: number }[];
+  }[],
+  rings: "auto" | "always" = "auto",
+): boolean {
+  if (rings === "always") return true;
+  const times = new Set(series.filter(isValueLine).flatMap((entry) => entry.points.map(({ time }) => time)));
+  return times.size <= RING_MAX_STATEMENTS;
+}
+
+/** The time whose point sits nearest to `x`, or null when there are no points. */
+export function nearestTime(xByTime: ReadonlyMap<number, number>, x: number): number | null {
+  let nearest: number | null = null;
+  let distance = Number.POSITIVE_INFINITY;
+  for (const [time, at] of xByTime) {
+    if (Math.abs(at - x) < distance) {
+      distance = Math.abs(at - x);
+      nearest = time;
+    }
+  }
+  return nearest;
+}
+
+/** Where each time's point sits along the plot, across every series. */
+export function positionsByTime(
+  series: readonly { readonly points: readonly { readonly time: number; readonly x: number }[] }[],
+): Map<number, number> {
+  return new Map(series.flatMap((entry) => entry.points.map((point) => [point.time, point.x] as const)));
+}
+
+/** The newest of `times` that a line (not a checkpoint) has an observation at, else the newest time. */
+export function latestLineTime(
+  series: readonly {
+    readonly markers?: boolean | undefined;
+    readonly points: readonly { readonly time: number }[];
+  }[],
+  times: readonly number[],
+): number | undefined {
+  const lineTimes = new Set(
+    series.filter((entry) => entry.markers !== true).flatMap((entry) => entry.points.map((point) => point.time)),
+  );
+  return times.findLast((time) => lineTimes.has(time)) ?? times[times.length - 1];
 }

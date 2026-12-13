@@ -167,10 +167,11 @@ export interface Measurement {
 }
 
 /**
- * The period selector (Portfolio and Fund). Below 23rem its six pills share the card's width, an owner-delegated exception
+ * The period tabs (Portfolio and Fund). Below 23rem the six tabs share the card's width, an owner-delegated exception
  * recorded in docs/operations/web-quality.md: at least 40px wide there, 48px from 23rem up, and never past the card. The
- * selection surface is measured from the chosen button (range-selector.tsx), so it must sit exactly on it whatever the
- * width: each edge equals that button's within half a pixel, for the first and the last option.
+ * underline is measured from the chosen tab's label (range-selector.tsx), so it must sit exactly under it whatever the
+ * width: its left edge and width equal the label's and its bottom the tab's within half a pixel, for the first and the
+ * last option, and it is 2px tall. (Until the 2026-12-10 redesign this measured a raised surface over the whole button.)
  */
 export const selectorScript = (selector: string): string => `(() => {
   const group = document.querySelector(${JSON.stringify(selector)});
@@ -178,24 +179,25 @@ export const selectorScript = (selector: string): string => `(() => {
   const buttons = [...group.querySelectorAll("button")];
   const chosen = buttons.findIndex((button) => button.getAttribute("aria-pressed") === "true");
   const box = group.getBoundingClientRect();
-  const pill = group.querySelector(":scope > .segment-indicator").getBoundingClientRect();
+  const line = group.querySelector(":scope > .tab-underline").getBoundingClientRect();
   const target = buttons[chosen].getBoundingClientRect();
+  const label = buttons[chosen].querySelector(".range-tab-label").getBoundingClientRect();
   const card = group.closest(".chart,.card").getBoundingClientRect();
   return {
     width: window.innerWidth,
     smallest: Math.min(...buttons.map((button) => button.getBoundingClientRect().width)),
     height: target.height,
     group: box.height,
-    drift: Math.abs(pill.left - target.left),
-    topDrift: Math.abs(pill.top - target.top),
-    pillWidthDrift: Math.abs(pill.width - target.width),
-    pillHeightDrift: Math.abs(pill.height - target.height),
+    drift: Math.abs(line.left - label.left),
+    bottomDrift: Math.abs(line.bottom - target.bottom),
+    underlineWidthDrift: Math.abs(line.width - label.width),
+    underlineHeightDrift: Math.abs(line.height - 2),
     pastCard: Math.max(0, box.right - card.right, ...buttons.map((button) => button.getBoundingClientRect().right - box.right)),
     chosen,
   };
 })()`;
 
-/** The pill that has keyboard focus: its ring is drawn, and no container that clips cuts it off. */
+/** The tab that has keyboard focus: its ring is drawn, and no container that clips cuts it off. */
 export const FOCUS = `(() => {
   const element = document.activeElement;
   if (element === null || element.tagName !== "BUTTON") return null;
@@ -223,9 +225,9 @@ export interface SelectorReport {
   readonly height: number;
   readonly group: number;
   readonly drift: number;
-  readonly topDrift: number;
-  readonly pillWidthDrift: number;
-  readonly pillHeightDrift: number;
+  readonly bottomDrift: number;
+  readonly underlineWidthDrift: number;
+  readonly underlineHeightDrift: number;
   readonly pastCard: number;
   readonly chosen: number;
 }
@@ -240,7 +242,8 @@ export interface FocusReport {
  * drawn 36px or 40px high and carries a hit box, an ::after laid over it. From 1024px: every hit box is at least 48 by 48,
  * the control is no taller than 40px, the hit box is centred on it, no hit box overlaps another control's box, and no
  * hit box is cut by an ancestor that clips or reaches past the window. Below 1024px no control has a hit box at all and the
- * controls are the usual 48px.
+ * controls are the usual 48px. The one exception is the section bar's chips (web-quality.md, Section bar): they carry a
+ * hit box at every width, are not counted as compact, and their hit boxes are held to the same rules at every width.
  */
 export const CONTROLS = `(() => {
   // The content of a closed disclosure is not on screen, though some engines still give it a box.
@@ -270,7 +273,7 @@ export const CONTROLS = `(() => {
   const found = { width: window.innerWidth, compact: 0, small: [], tall: [], offCentre: [], overlaps: [], clipped: [], rows: [] };
   for (const item of boxes) {
     if (!item.hit) continue;
-    found.compact += 1;
+    if (!item.element.matches(".page-nav-item")) found.compact += 1;
     if (item.rect.w < 47.5 || item.rect.h < 47.5) found.small.push(item.name + " " + Math.round(item.rect.w) + "x" + Math.round(item.rect.h));
     if (item.box.height > 40.5) found.tall.push(item.name + " " + Math.round(item.box.height) + "px");
     // Beside a taller field in the same row, a compact control shares its vertical centre.

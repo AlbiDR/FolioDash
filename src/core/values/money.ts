@@ -84,12 +84,12 @@ export function parseDecimalAsCents(text: string): EuroCents | null {
   return fromBigInt(match[1] === "-" ? -cents : cents);
 }
 
-/** Display form only. Never parse this string back to obtain a stored value. */
+/** Display form only, for example `12.345,67€`, with no space before the symbol. Never parse this string back to obtain a stored value. */
 export function formatEuro(amount: EuroCents): string {
   const magnitude = BigInt(Math.abs(amount));
   const euros = (magnitude / HUNDRED).toString().replace(/\B(?=(\d{3})+(?!\d))/gu, ".");
   const cents = (magnitude % HUNDRED).toString().padStart(2, "0");
-  return `${amount < 0 ? "-" : ""}${euros},${cents} €`;
+  return `${amount < 0 ? "-" : ""}${euros},${cents}€`;
 }
 
 /**
@@ -102,7 +102,7 @@ export function centsToEuros(cents: number | null): number | null {
   return cents === null ? null : cents / 100;
 }
 
-/** Display only, with an explicit sign for gains and losses, for example `+70,00 €`. */
+/** Display only, with an explicit sign for gains and losses, for example `+70,00€`. */
 export function formatSignedEuro(amount: EuroCents): string {
   return amount > 0 ? `+${formatEuro(amount)}` : formatEuro(amount);
 }

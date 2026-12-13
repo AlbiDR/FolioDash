@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AlbiDR/FolioDash/actions/workflows/check-and-release.yml"><img src="https://github.com/AlbiDR/FolioDash/actions/workflows/check-and-release.yml/badge.svg?branch=main&amp;event=push" alt="Check and release workflow status"></a>
+  <a href="https://github.com/AlbiDR/FolioDash/actions/workflows/check-and-release.yml"><img src="https://github.com/AlbiDR/FolioDash/actions/workflows/check-and-release.yml/badge.svg?branch=stable&amp;event=push" alt="Check and release workflow status"></a>
   <a href="#under-the-hood"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="Built with TypeScript"></a>
   <a href="#under-the-hood"><img src="https://img.shields.io/badge/Preact-673AB8?style=flat-square&amp;logo=preact&amp;logoColor=white" alt="Interface built with Preact"></a>
 </p>
@@ -199,7 +199,7 @@ CI checks Node 22; the existing Pages pipeline publishes the checked artifact. T
 
 <br>
 
-README screenshots refresh automatically with successful `main` releases. CI captures the checked build in a fresh browser profile, blocks external requests, and publishes the images at stable Pages URLs. No screenshot commits or manual recaptures are needed.
+README screenshots refresh automatically with successful `stable` releases. CI captures the checked build in a fresh browser profile, blocks external requests, and publishes the images at stable Pages URLs. No screenshot commits or manual recaptures are needed.
 
 To reproduce locally, run `npm run build`, `npm run capture:readme`, then `npm run build:pages`. `CHROME_PATH` selects a Chrome executable when needed. Capture output stays in ignored `dist/readme/`; `dist/pages/` combines it with a byte-for-byte copy of the checked application.
 

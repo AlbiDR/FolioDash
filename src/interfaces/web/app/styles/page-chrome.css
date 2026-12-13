@@ -43,6 +43,15 @@
   scale: var(--motion-control-press);
 }
 
+/* The toolbar's controls share one control radius, a squircle and never a full pill; the theme control's thumb and
+ * halves, inset 4px, take the nested radius. */
+.topbar :is(.icon-button, .privacy-toggle, .theme-split, .status-chip) {
+  border-radius: var(--shape-md);
+}
+.topbar :is(.theme-thumb, .theme-half) {
+  border-radius: var(--shape-sm);
+}
+
 .topbar-title {
   flex: 1 1 12rem;
   min-width: 0;

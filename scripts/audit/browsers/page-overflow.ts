@@ -45,8 +45,8 @@ const SELECTORS: readonly {
   readonly selector: string;
   readonly widths?: readonly number[];
 }[] = [
-  { route: "overview", selector: ".chart-controls .range-selector" },
-  { route: "fund/XSDEMOEQ0008", selector: ".chart-controls .range-selector" },
+  { route: "overview", selector: ".chart-controls > .range-selector" },
+  { route: "fund/XSDEMOEQ0008", selector: ".chart-controls > .range-selector" },
   // Activity's status filter does not reflow at narrow widths, so one narrow width and the tier's edges are enough.
   {
     route: "activity",
@@ -110,7 +110,10 @@ async function checkSelector(page: Page, route: string, selector: string, where:
       continue;
     }
     const compact = report.width >= 1024;
-    const floor = report.width < 368 ? 40 : 48;
+    // Below 40rem the Performance tabs and the step's dots share one row and shrink together to a 24px floor (WCAG 2.5.8;
+    // docs/operations/web-quality.md, owner decision 2026-12-10); the Activity status filter keeps its own 40px floor.
+    const sharedRow = selector.includes(".chart-controls") && report.width < 640;
+    const floor = sharedRow ? 24 : report.width < 368 ? 40 : 48;
     const starved = report.chosen === index ? "" : `; ${String(count)} buttons counted${await framesDrawn(page)}`;
     expectThat(report.chosen === index, `option ${String(index + 1)} is not the chosen one${starved}`, here);
     expectThat(
@@ -118,43 +121,44 @@ async function checkSelector(page: Page, route: string, selector: string, where:
       `a period button is ${report.smallest.toFixed(1)}px wide, under ${String(floor)}px`,
       here,
     );
-    expectThat(report.drift <= 0.5, `the selection pill is ${report.drift.toFixed(2)}px off the chosen button`, here);
+    expectThat(report.drift <= 0.5, `the underline is ${report.drift.toFixed(2)}px off the chosen label`, here);
     expectThat(
-      report.pillWidthDrift <= 0.5,
-      `the selection pill is ${report.pillWidthDrift.toFixed(2)}px wider or narrower than its button`,
+      report.underlineWidthDrift <= 0.5,
+      `the underline is ${report.underlineWidthDrift.toFixed(2)}px wider or narrower than its label`,
       here,
     );
     expectThat(
-      report.topDrift <= 0.5,
-      `the selection pill is ${report.topDrift.toFixed(2)}px off the button's top`,
+      report.bottomDrift <= 0.5,
+      `the underline is ${report.bottomDrift.toFixed(2)}px off the tab's bottom edge`,
       here,
     );
     expectThat(
-      report.pillHeightDrift <= 0.5,
-      `the selection pill is ${report.pillHeightDrift.toFixed(2)}px taller or shorter than its button`,
+      report.underlineHeightDrift <= 0.5,
+      `the underline is ${report.underlineHeightDrift.toFixed(2)}px off its 2px height`,
       here,
     );
-    // The compact tier: a 36px group of 30px pills from 1024px, the 48px pills below it.
+    // The compact tier: 36px tabs, so a 36px group, from 1024px; the 48px tabs below it. A tab has no track around it
+    // since the 2026-12-10 redesign, so the tab is the group's height (it was a 30px pill in a 36px track).
     expectThat(
-      compact ? report.group <= 36.5 && report.height <= 30.5 : report.height >= 47.5,
-      `the group is ${report.group.toFixed(1)}px and its pills ${report.height.toFixed(1)}px at ${String(report.width)}px`,
+      compact ? report.group <= 36.5 && report.height <= 36.5 : report.height >= 47.5,
+      `the group is ${report.group.toFixed(1)}px and its tabs ${report.height.toFixed(1)}px at ${String(report.width)}px`,
       here,
     );
     expectThat(report.pastCard <= 0.5, `the selector reaches ${report.pastCard.toFixed(1)}px past its card`, here);
   }
-  // Keyboard focus: an arrow key moves it to the next pill, and its ring must be drawn and not cut off.
+  // Keyboard focus: an arrow key moves it to the next tab, and its ring must be drawn and not cut off.
   await buttons.nth(0).click();
   await page.keyboard.press("ArrowRight");
   await delay(WAIT.move);
   const focus = await page.evaluate<FocusReport | null>(FOCUS);
   const here = `${where}, ${route}, keyboard focus`;
-  expectThat(focus !== null && focus.drawn, "the focused period pill shows no focus ring", here);
-  expectThat(focus !== null && !focus.cut, "the focus ring of a period pill is cut off by its container", here);
+  expectThat(focus !== null && focus.drawn, "the focused period tab shows no focus ring", here);
+  expectThat(focus !== null && !focus.cut, "the focus ring of a period tab is cut off by its container", here);
   await buttons.nth(0).click();
 }
 
 /**
- * Waits until nothing finite is still moving, so a box is measured where it rests and not part way through its arrival.
+ * Waits until nothing time-driven and finite is still moving, so a box is measured where it rests. Scroll is held still.
  * An animation on an element that is not rendered, such as the content of a closed disclosure, cannot move a visible
  * box; Firefox leaves it pending until the element is shown, so it is not counted.
  */
@@ -162,7 +166,7 @@ async function settleMotion(page: Page, where: string): Promise<void> {
   const settled = await page.evaluate<boolean>(`new Promise((resolve) => {
     const deadline = performance.now() + 4000;
     const check = () => {
-      const moving = document.getAnimations().filter((animation) => animation.playState === "running" && animation.effect !== null && animation.effect.getComputedTiming().iterations !== Infinity && !(animation.effect.target instanceof Element && !animation.effect.target.checkVisibility()));
+      const moving = document.getAnimations().filter((animation) => animation.timeline instanceof DocumentTimeline && animation.playState === "running" && animation.effect !== null && animation.effect.getComputedTiming().iterations !== Infinity && !(animation.effect.target instanceof Element && !animation.effect.target.checkVisibility()));
       if (moving.length === 0) resolve(true);
       else if (performance.now() > deadline) resolve(false);
       else setTimeout(check, 60);
@@ -187,10 +191,12 @@ async function checkControls(page: Page, route: string, where: string): Promise<
   const here = `${where}, ${route}`;
   await settleMotion(page, here);
   const report = await page.evaluate<ControlReport>(CONTROLS);
-  if (report.width < 1024) {
-    expectThat(report.compact === 0, `${String(report.compact)} controls carry a compact hit box below 1024px`, here);
-    return;
-  }
+  // Below 1024px only the section bar's chips carry a hit box, so every rule after this one checks theirs alone there.
+  expectThat(
+    report.width >= 1024 || report.compact === 0,
+    `${String(report.compact)} controls carry a compact hit box below 1024px`,
+    here,
+  );
   expectThat(report.small.length === 0, `hit boxes under 48px: ${report.small.join("; ")}`, here);
   expectThat(report.tall.length === 0, `compact controls taller than 40px: ${report.tall.join("; ")}`, here);
   expectThat(report.offCentre.length === 0, `hit boxes off centre: ${report.offCentre.join("; ")}`, here);

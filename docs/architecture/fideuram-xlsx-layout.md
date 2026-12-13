@@ -18,45 +18,45 @@ Labels used below: **Observed** was seen in a file. **Inferred** follows from ob
 
 ## 2. File-level facts
 
-| Fact | Status | Detail |
-|---|---|---|
-| Producer | Observed | Written by Apache POI (`docProps/app.xml`, `dc:creator`) |
-| Sheets | Observed | One sheet, named `Il Mio Patrimonio`; workbook structure is locked |
-| Data extent | Observed | `B2:M17`; column A and row 1 are empty |
-| Formulas | Observed | None |
-| Date system | Observed | `date1904="false"`; no date-typed cells are used |
-| Spaces | Observed | Plain ASCII spaces only; no non-breaking space or other control characters |
-| Creation instant | Observed | `docProps/core.xml` `dcterms:created`, UTC, ISO-8601 |
-| Report date | Observed | Not present in any cell; see §6 |
+| Fact             | Status   | Detail                                                                     |
+| ---------------- | -------- | -------------------------------------------------------------------------- |
+| Producer         | Observed | Written by Apache POI (`docProps/app.xml`, `dc:creator`)                   |
+| Sheets           | Observed | One sheet, named `Il Mio Patrimonio`; workbook structure is locked         |
+| Data extent      | Observed | `B2:M17`; column A and row 1 are empty                                     |
+| Formulas         | Observed | None                                                                       |
+| Date system      | Observed | `date1904="false"`; no date-typed cells are used                           |
+| Spaces           | Observed | Plain ASCII spaces only; no non-breaking space or other control characters |
+| Creation instant | Observed | `docProps/core.xml` `dcterms:created`, UTC, ISO-8601                       |
+| Report date      | Observed | Not present in any cell; see §6                                            |
 
 ## 3. Sheet structure
 
 Header text is in row 2, columns B to M. Several headers carry a trailing space (`Cambio `, `Prezzo medio di carico `, `Cambio di carico `, `Rischio (VaR) `, `Controvalore (€) `).
 
-| Column | Header (trimmed) | Meaning in FolioDash terms | Stored as |
-|---|---|---|---|
-| B | Categoria / Nome prodotto | Fund house on a contract row; product name on a product row | text |
-| C | (none) | Category label, two leading spaces (`  Fondi`, `  Conti correnti`) | text |
-| D | Numero contratto / conto | Contract or account number | text |
-| E | Intestatari / ISIN | Holder name on a contract row; ISIN on a product row | text |
-| F | Data di sottoscrizione | Subscription (opening) date | text, `dd/mm/yyyy` |
-| G | Quantità | Units held | number |
-| H | Prezzo | Last known unit price, in the fund's currency | text |
-| I | Cambio | Foreign currency units per euro, present only for non-euro funds | text |
-| J | Prezzo medio di carico | Fiscal weighted-average carrying price per unit | text |
-| K | Cambio di carico | Carrying exchange rate, present only for non-euro funds | text |
-| L | Rischio (VaR) | Bank-published risk figure, as a fraction | number, or a single space |
-| M | Controvalore (€) | Market value in euro | number; text for the grand total |
+| Column | Header (trimmed)          | Meaning in FolioDash terms                                         | Stored as                        |
+| ------ | ------------------------- | ------------------------------------------------------------------ | -------------------------------- |
+| B      | Categoria / Nome prodotto | Fund house on a contract row; product name on a product row        | text                             |
+| C      | (none)                    | Category label, two leading spaces (`  Fondi`, `  Conti correnti`) | text                             |
+| D      | Numero contratto / conto  | Contract or account number                                         | text                             |
+| E      | Intestatari / ISIN        | Holder name on a contract row; ISIN on a product row               | text                             |
+| F      | Data di sottoscrizione    | Subscription (opening) date                                        | text, `dd/mm/yyyy`               |
+| G      | Quantità                  | Units held                                                         | number                           |
+| H      | Prezzo                    | Last known unit price, in the fund's currency                      | text                             |
+| I      | Cambio                    | Foreign currency units per euro, present only for non-euro funds   | text                             |
+| J      | Prezzo medio di carico    | Fiscal weighted-average carrying price per unit                    | text                             |
+| K      | Cambio di carico          | Carrying exchange rate, present only for non-euro funds            | text                             |
+| L      | Rischio (VaR)             | Bank-published risk figure, as a fraction                          | number, or a single space        |
+| M      | Controvalore (€)          | Market value in euro                                               | number; text for the grand total |
 
 Rows come in five kinds, recognised by which columns are populated. Example values below are synthetic.
 
-| Row kind | Populated columns | Synthetic example |
-|---|---|---|
-| Header | B, D to M | `Categoria / Nome prodotto`, ... |
-| Category | C, M (category subtotal, numeric) | C `  Fondi`, M `1000.5` |
-| Contract | B, D, E, F, L, M | B `EXAMPLE FUND HOUSE`, D `000000AA000`, E `EXAMPLE HOLDER`, F `01/02/2025`, L `0.05`, M `500.25` |
-| Product | B, E, G, H, J, L, M, plus I and K for non-euro funds | B `Example Fund A Acc USD`, E `XX0000000000`, G `10.123`, H `50,123$ `, I `1,100 `, J `45,2000$ `, K `1,1500 `, L `0.05`, M `500.25` |
-| Total | B (`  Totale visualizzato`), M (text) | M `1.500,75  € ` |
+| Row kind | Populated columns                                    | Synthetic example                                                                                                                    |
+| -------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Header   | B, D to M                                            | `Categoria / Nome prodotto`, ...                                                                                                     |
+| Category | C, M (category subtotal, numeric)                    | C `  Fondi`, M `1000.5`                                                                                                              |
+| Contract | B, D, E, F, L, M                                     | B `EXAMPLE FUND HOUSE`, D `000000AA000`, E `EXAMPLE HOLDER`, F `01/02/2025`, L `0.05`, M `500.25`                                    |
+| Product  | B, E, G, H, J, L, M, plus I and K for non-euro funds | B `Example Fund A Acc USD`, E `XX0000000000`, G `10.123`, H `50,123$ `, I `1,100 `, J `45,2000$ `, K `1,1500 `, L `0.05`, M `500.25` |
+| Total    | B (`  Totale visualizzato`), M (text)                | M `1.500,75  € `                                                                                                                     |
 
 - **Observed:** a contract row is always followed by its product row, and the two carry the same L and M. The current-account category has a contract-style row only, with no product row and a single space in L.
 - **Observed:** after the total there is one empty row, a `Note:` row and one long multi-line note in column B.
@@ -71,12 +71,12 @@ Numbers live in two forms, and a reader needs both.
 
 **Text cells (F, H to K, grand total).** These hold Italian-formatted strings, written exactly like this:
 
-| Cell | Grammar (observed forms) | Synthetic example |
-|---|---|---|
-| F | `dd/mm/yyyy` | `01/02/2025` |
-| H, J | decimal comma, `€` or `$` directly after the digits, one trailing space; 3 decimals for H, 4 for J | `12,345€ `, `50,123$ ` |
-| I, K | decimal comma, no symbol, one trailing space; 3 decimals for I, 4 for K | `1,100 `, `1,1500 ` |
-| Grand total | dot for thousands, comma for decimals, two spaces then `€`, one trailing space | `1.500,75  € ` |
+| Cell        | Grammar (observed forms)                                                                           | Synthetic example      |
+| ----------- | -------------------------------------------------------------------------------------------------- | ---------------------- |
+| F           | `dd/mm/yyyy`                                                                                       | `01/02/2025`           |
+| H, J        | decimal comma, `€` or `$` directly after the digits, one trailing space; 3 decimals for H, 4 for J | `12,345€ `, `50,123$ ` |
+| I, K        | decimal comma, no symbol, one trailing space; 3 decimals for I, 4 for K                            | `1,100 `, `1,1500 `    |
+| Grand total | dot for thousands, comma for decimals, two spaces then `€`, one trailing space                     | `1.500,75  € `         |
 
 Observed relations between the cells:
 
@@ -107,17 +107,17 @@ These are recommendations for owner review, not accepted decisions.
 
 **Canonical form (proposed)**
 
-| Field | Canonical form | Notes |
-|---|---|---|
-| Statement date, subscription date | Date-only ISO `YYYY-MM-DD` | No time-zone shift; the export instant is stored separately as an instant |
-| ISIN | Trimmed, upper case, 12 characters, checksum valid | Identity (CleanStack §5.1) |
-| Product name | Trimmed plain text, at most 160 characters, no leading `=`, `+`, `-` or `@` | The legacy script rejects such names because a spreadsheet would read them as formulas |
-| Market value, subtotals, total | Integer euro cents | Never binary floating point |
-| Quantity | Exact decimal | Read from the XML decimal text; 3 decimals observed |
-| Price, carrying price | Exact decimal plus a currency code (`EUR`, `USD`) taken from the symbol | The symbol itself is not stored |
-| Exchange rate, carrying rate | Exact decimal, foreign units per euro | Absent for euro funds |
-| Risk (VaR) | Exact decimal fraction, rounded to the display precision | Removes the floating-point noise |
-| Missing value | An explicit absent state | Not zero and not an empty string |
+| Field                             | Canonical form                                                              | Notes                                                                                  |
+| --------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Statement date, subscription date | Date-only ISO `YYYY-MM-DD`                                                  | No time-zone shift; the export instant is stored separately as an instant              |
+| ISIN                              | Trimmed, upper case, 12 characters, checksum valid                          | Identity (CleanStack §5.1)                                                             |
+| Product name                      | Trimmed plain text, at most 160 characters, no leading `=`, `+`, `-` or `@` | The legacy script rejects such names because a spreadsheet would read them as formulas |
+| Market value, subtotals, total    | Integer euro cents                                                          | Never binary floating point                                                            |
+| Quantity                          | Exact decimal                                                               | Read from the XML decimal text; 3 decimals observed                                    |
+| Price, carrying price             | Exact decimal plus a currency code (`EUR`, `USD`) taken from the symbol     | The symbol itself is not stored                                                        |
+| Exchange rate, carrying rate      | Exact decimal, foreign units per euro                                       | Absent for euro funds                                                                  |
+| Risk (VaR)                        | Exact decimal fraction, rounded to the display precision                    | Removes the floating-point noise                                                       |
+| Missing value                     | An explicit absent state                                                    | Not zero and not an empty string                                                       |
 
 ## 6. Report date
 
@@ -159,12 +159,12 @@ The owner asked for the remaining questions to be answered from the legacy Apps 
 
 ## 10. Verification status
 
-| Item | State |
-|---|---|
-| Layout facts in §2 to §4 | Observed from one real export and one private workbook; not independently reviewed |
-| Reconciliation relations in §4 | Computed over 9 months; tolerance undecided |
-| Adapter rules in §5 | Proposed |
-| Interpreter (sheet cells to candidate statement) | Implemented in `src/adapters/fideuram/` with synthetic fixtures and tests; passes `npm run verify`. UI and storage are not implemented |
-| XLSX file reader | Implemented in `src/adapters/xlsx/` with no third-party dependency. Reads a file held in memory into cells and runs in the browser. Bounded: file, part, expansion, XML depth, element, row, column and cell limits (provisional, FD-012). Rejects encrypted, zip64, duplicate-part, checksum-failing and macro files and any XML document type declaration. Formulas are reported as formula cells and never evaluated; external links are never followed. Tested on synthetic files, including a zip bomb and an entity-expansion attempt |
-| Check against real files | Run locally only, with nothing committed, through the XLSX reader and the interpreter: the bank export (no adjustment needed) and the 17 historical sheets in both supplied workbooks were read, in milliseconds. 9 of the 17 needed no adjustment. The other 8 were read with the adjustments listed (re-saved number formats, and early months that lack the account and total lines), and the four time-formatted quantities resolved to the same values as the neighbouring months |
-| Second real export | Not available |
+| Item                                             | State                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layout facts in §2 to §4                         | Observed from one real export and one private workbook; not independently reviewed                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Reconciliation relations in §4                   | Computed over 9 months; tolerance undecided                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Adapter rules in §5                              | Proposed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Interpreter (sheet cells to candidate statement) | Implemented in `src/adapters/fideuram/` with synthetic fixtures and tests; passes `npm run verify`. UI and storage are not implemented                                                                                                                                                                                                                                                                                                                                                                                                      |
+| XLSX file reader                                 | Implemented in `src/adapters/xlsx/` with no third-party dependency. Reads a file held in memory into cells and runs in the browser. Bounded: file, part, expansion, XML depth, element, row, column and cell limits (provisional, FD-012). Rejects encrypted, zip64, duplicate-part, checksum-failing and macro files and any XML document type declaration. Formulas are reported as formula cells and never evaluated; external links are never followed. Tested on synthetic files, including a zip bomb and an entity-expansion attempt |
+| Check against real files                         | Run locally only, with nothing committed, through the XLSX reader and the interpreter: the bank export (no adjustment needed) and the 17 historical sheets in both supplied workbooks were read, in milliseconds. 9 of the 17 needed no adjustment. The other 8 were read with the adjustments listed (re-saved number formats, and early months that lack the account and total lines), and the four time-formatted quantities resolved to the same values as the neighbouring months                                                      |
+| Second real export                               | Not available                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
