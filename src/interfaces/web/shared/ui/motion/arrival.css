@@ -37,7 +37,7 @@
 #main-content
   :is(
     .card-title,
-    .card-subtitle:not(.import-context),
+    .card-subtitle:not(:where(.import-context)),
     .hero-value,
     .hero-gain,
     .chart-title,
