@@ -1,7 +1,8 @@
-import { render } from "preact";
+import { render, type JSX } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import "../../tokens.css";
 import "../motion/layers.css";
+import { useDisclosureClose } from "../use-disclosure-close";
 
 const host = document.createElement("div");
 document.body.append(host);
@@ -41,4 +42,41 @@ it("opens with its content height animated where the engine supports it and with
       "disclosure-enter",
     );
   }
+});
+
+function ClosingDisclosure(): JSX.Element {
+  useDisclosureClose();
+  return (
+    <details open>
+      <summary>More</summary>
+      <p style={{ blockSize: "200px", margin: 0 }}>Body</p>
+    </details>
+  );
+}
+
+it("closes with its content height animated and stays open until it has shrunk, where the engine animates heights", async () => {
+  render(<ClosingDisclosure />, host);
+  const details = host.querySelector("details") as HTMLDetailsElement;
+  const summary = details.querySelector("summary") as HTMLElement;
+  // The listener is attached after the first paint, as every effect is.
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  summary.click();
+  if (!CSS.supports("interpolate-size: allow-keywords")) {
+    // Without animated heights it closes at once, as before.
+    expect(details.open).toBe(false);
+    return;
+  }
+  // The panel keeps its room while its content shrinks, so what is below it moves with it instead of jumping.
+  expect(details.open).toBe(true);
+  expect(details.hasAttribute("data-closing")).toBe(true);
+  await vi.waitFor(() => {
+    const height = contentHeight(details);
+    expect(height).toBeGreaterThan(0);
+    expect(height).toBeLessThan(200);
+    expect(details.getBoundingClientRect().height).toBeGreaterThan(summary.getBoundingClientRect().height + 1);
+  });
+  await vi.waitFor(() => {
+    expect(details.open).toBe(false);
+    expect(details.hasAttribute("data-closing")).toBe(false);
+  });
 });

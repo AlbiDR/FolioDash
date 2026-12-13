@@ -33,7 +33,7 @@ details[open] > :not(summary) {
 summary::-webkit-details-marker {
   display: none;
 }
-details[open] > summary::before {
+details[open]:not([data-closing]) > summary::before {
   transform: rotate(45deg);
 }
 /* 28: Only actual reading/saving work gets a spinner, never a simulated percentage. */
@@ -223,6 +223,12 @@ details[open] > summary::before {
   details[open]::details-content {
     block-size: auto;
     opacity: 1;
+  }
+  /* Closing: the disclosure stays open while its content shrinks, because WebKit gives a closed disclosure's content no
+   * room during its transition and the panel dropped at once (use-disclosure-close.ts closes it when this ends). */
+  details[open][data-closing]::details-content {
+    block-size: 0;
+    opacity: 0;
   }
   /* The content box owns the reveal; avoid a second animation on every child. */
   details[open] > :not(summary) {

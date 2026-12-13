@@ -248,6 +248,7 @@ summary:focus-visible {
   color: var(--color-muted);
   transform: rotate(45deg);
 }
-:is(.chart-table, .returns-method, .about-numbers, .recent-fund-history > details)[open] > summary::before {
+:is(.chart-table, .returns-method, .about-numbers, .recent-fund-history > details)[open]:not([data-closing])
+  > summary::before {
   transform: rotate(225deg);
 }
