@@ -9,6 +9,8 @@ const ROW_TOLERANCE = 8;
 
 /** The share of a card's spare height that its plot takes when the card has rows that grow beside it. */
 const SPREAD_SHARE = 0.5;
+/** How long after a panel in a chart's row last changed height the chart still follows it frame by frame. */
+const PANEL_SETTLE_MS = 100;
 
 const cells = new WeakMap<HTMLElement, HTMLElement>();
 
@@ -171,9 +173,12 @@ export function useChartSize(
     } | null = null;
     /** Where the plot and the rows' extra stood when the glide now running began. */
     let glideStart: { readonly plot: number; readonly extra: number } | null = null;
-    /** How far this card's own panels were open at the last fill, and whether that changed since. */
+    /** How far the panels in this card's row (its own and its neighbours') were open at the last fill, and whether that
+     * changed since. */
     let lastOpened: number | null = null;
-    let ownPanelMoved = false;
+    let panelMoved = false;
+    /** When a panel in the row last changed height. */
+    let panelMovedAt = Number.NEGATIVE_INFINITY;
     /** Gives the rows what the plot, drawn at `plot`, leaves of the spare height (up to their limit), so the card's
      * parts always add up to its height, while the plot is gliding as well. */
     const applySpread = (plot: number, goalPlot?: number): void => {
@@ -192,6 +197,12 @@ export function useChartSize(
         progress === null || start === null
           ? Math.max(0, Math.min(budget, total - plot))
           : start.extra + (finalExtra - start.extra) * progress;
+      // At rest, a change under half a pixel is the browser's rounding coming back, not a change: the extra is split
+      // between the rows' lines and each line's padding is rounded to the layout grid, so the rows grew by a little more
+      // or less than was written, the next read corrected for it, and the card and rows traded a fifth of a pixel on
+      // every frame, forever. While a panel moves or the plot glides, every frame is written.
+      const applied = Number(spreadState.node.getAttribute("data-spread-applied") ?? "0");
+      if (!panelMoved && smoothing === 0 && extra > 0 && applied > 0 && Math.abs(extra - applied) < 0.5) return;
       spreadState.node.style.setProperty("--spread-pad", `${String(extra / Math.max(1, spreadState.lines))}px`);
       spreadState.node.setAttribute("data-spread-applied", String(extra));
     };
@@ -211,18 +222,25 @@ export function useChartSize(
       for (const other of before) if (!after.includes(other)) observer.unobserve(other);
       for (const other of after) if (!before.includes(other)) observer.observe(other);
       row = next;
-      // A neighbour with a set height (`data-match-height`) is read from its panels, not its box, so its panels are what
-      // is observed: one closing beside this card changes what the row needs without changing either card's size.
-      for (const card of after) {
-        if (card.matches("[data-match-height]") || card.querySelector(":scope > [data-match-height]") !== null) {
-          for (const details of card.querySelectorAll("details")) {
-            if (!watched.has(details)) {
-              watched.add(details);
-              observer.observe(details);
-            }
-          }
+      // Every panel in the row is observed and answered before the frame is painted, its own and its neighbours': a
+      // panel's own transition is the motion, and the charts beside it take their share of each of its frames on that
+      // frame rather than gliding after it (one owner for a moving height). A neighbour with a set height
+      // (`data-match-height`) is also read from its panels, not its box: one closing changes what the row needs without
+      // changing either card's size.
+      const panels = [node, ...after].flatMap((card) => [...card.querySelectorAll("details")]);
+      for (const details of panels) {
+        if (!watched.has(details)) {
+          watched.add(details);
+          observer.observe(details);
         }
       }
+      const opened = [node, ...after].reduce((sum, card) => sum + openedHeightOf(card), 0);
+      // Moving until a few frames after its last change, not only on the read that saw it change: the row is read more
+      // than once a frame (a panel's resize, the shared frame), and a second read in the same frame saw the panel as
+      // still, held the plot or started a glide, and the plot caught up in a lump that dipped the card.
+      if (lastOpened !== null && Math.abs(opened - lastOpened) > 0.5) panelMovedAt = performance.now();
+      lastOpened = opened;
+      panelMoved = performance.now() - panelMovedAt < PANEL_SETTLE_MS;
       // Alone in its rows (a stacked phone or tablet layout), there is no neighbour to end with: the plot keeps its
       // standard height instead of the height it last held, which would otherwise hold the card open by itself.
       // A plot narrower than 480 pixels is drawn at 200 high, as a phone's is, so a set card height has the same floor.
@@ -236,8 +254,6 @@ export function useChartSize(
         // The card's height is set, not read from its neighbours: the plot is what the height leaves once the rest of the
         // card is counted with its disclosures closed (whatever height each one has now, so one that is still animating shut counts as it is), so opening one grows the card and closing it gives that back.
         const opened = openedHeightOf(node);
-        ownPanelMoved = lastOpened !== null && Math.abs(opened - lastOpened) > 0.5;
-        lastOpened = opened;
         const frame =
           node.offsetHeight - node.clientHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
         // A neighbour taller than that by itself (its own panel open) is matched, up to the plot's cap, so the card
@@ -251,14 +267,6 @@ export function useChartSize(
               watched.add(part);
               observer.observe(part);
             }
-          }
-        }
-        // Its own panels too, answered before the frame is painted like a neighbour's: the plot gives way on the frame
-        // the panel grows, so the card does not first grow past its row.
-        for (const details of node.querySelectorAll("details")) {
-          if (!watched.has(details)) {
-            watched.add(details);
-            observer.observe(details);
           }
         }
         const beside = Math.max(0, ...next.neighbours.map(naturalHeightOf));
@@ -340,9 +348,10 @@ export function useChartSize(
       if (target === null) return;
       // A plot that shares its row with a disclosure glides to its new height too: a panel opening beside it changes the
       // height it may take at once, which was a step of tens of pixels in the drawing.
-      // A panel of this card opening or closing moves the plot with it on the same frame: the panel's own animation is
-      // the motion, and a plot gliding behind it let the card grow past its row and sink back.
-      if (ownPanelMoved && !isSliding() && smoothing !== 0) {
+      // A panel in the row opening or closing moves the plot with it on the same frame: the panel's own animation is
+      // the motion, and a plot gliding behind it let the card grow past its row and sink back, and the rows beside it
+      // wobble as the two curves met (the monthly card closing its panel, 2026-12-13).
+      if (panelMoved && !isSliding() && smoothing !== 0) {
         cancelAnimationFrame(smoothing);
         smoothing = 0;
         glideStart = null;
@@ -350,7 +359,7 @@ export function useChartSize(
       if (
         smoothing !== 0 ||
         isSliding() ||
-        (fillHeight && !ownPanelMoved && shown !== null && Math.abs(shown - target) > 12)
+        (fillHeight && !panelMoved && shown !== null && Math.abs(shown - target) > 12)
       ) {
         goal = target;
         if (smoothing === 0) {
@@ -364,8 +373,7 @@ export function useChartSize(
       }
       setFilledHeight((current) => {
         const next =
-          (!ownPanelMoved && current !== null && Math.abs(current - target) <= 2) ||
-          (current === null && target === floor)
+          (!panelMoved && current !== null && Math.abs(current - target) <= 2) || (current === null && target === floor)
             ? current
             : target;
         shown = next;
@@ -401,7 +409,12 @@ export function useChartSize(
       // A neighbour settling, such as a chart beside this one finishing its first layout, changes the row's height.
       // A card that matches a neighbour's height answers it before the frame is painted: waiting for the next frame let
       // the neighbour use a height that was already gone for several frames, which showed as it bouncing.
-      if (fillHeight && matchHeight !== undefined && entries.some((other) => other.target !== node)) {
+      if (
+        fillHeight &&
+        entries.some(
+          (other) => other.target !== node && (matchHeight !== undefined || other.target instanceof HTMLDetailsElement),
+        )
+      ) {
         cancelFill?.();
         refill()();
       } else if (fillHeight && entries.some((other) => other.target !== node)) queueRefill();
