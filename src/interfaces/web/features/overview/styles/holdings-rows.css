@@ -24,6 +24,8 @@
   border: 1px solid var(--color-border);
   border-radius: var(--shape-lg);
   overflow: clip;
+  /* The link fills the box, so a card in a row made taller by a neighbour's extra line is coloured top to bottom. */
+  display: grid;
 }
 /* The header's context line: the counts on the left, the sort as a light text control on the right. */
 .holdings-context {
@@ -152,7 +154,9 @@
   border-end-end-radius: var(--shape-full);
 }
 .holding {
-  display: block;
+  display: grid;
+  /* The tinted top takes any height the row adds, so the details stay at the bottom edge, level across the row. */
+  grid-template-rows: 1fr auto;
   color: inherit;
   text-decoration: none;
 }
