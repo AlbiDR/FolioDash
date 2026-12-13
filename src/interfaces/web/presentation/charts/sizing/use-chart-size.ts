@@ -147,24 +147,27 @@ export function useChartSize(
       readonly total: number;
       readonly budget: number;
       readonly lines: number;
-      /** The plot's natural height, when the rows grow in step with a plot that is gliding; null when they take the rest. */
-      readonly natural: number | null;
     } | null = null;
+    /** Where the plot and the rows' extra stood when the glide now running began. */
+    let glideStart: { readonly plot: number; readonly extra: number } | null = null;
     /** Gives the rows what the plot, drawn at `plot`, leaves of the spare height (up to their limit), so the card's
      * parts always add up to its height, while the plot is gliding as well. */
     const applySpread = (plot: number, goalPlot?: number): void => {
       if (spreadState === null) return;
-      const { natural, total } = spreadState;
-      // While the plot glides, the rows grow by the same share of their way as the plot has made of its own, so each
-      // moves one way only: taking whatever the plot had not yet reached made them swell first and shrink back after.
+      const { total, budget } = spreadState;
+      const finalExtra = Math.max(0, Math.min(budget, total - (goalPlot ?? plot)));
+      // While the plot glides, the rows go from what they had when it began to what they will have, by the same share
+      // of their way as the plot has made of its own, so each moves one way only: taking whatever the plot had not yet
+      // reached made them swell first and shrink back after (closing), and releasing at once was a step (opening).
+      const start = glideStart;
       const progress =
-        natural !== null && goalPlot !== undefined && goalPlot > natural + 1
-          ? Math.min(1, Math.max(0, (plot - natural) / (goalPlot - natural)))
+        start !== null && goalPlot !== undefined && Math.abs(goalPlot - start.plot) > 1
+          ? Math.min(1, Math.max(0, (plot - start.plot) / (goalPlot - start.plot)))
           : null;
-      const extra = Math.max(
-        0,
-        Math.min(spreadState.budget, progress === null ? total - plot : (total - (goalPlot ?? plot)) * progress),
-      );
+      const extra =
+        progress === null || start === null
+          ? Math.max(0, Math.min(budget, total - plot))
+          : start.extra + (finalExtra - start.extra) * progress;
       spreadState.node.style.setProperty("--spread-pad", `${String(extra / Math.max(1, spreadState.lines))}px`);
       spreadState.node.setAttribute("data-spread-applied", String(extra));
     };
@@ -234,8 +237,7 @@ export function useChartSize(
           least,
           Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(plotHeight)),
         );
-        if (spread instanceof HTMLElement)
-          spreadState = { node: spread, total, budget, lines: linesOf(spread), natural: null };
+        if (spread instanceof HTMLElement) spreadState = { node: spread, total, budget, lines: linesOf(spread) };
         return plot;
       }
       // A card with rows that grow (`data-spread-rows`) shares its spare height between them and the plot: the rows' own
@@ -247,7 +249,7 @@ export function useChartSize(
         const grown = rowsGrown(rows);
         const total = inner - (other - grown) + slack(row);
         const shared = natural + Math.max(0, total - natural) * SPREAD_SHARE;
-        spreadState = { node: rows, total, budget: Number.POSITIVE_INFINITY, lines: linesOf(rows), natural };
+        spreadState = { node: rows, total, budget: Number.POSITIVE_INFINITY, lines: linesOf(rows) };
         return Math.max(
           floor,
           Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(shared)),
@@ -296,10 +298,20 @@ export function useChartSize(
       if (
         smoothing !== 0 ||
         isSliding() ||
-        (fillHeight && matchHeight === undefined && shown !== null && Math.abs(shown - target) > 12)
+        (fillHeight &&
+          shown !== null &&
+          // A card matching a neighbour glides only as it grows: its height is what that neighbour reads while it
+          // closes, so a glide down held the neighbour's plot too high.
+          (matchHeight === undefined ? Math.abs(shown - target) > 12 : target - shown > 12))
       ) {
         goal = target;
-        if (smoothing === 0) smoothing = requestAnimationFrame(approach);
+        if (smoothing === 0) {
+          glideStart = {
+            plot: shown ?? target,
+            extra: Number(spreadState?.node.getAttribute("data-spread-applied") ?? "0"),
+          };
+          smoothing = requestAnimationFrame(approach);
+        }
         return;
       }
       setFilledHeight((current) => {
