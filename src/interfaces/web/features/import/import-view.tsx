@@ -221,7 +221,7 @@ export function ImportView(props: {
         </div>
         <div id="file-entry-panel" class="entry-panel" hidden={method !== "file"}>
           <div class="import-file">
-            <div class="import-choice">
+            <div class="import-choice" data-primary="true">
               <p class="import-choice-text">
                 <strong>From a bank file</strong>
                 <span id="file-entry-privacy">

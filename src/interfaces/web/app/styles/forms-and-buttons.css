@@ -210,7 +210,7 @@
 }
 .rail-progress {
   inline-size: 100%;
-  block-size: 0.5rem;
+  block-size: 0.25rem;
   accent-color: var(--color-accent);
 }
 .rail-status {

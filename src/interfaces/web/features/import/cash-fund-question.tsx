@@ -25,6 +25,7 @@ function AmountField(props: {
         type="text"
         inputMode="decimal"
         autoComplete="off"
+        placeholder="0,00"
         aria-describedby={props.hint === undefined ? props.describedBy : `${props.id}-hint`}
         {...maskedAmount(props.value)}
         onInput={(event) => {
@@ -114,7 +115,10 @@ export function FundQuestion(props: {
                 </>
               )}
             </span>
-            <span class="fund-card-state">{DETECTION_TEXT[row.detected]}</span>
+            {
+              // The title already says "Starting balances", so the state is shown only when it tells something new.
+              row.detected !== "Opening" && <span class="fund-card-state">{DETECTION_TEXT[row.detected]}</span>
+            }
           </span>
         </legend>
       )}

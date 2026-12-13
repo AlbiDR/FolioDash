@@ -240,10 +240,10 @@ One row is a source template; a fund-link template can render many controls. All
 | a1ea943c99f7-1 | [backfill-values-form.tsx:116](../../src/interfaces/web/features/import/backfill-values-form.tsx#L116) | button / action | {'Remove ${row.name.trim() &#124;&#124; 'fund ${String(index + 1)}'} from this draft'} | SOURCE CLASSIFIED; STATES OPEN |
 | 20a5ca5c30e0-1 | [backfill-values-form.tsx:130](../../src/interfaces/web/features/import/backfill-values-form.tsx#L130) | button / action | Add another fund | SOURCE CLASSIFIED; STATES OPEN |
 | df7e245a34d2-1 | [backfill-values-form.tsx:142](../../src/interfaces/web/features/import/backfill-values-form.tsx#L142) | button / action | Review this month | SOURCE CLASSIFIED; STATES OPEN |
-| de7fdea38069-1 | [cash-fund-question.tsx:23](../../src/interfaces/web/features/import/cash-fund-question.tsx#L23) | input / field | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
-| 7c4bf24beed4-1 | [cash-fund-question.tsx:151](../../src/interfaces/web/features/import/cash-fund-question.tsx#L151) | input / field | {id("name")} | SOURCE CLASSIFIED; STATES OPEN |
-| 4435c59e8af5-1 | [cash-fund-question.tsx:192](../../src/interfaces/web/features/import/cash-fund-question.tsx#L192) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 9e0047017e6d-1 | [cash-fund-question.tsx:224](../../src/interfaces/web/features/import/cash-fund-question.tsx#L224) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
+| 023e9d416835-1 | [cash-fund-question.tsx:23](../../src/interfaces/web/features/import/cash-fund-question.tsx#L23) | input / field | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
+| 7c4bf24beed4-1 | [cash-fund-question.tsx:155](../../src/interfaces/web/features/import/cash-fund-question.tsx#L155) | input / field | {id("name")} | SOURCE CLASSIFIED; STATES OPEN |
+| 4435c59e8af5-1 | [cash-fund-question.tsx:196](../../src/interfaces/web/features/import/cash-fund-question.tsx#L196) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 9e0047017e6d-1 | [cash-fund-question.tsx:228](../../src/interfaces/web/features/import/cash-fund-question.tsx#L228) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
 | f97b852dc51a-1 | [cash-questions.tsx:248](../../src/interfaces/web/features/import/cash-questions.tsx#L248) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 107e2130939a-1 | [cash-questions.tsx:255](../../src/interfaces/web/features/import/cash-questions.tsx#L255) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
 | c59429585778-1 | [cash-questions.tsx:368](../../src/interfaces/web/features/import/cash-questions.tsx#L368) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |

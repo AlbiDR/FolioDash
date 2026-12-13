@@ -105,8 +105,17 @@
   gap: var(--space-1);
   margin: 0;
 }
+.import-choice-text > strong {
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
 .import-choice-text > span {
   color: var(--color-muted);
+}
+/* The usual way in carries the page's one accent, as a hairline; the other stays neutral. */
+.import-choice[data-primary] {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
 }
 .import .file-pick,
 .import .import-choice .method-switch {
