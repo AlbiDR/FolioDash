@@ -598,6 +598,15 @@ Planned 2026-12-13 for the Portfolio sub-screens. It adds no new motion system: 
 
 **Proof when built.** Frame measurements in Chromium and WebKit judged by time (`scripts/lib/steady-slide.ts`), not by frame count; the reduced-motion audit unchanged (UXC-13); the interaction inventory regenerated. Real Safari and a physical device stay unverified until the owner has tested them.
 
+## Motion, built (first part)
+
+Built 2026-12-13, after the fund page:
+
+- **Compression ladder, value cards.** `.value-card` is a size container (`value-card`), so the Portfolio value and Fund value cards answer to their own width. Measured on the demo's widest figures, the rungs differ a little from the drawing: roomy; tight below about 350px of card (the gaps close, the percentage reaches the edge); the display value steps down to the figure role below about 340px, which keeps the 375px phone's card at its display value; compact below about 330px (a row's label moves above its figures); extreme below about 230px (a percentage sits under its amount). Money is never clipped or broken over two lines at any width from 400 to 200px; a figure that still cannot fit scrolls inside the card. Pure CSS has no hysteresis, but nothing animates the change, so a window held on a threshold cannot flicker.
+- **Compression ladder, Holdings box.** `.holdings-list > li` is a size container (`holding-box`): three facts in a row, two facts with Share under them below 18rem, a list (label left, figure right) below 13rem. Checked at 343, 300, 280, 240, 200 and 170px.
+- **Box to card morph.** Opening a fund from a Holdings box carries the box's top surface and its value figure into the Fund value card and its value (`app/fund-continuity.ts`, `arrival.css`), with the title as before; the rest cross-fades. Measured in Chromium on the built app: the surface group grows from 351px to the card's width and the value from 89px over `--duration-medium`. A fund opened without a box (a link, the sidebar) names nothing and plays the page's own arrival. Reduced motion uses neither.
+- **Not built yet.** The shared hero value card for Statement, the Month by month and Checkpoints screens (they are not in the app yet), the selection glide, the statement picker, the quiet text button, and frame measurements in WebKit.
+
 ## A fund's page, built
 
 Built 2026-12-13 from the mockups, on the Portfolio's own parts:

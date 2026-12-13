@@ -135,6 +135,9 @@
  * two month rows. */
 .value-card {
   --ledger-strong-rule: color-mix(in srgb, var(--color-on-hero) 32%, transparent);
+  /* The card answers to its own width, not the window's, so it behaves the same in a sidebar slide, a window resize and
+   * a breakpoint (portfolio-mobile-redesign.md, Motion). */
+  container: value-card / inline-size;
 }
 /* Where the dashboard gives the card a whole row (below 70rem of dashboard width it sits above the Performance card
  * instead of beside it) the card must not leave half of itself empty: its content becomes two columns, the title, the
@@ -248,6 +251,64 @@
   gap: var(--space-2);
   justify-self: start;
   font-size: var(--text-body);
+}
+/* The compression ladder, by the card's content width. Each step is a different layout, not a scale: type keeps its
+ * roles and money is never clipped, cut or broken over two lines. Roomy is the base. Tight (a card under about 350px):
+ * the gaps close so the percentage reaches the card's edge, and the display value steps down to the figure role, the
+ * widest figure that still fits whole. Compact (under about 330px): a row's label moves above its figures. Extreme
+ * (under about 230px): a percentage sits under its amount and the gain figures take the body size. The thresholds are
+ * measured on the demo's widest figures, not copied from the drawing. */
+@container value-card (max-width: 20rem) {
+  .value-ledger {
+    column-gap: var(--space-2);
+  }
+}
+/* A 375px phone's card (311px of content) keeps the display value; the widest demo figure needs 305px. */
+@container value-card (max-width: 19.25rem) {
+  .value-card .hero-value {
+    font-size: var(--text-figure);
+    letter-spacing: -0.02em;
+  }
+}
+@container value-card (max-width: 18.5rem) {
+  .value-ledger {
+    grid-template-columns: max-content max-content;
+    justify-content: space-between;
+  }
+  .value-ledger :is(dt, .value-ledger-note, .value-ledger-fact-figure) {
+    grid-column: 1 / -1;
+  }
+  .value-ledger-amount {
+    grid-column: 1;
+  }
+  .value-ledger-percent {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .value-ledger-row {
+    row-gap: var(--space-1);
+  }
+}
+@container value-card (max-width: 12rem) {
+  .value-ledger {
+    grid-template-columns: max-content;
+  }
+  .value-ledger-percent {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .value-ledger-gain :is(.value-ledger-amount, .value-ledger-percent) {
+    font-size: var(--text-body);
+  }
+}
+/* A figure that still cannot fit scrolls inside the card; it is never clipped or broken. */
+.value-card .hero-value {
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.value-card .hero-value .amount {
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 /* The one action that belongs to the summary, the width of the card at its foot. */
 .value-card .value-card-action {

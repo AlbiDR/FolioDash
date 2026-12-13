@@ -26,6 +26,8 @@
   overflow: clip;
   /* The link fills the box, so a card in a row made taller by a neighbour's extra line is coloured top to bottom. */
   display: grid;
+  /* The box answers to its own width (portfolio-mobile-redesign.md, Motion): its facts compress in the ladder below. */
+  container: holding-box / inline-size;
 }
 /* The header's context line: the counts on the left, the sort as a light text control on the right. */
 .holdings-context {
@@ -228,6 +230,36 @@
     grid-template-columns: repeat(3, minmax(min-content, 1fr));
     column-gap: var(--space-1);
     padding-inline: var(--space-2);
+  }
+  .holding-detail > svg {
+    display: none;
+  }
+}
+/* The compression ladder of a fund box, by its own width: three facts in a row, then two with Share under them, then a
+ * list with the label on the left and the figure on the right. Money keeps its size and is never clipped. */
+@container holding-box (max-width: 18rem) {
+  .holding-detail {
+    grid-template-columns: repeat(2, minmax(min-content, 1fr)) 1.125rem;
+    row-gap: var(--space-2);
+  }
+  .holding-detail > .holding-fact:nth-of-type(3) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .holding-detail > svg {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+@container holding-box (max-width: 13rem) {
+  .holding-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .holding-detail > .holding-fact:nth-of-type(n) {
+    grid: auto / minmax(0, 1fr) max-content;
+    grid-column: 1;
+    grid-row: auto;
+    align-items: baseline;
   }
   .holding-detail > svg {
     display: none;

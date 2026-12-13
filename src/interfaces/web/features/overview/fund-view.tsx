@@ -119,7 +119,7 @@ export function FundView(props: {
   const columns = recent.length > 6 ? [recent.slice(0, half), recent.slice(half)] : [recent];
 
   return (
-    <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard">
+    <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard fund-page">
       <FundValueCard fund={fund} lastDate={lastDate} slot={slot} />
       <div class="cell-8 portfolio-trend">
         <LineChart

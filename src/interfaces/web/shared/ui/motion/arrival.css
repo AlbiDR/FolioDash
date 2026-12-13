@@ -233,9 +233,19 @@
   ::view-transition-old(root) {
     animation: page-leave var(--duration-short) var(--ease-standard) both;
   }
-  ::view-transition-group(fund-title) {
+  ::view-transition-group(fund-title),
+  ::view-transition-group(fund-surface),
+  ::view-transition-group(fund-value) {
     animation-duration: var(--duration-medium);
     animation-timing-function: var(--ease-smooth);
+  }
+  /* The Fund value card and its value take the names the opened Holdings box carries (app/fund-continuity.ts); with no
+   * box on the other side they are not captured as parts and the page's own arrival plays. */
+  :root:not([data-theme-reveal]) .fund-page > .value-card {
+    view-transition-name: fund-surface;
+  }
+  :root:not([data-theme-reveal]) .fund-page > .value-card > .hero-value {
+    view-transition-name: fund-value;
   }
 }
 /* The page title's morph (app/toolbar/title-morph.tsx), after Transitions' text morph (Transitions.dev License,

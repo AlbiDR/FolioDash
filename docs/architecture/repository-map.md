@@ -55,6 +55,7 @@ src/
 └── interfaces/
     └── web/
         ├── app/
+        │   ├── browser/
         │   ├── demo/
         │   ├── platform/
         │   ├── session/
