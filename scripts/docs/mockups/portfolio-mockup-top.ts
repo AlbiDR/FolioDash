@@ -1,4 +1,4 @@
-// The top of the Portfolio mockup: the header, the Fund value card and the section bar.
+// The top of the Portfolio mockup: the header, the Portfolio value card and the section bar.
 
 import { drawIcon } from "./mockup-icons.ts";
 import { BORDER, FAINT, FG, HIGH_GREEN, LOSS, MUTED, PANEL, type Svg } from "./mockup-svg.ts";
@@ -41,8 +41,8 @@ export function drawHeader(svg: Svg): void {
 export function drawFundValueCard(svg: Svg): void {
   svg.open("hero");
   svg.rect(142, 354, 996, 869, 44, { fill: "#2b2c31", extra: 'id="hero-bg"' });
-  svg.text(185, 435, "Fund value", 46, FG, 600);
-  svg.text(442, 438, "·  4 Dec 2026  ·  4 funds", 32, FAINT, 400);
+  svg.text(185, 435, "Portfolio value", 46, FG, 600);
+  svg.text(594, 438, "·  4 Dec 2026  ·  4 funds", 32, FAINT, 400);
   svg.text(185, 535, eur(fundValue), 100, FG, 600);
   svg.text(185, 628, "Net invested", 32, MUTED, 400);
   svg.text(535, 628, eur(netInvested), 36, FG, 500);

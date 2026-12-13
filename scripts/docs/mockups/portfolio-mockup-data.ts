@@ -1,6 +1,6 @@
 // Invented history for the Portfolio mockup pictures: no real fund, amount, date or identifier. Month 0 is Jul 2025 and
 // month 17 is Dec 2026 (a partial month). Every figure in the picture is derived from this table, so the funds add up to
-// the Fund value, each gain is value minus net invested, and the month changes and returns agree with each other.
+// the Portfolio value, each gain is value minus net invested, and the month changes and returns agree with each other.
 
 interface FundSpec {
   readonly nickname: string;

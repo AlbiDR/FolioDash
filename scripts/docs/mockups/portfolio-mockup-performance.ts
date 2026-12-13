@@ -1,4 +1,4 @@
-// The Performance card of the Portfolio mockup: Fund value against Net invested, the range tabs and the step slider.
+// The Performance card of the Portfolio mockup: Portfolio value against Net invested, the range tabs and the step slider.
 
 import { monotonePath, monthX, statementRing } from "./mockup-curves.ts";
 import { BLUE, FAINT, FG, MUTED, type Svg } from "./mockup-svg.ts";
@@ -87,7 +87,7 @@ export function drawPerformanceCard(svg: Svg): void {
   svg.card(142, 1561, 996, 1187, "performance");
   svg.text(185, 1629, "Performance", 46, FG, 600);
   svg.line(185, 1714, 247, 1714, { stroke: BLUE, width: 5, cap: "round" });
-  svg.text(262, 1714, "Fund value", 31, MUTED, 400);
+  svg.text(262, 1714, "Portfolio value", 31, MUTED, 400);
   svg.text(185, 1782, eur(PORTFOLIO_VALUE[LAST_MONTH] ?? 0), 60, FG, 600);
   svg.line(660, 1714, 717, 1714, { stroke: NET_LINE, width: 5, dash: "14 10" });
   svg.text(732, 1714, "Net invested", 31, MUTED, 400);
