@@ -8,7 +8,8 @@ const assertions = await runSyntheticJourney({
   port: Number(process.env["FOLIODASH_QUICK_AUDIT_PORT"] ?? 4203),
   readySelector: ".questions-rail",
   run: async ({ evaluate, waitFor, check, click }) => {
-    const buttons = "[...document.querySelectorAll('.questions-rail button')].map((button)=>button.textContent.trim())";
+    const buttons =
+      "[...document.querySelectorAll('.quick-decision button, .questions-rail button')].map((button)=>button.textContent.trim())";
     const mount = async (kind: string): Promise<void> => {
       await evaluate(`window.syntheticQuick.mount('${kind}')`);
       await waitFor(async () => (await evaluate("!!document.querySelector('.questions-rail')")) === true, "step");
@@ -16,8 +17,8 @@ const assertions = await runSyntheticJourney({
 
     // The routine day: the same funds as before offer one action, and the detour stays one click away.
     await check(
-      `JSON.stringify(${buttons})==='["No money moved, save","Money went in or out"]'`,
-      "a routine statement offers one save and the way to enter money",
+      `JSON.stringify(${buttons})==='["No money moved, save","Yes, money went in or out"]' && document.querySelector('.quick-decision button.primary')?.textContent.trim()==='No money moved, save'`,
+      "a routine statement offers one save first, with the way to enter money beside it, inside the question",
     );
     await check(
       "!document.querySelector('.rail-waiting') && document.querySelector('.questions-rail .facts').textContent.includes('Net invested after')",
@@ -30,7 +31,7 @@ const assertions = await runSyntheticJourney({
     await check("!window.syntheticQuick.recorded()", "offering the action records nothing");
 
     // Going in or out leaves the quick path: its fields appear and the ordinary confirmation returns.
-    await click("Money went in or out");
+    await click("Yes, money went in or out");
     await waitFor(
       async () =>
         (await evaluate(

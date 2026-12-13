@@ -1,7 +1,8 @@
 import { Presence } from "../../shared/ui/presence";
 import type { JSX } from "preact";
-import { useRef, useState } from "preact/hooks";
-import { formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
+import { formatEuro } from "../../../../core/values/money";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import { CashQuestions } from "./cash-questions";
@@ -18,7 +19,24 @@ function startingRows(ledger: LedgerState): EntryRow[] {
   const latest = ledger.snapshots.at(-1);
   return ledger.funds
     .filter((fund) => latest?.holdings[fund.isin]?.status === "active")
-    .map((fund) => ({ id: `known-${fund.isin}`, known: true, name: fund.name, isin: fund.isin, amount: "" }));
+    .map((fund) => {
+      const last = latest?.holdings[fund.isin]?.value;
+      return {
+        id: `known-${fund.isin}`,
+        known: true,
+        name: fund.name,
+        isin: fund.isin,
+        amount: "",
+        ...(last === undefined ? {} : { last }),
+      };
+    });
+}
+
+/** The date a person most likely means: today, in their own calendar. */
+function today(): string {
+  const now = new Date();
+  const two = (value: number): string => String(value).padStart(2, "0");
+  return `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
 export function ManualEntry(props: {
@@ -27,6 +45,10 @@ export function ManualEntry(props: {
   readonly createRevision: () => string;
   readonly onRecord: (next: LedgerState) => void;
   readonly onSaveLock?: (locked: boolean) => void;
+  /** Which step the person is on: 1 typing the values, 2 answering about money. */
+  readonly onStage?: (stage: 1 | 2) => void;
+  /** Tells the page a statement was recorded, which then says so once for every way of adding one. */
+  readonly onSaved?: (date: IsoDate) => void;
 }): JSX.Element {
   const maskedAmount = useMaskedAmountInput();
   const sequence = useRef(0);
@@ -42,39 +64,47 @@ export function ManualEntry(props: {
     const held = startingRows(props.ledger);
     return held.length ? held : [blank()];
   });
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(today);
   const [attempted, setAttempted] = useState(false);
   const [editing, setEditing] = useState(true);
   const [saveLocked, setSaveLocked] = useState(false);
   const [emptyConfirmed, setEmptyConfirmed] = useState(false);
   const [removed, setRemoved] = useState<{ row: EntryRow; index: number } | null>(null);
   const [restoredId, setRestoredId] = useState<string | null>(null);
-  const [savedDate, setSavedDate] = useState("");
   const [review, setReview] = useState<{
     statement: ReviewStatement;
+    carried: readonly string[];
     date: NonNullable<ReturnType<typeof parseIsoDate>>;
     key: string;
   } | null>(null);
   const result = prepareManualStatement(rows);
   const chosen = parseIsoDate(date);
+  const latest = props.ledger.snapshots.at(-1);
+  const sameCount = rows.filter((row) => row.last !== undefined && row.amount.trim() === "").length;
 
   function update(id: string, field: keyof ManualRow, value: string): void {
     setRows((current) => current.map((row) => (row.id === id ? { ...row, [field]: value } : row)));
-    setSavedDate("");
   }
   function continueReview(event: Event): void {
     event.preventDefault();
     setAttempted(true);
     if (chosen === null || !result.ok || (rows.length === 0 && !emptyConfirmed)) return;
     focusAfterRender("manual-review-heading");
-    setReview({ statement: result.statement, date: chosen, key: JSON.stringify([chosen, rows]) });
+    setReview({
+      statement: result.statement,
+      carried: result.carried,
+      date: chosen,
+      key: JSON.stringify([chosen, rows]),
+    });
     setEditing(false);
   }
+  useEffect(() => {
+    props.onStage?.(editing ? 1 : 2);
+  }, [editing, props.onStage]);
   function recorded(next: LedgerState): void {
-    focusAfterRender("manual-recorded");
-    setSavedDate(date);
+    const savedOn = parseIsoDate(date);
     setRows(startingRows(next));
-    setDate("");
+    setDate(today());
     setReview(null);
     setEditing(true);
     setAttempted(false);
@@ -83,6 +113,7 @@ export function ManualEntry(props: {
     setSaveLocked(false);
     props.onSaveLock?.(false);
     props.onRecord(next);
+    if (savedOn !== null) props.onSaved?.(savedOn);
   }
   const lock = (locked: boolean): void => {
     setSaveLocked(locked);
@@ -92,22 +123,16 @@ export function ManualEntry(props: {
   return (
     <section class="manual-entry" aria-labelledby="manual-heading">
       <header>
-        <h3 id="manual-heading">Update your fund values</h3>
-        <p>Enter every fund held on the same date. Money movements are reviewed separately before saving.</p>
+        <h3 id="manual-heading">Values</h3>
         <p class="hint">
-          {editing ? "Step 1 of 3: values and date" : "Step 2 of 3: movements and review. Confirm save when ready."}
+          {latest === undefined
+            ? "Enter every fund you hold on this date."
+            : `Type the new value of each fund. Leave a fund empty when its value is the same as on ${formatDateBrief(latest.date)}.`}
         </p>
       </header>
-      <Presence show={Boolean(savedDate)}>
-        {savedDate && (
-          <p id="manual-recorded" class="notice notice-success" role="status" tabIndex={-1}>
-            Update for {savedDate} recorded. You can start another update below.
-          </p>
-        )}
-      </Presence>
       <form hidden={!editing} onSubmit={continueReview}>
         <div class="field">
-          <label for="manual-date">Valuation date</label>
+          <label for="manual-date">Statement date</label>
           <input
             id="manual-date"
             type="date"
@@ -119,7 +144,7 @@ export function ManualEntry(props: {
             }}
           />
           <p id="manual-date-hint" class="hint">
-            The date these values refer to, not necessarily today.
+            The day these values are from. It is today unless you change it.
           </p>
         </div>
         <div class="manual-funds">
@@ -127,7 +152,11 @@ export function ManualEntry(props: {
             const checked = prepareManualStatement([row]);
             const errors = attempted && !checked.ok ? checked.errors : [];
             return (
-              <fieldset key={row.id} class={`manual-fund${restoredId === row.id ? " restored-fund" : ""}`}>
+              <fieldset
+                key={row.id}
+                class={`manual-fund${restoredId === row.id ? " restored-fund" : ""}`}
+                data-same={row.last !== undefined && row.amount.trim() === "" ? "true" : undefined}
+              >
                 <legend>{row.known ? row.name : `New fund ${String(index + 1)}`}</legend>
                 {row.known ? (
                   <p class="hint">{row.isin}</p>
@@ -159,14 +188,16 @@ export function ManualEntry(props: {
                     </div>
                   </>
                 )}
-                <div class="field">
-                  <label for={`${row.id}-value`}>Current value (EUR)</label>
+                <div class="field manual-fund-value">
+                  <label for={`${row.id}-value`} class={row.known ? "visually-hidden" : undefined}>
+                    Current value (EUR)
+                  </label>
                   <input
                     id={`${row.id}-value`}
-                    required
+                    required={!row.known}
                     inputMode="decimal"
                     autoComplete="off"
-                    placeholder="10.000,00"
+                    placeholder={row.last === undefined ? "10.000,00" : formatEuro(row.last).replace("€", "")}
                     {...maskedAmount(row.amount)}
                     aria-invalid={errors.length > 0}
                     aria-describedby={`${row.id}-help`}
@@ -174,8 +205,10 @@ export function ManualEntry(props: {
                       update(row.id, "amount", event.currentTarget.value);
                     }}
                   />
-                  <p id={`${row.id}-help`} class="hint">
-                    Comma for decimals. Enter 0 explicitly for a zero value.
+                  <p id={`${row.id}-help`} class={row.known ? "visually-hidden" : "hint"}>
+                    {row.known
+                      ? "Leave empty if the value is the same as on the last statement. Enter 0 for a zero value."
+                      : "Comma for decimals. Enter 0 explicitly for a zero value."}
                   </p>
                 </div>
                 <Presence show={errors.length > 0}>
@@ -188,29 +221,36 @@ export function ManualEntry(props: {
                   )}
                 </Presence>
                 {row.known && (
-                  <p id={`${row.id}-removal-help`} class="hint">
+                  <p id={`${row.id}-removal-help`} class="visually-hidden">
                     If you sold all of this fund, mark it as no longer held. You will review the sale and proceeds
-                    before saving. If you still hold it, enter its current value above.
+                    before saving.
                   </p>
                 )}
-                <button
-                  type="button"
-                  class="link-button"
-                  aria-label={
-                    row.known
-                      ? `Mark ${row.name} as no longer held`
-                      : `Remove ${row.name.trim() || `new fund ${String(index + 1)}`} from this entry`
-                  }
-                  aria-describedby={row.known ? `${row.id}-removal-help` : undefined}
-                  onClick={() => {
-                    focusAfterRender("undo-removed-fund");
-                    setRemoved({ row, index });
-                    setRows((current) => current.filter((item) => item.id !== row.id));
-                    setEmptyConfirmed(false);
-                  }}
-                >
-                  {row.known ? "Mark as no longer held" : "Remove fund"}
-                </button>
+                <div class="manual-fund-foot">
+                  {row.last !== undefined && (
+                    <span class="manual-fund-state" data-same={row.amount.trim() === "" ? "true" : "false"}>
+                      {row.amount.trim() === "" ? "Unchanged" : "New value"}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    class="link-button"
+                    aria-label={
+                      row.known
+                        ? `Mark ${row.name} as no longer held`
+                        : `Remove ${row.name.trim() || `new fund ${String(index + 1)}`} from this entry`
+                    }
+                    aria-describedby={row.known ? `${row.id}-removal-help` : undefined}
+                    onClick={() => {
+                      focusAfterRender("undo-removed-fund");
+                      setRemoved({ row, index });
+                      setRows((current) => current.filter((item) => item.id !== row.id));
+                      setEmptyConfirmed(false);
+                    }}
+                  >
+                    {row.known ? "Sold completely" : "Remove fund"}
+                  </button>
+                </div>
               </fieldset>
             );
           })}
@@ -249,7 +289,7 @@ export function ManualEntry(props: {
             setRows((current) => [...current, row]);
           }}
         >
-          Add another fund
+          Add a new fund
         </button>
         {rows.length === 0 && (
           <label>
@@ -284,25 +324,36 @@ export function ManualEntry(props: {
             {result.ok ? <Amount cents={result.statement.fundsSubtotal} /> : "Complete the values to see the total"}
           </strong>
         </div>
+        <Presence show={sameCount > 0}>
+          {sameCount > 0 && (
+            <p class="hint manual-same-note" role="status">
+              {sameCount === rows.length
+                ? "Every fund keeps the value of the last statement."
+                : `${countOf(sameCount, "fund")} keep${sameCount === 1 ? "s" : ""} the value of the last statement.`}{" "}
+              You will see this again before saving.
+            </p>
+          )}
+        </Presence>
         <p class="hint">
-          Removing a new fund only removes its draft row. Nothing is saved until final confirmation. No bank document is
-          attached. Switching entry methods preserves this page's draft; leaving or reloading can discard it.
+          Nothing is saved until you confirm. Switching entry methods keeps this draft; reloading discards it.
         </p>
         <button class="primary" type="submit">
-          Continue to movements and review
+          Continue
         </button>
       </form>
       {review !== null && (
         <div hidden={editing} class="review">
-          <h4 id="manual-review-heading" tabIndex={-1}>
-            Review movements before saving
-          </h4>
-          <p>
-            {formatDateLong(review.date)} / {review.statement.funds.length} funds /{" "}
+          <h3 id="manual-review-heading" tabIndex={-1}>
+            Check before saving
+          </h3>
+          <p class="manual-review-summary">
+            {formatDateLong(review.date)} / {countOf(review.statement.funds.length, "fund")} /{" "}
             <Amount cents={review.statement.fundsSubtotal} />
+            {review.carried.length > 0 && ` / ${countOf(review.carried.length, "fund")} at the last value`}
           </p>
           <button
             type="button"
+            class="quiet-action"
             disabled={saveLocked}
             onClick={() => {
               focusAfterRender("manual-date");
@@ -311,7 +362,6 @@ export function ManualEntry(props: {
           >
             Back to values
           </button>
-          <p class="hint">Cash answers stay if values are unchanged. Changing values starts a fresh review.</p>
           <CashQuestions
             key={review.key}
             statement={review.statement}

@@ -1,0 +1,87 @@
+import { render } from "preact";
+import { afterEach, expect, it } from "vitest";
+import { applyImport } from "../../../../../core/statements/import-plan";
+import { EMPTY_LEDGER, type LedgerState } from "../../../../../core/portfolio/ledger";
+import { command, date, euros } from "../../../../../../tests/fixtures/ledger-builders";
+import "../../../shared/tokens.css";
+import "../../../app/styles/forms-and-buttons.css";
+import { PrivacyProvider } from "../../../presentation/privacy/privacy";
+import { ManualEntry } from "../manual-entry";
+
+const host = document.createElement("div");
+document.body.append(host);
+afterEach(() => {
+  render(null, host);
+  host.replaceChildren();
+});
+
+const A = "US0378331005";
+
+/** One recorded synthetic statement, so the next one has a fund with a last value. */
+function ledger(): LedgerState {
+  const first = applyImport(
+    EMPTY_LEDGER,
+    {
+      funds: [{ isin: A, name: "Synthetic Global Equity", marketValue: euros(1004) }],
+      fundsSubtotal: euros(1004),
+    },
+    date("2026-10-31"),
+    [command(A, "Start", { openingNetInvested: euros(900) })],
+    "synthetic-1",
+    "monthly",
+  );
+  if (!first.ok) throw new Error(JSON.stringify(first.issues));
+  return first.state;
+}
+
+function mount(): void {
+  render(
+    <PrivacyProvider hidden={false}>
+      <ManualEntry
+        ledger={ledger()}
+
+        createRevision={() => "synthetic-2"}
+        onRecord={() => undefined}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+}
+
+function input(): HTMLInputElement {
+  const found = host.querySelector<HTMLInputElement>(`#known-${A}-value`);
+  if (found === null) throw new Error("The fund's value field is missing.");
+  return found;
+}
+
+async function settle(): Promise<void> {
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+}
+
+it("shows a fund left empty as unchanged, with its last value in grey, and as a new value once typed", async () => {
+  mount();
+  await settle();
+  const field = input();
+  const row = field.closest<HTMLElement>(".manual-fund");
+  expect(field.value).toBe("");
+  expect(field.placeholder).toBe("1.004,00");
+  expect(row?.dataset["same"]).toBe("true");
+  expect(row?.querySelector(".manual-fund-state")?.textContent).toBe("Unchanged");
+  expect(getComputedStyle(row as HTMLElement).borderStyle).toBe("dashed");
+
+  field.value = "1.020,50";
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  await settle();
+  expect(row?.dataset["same"]).toBeUndefined();
+  expect(row?.querySelector(".manual-fund-state")?.textContent).toBe("New value");
+});
+
+it("defaults the statement date to today", async () => {
+  mount();
+  await settle();
+  const now = new Date();
+  const two = (value: number): string => String(value).padStart(2, "0");
+  expect(host.querySelector<HTMLInputElement>("#manual-date")?.value).toBe(
+    `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`,
+  );
+});

@@ -35,7 +35,7 @@ export const SCREEN_HEADINGS: Readonly<Record<string, string>> = {
   checkpoints: "Checkpoints",
   expenses: "Work expenses",
   activity: "Activity",
-  import: "Update your portfolio",
+  import: "Add a statement",
   history: "Import a whole history",
   connection: "Your data",
 };

@@ -50,6 +50,58 @@
   border-color: var(--color-error);
 }
 
+/* A fund left empty keeps the last statement's value. It reads as unchanged at a glance: a dashed, quieter box, the last
+ * value in grey inside the field, and its state in words (colour is never the only cue). Typing a value solidifies it. */
+.manual-fund {
+  border: 1px dashed transparent;
+}
+.manual-fund[data-same="true"] {
+  border-color: var(--color-border);
+  background: var(--surface-low);
+}
+.manual-fund input::placeholder {
+  color: var(--color-muted);
+  opacity: 0.7;
+}
+/* The state in words and the one rare action share a line, so a fund takes three short lines, not five. */
+.manual-fund-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+.manual-fund-state {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+.manual-fund .link-button {
+  margin-left: auto;
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+.manual-fund-state[data-same="false"] {
+  color: var(--color-accent);
+}
+.manual-same-note {
+  margin: 0;
+}
+
+/* The quiet text button: a secondary action that should not compete with the primary one (Withdraw, Back to values). */
+.quiet-action {
+  background: transparent;
+  color: var(--color-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .quiet-action:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-text) 8%, transparent);
+    color: var(--color-text);
+  }
+}
+
 .manual-total {
   display: flex;
   justify-content: space-between;

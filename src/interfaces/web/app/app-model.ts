@@ -14,7 +14,7 @@ const TITLES = {
   activity: "Activity",
   months: "Month by month",
   checkpoints: "Checkpoints",
-  import: "Update your portfolio",
+  import: "Add a statement",
   history: "Import a whole history",
   connection: "Your data",
 } as const;

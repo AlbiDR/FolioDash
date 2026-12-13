@@ -28,6 +28,51 @@
 .import-header .journey-steps li[aria-current="step"] {
   color: var(--color-accent);
 }
+.import-header .import-context {
+  margin: 0;
+}
+/* After a save the notice says what to do next, instead of telling the person to scroll. */
+.import-saved {
+  display: grid;
+  gap: var(--space-3);
+}
+.import-saved > p {
+  margin: 0;
+}
+.import-saved-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* The routine day is one decision, at the top of the card: the answer that saves comes first and is the largest. */
+.quick-decision {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.quick-decision > .quick-question {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+.quick-decision > .hint {
+  margin: 0;
+}
+/* Earlier history is rare, so it is one quiet row at the foot of the card instead of a third choice. */
+.import .earlier-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  inline-size: 100%;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+}
+.import .earlier-back {
+  justify-self: start;
+}
 .import-workspace {
   display: grid;
   gap: var(--space-4);

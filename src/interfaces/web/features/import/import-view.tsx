@@ -2,6 +2,7 @@ import { Presence } from "../../shared/ui/presence";
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
+import { Icon } from "../../shared/ui/icons";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { ManualEntry } from "./manual-entry";
 import { BackfillEntry } from "./backfill-entry";
@@ -23,7 +24,7 @@ type Phase =
   | { readonly name: "batch"; readonly review: ExcelHistoryReview }
   | { readonly name: "reviewed"; readonly review: ImportReview };
 
-const JOURNEY_STEPS = ["Choose statements", "Review dates & movements", "Save & check"] as const;
+const JOURNEY_STEPS = ["Values", "Money in and out", "Saved"] as const;
 
 export function ImportView(props: {
   readonly prepare: ImportPreparer;
@@ -42,6 +43,7 @@ export function ImportView(props: {
   const [date, setDate] = useState("");
   const [method, setMethod] = useState<"file" | "manual" | "earlier">("file");
   const [manualStarted, setManualStarted] = useState(false);
+  const [manualStage, setManualStage] = useState<1 | 2>(1);
   const [backfillStarted, setBackfillStarted] = useState(false);
   const [fileSaveLocked, setFileSaveLocked] = useState(false);
   const [manualSaveLocked, setManualSaveLocked] = useState(false);
@@ -100,6 +102,7 @@ export function ImportView(props: {
   const reviewReady =
     reviewed && phase.review.status === "reviewed" && phase.review.sheets.some((entry) => entry.outcome.ok);
   const reviewProblems = reviewed && !reviewReady;
+  const latestStatement = props.ledger.snapshots.at(-1);
   const earlierAvailable =
     props.ledger.snapshots.length > 0 && props.workbookId !== undefined && props.save?.backfill !== undefined;
   return (
@@ -108,20 +111,30 @@ export function ImportView(props: {
         <h2 id="import-heading" class="import-heading">
           {props.historyMode
             ? "Choose your history files"
-            : method === "manual"
-              ? "Enter a statement"
-              : method === "earlier"
-                ? "Add earlier history"
-                : "Choose bank statements"}
+            : method === "earlier"
+              ? "Add earlier history"
+              : "New statement"}
         </h2>
+        {!props.historyMode && method !== "earlier" && (
+          <p class="card-subtitle import-context">
+            {latestStatement === undefined
+              ? "Your first statement. It also sets the starting balances."
+              : `Latest statement: ${formatDateLong(latestStatement.date)}.`}
+          </p>
+        )}
         <ol class="journey-steps" aria-label="Import process">
           {JOURNEY_STEPS.map((label, position) => {
             const number = position + 1;
-            const step = saveLocked
-              ? 3
-              : method === "manual" || phase.name === "reviewed" || phase.name === "batch"
-                ? 2
-                : 1;
+            const step =
+              recorded !== null
+                ? 4
+                : saveLocked
+                  ? 3
+                  : method === "manual"
+                    ? manualStage
+                    : phase.name === "reviewed" || phase.name === "batch"
+                      ? 2
+                      : 1;
             return (
               <li
                 key={label}
@@ -137,23 +150,38 @@ export function ImportView(props: {
       </div>
       <Presence show={recorded !== null}>
         {recorded !== null && (
-          <p ref={recordedMessage} class="notice notice-success" role="status" tabIndex={-1}>
-            Statement for {formatDateLong(recorded)}{" "}
-            {props.save === undefined ? "recorded in this browser tab" : "saved to your spreadsheet and checked"}.
-            Choose another statement below to add more.
-          </p>
+          <div class="notice notice-success import-saved" role="status">
+            <p ref={recordedMessage} tabIndex={-1}>
+              Statement for {formatDateLong(recorded)}{" "}
+              {props.save === undefined ? "recorded in this browser tab" : "saved to your spreadsheet and checked"}.
+            </p>
+            <div class="import-saved-actions">
+              <button
+                type="button"
+                class="primary"
+                onClick={() => {
+                  setRecorded(null);
+                }}
+              >
+                Add another
+              </button>
+              <a class="button" href="#overview">
+                Back to Portfolio
+              </a>
+            </div>
+          </div>
         )}
       </Presence>
       <div class="card import-workspace" data-history={props.historyMode ? "true" : undefined}>
-        {!props.historyMode && (
+        {!props.historyMode && method !== "earlier" && (
           <div
             class="segmented range-selector motion-range-select entry-methods"
             role="group"
             aria-label="Entry method"
             style={{
               // The shared sliding selection, as in the period control: one pill moves to the chosen method.
-              "--segment-count": earlierAvailable ? 3 : 2,
-              "--segment-index": method === "file" ? 0 : method === "manual" ? 1 : 2,
+              "--segment-count": 2,
+              "--segment-index": method === "manual" ? 1 : 0,
             }}
           >
             <button
@@ -177,22 +205,8 @@ export function ImportView(props: {
                 setMethod("manual");
               }}
             >
-              Enter manually
+              Enter values
             </button>
-            {earlierAvailable && (
-              <button
-                type="button"
-                disabled={saveLocked || batchLocked || phase.name === "reading"}
-                aria-controls="earlier-entry-panel"
-                aria-pressed={method === "earlier"}
-                onClick={() => {
-                  setBackfillStarted(true);
-                  setMethod("earlier");
-                }}
-              >
-                Add earlier history
-              </button>
-            )}
           </div>
         )}
         <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
@@ -202,6 +216,10 @@ export function ImportView(props: {
               createRevision={props.createRevision}
               onRecord={props.onRecord}
               onSaveLock={setManualSaveLocked}
+              onStage={setManualStage}
+              onSaved={(savedDate) => {
+                setRecorded(savedDate);
+              }}
               {...(props.save === undefined ? {} : { save: props.save })}
             />
           )}
@@ -312,6 +330,34 @@ export function ImportView(props: {
             </div>
           )}
         </div>
+        {earlierAvailable &&
+          !props.historyMode &&
+          (method === "earlier" ? (
+            <button
+              type="button"
+              class="quiet-action earlier-back"
+              disabled={saveLocked || batchLocked}
+              onClick={() => {
+                setMethod("file");
+              }}
+            >
+              Back to adding a statement
+            </button>
+          ) : (
+            <button
+              type="button"
+              class="earlier-row"
+              disabled={saveLocked || batchLocked || phase.name === "reading"}
+              aria-controls="earlier-entry-panel"
+              onClick={() => {
+                setBackfillStarted(true);
+                setMethod("earlier");
+              }}
+            >
+              <span>Add earlier history</span>
+              <Icon name="chevron" size={18} />
+            </button>
+          ))}
       </div>
       {props.save === undefined && <RecordedSummary ledger={props.ledger} />}
     </section>

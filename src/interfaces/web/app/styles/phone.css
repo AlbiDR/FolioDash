@@ -71,7 +71,7 @@
   .topbar-title {
     flex: 1 1 0;
   }
-  /* A title too long for one line beside the controls (a fund's name, "Update your portfolio") takes two lines of the
+  /* A title too long for one line beside the controls (a fund's name, "Add a statement") takes two lines of the
    * smaller size, then an ellipsis: both fit the 48px row, so the bar is the same height on every screen. The whole
    * title is the heading's accessible text either way. */
   .topbar-title .title-long {

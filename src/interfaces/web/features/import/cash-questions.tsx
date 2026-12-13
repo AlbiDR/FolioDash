@@ -206,8 +206,11 @@ export function CashQuestions(props: {
 
   function chooseMoneyMoved(): void {
     setMoneyMoved("yes");
+    // The money fields mount on the render this answer causes, so focus waits for it (two frames: render, then paint).
     requestAnimationFrame(() => {
-      questions.current?.querySelector<HTMLInputElement>(".fund-question input[type=text]")?.focus();
+      requestAnimationFrame(() => {
+        questions.current?.querySelector<HTMLInputElement>(".fund-question input[type=text]")?.focus();
+      });
     });
   }
 
@@ -237,7 +240,26 @@ export function CashQuestions(props: {
           <p>Since {formatDateLong(latest.date)}, count money paid in or received. Exclude price changes.</p>
         )}
 
-        {needsMoneyQuestion && (
+        {quickOffered && latest !== undefined && (
+          <div class="quick-decision" role="group" aria-labelledby={`${prefix}-quick-question`}>
+            <p id={`${prefix}-quick-question`} class="quick-question">
+              Did money go in or out since {formatDateLong(latest.date)}?
+            </p>
+            <button type="button" class="primary" onClick={recordNothingMoved} disabled={locked || stale}>
+              {saving.name === "saving"
+                ? saving.checking === true
+                  ? "Checking the save…"
+                  : "Saving statement…"
+                : "No money moved, save"}
+            </button>
+            <button type="button" class="quiet-action" onClick={chooseMoneyMoved} disabled={locked}>
+              Yes, money went in or out
+            </button>
+            <p class="hint">Same funds as your last statement, so there is nothing else to answer.</p>
+          </div>
+        )}
+
+        {needsMoneyQuestion && !quickOffered && (
           <fieldset class="choice" disabled={locked} aria-invalid={attempted && moneyMoved === "" ? "true" : undefined}>
             <legend>Did money go in or out?</legend>
             <RadioChoices
@@ -345,20 +367,7 @@ export function CashQuestions(props: {
             </dd>
           </div>
         </dl>
-        {quickOffered ? (
-          <>
-            <button type="button" class="primary" onClick={recordNothingMoved} disabled={locked || stale}>
-              {saving.name === "saving"
-                ? saving.checking === true
-                  ? "Checking the save…"
-                  : "Saving statement…"
-                : "No money moved, save"}
-            </button>
-            <button type="button" class="quiet" onClick={chooseMoneyMoved} disabled={locked}>
-              Money went in or out
-            </button>
-          </>
-        ) : (
+        {!quickOffered && (
           <button type="button" class="primary" onClick={record} disabled={locked || stale}>
             {saving.name === "saving"
               ? saving.checking === true

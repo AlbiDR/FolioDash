@@ -84,7 +84,7 @@ export const VIEWS: Readonly<Record<RouteName, ViewEntry>> = {
   },
   import: {
     hash: "#import",
-    heading: "Update your portfolio",
+    heading: "Add a statement",
     file: "import",
     // The notice spans the page but the form below it is 52rem wide; matching them keeps the picture balanced.
     crop: { include: ".notice,.import", style: ".notice{max-inline-size:52rem}" },
