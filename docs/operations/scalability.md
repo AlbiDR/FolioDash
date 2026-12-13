@@ -61,3 +61,7 @@ A local synthetic Chrome test on macOS (2026-12-02) used 1,096 daily statements 
 These are single runs, not a statistical benchmark or a measurement of actual scrolling.
 
 The date and values table remains complete and updates for privacy and data changes. Browser component tests cover these changes and exact active and latest point coordinates. Hatch spacing is 12 chart units, up from 6, to reduce closely spaced diagonal lines; both were visually inspected in a local WebKit render at a simulated 2x device scale. The user's physical device, real scrolling and the reported artifact are not verified.
+
+## Closed rows build nothing
+
+A row that ends a card (`CardDisclosure`) can build its content only when somebody opens it (`onOpening`: a press on the row, Enter or Space on its summary, or any other opening). The Portfolio's chart values tables and its Recent fund history do this: on the synthetic demo, the Portfolio's page went from 3,276 elements to 1,705, and the commit that mounts it when going back from a nested page (Month by month, a fund) from about 90 ms to about 55 ms in Chromium on a fast laptop (single runs, not a benchmark; a phone is several times slower). Once built, the content stays, so closing and reopening a row costs nothing. The complete table is still in the page for any reader who opens the row; the audits that read it open the row first.

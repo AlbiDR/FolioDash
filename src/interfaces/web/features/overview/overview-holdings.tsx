@@ -49,6 +49,8 @@ export function HoldingsCard(props: {
   const card = useRef<HTMLDivElement>(null);
   // The fund pointed at or focused, which the share bar sets apart from the others.
   const [pointed, setPointed] = useState<string | null>(null);
+  // Every fund's recent statements sit behind a closed row, so they are built when the row is first opened.
+  const [historyOpened, setHistoryOpened] = useState(false);
   const { fresh, funds: listed, leaving } = useHoldingsMotion(card, { funds, listedFunds, query, holdingsSort });
   return (
     <div class="card cell-12 portfolio-holdings" ref={card}>
@@ -144,19 +146,25 @@ export function HoldingsCard(props: {
       {funds.length === 0 && <p class="empty-note">No funds are held.</p>}
       {listedFunds.length > 0 && (
         <div class="more recent-fund-history">
-          <CardDisclosure summary={<span>Recent fund history</span>}>
-            {listedFunds.map((fund) => (
-              <section key={fund.isin} class="recent-fund-history-group" aria-label={`${fund.name} recent history`}>
-                <h4>{fund.name}</h4>
-                <HistoryTable
-                  rows={dates.slice(-3).map((date, offset) => {
-                    const index = Math.max(0, dates.length - 3) + offset;
-                    return { date, value: fund.values[index] ?? null, netInvested: fund.netInvested[index] ?? null };
-                  })}
-                  label={`${fund.name} recent statement values`}
-                />
-              </section>
-            ))}
+          <CardDisclosure
+            summary={<span>Recent fund history</span>}
+            onOpening={() => {
+              setHistoryOpened(true);
+            }}
+          >
+            {historyOpened &&
+              listedFunds.map((fund) => (
+                <section key={fund.isin} class="recent-fund-history-group" aria-label={`${fund.name} recent history`}>
+                  <h4>{fund.name}</h4>
+                  <HistoryTable
+                    rows={dates.slice(-3).map((date, offset) => {
+                      const index = Math.max(0, dates.length - 3) + offset;
+                      return { date, value: fund.values[index] ?? null, netInvested: fund.netInvested[index] ?? null };
+                    })}
+                    label={`${fund.name} recent statement values`}
+                  />
+                </section>
+              ))}
             <a class="row-link plain" href="#months">
               <span>Compare all statements</span>
               <Icon name="chevron" size={18} />

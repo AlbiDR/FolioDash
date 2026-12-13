@@ -20,13 +20,31 @@ export function CardDisclosure(props: {
   readonly class?: string;
   /** Lets a page link or scroll to this row (the Expenses page navigation does). */
   readonly id?: string;
+  /**
+   * Called as the row is about to open (a press on it, Enter or Space on its summary) and when it opens by any other
+   * means, so content that is costly to build can be built only for a row somebody opens. A press comes before the
+   * click that opens the row, so the content is there when the row starts to grow.
+   */
+  readonly onOpening?: () => void;
   readonly children: ComponentChildren;
 }): JSX.Element {
+  const opening = props.onOpening;
   return (
     <details
       id={props.id}
       tabIndex={props.id === undefined ? undefined : -1}
       class={props.class === undefined ? "card-disclosure" : `card-disclosure ${props.class}`}
+      {...(opening === undefined
+        ? {}
+        : {
+            onPointerDown: opening,
+            onKeyDown: (event: KeyboardEvent) => {
+              if (event.key === "Enter" || event.key === " ") opening();
+            },
+            onToggle: (event: Event) => {
+              if ((event.currentTarget as HTMLDetailsElement).open) opening();
+            },
+          })}
     >
       <summary>{props.summary}</summary>
       {props.children}

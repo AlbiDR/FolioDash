@@ -2,7 +2,7 @@ import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import { ChartReadout, ChartSeriesLayer } from "../charts/line-chart-parts";
 import type { ObservationName } from "../charts/inspection/observation-name";
-import { ChartValuesTable } from "../charts/inspection/inspection-details";
+import { ChartInspectionDetails, ChartValuesTable } from "../charts/inspection/inspection-details";
 import { computeLineChart, type ChartSeries } from "../charts/line-chart-geometry";
 import { visibleFormatter } from "../privacy/privacy-choice";
 import "../../shared/tokens.css";
@@ -126,4 +126,49 @@ it("reads the figures without a date, and names table rows as a day and a kind",
     ["31 January 2026", "January 2026 close"],
     ["2 February 2026", "Checkpoint"],
   ]);
+});
+
+const details = () => (
+  <ChartInspectionDetails
+    id="t"
+    title="Values"
+    resetDisabled
+    onReset={() => undefined}
+    series={series}
+    times={[0, 1, 2]}
+    nameObservation={(time) => ({ date: `Date ${String(time)}`, kind: null })}
+    show={String}
+  />
+);
+
+it("builds the values table only for a row that is pressed, and keeps it once built", async () => {
+  render(details(), host);
+  expect(host.querySelector(".chart-values")).toBeNull();
+  expect(host.querySelector(".chart-tools")).not.toBeNull();
+  host.querySelector("summary")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  await vi.waitFor(() => {
+    expect(host.querySelectorAll(".chart-values tbody tr")).toHaveLength(3);
+  });
+  (host.querySelector("details") as HTMLDetailsElement).open = true;
+  (host.querySelector("details") as HTMLDetailsElement).open = false;
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(host.querySelectorAll(".chart-values tbody tr")).toHaveLength(3);
+});
+
+it("builds the values table for a row opened by keyboard or by any other means", async () => {
+  render(details(), host);
+  host.querySelector("summary")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(host.querySelector(".chart-values")).toBeNull();
+  host.querySelector("summary")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  await vi.waitFor(() => {
+    expect(host.querySelector(".chart-values")).not.toBeNull();
+  });
+  render(null, host);
+  render(details(), host);
+  expect(host.querySelector(".chart-values")).toBeNull();
+  (host.querySelector("details") as HTMLDetailsElement).open = true;
+  await vi.waitFor(() => {
+    expect(host.querySelector(".chart-values")).not.toBeNull();
+  });
 });

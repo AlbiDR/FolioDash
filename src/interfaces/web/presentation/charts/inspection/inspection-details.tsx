@@ -1,4 +1,5 @@
 import { memo } from "preact/compat";
+import { useState } from "preact/hooks";
 import type { ComponentChildren, JSX } from "preact";
 import { CardDisclosure } from "../../../shared/controls/card-disclosure";
 import type { ChartSeries } from "../line-chart-geometry";
@@ -140,8 +141,17 @@ export function ChartInspectionDetails(props: {
   readonly nameObservation: (time: number) => ObservationName;
   readonly show: (value: number) => string;
 }): JSX.Element {
+  // The values table is the largest part of a chart card (a row for every plotted date) and sits behind a closed row, so
+  // it is built when the row is first opened and kept afterwards. This halves what the Portfolio mounts when it opens.
+  const [opened, setOpened] = useState(false);
   return (
-    <CardDisclosure class="chart-table" summary="Chart tools and values">
+    <CardDisclosure
+      class="chart-table"
+      summary="Chart tools and values"
+      onOpening={() => {
+        setOpened(true);
+      }}
+    >
       <div class="chart-tools">
         <div class="chart-tools-heading">
           <h3>Chart tools</h3>
@@ -160,15 +170,17 @@ export function ChartInspectionDetails(props: {
         </div>
         {props.toolNote !== undefined && <p class="chart-tool-note">{props.toolNote}</p>}
       </div>
-      <ChartValuesTable
-        id={props.id}
-        title={props.title}
-        {...(props.step === undefined ? {} : { step: props.step })}
-        series={props.series}
-        times={props.times}
-        nameObservation={props.nameObservation}
-        show={props.show}
-      />
+      {opened && (
+        <ChartValuesTable
+          id={props.id}
+          title={props.title}
+          {...(props.step === undefined ? {} : { step: props.step })}
+          series={props.series}
+          times={props.times}
+          nameObservation={props.nameObservation}
+          show={props.show}
+        />
+      )}
     </CardDisclosure>
   );
 }
