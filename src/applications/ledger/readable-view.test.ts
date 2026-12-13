@@ -15,4 +15,11 @@ describe("readableView", () => {
   it("titles the sheet simply FolioDash", () => {
     expect(readableView(EMPTY_LEDGER).cells[1]?.[1]?.value).toBe("FolioDash");
   });
+
+  it("names the total of all funds Portfolio value", () => {
+    const text = readableView(EMPTY_LEDGER)
+      .cells.flat()
+      .map((cell) => String(cell.value));
+    expect(text.join(" ")).not.toContain("Fund value");
+  });
 });

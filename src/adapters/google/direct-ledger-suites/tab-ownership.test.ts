@@ -95,6 +95,25 @@ describe("generated tab ownership", () => {
     expect(google.workbooks.get(workbook.id)?.size).toBe(2);
   });
 
+  it("recognises an unmarked summary written before the total was renamed from Fund value to Portfolio value", async () => {
+    const { google, deps } = setup();
+    const workbook = await readyWorkbook(google);
+    await commitDirect(deps, google.token, workbook.id, first());
+    const january = await readDirect(google.client, google.token, workbook.id);
+    if (january.status !== "ok") throw new Error("setup failed");
+    const original = google.tab(workbook.id, VIEW_TAB);
+    if (original === undefined) throw new Error("setup failed");
+    original.developerMetadata = [];
+    original.rows = readableView(january.state).cells.map((row) =>
+      row.map((cell) => (cell.value === "Portfolio value" ? "Fund value" : cell.value)),
+    );
+    expect(original.rows.flat()).toContain("Fund value");
+    expect(await refreshView(google.client, google.token, workbook.id, january.state)).toBe(true);
+    expect(original.rows.flat()).toContain("Portfolio value");
+    expect(original.rows.flat()).not.toContain("Fund value");
+    expect(google.workbooks.get(workbook.id)?.size).toBe(2);
+  });
+
   it("upgrades a recognised old empty summary without requiring a rename", async () => {
     const { google } = setup();
     const workbook = await readyWorkbook(google);

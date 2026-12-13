@@ -281,7 +281,7 @@ One row is a source template; a fund-link template can render many controls. All
 | ddb4c615fb05-1 | [history-table.tsx:16](../../src/interfaces/web/features/overview/history-table.tsx#L16) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 259bd84390b8-1 | [holdings-list.tsx:48](../../src/interfaces/web/features/overview/holdings-list.tsx#L48) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
 | c0250b714c88-1 | [month-change-rows.tsx:86](../../src/interfaces/web/features/overview/month-change-rows.tsx#L86) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
-| 5b175162fbeb-1 | [months-view.tsx:89](../../src/interfaces/web/features/overview/months-view.tsx#L89) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
+| 44e2440d3b95-1 | [months-view.tsx:89](../../src/interfaces/web/features/overview/months-view.tsx#L89) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
 | 05a5b7625c52-1 | [months-view.tsx:171](../../src/interfaces/web/features/overview/months-view.tsx#L171) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
 | 07ea2365793b-1 | [months-view.tsx:231](../../src/interfaces/web/features/overview/months-view.tsx#L231) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d126bd399f6c-1 | [months-view.tsx:247](../../src/interfaces/web/features/overview/months-view.tsx#L247) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |

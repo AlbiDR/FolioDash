@@ -5,7 +5,7 @@ import "../../tokens.css";
 // stylesheet change that loses it would leave each engine on its own system font with no other visible failure.
 it("draws the body font the app ships, in every weight it uses, at the width of the font it replaced", async () => {
   const text = document.createElement("p");
-  text.textContent = "Total fund value 55.830,91 €";
+  text.textContent = "Total portfolio value 55.830,91 €";
   text.style.cssText = "font-family: var(--font-body); font-size: 16px; position: absolute; white-space: nowrap";
   document.body.append(text);
   try {

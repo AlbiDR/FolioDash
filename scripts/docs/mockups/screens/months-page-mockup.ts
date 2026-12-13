@@ -234,7 +234,7 @@ function drawCompare(svg: Svg, top: number, month: number): number {
   const columns = [first, first + 1, first + 2];
   const growth = (g: Growth): Cell => [amountText(g.amount), percentText(g.percent), g.amount];
   const portfolioRows: readonly PortfolioRow[] = [
-    [["Total fund value"], 100, (m) => [eur(value(m)), null, null]],
+    [["Total portfolio", "value"], 100, (m) => [eur(value(m)), null, null]],
     [
       ["Growth from", "investment"],
       140,

@@ -111,7 +111,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                   <tbody>
                     <tr class="matrix-first matrix-headline">
                       <th scope="row" class="matrix-label">
-                        Total fund value
+                        Total portfolio value
                       </th>
                       <th scope="row">Currency</th>
                       {months.map((month, position) => (
@@ -289,7 +289,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
                 </h2>
                 <dl class="facts stacked">
                   <div>
-                    <dt>Fund value</dt>
+                    <dt>Portfolio value</dt>
                     <dd>
                       <Amount cents={month.value} />
                     </dd>

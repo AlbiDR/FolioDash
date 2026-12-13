@@ -196,7 +196,7 @@ function portfolioTable(svg: Svg, grid: Grid, y: number, months: number[], selec
     stroke: "#2f3238",
     width: 1,
   });
-  svg.text(grid.x, y + 22, "Total fund value", 14, MUTED, 400);
+  svg.text(grid.x, y + 22, "Total portfolio value", 14, MUTED, 400);
   months.forEach((m, i) => {
     svg.text(grid.x + grid.labelW + (i + 1) * grid.colW - 8, y + 22, eur(value(m)), 14, FG, 600, "end");
   });

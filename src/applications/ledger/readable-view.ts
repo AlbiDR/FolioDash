@@ -4,6 +4,10 @@ import { type Grid, type GridCell, bufferedGrid, dateCell, euroCell, plainCell }
 
 const PERCENT = "0.00%";
 
+/** What the total of all funds is called in the generated tab. Earlier builds wrote OLD_TOTAL_LABEL. */
+const TOTAL_LABEL = "Portfolio value";
+const OLD_TOTAL_LABEL = "Fund value";
+
 const percent = (value: number | null): GridCell =>
   value === null ? plainCell("") : { value, format: PERCENT, emphasis: null };
 
@@ -13,21 +17,32 @@ const percent = (value: number | null): GridCell =>
  * it is a view and never a record, and it says so.
  */
 export function readableView(state: LedgerState): Grid {
-  return reportGrid(state, computeMetrics(state), false);
+  return reportGrid(state, computeMetrics(state), false, TOTAL_LABEL);
 }
 
 /** Known previous layouts and saved dates, for validating unmarked generated views.
- * Uses the canonical metrics once; only presentation and its as-of date differ.
+ * Uses the canonical metrics once; only presentation and its as-of date differ. A tab written before the total was
+ * renamed Portfolio value says Fund value, so every layout is also listed with the old label: renaming a label must
+ * never make a person's existing generated tab look like their own edit.
  */
 export function previousReadableViews(state: LedgerState): readonly Grid[] {
   const metrics = computeMetrics(state);
   return Array.from({ length: metrics.length + 1 }, (_, count) => {
     const prefix = metrics.slice(0, count);
-    return [reportGrid(state, prefix, true), ...(count < metrics.length ? [reportGrid(state, prefix, false)] : [])];
+    return [
+      reportGrid(state, prefix, true, OLD_TOTAL_LABEL),
+      reportGrid(state, prefix, false, OLD_TOTAL_LABEL),
+      ...(count < metrics.length ? [reportGrid(state, prefix, false, TOTAL_LABEL)] : []),
+    ];
   }).flat();
 }
 
-function reportGrid(state: LedgerState, metrics: readonly StatementMetrics[], previous: boolean): Grid {
+function reportGrid(
+  state: LedgerState,
+  metrics: readonly StatementMetrics[],
+  previous: boolean,
+  totalLabel: string,
+): Grid {
   const notice = previous
     ? "This tab is rebuilt by FolioDash every time you save. Do not edit it: changes are overwritten. Your records are kept in the hidden tab _FolioDash ledger."
     : "Workbook guide: FolioDash shows portfolio totals, holdings and statement history. Work expenses contains daily costs and recaps. Blue Bank tabs preserve each kept statement. Grey hidden tabs hold the checked records. Edit financial history in FolioDash; these readable views are rebuilt after saves. Personal tabs are preserved.";
@@ -44,7 +59,7 @@ function reportGrid(state: LedgerState, metrics: readonly StatementMetrics[], pr
     [],
     [label("Latest statement"), dateCell(latest.date)],
     [label("Statements recorded"), plainCell(metrics.length)],
-    [label("Fund value"), euroCell(latest.total)],
+    [label(totalLabel), euroCell(latest.total)],
     [label("Net invested"), euroCell(latest.invested)],
     [label("Gain"), euroCell(latest.gain)],
     [label("Gain as a share of net invested"), percent(latest.gainPercent)],
@@ -67,7 +82,7 @@ function reportGrid(state: LedgerState, metrics: readonly StatementMetrics[], pr
     ]);
   }
   if (previous) return bufferedGrid(lines, [230, 150, 90, 120, 120, 120, 200]);
-  lines.push([], ["Statement date", "Fund value", "Net invested", "Gain", "Gain as a share of net invested"].map(head));
+  lines.push([], ["Statement date", totalLabel, "Net invested", "Gain", "Gain as a share of net invested"].map(head));
   for (const point of metrics) {
     lines.push([
       dateCell(point.date),
