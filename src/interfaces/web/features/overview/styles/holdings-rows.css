@@ -192,9 +192,11 @@
   font-weight: var(--weight-regular);
 }
 /* The lower part is unfilled: Gain, Net invested and Share, with the chevron at the right end of the row. */
+/* Each fact is at least as wide as its figure and otherwise a third, so the labels line up across cards; an amount
+ * never breaks, so its euro sign never stands alone on a line (maintainer report, 2026-12-13). */
 .holding-detail {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 1.125rem;
+  grid-template-columns: repeat(3, minmax(min-content, 1fr)) 1.125rem;
   align-items: center;
   column-gap: var(--space-2);
   padding: var(--space-2-5);
@@ -208,6 +210,24 @@
   display: grid;
   align-content: start;
   min-width: 0;
+}
+.holding-detail .amount {
+  min-width: max-content;
+  max-width: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+/* On the narrowest phones (a 320px screen) the gaps give way and the chevron goes, so the three figures still fit
+ * whole; the whole container is the link and still answers hover and press. */
+@container holdings (max-width: 20rem) {
+  .holding-detail {
+    grid-template-columns: repeat(3, minmax(min-content, 1fr));
+    column-gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+  .holding-detail > svg {
+    display: none;
+  }
 }
 .holding-label {
   color: var(--color-muted);
