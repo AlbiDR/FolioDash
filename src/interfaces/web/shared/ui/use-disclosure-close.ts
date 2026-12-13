@@ -67,15 +67,16 @@ const HEIGHT_MOTION = "data-height-motion";
  * fades of its content. */
 const heightMotions = new WeakMap<HTMLDetailsElement, readonly Animation[]>();
 
-/** The disclosure's height with only its summary showing. */
-function closedHeight(details: HTMLDetailsElement, summary: Element): number {
-  const style = getComputedStyle(details);
-  return (
-    summary.getBoundingClientRect().bottom -
-    details.getBoundingClientRect().top +
-    parseFloat(style.borderBottomWidth) +
-    parseFloat(style.paddingBottom)
-  );
+/**
+ * The disclosure's height when closed, measured, not worked out from its summary: closed for the reading and opened
+ * again before anything is drawn. Worked out from the summary's box it was two pixels off in Safari, and the card
+ * dropped back by them as the close ended.
+ */
+function closedHeight(details: HTMLDetailsElement): number {
+  details.open = false;
+  const height = details.getBoundingClientRect().height;
+  details.open = true;
+  return height;
 }
 
 /**
@@ -99,7 +100,7 @@ function moveHeight(details: HTMLDetailsElement, summary: Element, opening: bool
   } else {
     details.setAttribute(CLOSING, "");
   }
-  const to = opening ? details.getBoundingClientRect().height : closedHeight(details, summary);
+  const to = opening ? details.getBoundingClientRect().height : closedHeight(details);
   const timing = timingFrom(getComputedStyle(details), "--time-page", "--ease-morph");
   const motion = details.animate(
     [
@@ -124,8 +125,12 @@ function moveHeight(details: HTMLDetailsElement, summary: Element, opening: bool
     callOff();
     if (heightMotions.get(details) !== motions) return;
     heightMotions.delete(details);
-    if (!opening) finishClose(details);
-    details.removeAttribute(HEIGHT_MOTION);
+    // The mark stays while the disclosure is open: without it the content's entrance (layers.css) would start now, on
+    // content already shown, and drop it 4px with a blur and a fade from nothing as it settled.
+    if (!opening) {
+      finishClose(details);
+      details.removeAttribute(HEIGHT_MOTION);
+    }
     for (const each of motions) each.cancel();
   }, callOff);
 }

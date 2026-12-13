@@ -100,4 +100,10 @@ it("opens with its height animated where the engine cannot animate to an automat
     expect(details.getAnimations()).toHaveLength(0);
   });
   expect(details.getBoundingClientRect().height).toBeGreaterThanOrEqual(closed + 200);
+  // Its content does not play its entrance once the height has arrived: that dropped the text 4px with a blur and a
+  // fade from nothing as it settled (the maintainer's Safari, 2026-12-13).
+  const paragraph = details.querySelector("p") as HTMLElement;
+  await afterPaint();
+  expect(paragraph.getAnimations()).toHaveLength(0);
+  expect(getComputedStyle(paragraph).animationName).toBe("none");
 });
