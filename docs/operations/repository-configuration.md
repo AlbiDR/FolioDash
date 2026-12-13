@@ -2,7 +2,7 @@
 
 This document owns the GitHub-side configuration of FolioDash: where configuration values live, the variables and secrets contract, the policy files in the repository, the repository settings that are applied and observed, and the checks recorded before the repository became public. Related decisions: FD-011 (licence), FD-014 (deployment model), FD-016 (Apps Script sync). [GitHub Actions](github-actions.md) owns the workflow graph and its operation.
 
-Status: **Implemented configuration contract; release and live-product acceptance remain incomplete. Repository settings were last inspected read-only on 2026-12-09 ([Settings and observed state](#6-settings-and-observed-state)); the historical release gate is not certified ([Historical public-release gate](#9-historical-public-release-gate)).**
+Status: **Implemented configuration contract; release and live-product acceptance remain incomplete. Repository settings were last inspected on 2026-12-13 ([Settings and observed state](#6-settings-and-observed-state)); the historical release gate is not certified ([Historical public-release gate](#9-historical-public-release-gate)).**
 
 ## 1. Principle
 
@@ -56,7 +56,7 @@ It replaced `check.yml`, `release-site.yml` and `verify.yml` on 2026-12-09 ([Git
 
 ## 6. Settings and observed state
 
-Settings applied at the maintainer's request: secret scanning and push protection, Dependabot alerts, private vulnerability reporting, and the rule that every action must be pinned to a full commit SHA. A ruleset `Protect stable` blocks deleting `stable` and force-pushing to it; nobody is exempt, and a second one (`Protect beta`) covers `beta` the same way.
+Settings applied at the maintainer's request: secret scanning and push protection, Dependabot alerts, private vulnerability reporting, and the rule that every action must be pinned to a full commit SHA. One ruleset, `Protect stable and beta`, covers both long-lived branches: it blocks deleting them, force-pushing to them and merge commits on them (linear history); nobody is exempt.
 
 | Setting                                                                        | State                                                                                                              | Last observed (read-only, nothing changed) |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
@@ -64,13 +64,15 @@ Settings applied at the maintainer's request: secret scanning and push protectio
 | Secret scanning and push protection                                            | Enabled                                                                                                            | 2026-11-18                                 |
 | Action SHA pinning                                                             | Required                                                                                                           | 2026-11-05 and 2026-11-18                  |
 | Default workflow token                                                         | Read-only                                                                                                          | 2026-11-05                                 |
-| `Protect stable` and `Protect beta` rulesets                                   | Active. Blocks deletion and force-push only: it requires no pull request and no status check, and nobody is exempt | 2026-11-18 and 2026-12-09                  |
-| `github-pages` environment                                                     | `stable` and `beta` only; restricted to custom branch policies                                                     | 2026-11-05 and 2026-11-18                  |
+| `Protect stable and beta` ruleset (targets `refs/heads/stable` and `refs/heads/beta`) | Active. Blocks deletion, force-push and merge commits (linear history) on both branches; it requires no pull request and no status check, and nobody is exempt | 2026-12-13 |
+| `github-pages` environment                                                     | `stable` and `beta` only; restricted to custom branch policies                                                     | 2026-12-13 |
 | Repository auto-merge                                                          | Off; no `Auto merge` workflow exists                                                                               | 2026-12-09                                 |
 | Dependabot security updates                                                    | Off, by design (below)                                                                                             | 2026-11-18                                 |
 | Secret scanning for non-provider patterns, and secret-scanning validity checks | Off. Optional features the maintainer has not been asked about                                                     | 2026-11-18                                 |
 
-Work lands by direct push to `stable` or `beta` (AGENTS.md); pull requests and required status checks are not used. The release gate, not a branch rule, keeps a failing commit off the Pages site.
+Work lands by direct push to `beta` (AGENTS.md); pull requests and required status checks are not used. A release is a fast-forward of `stable` to a `beta` commit, so `stable` is only ever moved forward along the same straight line and nothing is committed to it directly. The release gate, not a branch rule, keeps a failing commit off the Pages site.
+
+**Why linear history is on.** Both branches are one straight line of commits. The ruleset refuses a push that contains a merge commit, so a slip is caught by GitHub instead of by a later reading of the log. The cost is the one-way routine: all work on `beta`, promotion by `git merge --ff-only beta` (it fails loudly, creating nothing, when `stable` has a commit `beta` lacks), and no hot-fix straight on `stable`. History from before 2026-12-13 holds merge commits; the rule checks new pushes only and rewrites nothing. Before enabling or re-enabling the rule, bring `beta` up to date with `stable` first, because that one merge is refused once the rule is on.
 
 **No scheduled Dependabot updates, by design.** The attribution policy rejects automated authored commits except GitHub Actions pull-request merge commits, and Dependabot's commits are bot-authored, so its pull requests fail it. Version updates are off (no `dependabot.yml`), alerts stay on, the weekly CI run audits dependencies, and updates are made by hand (a pinned action is updated by editing its SHA). Dependabot security-update pull requests are turned off in the repository settings for the same reason (decided 2026-11-02).
 
@@ -106,16 +108,3 @@ These requirements were recorded before publication. The repository is now publi
 9. Any credential that ever touched the repository, CI or a log is rotated. None is known to.
 
 After the switch, every push is checked before it is made, because a mistake is public the moment it lands.
-
-## 10. Renaming `main` to `stable` and `portfolio-redesign` to `beta`
-
-The repository files already say `stable` and `beta` (the workflow's release condition and push trigger, AGENTS.md, the README badge and these pages); the settings on GitHub change in the same sitting as the rename. This section is the order to follow and is removed once it is done and the rows in section 6 carry the date.
-
-1. On a clean checkout with nothing unpushed, rename on GitHub (Settings > Branches, or `gh api -X POST repos/AlbiDR/FolioDash/branches/main/rename -f new_name=stable`, then the same for `portfolio-redesign` to `beta`). GitHub redirects the old names for web links and retargets the default branch; it does not rewrite workflow files, and it may not carry the rulesets and the environment's branch list over, so check each of the settings below.
-2. Rename the `Protect main` ruleset to `Protect stable` and make its target `stable`; add `Protect beta` with the same rules (block deletion and force-push, nobody exempt).
-3. In the `github-pages` environment, set the allowed deployment branches to `stable` and `beta`. Until this is done a release run is refused by the environment.
-4. In every local clone: `git branch -m main stable && git fetch origin && git branch -u origin/stable stable && git remote set-head origin -a`, and the same for `portfolio-redesign` to `beta`.
-5. Bring `stable` up to date with `beta` (merge `beta` into `stable`, a normal push, no force). That push is the first one the new release condition sees, so it also proves the release path. Check that **Check and release** ran on `stable` and published.
-6. Check that the README badge turns green (it follows `branch=stable`) and that a hand-started run on `beta` with `release` ticked is accepted by the environment.
-
-Until step 5 is done the live site does not move: the old workflow on `main` still names `main`, and a push to the renamed `stable` before the merge would run that old file.
