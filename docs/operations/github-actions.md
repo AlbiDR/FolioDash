@@ -8,7 +8,7 @@ Status: **Implemented and in use as one workflow, `check-and-release.yml`; the e
 
 One workflow, `check-and-release.yml` (display name `Check and release`), does the three jobs of the Actions system. It has existed since 2026-12-09; it was named `CI` (`ci.yml`) for its first three runs that day and was then renamed. It does three things:
 
-1. **Judge every change.** Every push to `stable`, every pull request and every manual run builds the site once, verifies the source, runs every rendered audit lane and CodeQL. A pull request also gets dependency review.
+1. **Judge every change.** Every push to `stable` or `beta`, every pull request and every manual run builds the site once, verifies the source, runs every rendered audit lane and CodeQL. A pull request also gets dependency review.
 2. **Release the verified site.** A push to `stable`, or a manual run on `stable` or `beta` with `release` ticked, publishes the site that those same checks audited. Nothing else publishes.
 3. **Find drift.** The weekly run (Wednesday 05:11 UTC) catches a dependency, browser or runner change between pushes, and runs the two dense history audits, which replay a 1,096-statement archive and are too slow for every push (maintainer decision, 2026-12-07). A manual run without `release` runs them too.
 
@@ -24,7 +24,7 @@ It replaced `check.yml`, `release-site.yml` and the reusable `verify.yml`; the r
 | `playwright` (WebKit: ..., Firefox: ...) | the pinned Playwright image             | One job per WebKit or Firefox lane, on the `web-build` artifact                                                                                                                                                      |
 | `screenshots` (README screenshots)       | plain runner                            | Captures and checks the README views on pushes, pull requests and manual runs                                                                                                                                        |
 | `site` (Assemble the Pages site)         | plain runner                            | Releases only: assembles the checked app and the README images into the Pages artifact                                                                                                                               |
-| `publish` (Publish the site)             | plain runner                            | Releases only: the only job with `pages: write`. It checks that the revision is still current `main`, deploys and refreshes GitHub's cached README images. It never checks out source, installs packages or rebuilds |
+| `publish` (Publish the site)             | plain runner                            | Releases only: the only job with `pages: write`. It checks that the revision is still the head of its branch, deploys and refreshes GitHub's cached README images. It never checks out source, installs packages or rebuilds |
 | `codeql` (CodeQL)                        | plain runner                            | Security analysis, independent of every other job                                                                                                                                                                    |
 | `dense-history` (Dense history audits)   | plain runner                            | Weekly and on a manual run without `release`, on the `web-build` artifact                                                                                                                                            |
 | `dependency-review` (Dependency review)  | plain runner                            | Pull requests only                                                                                                                                                                                                   |
@@ -103,11 +103,12 @@ The README references the stable Pages URLs under `https://albidr.github.io/Foli
 
 | Entry point                                | Checks                                                                      | Site publication                                  |
 | ------------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------- |
-| Push to `stable`                           | Build, verify, every lane, README screenshots, CodeQL                       | After every check passes, if still current `main` |
+| Push to `stable`                           | Build, verify, every lane, README screenshots, CodeQL                       | After every check passes, if still current `stable` |
+| Push to `beta`                             | Build, verify, every lane, README screenshots, CodeQL                       | Never                                             |
 | Pull request, including forks              | Build, verify, every lane, README screenshots, CodeQL, dependency review    | Never                                             |
 | Weekly schedule                            | Build, verify, every lane, CodeQL, dense history audits                     | Never                                             |
 | Manual run on any branch                   | Build, verify, every lane, README screenshots, CodeQL, dense history audits | Never                                             |
-| Manual run on `stable` or `beta` with `release` ticked | Build, verify, every lane, README screenshots, CodeQL                       | After every check passes, if still current `main` |
+| Manual run on `stable` or `beta` with `release` ticked | Build, verify, every lane, README screenshots, CodeQL                       | After every check passes, if still current branch head |
 
 To release a changed public OAuth client ID or publish the site by hand, update any needed repository variable, then open **Actions > Check and release > Run workflow**, select `stable` (or `beta`), tick **release** and confirm **Run workflow**. A rerun of an older revision cannot roll back the current branch head: the publish job checks the live branch SHA first. Rerunning failed jobs within a day can reuse the run's artifacts; after they expire, start a fresh run on the current branch head.
 
@@ -119,7 +120,7 @@ CodeQL runs independently so an application-check failure does not suppress secu
 
 ## Cancellation and current revisions
 
-A push to `stable` is never cancelled: each run has a concurrency group of its own, so every commit gets its own verdict. A pull request's newer push still replaces its older run.
+A push to `stable` or `beta` is never cancelled: each run has a concurrency group of its own, so every commit gets its own verdict. A pull request's newer push still replaces its older run.
 
 Pages serializes only the publish job (group `pages`, `cancel-in-progress: false`). After acquiring that slot it reads the run's branch head through the GitHub API and publishes only if the run SHA still matches. A superseded run records an explicit skip in the summary; an API failure blocks publication. A successful deployment records its SHA and URL in the summary. A branch can still advance after the final check; an already-started deployment completes and the next verified revision follows. This is not an atomic lock on Git pushes.
 
