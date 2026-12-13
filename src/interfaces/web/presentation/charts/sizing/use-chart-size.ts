@@ -147,12 +147,24 @@ export function useChartSize(
       readonly total: number;
       readonly budget: number;
       readonly lines: number;
+      /** The plot's natural height, when the rows grow in step with a plot that is gliding; null when they take the rest. */
+      readonly natural: number | null;
     } | null = null;
     /** Gives the rows what the plot, drawn at `plot`, leaves of the spare height (up to their limit), so the card's
      * parts always add up to its height, while the plot is gliding as well. */
-    const applySpread = (plot: number): void => {
+    const applySpread = (plot: number, goalPlot?: number): void => {
       if (spreadState === null) return;
-      const extra = Math.max(0, Math.min(spreadState.budget, spreadState.total - plot));
+      const { natural, total } = spreadState;
+      // While the plot glides, the rows grow by the same share of their way as the plot has made of its own, so each
+      // moves one way only: taking whatever the plot had not yet reached made them swell first and shrink back after.
+      const progress =
+        natural !== null && goalPlot !== undefined && goalPlot > natural + 1
+          ? Math.min(1, Math.max(0, (plot - natural) / (goalPlot - natural)))
+          : null;
+      const extra = Math.max(
+        0,
+        Math.min(spreadState.budget, progress === null ? total - plot : (total - (goalPlot ?? plot)) * progress),
+      );
       spreadState.node.style.setProperty("--spread-pad", `${String(extra / Math.max(1, spreadState.lines))}px`);
       spreadState.node.setAttribute("data-spread-applied", String(extra));
     };
@@ -222,7 +234,8 @@ export function useChartSize(
           least,
           Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(plotHeight)),
         );
-        if (spread instanceof HTMLElement) spreadState = { node: spread, total, budget, lines: linesOf(spread) };
+        if (spread instanceof HTMLElement)
+          spreadState = { node: spread, total, budget, lines: linesOf(spread), natural: null };
         return plot;
       }
       // A card with rows that grow (`data-spread-rows`) shares its spare height between them and the plot: the rows' own
@@ -234,7 +247,7 @@ export function useChartSize(
         const grown = rowsGrown(rows);
         const total = inner - (other - grown) + slack(row);
         const shared = natural + Math.max(0, total - natural) * SPREAD_SHARE;
-        spreadState = { node: rows, total, budget: Number.POSITIVE_INFINITY, lines: linesOf(rows) };
+        spreadState = { node: rows, total, budget: Number.POSITIVE_INFINITY, lines: linesOf(rows), natural };
         return Math.max(
           floor,
           Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(shared)),
@@ -271,7 +284,7 @@ export function useChartSize(
         return;
       }
       shown = from + Math.sign(gap) * Math.min(Math.abs(gap), Math.max(1.5, Math.abs(gap) * 0.25));
-      applySpread(shown);
+      applySpread(shown, goal);
       setFilledHeight(shown);
       smoothing = requestAnimationFrame(approach);
     };
