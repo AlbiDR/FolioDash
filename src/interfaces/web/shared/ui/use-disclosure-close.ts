@@ -60,8 +60,12 @@ function startClose(details: HTMLDetailsElement, summary: Element): void {
   });
 }
 
-/** The height-motion fallback running on a disclosure, in an engine that cannot animate to an automatic height. */
-const heightMotions = new WeakMap<HTMLDetailsElement, Animation>();
+/** Marks a disclosure whose height the fallback below is animating (layers.css turns its content's entrance off). */
+const HEIGHT_MOTION = "data-height-motion";
+
+/** The height-motion fallback running on a disclosure, in an engine that cannot animate to an automatic height, and the
+ * fades of its content. */
+const heightMotions = new WeakMap<HTMLDetailsElement, readonly Animation[]>();
 
 /** The disclosure's height with only its summary showing. */
 function closedHeight(details: HTMLDetailsElement, summary: Element): number {
@@ -82,7 +86,13 @@ function closedHeight(details: HTMLDetailsElement, summary: Element): number {
  */
 function moveHeight(details: HTMLDetailsElement, summary: Element, opening: boolean): void {
   const from = details.getBoundingClientRect().height;
-  heightMotions.get(details)?.cancel();
+  // The content's own fade is read where it is drawn, so a turn back fades from there too.
+  const content = [...details.children].filter((child) => child !== summary);
+  const shown = content.map((child) => Number(getComputedStyle(child).opacity));
+  for (const motion of heightMotions.get(details) ?? []) motion.cancel();
+  // Only the height and a fade move, as with the native transition: the content's blurred, sliding entrance on top of
+  // the height (2026-12-13, the maintainer's Safari) repainted a blur over the whole panel on every frame.
+  details.setAttribute(HEIGHT_MOTION, "");
   if (opening) {
     details.removeAttribute(CLOSING);
     details.open = true;
@@ -99,14 +109,24 @@ function moveHeight(details: HTMLDetailsElement, summary: Element, opening: bool
     // Held at its end until the disclosure is closed, then released, so the open height never shows for a frame.
     { duration: timing.duration, easing: timing.easing, fill: "forwards" },
   );
-  heightMotions.set(details, motion);
+  const fade = timingFrom(getComputedStyle(details), "--duration-feedback", "--ease-standard");
+  const fades = content.map((child, index) =>
+    child.animate([{ opacity: shown[index] ?? 1 }, { opacity: opening ? 1 : 0 }], {
+      duration: fade.duration,
+      easing: fade.easing,
+      fill: "forwards",
+    }),
+  );
+  const motions = [motion, ...fades];
+  heightMotions.set(details, motions);
   const callOff = endBy(motion, timing.duration);
   motion.finished.then(() => {
     callOff();
-    if (heightMotions.get(details) !== motion) return;
+    if (heightMotions.get(details) !== motions) return;
     heightMotions.delete(details);
     if (!opening) finishClose(details);
-    motion.cancel();
+    details.removeAttribute(HEIGHT_MOTION);
+    for (const each of motions) each.cancel();
   }, callOff);
 }
 
@@ -134,7 +154,7 @@ export function useDisclosureClose(): void {
       if (!(details instanceof HTMLDetailsElement) || details.querySelector(":scope > summary") !== summary) return;
       if (prefersReducedMotion()) {
         // Native and at once; a motion still running from before reduced motion was turned on ends where it is.
-        heightMotions.get(details)?.finish();
+        for (const motion of heightMotions.get(details) ?? []) motion.finish();
         return;
       }
       if (!CSS.supports("interpolate-size: allow-keywords")) {

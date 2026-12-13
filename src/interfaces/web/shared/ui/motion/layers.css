@@ -18,6 +18,11 @@ summary,
 details[open] > :not(summary) {
   animation: disclosure-enter var(--duration-short) var(--ease-smooth);
 }
+/* A disclosure whose height is animated by script (use-disclosure-close.ts, an engine without interpolate-size) fades its
+ * content with that motion instead, as the native transition does. */
+details[data-height-motion] > :not(summary) {
+  animation: none;
+}
 @keyframes disclosure-enter {
   from {
     opacity: 0;
