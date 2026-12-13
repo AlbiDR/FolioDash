@@ -82,31 +82,45 @@ export function FundQuestion(props: {
       }}
     />
   );
+  const compact = row.detected === "Held" && !showMoney;
   return (
     <fieldset
       class="fund-question"
-      data-compact={row.detected === "Held" && !showMoney ? "true" : undefined}
+      data-compact={compact ? "true" : undefined}
       disabled={locked}
       data-invalid={attempted && error !== undefined}
       aria-describedby={attempted && error !== undefined ? id("error") : undefined}
     >
-      <legend>
-        {row.name} <span class="isin">{row.isin}</span> <span class="tag">{DETECTION_TEXT[row.detected]}</span>
-      </legend>
-      {(row.detected !== "Held" || showMoney) && (
-        <p class="hint">
-          {row.detected === "Missing" || row.detected === "Closed" ? (
-            "No value on this statement."
-          ) : (
-            <>
-              Market value <Amount cents={row.value} />
-            </>
-          )}
-          {row.detected !== "Opening" && (
-            <>
-              {" · "}Net invested before <Amount cents={row.priorNetInvested} />
-            </>
-          )}
+      {compact ? (
+        <legend>
+          {row.name} <span class="isin">{row.isin}</span> <span class="tag">{DETECTION_TEXT[row.detected]}</span>
+        </legend>
+      ) : (
+        // The Portfolio's fund card, adapted: a tinted top with the fund's names on the left and its value over its state
+        // on the right (holdings-list.tsx, portfolio-mobile-redesign.md), then an unfilled part holding the one question.
+        <legend class="fund-card-top">
+          <span class="fund-card-id">
+            <span class="fund-card-name">{row.name}</span>
+            <span class="fund-card-meta">{row.isin}</span>
+          </span>
+          <span class="fund-card-headline">
+            <span class="fund-card-value">
+              {row.detected === "Missing" || row.detected === "Closed" ? (
+                "No value"
+              ) : (
+                <>
+                  <span class="visually-hidden">Market value </span>
+                  <Amount cents={row.value} />
+                </>
+              )}
+            </span>
+            <span class="fund-card-state">{DETECTION_TEXT[row.detected]}</span>
+          </span>
+        </legend>
+      )}
+      {!compact && row.detected !== "Opening" && (
+        <p class="hint fund-card-before">
+          Net invested before <Amount cents={row.priorNetInvested} />
         </p>
       )}
 

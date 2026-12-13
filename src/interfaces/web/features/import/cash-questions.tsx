@@ -359,11 +359,7 @@ export function CashQuestions(props: {
           <div>
             <dt>Net invested after</dt>
             <dd>
-              {after === undefined ? (
-                <span class="rail-waiting">After every fund is answered</span>
-              ) : (
-                <Amount cents={after.invested} />
-              )}
+              {after === undefined ? <span class="rail-waiting">Pending</span> : <Amount cents={after.invested} />}
             </dd>
           </div>
         </dl>
