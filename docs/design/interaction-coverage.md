@@ -305,7 +305,7 @@ One row is a source template; a fund-link template can render many controls. All
 | cd2679f77e8c-1 | [inspection-details.tsx:38](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L38) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | 42fc6bd44b9a-1 | [inspection-details.tsx:144](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L144) | summary / action | Chart tools and values | SOURCE CLASSIFIED; STATES OPEN |
 | 238a62a56cff-1 | [inspection-details.tsx:153](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L153) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
-| e9d8092ab12d-1 | [monthly-bars.tsx:222](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L222) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
+| 60e29306ad26-1 | [monthly-bars.tsx:222](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L222) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
 | bb719fe08649-1 | [privacy.tsx:98](../../src/interfaces/web/presentation/privacy/privacy.tsx#L98) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:136](../../src/interfaces/web/public/privacy/index.html#L136) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
 | 0c4e99920444-1 | [index.html:186](../../src/interfaces/web/public/privacy/index.html#L186) | a / action | Google's privacy policy | SOURCE CLASSIFIED; STATES OPEN |
