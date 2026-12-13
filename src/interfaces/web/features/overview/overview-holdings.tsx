@@ -1,4 +1,5 @@
 import type { JSX, RefObject } from "preact";
+import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { useRef, useState } from "preact/hooks";
 import { Icon } from "../../shared/ui/icons";
 import { HoldingsList } from "./holdings-list";
@@ -143,10 +144,7 @@ export function HoldingsCard(props: {
       {funds.length === 0 && <p class="empty-note">No funds are held.</p>}
       {listedFunds.length > 0 && (
         <div class="more recent-fund-history">
-          <details>
-            <summary>
-              <span>Recent fund history</span>
-            </summary>
+          <CardDisclosure summary={<span>Recent fund history</span>}>
             {listedFunds.map((fund) => (
               <section key={fund.isin} class="recent-fund-history-group" aria-label={`${fund.name} recent history`}>
                 <h4>{fund.name}</h4>
@@ -163,7 +161,7 @@ export function HoldingsCard(props: {
               <span>Compare all statements</span>
               <Icon name="chevron" size={18} />
             </a>
-          </details>
+          </CardDisclosure>
         </div>
       )}
     </div>

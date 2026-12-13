@@ -51,6 +51,8 @@ From top to bottom:
   6. Divider.
   7. One collapsible row, then the card edge.
 
+  The collapsible row is one shared component, `CardDisclosure` (`shared/controls/card-disclosure.tsx`), so every card's row has the same divider, chevron and motion (2026-12-13). It stays a native disclosure. The approved libraries were searched first: the Astryx Collapsible (a button and region, with no height motion of its own) and the Transitions accordion (a button over a `grid-template-rows` transition) were considered and not ported, because both replace the native disclosure with a button and script state, and FolioDash's disclosures already open and close natively on the morph curve.
+
   Figures always come before controls and charts.
 
 - **Context line:** extra facts go on one grey line under the title, separated by "·" (for example "4 held · 0 closed"). The exception is the Fund value card, whose facts sit on the title line itself.

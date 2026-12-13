@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { useRef } from "preact/hooks";
 import { useColumnCount } from "../../shared/motion/column-count";
 import { useHeightGlide } from "../../shared/motion/height-glide";
@@ -112,13 +113,12 @@ export function ReturnsCard(props: { readonly years: readonly ReturnsYear[] }): 
         ))}
       </div>
       <ColourKey />
-      <details class="returns-method">
-        <summary>How it’s measured</summary>
+      <CardDisclosure class="returns-method" summary="How it’s measured">
         <p>
           Each month is measured from the previous month’s close. When money was paid in or taken out during a month,
           its percentage is an estimate.
         </p>
-      </details>
+      </CardDisclosure>
     </div>
   );
 }

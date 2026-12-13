@@ -1,5 +1,6 @@
 import { memo } from "preact/compat";
 import type { ComponentChildren, JSX } from "preact";
+import { CardDisclosure } from "../../../shared/controls/card-disclosure";
 import type { ChartSeries } from "../line-chart-geometry";
 import { ChartDay } from "./chart-day";
 import type { ObservationName } from "./observation-name";
@@ -140,8 +141,7 @@ export function ChartInspectionDetails(props: {
   readonly show: (value: number) => string;
 }): JSX.Element {
   return (
-    <details class="chart-table">
-      <summary>Chart tools and values</summary>
+    <CardDisclosure class="chart-table" summary="Chart tools and values">
       <div class="chart-tools">
         <div class="chart-tools-heading">
           <h3>Chart tools</h3>
@@ -169,6 +169,6 @@ export function ChartInspectionDetails(props: {
         nameObservation={props.nameObservation}
         show={props.show}
       />
-    </details>
+    </CardDisclosure>
   );
 }

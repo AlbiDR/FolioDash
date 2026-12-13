@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import type { PlottedSeries } from "./line-chart-geometry";
 import { seriesClass } from "./line-chart-layout";
 
@@ -51,11 +52,10 @@ export function ChartHighlightDetails(props: {
   readonly note: string | undefined;
 }): JSX.Element {
   return (
-    <details class="chart-table chart-highlight">
-      <summary>Highlight a line</summary>
+    <CardDisclosure class="chart-table chart-highlight" summary="Highlight a line">
       {props.legend}
       {props.choices}
       {props.note !== undefined && <p class="chart-note">{props.note}</p>}
-    </details>
+    </CardDisclosure>
   );
 }

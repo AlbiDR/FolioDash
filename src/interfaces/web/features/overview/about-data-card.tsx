@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { formatDateBrief, type IsoDate } from "../../../../core/values/iso-date";
 import { Icon } from "../../shared/ui/icons";
 import type { OverviewKpi } from "./model/overview-model";
@@ -71,8 +72,7 @@ export function AboutDataCard(props: {
         <span>Checkpoints</span>
         <Icon name="chevron" size={18} />
       </a>
-      <details class="about-numbers dashboard-glossary">
-        <summary>What the numbers mean</summary>
+      <CardDisclosure class="about-numbers dashboard-glossary" summary="What the numbers mean">
         <dl class="glossary">
           {GLOSSARY.map((entry) => (
             <div key={entry.term}>
@@ -94,7 +94,7 @@ export function AboutDataCard(props: {
           Monthly reporting uses month closes: a month’s close is its last statement, and an early export counts as the
           month it closes. Past month uses actual statement dates. A dash means the figure cannot be calculated.
         </p>
-      </details>
+      </CardDisclosure>
     </div>
   );
 }
