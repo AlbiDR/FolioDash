@@ -117,7 +117,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: var(--space-4);
-  align-items: start;
+  /* The two ways in stay one height, so the buttons sit on one line whatever each description's length. */
+  align-items: stretch;
 }
 .import-file > .field {
   margin: 0;
