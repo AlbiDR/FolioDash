@@ -240,10 +240,9 @@ export function useChartSize(
           const above = Math.max(0, total - least);
           plotHeight = least + Math.max(above * SPREAD_SHARE, above - budget);
         }
-        const plot = Math.max(
-          least,
-          Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(plotHeight)),
-        );
+        // No shape cap here (maintainer's request, 2026-12-13): a card that matches a taller neighbour is filled by its
+        // plot rather than left with an empty band below its content; more height spreads the lines further apart.
+        const plot = Math.max(least, Math.floor(plotHeight));
         if (spread instanceof HTMLElement) spreadState = { node: spread, total, budget, lines: linesOf(spread) };
         return plot;
       }
