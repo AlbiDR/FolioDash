@@ -3,7 +3,7 @@ import { prefersReducedMotion } from "../motion/reduced-motion";
 
 /** Marks a disclosure that is still open while its content animates shut (layers.css). */
 const CLOSING = "data-closing";
-/** How long past its own transition a close may take before it is finished without the transition's end event. */
+/** How long past its own transition a close may take before it is finished without its content being seen to close. */
 const CLOSE_GRACE_MS = 120;
 
 /** Content of a summary that acts by itself, so a click on it does not toggle the disclosure. */
@@ -26,27 +26,35 @@ function finishClose(details: HTMLDetailsElement): void {
   details.removeAttribute(CLOSING);
 }
 
-function startClose(details: HTMLDetailsElement): void {
+/** How far the content still is from closed: the disclosure's box below its summary, less its own bottom edge. */
+function contentLeft(details: HTMLDetailsElement, summary: Element): number {
+  const style = getComputedStyle(details);
+  return (
+    details.getBoundingClientRect().bottom -
+    summary.getBoundingClientRect().bottom -
+    parseFloat(style.borderBottomWidth) -
+    parseFloat(style.paddingBottom)
+  );
+}
+
+function startClose(details: HTMLDetailsElement, summary: Element): void {
   details.setAttribute(CLOSING, "");
-  const onEnd = (event: TransitionEvent): void => {
-    if (
-      event.target === details &&
-      event.pseudoElement === "::details-content" &&
-      event.propertyName === "block-size"
-    ) {
-      finishClose(details);
-    }
-  };
+  // Neither engine dispatches the end of a transition on ::details-content or lists it among the element's animations,
+  // so the close watches the content itself and ends on the frame it reaches nothing. Waiting on a timer instead left
+  // the shrunk panel standing still for its grace period and then closing with a jump.
+  let frame = requestAnimationFrame(function watch() {
+    if (contentLeft(details, summary) <= 0.5) finishClose(details);
+    else frame = requestAnimationFrame(watch);
+  });
   const timer = window.setTimeout(
     () => {
       finishClose(details);
     },
     longestTransitionMs(details) + CLOSE_GRACE_MS,
   );
-  details.addEventListener("transitionend", onEnd);
   pending.set(details, () => {
+    cancelAnimationFrame(frame);
     window.clearTimeout(timer);
-    details.removeEventListener("transitionend", onEnd);
     pending.delete(details);
   });
 }
@@ -79,7 +87,7 @@ export function useDisclosureClose(): void {
       }
       if (!details.open || prefersReducedMotion() || !CSS.supports("interpolate-size: allow-keywords")) return;
       event.preventDefault();
-      startClose(details);
+      startClose(details, summary);
     };
     document.addEventListener("click", onClick);
     return () => {
