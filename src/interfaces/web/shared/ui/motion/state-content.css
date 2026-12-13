@@ -326,6 +326,22 @@
   filter: none;
   box-shadow: none;
 }
+/* The link answers too, in the fund's colour and inside the container's clipped corners, so it has the container's
+ * shape: a faint tint on hover and keyboard focus, a deeper one while pressed. */
+.shell .holdings-list > li > a.holding[href] {
+  transition: background-color var(--duration-feedback) var(--ease-smooth);
+}
+.shell .holdings-list > li > a.holding[href]:focus-visible {
+  background-color: color-mix(in srgb, var(--series-color) 5%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .shell .holdings-list > li > a.holding[href]:hover {
+    background-color: color-mix(in srgb, var(--series-color) 5%, transparent);
+  }
+}
+.shell .holdings-list > li > a.holding[href]:active {
+  background-color: color-mix(in srgb, var(--series-color) 12%, transparent);
+}
 
 /* A By fund row on the Monthly change card opens its fund: there is no chevron, so the row shows it is tappable by its
  * surface on hover, a faint press, and a ring on keyboard focus. */
