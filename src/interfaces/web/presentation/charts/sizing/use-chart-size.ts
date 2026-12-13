@@ -69,6 +69,8 @@ function rowsGrown(rows: Element): number {
 
 /** The number of lines a grid of items is laid out in. */
 function linesOf(rows: Element): number {
+  // Layout positions, not the painted boxes: the rows rise into place as the page arrives, and counting lines from
+  // where they were drawn mid-rise split the space between the wrong number of lines.
   return new Set([...rows.children].map((item) => Math.round(boxOf(item).top))).size;
 }
 
@@ -284,7 +286,10 @@ export function useChartSize(
       // growth is left out of what is measured, and the plot takes half of what lies above its natural height, so the
       // rows take the rest by themselves and a long panel opening beside the card does not stretch the plot alone.
       const rows = node.querySelector("[data-spread-rows]");
-      const natural = Number(svg.getAttribute("data-natural-plot"));
+      // From the drawing's fixed proportion (`data-natural-ratio`) at the width measured now: the natural height the
+      // drawing writes still holds the first render's width on the first fill, before the page paints, and the plot took
+      // the whole spare height for a frame.
+      const natural = Number(svg.getAttribute("data-natural-ratio") ?? "0") * measuredWidth;
       if (rows !== null && natural > 0 && rows instanceof HTMLElement) {
         const grown = rowsGrown(rows);
         const total = inner - (other - grown) + slack(row);

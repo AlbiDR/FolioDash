@@ -276,6 +276,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
   return (
     <figure
       ref={container}
+      // In the markup, not set by the sizing hook's effect: a neighbour measured before that effect ran read this card's
+      // unsized box and took a height it gave back a frame later, after the page had appeared.
+      data-match-height={props.matchHeight}
       class={props.range === undefined && props.interval === undefined ? "chart" : "chart chart-with-controls"}
       tabIndex={-1}
       onKeyDown={(event) => {

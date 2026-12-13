@@ -26,8 +26,13 @@ export function FundLegend(props: {
   // new places and the legend eases to its new height, so the chart below it follows instead of jumping.
   const list = useRef<HTMLUListElement>(null);
   const columns = useColumnCount(list);
-  useHeightGlide(list, String(columns));
-  useRowGlide(list, ":scope > li", String(columns));
+  // The first count (from zero, after the page's first layout) is not a change of columns: the key was already in place,
+  // and easing it from its unmeasured height grew it, and the chart below it, while the page was appearing.
+  const firstCount = useRef(0);
+  if (firstCount.current === 0) firstCount.current = columns;
+  const columnsKey = columns === firstCount.current ? "first" : String(columns);
+  useHeightGlide(list, columnsKey);
+  useRowGlide(list, ":scope > li", columnsKey);
   if (held.length === 0) return null;
   return (
     <ul class="fund-legend" ref={list} data-spread-rows="grid" data-spread-cap="1.6">
