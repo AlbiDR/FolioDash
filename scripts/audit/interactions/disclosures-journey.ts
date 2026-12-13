@@ -50,13 +50,15 @@ export async function disclosuresJourney({
   )) as string;
   await visit(fund.slice(1));
   await openDetails();
-  // Fund journey: figures first, then the chart, then the statement history, newest first, in reading order.
+  // Fund journey: figures first, then the chart, then the statement history, newest first, in reading order. The demo
+  // scatters extra statement days through its early months, so the count is only bounded below (the 64 of the regular
+  // monthly and recent-month statements); every date still has to be strictly older than the one before it.
   await check(
     "(()=>{const hero=document.querySelector('.fund-hero');const chart=document.querySelector('#fund-chart, .chart');const history=document.querySelector('.fund-history');return !!hero&&!!chart&&!!history&&!!(hero.compareDocumentPosition(chart)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(chart.compareDocumentPosition(history)&Node.DOCUMENT_POSITION_FOLLOWING)&&hero.querySelectorAll('.fund-figure').length===5})()",
     "fund page leads with its figures, then the chart, then its history",
   );
   await check(
-    "(()=>{const tables=[...document.querySelectorAll('.fund-history table')];const dates=tables.flatMap(table=>[...table.querySelectorAll('tbody th')].map(cell=>Date.parse(cell.textContent)));return tables.length===2&&tables[0].tBodies[0].rows.length===12&&dates.length===64&&dates.every((date,index)=>index===0||dates[index-1]>date)&&document.querySelector('.fund-history details').open})()",
+    "(()=>{const tables=[...document.querySelectorAll('.fund-history table')];const dates=tables.flatMap(table=>[...table.querySelectorAll('tbody th')].map(cell=>Date.parse(cell.textContent)));return tables.length===2&&tables[0].tBodies[0].rows.length===12&&dates.length>64&&tables[1].tBodies[0].rows.length===dates.length-12&&dates.every((date,index)=>index===0||dates[index-1]>date)&&document.querySelector('.fund-history details').open})()",
     "fund history shows the 12 newest statements first and the rest in Earlier statements",
   );
   await check(
