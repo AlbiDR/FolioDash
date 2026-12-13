@@ -121,6 +121,7 @@ label.expense-year {
   box-shadow: var(--depth-hero);
 }
 .expense-annual .card-label,
+.expense-annual .card-subtitle,
 .expense-annual .hint,
 .expense-annual .masked {
   color: var(--color-hero-muted);
