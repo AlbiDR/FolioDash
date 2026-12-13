@@ -236,10 +236,13 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     // inside it and no fund name breaks inside a word.
     await go(page, "overview");
     const original = page.viewportSize();
+    // Read once the card has come to rest at the new width: the cards glide to it as real layout (motion-layer.md), and on
+    // a slow runner a fixed wait could read a fund's container mid-glide. A card that never fits still fails.
     const holdingsAt = async (width: number): Promise<string> => {
       await page.setViewportSize({ width, height: original?.height ?? 900 });
       await page.evaluate("document.fonts.ready");
       await delay(WAIT.engineStep);
+      await page.waitForFunction(`${HOLDINGS_FIT} === "ok"`, undefined, { timeout: WAIT.still }).catch(() => undefined);
       return page.evaluate<string>(HOLDINGS_FIT);
     };
     for (const width of [320, 380, 600, 700, 1000]) {
@@ -315,7 +318,10 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         summary.evaluate((element) => (element.parentElement as HTMLDetailsElement).open);
       const was = await opened();
       await summary.click();
-      await delay(WAIT.engineStep);
+      // A close stays open while its height shrinks (use-disclosure-close.ts, about half a second), so wait for the
+      // change rather than a fixed step a slow runner can outlast. One that never opens or closes still fails.
+      const deadline = Date.now() + WAIT.still;
+      while ((await opened()) === was && Date.now() < deadline) await delay(50);
       expectThat((await opened()) !== was, "a disclosure did not open or close", where);
     }
     // The Portfolio, opened afresh and still: a theme change leaves the sample notice alone, during the reveal and when
