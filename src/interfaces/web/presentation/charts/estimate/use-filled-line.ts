@@ -2,7 +2,7 @@ import { useMemo, useRef } from "preact/hooks";
 import type { ChartGeometry, ChartSeries } from "../line-chart-geometry";
 import { useChartChoice } from "../choices/chart-choices";
 import { followPointer, magnetX, nextSpeed } from "../inspection/magnet";
-import type { EstimatedGapPath } from "./estimated-gap";
+import { estimatedGapAt, type EstimatedGapPath } from "./estimated-gap";
 import { estimateCoordinates, filledShapes } from "./estimated-gap-layer";
 import { LINE_MODES } from "./line-mode";
 import { useEstimatedInputs } from "./use-estimated-inputs";
@@ -81,7 +81,7 @@ export function useFilledGeometry(
               dateAtChartPosition(first, last, geometry.plot.left, geometry.plot.width, reading))
             : dateAtChartPosition(first, last, geometry.plot.left, geometry.plot.width, reading);
       pointer.current = { x, at, speed, reading, time };
-      return time;
+      return restOnRecorded(paths, times, time);
     },
     /** Forget the pointer's speed when it leaves, so its next arrival starts slow. */
     release(): void {
@@ -94,4 +94,26 @@ export function useFilledGeometry(
 function dateAtChartPosition(first: number, last: number, left: number, width: number, x: number): number {
   const fraction = Math.max(0, Math.min(1, (x - left) / width));
   return first + Math.round(((last - first) * fraction) / DAY_MILLISECONDS) * DAY_MILLISECONDS;
+}
+
+/**
+ * A day with no recorded value and no estimate has nothing to read, so a pointer over it rests on the nearest recorded
+ * time. Any other day is read as it is.
+ */
+export function restOnRecorded(
+  paths: readonly EstimatedGapPath[] | undefined,
+  times: readonly number[],
+  time: number,
+): number {
+  if (paths === undefined || times.includes(time) || estimatedGapAt(paths, time) !== null) return time;
+  let nearest = time;
+  let distance = Infinity;
+  for (const candidate of times) {
+    const apart = Math.abs(candidate - time);
+    if (apart < distance) {
+      distance = apart;
+      nearest = candidate;
+    }
+  }
+  return nearest;
 }

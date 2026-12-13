@@ -12,10 +12,10 @@ export function estimatedName(time: number): ObservationName {
   return date === null ? { date: "", kind: "Estimated" } : dayName(date, "Estimated");
 }
 
+/** The times at which some line has a value: a statement where nothing is held has nothing to inspect. */
 function sortedTimes(series: readonly ChartSeries[]): readonly number[] {
-  return [...new Set(series.flatMap((entry) => entry.points.map((point) => point.time)))].sort(
-    (left, right) => left - right,
-  );
+  const held = series.flatMap((entry) => entry.points.filter((point) => point.value !== null));
+  return [...new Set(held.map((point) => point.time))].sort((left, right) => left - right);
 }
 
 /**
