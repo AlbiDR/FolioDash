@@ -165,16 +165,16 @@ One row is a source template; a fund-link template can render many controls. All
 | dd307829b019-1 | [activity-view.tsx:88](../../src/interfaces/web/features/activity/activity-view.tsx#L88) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | f38d7908966f-1 | [activity-view.tsx:99](../../src/interfaces/web/features/activity/activity-view.tsx#L99) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 96b48440953a-1 | [activity-view.tsx:115](../../src/interfaces/web/features/activity/activity-view.tsx#L115) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| aacae9081f0e-1 | [checkpoints-preserved.tsx:95](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L95) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
-| d12f8f03fdda-1 | [checkpoints-preserved.tsx:122](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L122) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
-| cf7a6afc5921-1 | [checkpoints-view.tsx:168](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L168) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
-| f9bd2f9a23de-1 | [checkpoints-view.tsx:177](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L177) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 5267f7169908-1 | [checkpoints-view.tsx:189](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L189) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 2d6e7a441ed7-1 | [checkpoints-view.tsx:205](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L205) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 55a4a17869f1-1 | [checkpoints-view.tsx:217](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L217) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
-| a1faa757a9e8-1 | [checkpoints-view.tsx:262](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L262) | button / action | Withdraw | SOURCE CLASSIFIED; STATES OPEN |
-| f742351aba49-1 | [checkpoints-view.tsx:265](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L265) | button / action | Keep | SOURCE CLASSIFIED; STATES OPEN |
-| 69fd8dab50bd-1 | [checkpoints-view.tsx:275](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L275) | button / action | {'Withdraw the checkpoint of ${formatDateLong(entry.date)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| aacae9081f0e-1 | [checkpoints-preserved.tsx:109](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L109) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
+| d12f8f03fdda-1 | [checkpoints-preserved.tsx:136](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L136) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
+| cf7a6afc5921-1 | [checkpoints-view.tsx:170](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L170) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
+| f9bd2f9a23de-1 | [checkpoints-view.tsx:179](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L179) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 5267f7169908-1 | [checkpoints-view.tsx:191](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L191) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 2d6e7a441ed7-1 | [checkpoints-view.tsx:207](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L207) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 55a4a17869f1-1 | [checkpoints-view.tsx:219](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L219) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
+| a1faa757a9e8-1 | [checkpoints-view.tsx:268](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L268) | button / action | Withdraw | SOURCE CLASSIFIED; STATES OPEN |
+| f742351aba49-1 | [checkpoints-view.tsx:271](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L271) | button / action | Keep | SOURCE CLASSIFIED; STATES OPEN |
+| 69fd8dab50bd-1 | [checkpoints-view.tsx:281](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L281) | button / action | {'Withdraw the checkpoint of ${formatDateLong(entry.date)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | e7f0ed9b6deb-1 | [expense-data-tools.tsx:161](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L161) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4bc397f59864-1 | [expense-data-tools.tsx:173](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L173) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
 | 7088bdbc3e39-1 | [expense-data-tools.tsx:183](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L183) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -280,8 +280,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 37b9628c4afe-1 | [history-table.tsx:23](../../src/interfaces/web/features/overview/history-table.tsx#L23) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 259bd84390b8-1 | [holdings-list.tsx:48](../../src/interfaces/web/features/overview/holdings-list.tsx#L48) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
 | c0250b714c88-1 | [month-change-rows.tsx:86](../../src/interfaces/web/features/overview/month-change-rows.tsx#L86) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
-| e96ad733727a-1 | [compare-months.tsx:82](../../src/interfaces/web/features/overview/months/compare-months.tsx#L82) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
-| 25bb7bde60a6-1 | [compare-months.tsx:164](../../src/interfaces/web/features/overview/months/compare-months.tsx#L164) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
+| fa6b03751948-1 | [compare-months.tsx:83](../../src/interfaces/web/features/overview/months/compare-months.tsx#L83) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
+| 326504420ad5-1 | [compare-months.tsx:166](../../src/interfaces/web/features/overview/months/compare-months.tsx#L166) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
 | 073f33f3e2d8-1 | [statement-picker.tsx:34](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L34) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 79cf421c777e-1 | [statement-picker.tsx:51](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L51) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
 | 3c0944f58611-1 | [statement-picker.tsx:55](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L55) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |

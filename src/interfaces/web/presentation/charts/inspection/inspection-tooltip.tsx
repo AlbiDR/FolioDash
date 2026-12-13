@@ -48,10 +48,11 @@ export function InspectionTooltip(props: {
       placed.current = { previous: placed.current.next, next };
       return next;
     },
-    // A change of side is a real move across the point, so it glides even while the pointer is moving continuously.
+    // A change of side is a real move across the point, so it glides from where it was drawn even while the pointer is
+    // moving continuously.
     (_node, next, offset) => {
       const { previous } = placed.current;
-      return flipped && previous !== null ? (glideOffset(previous, next, offset) ?? offset) : offset;
+      return flipped && previous !== null ? (glideOffset(previous, next) ?? offset) : offset;
     },
   );
   return (

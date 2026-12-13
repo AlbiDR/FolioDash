@@ -1,13 +1,16 @@
-import { render } from "preact";
+import { render, type JSX } from "preact";
+import { useRef } from "preact/hooks";
 import { afterEach, expect, it, vi } from "vitest";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
+import { ColumnSelection } from "../months/column-selection";
 import { MonthFunds } from "../months/month-funds";
 import { StatementCard } from "../months/statement-card";
 import { StatementPicker } from "../months/statement-picker";
 import type { OverviewFund, OverviewFundLatest, OverviewMonth } from "../model/overview-model";
 import "../../../shared/tokens.css";
 import "../styles/summary.css";
+import "../../../app/styles/tables.css";
 
 const host = document.createElement("div");
 host.style.width = "358px";
@@ -108,4 +111,62 @@ it("shows the funds a statement held as Holdings boxes at that statement's figur
   expect(boxes).toHaveLength(1);
   expect(boxes[0]?.querySelector(".holding-name")?.textContent).toBe("Alpha");
   expect(boxes[0]?.querySelector("a")?.getAttribute("href")).toBe("#fund/A");
+});
+
+it("keeps a fund the next statement did not hold on screen while it leaves, then drops it", async () => {
+  const funds = [fund("A", "Alpha"), fund("B", "Beta")];
+  const both: OverviewMonth = {
+    ...month,
+    funds: [
+      { isin: "A", status: "active", monthlyGain: null, monthlyGainPercent: null, point: point(2_402_847) },
+      { isin: "B", status: "active", monthlyGain: null, monthlyGainPercent: null, point: point(1_500_000) },
+    ],
+  };
+  const onlyA: OverviewMonth = { ...both, funds: [both.funds[0] as (typeof both.funds)[number]] };
+  render(<MonthFunds funds={funds} month={both} />, host);
+  render(<MonthFunds funds={funds} month={onlyA} />, host);
+  const leaving = host.querySelector(".holdings-list > li.row-leaving");
+  expect(leaving?.querySelector(".holding-name")?.textContent).toBe("Beta");
+  expect(leaving?.hasAttribute("inert")).toBe(true);
+  expect(host.querySelector(".card-subtitle")?.textContent).toBe("1 held");
+  await vi.waitFor(() => {
+    expect(host.querySelectorAll(".holdings-list > li")).toHaveLength(1);
+  });
+});
+
+function Table(props: { readonly selected: number }): JSX.Element {
+  const region = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={region} class="table-scroll flat" style={{ position: "relative", overflow: "auto" }}>
+      <table class="matrix">
+        <thead>
+          <tr>
+            {[0, 1, 2].map((column) => (
+              <th key={column} class={column === props.selected ? "matrix-selected" : ""} style={{ width: "100px" }}>
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+      </table>
+      <ColumnSelection region={region} choice={String(props.selected)} />
+    </div>
+  );
+}
+
+it("lays the column tint over the chosen statement's column and moves it when another is chosen", async () => {
+  render(<Table selected={0} />, host);
+  const tint = (): DOMRect => (host.querySelector(".matrix-selection") as HTMLElement).getBoundingClientRect();
+  const column = (index: number): DOMRect =>
+    (host.querySelectorAll("th")[index] as HTMLElement).getBoundingClientRect();
+  await vi.waitFor(() => {
+    expect(host.querySelector(".matrix-selection")).not.toBeNull();
+  });
+  expect(tint().left).toBeCloseTo(column(0).left, 0);
+  expect(tint().width).toBeCloseTo(column(0).width, 0);
+  render(<Table selected={2} />, host);
+  // The tint is laid out at the new column at once and only its drawing glides, so it settles exactly on it.
+  await vi.waitFor(() => {
+    expect(tint().left).toBeCloseTo(column(2).left, 0);
+  });
 });

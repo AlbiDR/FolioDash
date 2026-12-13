@@ -1,9 +1,10 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
 import type { OverviewFund, OverviewMonth } from "../model/overview-model";
 import { fundColourSlots } from "../model/fund-colours";
 import { HoldingsList } from "../holdings-list";
+import { useHoldingsMotion } from "../use-holdings-motion";
 
-const NONE: ReadonlySet<string> = new Set();
 const unpointed = (): void => undefined;
 
 /**
@@ -21,15 +22,27 @@ export function MonthFunds(props: {
     return row?.point == null ? [] : [{ ...fund, status: row.status, latest: row.point }];
   });
   const open = held.filter((fund) => fund.status !== "closed").length;
+  // A fund the new statement did not hold stays while it fades and the boxes after it glide up; one it did hold fades in.
+  const card = useRef<HTMLElement>(null);
+  const {
+    fresh,
+    funds: listed,
+    leaving,
+  } = useHoldingsMotion(card, {
+    funds: props.funds,
+    listedFunds: held,
+    query: "",
+    holdingsSort: null,
+  });
   return (
-    <section class="card portfolio-holdings month-funds-card" aria-labelledby="month-funds-heading">
+    <section ref={card} class="card portfolio-holdings month-funds-card" aria-labelledby="month-funds-heading">
       <h2 id="month-funds-heading" class="card-title">
         Funds
       </h2>
       <p class="card-subtitle">
         {open} held{held.length > open ? ` · ${String(held.length - open)} closed` : ""}
       </p>
-      <HoldingsList funds={held} slots={slots} fresh={NONE} leaving={NONE} onPoint={unpointed} />
+      <HoldingsList funds={listed} slots={slots} fresh={fresh} leaving={leaving} onPoint={unpointed} />
     </section>
   );
 }

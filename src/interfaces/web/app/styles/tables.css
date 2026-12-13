@@ -235,8 +235,13 @@ table {
 .matrix .matrix-year-start {
   box-shadow: inset 2px 0 0 var(--color-border);
 }
-.matrix .matrix-selected {
+/* The chosen statement's column is tinted by one element behind the table, so the tint can glide to the next column
+ * (months/column-selection.tsx). Its own cells stay transparent. */
+.matrix-selection {
+  position: absolute;
+  z-index: -1;
   background: var(--color-accent-soft);
+  pointer-events: none;
 }
 .matrix tr.matrix-secondary > td.matrix-selected {
   color: var(--color-text);

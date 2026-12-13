@@ -6,6 +6,7 @@ import type { OverviewModel } from "../model/overview-model";
 import { Percent, Signed } from "../parts";
 import { columnClass } from "../model/month-columns";
 import { MarksLegend, cellMark, growthMarks } from "./months-marks";
+import { ColumnSelection } from "./column-selection";
 import { StatementHeading } from "./months-parts";
 
 /**
@@ -158,6 +159,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
               })}
             </tbody>
           </table>
+          <ColumnSelection region={totalsScroll} choice={String(index)} />
         </div>
       </div>
       <div class="matrix-block">
@@ -207,6 +209,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
               ])}
             </tbody>
           </table>
+          <ColumnSelection region={fundsScroll} choice={String(index)} />
         </div>
       </div>
       <p class="footnote">
