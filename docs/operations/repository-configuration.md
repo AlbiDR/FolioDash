@@ -17,7 +17,7 @@ Every value that can change, whether a secret or a variable, is changed in one p
 - **Open trade-off:** baking the spreadsheet ID into a build that becomes public names the maintainer's spreadsheet to every visitor. Access is still enforced by Google, but the maintainer may prefer to keep it as something each person enters, as the Connection page does today.
 - Anything the repository cannot hold (Google console settings) is recorded in [Google setup](google-setup.md) so it can be recreated; it is not a second source of truth for values.
 
-The web build reads the public OAuth client ID from `VITE_GOOGLE_CLIENT_ID`. Changing it requires a new release run of the Check and release workflow on current `main` (a manual run with `release` ticked), which checks and publishes the configured artifact. FD-017 selects direct Google access for new users.
+The web build reads the public OAuth client ID from `VITE_GOOGLE_CLIENT_ID`. Changing it requires a new release run of the Check and release workflow on the current head of `stable` (a manual run with `release` ticked), which checks and publishes the configured artifact. FD-017 selects direct Google access for new users.
 
 ## 3. Configuration contract
 
@@ -49,14 +49,14 @@ An attribution failure blocks the dependent site deployment. These files were ad
 
 | Workflow or file                 | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check-and-release.yml`          | The one workflow. It judges every push, pull request, weekly run and manual run (build, `npm run verify`, dependency audit, rendered audit lanes, README screenshots, CodeQL, and dependency review on pull requests), and publishes `main` to Pages after every check passes. A manual run publishes only when `release` is ticked, and it publishes the branch picked in "Use workflow from" (`main` is the default); only a push to `main` releases without that manual choice |
+| `check-and-release.yml`          | The one workflow. It judges every push, pull request, weekly run and manual run (build, `npm run verify`, dependency audit, rendered audit lanes, README screenshots, CodeQL, and dependency review on pull requests), and publishes `stable` to Pages after every check passes. A manual run publishes only when `release` is ticked, and it publishes the branch picked in "Use workflow from" (`stable` is the default, `beta` the other long-lived branch); only a push to `stable` releases without that manual choice |
 | `.github/actions/setup-project/` | The one shared setup: Node 22 and the locked packages                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 It replaced `check.yml`, `release-site.yml` and `verify.yml` on 2026-12-09 ([GitHub Actions](github-actions.md#why-one-workflow)). [GitHub Actions](github-actions.md) owns triggers, the dependency graph, cancellation, artifact ownership, maintenance and verification limits.
 
 ## 6. Settings and observed state
 
-Settings applied at the maintainer's request: secret scanning and push protection, Dependabot alerts, private vulnerability reporting, and the rule that every action must be pinned to a full commit SHA. A ruleset `Protect main` blocks deleting `main` and force-pushing to it; nobody is exempt.
+Settings applied at the maintainer's request: secret scanning and push protection, Dependabot alerts, private vulnerability reporting, and the rule that every action must be pinned to a full commit SHA. A ruleset `Protect stable` blocks deleting `stable` and force-pushing to it; nobody is exempt, and a second one (`Protect beta`) covers `beta` the same way.
 
 | Setting                                                                        | State                                                                                                              | Last observed (read-only, nothing changed) |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
@@ -64,13 +64,13 @@ Settings applied at the maintainer's request: secret scanning and push protectio
 | Secret scanning and push protection                                            | Enabled                                                                                                            | 2026-11-18                                 |
 | Action SHA pinning                                                             | Required                                                                                                           | 2026-11-05 and 2026-11-18                  |
 | Default workflow token                                                         | Read-only                                                                                                          | 2026-11-05                                 |
-| `Protect main` ruleset                                                         | Active. Blocks deletion and force-push only: it requires no pull request and no status check, and nobody is exempt | 2026-11-18 and 2026-12-09                  |
-| `github-pages` environment                                                     | Main-only; restricted to custom branch policies                                                                    | 2026-11-05 and 2026-11-18                  |
+| `Protect stable` and `Protect beta` rulesets                                   | Active. Blocks deletion and force-push only: it requires no pull request and no status check, and nobody is exempt | 2026-11-18 and 2026-12-09                  |
+| `github-pages` environment                                                     | `stable` and `beta` only; restricted to custom branch policies                                                     | 2026-11-05 and 2026-11-18                  |
 | Repository auto-merge                                                          | Off; no `Auto merge` workflow exists                                                                               | 2026-12-09                                 |
 | Dependabot security updates                                                    | Off, by design (below)                                                                                             | 2026-11-18                                 |
 | Secret scanning for non-provider patterns, and secret-scanning validity checks | Off. Optional features the maintainer has not been asked about                                                     | 2026-11-18                                 |
 
-Work lands by direct push to `main` (AGENTS.md); pull requests and required status checks are not used. The release gate, not a branch rule, keeps a failing commit off the Pages site.
+Work lands by direct push to `stable` or `beta` (AGENTS.md); pull requests and required status checks are not used. The release gate, not a branch rule, keeps a failing commit off the Pages site.
 
 **No scheduled Dependabot updates, by design.** The attribution policy rejects automated authored commits except GitHub Actions pull-request merge commits, and Dependabot's commits are bot-authored, so its pull requests fail it. Version updates are off (no `dependabot.yml`), alerts stay on, the weekly CI run audits dependencies, and updates are made by hand (a pinned action is updated by editing its SHA). Dependabot security-update pull requests are turned off in the repository settings for the same reason (decided 2026-11-02).
 
@@ -80,7 +80,7 @@ Work lands by direct push to `main` (AGENTS.md); pull requests and required stat
 | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | The default workflow token is read-only, and a job raises permissions only for what it needs              | In force (observed)                                                  |
 | Third-party actions are pinned to a full commit SHA; dependencies are updated by reviewed changes         | In force (the setting requires SHA pinning)                          |
-| Deploy workflows run only on `workflow_dispatch` or after a push to `main`, and never on pull requests    | In force: only the `publish` job deploys, and only for a release run |
+| Deploy workflows run only on `workflow_dispatch` or after a push to `stable`, and never on pull requests    | In force: only the `publish` job deploys, and only for a release run |
 | Logs never print secrets or tokens, and debug logging stays off                                           | Proposed                                                             |
 | Fork pull requests get no secrets, and approval is required before workflows run for outside contributors | Proposed; the approval setting is not recorded as checked            |
 
@@ -106,3 +106,16 @@ These requirements were recorded before publication. The repository is now publi
 9. Any credential that ever touched the repository, CI or a log is rotated. None is known to.
 
 After the switch, every push is checked before it is made, because a mistake is public the moment it lands.
+
+## 10. Renaming `main` to `stable` and `portfolio-redesign` to `beta`
+
+The repository files already say `stable` and `beta` (the workflow's release condition and push trigger, AGENTS.md, the README badge and these pages); the settings on GitHub change in the same sitting as the rename. This section is the order to follow and is removed once it is done and the rows in section 6 carry the date.
+
+1. On a clean checkout with nothing unpushed, rename on GitHub (Settings > Branches, or `gh api -X POST repos/AlbiDR/FolioDash/branches/main/rename -f new_name=stable`, then the same for `portfolio-redesign` to `beta`). GitHub redirects the old names for web links and retargets the default branch; it does not rewrite workflow files, and it may not carry the rulesets and the environment's branch list over, so check each of the settings below.
+2. Rename the `Protect main` ruleset to `Protect stable` and make its target `stable`; add `Protect beta` with the same rules (block deletion and force-push, nobody exempt).
+3. In the `github-pages` environment, set the allowed deployment branches to `stable` and `beta`. Until this is done a release run is refused by the environment.
+4. In every local clone: `git branch -m main stable && git fetch origin && git branch -u origin/stable stable && git remote set-head origin -a`, and the same for `portfolio-redesign` to `beta`.
+5. Bring `stable` up to date with `beta` (merge `beta` into `stable`, a normal push, no force). That push is the first one the new release condition sees, so it also proves the release path. Check that **Check and release** ran on `stable` and published.
+6. Check that the README badge turns green (it follows `branch=stable`) and that a hand-started run on `beta` with `release` ticked is accepted by the environment.
+
+Until step 5 is done the live site does not move: the old workflow on `main` still names `main`, and a push to the renamed `stable` before the merge would run that old file.

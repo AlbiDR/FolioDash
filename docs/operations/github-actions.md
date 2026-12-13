@@ -8,8 +8,8 @@ Status: **Implemented and in use as one workflow, `check-and-release.yml`; the e
 
 One workflow, `check-and-release.yml` (display name `Check and release`), does the three jobs of the Actions system. It has existed since 2026-12-09; it was named `CI` (`ci.yml`) for its first three runs that day and was then renamed. It does three things:
 
-1. **Judge every change.** Every push to `main`, every pull request and every manual run builds the site once, verifies the source, runs every rendered audit lane and CodeQL. A pull request also gets dependency review.
-2. **Release the verified site.** A push to `main`, or a manual run on `main` with `release` ticked, publishes the site that those same checks audited. Nothing else publishes.
+1. **Judge every change.** Every push to `stable`, every pull request and every manual run builds the site once, verifies the source, runs every rendered audit lane and CodeQL. A pull request also gets dependency review.
+2. **Release the verified site.** A push to `stable`, or a manual run on `stable` or `beta` with `release` ticked, publishes the site that those same checks audited. Nothing else publishes.
 3. **Find drift.** The weekly run (Wednesday 05:11 UTC) catches a dependency, browser or runner change between pushes, and runs the two dense history audits, which replay a 1,096-statement archive and are too slow for every push (maintainer decision, 2026-12-07). A manual run without `release` runs them too.
 
 It replaced `check.yml`, `release-site.yml` and the reusable `verify.yml`; the reasons and measurements are in [Why one workflow](#why-one-workflow).
@@ -35,7 +35,7 @@ The site is built once and every consumer reads that build: what the lanes audit
 
 ```mermaid
 flowchart LR
-    push[Push to main] --> ci[check-and-release.yml]
+    push[Push to stable] --> ci[check-and-release.yml]
     pr[Pull request] --> ci
     weekly[Weekly] --> ci
     manual[Manual] --> ci
@@ -47,7 +47,7 @@ flowchart LR
     build --> screenshots[README screenshots]
     build --> dense[dense history: weekly and manual]
     screenshots -. fresh images, or the live set if capture failed .-> site[site: Pages assembly, releases]
-    verify --> publish[publish: Pages deploy, if still current main]
+    verify --> publish[publish: Pages deploy, if still current branch head]
     chrome --> publish
     playwright --> publish
     site --> publish
@@ -103,15 +103,15 @@ The README references the stable Pages URLs under `https://albidr.github.io/Foli
 
 | Entry point                                | Checks                                                                      | Site publication                                  |
 | ------------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------- |
-| Push to `main`                             | Build, verify, every lane, README screenshots, CodeQL                       | After every check passes, if still current `main` |
+| Push to `stable`                           | Build, verify, every lane, README screenshots, CodeQL                       | After every check passes, if still current `main` |
 | Pull request, including forks              | Build, verify, every lane, README screenshots, CodeQL, dependency review    | Never                                             |
 | Weekly schedule                            | Build, verify, every lane, CodeQL, dense history audits                     | Never                                             |
 | Manual run on any branch                   | Build, verify, every lane, README screenshots, CodeQL, dense history audits | Never                                             |
-| Manual run on `main` with `release` ticked | Build, verify, every lane, README screenshots, CodeQL                       | After every check passes, if still current `main` |
+| Manual run on `stable` or `beta` with `release` ticked | Build, verify, every lane, README screenshots, CodeQL                       | After every check passes, if still current `main` |
 
-To release a changed public OAuth client ID or publish the site by hand, update any needed repository variable, then open **Actions > Check and release > Run workflow**, select `main`, tick **release** and confirm **Run workflow**. A rerun of an older revision cannot roll back current main: the publish job checks the live branch SHA first. Rerunning failed jobs within a day can reuse the run's artifacts; after they expire, start a fresh run on current main.
+To release a changed public OAuth client ID or publish the site by hand, update any needed repository variable, then open **Actions > Check and release > Run workflow**, select `stable` (or `beta`), tick **release** and confirm **Run workflow**. A rerun of an older revision cannot roll back the current branch head: the publish job checks the live branch SHA first. Rerunning failed jobs within a day can reuse the run's artifacts; after they expire, start a fresh run on the current branch head.
 
-Normal work uses a single `main` branch, by the maintainer's direction. Local checks run before a direct push; CI still verifies the pushed revision and blocks publication on failure. GitHub does not require a status check for `main`.
+Normal work uses two long-lived branches, `stable` and `beta`, by the maintainer's direction: `stable` releases on every push, `beta` only by a hand-started run. Local checks run before a direct push; CI still verifies the pushed revision and blocks publication on failure. GitHub does not require a status check for `stable`.
 
 The default token is read-only. Only the publish job receives `pages: write` and `id-token: write`; its GitHub API revision check also needs `contents: read`. The Node jobs execute repository code without deployment permissions or secrets. CodeQL separately receives `security-events: write` to upload analysis. Actions are pinned to full commit SHAs and the container image to a digest, checkout credentials are not persisted, and no privileged pull-request deployment is used.
 
@@ -119,9 +119,9 @@ CodeQL runs independently so an application-check failure does not suppress secu
 
 ## Cancellation and current revisions
 
-A push to `main` is never cancelled: each run has a concurrency group of its own, so every commit gets its own verdict. A pull request's newer push still replaces its older run.
+A push to `stable` is never cancelled: each run has a concurrency group of its own, so every commit gets its own verdict. A pull request's newer push still replaces its older run.
 
-Pages serializes only the publish job (group `pages`, `cancel-in-progress: false`). After acquiring that slot it reads current main through the GitHub API and publishes only if the run SHA still matches. A superseded run records an explicit skip in the summary; an API failure blocks publication. A successful deployment records its SHA and URL in the summary. A branch can still advance after the final check; an already-started deployment completes and the next verified revision follows. This is not an atomic lock on Git pushes.
+Pages serializes only the publish job (group `pages`, `cancel-in-progress: false`). After acquiring that slot it reads the run's branch head through the GitHub API and publishes only if the run SHA still matches. A superseded run records an explicit skip in the summary; an API failure blocks publication. A successful deployment records its SHA and URL in the summary. A branch can still advance after the final check; an already-started deployment completes and the next verified revision follows. This is not an atomic lock on Git pushes.
 
 GitHub concurrency permits one running and one pending job per group; a newer pending job replaces the previous pending one, and dispatch order is not a guarantee of deployment order. The current-revision check therefore remains necessary. See [GitHub concurrency behavior](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
 
@@ -191,8 +191,8 @@ From 2026-11-05 to 2026-11-19, GitHub recorded 36 failed Verify or Release site 
 ## Open items
 
 - **Geometry no longer depends on the runner's fonts.** FD-032 ships Inter, scaled to 97%, with the app, and the audits moved from `macos-15` back to Linux on 2026-12-07 after Check run 311 passed every suite there. The README capture draws the same font as every visitor's browser. Real Safari, Firefox, Windows and Android devices have not been checked with the shipped font.
-- **A new advisory can turn main red without a code change.** The audit stays on production dependencies at moderate or greater severity. The response is an override or a dated decision, never a weaker audit.
-- **Required status checks are off by the maintainer's choice** (see [repository configuration](repository-configuration.md)), so a failing commit can land on `main`. The release gate is what keeps it off the Pages site.
+- **A new advisory can turn stable red without a code change.** The audit stays on production dependencies at moderate or greater severity. The response is an override or a dated decision, never a weaker audit.
+- **Required status checks are off by the maintainer's choice** (see [repository configuration](repository-configuration.md)), so a failing commit can land on `stable`. The release gate is what keeps it off the Pages site.
 - **Node versions.** The workflow runs Node 22 only (since 2026-11-17, `c567086`), while [AGENTS.md](../../AGENTS.md) says Node 22 and 24. Which statement is right is the maintainer's call.
 - **The hover assertion branches on the runner.** Headless Linux reports no fine pointer, so CI asserts that a hovered card does not lift and never checks the lift itself. The claim that no CDP emulation can change the pointer media has not been tested.
 - **Two timing flakes are still live** in the interaction audit's portfolio part: the sidebar slide's height sampling in `scripts/audit/interactions/resize-journey.ts` and the notice sampling in `route-change-journey.ts`. A fix needs frame measurements, never a looser assertion.
