@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import type { LocalBrowser } from "../lib/local-browser.ts";
+import { judgeSteadySlide } from "../lib/steady-slide.ts";
 
 /**
  * The sidebar collapse is a live slide (src/interfaces/web/shared/motion/sidebar-slide.ts), both ways: the shell's
@@ -89,37 +90,14 @@ export async function assertSidebarCollapse(
   return { openTrack, steps };
 }
 
-/** The steepest the morph curve (cubic-bezier(0.37, 0, 0.63, 1)) runs, as a multiple of a straight slide, with slack. */
-const STEEPEST = 2;
-
-/**
- * A slide moves continuously: it passes through many values and never jumps further in a frame than the time that frame
- * took allows. The reading is by time, not by frame count, because a slide is a function of the page's time, so a runner
- * that draws a frame in a tenth of a second moves a third of the way in it without anything having snapped. A snap is
- * still caught: a jump the elapsed time cannot explain, at any frame rate. Returns how many distinct values it passed.
- */
+/** A slide moves continuously, judged by time and not by frame count (`scripts/lib/steady-slide.ts`). Returns how many distinct values it passed. */
 export function assertSteadySlide(
   label: string,
   values: readonly number[],
   times: readonly number[],
   duration: number,
 ): number {
-  const gaps = times.slice(1).map((time, index) => time - (times[index] ?? time));
-  const distinct = new Set(values.map((value) => Math.round(value))).size;
-  // The values a slide can pass through are limited by how often the page drew; at the usual rate that is many.
-  const needed = Math.min(8, Math.max(3, Math.floor(duration / Math.max(...gaps, 1))));
-  assert.ok(
-    distinct >= needed,
-    `${label} passes through ${String(distinct)} values (${String(needed)} needed), so it moves continuously`,
-  );
-  const total = Math.abs((values.at(-1) ?? 0) - (values[0] ?? 0));
-  values.slice(1).forEach((value, index) => {
-    const jump = Math.abs(value - (values[index] ?? 0));
-    const allowed = total * Math.min(1, (STEEPEST * (gaps[index] ?? 0)) / duration) + 1;
-    assert.ok(
-      jump <= allowed,
-      `${label} jumps ${String(Math.round(jump))}px of ${String(Math.round(total))}px in one ${String(Math.round(gaps[index] ?? 0))}ms frame`,
-    );
-  });
+  const { distinct, problems } = judgeSteadySlide(label, values, times, duration);
+  assert.ok(problems.length === 0, problems[0]);
   return distinct;
 }

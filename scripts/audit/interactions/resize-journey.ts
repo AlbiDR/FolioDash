@@ -1,9 +1,12 @@
 // Resize journey: charts follow the page continuously while the sidebar slides and while a window is resized, always
 // drawn at their true width.
+import { judgeSteadySlide } from "../../lib/steady-slide.ts";
 import type { JourneyContext } from "./browser-steps.ts";
 
 /** One drawn frame of the Performance plot: its laid-out size and the width its drawing was computed for. */
 interface Frame {
+  /** Milliseconds since the sampling began. */
+  readonly t: number;
   readonly width: number;
   readonly height: number;
   readonly drawn: number;
@@ -16,29 +19,53 @@ interface Morph {
   readonly leftover: number;
 }
 
-/** Distinct widths a full slide must draw: the slide lasts a fixed time, so a device slowed tenfold draws fewer frames. */
-const drawnWidthsNeeded = Number(process.env["AUDIT_CPU_THROTTLE"] ?? "1") > 1 ? 4 : 8;
-
 /**
  * Samples the Performance plot on every frame its box changes, after `action` changes the page, until it has been still
  * for 20 frames. Each sample is read inside the frame, from a resize observer made after the chart's own: it runs after
  * the chart has redrawn at the new width and before the frame is painted, so it sees exactly what is painted. A read in
  * a task between frames could see a width the page never paints, because a forced layout there may move the sidebar's
- * transition on to the present moment; on a slow frame that showed as a drawing one frame behind.
+ * transition on to the present moment; on a slow frame that showed as a drawing one frame behind. Every sample carries
+ * its time, and `before` is read ahead of the change, so a slide is judged by time and not by how many frames a runner
+ * managed to draw (`scripts/lib/steady-slide.ts`). `duration` is the page time the sidebar slide lasts, in milliseconds.
  */
 async function sampleFrames(
   evaluateWith: JourneyContext["evaluateWith"],
   action: "sidebar" | "none",
-): Promise<{ readonly frames: readonly Frame[]; readonly morph: Morph }> {
+): Promise<{
+  readonly frames: readonly Frame[];
+  readonly before: Frame | undefined;
+  readonly duration: number;
+  readonly morph: Morph;
+}> {
   return (await evaluateWith(async (start) => {
     const node = document.querySelector<SVGSVGElement>(".portfolio-trend .chart-svg");
     const morph = { leftover: 0 };
-    if (!node) return { frames: [], morph };
-    const frames: { width: number; height: number; drawn: number; stretched: boolean }[] = [];
+    const duration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--time-page"));
+    if (!node) return { frames: [], before: undefined, duration, morph };
+    const frames: {
+      t: number;
+      width: number;
+      height: number;
+      drawn: number;
+      stretched: boolean;
+    }[] = [];
+    const began = performance.now();
+    const read = () => {
+      const box = node.getBoundingClientRect();
+      return {
+        t: performance.now() - began,
+        width: box.width,
+        height: box.height,
+        drawn: node.viewBox.baseVal.width,
+        stretched: node.getAttribute("preserveAspectRatio") === "none",
+      };
+    };
+    const before = read();
     let quiet = 0;
     const observer = new ResizeObserver(() => {
       const box = node.getBoundingClientRect();
       frames.push({
+        t: performance.now() - began,
         width: box.width,
         height: box.height,
         drawn: node.viewBox.baseVal.width,
@@ -55,8 +82,13 @@ async function sampleFrames(
     }
     observer.disconnect();
     morph.leftover = document.querySelectorAll("[style*='view-transition-name']").length;
-    return { frames, morph };
-  }, action)) as { readonly frames: readonly Frame[]; readonly morph: Morph };
+    return { frames, before, duration, morph };
+  }, action)) as {
+    readonly frames: readonly Frame[];
+    readonly before: Frame | undefined;
+    readonly duration: number;
+    readonly morph: Morph;
+  };
 }
 
 /** A frame whose height leaves both neighbours by more than a few pixels in the same direction: a bounce. */
@@ -102,20 +134,33 @@ export async function resizeJourney({
     await call("Emulation.setEmulatedMedia", {
       features: [
         { name: "prefers-color-scheme", value: "light" },
-        { name: "prefers-reduced-motion", value: motion === "reduced" ? "reduce" : "no-preference" },
+        {
+          name: "prefers-reduced-motion",
+          value: motion === "reduced" ? "reduce" : "no-preference",
+        },
       ],
     });
     for (const direction of ["closing", "opening"]) {
-      const { frames, morph } = await sampleFrames(evaluateWith, "sidebar");
+      const { frames, before, duration, morph } = await sampleFrames(evaluateWith, "sidebar");
       const widths = new Set(frames.map((frame) => frame.drawn));
+      // Full motion: the drawing follows the slide through as many widths as the runner's own frames allow, and no frame
+      // moves further than its own elapsed time explains. A runner that draws fewer frames is slower, not wrong.
+      const slide = before === undefined ? frames : [before, ...frames];
+      const judged = judgeSteadySlide(
+        "Performance",
+        slide.map((frame) => frame.drawn),
+        slide.map((frame) => frame.t),
+        duration,
+      );
+      const followsSlide = Number.isFinite(duration) && duration > 0 && judged.problems.length === 0;
       await check(
         String(
           frames.length > 0 &&
-            (motion === "full" ? widths.size >= drawnWidthsNeeded : widths.size <= 2) &&
+            (motion === "full" ? followsSlide : widths.size <= 2) &&
             behind(frames) === 0 &&
             frames.every((frame) => !frame.stretched),
         ),
-        `sidebar ${direction}, ${motion} motion: Performance is drawn at its true width on its box (${String(widths.size)} widths)`,
+        `sidebar ${direction}, ${motion} motion: Performance is drawn at its true width on its box (${String(widths.size)} widths${motion === "full" ? `, ${String(judged.needed)} needed at this speed` : ""}${judged.problems.length > 0 && motion === "full" ? `: ${judged.problems.join("; ")}` : ""})`,
       );
       await check(
         String(bounces(frames) === 0 && settled(frames) && morph.leftover === 0),
