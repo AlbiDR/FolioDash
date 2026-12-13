@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
-import { useGlide } from "../motion/use-glide";
+import { glideOffset, useGlide, type GlidePosition } from "../motion/use-glide";
 import "./inspection-tooltip.css";
 
 /** One line of the tooltip: what is read and its value, already formatted and masked by the caller. */
@@ -10,6 +10,16 @@ export interface InspectionRow {
   readonly value: string;
   /** Kept in place but never seen or read, so the tooltip keeps one size where a row has no value. */
   readonly reserved?: boolean;
+}
+
+/** How far past the middle of the plot (its share of the width) the card moves to the other side of the point. */
+const SWITCH_AT = 0.56;
+
+/** The side the card sits on at a position, keeping the current side while the position is near the middle. */
+export function cardSide(current: "right" | "left", anchor: number): "right" | "left" {
+  if (anchor > SWITCH_AT) return "left";
+  if (anchor < 1 - SWITCH_AT) return "right";
+  return current;
 }
 
 /**
@@ -24,13 +34,32 @@ export function InspectionTooltip(props: {
   readonly rows: readonly InspectionRow[];
 }): JSX.Element {
   const tip = useRef<HTMLDivElement>(null);
-  useGlide(tip, (node) => (node instanceof HTMLElement ? { x: node.offsetLeft, y: node.offsetTop } : null));
+  // The card changes side once the point is well past the middle, and back only once it is well before it, so a pointer
+  // wavering around the middle does not hop the card across the point and back.
+  const side = useRef<"right" | "left">(props.anchor < 0.5 ? "right" : "left");
+  const before = side.current;
+  side.current = cardSide(side.current, props.anchor);
+  const flipped = side.current !== before;
+  const placed = useRef<{ previous: GlidePosition | null; next: GlidePosition | null }>({ previous: null, next: null });
+  useGlide(
+    tip,
+    (node) => {
+      const next = node instanceof HTMLElement ? { x: node.offsetLeft, y: node.offsetTop } : null;
+      placed.current = { previous: placed.current.next, next };
+      return next;
+    },
+    // A change of side is a real move across the point, so it glides even while the pointer is moving continuously.
+    (_node, next, offset) => {
+      const { previous } = placed.current;
+      return flipped && previous !== null ? (glideOffset(previous, next, offset) ?? offset) : offset;
+    },
+  );
   return (
     <div
       ref={tip}
       class="chart-inspection-tooltip"
       aria-hidden="true"
-      data-side={props.anchor < 0.5 ? "right" : "left"}
+      data-side={side.current}
       style={{ "--chart-inspection-anchor": `${String(props.anchor * 100)}%` }}
     >
       {props.rows.map((row) => (
