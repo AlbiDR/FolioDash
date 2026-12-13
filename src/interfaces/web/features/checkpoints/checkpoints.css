@@ -12,6 +12,19 @@
 @container checkpoints (min-width: 62rem) {
   .checkpoints {
     grid-template-columns: 5fr 7fr;
+    align-items: stretch;
+  }
+  /* Side by side the two cards are one height, and Save sits at the bottom of the form's card. */
+  .card:has(> .checkpoint-form) {
+    display: flex;
+    flex-direction: column;
+  }
+  .card:has(> .checkpoint-form) > .checkpoint-form {
+    flex: 1 1 auto;
+    grid-template-rows: auto auto 1fr;
+  }
+  .checkpoint-actions {
+    align-self: end;
   }
   .checkpoints > .checkpoint-preserved {
     grid-column: 1 / -1;

@@ -148,3 +148,20 @@ it("offers Undo after a withdrawal, which records the same checkpoint again once
   expect(added).toEqual([{ date: "2026-06-25", cents: 5303446, note: "Synthetic" }]);
   expect(host.querySelector(".checkpoint-feedback")?.textContent).toBe("Checkpoint restored.");
 });
+
+it("puts the form and the list side by side at one height, with Save at the bottom of its card", () => {
+  show(1200);
+  const [form, list] = [...host.querySelectorAll<HTMLElement>(".checkpoints > .card")];
+  expect((form as HTMLElement).getBoundingClientRect().top).toBeCloseTo(
+    (list as HTMLElement).getBoundingClientRect().top,
+    0,
+  );
+  expect((form as HTMLElement).getBoundingClientRect().height).toBeCloseTo(
+    (list as HTMLElement).getBoundingClientRect().height,
+    0,
+  );
+  const save = (host.querySelector(".checkpoint-actions button") as HTMLElement).getBoundingClientRect();
+  const card = (form as HTMLElement).getBoundingClientRect();
+  // The card's own padding is all that is left under Save.
+  expect(card.bottom - save.bottom).toBeLessThan(32);
+});
