@@ -9,6 +9,22 @@
 .expense-week {
   align-self: stretch;
 }
+/* A day with nothing to record (a weekend) shows its note in place of the form. Where the card is taller than that, the
+ * note sits in the middle of the spare height, so the card holds no empty band under it. */
+.expense-entry {
+  display: flex;
+  flex-direction: column;
+}
+.expense-entry > .presence[data-present="true"]:has(.expense-note) {
+  flex: 1 1 auto;
+}
+.expense-entry > .presence:has(.expense-note) > .presence-content {
+  display: flex;
+  flex-direction: column;
+}
+.expense-entry .expense-note {
+  margin-block: auto;
+}
 .expense-entry .expense-date {
   font-size: var(--text-title);
   line-height: 1.25;
