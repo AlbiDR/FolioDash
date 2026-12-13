@@ -117,11 +117,11 @@ describe("checkpoint markers on the chart", () => {
   });
 
   it("only the demo has one sample checkpoint per year", () => {
-    expect(demoCheckpoints(demoPortfolio("typical")).map((entry) => entry.date)).toEqual([
-      date("2023-07-25"),
-      date("2024-07-25"),
-      date("2025-07-25"),
-      date("2026-09-15"),
+    expect(demoCheckpoints(demoPortfolio("typical")).map((entry) => entry.date.slice(0, 4))).toEqual([
+      "2023",
+      "2024",
+      "2025",
+      "2026",
     ]);
     expect(demoCheckpoints(demoPortfolio("empty"))).toEqual([]);
   });

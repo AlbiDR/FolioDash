@@ -10,7 +10,26 @@ export function statementDates(count: number, firstYear: number): IsoDate[] {
 }
 
 /**
- * Monthly statements like `statementDates`, with two more early in each of the last `denseMonths` months (the 1st and
+ * Zero to three extra days (never the 15th) in a month, picked by a fixed hash of the month so the demo looks irregular
+ * and is identical on every load. Returned in order, so the entries stay chronological around the 15th.
+ */
+function scatteredDays(monthIndex: number): number[] {
+  let seed = (Math.imul(monthIndex + 1, 2654435761) ^ 0x9e3779b9) >>> 0;
+  const next = (): number => {
+    seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x7f4a7c15) >>> 0;
+    return seed;
+  };
+  const count = next() % 4;
+  const days = new Set<number>();
+  while (days.size < count) {
+    const day = 1 + (next() % 28);
+    if (day !== 15) days.add(day);
+  }
+  return [...days].sort((a, b) => a - b);
+}
+
+/**
+ * Monthly statements like `statementDates`, with a few scattered extra days in the earlier months, and two more early in each of the last `denseMonths` months (the 1st and
  * the 8th), so the history shows what a month with several statements looks like and the point step is offered. The
  * last `everyOtherDayMonths` of those months hold a statement every second day instead (the 1st, 3rd, 5th and so on up
  * to the 13th), the habit of someone who records often, so Daily, Weekly and Monthly give three different charts. Each
@@ -25,6 +44,13 @@ export function denseRecentDates(
   const monthly = statementDates(count, firstYear);
   const entries: { date: IsoDate; month: number }[] = [];
   monthly.forEach((date, index) => {
+    if (index < count - denseMonths) {
+      for (const day of scatteredDays(index)) {
+        const extra = toIsoDate(firstYear + Math.floor(index / 12), (index % 12) + 1, day);
+        if (extra === null) throw new Error("demo date out of range");
+        entries.push({ date: extra, month: index + (day - 15) / 30.4 });
+      }
+    }
     if (index >= count - denseMonths) {
       const frequent = index >= count - everyOtherDayMonths;
       for (const day of frequent ? [1, 3, 5, 7, 9, 11, 13] : [1, 8]) {
@@ -35,6 +61,7 @@ export function denseRecentDates(
     }
     entries.push({ date, month: index });
   });
+  entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   return { dates: entries.map((entry) => entry.date), months: entries.map((entry) => entry.month) };
 }
 

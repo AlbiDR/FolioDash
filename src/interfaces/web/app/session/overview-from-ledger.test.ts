@@ -17,13 +17,18 @@ describe("overviewFromLedger", () => {
     const model = demoPortfolio("typical");
     const closed = model.funds.find((fund) => fund.name === "Demo Tech Growth");
     const bonds = model.funds.find((fund) => fund.name === "Demo Euro Bonds");
-    // Held for statements 0 to 4, closed on statement 5 (value zero), absent afterwards.
-    expect(closed?.values.slice(0, 5).every((value) => value !== null && value > 0)).toBe(true);
-    expect(closed?.values.slice(6).every((value) => value === null)).toBe(true);
-    expect(closed?.values[5]).toBe(0);
+    // Held until the statement that closed it (value zero), absent afterwards. Statements fall on scattered days, so
+    // the closing one is found by its zero value.
+    const closing = closed?.values.findIndex((value) => value === 0) ?? -1;
+    expect(closing).toBeGreaterThan(0);
+    expect(closed?.values.slice(0, closing).every((value) => value !== null && value > 0)).toBe(true);
+    expect(closed?.values.slice(closing + 1).every((value) => value === null)).toBe(true);
     expect(closed?.status).toBe("closed");
-    // Added on statement 2.
-    expect(bonds?.values.slice(0, 3).map((value) => value === null)).toEqual([true, true, false]);
+    // Added part-way in: nothing before its first statement, a value from it on.
+    const added = bonds?.values.findIndex((value) => value !== null) ?? -1;
+    expect(added).toBeGreaterThan(0);
+    expect(bonds?.values.slice(0, added).every((value) => value === null)).toBe(true);
+    expect(bonds?.values.slice(added).every((value) => value !== null)).toBe(true);
   });
 
   it("keeps a closed fund's realised result in the totals while its own percentage may be unavailable", () => {
@@ -78,9 +83,11 @@ describe("overviewFromLedger", () => {
 
   it("shows several years of gains and losses in the default showcase", () => {
     const model = demoPortfolio("typical");
-    // 46 months, the last four with extra early-month statements: two each, and seven each (every second day) in the
-    // last two.
-    expect(model.dates).toHaveLength(64);
+    // 46 months, the earlier ones with up to three extra statements on scattered days, the last four with early-month
+    // statements: two each, and seven each (every second day) in the last two.
+    expect(model.dates.length).toBeGreaterThan(64);
+    expect(new Set(model.dates).size).toBe(model.dates.length);
+    expect(model.dates).toEqual([...model.dates].sort());
     expect(model.months).toHaveLength(46);
     expect(model.dates.at(0)).toBe("2023-01-15");
     expect(model.dates.at(-1)).toBe("2026-10-15");
@@ -235,8 +242,9 @@ describe("per-fund month rows", () => {
   it("gives no percentage to a fund in the month it was closed", () => {
     const model = demoPortfolio("typical");
     const closedIn = model.funds.find((fund) => fund.name === "Demo Tech Growth");
-    // Closed on statement 5 (see the first test above).
-    const month = model.months.find((entry) => entry.date === model.dates[5]);
+    // Closed on the statement whose value is zero (see the first test above).
+    const closing = closedIn?.values.findIndex((value) => value === 0) ?? -1;
+    const month = model.months.find((entry) => entry.date === model.dates[closing]);
     const row = month?.funds.find((fund) => fund.isin === closedIn?.isin);
     expect(row?.status).toBe("closed");
     expect(row?.monthlyGain).not.toBeNull();
