@@ -4,6 +4,11 @@ name: Check and release
 # push never cancels an older one, so every commit gets its own verdict), and the site is published from the run of
 # the commit that is still the head of the released branch (stable unless a run is started by hand on another, such as beta). Pull requests, the weekly drift check and manual runs use the same jobs.
 #
+# One shortcut, and it fails closed: a push to stable is normally the fast-forward of a commit that a beta run already judged
+# in full. The plan job looks for that run (same commit, a push to beta, every job green, its build still kept and still
+# carrying the current public client ID). If it finds one, the checks are not repeated: the release publishes that run's
+# audited build after a fresh dependency audit. If anything is missing or unclear, every check runs again.
+#
 # Where things run (docs/operations/github-actions.md):
 # - Chrome lanes run on the plain runner, which ships Google Chrome.
 # - WebKit and Firefox lanes run in the pinned Playwright image, which ships those engines and their system libraries,
@@ -43,14 +48,16 @@ defaults:
     shell: bash
 
 jobs:
-  build:
-    name: Build the site
+  plan:
+    name: Plan the run
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       release: ${{ steps.release.outputs.release }}
-      chrome-lanes: ${{ steps.lanes.outputs.chrome }}
-      playwright-lanes: ${{ steps.lanes.outputs.playwright }}
+      reuse-run: ${{ steps.reuse.outputs.run }}
     steps:
       - name: Decide whether this run releases
         id: release
@@ -74,6 +81,44 @@ jobs:
             exit 1
           fi
 
+      # Only a push to stable looks, and a hand-started release never does: it exists to rebuild with a changed variable.
+      # Every doubt leaves the output empty, which means "run every check".
+      - name: Find an earlier run of this exact commit that passed in full
+        id: reuse
+        if: steps.release.outputs.release == 'true' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          reused=""
+          candidate=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check-and-release.yml/runs?head_sha=$GITHUB_SHA&event=push&per_page=50" \
+            --jq '[.workflow_runs[] | select(.head_branch == "beta" and .conclusion == "success")] | sort_by(.created_at) | last | .id // empty') || candidate=""
+          if [[ -z "$candidate" ]]; then
+            echo "::notice::No earlier green run of this commit on beta, so every check runs."
+          else
+            kept=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate/artifacts?per_page=100" \
+              --jq '[.artifacts[] | select(.expired == false) | .name] | join(" ")') || kept=""
+            if [[ " $kept " != *" web-build "* || " $kept " != *" readme-screenshots "* ]]; then
+              echo "::notice::The build of run $candidate is no longer kept, so every check runs."
+            elif gh run download "$candidate" --repo "$GITHUB_REPOSITORY" --name web-build --dir "$RUNNER_TEMP/earlier-build" \
+              && grep -rqF -- "$VITE_GOOGLE_CLIENT_ID" "$RUNNER_TEMP/earlier-build"; then
+              reused="$candidate"
+              printf 'The checks of run %s, which passed in full on this exact commit, stand for this release. Only the dependency audit ran again.\n' "$candidate" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::notice::The build of run $candidate could not be read or does not carry the current public client ID, so every check runs."
+            fi
+          fi
+          echo "run=$reused" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build the site
+    needs: plan
+    if: needs.plan.outputs.reuse-run == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      chrome-lanes: ${{ steps.lanes.outputs.chrome }}
+      playwright-lanes: ${{ steps.lanes.outputs.playwright }}
+    steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -96,11 +141,14 @@ jobs:
         with:
           name: web-build
           path: dist/web
-          retention-days: 1
+          # A release can reuse this build from a later push to stable, so it outlives the run by a week.
+          retention-days: 7
           if-no-files-found: error
 
   verify:
     name: Verify the source
+    needs: plan
+    if: needs.plan.outputs.reuse-run == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -128,7 +176,8 @@ jobs:
     needs: build
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.build.outputs.chrome-lanes) }}
+      # The fallback is only read when the build was skipped, and then no lane runs.
+      matrix: ${{ fromJSON(needs.build.outputs.chrome-lanes || '{"include":[{"lane":"skipped","title":"Chrome lanes (skipped)","video":false}]}') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -177,7 +226,8 @@ jobs:
     needs: build
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.build.outputs.playwright-lanes) }}
+      # The fallback is only read when the build was skipped, and then no lane runs.
+      matrix: ${{ fromJSON(needs.build.outputs.playwright-lanes || '{"include":[{"lane":"skipped","title":"WebKit and Firefox lanes (skipped)"}]}') }}
     runs-on: ubuntu-24.04
     # Playwright's own image for the installed release (npm run verify:workflows checks the version and the digest):
     # WebKit, Firefox, ffmpeg and every system library they need, in one pull instead of 180 packages from the mirror.
@@ -222,7 +272,7 @@ jobs:
   screenshots:
     name: README screenshots
     if: github.event_name != 'schedule'
-    needs: build
+    needs: [plan, build]
     outputs:
       captured: ${{ steps.captured.outputs.captured }}
     runs-on: ubuntu-24.04
@@ -249,25 +299,27 @@ jobs:
       - name: Check the screenshots with the release assembly
         run: npm run build:pages
 
+      # Kept on every push too, so a later push to stable can reuse this run's checked screenshots with its checked build.
       - name: Keep the checked screenshots for the release
-        if: needs.build.outputs.release == 'true'
+        if: needs.plan.outputs.release == 'true' || github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: readme-screenshots
           path: dist/readme
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
 
       - name: Report the screenshots as captured
         id: captured
         run: echo 'captured=true' >> "$GITHUB_OUTPUT"
 
-  site:
-    name: Assemble the Pages site
-    if: ${{ !cancelled() && needs.build.outputs.release == 'true' && needs.build.result == 'success' }}
-    needs: [build, screenshots]
+  # The one check a reused release still repeats: an advisory can appear between the beta run and the promotion.
+  advisories:
+    name: Audit dependencies again
+    if: needs.plan.outputs.reuse-run != ''
+    needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -277,25 +329,53 @@ jobs:
       - name: Set up the project
         uses: ./.github/actions/setup-project
 
-      - name: Take the built site from the build job
+      - name: Audit dependencies
+        run: npm run audit:dependencies
+
+  site:
+    name: Assemble the Pages site
+    if: ${{ !cancelled() && needs.plan.outputs.release == 'true' && (needs.plan.outputs.reuse-run != '' || needs.build.result == 'success') }}
+    needs: [plan, build, screenshots]
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # The run whose build and screenshots are assembled: the earlier run that passed in full, else this one.
+      SOURCE_RUN: ${{ needs.plan.outputs.reuse-run || github.run_id }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
+
+      - name: Take the checked site
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: web-build
           path: dist/web
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
 
       - name: Take this revision's checked screenshots
-        if: needs.screenshots.outputs.captured == 'true'
+        if: needs.plan.outputs.reuse-run != '' || needs.screenshots.outputs.captured == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: readme-screenshots
           path: dist/readme
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
 
       - name: Assemble the checked app and this revision's README images
-        if: needs.screenshots.outputs.captured == 'true'
+        if: needs.plan.outputs.reuse-run != '' || needs.screenshots.outputs.captured == 'true'
         run: npm run build:pages
 
       - name: Assemble the checked app and the live site's README images
-        if: needs.screenshots.outputs.captured != 'true'
+        if: needs.plan.outputs.reuse-run == '' && needs.screenshots.outputs.captured != 'true'
         run: |
           site="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
           echo "::warning::README screenshots could not be captured for this revision, so the site keeps the screenshots of the previous release."
@@ -311,10 +391,13 @@ jobs:
   publish:
     name: Publish the site
     # Every check must have passed. The screenshots may have failed: the site job then carried the live images over.
+    # A reused release stands on the earlier run's checks plus the fresh dependency audit.
     if: >-
-      ${{ !cancelled() && needs.build.outputs.release == 'true' && needs.verify.result == 'success'
-      && needs.chrome.result == 'success' && needs.playwright.result == 'success' && needs.site.result == 'success' }}
-    needs: [build, verify, chrome, playwright, site]
+      ${{ !cancelled() && needs.plan.outputs.release == 'true' && needs.site.result == 'success'
+      && ((needs.plan.outputs.reuse-run != '' && needs.advisories.result == 'success')
+      || (needs.plan.outputs.reuse-run == '' && needs.verify.result == 'success'
+      && needs.chrome.result == 'success' && needs.playwright.result == 'success')) }}
+    needs: [plan, verify, chrome, playwright, advisories, site]
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -353,8 +436,12 @@ jobs:
         if: steps.deployment.outcome == 'success'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          REUSED_RUN: ${{ needs.plan.outputs.reuse-run }}
         run: |
           printf 'Published the verified site for `%s`: %s\n' "$GITHUB_SHA" "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$REUSED_RUN" ]]; then
+            printf 'Its checks are those of run %s on the same commit.\n' "$REUSED_RUN" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # Best effort. GitHub's image proxy keeps each README image for ten minutes at every location, so without this the
       # README can keep showing the previous screenshots after a release. Only this release's own image URLs are purged.

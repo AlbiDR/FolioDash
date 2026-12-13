@@ -9,25 +9,27 @@ Status: **Implemented and in use as one workflow, `check-and-release.yml`; the e
 One workflow, `check-and-release.yml` (display name `Check and release`), does the three jobs of the Actions system. It has existed since 2026-12-09; it was named `CI` (`ci.yml`) for its first three runs that day and was then renamed. It does three things:
 
 1. **Judge every change.** Every push to `stable` or `beta`, every pull request and every manual run builds the site once, verifies the source, runs every rendered audit lane and CodeQL. A pull request also gets dependency review.
-2. **Release the verified site.** A push to `stable`, or a manual run on `stable` or `beta` with `release` ticked, publishes the site that those same checks audited. Nothing else publishes.
+2. **Release the verified site.** A push to `stable`, or a manual run on `stable` or `beta` with `release` ticked, publishes the site that those same checks audited. A push to `stable` that fast-forwards a commit a `beta` run already judged in full does not repeat the checks: it publishes that run's audited build ([Reusing the checks of beta](#reusing-the-checks-of-beta)). Nothing else publishes.
 3. **Find drift.** The weekly run (Wednesday 05:11 UTC) catches a dependency, browser or runner change between pushes, and runs the two dense history audits, which replay a 1,096-statement archive and are too slow for every push (maintainer decision, 2026-12-07). A manual run without `release` runs them too.
 
 It replaced `check.yml`, `release-site.yml` and the reusable `verify.yml`; the reasons and measurements are in [Why one workflow](#why-one-workflow).
 
 ## Structure
 
-| Job                                      | Runs on                                 | What it does                                                                                                                                                                                                         |
-| ---------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `build` (Build the site)                 | plain runner                            | Decides whether the run releases, lists the audit lanes, builds the site once and keeps it as the `web-build` artifact                                                                                               |
-| `verify` (Verify the source)             | plain runner                            | `npm run verify:workflows`, `npm run verify` with complete history, and the dependency audit                                                                                                                         |
-| `chrome` (Chrome: ...)                   | plain runner, which ships Google Chrome | One job per Chrome lane, on the `web-build` artifact                                                                                                                                                                 |
-| `playwright` (WebKit: ..., Firefox: ...) | the pinned Playwright image             | One job per WebKit or Firefox lane, on the `web-build` artifact                                                                                                                                                      |
-| `screenshots` (README screenshots)       | plain runner                            | Captures and checks the README views on pushes, pull requests and manual runs                                                                                                                                        |
-| `site` (Assemble the Pages site)         | plain runner                            | Releases only: assembles the checked app and the README images into the Pages artifact                                                                                                                               |
-| `publish` (Publish the site)             | plain runner                            | Releases only: the only job with `pages: write`. It checks that the revision is still the head of its branch, deploys and refreshes GitHub's cached README images. It never checks out source, installs packages or rebuilds |
-| `codeql` (CodeQL)                        | plain runner                            | Security analysis, independent of every other job                                                                                                                                                                    |
-| `dense-history` (Dense history audits)   | plain runner                            | Weekly and on a manual run without `release`, on the `web-build` artifact                                                                                                                                            |
-| `dependency-review` (Dependency review)  | plain runner                            | Pull requests only                                                                                                                                                                                                   |
+| Job                                      | Runs on                                 | What it does                                                                                                                                                                                                                                   |
+| ---------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plan` (Plan the run)                    | plain runner                            | Decides whether the run releases, requires the public client ID for a release, and on a push to `stable` looks for an earlier run of the same commit whose checks can stand ([below](#reusing-the-checks-of-beta)). It never checks out source |
+| `build` (Build the site)                 | plain runner                            | Lists the audit lanes, builds the site once and keeps it for seven days as the `web-build` artifact. Skipped when a release reuses an earlier run                                                                                              |
+| `verify` (Verify the source)             | plain runner                            | `npm run verify:workflows`, `npm run verify` with complete history, and the dependency audit. Skipped when a release reuses an earlier run                                                                                                     |
+| `chrome` (Chrome: ...)                   | plain runner, which ships Google Chrome | One job per Chrome lane, on the `web-build` artifact                                                                                                                                                                                           |
+| `playwright` (WebKit: ..., Firefox: ...) | the pinned Playwright image             | One job per WebKit or Firefox lane, on the `web-build` artifact                                                                                                                                                                                |
+| `screenshots` (README screenshots)       | plain runner                            | Captures and checks the README views on pushes, pull requests and manual runs                                                                                                                                                                  |
+| `advisories` (Audit dependencies again)  | plain runner                            | Only when a release reuses an earlier run: the dependency audit, repeated because an advisory can appear between the `beta` run and the promotion                                                                                              |
+| `site` (Assemble the Pages site)         | plain runner                            | Releases only: assembles the checked app and the README images into the Pages artifact, from this run or from the reused run                                                                                                                   |
+| `publish` (Publish the site)             | plain runner                            | Releases only: the only job with `pages: write`. It checks that the revision is still the head of its branch, deploys and refreshes GitHub's cached README images. It never checks out source, installs packages or rebuilds                   |
+| `codeql` (CodeQL)                        | plain runner                            | Security analysis, independent of every other job                                                                                                                                                                                              |
+| `dense-history` (Dense history audits)   | plain runner                            | Weekly and on a manual run without `release`, on the `web-build` artifact                                                                                                                                                                      |
+| `dependency-review` (Dependency review)  | plain runner                            | Pull requests only                                                                                                                                                                                                                             |
 
 `.github/actions/setup-project/` is the one shared setup (Node 22 and the locked packages). A local action needs the checkout to exist first, so each job checks out before it calls it.
 
@@ -39,15 +41,19 @@ flowchart LR
     pr[Pull request] --> ci
     weekly[Weekly] --> ci
     manual[Manual] --> ci
-    ci --> build[build: web-build artifact]
-    ci --> verify[verify: npm run verify]
+    ci --> plan[plan: release? reuse an earlier run?]
     ci --> codeql[CodeQL]
+    plan -- no earlier green run --> build[build: web-build artifact]
+    plan -- no earlier green run --> verify[verify: npm run verify]
+    plan -- earlier green run of this commit --> advisories[advisories: dependency audit]
+    plan -. earlier run's build and screenshots .-> site
     build --> chrome[Chrome lanes: plain runner]
     build --> playwright[WebKit and Firefox lanes: Playwright image]
     build --> screenshots[README screenshots]
     build --> dense[dense history: weekly and manual]
     screenshots -. fresh images, or the live set if capture failed .-> site[site: Pages assembly, releases]
     verify --> publish[publish: Pages deploy, if still current branch head]
+    advisories --> publish
     chrome --> publish
     playwright --> publish
     site --> publish
@@ -57,7 +63,7 @@ flowchart LR
 
 [The rendered audit runner](../../scripts/audit/rendered.ts) owns lane membership. A lane is one CI job: a list of audits for one engine. `npm run audit:rendered` runs every lane locally, one after another, and `npm run audit:rendered -- chrome-page-overflow` runs one. CI reads its two matrices from the same file (`node scripts/audit/rendered.ts --lanes chrome` and `--lanes playwright`), so a lane added there appears in CI without a workflow change. A lane runs all its audits and reports every failure at the end, so one failed audit never hides another.
 
-The runner refuses more than twelve lanes: with the six other jobs of a release that is eighteen jobs, and a free account runs twenty at once. When an audit grows or a new one arrives, put it in a lane of the engine it needs and rebalance by measured time instead of adding lanes.
+The runner refuses more than twelve lanes: with the seven other jobs of a release (`plan`, `build`, `verify`, `screenshots`, `site`, `publish` and CodeQL) that is nineteen jobs, and a free account runs twenty at once. When an audit grows or a new one arrives, put it in a lane of the engine it needs and rebalance by measured time instead of adding lanes.
 
 Measured on the first release run (CI #2, `952a309`, 2026-12-09). The time is the lane's audits alone. Each job adds about 15 seconds of checkout and setup, and the image pull adds about 21 seconds to a WebKit or Firefox job:
 
@@ -101,22 +107,34 @@ The README references the stable Pages URLs under `https://albidr.github.io/Foli
 
 ## Trigger and permission contract
 
-| Entry point                                | Checks                                                                      | Site publication                                  |
-| ------------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------- |
-| Push to `stable`                           | Build, verify, every lane, README screenshots, CodeQL                       | After every check passes, if still current `stable` |
-| Push to `beta`                             | Build, verify, every lane, README screenshots, CodeQL                       | Never                                             |
-| Pull request, including forks              | Build, verify, every lane, README screenshots, CodeQL, dependency review    | Never                                             |
-| Weekly schedule                            | Build, verify, every lane, CodeQL, dense history audits                     | Never                                             |
-| Manual run on any branch                   | Build, verify, every lane, README screenshots, CodeQL, dense history audits | Never                                             |
-| Manual run on `stable` or `beta` with `release` ticked | Build, verify, every lane, README screenshots, CodeQL                       | After every check passes, if still current branch head |
+| Entry point                                            | Checks                                                                                                                                                                     | Site publication                                       |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Push to `stable`                                       | Build, verify, every lane, README screenshots, CodeQL; or, when a `beta` run of the same commit passed in full, that run's checks plus a fresh dependency audit and CodeQL | After every check passes, if still current `stable`    |
+| Push to `beta`                                         | Build, verify, every lane, README screenshots, CodeQL                                                                                                                      | Never                                                  |
+| Pull request, including forks                          | Build, verify, every lane, README screenshots, CodeQL, dependency review                                                                                                   | Never                                                  |
+| Weekly schedule                                        | Build, verify, every lane, CodeQL, dense history audits                                                                                                                    | Never                                                  |
+| Manual run on any branch                               | Build, verify, every lane, README screenshots, CodeQL, dense history audits                                                                                                | Never                                                  |
+| Manual run on `stable` or `beta` with `release` ticked | Build, verify, every lane, README screenshots, CodeQL                                                                                                                      | After every check passes, if still current branch head |
 
-To release a changed public OAuth client ID or publish the site by hand, update any needed repository variable, then open **Actions > Check and release > Run workflow**, select `stable` (or `beta`), tick **release** and confirm **Run workflow**. A rerun of an older revision cannot roll back the current branch head: the publish job checks the live branch SHA first. Rerunning failed jobs within a day can reuse the run's artifacts; after they expire, start a fresh run on the current branch head.
+To release a changed public OAuth client ID or publish the site by hand, update any needed repository variable, then open **Actions > Check and release > Run workflow**, select `stable` (or `beta`), tick **release** and confirm **Run workflow**. A rerun of an older revision cannot roll back the current branch head: the publish job checks the live branch SHA first. Rerunning failed jobs within a week can reuse the run's artifacts (`web-build` and `readme-screenshots` are kept for seven days); after they expire, start a fresh run on the current branch head.
 
-Normal work uses two long-lived branches, `stable` and `beta`, by the maintainer's direction. Work happens on `beta`, where every push is checked and none releases. A release is a fast-forward of `stable` to a `beta` commit (`git merge --ff-only beta`), so the released commit is the very commit `beta` already had checked. A push to `stable` still runs every check again before it publishes; the release gate is not relaxed. Local checks run before a direct push, and CI blocks publication on failure. GitHub does not require a status check for either branch.
+Normal work uses two long-lived branches, `stable` and `beta`, by the maintainer's direction. Work happens on `beta`, where every push is checked and none releases. A release is a fast-forward of `stable` to a `beta` commit (`git merge --ff-only beta`), so the released commit is the very commit `beta` already had checked. A push to `stable` publishes only after the checks of that exact commit have passed: normally the ones its `beta` run already ran, and every check again when they cannot be reused. Local checks run before a direct push, and CI blocks publication on failure. GitHub does not require a status check for either branch.
 
 The default token is read-only. Only the publish job receives `pages: write` and `id-token: write`; its GitHub API revision check also needs `contents: read`. The Node jobs execute repository code without deployment permissions or secrets. CodeQL separately receives `security-events: write` to upload analysis. Actions are pinned to full commit SHAs and the container image to a digest, checkout credentials are not persisted, and no privileged pull-request deployment is used.
 
 CodeQL runs independently so an application-check failure does not suppress security analysis. Its completion is not a Pages dependency, and scan upload success does not mean every security finding is resolved. Dependency review and npm audit both use moderate-or-greater severity; dependency review explains newly introduced pull-request risks while the audit examines the installed production dependency tree (development tooling is excluded while picomatch has no patched release; see dependencies.md). Neither substitutes for review of action/tool updates.
+
+## Reusing the checks of beta
+
+Promoting `beta` is a fast-forward of `stable`, so the pushed commit is byte for byte a commit that a `beta` run already built and audited. Running the same checks on the same commit again costs minutes and proves nothing new, so the `plan` job looks for that run on a push to `stable` and reuses it. It is fail-closed: the checks are reused only when all of this holds, and in every other case (including any API error) the output stays empty and the whole run goes as before.
+
+1. A run of this workflow exists for the same commit SHA, started by a push to `beta`, with every job green (including CodeQL and the README screenshots).
+2. That run's `web-build` and `readme-screenshots` artifacts are still kept (seven days).
+3. The kept `web-build` carries the current public client ID. A changed variable therefore sends the release through a fresh build, never a stale one.
+
+When it holds, `build`, `verify`, every lane and `screenshots` are skipped, `advisories` repeats the dependency audit (the one check that can change with time and not with the commit), the `site` job assembles the earlier run's artifacts, and `publish` runs under its usual rules, including the check that the commit is still the branch head. The run summary names the run whose checks stand. CodeQL still runs on the push, and is still not a publication dependency.
+
+What a reused release does not re-observe: a newer Chrome on the plain runner than the one the `beta` run used, and a changed runner image. The weekly run exists to find that kind of drift. A hand-started release never reuses anything, because its purpose is a new build (for instance after a changed variable). The first promotion after this change is its own test: until a reused release has been observed, treat the path as implemented and validated by actionlint, not as exercised ([Evidence and remaining limits](#evidence-and-remaining-limits)).
 
 ## Cancellation and current revisions
 
@@ -126,7 +144,7 @@ Pages serializes only the publish job (group `pages`, `cancel-in-progress: false
 
 GitHub concurrency permits one running and one pending job per group; a newer pending job replaces the previous pending one, and dispatch order is not a guarantee of deployment order. The current-revision check therefore remains necessary. See [GitHub concurrency behavior](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
 
-Two pushes close together both run in full. A release run is seventeen jobs and the account runs twenty at once, so the second run's jobs wait for runners to free up; that costs minutes, not a verdict.
+Two pushes close together both run in full. A full release run is eighteen jobs and the account runs twenty at once, so the second run's jobs wait for runners to free up; that costs minutes, not a verdict.
 
 ## Why one workflow
 
@@ -211,7 +229,7 @@ For an Actions change, also run `npm run verify` and `npm run audit:dependencies
 
 Read-only inspection on 2026-11-05 confirmed successful existing Pages runs, a main-only `github-pages` environment, no Apps Script environment protection, read-only default workflow permissions, full-SHA action pinning required, and no required status checks or pull requests. No settings or visibility were changed by the refactor. These observed facts supersede older statements that no site or environment rules exist; they do not establish completion of the historical release gate.
 
-Synthetic preflight checks cover missing configuration, malformed JSON, stale revisions and API failures without creating real credentials or making external writes. Actionlint validates workflow definitions and expressions; it does not simulate GitHub scheduling, environment protection, remote deployment or browser authentication. PR/fork, scheduled and cancellation-race behaviour and Apps Script execution need their own observed runs before being described as exercised. Manual dispatch was recorded as NOT RUN on 2026-11-06 (validation then established configuration validity, not a completed manual GitHub run), and this document records no later observed manual release run. Financial behavior, real Google acceptance, physical-device acceptance, licence and release privacy gates are unchanged. Remote startup and deployment of a change are observed on its own pushed run, which is the release gate.
+Synthetic preflight checks cover missing configuration, malformed JSON, stale revisions and API failures without creating real credentials or making external writes. Actionlint validates workflow definitions and expressions; it does not simulate GitHub scheduling, environment protection, remote deployment or browser authentication. PR/fork, scheduled and cancellation-race behaviour and Apps Script execution need their own observed runs before being described as exercised. Manual dispatch was recorded as NOT RUN on 2026-11-06 (validation then established configuration validity, not a completed manual GitHub run), and this document records no later observed manual release run. Financial behavior, real Google acceptance, physical-device acceptance, licence and release privacy gates are unchanged. Remote startup and deployment of a change are observed on its own pushed run, which is the release gate. The reuse of a `beta` run's checks (added 2026-12-13) was written and validated by actionlint and the repository checks, and its finding step was run against recorded runs; the matrix fallbacks on a skipped build and the cross-run artifact download have not yet been observed on GitHub, which the first promotion after the change will show.
 
 Recorded local verification, 2026-11-05 (an isolated full-history clone of the committed application plus only the Actions change, macOS, Node 26.13.0, synthetic fixtures): clean `npm ci --ignore-scripts`, `npm run verify:workflows`, `npm run verify` and `npm run audit:dependencies` passed. The application suite passed 637 tests in 49 files, plus three PNG integrity checks. Both deliberately malformed YAML and an undefined expression were rejected by actionlint. Synthetic preflight checks exercised seven Apps Script configuration cases, four Apps Script revision/API cases and four Pages revision/API cases without external writes. The declared Node 22/24 matrix and actual Pages artifact publication were verified separately by the pushed run; the local record does not stand in for those results.
 
