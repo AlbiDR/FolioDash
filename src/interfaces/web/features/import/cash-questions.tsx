@@ -227,7 +227,7 @@ export function CashQuestions(props: {
 
   return (
     <section ref={questions} class="questions" aria-labelledby={`${prefix}-questions-heading`}>
-      <div class="questions-body">
+      <div class="questions-head">
         <h4 id={`${prefix}-questions-heading`} tabIndex={-1}>
           {latest === undefined ? "Starting balances" : "Money in and out"}
         </h4>
@@ -285,7 +285,8 @@ export function CashQuestions(props: {
             </Disclosure>
           </fieldset>
         )}
-
+      </div>
+      <div class="questions-body">
         {rows.map((row) => {
           const answer = answers[row.isin] ?? BLANK;
           const error = built.errors[row.isin];
