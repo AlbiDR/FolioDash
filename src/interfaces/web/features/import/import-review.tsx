@@ -37,8 +37,8 @@ export function Review(props: {
   return (
     <div class="review">
       <div class="review-intro">
-        <h3>Review statement</h3>
-        <p>Check the date and holdings, then review money in and out.</p>
+        <h3>Read from your file</h3>
+        <p>Check the date, then answer the one question below.</p>
       </div>
 
       <div class="field statement-date">
@@ -55,8 +55,7 @@ export function Review(props: {
         />
         <p class="hint" id="statement-date-hint">
           {chosen === null ? "Choose the day this statement was exported" : formatDateLong(chosen)}
-          {review.dateCandidate === null ? "" : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}. Check the date before
-          continuing.
+          {review.dateCandidate === null ? "" : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}.
         </p>
       </div>
 

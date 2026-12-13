@@ -81,32 +81,36 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
         </section>
       )}
 
-      <h4 id="review-funds-heading">Funds</h4>
-      {statement.funds.length === 0 ? (
-        <p>This statement lists no funds.</p>
-      ) : (
-        <table class="funds" aria-labelledby="review-funds-heading">
-          <thead>
-            <tr>
-              <th scope="col">Fund</th>
-              <th scope="col">Market value</th>
-            </tr>
-          </thead>
-          <tbody>
-            {statement.funds.map((fund) => (
-              <tr key={fund.isin}>
-                <th scope="row">
-                  {fund.name}
-                  <span class="fund-isin">{fund.isin}</span>
-                </th>
-                <td>
-                  <Amount cents={fund.marketValue} />
-                </td>
+      <Disclosure
+        summary="Funds found"
+        description={`${countOf(statement.funds.length, "fund")}, each with its market value.`}
+      >
+        {statement.funds.length === 0 ? (
+          <p>This statement lists no funds.</p>
+        ) : (
+          <table class="funds" aria-label="Funds found">
+            <thead>
+              <tr>
+                <th scope="col">Fund</th>
+                <th scope="col">Market value</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+            </thead>
+            <tbody>
+              {statement.funds.map((fund) => (
+                <tr key={fund.isin}>
+                  <th scope="row">
+                    {fund.name}
+                    <span class="fund-isin">{fund.isin}</span>
+                  </th>
+                  <td>
+                    <Amount cents={fund.marketValue} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Disclosure>
 
       <Disclosure
         summary="Categories in the file"

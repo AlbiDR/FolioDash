@@ -76,12 +76,12 @@ export async function expensesImportJourney({
   await delay(WAIT.discard);
   await visit("import");
   await check(
-    "(()=>{const h=document.querySelector('.import-header').getBoundingClientRect();const card=document.querySelector('.import-workspace').getBoundingClientRect();const parts=[...document.querySelectorAll('.import-file > *')].map(e=>e.getBoundingClientRect());return Math.abs(h.left-card.left)<1&&Math.abs(h.right-card.right)<1&&parts.length===2&&Math.abs(parts[0].top-parts[1].top)<1&&parts[0].right<=parts[1].left})()",
-    "Import aligns its working surface with the header and its two columns with each other",
+    "(()=>{const h=document.querySelector('.import-header').getBoundingClientRect();const card=document.querySelector('.import-workspace').getBoundingClientRect();const pick=document.querySelector('.file-pick').getBoundingClientRect();const choices=[...document.querySelectorAll('.import-file > .import-choice')].map(e=>e.getBoundingClientRect());return Math.abs(h.left-card.left)<1&&Math.abs(h.right-card.right)<1&&pick.height>=40&&pick.height<=64&&choices.length===2&&Math.abs(choices[0].top-choices[1].top)<1&&choices[0].right<=choices[1].left})()",
+    "Import aligns its working surface with the header and shows its two ways in side by side",
   );
   await check(
-    "(()=>{const label=document.querySelector('label[for=statement-file]').getBoundingClientRect();const summary=document.querySelector('.import-file summary').getBoundingClientRect();return Math.abs(label.top-summary.top)<2})()",
-    "the file label and privacy disclosure start on the same line",
+    "(()=>{const pick=document.querySelector('.import-file .file-pick').getBoundingClientRect();const hand=document.querySelector('.import-file .method-switch').getBoundingClientRect();return Math.abs(pick.top-hand.top)<2&&Math.abs(pick.height-hand.height)<2})()",
+    "the two ways in start their buttons on the same line at the same height",
   );
   await openDetails();
   await survey("Import / file entry and JSON tools");
@@ -129,7 +129,7 @@ export async function expensesImportJourney({
     files: [resolve("dist/acceptance/onboarding/individual/synthetic-bank-2026-03-31.xlsx")],
   });
   await waitFor(
-    async () => (await evaluate("document.body.innerText.includes('Review ready')")) === true,
+    async () => (await evaluate("document.body.innerText.includes('Read from your file')")) === true,
     "single statement review",
   );
   await check(
@@ -141,8 +141,8 @@ export async function expensesImportJourney({
     "the file's categories are reference material behind a closed disclosure",
   );
   await check(
-    "(()=>{const figure=document.querySelector('.review-holdings .statement-figure').getBoundingClientRect();const funds=document.querySelector('#review-funds-heading').getBoundingClientRect();return figure.right<=funds.left&&Math.abs(figure.top-funds.top)<2})()",
-    "the statement value and holdings share a row on a wide screen",
+    "(()=>{const figure=document.querySelector('.review-holdings .statement-figure').getBoundingClientRect();const funds=[...document.querySelectorAll('.review-holdings details')].find(d=>d.querySelector('summary')?.textContent.includes('Funds found')).getBoundingClientRect();return figure.right<=funds.left&&Math.abs(figure.top-funds.top)<2})()",
+    "the statement value and the funds found share a row on a wide screen",
   );
   await check(
     "(()=>{const inputs=[...document.querySelectorAll('.fund-question input[type=text]')];return inputs.length>0&&inputs.every(input=>{const ids=(input.getAttribute('aria-describedby')??'').split(' ').filter(Boolean);return ids.length>0&&ids.every(id=>!!document.getElementById(id))})&&document.querySelectorAll('.fund-question .cash-field-help').length===0})()",

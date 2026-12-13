@@ -31,6 +31,17 @@
 .import-header .import-context {
   margin: 0;
 }
+/* The page is already named in the top bar, so the context line and the steps share one row instead of a second title. */
+@media (min-width: 40rem) {
+  .import-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+  .import-header > .journey-steps {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
 /* After a save the notice says what to do next, instead of telling the person to scroll. */
 .import-saved {
   display: grid;
@@ -78,19 +89,33 @@
   gap: var(--space-4);
   min-width: 0;
 }
-.import .entry-methods,
-.import .entry-methods button {
+/* File choice and its privacy explanation are peers, not a long sequence of strips. */
+/* Two ordinary options side by side fill the card; the file one is the filled button, the other is outlined. */
+.import-choice {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-low);
+  border: 1px solid var(--color-border);
   border-radius: var(--shape-md);
 }
-.import .entry-methods button {
-  justify-content: flex-start;
-  text-align: left;
+.import-choice-text {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
 }
-
-/* File choice and its privacy explanation are peers, not a long sequence of strips. */
+.import-choice-text > span {
+  color: var(--color-muted);
+}
+.import .file-pick,
+.import .import-choice .method-switch {
+  justify-self: start;
+  cursor: pointer;
+}
 .import-file {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: var(--space-4);
   align-items: start;
 }
@@ -124,8 +149,12 @@
   border: 1px solid var(--color-border);
   border-radius: var(--shape-md);
 }
+/* Inside the holdings surface the figure is plain text, not a second box, so its top lines up with the first row beside it. */
 .review-holdings > .statement-figure {
   margin: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
 }
 @media (min-width: 60rem) {
   .review-holdings:not(:has(.review-adjustments)) {
@@ -135,7 +164,8 @@
   }
   .review-holdings:not(:has(.review-adjustments)) > .statement-figure {
     grid-column: 1;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 2;
+    align-self: start;
   }
   .review-holdings:not(:has(.review-adjustments)) > :not(.statement-figure) {
     grid-column: 2;

@@ -258,12 +258,12 @@ One row is a source template; a fund-link template can render many controls. All
 | b8997719f6cd-1 | [excel-history-view.tsx:279](../../src/interfaces/web/features/import/excel-history-view.tsx#L279) | button / action | Previous statement (keep answers) | SOURCE CLASSIFIED; STATES OPEN |
 | ed8bd80a7872-1 | [excel-history-view.tsx:284](../../src/interfaces/web/features/import/excel-history-view.tsx#L284) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5406f045370f-1 | [import-review.tsx:46](../../src/interfaces/web/features/import/import-review.tsx#L46) | input / field | statement-date | SOURCE CLASSIFIED; STATES OPEN |
-| 1d453b2b68bc-1 | [import-review.tsx:76](../../src/interfaces/web/features/import/import-review.tsx#L76) | select / field | sheet-choice | SOURCE CLASSIFIED; STATES OPEN |
-| 9d0e312bd25a-1 | [import-view.tsx:159](../../src/interfaces/web/features/import/import-view.tsx#L159) | button / action | Add another | SOURCE CLASSIFIED; STATES OPEN |
-| e32c99b230b8-1 | [import-view.tsx:168](../../src/interfaces/web/features/import/import-view.tsx#L168) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
-| c7d02f2d8ea0-1 | [import-view.tsx:187](../../src/interfaces/web/features/import/import-view.tsx#L187) | button / action | Import Excel | SOURCE CLASSIFIED; STATES OPEN |
-| b6f01cea2ac6-1 | [import-view.tsx:198](../../src/interfaces/web/features/import/import-view.tsx#L198) | button / action | Enter values | SOURCE CLASSIFIED; STATES OPEN |
-| a4ef13a46b03-1 | [import-view.tsx:243](../../src/interfaces/web/features/import/import-view.tsx#L243) | input / field | statement-file | SOURCE CLASSIFIED; STATES OPEN |
+| 1d453b2b68bc-1 | [import-review.tsx:75](../../src/interfaces/web/features/import/import-review.tsx#L75) | select / field | sheet-choice | SOURCE CLASSIFIED; STATES OPEN |
+| 9d0e312bd25a-1 | [import-view.tsx:165](../../src/interfaces/web/features/import/import-view.tsx#L165) | button / action | Add another | SOURCE CLASSIFIED; STATES OPEN |
+| e32c99b230b8-1 | [import-view.tsx:174](../../src/interfaces/web/features/import/import-view.tsx#L174) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
+| 3033e6cc9cbd-1 | [import-view.tsx:184](../../src/interfaces/web/features/import/import-view.tsx#L184) | button / action | Use an Excel file instead | SOURCE CLASSIFIED; STATES OPEN |
+| 9dc829ab2437-1 | [import-view.tsx:238](../../src/interfaces/web/features/import/import-view.tsx#L238) | input / field | statement-file | SOURCE CLASSIFIED; STATES OPEN |
+| e5ed7a03aafd-1 | [import-view.tsx:260](../../src/interfaces/web/features/import/import-view.tsx#L260) | button / action | Enter values | SOURCE CLASSIFIED; STATES OPEN |
 | d7102628d240-1 | [import-view.tsx:336](../../src/interfaces/web/features/import/import-view.tsx#L336) | button / action | Back to adding a statement | SOURCE CLASSIFIED; STATES OPEN |
 | bfe4ce152e97-1 | [import-view.tsx:347](../../src/interfaces/web/features/import/import-view.tsx#L347) | button / action | earlier-row | SOURCE CLASSIFIED; STATES OPEN |
 | e431be296b26-1 | [manual-entry.tsx:136](../../src/interfaces/web/features/import/manual-entry.tsx#L136) | input / field | manual-date | SOURCE CLASSIFIED; STATES OPEN |

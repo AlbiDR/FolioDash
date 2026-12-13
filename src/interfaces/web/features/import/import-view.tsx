@@ -16,7 +16,6 @@ import type {
   RemoteSave,
 } from "../../../../applications/import/import-model";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
-import { Disclosure } from "../../shared/controls/disclosure";
 
 type Phase =
   | { readonly name: "idle" }
@@ -108,7 +107,10 @@ export function ImportView(props: {
   return (
     <section aria-labelledby="import-heading" class="import">
       <div class="import-header">
-        <h2 id="import-heading" class="import-heading">
+        <h2
+          id="import-heading"
+          class={props.historyMode || method === "earlier" ? "import-heading" : "import-heading visually-hidden"}
+        >
           {props.historyMode
             ? "Choose your history files"
             : method === "earlier"
@@ -122,7 +124,11 @@ export function ImportView(props: {
               : `Latest statement: ${formatDateLong(latestStatement.date)}.`}
           </p>
         )}
-        <ol class="journey-steps" aria-label="Import process">
+        <ol
+          class="journey-steps"
+          aria-label="Import process"
+          hidden={recorded === null && method === "file" && phase.name === "idle" && !props.historyMode}
+        >
           {JOURNEY_STEPS.map((label, position) => {
             const number = position + 1;
             const step =
@@ -173,43 +179,20 @@ export function ImportView(props: {
         )}
       </Presence>
       <div class="card import-workspace" data-history={props.historyMode ? "true" : undefined}>
-        {!props.historyMode && method !== "earlier" && (
-          <div
-            class="segmented range-selector motion-range-select entry-methods"
-            role="group"
-            aria-label="Entry method"
-            style={{
-              // The shared sliding selection, as in the period control: one pill moves to the chosen method.
-              "--segment-count": 2,
-              "--segment-index": method === "manual" ? 1 : 0,
-            }}
-          >
+        <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
+          {!props.historyMode && (
             <button
               type="button"
-              disabled={saveLocked || batchLocked || phase.name === "reading"}
+              class="quiet-action method-switch"
+              disabled={saveLocked || batchLocked}
               aria-controls="file-entry-panel"
-              aria-pressed={method === "file"}
               onClick={() => {
                 setMethod("file");
               }}
             >
-              Import Excel
+              Use an Excel file instead
             </button>
-            <button
-              type="button"
-              disabled={saveLocked || batchLocked || phase.name === "reading"}
-              aria-controls="manual-entry-panel"
-              aria-pressed={method === "manual"}
-              onClick={() => {
-                setManualStarted(true);
-                setMethod("manual");
-              }}
-            >
-              Enter values
-            </button>
-          </div>
-        )}
-        <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
+          )}
           {manualStarted && (
             <ManualEntry
               ledger={props.ledger}
@@ -238,15 +221,28 @@ export function ImportView(props: {
         </div>
         <div id="file-entry-panel" class="entry-panel" hidden={method !== "file"}>
           <div class="import-file">
-            <div class="field">
-              <label for="statement-file">Bank statements (.xlsx)</label>
+            <div class="import-choice">
+              <p class="import-choice-text">
+                <strong>From a bank file</strong>
+                <span id="file-entry-privacy">
+                  Read in this browser, never uploaded. Saving stores what you reviewed in your own Google spreadsheet.
+                </span>
+              </p>
+              <label
+                for="statement-file"
+                class="button primary file-pick"
+                aria-disabled={saveLocked || batchLocked || phase.name === "reading" ? "true" : undefined}
+              >
+                Choose Excel files
+              </label>
               <input
                 id="statement-file"
+                class="visually-hidden"
                 disabled={saveLocked || batchLocked || phase.name === "reading"}
                 type="file"
                 multiple
                 accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                aria-describedby="file-entry-help file-entry-privacy"
+                aria-describedby="file-entry-privacy"
                 onChange={(event) => {
                   const input = event.currentTarget;
                   const files = Array.from(input.files ?? []);
@@ -254,20 +250,27 @@ export function ImportView(props: {
                   input.value = "";
                 }}
               />
-              <p class="hint" id="file-entry-help">
-                Choose bank Excel files, or a workbook with one statement per sheet.
-              </p>
             </div>
-            <Disclosure
-              summary="How your files are used"
-              description="Checked in this browser; the files are not uploaded."
-            >
-              <p class="footnote" id="file-entry-privacy">
-                Supported Fideuram holdings sheets are checked in this browser. The original Excel files are not
-                uploaded; confirming an import saves the reviewed sheet contents and your decisions to your private
-                Google spreadsheet.
-              </p>
-            </Disclosure>
+            {!props.historyMode && (
+              <div class="import-choice">
+                <p class="import-choice-text">
+                  <strong>By hand</strong>
+                  <span>Type each fund's new value. Leave a fund empty when nothing changed.</span>
+                </p>
+                <button
+                  type="button"
+                  class="method-switch"
+                  disabled={saveLocked || batchLocked || phase.name === "reading"}
+                  aria-controls="manual-entry-panel"
+                  onClick={() => {
+                    setManualStarted(true);
+                    setMethod("manual");
+                  }}
+                >
+                  Enter values
+                </button>
+              </div>
+            )}
           </div>
 
           <div aria-live="polite" data-busy={phase.name === "reading"} class="status">
@@ -277,9 +280,6 @@ export function ImportView(props: {
                   Reading and checking the file…
                 </p>
               )}
-            </Presence>
-            <Presence show={reviewReady}>
-              {reviewReady && <p class="notice notice-success">Review ready. Check the details, then confirm.</p>}
             </Presence>
             <Presence show={reviewProblems}>
               {reviewProblems && (

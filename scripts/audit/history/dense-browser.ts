@@ -30,7 +30,7 @@ try {
       };
 
       await evaluate("window.denseAudit.select(0, 1)");
-      await waitText("Review ready.");
+      await waitText("Read from your file");
       assert.equal(await evaluate("window.denseAudit.writes()"), 0, "file selection does not write");
       assert.equal(await evaluate("document.querySelector('#statement-date').value"), "2024-01-01");
       await evaluateWith(() => {
