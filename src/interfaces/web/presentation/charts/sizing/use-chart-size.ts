@@ -87,7 +87,10 @@ function naturalHeightOf(card: Element): number {
   const end = figure?.lastElementChild;
   if (figure !== null && end !== null && end !== undefined) {
     const style = getComputedStyle(figure);
-    return boxOf(end).bottom + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth) - top;
+    // A card still gliding down to a smaller plot and key says how far it has yet to go, so what a neighbour reads is
+    // the height it is going to have, not the one it passes through (that held the neighbour's plot too high).
+    const lag = Number(figure.getAttribute("data-glide-lag") ?? "0");
+    return boxOf(end).bottom + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth) - top - lag;
   }
   const plotNode = card.querySelector("[data-natural-plot]");
   // Where its last content ends, not where the row ends: a card stretched to its row has spare height below its content
@@ -168,6 +171,10 @@ export function useChartSize(
         progress === null || start === null
           ? Math.max(0, Math.min(budget, total - plot))
           : start.extra + (finalExtra - start.extra) * progress;
+      if (matchHeight !== undefined) {
+        const lag = Math.max(0, plot - (goalPlot ?? plot)) + Math.max(0, extra - finalExtra);
+        node.closest("figure.chart")?.setAttribute("data-glide-lag", String(lag));
+      }
       spreadState.node.style.setProperty("--spread-pad", `${String(extra / Math.max(1, spreadState.lines))}px`);
       spreadState.node.setAttribute("data-spread-applied", String(extra));
     };
@@ -295,15 +302,7 @@ export function useChartSize(
       if (target === null) return;
       // A plot that shares its row with a disclosure glides to its new height too: a panel opening beside it changes the
       // height it may take at once, which was a step of tens of pixels in the drawing.
-      if (
-        smoothing !== 0 ||
-        isSliding() ||
-        (fillHeight &&
-          shown !== null &&
-          // A card matching a neighbour glides only as it grows: its height is what that neighbour reads while it
-          // closes, so a glide down held the neighbour's plot too high.
-          (matchHeight === undefined ? Math.abs(shown - target) > 12 : target - shown > 12))
-      ) {
+      if (smoothing !== 0 || isSliding() || (fillHeight && shown !== null && Math.abs(shown - target) > 12)) {
         goal = target;
         if (smoothing === 0) {
           glideStart = {
