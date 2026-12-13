@@ -11,10 +11,23 @@ export interface HistoryRow {
 }
 
 /** One fund's statements as a scrollable table: date, value and net invested, in the order given. */
-export function HistoryTable(props: { readonly rows: readonly HistoryRow[]; readonly label: string }): JSX.Element {
+export function HistoryTable(props: {
+  readonly rows: readonly HistoryRow[];
+  readonly label: string;
+  /** The month in each date: written out by default, or three letters. */
+  readonly month?: "short" | "long";
+  /** The second of two side-by-side halves of one list: its heading shows only while the halves sit side by side. */
+  readonly continued?: boolean;
+}): JSX.Element {
   return (
     <div class="table-scroll flat" role="region" aria-label={props.label} tabIndex={0}>
-      <table class="holdings-table statement-table">
+      <table
+        class={
+          props.continued === true
+            ? "holdings-table statement-table statement-continued"
+            : "holdings-table statement-table"
+        }
+      >
         <thead>
           <tr>
             <th scope="col">Statement</th>
@@ -26,7 +39,7 @@ export function HistoryTable(props: { readonly rows: readonly HistoryRow[]; read
           {props.rows.map((row) => (
             <tr key={row.date}>
               <th scope="row">
-                <ChartDay day={row.date} month="long" />
+                <ChartDay day={row.date} month={props.month ?? "long"} />
               </th>
               <td>
                 <Amount cents={row.value} />

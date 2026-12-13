@@ -1,40 +1,15 @@
 import type { JSX } from "preact";
-import { formatDateBrief, MONTH_NAMES, monthSerial, type IsoDate } from "../../../../core/values/iso-date";
-import type { EuroCents } from "../../../../core/values/money";
-import { Amount } from "../../presentation/privacy/privacy";
-import { Icon } from "../../shared/ui/icons";
-import type { HeadlineChange, OverviewHeadline, OverviewKpi } from "./model/overview-model";
-import { Percent, Signed } from "./parts";
+import { formatDateBrief, MONTH_NAMES, monthSerial, type IsoDate } from "../../../../../core/values/iso-date";
+import type { EuroCents } from "../../../../../core/values/money";
+import { Amount } from "../../../presentation/privacy/privacy";
+import { Icon } from "../../../shared/ui/icons";
+import type { HeadlineChange, OverviewHeadline, OverviewKpi } from "../model/overview-model";
+import { ChangeFigures, LedgerRow } from "./value-ledger";
 
 /** A month's name, for example `November`, from any day in it. */
 function monthName(date: IsoDate): string {
   // monthSerial counts months from year 0, so the remainder is the month from 0 to 11.
   return MONTH_NAMES[monthSerial(date) % 12] as string;
-}
-
-/** One row of the ledger: its label, then an amount and a percentage, each on its own shared edge. */
-function LedgerRow(props: {
-  readonly label: string;
-  readonly kind: "invested" | "gain" | "month";
-  readonly children: JSX.Element | JSX.Element[];
-}): JSX.Element {
-  return (
-    <div class={`value-ledger-row value-ledger-${props.kind}`}>
-      <dt>{props.label}</dt>
-      {props.children}
-    </div>
-  );
-}
-
-function ChangeFigures(props: { readonly cents: EuroCents | null; readonly ratio: number | null }): JSX.Element[] {
-  return [
-    <dd key="amount" class="value-ledger-amount">
-      <Signed cents={props.cents} />
-    </dd>,
-    <dd key="percent" class="value-ledger-percent">
-      <Percent ratio={props.ratio} signed />
-    </dd>,
-  ];
 }
 
 function MonthRow(props: { readonly label: string; readonly change: HeadlineChange }): JSX.Element {

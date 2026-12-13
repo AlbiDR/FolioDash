@@ -275,9 +275,10 @@ One row is a source template; a fund-link template can render many controls. All
 | b563d78136e3-1 | [manual-entry.tsx:304](../../src/interfaces/web/features/import/manual-entry.tsx#L304) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
 | 909fdf5c8972-1 | [about-data-card.tsx:67](../../src/interfaces/web/features/overview/about-data-card.tsx#L67) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | aaa256587ae2-1 | [about-data-card.tsx:71](../../src/interfaces/web/features/overview/about-data-card.tsx#L71) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 39403a2e60f3-1 | [fund-view.tsx:116](../../src/interfaces/web/features/overview/fund-view.tsx#L116) | button / action | hero-action | SOURCE CLASSIFIED; STATES OPEN |
-| 399094bfaa4d-1 | [fund-view.tsx:224](../../src/interfaces/web/features/overview/fund-view.tsx#L224) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| ddb4c615fb05-1 | [history-table.tsx:16](../../src/interfaces/web/features/overview/history-table.tsx#L16) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 5cb02f4ce315-1 | [fund-value-card.tsx:78](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L78) | button / action | hero-action value-card-action | SOURCE CLASSIFIED; STATES OPEN |
+| 4e29a3f987b9-1 | [portfolio-value-card.tsx:86](../../src/interfaces/web/features/overview/cards/portfolio-value-card.tsx#L86) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
+| 399094bfaa4d-1 | [fund-view.tsx:190](../../src/interfaces/web/features/overview/fund-view.tsx#L190) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 37b9628c4afe-1 | [history-table.tsx:23](../../src/interfaces/web/features/overview/history-table.tsx#L23) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 259bd84390b8-1 | [holdings-list.tsx:48](../../src/interfaces/web/features/overview/holdings-list.tsx#L48) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
 | c0250b714c88-1 | [month-change-rows.tsx:86](../../src/interfaces/web/features/overview/month-change-rows.tsx#L86) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
 | 44e2440d3b95-1 | [months-view.tsx:89](../../src/interfaces/web/features/overview/months-view.tsx#L89) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
@@ -291,10 +292,9 @@ One row is a source template; a fund-link template can render many controls. All
 | df5f93250bb8-1 | [overview-holdings.tsx:101](../../src/interfaces/web/features/overview/overview-holdings.tsx#L101) | input / field | fund-search | SOURCE CLASSIFIED; STATES OPEN |
 | 2cc174d3262d-1 | [overview-holdings.tsx:119](../../src/interfaces/web/features/overview/overview-holdings.tsx#L119) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
 | 5b681e5e2d09-1 | [overview-holdings.tsx:160](../../src/interfaces/web/features/overview/overview-holdings.tsx#L160) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 4c27cd5734fc-1 | [overview-view.tsx:71](../../src/interfaces/web/features/overview/overview-view.tsx#L71) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
-| 68f008a1b407-1 | [overview-view.tsx:75](../../src/interfaces/web/features/overview/overview-view.tsx#L75) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
-| 3a1966c1235b-1 | [overview-view.tsx:127](../../src/interfaces/web/features/overview/overview-view.tsx#L127) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 765cff2223e0-1 | [portfolio-value-card.tsx:111](../../src/interfaces/web/features/overview/portfolio-value-card.tsx#L111) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
+| 4c27cd5734fc-1 | [overview-view.tsx:61](../../src/interfaces/web/features/overview/overview-view.tsx#L61) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
+| 68f008a1b407-1 | [overview-view.tsx:65](../../src/interfaces/web/features/overview/overview-view.tsx#L65) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
+| 3a1966c1235b-1 | [overview-view.tsx:115](../../src/interfaces/web/features/overview/overview-view.tsx#L115) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | f2e64951b0af-1 | [masked-amount-input.test.tsx:15](../../src/interfaces/web/presentation/browser/masked-amount-input.test.tsx#L15) | input / field | Amount | SOURCE CLASSIFIED; STATES OPEN |
 | 55cecc1996f4-1 | [chart-date-control.tsx:40](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L40) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 0c82748070c6-1 | [chart-legend.tsx:29](../../src/interfaces/web/presentation/charts/chart-legend.tsx#L29) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |

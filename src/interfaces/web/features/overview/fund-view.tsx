@@ -1,48 +1,35 @@
 import type { JSX } from "preact";
-import { useRef, useState } from "preact/hooks";
 import { availableRanges, type ChartRange, rangeStart } from "./model/chart/chart-range";
-import { ChangeCue } from "../../shared/ui/change-cue";
 import { LineChart } from "../../presentation/charts/line-chart";
 import type { ChartSeries } from "../../presentation/charts/line-chart-geometry";
 import { estimatedGaps } from "../../presentation/charts/estimate/estimated-gap";
-import { Amount } from "../../presentation/privacy/privacy";
 import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { OverviewModel } from "./model/overview-model";
-import { Percent, SignedPair } from "./parts";
 import { Icon } from "../../shared/ui/icons";
-import { formatDateLong, utcMidnight } from "../../../../core/values/iso-date";
+import { countOf } from "../../presentation/count-text";
+import { formatDateLong, type IsoDate, utcMidnight } from "../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../core/values/money";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { HistoryTable } from "./history-table";
+import { FundValueCard } from "./cards/fund-value-card";
+import { fundColourSlots } from "./model/fund-colours";
+import { type PointBucket, pointBuckets, pointIndexes } from "./model/chart/chart-points";
+import { usePointStep } from "./use-point-step";
 
 /** Statements shown before the rest go behind a disclosure, so a long history does not push the page's end away. */
 const HISTORY_RECENT = 12;
 
-/** One fund: its value and net invested over time, and its latest figures, on the shared time range. */
+/**
+ * One fund (portfolio-mobile-redesign.md, A fund's page): its Fund value card beside the Performance chart, then its
+ * statement history. The card and the chart are the Portfolio's, for one fund, on the shared time range and step.
+ */
 export function FundView(props: {
   readonly model: OverviewModel;
   readonly isin: string;
   readonly range: ChartRange;
   readonly onRangeChange: (range: ChartRange) => void;
 }): JSX.Element {
-  const [copyFeedback, setCopyFeedback] = useState<{ isin: string; message: string; ok: boolean } | null>(null);
-  const [copying, setCopying] = useState(false);
-  const copyPending = useRef(false);
-  async function copyIsin(isin: string): Promise<void> {
-    if (copyPending.current) return;
-    copyPending.current = true;
-    setCopying(true);
-    setCopyFeedback(null);
-    try {
-      await navigator.clipboard.writeText(isin);
-      setCopyFeedback({ isin, message: "ISIN copied.", ok: true });
-    } catch {
-      setCopyFeedback({ isin, message: "Could not copy. Select and copy the ISIN above.", ok: false });
-    } finally {
-      copyPending.current = false;
-      setCopying(false);
-    }
-  }
+  const step = usePointStep(props.model.dates, props.range);
   const fund = props.model.funds.find((entry) => entry.isin === props.isin);
   if (fund === undefined) {
     return (
@@ -60,6 +47,12 @@ export function FundView(props: {
   const { dates } = props.model;
   const start = rangeStart(dates, props.range);
   const shown = dates.slice(start);
+  // The statements that stand for a point: each one, or the last of every week or month inside the range.
+  const indexes =
+    step.points === undefined || step.points === "day"
+      ? shown.map((_, offset) => start + offset)
+      : pointIndexes(dates, start, step.points);
+  const timeAt = (index: number): number => utcMidnight(dates[index] as IsoDate);
   const closes = new Map(props.model.months.map((month) => [month.date, month.period]));
   const estimateEndpoints = shown.map((date, offset) => {
     const index = start + offset;
@@ -78,13 +71,14 @@ export function FundView(props: {
   const series: ChartSeries[] = [
     {
       id: "value",
-      label: "Value",
-      points: shown.map((date, index) => {
+      label: "Fund value",
+      points: indexes.map((index) => {
+        const date = dates[index] as IsoDate;
         const period = closes.get(date);
         return {
-          time: utcMidnight(date),
-          value: centsToEuros(fund.values[start + index] ?? null),
-          breakBefore: estimateEndpoints[index]?.breakBefore ?? true,
+          time: timeAt(index),
+          value: centsToEuros(fund.values[index] ?? null),
+          breakBefore: estimateEndpoints[index - start]?.breakBefore ?? true,
           role: period === undefined ? "statement" : "close",
         };
       }),
@@ -93,13 +87,26 @@ export function FundView(props: {
       id: "invested",
       label: "Net invested",
       dashed: true,
-      points: shown.map((date, index) => ({
-        time: utcMidnight(date),
-        value: centsToEuros(fund.netInvested[start + index] ?? null),
+      points: indexes.map((index) => ({
+        time: timeAt(index),
+        value: centsToEuros(fund.netInvested[index] ?? null),
       })),
     },
   ];
-  const latest = fund.latest;
+  const buckets: ReadonlyMap<number, PointBucket> =
+    step.points === "week" || step.points === "month"
+      ? new Map(
+          pointBuckets(
+            dates,
+            fund.values.map((value) => centsToEuros(value)),
+            start,
+            step.points,
+          ).map((bucket) => [timeAt(bucket.index), bucket] as const),
+        )
+      : new Map();
+  const lastIndex = fund.values.findLastIndex((value) => value !== null);
+  const lastDate = lastIndex < 0 ? undefined : dates[lastIndex];
+  const slot = fundColourSlots(props.model.funds).get(fund.isin) ?? 1;
   const rows = dates
     .map((date, index) => ({ date, value: fund.values[index] ?? null, netInvested: fund.netInvested[index] ?? null }))
     .filter((row) => row.value !== null)
@@ -107,84 +114,28 @@ export function FundView(props: {
   const recent = rows.slice(0, HISTORY_RECENT);
   const earlier = rows.slice(HISTORY_RECENT);
   const oldest = earlier.at(-1)?.date;
+  // A long recent list reads in two columns where there is room, so a date and its figures stay close together.
+  const half = Math.ceil(recent.length / 2);
+  const columns = recent.length > 6 ? [recent.slice(0, half), recent.slice(half)] : [recent];
 
   return (
-    <div class="dash">
-      <div class="card hero fund-hero cell-12">
-        <div class="hero-header">
-          <p class="hero-context isin-code">{fund.isin}</p>
-          <button
-            class="hero-action"
-            type="button"
-            disabled={copying}
-            onClick={() => {
-              void copyIsin(fund.isin);
-            }}
-          >
-            {(() => {
-              const label = copying
-                ? "Copying…"
-                : copyFeedback?.isin === fund.isin && copyFeedback.ok
-                  ? "Copied"
-                  : "Copy ISIN";
-              return <ChangeCue value={label}>{label}</ChangeCue>;
-            })()}
-          </button>
-        </div>
-        <p class="copy-feedback" role="status" aria-atomic="true">
-          {copying
-            ? "Copying ISIN…"
-            : copyFeedback?.isin === fund.isin && (
-                <span key={copyFeedback.message} class={copyFeedback.ok ? "visually-hidden" : "copy-result"}>
-                  {copyFeedback.message}
-                </span>
-              )}
-        </p>
-        <dl class="fund-figures">
-          <div class="fund-figure fund-figure-main">
-            <dt class="hero-label">Value</dt>
-            <dd class="hero-value">
-              <Amount cents={latest?.value ?? null} />
-            </dd>
-          </div>
-          <div class="fund-figure">
-            <dt class="hero-label">Gain{fund.status === "closed" ? " · closed" : ""}</dt>
-            <dd class="hero-sub">
-              <SignedPair cents={latest?.gain ?? null} ratio={latest?.gainPercent ?? null} missingRatio="dash" />
-            </dd>
-          </div>
-          <div class="fund-figure">
-            <dt class="hero-label">Net invested</dt>
-            <dd class="hero-sub">
-              <Amount cents={latest?.netInvested ?? null} />
-            </dd>
-          </div>
-          <div class="fund-figure">
-            <dt class="hero-label">Share of portfolio</dt>
-            <dd class="hero-sub">
-              <Percent ratio={latest?.share ?? null} />
-            </dd>
-          </div>
-          <div class="fund-figure">
-            <dt class="hero-label">Month on month</dt>
-            <dd class="hero-sub">
-              <SignedPair
-                cents={latest?.monthlyGain ?? null}
-                ratio={latest?.monthlyGainPercent ?? null}
-                missingRatio="dash"
-              />
-            </dd>
-          </div>
-        </dl>
-        <p class="hero-caption">Net invested is cash in minus cash out. Gain % is measured against it.</p>
-      </div>
-      <div class="cell-12">
+    <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard">
+      <FundValueCard fund={fund} lastDate={lastDate} slot={slot} />
+      <div class="cell-8 portfolio-trend">
         <LineChart
           id="fund-chart"
+          inspectionTooltip
+          fillHeight
           updateKey={props.range}
           title="Performance"
-          note="Value and net invested for this fund. The chart period changes the chart, not your latest figures."
+          rings="always"
+          note={`Fund value against net invested.${
+            step.points === undefined || step.points === "day"
+              ? ""
+              : ` Each point is the last statement of a ${step.points}.`
+          }`}
           range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
+          {...step.chartProps(buckets)}
           description="Two lines over time for this fund: its value, and the cash invested in it, dashed."
           series={series}
           estimatedIntervals={estimateIntervals}
@@ -201,12 +152,27 @@ export function FundView(props: {
         <h2 id="fund-history-heading" class="card-title">
           Statement history
         </h2>
-        <p class="card-subtitle">Value and net invested at each statement where this fund was held, newest first.</p>
+        <p class="card-subtitle">
+          {rows.length > recent.length
+            ? `${String(recent.length)} of ${String(rows.length)} statements`
+            : countOf(rows.length, "statement")}
+          {" · newest first"}
+        </p>
         {rows.length === 0 ? (
           <p class="empty-note">This fund has no statements yet.</p>
         ) : (
           <>
-            <HistoryTable rows={recent} label={`${fund.name} recent statement values`} />
+            <div class="statement-columns">
+              {columns.map((part, index) => (
+                <HistoryTable
+                  key={part[0]?.date ?? index}
+                  rows={part}
+                  month="short"
+                  continued={index > 0}
+                  label={`${fund.name} recent statement values${columns.length > 1 ? `, part ${String(index + 1)}` : ""}`}
+                />
+              ))}
+            </div>
             {earlier.length > 0 && (
               <Disclosure
                 summary="Earlier statements"
@@ -216,7 +182,7 @@ export function FundView(props: {
                   </>
                 }
               >
-                <HistoryTable rows={earlier} label={`${fund.name} earlier statement values`} />
+                <HistoryTable rows={earlier} month="short" label={`${fund.name} earlier statement values`} />
               </Disclosure>
             )}
           </>
@@ -226,6 +192,6 @@ export function FundView(props: {
           <Icon name="chevron" size={18} />
         </a>
       </section>
-    </div>
+    </section>
   );
 }

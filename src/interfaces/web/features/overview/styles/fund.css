@@ -1,51 +1,41 @@
-/* ---------- Fund: the figures strip across the top, then the chart, then the statement history ---------- */
-/* A gain and its percentage stay on one line (`SignedPair`), so each column is at least as wide as its figure and the
- * row shares what is left. The steps follow the card, not the window: every figure on one row, then the value above
- * the other four, then those four two by two, where a figure with a percentage takes the whole row. */
-.fund-hero {
-  container: fund-hero / inline-size;
+/* ---------- A fund's page: the Fund value card and Performance share the Portfolio's layout, then the history ---------- */
+/* The statement history reads in two columns where the card has room for them, so a date and its figures stay close
+ * together; narrower, the two halves are one list and the second half's heading is not repeated. */
+.fund-history {
+  container: fund-history / inline-size;
 }
-.fund-figures {
+.statement-columns {
   display: grid;
-  /* Two equal columns; a figure with a percentage takes the whole row, so nothing here needs its full width. */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3) var(--space-4);
-  margin: var(--space-3) 0 0;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--hero-rule);
+  grid-template-columns: minmax(0, 1fr);
 }
-.fund-figure-main,
-.fund-figure:has(.figure-pair) {
-  grid-column: 1 / -1;
-}
-@container fund-hero (min-width: 48rem) {
-  .fund-figures {
-    grid-template-columns: repeat(4, minmax(max-content, 1fr));
-  }
-  .fund-figure:has(.figure-pair) {
-    grid-column: auto;
+@container fund-history (max-width: 47.499rem) {
+  .statement-continued thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
-@container fund-hero (min-width: 68rem) {
-  .fund-figures {
-    grid-template-columns: minmax(max-content, 1.5fr) repeat(4, minmax(max-content, 1fr));
+@container fund-history (min-width: 47.5rem) {
+  .statement-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5);
   }
-  .fund-figure-main {
-    grid-column: auto;
-  }
-}
-.fund-figure > dd {
-  margin: var(--space-1) 0 0;
-}
-.fund-figure > .hero-value {
-  margin-top: var(--space-1);
-}
-.fund-hero .hero-caption {
-  margin-top: var(--space-3);
 }
 .fund-history .more {
   margin-top: var(--space-2);
 }
 .fund-history .row-link {
   margin-top: var(--space-2);
+}
+/* A statement list's two figure columns are as wide as an amount needs; the Holdings table's column widths, which
+ * it shares its base with, are for its seven columns and would squeeze these two. The date takes the rest. */
+.holdings-table.statement-table thead th:is(:nth-child(2), :nth-child(3)) {
+  width: 8.5rem;
+}
+@media (max-width: 47.5rem) {
+  .holdings-table.statement-table thead th:is(:nth-child(2), :nth-child(3)) {
+    width: 37%;
+  }
 }

@@ -3,14 +3,7 @@ import { useRef, useState } from "preact/hooks";
 import { type IsoDate, monthSerial } from "../../../../core/values/iso-date";
 import { reportingMonths } from "../../../../core/statements/statement-labels";
 import { availableRanges, type ChartRange } from "./model/chart/chart-range";
-import {
-  GRANULARITIES,
-  type Granularity,
-  autoGranularity,
-  hasSeveralPerMonth,
-  pageTarget,
-} from "./model/chart/chart-points";
-import { useChartChoice } from "../../presentation/charts/choices/chart-choices";
+import { usePointStep } from "./use-point-step";
 import { PageNav } from "../../shared/ui/page-nav";
 import { NO_MARKERS, dashboardFor } from "./model/dashboard-data";
 import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
@@ -23,7 +16,7 @@ import { returnsYears } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
 import { AboutDataCard } from "./about-data-card";
-import { PortfolioValueCard } from "./portfolio-value-card";
+import { PortfolioValueCard } from "./cards/portfolio-value-card";
 import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
 import "./styles/portfolio-polish.css";
@@ -34,8 +27,6 @@ import { Presence } from "../../shared/ui/presence";
  * nothing here calculates a financial result. The grid shows value, trend,
  * period results, allocation, monthly pattern and holdings at once.
  */
-const POINT_CHOICES: readonly (Granularity | "auto")[] = ["auto", ...GRANULARITIES.map((option) => option.id)];
-
 export function OverviewView(props: {
   readonly model: OverviewModel;
   readonly range: ChartRange;
@@ -45,8 +36,6 @@ export function OverviewView(props: {
   /** True while a history change has an unconfirmed outcome. */ readonly pendingChange?: boolean;
 }): JSX.Element {
   const [fundQuery, setFundQuery] = useState("");
-  // A chosen step lasts for the session, across periods and pages; until one is chosen each period has its own.
-  const [pointsChoice, setPointsChoice] = useChartChoice<Granularity | "auto">("points", POINT_CHOICES, "auto");
   const [holdingsSort, setHoldingsSort] = useState<HoldingsSort | null>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   function clearSearch(): void {
@@ -54,6 +43,7 @@ export function OverviewView(props: {
     searchInput.current?.focus({ preventScroll: true });
   }
   const { dates, funds, totals, kpis, months, headline } = props.model;
+  const step = usePointStep(dates, props.range);
   const latestTotal = totals[totals.length - 1];
   const lastDate = dates[dates.length - 1];
 
@@ -84,9 +74,7 @@ export function OverviewView(props: {
   const kpi = (label: string): OverviewKpi | undefined => kpis.find((entry) => entry.label === label);
   const gain = kpi("Current gain");
   const markers = props.checkpoints ?? NO_MARKERS;
-  const severalPerMonth = hasSeveralPerMonth(dates);
-  const points = severalPerMonth ? (pointsChoice === "auto" ? autoGranularity(props.range) : pointsChoice) : undefined;
-  const d = dashboardFor(props.model, props.range, markers, points);
+  const d = dashboardFor(props.model, props.range, markers, step.points);
   const { held, bars } = d;
   const query = fundQuery.trim().toLocaleLowerCase("en");
   const listedFunds = sortHoldings(
@@ -155,24 +143,12 @@ export function OverviewView(props: {
           title="Performance"
           rings="always"
           note={`Portfolio value against net invested.${
-            points === undefined || points === "day" ? "" : ` Each point is the last statement of a ${points}.`
+            step.points === undefined || step.points === "day"
+              ? ""
+              : ` Each point is the last statement of a ${step.points}.`
           }`}
           range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
-          {...(severalPerMonth
-            ? {
-                interval: {
-                  value: points ?? "day",
-                  options: GRANULARITIES.map((option) => ({
-                    id: option.id,
-                    label: option.choice,
-                    short: option.label.slice(0, 1),
-                  })),
-                  onChange: (id: string) => {
-                    setPointsChoice(id as Granularity);
-                  },
-                },
-              }
-            : {})}
+          {...step.chartProps(d.buckets)}
           description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
           series={d.totalSeries}
           estimatedIntervals={d.estimatedIntervals}
@@ -184,23 +160,6 @@ export function OverviewView(props: {
             props.model.labels,
             markers.map((marker) => marker.date),
           )}
-          {...(points === undefined
-            ? {}
-            : {
-                pageTarget: (time: number, direction: 1 | -1) => pageTarget(time, direction, points),
-                ...(points === "day"
-                  ? {}
-                  : {
-                      bucketNote: (time: number, show: (value: number) => string) => {
-                        const bucket = d.buckets.get(time);
-                        if (bucket === undefined) return null;
-                        const count = `${String(bucket.count)} ${bucket.count === 1 ? "statement" : "statements"}`;
-                        return bucket.count === 1
-                          ? `${bucket.label}: ${count}, close ${show(bucket.close)}`
-                          : `${bucket.label}: ${count}, lowest ${show(bucket.low)}, highest ${show(bucket.high)}, close ${show(bucket.close)}`;
-                      },
-                    }),
-              })}
           formatValue={euroLabel}
           formatAxisValue={euroAxisLabel}
           emptyMessage="There is nothing to plot yet."

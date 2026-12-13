@@ -598,13 +598,24 @@ Planned 2026-12-13 for the Portfolio sub-screens. It adds no new motion system: 
 
 **Proof when built.** Frame measurements in Chromium and WebKit judged by time (`scripts/lib/steady-slide.ts`), not by frame count; the reduced-motion audit unchanged (UXC-13); the interaction inventory regenerated. Real Safari and a physical device stay unverified until the owner has tested them.
 
+## A fund's page, built
+
+Built 2026-12-13 from the mockups, on the Portfolio's own parts:
+
+- **The card.** `cards/fund-value-card.tsx` (Fund value) and `cards/portfolio-value-card.tsx` (Portfolio value) share one ledger, `cards/value-ledger.tsx`, and the `.value-card` and `.value-ledger` styles, so the two cards read as one at every width. A fund's card adds a fact row for the share (with the fund's colour key from Holdings) and one for the ISIN, a Copy ISIN button and the one collapsible row "How it's measured".
+- **The page.** The card sits beside Performance and ends level with it, in the Portfolio's own layout (`.portfolio-dashboard`, `.portfolio-trend`); the statement history follows. The old figures strip is gone.
+- **Performance.** The same chart as Portfolio's with its rings, inspection tooltip, filled height and legend "Fund value" and "Net invested". The D W M point step is one shared hook, `use-point-step.ts`, used by both pages, so the step chosen on one holds on the other. It is offered only where a month holds several statements.
+- **Statement history.** Short dates; the 12 newest read in two columns where the card has room (47.5rem) and one list narrower, with "Earlier statements" and the link to Month by month below.
+
+Checked in the built app on the synthetic demo at 1440 and 375 wide (no sideways overflow), in the unit and browser tests (Chromium, WebKit, Firefox) and in the interactions audit; real Safari and a physical device stay unverified.
+
 ## Naming migration
 
 "Fund value" named the portfolio total in variant D, and now names one fund (see [the card's name](#portfolio-value-card)). Moving the rest of the product is done in small steps, each its own change:
 
 1. **This page and the mockups:** done with this section.
 2. **Screen text (done 2026-12-13):** the card title, the Performance and chart legends, the Month by month rows ("Total fund value" became "Total portfolio value", with the month card's "Portfolio value"), the About this data glossary, the import screens, and the tests and audit scripts that look text up by name. Identifiers (file names, the chart id `value`) are decided separately under the [naming contract](../architecture/naming-contract.md).
-3. **A fund's page:** the card titled "Fund value", built with the Fund page redesign.
+3. **A fund's page (done 2026-12-13):** the card titled "Fund value", built with the Fund page redesign (see [built](#a-funds-page-built)).
 4. **The workbook's readable view (done 2026-12-13):** `readable-view.ts` now writes "Portfolio value" as the row label and the column header. `previousReadableViews` lists every layout, at every saved date, with the old "Fund value" text as well, so a tab an earlier build wrote is still recognised as FolioDash's own and rebuilt, never preserved as a person's edit. `tab-ownership.test.ts` proves it with an unmarked tab that says "Fund value".
 
 Other documents that name the card ([UI system](ui-system.md), [Astryx reference](astryx-reference.md), [onboarding acceptance](../operations/onboarding-acceptance.md), [importing history](../operations/importing-history.md), [CleanStack](../architecture/cleanstack.md)) change in step 2, with the screens they describe.

@@ -2,7 +2,7 @@ import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
-import { PortfolioValueCard } from "../portfolio-value-card";
+import { PortfolioValueCard } from "../cards/portfolio-value-card";
 import type { OverviewHeadline, OverviewKpi } from "../model/overview-model";
 import "../../../shared/tokens.css";
 import "../styles/summary.css";

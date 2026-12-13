@@ -232,11 +232,22 @@
   font-size: var(--text-lead);
   font-weight: var(--weight-semibold);
 }
-.value-ledger-month {
+.value-ledger-month,
+.value-ledger-fact {
   padding: var(--space-3) 0;
 }
-.value-ledger-month + .value-ledger-month {
+.value-ledger-month + :is(.value-ledger-month, .value-ledger-fact),
+.value-ledger-fact + .value-ledger-fact {
   border-top: 1px solid var(--hero-rule);
+}
+/* A fact (a share with its colour key, an identifier) takes the room of the amount and the percentage together. */
+.value-ledger-fact-figure {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  font-size: var(--text-body);
 }
 /* The one action that belongs to the summary, the width of the card at its foot. */
 .value-card .value-card-action {
