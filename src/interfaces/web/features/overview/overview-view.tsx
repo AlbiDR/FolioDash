@@ -154,7 +154,7 @@ export function OverviewView(props: {
           updateKey={props.range}
           title="Performance"
           rings="always"
-          note={`Fund value against net invested.${
+          note={`Portfolio value against net invested.${
             points === undefined || points === "day" ? "" : ` Each point is the last statement of a ${points}.`
           }`}
           range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}

@@ -101,8 +101,8 @@ export async function portfolioJourney({
   }
   await visit("overview");
   await survey("Portfolio / desktop / initial");
-  // The wide Performance card sits beside the Fund value card and ends level with it: its plot uses the spare height
-  // instead of leaving a void (the plot fills whatever the Fund value card leaves), never shorter than a phone's 200px.
+  // The wide Performance card sits beside the Portfolio value card and ends level with it: its plot uses the spare height
+  // instead of leaving a void (the plot fills whatever the Portfolio value card leaves), never shorter than a phone's 200px.
   await waitFor(
     async () =>
       (await evaluate(
@@ -197,10 +197,10 @@ export async function portfolioJourney({
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape" });
   await check("!document.querySelector('.chart-inspection-tooltip')", "Escape dismisses Performance inspection");
-  // The Fund value card's ledger carries the month's change, amount and percentage, under the total.
+  // The Portfolio value card's ledger carries the month's change, amount and percentage, under the total.
   await check(
     "!!document.querySelector('.hero .fund-ledger-month .fund-ledger-percent') && document.querySelector('.hero .fund-ledger-month').getBoundingClientRect().top>document.querySelector('.hero .hero-value').getBoundingClientRect().top",
-    "the Fund value card shows the month's change under the total",
+    "the Portfolio value card shows the month's change under the total",
   );
   // Each held fund's box gives its share with a colour key, and the shares of the held funds add up to the whole.
   await check(
@@ -235,10 +235,10 @@ export async function portfolioJourney({
       (await evaluate("document.querySelector('.month-change-label')?.textContent===window.__monthLabel")) === true,
     "tapping the chosen bar again returns to the latest month",
   );
-  // The boxes add up to the Fund value card's headline, which stays the one place the total is shown.
+  // The boxes add up to the Portfolio value card's headline, which stays the one place the total is shown.
   await check(
     "(()=>{const n=text=>parseFloat(text.replace(/[^0-9,\\-]/g,'').replace(',','.'));const boxes=[...document.querySelectorAll('.holdings-list > li')];const sum=boxes.reduce((acc,li)=>acc+(Number.isNaN(n(li.querySelector('.holding-value').textContent.replace('Value','')))?0:n(li.querySelector('.holding-value').textContent.replace('Value',''))),0);return boxes.length>0&&Math.abs(n(document.querySelector('.hero-value').textContent)-sum)<0.05})()",
-    "the fund boxes add up to the Fund value headline",
+    "the fund boxes add up to the Portfolio value headline",
   );
   await check(
     "(()=>{const boxes=[...document.querySelectorAll('.holdings-list > li')];return boxes.length===8&&boxes.filter(li=>li.textContent.includes('Closed \\u00b7')).length===1&&!document.querySelector('.holdings-table:not(.statement-table), .holdings-group')})()",
@@ -308,12 +308,12 @@ export async function portfolioJourney({
     "(()=>{const fig=document.getElementById('funds-chart-title').closest('figure');const legend=fig.querySelector('.fund-legend');const items=[...legend.children];const cols=new Set(items.map(li=>Math.round(li.getBoundingClientRect().left))).size;const labels=[...fig.querySelectorAll('.chart-grid text')].map(t=>t.textContent);const note=fig.querySelector('.chart-highlight .chart-note')?.textContent??'';const stroke=(el)=>getComputedStyle(el).stroke;return items.length>0&&cols>=2&&items.every(li=>li.querySelector('.fund-legend-key.dotted')&&li.querySelector('.fund-legend-value .fund-legend-key:not(.dotted)')&&stroke(li.querySelector('.dotted'))===stroke(li.querySelector('.fund-legend-value svg')))&&labels[0]==='0'&&!labels.some(t=>t.startsWith('-'))&&note.startsWith('Dotted line: net invested.')&&!fig.querySelector('.chart-subtitle')&&!legend.matches('[aria-hidden=true]')})()",
     "Value of each fund reads put in and now worth in two or more columns, on an axis from 0",
   );
-  // A wide screen fills what it is given: the Fund value card shares the Performance card's height with its action at the
+  // A wide screen fills what it is given: the Portfolio value card shares the Performance card's height with its action at the
   // foot and no empty band under it, the legend takes more columns with every fund's figures on shared rows, and each
   // year of returns is one row of twelve.
   await check(
     "(()=>{const hero=document.querySelector('.hero');const last=[...hero.children].at(-1);return hero.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom<=parseFloat(getComputedStyle(hero).paddingBottom)+2})()",
-    "the Fund value card keeps its action at its foot with no empty band under it",
+    "the Portfolio value card keeps its action at its foot with no empty band under it",
   );
   await check(
     "(()=>{const items=[...document.querySelectorAll('.fund-legend > li')];const rows=new Map();items.forEach(li=>{const k=Math.round(li.getBoundingClientRect().top);rows.set(k,[...(rows.get(k)??[]),li])});const cols=new Set(items.map(li=>Math.round(li.getBoundingClientRect().left))).size;return cols>=3&&[...rows.values()].every(row=>new Set(row.map(li=>Math.round(li.querySelector('.fund-legend-value').getBoundingClientRect().top))).size===1)})()",

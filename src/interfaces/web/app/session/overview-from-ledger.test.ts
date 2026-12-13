@@ -55,7 +55,7 @@ describe("overviewFromLedger", () => {
   it("reports six labelled figures and marks cash-dependent percentages as estimates", () => {
     const model = demoPortfolio("typical");
     expect(model.kpis.map((kpi) => kpi.label)).toEqual([
-      "Fund value",
+      "Portfolio value",
       "Net invested",
       "Current gain",
       "Past month",

@@ -47,8 +47,8 @@ const labels = (card: HTMLElement): string[] =>
   [...card.querySelectorAll(".fund-ledger dt")].map((label) => label.textContent);
 
 it("names the card with the latest statement's brief date and the number of funds", () => {
-  expect(show(inProgress).querySelector("h2")?.textContent).toBe("Fund value · 4 Dec 2026 · 4 funds");
-  expect(show(inProgress, 1).querySelector("h2")?.textContent).toBe("Fund value · 4 Dec 2026 · 1 fund");
+  expect(show(inProgress).querySelector("h2")?.textContent).toBe("Portfolio value · 4 Dec 2026 · 4 funds");
+  expect(show(inProgress, 1).querySelector("h2")?.textContent).toBe("Portfolio value · 4 Dec 2026 · 1 fund");
 });
 
 it("lists net invested, total gain, the month so far and last month, a loss marked as a loss", () => {

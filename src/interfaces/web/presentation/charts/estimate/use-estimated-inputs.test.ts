@@ -3,7 +3,7 @@ import type { ChartSeries } from "../line-chart-geometry";
 import { withRecordedSteps } from "./use-estimated-inputs";
 
 const point = (time: number, value: number) => ({ time, value });
-const value: ChartSeries = { id: "value", label: "Fund value", points: [point(30, 130)] };
+const value: ChartSeries = { id: "value", label: "Portfolio value", points: [point(30, 130)] };
 const invested: ChartSeries = { id: "invested", label: "Net invested", dashed: true, points: [point(30, 100)] };
 const recordedInvested: ChartSeries = {
   id: "invested",
@@ -11,7 +11,7 @@ const recordedInvested: ChartSeries = {
   dashed: true,
   points: [point(1, 90), point(15, 90), point(30, 100)],
 };
-const recordedValue: ChartSeries = { id: "value", label: "Fund value", points: [point(1, 120), point(15, 125)] };
+const recordedValue: ChartSeries = { id: "value", label: "Portfolio value", points: [point(1, 120), point(15, 125)] };
 
 describe("withRecordedSteps", () => {
   it("draws net invested through every recorded observation, so a short range at a coarse step still has a line", () => {

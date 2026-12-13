@@ -29,7 +29,7 @@ export async function disclosuresJourney({
       });
     }
   };
-  // The Fund value card says "Month so far" exactly while the latest month has no closing statement; Month by month leaves
+  // The Portfolio value card says "Month so far" exactly while the latest month has no closing statement; Month by month leaves
   // that month out of its marks, so the marks are checked against this.
   const latestInProgress =
     (await evaluate("document.querySelector('.fund-ledger-month dt')?.textContent==='Month so far'")) === true;

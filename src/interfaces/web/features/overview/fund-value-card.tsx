@@ -70,7 +70,7 @@ function monthRows(headline: OverviewHeadline, lastDate: IsoDate): JSX.Element[]
 }
 
 /**
- * The Fund value card: the date and number of funds on the title line, the value, then a ledger of what it is made of
+ * The Portfolio value card (the total of all funds; a fund's own page has its Fund value card): the date and number of funds on the title line, the value, then a ledger of what it is made of
  * and how it moved, and the one action that belongs to it. Every figure comes from the overview model; nothing here
  * calculates. The value still excludes account cash, as before.
  */
@@ -86,7 +86,7 @@ export function FundValueCard(props: {
   return (
     <div class="card hero fund-value cell-4">
       <h2 id="overview-heading" class="fund-value-title">
-        Fund value
+        Portfolio value
         <span class="fund-value-context">
           {" · "}
           {formatDateBrief(props.lastDate)}

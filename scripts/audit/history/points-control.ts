@@ -128,10 +128,10 @@ const assertions = await runSyntheticJourney({
     );
     await range("All");
 
-    // The Fund value card's ledger states the month so far and the month before it.
+    // The Portfolio value card's ledger states the month so far and the month before it.
     await check(
       "(()=>{const labels=[...document.querySelectorAll('.fund-ledger-month dt')].map(e=>e.textContent);return labels.join('|')==='Month so far|Last month'})()",
-      "the Fund value card states the month so far and last month",
+      "the Portfolio value card states the month so far and last month",
     );
     await check(
       "[...document.querySelectorAll('.range-selector button')].every(b=>b.getBoundingClientRect().height>=24)",

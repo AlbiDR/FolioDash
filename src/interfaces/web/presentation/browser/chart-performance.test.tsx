@@ -90,7 +90,7 @@ it("reads the figures without a date, and names table rows as a day and a kind",
     includeZero: false,
   });
   const show = (value: number) => String(value);
-  // The figures carry values only: the latest statement's date is on the Fund value card and the date pill names any
+  // The figures carry values only: the latest statement's date is on the Portfolio value card and the date pill names any
   // other (portfolio-mobile-redesign.md, Performance).
   render(
     <ChartReadout

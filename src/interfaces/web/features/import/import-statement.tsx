@@ -51,7 +51,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
   return (
     <>
       <div class="statement-figure">
-        <p class="statement-figure-label">Fund value</p>
+        <p class="statement-figure-label">Portfolio value</p>
         <p class="statement-figure-value">
           <Amount cents={statement.fundsSubtotal} />
         </p>
@@ -113,7 +113,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
         description={
           <>
             Grand total {statement.total === null ? "not in the file" : <Amount cents={statement.total} />}; why it can
-            differ from the fund value.
+            differ from the portfolio value.
           </>
         }
       >

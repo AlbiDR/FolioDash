@@ -7,7 +7,7 @@ import type { OverviewKpi } from "./model/overview-model";
 /** The meaning of every figure, in plain words. The exact definitions stay one click further down. */
 const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] = [
   {
-    term: "Fund value",
+    term: "Portfolio value",
     meaning: "What your funds are worth on the latest bank statement. Cash in the account is not included.",
   },
   {
@@ -16,7 +16,7 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
   },
   {
     term: "Gain",
-    meaning: "Fund value minus net invested. It includes profit already made on funds you sold.",
+    meaning: "Portfolio value minus net invested. It includes profit already made on funds you sold.",
   },
   {
     term: "Past month",

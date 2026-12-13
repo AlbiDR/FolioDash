@@ -603,7 +603,7 @@ Planned 2026-12-13 for the Portfolio sub-screens. It adds no new motion system: 
 "Fund value" named the portfolio total in variant D, and now names one fund (see [the card's name](#portfolio-value-card)). Moving the rest of the product is done in small steps, each its own change:
 
 1. **This page and the mockups:** done with this section.
-2. **Screen text:** the card title, the Performance and chart legends, the Month by month rows ("Total fund value" becomes "Total portfolio value" if the maintainer confirms), the About this data glossary, the import screens, and the tests and audit scripts that look text up by name. Identifiers (file names, the chart id `value`) are decided separately under the [naming contract](../architecture/naming-contract.md).
+2. **Screen text (done 2026-12-13, except the Month by month rows):** the card title, the Performance and chart legends, the Month by month rows ("Total fund value" becomes "Total portfolio value" if the maintainer confirms), the About this data glossary, the import screens, and the tests and audit scripts that look text up by name. Identifiers (file names, the chart id `value`) are decided separately under the [naming contract](../architecture/naming-contract.md).
 3. **A fund's page:** the card titled "Fund value", built with the Fund page redesign.
 4. **The workbook's readable view** (`readable-view.ts` writes "Fund value" as a row label and a column header). It is a stored layout, not a screen label: `previousReadableViews` recognises generated tabs by their earlier layouts, so a renamed header must keep the old text in that list, with a test that an existing sheet is still recognised. The maintainer decides whether it changes at all.
 

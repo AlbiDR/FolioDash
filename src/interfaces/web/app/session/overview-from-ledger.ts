@@ -82,7 +82,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
       ? []
       : [
           {
-            label: "Fund value",
+            label: "Portfolio value",
             amount: latest.total,
             percent: null,
             signed: false,

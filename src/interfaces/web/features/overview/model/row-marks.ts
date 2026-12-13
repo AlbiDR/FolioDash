@@ -41,7 +41,7 @@ export function displayedHundredths(ratio: number | null): number | null {
 
 /**
  * The portfolio rows whose months can be ranked against each other: each measures one period of the same length, so a
- * high figure means a good month. Running totals are left out on purpose: the fund value grows with every deposit,
+ * high figure means a good month. Running totals are left out on purpose: the portfolio value grows with every deposit,
  * growth from investment counts from the first statement (so its earliest months are always near zero), and growth
  * from the current year restarts every January. Each ranked row marks its euro and percentage lines independently,
  * so the two may name different months.

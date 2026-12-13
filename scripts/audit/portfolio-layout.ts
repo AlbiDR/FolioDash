@@ -36,7 +36,7 @@ export async function assertPortfolioLayout(
     "ok",
     `${screen.name}: Holdings and About this data span the dashboard grid, About this data last`,
   );
-  // The Fund value card never leaves a void: its figures end on the card's inner right edge whether it sits beside the
+  // The Portfolio value card never leaves a void: its figures end on the card's inner right edge whether it sits beside the
   // Performance card, spans a row in two columns, or is one column, and its value is never broken across two lines.
   const hero = await evaluate(`(() => {
     const card = document.querySelector('.portfolio-dashboard > .fund-value');
@@ -51,7 +51,7 @@ export async function assertPortfolioLayout(
     if (value.scrollWidth > value.clientWidth + 1) return "the value overflows its column";
     return "ok";
   })()`);
-  assert.equal(hero, "ok", `${screen.name}: the Fund value card fills its width without wrapping the value`);
+  assert.equal(hero, "ok", `${screen.name}: the Portfolio value card fills its width without wrapping the value`);
   if (screen.name !== "sidebar-constrained") return undefined;
   const hierarchy = (await evaluate(`(() => {
     // The section bar pins under the header once the page scrolls, so its place in the flow is read at the top.
