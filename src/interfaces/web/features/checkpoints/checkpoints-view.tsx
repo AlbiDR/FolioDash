@@ -2,12 +2,13 @@ import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/checkpoints";
 import { MAX_NOTE_LENGTH, isSafeNote } from "../../../../core/portfolio/checkpoints";
-import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
+import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { type EuroCents, parseItalianAmount } from "../../../../core/values/money";
 import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
+import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { Presence } from "../../shared/ui/presence";
-import { PendingDescription, PreservedList, listed } from "./checkpoints-preserved";
+import { CheckpointHead, PendingDescription, PreservedList, listed } from "./checkpoints-preserved";
 import "./checkpoints.css";
 
 /** The slice of the checkpoint session this screen needs. The app supplies it; nothing here talks to Google. */
@@ -130,180 +131,189 @@ export function CheckpointsView(props: {
   const shown = useLeavingRows(entries, (entry) => entry.id).rows;
 
   return (
-    <section class="screen checkpoints" aria-label="Checkpoints">
-      <div class="card">
-        <h2 class="card-title">Record a checkpoint</h2>
-        <p class="card-subtitle">
-          The total value of your funds on a day between two statements. It is value only: it includes any money you
-          paid in or took out, and it never changes a statement or a gain.
-        </p>
-        <Presence show={!signedOut && !state.ready && state.message === ""}>
-          {!signedOut && !state.ready && state.message === "" && (
-            <p class="notice" role="status">
-              Checking your checkpoints.
-            </p>
-          )}
-        </Presence>
-        <Presence show={state.message !== ""}>
-          {state.message !== "" && (
-            <p class="notice notice-warning" role="status">
-              {state.message}
-            </p>
-          )}
-        </Presence>
-        <Presence show={state.pending.length > 0}>
-          {state.pending.length > 0 && (
-            <div class="notice notice-warning" role="status">
-              <p>
-                A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked.
-                Checking only reads; it never sends the save again.
+    <section class="screen checkpoints-frame" aria-label="Checkpoints">
+      <div class="checkpoints">
+        <div class="card">
+          <h2 class="card-title">Record a checkpoint</h2>
+          <p class="card-subtitle">
+            The total value of your funds on a day between two statements. It is value only: it includes any money you
+            paid in or took out, and it never changes a statement or a gain.
+          </p>
+          <Presence show={!signedOut && !state.ready && state.message === ""}>
+            {!signedOut && !state.ready && state.message === "" && (
+              <p class="notice" role="status">
+                Checking your checkpoints.
               </p>
-              <ul class="checkpoint-pending">
-                {state.pending.map((command) => (
-                  <li key={command.id}>
-                    <PendingDescription command={command} active={state.active} />
+            )}
+          </Presence>
+          <Presence show={state.message !== ""}>
+            {state.message !== "" && (
+              <p class="notice notice-warning" role="status">
+                {state.message}
+              </p>
+            )}
+          </Presence>
+          <Presence show={state.pending.length > 0}>
+            {state.pending.length > 0 && (
+              <div class="notice notice-warning" role="status">
+                <p>
+                  A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked.
+                  Checking only reads; it never sends the save again.
+                </p>
+                <ul class="checkpoint-pending">
+                  {state.pending.map((command) => (
+                    <li key={command.id}>
+                      <PendingDescription command={command} active={state.active} />
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" disabled={busy} onClick={() => void check()}>
+                  Check outcome
+                </button>
+              </div>
+            )}
+          </Presence>
+          <form class="checkpoint-form" onSubmit={(event) => void save(event)} noValidate>
+            <label class="field">
+              Date
+              <input
+                type="date"
+                value={date}
+                max={props.today}
+                disabled={blocked}
+                onInput={(event) => {
+                  setDate(event.currentTarget.value);
+                }}
+              />
+            </label>
+            <label class="field">
+              Total value (EUR)
+              <input
+                ref={amountInput}
+                type="text"
+                inputMode="decimal"
+                autocomplete="off"
+                {...maskedAmount(amount)}
+                placeholder="12.345,67"
+                disabled={blocked}
+                aria-invalid={problem !== "" && parseItalianAmount(amount) === null ? "true" : undefined}
+                onInput={(event) => {
+                  setAmount(event.currentTarget.value);
+                }}
+              />
+            </label>
+            <label class="field">
+              Note (optional)
+              <input
+                type="text"
+                value={note}
+                maxLength={MAX_NOTE_LENGTH}
+                autocomplete="off"
+                disabled={blocked}
+                onInput={(event) => {
+                  setNote(event.currentTarget.value);
+                }}
+              />
+            </label>
+            <div class="checkpoint-actions">
+              <button type="submit" disabled={blocked}>
+                Save checkpoint
+              </button>
+            </div>
+          </form>
+          <p class="checkpoint-feedback" role="status" aria-live="polite">
+            {outcome}
+          </p>
+          <Presence show={problem !== ""}>
+            {problem !== "" && (
+              <p class="notice notice-warning" role="alert">
+                {problem}
+              </p>
+            )}
+          </Presence>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Your checkpoints</h2>
+          <p class="card-subtitle">
+            Newest first. On the Performance chart a day shows its latest checkpoint; every one is listed here.
+          </p>
+          {shown.length === 0 ? (
+            <p class="empty-note">No checkpoints yet.</p>
+          ) : (
+            <>
+              <CheckpointHead />
+              <ul class="checkpoint-list">
+                {shown.map(({ item: entry, leaving }) => (
+                  <li
+                    key={entry.id}
+                    class={
+                      leaving ? "row-leaving" : known === null || known.has(entry.id) ? undefined : "checkpoint-new"
+                    }
+                    inert={leaving}
+                    aria-hidden={leaving ? true : undefined}
+                  >
+                    <span class="checkpoint-date">{formatDateBrief(entry.date)}</span>
+                    <span class="checkpoint-value">
+                      <Amount cents={entry.cents} />
+                    </span>
+                    {entry.note !== "" && <span class="checkpoint-note">{entry.note}</span>}
+                    {confirming === entry.id ? (
+                      <span
+                        class="checkpoint-confirm"
+                        role="group"
+                        aria-label={`Withdraw the checkpoint of ${formatDateLong(entry.date)}`}
+                      >
+                        <span>Take it off the chart? It stays in the log.</span>
+                        <button type="button" disabled={blocked} onClick={() => void withdraw(entry.id)}>
+                          Withdraw
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirming(null);
+                          }}
+                        >
+                          Keep
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        class="quiet-action"
+                        disabled={blocked}
+                        aria-label={`Withdraw the checkpoint of ${formatDateLong(entry.date)}`}
+                        onClick={() => {
+                          setConfirming(entry.id);
+                        }}
+                      >
+                        Withdraw
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
-              <button type="button" disabled={busy} onClick={() => void check()}>
-                Check outcome
-              </button>
-            </div>
+            </>
           )}
-        </Presence>
-        <form class="checkpoint-form" onSubmit={(event) => void save(event)} noValidate>
-          <label class="field">
-            Date
-            <input
-              type="date"
-              value={date}
-              max={props.today}
-              disabled={blocked}
-              onInput={(event) => {
-                setDate(event.currentTarget.value);
-              }}
-            />
-          </label>
-          <label class="field">
-            Total value (EUR)
-            <input
-              ref={amountInput}
-              type="text"
-              inputMode="decimal"
-              autocomplete="off"
-              {...maskedAmount(amount)}
-              placeholder="12.345,67"
-              disabled={blocked}
-              aria-invalid={problem !== "" && parseItalianAmount(amount) === null ? "true" : undefined}
-              onInput={(event) => {
-                setAmount(event.currentTarget.value);
-              }}
-            />
-          </label>
-          <label class="field">
-            Note (optional)
-            <input
-              type="text"
-              value={note}
-              maxLength={MAX_NOTE_LENGTH}
-              autocomplete="off"
-              disabled={blocked}
-              onInput={(event) => {
-                setNote(event.currentTarget.value);
-              }}
-            />
-          </label>
-          <div class="checkpoint-actions">
-            <button type="submit" disabled={blocked}>
-              Save checkpoint
-            </button>
-          </div>
-        </form>
-        <p class="checkpoint-feedback" role="status" aria-live="polite">
-          {outcome}
-        </p>
-        <Presence show={problem !== ""}>
-          {problem !== "" && (
-            <p class="notice notice-warning" role="alert">
-              {problem}
+          <CardDisclosure summary="About checkpoints">
+            <p class="footnote">
+              If a workbook is ever recreated from this device, checkpoints are not restored into it. This list stays on
+              this device until you choose Forget this device.
             </p>
-          )}
-        </Presence>
-      </div>
+          </CardDisclosure>
+        </div>
 
-      <div class="card">
-        <h2 class="card-title">Your checkpoints</h2>
-        <p class="card-subtitle">
-          Newest first. On the Performance chart a day shows its latest checkpoint; every one is listed here.
-        </p>
-        {shown.length === 0 ? (
-          <p class="empty-note">No checkpoints yet.</p>
-        ) : (
-          <ul class="checkpoint-list">
-            {shown.map(({ item: entry, leaving }) => (
-              <li
-                key={entry.id}
-                class={leaving ? "row-leaving" : known === null || known.has(entry.id) ? undefined : "checkpoint-new"}
-                inert={leaving}
-                aria-hidden={leaving ? true : undefined}
-              >
-                <span class="checkpoint-date">{formatDateLong(entry.date)}</span>
-                <span class="checkpoint-value">
-                  <Amount cents={entry.cents} />
-                </span>
-                {entry.note !== "" && <span class="checkpoint-note">{entry.note}</span>}
-                {confirming === entry.id ? (
-                  <span
-                    class="checkpoint-confirm"
-                    role="group"
-                    aria-label={`Withdraw the checkpoint of ${formatDateLong(entry.date)}`}
-                  >
-                    <span>Take it off the chart? It stays in the log.</span>
-                    <button type="button" disabled={blocked} onClick={() => void withdraw(entry.id)}>
-                      Withdraw
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setConfirming(null);
-                      }}
-                    >
-                      Keep
-                    </button>
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    class="quiet-action"
-                    disabled={blocked}
-                    aria-label={`Withdraw the checkpoint of ${formatDateLong(entry.date)}`}
-                    onClick={() => {
-                      setConfirming(entry.id);
-                    }}
-                  >
-                    Withdraw
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        <p class="footnote">
-          If a workbook is ever recreated from this device, checkpoints are not restored into it. This list stays on
-          this device until you choose Forget this device.
-        </p>
+        {state.preserved.map((entry) => (
+          <PreservedList
+            key={entry.workbookId}
+            workbookId={entry.workbookId}
+            active={entry.active}
+            pending={entry.pending}
+            unreadable={entry.unreadable}
+            text={(masked) => props.preservedText(entry.workbookId, masked)}
+          />
+        ))}
       </div>
-
-      {state.preserved.map((entry) => (
-        <PreservedList
-          key={entry.workbookId}
-          workbookId={entry.workbookId}
-          active={entry.active}
-          pending={entry.pending}
-          unreadable={entry.unreadable}
-          text={(masked) => props.preservedText(entry.workbookId, masked)}
-        />
-      ))}
     </section>
   );
 }

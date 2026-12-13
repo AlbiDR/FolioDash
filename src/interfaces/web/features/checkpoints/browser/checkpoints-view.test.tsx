@@ -12,6 +12,8 @@ const host = document.createElement("div");
 // The app's body font, as the page sets it: without it the rows are drawn in the engine's default serif, which is wider
 // on Linux than on macOS and pushed Withdraw past its 8rem track there.
 host.style.fontFamily = "var(--font-body)";
+// The app reserves its scrollbar's room (shell.css), so a row opening a line taller never narrows the page.
+document.documentElement.style.scrollbarGutter = "stable";
 document.body.append(host);
 // Measured in the body font once it has loaded: a measurement taken while the fallback is drawn and another after the
 // swap differ by the fonts' line heights, not by anything the confirmation moves.
@@ -96,4 +98,14 @@ it("ends Withdraw on the value's right edge when the rows stack", () => {
   const button = box(row, ".quiet-action");
   expect(button.top).toBeGreaterThanOrEqual(value.bottom - 0.5);
   expect(button.right).toBeCloseTo(value.right, 0);
+});
+
+it("lists short dates and keeps the device note in one collapsed row", () => {
+  show(900);
+  const dates = [...host.querySelectorAll(".checkpoint-date")].map((date) => date.textContent);
+  expect(dates).toEqual(["25 Jun 2026", "25 Jul 2025"]);
+  const row = host.querySelector(".checkpoints .card-disclosure") as HTMLDetailsElement;
+  expect(row.querySelector("summary")?.textContent).toBe("About checkpoints");
+  expect(row.open).toBe(false);
+  expect(row.textContent).toContain("If a workbook is ever recreated from this device");
 });

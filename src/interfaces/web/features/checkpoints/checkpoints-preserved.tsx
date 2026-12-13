@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/checkpoints";
-import { formatDateLong } from "../../../../core/values/iso-date";
+import { formatDateBrief, formatDateLong } from "../../../../core/values/iso-date";
 import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
 
 /** Newest date first; checkpoints on one date keep the order they were recorded in, latest first. */
@@ -12,6 +12,17 @@ export function listed(active: readonly Checkpoint[]): readonly Checkpoint[] {
       left.entry.date === right.entry.date ? right.index - left.index : left.entry.date < right.entry.date ? 1 : -1,
     )
     .map(({ entry }) => entry);
+}
+
+/** The column names over a wide list, drawn for the eye only: each row already says what its figures are. */
+export function CheckpointHead(): JSX.Element {
+  return (
+    <div class="checkpoint-head" aria-hidden="true">
+      <span>Date</span>
+      <span>Note</span>
+      <span>Value</span>
+    </div>
+  );
 }
 
 /** What a never-confirmed save was, in words, so the person can tell whether to expect it. */
@@ -79,17 +90,20 @@ export function PreservedList(props: {
       {props.active.length === 0 ? (
         <p class="empty-note">No confirmed checkpoints.</p>
       ) : (
-        <ul class="checkpoint-list">
-          {listed(props.active).map((entry) => (
-            <li key={entry.id}>
-              <span class="checkpoint-date">{formatDateLong(entry.date)}</span>
-              <span class="checkpoint-value">
-                <Amount cents={entry.cents} />
-              </span>
-              {entry.note !== "" && <span class="checkpoint-note">{entry.note}</span>}
-            </li>
-          ))}
-        </ul>
+        <>
+          <CheckpointHead />
+          <ul class="checkpoint-list">
+            {listed(props.active).map((entry) => (
+              <li key={entry.id}>
+                <span class="checkpoint-date">{formatDateBrief(entry.date)}</span>
+                <span class="checkpoint-value">
+                  <Amount cents={entry.cents} />
+                </span>
+                {entry.note !== "" && <span class="checkpoint-note">{entry.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       <div class="checkpoint-actions">
         <button
