@@ -197,7 +197,7 @@ export function AppTopbar(props: {
       data-source={data.mode === "signed-out" ? "demo" : (data.connection ?? "connected")}
     >
       {wide && <SidebarToggle />}
-      {(route.name === "fund" || route.name === "months") && (
+      {(route.name === "fund" || route.name === "months" || route.name === "checkpoints") && (
         <a class="icon-button back-button" href="#overview" aria-label="Back to Portfolio">
           <Icon name="back" size={20} />
         </a>
