@@ -130,7 +130,7 @@ const assertions = await runSyntheticJourney({
 
     // The Portfolio value card's ledger states the month so far and the month before it.
     await check(
-      "(()=>{const labels=[...document.querySelectorAll('.fund-ledger-month dt')].map(e=>e.textContent);return labels.join('|')==='Month so far|Last month'})()",
+      "(()=>{const labels=[...document.querySelectorAll('.value-ledger-month dt')].map(e=>e.textContent);return labels.join('|')==='Month so far|Last month'})()",
       "the Portfolio value card states the month so far and last month",
     );
     await check(
@@ -162,7 +162,7 @@ const assertions = await runSyntheticJourney({
     await check("document.querySelector('.line-interval')===null", "no step is offered for a statement a month");
     await settle(`${rows}===5`, "one point per statement");
     await check(
-      "(()=>{const labels=[...document.querySelectorAll('.fund-ledger-month dt')].map(e=>e.textContent);const date=document.querySelector('.fund-value-context').textContent.split(' · ')[1]??'';return labels.length===1&&labels[0].slice(0,3)===date.split(' ')[1]})()",
+      "(()=>{const labels=[...document.querySelectorAll('.value-ledger-month dt')].map(e=>e.textContent);const date=document.querySelector('.value-card-context').textContent.split(' · ')[1]??'';return labels.length===1&&labels[0].slice(0,3)===date.split(' ')[1]})()",
       "a complete month states one change, named after the month",
     );
   },

@@ -23,7 +23,7 @@ import { returnsYears } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
 import { AboutDataCard } from "./about-data-card";
-import { FundValueCard } from "./fund-value-card";
+import { PortfolioValueCard } from "./portfolio-value-card";
 import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
 import "./styles/portfolio-polish.css";
@@ -130,7 +130,7 @@ export function OverviewView(props: {
           </section>
         )}
       </Presence>
-      <FundValueCard
+      <PortfolioValueCard
         lastDate={lastDate}
         value={latestTotal.value}
         invested={latestTotal.invested}

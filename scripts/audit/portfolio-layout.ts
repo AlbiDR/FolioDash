@@ -39,11 +39,11 @@ export async function assertPortfolioLayout(
   // The Portfolio value card never leaves a void: its figures end on the card's inner right edge whether it sits beside the
   // Performance card, spans a row in two columns, or is one column, and its value is never broken across two lines.
   const hero = await evaluate(`(() => {
-    const card = document.querySelector('.portfolio-dashboard > .fund-value');
+    const card = document.querySelector('.portfolio-dashboard > .value-card');
     const style = getComputedStyle(card);
     const box = card.getBoundingClientRect();
     const inner = box.right - parseFloat(style.paddingRight);
-    const ledger = card.querySelector('.fund-ledger').getBoundingClientRect();
+    const ledger = card.querySelector('.value-ledger').getBoundingClientRect();
     const value = card.querySelector('.hero-value');
     const lines = Math.round(value.getBoundingClientRect().height / parseFloat(getComputedStyle(value).lineHeight));
     if (lines !== 1) return "the value wraps onto " + lines + " lines";

@@ -32,7 +32,7 @@ export async function disclosuresJourney({
   // The Portfolio value card says "Month so far" exactly while the latest month has no closing statement; Month by month leaves
   // that month out of its marks, so the marks are checked against this.
   const latestInProgress =
-    (await evaluate("document.querySelector('.fund-ledger-month dt')?.textContent==='Month so far'")) === true;
+    (await evaluate("document.querySelector('.value-ledger-month dt')?.textContent==='Month so far'")) === true;
   await openDetails();
   await survey("Portfolio / desktop / disclosures open");
   await check(

@@ -199,7 +199,7 @@ export async function portfolioJourney({
   await check("!document.querySelector('.chart-inspection-tooltip')", "Escape dismisses Performance inspection");
   // The Portfolio value card's ledger carries the month's change, amount and percentage, under the total.
   await check(
-    "!!document.querySelector('.hero .fund-ledger-month .fund-ledger-percent') && document.querySelector('.hero .fund-ledger-month').getBoundingClientRect().top>document.querySelector('.hero .hero-value').getBoundingClientRect().top",
+    "!!document.querySelector('.hero .value-ledger-month .value-ledger-percent') && document.querySelector('.hero .value-ledger-month').getBoundingClientRect().top>document.querySelector('.hero .hero-value').getBoundingClientRect().top",
     "the Portfolio value card shows the month's change under the total",
   );
   // Each held fund's box gives its share with a colour key, and the shares of the held funds add up to the whole.

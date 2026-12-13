@@ -2,7 +2,7 @@ import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
-import { FundValueCard } from "../fund-value-card";
+import { PortfolioValueCard } from "../portfolio-value-card";
 import type { OverviewHeadline, OverviewKpi } from "../model/overview-model";
 import "../../../shared/tokens.css";
 import "../styles/summary.css";
@@ -30,7 +30,7 @@ const inProgress: OverviewHeadline = {
 
 function show(headline: OverviewHeadline, fundCount = 4): HTMLElement {
   render(
-    <FundValueCard
+    <PortfolioValueCard
       lastDate={date("2026-12-04")}
       value={cents(4_475_265)}
       invested={cents(4_100_000)}
@@ -40,11 +40,11 @@ function show(headline: OverviewHeadline, fundCount = 4): HTMLElement {
     />,
     host,
   );
-  return host.querySelector(".fund-value") as HTMLElement;
+  return host.querySelector(".value-card") as HTMLElement;
 }
 
 const labels = (card: HTMLElement): string[] =>
-  [...card.querySelectorAll(".fund-ledger dt")].map((label) => label.textContent);
+  [...card.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
 
 it("names the card with the latest statement's brief date and the number of funds", () => {
   expect(show(inProgress).querySelector("h2")?.textContent).toBe("Portfolio value · 4 Dec 2026 · 4 funds");
@@ -54,21 +54,21 @@ it("names the card with the latest statement's brief date and the number of fund
 it("lists net invested, total gain, the month so far and last month, a loss marked as a loss", () => {
   const card = show(inProgress);
   expect(labels(card)).toEqual(["Net invested", "Total gain", "Month so far", "Last month"]);
-  const percents = [...card.querySelectorAll(".fund-ledger-percent")].map((cell) => cell.textContent);
+  const percents = [...card.querySelectorAll(".value-ledger-percent")].map((cell) => cell.textContent);
   expect(percents).toEqual(["+9,15%", "+1,15%", "-1,81%"]);
-  const lastMonth = card.querySelectorAll(".fund-ledger-month")[1] as HTMLElement;
+  const lastMonth = card.querySelectorAll(".value-ledger-month")[1] as HTMLElement;
   expect(lastMonth.querySelectorAll(".loss")).toHaveLength(2);
-  expect(card.querySelector(".fund-value-action")?.getAttribute("href")).toBe("#import");
+  expect(card.querySelector(".value-card-action")?.getAttribute("href")).toBe("#import");
 });
 
 it("starts every amount on one edge and every percentage on a second one", () => {
   const card = show(inProgress);
   const lefts = (selector: string) =>
     new Set([...card.querySelectorAll(selector)].map((cell) => Math.round(cell.getBoundingClientRect().left)));
-  expect(lefts(".fund-ledger-amount").size).toBe(1);
-  expect(lefts(".fund-ledger-percent").size).toBe(1);
+  expect(lefts(".value-ledger-amount").size).toBe(1);
+  expect(lefts(".value-ledger-percent").size).toBe(1);
   const percentRight = Math.max(
-    ...[...card.querySelectorAll(".fund-ledger-percent")].map((cell) => cell.getBoundingClientRect().right),
+    ...[...card.querySelectorAll(".value-ledger-percent")].map((cell) => cell.getBoundingClientRect().right),
   );
   expect(percentRight).toBeLessThanOrEqual(card.getBoundingClientRect().right);
 });
@@ -81,7 +81,7 @@ it("names a closed month after itself and leaves out last month", () => {
 it("names a missing close instead of hiding it", () => {
   const card = show({ current: null, inProgress: true, missingClose: date("2026-11-01"), previous: null });
   expect(labels(card)).toEqual(["Net invested", "Total gain", "Month so far"]);
-  expect(card.querySelector(".fund-ledger-note")?.textContent).toBe("No close for November");
+  expect(card.querySelector(".value-ledger-note")?.textContent).toBe("No close for November");
 });
 
 it("shows no month rows for a single statement", () => {

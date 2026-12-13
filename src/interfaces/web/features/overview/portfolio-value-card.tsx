@@ -19,7 +19,7 @@ function LedgerRow(props: {
   readonly children: JSX.Element | JSX.Element[];
 }): JSX.Element {
   return (
-    <div class={`fund-ledger-row fund-ledger-${props.kind}`}>
+    <div class={`value-ledger-row value-ledger-${props.kind}`}>
       <dt>{props.label}</dt>
       {props.children}
     </div>
@@ -28,10 +28,10 @@ function LedgerRow(props: {
 
 function ChangeFigures(props: { readonly cents: EuroCents | null; readonly ratio: number | null }): JSX.Element[] {
   return [
-    <dd key="amount" class="fund-ledger-amount">
+    <dd key="amount" class="value-ledger-amount">
       <Signed cents={props.cents} />
     </dd>,
-    <dd key="percent" class="fund-ledger-percent">
+    <dd key="percent" class="value-ledger-percent">
       <Percent ratio={props.ratio} signed />
     </dd>,
   ];
@@ -59,7 +59,7 @@ function monthRows(headline: OverviewHeadline, lastDate: IsoDate): JSX.Element[]
   } else if (headline.missingClose !== null) {
     rows.push(
       <LedgerRow key="current" label={latestLabel} kind="month">
-        <dd class="fund-ledger-note">No close for {monthName(headline.missingClose)}</dd>
+        <dd class="value-ledger-note">No close for {monthName(headline.missingClose)}</dd>
       </LedgerRow>,
     );
   }
@@ -74,7 +74,7 @@ function monthRows(headline: OverviewHeadline, lastDate: IsoDate): JSX.Element[]
  * and how it moved, and the one action that belongs to it. Every figure comes from the overview model; nothing here
  * calculates. The value still excludes account cash, as before.
  */
-export function FundValueCard(props: {
+export function PortfolioValueCard(props: {
   readonly lastDate: IsoDate;
   readonly value: EuroCents;
   readonly invested: EuroCents;
@@ -84,10 +84,10 @@ export function FundValueCard(props: {
 }): JSX.Element {
   const months = monthRows(props.headline, props.lastDate);
   return (
-    <div class="card hero fund-value cell-4">
-      <h2 id="overview-heading" class="fund-value-title">
+    <div class="card hero value-card cell-4">
+      <h2 id="overview-heading" class="value-card-title">
         Portfolio value
-        <span class="fund-value-context">
+        <span class="value-card-context">
           {" · "}
           {formatDateBrief(props.lastDate)}
           {" · "}
@@ -97,9 +97,9 @@ export function FundValueCard(props: {
       <p class="hero-value">
         <Amount cents={props.value} />
       </p>
-      <dl class="fund-ledger hero-gain">
+      <dl class="value-ledger hero-gain">
         <LedgerRow label="Net invested" kind="invested">
-          <dd class="fund-ledger-amount">
+          <dd class="value-ledger-amount">
             <Amount cents={props.invested} />
           </dd>
         </LedgerRow>
@@ -108,7 +108,7 @@ export function FundValueCard(props: {
         </LedgerRow>
         {months}
       </dl>
-      <a class="hero-action fund-value-action" href="#import">
+      <a class="hero-action value-card-action" href="#import">
         <Icon name="import" size={20} /> Add statement
       </a>
     </div>
