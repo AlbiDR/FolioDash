@@ -1,4 +1,5 @@
 import { useEffect } from "preact/hooks";
+import { endBy, timingFrom } from "../motion/animate";
 import { prefersReducedMotion } from "../motion/reduced-motion";
 
 /** Marks a disclosure that is still open while its content animates shut (layers.css). */
@@ -59,6 +60,56 @@ function startClose(details: HTMLDetailsElement, summary: Element): void {
   });
 }
 
+/** The height-motion fallback running on a disclosure, in an engine that cannot animate to an automatic height. */
+const heightMotions = new WeakMap<HTMLDetailsElement, Animation>();
+
+/** The disclosure's height with only its summary showing. */
+function closedHeight(details: HTMLDetailsElement, summary: Element): number {
+  const style = getComputedStyle(details);
+  return (
+    summary.getBoundingClientRect().bottom -
+    details.getBoundingClientRect().top +
+    parseFloat(style.borderBottomWidth) +
+    parseFloat(style.paddingBottom)
+  );
+}
+
+/**
+ * Opens or closes a disclosure by animating its own height, for an engine without `interpolate-size` (Safari 27.3 and
+ * Firefox, 2026-12-13), where the content box cannot transition to its automatic height and every disclosure opened
+ * and closed in one frame. Same tokens as the native transition (the morph role over the page time). A click while it
+ * runs turns it round from the height it is drawn at; a close keeps the disclosure open, marked, until it ends.
+ */
+function moveHeight(details: HTMLDetailsElement, summary: Element, opening: boolean): void {
+  const from = details.getBoundingClientRect().height;
+  heightMotions.get(details)?.cancel();
+  if (opening) {
+    details.removeAttribute(CLOSING);
+    details.open = true;
+  } else {
+    details.setAttribute(CLOSING, "");
+  }
+  const to = opening ? details.getBoundingClientRect().height : closedHeight(details, summary);
+  const timing = timingFrom(getComputedStyle(details), "--time-page", "--ease-morph");
+  const motion = details.animate(
+    [
+      { height: `${String(from)}px`, overflow: "clip" },
+      { height: `${String(to)}px`, overflow: "clip" },
+    ],
+    // Held at its end until the disclosure is closed, then released, so the open height never shows for a frame.
+    { duration: timing.duration, easing: timing.easing, fill: "forwards" },
+  );
+  heightMotions.set(details, motion);
+  const callOff = endBy(motion, timing.duration);
+  motion.finished.then(() => {
+    callOff();
+    if (heightMotions.get(details) !== motion) return;
+    heightMotions.delete(details);
+    if (!opening) finishClose(details);
+    motion.cancel();
+  }, callOff);
+}
+
 function reopen(details: HTMLDetailsElement): void {
   pending.get(details)?.();
   // Still open: removing the mark sends the content back to its full height from wherever the close had reached.
@@ -69,8 +120,9 @@ function reopen(details: HTMLDetailsElement): void {
  * Disclosures close as they open, with their content's height animated. WebKit gives a closed disclosure's content no
  * room while it animates shut, so the panel and everything below it dropped at once; a closing disclosure therefore
  * stays open, marked, while its content shrinks to nothing (layers.css), and closes when that ends. A second click
- * during the close opens it again from where it is. Reduced motion, and an engine that cannot animate to an automatic
- * height, close at once as before.
+ * during the close opens it again from where it is. An engine that cannot animate to an automatic height (Safari 27.3,
+ * Firefox) opens and closes by an animation of the disclosure's own height instead (`moveHeight`). Reduced motion opens
+ * and closes at once.
  */
 export function useDisclosureClose(): void {
   useEffect(() => {
@@ -80,12 +132,22 @@ export function useDisclosureClose(): void {
       if (summary === null || event.target.closest(OWN_ACTION)?.closest("summary") === summary) return;
       const details = summary.parentElement;
       if (!(details instanceof HTMLDetailsElement) || details.querySelector(":scope > summary") !== summary) return;
+      if (prefersReducedMotion()) {
+        // Native and at once; a motion still running from before reduced motion was turned on ends where it is.
+        heightMotions.get(details)?.finish();
+        return;
+      }
+      if (!CSS.supports("interpolate-size: allow-keywords")) {
+        event.preventDefault();
+        moveHeight(details, summary, !details.open || details.hasAttribute(CLOSING));
+        return;
+      }
       if (details.hasAttribute(CLOSING)) {
         event.preventDefault();
         reopen(details);
         return;
       }
-      if (!details.open || prefersReducedMotion() || !CSS.supports("interpolate-size: allow-keywords")) return;
+      if (!details.open) return;
       event.preventDefault();
       startClose(details, summary);
     };
