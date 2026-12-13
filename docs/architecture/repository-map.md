@@ -79,7 +79,8 @@ src/
         │   │   └── styles/
         │   ├── history/
         │   ├── import/
-        │   │   └── browser/
+        │   │   ├── browser/
+        │   │   └── styles/
         │   └── overview/
         │       ├── browser/
         │       ├── cards/

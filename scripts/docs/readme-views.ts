@@ -52,7 +52,7 @@ export const VIEWS: Readonly<Record<RouteName, ViewEntry>> = {
     hash: "#months",
     heading: "Month by month",
     file: "months",
-    crop: { include: ".notice,.month-matrices", hide: ".mobile-months" },
+    crop: { include: ".notice,.months", hide: ".mobile-months" },
     gallery: {
       title: "Month by month",
       caption: "Every statement laid side by side, so you can see how each month moved.",

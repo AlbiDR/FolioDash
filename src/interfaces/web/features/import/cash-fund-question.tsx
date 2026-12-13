@@ -4,12 +4,15 @@ import { RadioChoices } from "../../shared/controls/radio-choices";
 import { Presence } from "../../shared/ui/presence";
 import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import { type Answer, amount } from "./cash-answers";
+import "./styles/fund-cards.css";
 
 function AmountField(props: {
   readonly id: string;
   readonly label: string;
   readonly value: string;
   readonly hint?: string;
+  /** A field that may stay empty says what empty means, so leaving it is a choice that can be seen and remembered. */
+  readonly emptyMeans?: string;
   /** One explanation shown once for a whole group of fields, instead of the same text under each fund. */
   readonly describedBy?: string;
   readonly onInput: (value: string) => void;
@@ -32,6 +35,9 @@ function AmountField(props: {
           props.onInput(event.currentTarget.value);
         }}
       />
+      {props.emptyMeans !== undefined && props.value.trim() === "" && (
+        <p class="hint field-empty-note">{props.emptyMeans}</p>
+      )}
       {props.hint !== undefined && (
         <p id={`${props.id}-hint`} class="hint cash-field-help">
           {props.hint}
@@ -131,6 +137,7 @@ export function FundQuestion(props: {
       {row.detected === "Opening" && (
         <AmountField
           id={id("opening")}
+          emptyMeans="Left empty counts as 0,00."
           label="Net invested on this date"
           describedBy={`${prefix}-opening-help`}
           value={answer.opening}
@@ -143,6 +150,7 @@ export function FundQuestion(props: {
         <>
           <AmountField
             id={id("in")}
+            emptyMeans="Left empty counts as 0,00."
             label="Money added to this fund"
             hint="Total invested in this new fund during the period, including money switched in from another fund. Enter 0 if none."
             value={answer.moneyIn}
@@ -208,6 +216,7 @@ export function FundQuestion(props: {
           <div class="cash-movement-fields">
             <AmountField
               id={id("in")}
+              emptyMeans="Left empty counts as 0,00."
               label="Money added to this fund"
               describedBy={`${prefix}-movement-help`}
               value={answer.moneyIn}
@@ -217,6 +226,7 @@ export function FundQuestion(props: {
             />
             <AmountField
               id={id("out")}
+              emptyMeans="Left empty counts as 0,00."
               label="Money received from this fund"
               describedBy={`${prefix}-movement-help`}
               value={answer.moneyOut}

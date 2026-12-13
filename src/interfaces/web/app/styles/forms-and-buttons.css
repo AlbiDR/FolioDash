@@ -22,7 +22,8 @@
 .backfill-phase,
 .questions,
 .questions-head,
-.questions-body {
+.questions-body,
+.questions-foot {
   display: grid;
   gap: var(--space-3);
   min-width: 0;
@@ -240,18 +241,34 @@
     grid-column: 1;
     grid-row: 2;
   }
-  /* Beside the cards the summary is a column with a hairline, not a second box: its title starts level with the cards'
-   * names, and its rows share one left and one right edge. */
+  /* What follows the cards (the summary of the statement, problems, the save status) runs under both columns, so it
+   * never lengthens the cards' column or the summary card beside it. */
+  .questions-foot {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  /* Beside the cards the summary is a card of its own, level with the first fund card: the same border, radius and
+   * padding as they have, held in view while a long list is answered. */
   .questions-rail {
     grid-column: 2;
     grid-row: 2;
+    /* As tall as the cards beside it, to the bottom of their last row, with the save action at its foot. */
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--shape-lg);
+    box-shadow: none;
+  }
+  /* A long list is the other case: past two rows of cards the summary keeps its own height and stays in view while the
+   * cards are answered, so the save action never scrolls away. */
+  .questions:has(> .questions-body > .fund-question:nth-of-type(5)) > .questions-rail {
+    align-self: start;
     position: sticky;
     top: var(--space-4);
-    padding: var(--space-2-5) 0 0 var(--space-4);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    border-left: 1px solid var(--color-border);
   }
 }
 
@@ -306,64 +323,6 @@ fieldset label {
   align-items: start;
 }
 .cash-movements > button {
-  margin-top: var(--space-2);
-}
-
-/* The Portfolio's fund card, adapted (features/overview/styles/holdings-rows.css): one rounded, bordered container; a
- * tinted top with the names on the left and the value over its state on the right; an unfilled part for the question.
- * The tinted top takes any height a neighbour adds, so the fields sit level across a row of cards. */
-.fund-question:not([data-compact]) {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  align-content: stretch;
-  padding: 0;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--shape-lg);
-  overflow: clip;
-}
-.fund-question:not([data-compact]) > legend {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-2-5);
-  background: var(--surface-low);
-}
-.fund-card-id {
-  display: grid;
-  min-width: 0;
-}
-.fund-card-name,
-.fund-card-value {
-  font-size: var(--text-body);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-title);
-  overflow-wrap: anywhere;
-}
-.fund-card-meta,
-.fund-card-state {
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-regular);
-}
-.fund-card-headline {
-  display: grid;
-  justify-items: end;
-  gap: var(--space-1);
-  font-variant-numeric: tabular-nums;
-}
-.fund-question:not([data-compact]) > :not(legend) {
-  margin-inline: var(--space-2-5);
-}
-.fund-question:not([data-compact]) > .fund-card-before {
-  margin-block: var(--space-2-5) 0;
-}
-.fund-question:not([data-compact]) > :last-child {
-  margin-bottom: var(--space-2-5);
-}
-.fund-question:not([data-compact]) .field {
   margin-top: var(--space-2);
 }
 
@@ -424,7 +383,8 @@ fieldset.choice input[type="radio"] {
 /* The summary holds the save action, so the decision and the button sit together. */
 .questions-rail > .primary {
   justify-self: stretch;
-  margin-top: var(--space-1);
+  /* Beside the cards the summary is as tall as they are, so the action rests at its foot. */
+  margin-top: auto;
 }
 .rail-hint {
   margin: 0;
@@ -492,4 +452,14 @@ fieldset.choice input[type="radio"] {
 button:disabled {
   cursor: default;
   opacity: 0.5;
+}
+
+/* Empty live regions at the end of the questions stay announced but take no row, so they add no gap below the cards and
+ * the summary beside them ends where the last card does. */
+.questions-foot > .status:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

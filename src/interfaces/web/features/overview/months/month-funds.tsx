@@ -42,7 +42,7 @@ export function MonthFunds(props: {
       <p class="card-subtitle">
         {open} held{held.length > open ? ` · ${String(held.length - open)} closed` : ""}
       </p>
-      <HoldingsList funds={listed} slots={slots} fresh={fresh} leaving={leaving} onPoint={unpointed} />
+      <HoldingsList funds={listed} slots={slots} fresh={fresh} leaving={leaving} onPoint={unpointed} still />
     </section>
   );
 }

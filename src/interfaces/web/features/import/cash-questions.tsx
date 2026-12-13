@@ -305,7 +305,8 @@ export function CashQuestions(props: {
             />
           );
         })}
-
+      </div>
+      <div class="questions-foot">
         {result !== null && !result.ok && (
           <div class="review-problem" role="alert" tabIndex={-1}>
             <h4>This cannot be recorded yet</h4>

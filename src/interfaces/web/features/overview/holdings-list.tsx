@@ -20,16 +20,18 @@ export function HoldingsList(props: {
   readonly leaving: ReadonlySet<string>;
   /** Told which fund is pointed at or focused (null when none), so the share bar can set it apart. */
   readonly onPoint: (isin: string | null) => void;
+  /** The boxes arrive with their card instead of each rising in turn: a card holding many keeps its arrival to one motion. */
+  readonly still?: boolean;
 }): JSX.Element {
   return (
     <ul class="holdings-list">
       {props.funds.map((fund, index) => (
         <li
           key={fund.isin}
-          class={`fund-${String(props.slots.get(fund.isin) ?? 1)} ${chartArrivalClass("rise")}${
+          class={`fund-${String(props.slots.get(fund.isin) ?? 1)}${props.still === true ? "" : ` ${chartArrivalClass("rise")}`}${
             props.leaving.has(fund.isin) ? " row-leaving" : props.fresh.has(fund.isin) ? " holding-new" : ""
           }`}
-          style={chartArrivalOrder(index)}
+          style={props.still === true ? undefined : chartArrivalOrder(index)}
           inert={props.leaving.has(fund.isin)}
           aria-hidden={props.leaving.has(fund.isin) ? true : undefined}
           onPointerEnter={(event) => {

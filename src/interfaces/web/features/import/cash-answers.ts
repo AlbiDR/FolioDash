@@ -27,6 +27,7 @@ export interface CashReviewDraft {
   readonly moneyMoved: "yes" | "no" | "";
 }
 const AMOUNT_HINT = "Use Italian notation, for example 1.000,50. Enter 0 if there was none.";
+const UNREADABLE_AMOUNT = "That amount cannot be read. Use Italian notation, for example 1.000,50.";
 
 export function amount(text: string): EuroCents | null {
   return text.trim() === "" ? null : parseItalianAmount(text);
@@ -54,10 +55,17 @@ export function build(
       if (value === null) fail(`${what}. ${AMOUNT_HINT}`);
       return value;
     };
+    /** An amount a person may leave empty: empty means nothing (0,00); something typed must still be readable. */
+    const optional = (text: string): EuroCents | null => {
+      if (text.trim() === "") return ZERO_CENTS;
+      const value = amount(text);
+      if (value === null) fail(UNREADABLE_AMOUNT);
+      return value;
+    };
     const base = { isin: row.isin, comment: "" };
 
     if (row.detected === "Opening") {
-      const opening = required(answer.opening, "Enter the net invested as of the statement date");
+      const opening = optional(answer.opening);
       if (opening !== null)
         commands.push({
           ...base,
@@ -67,7 +75,7 @@ export function build(
           openingNetInvested: opening,
         });
     } else if (row.detected === "New") {
-      const moneyIn = required(answer.moneyIn, "Enter the money added to this new fund");
+      const moneyIn = optional(answer.moneyIn);
       if (moneyIn !== null) {
         commands.push({
           ...base,
@@ -112,8 +120,8 @@ export function build(
       let moneyIn: EuroCents | null = ZERO_CENTS;
       let moneyOut: EuroCents | null = ZERO_CENTS;
       if (moneyMoved === "yes") {
-        moneyIn = required(answer.moneyIn, "Enter the money added to this fund");
-        moneyOut = moneyIn === null ? null : required(answer.moneyOut, "Enter the total money received from this fund");
+        moneyIn = optional(answer.moneyIn);
+        moneyOut = moneyIn === null ? null : optional(answer.moneyOut);
       }
       if (moneyIn !== null && moneyOut !== null) {
         commands.push({ ...base, action: row.detected === "Reappeared" ? "Reopen" : "Keep", moneyIn, moneyOut });

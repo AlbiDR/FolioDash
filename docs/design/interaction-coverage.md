@@ -240,13 +240,13 @@ One row is a source template; a fund-link template can render many controls. All
 | a1ea943c99f7-1 | [backfill-values-form.tsx:116](../../src/interfaces/web/features/import/backfill-values-form.tsx#L116) | button / action | {'Remove ${row.name.trim() &#124;&#124; 'fund ${String(index + 1)}'} from this draft'} | SOURCE CLASSIFIED; STATES OPEN |
 | 20a5ca5c30e0-1 | [backfill-values-form.tsx:130](../../src/interfaces/web/features/import/backfill-values-form.tsx#L130) | button / action | Add another fund | SOURCE CLASSIFIED; STATES OPEN |
 | df7e245a34d2-1 | [backfill-values-form.tsx:142](../../src/interfaces/web/features/import/backfill-values-form.tsx#L142) | button / action | Review this month | SOURCE CLASSIFIED; STATES OPEN |
-| 023e9d416835-1 | [cash-fund-question.tsx:23](../../src/interfaces/web/features/import/cash-fund-question.tsx#L23) | input / field | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
-| 7c4bf24beed4-1 | [cash-fund-question.tsx:155](../../src/interfaces/web/features/import/cash-fund-question.tsx#L155) | input / field | {id("name")} | SOURCE CLASSIFIED; STATES OPEN |
-| 4435c59e8af5-1 | [cash-fund-question.tsx:196](../../src/interfaces/web/features/import/cash-fund-question.tsx#L196) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 9e0047017e6d-1 | [cash-fund-question.tsx:228](../../src/interfaces/web/features/import/cash-fund-question.tsx#L228) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
+| 023e9d416835-1 | [cash-fund-question.tsx:26](../../src/interfaces/web/features/import/cash-fund-question.tsx#L26) | input / field | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
+| 7c4bf24beed4-1 | [cash-fund-question.tsx:163](../../src/interfaces/web/features/import/cash-fund-question.tsx#L163) | input / field | {id("name")} | SOURCE CLASSIFIED; STATES OPEN |
+| 4435c59e8af5-1 | [cash-fund-question.tsx:204](../../src/interfaces/web/features/import/cash-fund-question.tsx#L204) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 9e0047017e6d-1 | [cash-fund-question.tsx:238](../../src/interfaces/web/features/import/cash-fund-question.tsx#L238) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
 | f97b852dc51a-1 | [cash-questions.tsx:248](../../src/interfaces/web/features/import/cash-questions.tsx#L248) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 107e2130939a-1 | [cash-questions.tsx:255](../../src/interfaces/web/features/import/cash-questions.tsx#L255) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
-| c59429585778-1 | [cash-questions.tsx:368](../../src/interfaces/web/features/import/cash-questions.tsx#L368) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
+| c59429585778-1 | [cash-questions.tsx:369](../../src/interfaces/web/features/import/cash-questions.tsx#L369) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 1e9f309afc20-1 | [excel-confirm-stage.tsx:48](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L48) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | 4767bc9ca621-1 | [excel-confirm-stage.tsx:106](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L106) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
 | 5d918dd1298a-1 | [excel-confirm-stage.tsx:123](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L123) | a / action | View your portfolio | SOURCE CLASSIFIED; STATES OPEN |
@@ -282,7 +282,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 4e29a3f987b9-1 | [portfolio-value-card.tsx:86](../../src/interfaces/web/features/overview/cards/portfolio-value-card.tsx#L86) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
 | 399094bfaa4d-1 | [fund-view.tsx:185](../../src/interfaces/web/features/overview/fund-view.tsx#L185) | a / action | row-link plain | SOURCE CLASSIFIED; STATES OPEN |
 | 37b9628c4afe-1 | [history-table.tsx:23](../../src/interfaces/web/features/overview/history-table.tsx#L23) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 259bd84390b8-1 | [holdings-list.tsx:48](../../src/interfaces/web/features/overview/holdings-list.tsx#L48) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
+| 259bd84390b8-1 | [holdings-list.tsx:50](../../src/interfaces/web/features/overview/holdings-list.tsx#L50) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
 | c0250b714c88-1 | [month-change-rows.tsx:86](../../src/interfaces/web/features/overview/month-change-rows.tsx#L86) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
 | fa6b03751948-1 | [compare-months.tsx:83](../../src/interfaces/web/features/overview/months/compare-months.tsx#L83) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
 | 326504420ad5-1 | [compare-months.tsx:166](../../src/interfaces/web/features/overview/months/compare-months.tsx#L166) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |

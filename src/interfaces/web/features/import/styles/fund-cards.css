@@ -1,0 +1,64 @@
+/* ---------- Import: the question card of one fund, on the Portfolio's fund card ---------- */
+/* The Portfolio's fund card, adapted (features/overview/styles/holdings-rows.css): one rounded, bordered container; a
+ * tinted top with the names on the left and the value over its state on the right; an unfilled part for the question.
+ * The tinted top takes any height a neighbour adds, so the fields sit level across a row of cards. */
+.fund-question:not([data-compact]) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--shape-lg);
+  overflow: clip;
+}
+.fund-question:not([data-compact]) > legend {
+  float: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--space-3);
+  margin: 0 0 var(--space-2-5);
+  padding: var(--space-2-5);
+  background: var(--surface-low);
+}
+.fund-card-id {
+  display: grid;
+  min-width: 0;
+}
+.fund-card-name,
+.fund-card-value {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  overflow-wrap: anywhere;
+}
+.fund-card-meta,
+.fund-card-state {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+}
+.fund-card-headline {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+.fund-question:not([data-compact]) > :not(legend) {
+  flex: none;
+  margin-inline: var(--space-2-5);
+}
+/* Whatever a neighbour adds in height goes between the tinted top and the question, so the fields sit level across a
+ * row of cards and the notes under them end on one line. */
+.fund-question:not([data-compact]) > legend + :is(.field, .hint, p, div, fieldset, label) {
+  margin-top: auto;
+}
+.fund-question:not([data-compact]) > .fund-card-before {
+  margin-block: var(--space-2-5) 0;
+}
+.fund-question:not([data-compact]) > :last-child {
+  margin-bottom: var(--space-2-5);
+}
+.fund-question:not([data-compact]) .field {
+  margin-top: var(--space-2);
+}

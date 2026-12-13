@@ -53,9 +53,13 @@ export async function historyJourney({
     async () => (await evaluate("document.querySelectorAll('.cash-movements input').length===4")) === true,
     "movement fields revealed",
   );
+  // An empty amount means nothing (owner, 2026-12-14); something typed that cannot be read still blocks the preview.
+  await evaluate(
+    "(()=>{const n=document.querySelector('.cash-movements input');n.value='abc';n.dispatchEvent(new Event('input',{bubbles:true}))})()",
+  );
   await check(
     "!document.querySelector('.questions .summary')",
-    "Cash review: blank movement amounts prevent a completed preview",
+    "Cash review: unreadable movement amounts prevent a completed preview",
   );
   await evaluate(
     "[...document.querySelectorAll('.questions button')].find(b=>b.textContent==='Keep these answers and continue').click()",
@@ -63,7 +67,7 @@ export async function historyJourney({
   await delay(WAIT.click);
   await check(
     "document.querySelector('#excel-history-heading').textContent==='Review statement 2 of 3' && !!document.querySelector('.fund-question .field-error')",
-    "Cash review: continuing with blank amounts stays on the same review and explains the missing answer",
+    "Cash review: continuing with an unreadable amount stays on the same review and explains it",
   );
   await check(
     "[...document.querySelectorAll('.cash-movements label')].every(n=>/Money (added to|received from) this fund/.test(n.textContent))",

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { EuroCents } from "../../../../core/values/money";
+import type { PlanRow } from "../../../../core/statements/import-plan";
+import { type EuroCents, ZERO_CENTS } from "../../../../core/values/money";
+import { euros } from "../../../../../tests/fixtures/ledger-builders";
+import { BLANK, build } from "./cash-answers";
 import { prepareManualStatement } from "./manual-statement";
 const row = { name: "Synthetic fund", isin: "IE0004445015", amount: "10.000,25" };
 describe("manual statement validation", () => {
@@ -42,5 +45,33 @@ describe("manual statement validation", () => {
     expect(zero.ok && zero.statement.funds[0]?.marketValue).toBe(0);
     expect(prepareManualStatement([{ ...row, amount: "  " }]).ok).toBe(false);
     expect(prepareManualStatement([{ ...known, amount: "abc" }]).ok).toBe(false);
+  });
+});
+
+const opening: PlanRow = {
+  isin: "IE0004445015",
+  name: "Synthetic Balanced Fund",
+  value: euros(1000),
+  detected: "Opening",
+  priorNetInvested: ZERO_CENTS,
+};
+
+describe("an amount left empty", () => {
+  it("means nothing: an empty starting balance records zero without an error", () => {
+    const built = build([opening], { [opening.isin]: BLANK }, "");
+    expect(built.errors).toEqual({});
+    expect(built.commands).toHaveLength(1);
+    expect(built.commands[0]).toMatchObject({ action: "Start", openingNetInvested: ZERO_CENTS });
+  });
+
+  it("still refuses something typed that cannot be read", () => {
+    const built = build([opening], { [opening.isin]: { ...BLANK, opening: "abc" } }, "");
+    expect(built.commands).toHaveLength(0);
+    expect(built.errors[opening.isin]).toContain("cannot be read");
+  });
+
+  it("reads a typed amount as typed", () => {
+    const built = build([opening], { [opening.isin]: { ...BLANK, opening: "900,50" } }, "");
+    expect(built.commands[0]).toMatchObject({ openingNetInvested: euros(900.5) });
   });
 });
