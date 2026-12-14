@@ -218,7 +218,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
           </div>
         </dl>
         <p class="card-subtitle">Partial days add only the amounts they have. Nothing is filled in.</p>
-        <h3 class="activity-subhead">By category</h3>
+        <h3 class="activity-subhead">Categories</h3>
         <dl class="activity-figures">
           {EXPENSE_LABELS.map((label, index) => (
             <div key={label}>

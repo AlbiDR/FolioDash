@@ -172,6 +172,7 @@
 .activity-subhead {
   margin: var(--space-4) 0 var(--space-2);
   font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
   color: var(--color-muted);
 }
 
