@@ -18,6 +18,24 @@
   padding: 0;
   margin: 0;
 }
+/* Beside Record a day the card is as tall as the form: the five days share the spare height equally and the total stays at
+ * the bottom, so the card holds no empty band. Stacked, each row keeps its own minimum height. */
+.expense-week {
+  display: flex;
+  flex-direction: column;
+}
+.expense-week-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.expense-week-list > li {
+  display: flex;
+  flex: 1 1 auto;
+}
+.expense-week-list > li > button {
+  flex: 1 1 auto;
+}
 .expense-week-list > li + li {
   border-top: 1px solid var(--color-border);
 }
@@ -55,7 +73,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-1) var(--space-3);
-  margin-top: var(--space-2);
+  margin-top: auto;
   /* The footer reads on the day rows' columns: its label starts where a day's date starts and its total ends where a
    * day's amount ends, before the 16px chevron column and its gap. */
   padding: var(--space-3) calc(var(--space-2) * 2 + 1rem) 0 var(--space-2);
@@ -116,6 +134,10 @@ label.expense-year {
   gap: var(--space-3);
 }
 .expense-annual {
+  display: flex;
+  flex-direction: column;
+}
+.expense-annual {
   background: var(--color-hero);
   color: var(--color-on-hero);
   box-shadow: var(--depth-hero);
@@ -156,6 +178,18 @@ label.expense-year {
 .expense-averages {
   container: expense-averages / inline-size;
   align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+/* Beside the total, the three averages share the spare height and the disclosure sits on the card's last line, level
+ * with the total's own disclosure, so neither card holds an empty band. */
+.expense-averages > .expense-average-grid {
+  flex: 1 1 auto;
+  align-content: center;
+}
+.expense-averages > :last-child,
+.expense-annual > :last-child {
+  margin-top: auto;
 }
 .expense-metric-value {
   font-size: var(--text-title);

@@ -251,13 +251,24 @@ h3.expense-group-title {
   flex: 1 1 8rem;
 }
 .expense-save-slot {
-  flex: 1 0 100%;
+  flex: 1 1 8rem;
   display: grid;
   min-width: 0;
 }
-.expense-save-slot > button {
+/* Save and its quiet partner are one size: the 40px compact height the page audit allows. */
+.expense-save-dock .expense-entry-actions > button,
+.expense-save-dock .expense-save-slot > button {
+  min-height: 2.5rem;
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+.expense-save-dock .expense-save-slot > button {
   grid-area: 1 / 1;
   width: 100%;
+  min-height: 2.5rem;
+}
+.expense-entry .expense-secondary-actions > button {
+  min-height: 2.5rem;
 }
 .expense-save-slot[data-private="true"] > .expense-save-button,
 .expense-save-slot[data-private="false"] > .expense-reveal {

@@ -15,9 +15,9 @@ export async function expensesImportJourney({
 }: JourneyContext): Promise<void> {
   await visit("expenses");
   await openDetails();
-  // A long record uses the wide card's width (two columns, still newest first) without overflowing; the phone keeps one column.
+  // A long record uses the wide card's width (two columns of tiles, newest first, read across) without overflowing; the phone keeps one column.
   await check(
-    "(()=>{const list=document.querySelector('.expense-record-list');const rows=[...list.children];return rows.length>=6&&getComputedStyle(list).columnCount==='2'&&list.scrollWidth<=list.clientWidth+1&&rows.every(row=>row.getBoundingClientRect().width>200)&&document.documentElement.scrollWidth<=innerWidth})()",
+    "(()=>{const list=document.querySelector('.expense-record-list');const rows=[...list.children];return rows.length>=6&&getComputedStyle(list).gridTemplateColumns.split(' ').length===2&&list.scrollWidth<=list.clientWidth+1&&rows.every(row=>row.getBoundingClientRect().width>200)&&document.documentElement.scrollWidth<=innerWidth})()",
     "a long expense record flows into two columns on a wide screen",
   );
   await survey("Expenses / desktop / initial and disclosures");

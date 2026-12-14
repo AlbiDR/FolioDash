@@ -1,7 +1,6 @@
 import type { JSX } from "preact";
 import { formatDateLong, formatWeekdayDateLong, parseIsoDate } from "../../../../core/values/iso-date";
-import { EMPTY_EXPENSE_DRAFT, type ExpenseDraft } from "./expense-draft";
-import { EXPENSE_LABELS, EXPENSE_REQUIRED_INDICES, isWorkday } from "../../../../core/expenses/work-expenses";
+import { EXPENSE_LABELS, isWorkday } from "../../../../core/expenses/work-expenses";
 import { Icon } from "../../shared/ui/icons";
 import { Presence } from "../../shared/ui/presence";
 import { ExpenseAmount, labelFor, workdayLabel } from "./expense-format";
@@ -14,7 +13,6 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
   const {
     hidden,
     editor,
-    setEditor,
     busy,
     feedback,
     pending,
@@ -46,7 +44,6 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
     nextDay,
     previousWorkday,
     nextWorkday,
-    entryDisabled,
     showForm,
   } = x;
   return (
@@ -160,30 +157,12 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
         )}
       </Presence>
       <Presence show={showForm}>{showForm && <ExpenseEntryForm shared={p.shared} />}</Presence>
-      <Presence show={showForm}>
-        {showForm && (
+      <Presence show={showForm && dirty}>
+        {dirty && (
           <div class="expense-entry-actions expense-secondary-actions">
-            {filled === 0 && (
-              <button
-                type="button"
-                disabled={hidden || entryDisabled}
-                onClick={() => {
-                  setEditor((current) => ({
-                    ...current,
-                    draft: EMPTY_EXPENSE_DRAFT.map((_, index) =>
-                      EXPENSE_REQUIRED_INDICES.some((field) => field === index) ? "0" : "",
-                    ) as unknown as ExpenseDraft,
-                  }));
-                }}
-              >
-                {editor.date === props.today ? "No costs today" : "No costs this day"}
-              </button>
-            )}
-            {dirty && (
-              <button type="button" disabled={busy || waiting} onClick={discard}>
-                Discard draft
-              </button>
-            )}
+            <button type="button" disabled={busy || waiting} onClick={discard}>
+              Discard draft
+            </button>
           </div>
         )}
       </Presence>

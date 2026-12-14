@@ -18,7 +18,7 @@ export function shortDate(date: IsoDate): string {
 export function labelFor(kind: ReturnType<typeof expenseDayKind>): string {
   switch (kind) {
     case "complete":
-      return "Recorded workday";
+      return "Recorded";
     case "partial":
       return "Needs review";
     case "no-work":
@@ -30,7 +30,7 @@ export function labelFor(kind: ReturnType<typeof expenseDayKind>): string {
     case "weekend":
       return "Weekend";
     default:
-      return "Not entered yet";
+      return "Not entered";
   }
 }
 

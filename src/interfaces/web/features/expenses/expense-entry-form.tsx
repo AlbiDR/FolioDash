@@ -10,6 +10,7 @@ import type { ExpenseShared } from "./use-expense-editor";
 import { useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import { Presence } from "../../shared/ui/presence";
 import { countOf } from "../../presentation/count-text";
+import { EMPTY_EXPENSE_DRAFT, type ExpenseDraft } from "./expense-draft";
 
 export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -30,6 +31,8 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
     cannotSave,
     updateField,
     save,
+    setEditor,
+    entryDisabled,
   } = x;
   function renderField(index: 0 | 1 | 2 | 3 | 4): JSX.Element {
     const optional = EXPENSE_OPTIONAL_INDICES.some((field) => field === index);
@@ -123,7 +126,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
               </span>
             )}
             <span class="expense-state expense-zero-slot" aria-hidden={hidden || !entryStatus.complete || total !== 0}>
-              Zero-cost workday
+              Zero-cost day
             </span>
           </div>
         </div>
@@ -165,6 +168,22 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
               Show amounts to edit
             </button>
           </div>
+          {filled === 0 && (
+            <button
+              type="button"
+              disabled={hidden || entryDisabled}
+              onClick={() => {
+                setEditor((current) => ({
+                  ...current,
+                  draft: EMPTY_EXPENSE_DRAFT.map((_, index) =>
+                    EXPENSE_REQUIRED_INDICES.some((field) => field === index) ? "0" : "",
+                  ) as unknown as ExpenseDraft,
+                }));
+              }}
+            >
+              {editor.date === props.today ? "No costs today" : "No costs this day"}
+            </button>
+          )}
         </div>
       </div>
     </>

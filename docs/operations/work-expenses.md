@@ -80,7 +80,7 @@ Day meaning and save state are independent. A saved partial day still needs revi
 
 | Day meaning                                        | Shown as                                   | Amount treatment                                        |
 | -------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------- |
-| Empty current weekday                              | Not entered yet                            | No zero total; entry prompt                             |
+| Empty current weekday                              | Not entered                                | No zero total; entry prompt                             |
 | Entirely blank past weekday inside tracked history | No onsite work                             | Explicit text, not a zero-cost workday                  |
 | Recorded workday                                   | The recorded total                         | Includes EUR 0,00 for explicit zeroes                   |
 | Partial day                                        | Needs review, with the missing-field count | Recorded so far; no guessed total                       |

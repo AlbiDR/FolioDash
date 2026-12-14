@@ -14,7 +14,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
       <section class="expense-year-section" aria-labelledby="expense-year-heading">
         <div class="expense-section-heading">
           <h2 id="expense-year-heading" tabIndex={-1}>
-            Your {year}
+            Year {year}
           </h2>
           <label class="expense-year">
             <span>Reporting year</span>
@@ -34,7 +34,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
           </label>
         </div>
         <div class="expense-year-grid">
-          <article class="card expense-annual" aria-label={`Annual spending in ${String(year)}`}>
+          <article class="card expense-annual" aria-label={`Annual total in ${String(year)}`}>
             <div class="expense-annual-actual">
               <span class="card-label">Total yearly</span>
               <p class="expense-metric-value">
@@ -56,7 +56,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
               </p>
               <p class="hint">Daily average × {report.weekdaysInYear} weekdays. Holidays and leave are not deducted.</p>
             </div>
-            <CardDisclosure id="expense-breakdown" class="expense-breakdown" summary="Where it goes">
+            <CardDisclosure id="expense-breakdown" class="expense-breakdown" summary="Categories">
               <p class="card-subtitle">
                 Recorded amounts by category in {year}. Partial entries retain their known amounts.
               </p>
@@ -83,15 +83,13 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                   );
                 })}
               </ul>
-              <p class="hint">
-                Bar lengths compare categories within this year; they do not imply good or bad spending.
-              </p>
+              <p class="hint">Bar lengths compare categories within this year; they do not imply good or bad.</p>
             </CardDisclosure>
           </article>
           <section class="card expense-averages" aria-labelledby="expense-averages-heading">
             <div class="expense-card-heading">
               <h3 id="expense-averages-heading" class="card-title">
-                Your average working costs
+                Your averages
               </h3>
               <span class="expense-state">
                 {policy === "completed-periods" ? "Completed periods" : "Typical periods · estimate"}
@@ -103,7 +101,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 {
                   title: "Average daily",
                   amount: report.averageDaily,
-                  note: `${countOf(report.completeDays, "recorded workday")}, including zero-cost days. Optional costs may be blank.`,
+                  note: `${countOf(report.completeDays, "recorded day")}, including zero-cost days. Optional costs may be blank.`,
                   unavailable: "Record a complete workday to see your daily average.",
                 },
                 {
@@ -165,12 +163,12 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
               </p>
               <p>
                 {policy === "completed-periods"
-                  ? "Weekly and monthly averages use completed periods with recorded workdays, wholly inside the year's tracked history. Periods containing an incomplete entry are excluded."
+                  ? "Weekly and monthly averages use completed periods with recorded days, wholly inside the year's tracked history. Periods containing an incomplete entry are excluded."
                   : "Typical weeks use five times your daily average. Typical months use the year's weekday count divided by twelve. These are estimates, not averages of actual completed periods."}
               </p>
               <p>
-                Annual spending includes every known amount; the projection uses complete workdays only. Future entries
-                are excluded. All figures use exact cents and rounded displayed averages.
+                The yearly total includes every known amount; the projection uses complete days only. Future entries are
+                excluded. All figures use exact cents and rounded displayed averages.
               </p>
               {report.startDate !== null && (
                 <p>Tracked history begins {formatDateLong(report.startDate)}. Earlier dates have no coverage.</p>

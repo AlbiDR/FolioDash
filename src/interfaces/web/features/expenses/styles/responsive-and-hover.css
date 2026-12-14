@@ -16,18 +16,10 @@
     align-items: start;
   }
   /* A long record uses the card's width: two columns of days, newest first down the left and then the right, once there are enough to fill both. */
-  .expense-record-list:has(> li:nth-child(6)) {
+  .expense-record-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: none;
-    column-count: 2;
-    column-gap: var(--space-5);
-  }
-  .expense-record-list:has(> li:nth-child(6)) > li {
-    break-inside: avoid;
-    border-top: 0;
-    border-bottom: 1px solid var(--color-border);
-  }
-  .expense-record-list:has(> li:nth-child(6)) > li:last-child {
-    border-bottom: 0;
+    gap: var(--space-2) var(--space-3);
   }
 }
 @media (max-width: 70rem) {
@@ -70,17 +62,6 @@
   }
   .expense-jump {
     grid-column: auto;
-  }
-  .expense-required-fields {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
-  }
-  .expense-optional-fields .expense-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-  }
-  .expense-field {
-    grid-template-columns: minmax(0, 1fr);
   }
   .expense-note-actions > button {
     flex: 0 1 auto;
@@ -153,7 +134,7 @@
   font-size: var(--text-caption);
 }
 .expense-field {
-  padding: var(--space-1) var(--space-2);
+  padding: 0 var(--space-2);
   border-radius: var(--shape-md);
 }
 .expense-field[data-filled="true"] {
@@ -168,8 +149,11 @@
   position: sticky;
   bottom: var(--space-2);
 }
+/* On a phone the dock is reachable from the first screen, not only once something is typed: Save and the one-tap
+ * "No costs today" stay above the bottom bar while the form scrolls under them. */
 @media (max-width: 47.999rem) {
-  .expense-entry[data-dirty="true"] .expense-save-dock {
+  .expense-entry .expense-save-dock {
+    position: sticky;
     bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + var(--space-2));
   }
 }
