@@ -48,3 +48,59 @@
     animation: none;
   }
 }
+
+/* Expenses micro-motion. Each rule answers one question the person is asking: how big is this share (the bars grow
+ * from their left edge, one after another), where does this row lead (its chevron leans toward the destination on
+ * hover), which tile am I over (the record tile lifts one pixel and take the accent border), and
+ * did the state change (the week's state dot eases between tones). Transform, opacity and colour only, on the motion
+ * tokens; nothing moves under reduced motion. */
+@keyframes expense-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .expense-category-bar {
+    transform-origin: left center;
+    animation: expense-bar-grow var(--duration-feedback) var(--ease-smooth) backwards;
+  }
+  .expense-category-list li:nth-child(2) .expense-category-bar {
+    animation-delay: var(--motion-stagger);
+  }
+  .expense-category-list li:nth-child(3) .expense-category-bar {
+    animation-delay: calc(2 * var(--motion-stagger));
+  }
+  .expense-category-list li:nth-child(n + 4) .expense-category-bar {
+    animation-delay: calc(3 * var(--motion-stagger));
+  }
+  .expense-week-state::before {
+    transition:
+      background-color var(--duration-short) var(--ease-smooth),
+      scale var(--duration-short) var(--ease-smooth);
+  }
+  .expense-week-list button > svg,
+  .expense-record-list button > svg {
+    transition: translate var(--duration-short) var(--ease-smooth);
+  }
+  .expense-record-list > li {
+    transition:
+      border-color var(--duration-short) var(--ease-smooth),
+      translate var(--duration-short) var(--ease-smooth);
+  }
+  .expense-save-dock .expense-entry-actions > button:not(:disabled):active {
+    scale: var(--motion-control-press);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .expense-week-list button:not(:disabled):hover > svg,
+  .expense-record-list button:not(:disabled):hover > svg {
+    translate: 2px 0;
+  }
+  .expense-record-list > li:has(button:not(:disabled):hover) {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+    translate: 0 -1px;
+  }
+  .expense-week-list button:not(:disabled):hover .expense-week-state::before {
+    scale: 1.25;
+  }
+}
