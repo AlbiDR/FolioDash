@@ -333,3 +333,38 @@ html:has(.page-nav) {
     color: var(--color-text);
   }
 }
+
+/* ---------- Notices on a phone: slim ----------
+ * The two banners above the page (the sample notice and the update notice) were about 160px each and pushed the work
+ * below the first screen. On a phone they keep the same anatomy in less room: smaller text, tighter padding, and the
+ * update notice reads as one row with its button beside the sentence. Both stay in the flow and arrive once. */
+@media (max-width: 47.999rem) {
+  .notice.demo-notice,
+  .notice.app-update {
+    padding: var(--space-2) var(--space-3) var(--space-2) calc(var(--space-3) + 1.5rem);
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+  }
+  .notice.demo-notice::before,
+  .notice.app-update::before {
+    top: calc(var(--space-2) + 0.0625rem);
+    width: 1rem;
+    height: 1rem;
+  }
+  .notice.demo-notice {
+    gap: var(--space-1) var(--space-3);
+  }
+  .notice.app-update {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+  .notice.app-update > p {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+  .notice.app-update > button {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+}

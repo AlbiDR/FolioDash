@@ -74,7 +74,7 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
               setShowAll(true);
             }}
           />
-          Needs review only
+          Needs attention only
         </label>
       </div>
       {conflicts
@@ -119,7 +119,7 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
         <p class="empty-note">
           {props.ready
             ? reviewOnly
-              ? "No incomplete entries match this view."
+              ? "Nothing needs attention in this view."
               : "No recorded days in this view yet. Start with a day above, or choose a past date to backfill."
             : "Your expense record has not been checked yet."}
         </p>

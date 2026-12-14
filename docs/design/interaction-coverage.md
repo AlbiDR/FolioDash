@@ -214,7 +214,7 @@ One row is a source template; a fund-link template can render many controls. All
 | eac9600058e2-1 | [expense-week-card.tsx:46](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L46) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
 | af95713683f8-1 | [expense-week-card.tsx:56](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L56) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
 | 7d630460e628-1 | [expense-week-card.tsx:75](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L75) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 2148479db261-1 | [expense-week-card.tsx:123](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L123) | a / action | Review incomplete or conflicting days | SOURCE CLASSIFIED; STATES OPEN |
+| 4b896a20b30e-1 | [expense-week-card.tsx:123](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L123) | a / action | Needs attention: | SOURCE CLASSIFIED; STATES OPEN |
 | 2007ac045a9f-1 | [expense-year-section.tsx:21](../../src/interfaces/web/features/expenses/expense-year-section.tsx#L21) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | fc6a62ec2cea-1 | [expense-year-section.tsx:144](../../src/interfaces/web/features/expenses/expense-year-section.tsx#L144) | select / field | expense-policy | SOURCE CLASSIFIED; STATES OPEN |
 | 7d4c744251af-1 | [expenses-view.tsx:31](../../src/interfaces/web/features/expenses/expenses-view.tsx#L31) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |

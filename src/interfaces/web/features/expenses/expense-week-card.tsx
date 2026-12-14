@@ -130,7 +130,8 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
             document.getElementById("expense-record")?.scrollIntoView({ behavior: "auto", block: "start" });
           }}
         >
-          Review incomplete or conflicting days <Icon name="chevron" size={18} />
+          Needs attention: {countOf(report.partialDays + conflicts.length, "day", "days")}{" "}
+          <Icon name="chevron" size={18} />
         </a>
       )}
     </article>
