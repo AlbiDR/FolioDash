@@ -157,3 +157,53 @@
     bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + var(--space-2));
   }
 }
+
+/* Phone: the week is a day strip. Five chips in one row, each with the weekday and date, its state dot (the word stays
+ * for assistive technology) and its amount, so the week and the way to switch days take one short band instead of a
+ * tall list. The wide layout keeps the ledger rows. */
+@media (max-width: 47.999rem) {
+  .expense-week-list {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+  .expense-week-list > li + li {
+    border-top: 0;
+  }
+  .expense-week-list > li > button,
+  .expense-week-list button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: 4.5rem;
+    padding: var(--space-2) var(--space-1);
+    border-radius: var(--shape-md);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    text-align: center;
+  }
+  .expense-week-list button[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+  .expense-week-list button > svg {
+    display: none;
+  }
+  .expense-week-date {
+    font-size: var(--text-small);
+    line-height: 1.2;
+    white-space: normal;
+  }
+  .expense-week-state {
+    font-size: 0;
+    gap: 0;
+  }
+  .expense-week-amount {
+    font-size: var(--text-small);
+    text-align: center;
+  }
+  .expense-week-amount .expense-money {
+    inline-size: auto;
+  }
+}
