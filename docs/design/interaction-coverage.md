@@ -241,9 +241,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 20a5ca5c30e0-1 | [backfill-values-form.tsx:130](../../src/interfaces/web/features/import/backfill-values-form.tsx#L130) | button / action | Add another fund | SOURCE CLASSIFIED; STATES OPEN |
 | df7e245a34d2-1 | [backfill-values-form.tsx:142](../../src/interfaces/web/features/import/backfill-values-form.tsx#L142) | button / action | Review this month | SOURCE CLASSIFIED; STATES OPEN |
 | 023e9d416835-1 | [cash-fund-question.tsx:26](../../src/interfaces/web/features/import/cash-fund-question.tsx#L26) | input / field | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
-| 7c4bf24beed4-1 | [cash-fund-question.tsx:163](../../src/interfaces/web/features/import/cash-fund-question.tsx#L163) | input / field | {id("name")} | SOURCE CLASSIFIED; STATES OPEN |
-| 4435c59e8af5-1 | [cash-fund-question.tsx:204](../../src/interfaces/web/features/import/cash-fund-question.tsx#L204) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 9e0047017e6d-1 | [cash-fund-question.tsx:238](../../src/interfaces/web/features/import/cash-fund-question.tsx#L238) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
+| 7c4bf24beed4-1 | [cash-fund-question.tsx:159](../../src/interfaces/web/features/import/cash-fund-question.tsx#L159) | input / field | {id("name")} | SOURCE CLASSIFIED; STATES OPEN |
+| 4435c59e8af5-1 | [cash-fund-question.tsx:200](../../src/interfaces/web/features/import/cash-fund-question.tsx#L200) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 9e0047017e6d-1 | [cash-fund-question.tsx:234](../../src/interfaces/web/features/import/cash-fund-question.tsx#L234) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
 | f97b852dc51a-1 | [cash-questions.tsx:248](../../src/interfaces/web/features/import/cash-questions.tsx#L248) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
 | 107e2130939a-1 | [cash-questions.tsx:255](../../src/interfaces/web/features/import/cash-questions.tsx#L255) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
 | c59429585778-1 | [cash-questions.tsx:369](../../src/interfaces/web/features/import/cash-questions.tsx#L369) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |

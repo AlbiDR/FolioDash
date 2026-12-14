@@ -2,7 +2,7 @@
 /* The Portfolio's fund card, adapted (features/overview/styles/holdings-rows.css): one rounded, bordered container; a
  * tinted top with the names on the left and the value over its state on the right; an unfilled part for the question.
  * The tinted top takes any height a neighbour adds, so the fields sit level across a row of cards. */
-.fund-question:not([data-compact]) {
+.fund-question {
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -11,13 +11,14 @@
   border-radius: var(--shape-lg);
   overflow: clip;
 }
-.fund-question:not([data-compact]) > legend {
-  float: none;
+.fund-question > .fund-card-top {
+  /* The tinted top takes any height a neighbour adds, as the Portfolio card's does, so the lower parts sit level. */
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   column-gap: var(--space-3);
-  margin: 0 0 var(--space-2-5);
+  margin: 0;
   padding: var(--space-2-5);
   background: var(--surface-low);
 }
@@ -44,21 +45,25 @@
   gap: var(--space-1);
   font-variant-numeric: tabular-nums;
 }
-.fund-question:not([data-compact]) > :not(legend) {
+.fund-question > :not(.fund-card-top) {
   flex: none;
   margin-inline: var(--space-2-5);
 }
-/* Whatever a neighbour adds in height goes between the tinted top and the question, so the fields sit level across a
- * row of cards and the notes under them end on one line. */
-.fund-question:not([data-compact]) > legend + :is(.field, .hint, p, div, fieldset, label) {
-  margin-top: auto;
+/* The lower part, as the Portfolio card's: a small label over its figure. */
+.fund-question > .fund-card-before {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: 0;
+  padding-top: var(--space-2-5);
+  font-variant-numeric: tabular-nums;
 }
-.fund-question:not([data-compact]) > .fund-card-before {
-  margin-block: var(--space-2-5) 0;
+.fund-card-label {
+  color: var(--color-muted);
+  font-size: var(--text-small);
 }
-.fund-question:not([data-compact]) > :last-child {
+.fund-question > :last-child {
   margin-bottom: var(--space-2-5);
 }
-.fund-question:not([data-compact]) .field {
+.fund-question .field {
   margin-top: var(--space-2);
 }

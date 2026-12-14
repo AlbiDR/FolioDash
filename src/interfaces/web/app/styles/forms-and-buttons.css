@@ -232,14 +232,21 @@
     grid-template-columns: minmax(0, 1fr) 20rem;
     column-gap: var(--space-4);
     align-items: start;
+    /* Rows take the height of their content; spare height in the container is not shared out between them as gaps. */
+    align-content: start;
   }
   .questions-head {
     grid-column: 1 / -1;
     grid-row: 1;
   }
+  /* The cards fill their column to the bottom of the summary beside them, in rows of one height, so neither side leaves
+   * a hole under the other. */
   .questions-body {
     grid-column: 1;
     grid-row: 2;
+    align-self: stretch;
+    align-content: stretch;
+    grid-auto-rows: 1fr;
   }
   /* What follows the cards (the summary of the statement, problems, the save status) runs under both columns, so it
    * never lengthens the cards' column or the summary card beside it. */
@@ -269,6 +276,9 @@
     align-self: start;
     position: sticky;
     top: var(--space-4);
+  }
+  .questions:has(> .questions-body > .fund-question:nth-of-type(5)) > .questions-body {
+    align-self: start;
   }
 }
 
@@ -324,21 +334,6 @@ fieldset label {
 }
 .cash-movements > button {
   margin-top: var(--space-2);
-}
-
-/* A fund with nothing to enter is a plain row: its value is already in the table above, so it asks for no card. */
-.fund-question[data-compact] {
-  padding-block: var(--space-2);
-  background: transparent;
-  border-radius: 0;
-  box-shadow: inset 0 -1px 0 var(--color-border);
-}
-.fund-question[data-compact] > legend {
-  margin-bottom: 0;
-}
-.fund-question[data-compact] .tag {
-  display: inline-block;
-  margin: 0 0 0 var(--space-2);
 }
 
 /* The statement's one figure: what the funds are worth, large, with the count beside its label. */

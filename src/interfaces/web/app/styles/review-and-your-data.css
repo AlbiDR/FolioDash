@@ -56,17 +56,21 @@
   gap: var(--space-2);
 }
 /* The routine day is one decision, at the top of the card: the answer that saves comes first and is the largest. */
+/* The question over its two answers side by side, the usual one first, then the one line that says why nothing else is asked. */
 .quick-decision {
   display: grid;
+  grid-template-columns: max-content max-content;
+  justify-content: start;
+  align-items: center;
   gap: var(--space-2);
-  justify-items: start;
+}
+.quick-decision > .quick-question,
+.quick-decision > .hint {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 .quick-decision > .quick-question {
-  margin: 0;
   font-weight: var(--weight-semibold);
-}
-.quick-decision > .hint {
-  margin: 0;
 }
 /* Earlier history is rare, so it is one quiet row at the foot of the card instead of a third choice. */
 .import .earlier-row {
