@@ -20,6 +20,8 @@ export function CardDisclosure(props: {
   readonly class?: string;
   /** Lets a page link or scroll to this row (the Expenses page navigation does). */
   readonly id?: string;
+  /** Starts open, for the one row a card is mainly about; the person can still close it. */
+  readonly startOpen?: boolean;
   /**
    * Called as the row is about to open (a press on it, Enter or Space on its summary) and when it opens by any other
    * means, so content that is costly to build can be built only for a row somebody opens. A press comes before the
@@ -32,6 +34,7 @@ export function CardDisclosure(props: {
   return (
     <details
       id={props.id}
+      open={props.startOpen === true ? true : undefined}
       tabIndex={props.id === undefined ? undefined : -1}
       class={props.class === undefined ? "card-disclosure" : `card-disclosure ${props.class}`}
       {...(opening === undefined

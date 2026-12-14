@@ -56,7 +56,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
               </p>
               <p class="hint">Daily average × {report.weekdaysInYear} weekdays. Holidays and leave are not deducted.</p>
             </div>
-            <CardDisclosure id="expense-breakdown" class="expense-breakdown" summary="Categories">
+            <CardDisclosure id="expense-breakdown" class="expense-breakdown" summary="Categories" startOpen>
               <p class="card-subtitle">
                 Recorded amounts by category in {year}. Partial entries retain their known amounts.
               </p>
