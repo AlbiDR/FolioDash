@@ -6,10 +6,15 @@ import { type UpdateCheck, checkForUpdateNow } from "../platform/service-worker"
 const UPDATE_WORDS: Readonly<Record<UpdateCheck, string>> = {
   updating: "Loading the latest version…",
   later: "A newer version is ready. It loads when you finish.",
+  slow: "A newer version is still downloading. You can load it when it's ready.",
+  failed: "The newer version couldn't be downloaded. Try again.",
   current: "This is the latest version",
   offline: "Can't reach the server",
   unavailable: "Updates aren't available here",
 };
+
+/** The answers shown as a mark: no update came. */
+const FAILED: ReadonlySet<string> = new Set<UpdateCheck>(["offline", "failed", "unavailable"]);
 
 /**
  * Asks the server for the latest version now, so a tester need not reload or wait. A newer version reloads the page;
@@ -55,11 +60,7 @@ export function UpdateNowButton(props: { readonly locked: boolean }): JSX.Elemen
         }}
       >
         {/* The answer is shown on the button too, for as long as it is kept: a tick, or a mark when no update came. */}
-        <Icon
-          key={state}
-          name={state === "current" ? "check" : state === "offline" || state === "unavailable" ? "alert" : "refresh"}
-          size={20}
-        />
+        <Icon key={state} name={state === "current" ? "check" : FAILED.has(state) ? "alert" : "refresh"} size={20} />
         <span class="visually-hidden">Get the latest version</span>
       </button>
       <span class="visually-hidden" role="status">

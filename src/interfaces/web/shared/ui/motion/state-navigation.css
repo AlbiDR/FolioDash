@@ -230,7 +230,8 @@
 /* Its answer arrives with a small settle, the tick drawn along its stroke; under focus the arrows turn a little, as the
  * privacy control's eye does. Reduced motion shows the answer at once and keeps the arrows still. */
 @media (prefers-reduced-motion: no-preference) {
-  .update-now:is([data-state="current"], [data-state="offline"], [data-state="unavailable"]) svg {
+  .update-now:is([data-state="current"], [data-state="offline"], [data-state="failed"], [data-state="unavailable"])
+    svg {
     animation: update-answer var(--time-emphasis) var(--ease-settle);
   }
   .update-now[data-state="current"] .icon-part {

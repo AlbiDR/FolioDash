@@ -21,13 +21,18 @@ declare const __BUILD__: string;
 const CACHE = cacheNameFor(__BUILD__);
 const scopeUrl = (): string => self.registration.scope;
 
+/** How long a new version has to download. */
+const SAVE_LIMIT_MILLISECONDS = 120_000;
+
 /**
  * Fetches every file straight from the network. The default would answer from the browser's own cache, which
  * the host lets keep a page for ten minutes, so a new version could be saved with the previous version's page.
+ * A file that never finishes ends the attempt, since an installation under way keeps every later check waiting.
  */
 async function precache(cache: Cache): Promise<void> {
   const urls = __PRECACHE__.map((file) => new URL(file, scopeUrl()).href);
-  const responses = await Promise.all(urls.map((url) => fetch(new Request(url, { cache: "reload" }))));
+  const signal = AbortSignal.timeout(SAVE_LIMIT_MILLISECONDS);
+  const responses = await Promise.all(urls.map((url) => fetch(new Request(url, { cache: "reload", signal }))));
   for (const response of responses) {
     if (!response.ok)
       throw new Error(`The new version could not be saved: ${response.url} answered ${String(response.status)}.`);

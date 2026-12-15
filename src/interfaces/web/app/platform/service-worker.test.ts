@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { checkForUpdateNow } from "./service-worker";
+import { UPDATE_LIMITS, checkForUpdateNow } from "./service-worker";
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -98,4 +99,58 @@ it("leaves a newer version waiting, and does not reload, when a review began whi
   expect(installing.postMessage).not.toHaveBeenCalled();
   container.dispatchEvent(new Event("controllerchange"));
   expect(reload).not.toHaveBeenCalled();
+});
+
+/** A newer version found, whose download the test ends or leaves running. */
+function downloading() {
+  const installing = worker("installing");
+  const registration = {
+    update: () => Promise.resolve(),
+    installing: installing as FakeWorker | null,
+    waiting: null as FakeWorker | null,
+  };
+  return { installing, registration, ...browser({ registration }) };
+}
+
+it("stops waiting for a server that accepts the question and never answers it", async () => {
+  vi.useFakeTimers();
+  browser({ registration: { update: () => new Promise(() => undefined), installing: null, waiting: null } });
+  const result = checkForUpdateNow();
+  await vi.advanceTimersByTimeAsync(UPDATE_LIMITS.answer);
+  expect(await result).toBe("offline");
+});
+
+it("says a download is still running once it outlasts its limit, and leaves it to the update notice", async () => {
+  vi.useFakeTimers();
+  const { installing, reload } = downloading();
+  const result = checkForUpdateNow();
+  await vi.advanceTimersByTimeAsync(UPDATE_LIMITS.download);
+  expect(await result).toBe("slow");
+  expect(installing.postMessage).not.toHaveBeenCalled();
+  expect(reload).not.toHaveBeenCalled();
+});
+
+it("says a newer version failed to download, never that this one is the latest", async () => {
+  const { installing } = downloading();
+  const result = checkForUpdateNow();
+  installing.state = "redundant";
+  installing.dispatchEvent(new Event("statechange"));
+  expect(await result).toBe("failed");
+});
+
+it("loads the page again when the new version is ready but does not take over, unless a review has begun", async () => {
+  vi.useFakeTimers();
+  let locked = false;
+  const ready = () => ({ update: () => Promise.resolve(), installing: null, waiting: worker("installed") });
+  const first = browser({ registration: ready() });
+  expect(await checkForUpdateNow(() => locked)).toBe("updating");
+  await vi.advanceTimersByTimeAsync(UPDATE_LIMITS.takeover);
+  expect(first.reload).toHaveBeenCalledOnce();
+  first.container.dispatchEvent(new Event("controllerchange"));
+  expect(first.reload).toHaveBeenCalledOnce();
+  const second = browser({ registration: ready() });
+  expect(await checkForUpdateNow(() => locked)).toBe("updating");
+  locked = true;
+  await vi.advanceTimersByTimeAsync(UPDATE_LIMITS.takeover);
+  expect(second.reload).not.toHaveBeenCalled();
 });

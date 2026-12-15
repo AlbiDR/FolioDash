@@ -92,9 +92,12 @@ async function installWith(
 }
 
 it("saves a new version from the network, never from the browser's own cache", async () => {
+  const limit = vi.spyOn(AbortSignal, "timeout");
   const { saved, requests, outcome } = await installWith('<script src="./assets/index-NEW.js"></script>');
   await outcome;
   expect(requests.map((request) => request.cache)).toEqual(["reload", "reload"]);
+  // Each has a limit, so a file that never finishes cannot hold the installation, and every later check, open.
+  expect(limit).toHaveBeenCalledOnce();
   expect(saved).toHaveLength(2);
 });
 
