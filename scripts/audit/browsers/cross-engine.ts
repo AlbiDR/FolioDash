@@ -186,12 +186,20 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         const nav = document.querySelector('.page-nav');
         const header = document.querySelector('.topbar');
         if (!nav || !header) { requestAnimationFrame(readFirstInset); return; }
-        const headerStyle = getComputedStyle(header);
-        const bottom = header.getBoundingClientRect().height + parseFloat(headerStyle.top);
-        window.__firstInsetClearsHeader = headerStyle.position !== 'sticky' || parseFloat(getComputedStyle(nav).top) >= bottom;
+        // Read as soon as this frame has been drawn. Inside the frame callback the layout observers have not run yet, so a
+        // value that is corrected before anything is painted read as late on a busy machine.
+        const drawn = new MessageChannel();
+        drawn.port1.onmessage = () => {
+          const headerStyle = getComputedStyle(header);
+          const bottom = header.getBoundingClientRect().height + parseFloat(headerStyle.top);
+          window.__firstInsetClearsHeader = headerStyle.position !== 'sticky' || parseFloat(getComputedStyle(nav).top) >= bottom;
+        };
+        drawn.port2.postMessage(0);
       };
       requestAnimationFrame(readFirstInset);`);
     await open(page, `${origin}/#overview`);
+    // The section navigation may arrive after the fixed wait on a loaded runner; its first frame is what is judged.
+    await page.waitForFunction("window.__firstInsetClearsHeader !== undefined", null, { timeout: 30_000 });
     await settle();
     const sawAnimation = (await page.evaluate("window.__sawAnimation")) === true;
     expectThat(

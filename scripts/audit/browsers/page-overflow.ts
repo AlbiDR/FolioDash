@@ -32,6 +32,7 @@ import {
   type SelectorReport,
 } from "./page-overflow-probes.ts";
 import { WAIT } from "../../lib/audit-timing.ts";
+import { SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
 
 const ROOT = resolve("dist/web");
 const SOURCE = resolve("src");
@@ -89,11 +90,28 @@ function expectThat(condition: boolean, label: string, where: string): void {
   if (!condition) findings.push(`${where}: ${label}`);
 }
 
-async function checkSelector(page: Page, route: string, selector: string, where: string): Promise<void> {
+/**
+ * Opens a screen and waits until it is on the page, then for its arrival. A screen's code loads on demand, and on a loaded
+ * runner that outlasted the fixed wait: Activity's filter was counted before it existed (beta run 49648246546), and a
+ * screen that is not there yet passes every overflow check without being measured.
+ */
+async function openScreen(page: Page, route: string, where: string): Promise<void> {
   await page.evaluate((target) => {
     location.hash = target;
   }, route);
+  const url = await page.evaluate("location.href");
+  const arrived = await page
+    .waitForFunction(screenArrived(String(url), SCREEN_HEADINGS[route] ?? null), null, { timeout: 30_000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  expectThat(arrived, "the screen did not arrive within thirty seconds", `${where}, ${route}`);
   await delay(WAIT.arrival);
+}
+
+async function checkSelector(page: Page, route: string, selector: string, where: string): Promise<void> {
+  await openScreen(page, route, where);
   const buttons = page.locator(`${selector} button`);
   const count = await buttons.count();
   for (const index of [0, count - 1]) {
@@ -183,10 +201,7 @@ async function settleMotion(page: Page, where: string): Promise<void> {
 }
 
 async function checkControls(page: Page, route: string, where: string): Promise<void> {
-  await page.evaluate((target) => {
-    location.hash = target;
-  }, route);
-  await delay(WAIT.arrival);
+  await openScreen(page, route, where);
   await page.mouse.move(1, 1);
   const here = `${where}, ${route}`;
   await settleMotion(page, here);
@@ -214,10 +229,7 @@ async function checkControls(page: Page, route: string, where: string): Promise<
 }
 
 async function measure(page: Page, route: string, where: string): Promise<void> {
-  await page.evaluate((target) => {
-    location.hash = target;
-  }, route);
-  await delay(WAIT.arrival);
+  await openScreen(page, route, where);
   // Disclosures hold wide tables too (the chart values), so they are opened for the measurement.
   await page.evaluate("document.querySelectorAll('details').forEach((details) => { details.open = true; })");
   await delay(WAIT.move);

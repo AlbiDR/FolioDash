@@ -1,4 +1,5 @@
 import { render, type JSX } from "preact";
+import { act } from "preact/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 import "../../tokens.css";
 import "../motion/layers.css";
@@ -54,14 +55,22 @@ function ClosingDisclosure(props: { readonly open?: boolean }): JSX.Element {
   );
 }
 
-/** Waits until the effects have run: the listener is attached after the first paint, as every effect is. */
-const afterPaint = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+/**
+ * Renders with the effects run, so the click listener is attached before the first click. Effects run in a task after the
+ * next frame, and Firefox can draw two frames before that task, so waiting for frames let a click toggle natively.
+ */
+async function mount(open = true): Promise<void> {
+  await act(() => {
+    render(<ClosingDisclosure open={open} />, host);
+  });
+}
+
+const twoFrames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
 it("closes with its height animated and stays open until it has shrunk, in every engine", async () => {
-  render(<ClosingDisclosure />, host);
+  await mount();
   const details = host.querySelector("details") as HTMLDetailsElement;
   const summary = details.querySelector("summary") as HTMLElement;
-  await afterPaint();
   const full = details.getBoundingClientRect().height;
   summary.click();
   // The panel keeps its room while it shrinks, so what is below it moves with it instead of jumping. An engine with
@@ -83,10 +92,9 @@ it("closes with its height animated and stays open until it has shrunk, in every
 
 it("opens with its height animated where the engine cannot animate to an automatic height", async () => {
   if (CSS.supports("interpolate-size: allow-keywords")) return;
-  render(<ClosingDisclosure open={false} />, host);
+  await mount(false);
   const details = host.querySelector("details") as HTMLDetailsElement;
   const summary = details.querySelector("summary") as HTMLElement;
-  await afterPaint();
   const closed = details.getBoundingClientRect().height;
   summary.click();
   expect(details.open).toBe(true);
@@ -103,7 +111,7 @@ it("opens with its height animated where the engine cannot animate to an automat
   // Its content does not play its entrance once the height has arrived: that dropped the text 4px with a blur and a
   // fade from nothing as it settled (the maintainer's Safari, 2026-12-13).
   const paragraph = details.querySelector("p") as HTMLElement;
-  await afterPaint();
+  await twoFrames();
   expect(paragraph.getAnimations()).toHaveLength(0);
   expect(getComputedStyle(paragraph).animationName).toBe("none");
 });

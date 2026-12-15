@@ -226,6 +226,25 @@ describe("carryJumps", () => {
     expect(frames).toHaveLength(0);
   });
 
+  it("goes on with a carry that one frame longer than its whole length ended, but not past twice its length", () => {
+    // At a tenth of the speed the first frame at a new width took 475ms, longer than the 380ms carry: it was drawn where
+    // it was, then at its end, which is the jump the carry exists to avoid.
+    page();
+    const carry = { playState: "running", currentTime: 0 as number | null, cancel: vi.fn(), finish: vi.fn() };
+    const card = { ...part({ left: 640, top: 400, width: 600, height: 300 }), animate: vi.fn(() => carry) };
+    expect(carryJumps(new Map([[key(card), at(20, 400, 600, 300)]]))).toBe(1);
+    carry.currentTime = 380;
+    carry.playState = "finished";
+    frame(475);
+    // It takes back no more than its own length, so it still arrives by 760ms.
+    expect(carry.currentTime).toBeCloseTo(475 - 380, 5);
+    expect(frames).toHaveLength(1);
+    carry.currentTime = 380;
+    frame(800);
+    expect(carry.currentTime).toBe(380);
+    expect(frames).toHaveLength(0);
+  });
+
   it("arrives within twice its length when every frame is slow, never crawling a frame's worth at a time", () => {
     // A throttled or busy machine (the Safari engine on a loaded CI runner) draws a frame every 200ms. Taking back every
     // such frame's lost time without end kept a breakpoint carry's translate on the page for seconds, so the page was

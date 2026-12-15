@@ -138,7 +138,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 052fe0640bb9-1 | [sidebar-state.tsx:75](../../src/interfaces/web/app/toolbar/sidebar-state.tsx#L75) | button / action | icon-button sidebar-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | 45a72053fe1a-1 | [theme-switch.tsx:74](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L74) | button / action | {'Theme: ${props.shown}. Switch to ${other}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 3870259d32d0-1 | [theme-switch.tsx:107](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L107) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN |
-| e8defbe2f85d-1 | [update-now-button.tsx:43](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L43) | button / action | icon-button update-now | SOURCE CLASSIFIED; STATES OPEN |
+| 897fd9cda726-1 | [update-now-button.tsx:48](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L48) | button / action | icon-button update-now | SOURCE CLASSIFIED; STATES OPEN |
 | 2709a8c1c450-1 | [account-client-id.tsx:25](../../src/interfaces/web/features/account/account-client-id.tsx#L25) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | e98c9f23d6cd-1 | [account-client-id.tsx:39](../../src/interfaces/web/features/account/account-client-id.tsx#L39) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
 | a39c4193e413-1 | [account-connection-card.tsx:23](../../src/interfaces/web/features/account/account-connection-card.tsx#L23) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
@@ -314,8 +314,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 2490521e984f-1 | [radio-choices.tsx:18](../../src/interfaces/web/shared/controls/radio-choices.tsx#L18) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 47c0ae284326-1 | [row-link.tsx:21](../../src/interfaces/web/shared/controls/row-link.tsx#L21) | a / action | {["row-link plain", props.tone === "warning" ? "row-link-warning" : "", props.class ? | SOURCE CLASSIFIED; STATES OPEN |
 | 9cad9846dbc6-1 | [change-cue.test.tsx:81](../../src/interfaces/web/shared/ui/browser/change-cue.test.tsx#L81) | button / action | declined | SOURCE CLASSIFIED; STATES OPEN |
-| 8cfcca95fe93-1 | [disclosure.test.tsx:19](../../src/interfaces/web/shared/ui/browser/disclosure.test.tsx#L19) | summary / action | More | SOURCE CLASSIFIED; STATES OPEN |
-| 8cfcca95fe93-2 | [disclosure.test.tsx:51](../../src/interfaces/web/shared/ui/browser/disclosure.test.tsx#L51) | summary / action | More | SOURCE CLASSIFIED; STATES OPEN |
+| 8cfcca95fe93-1 | [disclosure.test.tsx:20](../../src/interfaces/web/shared/ui/browser/disclosure.test.tsx#L20) | summary / action | More | SOURCE CLASSIFIED; STATES OPEN |
+| 8cfcca95fe93-2 | [disclosure.test.tsx:52](../../src/interfaces/web/shared/ui/browser/disclosure.test.tsx#L52) | summary / action | More | SOURCE CLASSIFIED; STATES OPEN |
 | 24b3c7bb8d6d-1 | [use-focus-after-render.test.tsx:20](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L20) | button / action | Add a field | SOURCE CLASSIFIED; STATES OPEN |
 | 387ee8e5dee8-1 | [use-focus-after-render.test.tsx:30](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L30) | button / action | Next step | SOURCE CLASSIFIED; STATES OPEN |
 | b2d00cd8d0db-1 | [use-focus-after-render.test.tsx:40](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L40) | input / field | New field | SOURCE CLASSIFIED; STATES OPEN |

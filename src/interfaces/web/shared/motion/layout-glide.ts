@@ -69,11 +69,15 @@ const carries = new Map<HTMLElement, { readonly animation: Animation; laid: Laid
 /** The page roots whose sections arrive in shared/ui/motion/arrival.css: the arranged parts start under these. */
 /** One frame at 60 Hz: the most a carry advances between two drawn frames. */
 const FRAME = 1000 / 60;
-/**
- * The carries playing now, and the follows added to them, kept on pace with the frames actually drawn, each with the
- * time it may still take back.
- */
-const paced = new Map<Animation, number>();
+/** A paced animation: its length, when it began, the time it was last drawn at and the time it may still take back. */
+interface Pace {
+  readonly length: number;
+  readonly begun: number;
+  drawn: number;
+  left: number;
+}
+/** The carries playing now, and the follows added to them, kept on pace with the frames actually drawn. */
+const paced = new Map<Animation, Pace>();
 let pacing = false;
 
 /**
@@ -82,26 +86,40 @@ let pacing = false;
  * the jump the carry exists to avoid. The time such a frame lost beyond one frame is taken back, from every paced
  * animation alike so a carry and its follow stay together. An animation takes back at most `budget`, its own length,
  * so where every frame is slow, as on a throttled or busy machine, it still arrives within twice its length instead of
- * crawling one frame's worth at a time and leaving the page drawn out of place.
+ * crawling one frame's worth at a time and leaving the page drawn out of place. One frame longer than the whole
+ * animation ends it before the next is drawn, so an animation that such a frame ended is set going again from where it
+ * was last drawn, within the same two lengths.
  */
-function pace(animation: Animation, budget: number): void {
-  paced.set(animation, budget);
+function pace(animation: Animation, length: number): void {
+  paced.set(animation, { length, begun: performance.now(), drawn: 0, left: length });
   if (pacing) return;
   pacing = true;
   let last = performance.now();
   const step = (now: number): void => {
-    const lost = now - last - FRAME;
+    const elapsed = now - last;
+    const lost = elapsed - FRAME;
     last = now;
-    for (const [each, left] of paced) {
+    for (const [each, kept] of paced) {
+      const time = each.currentTime;
+      if (each.playState === "finished" && lost > FRAME && now - kept.begun < 2 * kept.length) {
+        const back = Math.min(lost, kept.left);
+        const resumed = kept.drawn + elapsed - back;
+        if (resumed < kept.length) {
+          each.currentTime = resumed;
+          kept.drawn = resumed;
+          kept.left -= back;
+          continue;
+        }
+      }
       if (each.playState !== "running") {
         paced.delete(each);
         continue;
       }
-      const time = each.currentTime;
-      if (lost <= FRAME || typeof time !== "number" || left <= 0) continue;
-      const back = Math.min(lost, left, time);
-      each.currentTime = time - back;
-      paced.set(each, left - back);
+      if (typeof time !== "number") continue;
+      const back = lost > FRAME ? Math.min(lost, kept.left, time) : 0;
+      if (back > 0) each.currentTime = time - back;
+      kept.drawn = time - back;
+      kept.left -= back;
     }
     if (paced.size === 0) {
       pacing = false;
