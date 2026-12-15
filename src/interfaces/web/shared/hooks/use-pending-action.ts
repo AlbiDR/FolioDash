@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "preact/hooks";
 
 /** Whether an action is running, and the way to start one. */
 export interface PendingAction {
-  /** From the press to the end. Give it to what must wait or show the work: `disabled`, `data-working`, a status line. */
+  /** From the press to the end. Give it to what must wait or show the work: a `PendingButton`, `disabled`, a status line. */
   readonly busy: boolean;
   /**
    * Starts the action unless one is already running, and answers with what it came to, or with `undefined` when it was
