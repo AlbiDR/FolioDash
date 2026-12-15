@@ -4,6 +4,7 @@ import { useState } from "preact/hooks";
 import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/checkpoints";
 import { formatDateBrief, formatDateLong } from "../../../../core/values/iso-date";
 import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
+import { saveText } from "../../presentation/save-text";
 
 /** Newest date first; checkpoints on one date keep the order they were recorded in, latest first. */
 export function listed(active: readonly Checkpoint[]): readonly Checkpoint[] {
@@ -68,12 +69,8 @@ export function PreservedList(props: {
       <p class="card-subtitle">
         These checkpoints belong to a workbook that is not the one connected now. They are kept on this device, read
         only. They are not restored into a new workbook.
-        {props.pending.length > 0
-          ? " A save from that workbook was never confirmed; it is listed below and included in the copy."
-          : ""}
-        {props.unreadable
-          ? " This device's record of an unsent save for it could not be read; it was left untouched."
-          : ""}
+        {props.pending.length > 0 ? ` ${saveText.unresolved.checkpointElsewhere}` : ""}
+        {props.unreadable ? ` ${saveText.unresolved.checkpointUnreadable}` : ""}
         {hidden ? " Amounts are hidden, so the text below and the copy leave them out." : ""}
       </p>
       {props.pending.length > 0 && (

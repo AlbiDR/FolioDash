@@ -15,6 +15,7 @@ import type {
   ImportReview,
   RemoteSave,
 } from "../../../../applications/import/import-model";
+import { saveText } from "../../presentation/save-text";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { Notice } from "../../shared/controls/notice";
 
@@ -178,8 +179,7 @@ export function ImportView(props: {
             }
           >
             <p ref={recordedMessage} tabIndex={-1}>
-              Statement for {formatDateLong(recorded)}{" "}
-              {props.save === undefined ? "recorded in this browser tab" : "saved to your spreadsheet and checked"}.
+              {saveText.statement.saved(formatDateLong(recorded), props.save !== undefined)}
             </p>
           </Notice>
         )}

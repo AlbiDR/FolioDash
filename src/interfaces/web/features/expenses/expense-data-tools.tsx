@@ -6,6 +6,7 @@ import type { ExpenseSaveOutcome } from "../../../../applications/session/expens
 import { Presence } from "../../shared/ui/presence";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { Notice } from "../../shared/controls/notice";
+import { saveText } from "../../presentation/save-text";
 
 export function ExpenseDataTools(props: {
   readonly days: number;
@@ -65,11 +66,7 @@ export function ExpenseDataTools(props: {
         const unknown = result.status === "unknown";
         setUncertain(unknown);
         if (result.status === "saved") {
-          setMessage(
-            check
-              ? "The original operation is confirmed and your expense records are checked."
-              : "Expense history restored and checked. Your portfolio records were preserved.",
-          );
+          setMessage(check ? saveText.expenseRestore.checked(result) : saveText.expenseRestore.text(result));
           setPreview(null);
           setConfirmed(false);
         } else setMessage(result.message);
@@ -77,7 +74,7 @@ export function ExpenseDataTools(props: {
       } catch {
         if (mounted.current) {
           setUncertain(true);
-          setMessage("Recovery could not be confirmed. Keep the backup and check the original outcome.");
+          setMessage(saveText.expenseRestore.lost);
         }
       }
     });
@@ -239,9 +236,7 @@ export function ExpenseDataTools(props: {
               {!hasHistory && !confirmed && (
                 <p class="hint">Tick the confirmation above to enable restore once Google is checked.</p>
               )}
-              {(props.pending || uncertain) && (
-                <p class="hint">Check the original operation below before starting another restore.</p>
-              )}
+              {(props.pending || uncertain) && <p class="hint">{saveText.expenseRestore.doNotRepeat}</p>}
             </Notice>
           )}
           {(uncertain || props.pending) && (

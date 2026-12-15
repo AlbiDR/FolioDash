@@ -14,6 +14,7 @@ import { Presence } from "../../shared/ui/presence";
 import { CheckpointHead, PendingDescription, PreservedList, listed } from "./checkpoints-preserved";
 import { Notice } from "../../shared/controls/notice";
 import "./checkpoints.css";
+import { saveText } from "../../presentation/save-text";
 
 /** The slice of the checkpoint session this screen needs. The app supplies it; nothing here talks to Google. */
 export interface CheckpointScreenState {
@@ -104,8 +105,8 @@ export function CheckpointsView(props: {
     if (result.status === "saved") {
       setAmount("");
       setNote("");
-      setOutcome("Checkpoint saved.");
-    } else if (result.status === "no-change") setOutcome("Nothing to change.");
+      setOutcome(saveText.checkpoint.added(result));
+    } else if (result.status === "no-change") setOutcome(saveText.checkpoint.added(result));
     else setProblem(result.message);
   }
 
@@ -119,8 +120,8 @@ export function CheckpointsView(props: {
     if (result === undefined) return;
     if (result.status === "saved") {
       if (entry !== undefined) setUndo({ date: entry.date, cents: entry.cents, note: entry.note });
-      else setOutcome("Checkpoint withdrawn.");
-    } else if (result.status === "no-change") setOutcome("That checkpoint was already withdrawn.");
+      else setOutcome(saveText.checkpoint.withdrawn(result));
+    } else if (result.status === "no-change") setOutcome(saveText.checkpoint.withdrawn(result));
     else setProblem(result.message);
   }
 
@@ -133,8 +134,8 @@ export function CheckpointsView(props: {
     setProblem("");
     const result = await run(() => props.onAdd(back));
     if (result === undefined) return;
-    if (result.status === "saved") setOutcome("Checkpoint restored.");
-    else if (result.status === "no-change") setOutcome("Nothing to change.");
+    if (result.status === "saved") setOutcome(saveText.checkpoint.restored(result));
+    else if (result.status === "no-change") setOutcome(saveText.checkpoint.restored(result));
     else setProblem(result.message);
   }
 
@@ -143,8 +144,8 @@ export function CheckpointsView(props: {
     setProblem("");
     const result = await run(() => props.onCheck());
     if (result === undefined) return;
-    if (result.status === "saved") setOutcome("The earlier save is confirmed.");
-    else if (result.status === "no-change") setOutcome("Nothing was waiting.");
+    if (result.status === "saved") setOutcome(saveText.checkpoint.checked(result));
+    else if (result.status === "no-change") setOutcome(saveText.checkpoint.checked(result));
     else setProblem(result.message);
   }
 
@@ -193,10 +194,7 @@ export function CheckpointsView(props: {
                   </button>
                 }
               >
-                <p>
-                  A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked.
-                  Checking only reads; it never sends the save again.
-                </p>
+                <p>{saveText.unresolved.checkpoint}</p>
                 <ul class="checkpoint-pending">
                   {state.pending.map((command) => (
                     <li key={command.id}>
@@ -339,7 +337,7 @@ export function CheckpointsView(props: {
                   </button>
                 }
               >
-                <p>Checkpoint withdrawn.</p>
+                <p>{saveText.checkpoint.withdrawnNotice}</p>
               </Notice>
             )}
           </Presence>

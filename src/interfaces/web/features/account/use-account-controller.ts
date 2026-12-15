@@ -10,6 +10,7 @@ import {
   describeVerify,
 } from "./account-text";
 import type { AccountViewProps } from "./account-types";
+import { saveText } from "../../presentation/save-text";
 
 type ActionKind = "connect" | "sync" | "restore" | "restore-history" | "verify" | "tidy";
 
@@ -68,7 +69,7 @@ export function useAccountController(props: AccountViewProps) {
           outcome.status === "restored" && (props.checkpointCount ?? 0) > 0
             ? {
                 ...described,
-                body: `${described.body} Your checkpoints were not restored. They stay on this device, read only, on the Checkpoints screen.`,
+                body: `${described.body} ${saveText.deviceRestore.checkpointsStay}`,
               }
             : described,
         );
@@ -101,33 +102,28 @@ export function useAccountController(props: AccountViewProps) {
           setConfirmHistoryRestore(false);
           setHistoryRestoreMessage({
             good: true,
-            title: "Previous history restored",
-            body: "The portfolio and its attached bank statements were restored and checked.",
+            title: saveText.previousHistory.title[result.status],
+            body: saveText.previousHistory.text(result),
           });
         } else if (result.status === "unknown" || result.status === "saved-not-reloaded") {
           setUncertainRecovery(id);
           setHistoryRestoreMessage({
             good: false,
-            title: "Check the recovery",
-            body: "The result is not confirmed. Check what happened before trying again.",
+            title: saveText.previousHistory.title[result.status],
+            body: saveText.previousHistory.text(result),
           });
         } else
           setHistoryRestoreMessage({
             good: false,
-            title: "History not restored",
-            body:
-              result.status === "rejected"
-                ? result.messages.join(" ")
-                : result.status === "stale"
-                  ? "Your history changed. Review the latest data before restoring."
-                  : result.message,
+            title: saveText.previousHistory.title[result.status],
+            body: saveText.previousHistory.text(result),
           });
       } catch {
         setUncertainRecovery(id);
         setHistoryRestoreMessage({
           good: false,
-          title: "Check the recovery",
-          body: "The result is not confirmed. Check what happened before trying again.",
+          title: saveText.previousHistory.title.unknown,
+          body: saveText.previousHistory.lost,
         });
       }
     });
@@ -145,30 +141,27 @@ export function useAccountController(props: AccountViewProps) {
           setConfirmHistoryRestore(false);
           setHistoryRestoreMessage({
             good: true,
-            title: "History change confirmed",
-            body: "The portfolio was read back and checked.",
+            title: saveText.previousHistory.checkedTitle[result.status],
+            body: saveText.previousHistory.checked(result),
           });
         } else if (result.status === "not-recorded") {
           setUncertainRecovery(null);
           setHistoryRestoreMessage({
             good: false,
-            title: "History not restored",
-            body: "The spreadsheet shows that the recovery was not recorded. You can review it again.",
+            title: saveText.previousHistory.checkedTitle[result.status],
+            body: saveText.previousHistory.checked(result),
           });
         } else
           setHistoryRestoreMessage({
             good: false,
-            title: "Check the recovery",
-            body:
-              result.status === "cannot-tell"
-                ? result.message
-                : "The recovery was recorded but the spreadsheet could not be reloaded.",
+            title: saveText.previousHistory.checkedTitle[result.status],
+            body: saveText.previousHistory.checked(result),
           });
       } catch {
         setHistoryRestoreMessage({
           good: false,
-          title: "Check the recovery",
-          body: "The spreadsheet could not be checked. Try again shortly.",
+          title: saveText.previousHistory.checkedTitle["cannot-tell"],
+          body: saveText.previousHistory.notChecked,
         });
       }
     });

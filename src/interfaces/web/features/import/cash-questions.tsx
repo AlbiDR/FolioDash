@@ -22,6 +22,7 @@ import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";
 import { RadioChoices } from "../../shared/controls/radio-choices";
 import { countOf } from "../../presentation/count-text";
+import { saveText } from "../../presentation/save-text";
 
 const MONEY_MOVED_CHOICES = [
   ["yes", "Yes, money went in or out"],
@@ -97,7 +98,7 @@ export function CashQuestions(props: {
         setCommandId(null);
         setSaving({
           name: "not-saved",
-          message: "The spreadsheet shows this statement was not recorded. It is safe to try again.",
+          message: saveText.statement.checked(outcome),
         });
         return;
       case "unknown":
@@ -131,7 +132,7 @@ export function CashQuestions(props: {
     } catch {
       setSaving({
         name: "unknown",
-        message: "The save may or may not have been recorded. Check what happened before trying again.",
+        message: saveText.statement.lost,
       });
     } finally {
       inFlight.current = false;
@@ -145,7 +146,7 @@ export function CashQuestions(props: {
     try {
       settle(await save.check(commandId));
     } catch {
-      setSaving({ name: "unknown", message: "The spreadsheet could not be checked. Try again shortly." });
+      setSaving({ name: "unknown", message: saveText.statement.notChecked });
     } finally {
       inFlight.current = false;
     }

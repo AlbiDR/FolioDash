@@ -1,3 +1,4 @@
+import { saveText } from "../../presentation/save-text";
 import { Presence } from "../../shared/ui/presence";
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -110,9 +111,7 @@ export function ExcelHistoryView(props: {
   async function saveRemaining(save: RemoteSave): Promise<void> {
     if (busy.current) return;
     if (props.ledger.revision !== base.revision) {
-      setMessage(
-        "Your saved history changed after this review. Return to statement selection and review against the latest history before saving.",
-      );
+      setMessage(saveText.excelImport.changedBeforeSave);
       return;
     }
     busy.current = true;
@@ -132,7 +131,7 @@ export function ExcelHistoryView(props: {
               ok: false,
               failure: {
                 status: "unknown",
-                message: "The save response was lost. Check what happened before continuing.",
+                message: saveText.excelImport.lost,
               },
             };
           }
@@ -166,11 +165,11 @@ export function ExcelHistoryView(props: {
         setSaved(saved + 1);
         setFailure(null);
         setStage(saved + 1 === statements.length ? "done" : "stopped");
-        setMessage("The statement was saved and read back. You can continue with the remaining statements.");
+        setMessage(saveText.excelImport.checked(outcome));
       } else if (outcome.status === "not-recorded") {
         setFailure({
           status: "not-saved",
-          message: "The spreadsheet confirms that this statement was not recorded. You can resume safely.",
+          message: saveText.excelImport.checked(outcome),
         });
         setMessage("");
       } else if (outcome.status === "saved-not-reloaded") {
@@ -178,7 +177,7 @@ export function ExcelHistoryView(props: {
         setMessage("");
       } else setMessage(outcome.message);
     } catch {
-      setMessage("The spreadsheet could not be checked. Nothing more was sent. Try checking again when connected.");
+      setMessage(saveText.excelImport.notChecked);
     } finally {
       busy.current = false;
       setChecking(false);
@@ -286,9 +285,7 @@ export function ExcelHistoryView(props: {
           type="button"
           onClick={() => {
             setStage("dates");
-            setMessage(
-              "Returned to statement selection. Reviewed answers will need to be entered again. Confirmed saves remain in your spreadsheet; exclude those dates before continuing.",
-            );
+            setMessage(saveText.excelImport.returnedToSelection);
           }}
         >
           {stage === "done" ? "Import more statements" : "Return to statement selection (reset answers)"}

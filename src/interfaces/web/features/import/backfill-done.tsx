@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { Notice } from "../../shared/controls/notice";
+import { saveText } from "../../presentation/save-text";
 
 /** The notice after a save, with the explicit, confirmed way back to the previous history. */
 export function BackfillDone(props: {
@@ -27,7 +28,7 @@ export function BackfillDone(props: {
         )
       }
     >
-      <p>{savedRevision === null ? "The previous history was restored and checked." : "History saved and checked."}</p>
+      <p>{savedRevision === null ? saveText.earlierHistoryUndo.saved : saveText.earlierHistory.saved}</p>
       {savedRevision !== null && (
         <label>
           <input

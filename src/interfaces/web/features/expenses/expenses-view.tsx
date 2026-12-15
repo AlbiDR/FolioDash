@@ -15,6 +15,7 @@ import "./styles/week-and-year.css";
 import "./styles/categories-and-record.css";
 import "./styles/responsive-and-hover.css";
 import "./styles/ledger.css";
+import { saveText } from "../../presentation/save-text";
 
 /** All amounts and eligibility come from the canonical expense model. This view owns only drafts and inspection. */
 export function ExpensesView(props: ExpensesViewProps): JSX.Element {
@@ -53,7 +54,7 @@ export function ExpensesView(props: ExpensesViewProps): JSX.Element {
               />
             }
           >
-            <p>An earlier save is awaiting confirmation. Check that original save before editing another day.</p>
+            <p>{saveText.unresolved.expense}</p>
           </Notice>
         )}
       </Presence>

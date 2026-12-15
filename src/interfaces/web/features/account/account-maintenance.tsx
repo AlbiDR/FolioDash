@@ -4,6 +4,7 @@ import type { AccountShared } from "./use-account-controller";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";
 import { countOf } from "../../presentation/count-text";
+import { saveText } from "../../presentation/save-text";
 
 export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
@@ -58,7 +59,7 @@ export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): J
             )}
             {pendingChange !== null && (
               <>
-                <p>A previous history change needs checking before another portfolio save.</p>
+                <p>{saveText.unresolved.historyInAccount}</p>
                 <PendingButton
                   busy={pending === "restore-history"}
                   label="Check what happened"

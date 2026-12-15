@@ -29,6 +29,7 @@ import {
 } from "./expense-draft";
 import { weekdayLabel } from "./expense-format";
 import type { Editor, ExpensesViewProps, SaveRequest } from "./expense-types";
+import { saveText } from "../../presentation/save-text";
 
 function editorFor(date: IsoDate, days: readonly ExpenseDay[]): Editor {
   const day = days.find((entry) => entry.date === date);
@@ -194,13 +195,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
           setEditor(editorFor(destination ?? request.date, result.days));
           if (destination !== null) setWeek(destination);
           setDestination(null);
-          setFeedback(
-            demo
-              ? "Saved to this demo preview only. Your Google Sheet was not changed."
-              : result.viewUpdated
-                ? "Saved to your Google Sheet."
-                : "Your entry is saved. The readable sheet view needs a refresh; saving again is not needed.",
-          );
+          setFeedback(demo ? saveText.expense.savedInDemo : saveText.expense.text(result));
         } else if (result.status === "unknown") {
           setPending(request);
           setFeedback(result.message);
@@ -211,9 +206,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
         }
       } catch {
         setPending(request);
-        setFeedback(
-          "The save outcome could not be confirmed. Keep this entry here and check the original save before continuing.",
-        );
+        setFeedback(saveText.expense.lost);
       }
     });
   }
@@ -258,12 +251,10 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     await run(async () => {
       try {
         const result = await onCheckPending();
-        setFeedback(
-          result.status === "saved" ? "The original entry is confirmed saved. You can continue." : result.message,
-        );
+        setFeedback(saveText.expense.checked(result));
         if (result.status === "saved") setEditor(editorFor(editor.date, result.days));
       } catch {
-        setFeedback("The original save still could not be checked. Nothing new was submitted.");
+        setFeedback(saveText.expense.notChecked);
       }
     });
   }
@@ -282,12 +273,10 @@ export function useExpenseEditor(props: ExpensesViewProps) {
         setPending(null);
         setEditor({ ...editorFor(result.date, result.days), draft: expenseDraftFor(result.amounts) });
         setWeek(result.date);
-        setFeedback(
-          "Google does not hold that save, so it was discarded. Its amounts are back in the form to save again.",
-        );
+        setFeedback(saveText.expense.discarded(result));
         return true;
       } catch {
-        setFeedback("Google could not be checked, so the unresolved save was kept.");
+        setFeedback(saveText.expense.notDiscarded);
         return false;
       }
     });

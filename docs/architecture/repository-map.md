@@ -12,6 +12,7 @@ flowchart LR
   adapters[adapters] --> core[core]
   adapters[adapters] --> applications[applications]
   presentation[presentation] --> core[core]
+  presentation[presentation] --> applications[applications]
   presentation[presentation] --> shared[shared]
   features[features] --> core[core]
   features[features] --> applications[applications]

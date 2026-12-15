@@ -8,6 +8,7 @@ import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { SaveProgress } from "../../shared/controls/save-progress";
 import { Presence } from "../../shared/ui/presence";
 import { Notice } from "../../shared/controls/notice";
+import { saveText } from "../../presentation/save-text";
 
 /** From the final confirmation to the end: the saves in progress, a pause with its way on, or the finished history. */
 export function ExcelConfirmStage(props: {
@@ -24,16 +25,13 @@ export function ExcelConfirmStage(props: {
   const { stage, statements, saved, save, saveRemaining, failure, uncertain, checking, check } = props;
   return (
     <>
-      <p>
-        {statements.length} statements reviewed. {saved} saved and checked. Each statement is saved separately; if
-        saving stops, earlier confirmed statements remain saved.
-      </p>
+      <p>{saveText.excelImport.progress(statements.length, saved)}</p>
       <ol>
         {statements.map((statement, index) => (
           <li key={statement.commandId}>
             {formatDateLong(statement.date)}: {statement.statement.funds.length} funds,{" "}
             <Amount cents={statement.statement.fundsSubtotal} />.{" "}
-            {index < saved ? "Saved and checked." : "Not yet confirmed saved."}
+            {index < saved ? saveText.excelImport.statementSaved : saveText.excelImport.statementNotConfirmed}
           </li>
         ))}
       </ol>
@@ -74,7 +72,7 @@ export function ExcelConfirmStage(props: {
           <Notice
             tone="error"
             level={4}
-            title={`Import paused after ${String(saved)} confirmed saves`}
+            title={saveText.excelImport.stoppedAfter(saved)}
             action={
               <>
                 {uncertain && save !== undefined && (
@@ -98,20 +96,10 @@ export function ExcelConfirmStage(props: {
               </>
             }
           >
-            {failure?.status === "unknown" && (
-              <p>{failure.message} Do not retry this save until its outcome is checked.</p>
-            )}
-            {failure?.status === "saved-not-reloaded" && (
-              <p>This statement was saved, but its history could not be read back. Check again before continuing.</p>
-            )}
+            {failure?.status === "unknown" && <p>{saveText.excelImport.text(failure)}</p>}
+            {failure?.status === "saved-not-reloaded" && <p>{saveText.excelImport.text(failure)}</p>}
             {failure?.status === "not-saved" && <p>{failure.message}</p>}
-            {failure?.status === "stale" && (
-              <p>
-                Another device changed your history. Nothing from the stopped statement was saved. Return to selection
-                and review the remaining statements against the updated history; reconnect in Your data if Google could
-                not be checked.
-              </p>
-            )}
+            {failure?.status === "stale" && <p>{saveText.excelImport.text(failure)}</p>}
             {failure?.status === "rejected" && (
               <ul>
                 {failure.messages.map((item, index) => (
@@ -119,17 +107,13 @@ export function ExcelConfirmStage(props: {
                 ))}
               </ul>
             )}
-            {failure?.status === "damaged" && (
-              <p>{failure.message} Do not save more until your history is recovered.</p>
-            )}
+            {failure?.status === "damaged" && <p>{saveText.excelImport.text(failure)}</p>}
           </Notice>
         )}
       </Presence>
       {stage === "done" && (
         <>
-          <p role="status">
-            All selected statements are saved to your spreadsheet and checked. Your portfolio is ready to view.
-          </p>
+          <p role="status">{saveText.excelImport.done}</p>
           <a class="primary link-button" href="#overview">
             View your portfolio
           </a>

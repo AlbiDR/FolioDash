@@ -6,6 +6,7 @@ import { Amount } from "../../presentation/privacy/privacy";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { Presence } from "../../shared/ui/presence";
 import { Notice } from "../../shared/controls/notice";
+import { saveText } from "../../presentation/save-text";
 
 const ACTION_TEXT: Readonly<Record<FundCommand["action"], string>> = {
   Start: "Starting balance",
@@ -88,27 +89,18 @@ export function SaveOutcome(props: {
     <>
       <Presence show={saving.name === "not-saved"}>
         {saving.name === "not-saved" && (
-          <Notice tone="error" level={4} title="Not saved">
+          <Notice tone="error" level={4} title={saveText.statement.title[saving.name]}>
             <p>{saving.message}</p>
           </Notice>
         )}
       </Presence>
       <Presence show={saving.name === "refused"}>
         {saving.name === "refused" && (
-          <Notice
-            tone="error"
-            level={4}
-            title={saving.outcome.status === "stale" ? "Review is out of date" : "Not saved"}
-          >
-            {saving.outcome.status === "stale" && (
-              <p>
-                Another device changed your portfolio. This statement was not saved. Your inputs are still here. Start a
-                fresh review against the updated history before confirming again.
-              </p>
-            )}
+          <Notice tone="error" level={4} title={saveText.statement.title[saving.outcome.status]}>
+            {saving.outcome.status === "stale" && <p>{saveText.statement.text(saving.outcome)}</p>}
             {saving.outcome.status === "rejected" && (
               <>
-                <p>The spreadsheet service checked the statement and did not accept it. Nothing was saved.</p>
+                <p>{saveText.statement.text(saving.outcome)}</p>
                 <ul>
                   {saving.outcome.messages.map((message) => (
                     <li key={message}>{message}</li>
@@ -116,9 +108,7 @@ export function SaveOutcome(props: {
                 </ul>
               </>
             )}
-            {saving.outcome.status === "damaged" && (
-              <p>{saving.outcome.message} Nothing was saved. Do not record anything until the ledger is restored.</p>
-            )}
+            {saving.outcome.status === "damaged" && <p>{saveText.statement.text(saving.outcome)}</p>}
           </Notice>
         )}
       </Presence>
@@ -127,13 +117,10 @@ export function SaveOutcome(props: {
           <Notice
             tone="error"
             level={4}
-            title="Saved, but not reloaded"
+            title={saveText.statement.title[saving.name]}
             action={save !== undefined && <CheckSaveButton onCheck={() => void checkSave(save)} />}
           >
-            <p>
-              The statement was recorded in your spreadsheet, but the ledger could not be read back. Do not record it
-              again. Checking reads your spreadsheet and writes nothing.
-            </p>
+            <p>{saveText.statement.text({ status: saving.name })}</p>
           </Notice>
         )}
       </Presence>
@@ -142,11 +129,11 @@ export function SaveOutcome(props: {
           <Notice
             tone="error"
             level={4}
-            title="The result is not known"
+            title={saveText.statement.title[saving.name]}
             action={<CheckSaveButton onCheck={() => void checkSave(save)} />}
           >
             <p>{saving.message}</p>
-            <p>Do not try again yet. Checking reads your spreadsheet and writes nothing.</p>
+            <p>{saveText.statement.doNotRepeat}</p>
           </Notice>
         )}
       </Presence>

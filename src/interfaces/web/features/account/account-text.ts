@@ -7,6 +7,7 @@ import type {
 } from "../../../../applications/session/session-model";
 import { formatDateLong, formatMonthYear } from "../../../../core/values/iso-date";
 import { countOf } from "../../presentation/count-text";
+import { saveText } from "../../presentation/save-text";
 
 export interface Message {
   readonly good: boolean;
@@ -21,7 +22,7 @@ export interface Message {
 export const UNCONFIRMED: Message = {
   good: false,
   title: "Something went wrong",
-  body: "The result could not be confirmed. Check your spreadsheet and connection before trying again.",
+  body: saveText.deviceRestore.lost,
 };
 
 const CALL_FAILED: Readonly<Record<string, string>> = {
@@ -86,24 +87,13 @@ export function describeConnect(outcome: ConnectOutcome): Message {
 }
 
 export function describeRestore(outcome: RestoreOutcome): Message {
-  switch (outcome.status) {
-    case "restored":
-      return {
-        good: true,
-        title: "Your Google Sheet was restored",
-        body: "Everything saved on this device was written back, then read back and checked.",
-      };
-    case "sign-in-failed":
-      return { good: false, title: "Not signed in", body: SIGN_IN[outcome.reason] ?? "Sign-in did not complete." };
-    case "nothing-to-restore":
-      return { good: false, title: "Nothing to restore", body: "This device holds no saved statements." };
-    case "not-needed":
-      return { good: true, title: "Nothing to restore", body: "Your Google Sheet is fine." };
-    case "unknown":
-      return { good: false, title: "Restore not confirmed", body: outcome.message };
-    case "failed":
-      return { good: false, title: "Could not restore", body: outcome.message };
-  }
+  if (outcome.status === "sign-in-failed")
+    return { good: false, title: "Not signed in", body: SIGN_IN[outcome.reason] ?? "Sign-in did not complete." };
+  return {
+    good: outcome.status === "restored" || outcome.status === "not-needed",
+    title: saveText.deviceRestore.title[outcome.status],
+    body: saveText.deviceRestore.text(outcome),
+  };
 }
 
 export const SHEET_TEXT: Readonly<Record<SheetStatus, string>> = {

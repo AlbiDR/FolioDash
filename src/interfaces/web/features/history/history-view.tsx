@@ -12,13 +12,13 @@ import { formatDateLong } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import type { RecordResult, RemoteSave } from "../../../../applications/import/import-model";
 import { HistoryReady } from "./history-ready";
-import { type Phase, describeFailure } from "./history-phase";
+import type { Phase } from "./history-phase";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { SaveProgress } from "../../shared/controls/save-progress";
 import { Presence } from "../../shared/ui/presence";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
-import { countOf } from "../../presentation/count-text";
+import { saveText } from "../../presentation/save-text";
 import { Notice } from "../../shared/controls/notice";
 
 export function HistoryView(props: {
@@ -78,8 +78,7 @@ export function HistoryView(props: {
         if (have === null) {
           setPhase({
             name: "problem",
-            message:
-              "Your Google Sheet could not be read to check which bank statements are stored, so nothing was changed. Try again.",
+            message: saveText.attachment.notStarted,
           });
           return;
         }
@@ -92,7 +91,7 @@ export function HistoryView(props: {
           } catch {
             attachedResult = {
               status: "unknown",
-              message: "The attachment response was lost. Check what happened before continuing.",
+              message: saveText.attachment.lost,
             };
           }
           if (attachedResult.status !== "recorded") {
@@ -124,7 +123,7 @@ export function HistoryView(props: {
               ok: false,
               failure: {
                 status: "unknown",
-                message: "The save response was lost. Check what happened before continuing.",
+                message: saveText.historyFile.lost,
               },
             };
           }
@@ -152,8 +151,7 @@ export function HistoryView(props: {
       props.onLedger(latest);
       setPhase({
         name: "problem",
-        message:
-          "Something went wrong. Nothing more was sent. Reload, connect again, and choose the file again to resume.",
+        message: saveText.historyFile.interrupted,
       });
     }
   }
@@ -174,17 +172,15 @@ export function HistoryView(props: {
           setCheckMessage("");
           setPhase({
             name: "checked",
-            message: "The spreadsheet shows the bank statements were not attached. Choose the file again to try again.",
+            message: saveText.attachment.checked(result),
           });
         } else if (result.status === "saved-not-reloaded") {
-          setCheckMessage(
-            "The bank statements were attached, but the ledger could not be read back. Check again before continuing.",
-          );
+          setCheckMessage(saveText.attachment.checked(result));
         } else {
           setCheckMessage(result.message);
         }
       } catch {
-        setCheckMessage("The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.");
+        setCheckMessage(saveText.attachment.notChecked);
       }
     });
   }
@@ -205,18 +201,15 @@ export function HistoryView(props: {
           setCheckMessage("");
           setPhase({
             name: "checked",
-            message:
-              "The spreadsheet shows that statement was not recorded. Choose the file again to resume from there.",
+            message: saveText.historyFile.checked(result),
           });
         } else if (result.status === "saved-not-reloaded") {
-          setCheckMessage(
-            "That statement was recorded, but the ledger could not be read back. Check again before continuing.",
-          );
+          setCheckMessage(saveText.historyFile.checked(result));
         } else {
           setCheckMessage(result.message);
         }
       } catch {
-        setCheckMessage("The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.");
+        setCheckMessage(saveText.historyFile.notChecked);
       }
     });
   }
@@ -291,19 +284,13 @@ export function HistoryView(props: {
             <SaveProgress saved={phase.saved} total={phase.total} />
           </div>
         )}
-        {phase.name === "done" && (
-          <p>
-            Done: {phase.attached > 0 ? `${countOf(phase.attached, "bank statement")} attached, ` : ""}
-            {countOf(phase.saved, "month")} saved to your spreadsheet and read back. The Overview now shows the ledger
-            the spreadsheet holds.
-          </p>
-        )}
+        {phase.name === "done" && <p>{saveText.historyFile.done(phase.saved, phase.attached)}</p>}
       </div>
       <Presence show={phase.name === "stopped"}>
         {phase.name === "stopped" && (
           <Notice
             tone="error"
-            title={`Stopped after ${String(phase.saved)} saved`}
+            title={saveText.historyFile.stoppedAfter(phase.saved)}
             action={
               uncertain &&
               save !== undefined && (
@@ -316,13 +303,8 @@ export function HistoryView(props: {
               )
             }
           >
-            <p>
-              Statement dated {formatDateLong(phase.statement.date)}: {describeFailure(phase.failure)} Nothing after it
-              was attempted.
-            </p>
-            {uncertain && save !== undefined && (
-              <p>Do not start again yet. Checking reads your spreadsheet and writes nothing.</p>
-            )}
+            <p>{saveText.historyFile.stopped(formatDateLong(phase.statement.date), phase.failure)}</p>
+            {uncertain && save !== undefined && <p>{saveText.historyFile.doNotRepeat}</p>}
             {!uncertain && <p>Choose the file again to resume from what the spreadsheet holds.</p>}
           </Notice>
         )}
@@ -331,7 +313,7 @@ export function HistoryView(props: {
         {phase.name === "attach-stopped" && (
           <Notice
             tone="error"
-            title={uncertain ? "Check the bank-statement attachment" : "The bank statements were not attached"}
+            title={uncertain ? saveText.attachment.titleToCheck : saveText.attachment.titleNotAttached}
             action={
               uncertain &&
               save !== undefined && (
@@ -342,9 +324,9 @@ export function HistoryView(props: {
               )
             }
           >
-            <p>{describeFailure(phase.failure)}</p>
+            <p>{saveText.attachment.text(phase.failure)}</p>
             {uncertain && save !== undefined ? (
-              <p>Do not start again yet. Checking reads your spreadsheet and writes nothing.</p>
+              <p>{saveText.attachment.doNotRepeat}</p>
             ) : (
               <p>Choose the file again to try again.</p>
             )}

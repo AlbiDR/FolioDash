@@ -26,6 +26,7 @@ import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { Presence } from "../../shared/ui/presence";
 import { ShowWhen } from "../../shared/ui/show-when";
+import { saveText } from "../../presentation/save-text";
 
 /** Guided review of an earlier manual statement and the former opening month. */
 export function BackfillEntry(props: {
@@ -157,17 +158,11 @@ export function BackfillEntry(props: {
       setProblem("");
     } else if (result.status === "unknown" || result.status === "saved-not-reloaded") {
       setStage("unknown");
-      setProblem(result.status === "unknown" ? result.message : "The change was saved but could not be reloaded.");
+      setProblem(saveText.earlierHistory.text(result));
     } else {
       props.onLock(false);
       setStage(result.status === "stale" ? "restart" : "preview");
-      setProblem(
-        result.status === "rejected"
-          ? result.messages.join(" ")
-          : result.status === "stale"
-            ? "Your history changed. Start the review again using the latest data."
-            : result.message,
-      );
+      setProblem(saveText.earlierHistory.text(result));
     }
   }
   async function save(): Promise<void> {
@@ -182,7 +177,7 @@ export function BackfillEntry(props: {
       settle(await props.save.backfill(early, boundary, id, original.revision, originalWorkbookId));
     } catch {
       setStage("unknown");
-      setProblem("The result is unknown. Check it before trying again.");
+      setProblem(saveText.earlierHistory.lost);
     }
   }
   async function check(): Promise<void> {
@@ -200,10 +195,10 @@ export function BackfillEntry(props: {
         if (operation === "restore") {
           setSavedRevision(null);
           setStage("done");
-          setProblem("The recovery did not occur. Open Your data to review the current history before trying again.");
+          setProblem(saveText.earlierHistoryUndo.checked(result));
         } else {
           setStage("restart");
-          setProblem("The change did not occur. Start a new review against the checked spreadsheet.");
+          setProblem(saveText.earlierHistory.checked(result));
         }
         return;
       }
@@ -211,7 +206,7 @@ export function BackfillEntry(props: {
       setProblem(result.message);
     } catch {
       setStage("unknown");
-      setProblem("The spreadsheet could not be checked. Try again shortly.");
+      setProblem(saveText.earlierHistory.notChecked);
     }
   }
   async function recover(): Promise<void> {
@@ -231,20 +226,14 @@ export function BackfillEntry(props: {
           setSavedRevision(null);
         } else if (result.status === "unknown" || result.status === "saved-not-reloaded") {
           setStage("unknown");
-          setProblem("The recovery result is unknown. Check it before trying again.");
+          setProblem(saveText.earlierHistoryUndo.text(result));
         } else {
           props.onLock(false);
-          setProblem(
-            result.status === "rejected"
-              ? result.messages.join(" ")
-              : result.status === "stale"
-                ? "Your history changed. Recovery was not performed."
-                : result.message,
-          );
+          setProblem(saveText.earlierHistoryUndo.text(result));
         }
       } catch {
         setStage("unknown");
-        setProblem("The recovery result is unknown. Check it before trying again.");
+        setProblem(saveText.earlierHistoryUndo.lost);
       }
     });
   }
@@ -343,7 +332,7 @@ export function BackfillEntry(props: {
         {stage === "saving" && <p role="status">Checking your spreadsheet…</p>}
         {stage === "unknown" && (
           <>
-            <p>Do not submit this change again until its outcome is checked.</p>
+            <p>{saveText.earlierHistory.doNotRepeat}</p>
             <CheckSaveButton
               onCheck={() => {
                 void check();
