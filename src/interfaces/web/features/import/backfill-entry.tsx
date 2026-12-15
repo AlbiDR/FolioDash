@@ -265,6 +265,7 @@ export function BackfillEntry(props: {
             date={date}
             setDate={setDate}
             rows={rows}
+            refused={problem !== ""}
             setRows={setRows}
             update={update}
             focusAfterRender={focusAfterRender}
@@ -382,7 +383,7 @@ export function BackfillEntry(props: {
         </Presence>
         <Presence show={problem !== ""}>
           {problem !== "" && (
-            <p class="field-error" role="alert">
+            <p id="backfill-problem" class="field-error" role="alert">
               {problem}
             </p>
           )}

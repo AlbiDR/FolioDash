@@ -151,6 +151,7 @@
   --time-hover: var(--time-state); /* the one duration for a pointer entering or leaving a control */
   --time-exit: calc(var(--time-layer) * 0.65); /* a layer leaving: about 65 percent of the time it took to arrive */
   --time-stagger: 55ms; /* the step between arrivals in reading order */
+  --time-shake: 280ms; /* a wrong field's one shake, in four legs (shared/motion/shake.ts) */
   --time-loop: 900ms; /* one turn of a busy indicator */
   --ease-state: cubic-bezier(0.2, 0, 0, 1); /* state changes */
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1); /* movement that settles into place, without overshoot */
@@ -176,6 +177,8 @@
   /* How far text blurs as one word gives way to another (the title morph, Transitions' text swap soft). */
   --text-swap-blur: 2px;
   --motion-lift: -2px;
+  --motion-shake: 6px; /* how far a wrong field swings, and how far back on its last leg */
+  --motion-shake-return: 4px;
   --motion-press: 0.98;
   --motion-control-press: 0.97;
   --motion-control-brightness: 0.94;
@@ -305,5 +308,7 @@
     --motion-press: 1;
     --motion-nudge: 0px;
     --motion-lift: 0px;
+    --motion-shake: 0px;
+    --motion-shake-return: 0px;
   }
 }

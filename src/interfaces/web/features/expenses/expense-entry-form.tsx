@@ -8,14 +8,12 @@ import {
 import { ExpenseAmount } from "./expense-format";
 import { ExpenseSaveStatus } from "./expense-save-status";
 import type { ExpenseShared } from "./use-expense-editor";
-import { useMaskedAmountInput } from "../../presentation/privacy/privacy";
-import { Presence } from "../../shared/ui/presence";
+import { AmountField } from "../../presentation/amount-field";
 import { countOf } from "../../presentation/count-text";
 import { EMPTY_EXPENSE_DRAFT, type ExpenseDraft } from "./expense-draft";
 
 export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
-  const maskedAmount = useMaskedAmountInput(props.onRevealAmounts);
   const {
     hidden,
     editor,
@@ -37,53 +35,29 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
   } = x;
   function renderField(index: 0 | 1 | 2 | 3 | 4): JSX.Element {
     return (
-      <div
-        data-filled={parsed.amounts[index] !== null}
-        class={`field expense-field ${parsed.invalid.includes(index) ? "expense-invalid" : ""}`}
+      <AmountField
         key={EXPENSE_LABELS[index]}
-      >
-        <label for={`expense-${String(index)}`}>
-          <span class="expense-field-name">{EXPENSE_LABELS[index]}</span>
-        </label>
-        <span class="expense-input">
-          <input
-            id={`expense-${String(index)}`}
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            {...maskedAmount(editor.draft[index])}
-            disabled={
-              busy ||
-              waiting ||
-              !isWorkday(editor.date) ||
-              editor.date > props.today ||
-              !props.ready ||
-              (selectedConflict !== undefined && !editor.resolving)
-            }
-            aria-invalid={parsed.invalid.includes(index)}
-            aria-describedby={parsed.invalid.includes(index) ? `expense-error-${String(index)}` : "expense-entry-help"}
-            onInput={(event) => {
-              updateField(index, event.currentTarget.value);
-            }}
-            onKeyDown={(event) => {
-              if (hidden && (event.key === "Enter" || event.key === " ")) {
-                event.preventDefault();
-                props.onRevealAmounts?.();
-              } else if (event.key === "Enter") event.preventDefault();
-            }}
-          />
-          <span class="expense-unit" aria-hidden="true">
-            €
-          </span>
-        </span>
-        <Presence show={parsed.invalid.includes(index)}>
-          {parsed.invalid.includes(index) && (
-            <p class="expense-error" id={`expense-error-${String(index)}`}>
-              Use a non-negative amount, for example 12,50.
-            </p>
-          )}
-        </Presence>
-      </div>
+        id={`expense-${String(index)}`}
+        class="expense-field"
+        label={EXPENSE_LABELS[index]}
+        currency="sign"
+        value={editor.draft[index]}
+        filled={parsed.amounts[index] !== null}
+        error={parsed.invalid.includes(index) ? "Use a non-negative amount, for example 12,50." : undefined}
+        describedBy="expense-entry-help"
+        disabled={
+          busy ||
+          waiting ||
+          !isWorkday(editor.date) ||
+          editor.date > props.today ||
+          !props.ready ||
+          (selectedConflict !== undefined && !editor.resolving)
+        }
+        onReveal={props.onRevealAmounts}
+        onInput={(value) => {
+          updateField(index, value);
+        }}
+      />
     );
   }
 

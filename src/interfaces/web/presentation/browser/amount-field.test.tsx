@@ -1,0 +1,169 @@
+// The app loads preact/compat, which changes how some field events are named, so the field is tested with it.
+import "preact/compat";
+import { render } from "preact";
+import { useState } from "preact/hooks";
+import { afterEach, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import "../../shared/tokens.css";
+import "../../app/styles/forms-and-buttons.css";
+import "../../shared/ui/motion/layers.css";
+import "../../shared/ui/motion/state-fields.css";
+import { AmountField, isUnusableAmount } from "../amount-field";
+import { PrivacyProvider } from "../privacy/privacy";
+
+const host = document.createElement("div");
+document.body.append(host);
+afterEach(() => {
+  render(null, host);
+  host.replaceChildren();
+});
+
+const ERROR = "Use a non-negative amount, for example 12,50.";
+
+/** A screen with one amount that is judged as it is typed, as Expenses does. */
+function Screen(props: { readonly start?: string; readonly sign?: boolean }) {
+  const [value, setValue] = useState(props.start ?? "");
+  const [hidden, setHidden] = useState(false);
+  const wrong = value.trim() !== "" && isUnusableAmount(value);
+  return (
+    <PrivacyProvider
+      hidden={hidden}
+      onReveal={() => {
+        setHidden(false);
+      }}
+    >
+      <AmountField
+        id="synthetic"
+        label="Synthetic amount"
+        currency={props.sign === true ? "sign" : "label"}
+        value={value}
+        error={wrong ? ERROR : undefined}
+        hint="Synthetic hint."
+        emptyMeans="Left empty counts as 0,00."
+        describedBy="group-help"
+        onInput={setValue}
+      />
+      <button
+        type="button"
+        onClick={() => {
+          setHidden(true);
+        }}
+      >
+        Hide
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setValue("abc");
+        }}
+      >
+        Break
+      </button>
+    </PrivacyProvider>
+  );
+}
+
+const input = (): HTMLInputElement => host.querySelector("input") as HTMLInputElement;
+const press = (name: string): void => {
+  [...host.querySelectorAll("button")].find((button) => button.textContent === name)?.click();
+};
+/** The shakes running on an element: the only motion here that moves it with `transform`. */
+const shakes = (element: Element): number =>
+  element
+    .getAnimations()
+    .filter((animation) =>
+      (animation.effect as KeyframeEffect).getKeyframes().some((frame) => String(frame["transform"]).includes("6px")),
+    ).length;
+
+it("tells unusable amounts from usable ones", () => {
+  for (const text of ["", "abc", "12.5", "-1,00"]) expect(isUnusableAmount(text)).toBe(true);
+  for (const text of ["0", "12,50", "1.000,50"]) expect(isUnusableAmount(text)).toBe(false);
+});
+
+it("names the amount and its currency, and links only the texts that are shown", async () => {
+  render(<Screen />, host);
+  expect(input().labels?.[0]?.textContent).toBe("Synthetic amount (EUR)");
+  expect(input().getAttribute("aria-invalid")).toBe("false");
+  expect(input().getAttribute("aria-describedby")).toBe("group-help synthetic-hint");
+  press("Break");
+  await vi.waitFor(() => {
+    expect(input().getAttribute("aria-invalid")).toBe("true");
+  });
+  expect(input().getAttribute("aria-describedby")).toBe("synthetic-error group-help synthetic-hint");
+  expect(host.querySelector("#synthetic-error")?.textContent).toBe(ERROR);
+});
+
+it("shows the error while typing but shakes only once the amount is committed", async () => {
+  render(<Screen />, host);
+  await userEvent.click(input());
+  await userEvent.keyboard("12x");
+  await vi.waitFor(() => {
+    expect(host.querySelector("#synthetic-error")).not.toBeNull();
+  });
+  expect(shakes(input())).toBe(0);
+  await userEvent.tab();
+  expect(shakes(input())).toBe(1);
+  await vi.waitFor(() => {
+    expect(shakes(input())).toBe(0);
+  });
+  // It comes to rest exactly where it was, and the error stays until the amount is corrected.
+  expect(getComputedStyle(input()).transform).toBe("none");
+  expect(host.querySelector("#synthetic-error")).not.toBeNull();
+});
+
+it("shakes for a wrong amount confirmed with Enter, once", async () => {
+  render(<Screen />, host);
+  await userEvent.click(input());
+  await userEvent.keyboard("12x{Enter}");
+  expect(shakes(input())).toBe(1);
+  await vi.waitFor(() => {
+    expect(shakes(input())).toBe(0);
+  });
+  await userEvent.tab();
+  expect(shakes(input())).toBe(0);
+});
+
+it("shakes the whole box when the box draws the edge", async () => {
+  render(<Screen sign />, host);
+  expect(input().labels?.[0]?.textContent).toBe("Synthetic amount");
+  expect(host.querySelector(".amount-unit")?.textContent.trim()).toBe("€");
+  press("Break");
+  await vi.waitFor(() => {
+    expect(shakes(host.querySelector(".amount-field") as Element)).toBe(1);
+  });
+  expect(shakes(input())).toBe(0);
+});
+
+it("does not shake for an error that was there when the screen opened", async () => {
+  render(<Screen start="abc" />, host);
+  await new Promise((done) => requestAnimationFrame(done));
+  expect(shakes(input())).toBe(0);
+});
+
+it("hides a typed amount at once, and Enter or Space shows it again without typing", async () => {
+  for (const key of ["{Enter}", " "]) {
+    render(<Screen start="1.234,56" />, host);
+    press("Hide");
+    await vi.waitFor(() => {
+      expect(input().readOnly).toBe(true);
+    });
+    expect(host.innerHTML).not.toContain("1.234,56");
+    expect(input().value).not.toContain("1");
+    input().focus();
+    await userEvent.keyboard(key);
+    await vi.waitFor(() => {
+      expect(input().value).toBe("1.234,56");
+    });
+    render(null, host);
+  }
+});
+
+it("says what empty means only while the field is empty", async () => {
+  render(<Screen />, host);
+  expect(host.querySelector(".amount-empty-note")?.textContent).toBe("Left empty counts as 0,00.");
+  await userEvent.click(input());
+  await userEvent.keyboard("5");
+  await vi.waitFor(() => {
+    expect(host.querySelector(".amount-empty-note")).toBeNull();
+  });
+});

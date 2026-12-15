@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useMaskedAmountInput } from "../../presentation/privacy/privacy";
+import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { RadioChoices } from "../../shared/controls/radio-choices";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
 import type { ReviewStatement } from "../../../../applications/import/import-model";
@@ -24,9 +24,10 @@ export function BackfillValuesForm(props: {
   readonly rows: readonly DraftRow[];
   readonly setRows: (update: (current: readonly DraftRow[]) => readonly DraftRow[]) => void;
   readonly update: (id: number, field: keyof ManualRow, value: string) => void;
+  /** The last attempt to continue was refused, so an amount that cannot be used is marked. */
+  readonly refused: boolean;
   readonly focusAfterRender: (id: string) => void;
 }): JSX.Element {
-  const maskedAmount = useMaskedAmountInput();
   const {
     nextValues,
     mode,
@@ -101,18 +102,17 @@ export function BackfillValuesForm(props: {
                 }}
               />
             </div>
-            <div class="field">
-              <label for={`backfill-value-${String(row.id)}`}>Value (EUR)</label>
-              <input
-                id={`backfill-value-${String(row.id)}`}
-                required
-                inputMode="decimal"
-                {...maskedAmount(row.amount)}
-                onInput={(event) => {
-                  update(row.id, "amount", event.currentTarget.value);
-                }}
-              />
-            </div>
+            <AmountField
+              id={`backfill-value-${String(row.id)}`}
+              label="Value"
+              required
+              value={row.amount}
+              invalid={props.refused && isUnusableAmount(row.amount)}
+              describedBy={props.refused && isUnusableAmount(row.amount) ? "backfill-problem" : undefined}
+              onInput={(value) => {
+                update(row.id, "amount", value);
+              }}
+            />
             <button
               type="button"
               aria-label={`Remove ${row.name.trim() || `fund ${String(index + 1)}`} from this draft`}

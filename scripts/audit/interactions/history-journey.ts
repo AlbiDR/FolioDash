@@ -74,8 +74,12 @@ export async function historyJourney({
     "Cash review: plain-language labels identify money direction",
   );
   await check(
-    "(()=>{const inputs=[...document.querySelectorAll('.cash-movements input')];return inputs.length>0&&document.querySelectorAll('.questions [id$=\"-movement-help\"]').length===1&&inputs.every(input=>{const help=document.getElementById(input.getAttribute('aria-describedby')??'');return !!help&&help.textContent.includes('Money received')})})()",
+    "(()=>{const inputs=[...document.querySelectorAll('.cash-movements input')];return inputs.length>0&&document.querySelectorAll('.questions [id$=\"-movement-help\"]').length===1&&inputs.every(input=>(input.getAttribute('aria-describedby')??'').split(' ').some(id=>document.getElementById(id)?.textContent.includes('Money received')))})()",
     "Cash review: money added and received are explained once and every amount field points to that explanation",
+  );
+  await check(
+    "(()=>{const inputs=[...document.querySelectorAll('.cash-movements input')];const wrong=inputs.filter(input=>input.getAttribute('aria-invalid')==='true');return wrong.length===1&&wrong[0]===inputs[0]&&wrong[0].getAttribute('aria-describedby').split(' ').some(id=>document.getElementById(id)?.classList.contains('field-error'))&&inputs.every(input=>input.getAttribute('aria-describedby').split(' ').every(id=>document.getElementById(id)!==null))})()",
+    "Cash review: only the unreadable amount is marked wrong, and it points to the message that says why",
   );
   await evaluate(
     "(()=>{const fields=document.querySelectorAll('.cash-movements input');['200','50'].forEach((v,i)=>{fields[i].value=v;fields[i].dispatchEvent(new Event('input',{bubbles:true}))});document.querySelectorAll('.cash-movements button')[1].click()})()",

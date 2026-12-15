@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { formatEuro } from "../../../../core/values/money";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
-import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy";
+import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
+import { Amount } from "../../presentation/privacy/privacy";
 import { CashQuestions } from "./cash-questions";
 import type { RemoteSave, ReviewStatement } from "../../../../applications/import/import-model";
 import { type ManualRow, prepareManualStatement } from "./manual-statement";
@@ -50,7 +51,6 @@ export function ManualEntry(props: {
   /** Tells the page a statement was recorded, which then says so once for every way of adding one. */
   readonly onSaved?: (date: IsoDate) => void;
 }): JSX.Element {
-  const maskedAmount = useMaskedAmountInput();
   const sequence = useRef(0);
   const focusAfterRender = useFocusAfterRender();
   const blank = (): EntryRow => ({
@@ -151,11 +151,14 @@ export function ManualEntry(props: {
           {rows.map((row, index) => {
             const checked = prepareManualStatement([row]);
             const errors = attempted && !checked.ok ? checked.errors : [];
+            const unchanged = row.last !== undefined && row.amount.trim() === "";
+            // A wrong name or ISIN never marks the amount.
+            const amountWrong = errors.length > 0 && !unchanged && isUnusableAmount(row.amount);
             return (
               <fieldset
                 key={row.id}
                 class={`manual-fund${restoredId === row.id ? " restored-fund" : ""}`}
-                data-same={row.last !== undefined && row.amount.trim() === "" ? "true" : undefined}
+                data-same={unchanged ? "true" : undefined}
               >
                 <legend>{row.known ? row.name : `New fund ${String(index + 1)}`}</legend>
                 {row.known ? (
@@ -188,32 +191,28 @@ export function ManualEntry(props: {
                     </div>
                   </>
                 )}
-                <div class="field manual-fund-value">
-                  <label for={`${row.id}-value`} class={row.known ? "visually-hidden" : undefined}>
-                    Current value (EUR)
-                  </label>
-                  <input
-                    id={`${row.id}-value`}
-                    required={!row.known}
-                    inputMode="decimal"
-                    autoComplete="off"
-                    placeholder={row.last === undefined ? "10.000,00" : formatEuro(row.last).replace("€", "")}
-                    {...maskedAmount(row.amount)}
-                    aria-invalid={errors.length > 0}
-                    aria-describedby={`${row.id}-help`}
-                    onInput={(event) => {
-                      update(row.id, "amount", event.currentTarget.value);
-                    }}
-                  />
-                  <p id={`${row.id}-help`} class={row.known ? "visually-hidden" : "hint"}>
-                    {row.known
+                <AmountField
+                  id={`${row.id}-value`}
+                  label="Current value"
+                  labelHidden={row.known}
+                  required={!row.known}
+                  placeholder={row.last === undefined ? "10.000,00" : formatEuro(row.last).replace("€", "")}
+                  value={row.amount}
+                  invalid={amountWrong}
+                  describedBy={amountWrong ? `${row.id}-errors` : undefined}
+                  hint={
+                    row.known
                       ? "Leave empty if the value is the same as on the last statement. Enter 0 for a zero value."
-                      : "Comma for decimals. Enter 0 explicitly for a zero value."}
-                  </p>
-                </div>
+                      : "Comma for decimals. Enter 0 explicitly for a zero value."
+                  }
+                  hintHidden={row.known}
+                  onInput={(value) => {
+                    update(row.id, "amount", value);
+                  }}
+                />
                 <Presence show={errors.length > 0}>
                   {errors.length > 0 && (
-                    <ul class="field-error">
+                    <ul id={`${row.id}-errors`} class="field-error">
                       {errors.map((error) => (
                         <li key={error}>{error.replace("Fund 1: ", "")}</li>
                       ))}

@@ -85,3 +85,33 @@ it("defaults the statement date to today", async () => {
     `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`,
   );
 });
+
+it("marks only an amount that is wrong itself, never for a wrong name or ISIN", async () => {
+  render(
+    <PrivacyProvider hidden={false}>
+      <ManualEntry ledger={EMPTY_LEDGER} createRevision={() => "synthetic-3"} onRecord={() => undefined} />
+    </PrivacyProvider>,
+    host,
+  );
+  await settle();
+  const type = (selector: string, text: string): void => {
+    const field = host.querySelector<HTMLInputElement>(selector);
+    if (field === null) throw new Error(`No field ${selector}`);
+    field.value = text;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const amount = (): HTMLInputElement => host.querySelector("[id$='-value']") as HTMLInputElement;
+  type("[id$='-name']", "Synthetic fund");
+  type("[id$='-isin']", "IE0004445016");
+  type("[id$='-value']", "10,00");
+  await settle();
+  host.querySelector("form")?.requestSubmit();
+  await settle();
+  expect(host.querySelector(".field-error")?.textContent).toContain("valid ISIN");
+  expect(amount().getAttribute("aria-invalid")).toBe("false");
+  type("[id$='-value']", "ten");
+  await settle();
+  expect(amount().getAttribute("aria-invalid")).toBe("true");
+  const described = amount().getAttribute("aria-describedby")?.split(" ") ?? [];
+  expect(described.every((id) => document.getElementById(id) !== null)).toBe(true);
+});

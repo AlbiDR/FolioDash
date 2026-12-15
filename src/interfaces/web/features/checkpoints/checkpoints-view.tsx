@@ -4,7 +4,8 @@ import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/c
 import { MAX_NOTE_LENGTH, isSafeNote } from "../../../../core/portfolio/checkpoints";
 import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { type EuroCents, parseItalianAmount } from "../../../../core/values/money";
-import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy";
+import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
+import { Amount } from "../../presentation/privacy/privacy";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { Presence } from "../../shared/ui/presence";
@@ -51,7 +52,6 @@ export function CheckpointsView(props: {
   readonly onCheck: () => Promise<CheckpointAction>;
   readonly preservedText: (workbookId: string, masked: boolean) => string;
 }): JSX.Element {
-  const maskedAmount = useMaskedAmountInput();
   const signedOut = props.signedOut;
   const [date, setDate] = useState<string>(props.today);
   const [amount, setAmount] = useState("");
@@ -150,6 +150,7 @@ export function CheckpointsView(props: {
 
   const { state } = props;
   const blocked = signedOut || busy || !state.ready || state.pending.length > 0 || state.unreadable;
+  const amountWrong = problem !== "" && isUnusableAmount(amount);
   const entries = listed(state.active);
   // Rows present when the screen opened arrive with it; a row added afterwards enters as a layer (FD-029, phase 6).
   // The rows present once the log is first ready are the ones it opened with.
@@ -203,9 +204,10 @@ export function CheckpointsView(props: {
             )}
           </Presence>
           <form class="checkpoint-form" onSubmit={(event) => void save(event)} noValidate>
-            <label class="field">
-              Date
+            <div class="field">
+              <label for="checkpoint-date">Date</label>
               <input
+                id="checkpoint-date"
                 type="date"
                 value={date}
                 max={props.today}
@@ -214,26 +216,22 @@ export function CheckpointsView(props: {
                   setDate(event.currentTarget.value);
                 }}
               />
-            </label>
-            <label class="field">
-              Total value (EUR)
+            </div>
+            <AmountField
+              inputRef={amountInput}
+              id="checkpoint-value"
+              label="Total value"
+              value={amount}
+              placeholder="12.345,67"
+              disabled={blocked}
+              invalid={amountWrong}
+              describedBy={amountWrong ? "checkpoint-problem" : undefined}
+              onInput={setAmount}
+            />
+            <div class="field">
+              <label for="checkpoint-note">Note (optional)</label>
               <input
-                ref={amountInput}
-                type="text"
-                inputMode="decimal"
-                autocomplete="off"
-                {...maskedAmount(amount)}
-                placeholder="12.345,67"
-                disabled={blocked}
-                aria-invalid={problem !== "" && parseItalianAmount(amount) === null ? "true" : undefined}
-                onInput={(event) => {
-                  setAmount(event.currentTarget.value);
-                }}
-              />
-            </label>
-            <label class="field">
-              Note (optional)
-              <input
+                id="checkpoint-note"
                 type="text"
                 value={note}
                 maxLength={MAX_NOTE_LENGTH}
@@ -243,7 +241,7 @@ export function CheckpointsView(props: {
                   setNote(event.currentTarget.value);
                 }}
               />
-            </label>
+            </div>
             <div class="checkpoint-actions">
               <button type="submit" disabled={blocked}>
                 Save checkpoint
@@ -255,7 +253,7 @@ export function CheckpointsView(props: {
           </p>
           <Presence show={problem !== ""}>
             {problem !== "" && (
-              <p class="notice notice-warning" role="alert">
+              <p id="checkpoint-problem" class="notice notice-warning" role="alert">
                 {problem}
               </p>
             )}

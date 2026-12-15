@@ -153,41 +153,21 @@ h3.expense-group-title {
   font-size: var(--text-body);
   line-height: var(--leading-title);
 }
-.expense-field-name {
-  display: grid;
-}
-.expense-input {
-  position: relative;
-  display: block;
-  min-width: 0;
-}
-.expenses-dashboard .expense-input > input {
+.expenses-dashboard .amount-box > input {
   width: 100%;
   padding-right: 2.25rem;
   text-align: right;
   font-size: var(--text-lead);
   font-variant-numeric: tabular-nums;
 }
-.expense-unit {
-  position: absolute;
-  top: 50%;
-  right: var(--space-3);
-  translate: 0 -50%;
-  color: var(--color-muted);
-  pointer-events: none;
-}
-.expense-field > .expense-input > input:focus-visible {
+.expense-field > .amount-box > input:focus-visible {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 4px var(--color-accent-soft);
 }
-.expense-invalid > .expense-input > input {
+.expense-field[data-invalid="true"] > .amount-box > input {
   border-color: var(--color-error);
 }
-.expense-invalid > label,
-.expense-error {
-  color: var(--color-error);
-}
-.expense-error {
+.expense-field[data-invalid="true"] > label {
   grid-column: 1 / -1;
   font-size: var(--text-small);
   line-height: var(--leading-body);

@@ -145,7 +145,7 @@ export async function expensesImportJourney({
     "the statement value and the funds found share a row on a wide screen",
   );
   await check(
-    "(()=>{const inputs=[...document.querySelectorAll('.fund-question input[type=text]')];return inputs.length>0&&inputs.every(input=>{const ids=(input.getAttribute('aria-describedby')??'').split(' ').filter(Boolean);return ids.length>0&&ids.every(id=>!!document.getElementById(id))})&&document.querySelectorAll('.fund-question .cash-field-help').length===0})()",
+    "(()=>{const inputs=[...document.querySelectorAll('.fund-question input[type=text]')];return inputs.length>0&&inputs.every(input=>{const ids=(input.getAttribute('aria-describedby')??'').split(' ').filter(Boolean);return ids.length>0&&ids.every(id=>!!document.getElementById(id))})&&document.querySelectorAll('.fund-question .amount-hint').length===0})()",
     "starting balance fields share one explanation and every field still points to real help text",
   );
   await check(

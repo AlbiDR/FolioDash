@@ -42,14 +42,14 @@
 .expense-field > label {
   transition: color var(--duration-short) var(--ease-standard);
 }
-.expense-input {
+.amount-box {
   transition: color var(--duration-short) var(--ease-standard);
 }
 /* I1-I5: meaningful user-triggered feedback; static cards never imitate controls. */
 .expense-field:focus-within > label {
   color: var(--color-accent);
 }
-.expense-field:focus-within .expense-input {
+.expense-field:focus-within .amount-box {
   color: var(--color-accent);
 }
 /* The numbered inventory in docs/operations/interactions.md owns the original additions.
@@ -170,7 +170,7 @@
     box-shadow var(--duration-short) var(--ease-smooth);
 }
 @media (hover: hover) and (pointer: fine) {
-  .field input:not(:disabled):hover,
+  .field input:not(:disabled, [aria-invalid="true"]):hover,
   .field select:not(:disabled):hover {
     border-color: var(--color-muted);
   }
@@ -201,10 +201,12 @@ label.check:has(input:checked) {
   color: var(--color-accent);
 }
 /* 52: Active field instructions become more prominent. */
-.field > .hint {
+.field > .hint,
+.amount-empty-note {
   transition: color var(--duration-short) var(--ease-standard);
 }
-.field:focus-within > .hint {
+.field:focus-within > .hint,
+.field:focus-within .amount-empty-note {
   color: var(--color-text);
 }
 /* 53: Placeholder recedes when typing begins; the visible label remains. */

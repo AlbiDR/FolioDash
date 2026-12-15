@@ -2,50 +2,10 @@ import type { JSX } from "preact";
 import type { PlanRow } from "../../../../core/statements/import-plan";
 import { RadioChoices } from "../../shared/controls/radio-choices";
 import { Presence } from "../../shared/ui/presence";
-import { Amount, useMaskedAmountInput } from "../../presentation/privacy/privacy";
+import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
+import { Amount } from "../../presentation/privacy/privacy";
 import { type Answer, amount } from "./cash-answers";
 import "./styles/fund-cards.css";
-
-function AmountField(props: {
-  readonly id: string;
-  readonly label: string;
-  readonly value: string;
-  readonly hint?: string;
-  /** A field that may stay empty says what empty means, so leaving it is a choice that can be seen and remembered. */
-  readonly emptyMeans?: string;
-  /** One explanation shown once for a whole group of fields, instead of the same text under each fund. */
-  readonly describedBy?: string;
-  readonly onInput: (value: string) => void;
-}): JSX.Element {
-  const maskedAmount = useMaskedAmountInput();
-  return (
-    <div class="field">
-      <label for={props.id}>
-        {props.label} <span class="cash-currency">(EUR)</span>
-      </label>
-      <input
-        id={props.id}
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        placeholder="0,00"
-        aria-describedby={props.hint === undefined ? props.describedBy : `${props.id}-hint`}
-        {...maskedAmount(props.value)}
-        onInput={(event) => {
-          props.onInput(event.currentTarget.value);
-        }}
-      />
-      {props.emptyMeans !== undefined && props.value.trim() === "" && (
-        <p class="hint field-empty-note">{props.emptyMeans}</p>
-      )}
-      {props.hint !== undefined && (
-        <p id={`${props.id}-hint`} class="hint cash-field-help">
-          {props.hint}
-        </p>
-      )}
-    </div>
-  );
-}
 
 const SOLD_CHOICES = [
   ["yes", "Yes, fully sold"],
@@ -77,6 +37,17 @@ export function FundQuestion(props: {
 }): JSX.Element {
   const { row, answer, error, showMoney, attempted, locked, prefix, update } = props;
   const id = (suffix: string): string => `${prefix}-${suffix}-${row.isin}`;
+  // The fund's one message sits at its foot; each amount that caused it is marked and points there.
+  const wrong = attempted && error !== undefined;
+  const checked = (text: string, mayBeEmpty: boolean, help?: string) => {
+    const invalid = wrong && !(mayBeEmpty && text.trim() === "") && isUnusableAmount(text);
+    return {
+      invalid,
+      placeholder: "0,00",
+      describedBy:
+        [invalid ? id("error") : undefined, help].filter((part) => part !== undefined).join(" ") || undefined,
+    };
+  };
   // Asked once the fund is known to be fully sold, whether it left the statement or stayed at zero value.
   const saleProceeds = (
     <AmountField
@@ -84,6 +55,7 @@ export function FundQuestion(props: {
       label="Total money received from the sale"
       hint="Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received."
       value={answer.moneyOut}
+      {...checked(answer.moneyOut, false)}
       onInput={(value) => {
         update(row.isin, { moneyOut: value });
       }}
@@ -94,8 +66,8 @@ export function FundQuestion(props: {
       class="fund-question"
       aria-labelledby={id("title")}
       disabled={locked}
-      data-invalid={attempted && error !== undefined}
-      aria-describedby={attempted && error !== undefined ? id("error") : undefined}
+      data-invalid={wrong}
+      aria-describedby={wrong ? id("error") : undefined}
     >
       {/* The Portfolio's fund card, adapted: a tinted top with the fund's names on the left and its value over its state
           on the right (holdings-list.tsx, portfolio-mobile-redesign.md), then an unfilled part for its one question. */}
@@ -135,8 +107,8 @@ export function FundQuestion(props: {
           id={id("opening")}
           emptyMeans="Left empty counts as 0,00."
           label="Net invested on this date"
-          describedBy={`${prefix}-opening-help`}
           value={answer.opening}
+          {...checked(answer.opening, true, `${prefix}-opening-help`)}
           onInput={(value) => {
             update(row.isin, { opening: value });
           }}
@@ -150,6 +122,7 @@ export function FundQuestion(props: {
             label="Money added to this fund"
             hint="Total invested in this new fund during the period, including money switched in from another fund. Enter 0 if none."
             value={answer.moneyIn}
+            {...checked(answer.moneyIn, true)}
             onInput={(value) => {
               update(row.isin, { moneyIn: value });
             }}
@@ -214,8 +187,8 @@ export function FundQuestion(props: {
               id={id("in")}
               emptyMeans="Left empty counts as 0,00."
               label="Money added to this fund"
-              describedBy={`${prefix}-movement-help`}
               value={answer.moneyIn}
+              {...checked(answer.moneyIn, true, `${prefix}-movement-help`)}
               onInput={(value) => {
                 update(row.isin, { moneyIn: value });
               }}
@@ -224,8 +197,8 @@ export function FundQuestion(props: {
               id={id("out")}
               emptyMeans="Left empty counts as 0,00."
               label="Money received from this fund"
-              describedBy={`${prefix}-movement-help`}
               value={answer.moneyOut}
+              {...checked(answer.moneyOut, true, `${prefix}-movement-help`)}
               onInput={(value) => {
                 update(row.isin, { moneyOut: value });
               }}
