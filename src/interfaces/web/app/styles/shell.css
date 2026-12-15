@@ -261,6 +261,11 @@ select:focus-visible {
   justify-content: center;
   padding: var(--space-4) var(--page-inset) 0;
 }
+/* While a screen's code loads, main is empty or holds only a notice: the footer waits, so it never paints near the top
+ * and then jumps to the end of the page (the reload-stability audit). */
+#main-content:not(:has(> :not(.notice))) + .shell-footer {
+  visibility: hidden;
+}
 .shell-footer > .privacy-link,
 .nav-privacy {
   display: inline-flex;
