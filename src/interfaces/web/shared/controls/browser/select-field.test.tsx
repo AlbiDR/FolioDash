@@ -3,7 +3,7 @@ import "preact/compat";
 import { render } from "preact";
 import { useState } from "preact/hooks";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { server, userEvent } from "vitest/browser";
 import "../../tokens.css";
 import "../../../app/styles/shell.css";
 import "../../../app/styles/controls-and-charts.css";
@@ -109,7 +109,7 @@ it("reports a choice once, with its value", async () => {
   expect(select.value).toBe("short");
 });
 
-it("turns the chevron when the list opens, and not for focus alone", async () => {
+it("turns the chevron when the list opens, and not for focus alone", async ({ skip }) => {
   render(<Choice />, host);
   const { select, chevron } = parts();
   const turned = vi.fn();
@@ -119,10 +119,21 @@ it("turns the chevron when the list opens, and not for focus alone", async () =>
   select.focus();
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect(turned).not.toHaveBeenCalled();
+  // Watched on every frame, because a driven click can open the list and close it again before it returns.
+  let opened = false;
+  const watch = (): void => {
+    opened ||= select.matches(":open");
+    if (!opened && select.isConnected) requestAnimationFrame(watch);
+  };
+  watch();
   await userEvent.click(select);
-  await vi.waitFor(() => {
-    expect(turned).toHaveBeenCalled();
-  });
+  await vi
+    .waitUntil(() => turned.mock.calls.length > 0)
+    .catch(() => {
+      // The list is the system's own, and WebKit without a screen on Linux shows none, so there is nothing to turn for.
+      skip(!opened && server.browser === "webkit" && server.platform === "linux", "this engine opened no list");
+    });
+  expect(turned).toHaveBeenCalled();
   select.blur();
   await vi.waitFor(() => {
     expect(getComputedStyle(chevron).rotate).toBe("90deg");
