@@ -176,6 +176,9 @@
     max-width: 100%;
     scroll-margin-block: var(--space-4) calc(var(--mobile-nav-height) + var(--space-4));
   }
+  .select-box {
+    max-width: 100%;
+  }
   .field input[type="file"] {
     padding-inline: var(--space-2);
   }

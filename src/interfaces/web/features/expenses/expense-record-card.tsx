@@ -6,6 +6,7 @@ import {
   expenseEntryStatus,
   sumExpenseAmounts,
 } from "../../../../core/expenses/work-expenses";
+import { SelectField } from "../../shared/controls/select-field";
 import { Icon } from "../../shared/ui/icons";
 import { countOf } from "../../presentation/count-text";
 import { ExpenseAmount, labelFor } from "./expense-format";
@@ -49,22 +50,14 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
         </button>
       </div>
       <div class="expense-record-filters">
-        <label>
-          Month
-          <select
-            value={month}
-            onChange={(event) => {
-              setMonth(event.currentTarget.value);
-            }}
-          >
-            <option value="">All months in {year}</option>
-            {Array.from({ length: 12 }, (_, index) => (
-              <option key={index} value={String(index + 1).padStart(2, "0")}>
-                {MONTH_NAMES[index]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectField label="Month" value={month} onChange={setMonth}>
+          <option value="">All months in {year}</option>
+          {Array.from({ length: 12 }, (_, index) => (
+            <option key={index} value={String(index + 1).padStart(2, "0")}>
+              {MONTH_NAMES[index]}
+            </option>
+          ))}
+        </SelectField>
         <label class="expense-review-filter">
           <input
             type="checkbox"

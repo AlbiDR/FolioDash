@@ -29,6 +29,35 @@
   scale: var(--motion-control-press);
 }
 
+/* Every select draws its own box, so it has one look in every browser. Left to itself, Safari draws a small box of its
+ * own and ignores the height, padding and radius of a field. The list that opens stays the system's. */
+select {
+  appearance: none;
+  cursor: pointer;
+}
+/* A select field (select-field.tsx): the select, and the chevron in the room kept at its end, so no value runs under it. */
+.select-box {
+  --select-chevron: 1rem;
+  position: relative;
+  display: grid;
+  max-width: 28rem;
+  color: var(--color-muted);
+}
+.field .select-box > select {
+  max-width: 100%;
+  padding-inline-end: calc(var(--space-2-5) + var(--select-chevron) + var(--space-2));
+  font-size: var(--text-body);
+  text-overflow: ellipsis;
+}
+.select-box > svg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-2-5);
+  margin-block: auto;
+  rotate: 90deg;
+  pointer-events: none;
+}
+
 /* Range tabs (shared/ui/range-selector.tsx; docs/design/portfolio-mobile-redesign.md, Performance): plain text tabs
  * along a thin line, the chosen one accent and semibold over a short accent underline. Each tab is its own 48 by 48 hit
  * box, so nothing reaches past it; the label rests just above the line. No track, no surface and no pill. */

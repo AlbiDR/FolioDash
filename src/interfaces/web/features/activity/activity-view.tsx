@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { Field } from "../../shared/controls/field";
+import { SelectField } from "../../shared/controls/select-field";
 import { useMemo, useRef, useState } from "preact/hooks";
 import { EXPENSE_LABELS, type ExpenseDay } from "../../../../core/expenses/work-expenses";
 import { AnimatedFigure, formatFigureCount } from "../../presentation/animated-figure";
@@ -97,41 +98,28 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
               />
             )}
           </Field>
-          <Field label="Month" class="activity-field">
-            {(control) => (
-              <select
-                {...control}
-                value={month}
-                onChange={(event) => {
-                  setMonth(event.currentTarget.value);
-                }}
-              >
-                <option value="">Any month</option>
-                {months.map((item) => (
-                  <option key={item.key} value={item.key}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-          <Field label="Sort" class="activity-field">
-            {(control) => (
-              <select
-                {...control}
-                value={sort}
-                onChange={(event) => {
-                  setSort(parseActivitySort(event.currentTarget.value));
-                }}
-              >
-                {ACTIVITY_SORTS.map((item) => (
-                  <option key={item} value={item}>
-                    {SORT_LABELS[item]}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
+          <SelectField label="Month" class="activity-field" value={month} onChange={setMonth}>
+            <option value="">Any month</option>
+            {months.map((item) => (
+              <option key={item.key} value={item.key}>
+                {item.label}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="Sort"
+            class="activity-field"
+            value={sort}
+            onChange={(value) => {
+              setSort(parseActivitySort(value));
+            }}
+          >
+            {ACTIVITY_SORTS.map((item) => (
+              <option key={item} value={item}>
+                {SORT_LABELS[item]}
+              </option>
+            ))}
+          </SelectField>
           <div class="activity-field activity-status">
             <span aria-hidden="true">Status</span>
             <RangeSelector

@@ -36,8 +36,7 @@
 .activity-field > label {
   font-weight: var(--weight-regular);
 }
-.activity-field input,
-.activity-field select {
+.activity-field input {
   min-height: var(--touch-target);
   min-width: 0;
   max-width: 100%;
@@ -49,8 +48,8 @@
   font: inherit;
   font-size: var(--text-body);
 }
-.activity-field select {
-  cursor: pointer;
+.activity-field > .select-box {
+  max-width: none;
 }
 .activity-field.activity-status {
   flex: 0 0 auto;

@@ -36,8 +36,11 @@ export function Field(props: {
   readonly describedBy?: string | undefined;
   /** Anything else that belongs to the field, between its error and its hint. */
   readonly note?: ComponentChildren;
-  /** What draws the field's edge, and so what shakes: the control, or the field when it is one box around everything. */
-  readonly edge?: "control" | "field";
+  /**
+   * What shakes: the control, its box when signs are drawn over the control, or the field when it is one box around
+   * everything.
+   */
+  readonly edge?: "control" | "box" | "field";
   readonly class?: string;
   /** Marks a field that holds an accepted answer, for a screen that tints it. */
   readonly filled?: boolean | undefined;
@@ -51,7 +54,8 @@ export function Field(props: {
   const wasInvalid = useRef(invalid);
 
   function drawAttention(): void {
-    const edge = props.edge === "field" ? field.current : document.getElementById(id);
+    const control = document.getElementById(id);
+    const edge = { control, box: control?.parentElement ?? null, field: field.current }[props.edge ?? "control"];
     if (edge !== null) shake(edge, motion);
   }
   /** Never `onChange`: preact/compat, which the app loads, turns it into an input event on a text field. */

@@ -73,7 +73,8 @@
   inline-size: 100%;
   block-size: 100%;
   opacity: 0;
-  cursor: pointer;
+  /* Never drawn, but iOS zooms the page into a field whose text is under 16px. */
+  font-size: var(--text-body);
 }
 .holdings-sort:has(> select:focus-visible) > .holdings-sort-face {
   outline: 2px solid var(--color-accent);

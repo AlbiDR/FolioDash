@@ -83,11 +83,10 @@
   color: var(--color-muted);
   line-height: var(--leading-body);
 }
-.expense-policy-control {
-  display: grid;
+/* The choice is as wide as its longest option. */
+.expense-policy {
   justify-items: start;
-  gap: var(--space-1);
-  margin-top: var(--space-3);
+  margin: var(--space-3) 0 0;
 }
 .expense-record {
   scroll-margin-top: var(--space-3);
@@ -108,13 +107,15 @@
   flex-wrap: wrap;
   margin-bottom: var(--space-2);
 }
-.expense-record-filters > label:first-child {
+.expense-record-filters > .field {
   flex: 1 1 12rem;
   max-width: 18rem;
+  margin: 0;
 }
 /* On a phone the month choice is as wide as the record rows under it. */
 @media (max-width: 47.999rem) {
-  .expense-record-filters > label:first-child {
+  .expense-record-filters > .field,
+  .expense-record-filters .select-box {
     max-width: none;
   }
 }

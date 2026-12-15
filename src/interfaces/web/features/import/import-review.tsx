@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { Field } from "../../shared/controls/field";
+import { SelectField } from "../../shared/controls/select-field";
 import { useState } from "preact/hooks";
 import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
@@ -77,25 +78,22 @@ export function Review(props: {
       ) : (
         <>
           {review.sheets.length > 1 && (
-            <Field id="sheet-choice" label="Sheet to import">
-              {(control) => (
-                <select
-                  {...control}
-                  disabled={props.locked}
-                  value={String(sheetIndex)}
-                  onChange={(event) => {
-                    props.onSheet(Number(event.currentTarget.value));
-                  }}
-                >
-                  {review.sheets.map((entry, index) => (
-                    <option key={entry.name} value={String(index)}>
-                      {entry.name}
-                      {entry.outcome.ok ? "" : " (has problems)"}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </Field>
+            <SelectField
+              id="sheet-choice"
+              label="Sheet to import"
+              disabled={props.locked}
+              value={String(sheetIndex)}
+              onChange={(value) => {
+                props.onSheet(Number(value));
+              }}
+            >
+              {review.sheets.map((entry, index) => (
+                <option key={entry.name} value={String(index)}>
+                  {entry.name}
+                  {entry.outcome.ok ? "" : " (has problems)"}
+                </option>
+              ))}
+            </SelectField>
           )}
           {sheet === undefined ? null : sheet.outcome.ok ? (
             <>

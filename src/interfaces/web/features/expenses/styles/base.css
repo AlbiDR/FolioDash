@@ -9,7 +9,7 @@
 }
 
 /* Form controls share one field shape (12px, 48px tall) with the fields on the other screens. */
-.expenses-dashboard :is(select, input:not([type="checkbox"])) {
+.expenses-dashboard input:not([type="checkbox"]) {
   min-height: var(--touch-target);
   min-width: 0;
   max-width: 100%;
@@ -20,9 +20,6 @@
   background: var(--color-surface-2);
   font: inherit;
   font-size: var(--text-body);
-}
-.expenses-dashboard select {
-  cursor: pointer;
 }
 .expenses-dashboard label {
   display: grid;

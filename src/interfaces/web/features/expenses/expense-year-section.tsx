@@ -12,6 +12,7 @@ import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
 import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { RowLink } from "../../shared/controls/row-link";
+import { SelectField } from "../../shared/controls/select-field";
 import { ShareBar } from "../../presentation/charts/share-bar";
 
 export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.Element {
@@ -188,21 +189,17 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
               </ul>
             </div>
             <CardDisclosure class="expense-definitions" summary="How these summaries work">
-              <div class="expense-policy-control">
-                <label for="expense-policy">Weekly and monthly view</label>
-                <select
-                  id="expense-policy"
-                  value={policy}
-                  onChange={(event) => {
-                    setPolicy(
-                      event.currentTarget.value === "typical-periods" ? "typical-periods" : "completed-periods",
-                    );
-                  }}
-                >
-                  <option value="completed-periods">Actual completed periods</option>
-                  <option value="typical-periods">Estimated typical periods</option>
-                </select>
-              </div>
+              <SelectField
+                label="Weekly and monthly view"
+                class="expense-policy"
+                value={policy}
+                onChange={(value) => {
+                  setPolicy(value === "typical-periods" ? "typical-periods" : "completed-periods");
+                }}
+              >
+                <option value="completed-periods">Actual completed periods</option>
+                <option value="typical-periods">Estimated typical periods</option>
+              </SelectField>
               <p>
                 Daily averages use complete days: either dinner or other expenses is entered, or both commutes and lunch
                 are recorded. Explicit zeroes count. Optional costs can complete a day on their own; other blanks stay

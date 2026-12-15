@@ -33,7 +33,7 @@
     transition: none !important;
   }
 }
-.expenses-dashboard :is(input, select) {
+.expenses-dashboard input {
   transition:
     background-color var(--duration-short) var(--ease-standard),
     border-color var(--duration-short) var(--ease-standard),
@@ -258,7 +258,8 @@ input[type="radio"]:checked {
   }
   .field input:focus,
   .field select:focus,
-  .field textarea:focus {
+  .field textarea:focus,
+  .select-box > select:focus ~ svg {
     translate: 0 -1px;
   }
   .source-label:active {
@@ -266,16 +267,35 @@ input[type="radio"]:checked {
   }
 }
 
-/* The Holdings sort on a phone is a light text control: the words ease to full strength on hover, dip on press, and the
- * chevron turns over while the system's list is open. */
+/* The Holdings sort is a light text control: the words ease to full strength on hover and dip on press. */
 .holdings-sort-face {
   transition:
     color var(--duration-feedback) var(--ease-smooth),
     opacity var(--duration-feedback) var(--ease-smooth);
 }
-.holdings-sort-face > svg {
-  transition: rotate var(--duration-feedback) var(--ease-smooth);
+/* A select's chevron comes to full strength with its box, is dimmed with it, and turns over while the system's list is
+ * open: not while the select is merely focused, which it still is after a choice. */
+.select-box {
+  transition: color var(--duration-short) var(--ease-smooth);
 }
-.holdings-sort:has(> select:focus) > .holdings-sort-face > svg {
+.select-box:has(> select:focus) {
+  color: var(--color-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .select-box:has(> select:not(:disabled):hover) {
+    color: var(--color-text);
+  }
+}
+.select-box > select:disabled ~ svg {
+  opacity: 0.5;
+}
+:is(.select-box, .holdings-sort-face) > svg {
+  transition:
+    rotate var(--duration-feedback) var(--ease-smooth),
+    translate var(--duration-short) var(--ease-smooth),
+    opacity var(--duration-short) var(--ease-smooth);
+}
+.select-box > select:open ~ svg,
+.holdings-sort:has(> select:open) > .holdings-sort-face > svg {
   rotate: 270deg;
 }

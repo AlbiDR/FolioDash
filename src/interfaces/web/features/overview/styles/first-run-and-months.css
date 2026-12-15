@@ -62,10 +62,6 @@
 .statement-picker > .card-title {
   margin-bottom: calc(-1 * var(--space-2));
 }
-.statement-select {
-  position: relative;
-  display: block;
-}
 /* The statement ring marks the open statement here and above its column in the tables. */
 .statement-ring,
 .matrix thead th.matrix-selected::before {
@@ -83,8 +79,7 @@
   translate: 0 -50%;
   pointer-events: none;
 }
-.statement-select > select {
-  inline-size: 100%;
+.statement-field select {
   padding-inline-start: calc(var(--space-3) + 0.5rem + var(--space-2));
 }
 .statement-position {
