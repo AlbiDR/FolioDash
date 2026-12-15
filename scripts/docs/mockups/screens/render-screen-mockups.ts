@@ -10,6 +10,8 @@ import { pathToFileURL } from "node:url";
 import { buildCompressionLadder } from "./compression-ladder-mockup.ts";
 import { buildCheckpointsPage } from "./checkpoints-page-mockup.ts";
 import { buildCheckpointsDesktop } from "./checkpoints-desktop-mockup.ts";
+import { buildExpensesDesktop } from "./expenses-desktop-mockup.ts";
+import { buildExpensesPhone } from "./expenses-phone-mockup.ts";
 import { buildFundDesktop } from "./fund-desktop-mockup.ts";
 import { buildMonthsDesktop } from "./months-desktop-mockup.ts";
 import { buildFundPage } from "./fund-page-mockup.ts";
@@ -18,6 +20,8 @@ import { buildMonthsPage, MONTH_MARKS } from "./months-page-mockup.ts";
 const root = process.env["MOCKUP_OUT"] ?? join(homedir(), "Downloads", "FolioDash-UI-rebuild");
 /** Where each picture goes: its screen's folder, named so it sorts after the `before` captures. */
 const placeOf = (name: string): { folder: string; file: string } => {
+  if (name.startsWith("expenses"))
+    return { folder: "05 Expenses", file: name.endsWith("-desktop") ? "2-after-desktop" : "3-after-phone" };
   if (name === "compression-ladder") return { folder: "03 Funds", file: "6-compression-ladder" };
   if (name.endsWith("-desktop")) {
     const folder = name.startsWith("fund") ? "03 Funds" : name.startsWith("month") ? "02 MoM" : "04 Checkpoints";
@@ -42,6 +46,8 @@ const pictures: readonly {
   height: number;
   width?: number;
 }[] = [
+  { name: "expenses-desktop", ...buildExpensesDesktop(), width: 1440 },
+  { name: "expenses-phone", ...buildExpensesPhone() },
   { name: "fund-desktop", ...buildFundDesktop(), width: 1440 },
   { name: "month-by-month-desktop", ...buildMonthsDesktop(), width: 1440 },
   { name: "checkpoints-desktop", ...buildCheckpointsDesktop(), width: 1440 },
@@ -54,8 +60,9 @@ const pictures: readonly {
   },
   { name: "checkpoints", ...buildCheckpointsPage() },
 ];
+const only = process.env["MOCKUP_ONLY"];
 try {
-  for (const picture of pictures) {
+  for (const picture of pictures.filter((entry) => only === undefined || entry.name.startsWith(only))) {
     const { folder, file } = placeOf(picture.name);
     const out = join(root, folder);
     mkdirSync(out, { recursive: true });
@@ -74,7 +81,7 @@ try {
       ],
       { stdio: "ignore" },
     );
-    console.log(`Drew ${picture.name}, 1080x${String(picture.height)}.`);
+    console.log(`Drew ${picture.name}, ${String(picture.width ?? 1080)}x${String(picture.height)}.`);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

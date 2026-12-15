@@ -30,8 +30,8 @@ export function panel(svg: Svg, x: number, y: number, w: number, h: number, fill
 
 const BUTTON = { fill: "url(#btn-grad)", stroke: "#2e3035", width: 1 };
 
-/** The sidebar: logo, the four destinations with Portfolio selected, and Your data at the foot. */
-function drawSidebar(svg: Svg, height: number): void {
+/** The sidebar: logo, the four destinations with one selected (Portfolio by default), and Your data at the foot. */
+function drawSidebar(svg: Svg, height: number, selectedIndex: number): void {
   svg.open("sidebar");
   svg.rect(16, 16, 192, height - 32, 16, {
     fill: PANEL,
@@ -49,7 +49,7 @@ function drawSidebar(svg: Svg, height: number): void {
   ] as const;
   items.forEach(([icon, label], index) => {
     const y = 80 + index * 40;
-    const selected = index === 0;
+    const selected = index === selectedIndex;
     if (selected) svg.rect(24, y, 176, 36, 10, { fill: "#202228" });
     drawIcon(svg, icon, 44, y + 18, selected ? FG : MUTED, 0.3);
     svg.text(64, y + 18, label, 14, selected ? FG : MUTED, selected ? 600 : 400);
@@ -60,18 +60,20 @@ function drawSidebar(svg: Svg, height: number): void {
   svg.close();
 }
 
-/** The toolbar: sidebar toggle, back, the title, refresh, the theme switch and the amounts button. */
-function drawToolbar(svg: Svg, title: string): void {
+/** The toolbar: sidebar toggle, back (on sub-screens only), the title, refresh, the theme switch and the amounts button. */
+function drawToolbar(svg: Svg, title: string, back: boolean): void {
   svg.open("toolbar");
   panel(svg, X0, 16, CONTENT, 64, PANEL);
   svg.rect(X0 + 16, 28, 40, 40, 12, BUTTON);
   svg.rect(X0 + 27, 40, 18, 16, 4, { stroke: MUTED, width: 1.6 });
   svg.line(X0 + 34, 40, X0 + 34, 56, { stroke: MUTED, width: 1.6 });
-  svg.rect(X0 + 64, 28, 40, 40, 12, BUTTON);
-  svg.add(
-    `<path d="M${String(X0 + 88)},41 L${String(X0 + 80)},48 L${String(X0 + 88)},55" fill="none" stroke="${FG}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
-  );
-  svg.text(X0 + 124, 48, title, 18, FG, 600);
+  if (back) {
+    svg.rect(X0 + 64, 28, 40, 40, 12, BUTTON);
+    svg.add(
+      `<path d="M${String(X0 + 88)},41 L${String(X0 + 80)},48 L${String(X0 + 88)},55" fill="none" stroke="${FG}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    );
+  }
+  svg.text(X0 + (back ? 124 : 76), 48, title, 18, FG, 600);
   svg.rect(1062, 28, 40, 40, 12, BUTTON);
   drawIcon(svg, "refresh", 1082, 48, FG, 0.3);
   svg.rect(1112, 28, 100, 40, 12, BUTTON);
@@ -88,10 +90,18 @@ function drawToolbar(svg: Svg, title: string): void {
   svg.close();
 }
 
-/** Opens a desktop page and draws the frame; `height` is the full page height. */
-export function frame(svg: Svg, height: number, title: string): void {
-  drawSidebar(svg, height);
-  drawToolbar(svg, title);
+/**
+ * Draws the page frame; `height` is the full page height. Sub-screens keep the defaults (Portfolio selected, a back button);
+ * a top-level tab passes its sidebar index and `back: false`.
+ */
+export function frame(
+  svg: Svg,
+  height: number,
+  title: string,
+  { selected = 0, back = true }: { selected?: number; back?: boolean } = {},
+): void {
+  drawSidebar(svg, height, selected);
+  drawToolbar(svg, title, back);
 }
 
 /** A hairline row divider across a card's inner width. */
