@@ -124,7 +124,7 @@
   }
 }
 /* 89: Actual account result heading arrival. */
-.account .review-adjustments > h3 {
+.account .notice-success > h3 {
   animation: motion-label var(--duration-cue) var(--ease-standard);
 }
 .hero::before,

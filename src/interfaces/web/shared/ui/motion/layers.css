@@ -62,8 +62,7 @@ details[open]:not([data-closing]) > summary::before {
 /* 29: New notices and validation messages enter once; they never auto-dismiss. */
 .notice,
 .field-error,
-.review-problem,
-.expense-note {
+.review-problem {
   animation: disclosure-enter var(--duration-short) var(--ease-smooth);
 }
 .notice.notice-continued {
@@ -105,7 +104,6 @@ details[open]:not([data-closing]) > summary::before {
   .notice,
   .review-problem,
   .review-adjustments,
-  .expense-note,
   .expense-review,
   .expense-conflict {
     border: 1px solid CanvasText;
@@ -113,7 +111,6 @@ details[open]:not([data-closing]) > summary::before {
   .notice::before,
   .review-problem::before,
   .review-adjustments::before,
-  .expense-note::before,
   .expense-review::before,
   .expense-conflict::before {
     background: CanvasText;
@@ -291,7 +288,7 @@ details[open]:not([data-closing]) > summary::before {
   overflow: hidden;
 }
 /* The wrapper supplies entry opacity; suppress competing one-shot child fades on reversal. */
-.presence-content > :is(.notice, .review-problem, .review-adjustments, .expense-note, .field-error) {
+.presence-content > :is(.notice, .review-problem, .review-adjustments, .field-error) {
   animation: none;
 }
 @media (prefers-reduced-motion: no-preference) {

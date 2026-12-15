@@ -5,6 +5,7 @@ import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
 import { Amount } from "../../presentation/privacy/privacy";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { Presence } from "../../shared/ui/presence";
+import { Notice } from "../../shared/controls/notice";
 
 const ACTION_TEXT: Readonly<Record<FundCommand["action"], string>> = {
   Start: "Starting balance",
@@ -87,16 +88,18 @@ export function SaveOutcome(props: {
     <>
       <Presence show={saving.name === "not-saved"}>
         {saving.name === "not-saved" && (
-          <div class="review-problem" role="alert">
-            <h4>Not saved</h4>
+          <Notice tone="error" level={4} title="Not saved">
             <p>{saving.message}</p>
-          </div>
+          </Notice>
         )}
       </Presence>
       <Presence show={saving.name === "refused"}>
         {saving.name === "refused" && (
-          <div class="review-problem" role="alert">
-            <h4>{saving.outcome.status === "stale" ? "Review is out of date" : "Not saved"}</h4>
+          <Notice
+            tone="error"
+            level={4}
+            title={saving.outcome.status === "stale" ? "Review is out of date" : "Not saved"}
+          >
             {saving.outcome.status === "stale" && (
               <p>
                 Another device changed your portfolio. This statement was not saved. Your inputs are still here. Start a
@@ -116,29 +119,35 @@ export function SaveOutcome(props: {
             {saving.outcome.status === "damaged" && (
               <p>{saving.outcome.message} Nothing was saved. Do not record anything until the ledger is restored.</p>
             )}
-          </div>
+          </Notice>
         )}
       </Presence>
       <Presence show={saving.name === "saved-not-reloaded"}>
         {saving.name === "saved-not-reloaded" && (
-          <div class="review-problem" role="alert">
-            <h4>Saved, but not reloaded</h4>
+          <Notice
+            tone="error"
+            level={4}
+            title="Saved, but not reloaded"
+            action={save !== undefined && <CheckSaveButton onCheck={() => void checkSave(save)} />}
+          >
             <p>
               The statement was recorded in your spreadsheet, but the ledger could not be read back. Do not record it
               again. Checking reads your spreadsheet and writes nothing.
             </p>
-            {save !== undefined && <CheckSaveButton onCheck={() => void checkSave(save)} />}
-          </div>
+          </Notice>
         )}
       </Presence>
       <Presence show={saving.name === "unknown" && save !== undefined}>
         {saving.name === "unknown" && save !== undefined && (
-          <div class="review-problem" role="alert">
-            <h4>The result is not known</h4>
+          <Notice
+            tone="error"
+            level={4}
+            title="The result is not known"
+            action={<CheckSaveButton onCheck={() => void checkSave(save)} />}
+          >
             <p>{saving.message}</p>
             <p>Do not try again yet. Checking reads your spreadsheet and writes nothing.</p>
-            <CheckSaveButton onCheck={() => void checkSave(save)} />
-          </div>
+          </Notice>
         )}
       </Presence>
     </>

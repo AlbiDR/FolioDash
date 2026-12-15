@@ -109,12 +109,11 @@ html:has(.page-nav) {
 /* ---------- Notices: one family ----------
  * Every banner, result, warning and confirmation shares one anatomy: a tinted panel inside its own shape, a leading
  * icon whose shape (not only its colour) names the tone, text in the normal text colour, and actions drawn as the
- * app's own buttons. Tone: info (the default), success, warning, error. The classes that already existed keep their
- * meaning: .notice is information, .review-adjustments is a neutral result, .review-problem is an error. Add
- * .notice-success or .notice-warning to change the tone of a notice or a result. */
+ * app's own buttons. `Notice` (shared/controls/notice.tsx) writes these classes; a screen names a tone, not a class.
+ * .notice is information, .review-adjustments is a neutral result, .review-problem is an error, and .notice-success
+ * and .notice-warning change the tone of a .notice. */
 .notice,
-.review-adjustments,
-.expense-note {
+.review-adjustments {
   --tone: var(--color-muted);
   --notice-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v2h-2V7Zm0 4h2v6h-2v-6Z'/%3E%3C/svg%3E");
 }
@@ -136,7 +135,6 @@ html:has(.page-nav) {
 .notice,
 .review-problem,
 .review-adjustments,
-.expense-note,
 .expense-review,
 .expense-conflict {
   position: relative;
@@ -151,7 +149,6 @@ html:has(.page-nav) {
 .notice::before,
 .review-problem::before,
 .review-adjustments::before,
-.expense-note::before,
 .expense-review::before,
 .expense-conflict::before {
   content: "";

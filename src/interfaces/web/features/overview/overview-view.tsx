@@ -22,6 +22,7 @@ import "./portfolio-feedback.css";
 import "./styles/portfolio-polish.css";
 import { Presence } from "../../shared/ui/presence";
 import { RowLink } from "../../shared/controls/row-link";
+import { Notice } from "../../shared/controls/notice";
 
 /**
  * The dashboard: every widget reads from one model and one time range, and
@@ -109,9 +110,11 @@ export function OverviewView(props: {
         {attention.length > 0 && (
           <section class="attention" aria-label="Needs attention">
             {attention.map((item) => (
-              <p key={item.id} class="notice notice-warning" role="status">
-                {item.message} <a href={item.href}>{item.action}</a>
-              </p>
+              <Notice key={item.id} tone="warning">
+                <p>
+                  {item.message} <a href={item.href}>{item.action}</a>
+                </p>
+              </Notice>
             ))}
           </section>
         )}

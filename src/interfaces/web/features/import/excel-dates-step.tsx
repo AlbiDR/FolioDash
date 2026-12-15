@@ -10,6 +10,7 @@ import { parseIsoDate } from "../../../../core/values/iso-date";
 import { statementDateIssue } from "../../../../core/statements/import-plan";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Presence } from "../../shared/ui/presence";
+import { Notice } from "../../shared/controls/notice";
 
 /** The first step: pick the statements to include and check each date, before anything is reviewed. */
 export function ExcelDatesStep(props: {
@@ -40,27 +41,25 @@ export function ExcelDatesStep(props: {
       </p>
       <Presence show={props.review.problems.length > 0}>
         {props.review.problems.length > 0 && (
-          <div class="review-problem" role="alert">
-            <h4>Choose the files again to resolve these problems</h4>
+          <Notice tone="error" level={4} title="Choose the files again to resolve these problems">
             <ul>
               {props.review.problems.map((problem, index) => (
                 <li key={index}>{problem}</li>
               ))}
             </ul>
-          </div>
+          </Notice>
         )}
       </Presence>
       <Presence show={props.review.notices.length > 0}>
         {props.review.notices.length > 0 && (
-          <div class="notice notice-warning">
-            <h4>Sheets not included</h4>
+          <Notice tone="warning" role="static" level={4} title="Sheets not included">
             <p>Check that none of these sheets contain statements you need.</p>
             <ul>
               {props.review.notices.map((notice, index) => (
                 <li key={index}>{notice}</li>
               ))}
             </ul>
-          </div>
+          </Notice>
         )}
       </Presence>
       {props.ledger.snapshots.at(-1) !== undefined && (
@@ -117,7 +116,7 @@ export function ExcelDatesStep(props: {
               <Amount cents={entry.sheet.outcome.statement.fundsSubtotal} />.
             </p>
           ) : (
-            <div class="review-problem">
+            <Notice tone="error" role="static">
               <ul>
                 {entry.sheet.outcome.issues.map((issue, index) => (
                   <li key={index}>
@@ -127,19 +126,19 @@ export function ExcelDatesStep(props: {
                 ))}
               </ul>
               <p>Choose a fresh bank export, or exclude this statement.</p>
-            </div>
+            </Notice>
           )}
         </fieldset>
       ))}
       <Presence show={!plan.ok}>
         {!plan.ok && (
-          <div class="review-problem" role="status">
+          <Notice tone="error" role="status">
             <ul>
               {plan.messages.map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
             </ul>
-          </div>
+          </Notice>
         )}
       </Presence>
       <p class="hint" aria-live="polite">

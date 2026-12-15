@@ -12,6 +12,7 @@ import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { Presence } from "../../shared/ui/presence";
 import { CheckpointHead, PendingDescription, PreservedList, listed } from "./checkpoints-preserved";
+import { Notice } from "../../shared/controls/notice";
 import "./checkpoints.css";
 
 /** The slice of the checkpoint session this screen needs. The app supplies it; nothing here talks to Google. */
@@ -170,21 +171,28 @@ export function CheckpointsView(props: {
           </p>
           <Presence show={!signedOut && !state.ready && state.message === ""}>
             {!signedOut && !state.ready && state.message === "" && (
-              <p class="notice" role="status">
-                Checking your checkpoints.
-              </p>
+              <Notice tone="info">
+                <p>Checking your checkpoints.</p>
+              </Notice>
             )}
           </Presence>
           <Presence show={state.message !== ""}>
             {state.message !== "" && (
-              <p class="notice notice-warning" role="status">
-                {state.message}
-              </p>
+              <Notice tone="warning">
+                <p>{state.message}</p>
+              </Notice>
             )}
           </Presence>
           <Presence show={state.pending.length > 0}>
             {state.pending.length > 0 && (
-              <div class="notice notice-warning" role="status">
+              <Notice
+                tone="warning"
+                action={
+                  <button type="button" disabled={busy} onClick={() => void check()}>
+                    Check outcome
+                  </button>
+                }
+              >
                 <p>
                   A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked.
                   Checking only reads; it never sends the save again.
@@ -196,10 +204,7 @@ export function CheckpointsView(props: {
                     </li>
                   ))}
                 </ul>
-                <button type="button" disabled={busy} onClick={() => void check()}>
-                  Check outcome
-                </button>
-              </div>
+              </Notice>
             )}
           </Presence>
           <form class="checkpoint-form" onSubmit={(event) => void save(event)} noValidate>
@@ -254,9 +259,9 @@ export function CheckpointsView(props: {
           </p>
           <Presence show={problem !== ""}>
             {problem !== "" && (
-              <p id="checkpoint-problem" class="notice notice-warning" role="alert">
-                {problem}
-              </p>
+              <Notice tone="warning" role="alert" id="checkpoint-problem">
+                <p>{problem}</p>
+              </Notice>
             )}
           </Presence>
         </div>
@@ -325,12 +330,17 @@ export function CheckpointsView(props: {
           )}
           <Presence show={undo !== null}>
             {undo !== null && (
-              <p class="notice checkpoint-undo" role="status">
-                <span>Checkpoint withdrawn.</span>
-                <button type="button" class="quiet-action" disabled={blocked} onClick={() => void restore()}>
-                  Undo
-                </button>
-              </p>
+              <Notice
+                tone="info"
+                class="checkpoint-undo"
+                action={
+                  <button type="button" class="quiet-action" disabled={blocked} onClick={() => void restore()}>
+                    Undo
+                  </button>
+                }
+              >
+                <p>Checkpoint withdrawn.</p>
+              </Notice>
             )}
           </Presence>
           <CardDisclosure summary="About checkpoints">

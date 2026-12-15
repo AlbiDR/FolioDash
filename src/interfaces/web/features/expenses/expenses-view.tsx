@@ -8,6 +8,7 @@ import { ExpenseYearSection } from "./expense-year-section";
 import { ExpenseUnresolvedSave } from "./expense-unresolved-save";
 import type { ExpensesViewProps } from "./expense-types";
 import { useExpenseEditor } from "./use-expense-editor";
+import { Notice } from "../../shared/controls/notice";
 import "./styles/base.css";
 import "./styles/record-a-day.css";
 import "./styles/week-and-year.css";
@@ -25,35 +26,45 @@ export function ExpensesView(props: ExpensesViewProps): JSX.Element {
     <section class="dash expenses-dashboard">
       <Presence show={recordsNotice !== ""} class="cell-12">
         {recordsNotice !== "" && (
-          <div class="notice" role="status">
+          <Notice
+            tone="info"
+            action={
+              props.onRefresh !== undefined && (
+                <button type="button" disabled={busy} onClick={() => void props.onRefresh?.()}>
+                  Check records
+                </button>
+              )
+            }
+          >
             <p>{recordsNotice}</p>
-            {props.onRefresh !== undefined && (
-              <button type="button" disabled={busy} onClick={() => void props.onRefresh?.()}>
-                Check records
-              </button>
-            )}
-          </div>
+          </Notice>
         )}
       </Presence>
       <Presence show={props.pending === true && pending === null} class="cell-12">
         {props.pending === true && pending === null && (
-          <div class="notice notice-warning" role="status">
+          <Notice
+            tone="warning"
+            action={
+              <ExpenseUnresolvedSave
+                busy={busy}
+                checkLabel="Check original save"
+                onCheck={() => void checkStoredSave()}
+                onDiscard={props.onDiscardPending === undefined ? undefined : discardStoredSave}
+              />
+            }
+          >
             <p>An earlier save is awaiting confirmation. Check that original save before editing another day.</p>
-            <ExpenseUnresolvedSave
-              busy={busy}
-              checkLabel="Check original save"
-              onCheck={() => void checkStoredSave()}
-              onDiscard={props.onDiscardPending === undefined ? undefined : discardStoredSave}
-            />
-          </div>
+          </Notice>
         )}
       </Presence>
       <Presence show={yearConflictNote} class="cell-12">
         {yearConflictNote && (
-          <p class="notice notice-warning" role="status">
-            This year has conflicting day versions. Its summaries remain unavailable until those days are resolved
-            below.
-          </p>
+          <Notice tone="warning">
+            <p>
+              This year has conflicting day versions. Its summaries remain unavailable until those days are resolved
+              below.
+            </p>
+          </Notice>
         )}
       </Presence>
 

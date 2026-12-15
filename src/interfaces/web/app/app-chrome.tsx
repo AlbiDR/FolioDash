@@ -21,6 +21,7 @@ import type { Session } from "./session/session";
 import { advanceElapsed } from "../shared/motion/frame-clock";
 import { Disclosure } from "../shared/controls/disclosure";
 import { PrivacyLink } from "../shared/controls/privacy-link";
+import { Notice } from "../shared/controls/notice";
 
 interface NavBounds {
   readonly top: number;
@@ -320,9 +321,11 @@ export function AppNotices(props: {
         )}
       </Presence>
       <Presence show={portfolioScreen && needsAttention}>
-        <p class="notice notice-warning" role="status">
-          Your Google Sheet needs attention. <a href="#connection">See what to do</a>
-        </p>
+        <Notice tone="warning">
+          <p>
+            Your Google Sheet needs attention. <a href="#connection">See what to do</a>
+          </p>
+        </Notice>
       </Presence>
     </>
   );

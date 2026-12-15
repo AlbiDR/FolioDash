@@ -4,6 +4,7 @@ import type { ReviewAdjustment, ReviewIssue, ReviewStatement } from "../../../..
 import { groupBy } from "../../../../core/values/collections";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { countOf } from "../../presentation/count-text";
+import { Notice } from "../../shared/controls/notice";
 
 const MAX_CELLS_LISTED = 8;
 
@@ -30,8 +31,7 @@ function groupAdjustments(adjustments: readonly ReviewAdjustment[]): { message: 
 
 export function Issues(props: { readonly issues: readonly ReviewIssue[] }): JSX.Element {
   return (
-    <div class="review-problem" role="alert">
-      <h4>This sheet cannot be imported</h4>
+    <Notice tone="error" level={4} title="This sheet cannot be imported">
       <ul>
         {props.issues.map((issue) => (
           <li key={`${issue.code}-${issue.cell ?? ""}-${issue.message}`}>
@@ -41,7 +41,7 @@ export function Issues(props: { readonly issues: readonly ReviewIssue[] }): JSX.
         ))}
       </ul>
       <p>If you changed this file by hand, export it again from the bank and choose the new file.</p>
-    </div>
+    </Notice>
   );
 }
 
@@ -59,8 +59,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
       </div>
 
       {adjustments.length > 0 && (
-        <section aria-labelledby="adjustments-heading" class="review-adjustments">
-          <h4 id="adjustments-heading">Read in a different form</h4>
+        <Notice tone="result" role="region" level={4} title="Read in a different form">
           <p>
             The file was not in the bank's exact form. Each reading below was checked against the other numbers in the
             file, and nothing was guessed.
@@ -78,7 +77,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
               </li>
             ))}
           </ul>
-        </section>
+        </Notice>
       )}
 
       <Disclosure

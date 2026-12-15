@@ -8,6 +8,7 @@ import { ExpenseAmount, labelFor, workdayLabel } from "./expense-format";
 import { ExpenseEntryForm } from "./expense-entry-form";
 import { ExpenseSaveStatus } from "./expense-save-status";
 import type { ExpenseShared } from "./use-expense-editor";
+import { Notice } from "../../shared/controls/notice";
 
 export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -116,42 +117,50 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
       </div>
       <Presence show={!isWorkday(editor.date)}>
         {!isWorkday(editor.date) && (
-          <div class="expense-note">
+          <Notice
+            tone="info"
+            role="static"
+            class="expense-note"
+            action={
+              <div class="expense-note-actions">
+                {previousWorkday !== null && (
+                  <button
+                    type="button"
+                    aria-label={`Previous workday, ${workdayLabel(previousWorkday)}`}
+                    disabled={busy || waiting}
+                    onClick={() => {
+                      openDay(previousWorkday);
+                    }}
+                  >
+                    <Icon name="back" size={16} />
+                    {workdayLabel(previousWorkday)}
+                  </button>
+                )}
+                {nextWorkday !== null && (
+                  <button
+                    type="button"
+                    aria-label={`Next workday, ${workdayLabel(nextWorkday)}`}
+                    disabled={busy || waiting}
+                    onClick={() => {
+                      openDay(nextWorkday);
+                    }}
+                  >
+                    {workdayLabel(nextWorkday)}
+                    <Icon name="chevron" size={16} />
+                  </button>
+                )}
+              </div>
+            }
+          >
             <p>The tracker covers Monday to Friday.</p>
-            <div class="expense-note-actions">
-              {previousWorkday !== null && (
-                <button
-                  type="button"
-                  aria-label={`Previous workday, ${workdayLabel(previousWorkday)}`}
-                  disabled={busy || waiting}
-                  onClick={() => {
-                    openDay(previousWorkday);
-                  }}
-                >
-                  <Icon name="back" size={16} />
-                  {workdayLabel(previousWorkday)}
-                </button>
-              )}
-              {nextWorkday !== null && (
-                <button
-                  type="button"
-                  aria-label={`Next workday, ${workdayLabel(nextWorkday)}`}
-                  disabled={busy || waiting}
-                  onClick={() => {
-                    openDay(nextWorkday);
-                  }}
-                >
-                  {workdayLabel(nextWorkday)}
-                  <Icon name="chevron" size={16} />
-                </button>
-              )}
-            </div>
-          </div>
+          </Notice>
         )}
       </Presence>
       <Presence show={isWorkday(editor.date) && editor.date > props.today}>
         {isWorkday(editor.date) && editor.date > props.today && (
-          <p class="expense-note">This day has not happened yet. Browse ahead, and record it when it arrives.</p>
+          <Notice tone="info" role="static" class="expense-note">
+            <p>This day has not happened yet. Browse ahead, and record it when it arrives.</p>
+          </Notice>
         )}
       </Presence>
       <ShowWhen value={showForm}>

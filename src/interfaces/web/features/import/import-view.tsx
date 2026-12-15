@@ -16,6 +16,7 @@ import type {
   RemoteSave,
 } from "../../../../applications/import/import-model";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { Notice } from "../../shared/controls/notice";
 
 type Phase =
   | { readonly name: "idle" }
@@ -156,26 +157,31 @@ export function ImportView(props: {
       </div>
       <Presence show={recorded !== null}>
         {recorded !== null && (
-          <div class="notice notice-success import-saved" role="status">
+          <Notice
+            tone="success"
+            class="import-saved"
+            action={
+              <div class="import-saved-actions">
+                <button
+                  type="button"
+                  class="primary"
+                  onClick={() => {
+                    setRecorded(null);
+                  }}
+                >
+                  Add another
+                </button>
+                <a class="button" href="#overview">
+                  Back to Portfolio
+                </a>
+              </div>
+            }
+          >
             <p ref={recordedMessage} tabIndex={-1}>
               Statement for {formatDateLong(recorded)}{" "}
               {props.save === undefined ? "recorded in this browser tab" : "saved to your spreadsheet and checked"}.
             </p>
-            <div class="import-saved-actions">
-              <button
-                type="button"
-                class="primary"
-                onClick={() => {
-                  setRecorded(null);
-                }}
-              >
-                Add another
-              </button>
-              <a class="button" href="#overview">
-                Back to Portfolio
-              </a>
-            </div>
-          </div>
+          </Notice>
         )}
       </Presence>
       <div class="card import-workspace" data-history={props.historyMode ? "true" : undefined}>
@@ -276,14 +282,16 @@ export function ImportView(props: {
           <div aria-live="polite" data-busy={phase.name === "reading"} class="status">
             <Presence show={phase.name === "reading"}>
               {phase.name === "reading" && (
-                <p class="notice" data-busy="true">
-                  Reading and checking the file…
-                </p>
+                <Notice tone="busy" role="static">
+                  <p>Reading and checking the file…</p>
+                </Notice>
               )}
             </Presence>
             <Presence show={reviewProblems}>
               {reviewProblems && (
-                <p class="notice notice-warning">The file was checked. It has problems, described below.</p>
+                <Notice tone="warning" role="static">
+                  <p>The file was checked. It has problems, described below.</p>
+                </Notice>
               )}
             </Presence>
           </div>
@@ -302,11 +310,10 @@ export function ImportView(props: {
           {phase.name === "reviewed" && (
             <div ref={reviewHeading} tabIndex={-1} role="region" aria-label="Statement review">
               {phase.review.status === "unreadable-file" ? (
-                <div class="review-problem" role="alert">
-                  <h3>This file cannot be read</h3>
+                <Notice tone="error" title="This file cannot be read">
                   <p>{phase.review.message}</p>
                   <p>Choose the file exactly as the bank exported it.</p>
-                </div>
+                </Notice>
               ) : (
                 <Review
                   review={phase.review}

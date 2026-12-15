@@ -13,6 +13,7 @@ import type { RemoteSave, ReviewStatement } from "../../../../applications/impor
 import { type ManualRow, prepareManualStatement, wrongParts } from "./manual-statement";
 import { countOf } from "../../presentation/count-text";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
+import { Notice } from "../../shared/controls/notice";
 
 interface EntryRow extends ManualRow {
   readonly id: string;
@@ -262,28 +263,32 @@ export function ManualEntry(props: {
         </div>
         <Presence show={removed !== null}>
           {removed !== null && (
-            <div class="notice" role="status">
+            <Notice
+              tone="info"
+              action={
+                <button
+                  id="undo-removed-fund"
+                  type="button"
+                  onClick={() => {
+                    focusAfterRender(`${removed.row.id}-${removed.row.known ? "value" : "name"}`);
+                    setRestoredId(removed.row.id);
+                    setRows((current) => [
+                      ...current.slice(0, removed.index),
+                      removed.row,
+                      ...current.slice(removed.index),
+                    ]);
+                    setRemoved(null);
+                  }}
+                >
+                  Undo removal
+                </button>
+              }
+            >
               {removed.row.name || "Fund"}
               {removed.row.known
                 ? " marked as no longer held in this draft. You will review the sale and proceeds before saving. Saved history is unchanged."
                 : " removed from this draft. Nothing has been saved."}
-              <button
-                id="undo-removed-fund"
-                type="button"
-                onClick={() => {
-                  focusAfterRender(`${removed.row.id}-${removed.row.known ? "value" : "name"}`);
-                  setRestoredId(removed.row.id);
-                  setRows((current) => [
-                    ...current.slice(0, removed.index),
-                    removed.row,
-                    ...current.slice(removed.index),
-                  ]);
-                  setRemoved(null);
-                }}
-              >
-                Undo removal
-              </button>
-            </div>
+            </Notice>
           )}
         </Presence>
         <button
@@ -310,14 +315,13 @@ export function ManualEntry(props: {
         )}
         <Presence show={attempted && !result.ok}>
           {attempted && !result.ok && (
-            <div class="review-problem" role="alert">
-              <h4>Check your entries</h4>
+            <Notice tone="error" level={4} title="Check your entries">
               <ul>
                 {result.errors.map((error) => (
                   <li key={error}>{error}</li>
                 ))}
               </ul>
-            </div>
+            </Notice>
           )}
         </Presence>
         {attempted && rows.length === 0 && !emptyConfirmed && (

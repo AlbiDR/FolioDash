@@ -5,6 +5,7 @@ import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
 import { Presence } from "../../shared/ui/presence";
 import { Disclosure } from "../../shared/controls/disclosure";
+import { Notice } from "../../shared/controls/notice";
 
 export function ExpenseDataTools(props: {
   readonly days: number;
@@ -154,23 +155,27 @@ export function ExpenseDataTools(props: {
         </p>
         <Presence show={!props.ready}>
           {!props.ready && (
-            <div class="notice notice-warning" role="status">
+            <Notice
+              tone="warning"
+              action={
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    void sync();
+                  }}
+                >
+                  {props.connected ? "Check expense records" : "Connect and check expense records"}
+                </button>
+              }
+            >
               <p>
                 {props.message ||
                   (props.connected
                     ? "Check your expense records against Google before restoring. Your selected backup stays here."
                     : "Connect to Google and check your expense records before restoring. Your selected backup stays here.")}
               </p>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  void sync();
-                }}
-              >
-                {props.connected ? "Check expense records" : "Connect and check expense records"}
-              </button>
-            </div>
+            </Notice>
           )}
         </Presence>
         <button type="button" disabled={props.commands === 0 || busy} onClick={download}>
@@ -195,7 +200,20 @@ export function ExpenseDataTools(props: {
             )}
           </Field>
           {preview !== null && (
-            <div class="review-adjustments">
+            <Notice
+              tone="result"
+              role="static"
+              action={
+                <button
+                  type="button"
+                  class="primary"
+                  disabled={busy || !confirmed || !props.ready || hasHistory || props.pending || uncertain}
+                  onClick={() => void recover()}
+                >
+                  Restore expense history
+                </button>
+              }
+            >
               <p>
                 {preview.days} recorded days, {preview.commands} saved entries and corrections, {preview.conflicts}{" "}
                 conflicting days requiring review.
@@ -224,15 +242,7 @@ export function ExpenseDataTools(props: {
               {(props.pending || uncertain) && (
                 <p class="hint">Check the original operation below before starting another restore.</p>
               )}
-              <button
-                type="button"
-                class="primary"
-                disabled={busy || !confirmed || !props.ready || hasHistory || props.pending || uncertain}
-                onClick={() => void recover()}
-              >
-                Restore expense history
-              </button>
-            </div>
+            </Notice>
           )}
           {(uncertain || props.pending) && (
             <button type="button" disabled={busy} onClick={() => void recover(true)}>
@@ -251,7 +261,11 @@ export function ExpenseDataTools(props: {
             </p>
           )}
           <Presence show={!busy && message !== ""}>
-            {!busy && message !== "" && <p class="notice">{message}</p>}
+            {!busy && message !== "" && (
+              <Notice tone="info" role="static">
+                <p>{message}</p>
+              </Notice>
+            )}
           </Presence>
         </div>
       </div>

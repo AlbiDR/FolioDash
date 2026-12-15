@@ -47,6 +47,7 @@ import {
   sourceOf,
   titleOf,
 } from "./app-model";
+import { Notice } from "../shared/controls/notice";
 
 export function App(): JSX.Element {
   const page = useRef<HTMLElement>(null);
@@ -246,10 +247,12 @@ export function App(): JSX.Element {
         <div class="content">
           <div class="content-inner">
             {__SYNTHETIC_ACCEPTANCE__ && (
-              <p class="notice" role="status">
-                Synthetic acceptance build. Use generated test statements only. Google connection uses a separate test
-                spreadsheet and device copy.
-              </p>
+              <Notice tone="info">
+                <p>
+                  Synthetic acceptance build. Use generated test statements only. Google connection uses a separate test
+                  spreadsheet and device copy.
+                </p>
+              </Notice>
             )}
             <AppTopbar
               header={header}
@@ -281,9 +284,9 @@ export function App(): JSX.Element {
             />
             <main ref={page} id="main-content" aria-labelledby="page-title" tabIndex={-1}>
               <Presence show={lock !== null && leaveNotice !== ""}>
-                <p class="notice notice-warning" role="status">
-                  {leaveNotice}
-                </p>
+                <Notice tone="warning">
+                  <p>{leaveNotice}</p>
+                </Notice>
               </Presence>
               <DeferredView key={route.name === "fund" ? `fund-${route.isin}` : route.name}>
                 {route.name === "overview" && (

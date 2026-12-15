@@ -19,6 +19,7 @@ import { Presence } from "../../shared/ui/presence";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { countOf } from "../../presentation/count-text";
+import { Notice } from "../../shared/controls/notice";
 
 export function HistoryView(props: {
   readonly ledger: LedgerState;
@@ -239,9 +240,9 @@ export function HistoryView(props: {
       </p>
       <Presence show={save === undefined}>
         {save === undefined && (
-          <p class="notice notice-warning" role="status">
-            Connect to your spreadsheet on the Your data screen first. Nothing can be saved until then.
-          </p>
+          <Notice tone="warning">
+            <p>Connect to your spreadsheet on the Your data screen first. Nothing can be saved until then.</p>
+          </Notice>
         )}
       </Presence>
       <Field id="history-file" label="History file (.json)">
@@ -263,12 +264,9 @@ export function HistoryView(props: {
 
       <Presence show={phase.name === "problem"}>
         {phase.name === "problem" && (
-          <div class="review-problem" role="alert">
-            <h3 ref={resultHeading} tabIndex={-1}>
-              This cannot be imported
-            </h3>
+          <Notice tone="error" title="This cannot be imported" titleRef={resultHeading}>
             <p>{phase.message}</p>
-          </div>
+          </Notice>
         )}
       </Presence>
       {phase.name === "ready" && (
@@ -303,50 +301,60 @@ export function HistoryView(props: {
       </div>
       <Presence show={phase.name === "stopped"}>
         {phase.name === "stopped" && (
-          <div class="review-problem" role="alert">
-            <h3>Stopped after {phase.saved} saved</h3>
-            <p>
-              Statement dated {formatDateLong(phase.statement.date)}: {describeFailure(phase.failure)} Nothing after it
-              was attempted.
-            </p>
-            {uncertain && save !== undefined && (
-              <>
-                <p>Do not start again yet. Checking reads your spreadsheet and writes nothing.</p>
+          <Notice
+            tone="error"
+            title={`Stopped after ${String(phase.saved)} saved`}
+            action={
+              uncertain &&
+              save !== undefined && (
                 <CheckSaveButton
                   checking={checking}
                   onCheck={() =>
                     void check(save, (phase as { statement: HistoryStatement }).statement, phase.statements)
                   }
                 />
-              </>
+              )
+            }
+          >
+            <p>
+              Statement dated {formatDateLong(phase.statement.date)}: {describeFailure(phase.failure)} Nothing after it
+              was attempted.
+            </p>
+            {uncertain && save !== undefined && (
+              <p>Do not start again yet. Checking reads your spreadsheet and writes nothing.</p>
             )}
             {!uncertain && <p>Choose the file again to resume from what the spreadsheet holds.</p>}
-          </div>
+          </Notice>
         )}
       </Presence>
       <Presence show={phase.name === "attach-stopped"}>
         {phase.name === "attach-stopped" && (
-          <div class="review-problem" role="alert">
-            <h3>{uncertain ? "Check the bank-statement attachment" : "The bank statements were not attached"}</h3>
-            <p>{describeFailure(phase.failure)}</p>
-            {uncertain && save !== undefined ? (
-              <>
-                <p>Do not start again yet. Checking reads your spreadsheet and writes nothing.</p>
+          <Notice
+            tone="error"
+            title={uncertain ? "Check the bank-statement attachment" : "The bank statements were not attached"}
+            action={
+              uncertain &&
+              save !== undefined && (
                 <CheckSaveButton
                   checking={checking}
                   onCheck={() => void checkAttach(save, phase.commandId, phase.statements)}
                 />
-              </>
+              )
+            }
+          >
+            <p>{describeFailure(phase.failure)}</p>
+            {uncertain && save !== undefined ? (
+              <p>Do not start again yet. Checking reads your spreadsheet and writes nothing.</p>
             ) : (
               <p>Choose the file again to try again.</p>
             )}
-          </div>
+          </Notice>
         )}
       </Presence>
       {phase.name === "checked" && (
-        <div class="review-adjustments" role="status">
+        <Notice tone="result">
           <p>{phase.message}</p>
-        </div>
+        </Notice>
       )}
     </section>
   );

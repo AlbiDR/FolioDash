@@ -1,11 +1,12 @@
 import type { ComponentChildren, JSX } from "preact";
+import { Notice } from "./notice";
 
 /**
  * The one banner above a page: the sample notice and both update notices draw through it, so they share one anatomy and
- * one look. It is a member of the notice family (`.notice`, with its tone icon) in a slim single row: the sentence in
- * secondary text with its link in the text colour, then the one action as a quiet squircle button, then an optional
- * caption link. When the row is too narrow the action drops under the sentence; nothing is clipped. The caller keeps its
- * own button so its handler, state and accessible name stay where they are decided.
+ * one look. It is a `Notice` laid out as one slim row: the sentence in secondary text with its link in the text colour,
+ * then the one action as a quiet squircle button, then an optional caption link. When the row is too narrow the action
+ * drops under the sentence; nothing is clipped. The caller keeps its own button so its handler, state and accessible
+ * name stay where they are decided.
  */
 export function Banner(props: {
   /** The notice's own class (`demo-notice`, `app-update`), kept for the screens and audits that find it. */
@@ -23,15 +24,18 @@ export function Banner(props: {
   readonly continued?: boolean | undefined;
 }): JSX.Element {
   return (
-    <div
-      class={`notice banner ${props.kind}${props.continued === true ? " notice-continued" : ""}`}
-      role="status"
-      data-busy={props.busy === true ? true : undefined}
+    <Notice
+      tone={props.busy === true ? "busy" : "info"}
+      class={`banner ${props.kind}${props.continued === true ? " notice-continued" : ""}`}
+      action={
+        <>
+          {props.action}
+          {props.after}
+        </>
+      }
     >
       <p class="banner-text">{props.children}</p>
       {props.problem}
-      {props.action}
-      {props.after}
-    </div>
+    </Notice>
   );
 }

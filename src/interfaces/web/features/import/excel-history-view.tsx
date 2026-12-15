@@ -16,6 +16,7 @@ import { ExcelConfirmStage } from "./excel-confirm-stage";
 import { ExcelDatesStep } from "./excel-dates-step";
 import type { DatedEntry, Failure, Stage } from "./excel-history-types";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { Notice } from "../../shared/controls/notice";
 
 export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
@@ -199,9 +200,9 @@ export function ExcelHistoryView(props: {
       </h3>
       <Presence show={message !== ""}>
         {message !== "" && (
-          <p class="notice" role="status">
-            {message}
-          </p>
+          <Notice tone="info">
+            <p>{message}</p>
+          </Notice>
         )}
       </Presence>
       <div class="status" data-busy={checking} aria-live="polite">

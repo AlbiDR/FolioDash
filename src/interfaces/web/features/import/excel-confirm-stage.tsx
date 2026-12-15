@@ -7,6 +7,7 @@ import type { Failure, Stage } from "./excel-history-types";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { SaveProgress } from "../../shared/controls/save-progress";
 import { Presence } from "../../shared/ui/presence";
+import { Notice } from "../../shared/controls/notice";
 
 /** From the final confirmation to the end: the saves in progress, a pause with its way on, or the finished history. */
 export function ExcelConfirmStage(props: {
@@ -43,7 +44,9 @@ export function ExcelConfirmStage(props: {
             your connected Google spreadsheet.
           </p>
           {save === undefined ? (
-            <p class="notice notice-warning">Connect to Google before saving. No history has been saved.</p>
+            <Notice tone="warning" role="static">
+              <p>Connect to Google before saving. No history has been saved.</p>
+            </Notice>
           ) : (
             <button
               type="button"
@@ -68,8 +71,33 @@ export function ExcelConfirmStage(props: {
       )}
       <Presence show={stage === "stopped"}>
         {stage === "stopped" && (
-          <div class="review-problem" role="alert">
-            <h4>Import paused after {saved} confirmed saves</h4>
+          <Notice
+            tone="error"
+            level={4}
+            title={`Import paused after ${String(saved)} confirmed saves`}
+            action={
+              <>
+                {uncertain && save !== undefined && (
+                  <CheckSaveButton
+                    checking={checking}
+                    onCheck={() => {
+                      void check(save);
+                    }}
+                  />
+                )}
+                {(failure === null || failure.status === "not-saved") && save !== undefined && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void saveRemaining(save);
+                    }}
+                  >
+                    Resume remaining statements
+                  </button>
+                )}
+              </>
+            }
+          >
             {failure?.status === "unknown" && (
               <p>{failure.message} Do not retry this save until its outcome is checked.</p>
             )}
@@ -94,25 +122,7 @@ export function ExcelConfirmStage(props: {
             {failure?.status === "damaged" && (
               <p>{failure.message} Do not save more until your history is recovered.</p>
             )}
-            {uncertain && save !== undefined && (
-              <CheckSaveButton
-                checking={checking}
-                onCheck={() => {
-                  void check(save);
-                }}
-              />
-            )}
-            {(failure === null || failure.status === "not-saved") && save !== undefined && (
-              <button
-                type="button"
-                onClick={() => {
-                  void saveRemaining(save);
-                }}
-              >
-                Resume remaining statements
-              </button>
-            )}
-          </div>
+          </Notice>
         )}
       </Presence>
       {stage === "done" && (

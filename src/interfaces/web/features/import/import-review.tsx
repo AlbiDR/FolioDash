@@ -9,6 +9,7 @@ import type { ImportReview, RemoteSave } from "../../../../applications/import/i
 import { CashQuestions } from "./cash-questions";
 import { Issues, Statement } from "./import-statement";
 import { countOf } from "../../presentation/count-text";
+import { Notice } from "../../shared/controls/notice";
 
 const SOURCE_TEXT: Readonly<Record<DateSource, string>> = {
   "file-created": "from when the bank created the file",
@@ -67,13 +68,12 @@ export function Review(props: {
       </Field>
 
       {review.sheets.length === 0 ? (
-        <div class="review-problem" role="alert">
-          <h4>No holdings sheet found</h4>
+        <Notice tone="error" level={4} title="No holdings sheet found">
           <p>
             None of the sheets in this file match the supported Fideuram holdings layout. Choose the file exactly as the
             bank exported it.
           </p>
-        </div>
+        </Notice>
       ) : (
         <>
           {review.sheets.length > 1 && (
