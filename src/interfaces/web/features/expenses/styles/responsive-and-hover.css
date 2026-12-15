@@ -245,6 +245,13 @@
   overflow-wrap: normal;
   word-break: normal;
 }
+/* Where the longer of the three daily labels wrap, each keeps room for two lines, so the boxes and their amounts line up.
+ * The row does not stretch its boxes instead, because an error in one would then make all three taller. */
+@container expense-editor (max-width: 32rem) {
+  .expense-entry .expense-required-fields .expense-field > label {
+    min-block-size: 2lh;
+  }
+}
 /* The whole box is the input's target: a press on its padding, its edge or the euro sign focuses the amount, as the
  * text cursor over the box promises. The label's own layer covers the box under the input. */
 .expense-entry .expense-field > label::after {
