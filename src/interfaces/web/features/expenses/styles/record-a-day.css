@@ -292,6 +292,13 @@ h3.expense-group-title {
 .expense-save-feedback > p {
   padding-top: var(--space-2);
 }
+/* In the dock the result of a save spans the whole row, under the button that caused it. */
+.expense-save-dock > .expense-save-feedback {
+  grid-column: 1 / -1;
+}
+.expense-save-dock > .expense-save-feedback:not(:has(> :not(:empty))) {
+  display: none;
+}
 .expense-save-feedback > p:empty {
   padding: 0;
 }

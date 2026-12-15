@@ -224,4 +224,31 @@ describe("expenses after Google access has lapsed", () => {
     expect(google.files.size).toBe(before);
     await reopened.idle();
   });
+  it("Save from a reopened device copy checks the workbook in the same press, then saves", async () => {
+    const { reopened, zeroDay } = await reopenedAfterLapse();
+    // An open draft pauses the check that normally follows a quiet renewal, so the workbook is still unchecked.
+    expect(await reopened.renewFromGesture({ sync: false })).toBe(true);
+    expect(reopened.state).toMatchObject({ mode: "device-copy", sheet: "unchecked" });
+    const outcome = await reopened.saveExpense({ ...zeroDay, date: date("2026-11-03") });
+    expect(outcome.status).toBe("saved");
+    expect(reopened.state).toMatchObject({ mode: "online", sheet: "ok" });
+    expect(reopened.expenses.state.days.map((day) => day.date)).toEqual(["2026-11-02", "2026-11-03"]);
+    await reopened.idle();
+  });
+  it("Save from a device copy never overwrites a day that changed in Google meanwhile", async () => {
+    const { reopened, zeroDay } = await reopenedAfterLapse();
+    const outcome = await reopened.saveExpense(zeroDay);
+    expect(outcome.status).toBe("conflict");
+    expect(reopened.expenses.state.commands).toHaveLength(1);
+    await reopened.idle();
+  });
+  it("Save from a device copy says nothing was sent when Google cannot be reached", async () => {
+    const unreachable: RestClient = () => Promise.resolve({ status: 503, json: () => Promise.resolve({}) });
+    const { reopened, zeroDay } = await reopenedAfterLapse(unreachable);
+    const outcome = await reopened.saveExpense({ ...zeroDay, date: date("2026-11-03") });
+    expect(outcome).toMatchObject({ status: "not-saved" });
+    expect("message" in outcome ? outcome.message : "").toContain("nothing was sent");
+    expect(reopened.expenses.state.pending).toBe(false);
+    await reopened.idle();
+  });
 });

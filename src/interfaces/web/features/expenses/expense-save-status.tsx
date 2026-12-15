@@ -1,0 +1,24 @@
+import type { JSX } from "preact";
+import { ExpenseUnresolvedSave } from "./expense-unresolved-save";
+import type { ExpenseShared } from "./use-expense-editor";
+
+/**
+ * What the last save did, and the way to settle one that is uncertain. It belongs to the save dock, beside the button
+ * that caused it: on a phone the text under the dock is below the screen, so a refused save looked like a dead button.
+ */
+export function ExpenseSaveStatus(p: { readonly shared: ExpenseShared }): JSX.Element {
+  const { props, x } = p.shared;
+  return (
+    <div class="expense-save-feedback" role="status" aria-live="polite">
+      <p key={x.feedback}>{x.feedback}</p>
+      {x.pending !== null && (
+        <ExpenseUnresolvedSave
+          busy={x.busy}
+          checkLabel="Check save outcome"
+          onCheck={() => void x.save(true)}
+          onDiscard={props.onDiscardPending === undefined ? undefined : x.discardStoredSave}
+        />
+      )}
+    </div>
+  );
+}

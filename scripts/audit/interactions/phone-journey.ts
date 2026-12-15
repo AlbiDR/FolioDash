@@ -5,16 +5,38 @@ import type { JourneyContext } from "./browser-steps.ts";
 import { counters } from "./state.ts";
 import { WAIT } from "../../lib/audit-timing.ts";
 
-export async function phoneJourney({
-  origin,
-  call,
-  evaluate,
-  waitFor,
-  check,
-  visit,
-  openDetails,
-  survey,
-}: JourneyContext): Promise<void> {
+/**
+ * With an unsaved draft, the point a finger lands on must be Save itself. A scripted click() ignores whatever covers a
+ * button, so it passed on 2026-12-14 while the bottom bar lay over Save and every tap on a phone went to the bar.
+ */
+async function draftSaveIsReachable({ evaluate, check, visit }: JourneyContext, width: number): Promise<void> {
+  await visit("expenses", width);
+  await evaluate("document.querySelector('.expense-week-controls button[aria-label=\"Previous week\"]').click()");
+  await delay(WAIT.transition);
+  await evaluate(
+    "[...document.querySelectorAll('.expense-week-list button')].find(b=>b.querySelector('.expense-week-state').textContent==='Recorded').click()",
+  );
+  await delay(WAIT.transition);
+  await evaluate(
+    "(()=>{const cost=document.querySelector('#expense-4');cost.value='4,50';cost.dispatchEvent(new Event('input',{bubbles:true}));window.scrollTo(0,0)})()",
+  );
+  await delay(WAIT.transition);
+  await check(
+    "(()=>{const save=document.querySelector('.expense-save-button');const r=save.getBoundingClientRect();return !save.disabled&&[r.top+2,r.top+r.height/2,r.bottom-2].every(y=>save.contains(document.elementFromPoint(r.left+r.width/2,y)))})()",
+    `Expenses at ${String(width)}px: nothing covers Save while a draft is open`,
+  );
+  await evaluate("document.querySelector('.expense-save-button').click()");
+  await delay(WAIT.transition);
+  await check(
+    "(()=>{const told=document.querySelector('.expense-save-dock [role=status] > p');const r=told.getBoundingClientRect();return told.textContent.startsWith('Saved')&&told.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()",
+    `Expenses at ${String(width)}px: the result of a save is on screen, not below it`,
+  );
+}
+
+export async function phoneJourney(context: JourneyContext): Promise<void> {
+  const { origin, call, evaluate, waitFor, check, visit, openDetails, survey } = context;
+  await draftSaveIsReachable(context, 390);
+  await draftSaveIsReachable(context, 800);
   for (const route of ["overview", "expenses", "months", "checkpoints", "import", "connection"]) {
     await visit(route, 390);
     if (route === "expenses")

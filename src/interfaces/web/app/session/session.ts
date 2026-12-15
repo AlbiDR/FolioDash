@@ -7,6 +7,7 @@ import type {
   Workbook,
 } from "../../../../applications/session/session-model";
 import type { RemoteSave } from "../../../../applications/import/import-model";
+import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
 import { FRESH_RENEWAL } from "../../../../applications/session/renewal-policy";
 import { EMPTY_LEDGER } from "../../../../core/portfolio/ledger";
 import { ExpenseSession } from "./expense-session";
@@ -170,6 +171,25 @@ export class Session {
   /** Takes up Google access another window of this browser stored, if it is newer than this window's. */
   adoptStoredAccess(): boolean {
     return this.access.adoptStoredAccess();
+  }
+
+  /**
+   * Saves a day from the person's press of Save. A connection reopened from this device's copy is checked first, in the
+   * same press, because an open draft pauses every other check: without this, Save could never become possible. Call it
+   * synchronously from the click, so Google's window may open. `expenses.save` still refuses an unchecked workbook.
+   */
+  async saveExpense(request: Parameters<ExpenseSession["save"]>[0]): Promise<ExpenseSaveOutcome> {
+    if (this.core.current.workbook !== null && this.core.current.sheet === "unchecked") {
+      const checked = await this.sync.refresh();
+      if (checked.status === "sign-in-failed")
+        return { status: "not-saved", message: signInFailed(checked.reason, "Nothing was sent.") };
+      if (checked.status === "call-failed")
+        return {
+          status: "not-saved",
+          message: "Google could not be reached, so nothing was sent. Your amounts are still here; try Save again.",
+        };
+    }
+    return this.expenses.save(request);
   }
 
   /**

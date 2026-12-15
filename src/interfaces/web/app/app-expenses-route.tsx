@@ -49,7 +49,7 @@ export function ExpensesRoute(props: {
       }}
       onRefresh={() => session.expenses.refresh()}
       onSave={async (request) => {
-        if (data.mode !== "signed-out") return session.expenses.save(request);
+        if (data.mode !== "signed-out") return session.saveExpense(request);
         const entry = expenseDemo.find((day) => day.date === request.date);
         if ((entry?.revision ?? null) !== request.expectedRevision)
           return {

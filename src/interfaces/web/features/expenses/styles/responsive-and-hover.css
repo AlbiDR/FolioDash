@@ -308,16 +308,34 @@
   }
 }
 
+/* Where the dock rests while it sticks: clear of the bottom bar wherever that bar exists (the sidebar replaces it at
+ * 64rem). One value for every sticky state, so a draft can never put Save behind the bar. */
+.expense-entry {
+  --expense-dock-rest: var(--space-2);
+}
+@media (max-width: 63.999rem) {
+  .expense-entry {
+    --expense-dock-rest: calc(
+      var(--mobile-nav-height) + var(--page-inset) + env(safe-area-inset-bottom) + var(--space-2)
+    );
+  }
+}
+/* The phone layout's bar sits on the screen's edge, without the page inset (app/styles/phone.css). */
+@media (max-width: 47.5rem) {
+  .expense-entry {
+    --expense-dock-rest: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + var(--space-2));
+  }
+}
 .expense-entry[data-dirty="true"] .expense-save-dock {
   position: sticky;
-  bottom: var(--space-2);
+  bottom: var(--expense-dock-rest);
 }
 /* On a phone the dock is reachable from the first screen, not only once something is typed: Save and the one-tap
  * "No costs today" stay above the bottom bar while the form scrolls under them. */
 @media (max-width: 47.999rem) {
   .expense-entry .expense-save-dock {
     position: sticky;
-    bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + var(--space-2));
+    bottom: var(--expense-dock-rest);
   }
 }
 

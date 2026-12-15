@@ -68,7 +68,6 @@ export function useExpenseEditor(props: ExpensesViewProps) {
   const waiting = pending !== null || props.pending === true;
   const locked = dirty || busy || waiting;
   const demo = props.mode === "signed-out";
-  const writable = demo || props.mode === "online";
   const conflicts = props.conflicts ?? [];
   const report = expenseReport(props.days, year, props.today, policy);
   const yearConflicts = conflicts.filter((conflict) => Number(conflict.date.slice(0, 4)) === year);
@@ -105,7 +104,6 @@ export function useExpenseEditor(props: ExpensesViewProps) {
   const cannotSave =
     hidden ||
     !props.ready ||
-    !writable ||
     !dirty ||
     busy ||
     waiting ||
@@ -245,7 +243,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
   }
 
   function recoverVersion(command: ExpenseCommand): void {
-    if (hidden || locked || !props.ready || !writable || selectedConflict !== undefined) return;
+    if (hidden || locked || !props.ready || selectedConflict !== undefined) return;
     const current = editorFor(editor.date, props.days);
     setEditor({ ...current, draft: expenseDraftFor(command.amounts) });
     setReviewing(false);
@@ -349,7 +347,6 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     waiting,
     locked,
     demo,
-    writable,
     conflicts,
     report,
     yearConflicts,

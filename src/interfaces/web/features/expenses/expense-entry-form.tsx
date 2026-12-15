@@ -6,6 +6,7 @@ import {
   isWorkday,
 } from "../../../../core/expenses/work-expenses";
 import { ExpenseAmount } from "./expense-format";
+import { ExpenseSaveStatus } from "./expense-save-status";
 import type { ExpenseShared } from "./use-expense-editor";
 import { useMaskedAmountInput } from "../../presentation/privacy/privacy";
 import { Presence } from "../../shared/ui/presence";
@@ -183,6 +184,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
             </button>
           </div>
         </div>
+        <ExpenseSaveStatus shared={p.shared} />
       </div>
     </>
   );

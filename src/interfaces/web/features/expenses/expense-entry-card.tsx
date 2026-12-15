@@ -5,7 +5,7 @@ import { Icon } from "../../shared/ui/icons";
 import { Presence } from "../../shared/ui/presence";
 import { ExpenseAmount, labelFor, workdayLabel } from "./expense-format";
 import { ExpenseEntryForm } from "./expense-entry-form";
-import { ExpenseUnresolvedSave } from "./expense-unresolved-save";
+import { ExpenseSaveStatus } from "./expense-save-status";
 import type { ExpenseShared } from "./use-expense-editor";
 
 export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Element {
@@ -15,7 +15,6 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
     editor,
     busy,
     feedback,
-    pending,
     reviewing,
     setReviewing,
     destination,
@@ -29,7 +28,6 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
     waiting,
     locked,
     demo,
-    writable,
     selectedConflict,
     earlierVersions,
     selectedKind,
@@ -37,7 +35,6 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
     openDay,
     discard,
     save,
-    discardStoredSave,
     recoverVersion,
     stepName,
     previousDay,
@@ -241,28 +238,20 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
           </div>
         )}
       </Presence>
-      <div class="expense-save-feedback" role="status" aria-live="polite">
-        <p key={feedback || String(dirty)}>
-          {feedback ||
-            (!showForm
-              ? ""
-              : dirty
-                ? "Your changes are not saved yet."
-                : editor.revision !== null
-                  ? demo
-                    ? "Demo entry. Changes affect this preview only."
-                    : "This entry is saved."
-                  : "Nothing is saved until you choose Save.")}
-        </p>
-        {pending !== null && (
-          <ExpenseUnresolvedSave
-            busy={busy}
-            checkLabel="Check save outcome"
-            onCheck={() => void save(true)}
-            onDiscard={props.onDiscardPending === undefined ? undefined : discardStoredSave}
-          />
-        )}
-      </div>
+      {!showForm && <ExpenseSaveStatus shared={p.shared} />}
+      {showForm && feedback === "" && (
+        <div class="expense-save-feedback">
+          <p key={String(dirty)}>
+            {dirty
+              ? "Your changes are not saved yet."
+              : editor.revision !== null
+                ? demo
+                  ? "Demo entry. Changes affect this preview only."
+                  : "This entry is saved."
+                : "Nothing is saved until you choose Save."}
+          </p>
+        </div>
+      )}
       {earlierVersions.length > 0 && (
         <details class="expense-previous">
           <summary>
@@ -286,7 +275,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
               </dl>
               <button
                 type="button"
-                disabled={hidden || locked || !props.ready || !writable || selectedConflict !== undefined}
+                disabled={hidden || locked || !props.ready || selectedConflict !== undefined}
                 onClick={() => {
                   recoverVersion(command);
                 }}
