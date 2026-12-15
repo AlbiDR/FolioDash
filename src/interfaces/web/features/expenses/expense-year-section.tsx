@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { formatDateLong } from "../../../../core/values/iso-date";
-import { EXPENSE_LABELS } from "../../../../core/expenses/work-expenses";
+import { EXPENSE_LABELS, expenseReport } from "../../../../core/expenses/work-expenses";
 import { ExpenseAmount } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
@@ -16,23 +16,31 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
           <h2 id="expense-year-heading" tabIndex={-1}>
             Year {year}
           </h2>
-          <label class="expense-year">
-            <span>Reporting year</span>
-            <select
-              value={year}
-              onChange={(event) => {
-                setYear(Number(event.currentTarget.value));
-                setMonth("");
-              }}
-            >
-              {years.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
+        {years.length > 1 && (
+          <ul class="expense-year-strip" aria-label="Reporting year">
+            {years.map((value) => {
+              const yearReport = expenseReport(p.shared.props.days, value, p.shared.props.today, policy);
+              return (
+                <li key={value}>
+                  <button
+                    type="button"
+                    aria-pressed={value === year}
+                    onClick={() => {
+                      setYear(value);
+                      setMonth("");
+                    }}
+                  >
+                    <span class="expense-year-strip-year">{value}</span>
+                    <span class="expense-year-strip-total">
+                      <ExpenseAmount compact cents={yearReport.totalYearly} />
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         <div class="expense-year-grid">
           <article class="card expense-annual" aria-label={`Annual total in ${String(year)}`}>
             <div class="expense-annual-actual">
@@ -56,7 +64,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
               </p>
               <p class="hint">Daily average × {report.weekdaysInYear} weekdays. Holidays and leave are not deducted.</p>
             </div>
-            <CardDisclosure id="expense-breakdown" class="expense-breakdown" summary="Categories" startOpen>
+            <CardDisclosure id="expense-breakdown" class="expense-breakdown" summary="Categories">
               <p class="card-subtitle">
                 Recorded amounts by category in {year}. Partial entries retain their known amounts.
               </p>
