@@ -7,6 +7,7 @@ import { Presence } from "../../shared/ui/presence";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { Notice } from "../../shared/controls/notice";
 import { saveText } from "../../presentation/save-text";
+import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 
 export function ExpenseDataTools(props: {
   readonly days: number;
@@ -63,7 +64,7 @@ export function ExpenseDataTools(props: {
       try {
         const result = check ? await props.onCheck() : await props.onRestore(preview?.text ?? "");
         if (!mounted.current) return;
-        const unknown = result.status === "unknown";
+        const unknown = isUncertainSave(result);
         setUncertain(unknown);
         if (result.status === "saved") {
           setMessage(check ? saveText.expenseRestore.checked(result) : saveText.expenseRestore.text(result));

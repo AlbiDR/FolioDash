@@ -77,8 +77,10 @@ src/
         │   ├── checkpoints/
         │   │   └── browser/
         │   ├── expenses/
+        │   │   ├── browser/
         │   │   └── styles/
         │   ├── history/
+        │   │   └── browser/
         │   ├── import/
         │   │   ├── browser/
         │   │   └── styles/
@@ -125,6 +127,7 @@ tests/
 │   ├── expenses/
 │   ├── google-adapters/
 │   ├── history/
+│   ├── saves/
 │   └── session/
 ├── performance/
 ├── properties/

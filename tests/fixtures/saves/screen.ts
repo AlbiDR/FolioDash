@@ -1,0 +1,57 @@
+// What a person can do on a screen right now, for the tests that pin how each screen treats an uncertain save.
+
+/** Two frames: one to render, one for the effects that follow it. */
+export async function settle(): Promise<void> {
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+}
+
+function reachable(element: HTMLElement): boolean {
+  return element.closest("[inert], [hidden], details:not([open])") === null && element.getClientRects().length > 0;
+}
+
+/** The words on every button that can be pressed, in page order. A notice on its way out is inert, so it is not counted. */
+export function offers(host: HTMLElement): string[] {
+  return [...host.querySelectorAll("button")]
+    .filter((button) => !button.matches(":disabled") && reachable(button))
+    .map((button) => (button.textContent || "").trim());
+}
+
+export async function press(host: HTMLElement, label: string): Promise<void> {
+  const found = [...host.querySelectorAll("button")].find(
+    (button) => !button.matches(":disabled") && reachable(button) && (button.textContent || "").trim() === label,
+  );
+  if (found === undefined) throw new Error(`No button "${label}". Offered: ${offers(host).join(" | ")}`);
+  found.click();
+  await settle();
+}
+
+export function field(host: HTMLElement, selector: string): HTMLInputElement {
+  const found = host.querySelector<HTMLInputElement>(selector);
+  if (found === null) throw new Error(`No field ${selector}`);
+  return found;
+}
+
+export async function type(host: HTMLElement, selector: string, text: string): Promise<void> {
+  const input = field(host, selector);
+  input.value = text;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await settle();
+}
+
+/** Presses the radio button or checkbox whose label holds `words`. */
+export async function choose(host: HTMLElement, words: string): Promise<void> {
+  const label = [...host.querySelectorAll("label")].find((item) => item.textContent.includes(words));
+  const input = label?.querySelector("input");
+  if (input === null || input === undefined) throw new Error(`No choice "${words}"`);
+  input.click();
+  await settle();
+}
+
+export async function chooseFile(host: HTMLElement, selector: string, text: string): Promise<void> {
+  const transfer = new DataTransfer();
+  transfer.items.add(new File([text], "synthetic.json", { type: "application/json" }));
+  const input = field(host, selector);
+  input.files = transfer.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  await settle();
+}

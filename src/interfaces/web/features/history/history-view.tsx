@@ -11,6 +11,7 @@ import {
 import { formatDateLong } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import type { RecordResult, RemoteSave } from "../../../../applications/import/import-model";
+import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { HistoryReady } from "./history-ready";
 import type { Phase } from "./history-phase";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
@@ -215,9 +216,7 @@ export function HistoryView(props: {
   }
 
   const busy = phase.name === "reading" || phase.name === "saving" || phase.name === "attaching" || checking;
-  const uncertain =
-    (phase.name === "stopped" || phase.name === "attach-stopped") &&
-    (phase.failure.status === "unknown" || phase.failure.status === "saved-not-reloaded");
+  const uncertain = (phase.name === "stopped" || phase.name === "attach-stopped") && isUncertainSave(phase.failure);
   const locked = phase.name === "saving" || phase.name === "attaching" || checking || uncertain;
   useReportedLock(locked, props.onWorkflowLock);
   const { save } = props;

@@ -9,6 +9,7 @@ import {
 } from "../../../../applications/import/excel-history";
 import { runHistory, type HistoryStatement } from "../../../../applications/import/history-import";
 import type { RemoteSave } from "../../../../applications/import/import-model";
+import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { applyImport } from "../../../../core/statements/import-plan";
 import { CashQuestions } from "./cash-questions";
@@ -185,7 +186,7 @@ export function ExcelHistoryView(props: {
   }
 
   const current = ordered[reviewIndex];
-  const uncertain = failure?.status === "unknown" || failure?.status === "saved-not-reloaded";
+  const uncertain = failure !== null && isUncertainSave(failure);
   return (
     <section class="review" aria-labelledby="excel-history-heading">
       <h3 id="excel-history-heading" ref={heading} tabIndex={-1}>

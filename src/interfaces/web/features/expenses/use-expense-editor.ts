@@ -30,6 +30,7 @@ import {
 import { weekdayLabel } from "./expense-format";
 import type { Editor, ExpensesViewProps, SaveRequest } from "./expense-types";
 import { saveText } from "../../presentation/save-text";
+import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 
 function editorFor(date: IsoDate, days: readonly ExpenseDay[]): Editor {
   const day = days.find((entry) => entry.date === date);
@@ -196,7 +197,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
           if (destination !== null) setWeek(destination);
           setDestination(null);
           setFeedback(demo ? saveText.expense.savedInDemo : saveText.expense.text(result));
-        } else if (result.status === "unknown") {
+        } else if (isUncertainSave(result)) {
           setPending(request);
           setFeedback(result.message);
         } else {

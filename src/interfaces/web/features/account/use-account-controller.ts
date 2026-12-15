@@ -11,6 +11,7 @@ import {
 } from "./account-text";
 import type { AccountViewProps } from "./account-types";
 import { saveText } from "../../presentation/save-text";
+import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 
 type ActionKind = "connect" | "sync" | "restore" | "restore-history" | "verify" | "tidy";
 
@@ -105,7 +106,7 @@ export function useAccountController(props: AccountViewProps) {
             title: saveText.previousHistory.title[result.status],
             body: saveText.previousHistory.text(result),
           });
-        } else if (result.status === "unknown" || result.status === "saved-not-reloaded") {
+        } else if (isUncertainSave(result)) {
           setUncertainRecovery(id);
           setHistoryRestoreMessage({
             good: false,

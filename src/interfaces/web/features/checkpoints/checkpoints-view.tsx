@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { Field } from "../../shared/controls/field";
 import { useRef, useState } from "preact/hooks";
+import type { CheckpointSaveOutcome } from "../../../../applications/session/checkpoint-model";
 import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/checkpoints";
 import { MAX_NOTE_LENGTH, isSafeNote } from "../../../../core/portfolio/checkpoints";
 import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
@@ -33,11 +34,7 @@ export interface CheckpointScreenState {
   }[];
 }
 
-/** What a save, a withdrawal or a check came to. Only `saved` and `no-change` leave nothing to explain. */
-export interface CheckpointAction {
-  readonly status: "saved" | "no-change" | "refused" | "not-saved" | "unknown";
-  readonly message: string;
-}
+export type CheckpointAction = CheckpointSaveOutcome;
 
 /**
  * Value-only checkpoints: the portfolio's total value on a day, and nothing else. They never change a

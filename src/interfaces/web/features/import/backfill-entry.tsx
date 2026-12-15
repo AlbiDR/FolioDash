@@ -27,6 +27,7 @@ import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { Presence } from "../../shared/ui/presence";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { saveText } from "../../presentation/save-text";
+import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 
 /** Guided review of an earlier manual statement and the former opening month. */
 export function BackfillEntry(props: {
@@ -156,7 +157,7 @@ export function BackfillEntry(props: {
       setSavedRevision(operation === "save" ? result.ledger.revision : null);
       setStage("done");
       setProblem("");
-    } else if (result.status === "unknown" || result.status === "saved-not-reloaded") {
+    } else if (isUncertainSave(result)) {
       setStage("unknown");
       setProblem(saveText.earlierHistory.text(result));
     } else {
@@ -224,7 +225,7 @@ export function BackfillEntry(props: {
           props.onLock(false);
           setProblem("");
           setSavedRevision(null);
-        } else if (result.status === "unknown" || result.status === "saved-not-reloaded") {
+        } else if (isUncertainSave(result)) {
           setStage("unknown");
           setProblem(saveText.earlierHistoryUndo.text(result));
         } else {
