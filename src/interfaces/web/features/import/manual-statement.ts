@@ -14,6 +14,20 @@ export interface ManualRow {
    */
   readonly last?: EuroCents;
 }
+/** Which parts of one fund cannot be used as typed, so each is marked where it was typed. */
+export function wrongParts(row: ManualRow): {
+  readonly name: boolean;
+  readonly isin: boolean;
+  readonly amount: boolean;
+} {
+  const amount = parseItalianAmount(row.amount);
+  const unchanged = row.last !== undefined && row.amount.trim() === "";
+  return {
+    name: !isSafeFundName(row.name.trim()),
+    isin: parseIsin(row.isin) === null,
+    amount: !unchanged && (amount === null || amount < 0),
+  };
+}
 export function prepareManualStatement(
   rows: readonly ManualRow[],
 ):

@@ -386,6 +386,6 @@
   }
 }
 /* The error under an amount is a caption inside its box, so a narrow phone box wraps it in fewer lines. */
-.expense-entry .expense-field .amount-error {
+.expense-entry .expense-field .field-error {
   font-size: var(--text-caption);
 }

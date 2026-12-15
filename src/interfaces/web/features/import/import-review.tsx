@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { Field } from "../../shared/controls/field";
 import { useState } from "preact/hooks";
 import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
@@ -41,23 +42,29 @@ export function Review(props: {
         <p>Check the date, then answer the one question below.</p>
       </div>
 
-      <div class="field statement-date">
-        <label for="statement-date">Statement date</label>
-        <input
-          id="statement-date"
-          type="date"
-          disabled={props.locked}
-          value={date}
-          onInput={(event) => {
-            props.onDate(event.currentTarget.value);
-          }}
-          aria-describedby="statement-date-hint"
-        />
-        <p class="hint" id="statement-date-hint">
-          {chosen === null ? "Choose the day this statement was exported" : formatDateLong(chosen)}
-          {review.dateCandidate === null ? "" : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}.
-        </p>
-      </div>
+      <Field
+        id="statement-date"
+        label="Statement date"
+        class="statement-date"
+        hint={
+          <>
+            {chosen === null ? "Choose the day this statement was exported" : formatDateLong(chosen)}
+            {review.dateCandidate === null ? "" : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}.
+          </>
+        }
+      >
+        {(control) => (
+          <input
+            {...control}
+            type="date"
+            disabled={props.locked}
+            value={date}
+            onInput={(event) => {
+              props.onDate(event.currentTarget.value);
+            }}
+          />
+        )}
+      </Field>
 
       {review.sheets.length === 0 ? (
         <div class="review-problem" role="alert">
@@ -70,24 +77,25 @@ export function Review(props: {
       ) : (
         <>
           {review.sheets.length > 1 && (
-            <div class="field">
-              <label for="sheet-choice">Sheet to import</label>
-              <select
-                id="sheet-choice"
-                disabled={props.locked}
-                value={String(sheetIndex)}
-                onChange={(event) => {
-                  props.onSheet(Number(event.currentTarget.value));
-                }}
-              >
-                {review.sheets.map((entry, index) => (
-                  <option key={entry.name} value={String(index)}>
-                    {entry.name}
-                    {entry.outcome.ok ? "" : " (has problems)"}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Field id="sheet-choice" label="Sheet to import">
+              {(control) => (
+                <select
+                  {...control}
+                  disabled={props.locked}
+                  value={String(sheetIndex)}
+                  onChange={(event) => {
+                    props.onSheet(Number(event.currentTarget.value));
+                  }}
+                >
+                  {review.sheets.map((entry, index) => (
+                    <option key={entry.name} value={String(index)}>
+                      {entry.name}
+                      {entry.outcome.ok ? "" : " (has problems)"}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
           )}
           {sheet === undefined ? null : sheet.outcome.ok ? (
             <>

@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { Field } from "../../shared/controls/field";
 import type { PlanRow } from "../../../../core/statements/import-plan";
 import { RadioChoices } from "../../shared/controls/radio-choices";
 import { Presence } from "../../shared/ui/presence";
@@ -127,17 +128,18 @@ export function FundQuestion(props: {
               update(row.isin, { moneyIn: value });
             }}
           />
-          <div class="field">
-            <label for={id("name")}>Short name (optional)</label>
-            <input
-              id={id("name")}
-              type="text"
-              value={answer.name}
-              onInput={(event) => {
-                update(row.isin, { name: event.currentTarget.value });
-              }}
-            />
-          </div>
+          <Field id={id("name")} label="Short name (optional)">
+            {(control) => (
+              <input
+                {...control}
+                type="text"
+                value={answer.name}
+                onInput={(event) => {
+                  update(row.isin, { name: event.currentTarget.value });
+                }}
+              />
+            )}
+          </Field>
         </>
       )}
       {row.detected === "Missing" && (

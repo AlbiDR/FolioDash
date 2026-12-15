@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { Field } from "../../shared/controls/field";
 import { useRef, useState } from "preact/hooks";
 import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/checkpoints";
 import { MAX_NOTE_LENGTH, isSafeNote } from "../../../../core/portfolio/checkpoints";
@@ -204,19 +205,20 @@ export function CheckpointsView(props: {
             )}
           </Presence>
           <form class="checkpoint-form" onSubmit={(event) => void save(event)} noValidate>
-            <div class="field">
-              <label for="checkpoint-date">Date</label>
-              <input
-                id="checkpoint-date"
-                type="date"
-                value={date}
-                max={props.today}
-                disabled={blocked}
-                onInput={(event) => {
-                  setDate(event.currentTarget.value);
-                }}
-              />
-            </div>
+            <Field id="checkpoint-date" label="Date">
+              {(control) => (
+                <input
+                  {...control}
+                  type="date"
+                  value={date}
+                  max={props.today}
+                  disabled={blocked}
+                  onInput={(event) => {
+                    setDate(event.currentTarget.value);
+                  }}
+                />
+              )}
+            </Field>
             <AmountField
               inputRef={amountInput}
               id="checkpoint-value"
@@ -228,20 +230,21 @@ export function CheckpointsView(props: {
               describedBy={amountWrong ? "checkpoint-problem" : undefined}
               onInput={setAmount}
             />
-            <div class="field">
-              <label for="checkpoint-note">Note (optional)</label>
-              <input
-                id="checkpoint-note"
-                type="text"
-                value={note}
-                maxLength={MAX_NOTE_LENGTH}
-                autocomplete="off"
-                disabled={blocked}
-                onInput={(event) => {
-                  setNote(event.currentTarget.value);
-                }}
-              />
-            </div>
+            <Field id="checkpoint-note" label="Note (optional)">
+              {(control) => (
+                <input
+                  {...control}
+                  type="text"
+                  value={note}
+                  maxLength={MAX_NOTE_LENGTH}
+                  autocomplete="off"
+                  disabled={blocked}
+                  onInput={(event) => {
+                    setNote(event.currentTarget.value);
+                  }}
+                />
+              )}
+            </Field>
             <div class="checkpoint-actions">
               <button type="submit" disabled={blocked}>
                 Save checkpoint

@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { Field } from "../../shared/controls/field";
 import { useState } from "preact/hooks";
 import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/checkpoints";
 import { formatDateBrief, formatDateLong } from "../../../../core/values/iso-date";
@@ -131,15 +132,17 @@ export function PreservedList(props: {
           {copied}
         </span>
       </div>
-      <label class="field">
-        The same list as text
-        <textarea
-          readOnly
-          rows={Math.min(8, Math.max(2, props.active.length))}
-          value={text}
-          aria-label="Checkpoints kept from another workbook, as text"
-        />
-      </label>
+      <Field label="The same list as text">
+        {(control) => (
+          <textarea
+            {...control}
+            readOnly
+            rows={Math.min(8, Math.max(2, props.active.length))}
+            value={text}
+            aria-label="Checkpoints kept from another workbook, as text"
+          />
+        )}
+      </Field>
     </section>
   );
 }

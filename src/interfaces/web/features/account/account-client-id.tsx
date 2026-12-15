@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
+import { Field } from "../../shared/controls/field";
 import type { AccountShared } from "./use-account-controller";
-import { Presence } from "../../shared/ui/presence";
 import { Disclosure } from "../../shared/controls/disclosure";
 
 export function AccountClientId(p: { readonly shared: AccountShared }): JSX.Element {
@@ -14,30 +14,28 @@ export function AccountClientId(p: { readonly shared: AccountShared }): JSX.Elem
             A hosted FolioDash already has this. It is the OAuth client ID of the Google Cloud project that signs people
             in. It is public by design and is not a secret.
           </p>
-          <div class="field">
-            <label for="client-id">Google OAuth client ID</label>
-            <input
-              id="client-id"
-              type="text"
-              autoComplete="off"
-              spellcheck={false}
-              disabled={busy}
-              value={clientText}
-              aria-invalid={clientError ? "true" : undefined}
-              aria-describedby={clientError ? "client-id-error" : undefined}
-              onInput={(event) => {
-                setClientText(event.currentTarget.value);
-                setClientError(false);
-              }}
-            />
-            <Presence show={clientError}>
-              {clientError && (
-                <p id="client-id-error" class="field-error" role="alert">
-                  That does not look like a client ID. It ends with .apps.googleusercontent.com.
-                </p>
-              )}
-            </Presence>
-          </div>
+          <Field
+            id="client-id"
+            label="Google OAuth client ID"
+            error={
+              clientError ? "That does not look like a client ID. It ends with .apps.googleusercontent.com." : undefined
+            }
+          >
+            {(control) => (
+              <input
+                {...control}
+                type="text"
+                autoComplete="off"
+                spellcheck={false}
+                disabled={busy}
+                value={clientText}
+                onInput={(event) => {
+                  setClientText(event.currentTarget.value);
+                  setClientError(false);
+                }}
+              />
+            )}
+          </Field>
           <button
             type="button"
             disabled={busy}

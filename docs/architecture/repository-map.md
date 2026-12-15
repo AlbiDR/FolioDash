@@ -108,6 +108,7 @@ src/
         ├── service-worker/
         └── shared/
             ├── controls/
+            │   └── browser/
             ├── hooks/
             ├── motion/
             └── ui/

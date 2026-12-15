@@ -1,14 +1,15 @@
 import { Presence } from "../../shared/ui/presence";
+import { Field } from "../../shared/controls/field";
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { formatEuro } from "../../../../core/values/money";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
-import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
+import { AmountField } from "../../presentation/amount-field";
 import { Amount } from "../../presentation/privacy/privacy";
 import { CashQuestions } from "./cash-questions";
 import type { RemoteSave, ReviewStatement } from "../../../../applications/import/import-model";
-import { type ManualRow, prepareManualStatement } from "./manual-statement";
+import { type ManualRow, prepareManualStatement, wrongParts } from "./manual-statement";
 import { countOf } from "../../presentation/count-text";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 
@@ -131,29 +132,32 @@ export function ManualEntry(props: {
         </p>
       </header>
       <form hidden={!editing} onSubmit={continueReview}>
-        <div class="field">
-          <label for="manual-date">Statement date</label>
-          <input
-            id="manual-date"
-            type="date"
-            required
-            aria-describedby="manual-date-hint"
-            value={date}
-            onInput={(event) => {
-              setDate(event.currentTarget.value);
-            }}
-          />
-          <p id="manual-date-hint" class="hint">
-            The day these values are from. It is today unless you change it.
-          </p>
-        </div>
+        <Field
+          id="manual-date"
+          label="Statement date"
+          hint="The day these values are from. It is today unless you change it."
+        >
+          {(control) => (
+            <input
+              {...control}
+              type="date"
+              required
+              value={date}
+              onInput={(event) => {
+                setDate(event.currentTarget.value);
+              }}
+            />
+          )}
+        </Field>
         <div class="manual-funds">
           {rows.map((row, index) => {
             const checked = prepareManualStatement([row]);
             const errors = attempted && !checked.ok ? checked.errors : [];
             const unchanged = row.last !== undefined && row.amount.trim() === "";
-            // A wrong name or ISIN never marks the amount.
-            const amountWrong = errors.length > 0 && !unchanged && isUnusableAmount(row.amount);
+            // Each part is marked for its own mistake, and points to the list that says what it is.
+            const wrong = wrongParts(row);
+            const marked = (part: boolean) =>
+              errors.length > 0 && part ? { invalid: true, describedBy: `${row.id}-errors` } : {};
             return (
               <fieldset
                 key={row.id}
@@ -165,30 +169,32 @@ export function ManualEntry(props: {
                   <p class="hint">{row.isin}</p>
                 ) : (
                   <>
-                    <div class="field">
-                      <label for={`${row.id}-name`}>Fund name</label>
-                      <input
-                        id={`${row.id}-name`}
-                        required
-                        value={row.name}
-                        onInput={(event) => {
-                          update(row.id, "name", event.currentTarget.value);
-                        }}
-                      />
-                    </div>
-                    <div class="field">
-                      <label for={`${row.id}-isin`}>ISIN</label>
-                      <input
-                        id={`${row.id}-isin`}
-                        required
-                        autoCapitalize="characters"
-                        spellcheck={false}
-                        value={row.isin}
-                        onInput={(event) => {
-                          update(row.id, "isin", event.currentTarget.value.toUpperCase());
-                        }}
-                      />
-                    </div>
+                    <Field id={`${row.id}-name`} label="Fund name" {...marked(wrong.name)}>
+                      {(control) => (
+                        <input
+                          {...control}
+                          required
+                          value={row.name}
+                          onInput={(event) => {
+                            update(row.id, "name", event.currentTarget.value);
+                          }}
+                        />
+                      )}
+                    </Field>
+                    <Field id={`${row.id}-isin`} label="ISIN" {...marked(wrong.isin)}>
+                      {(control) => (
+                        <input
+                          {...control}
+                          required
+                          autoCapitalize="characters"
+                          spellcheck={false}
+                          value={row.isin}
+                          onInput={(event) => {
+                            update(row.id, "isin", event.currentTarget.value.toUpperCase());
+                          }}
+                        />
+                      )}
+                    </Field>
                   </>
                 )}
                 <AmountField
@@ -198,8 +204,7 @@ export function ManualEntry(props: {
                   required={!row.known}
                   placeholder={row.last === undefined ? "10.000,00" : formatEuro(row.last).replace("€", "")}
                   value={row.amount}
-                  invalid={amountWrong}
-                  describedBy={amountWrong ? `${row.id}-errors` : undefined}
+                  {...marked(wrong.amount)}
                   hint={
                     row.known
                       ? "Leave empty if the value is the same as on the last statement. Enter 0 for a zero value."

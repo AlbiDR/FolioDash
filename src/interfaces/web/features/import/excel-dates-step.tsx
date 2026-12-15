@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { Field } from "../../shared/controls/field";
 import type {
   ExcelHistoryEntry,
   ExcelHistoryReview,
@@ -97,18 +98,19 @@ export function ExcelDatesStep(props: {
             />{" "}
             Include this statement
           </label>
-          <div class="field">
-            <label for={`batch-date-${entry.id}`}>Statement date</label>
-            <input
-              id={`batch-date-${entry.id}`}
-              type="date"
-              value={entry.date}
-              disabled={!entry.selected}
-              onInput={(event) => {
-                change(entry.id, { date: event.currentTarget.value });
-              }}
-            />
-          </div>
+          <Field id={`batch-date-${entry.id}`} label="Statement date">
+            {(control) => (
+              <input
+                {...control}
+                type="date"
+                value={entry.date}
+                disabled={!entry.selected}
+                onInput={(event) => {
+                  change(entry.id, { date: event.currentTarget.value });
+                }}
+              />
+            )}
+          </Field>
           {entry.sheet.outcome.ok ? (
             <p>
               {entry.sheet.outcome.statement.funds.length} funds. Funds subtotal:{" "}

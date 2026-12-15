@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { Field } from "../../shared/controls/field";
 import { useEffect, useRef, useState } from "preact/hooks";
 import {
   type HistoryStatement,
@@ -245,21 +246,22 @@ export function HistoryView(props: {
           </p>
         )}
       </Presence>
-      <div class="field">
-        <label for="history-file">History file (.json)</label>
-        <input
-          id="history-file"
-          type="file"
-          accept=".json,application/json"
-          disabled={busy || uncertain || save === undefined}
-          onChange={(event) => {
-            const input = event.currentTarget;
-            const file = input.files?.[0];
-            if (file !== undefined) void choose(file);
-            input.value = "";
-          }}
-        />
-      </div>
+      <Field id="history-file" label="History file (.json)">
+        {(control) => (
+          <input
+            {...control}
+            type="file"
+            accept=".json,application/json"
+            disabled={busy || uncertain || save === undefined}
+            onChange={(event) => {
+              const input = event.currentTarget;
+              const file = input.files?.[0];
+              if (file !== undefined) void choose(file);
+              input.value = "";
+            }}
+          />
+        )}
+      </Field>
 
       <Presence show={phase.name === "problem"}>
         {phase.name === "problem" && (

@@ -332,17 +332,11 @@ fieldset label {
   color: var(--color-muted);
   pointer-events: none;
 }
-.amount-error {
-  margin: 0;
-  color: var(--color-error);
-  font-size: var(--text-small);
-  line-height: var(--leading-body);
-}
 .amount-currency {
   color: var(--color-muted);
   font-weight: var(--weight-regular);
 }
-.amount-hint {
+.field > .hint {
   margin-top: var(--space-1);
 }
 .cash-movement-fields {
@@ -407,6 +401,12 @@ fieldset.choice input[type="radio"] {
 .field-error {
   margin: var(--space-2) 0 0;
   color: var(--color-error);
+}
+/* A field's own error sits close under its control, as its hint does. */
+.field .field-error {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
 }
 
 /* ---------- Buttons ----------

@@ -24,6 +24,7 @@
 .activity-field {
   display: grid;
   gap: var(--space-1);
+  margin: 0;
   min-width: 0;
   flex: 1 1 11rem;
   font-size: var(--text-small);
@@ -31,6 +32,9 @@
 }
 .activity-search {
   flex: 2 1 16rem;
+}
+.activity-field > label {
+  font-weight: var(--weight-regular);
 }
 .activity-field input,
 .activity-field select {

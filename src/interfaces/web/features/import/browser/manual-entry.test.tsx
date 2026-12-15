@@ -86,7 +86,7 @@ it("defaults the statement date to today", async () => {
   );
 });
 
-it("marks only an amount that is wrong itself, never for a wrong name or ISIN", async () => {
+it("marks each part for its own mistake: a wrong ISIN never marks the amount", async () => {
   render(
     <PrivacyProvider hidden={false}>
       <ManualEntry ledger={EMPTY_LEDGER} createRevision={() => "synthetic-3"} onRecord={() => undefined} />
@@ -109,6 +109,8 @@ it("marks only an amount that is wrong itself, never for a wrong name or ISIN", 
   await settle();
   expect(host.querySelector(".field-error")?.textContent).toContain("valid ISIN");
   expect(amount().getAttribute("aria-invalid")).toBe("false");
+  expect(host.querySelector("[id$='-name']")?.getAttribute("aria-invalid")).toBe("false");
+  expect(host.querySelector("[id$='-isin']")?.getAttribute("aria-invalid")).toBe("true");
   type("[id$='-value']", "ten");
   await settle();
   expect(amount().getAttribute("aria-invalid")).toBe("true");

@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { Field } from "../../../shared/controls/field";
 import { formatDateBrief, type IsoDate } from "../../../../../core/values/iso-date";
 import { Icon } from "../../../shared/ui/icons";
 
@@ -27,26 +28,28 @@ export function StatementPicker(props: {
       <p class="card-subtitle">
         Choose a statement or step through the months. Its column is tinted in the table below.
       </p>
-      <label class="field statement-field">
-        Statement date
-        <span class="statement-select">
-          <span class="statement-ring" aria-hidden="true" />
-          <select
-            value={date}
-            onChange={(event) => {
-              props.onSelect(event.currentTarget.value as IsoDate);
-            }}
-          >
-            {dates
-              .map((entry) => (
-                <option key={entry} value={entry}>
-                  {formatDateBrief(entry)}
-                </option>
-              ))
-              .reverse()}
-          </select>
-        </span>
-      </label>
+      <Field label="Statement date" class="statement-field">
+        {(control) => (
+          <span class="statement-select">
+            <span class="statement-ring" aria-hidden="true" />
+            <select
+              {...control}
+              value={date}
+              onChange={(event) => {
+                props.onSelect(event.currentTarget.value as IsoDate);
+              }}
+            >
+              {dates
+                .map((entry) => (
+                  <option key={entry} value={entry}>
+                    {formatDateBrief(entry)}
+                  </option>
+                ))
+                .reverse()}
+            </select>
+          </span>
+        )}
+      </Field>
       <div class="month-actions" role="group" aria-label="Browse statement months">
         <button type="button" class="month-step previous" disabled={index <= 0} onClick={select(index - 1)}>
           <Icon name="back" size={16} />

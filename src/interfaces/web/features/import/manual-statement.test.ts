@@ -3,9 +3,19 @@ import type { PlanRow } from "../../../../core/statements/import-plan";
 import { type EuroCents, ZERO_CENTS } from "../../../../core/values/money";
 import { euros } from "../../../../../tests/fixtures/ledger-builders";
 import { BLANK, build } from "./cash-answers";
-import { prepareManualStatement } from "./manual-statement";
+import { prepareManualStatement, wrongParts } from "./manual-statement";
 const row = { name: "Synthetic fund", isin: "IE0004445015", amount: "10.000,25" };
 describe("manual statement validation", () => {
+  it("says which part of a fund is wrong, and takes a blank known value as unchanged", () => {
+    expect(wrongParts(row)).toEqual({ name: false, isin: false, amount: false });
+    expect(wrongParts({ name: " ", isin: "IE0004445016", amount: "-1,00" })).toEqual({
+      name: true,
+      isin: true,
+      amount: true,
+    });
+    expect(wrongParts({ ...row, amount: "" }).amount).toBe(true);
+    expect(wrongParts({ ...row, amount: "", last: 123456 as EuroCents }).amount).toBe(false);
+  });
   it("uses exact Italian cents and no fabricated bank evidence", () => {
     const result = prepareManualStatement([row]);
     expect(result.ok && result.statement.fundsSubtotal).toBe(1000025);

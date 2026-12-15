@@ -291,7 +291,7 @@ details[open]:not([data-closing]) > summary::before {
   overflow: hidden;
 }
 /* The wrapper supplies entry opacity; suppress competing one-shot child fades on reversal. */
-.presence-content > :is(.notice, .review-problem, .review-adjustments, .expense-note) {
+.presence-content > :is(.notice, .review-problem, .review-adjustments, .expense-note, .field-error) {
   animation: none;
 }
 @media (prefers-reduced-motion: no-preference) {

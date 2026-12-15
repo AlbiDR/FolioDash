@@ -1,4 +1,5 @@
 import type { JSX, RefObject } from "preact";
+import { Field } from "../../shared/controls/field";
 import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { useRef, useState } from "preact/hooks";
 import { Icon } from "../../shared/ui/icons";
@@ -98,38 +99,45 @@ export function HoldingsCard(props: {
       </div>
       <HoldingsShareBar segments={shareSegments(funds)} pointed={pointed} />
       {funds.length >= SEARCH_FROM && (
-        <div class="field fund-search">
-          <label for="fund-search">Find a fund</label>
-          <div class="fund-search-controls">
-            <input
-              ref={searchInput}
-              id="fund-search"
-              type="search"
-              placeholder="Name or ISIN"
-              value={fundQuery}
-              onInput={(event) => {
-                setFundQuery(event.currentTarget.value);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Escape" && fundQuery !== "") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  clearSearch();
-                }
-              }}
-              aria-describedby="fund-search-help"
-            />
-            <button class="quiet-action" type="button" disabled={fundQuery === ""} onClick={clearSearch}>
-              Clear search
-            </button>
-          </div>
-          <p id="fund-search-help" class="hint visually-hidden" role="status" aria-atomic="true">
-            <span key={listedFunds.length} class="filter-count">
-              {listedFunds.length} of {funds.length} funds.
-            </span>{" "}
-            Filters holdings and recent fund history.
-          </p>
-        </div>
+        <Field
+          id="fund-search"
+          label="Find a fund"
+          class="fund-search"
+          describedBy="fund-search-help"
+          note={
+            <p id="fund-search-help" class="hint visually-hidden" role="status" aria-atomic="true">
+              <span key={listedFunds.length} class="filter-count">
+                {listedFunds.length} of {funds.length} funds.
+              </span>{" "}
+              Filters holdings and recent fund history.
+            </p>
+          }
+        >
+          {(control) => (
+            <div class="fund-search-controls">
+              <input
+                ref={searchInput}
+                {...control}
+                type="search"
+                placeholder="Name or ISIN"
+                value={fundQuery}
+                onInput={(event) => {
+                  setFundQuery(event.currentTarget.value);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape" && fundQuery !== "") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    clearSearch();
+                  }
+                }}
+              />
+              <button class="quiet-action" type="button" disabled={fundQuery === ""} onClick={clearSearch}>
+                Clear search
+              </button>
+            </div>
+          )}
+        </Field>
       )}
       <p class="visually-hidden" role="status" aria-atomic="true">
         {holdingsSort === null ? "" : `Holdings sorted by ${describeSort(holdingsSort)}.`}

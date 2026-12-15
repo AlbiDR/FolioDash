@@ -1,10 +1,11 @@
 import type { JSX } from "preact";
-import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
+import { Field } from "../../shared/controls/field";
+import { AmountField } from "../../presentation/amount-field";
 import { RadioChoices } from "../../shared/controls/radio-choices";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
 import type { ReviewStatement } from "../../../../applications/import/import-model";
 import type { DraftRow } from "./backfill-types";
-import type { ManualRow } from "./manual-statement";
+import { type ManualRow, wrongParts } from "./manual-statement";
 
 const METHODS = [
   ["manual", "Enter manually"],
@@ -24,7 +25,7 @@ export function BackfillValuesForm(props: {
   readonly rows: readonly DraftRow[];
   readonly setRows: (update: (current: readonly DraftRow[]) => readonly DraftRow[]) => void;
   readonly update: (id: number, field: keyof ManualRow, value: string) => void;
-  /** The last attempt to continue was refused, so an amount that cannot be used is marked. */
+  /** The last attempt to continue was refused, so each part that cannot be used is marked. */
   readonly refused: boolean;
   readonly focusAfterRender: (id: string) => void;
 }): JSX.Element {
@@ -42,6 +43,7 @@ export function BackfillValuesForm(props: {
     update,
     focusAfterRender,
   } = props;
+  const marked = (part: boolean) => (props.refused && part ? { invalid: true, describedBy: "backfill-problem" } : {});
   return (
     <form onSubmit={nextValues}>
       <fieldset class="choice">
@@ -49,66 +51,72 @@ export function BackfillValuesForm(props: {
         <RadioChoices name="backfill-method" value={mode} choices={METHODS} onChoose={setMode} />
       </fieldset>
       {mode === "file" && (
-        <div class="field">
-          <label for="backfill-file">Bank statement (.xlsx)</label>
+        <Field
+          id="backfill-file"
+          label="Bank statement (.xlsx)"
+          note={fileStatement !== null && <p role="status">Statement ready: {fileStatement.source.sheetName}</p>}
+        >
+          {(control) => (
+            <input
+              {...control}
+              type="file"
+              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              disabled={reading}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (file !== undefined) void chooseFile(file);
+              }}
+            />
+          )}
+        </Field>
+      )}
+      <Field id="backfill-date" label="Valuation date">
+        {(control) => (
           <input
-            id="backfill-file"
-            type="file"
-            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            disabled={reading}
-            onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              if (file !== undefined) void chooseFile(file);
+            {...control}
+            type="date"
+            required
+            value={date}
+            onInput={(event) => {
+              setDate(event.currentTarget.value);
             }}
           />
-          {fileStatement !== null && <p role="status">Statement ready: {fileStatement.source.sheetName}</p>}
-        </div>
-      )}
-      <div class="field">
-        <label for="backfill-date">Valuation date</label>
-        <input
-          id="backfill-date"
-          type="date"
-          required
-          value={date}
-          onInput={(event) => {
-            setDate(event.currentTarget.value);
-          }}
-        />
-      </div>
+        )}
+      </Field>
       {mode === "manual" &&
         rows.map((row, index) => (
           <fieldset key={row.id} class="manual-fund">
             <legend>Fund {index + 1}</legend>
-            <div class="field">
-              <label for={`backfill-name-${String(row.id)}`}>Fund name</label>
-              <input
-                id={`backfill-name-${String(row.id)}`}
-                required
-                value={row.name}
-                onInput={(event) => {
-                  update(row.id, "name", event.currentTarget.value);
-                }}
-              />
-            </div>
-            <div class="field">
-              <label for={`backfill-isin-${String(row.id)}`}>ISIN</label>
-              <input
-                id={`backfill-isin-${String(row.id)}`}
-                required
-                value={row.isin}
-                onInput={(event) => {
-                  update(row.id, "isin", event.currentTarget.value.toUpperCase());
-                }}
-              />
-            </div>
+            <Field id={`backfill-name-${String(row.id)}`} label="Fund name" {...marked(wrongParts(row).name)}>
+              {(control) => (
+                <input
+                  {...control}
+                  required
+                  value={row.name}
+                  onInput={(event) => {
+                    update(row.id, "name", event.currentTarget.value);
+                  }}
+                />
+              )}
+            </Field>
+            <Field id={`backfill-isin-${String(row.id)}`} label="ISIN" {...marked(wrongParts(row).isin)}>
+              {(control) => (
+                <input
+                  {...control}
+                  required
+                  value={row.isin}
+                  onInput={(event) => {
+                    update(row.id, "isin", event.currentTarget.value.toUpperCase());
+                  }}
+                />
+              )}
+            </Field>
             <AmountField
               id={`backfill-value-${String(row.id)}`}
               label="Value"
               required
               value={row.amount}
-              invalid={props.refused && isUnusableAmount(row.amount)}
-              describedBy={props.refused && isUnusableAmount(row.amount) ? "backfill-problem" : undefined}
+              {...marked(wrongParts(row).amount)}
               onInput={(value) => {
                 update(row.id, "amount", value);
               }}

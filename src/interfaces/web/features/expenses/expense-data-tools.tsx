@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { Field } from "../../shared/controls/field";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
 import { Presence } from "../../shared/ui/presence";
@@ -178,17 +179,19 @@ export function ExpenseDataTools(props: {
             Choose a FolioDash expense backup to check it first. Selecting a file does not write to Google. Restore
             requires your confirmation and preserves portfolio data.
           </p>
-          <label class="field">
-            Expense backup (JSON)
-            <input
-              type="file"
-              accept=".json,application/json"
-              disabled={busy || uncertain || props.pending}
-              onChange={(event) => {
-                void chooseBackup(event.currentTarget.files?.[0]);
-              }}
-            />
-          </label>
+          <Field label="Expense backup (JSON)">
+            {(control) => (
+              <input
+                {...control}
+                type="file"
+                accept=".json,application/json"
+                disabled={busy || uncertain || props.pending}
+                onChange={(event) => {
+                  void chooseBackup(event.currentTarget.files?.[0]);
+                }}
+              />
+            )}
+          </Field>
           {preview !== null && (
             <div class="review-adjustments">
               <p>

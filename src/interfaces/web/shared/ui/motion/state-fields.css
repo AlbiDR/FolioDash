@@ -171,7 +171,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .field input:not(:disabled, [aria-invalid="true"]):hover,
-  .field select:not(:disabled):hover {
+  .field select:not(:disabled, [aria-invalid="true"]):hover {
     border-color: var(--color-muted);
   }
 }
@@ -179,7 +179,7 @@
 .field select:focus-visible {
   box-shadow: 0 0 0 4px var(--color-accent-soft);
 }
-.field input[aria-invalid="true"] {
+.field :is(input, select, textarea)[aria-invalid="true"] {
   border-color: var(--color-error);
 }
 /* 18: Checked answers retain a visible selected surface. */
@@ -218,7 +218,7 @@ label.check:has(input:checked) {
   opacity: 0.6;
 }
 /* 56: Validation label enters/leaves its error colour. */
-.field:has(input[aria-invalid="true"]) > label {
+.field[data-invalid="true"] > label {
   color: var(--color-error);
 }
 /* 57: Native checkbox check confirmation; its enclosing target retains its size. */

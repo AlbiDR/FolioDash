@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { Field } from "../../shared/controls/field";
 import { useMemo, useRef, useState } from "preact/hooks";
 import { EXPENSE_LABELS, type ExpenseDay } from "../../../../core/expenses/work-expenses";
 import { AnimatedFigure, formatFigureCount } from "../../presentation/animated-figure";
@@ -83,48 +84,54 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
     <section class="dash activity-dashboard" aria-label="Recorded activity">
       <section class="card cell-12 activity-tools" aria-label="Find recorded days">
         <div class="activity-controls">
-          <label class="activity-field activity-search">
-            <span>Search</span>
-            <input
-              type="search"
-              value={query}
-              placeholder="Dates, categories or amounts"
-              onInput={(event) => {
-                setQuery(event.currentTarget.value);
-              }}
-            />
-          </label>
-          <label class="activity-field">
-            <span>Month</span>
-            <select
-              value={month}
-              onChange={(event) => {
-                setMonth(event.currentTarget.value);
-              }}
-            >
-              <option value="">Any month</option>
-              {months.map((item) => (
-                <option key={item.key} value={item.key}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label class="activity-field">
-            <span>Sort</span>
-            <select
-              value={sort}
-              onChange={(event) => {
-                setSort(parseActivitySort(event.currentTarget.value));
-              }}
-            >
-              {ACTIVITY_SORTS.map((item) => (
-                <option key={item} value={item}>
-                  {SORT_LABELS[item]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Field label="Search" class="activity-field activity-search">
+            {(control) => (
+              <input
+                {...control}
+                type="search"
+                value={query}
+                placeholder="Dates, categories or amounts"
+                onInput={(event) => {
+                  setQuery(event.currentTarget.value);
+                }}
+              />
+            )}
+          </Field>
+          <Field label="Month" class="activity-field">
+            {(control) => (
+              <select
+                {...control}
+                value={month}
+                onChange={(event) => {
+                  setMonth(event.currentTarget.value);
+                }}
+              >
+                <option value="">Any month</option>
+                {months.map((item) => (
+                  <option key={item.key} value={item.key}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Field label="Sort" class="activity-field">
+            {(control) => (
+              <select
+                {...control}
+                value={sort}
+                onChange={(event) => {
+                  setSort(parseActivitySort(event.currentTarget.value));
+                }}
+              >
+                {ACTIVITY_SORTS.map((item) => (
+                  <option key={item} value={item}>
+                    {SORT_LABELS[item]}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
           <div class="activity-field activity-status">
             <span aria-hidden="true">Status</span>
             <RangeSelector
