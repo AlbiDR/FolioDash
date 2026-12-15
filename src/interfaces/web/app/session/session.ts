@@ -181,11 +181,13 @@ export class Session {
   async saveExpense(request: Parameters<ExpenseSession["save"]>[0]): Promise<ExpenseSaveOutcome> {
     if (this.core.current.workbook !== null && this.core.current.sheet === "unchecked") {
       const checked = await this.sync.refresh();
+      // This press may be the check of an earlier save, which stays unresolved until Google has answered.
+      const status = this.expenses.state.pending ? "unknown" : "not-saved";
       if (checked.status === "sign-in-failed")
-        return { status: "not-saved", message: signInFailed(checked.reason, "Nothing was sent.") };
+        return { status, message: signInFailed(checked.reason, "Nothing was sent.") };
       if (checked.status === "call-failed")
         return {
-          status: "not-saved",
+          status,
           message: "Google could not be reached, so nothing was sent. Your amounts are still here; try Save again.",
         };
     }

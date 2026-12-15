@@ -251,4 +251,27 @@ describe("expenses after Google access has lapsed", () => {
     expect(reopened.expenses.state.pending).toBe(false);
     await reopened.idle();
   });
+  it("Save from a device copy keeps an unresolved save unresolved when Google cannot be reached", async () => {
+    const { google, make, zeroDay } = world();
+    let down = false;
+    const rest: RestClient = async (call) => {
+      if (down) return { status: 503, json: () => Promise.resolve({}) };
+      const answer = await google.client(call);
+      if (call.method === "POST" && call.url.includes(":append")) {
+        down = true;
+        throw new Error("Synthetic answer lost");
+      }
+      return answer;
+    };
+    const session = make(rest);
+    await session.connect();
+    await session.expenses.refresh();
+    expect((await session.saveExpense(zeroDay)).status).toBe("unknown");
+    await session.idle();
+    const reopened = make(rest);
+    expect(reopened.state.sheet).toBe("unchecked");
+    expect((await reopened.saveExpense(zeroDay)).status).toBe("unknown");
+    expect(reopened.expenses.state.pending).toBe(true);
+    await reopened.idle();
+  });
 });

@@ -81,6 +81,14 @@ export class ExpenseSession extends ExpenseSessionCore {
       this.keep();
     } else this.set({ ...this.current, ready: false, message: result.message });
   }
+  /**
+   * The answer when Google could not be asked, so nothing was sent this time. While an earlier save or recovery is
+   * unresolved it stays unknown: "not saved" would be read as being about that one, and would release it unchecked.
+   */
+  private refusal(message: string): ExpenseSaveOutcome {
+    const unresolved = this.pendingCommand !== null || this.pendingRestore !== null;
+    return { status: unresolved ? "unknown" : "not-saved", message };
+  }
   async save(request: Request): Promise<ExpenseSaveOutcome> {
     if (this.busy)
       return { status: "not-saved", message: "An expense operation is already running. Wait for its outcome." };
@@ -96,9 +104,9 @@ export class ExpenseSession extends ExpenseSessionCore {
           status: "unknown",
           message: "The account changed while checking this save. Reconnect to check the original workbook.",
         };
-      if (!access.ok) return { status: "not-saved", message: access.message };
+      if (!access.ok) return this.refusal(access.message);
       if (this.workbookId !== null && this.workbookId !== access.workbook.id)
-        return { status: "not-saved", message: "The connected workbook changed. Reload expenses before saving." };
+        return this.refusal("The connected workbook changed. Reload expenses before saving.");
       this.workbookId = access.workbook.id;
       if (this.pendingCommand !== null) {
         const pending = this.pendingCommand;
@@ -116,6 +124,7 @@ export class ExpenseSession extends ExpenseSessionCore {
             message: "The account changed. Check the original workbook before trying another write.",
           };
         const accepted = this.accept(result);
+        if (accepted.status === "unknown") return accepted;
         // Checking a previous write never implicitly submits the currently edited form.
         if (
           canonicalJson({
@@ -254,7 +263,7 @@ export class ExpenseSession extends ExpenseSessionCore {
           status: "unknown",
           message: "The account changed. Check the original workbook before continuing recovery.",
         };
-      if (!access.ok) return { status: "not-saved", message: access.message };
+      if (!access.ok) return this.refusal(access.message);
       if (this.pendingRestore !== null && this.workbookId !== access.workbook.id)
         return {
           status: "unknown",

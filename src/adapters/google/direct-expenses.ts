@@ -246,7 +246,12 @@ export async function restoreExpenses(
       status: "damaged",
       message: "Google did not accept expense recovery. No recovery records were submitted; the backup is unchanged.",
     };
-  if (read.status !== "ok") return read;
+  // Google accepted the records, so a read-back that cannot show them leaves the outcome open; it is never "not saved".
+  if (read.status !== "ok")
+    return {
+      status: "unavailable",
+      message: "Expense recovery outcome could not be confirmed. Preserve your backup and check before retrying.",
+    };
   if (!holdsEveryCommand(read.commands, history.commands))
     return setup === "not-written"
       ? {
