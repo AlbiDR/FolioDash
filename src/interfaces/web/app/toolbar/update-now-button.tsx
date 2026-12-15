@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../../shared/ui/icons";
-import { type UpdateCheck, checkForUpdateNow } from "../platform/service-worker";
+import { UPDATE_LIMITS, type UpdateCheck, checkForUpdateNow } from "../platform/service-worker";
 
 const UPDATE_WORDS: Readonly<Record<UpdateCheck, string>> = {
   updating: "Loading the latest version…",
@@ -27,10 +27,14 @@ export function UpdateNowButton(props: { readonly locked: boolean }): JSX.Elemen
   const locked = useRef(props.locked);
   locked.current = props.locked;
   useEffect(() => {
-    if (state === "idle" || state === "checking" || state === "updating") return;
-    const timer = window.setTimeout(() => {
-      setState("idle");
-    }, 4000);
+    if (state === "idle" || state === "checking") return;
+    // The reload ends "updating". Where none came, because a review began or the browser ignored it, the arrows stop too.
+    const timer = window.setTimeout(
+      () => {
+        setState("idle");
+      },
+      state === "updating" ? 2 * UPDATE_LIMITS.takeover : 4000,
+    );
     return () => {
       window.clearTimeout(timer);
     };

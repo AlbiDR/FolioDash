@@ -1,5 +1,46 @@
 import { UPDATE_CHECK_MILLISECONDS, mayApplyUpdateQuietly } from "./update-policy";
 
+/** How long the server has to answer, a download to finish and a ready version to take over, before the wait ends. */
+export const UPDATE_LIMITS = { answer: 15_000, download: 30_000, takeover: 3_000 } as const;
+
+/**
+ * Whether a newer version already controls this page while the page itself still runs the old one, because another
+ * window updated or a review began during the switch. Nothing is waiting and only a reload is left to do.
+ */
+let replacedElsewhere = false;
+/** This page has asked for the newest version and is about to reload. */
+let switching = false;
+
+/**
+ * Moves this page to the newest version. The waiting version is read at the press, never remembered from when the
+ * notice appeared: by then another window may have activated it, and asking it again would be answered by nothing.
+ * A review begun since the press is never reloaded away; the update notice then offers the reload again.
+ */
+function switchToNewest(registration: ServiceWorkerRegistration, isLocked: () => boolean): void {
+  if (switching) return;
+  switching = true;
+  let ended = false;
+  const reload = (): void => {
+    if (ended) return;
+    ended = true;
+    if (isLocked()) switching = false;
+    else window.location.reload();
+  };
+  const { waiting } = registration;
+  if (waiting === null) {
+    reload();
+    return;
+  }
+  const takenOver = (): void => {
+    replacedElsewhere = true;
+    reload();
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", takenOver, { once: true });
+  waiting.postMessage({ type: "skip-waiting" });
+  // The old version can be held open by a request of its own; loading the page again releases it.
+  setTimeout(reload, UPDATE_LIMITS.takeover);
+}
+
 /**
  * Registers the service worker that lets the app open instantly and work offline, and keeps
  * the app current by itself. It looks for a newer version on opening, on coming back to the
@@ -14,7 +55,6 @@ export function watchForUpdate(onReady: (apply: () => void) => void, isLocked: (
   const openedAt = Date.now();
   let interacted = false;
   let pending: (() => void) | null = null;
-  let applied = false;
   let timer: number | undefined;
   let stopped = false;
 
@@ -22,7 +62,7 @@ export function watchForUpdate(onReady: (apply: () => void) => void, isLocked: (
     interacted = true;
   };
   const tryQuietly = (): void => {
-    if (pending === null || applied) return;
+    if (pending === null || switching) return;
     const apply = pending;
     if (
       mayApplyUpdateQuietly({
@@ -36,24 +76,33 @@ export function watchForUpdate(onReady: (apply: () => void) => void, isLocked: (
     }
   };
 
-  const announce = (registration: ServiceWorkerRegistration): void => {
-    const waiting = registration.waiting;
-    // Without a controller this is the first install, not an update.
-    if (waiting === null || navigator.serviceWorker.controller === null) return;
+  const offer = (registration: ServiceWorkerRegistration): void => {
     pending = () => {
-      if (applied) return;
-      applied = true;
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        window.location.reload();
-      });
-      waiting.postMessage({ type: "skip-waiting" });
+      switchToNewest(registration, isLocked);
     };
     onReady(pending);
     tryQuietly();
   };
+  const announce = (registration: ServiceWorkerRegistration): void => {
+    // Without a controller this is the first install, not an update.
+    if (registration.waiting === null || navigator.serviceWorker.controller === null) return;
+    offer(registration);
+  };
+  // Another window applied the update: this page still runs the version it opened with, so it is offered the reload.
+  let controlled = navigator.serviceWorker.controller !== null;
+  const onControllerChange = (): void => {
+    const first = !controlled;
+    controlled = true;
+    if (first || switching || stopped) return;
+    replacedElsewhere = true;
+    void navigator.serviceWorker.getRegistration().then((registration) => {
+      if (registration !== undefined && !stopped) offer(registration);
+    });
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
 
   const checkForUpdate = (registration: ServiceWorkerRegistration): void => {
-    if (stopped || applied || !navigator.onLine) return;
+    if (stopped || switching || !navigator.onLine) return;
     registration.update().catch(() => {
       // Offline or the host is briefly unavailable: the next check tries again.
     });
@@ -99,6 +148,7 @@ export function watchForUpdate(onReady: (apply: () => void) => void, isLocked: (
     stopped = true;
     if (timer !== undefined) window.clearInterval(timer);
     document.removeEventListener("visibilitychange", onVisibility);
+    navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
   };
 }
 
@@ -108,9 +158,6 @@ export function watchForUpdate(onReady: (apply: () => void) => void, isLocked: (
  * `failed`: a newer version exists but could not be saved.
  */
 export type UpdateCheck = "updating" | "later" | "slow" | "failed" | "current" | "offline" | "unavailable";
-
-/** How long the server has to answer, a download to finish and a ready version to take over, before the wait ends. */
-export const UPDATE_LIMITS = { answer: 15_000, download: 30_000, takeover: 10_000 } as const;
 
 /** The work's answer, or `late` once the limit has passed: a server that accepts a request may never finish it. */
 async function within<Answer, Late>(limit: number, work: Promise<Answer>, late: Late): Promise<Answer | Late> {
@@ -139,7 +186,7 @@ async function within<Answer, Late>(limit: number, work: Promise<Answer>, late: 
 export async function checkForUpdateNow(isLocked: () => boolean = () => false): Promise<UpdateCheck> {
   if (!("serviceWorker" in navigator) || !import.meta.env.PROD) return "unavailable";
   if (!navigator.onLine) return "offline";
-  const registration = await navigator.serviceWorker.getRegistration();
+  const registration = await within(UPDATE_LIMITS.answer, navigator.serviceWorker.getRegistration(), undefined);
   if (registration === undefined) return "unavailable";
   try {
     const asked = registration.update().then(() => true);
@@ -162,20 +209,9 @@ export async function checkForUpdateNow(isLocked: () => boolean = () => false): 
     if (saved === "late") return "slow";
     if (!saved) return "failed";
   }
-  const waiting = registration.waiting;
-  if (waiting === null || navigator.serviceWorker.controller === null) return "current";
+  const newer = registration.waiting !== null || replacedElsewhere;
+  if (!newer || navigator.serviceWorker.controller === null) return "current";
   if (isLocked()) return "later";
-  let reloaded = false;
-  const reload = (): void => {
-    if (reloaded) return;
-    reloaded = true;
-    window.location.reload();
-  };
-  navigator.serviceWorker.addEventListener("controllerchange", reload);
-  waiting.postMessage({ type: "skip-waiting" });
-  // The old version can be held open by a request of its own; loading the page again releases it.
-  setTimeout(() => {
-    if (!isLocked()) reload();
-  }, UPDATE_LIMITS.takeover);
+  switchToNewest(registration, isLocked);
   return "updating";
 }

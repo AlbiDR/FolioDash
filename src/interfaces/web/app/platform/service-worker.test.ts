@@ -1,5 +1,12 @@
-import { afterEach, expect, it, vi } from "vitest";
-import { UPDATE_LIMITS, checkForUpdateNow } from "./service-worker";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// The module remembers that a switch is under way, so each test starts with a fresh one, as each page does.
+let checkForUpdateNow: typeof import("./service-worker").checkForUpdateNow;
+let UPDATE_LIMITS: typeof import("./service-worker").UPDATE_LIMITS;
+beforeEach(async () => {
+  vi.resetModules();
+  ({ checkForUpdateNow, UPDATE_LIMITS } = await import("./service-worker"));
+});
 
 afterEach(() => {
   vi.useRealTimers();
@@ -120,6 +127,15 @@ it("stops waiting for a server that accepts the question and never answers it", 
   expect(await result).toBe("offline");
 });
 
+it("stops waiting for a browser that never says which version is registered", async () => {
+  vi.useFakeTimers();
+  const { container } = browser({});
+  container.getRegistration = () => new Promise(() => undefined);
+  const result = checkForUpdateNow();
+  await vi.advanceTimersByTimeAsync(UPDATE_LIMITS.answer);
+  expect(await result).toBe("unavailable");
+});
+
 it("says a download is still running once it outlasts its limit, and leaves it to the update notice", async () => {
   vi.useFakeTimers();
   const { installing, reload } = downloading();
@@ -138,19 +154,121 @@ it("says a newer version failed to download, never that this one is the latest",
   expect(await result).toBe("failed");
 });
 
-it("loads the page again when the new version is ready but does not take over, unless a review has begun", async () => {
+it("loads the page again when the new version is ready but does not take over", async () => {
   vi.useFakeTimers();
-  let locked = false;
   const ready = () => ({ update: () => Promise.resolve(), installing: null, waiting: worker("installed") });
   const first = browser({ registration: ready() });
-  expect(await checkForUpdateNow(() => locked)).toBe("updating");
+  expect(await checkForUpdateNow()).toBe("updating");
   await vi.advanceTimersByTimeAsync(UPDATE_LIMITS.takeover);
   expect(first.reload).toHaveBeenCalledOnce();
   first.container.dispatchEvent(new Event("controllerchange"));
   expect(first.reload).toHaveBeenCalledOnce();
-  const second = browser({ registration: ready() });
+});
+
+it("never reloads a review begun since the press away, and switches once it is finished", async () => {
+  vi.useFakeTimers();
+  let locked = false;
+  const registration = {
+    update: () => Promise.resolve(),
+    installing: null,
+    waiting: worker("installed") as FakeWorker | null,
+  };
+  const { container, reload } = browser({ registration });
   expect(await checkForUpdateNow(() => locked)).toBe("updating");
   locked = true;
+  registration.waiting = null;
+  container.dispatchEvent(new Event("controllerchange"));
   await vi.advanceTimersByTimeAsync(UPDATE_LIMITS.takeover);
-  expect(second.reload).not.toHaveBeenCalled();
+  expect(reload).not.toHaveBeenCalled();
+  expect(await checkForUpdateNow(() => locked)).toBe("later");
+  locked = false;
+  expect(await checkForUpdateNow(() => locked)).toBe("updating");
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+describe("the update notice's own button", () => {
+  /** A page that has been open for a while, so nothing is swapped quietly and only the press can reload it. */
+  async function openedPage(waiting: FakeWorker | null) {
+    vi.resetModules();
+    const registration = Object.assign(new EventTarget(), {
+      update: () => Promise.resolve(),
+      installing: null,
+      waiting,
+    });
+    const container = Object.assign(new EventTarget(), {
+      controller: {},
+      register: () => Promise.resolve(registration),
+      getRegistration: () => Promise.resolve(registration),
+    });
+    const reload = vi.fn();
+    const page = Object.assign(new EventTarget(), {
+      location: { reload },
+      setInterval: () => 0,
+      clearInterval: () => undefined,
+    });
+    vi.stubEnv("PROD", true);
+    vi.stubGlobal("navigator", { onLine: true, serviceWorker: container });
+    vi.stubGlobal("window", page);
+    vi.stubGlobal("document", Object.assign(new EventTarget(), { readyState: "complete", visibilityState: "visible" }));
+    const module = await import("./service-worker");
+    const offered: (() => void)[] = [];
+    const stop = module.watchForUpdate(
+      (apply) => offered.push(apply),
+      () => false,
+    );
+    page.dispatchEvent(new Event("pointerdown"));
+    await new Promise((settled) => setTimeout(settled));
+    return { module, registration, container, reload, offered, stop };
+  }
+
+  it("asks the waiting version to take over and reloads once it has", async () => {
+    const waiting = worker("installed");
+    const { container, reload, offered } = await openedPage(waiting);
+    offered.at(-1)?.();
+    expect(waiting.postMessage).toHaveBeenCalledWith({ type: "skip-waiting" });
+    expect(reload).not.toHaveBeenCalled();
+    container.dispatchEvent(new Event("controllerchange"));
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("reloads at once when another window has already moved to the newer version", async () => {
+    const waiting = worker("installed");
+    const { registration, container, reload, offered } = await openedPage(waiting);
+    const first = offered.at(-1);
+    registration.waiting = null;
+    container.dispatchEvent(new Event("controllerchange"));
+    expect(reload).not.toHaveBeenCalled();
+    first?.();
+    expect(waiting.postMessage).not.toHaveBeenCalled();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers the reload when another window updates before this page had anything to offer", async () => {
+    const { module, container, reload, offered } = await openedPage(null);
+    expect(offered).toHaveLength(0);
+    container.dispatchEvent(new Event("controllerchange"));
+    await new Promise((settled) => setTimeout(settled));
+    expect(offered).toHaveLength(1);
+    // The toolbar's own button knows it too, instead of calling this page the latest version.
+    expect(await module.checkForUpdateNow(() => true)).toBe("later");
+    expect(await module.checkForUpdateNow()).toBe("updating");
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("reloads anyway when the browser never reports the takeover", async () => {
+    const { module, reload, offered } = await openedPage(worker("installed"));
+    vi.useFakeTimers();
+    offered.at(-1)?.();
+    expect(reload).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(module.UPDATE_LIMITS.takeover);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores the first version taking control of a page that had none", async () => {
+    const { container, offered, stop } = await openedPage(null);
+    stop();
+    container.dispatchEvent(new Event("controllerchange"));
+    await new Promise((settled) => setTimeout(settled));
+    expect(offered).toHaveLength(0);
+  });
 });
