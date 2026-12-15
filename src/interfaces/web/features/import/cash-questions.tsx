@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
 import { applyImport, planImport } from "../../../../core/statements/import-plan";
+import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
 import type {
   CheckResult,
@@ -15,20 +16,53 @@ import { Amount } from "../../presentation/privacy/privacy";
 import type { ReviewStatement } from "../../../../applications/import/import-model";
 import { type Answer, BLANK, type CashReviewDraft, build } from "./cash-answers";
 import { FundQuestion } from "./cash-fund-question";
-import { CashSummary, SaveOutcome, type SaveState } from "./cash-outcome";
+import { CashSummary } from "./cash-summary";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";
 import { RadioChoices } from "../../shared/controls/radio-choices";
 import { countOf } from "../../presentation/count-text";
-import { saveText } from "../../presentation/save-text";
+import { SaveOutcome, type SaveToExplain } from "../../presentation/save-outcome";
+import { type CheckProblem, type SaveProblem, saveText } from "../../presentation/save-text";
 import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 
 const MONEY_MOVED_CHOICES = [
   ["yes", "Yes, money went in or out"],
   ["no", "No money moved"],
 ] as const;
+
+type SaveState =
+  | { readonly name: "idle" }
+  | { readonly name: "saving"; readonly checking?: boolean }
+  /** The save, or a check of it, was answered, and the answer still has to be explained. */
+  | { readonly name: "answered"; readonly answer: SaveProblem | CheckProblem };
+
+/** The notice for an answer. A rejection lists its reasons; an uncertain save also says not to try again yet. */
+function explain(answer: SaveProblem | CheckProblem): SaveToExplain<SaveProblem | CheckProblem> {
+  const { statement } = saveText;
+  const [title, text] =
+    answer.status === "not-recorded" || answer.status === "cannot-tell"
+      ? [statement.checkedTitle[answer.status], statement.checked(answer)]
+      : [statement.title[answer.status], statement.text(answer)];
+  return {
+    answer,
+    title,
+    words: (
+      <>
+        <p>{text}</p>
+        {answer.status === "rejected" && (
+          <ul>
+            {answer.messages.map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        )}
+        {(answer.status === "unknown" || answer.status === "cannot-tell") && <p>{statement.doNotRepeat}</p>}
+      </>
+    ),
+  };
+}
 
 export function CashQuestions(props: {
   readonly statement: ReviewStatement;
@@ -53,8 +87,8 @@ export function CashQuestions(props: {
   const prefix = useId();
   const inFlight = useRef(false);
   const questions = useRef<HTMLElement>(null);
-  const locked = saving.name === "saving" || saving.name === "unknown" || saving.name === "saved-not-reloaded";
-  const stale = saving.name === "refused" && saving.outcome.status === "stale";
+  const locked = saving.name === "saving" || (saving.name === "answered" && isUncertainSave(saving.answer));
+  const stale = saving.name === "answered" && saving.answer.status === "stale";
   const savingLabel = saving.name === "saving" && saving.checking === true ? "Checking the save…" : "Saving statement…";
   useReportedLock(locked, props.onSaveLock);
   // One id per user action. It is kept across a failed attempt so a retry cannot be recorded twice.
@@ -81,35 +115,24 @@ export function CashQuestions(props: {
     setAnswers((current) => ({ ...current, [isin]: { ...(current[isin] ?? BLANK), ...patch } }));
   }
 
-  function settle(outcome: RecordResult | CheckResult): void {
-    switch (outcome.status) {
+  function settle(answer: RecordResult | CheckResult): void {
+    switch (answer.status) {
       case "recorded":
-        props.onRecord(outcome.ledger);
+        props.onRecord(answer.ledger);
         return;
-      case "saved-not-reloaded":
-        setSaving({ name: "saved-not-reloaded" });
-        return;
+      // This command is over: what is sent next is a new save with an id of its own.
       case "stale":
       case "rejected":
       case "damaged":
-        setSent(null);
-        setSaving({ name: "refused", outcome });
-        return;
-      case "not-saved":
-        setSaving({ name: "not-saved", message: outcome.message });
-        return;
       case "not-recorded":
         setSent(null);
-        setSaving({
-          name: "not-saved",
-          message: saveText.statement.checked(outcome),
-        });
+        setSaving({ name: "answered", answer });
         return;
+      case "not-saved":
+      case "saved-not-reloaded":
       case "unknown":
-        setSaving({ name: "unknown", message: outcome.message });
-        return;
       case "cannot-tell":
-        setSaving({ name: "unknown", message: outcome.message });
+        setSaving({ name: "answered", answer });
         return;
     }
   }
@@ -134,10 +157,7 @@ export function CashQuestions(props: {
         ),
       );
     } catch {
-      setSaving({
-        name: "unknown",
-        message: saveText.statement.lost,
-      });
+      setSaving({ name: "answered", answer: { status: "unknown", message: saveText.statement.lost } });
     } finally {
       inFlight.current = false;
     }
@@ -333,7 +353,11 @@ export function CashQuestions(props: {
             </p>
           )}
         </div>
-        <SaveOutcome saving={saving} save={props.save} checkSave={checkSave} />
+        <SaveOutcome
+          level={4}
+          outcome={saving.name === "answered" ? explain(saving.answer) : null}
+          check={props.save === undefined ? undefined : { onCheck: checkSave }}
+        />
       </div>
       <aside class="questions-rail" aria-labelledby={`${prefix}-rail-heading`}>
         <h4 id={`${prefix}-rail-heading`}>{props.onReview === undefined ? "Ready to save?" : "Ready to continue?"}</h4>

@@ -275,7 +275,6 @@ export function ExcelHistoryView(props: {
           save={props.save}
           saveRemaining={saveRemaining}
           failure={failure}
-          uncertain={uncertain}
           checking={checking}
           check={checkStopped}
         />

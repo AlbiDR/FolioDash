@@ -14,11 +14,11 @@ import type { RecordResult, RemoteSave } from "../../../../applications/import/i
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { HistoryReady } from "./history-ready";
 import type { Phase } from "./history-phase";
-import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { SaveProgress } from "../../shared/controls/save-progress";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { SaveOutcome } from "../../presentation/save-outcome";
 import { saveText } from "../../presentation/save-text";
 import { useSaveCheck } from "../../presentation/use-save-check";
 import { Notice } from "../../shared/controls/notice";
@@ -273,55 +273,65 @@ export function HistoryView(props: {
         )}
         {phase.name === "done" && <p>{saveText.historyFile.done(phase.saved, phase.attached)}</p>}
       </div>
-      <ShowWhen value={phase.name === "stopped" && phase}>
-        {(stopped) => (
-          <Notice
-            tone="error"
-            title={saveText.historyFile.stoppedAfter(stopped.saved)}
-            action={
-              uncertain &&
-              save !== undefined && (
-                <CheckSaveButton
-                  checking={checking}
-                  onCheck={() => {
-                    checkStatement(stopped.statements);
-                  }}
-                />
-              )
-            }
-          >
-            <p>{saveText.historyFile.stopped(formatDateLong(stopped.statement.date), stopped.failure)}</p>
-            {uncertain && save !== undefined && <p>{saveText.historyFile.doNotRepeat}</p>}
-            {!uncertain && <p>Choose the file again to resume from what the spreadsheet holds.</p>}
-          </Notice>
-        )}
-      </ShowWhen>
-      <ShowWhen value={phase.name === "attach-stopped" && phase}>
-        {(stopped) => (
-          <Notice
-            tone="error"
-            title={uncertain ? saveText.attachment.titleToCheck : saveText.attachment.titleNotAttached}
-            action={
-              uncertain &&
-              save !== undefined && (
-                <CheckSaveButton
-                  checking={checking}
-                  onCheck={() => {
-                    checkAttach(stopped.statements);
-                  }}
-                />
-              )
-            }
-          >
-            <p>{saveText.attachment.text(stopped.failure)}</p>
-            {uncertain && save !== undefined ? (
-              <p>{saveText.attachment.doNotRepeat}</p>
-            ) : (
-              <p>Choose the file again to try again.</p>
-            )}
-          </Notice>
-        )}
-      </ShowWhen>
+      <SaveOutcome
+        level={3}
+        outcome={
+          phase.name === "stopped"
+            ? {
+                answer: phase.failure,
+                title: saveText.historyFile.stoppedAfter(phase.saved),
+                words: (
+                  <>
+                    <p>{saveText.historyFile.stopped(formatDateLong(phase.statement.date), phase.failure)}</p>
+                    {uncertain && save !== undefined && <p>{saveText.historyFile.doNotRepeat}</p>}
+                    {!uncertain && <p>Choose the file again to resume from what the spreadsheet holds.</p>}
+                  </>
+                ),
+              }
+            : null
+        }
+        check={
+          phase.name === "stopped" && save !== undefined
+            ? {
+                checking,
+                onCheck: () => {
+                  checkStatement(phase.statements);
+                },
+              }
+            : undefined
+        }
+      />
+      <SaveOutcome
+        level={3}
+        outcome={
+          phase.name === "attach-stopped"
+            ? {
+                answer: phase.failure,
+                title: uncertain ? saveText.attachment.titleToCheck : saveText.attachment.titleNotAttached,
+                words: (
+                  <>
+                    <p>{saveText.attachment.text(phase.failure)}</p>
+                    {uncertain && save !== undefined ? (
+                      <p>{saveText.attachment.doNotRepeat}</p>
+                    ) : (
+                      <p>Choose the file again to try again.</p>
+                    )}
+                  </>
+                ),
+              }
+            : null
+        }
+        check={
+          phase.name === "attach-stopped" && save !== undefined
+            ? {
+                checking,
+                onCheck: () => {
+                  checkAttach(phase.statements);
+                },
+              }
+            : undefined
+        }
+      />
       {phase.name === "checked" && (
         <Notice tone="result">
           <p>{phase.message}</p>

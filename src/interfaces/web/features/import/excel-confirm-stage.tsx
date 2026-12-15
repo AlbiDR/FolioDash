@@ -4,10 +4,10 @@ import type { RemoteSave } from "../../../../applications/import/import-model";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { Failure, Stage } from "./excel-history-types";
-import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { SaveProgress } from "../../shared/controls/save-progress";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { Notice } from "../../shared/controls/notice";
+import { SaveOutcome } from "../../presentation/save-outcome";
 import { saveText } from "../../presentation/save-text";
 
 /** From the final confirmation to the end: the saves in progress, a pause with its way on, or the finished history. */
@@ -18,11 +18,21 @@ export function ExcelConfirmStage(props: {
   readonly save: RemoteSave | undefined;
   readonly saveRemaining: (save: RemoteSave) => Promise<void>;
   readonly failure: Failure | null;
-  readonly uncertain: boolean;
   readonly checking: boolean;
   readonly check: () => void;
 }): JSX.Element {
-  const { stage, statements, saved, save, saveRemaining, failure, uncertain, checking, check } = props;
+  const { stage, statements, saved, save, saveRemaining, failure, checking, check } = props;
+  const pausedTitle = saveText.excelImport.stoppedAfter(saved);
+  const resume = save !== undefined && (
+    <button
+      type="button"
+      onClick={() => {
+        void saveRemaining(save);
+      }}
+    >
+      Resume remaining statements
+    </button>
+  );
   return (
     <>
       <p>{saveText.excelImport.progress(statements.length, saved)}</p>
@@ -67,40 +77,32 @@ export function ExcelConfirmStage(props: {
           <SaveProgress saved={saved} total={statements.length} />
         </div>
       )}
-      <ShowWhen value={stage === "stopped"}>
-        <Notice
-          tone="error"
-          level={4}
-          title={saveText.excelImport.stoppedAfter(saved)}
-          action={
-            <>
-              {uncertain && save !== undefined && <CheckSaveButton checking={checking} onCheck={check} />}
-              {(failure === null || failure.status === "not-saved") && save !== undefined && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void saveRemaining(save);
-                  }}
-                >
-                  Resume remaining statements
-                </button>
-              )}
-            </>
-          }
-        >
-          {failure?.status === "unknown" && <p>{saveText.excelImport.text(failure)}</p>}
-          {failure?.status === "saved-not-reloaded" && <p>{saveText.excelImport.text(failure)}</p>}
-          {failure?.status === "not-saved" && <p>{failure.message}</p>}
-          {failure?.status === "stale" && <p>{saveText.excelImport.text(failure)}</p>}
-          {failure?.status === "rejected" && (
-            <ul>
-              {failure.messages.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
-          )}
-          {failure?.status === "damaged" && <p>{saveText.excelImport.text(failure)}</p>}
-        </Notice>
+      <SaveOutcome
+        level={4}
+        outcome={
+          stage === "stopped" && failure !== null
+            ? {
+                answer: failure,
+                title: pausedTitle,
+                words:
+                  failure.status === "rejected" ? (
+                    <ul>
+                      {failure.messages.map((item, index) => (
+                        <li key={index}>{item}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>{saveText.excelImport.text(failure)}</p>
+                  ),
+                next: { "not-saved": resume, stale: null, rejected: null, damaged: null },
+              }
+            : null
+        }
+        check={save === undefined ? undefined : { checking, onCheck: check }}
+      />
+      {/* Every save so far is confirmed, so this pause has no outcome to explain, only statements still to send. */}
+      <ShowWhen value={stage === "stopped" && failure === null}>
+        <Notice tone="error" level={4} title={pausedTitle} action={resume} />
       </ShowWhen>
       {stage === "done" && (
         <>

@@ -58,6 +58,14 @@ describe("one statement", () => {
     expect(statement.saved("31 March 2026", false)).toBe("Statement for 31 March 2026 recorded in this browser tab.");
   });
 
+  it("heads what a check found with the words of a save that came to the same", () => {
+    expect(statement.checkedTitle).toEqual({
+      "saved-not-reloaded": statement.title["saved-not-reloaded"],
+      "not-recorded": statement.title["not-saved"],
+      "cannot-tell": statement.title.unknown,
+    });
+  });
+
   it("says what a check found", () => {
     expect(statement.checked(notRecorded)).toBe(
       "The spreadsheet shows this statement was not recorded. It is safe to try again.",

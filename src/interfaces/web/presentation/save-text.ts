@@ -30,8 +30,9 @@ export function byStatus<Result extends Outcome>(texts: TextByStatus<Result>): (
 }
 
 /** A save the screen still has to explain. */
-type SaveProblem = Exclude<RecordResult, { readonly status: "recorded" }>;
-type CheckProblem = Exclude<CheckResult, { readonly status: "recorded" }>;
+export type SaveProblem = Exclude<RecordResult, { readonly status: "recorded" }>;
+/** A check the screen still has to explain. */
+export type CheckProblem = Exclude<CheckResult, { readonly status: "recorded" }>;
 type Restored = Exclude<RestoreOutcome, { readonly status: "sign-in-failed" }>;
 
 /** What a checkpoint save, withdrawal or check came to. The screen's own type has to fit it, status by status. */
@@ -99,6 +100,11 @@ export const saveText = {
       `Statement for ${date} ${inSpreadsheet ? "saved to your spreadsheet and checked" : "recorded in this browser tab"}.`,
     doNotRepeat: "Do not try again yet. Checking reads your spreadsheet and writes nothing.",
     lost: "The save may or may not have been recorded. Check what happened before trying again.",
+    checkedTitle: {
+      "saved-not-reloaded": "Saved, but not reloaded",
+      "not-recorded": "Not saved",
+      "cannot-tell": "The result is not known",
+    } satisfies Record<CheckProblem["status"], string>,
     checked: byStatus<CheckProblem>({
       "saved-not-reloaded": STATEMENT_NOT_RELOADED,
       "not-recorded": "The spreadsheet shows this statement was not recorded. It is safe to try again.",

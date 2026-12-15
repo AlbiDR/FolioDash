@@ -64,3 +64,22 @@ export async function chooseFile(host: HTMLElement, selector: string, text: stri
   input.dispatchEvent(new Event("change", { bubbles: true }));
   await settle();
 }
+
+/** The titles with their level, the words and the buttons inside `root` that can be read now, in page order. */
+export function partsOf(root: HTMLElement): string[] {
+  return [...root.querySelectorAll<HTMLElement>("h3, h4, p, li, label, button")].filter(reachable).map((part) => {
+    const role = part.getAttribute("role");
+    const words = `${part.tagName.toLowerCase()}${role === null ? "" : ` (${role})`}: ${(part.textContent || "").trim()}`;
+    return part.matches(":disabled") ? `${words} (disabled)` : words;
+  });
+}
+
+/**
+ * Every notice a person can read now: its look and how it is announced, then its parts. A notice on its way out is
+ * inert, so it is left out.
+ */
+export function notices(host: HTMLElement): string[][] {
+  return [...host.querySelectorAll<HTMLElement>(".notice, .review-problem, .review-adjustments")]
+    .filter(reachable)
+    .map((notice) => [`${notice.className} (${notice.getAttribute("role") ?? "static"})`, ...partsOf(notice)]);
+}
