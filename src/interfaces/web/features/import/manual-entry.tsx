@@ -1,4 +1,5 @@
 import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { Field } from "../../shared/controls/field";
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -215,15 +216,15 @@ export function ManualEntry(props: {
                     update(row.id, "amount", value);
                   }}
                 />
-                <Presence show={errors.length > 0}>
-                  {errors.length > 0 && (
+                <ShowWhen value={errors}>
+                  {(errors) => (
                     <ul id={`${row.id}-errors`} class="field-error">
                       {errors.map((error) => (
                         <li key={error}>{error.replace("Fund 1: ", "")}</li>
                       ))}
                     </ul>
                   )}
-                </Presence>
+                </ShowWhen>
                 {row.known && (
                   <p id={`${row.id}-removal-help`} class="visually-hidden">
                     If you sold all of this fund, mark it as no longer held. You will review the sale and proceeds
@@ -328,8 +329,8 @@ export function ManualEntry(props: {
             {result.ok ? <Amount cents={result.statement.fundsSubtotal} /> : "Complete the values to see the total"}
           </strong>
         </div>
-        <Presence show={sameCount > 0}>
-          {sameCount > 0 && (
+        <ShowWhen value={sameCount > 0}>
+          {() => (
             <p class="hint manual-same-note" role="status">
               {sameCount === rows.length
                 ? "Every fund keeps the value of the last statement."
@@ -337,7 +338,7 @@ export function ManualEntry(props: {
               You will see this again before saving.
             </p>
           )}
-        </Presence>
+        </ShowWhen>
         <p class="hint">
           Nothing is saved until you confirm. Switching entry methods keeps this draft; reloading discards it.
         </p>

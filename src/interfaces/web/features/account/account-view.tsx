@@ -6,7 +6,7 @@ import { AccountDeviceSection } from "./account-device-section";
 import { AccountHealth, AccountHistoryRecovery, AccountOrganize, AccountRestore } from "./account-maintenance";
 import type { AccountViewProps } from "./account-types";
 import { useAccountController } from "./use-account-controller";
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 
 /** The one place to see and control where the person's data lives. Plain words, one clear next step. */
 export function AccountView(props: AccountViewProps): JSX.Element {
@@ -18,8 +18,8 @@ export function AccountView(props: AccountViewProps): JSX.Element {
     <section class="account screen" aria-labelledby="account-connection-heading">
       <p class="account-lead">Manage your connection, saved history and device copy.</p>
       <div class="status" data-busy={busy} aria-live="polite">
-        <Presence show={pending !== null}>
-          {pending !== null && (
+        <ShowWhen value={pending}>
+          {(pending) => (
             <p>
               {pending === "connect"
                 ? "Waiting for Google…"
@@ -34,7 +34,7 @@ export function AccountView(props: AccountViewProps): JSX.Element {
                         : "Checking and organizing your spreadsheet…"}
             </p>
           )}
-        </Presence>
+        </ShowWhen>
       </div>
 
       <AccountConnectionCard shared={shared} />

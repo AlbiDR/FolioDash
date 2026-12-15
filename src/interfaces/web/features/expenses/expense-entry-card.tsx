@@ -3,6 +3,7 @@ import { formatDateLong, formatWeekdayDateLong, parseIsoDate } from "../../../..
 import { EXPENSE_LABELS, isWorkday } from "../../../../core/expenses/work-expenses";
 import { Icon } from "../../shared/ui/icons";
 import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { ExpenseAmount, labelFor, workdayLabel } from "./expense-format";
 import { ExpenseEntryForm } from "./expense-entry-form";
 import { ExpenseSaveStatus } from "./expense-save-status";
@@ -153,18 +154,18 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
           <p class="expense-note">This day has not happened yet. Browse ahead, and record it when it arrives.</p>
         )}
       </Presence>
-      <Presence show={showForm}>{showForm && <ExpenseEntryForm shared={p.shared} />}</Presence>
-      <Presence show={showForm && dirty}>
-        {dirty && (
-          <div class="expense-entry-actions expense-secondary-actions">
-            <button type="button" disabled={busy || waiting} onClick={discard}>
-              Discard draft
-            </button>
-          </div>
-        )}
-      </Presence>
-      <Presence show={reviewing}>
-        {reviewing && (
+      <ShowWhen value={showForm}>
+        <ExpenseEntryForm shared={p.shared} />
+      </ShowWhen>
+      <ShowWhen value={showForm && dirty}>
+        <div class="expense-entry-actions expense-secondary-actions">
+          <button type="button" disabled={busy || waiting} onClick={discard}>
+            Discard draft
+          </button>
+        </div>
+      </ShowWhen>
+      <ShowWhen value={reviewing}>
+        {() => (
           <div class="expense-review" role="region" aria-label="Review correction">
             <h3 ref={reviewHeading} tabIndex={-1}>
               {filled === 0
@@ -213,9 +214,9 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
             </div>
           </div>
         )}
-      </Presence>
-      <Presence show={destination !== null}>
-        {destination !== null && (
+      </ShowWhen>
+      <ShowWhen value={destination}>
+        {(destination) => (
           <div class="expense-review" role="region" aria-label="Unsaved day">
             <h3>Your changes are still here</h3>
             <p>Save this day or discard its draft before opening {formatDateLong(destination)}.</p>
@@ -237,7 +238,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
             </div>
           </div>
         )}
-      </Presence>
+      </ShowWhen>
       {!showForm && <ExpenseSaveStatus shared={p.shared} />}
       {showForm && feedback === "" && (
         <div class="expense-save-feedback">

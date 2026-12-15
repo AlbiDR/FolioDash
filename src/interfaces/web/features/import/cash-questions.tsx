@@ -16,7 +16,7 @@ import type { ReviewStatement } from "../../../../applications/import/import-mod
 import { type Answer, BLANK, type CashReviewDraft, build } from "./cash-answers";
 import { FundQuestion } from "./cash-fund-question";
 import { CashSummary, SaveOutcome, type SaveState } from "./cash-outcome";
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { RadioChoices } from "../../shared/controls/radio-choices";
@@ -320,13 +320,11 @@ export function CashQuestions(props: {
 
         {result?.ok === true && <CashSummary result={result} rows={rows} prefix={prefix} date={props.date} />}
 
-        <Presence show={hasErrors && attempted}>
-          {hasErrors && attempted && (
-            <p class="field-error" role="alert">
-              Some questions above still need an answer.
-            </p>
-          )}
-        </Presence>
+        <ShowWhen value={hasErrors && attempted}>
+          <p class="field-error" role="alert">
+            Some questions above still need an answer.
+          </p>
+        </ShowWhen>
         <div aria-live="polite" data-busy={saving.name === "saving"} class="status">
           {saving.name === "saving" && (
             <p>

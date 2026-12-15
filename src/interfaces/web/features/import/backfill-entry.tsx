@@ -24,6 +24,7 @@ import { BackfillValuesForm } from "./backfill-values-form";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 
 /** Guided review of an earlier manual statement and the former opening month. */
 export function BackfillEntry(props: {
@@ -381,13 +382,13 @@ export function BackfillEntry(props: {
             />
           )}
         </Presence>
-        <Presence show={problem !== ""}>
-          {problem !== "" && (
+        <ShowWhen value={problem}>
+          {(problem) => (
             <p id="backfill-problem" class="field-error" role="alert">
               {problem}
             </p>
           )}
-        </Presence>
+        </ShowWhen>
       </div>
     </section>
   );

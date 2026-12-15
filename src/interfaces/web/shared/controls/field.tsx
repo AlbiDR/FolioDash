@@ -2,7 +2,7 @@ import type { ComponentChildren, JSX } from "preact";
 import { useId, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion } from "../motion/animate";
 import { shake } from "../motion/shake";
-import { Presence } from "../ui/presence";
+import { ShowWhen } from "../ui/show-when";
 
 /** What a field gives its control, so the label, the hint and the error all belong to it. Spread it on the control. */
 export interface FieldControl {
@@ -93,13 +93,13 @@ export function Field(props: {
         "aria-invalid": invalid,
         "aria-describedby": describedBy.length === 0 ? undefined : describedBy.join(" "),
       })}
-      <Presence show={error !== undefined}>
-        {error !== undefined && (
+      <ShowWhen value={error}>
+        {(error) => (
           <p id={`${id}-error`} class="field-error">
             {error}
           </p>
         )}
-      </Presence>
+      </ShowWhen>
       {props.note}
       {props.hint !== undefined && (
         <p id={`${id}-hint`} class={props.hintHidden === true ? "visually-hidden" : "hint"}>

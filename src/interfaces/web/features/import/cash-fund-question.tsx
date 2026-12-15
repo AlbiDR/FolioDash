@@ -3,6 +3,7 @@ import { Field } from "../../shared/controls/field";
 import type { PlanRow } from "../../../../core/statements/import-plan";
 import { RadioChoices } from "../../shared/controls/radio-choices";
 import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { Amount } from "../../presentation/privacy/privacy";
 import { type Answer, amount } from "./cash-answers";
@@ -218,13 +219,13 @@ export function FundQuestion(props: {
           </button>
         </div>
       </Presence>
-      <Presence show={error !== undefined && attempted}>
-        {error !== undefined && attempted && (
+      <ShowWhen value={attempted && error}>
+        {(error) => (
           <p id={id("error")} class="field-error" role="alert">
             {error}
           </p>
         )}
-      </Presence>
+      </ShowWhen>
     </fieldset>
   );
 }
