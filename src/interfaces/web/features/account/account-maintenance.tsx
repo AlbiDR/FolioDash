@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { Result } from "./account-result";
 import type { AccountShared } from "./use-account-controller";
 import { Disclosure } from "../../shared/controls/disclosure";
+import { PendingButton } from "../../shared/controls/pending-button";
 import { countOf } from "../../presentation/count-text";
 
 export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): JSX.Element {
@@ -44,29 +45,29 @@ export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): J
                   />{" "}
                   I understand that this replaces the current portfolio history.
                 </label>
-                <button
-                  type="button"
+                <PendingButton
+                  busy={pending === "restore-history"}
+                  label="Restore previous history"
+                  busyLabel="Restoring…"
                   disabled={busy || !confirmHistoryRestore || state.sheet !== "ok"}
                   onClick={() => {
                     void restoreHistory();
                   }}
-                >
-                  {pending === "restore-history" ? "Restoring…" : "Restore previous history"}
-                </button>
+                />
               </>
             )}
             {pendingChange !== null && (
               <>
                 <p>A previous history change needs checking before another portfolio save.</p>
-                <button
-                  type="button"
+                <PendingButton
+                  busy={pending === "restore-history"}
+                  label="Check what happened"
+                  busyLabel="Checking…"
                   disabled={pending !== null}
                   onClick={() => {
                     void checkHistoryRestore();
                   }}
-                >
-                  {pending === "restore-history" ? "Checking…" : "Check what happened"}
-                </button>
+                />
               </>
             )}
             <Result message={historyRestoreMessage} />
@@ -90,9 +91,13 @@ export function AccountHealth(p: { readonly shared: AccountShared }): JSX.Elemen
             Check saved records and compare attached bank statements with your figures. Manual entries have no statement
             to compare. Your data stays unchanged.
           </p>
-          <button type="button" disabled={busy} onClick={() => void verify()}>
-            {pending === "verify" ? "Checking your history…" : "Check my history"}
-          </button>
+          <PendingButton
+            busy={pending === "verify"}
+            label="Check my history"
+            busyLabel="Checking your history…"
+            disabled={busy}
+            onClick={() => void verify()}
+          />
           <Result message={checkMessage} />
         </section>
       )}
@@ -123,9 +128,13 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
               tabs are preserved for review. Financial records and exact imported sources are kept.
             </p>
           </Disclosure>
-          <button type="button" disabled={busy} onClick={() => void tidy()}>
-            {pending === "tidy" ? "Organizing your spreadsheet…" : "Organize spreadsheet"}
-          </button>
+          <PendingButton
+            busy={pending === "tidy"}
+            label="Organize spreadsheet"
+            busyLabel="Organizing your spreadsheet…"
+            disabled={busy}
+            onClick={() => void tidy()}
+          />
           <Result message={tidyMessage} />
         </section>
       )}
@@ -167,9 +176,14 @@ export function AccountRestore(p: { readonly shared: AccountShared }): JSX.Eleme
             />{" "}
             Yes, restore my Google Sheet from this device
           </label>
-          <button type="button" class="primary" disabled={busy || !confirmRestore} onClick={() => void restore()}>
-            {pending === "restore" ? "Restoring and checking…" : "Restore from this device"}
-          </button>
+          <PendingButton
+            class="primary"
+            busy={pending === "restore"}
+            label="Restore from this device"
+            busyLabel="Restoring and checking…"
+            disabled={busy || !confirmRestore}
+            onClick={() => void restore()}
+          />
         </div>
       )}
     </>

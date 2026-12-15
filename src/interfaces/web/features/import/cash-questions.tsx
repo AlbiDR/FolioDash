@@ -19,6 +19,7 @@ import { CashSummary, SaveOutcome, type SaveState } from "./cash-outcome";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { Disclosure } from "../../shared/controls/disclosure";
+import { PendingButton } from "../../shared/controls/pending-button";
 import { RadioChoices } from "../../shared/controls/radio-choices";
 import { countOf } from "../../presentation/count-text";
 
@@ -50,6 +51,7 @@ export function CashQuestions(props: {
   const questions = useRef<HTMLElement>(null);
   const locked = saving.name === "saving" || saving.name === "unknown" || saving.name === "saved-not-reloaded";
   const stale = saving.name === "refused" && saving.outcome.status === "stale";
+  const savingLabel = saving.name === "saving" && saving.checking === true ? "Checking the save…" : "Saving statement…";
   useReportedLock(locked, props.onSaveLock);
   // One id per user action. It is kept across a failed attempt so a retry cannot be recorded twice.
   const [commandId, setCommandId] = useState<string | null>(null);
@@ -245,13 +247,14 @@ export function CashQuestions(props: {
             <p id={`${prefix}-quick-question`} class="quick-question">
               Did money go in or out since {formatDateLong(latest.date)}?
             </p>
-            <button type="button" class="primary" onClick={recordNothingMoved} disabled={locked || stale}>
-              {saving.name === "saving"
-                ? saving.checking === true
-                  ? "Checking the save…"
-                  : "Saving statement…"
-                : "No money moved, save"}
-            </button>
+            <PendingButton
+              class="primary"
+              busy={saving.name === "saving"}
+              label="No money moved, save"
+              busyLabel={savingLabel}
+              onClick={recordNothingMoved}
+              disabled={locked || stale}
+            />
             <button type="button" class="quiet-action" onClick={chooseMoneyMoved} disabled={locked}>
               Yes, money went in or out
             </button>
@@ -364,15 +367,14 @@ export function CashQuestions(props: {
           </div>
         </dl>
         {!quickOffered && (
-          <button type="button" class="primary" onClick={record} disabled={locked || stale}>
-            {saving.name === "saving"
-              ? saving.checking === true
-                ? "Checking the save…"
-                : "Saving statement…"
-              : props.onReview === undefined
-                ? "Confirm and record"
-                : "Keep these answers and continue"}
-          </button>
+          <PendingButton
+            class="primary"
+            busy={saving.name === "saving"}
+            label={props.onReview === undefined ? "Confirm and record" : "Keep these answers and continue"}
+            busyLabel={savingLabel}
+            onClick={record}
+            disabled={locked || stale}
+          />
         )}
         <p class="hint rail-hint">
           {props.onReview !== undefined

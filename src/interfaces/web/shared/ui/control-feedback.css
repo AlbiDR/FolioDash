@@ -135,6 +135,34 @@
   opacity: 0.5;
 }
 
+/* A button whose own action is running (shared/controls/pending-button.tsx). Both labels share one cell and the one not
+ * shown keeps its room, so the button is as wide at rest as it is while busy. The reserved words are drawn from an
+ * attribute of a hidden part, so they are in neither the button's text nor its name. */
+.pending-label {
+  display: inline-grid;
+  justify-items: center;
+  align-items: center;
+}
+.pending-label > * {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pending-reserve {
+  visibility: hidden;
+}
+.pending-reserve::after {
+  content: attr(data-words);
+}
+/* Busy is not unavailable: the words stay readable and an edge in their colour holds for as long as the work takes. It
+ * arrives once, on the transition every control shares, and never pulses. */
+.shell button[aria-busy="true"]:disabled:has(> .pending-label) {
+  cursor: progress;
+  opacity: 0.8;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
 /* Continuous inspection uses emphasis, never a transform of financial coordinates. */
 .shell svg :is(a[href], [role="button"]) {
   --interaction-family: chart-mark;

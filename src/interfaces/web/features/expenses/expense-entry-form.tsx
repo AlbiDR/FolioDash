@@ -10,6 +10,7 @@ import { ExpenseSaveStatus } from "./expense-save-status";
 import type { ExpenseShared } from "./use-expense-editor";
 import { AmountField } from "../../presentation/amount-field";
 import { countOf } from "../../presentation/count-text";
+import { PendingButton } from "../../shared/controls/pending-button";
 import { EMPTY_EXPENSE_DRAFT, type ExpenseDraft } from "./expense-draft";
 
 export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Element {
@@ -121,17 +122,13 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
             </button>
           )}
           <div class="expense-save-slot" data-private={hidden}>
-            <button
-              type="button"
+            <PendingButton
               class="primary expense-save-button"
               aria-hidden={hidden}
               tabIndex={hidden ? -1 : 0}
-              disabled={cannotSave}
-              onClick={() => void save()}
-            >
-              {busy
-                ? "Saving…"
-                : editor.resolving
+              busy={busy}
+              label={
+                editor.resolving
                   ? "Save resolution"
                   : needsCorrection
                     ? "Review correction"
@@ -139,8 +136,12 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
                       ? "Save added expenses"
                       : entryStatus.complete
                         ? "Save day"
-                        : "Save partial day"}
-            </button>
+                        : "Save partial day"
+              }
+              busyLabel="Saving…"
+              disabled={cannotSave}
+              onClick={() => void save()}
+            />
             <button
               type="button"
               class="primary expense-reveal"

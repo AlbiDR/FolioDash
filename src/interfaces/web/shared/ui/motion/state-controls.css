@@ -181,18 +181,6 @@ summary:focus-visible {
 .review-adjustments {
   animation: motion-edge var(--duration-feedback) var(--ease-standard);
 }
-/* 91: Real Google-consent waiting state gains a single edge cue, never a heartbeat. */
-.demo-notice button[data-working="true"] {
-  animation: motion-wait var(--duration-feedback) var(--ease-standard);
-}
-@keyframes motion-wait {
-  from {
-    box-shadow: inset 0 0 0 1px transparent;
-  }
-  to {
-    box-shadow: inset 0 0 0 1px var(--color-accent);
-  }
-}
 .link-button:active {
   scale: var(--motion-control-press);
 }

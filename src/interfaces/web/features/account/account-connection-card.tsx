@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { describeAge } from "./time-ago";
+import { PendingButton } from "../../shared/controls/pending-button";
 import { Icon } from "../../shared/ui/icons";
 import { SHEET_TEXT } from "./account-text";
 import { Result } from "./account-result";
@@ -20,14 +21,14 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
           </p>
           <p>Connect Google to create a private spreadsheet in your Drive. You control who can share it.</p>
           {!props.clientConfigured && <p class="hint">Add a Google client ID under Advanced to connect.</p>}
-          <button
-            type="button"
+          <PendingButton
             class="primary"
+            busy={pending === "connect"}
+            label="Continue with Google"
+            busyLabel="Waiting for Google…"
             disabled={busy || !props.clientConfigured}
             onClick={() => void run(() => actions.connect(), "connect")}
-          >
-            {pending === "connect" ? "Waiting for Google…" : "Continue with Google"}
-          </button>
+          />
         </>
       ) : (
         <>
@@ -85,17 +86,17 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
               </div>
             )}
           </dl>
-          <button
-            type="button"
+          <PendingButton
             class="primary"
+            busy={pending === "sync"}
+            icon={<Icon name="history" size={16} />}
+            label={state.connection === "reconnect" ? "Reconnect with Google" : "Sync now"}
+            busyLabel="Syncing…"
             disabled={busy}
             onClick={() =>
               void run(() => (state.connection === "reconnect" ? actions.reconnect() : actions.refresh()), "sync")
             }
-          >
-            <Icon name="history" size={16} />{" "}
-            {pending === "sync" ? "Syncing…" : state.connection === "reconnect" ? "Reconnect with Google" : "Sync now"}
-          </button>
+          />
         </>
       )}
 

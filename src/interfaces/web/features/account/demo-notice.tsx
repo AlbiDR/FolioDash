@@ -4,6 +4,7 @@ import { useState } from "preact/hooks";
 import { describeConnect } from "./account-text";
 import { Banner } from "../../shared/controls/banner";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
+import { PendingButton } from "../../shared/controls/pending-button";
 
 /**
  * The one form of the sample notice, the same on every screen while nobody is connected: "Sample <thing>." and the
@@ -63,9 +64,12 @@ export function DemoNotice(props: {
       action={
         connect !== undefined &&
         props.clientConfigured && (
-          <button type="button" data-working={busy} disabled={busy} onClick={() => void go(connect)}>
-            {busy ? "Waiting for Google…" : "Continue with Google"}
-          </button>
+          <PendingButton
+            busy={busy}
+            label="Continue with Google"
+            busyLabel="Waiting for Google…"
+            onClick={() => void go(connect)}
+          />
         )
       }
     >
