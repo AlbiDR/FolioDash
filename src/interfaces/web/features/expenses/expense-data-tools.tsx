@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { Field } from "../../shared/controls/field";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
 import { Presence } from "../../shared/ui/presence";
 import { Disclosure } from "../../shared/controls/disclosure";
@@ -27,8 +28,9 @@ export function ExpenseDataTools(props: {
     null,
   );
   const [confirmed, setConfirmed] = useState(false);
-  const [operation, setOperation] = useState<"connect" | "restore" | "check" | null>(null);
-  const busy = operation !== null;
+  const { busy, run } = usePendingAction();
+  // Which operation runs, or ran last. It only names the work while the screen is busy.
+  const [operation, setOperation] = useState<"connect" | "restore" | "check">("connect");
   const [message, setMessage] = useState("");
   const [uncertain, setUncertain] = useState(false);
   const mounted = useRef(true);
@@ -52,54 +54,54 @@ export function ExpenseDataTools(props: {
     setMessage("Expense backup downloaded. It includes the complete saved correction history.");
   }
   async function recover(check = false): Promise<void> {
-    if (busy || (!check && (!confirmed || preview === null))) return;
-    setOperation(check ? "check" : "restore");
-    props.onLock(true);
-    try {
-      const result = check ? await props.onCheck() : await props.onRestore(preview?.text ?? "");
-      if (!mounted.current) return;
-      const unknown = result.status === "unknown";
-      setUncertain(unknown);
-      if (result.status === "saved") {
-        setMessage(
-          check
-            ? "The original operation is confirmed and your expense records are checked."
-            : "Expense history restored and checked. Your portfolio records were preserved.",
-        );
-        setPreview(null);
-        setConfirmed(false);
-      } else setMessage(result.message);
-      props.onLock(unknown);
-    } catch {
-      if (mounted.current) {
-        setUncertain(true);
-        setMessage("Recovery could not be confirmed. Keep the backup and check the original outcome.");
+    if (!check && (!confirmed || preview === null)) return;
+    await run(async () => {
+      setOperation(check ? "check" : "restore");
+      props.onLock(true);
+      try {
+        const result = check ? await props.onCheck() : await props.onRestore(preview?.text ?? "");
+        if (!mounted.current) return;
+        const unknown = result.status === "unknown";
+        setUncertain(unknown);
+        if (result.status === "saved") {
+          setMessage(
+            check
+              ? "The original operation is confirmed and your expense records are checked."
+              : "Expense history restored and checked. Your portfolio records were preserved.",
+          );
+          setPreview(null);
+          setConfirmed(false);
+        } else setMessage(result.message);
+        props.onLock(unknown);
+      } catch {
+        if (mounted.current) {
+          setUncertain(true);
+          setMessage("Recovery could not be confirmed. Keep the backup and check the original outcome.");
+        }
       }
-    } finally {
-      if (mounted.current) setOperation(null);
-    }
+    });
   }
   async function sync(): Promise<void> {
-    if (busy) return;
-    setOperation("connect");
-    props.onLock(true);
-    try {
-      await props.onSync();
-      if (mounted.current)
-        setMessage("Google and your expense records are checked. Your chosen backup and confirmation are still here.");
-    } catch (error) {
-      if (mounted.current)
-        setMessage(
-          error instanceof Error
-            ? error.message
-            : "Google could not be checked. Your backup is still selected; connect and check again.",
-        );
-    } finally {
-      if (mounted.current) {
-        setOperation(null);
-        props.onLock(uncertain);
+    await run(async () => {
+      setOperation("connect");
+      props.onLock(true);
+      try {
+        await props.onSync();
+        if (mounted.current)
+          setMessage(
+            "Google and your expense records are checked. Your chosen backup and confirmation are still here.",
+          );
+      } catch (error) {
+        if (mounted.current)
+          setMessage(
+            error instanceof Error
+              ? error.message
+              : "Google could not be checked. Your backup is still selected; connect and check again.",
+          );
+      } finally {
+        if (mounted.current) props.onLock(uncertain);
       }
-    }
+    });
   }
   async function chooseBackup(file: File | undefined): Promise<void> {
     setPreview(null);

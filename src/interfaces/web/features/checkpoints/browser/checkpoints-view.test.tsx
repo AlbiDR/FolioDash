@@ -3,6 +3,7 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import type { Checkpoint } from "../../../../../core/portfolio/checkpoints";
 import { parseIsoDate, type IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
+import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import "../../../shared/tokens.css";
 import "../../../app/styles/forms-and-buttons.css";
 import "../../../app/styles/controls-and-charts.css";
@@ -164,4 +165,80 @@ it("puts the form and the list side by side at one height, with Save at the bott
   const card = (form as HTMLElement).getBoundingClientRect();
   // The card's own padding is all that is left under Save.
   expect(card.bottom - save.bottom).toBeLessThan(32);
+});
+
+/** The form with a save the test answers, and the value already typed. */
+async function showForm(onAdd: () => Promise<CheckpointAction>): Promise<void> {
+  render(
+    <PrivacyProvider hidden={false}>
+      <CheckpointsView
+        signedOut={false}
+        state={state}
+        today={isoDate("2026-12-06")}
+        onAdd={onAdd}
+        onVoid={settled}
+        onCheck={settled}
+        preservedText={() => ""}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+  const value = host.querySelector("#checkpoint-value") as HTMLInputElement;
+  value.value = "12.345,67";
+  value.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  await vi.waitFor(() => {
+    expect((host.querySelector("#checkpoint-value") as HTMLInputElement).value).toBe("12.345,67");
+  });
+  // The typed value is in the form only once it has rendered.
+  await new Promise((done) => setTimeout(done, 50));
+}
+
+const saveButton = (): HTMLButtonElement => host.querySelector(".checkpoint-actions button") as HTMLButtonElement;
+
+it("sends one save for two fast presses on Save", async () => {
+  const answer: { give: (result: CheckpointAction) => void } = { give: () => undefined };
+  const onAdd = vi.fn(
+    () =>
+      new Promise<CheckpointAction>((resolve) => {
+        answer.give = resolve;
+      }),
+  );
+  await showForm(onAdd);
+  saveButton().click();
+  saveButton().click();
+  await vi.waitFor(() => {
+    expect(saveButton().disabled).toBe(true);
+  });
+  expect(onAdd).toHaveBeenCalledOnce();
+  expect(onAdd).toHaveBeenCalledWith({ date: "2026-12-06", cents: 1234567, note: "" });
+  answer.give({ status: "saved", message: "" });
+  await vi.waitFor(() => {
+    expect(host.querySelector(".checkpoint-feedback")?.textContent).toBe("Checkpoint saved.");
+  });
+  expect(saveButton().disabled).toBe(false);
+  expect(onAdd).toHaveBeenCalledOnce();
+});
+
+it("frees the form when a save throws, keeps what was typed and lets the error be reported", async () => {
+  const lost = new Error("The answer was lost.");
+  const reported: unknown[] = [];
+  const record = (event: PromiseRejectionEvent): void => {
+    event.preventDefault();
+    reported.push(event.reason);
+  };
+  window.addEventListener("unhandledrejection", record);
+  const onAdd = vi.fn(() => Promise.reject<CheckpointAction>(lost));
+  await showForm(onAdd);
+  saveButton().click();
+  await vi.waitFor(() => {
+    expect(reported).toEqual([lost]);
+  });
+  window.removeEventListener("unhandledrejection", record);
+  await vi.waitFor(() => {
+    expect(saveButton().disabled).toBe(false);
+  });
+  // Not sent again, and never called saved.
+  expect(onAdd).toHaveBeenCalledOnce();
+  expect(host.querySelector(".checkpoint-feedback")?.textContent).toBe("");
+  expect((host.querySelector("#checkpoint-value") as HTMLInputElement).value).toBe("12.345,67");
 });

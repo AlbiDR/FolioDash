@@ -23,6 +23,7 @@ import { BackfillPreview } from "./backfill-preview";
 import { BackfillValuesForm } from "./backfill-values-form";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
+import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { Presence } from "../../shared/ui/presence";
 import { ShowWhen } from "../../shared/ui/show-when";
 
@@ -58,7 +59,7 @@ export function BackfillEntry(props: {
   const [boundaryDraft, setBoundaryDraft] = useState<CashReviewDraft | null>(null);
   const [candidate, setCandidate] = useState<LedgerState | null>(null);
   const [commandId, setCommandId] = useState<string | null>(null);
-  const [restoring, setRestoring] = useState(false);
+  const { busy: restoring, run } = usePendingAction();
   const [operation, setOperation] = useState<"save" | "restore">("save");
   const [confirmRecovery, setConfirmRecovery] = useState(false);
   const [savedRevision, setSavedRevision] = useState<string | null>(null);
@@ -214,38 +215,38 @@ export function BackfillEntry(props: {
     }
   }
   async function recover(): Promise<void> {
-    if (savedRevision === null || props.save.recoverRevision === undefined || restoring || !confirmRecovery) return;
-    setRestoring(true);
-    props.onLock(true);
-    const id = props.save.newCommandId();
-    setOperation("restore");
-    setCommandId(id);
-    try {
-      const result = await props.save.recoverRevision(original.revision, id, savedRevision, originalWorkbookId);
-      if (result.status === "recorded") {
-        props.onRecord(result.ledger);
-        props.onLock(false);
-        setProblem("");
-        setSavedRevision(null);
-      } else if (result.status === "unknown" || result.status === "saved-not-reloaded") {
+    const recoverRevision = props.save.recoverRevision?.bind(props.save);
+    if (savedRevision === null || recoverRevision === undefined || !confirmRecovery) return;
+    await run(async () => {
+      props.onLock(true);
+      const id = props.save.newCommandId();
+      setOperation("restore");
+      setCommandId(id);
+      try {
+        const result = await recoverRevision(original.revision, id, savedRevision, originalWorkbookId);
+        if (result.status === "recorded") {
+          props.onRecord(result.ledger);
+          props.onLock(false);
+          setProblem("");
+          setSavedRevision(null);
+        } else if (result.status === "unknown" || result.status === "saved-not-reloaded") {
+          setStage("unknown");
+          setProblem("The recovery result is unknown. Check it before trying again.");
+        } else {
+          props.onLock(false);
+          setProblem(
+            result.status === "rejected"
+              ? result.messages.join(" ")
+              : result.status === "stale"
+                ? "Your history changed. Recovery was not performed."
+                : result.message,
+          );
+        }
+      } catch {
         setStage("unknown");
         setProblem("The recovery result is unknown. Check it before trying again.");
-      } else {
-        props.onLock(false);
-        setProblem(
-          result.status === "rejected"
-            ? result.messages.join(" ")
-            : result.status === "stale"
-              ? "Your history changed. Recovery was not performed."
-              : result.message,
-        );
       }
-    } catch {
-      setStage("unknown");
-      setProblem("The recovery result is unknown. Check it before trying again.");
-    } finally {
-      setRestoring(false);
-    }
+    });
   }
   return (
     <section class="manual-entry backfill-entry" aria-labelledby="backfill-heading">

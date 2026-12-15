@@ -16,6 +16,7 @@ import { type Phase, describeFailure } from "./history-phase";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { SaveProgress } from "../../shared/controls/save-progress";
 import { Presence } from "../../shared/ui/presence";
+import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { countOf } from "../../presentation/count-text";
 
@@ -28,7 +29,7 @@ export function HistoryView(props: {
 }): JSX.Element {
   const [phase, setPhase] = useState<Phase>({ name: "idle" });
   const [fileName, setFileName] = useState("");
-  const [checking, setChecking] = useState(false);
+  const { busy: checking, run } = usePendingAction();
   const [checkMessage, setCheckMessage] = useState("");
   const resultHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -161,32 +162,30 @@ export function HistoryView(props: {
     commandId: string,
     statements: readonly HistoryStatement[],
   ): Promise<void> {
-    if (checking) return;
-    setChecking(true);
-    setCheckMessage("Checking your spreadsheet without writing…");
-    try {
-      const result = await save.check(commandId);
-      if (result.status === "recorded") {
-        props.onLedger(result.ledger);
-        plan(statements, result.ledger);
-      } else if (result.status === "not-recorded") {
-        setCheckMessage("");
-        setPhase({
-          name: "checked",
-          message: "The spreadsheet shows the bank statements were not attached. Choose the file again to try again.",
-        });
-      } else if (result.status === "saved-not-reloaded") {
-        setCheckMessage(
-          "The bank statements were attached, but the ledger could not be read back. Check again before continuing.",
-        );
-      } else {
-        setCheckMessage(result.message);
+    await run(async () => {
+      setCheckMessage("Checking your spreadsheet without writing…");
+      try {
+        const result = await save.check(commandId);
+        if (result.status === "recorded") {
+          props.onLedger(result.ledger);
+          plan(statements, result.ledger);
+        } else if (result.status === "not-recorded") {
+          setCheckMessage("");
+          setPhase({
+            name: "checked",
+            message: "The spreadsheet shows the bank statements were not attached. Choose the file again to try again.",
+          });
+        } else if (result.status === "saved-not-reloaded") {
+          setCheckMessage(
+            "The bank statements were attached, but the ledger could not be read back. Check again before continuing.",
+          );
+        } else {
+          setCheckMessage(result.message);
+        }
+      } catch {
+        setCheckMessage("The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.");
       }
-    } catch {
-      setCheckMessage("The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.");
-    } finally {
-      setChecking(false);
-    }
+    });
   }
 
   async function check(
@@ -194,32 +193,31 @@ export function HistoryView(props: {
     statement: HistoryStatement,
     statements: readonly HistoryStatement[],
   ): Promise<void> {
-    if (checking) return;
-    setChecking(true);
-    setCheckMessage("Checking your spreadsheet without writing…");
-    try {
-      const result = await save.check(statement.commandId);
-      if (result.status === "recorded") {
-        props.onLedger(result.ledger);
-        plan(statements, result.ledger);
-      } else if (result.status === "not-recorded") {
-        setCheckMessage("");
-        setPhase({
-          name: "checked",
-          message: "The spreadsheet shows that statement was not recorded. Choose the file again to resume from there.",
-        });
-      } else if (result.status === "saved-not-reloaded") {
-        setCheckMessage(
-          "That statement was recorded, but the ledger could not be read back. Check again before continuing.",
-        );
-      } else {
-        setCheckMessage(result.message);
+    await run(async () => {
+      setCheckMessage("Checking your spreadsheet without writing…");
+      try {
+        const result = await save.check(statement.commandId);
+        if (result.status === "recorded") {
+          props.onLedger(result.ledger);
+          plan(statements, result.ledger);
+        } else if (result.status === "not-recorded") {
+          setCheckMessage("");
+          setPhase({
+            name: "checked",
+            message:
+              "The spreadsheet shows that statement was not recorded. Choose the file again to resume from there.",
+          });
+        } else if (result.status === "saved-not-reloaded") {
+          setCheckMessage(
+            "That statement was recorded, but the ledger could not be read back. Check again before continuing.",
+          );
+        } else {
+          setCheckMessage(result.message);
+        }
+      } catch {
+        setCheckMessage("The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.");
       }
-    } catch {
-      setCheckMessage("The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.");
-    } finally {
-      setChecking(false);
-    }
+    });
   }
 
   const busy = phase.name === "reading" || phase.name === "saving" || phase.name === "attaching" || checking;

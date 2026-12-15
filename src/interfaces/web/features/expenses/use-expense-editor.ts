@@ -18,6 +18,7 @@ import {
   type ExpenseDay,
 } from "../../../../core/expenses/work-expenses";
 import { usePrivacy } from "../../presentation/privacy/privacy";
+import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import {
   EMPTY_EXPENSE_DRAFT,
   expenseDraftChanged,
@@ -47,7 +48,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
   const [week, setWeek] = useState(props.today);
   const [year, setYear] = useState(Number(props.today.slice(0, 4)));
   const [policy, setPolicy] = useState<"completed-periods" | "typical-periods">("completed-periods");
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = usePendingAction();
   const [feedback, setFeedback] = useState("");
   const [pending, setPending] = useState<SaveRequest | null>(null);
   const [reviewing, setReviewing] = useState(false);
@@ -183,39 +184,38 @@ export function useExpenseEditor(props: ExpensesViewProps) {
       return;
     }
     const request = pending ?? { date: editor.date, amounts: parsed.amounts, expectedRevision: editor.revision };
-    setBusy(true);
-    setFeedback(pending === null ? "Saving your entry…" : "Checking the original save…");
-    try {
-      const result = await props.onSave(request);
-      if (result.status === "saved") {
-        setPending(null);
-        setReviewing(false);
-        setEditor(editorFor(destination ?? request.date, result.days));
-        if (destination !== null) setWeek(destination);
-        setDestination(null);
-        setFeedback(
-          demo
-            ? "Saved to this demo preview only. Your Google Sheet was not changed."
-            : result.viewUpdated
-              ? "Saved to your Google Sheet."
-              : "Your entry is saved. The readable sheet view needs a refresh; saving again is not needed.",
-        );
-      } else if (result.status === "unknown") {
+    await run(async () => {
+      setFeedback(pending === null ? "Saving your entry…" : "Checking the original save…");
+      try {
+        const result = await props.onSave(request);
+        if (result.status === "saved") {
+          setPending(null);
+          setReviewing(false);
+          setEditor(editorFor(destination ?? request.date, result.days));
+          if (destination !== null) setWeek(destination);
+          setDestination(null);
+          setFeedback(
+            demo
+              ? "Saved to this demo preview only. Your Google Sheet was not changed."
+              : result.viewUpdated
+                ? "Saved to your Google Sheet."
+                : "Your entry is saved. The readable sheet view needs a refresh; saving again is not needed.",
+          );
+        } else if (result.status === "unknown") {
+          setPending(request);
+          setFeedback(result.message);
+        } else {
+          setPending(null);
+          setFeedback(result.message);
+          setReviewing(false);
+        }
+      } catch {
         setPending(request);
-        setFeedback(result.message);
-      } else {
-        setPending(null);
-        setFeedback(result.message);
-        setReviewing(false);
+        setFeedback(
+          "The save outcome could not be confirmed. Keep this entry here and check the original save before continuing.",
+        );
       }
-    } catch {
-      setPending(request);
-      setFeedback(
-        "The save outcome could not be confirmed. Keep this entry here and check the original save before continuing.",
-      );
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   function chooseVersion(conflict: ExpenseConflict, amounts: ExpenseAmounts): void {
@@ -253,44 +253,45 @@ export function useExpenseEditor(props: ExpensesViewProps) {
   }
 
   async function checkStoredSave(): Promise<void> {
-    if (props.onCheckPending === undefined || busy) return;
-    setBusy(true);
-    try {
-      const result = await props.onCheckPending();
-      setFeedback(
-        result.status === "saved" ? "The original entry is confirmed saved. You can continue." : result.message,
-      );
-      if (result.status === "saved") setEditor(editorFor(editor.date, result.days));
-    } catch {
-      setFeedback("The original save still could not be checked. Nothing new was submitted.");
-    } finally {
-      setBusy(false);
-    }
+    const { onCheckPending } = props;
+    if (onCheckPending === undefined) return;
+    await run(async () => {
+      try {
+        const result = await onCheckPending();
+        setFeedback(
+          result.status === "saved" ? "The original entry is confirmed saved. You can continue." : result.message,
+        );
+        if (result.status === "saved") setEditor(editorFor(editor.date, result.days));
+      } catch {
+        setFeedback("The original save still could not be checked. Nothing new was submitted.");
+      }
+    });
   }
 
   /** Gives up an unresolved save once Google confirms it never arrived; its amounts return to the form for review. */
   async function discardStoredSave(): Promise<boolean> {
-    if (props.onDiscardPending === undefined || busy) return false;
-    setBusy(true);
-    try {
-      const result = await props.onDiscardPending();
-      if (result.status === "kept") {
-        setFeedback(result.message);
+    const { onDiscardPending } = props;
+    if (onDiscardPending === undefined) return false;
+    const discarded = await run(async () => {
+      try {
+        const result = await onDiscardPending();
+        if (result.status === "kept") {
+          setFeedback(result.message);
+          return false;
+        }
+        setPending(null);
+        setEditor({ ...editorFor(result.date, result.days), draft: expenseDraftFor(result.amounts) });
+        setWeek(result.date);
+        setFeedback(
+          "Google does not hold that save, so it was discarded. Its amounts are back in the form to save again.",
+        );
+        return true;
+      } catch {
+        setFeedback("Google could not be checked, so the unresolved save was kept.");
         return false;
       }
-      setPending(null);
-      setEditor({ ...editorFor(result.date, result.days), draft: expenseDraftFor(result.amounts) });
-      setWeek(result.date);
-      setFeedback(
-        "Google does not hold that save, so it was discarded. Its amounts are back in the form to save again.",
-      );
-      return true;
-    } catch {
-      setFeedback("Google could not be checked, so the unresolved save was kept.");
-      return false;
-    } finally {
-      setBusy(false);
-    }
+    });
+    return discarded ?? false;
   }
 
   // Previous and Next step one calendar day, weekends included, so any date can be viewed. Only a workday can be recorded.

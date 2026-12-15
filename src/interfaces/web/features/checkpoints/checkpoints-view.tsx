@@ -7,6 +7,7 @@ import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../
 import { type EuroCents, parseItalianAmount } from "../../../../core/values/money";
 import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { Amount } from "../../presentation/privacy/privacy";
+import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { Presence } from "../../shared/ui/presence";
@@ -59,7 +60,8 @@ export function CheckpointsView(props: {
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState("");
   const [outcome, setOutcome] = useState("");
-  const [busy, setBusy] = useState(false);
+  // One for every action here, so nothing else can be sent while one is running.
+  const { busy, run } = usePendingAction();
   const [confirming, setConfirming] = useState<string | null>(null);
   // What the last withdrawal took off the chart, so one press can record it again. It lasts until the next action.
   type Withdrawn = { date: IsoDate; cents: EuroCents; note: string };
@@ -96,9 +98,8 @@ export function CheckpointsView(props: {
       return;
     }
     setProblem("");
-    setBusy(true);
-    const result = await props.onAdd({ date: parsedDate, cents, note });
-    setBusy(false);
+    const result = await run(() => props.onAdd({ date: parsedDate, cents, note }));
+    if (result === undefined) return;
     if (result.status === "saved") {
       setAmount("");
       setNote("");
@@ -113,9 +114,8 @@ export function CheckpointsView(props: {
     setOutcome("");
     setProblem("");
     setUndo(null);
-    setBusy(true);
-    const result = await props.onVoid(id);
-    setBusy(false);
+    const result = await run(() => props.onVoid(id));
+    if (result === undefined) return;
     if (result.status === "saved") {
       if (entry !== undefined) setUndo({ date: entry.date, cents: entry.cents, note: entry.note });
       else setOutcome("Checkpoint withdrawn.");
@@ -130,9 +130,8 @@ export function CheckpointsView(props: {
     setUndo(null);
     setOutcome("");
     setProblem("");
-    setBusy(true);
-    const result = await props.onAdd(back);
-    setBusy(false);
+    const result = await run(() => props.onAdd(back));
+    if (result === undefined) return;
     if (result.status === "saved") setOutcome("Checkpoint restored.");
     else if (result.status === "no-change") setOutcome("Nothing to change.");
     else setProblem(result.message);
@@ -141,9 +140,8 @@ export function CheckpointsView(props: {
   async function check(): Promise<void> {
     setOutcome("");
     setProblem("");
-    setBusy(true);
-    const result = await props.onCheck();
-    setBusy(false);
+    const result = await run(() => props.onCheck());
+    if (result === undefined) return;
     if (result.status === "saved") setOutcome("The earlier save is confirmed.");
     else if (result.status === "no-change") setOutcome("Nothing was waiting.");
     else setProblem(result.message);

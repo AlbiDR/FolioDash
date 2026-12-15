@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { describeConnect } from "./account-text";
 import { Banner } from "../../shared/controls/banner";
+import { usePendingAction } from "../../shared/hooks/use-pending-action";
 
 /**
  * The one form of the sample notice, the same on every screen while nobody is connected: "Sample <thing>." and the
@@ -26,26 +27,25 @@ export function DemoNotice(props: {
   /** Already on screen on the previous page: carries on without arriving again. */
   readonly continued?: boolean;
 }): JSX.Element {
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = usePendingAction();
   const [problem, setProblem] = useState<string | null>(null);
   const { connect } = props;
   const kept = props.keptNote === undefined ? "" : ` ${props.keptNote}`;
 
   async function go(start: () => Promise<ConnectOutcome>): Promise<void> {
-    setBusy(true);
-    setProblem(null);
-    try {
-      const outcome = await start();
-      if (outcome.status === "connected") props.onConnected?.();
-      else {
-        const { title, body } = describeConnect(outcome);
-        setProblem(`${title}. ${body}${kept}`);
+    await run(async () => {
+      setProblem(null);
+      try {
+        const outcome = await start();
+        if (outcome.status === "connected") props.onConnected?.();
+        else {
+          const { title, body } = describeConnect(outcome);
+          setProblem(`${title}. ${body}${kept}`);
+        }
+      } catch {
+        setProblem(`Google connection did not complete. Nothing was changed.${kept} Try again.`);
       }
-    } catch {
-      setProblem(`Google connection did not complete. Nothing was changed.${kept} Try again.`);
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   return (
