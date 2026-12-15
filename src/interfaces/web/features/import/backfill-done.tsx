@@ -4,13 +4,16 @@ import { saveText } from "../../presentation/save-text";
 
 /** The notice after a save, with the explicit, confirmed way back to the previous history. */
 export function BackfillDone(props: {
+  /** What the way back would undo, or `null` when it is not offered here. */
   readonly savedRevision: string | null;
+  /** The way back was taken and confirmed. Until then the notice speaks of the saved history. */
+  readonly undone: boolean;
   readonly confirmRecovery: boolean;
   readonly setConfirmRecovery: (confirmed: boolean) => void;
   readonly restoring: boolean;
   readonly recover: () => Promise<void>;
 }): JSX.Element {
-  const { savedRevision, confirmRecovery, setConfirmRecovery, restoring, recover } = props;
+  const { savedRevision, undone, confirmRecovery, setConfirmRecovery, restoring, recover } = props;
   return (
     <Notice
       tone="success"
@@ -28,7 +31,7 @@ export function BackfillDone(props: {
         )
       }
     >
-      <p>{savedRevision === null ? saveText.earlierHistoryUndo.saved : saveText.earlierHistory.saved}</p>
+      <p>{undone ? saveText.earlierHistoryUndo.saved : saveText.earlierHistory.saved}</p>
       {savedRevision !== null && (
         <label>
           <input

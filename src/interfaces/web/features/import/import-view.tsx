@@ -30,7 +30,8 @@ const JOURNEY_STEPS = ["Values", "Money in and out", "Saved"] as const;
 export function ImportView(props: {
   readonly prepare: ImportPreparer;
   readonly ledger: LedgerState;
-  readonly workbookId?: string;
+  /** The spreadsheet connected now, whichever way in is used: a save is checked only where it was sent. */
+  readonly workbookId: string | undefined;
   readonly createRevision: () => string;
   readonly onRecord: (next: LedgerState) => void;
   /** Present once a spreadsheet is connected; statements are then saved there instead of kept in this tab. */
@@ -210,6 +211,7 @@ export function ImportView(props: {
                 setRecorded(savedDate);
               }}
               {...(props.save === undefined ? {} : { save: props.save })}
+              workbookId={props.workbookId}
             />
           )}
         </div>
@@ -304,6 +306,7 @@ export function ImportView(props: {
               onRecord={props.onRecord}
               onLock={setBatchLocked}
               {...(props.save === undefined ? {} : { save: props.save })}
+              workbookId={props.workbookId}
             />
           )}
 
@@ -326,6 +329,7 @@ export function ImportView(props: {
                   ledger={props.ledger}
                   createRevision={props.createRevision}
                   {...(props.save === undefined ? {} : { save: props.save })}
+                  workbookId={props.workbookId}
                   onRecord={(next, savedDate) => {
                     props.onRecord(next);
                     setFileSaveLocked(false);

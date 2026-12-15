@@ -82,7 +82,7 @@ export function CashSummary(props: {
 export function SaveOutcome(props: {
   readonly saving: SaveState;
   readonly save: RemoteSave | undefined;
-  readonly checkSave: (save: RemoteSave) => Promise<void>;
+  readonly checkSave: () => void;
 }): JSX.Element {
   const { saving, save, checkSave } = props;
   return (
@@ -118,7 +118,7 @@ export function SaveOutcome(props: {
             tone="error"
             level={4}
             title={saveText.statement.title[saving.name]}
-            action={save !== undefined && <CheckSaveButton onCheck={() => void checkSave(save)} />}
+            action={save !== undefined && <CheckSaveButton onCheck={checkSave} />}
           >
             <p>{saveText.statement.text({ status: saving.name })}</p>
           </Notice>
@@ -130,7 +130,7 @@ export function SaveOutcome(props: {
             tone="error"
             level={4}
             title={saveText.statement.title[saving.name]}
-            action={<CheckSaveButton onCheck={() => void checkSave(save)} />}
+            action={<CheckSaveButton onCheck={checkSave} />}
           >
             <p>{saving.message}</p>
             <p>{saveText.statement.doNotRepeat}</p>

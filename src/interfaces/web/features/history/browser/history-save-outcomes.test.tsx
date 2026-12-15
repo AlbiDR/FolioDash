@@ -1,18 +1,23 @@
+// First, as in the app: it changes how fields report what is typed.
+import "preact/compat";
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
-import type { CheckResult, RecordResult } from "../../../../../applications/import/import-model";
+import type { RecordResult } from "../../../../../applications/import/import-model";
 import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
 import { command, euros } from "../../../../../../tests/fixtures/ledger-builders";
 import {
   CHECK_RESULTS,
   ISIN,
+  OTHER_WORKBOOK,
   RECORD_RESULTS,
+  WORKBOOK,
   answeringSave,
+  foundNowhere,
   oneMonth,
   statementOf,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { chooseFile, field, offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { chooseFile, field, offers, press, pressTwice, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { HistoryView } from "../history-view";
 
@@ -44,30 +49,38 @@ const FILE = JSON.stringify({
 async function runWith(
   kind: "save" | "attach",
   result: () => RecordResult | Promise<RecordResult>,
-  check?: () => CheckResult,
+  check?: Parameters<typeof answeringSave>[1],
+  start: typeof press = press,
 ) {
   const { save, asked } = answeringSave(result, check);
   const locks: boolean[] = [];
-  render(
-    <HistoryView
-      ledger={kind === "save" ? EMPTY_LEDGER : oneMonth()}
-      save={save}
-      onLedger={() => undefined}
-      onWorkflowLock={(locked) => {
-        locks.push(locked);
-      }}
-    />,
-    host,
-  );
+  const ledger = kind === "save" ? EMPTY_LEDGER : oneMonth();
+  const onWorkflowLock = (locked: boolean): void => {
+    locks.push(locked);
+  };
+  const connect = (workbookId: string): void => {
+    render(
+      <HistoryView
+        ledger={ledger}
+        save={save}
+        workbookId={workbookId}
+        onLedger={() => undefined}
+        onWorkflowLock={onWorkflowLock}
+      />,
+      host,
+    );
+  };
+  connect(WORKBOOK);
   await settle();
   await chooseFile(host, "#history-file", FILE);
   await expect.poll(() => offers(host)).toHaveLength(1);
-  await press(
+  await start(
     host,
     kind === "save" ? "Save 1 new month and attach bank statements" : "Check and attach bank statements",
   );
   return {
     asked,
+    connect,
     now: () => ({
       locked: locks.at(-1),
       fileOffered: !field(host, "#history-file").disabled,
@@ -117,6 +130,31 @@ describe.each(["save", "attach"] as const)("%s", (kind) => {
     );
     await press(host, CHECK);
     await expect.poll(now).toEqual({ ...FREE, offers: ["Check and attach bank statements"] });
+    expect(asked.writes).toHaveLength(1);
+  });
+  it("then a check after another workbook is connected still asks about the first, and is answered once it is back", async () => {
+    let connected = WORKBOOK;
+    const { now, asked, connect } = await runWith(
+      kind,
+      () => RECORD_RESULTS.unknown,
+      foundNowhere(() => connected),
+    );
+    connected = OTHER_WORKBOOK;
+    connect(connected);
+    await press(host, CHECK);
+    await expect.poll(now).toEqual(HELD);
+    expect(host.textContent).not.toContain("not recorded");
+    expect(host.textContent).not.toContain("were not attached");
+    connected = WORKBOOK;
+    connect(connected);
+    await press(host, CHECK);
+    await expect.poll(now).toEqual(FREE);
+    expect(asked.workbooks).toEqual([WORKBOOK, WORKBOOK]);
+    expect(asked.writes).toHaveLength(1);
+  });
+  it("two presses in one turn send once", async () => {
+    const { now, asked } = await runWith(kind, () => RECORD_RESULTS.recorded, undefined, pressTwice);
+    await expect.poll(now).toEqual(FREE);
     expect(asked.writes).toHaveLength(1);
   });
 });

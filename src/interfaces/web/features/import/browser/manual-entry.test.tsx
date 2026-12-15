@@ -39,6 +39,7 @@ function mount(): void {
     <PrivacyProvider hidden={false}>
       <ManualEntry
         ledger={ledger()}
+        workbookId={undefined}
 
         createRevision={() => "synthetic-2"}
         onRecord={() => undefined}
@@ -89,7 +90,12 @@ it("defaults the statement date to today", async () => {
 it("marks each part for its own mistake: a wrong ISIN never marks the amount", async () => {
   render(
     <PrivacyProvider hidden={false}>
-      <ManualEntry ledger={EMPTY_LEDGER} createRevision={() => "synthetic-3"} onRecord={() => undefined} />
+      <ManualEntry
+        ledger={EMPTY_LEDGER}
+        workbookId={undefined}
+        createRevision={() => "synthetic-3"}
+        onRecord={() => undefined}
+      />
     </PrivacyProvider>,
     host,
   );

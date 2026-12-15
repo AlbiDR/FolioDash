@@ -28,6 +28,8 @@ export function Review(props: {
   readonly createRevision: () => string;
   readonly onRecord: (next: LedgerState, date: IsoDate) => void;
   readonly save?: RemoteSave;
+  /** The spreadsheet connected now. */
+  readonly workbookId: string | undefined;
   readonly onSaveLock?: (locked: boolean) => void;
   readonly locked?: boolean;
 }): JSX.Element {
@@ -111,6 +113,7 @@ export function Review(props: {
                   createRevision={props.createRevision}
                   source={{ sheetName: sheet.name, sheet: sheet.raw }}
                   {...(props.save === undefined ? {} : { save: props.save })}
+                  workbookId={props.workbookId}
                   {...(props.onSaveLock === undefined ? {} : { onSaveLock: props.onSaveLock })}
                   onRecord={(next) => {
                     props.onRecord(next, chosen);

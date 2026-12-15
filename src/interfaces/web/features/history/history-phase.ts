@@ -1,5 +1,6 @@
 import type { HistoryStatement } from "../../../../applications/import/history-import";
 import type { RecordResult } from "../../../../applications/import/import-model";
+import type { SentSave } from "../../presentation/use-save-check";
 
 export type Phase =
   | { readonly name: "idle" }
@@ -15,7 +16,7 @@ export type Phase =
   | {
       readonly name: "attach-stopped";
       readonly failure: RecordResult;
-      readonly commandId: string;
+      readonly sent: SentSave;
       readonly statements: readonly HistoryStatement[];
     }
   | { readonly name: "saving"; readonly saved: number; readonly total: number }
@@ -25,6 +26,7 @@ export type Phase =
       readonly saved: number;
       readonly statement: HistoryStatement;
       readonly failure: RecordResult;
+      readonly sent: SentSave;
       readonly statements: readonly HistoryStatement[];
     }
   | { readonly name: "checked"; readonly message: string };

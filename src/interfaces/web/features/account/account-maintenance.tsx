@@ -65,9 +65,7 @@ export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): J
                   label="Check what happened"
                   busyLabel="Checking…"
                   disabled={pending !== null}
-                  onClick={() => {
-                    void checkHistoryRestore();
-                  }}
+                  onClick={checkHistoryRestore}
                 />
               </>
             )}

@@ -1,15 +1,20 @@
+// First, as in the app: it changes how fields report what is typed.
+import "preact/compat";
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
 import type { CheckResult, RecordResult } from "../../../../../applications/import/import-model";
 import {
   CHECK_RESULTS,
   ISIN,
+  OTHER_WORKBOOK,
   RECORD_RESULTS,
+  WORKBOOK,
   answeringSave,
+  foundNowhere,
   oneMonth,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
+import { choose, offers, press, pressTwice, settle, type } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { BackfillEntry } from "../backfill-entry";
@@ -31,7 +36,11 @@ const UNDO = "Restore the history from before this change";
 const UNDERSTOOD = "I understand this restores the previous history";
 
 /** Walks the review up to a saved earlier month, answering each write with the next result. */
-async function saveWith(results: readonly (() => RecordResult | Promise<RecordResult>)[], check?: () => CheckResult) {
+async function saveWith(
+  results: readonly (() => RecordResult | Promise<RecordResult>)[],
+  check?: Parameters<typeof answeringSave>[1],
+  confirm: typeof press = press,
+) {
   const left = [...results];
   const { save, asked } = answeringSave(() => {
     const next = left.shift();
@@ -39,21 +48,24 @@ async function saveWith(results: readonly (() => RecordResult | Promise<RecordRe
     return next();
   }, check);
   const locks: boolean[] = [];
-  render(
-    <PrivacyProvider hidden={false}>
-      <BackfillEntry
-        ledger={LEDGER}
-        workbookId="synthetic-workbook"
-        save={save}
-        prepare={() => Promise.resolve({ status: "unreadable-file", message: "Synthetic" })}
-        onRecord={() => undefined}
-        onLock={(locked) => {
-          locks.push(locked);
-        }}
-      />
-    </PrivacyProvider>,
-    host,
-  );
+  const connect = (workbookId: string): void => {
+    render(
+      <PrivacyProvider hidden={false}>
+        <BackfillEntry
+          ledger={LEDGER}
+          workbookId={workbookId}
+          save={save}
+          prepare={() => Promise.resolve({ status: "unreadable-file", message: "Synthetic" })}
+          onRecord={() => undefined}
+          onLock={(locked) => {
+            locks.push(locked);
+          }}
+        />
+      </PrivacyProvider>,
+      host,
+    );
+  };
+  connect(WORKBOOK);
   await settle();
   await type(host, "#backfill-date", "2025-12-31");
   await type(host, "#backfill-name-1", "Synthetic earlier fund");
@@ -64,8 +76,8 @@ async function saveWith(results: readonly (() => RecordResult | Promise<RecordRe
   await press(host, "Review movements to first saved month");
   await choose(host, "No money moved");
   await press(host, "Keep these answers and continue");
-  await press(host, SAVE);
-  return { asked, now: () => ({ locked: locks.at(-1), offers: offers(host) }) };
+  await confirm(host, SAVE);
+  return { asked, connect, now: () => ({ locked: locks.at(-1), offers: offers(host) }) };
 }
 
 const HELD = { locked: true, offers: [CHECK] };
@@ -106,6 +118,29 @@ describe("adding an earlier statement", () => {
     await expect.poll(now).toEqual(AFTER_CHECK[status]);
     expect(asked.checks).toEqual(asked.writes);
   });
+  it("then a check after another workbook is connected still asks about the first, and is answered once it is back", async () => {
+    let connected = WORKBOOK;
+    const { now, asked, connect } = await saveWith(
+      [() => RECORD_RESULTS.unknown],
+      foundNowhere(() => connected),
+    );
+    connected = OTHER_WORKBOOK;
+    connect(connected);
+    await press(host, CHECK);
+    await expect.poll(now).toEqual(HELD);
+    connected = WORKBOOK;
+    connect(connected);
+    await press(host, CHECK);
+    await expect.poll(now).toEqual(RESTARTED);
+    expect(asked.workbooks).toEqual([WORKBOOK, WORKBOOK]);
+    expect(asked.writes).toHaveLength(1);
+  });
+  it("two presses in one turn send once", async () => {
+    const recorded = () => RECORD_RESULTS.recorded;
+    const { now, asked } = await saveWith([recorded, recorded], undefined, pressTwice);
+    await expect.poll(now).toEqual(DONE);
+    expect(asked.writes).toHaveLength(1);
+  });
 });
 
 const UNDOABLE = { locked: false, offers: [UNDO] };
@@ -126,7 +161,10 @@ const AFTER_UNDO_CHECK: Readonly<Record<CheckResult["status"], unknown>> = {
 };
 
 describe("restoring the history from before it", () => {
-  async function undoWith(result: () => RecordResult | Promise<RecordResult>, check?: () => CheckResult) {
+  async function undoWith(
+    result: () => RecordResult | Promise<RecordResult>,
+    check?: Parameters<typeof answeringSave>[1],
+  ) {
     const screen = await saveWith([() => RECORD_RESULTS.recorded, result], check);
     await choose(host, UNDERSTOOD);
     await press(host, UNDO);
@@ -149,5 +187,36 @@ describe("restoring the history from before it", () => {
     await press(host, CHECK);
     await expect.poll(now).toEqual(AFTER_UNDO_CHECK[status]);
     expect(asked.checks).toEqual([asked.writes[1]]);
+  });
+
+  const SAVED = "History saved and checked.";
+  const RESTORED = "The previous history was restored and checked.";
+  it("says the history was restored only once the restore is confirmed", async () => {
+    await undoWith(() => RECORD_RESULTS.recorded);
+    await expect.poll(() => host.textContent).toContain(RESTORED);
+    expect(host.textContent).not.toContain(SAVED);
+  });
+  it("then a check: recorded says the history was restored", async () => {
+    await undoWith(
+      () => RECORD_RESULTS.unknown,
+      () => CHECK_RESULTS.recorded,
+    );
+    await press(host, CHECK);
+    await expect.poll(() => host.textContent).toContain(RESTORED);
+    expect(host.textContent).not.toContain(SAVED);
+  });
+  it("then a check: not-recorded keeps saying the change is saved, and offers no way back from here", async () => {
+    const { now } = await undoWith(
+      () => RECORD_RESULTS.unknown,
+      () => CHECK_RESULTS["not-recorded"],
+    );
+    await press(host, CHECK);
+    await expect.poll(() => host.textContent).toContain(SAVED);
+    expect(host.textContent).not.toContain(RESTORED);
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+      "The recovery did not occur. Open Your data to review the current history before trying again.",
+    );
+    expect(host.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(now()).toEqual(DONE);
   });
 });

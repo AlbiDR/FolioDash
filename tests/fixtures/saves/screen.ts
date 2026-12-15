@@ -25,6 +25,15 @@ export async function press(host: HTMLElement, label: string): Promise<void> {
   await settle();
 }
 
+/** Two presses in one turn of the event loop, so no render comes between them. */
+export async function pressTwice(host: HTMLElement, label: string): Promise<void> {
+  const found = [...host.querySelectorAll("button")].find((button) => (button.textContent || "").trim() === label);
+  if (found === undefined) throw new Error(`No button "${label}". Offered: ${offers(host).join(" | ")}`);
+  found.click();
+  found.click();
+  await settle();
+}
+
 export function field(host: HTMLElement, selector: string): HTMLInputElement {
   const found = host.querySelector<HTMLInputElement>(selector);
   if (found === null) throw new Error(`No field ${selector}`);

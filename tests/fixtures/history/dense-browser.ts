@@ -60,6 +60,7 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
         ledger: state.ledger,
         createRevision: () => crypto.randomUUID(),
         save: session.save,
+        workbookId: state.workbook?.id,
         onRecord: () => undefined,
       }),
     });

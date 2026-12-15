@@ -75,6 +75,7 @@ function start(): void {
         date: day("2026-03-31"),
         ledger,
         createRevision: () => "synthetic-3",
+        workbookId: undefined,
         onRecord: (next) => {
           recorded = next;
         },

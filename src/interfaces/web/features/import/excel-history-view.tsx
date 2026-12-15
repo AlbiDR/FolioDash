@@ -1,4 +1,5 @@
 import { saveText } from "../../presentation/save-text";
+import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 import { Presence } from "../../shared/ui/presence";
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -8,7 +9,7 @@ import {
   type ExcelHistoryReview,
 } from "../../../../applications/import/excel-history";
 import { runHistory, type HistoryStatement } from "../../../../applications/import/history-import";
-import type { RemoteSave } from "../../../../applications/import/import-model";
+import type { RecordResult, RemoteSave } from "../../../../applications/import/import-model";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { applyImport } from "../../../../core/statements/import-plan";
@@ -24,6 +25,8 @@ export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
   readonly ledger: LedgerState;
   readonly save?: RemoteSave;
+  /** The spreadsheet connected now. Each save keeps the one it was sent to, so a check never looks in another. */
+  readonly workbookId: string | undefined;
   readonly onRecord: (ledger: LedgerState) => void;
   readonly onLock: (locked: boolean) => void;
 }): JSX.Element {
@@ -38,7 +41,9 @@ export function ExcelHistoryView(props: {
   const [saved, setSaved] = useState(0);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [message, setMessage] = useState("");
-  const [checking, setChecking] = useState(false);
+  /** The save that stopped the import, as it was sent. */
+  const [sent, setSent] = useState<SentSave | null>(null);
+  const { checking, check } = useSaveCheck({ save: props.save, workbookId: props.workbookId, sent });
   const busy = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const cadence = props.save?.cadence ?? "monthly";
@@ -118,48 +123,53 @@ export function ExcelHistoryView(props: {
     busy.current = true;
     setStage("saving");
     setMessage("");
-    const offset = saved;
+    const { workbookId } = props;
+    const remaining = statements.slice(saved);
+    // What the answers so far have established, so an error outside a save cannot leave the screen without a stage.
+    const known: {
+      ledger: LedgerState;
+      saved: number;
+      stopped: { readonly failure: Failure; readonly sent: SentSave } | null;
+    } = { ledger: base, saved, stopped: null };
     try {
-      const result = await runHistory<Failure>(
+      await runHistory<Failure>(
         async (statement, revision) => {
+          let outcome: RecordResult;
           try {
-            const outcome = await save.record(statement, statement.commandId, revision);
-            return outcome.status === "recorded"
-              ? { ok: true, ledger: outcome.ledger }
-              : { ok: false, failure: outcome };
+            outcome = await save.record(statement, statement.commandId, revision);
           } catch {
-            return {
-              ok: false,
-              failure: {
-                status: "unknown",
-                message: saveText.excelImport.lost,
-              },
-            };
+            outcome = { status: "unknown", message: saveText.excelImport.lost };
           }
+          if (outcome.status !== "recorded") {
+            known.stopped = { failure: outcome, sent: { commandId: statement.commandId, workbookId } };
+            return { ok: false, failure: outcome };
+          }
+          known.ledger = outcome.ledger;
+          known.saved += 1;
+          return { ok: true, ledger: outcome.ledger };
         },
         base,
-        statements.slice(offset),
-        (count) => {
-          setSaved(offset + count);
+        remaining,
+        () => {
+          setSaved(known.saved);
         },
       );
-      setBase(result.ledger);
-      props.onRecord(result.ledger);
-      setFailure(result.stopped?.failure ?? null);
-      setStage(result.stopped === null ? "done" : "stopped");
-    } finally {
-      busy.current = false;
+      props.onRecord(known.ledger);
+    } catch {
+      // Every save that was sent has its answer in `known`, and one that threw is there as unknown. The error came from
+      // elsewhere, so it changes nothing about what the spreadsheet holds.
     }
+    setBase(known.ledger);
+    setSaved(known.saved);
+    setFailure(known.stopped?.failure ?? null);
+    setSent(known.stopped?.sent ?? null);
+    setStage(known.saved === statements.length ? "done" : "stopped");
+    busy.current = false;
   }
 
-  async function check(save: RemoteSave): Promise<void> {
-    const statement = statements[saved];
-    if (statement === undefined || busy.current) return;
-    busy.current = true;
-    setChecking(true);
+  function checkStopped(): void {
     setMessage("Checking your spreadsheet without writing…");
-    try {
-      const outcome = await save.check(statement.commandId);
+    void check(saveText.excelImport.notChecked, (outcome) => {
       if (outcome.status === "recorded") {
         setBase(outcome.ledger);
         props.onRecord(outcome.ledger);
@@ -177,12 +187,7 @@ export function ExcelHistoryView(props: {
         setFailure({ status: "saved-not-reloaded" });
         setMessage("");
       } else setMessage(outcome.message);
-    } catch {
-      setMessage(saveText.excelImport.notChecked);
-    } finally {
-      busy.current = false;
-      setChecking(false);
-    }
+    });
   }
 
   const current = ordered[reviewIndex];
@@ -247,6 +252,7 @@ export function ExcelHistoryView(props: {
             createRevision={() => crypto.randomUUID()}
             source={{ sheetName: current.sheet.name, sheet: current.sheet.raw }}
             onRecord={() => undefined}
+            workbookId={props.workbookId}
             {...(drafts.current[current.id] === undefined ? {} : { initialDraft: drafts.current[current.id] })}
             onDraft={(draft) => {
               drafts.current[current.id] = draft;
@@ -273,7 +279,7 @@ export function ExcelHistoryView(props: {
           failure={failure}
           uncertain={uncertain}
           checking={checking}
-          check={check}
+          check={checkStopped}
         />
       )}
       {((stage === "questions" && reviewIndex > 0) || stage === "confirm") && (

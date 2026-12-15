@@ -11,6 +11,7 @@ import {
 } from "./account-text";
 import type { AccountViewProps } from "./account-types";
 import { saveText } from "../../presentation/save-text";
+import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 
 type ActionKind = "connect" | "sync" | "restore" | "restore-history" | "verify" | "tidy";
@@ -21,9 +22,17 @@ export function useAccountController(props: AccountViewProps) {
   const { busy: running, run: runOnce } = usePendingAction();
   // Which action runs, or ran last, so that its own button can say so.
   const [started, setStarted] = useState<ActionKind>("connect");
-  const pending = running ? started : null;
-  const [uncertainRecovery, setUncertainRecovery] = useState<string | null>(null);
-  const pendingChange = uncertainRecovery ?? state.pendingRevision ?? null;
+  const [uncertainRecovery, setUncertainRecovery] = useState<SentSave | null>(null);
+  // A change found waiting on this device belongs to the workbook of the state it came with: its receipt is kept there.
+  const waiting = state.pendingRevision ?? null;
+  const pendingChange =
+    uncertainRecovery ?? (waiting === null ? null : { commandId: waiting, workbookId: state.workbook?.id });
+  const { checking, check } = useSaveCheck({
+    save: props.revisionSave,
+    workbookId: state.workbook?.id,
+    sent: pendingChange,
+  });
+  const pending = running ? started : checking ? "restore-history" : null;
   const busy = pending !== null || pendingChange !== null;
   const forgetButton = useRef<HTMLButtonElement>(null);
   const keepButton = useRef<HTMLButtonElement>(null);
@@ -107,7 +116,7 @@ export function useAccountController(props: AccountViewProps) {
             body: saveText.previousHistory.text(result),
           });
         } else if (isUncertainSave(result)) {
-          setUncertainRecovery(id);
+          setUncertainRecovery({ commandId: id, workbookId: workbook.id });
           setHistoryRestoreMessage({
             good: false,
             title: saveText.previousHistory.title[result.status],
@@ -120,7 +129,7 @@ export function useAccountController(props: AccountViewProps) {
             body: saveText.previousHistory.text(result),
           });
       } catch {
-        setUncertainRecovery(id);
+        setUncertainRecovery({ commandId: id, workbookId: workbook.id });
         setHistoryRestoreMessage({
           good: false,
           title: saveText.previousHistory.title.unknown,
@@ -130,41 +139,18 @@ export function useAccountController(props: AccountViewProps) {
     });
   }
 
-  async function checkHistoryRestore(): Promise<void> {
-    const save = props.revisionSave;
-    const { workbook } = state;
-    if (pendingChange === null || save === undefined || workbook === null || pending !== null) return;
-    await start("restore-history", async () => {
-      try {
-        const result = await save.check(pendingChange, workbook.id);
-        if (result.status === "recorded") {
-          setUncertainRecovery(null);
-          setConfirmHistoryRestore(false);
-          setHistoryRestoreMessage({
-            good: true,
-            title: saveText.previousHistory.checkedTitle[result.status],
-            body: saveText.previousHistory.checked(result),
-          });
-        } else if (result.status === "not-recorded") {
-          setUncertainRecovery(null);
-          setHistoryRestoreMessage({
-            good: false,
-            title: saveText.previousHistory.checkedTitle[result.status],
-            body: saveText.previousHistory.checked(result),
-          });
-        } else
-          setHistoryRestoreMessage({
-            good: false,
-            title: saveText.previousHistory.checkedTitle[result.status],
-            body: saveText.previousHistory.checked(result),
-          });
-      } catch {
-        setHistoryRestoreMessage({
-          good: false,
-          title: saveText.previousHistory.checkedTitle["cannot-tell"],
-          body: saveText.previousHistory.notChecked,
-        });
-      }
+  function checkHistoryRestore(): void {
+    if (pendingChange === null || pending !== null) return;
+    void check(saveText.previousHistory.notChecked, (result) => {
+      if (result.status === "recorded") {
+        setUncertainRecovery(null);
+        setConfirmHistoryRestore(false);
+      } else if (result.status === "not-recorded") setUncertainRecovery(null);
+      setHistoryRestoreMessage({
+        good: result.status === "recorded",
+        title: saveText.previousHistory.checkedTitle[result.status],
+        body: saveText.previousHistory.checked(result),
+      });
     });
   }
 

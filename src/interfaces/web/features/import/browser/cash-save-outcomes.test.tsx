@@ -1,11 +1,16 @@
+// First, as in the app: it changes how fields report what is typed.
+import "preact/compat";
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
 import type { CheckResult, RecordResult } from "../../../../../applications/import/import-model";
 import { date } from "../../../../../../tests/fixtures/ledger-builders";
 import {
   CHECK_RESULTS,
+  OTHER_WORKBOOK,
   RECORD_RESULTS,
+  WORKBOOK,
   answeringSave,
+  foundNowhere,
   oneMonth,
   statementOf,
   statusesOf,
@@ -28,30 +33,38 @@ const SAVE = "No money moved, save";
 const RECORD = "Confirm and record";
 const CHECK = "Check what happened";
 
-async function saveWith(result: () => RecordResult | Promise<RecordResult>, check?: () => CheckResult) {
+async function saveWith(
+  result: () => RecordResult | Promise<RecordResult>,
+  check?: Parameters<typeof answeringSave>[1],
+) {
   const { save, asked } = answeringSave(result, check);
   const seen = { locks: [] as boolean[], recorded: 0 };
-  render(
-    <PrivacyProvider hidden={false}>
-      <CashQuestions
-        statement={{ ...statementOf(1100), total: null, categories: [], adjustments: [] }}
-        date={date("2026-02-28")}
-        ledger={LEDGER}
-        createRevision={() => "synthetic-preview"}
-        onRecord={() => {
-          seen.recorded += 1;
-        }}
-        save={save}
-        onSaveLock={(locked) => {
-          seen.locks.push(locked);
-        }}
-      />
-    </PrivacyProvider>,
-    host,
-  );
+  const onSaveLock = (locked: boolean): void => {
+    seen.locks.push(locked);
+  };
+  const connect = (workbookId: string): void => {
+    render(
+      <PrivacyProvider hidden={false}>
+        <CashQuestions
+          statement={{ ...statementOf(1100), total: null, categories: [], adjustments: [] }}
+          date={date("2026-02-28")}
+          ledger={LEDGER}
+          createRevision={() => "synthetic-preview"}
+          onRecord={() => {
+            seen.recorded += 1;
+          }}
+          save={save}
+          workbookId={workbookId}
+          onSaveLock={onSaveLock}
+        />
+      </PrivacyProvider>,
+      host,
+    );
+  };
+  connect(WORKBOOK);
   await settle();
   await press(host, SAVE);
-  return { asked, seen, now: () => ({ locked: seen.locks.at(-1), offers: offers(host) }) };
+  return { asked, seen, connect, now: () => ({ locked: seen.locks.at(-1), offers: offers(host) }) };
 }
 const LEDGER = oneMonth();
 
@@ -105,6 +118,24 @@ describe("after checking an unknown save", () => {
     );
     await press(host, CHECK);
     expect(seen.recorded).toBe(1);
+    expect(asked.writes).toHaveLength(1);
+  });
+  it("asks about the workbook it was sent to after another is connected, and is answered once it is back", async () => {
+    let connected = WORKBOOK;
+    const { now, asked, connect } = await saveWith(
+      () => RECORD_RESULTS.unknown,
+      foundNowhere(() => connected),
+    );
+    connected = OTHER_WORKBOOK;
+    connect(connected);
+    await press(host, CHECK);
+    await expect.poll(now).toEqual(HELD);
+    expect(host.textContent).not.toContain("was not recorded");
+    connected = WORKBOOK;
+    connect(connected);
+    await press(host, CHECK);
+    await expect.poll(now).toEqual(FREE);
+    expect(asked.workbooks).toEqual([WORKBOOK, WORKBOOK]);
     expect(asked.writes).toHaveLength(1);
   });
 });

@@ -60,12 +60,37 @@ export function statusesOf<T extends object>(table: T): (keyof T)[] {
   return Object.keys(table) as (keyof T)[];
 }
 
+/** The workbook connected when a save is sent, and one connected later. */
+export const WORKBOOK = "synthetic-workbook";
+export const OTHER_WORKBOOK = "another-synthetic-workbook";
+
+/** What was asked of a save port: the command of each write and check, and the workbook each check was told to look in. */
+export interface Asked {
+  readonly writes: string[];
+  readonly checks: string[];
+  readonly workbooks: (string | undefined)[];
+}
+
+/**
+ * A check with the session's own rule about workbooks, for a save that is in none of them: it looks in the connected one,
+ * and answers only when that is the one it was told to look in, or when it was told none.
+ */
+export function foundNowhere(connected: () => string): RemoteSave["check"] {
+  return (_id, workbookId) =>
+    Promise.resolve(
+      workbookId === undefined || workbookId === connected()
+        ? CHECK_RESULTS["not-recorded"]
+        : CHECK_RESULTS["cannot-tell"],
+    );
+}
+
 /** A save port that answers every write with `result` and every check with `check`, and counts what was asked of it. */
 export function answeringSave(
   result: () => RecordResult | Promise<RecordResult>,
-  check: () => CheckResult | Promise<CheckResult> = () => CHECK_RESULTS["cannot-tell"],
-): { readonly save: RemoteSave; readonly asked: { writes: string[]; checks: string[] } } {
-  const asked: { writes: string[]; checks: string[] } = { writes: [], checks: [] };
+  check: (...asked: Parameters<RemoteSave["check"]>) => CheckResult | Promise<CheckResult> = () =>
+    CHECK_RESULTS["cannot-tell"],
+): { readonly save: RemoteSave; readonly asked: Asked } {
+  const asked: Asked = { writes: [], checks: [], workbooks: [] };
   let ids = 0;
   const write = async (id: string): Promise<RecordResult> => {
     asked.writes.push(id);
@@ -80,9 +105,10 @@ export function answeringSave(
       attach: (_items, id) => write(id),
       backfill: (_earlier, _boundary, id) => write(id),
       recoverRevision: (_target, id) => write(id),
-      check: async (id) => {
+      check: async (id, workbookId) => {
         asked.checks.push(id);
-        return check();
+        asked.workbooks.push(workbookId);
+        return check(id, workbookId);
       },
       statementDates: () => Promise.resolve(new Set()),
     },

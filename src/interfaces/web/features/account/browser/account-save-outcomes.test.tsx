@@ -1,12 +1,17 @@
+// First, as in the app: it changes how fields report what is typed.
+import "preact/compat";
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
 import type { CheckResult, RecordResult } from "../../../../../applications/import/import-model";
 import type { RestoreOutcome, SessionState } from "../../../../../applications/session/session-model";
 import {
   CHECK_RESULTS,
+  OTHER_WORKBOOK,
   RECORD_RESULTS,
   RESTORE_OUTCOMES,
+  WORKBOOK,
   answeringSave,
+  foundNowhere,
   oneMonth,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
@@ -121,6 +126,42 @@ describe("restoring the previous history", () => {
     await press(host, CHECK);
     await expect.poll(now).toEqual(AFTER_CHECK[status]);
     expect(asked.checks).toEqual(asked.writes);
+  });
+  it("then a check after another workbook is connected still asks about the first, and is answered once it is back", async () => {
+    const other = { ...STATE, workbook: { id: OTHER_WORKBOOK, url: "https://example.test/another" } };
+    let connected = WORKBOOK;
+    const { save, asked } = answeringSave(
+      () => RECORD_RESULTS.unknown,
+      foundNowhere(() => connected),
+    );
+    await open(STATE, save);
+    await choose(host, "I understand that this replaces");
+    await press(host, UNDO);
+    connected = OTHER_WORKBOOK;
+    await open(other, save);
+    await press(host, CHECK);
+    await expect.poll(now).toEqual(HELD);
+    connected = WORKBOOK;
+    await open(STATE, save);
+    await press(host, CHECK);
+    await expect.poll(now).toEqual(FREE);
+    expect(asked.workbooks).toEqual([WORKBOOK, WORKBOOK]);
+    expect(asked.writes).toHaveLength(1);
+  });
+  it("tells what a check found even when the session lets go of the waiting change first", async () => {
+    const waiting = { ...STATE, pendingRevision: "synthetic-earlier-command" };
+    const { save, asked } = answeringSave(
+      () => RECORD_RESULTS.unknown,
+      async () => {
+        await open({ ...STATE, pendingRevision: null }, save);
+        return CHECK_RESULTS["not-recorded"];
+      },
+    );
+    await open(waiting, save);
+    await press(host, CHECK);
+    await expect.poll(() => host.textContent).toContain("The spreadsheet shows that the recovery was not recorded.");
+    expect(asked.checks).toEqual(["synthetic-earlier-command"]);
+    expect(asked.workbooks).toEqual([WORKBOOK]);
   });
 });
 

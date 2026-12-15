@@ -20,18 +20,26 @@ import { Presence } from "../../shared/ui/presence";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { saveText } from "../../presentation/save-text";
+import { useSaveCheck } from "../../presentation/use-save-check";
 import { Notice } from "../../shared/controls/notice";
 
 export function HistoryView(props: {
   readonly ledger: LedgerState;
   /** Present once a spreadsheet is connected. Without it nothing can be saved. */
   readonly save?: RemoteSave;
+  /** The spreadsheet connected now. Each save keeps the one it was sent to, so a check never looks in another. */
+  readonly workbookId: string | undefined;
   readonly onLedger: (next: LedgerState) => void;
   readonly onWorkflowLock?: (locked: boolean) => void;
 }): JSX.Element {
   const [phase, setPhase] = useState<Phase>({ name: "idle" });
   const [fileName, setFileName] = useState("");
-  const { busy: checking, run } = usePendingAction();
+  const { run: startOnce } = usePendingAction();
+  const { checking, check } = useSaveCheck({
+    save: props.save,
+    workbookId: props.workbookId,
+    sent: phase.name === "stopped" || phase.name === "attach-stopped" ? phase.sent : null,
+  });
   const [checkMessage, setCheckMessage] = useState("");
   const resultHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -69,6 +77,7 @@ export function HistoryView(props: {
     statements: readonly HistoryStatement[],
     toSave: readonly HistoryStatement[],
   ): Promise<void> {
+    const { workbookId } = props;
     let latest = props.ledger;
     let attached = 0;
     try {
@@ -96,7 +105,7 @@ export function HistoryView(props: {
             };
           }
           if (attachedResult.status !== "recorded") {
-            setPhase({ name: "attach-stopped", failure: attachedResult, commandId, statements });
+            setPhase({ name: "attach-stopped", failure: attachedResult, sent: { commandId, workbookId }, statements });
             return;
           }
           latest = attachedResult.ledger;
@@ -145,6 +154,7 @@ export function HistoryView(props: {
               saved: run.saved,
               statement: run.stopped.statement,
               failure: run.stopped.failure,
+              sent: { commandId: run.stopped.statement.commandId, workbookId },
               statements,
             },
       );
@@ -157,60 +167,38 @@ export function HistoryView(props: {
     }
   }
 
-  async function checkAttach(
-    save: RemoteSave,
-    commandId: string,
-    statements: readonly HistoryStatement[],
-  ): Promise<void> {
-    await run(async () => {
-      setCheckMessage("Checking your spreadsheet without writing…");
-      try {
-        const result = await save.check(commandId);
-        if (result.status === "recorded") {
-          props.onLedger(result.ledger);
-          plan(statements, result.ledger);
-        } else if (result.status === "not-recorded") {
-          setCheckMessage("");
-          setPhase({
-            name: "checked",
-            message: saveText.attachment.checked(result),
-          });
-        } else if (result.status === "saved-not-reloaded") {
-          setCheckMessage(saveText.attachment.checked(result));
-        } else {
-          setCheckMessage(result.message);
-        }
-      } catch {
-        setCheckMessage(saveText.attachment.notChecked);
+  function checkAttach(statements: readonly HistoryStatement[]): void {
+    setCheckMessage("Checking your spreadsheet without writing…");
+    void check(saveText.attachment.notChecked, (result) => {
+      if (result.status === "recorded") {
+        props.onLedger(result.ledger);
+        plan(statements, result.ledger);
+      } else if (result.status === "not-recorded") {
+        setCheckMessage("");
+        setPhase({
+          name: "checked",
+          message: saveText.attachment.checked(result),
+        });
+      } else {
+        setCheckMessage(saveText.attachment.checked(result));
       }
     });
   }
 
-  async function check(
-    save: RemoteSave,
-    statement: HistoryStatement,
-    statements: readonly HistoryStatement[],
-  ): Promise<void> {
-    await run(async () => {
-      setCheckMessage("Checking your spreadsheet without writing…");
-      try {
-        const result = await save.check(statement.commandId);
-        if (result.status === "recorded") {
-          props.onLedger(result.ledger);
-          plan(statements, result.ledger);
-        } else if (result.status === "not-recorded") {
-          setCheckMessage("");
-          setPhase({
-            name: "checked",
-            message: saveText.historyFile.checked(result),
-          });
-        } else if (result.status === "saved-not-reloaded") {
-          setCheckMessage(saveText.historyFile.checked(result));
-        } else {
-          setCheckMessage(result.message);
-        }
-      } catch {
-        setCheckMessage(saveText.historyFile.notChecked);
+  function checkStatement(statements: readonly HistoryStatement[]): void {
+    setCheckMessage("Checking your spreadsheet without writing…");
+    void check(saveText.historyFile.notChecked, (result) => {
+      if (result.status === "recorded") {
+        props.onLedger(result.ledger);
+        plan(statements, result.ledger);
+      } else if (result.status === "not-recorded") {
+        setCheckMessage("");
+        setPhase({
+          name: "checked",
+          message: saveText.historyFile.checked(result),
+        });
+      } else {
+        setCheckMessage(saveText.historyFile.checked(result));
       }
     });
   }
@@ -266,7 +254,9 @@ export function HistoryView(props: {
           phase={phase}
           fileName={fileName}
           heading={resultHeading}
-          {...(save === undefined ? {} : { onStart: () => void start(save, phase.statements, phase.toSave) })}
+          {...(save === undefined
+            ? {}
+            : { onStart: () => void startOnce(() => start(save, phase.statements, phase.toSave)) })}
         />
       )}
       <div aria-live="polite" class="status" data-busy={busy}>
@@ -295,9 +285,9 @@ export function HistoryView(props: {
               save !== undefined && (
                 <CheckSaveButton
                   checking={checking}
-                  onCheck={() =>
-                    void check(save, (phase as { statement: HistoryStatement }).statement, phase.statements)
-                  }
+                  onCheck={() => {
+                    checkStatement(phase.statements);
+                  }}
                 />
               )
             }
@@ -318,7 +308,9 @@ export function HistoryView(props: {
               save !== undefined && (
                 <CheckSaveButton
                   checking={checking}
-                  onCheck={() => void checkAttach(save, phase.commandId, phase.statements)}
+                  onCheck={() => {
+                    checkAttach(phase.statements);
+                  }}
                 />
               )
             }

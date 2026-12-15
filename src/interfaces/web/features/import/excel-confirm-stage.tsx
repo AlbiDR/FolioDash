@@ -20,7 +20,7 @@ export function ExcelConfirmStage(props: {
   readonly failure: Failure | null;
   readonly uncertain: boolean;
   readonly checking: boolean;
-  readonly check: (save: RemoteSave) => Promise<void>;
+  readonly check: () => void;
 }): JSX.Element {
   const { stage, statements, saved, save, saveRemaining, failure, uncertain, checking, check } = props;
   return (
@@ -75,14 +75,7 @@ export function ExcelConfirmStage(props: {
             title={saveText.excelImport.stoppedAfter(saved)}
             action={
               <>
-                {uncertain && save !== undefined && (
-                  <CheckSaveButton
-                    checking={checking}
-                    onCheck={() => {
-                      void check(save);
-                    }}
-                  />
-                )}
+                {uncertain && save !== undefined && <CheckSaveButton checking={checking} onCheck={check} />}
                 {(failure === null || failure.status === "not-saved") && save !== undefined && (
                   <button
                     type="button"

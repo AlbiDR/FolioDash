@@ -23,6 +23,7 @@ import { PendingButton } from "../../shared/controls/pending-button";
 import { RadioChoices } from "../../shared/controls/radio-choices";
 import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
+import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 
 const MONEY_MOVED_CHOICES = [
   ["yes", "Yes, money went in or out"],
@@ -42,6 +43,8 @@ export function CashQuestions(props: {
   readonly onDraft?: (draft: CashReviewDraft) => void;
   /** Present once the user has connected a spreadsheet. Without it, a statement is kept in this tab only. */
   readonly save?: RemoteSave;
+  /** The spreadsheet connected now. A save keeps the one it was sent to, so a check never looks in another. */
+  readonly workbookId: string | undefined;
   /** The bank statement being imported, saved with the month so the ledger can always be rebuilt from it. */
   readonly source?: StatementSource;
   readonly onSaveLock?: (locked: boolean) => void;
@@ -55,7 +58,8 @@ export function CashQuestions(props: {
   const savingLabel = saving.name === "saving" && saving.checking === true ? "Checking the save…" : "Saving statement…";
   useReportedLock(locked, props.onSaveLock);
   // One id per user action. It is kept across a failed attempt so a retry cannot be recorded twice.
-  const [commandId, setCommandId] = useState<string | null>(null);
+  const [sent, setSent] = useState<SentSave | null>(null);
+  const { check } = useSaveCheck({ save: props.save, workbookId: props.workbookId, sent });
   const [answers, setAnswers] = useState<Readonly<Record<string, Answer>>>(props.initialDraft?.answers ?? {});
   const [moneyMoved, setMoneyMoved] = useState<"yes" | "no" | "">(props.initialDraft?.moneyMoved ?? "");
   useEffect(() => {
@@ -88,14 +92,14 @@ export function CashQuestions(props: {
       case "stale":
       case "rejected":
       case "damaged":
-        setCommandId(null);
+        setSent(null);
         setSaving({ name: "refused", outcome });
         return;
       case "not-saved":
         setSaving({ name: "not-saved", message: outcome.message });
         return;
       case "not-recorded":
-        setCommandId(null);
+        setSent(null);
         setSaving({
           name: "not-saved",
           message: saveText.statement.checked(outcome),
@@ -113,8 +117,8 @@ export function CashQuestions(props: {
   async function saveToGoogle(save: RemoteSave, commands: typeof built.commands): Promise<void> {
     if (inFlight.current || locked) return;
     inFlight.current = true;
-    const id = commandId ?? save.newCommandId();
-    setCommandId(id);
+    const id = sent?.commandId ?? save.newCommandId();
+    setSent({ commandId: id, workbookId: props.workbookId });
     setSaving({ name: "saving" });
     try {
       settle(
@@ -139,17 +143,10 @@ export function CashQuestions(props: {
     }
   }
 
-  async function checkSave(save: RemoteSave): Promise<void> {
-    if (commandId === null || inFlight.current) return;
-    inFlight.current = true;
+  function checkSave(): void {
+    if (sent === null) return;
     setSaving({ name: "saving", checking: true });
-    try {
-      settle(await save.check(commandId));
-    } catch {
-      setSaving({ name: "unknown", message: saveText.statement.notChecked });
-    } finally {
-      inFlight.current = false;
-    }
+    void check(saveText.statement.notChecked, settle);
   }
 
   /** Saves commands that have already been validated into a recordable result. */

@@ -46,6 +46,8 @@ function today(): string {
 export function ManualEntry(props: {
   readonly ledger: LedgerState;
   readonly save?: RemoteSave;
+  /** The spreadsheet connected now. */
+  readonly workbookId: string | undefined;
   readonly createRevision: () => string;
   readonly onRecord: (next: LedgerState) => void;
   readonly onSaveLock?: (locked: boolean) => void;
@@ -380,6 +382,7 @@ export function ManualEntry(props: {
             onRecord={recorded}
             onSaveLock={lock}
             {...(props.save === undefined ? {} : { save: props.save })}
+            workbookId={props.workbookId}
           />
         </div>
       )}

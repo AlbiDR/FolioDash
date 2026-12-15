@@ -77,6 +77,7 @@ function mount(kind: "routine" | "new-fund"): void {
         ledger,
         cadence: "valuation-date",
         createRevision: () => "synthetic-3",
+        workbookId: undefined,
         onRecord: (next) => {
           recorded = next;
         },

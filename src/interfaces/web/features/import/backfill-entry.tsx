@@ -27,6 +27,7 @@ import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { Presence } from "../../shared/ui/presence";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { saveText } from "../../presentation/save-text";
+import { useSaveCheck } from "../../presentation/use-save-check";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 
 /** Guided review of an earlier manual statement and the former opening month. */
@@ -61,10 +62,18 @@ export function BackfillEntry(props: {
   const [boundaryDraft, setBoundaryDraft] = useState<CashReviewDraft | null>(null);
   const [candidate, setCandidate] = useState<LedgerState | null>(null);
   const [commandId, setCommandId] = useState<string | null>(null);
-  const { busy: restoring, run } = usePendingAction();
+  // One write at a time, whether it adds the earlier months or takes them back.
+  const { busy: writing, run } = usePendingAction();
+  // Both writes are refused unless they reach the workbook the review started from, so that is where they were sent.
+  const { check } = useSaveCheck({
+    save: props.save,
+    workbookId: props.workbookId,
+    sent: commandId === null ? null : { commandId, workbookId: originalWorkbookId },
+  });
   const [operation, setOperation] = useState<"save" | "restore">("save");
   const [confirmRecovery, setConfirmRecovery] = useState(false);
   const [savedRevision, setSavedRevision] = useState<string | null>(null);
+  const [undone, setUndone] = useState(false);
   const priorMetrics = computeMetrics(original);
   const candidateMetrics = candidate === null ? [] : computeMetrics(candidate);
   const chosen = parseIsoDate(date);
@@ -155,6 +164,7 @@ export function BackfillEntry(props: {
       props.onRecord(result.ledger);
       props.onLock(false);
       setSavedRevision(operation === "save" ? result.ledger.revision : null);
+      setUndone(operation === "restore");
       setStage("done");
       setProblem("");
     } else if (isUncertainSave(result)) {
@@ -167,25 +177,27 @@ export function BackfillEntry(props: {
     }
   }
   async function save(): Promise<void> {
-    if (early.length === 0 || props.save.backfill === undefined || stage !== "preview") return;
-    const id = commandId ?? props.save.newCommandId();
-    setOperation("save");
-    setCommandId(id);
-    setProblem("");
-    setStage("saving");
-    props.onLock(true);
-    try {
-      settle(await props.save.backfill(early, boundary, id, original.revision, originalWorkbookId));
-    } catch {
-      setStage("unknown");
-      setProblem(saveText.earlierHistory.lost);
-    }
+    const backfill = props.save.backfill?.bind(props.save);
+    if (early.length === 0 || backfill === undefined || stage !== "preview") return;
+    await run(async () => {
+      const id = commandId ?? props.save.newCommandId();
+      setOperation("save");
+      setCommandId(id);
+      setProblem("");
+      setStage("saving");
+      props.onLock(true);
+      try {
+        settle(await backfill(early, boundary, id, original.revision, originalWorkbookId));
+      } catch {
+        setStage("unknown");
+        setProblem(saveText.earlierHistory.lost);
+      }
+    });
   }
-  async function check(): Promise<void> {
+  function checkChange(): void {
     if (commandId === null) return;
     setStage("saving");
-    try {
-      const result = await props.save.check(commandId, originalWorkbookId);
+    void check(saveText.earlierHistory.notChecked, (result) => {
       if (result.status === "recorded" || result.status === "saved-not-reloaded") {
         settle(result);
         return;
@@ -194,6 +206,8 @@ export function BackfillEntry(props: {
         props.onLock(false);
         setCommandId(null);
         if (operation === "restore") {
+          // The saved change is still what the spreadsheet holds. The way back is not offered again here: the person is
+          // sent to Your data to look at the current history first.
           setSavedRevision(null);
           setStage("done");
           setProblem(saveText.earlierHistoryUndo.checked(result));
@@ -205,10 +219,7 @@ export function BackfillEntry(props: {
       }
       setStage("unknown");
       setProblem(result.message);
-    } catch {
-      setStage("unknown");
-      setProblem(saveText.earlierHistory.notChecked);
-    }
+    });
   }
   async function recover(): Promise<void> {
     const recoverRevision = props.save.recoverRevision?.bind(props.save);
@@ -225,6 +236,7 @@ export function BackfillEntry(props: {
           props.onLock(false);
           setProblem("");
           setSavedRevision(null);
+          setUndone(true);
         } else if (isUncertainSave(result)) {
           setStage("unknown");
           setProblem(saveText.earlierHistoryUndo.text(result));
@@ -278,6 +290,7 @@ export function BackfillEntry(props: {
               date={chosen}
               ledger={earlyLedger}
               createRevision={() => "preview"}
+              workbookId={props.workbookId}
               onRecord={() => {}}
               {...(mode === "file" && fileStatement !== null ? { source: fileStatement.source } : {})}
               onReview={(request, ledger) => {
@@ -313,6 +326,7 @@ export function BackfillEntry(props: {
               date={first.date}
               ledger={earlyLedger}
               createRevision={() => "preview"}
+              workbookId={props.workbookId}
               onRecord={() => {}}
               onReview={finishReview}
               onDraft={setBoundaryDraft}
@@ -334,11 +348,7 @@ export function BackfillEntry(props: {
         {stage === "unknown" && (
           <>
             <p>{saveText.earlierHistory.doNotRepeat}</p>
-            <CheckSaveButton
-              onCheck={() => {
-                void check();
-              }}
-            />
+            <CheckSaveButton onCheck={checkChange} />
           </>
         )}
         {stage === "restart" && (
@@ -366,9 +376,10 @@ export function BackfillEntry(props: {
           {stage === "done" && (
             <BackfillDone
               savedRevision={savedRevision}
+              undone={undone}
               confirmRecovery={confirmRecovery}
               setConfirmRecovery={setConfirmRecovery}
-              restoring={restoring}
+              restoring={writing}
               recover={recover}
             />
           )}

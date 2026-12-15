@@ -24,10 +24,10 @@ export function ImportRoutes(props: {
             key={data.workbook?.id ?? "signed-out"}
             prepare={prepareImport}
             ledger={data.ledger}
-            {...(data.workbook === null ? {} : { workbookId: data.workbook.id })}
             createRevision={() => crypto.randomUUID()}
             onRecord={() => undefined}
             save={session.save}
+            workbookId={data.workbook?.id}
             onWorkflowLock={setStatementLocked}
           />
         </div>
@@ -41,6 +41,7 @@ export function ImportRoutes(props: {
             createRevision={() => crypto.randomUUID()}
             onRecord={() => undefined}
             save={session.save}
+            workbookId={data.workbook?.id}
             onWorkflowLock={setStatementLocked}
           />
         </div>
@@ -51,6 +52,7 @@ export function ImportRoutes(props: {
             ledger={data.ledger}
             onLedger={() => undefined}
             save={session.save}
+            workbookId={data.workbook?.id}
             onWorkflowLock={setJsonImportLocked}
           />
         </Disclosure>
