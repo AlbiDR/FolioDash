@@ -16,6 +16,16 @@ describe("formatPercent", () => {
     expect(formatPercent(-0.00001)).toBe("0,00%");
   });
 
+  it("rounds to a whole percent when asked, with the same sign and grouping rules", () => {
+    expect(formatPercent(0.1653, { whole: true })).toBe("17%");
+    expect(formatPercent(0.6142, { whole: true })).toBe("61%");
+    expect(formatPercent(0, { whole: true })).toBe("0%");
+    expect(formatPercent(-0.004, { whole: true })).toBe("0%");
+    expect(formatPercent(0.0452, { whole: true, signed: true })).toBe("+5%");
+    expect(formatPercent(12.3456, { whole: true })).toBe("1.235%");
+    expect(formatPercent(null, { whole: true })).toBe("-");
+  });
+
   it("shows a dash when the figure is unavailable, not zero", () => {
     expect(formatPercent(null)).toBe("-");
     expect(formatPercent(Number.NaN)).toBe("-");

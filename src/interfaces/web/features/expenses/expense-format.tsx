@@ -1,6 +1,10 @@
 import type { JSX } from "preact";
 import { formatWeekday, formatWeekdayDayMonth, type IsoDate } from "../../../../core/values/iso-date";
-import type { expenseDayKind } from "../../../../core/expenses/work-expenses";
+import {
+  EXPENSE_OPTIONAL_INDICES,
+  EXPENSE_REQUIRED_INDICES,
+  type expenseDayKind,
+} from "../../../../core/expenses/work-expenses";
 import { Amount } from "../../presentation/privacy/privacy";
 
 export function weekdayLabel(date: IsoDate): string {
@@ -63,4 +67,16 @@ export function ExpenseAmount(props: Parameters<typeof Amount>[0] & { readonly c
       <Amount {...amount} />
     </span>
   );
+}
+
+/**
+ * A cost category's colour class, by its role and not by its size, so a category keeps its colour in every year and
+ * view: the daily essentials (core's required costs) take steps of the accent, and the optional work costs take
+ * neutral steps, as the form groups them.
+ */
+export function categoryToneClass(index: number): string {
+  const essential = EXPENSE_REQUIRED_INDICES.findIndex((field) => field === index);
+  if (essential >= 0) return `expense-tone expense-essential-${String(essential)}`;
+  const optional = EXPENSE_OPTIONAL_INDICES.findIndex((field) => field === index);
+  return `expense-tone expense-optional-${String(Math.max(0, optional))}`;
 }

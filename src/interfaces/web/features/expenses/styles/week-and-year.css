@@ -141,8 +141,12 @@ label.expense-year {
 .expense-annual .masked {
   color: var(--color-hero-muted);
 }
+/* Beside the taller averages card, the year's total takes the spare height and sits in its middle, so the card holds
+ * no empty band above its last row (the same rule as the week's days). */
 .expense-annual-actual {
   display: grid;
+  flex: 1 1 auto;
+  align-content: center;
   gap: var(--space-1);
   padding-bottom: var(--space-3);
 }
@@ -263,7 +267,6 @@ label.expense-year {
 
 /* The total card ends on the row that leads to the record, level with the averages card's own last row. */
 .expense-annual .expense-recorded-days {
-  margin-top: auto;
   padding-top: var(--space-3);
 }
 .expense-annual .expense-recorded-days :is(.row-link-detail, svg) {

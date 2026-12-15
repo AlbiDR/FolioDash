@@ -100,20 +100,21 @@
   font-weight: var(--weight-regular);
 }
 
-/* Category colours, one per cost, set as the series colour so the shared share bar and the legend dots both read
- * it. Categories are a ranked list: the first carries the accent and the rest step down in neutral. */
-.expense-category-0 {
+/* Category colours by role (categoryToneClass in expense-format.tsx), set as the series colour so the shared share bar
+ * and the legend dots both read it. The daily essentials are steps of the accent; the optional work costs are neutral
+ * steps, as the form groups them. A category keeps its colour in every year. */
+.expense-essential-0 {
   --series-color: var(--color-accent);
 }
-.expense-category-1 {
-  --series-color: color-mix(in srgb, var(--color-text) 58%, var(--color-surface));
+.expense-essential-1 {
+  --series-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-text));
 }
-.expense-category-2 {
+.expense-essential-2 {
+  --series-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-surface));
+}
+.expense-optional-0 {
   --series-color: color-mix(in srgb, var(--color-text) 42%, var(--color-surface));
 }
-.expense-category-3 {
-  --series-color: color-mix(in srgb, var(--color-text) 30%, var(--color-surface));
-}
-.expense-category-4 {
-  --series-color: color-mix(in srgb, var(--color-text) 20%, var(--color-surface));
+.expense-optional-1 {
+  --series-color: color-mix(in srgb, var(--color-text) 24%, var(--color-surface));
 }

@@ -20,6 +20,7 @@ import { NAV, type SourceStatus, demoNoticeFor } from "./app-model";
 import type { Session } from "./session/session";
 import { advanceElapsed } from "../shared/motion/frame-clock";
 import { Disclosure } from "../shared/controls/disclosure";
+import { PrivacyLink } from "../shared/controls/privacy-link";
 
 interface NavBounds {
   readonly top: number;
@@ -167,6 +168,7 @@ export function AppNav(props: {
           </li>
         ))}
       </ul>
+      <PrivacyLink class="nav-privacy" />
     </nav>
   );
 }

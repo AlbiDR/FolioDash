@@ -1,8 +1,13 @@
 import type { JSX } from "preact";
 import { formatDateLong } from "../../../../core/values/iso-date";
-import { EXPENSE_LABELS, expenseCategoryShares, expenseReport } from "../../../../core/expenses/work-expenses";
+import {
+  EXPENSE_LABELS,
+  EXPENSE_SHORT_LABELS,
+  expenseCategoryShares,
+  expenseReport,
+} from "../../../../core/expenses/work-expenses";
 import { formatPercent } from "../../../../core/values/percent";
-import { ExpenseAmount } from "./expense-format";
+import { ExpenseAmount, categoryToneClass } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
 import { CardDisclosure } from "../../shared/controls/card-disclosure";
@@ -95,32 +100,32 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 {policy === "completed-periods" ? "Completed periods" : "Typical periods · estimate"}
               </span>
             </div>
-            <p class="card-subtitle">Saved entries only. Figures for {year}. Your current draft is not included.</p>
+            <p class="card-subtitle">Saved entries only, for {year}. Your draft is not included.</p>
             <div class="expense-average-grid">
               {[
                 {
                   title: "Average daily",
                   amount: report.averageDaily,
-                  note: `${countOf(report.completeDays, "recorded day")}, including zero-cost days. Optional costs may be blank.`,
-                  unavailable: "Record a complete workday to see your daily average.",
+                  note: `${countOf(report.completeDays, "recorded day")}, zero-cost days included`,
+                  unavailable: "Record a complete workday to see your daily average",
                 },
                 {
                   title: "Average weekly",
                   amount: report.averageWeekly,
                   note:
                     policy === "completed-periods"
-                      ? `${countOf(report.eligibleWeeks, "completed eligible week")}.`
-                      : "Typical five-day week, estimated from your daily average.",
-                  unavailable: "No eligible completed week yet.",
+                      ? countOf(report.eligibleWeeks, "completed eligible week")
+                      : "Typical five-day week, estimated from your daily average",
+                  unavailable: "No eligible completed week yet",
                 },
                 {
                   title: "Average monthly",
                   amount: report.averageMonthly,
                   note:
                     policy === "completed-periods"
-                      ? `${countOf(report.eligibleMonths, "completed eligible month")}.`
-                      : "Typical month, estimated from the year's weekdays.",
-                  unavailable: "No eligible completed month yet.",
+                      ? countOf(report.eligibleMonths, "completed eligible month")
+                      : "Typical month, estimated from the year's weekdays",
+                  unavailable: "No eligible completed month yet",
                 },
               ].map((metric) => (
                 <div class="expense-metric" key={metric.title}>
@@ -130,7 +135,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                   </p>
                   <p class="stat-caption">
                     {yearConflicts.length > 0
-                      ? "Resolve conflicting days to calculate this summary."
+                      ? "Resolve conflicting days to calculate this summary"
                       : metric.amount === null
                         ? metric.unavailable
                         : metric.note}
@@ -155,7 +160,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                       : EXPENSE_LABELS.map((label, index) => ({
                           key: label,
                           share: report.categoryTotals[index] ?? 0,
-                          class: `expense-category-${String(index)}`,
+                          class: categoryToneClass(index),
                         })).filter((segment) => segment.share > 0)
                   }
                 />
@@ -167,20 +172,20 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                   return (
                     <li key={label}>
                       <span class="expense-category-name">
-                        <span class={`expense-category-dot expense-category-${String(index)}`} aria-hidden="true" />
-                        {label}
+                        <span class={`expense-category-dot ${categoryToneClass(index)}`} aria-hidden="true" />
+                        <span aria-hidden="true">{EXPENSE_SHORT_LABELS[index]}</span>
+                        <span class="visually-hidden">{label}</span>
                       </span>
                       <span class="expense-category-figure">
                         <ExpenseAmount compact cents={categoriesReady ? amount : null} />
                         {categoriesReady && !hidden && share !== null && (
-                          <span class="expense-category-share">{formatPercent(share)}</span>
+                          <span class="expense-category-share">{formatPercent(share, { whole: true })}</span>
                         )}
                       </span>
                     </li>
                   );
                 })}
               </ul>
-              <p class="hint">Shares of {year}'s recorded amounts. Partial entries keep their known amounts.</p>
             </div>
             <CardDisclosure class="expense-definitions" summary="How these summaries work">
               <div class="expense-policy-control">

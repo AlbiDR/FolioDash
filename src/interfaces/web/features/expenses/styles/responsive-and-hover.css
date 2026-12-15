@@ -201,9 +201,6 @@
   margin-top: var(--space-2);
   font-size: var(--text-caption);
 }
-.expense-entry .expense-optional-fields > .hint {
-  font-size: var(--text-caption);
-}
 .expense-field {
   padding: 0 var(--space-2);
   border-radius: var(--shape-md);

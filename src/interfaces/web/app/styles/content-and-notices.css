@@ -278,22 +278,6 @@ html:has(.page-nav) {
   box-shadow: inset 0 0 0 1px var(--control-raised-edge);
   color: var(--color-text);
 }
-/* The privacy policy sits on the button's row as a caption-size text link, so it adds no row of its own. Its hit area is
- * at least 24px (WCAG 2.2 target size), and as tall as the button on a touch screen. */
-.banner > .demo-notice-privacy {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.5rem;
-  margin-inline-start: calc(var(--space-1) - var(--space-3));
-  font-size: var(--text-caption);
-  text-underline-offset: 0.2rem;
-}
-@media (pointer: coarse) {
-  .banner > .demo-notice-privacy {
-    min-height: var(--touch-target);
-  }
-}
 :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):disabled {
   opacity: 0.5;
   cursor: default;

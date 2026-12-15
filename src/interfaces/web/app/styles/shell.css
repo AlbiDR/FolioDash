@@ -243,3 +243,46 @@ select:focus-visible {
     padding-bottom: var(--space-4);
   }
 }
+
+/* ---------- The privacy policy link (shared/controls/privacy-link.tsx) ----------
+ * Once on every screen: under Your data in the sidebar, or at the end of the page where the sidebar is not shown (a
+ * phone, or a desktop whose sidebar is hidden). A quiet caption link in the muted text. */
+.privacy-link {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.nav-privacy {
+  display: none;
+}
+.shell-footer {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-4) var(--page-inset) 0;
+}
+.shell-footer > .privacy-link,
+.nav-privacy {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+@media (hover: hover) and (pointer: fine) {
+  .privacy-link:hover {
+    color: var(--color-text);
+  }
+}
+@media (min-width: 64rem) {
+  .nav-privacy {
+    align-self: flex-start;
+    padding-inline: var(--space-2-5);
+  }
+  .shell:not([data-nav="collapsed"]) .shell-footer {
+    display: none;
+  }
+}
+@media (max-width: 63.999rem) {
+  .nav-privacy {
+    display: none;
+  }
+}

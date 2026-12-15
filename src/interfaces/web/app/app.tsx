@@ -5,6 +5,7 @@ import { MonthsView } from "../features/overview/months/months-view";
 import { OverviewView } from "../features/overview/overview-view";
 import { PrivacyProvider, usePrivacyChoice } from "../presentation/privacy/privacy";
 import { Presence } from "../shared/ui/presence";
+import { PrivacyLink } from "../shared/controls/privacy-link";
 import { usePageMotion } from "../shared/ui/use-page-motion";
 import { useFundTitleContinuity } from "./fund-continuity";
 import { DeferredView } from "../shared/ui/deferred-view";
@@ -356,6 +357,9 @@ export function App(): JSX.Element {
                 )}
               </DeferredView>
             </main>
+            <footer class="shell-footer">
+              <PrivacyLink />
+            </footer>
           </div>
         </div>
       </SidebarShell>

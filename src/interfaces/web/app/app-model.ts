@@ -75,8 +75,7 @@ export function sourceOf(data: SessionState, needsAttention: boolean): SourceSta
 }
 
 /**
- * What the sample notice names on each screen, in one frame: "This is a sample <thing>." then "Continue with Google to
- * <next>." `DemoNotice` builds the sentences, so no screen words it differently. Your data is itself the place to
+ * What the sample notice names on each screen, in one frame: "Sample <thing>." then "Continue with Google to <next>." `DemoNotice` builds the sentences, so no screen words it differently. Your data is itself the place to
  * connect, so it offers no button.
  */
 export function demoNoticeFor(route: Route): {

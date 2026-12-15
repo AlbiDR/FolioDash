@@ -92,14 +92,16 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
         <h3 class="expense-group-title">Daily essentials</h3>
         <div class="expense-fields expense-required-fields">{EXPENSE_REQUIRED_INDICES.map(renderField)}</div>
         <section class="expense-optional-fields" aria-labelledby="expense-optional-heading">
-          <h3 id="expense-optional-heading" class="expense-group-title">
-            Optional work costs
-          </h3>
-          <p class="hint">Only when needed. Either cost completes a day, including 0.</p>
+          <div class="expense-group-head">
+            <h3 id="expense-optional-heading" class="expense-group-title">
+              Optional work costs
+            </h3>
+            <p class="hint">Either one completes a day, including 0</p>
+          </div>
           <div class="expense-fields">{EXPENSE_OPTIONAL_INDICES.map(renderField)}</div>
         </section>
         <p id="expense-entry-help" class="hint">
-          Amounts are in euros, with a comma for decimals. Enter 0 when nothing was paid; blanks stay blank.
+          Amounts in euros, like 12,50. Enter 0 when nothing was paid; blanks stay blank.
         </p>
       </div>
       <div class="expense-save-dock">
@@ -114,7 +116,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
             <span>
               {entryStatus.complete && requiredEntered < EXPENSE_REQUIRED_INDICES.length
                 ? "Work costs recorded; day complete"
-                : `${String(requiredEntered)} of ${String(EXPENSE_REQUIRED_INDICES.length)} daily costs entered`}
+                : `${String(requiredEntered)} of ${String(EXPENSE_REQUIRED_INDICES.length)} daily costs`}
             </span>
             {entryStatus.partial && (
               <span class="expense-state needs-review">

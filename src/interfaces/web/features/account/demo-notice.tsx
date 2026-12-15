@@ -5,14 +5,15 @@ import { describeConnect } from "./account-text";
 import { Banner } from "../../shared/controls/banner";
 
 /**
- * The one form of the sample notice, the same on every screen while nobody is connected: "This is a sample <thing>."
- * and the one thing to do next: continue with Google, or set Google up first where it is not set up yet. The sign-in
- * prompt replaces that second sentence while it is open. Where the screen is itself the place to connect (Your data),
- * the notice leaves the button, and the privacy policy link beside it, to that screen. A failed connection says why
- * here and changes nothing else.
+ * The one form of the sample notice, the same on every screen while nobody is connected: "Sample <thing>." and the
+ * one thing to do next. Where Google is set up, that is Continue with Google, with its button. Where it is not, the
+ * notice is one line that sends the person to Your data, with no button that could not be pressed. The sign-in prompt
+ * replaces the second sentence while it is open. Where the screen is itself the place to connect (Your data), the
+ * notice leaves the button to that screen. The privacy policy is linked once by the app shell (PrivacyLink), not here.
+ * A failed connection says why here and changes nothing else.
  */
 export function DemoNotice(props: {
-  /** What the screen shows, completing "This is a sample …". */
+  /** What the screen shows, completing "Sample …". */
   readonly thing: string;
   /** What connecting lets the person do here, completing "Continue with Google to …". */
   readonly next: string;
@@ -60,31 +61,20 @@ export function DemoNotice(props: {
         )
       }
       action={
-        connect !== undefined && (
-          <button
-            type="button"
-            data-working={busy}
-            disabled={busy || !props.clientConfigured}
-            onClick={() => void go(connect)}
-          >
+        connect !== undefined &&
+        props.clientConfigured && (
+          <button type="button" data-working={busy} disabled={busy} onClick={() => void go(connect)}>
             {busy ? "Waiting for Google…" : "Continue with Google"}
           </button>
         )
       }
-      after={
-        connect !== undefined && (
-          <a class="demo-notice-privacy" href="./privacy/" target="_blank" rel="noopener">
-            Privacy policy
-          </a>
-        )
-      }
     >
-      This is a sample {props.thing}.{" "}
+      Sample {props.thing}.{" "}
       {busy ? (
         "Complete the Google sign-in to continue."
       ) : !props.clientConfigured && connect !== undefined ? (
         <>
-          Set up Google on <a href="#connection">Your data</a> to {props.next}.
+          Start your own on <a href="#connection">Your data</a>.
         </>
       ) : (
         `Continue with Google${connect === undefined ? " below" : ""} to ${props.next}.`

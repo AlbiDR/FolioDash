@@ -3,6 +3,7 @@ import { Presence } from "../../shared/ui/presence";
 import type { AccountShared } from "./use-account-controller";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { RowLink } from "../../shared/controls/row-link";
+import { PrivacyLink } from "../../shared/controls/privacy-link";
 
 export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
@@ -98,10 +99,7 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
             FolioDash stays connected on this device until you choose Forget this device. Google's access lasts an hour,
             so it is renewed quietly on your next tap, using the account it remembers; if Google still has your session,
             nothing needs choosing. Changes are checked when you return, reconnect to the internet and every minute
-            while visible. Finish or discard an edited draft before automatic checks resume.{" "}
-            <a href="./privacy/" target="_blank" rel="noopener">
-              Privacy policy
-            </a>
+            while visible. Finish or discard an edited draft before automatic checks resume. <PrivacyLink />
           </p>
         </Disclosure>
       )}

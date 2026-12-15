@@ -2,6 +2,8 @@ import { type IsoDate, dayNumber, daysInMonth, fromDayNumber, parseIsoDate, toIs
 import { type EuroCents, toEuroCents } from "../values/money";
 
 export const EXPENSE_LABELS = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"] as const;
+/** The same categories in one word, for a legend too narrow for the full names; the full name stays for assistive technology. */
+export const EXPENSE_SHORT_LABELS = ["Outbound", "Lunch", "Inbound", "Dinner", "Other"] as const;
 /** Routine fields require amounts or zeroes unless an optional work cost is entered. */
 export const EXPENSE_REQUIRED_INDICES = [0, 1, 2] as const;
 export const EXPENSE_OPTIONAL_INDICES = [3, 4] as const;
