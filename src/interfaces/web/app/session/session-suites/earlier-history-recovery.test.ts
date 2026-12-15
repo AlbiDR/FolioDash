@@ -157,7 +157,7 @@ describe("earlier history and recovery through the session", () => {
     await reloaded.connect();
     expect(reloaded.state.pendingRevision).toBe(commandId);
     expect((await saved(reloaded, february)).status).toBe("not-saved");
-    expect((await reloaded.save.check(commandId)).status).toBe("recorded");
+    expect((await reloaded.save.check(commandId, reloaded.state.workbook?.id ?? "")).status).toBe("recorded");
     expect(reloaded.state.pendingRevision).toBeNull();
     expect((await saved(reloaded, february)).status).toBe("recorded");
     await reloaded.idle();
@@ -196,11 +196,11 @@ describe("earlier history and recovery through the session", () => {
         )
       ).status,
     ).toBe("unknown");
-    expect((await session.save.check(id)).status).toBe("not-recorded");
+    expect((await session.save.check(id, session.state.workbook?.id ?? "")).status).toBe("not-recorded");
     expect(session.state.pendingRevision).toBeNull();
     if (delayed.request === undefined) throw new Error("the delayed request was not captured");
     expect((await google.client(delayed.request)).status).toBe(200);
-    expect((await session.save.check(id)).status).toBe("not-recorded");
+    expect((await session.save.check(id, session.state.workbook?.id ?? "")).status).toBe("not-recorded");
     expect((await saved(session, february)).status).toBe("recorded");
   });
 
@@ -226,9 +226,9 @@ describe("earlier history and recovery through the session", () => {
       ).status,
     ).toBe("unknown");
     google.faults.push({ match: /:batchUpdate$/u, network: true, applyFirst: true });
-    expect((await session.save.check(id)).status).toBe("cannot-tell");
+    expect((await session.save.check(id, session.state.workbook?.id ?? "")).status).toBe("cannot-tell");
     expect(session.state.pendingRevision).toBe(id);
-    expect((await session.save.check(id)).status).toBe("not-recorded");
+    expect((await session.save.check(id, session.state.workbook?.id ?? "")).status).toBe("not-recorded");
     expect(session.state.pendingRevision).toBeNull();
     expect((await saved(session, february)).status).toBe("recorded");
   });

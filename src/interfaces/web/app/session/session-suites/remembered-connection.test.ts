@@ -232,7 +232,7 @@ describe("a remembered connection that stays connected", () => {
         googleSession: b.googleSession,
         signIn: b.answering(() => ({ ok: false, reason })),
       });
-      const outcome = await checking.save.check("an-earlier-save");
+      const outcome = await checking.save.check("an-earlier-save", checking.state.workbook?.id ?? "");
       expect(outcome.status).toBe("cannot-tell");
       expect("message" in outcome ? outcome.message.toLowerCase() : "").not.toContain("saved");
     },

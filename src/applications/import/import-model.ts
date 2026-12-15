@@ -123,8 +123,11 @@ export interface RemoteSave {
     expectedRevision: string,
     expectedWorkbookId: string,
   ): Promise<RecordResult>;
-  /** Resolves a save whose result was lost, without writing anything. */
-  check(commandId: string, expectedWorkbookId?: string): Promise<CheckResult>;
+  /**
+   * Resolves a save whose result was lost, without writing anything. `expectedWorkbookId` is the workbook connected when
+   * the save was sent: the same command is never found in another one, and that must not read as "not recorded".
+   */
+  check(commandId: string, expectedWorkbookId: string): Promise<CheckResult>;
   /**
    * Adds bank statements to months that are already saved, in one request. Nothing
    * saved changes, and a statement that does not reproduce its month is refused.

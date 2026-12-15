@@ -322,7 +322,7 @@ describe("saving through the session", () => {
     const request = { ...january };
     const id = session.save.newCommandId();
     expect((await session.save.record(request, id, "")).status).toBe("unknown");
-    expect((await session.save.check(id)).status).toBe("recorded");
+    expect((await session.save.check(id, session.state.workbook?.id ?? "")).status).toBe("recorded");
     expect((await session.save.record(request, id, "")).status).toBe("recorded");
     expect(session.state.ledger.snapshots).toHaveLength(1);
   });
@@ -331,7 +331,9 @@ describe("saving through the session", () => {
     const { make } = world();
     const session = make();
     await session.connect();
-    expect(await session.save.check("never-sent-id")).toEqual({ status: "not-recorded" });
+    expect(await session.save.check("never-sent-id", session.state.workbook?.id ?? "")).toEqual({
+      status: "not-recorded",
+    });
   });
 });
 

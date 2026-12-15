@@ -73,15 +73,11 @@ export interface Asked {
 
 /**
  * A check with the session's own rule about workbooks, for a save that is in none of them: it looks in the connected one,
- * and answers only when that is the one it was told to look in, or when it was told none.
+ * and answers only when that is the one it was told to look in.
  */
 export function foundNowhere(connected: () => string): RemoteSave["check"] {
   return (_id, workbookId) =>
-    Promise.resolve(
-      workbookId === undefined || workbookId === connected()
-        ? CHECK_RESULTS["not-recorded"]
-        : CHECK_RESULTS["cannot-tell"],
-    );
+    Promise.resolve(workbookId === connected() ? CHECK_RESULTS["not-recorded"] : CHECK_RESULTS["cannot-tell"]);
 }
 
 /** A save port that answers every write with `result` and every check with `check`, and counts what was asked of it. */

@@ -261,7 +261,7 @@ describe("attaching statements to months saved earlier, through the session", ()
     const id = session.save.newCommandId();
     google.faults.push({ match: /:batchUpdate$/u, network: true, applyFirst: true });
     expect((await session.save.attach(items, id, session.state.ledger.revision)).status).toBe("unknown");
-    expect((await session.save.check(id)).status).toBe("recorded");
+    expect((await session.save.check(id, session.state.workbook?.id ?? "")).status).toBe("recorded");
     expect((await session.save.attach(items, id, "whatever")).status).toBe("recorded");
     expect(await session.save.statementDates()).toEqual(new Set(["2026-01-31", "2026-02-28"]));
   });

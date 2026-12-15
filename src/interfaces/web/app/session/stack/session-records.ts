@@ -150,10 +150,10 @@ export class SessionRecords {
         return all.status === "ok" ? new Set(all.sources.map((source) => source.date)) : null;
       },
 
-      check: async (commandId: string, expectedWorkbookId?: string): Promise<CheckResult> => {
+      check: async (commandId: string, expectedWorkbookId: string): Promise<CheckResult> => {
         const { workbook } = this.core.current;
         if (workbook === null) return { status: "cannot-tell", message: "There is no spreadsheet to check." };
-        if (expectedWorkbookId !== undefined && workbook.id !== expectedWorkbookId)
+        if (workbook.id !== expectedWorkbookId)
           return {
             status: "cannot-tell",
             message: "The account changed. Check this operation in its original workbook.",
