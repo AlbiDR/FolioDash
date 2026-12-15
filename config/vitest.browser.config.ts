@@ -13,6 +13,16 @@ export default defineConfig({
   // The app's public files, so the body font that shared/tokens.css names is drawn here as in the app (FD-032): without
   // it every engine fell back to its own system font, and text geometry differed by runner.
   publicDir: fileURLToPath(new URL("../src/interfaces/web/public", import.meta.url)),
+  // Vite searches the tests for the libraries to prepare before the first one runs; one found later reloads the page under
+  // running tests. On an empty cache, as in every CI run, that search failed because it reads JSX as React's, and it never
+  // sees the runtime that compiling adds. So the React names lead to Preact, and the runtime is named.
+  resolve: {
+    alias: {
+      "react/jsx-dev-runtime": "preact/jsx-dev-runtime",
+      "react/jsx-runtime": "preact/jsx-runtime",
+    },
+  },
+  optimizeDeps: { include: ["preact/jsx-dev-runtime"] },
   oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
   test: {
     include: ["src/**/*.test.tsx"],
