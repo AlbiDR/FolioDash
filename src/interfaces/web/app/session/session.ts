@@ -178,7 +178,7 @@ export class Session {
    * same press, because an open draft pauses every other check: without this, Save could never become possible. Call it
    * synchronously from the click, so Google's window may open. `expenses.save` still refuses an unchecked workbook.
    */
-  async saveExpense(request: Parameters<ExpenseSession["save"]>[0]): Promise<ExpenseSaveOutcome> {
+  async saveExpense(request: Parameters<ExpenseSession["save"]>[0], checking = false): Promise<ExpenseSaveOutcome> {
     if (this.core.current.workbook !== null && this.core.current.sheet === "unchecked") {
       const checked = await this.sync.refresh();
       // This press may be the check of an earlier save, which stays unresolved until Google has answered.
@@ -191,7 +191,7 @@ export class Session {
           message: "Google could not be reached, so nothing was sent. Your amounts are still here; try Save again.",
         };
     }
-    return this.expenses.save(request);
+    return this.expenses.save(request, checking);
   }
 
   /**

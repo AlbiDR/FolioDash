@@ -89,7 +89,8 @@ export class ExpenseSession extends ExpenseSessionCore {
     const unresolved = this.pendingCommand !== null || this.pendingRestore !== null;
     return { status: unresolved ? "unknown" : "not-saved", message };
   }
-  async save(request: Request): Promise<ExpenseSaveOutcome> {
+  /** With `checking`, the press asks only about an earlier save, so when none is left here nothing is sent. */
+  async save(request: Request, checking = false): Promise<ExpenseSaveOutcome> {
     if (this.busy)
       return { status: "not-saved", message: "An expense operation is already running. Wait for its outcome." };
     this.busy = true;
@@ -139,6 +140,7 @@ export class ExpenseSession extends ExpenseSessionCore {
           };
         return accepted;
       }
+      if (checking) return { status: "not-saved", message: "There is no unresolved expense save." };
       if (!this.current.ready)
         return { status: "not-saved", message: "Load and check your expense records before saving." };
       this.pendingCommand = { ...request, id: this.deps.newId() };

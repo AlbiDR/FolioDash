@@ -81,3 +81,18 @@ it("a pending receipt locks the form and offers only the check", async () => {
   expect(field(host, "#checkpoint-value").disabled).toBe(true);
   expect(offers(host)).toEqual([CHECK]);
 });
+
+it("a check that found the earlier save was never sent says so", async () => {
+  const command = {
+    id: "synthetic-checkpoint",
+    kind: "add",
+    date: date("2026-11-03"),
+    cents: euros(1000),
+    note: "",
+  } as const;
+  const message = "The earlier save was never sent. It is cleared.";
+  show({ ...STATE, pending: [command] }, () => Promise.resolve({ status: "no-change", message }));
+  await settle();
+  await press(host, CHECK);
+  await expect.poll(() => host.querySelector(".checkpoint-feedback")?.textContent).toBe(message);
+});

@@ -189,7 +189,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     await run(async () => {
       setFeedback(pending === null ? "Saving your entry…" : "Checking the original save…");
       try {
-        const result = await props.onSave(request);
+        const result = await props.onSave(request, pending !== null);
         if (result.status === "saved") {
           setPending(null);
           setReviewing(false);

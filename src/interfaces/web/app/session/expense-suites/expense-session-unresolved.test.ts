@@ -8,7 +8,7 @@ import { ExpenseSession } from "../expense-session";
 type World = Awaited<ReturnType<typeof world>>;
 
 /** Google takes the write, and then neither its answer nor any later read reaches the device. */
-async function loseTheAnswer({ google, setRest }: World, isWrite: (url: string, body: string) => boolean) {
+function loseTheAnswer({ google, setRest }: World, isWrite: (url: string, body: string) => boolean) {
   let lost = false;
   setRest(async (call) => {
     if (lost) throw new Error("Synthetic outage");
@@ -36,7 +36,7 @@ describe("an unresolved expense save or recovery is never reported as not saved"
   it("stays unknown when sign-in fails while the save is checked, and is confirmed later without a second write", async () => {
     const place = await world();
     const { google, session, make, setRest } = place;
-    await loseTheAnswer(place, saves);
+    loseTheAnswer(place, saves);
     expect((await session.save(request)).status).toBe("unknown");
     const appends = google.callsMatching(/POST .*:append/u).length;
     const denied = signedOut(place);
@@ -54,7 +54,7 @@ describe("an unresolved expense save or recovery is never reported as not saved"
   it("stays unknown when another spreadsheet is connected, and writes nothing there", async () => {
     const place = await world();
     const { google, session, setRest, setWorkbook, workbook } = place;
-    await loseTheAnswer(place, saves);
+    loseTheAnswer(place, saves);
     expect((await session.save(request)).status).toBe("unknown");
     setRest(google.client);
     const other = await createWorkbook(google.client, google.token);
@@ -70,7 +70,7 @@ describe("an unresolved expense save or recovery is never reported as not saved"
 
   it("stays unknown when a different draft is saved while the earlier save still cannot be checked", async () => {
     const place = await world();
-    await loseTheAnswer(place, saves);
+    loseTheAnswer(place, saves);
     expect((await place.session.save(request)).status).toBe("unknown");
     const different = { ...request, amounts: [200, 500, 0, 0, 0] as unknown as typeof request.amounts };
     expect((await place.session.save(different)).status).toBe("unknown");
@@ -79,7 +79,7 @@ describe("an unresolved expense save or recovery is never reported as not saved"
 
   it("stays unknown when sign-in fails while the recovery is checked", async () => {
     const place = await world();
-    await loseTheAnswer(place, restores);
+    loseTheAnswer(place, restores);
     expect((await place.session.restoreBackup(encodeExpenseBackup([first]))).status).toBe("unknown");
     const denied = signedOut(place);
     expect((await denied.checkPending()).status).toBe("unknown");
@@ -109,6 +109,27 @@ describe("an unresolved expense save or recovery is never reported as not saved"
     expect(boundCache.load()?.pendingRestore).toBe(text);
     google.tab(workbook.id, EXPENSE_LOG_TITLE)?.rows.pop();
     expect((await session.checkPending()).status).toBe("saved");
+  });
+
+  it("sends nothing when a check finds no earlier save left on this device", async () => {
+    const place = await world();
+    const { google, session, setRest } = place;
+    // The save never reaches Google, and the device is then forgotten and connected again.
+    setRest(async (call) => {
+      if (call.method === "POST" && saves(call.url)) throw new Error("Synthetic outage");
+      return google.client(call);
+    });
+    await session.save(request);
+    setRest(google.client);
+    session.forget();
+    await session.refresh();
+    const writes = google.callsMatching(/POST/u).length;
+    expect(await session.save(request, true)).toEqual({
+      status: "not-saved",
+      message: "There is no unresolved expense save.",
+    });
+    expect(google.callsMatching(/POST/u)).toHaveLength(writes);
+    expect((await session.save(request)).status).toBe("saved");
   });
 
   it("still says not saved when nothing is unresolved", async () => {

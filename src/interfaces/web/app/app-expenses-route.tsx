@@ -48,8 +48,8 @@ export function ExpensesRoute(props: {
         setHidden(false);
       }}
       onRefresh={() => session.expenses.refresh()}
-      onSave={async (request) => {
-        if (data.mode !== "signed-out") return session.saveExpense(request);
+      onSave={async (request, checking) => {
+        if (data.mode !== "signed-out") return session.saveExpense(request, checking);
         const entry = expenseDemo.find((day) => day.date === request.date);
         if ((entry?.revision ?? null) !== request.expectedRevision)
           return {

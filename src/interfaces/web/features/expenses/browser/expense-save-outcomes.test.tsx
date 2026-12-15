@@ -24,10 +24,12 @@ describe("saving a day", () => {
   const CHECK = "Check save outcome";
   const SAVE = "Save partial day";
   const locks: boolean[] = [];
+  const checking: boolean[] = [];
 
   async function saveWith(...answers: readonly Answer[]) {
     const left = [...answers];
     const sent: unknown[] = [];
+    checking.length = 0;
     locks.length = 0;
     render(
       <PrivacyProvider hidden={false}>
@@ -36,8 +38,9 @@ describe("saving a day", () => {
           today={date("2026-11-04")}
           mode="online"
           ready
-          onSave={async (request) => {
+          onSave={async (request, check) => {
             sent.push(request);
+            checking.push(check);
             const next = left.shift();
             if (next === undefined) throw new Error("A save was sent that the test did not expect.");
             return next();
@@ -88,6 +91,7 @@ describe("saving a day", () => {
     await expect.poll(now).toEqual(AFTER_SAVE[status]);
     // A check asks about the very request that was sent, never about an edited one.
     expect(sent[1]).toBe(sent[0]);
+    expect(checking).toEqual([false, true]);
   });
 });
 

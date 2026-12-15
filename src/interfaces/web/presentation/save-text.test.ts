@@ -364,7 +364,7 @@ describe("checkpoints", () => {
     expect(checkpoint.restored(saved)).toBe("Checkpoint restored.");
     expect(checkpoint.restored(same)).toBe("Nothing to change.");
     expect(checkpoint.checked(saved)).toBe("The earlier save is confirmed.");
-    expect(checkpoint.checked(same)).toBe("Nothing was waiting.");
+    expect(checkpoint.checked(same)).toBe(message);
   });
 
   it("keeps the message of every other result", () => {

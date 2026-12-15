@@ -19,7 +19,8 @@ export interface ExpensesViewProps {
   readonly pending?: boolean;
   readonly onCheckPending?: () => Promise<ExpenseSaveOutcome>;
   readonly onDiscardPending?: () => Promise<ExpenseDiscardOutcome>;
-  readonly onSave: (request: SaveRequest) => Promise<ExpenseSaveOutcome>;
+  /** `checking` asks only about the earlier, uncertain save of this request; nothing new may be sent. */
+  readonly onSave: (request: SaveRequest, checking: boolean) => Promise<ExpenseSaveOutcome>;
   readonly onRefresh?: () => Promise<void>;
   readonly onRevealAmounts?: () => void;
   readonly onDirtyChange?: (locked: boolean) => void;

@@ -358,7 +358,8 @@ export const saveText = {
     }),
     checked: byStatus<CheckpointResult>({
       saved: "The earlier save is confirmed.",
-      "no-change": "Nothing was waiting.",
+      // Only the check knows why nothing changed: nothing was waiting, or the earlier save was never sent.
+      "no-change": passed,
       refused: passed,
       "not-saved": passed,
       unknown: passed,
