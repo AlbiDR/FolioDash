@@ -77,6 +77,13 @@
   --color-on-accent: light-dark(#ffffff, #00143d);
   --primary-container: light-dark(#e9e9eb, #26282d);
   --on-primary-container: light-dark(#1b1c1f, #f1f1f3);
+  /* A raised control on the top bar (approved on the Expenses redesign mockup, 2026-12-15): one neutral shifting a step in
+   * tone from top to bottom, never a hue, with a hairline edge; the raised step is the theme control's thumb. */
+  --control-raised-top: light-dark(#ffffff, #2f3137);
+  --control-raised-bottom: light-dark(#f3f3f4, #24262b);
+  --control-raised-edge: light-dark(rgba(27, 28, 31, 0.1), #34363c);
+  --control-raised-high-top: light-dark(#ffffff, #4c4d54);
+  --control-raised-high-bottom: light-dark(#ffffff, #3d3e44);
 
   --color-gain: light-dark(#0b6e48, #3ddc97);
   --color-loss: light-dark(#bd2548, #ff6b8a);

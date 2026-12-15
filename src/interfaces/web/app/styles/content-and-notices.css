@@ -229,82 +229,70 @@ html:has(.page-nav) {
 :is(.review-problem, .review-adjustments) > button:not(.primary) {
   margin: var(--space-2) var(--space-2) 0 0;
 }
-/* The sample notice puts its button (and the privacy link) beside the sentence once they fit, so it is one row on a wide screen and the
- * button drops under the sentence on a phone. The icon follows the sentence's first line, not the notice's top edge,
- * because a one-row notice centres the sentence against the taller button. */
-.demo-notice {
+/* ---------- Banners: one slim row ----------
+ * The banners above a page (the sample notice and the update notices, all drawn by shared/controls/banner.tsx) are the
+ * notice family in one slim row: the sentence in secondary small text with its link in the text colour, then the one
+ * action as a quiet squircle button, raised like the top bar's controls (no accent, so blue stays on selection and on
+ * the page's own primary action), then the privacy link as a caption. When the row is too narrow the action drops under the
+ * sentence. The icon follows the sentence's first line, not the banner's top edge, because a one-row banner centres the
+ * sentence against the taller button; anchor-scope keeps each banner's icon on its own sentence when two are shown. */
+.notice.banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) calc(var(--space-3) + 1.5rem);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+  anchor-scope: --banner-text;
 }
-.demo-notice > p {
-  flex: 1 1 18rem;
+.banner > .banner-text {
+  flex: 1 1 16rem;
+  min-width: 0;
   margin: 0;
+  anchor-name: --banner-text;
 }
-.demo-notice > p:first-child {
-  anchor-name: --demo-notice-text;
+.banner > .banner-text a {
+  padding-block: 0.25rem;
+  color: var(--color-text);
+  text-underline-offset: 0.2rem;
 }
-/* The update notices do the same: the button sits beside the sentence once they fit, and drops under it only when they
- * do not (a phone, or the longer sentence with a locked import). anchor-scope keeps each notice's icon on its own
- * sentence when both are shown at once. */
-.app-update {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  anchor-scope: --app-update-text;
-}
-.app-update > p {
-  flex: 1 1 18rem;
-  margin: 0;
-  anchor-name: --app-update-text;
-}
-.app-update > button:not(.primary) {
-  flex: none;
-  margin: 0;
-  padding-inline: var(--space-3);
-}
-.app-update::before {
-  position-anchor: --app-update-text;
+.notice.banner::before {
+  position-anchor: --banner-text;
   top: calc(anchor(top) + 0.125rem);
+  width: 1rem;
+  height: 1rem;
 }
-.demo-notice > .field-error {
+.banner > .field-error {
   flex-basis: 100%;
+  margin: 0;
 }
-.demo-notice > button:not(.primary) {
+.notice.banner > button:not(.primary) {
   flex: none;
   margin: 0;
   padding-inline: var(--space-3);
+  border-radius: var(--shape-md);
+  background: linear-gradient(var(--control-raised-top), var(--control-raised-bottom));
+  box-shadow: inset 0 0 0 1px var(--control-raised-edge);
+  color: var(--color-text);
 }
-/* The privacy policy sits on the button's row as a caption-size text link, so it adds no row of its own: at 375px the
- * button and the link fit the row with about a centimetre to spare. */
-.demo-notice > .demo-notice-privacy {
+/* The privacy policy sits on the button's row as a caption-size text link, so it adds no row of its own. Its hit area is
+ * at least 24px (WCAG 2.2 target size), and as tall as the button on a touch screen. */
+.banner > .demo-notice-privacy {
   flex: none;
   display: inline-flex;
   align-items: center;
   min-height: 1.5rem;
-  margin-inline-start: calc(var(--space-2) - var(--space-4));
+  margin-inline-start: calc(var(--space-1) - var(--space-3));
   font-size: var(--text-caption);
-}
-/* Both links in the notice keep one underline offset whatever their size, and each is at least 24px tall to hit
- * (WCAG 2.2 target size). The sentence's link grows its hit area with padding that leaves its line box alone. */
-.demo-notice a {
   text-underline-offset: 0.2rem;
 }
-/* On a touch screen the privacy link is as tall as the button beside it, so it is as easy to hit; the row is already
- * that tall, so the notice does not grow. */
 @media (pointer: coarse) {
-  .demo-notice > .demo-notice-privacy {
+  .banner > .demo-notice-privacy {
     min-height: var(--touch-target);
   }
-}
-.demo-notice > p a {
-  padding-block: 0.25rem;
-}
-.demo-notice::before {
-  position-anchor: --demo-notice-text;
-  top: calc(anchor(top) + 0.125rem);
 }
 :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):disabled {
   opacity: 0.5;
@@ -327,44 +315,15 @@ html:has(.page-nav) {
   :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):not(:disabled):hover {
     background: color-mix(in srgb, var(--color-accent) 86%, var(--color-text));
   }
+  .notice.banner > button:not(.primary):not(:disabled):hover {
+    background: linear-gradient(
+      color-mix(in srgb, var(--color-text) 8%, var(--control-raised-top)),
+      color-mix(in srgb, var(--color-text) 8%, var(--control-raised-bottom))
+    );
+  }
   /* Neutral like the selection: a chip under a pointer takes the text colour on a light tint, never the accent. */
   .page-nav .page-nav-item:not([aria-current]):hover {
     background: color-mix(in srgb, var(--color-text) 6%, transparent);
     color: var(--color-text);
-  }
-}
-
-/* ---------- Notices on a phone: slim ----------
- * The two banners above the page (the sample notice and the update notice) were about 160px each and pushed the work
- * below the first screen. On a phone they keep the same anatomy in less room: smaller text, tighter padding, and the
- * update notice reads as one row with its button beside the sentence. Both stay in the flow and arrive once. */
-@media (max-width: 47.999rem) {
-  .notice.demo-notice,
-  .notice.app-update {
-    padding: var(--space-2) var(--space-3) var(--space-2) calc(var(--space-3) + 1.5rem);
-    font-size: var(--text-small);
-    line-height: var(--leading-body);
-  }
-  .notice.demo-notice::before,
-  .notice.app-update::before {
-    top: calc(var(--space-2) + 0.0625rem);
-    width: 1rem;
-    height: 1rem;
-  }
-  .notice.demo-notice {
-    gap: var(--space-1) var(--space-3);
-  }
-  .notice.app-update {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2) var(--space-3);
-  }
-  .notice.app-update > p {
-    flex: 1 1 10rem;
-    min-width: 0;
-  }
-  .notice.app-update > button {
-    flex: 0 0 auto;
-    margin: 0;
   }
 }

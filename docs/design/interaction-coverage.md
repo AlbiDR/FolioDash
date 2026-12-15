@@ -131,8 +131,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 149f6117cff7-1 | [app-chrome.tsx:239](../../src/interfaces/web/app/app-chrome.tsx#L239) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
 | d9dee6c8cf89-1 | [app-chrome.tsx:322](../../src/interfaces/web/app/app-chrome.tsx#L322) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
 | 10f4a7df280f-1 | [app-chrome.tsx:338](../../src/interfaces/web/app/app-chrome.tsx#L338) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| f6ff8d7b1b57-1 | [app-update-notices.tsx:19](../../src/interfaces/web/app/app-update-notices.tsx#L19) | button / action | Dismiss | SOURCE CLASSIFIED; STATES OPEN |
-| 20633bf9dd81-1 | [app-update-notices.tsx:33](../../src/interfaces/web/app/app-update-notices.tsx#L33) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
+| f6ff8d7b1b57-1 | [app-update-notices.tsx:21](../../src/interfaces/web/app/app-update-notices.tsx#L21) | button / action | Dismiss | SOURCE CLASSIFIED; STATES OPEN |
+| 20633bf9dd81-1 | [app-update-notices.tsx:35](../../src/interfaces/web/app/app-update-notices.tsx#L35) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
 | ba191ec28307-1 | [app.tsx:234](../../src/interfaces/web/app/app.tsx#L234) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 9c42073eeadf-1 | [fund-continuity.test.tsx:12](../../src/interfaces/web/app/browser/fund-continuity.test.tsx#L12) | a / action | {isin} | SOURCE CLASSIFIED; STATES OPEN |
 | 052fe0640bb9-1 | [sidebar-state.tsx:75](../../src/interfaces/web/app/toolbar/sidebar-state.tsx#L75) | button / action | icon-button sidebar-toggle | SOURCE CLASSIFIED; STATES OPEN |
@@ -159,9 +159,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 26af7df33020-1 | [account-maintenance.tsx:157](../../src/interfaces/web/features/account/account-maintenance.tsx#L157) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
 | e95ba77740ec-1 | [account-maintenance.tsx:160](../../src/interfaces/web/features/account/account-maintenance.tsx#L160) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1a946721569b-1 | [account-maintenance.tsx:170](../../src/interfaces/web/features/account/account-maintenance.tsx#L170) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
-| 027e0970ee9d-1 | [demo-notice.tsx:61](../../src/interfaces/web/features/account/demo-notice.tsx#L61) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
-| 1664e4cc3e81-1 | [demo-notice.tsx:73](../../src/interfaces/web/features/account/demo-notice.tsx#L73) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 69bba8515caf-1 | [demo-notice.tsx:83](../../src/interfaces/web/features/account/demo-notice.tsx#L83) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
+| 1664e4cc3e81-1 | [demo-notice.tsx:64](../../src/interfaces/web/features/account/demo-notice.tsx#L64) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 69bba8515caf-1 | [demo-notice.tsx:76](../../src/interfaces/web/features/account/demo-notice.tsx#L76) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
+| 027e0970ee9d-1 | [demo-notice.tsx:87](../../src/interfaces/web/features/account/demo-notice.tsx#L87) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
 | dd307829b019-1 | [activity-view.tsx:88](../../src/interfaces/web/features/activity/activity-view.tsx#L88) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | f38d7908966f-1 | [activity-view.tsx:99](../../src/interfaces/web/features/activity/activity-view.tsx#L99) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 96b48440953a-1 | [activity-view.tsx:115](../../src/interfaces/web/features/activity/activity-view.tsx#L115) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

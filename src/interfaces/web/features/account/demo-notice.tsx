@@ -2,6 +2,7 @@ import type { ConnectOutcome } from "../../../../applications/session/session-mo
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { describeConnect } from "./account-text";
+import { Banner } from "../../shared/controls/banner";
 
 /**
  * The one form of the sample notice, the same on every screen while nobody is connected: "This is a sample <thing>."
@@ -47,43 +48,47 @@ export function DemoNotice(props: {
   }
 
   return (
-    <div
-      class={props.continued === true ? "notice demo-notice notice-continued" : "notice demo-notice"}
-      role="status"
-      data-busy={busy}
+    <Banner
+      kind="demo-notice"
+      busy={busy}
+      continued={props.continued}
+      problem={
+        problem !== null && (
+          <p class="field-error" role="alert">
+            {problem}
+          </p>
+        )
+      }
+      action={
+        connect !== undefined && (
+          <button
+            type="button"
+            data-working={busy}
+            disabled={busy || !props.clientConfigured}
+            onClick={() => void go(connect)}
+          >
+            {busy ? "Waiting for Google…" : "Continue with Google"}
+          </button>
+        )
+      }
+      after={
+        connect !== undefined && (
+          <a class="demo-notice-privacy" href="./privacy/" target="_blank" rel="noopener">
+            Privacy policy
+          </a>
+        )
+      }
     >
-      <p>
-        This is a sample {props.thing}.{" "}
-        {busy ? (
-          "Complete the Google sign-in to continue."
-        ) : !props.clientConfigured && connect !== undefined ? (
-          <>
-            Set up Google on <a href="#connection">Your data</a> to {props.next}.
-          </>
-        ) : (
-          `Continue with Google${connect === undefined ? " below" : ""} to ${props.next}.`
-        )}
-      </p>
-      {problem !== null && (
-        <p class="field-error" role="alert">
-          {problem}
-        </p>
+      This is a sample {props.thing}.{" "}
+      {busy ? (
+        "Complete the Google sign-in to continue."
+      ) : !props.clientConfigured && connect !== undefined ? (
+        <>
+          Set up Google on <a href="#connection">Your data</a> to {props.next}.
+        </>
+      ) : (
+        `Continue with Google${connect === undefined ? " below" : ""} to ${props.next}.`
       )}
-      {connect !== undefined && (
-        <button
-          type="button"
-          data-working={busy}
-          disabled={busy || !props.clientConfigured}
-          onClick={() => void go(connect)}
-        >
-          {busy ? "Waiting for Google…" : "Continue with Google"}
-        </button>
-      )}
-      {connect !== undefined && (
-        <a class="demo-notice-privacy" href="./privacy/" target="_blank" rel="noopener">
-          Privacy policy
-        </a>
-      )}
-    </div>
+    </Banner>
   );
 }
