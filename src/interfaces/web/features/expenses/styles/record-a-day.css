@@ -262,6 +262,11 @@ h3.expense-group-title {
   padding-inline: var(--space-2);
   white-space: nowrap;
 }
+/* In the dock the slot is never narrower than its longer label (Save or Show amounts to edit), so on a narrow phone the
+ * row wraps No costs onto its own line instead of clipping the label. */
+.expense-save-dock .expense-save-slot {
+  min-width: max-content;
+}
 .expense-save-dock .expense-save-slot > button {
   grid-area: 1 / 1;
   width: 100%;
