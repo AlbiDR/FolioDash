@@ -11,7 +11,7 @@ import { Amount } from "../../presentation/privacy/privacy";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { CardDisclosure } from "../../shared/controls/card-disclosure";
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { CheckpointHead, PendingDescription, PreservedList, listed } from "./checkpoints-preserved";
 import { Notice } from "../../shared/controls/notice";
 import "./checkpoints.css";
@@ -167,41 +167,35 @@ export function CheckpointsView(props: {
             The total value of your funds on a day between two statements. It is value only: it includes any money you
             paid in or took out, and it never changes a statement or a gain.
           </p>
-          <Presence show={!signedOut && !state.ready && state.message === ""}>
-            {!signedOut && !state.ready && state.message === "" && (
-              <Notice tone="info">
-                <p>Checking your checkpoints.</p>
-              </Notice>
-            )}
-          </Presence>
-          <Presence show={state.message !== ""}>
-            {state.message !== "" && (
-              <Notice tone="warning">
-                <p>{state.message}</p>
-              </Notice>
-            )}
-          </Presence>
-          <Presence show={state.pending.length > 0}>
-            {state.pending.length > 0 && (
-              <Notice
-                tone="warning"
-                action={
-                  <button type="button" disabled={busy} onClick={() => void check()}>
-                    Check outcome
-                  </button>
-                }
-              >
-                <p>{saveText.unresolved.checkpoint}</p>
-                <ul class="checkpoint-pending">
-                  {state.pending.map((command) => (
-                    <li key={command.id}>
-                      <PendingDescription command={command} active={state.active} />
-                    </li>
-                  ))}
-                </ul>
-              </Notice>
-            )}
-          </Presence>
+          <ShowWhen value={!signedOut && !state.ready && state.message === ""}>
+            <Notice tone="info">
+              <p>Checking your checkpoints.</p>
+            </Notice>
+          </ShowWhen>
+          <ShowWhen value={state.message}>
+            <Notice tone="warning">
+              <p>{state.message}</p>
+            </Notice>
+          </ShowWhen>
+          <ShowWhen value={state.pending}>
+            <Notice
+              tone="warning"
+              action={
+                <button type="button" disabled={busy} onClick={() => void check()}>
+                  Check outcome
+                </button>
+              }
+            >
+              <p>{saveText.unresolved.checkpoint}</p>
+              <ul class="checkpoint-pending">
+                {state.pending.map((command) => (
+                  <li key={command.id}>
+                    <PendingDescription command={command} active={state.active} />
+                  </li>
+                ))}
+              </ul>
+            </Notice>
+          </ShowWhen>
           <form class="checkpoint-form" onSubmit={(event) => void save(event)} noValidate>
             <Field id="checkpoint-date" label="Date">
               {(control) => (
@@ -252,13 +246,11 @@ export function CheckpointsView(props: {
           <p class="checkpoint-feedback" role="status" aria-live="polite">
             {outcome}
           </p>
-          <Presence show={problem !== ""}>
-            {problem !== "" && (
-              <Notice tone="warning" role="alert" id="checkpoint-problem">
-                <p>{problem}</p>
-              </Notice>
-            )}
-          </Presence>
+          <ShowWhen value={problem}>
+            <Notice tone="warning" role="alert" id="checkpoint-problem">
+              <p>{problem}</p>
+            </Notice>
+          </ShowWhen>
         </div>
 
         <div class="card">
@@ -323,21 +315,19 @@ export function CheckpointsView(props: {
               </ul>
             </>
           )}
-          <Presence show={undo !== null}>
-            {undo !== null && (
-              <Notice
-                tone="info"
-                class="checkpoint-undo"
-                action={
-                  <button type="button" class="quiet-action" disabled={blocked} onClick={() => void restore()}>
-                    Undo
-                  </button>
-                }
-              >
-                <p>{saveText.checkpoint.withdrawnNotice}</p>
-              </Notice>
-            )}
-          </Presence>
+          <ShowWhen value={undo}>
+            <Notice
+              tone="info"
+              class="checkpoint-undo"
+              action={
+                <button type="button" class="quiet-action" disabled={blocked} onClick={() => void restore()}>
+                  Undo
+                </button>
+              }
+            >
+              <p>{saveText.checkpoint.withdrawnNotice}</p>
+            </Notice>
+          </ShowWhen>
           <CardDisclosure summary="About checkpoints">
             <p class="footnote">
               If a workbook is ever recreated from this device, checkpoints are not restored into it. This list stays on

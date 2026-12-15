@@ -3,7 +3,7 @@ import { Field } from "../../shared/controls/field";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { Notice } from "../../shared/controls/notice";
 import { saveText } from "../../presentation/save-text";
@@ -151,31 +151,29 @@ export function ExpenseDataTools(props: {
           The JSON backup contains private amounts and every saved correction. It can restore expense history into an
           empty expense store; it does not replace or merge an existing history.
         </p>
-        <Presence show={!props.ready}>
-          {!props.ready && (
-            <Notice
-              tone="warning"
-              action={
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    void sync();
-                  }}
-                >
-                  {props.connected ? "Check expense records" : "Connect and check expense records"}
-                </button>
-              }
-            >
-              <p>
-                {props.message ||
-                  (props.connected
-                    ? "Check your expense records against Google before restoring. Your selected backup stays here."
-                    : "Connect to Google and check your expense records before restoring. Your selected backup stays here.")}
-              </p>
-            </Notice>
-          )}
-        </Presence>
+        <ShowWhen value={!props.ready}>
+          <Notice
+            tone="warning"
+            action={
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  void sync();
+                }}
+              >
+                {props.connected ? "Check expense records" : "Connect and check expense records"}
+              </button>
+            }
+          >
+            <p>
+              {props.message ||
+                (props.connected
+                  ? "Check your expense records against Google before restoring. Your selected backup stays here."
+                  : "Connect to Google and check your expense records before restoring. Your selected backup stays here.")}
+            </p>
+          </Notice>
+        </ShowWhen>
         <button type="button" disabled={props.commands === 0 || busy} onClick={download}>
           Download expense backup
         </button>
@@ -256,13 +254,11 @@ export function ExpenseDataTools(props: {
                   : "Restoring your expense records and checking the result…"}
             </p>
           )}
-          <Presence show={!busy && message !== ""}>
-            {!busy && message !== "" && (
-              <Notice tone="info" role="static">
-                <p>{message}</p>
-              </Notice>
-            )}
-          </Presence>
+          <ShowWhen value={!busy && message !== ""}>
+            <Notice tone="info" role="static">
+              <p>{message}</p>
+            </Notice>
+          </ShowWhen>
         </div>
       </div>
     </section>

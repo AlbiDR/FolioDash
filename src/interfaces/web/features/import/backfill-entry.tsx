@@ -24,7 +24,6 @@ import { BackfillValuesForm } from "./backfill-values-form";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
-import { Presence } from "../../shared/ui/presence";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { saveText } from "../../presentation/save-text";
 import { useSaveCheck } from "../../presentation/use-save-check";
@@ -372,18 +371,16 @@ export function BackfillEntry(props: {
             Start a new review
           </button>
         )}
-        <Presence show={stage === "done"}>
-          {stage === "done" && (
-            <BackfillDone
-              savedRevision={savedRevision}
-              undone={undone}
-              confirmRecovery={confirmRecovery}
-              setConfirmRecovery={setConfirmRecovery}
-              restoring={writing}
-              recover={recover}
-            />
-          )}
-        </Presence>
+        <ShowWhen value={stage === "done"}>
+          <BackfillDone
+            savedRevision={savedRevision}
+            undone={undone}
+            confirmRecovery={confirmRecovery}
+            setConfirmRecovery={setConfirmRecovery}
+            restoring={writing}
+            recover={recover}
+          />
+        </ShowWhen>
         <ShowWhen value={problem}>
           {(problem) => (
             <p id="backfill-problem" class="field-error" role="alert">

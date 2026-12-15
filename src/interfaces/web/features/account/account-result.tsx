@@ -1,16 +1,16 @@
 import type { JSX } from "preact";
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import type { Message } from "./account-text";
 import { Notice } from "../../shared/controls/notice";
 
 export function Result(props: { readonly message: Message | null }): JSX.Element | null {
   return (
-    <Presence show={props.message !== null}>
-      {props.message !== null && (
-        <Notice tone={props.message.good ? "success" : "error"} title={props.message.title}>
-          <p>{props.message.body}</p>
+    <ShowWhen value={props.message}>
+      {(message) => (
+        <Notice tone={message.good ? "success" : "error"} title={message.title}>
+          <p>{message.body}</p>
         </Notice>
       )}
-    </Presence>
+    </ShowWhen>
   );
 }

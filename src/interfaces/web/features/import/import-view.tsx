@@ -1,4 +1,4 @@
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
@@ -157,8 +157,8 @@ export function ImportView(props: {
           })}
         </ol>
       </div>
-      <Presence show={recorded !== null}>
-        {recorded !== null && (
+      <ShowWhen value={recorded}>
+        {(savedDate) => (
           <Notice
             tone="success"
             class="import-saved"
@@ -180,11 +180,11 @@ export function ImportView(props: {
             }
           >
             <p ref={recordedMessage} tabIndex={-1}>
-              {saveText.statement.saved(formatDateLong(recorded), props.save !== undefined)}
+              {saveText.statement.saved(formatDateLong(savedDate), props.save !== undefined)}
             </p>
           </Notice>
         )}
-      </Presence>
+      </ShowWhen>
       <div class="card import-workspace" data-history={props.historyMode ? "true" : undefined}>
         <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
           {!props.historyMode && (
@@ -282,20 +282,16 @@ export function ImportView(props: {
           </div>
 
           <div aria-live="polite" data-busy={phase.name === "reading"} class="status">
-            <Presence show={phase.name === "reading"}>
-              {phase.name === "reading" && (
-                <Notice tone="busy" role="static">
-                  <p>Reading and checking the file…</p>
-                </Notice>
-              )}
-            </Presence>
-            <Presence show={reviewProblems}>
-              {reviewProblems && (
-                <Notice tone="warning" role="static">
-                  <p>The file was checked. It has problems, described below.</p>
-                </Notice>
-              )}
-            </Presence>
+            <ShowWhen value={phase.name === "reading"}>
+              <Notice tone="busy" role="static">
+                <p>Reading and checking the file…</p>
+              </Notice>
+            </ShowWhen>
+            <ShowWhen value={reviewProblems}>
+              <Notice tone="warning" role="static">
+                <p>The file was checked. It has problems, described below.</p>
+              </Notice>
+            </ShowWhen>
           </div>
 
           {phase.name === "batch" && (

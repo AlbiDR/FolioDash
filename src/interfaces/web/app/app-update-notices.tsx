@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { Banner } from "../shared/controls/banner";
-import { Presence } from "../shared/ui/presence";
+import { ShowWhen } from "../shared/ui/show-when";
 
 /** The two update notices: which version just arrived, and a newer one that is waiting for the person's choice. */
 export function AppUpdateNotices(props: {
@@ -13,26 +13,24 @@ export function AppUpdateNotices(props: {
   const { applyUpdate, updatedTo, acknowledgeUpdate, importLocked, expenseLocked } = props;
   return (
     <>
-      <Presence show={updatedTo !== null}>
-        {updatedTo !== null && (
+      <ShowWhen value={updatedTo}>
+        <Banner
+          kind="app-update"
+          action={
+            <button type="button" onClick={acknowledgeUpdate}>
+              Dismiss
+            </button>
+          }
+        >
+          FolioDash was updated. Now running {updatedTo}.
+        </Banner>
+      </ShowWhen>
+      <ShowWhen value={applyUpdate}>
+        {(apply) => (
           <Banner
             kind="app-update"
             action={
-              <button type="button" onClick={acknowledgeUpdate}>
-                Dismiss
-              </button>
-            }
-          >
-            FolioDash was updated. Now running {updatedTo}.
-          </Banner>
-        )}
-      </Presence>
-      <Presence show={applyUpdate !== null}>
-        {applyUpdate !== null && (
-          <Banner
-            kind="app-update"
-            action={
-              <button type="button" disabled={importLocked || expenseLocked} onClick={applyUpdate}>
+              <button type="button" disabled={importLocked || expenseLocked} onClick={apply}>
                 Reload to update
               </button>
             }
@@ -42,7 +40,7 @@ export function AppUpdateNotices(props: {
             {expenseLocked && <> Save or discard the expense draft, or check its uncertain save, before updating.</>}
           </Banner>
         )}
-      </Presence>
+      </ShowWhen>
     </>
   );
 }

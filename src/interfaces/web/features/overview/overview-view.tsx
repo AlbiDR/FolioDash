@@ -20,7 +20,7 @@ import { PortfolioValueCard } from "./cards/portfolio-value-card";
 import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
 import "./styles/portfolio-polish.css";
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { RowLink } from "../../shared/controls/row-link";
 import { Notice } from "../../shared/controls/notice";
 
@@ -106,19 +106,17 @@ export function OverviewView(props: {
 
   return (
     <section aria-labelledby="overview-heading" class="dash portfolio-dashboard">
-      <Presence show={attention.length > 0} class="portfolio-attention cell-12">
-        {attention.length > 0 && (
-          <section class="attention" aria-label="Needs attention">
-            {attention.map((item) => (
-              <Notice key={item.id} tone="warning">
-                <p>
-                  {item.message} <a href={item.href}>{item.action}</a>
-                </p>
-              </Notice>
-            ))}
-          </section>
-        )}
-      </Presence>
+      <ShowWhen value={attention} class="portfolio-attention cell-12">
+        <section class="attention" aria-label="Needs attention">
+          {attention.map((item) => (
+            <Notice key={item.id} tone="warning">
+              <p>
+                {item.message} <a href={item.href}>{item.action}</a>
+              </p>
+            </Notice>
+          ))}
+        </section>
+      </ShowWhen>
       <PortfolioValueCard
         lastDate={lastDate}
         value={latestTotal.value}

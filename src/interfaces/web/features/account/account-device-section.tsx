@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import type { AccountShared } from "./use-account-controller";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { RowLink } from "../../shared/controls/row-link";
@@ -41,50 +41,48 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
       </ul>
       {!signedOut && (
         <>
-          <Presence show={confirmForget}>
-            {confirmForget && (
-              <Notice
-                tone="error"
-                title="Forget this device?"
-                action={
-                  <>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => {
-                        actions.forget();
-                        setConfirmForget(false);
-                        setMessage({
-                          good: true,
-                          title: "This device was forgotten",
-                          body: "The saved copy on this device was removed. Your Google Sheet is unchanged.",
-                        });
-                        requestAnimationFrame(() => connectionHeading.current?.focus());
-                      }}
-                    >
-                      Yes, forget this device
-                    </button>{" "}
-                    <button
-                      type="button"
-                      ref={keepButton}
-                      disabled={busy}
-                      onClick={() => {
-                        setConfirmForget(false);
-                        requestAnimationFrame(() => forgetButton.current?.focus());
-                      }}
-                    >
-                      Keep it
-                    </button>
-                  </>
-                }
-              >
-                <p>
-                  This removes the saved copy, Google access and the remembered account from this device and signs you
-                  out. Your Google Sheet is not touched, and you can continue with Google again any time.
-                </p>
-              </Notice>
-            )}
-          </Presence>
+          <ShowWhen value={confirmForget}>
+            <Notice
+              tone="error"
+              title="Forget this device?"
+              action={
+                <>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      actions.forget();
+                      setConfirmForget(false);
+                      setMessage({
+                        good: true,
+                        title: "This device was forgotten",
+                        body: "The saved copy on this device was removed. Your Google Sheet is unchanged.",
+                      });
+                      requestAnimationFrame(() => connectionHeading.current?.focus());
+                    }}
+                  >
+                    Yes, forget this device
+                  </button>{" "}
+                  <button
+                    type="button"
+                    ref={keepButton}
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirmForget(false);
+                      requestAnimationFrame(() => forgetButton.current?.focus());
+                    }}
+                  >
+                    Keep it
+                  </button>
+                </>
+              }
+            >
+              <p>
+                This removes the saved copy, Google access and the remembered account from this device and signs you
+                out. Your Google Sheet is not touched, and you can continue with Google again any time.
+              </p>
+            </Notice>
+          </ShowWhen>
           {!confirmForget && (
             <button
               type="button"

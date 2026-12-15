@@ -4,7 +4,7 @@ import { REDUCED_MOTION_QUERY } from "../shared/motion/reduced-motion";
 import type { ConnectOutcome, SessionState } from "../../../applications/session/session-model";
 import { DemoNotice } from "../features/account/demo-notice";
 import { PrivacyToggle } from "../presentation/privacy/privacy";
-import { Presence } from "../shared/ui/presence";
+import { ShowWhen } from "../shared/ui/show-when";
 import { AppUpdateNotices } from "./app-update-notices";
 import { usePageMotion } from "../shared/ui/use-page-motion";
 import { Icon } from "../shared/ui/icons";
@@ -300,16 +300,16 @@ export function AppNotices(props: {
         importLocked={importLocked}
         expenseLocked={expenseLocked}
       />
-      <Presence show={sample !== null}>
-        {sample !== null && (
+      <ShowWhen value={sample}>
+        {(shown) => (
           <DemoNotice
             key={route.name}
             continued={continued}
-            thing={sample.thing}
-            next={sample.next}
+            thing={shown.thing}
+            next={shown.next}
             clientConfigured={clientConfigured}
-            {...(sample.offersConnect ? { connect } : {})}
-            {...(sample.keptNote === undefined ? {} : { keptNote: sample.keptNote })}
+            {...(shown.offersConnect ? { connect } : {})}
+            {...(shown.keptNote === undefined ? {} : { keptNote: shown.keptNote })}
             {...(route.name === "overview"
               ? {
                   onConnected: () => {
@@ -319,14 +319,14 @@ export function AppNotices(props: {
               : {})}
           />
         )}
-      </Presence>
-      <Presence show={portfolioScreen && needsAttention}>
+      </ShowWhen>
+      <ShowWhen value={portfolioScreen && needsAttention}>
         <Notice tone="warning">
           <p>
             Your Google Sheet needs attention. <a href="#connection">See what to do</a>
           </p>
         </Notice>
-      </Presence>
+      </ShowWhen>
     </>
   );
 }

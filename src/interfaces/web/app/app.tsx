@@ -4,7 +4,7 @@ import { FundView } from "../features/overview/fund-view";
 import { MonthsView } from "../features/overview/months/months-view";
 import { OverviewView } from "../features/overview/overview-view";
 import { PrivacyProvider, usePrivacyChoice } from "../presentation/privacy/privacy";
-import { Presence } from "../shared/ui/presence";
+import { ShowWhen } from "../shared/ui/show-when";
 import { PrivacyLink } from "../shared/controls/privacy-link";
 import { usePageMotion } from "../shared/ui/use-page-motion";
 import { useFundTitleContinuity } from "./fund-continuity";
@@ -283,11 +283,11 @@ export function App(): JSX.Element {
               connect={() => session.connect()}
             />
             <main ref={page} id="main-content" aria-labelledby="page-title" tabIndex={-1}>
-              <Presence show={lock !== null && leaveNotice !== ""}>
+              <ShowWhen value={lock !== null && leaveNotice !== ""}>
                 <Notice tone="warning">
                   <p>{leaveNotice}</p>
                 </Notice>
-              </Presence>
+              </ShowWhen>
               <DeferredView key={route.name === "fund" ? `fund-${route.isin}` : route.name}>
                 {route.name === "overview" && (
                   <OverviewView

@@ -2,7 +2,6 @@ import type { JSX } from "preact";
 import { formatDateLong, formatWeekdayDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { EXPENSE_LABELS, isWorkday } from "../../../../core/expenses/work-expenses";
 import { Icon } from "../../shared/ui/icons";
-import { Presence } from "../../shared/ui/presence";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { ExpenseAmount, labelFor, workdayLabel } from "./expense-format";
 import { ExpenseEntryForm } from "./expense-entry-form";
@@ -115,54 +114,50 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
           />
         </label>
       </div>
-      <Presence show={!isWorkday(editor.date)}>
-        {!isWorkday(editor.date) && (
-          <Notice
-            tone="info"
-            role="static"
-            class="expense-note"
-            action={
-              <div class="expense-note-actions">
-                {previousWorkday !== null && (
-                  <button
-                    type="button"
-                    aria-label={`Previous workday, ${workdayLabel(previousWorkday)}`}
-                    disabled={busy || waiting}
-                    onClick={() => {
-                      openDay(previousWorkday);
-                    }}
-                  >
-                    <Icon name="back" size={16} />
-                    {workdayLabel(previousWorkday)}
-                  </button>
-                )}
-                {nextWorkday !== null && (
-                  <button
-                    type="button"
-                    aria-label={`Next workday, ${workdayLabel(nextWorkday)}`}
-                    disabled={busy || waiting}
-                    onClick={() => {
-                      openDay(nextWorkday);
-                    }}
-                  >
-                    {workdayLabel(nextWorkday)}
-                    <Icon name="chevron" size={16} />
-                  </button>
-                )}
-              </div>
-            }
-          >
-            <p>The tracker covers Monday to Friday.</p>
-          </Notice>
-        )}
-      </Presence>
-      <Presence show={isWorkday(editor.date) && editor.date > props.today}>
-        {isWorkday(editor.date) && editor.date > props.today && (
-          <Notice tone="info" role="static" class="expense-note">
-            <p>This day has not happened yet. Browse ahead, and record it when it arrives.</p>
-          </Notice>
-        )}
-      </Presence>
+      <ShowWhen value={!isWorkday(editor.date)}>
+        <Notice
+          tone="info"
+          role="static"
+          class="expense-note"
+          action={
+            <div class="expense-note-actions">
+              {previousWorkday !== null && (
+                <button
+                  type="button"
+                  aria-label={`Previous workday, ${workdayLabel(previousWorkday)}`}
+                  disabled={busy || waiting}
+                  onClick={() => {
+                    openDay(previousWorkday);
+                  }}
+                >
+                  <Icon name="back" size={16} />
+                  {workdayLabel(previousWorkday)}
+                </button>
+              )}
+              {nextWorkday !== null && (
+                <button
+                  type="button"
+                  aria-label={`Next workday, ${workdayLabel(nextWorkday)}`}
+                  disabled={busy || waiting}
+                  onClick={() => {
+                    openDay(nextWorkday);
+                  }}
+                >
+                  {workdayLabel(nextWorkday)}
+                  <Icon name="chevron" size={16} />
+                </button>
+              )}
+            </div>
+          }
+        >
+          <p>The tracker covers Monday to Friday.</p>
+        </Notice>
+      </ShowWhen>
+      <ShowWhen value={isWorkday(editor.date) && editor.date > props.today}>
+        <Notice tone="info" role="static" class="expense-note">
+          <p>This day has not happened yet. Browse ahead, and record it when it arrives.</p>
+        </Notice>
+      </ShowWhen>
       <ShowWhen value={showForm}>
         <ExpenseEntryForm shared={p.shared} />
       </ShowWhen>

@@ -1,4 +1,3 @@
-import { Presence } from "../../shared/ui/presence";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { Field } from "../../shared/controls/field";
 import type { JSX } from "preact";
@@ -263,8 +262,8 @@ export function ManualEntry(props: {
             );
           })}
         </div>
-        <Presence show={removed !== null}>
-          {removed !== null && (
+        <ShowWhen value={removed}>
+          {(gone) => (
             <Notice
               tone="info"
               action={
@@ -272,13 +271,9 @@ export function ManualEntry(props: {
                   id="undo-removed-fund"
                   type="button"
                   onClick={() => {
-                    focusAfterRender(`${removed.row.id}-${removed.row.known ? "value" : "name"}`);
-                    setRestoredId(removed.row.id);
-                    setRows((current) => [
-                      ...current.slice(0, removed.index),
-                      removed.row,
-                      ...current.slice(removed.index),
-                    ]);
+                    focusAfterRender(`${gone.row.id}-${gone.row.known ? "value" : "name"}`);
+                    setRestoredId(gone.row.id);
+                    setRows((current) => [...current.slice(0, gone.index), gone.row, ...current.slice(gone.index)]);
                     setRemoved(null);
                   }}
                 >
@@ -286,13 +281,13 @@ export function ManualEntry(props: {
                 </button>
               }
             >
-              {removed.row.name || "Fund"}
-              {removed.row.known
+              {gone.row.name || "Fund"}
+              {gone.row.known
                 ? " marked as no longer held in this draft. You will review the sale and proceeds before saving. Saved history is unchanged."
                 : " removed from this draft. Nothing has been saved."}
             </Notice>
           )}
-        </Presence>
+        </ShowWhen>
         <button
           type="button"
           onClick={() => {
@@ -315,17 +310,17 @@ export function ManualEntry(props: {
             I hold no funds on this date. Review closures and full proceeds next.
           </label>
         )}
-        <Presence show={attempted && !result.ok}>
-          {attempted && !result.ok && (
+        <ShowWhen value={attempted && !result.ok && result.errors}>
+          {(errors) => (
             <Notice tone="error" level={4} title="Check your entries">
               <ul>
-                {result.errors.map((error) => (
+                {errors.map((error) => (
                   <li key={error}>{error}</li>
                 ))}
               </ul>
             </Notice>
           )}
-        </Presence>
+        </ShowWhen>
         {attempted && rows.length === 0 && !emptyConfirmed && (
           <p role="alert">Confirm that no funds are held, or add a fund.</p>
         )}

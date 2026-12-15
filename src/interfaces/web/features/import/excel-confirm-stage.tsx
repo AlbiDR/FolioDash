@@ -6,7 +6,7 @@ import { Amount } from "../../presentation/privacy/privacy";
 import type { Failure, Stage } from "./excel-history-types";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { SaveProgress } from "../../shared/controls/save-progress";
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { Notice } from "../../shared/controls/notice";
 import { saveText } from "../../presentation/save-text";
 
@@ -67,43 +67,41 @@ export function ExcelConfirmStage(props: {
           <SaveProgress saved={saved} total={statements.length} />
         </div>
       )}
-      <Presence show={stage === "stopped"}>
-        {stage === "stopped" && (
-          <Notice
-            tone="error"
-            level={4}
-            title={saveText.excelImport.stoppedAfter(saved)}
-            action={
-              <>
-                {uncertain && save !== undefined && <CheckSaveButton checking={checking} onCheck={check} />}
-                {(failure === null || failure.status === "not-saved") && save !== undefined && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void saveRemaining(save);
-                    }}
-                  >
-                    Resume remaining statements
-                  </button>
-                )}
-              </>
-            }
-          >
-            {failure?.status === "unknown" && <p>{saveText.excelImport.text(failure)}</p>}
-            {failure?.status === "saved-not-reloaded" && <p>{saveText.excelImport.text(failure)}</p>}
-            {failure?.status === "not-saved" && <p>{failure.message}</p>}
-            {failure?.status === "stale" && <p>{saveText.excelImport.text(failure)}</p>}
-            {failure?.status === "rejected" && (
-              <ul>
-                {failure.messages.map((item, index) => (
-                  <li key={index}>{item}</li>
-                ))}
-              </ul>
-            )}
-            {failure?.status === "damaged" && <p>{saveText.excelImport.text(failure)}</p>}
-          </Notice>
-        )}
-      </Presence>
+      <ShowWhen value={stage === "stopped"}>
+        <Notice
+          tone="error"
+          level={4}
+          title={saveText.excelImport.stoppedAfter(saved)}
+          action={
+            <>
+              {uncertain && save !== undefined && <CheckSaveButton checking={checking} onCheck={check} />}
+              {(failure === null || failure.status === "not-saved") && save !== undefined && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void saveRemaining(save);
+                  }}
+                >
+                  Resume remaining statements
+                </button>
+              )}
+            </>
+          }
+        >
+          {failure?.status === "unknown" && <p>{saveText.excelImport.text(failure)}</p>}
+          {failure?.status === "saved-not-reloaded" && <p>{saveText.excelImport.text(failure)}</p>}
+          {failure?.status === "not-saved" && <p>{failure.message}</p>}
+          {failure?.status === "stale" && <p>{saveText.excelImport.text(failure)}</p>}
+          {failure?.status === "rejected" && (
+            <ul>
+              {failure.messages.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          )}
+          {failure?.status === "damaged" && <p>{saveText.excelImport.text(failure)}</p>}
+        </Notice>
+      </ShowWhen>
       {stage === "done" && (
         <>
           <p role="status">{saveText.excelImport.done}</p>

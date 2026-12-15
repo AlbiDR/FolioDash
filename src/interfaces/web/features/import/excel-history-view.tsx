@@ -1,6 +1,6 @@
 import { saveText } from "../../presentation/save-text";
 import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import {
@@ -203,13 +203,11 @@ export function ExcelHistoryView(props: {
               ? "Your history is ready"
               : "Review and save your history"}
       </h3>
-      <Presence show={message !== ""}>
-        {message !== "" && (
-          <Notice tone="info">
-            <p>{message}</p>
-          </Notice>
-        )}
-      </Presence>
+      <ShowWhen value={message}>
+        <Notice tone="info">
+          <p>{message}</p>
+        </Notice>
+      </ShowWhen>
       <div class="status" data-busy={checking} aria-live="polite">
         {checking && <p>Checking the interrupted save. Nothing more is being written.</p>}
       </div>

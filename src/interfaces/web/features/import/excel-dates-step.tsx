@@ -9,7 +9,7 @@ import type { LedgerState, StatementCadence } from "../../../../core/portfolio/l
 import { parseIsoDate } from "../../../../core/values/iso-date";
 import { statementDateIssue } from "../../../../core/statements/import-plan";
 import { Amount } from "../../presentation/privacy/privacy";
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { Notice } from "../../shared/controls/notice";
 
 /** The first step: pick the statements to include and check each date, before anything is reviewed. */
@@ -39,29 +39,25 @@ export function ExcelDatesStep(props: {
         For a workbook with several statements, a full date in each sheet name is proposed (YYYY-MM-DD or DD-MM-YYYY).
         Otherwise enter it below. The workbook's creation date is never applied to all its sheets.
       </p>
-      <Presence show={props.review.problems.length > 0}>
-        {props.review.problems.length > 0 && (
-          <Notice tone="error" level={4} title="Choose the files again to resolve these problems">
-            <ul>
-              {props.review.problems.map((problem, index) => (
-                <li key={index}>{problem}</li>
-              ))}
-            </ul>
-          </Notice>
-        )}
-      </Presence>
-      <Presence show={props.review.notices.length > 0}>
-        {props.review.notices.length > 0 && (
-          <Notice tone="warning" role="static" level={4} title="Sheets not included">
-            <p>Check that none of these sheets contain statements you need.</p>
-            <ul>
-              {props.review.notices.map((notice, index) => (
-                <li key={index}>{notice}</li>
-              ))}
-            </ul>
-          </Notice>
-        )}
-      </Presence>
+      <ShowWhen value={props.review.problems}>
+        <Notice tone="error" level={4} title="Choose the files again to resolve these problems">
+          <ul>
+            {props.review.problems.map((problem, index) => (
+              <li key={index}>{problem}</li>
+            ))}
+          </ul>
+        </Notice>
+      </ShowWhen>
+      <ShowWhen value={props.review.notices}>
+        <Notice tone="warning" role="static" level={4} title="Sheets not included">
+          <p>Check that none of these sheets contain statements you need.</p>
+          <ul>
+            {props.review.notices.map((notice, index) => (
+              <li key={index}>{notice}</li>
+            ))}
+          </ul>
+        </Notice>
+      </ShowWhen>
       {props.ledger.snapshots.at(-1) !== undefined && (
         <button
           type="button"
@@ -130,17 +126,17 @@ export function ExcelDatesStep(props: {
           )}
         </fieldset>
       ))}
-      <Presence show={!plan.ok}>
-        {!plan.ok && (
+      <ShowWhen value={!plan.ok && plan.messages}>
+        {(messages) => (
           <Notice tone="error" role="status">
             <ul>
-              {plan.messages.map((item, index) => (
+              {messages.map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
             </ul>
           </Notice>
         )}
-      </Presence>
+      </ShowWhen>
       <p class="hint" aria-live="polite">
         {entries.filter((entry) => entry.selected).length} of {entries.length} statements selected.
       </p>

@@ -16,7 +16,7 @@ import { HistoryReady } from "./history-ready";
 import type { Phase } from "./history-phase";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { SaveProgress } from "../../shared/controls/save-progress";
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { saveText } from "../../presentation/save-text";
@@ -218,13 +218,11 @@ export function HistoryView(props: {
         checked with the same rules as a single import, and each save is read back. It can be repeated safely: it
         resumes after what the spreadsheet already holds.
       </p>
-      <Presence show={save === undefined}>
-        {save === undefined && (
-          <Notice tone="warning">
-            <p>Connect to your spreadsheet on the Your data screen first. Nothing can be saved until then.</p>
-          </Notice>
-        )}
-      </Presence>
+      <ShowWhen value={save === undefined}>
+        <Notice tone="warning">
+          <p>Connect to your spreadsheet on the Your data screen first. Nothing can be saved until then.</p>
+        </Notice>
+      </ShowWhen>
       <Field id="history-file" label="History file (.json)">
         {(control) => (
           <input
@@ -242,13 +240,13 @@ export function HistoryView(props: {
         )}
       </Field>
 
-      <Presence show={phase.name === "problem"}>
-        {phase.name === "problem" && (
+      <ShowWhen value={phase.name === "problem" && phase}>
+        {(problem) => (
           <Notice tone="error" title="This cannot be imported" titleRef={resultHeading}>
-            <p>{phase.message}</p>
+            <p>{problem.message}</p>
           </Notice>
         )}
-      </Presence>
+      </ShowWhen>
       {phase.name === "ready" && (
         <HistoryReady
           phase={phase}
@@ -275,31 +273,31 @@ export function HistoryView(props: {
         )}
         {phase.name === "done" && <p>{saveText.historyFile.done(phase.saved, phase.attached)}</p>}
       </div>
-      <Presence show={phase.name === "stopped"}>
-        {phase.name === "stopped" && (
+      <ShowWhen value={phase.name === "stopped" && phase}>
+        {(stopped) => (
           <Notice
             tone="error"
-            title={saveText.historyFile.stoppedAfter(phase.saved)}
+            title={saveText.historyFile.stoppedAfter(stopped.saved)}
             action={
               uncertain &&
               save !== undefined && (
                 <CheckSaveButton
                   checking={checking}
                   onCheck={() => {
-                    checkStatement(phase.statements);
+                    checkStatement(stopped.statements);
                   }}
                 />
               )
             }
           >
-            <p>{saveText.historyFile.stopped(formatDateLong(phase.statement.date), phase.failure)}</p>
+            <p>{saveText.historyFile.stopped(formatDateLong(stopped.statement.date), stopped.failure)}</p>
             {uncertain && save !== undefined && <p>{saveText.historyFile.doNotRepeat}</p>}
             {!uncertain && <p>Choose the file again to resume from what the spreadsheet holds.</p>}
           </Notice>
         )}
-      </Presence>
-      <Presence show={phase.name === "attach-stopped"}>
-        {phase.name === "attach-stopped" && (
+      </ShowWhen>
+      <ShowWhen value={phase.name === "attach-stopped" && phase}>
+        {(stopped) => (
           <Notice
             tone="error"
             title={uncertain ? saveText.attachment.titleToCheck : saveText.attachment.titleNotAttached}
@@ -309,13 +307,13 @@ export function HistoryView(props: {
                 <CheckSaveButton
                   checking={checking}
                   onCheck={() => {
-                    checkAttach(phase.statements);
+                    checkAttach(stopped.statements);
                   }}
                 />
               )
             }
           >
-            <p>{saveText.attachment.text(phase.failure)}</p>
+            <p>{saveText.attachment.text(stopped.failure)}</p>
             {uncertain && save !== undefined ? (
               <p>{saveText.attachment.doNotRepeat}</p>
             ) : (
@@ -323,7 +321,7 @@ export function HistoryView(props: {
             )}
           </Notice>
         )}
-      </Presence>
+      </ShowWhen>
       {phase.name === "checked" && (
         <Notice tone="result">
           <p>{phase.message}</p>

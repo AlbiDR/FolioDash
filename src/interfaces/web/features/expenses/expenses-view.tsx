@@ -1,4 +1,4 @@
-import { Presence } from "../../shared/ui/presence";
+import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
 import { PageNav } from "../../shared/ui/page-nav";
 import { ExpenseEntryCard } from "./expense-entry-card";
@@ -25,49 +25,43 @@ export function ExpensesView(props: ExpensesViewProps): JSX.Element {
 
   return (
     <section class="dash expenses-dashboard">
-      <Presence show={recordsNotice !== ""} class="cell-12">
-        {recordsNotice !== "" && (
-          <Notice
-            tone="info"
-            action={
-              props.onRefresh !== undefined && (
-                <button type="button" disabled={busy} onClick={() => void props.onRefresh?.()}>
-                  Check records
-                </button>
-              )
-            }
-          >
-            <p>{recordsNotice}</p>
-          </Notice>
-        )}
-      </Presence>
-      <Presence show={props.pending === true && pending === null} class="cell-12">
-        {props.pending === true && pending === null && (
-          <Notice
-            tone="warning"
-            action={
-              <ExpenseUnresolvedSave
-                busy={busy}
-                checkLabel="Check original save"
-                onCheck={() => void checkStoredSave()}
-                onDiscard={props.onDiscardPending === undefined ? undefined : discardStoredSave}
-              />
-            }
-          >
-            <p>{saveText.unresolved.expense}</p>
-          </Notice>
-        )}
-      </Presence>
-      <Presence show={yearConflictNote} class="cell-12">
-        {yearConflictNote && (
-          <Notice tone="warning">
-            <p>
-              This year has conflicting day versions. Its summaries remain unavailable until those days are resolved
-              below.
-            </p>
-          </Notice>
-        )}
-      </Presence>
+      <ShowWhen value={recordsNotice} class="cell-12">
+        <Notice
+          tone="info"
+          action={
+            props.onRefresh !== undefined && (
+              <button type="button" disabled={busy} onClick={() => void props.onRefresh?.()}>
+                Check records
+              </button>
+            )
+          }
+        >
+          <p>{recordsNotice}</p>
+        </Notice>
+      </ShowWhen>
+      <ShowWhen value={props.pending === true && pending === null} class="cell-12">
+        <Notice
+          tone="warning"
+          action={
+            <ExpenseUnresolvedSave
+              busy={busy}
+              checkLabel="Check original save"
+              onCheck={() => void checkStoredSave()}
+              onDiscard={props.onDiscardPending === undefined ? undefined : discardStoredSave}
+            />
+          }
+        >
+          <p>{saveText.unresolved.expense}</p>
+        </Notice>
+      </ShowWhen>
+      <ShowWhen value={yearConflictNote} class="cell-12">
+        <Notice tone="warning">
+          <p>
+            This year has conflicting day versions. Its summaries remain unavailable until those days are resolved
+            below.
+          </p>
+        </Notice>
+      </ShowWhen>
 
       <ExpenseEntryCard shared={shared} />
 
