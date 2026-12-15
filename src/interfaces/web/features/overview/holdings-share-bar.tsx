@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { createPortal } from "preact/compat";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
+import { ShareBar } from "../../presentation/charts/share-bar";
 import { connectHoldingsShareMotion } from "./holdings-share-motion";
 import type { ShareSegment } from "./model/share-segments";
 
@@ -34,34 +34,31 @@ export function HoldingsShareBar(props: {
   if (!hasSegments) return null;
   return (
     <>
-      <div
-        ref={bar}
+      <ShareBar
+        barRef={bar}
         class="holdings-share holdings-share-source"
-        aria-hidden="true"
-        data-pointing={props.pointed === null ? undefined : ""}
-      >
-        {props.segments.map((segment, index) => (
-          <span
-            key={segment.isin}
-            class={`fund-${String(segment.slot)} ${chartArrivalClass("segment")}`}
-            data-active={props.pointed === segment.isin ? "" : undefined}
-            style={{ flexGrow: segment.share, ...chartArrivalOrder(index) }}
-          />
-        ))}
-      </div>
+        pointing={props.pointed !== null}
+        segments={props.segments.map((segment) => ({
+          key: segment.isin,
+          share: segment.share,
+          class: `fund-${String(segment.slot)}`,
+          active: props.pointed === segment.isin,
+        }))}
+      />
       {host !== null &&
         createPortal(
           <div ref={dock} class="holdings-nav-share-wrap" aria-hidden="true">
-            <div class="holdings-share holdings-nav-share" data-pointing={props.pointed === null ? undefined : ""}>
-              {props.segments.map((segment) => (
-                <span
-                  key={segment.isin}
-                  class={`fund-${String(segment.slot)}`}
-                  data-active={props.pointed === segment.isin ? "" : undefined}
-                  style={{ flexGrow: segment.share }}
-                />
-              ))}
-            </div>
+            <ShareBar
+              class="holdings-share holdings-nav-share"
+              arrival="none"
+              pointing={props.pointed !== null}
+              segments={props.segments.map((segment) => ({
+                key: segment.isin,
+                share: segment.share,
+                class: `fund-${String(segment.slot)}`,
+                active: props.pointed === segment.isin,
+              }))}
+            />
           </div>,
           host,
         )}

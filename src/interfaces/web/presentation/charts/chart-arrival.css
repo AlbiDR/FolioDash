@@ -21,8 +21,7 @@
 }
 
 .plot-arrive,
-.plot-sweep,
-.share-bar > span {
+.plot-sweep {
   animation-duration: var(--duration-arrival);
   animation-timing-function: var(--ease-arrival);
   animation-delay: var(--section-arrival-delay, 0ms);
@@ -69,10 +68,6 @@
 .plot-sweep {
   animation-name: plot-sweep;
 }
-.share-bar > span {
-  animation-name: bar-grow;
-  transform-origin: left center;
-}
 @keyframes plot-rise {
   from {
     scale: 1 0;
@@ -102,7 +97,8 @@
   }
 }
 
-/* A share bar fills in from the left, one segment after another in the fund order, each growing from its own left edge.
+/* A share bar fills in from the left, one segment after another in its order, each growing from its own left edge; a
+   bar drawn whole (.share-bar-wipe) is uncovered from the left as one element instead.
    A fund row or legend entry rises into place the same way, in the same semantic order. */
 .motion-share-segment,
 .motion-fund-rise {
@@ -116,6 +112,16 @@
 .motion-share-segment {
   animation-name: bar-grow;
   transform-origin: left center;
+}
+/* The wipe is one short reveal, not a chart growth: it takes the feedback duration so the screen that uses it stays
+   inside its arrival ceiling. */
+.share-bar-wipe {
+  animation: share-bar-wipe var(--duration-feedback) var(--ease-smooth) backwards;
+}
+@keyframes share-bar-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
 }
 .motion-fund-rise {
   animation-name: fund-rise;
@@ -131,14 +137,15 @@
   .motion-bar-rise,
   .motion-marker-arrive,
   .motion-share-segment,
-  .motion-fund-rise {
+  .motion-fund-rise,
+  .share-bar-wipe {
     animation: none;
   }
 }
 
 /* Chart growth on a page entered from inside the app takes the quicker arrival too (FD-029, decision 2). */
 #main-content[data-arrival="entered"]
-  :is(.plot-arrive, .plot-sweep, .share-bar > span, .motion-bar-rise, .motion-share-segment, .motion-fund-rise) {
+  :is(.plot-arrive, .plot-sweep, .motion-bar-rise, .motion-share-segment, .motion-fund-rise) {
   animation-duration: var(--duration-medium);
 }
 

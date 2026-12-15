@@ -6,6 +6,7 @@ import {
   EXPENSE_OPTIONAL_INDICES,
   EXPENSE_REPORTING_POLICY,
   EXPENSE_REQUIRED_INDICES,
+  expenseCategoryShares,
   expenseEntryStatus,
   expenseWeekday,
   filledExpenseFields,
@@ -151,5 +152,21 @@ describe("expense boundaries and classification", () => {
     expect(expenseDayKind(undefined, today, today, start)).toBe("not-entered");
     expect(expenseDayKind(undefined, date("2026-11-06"), today, start)).toBe("future");
     expect(expenseDayKind(undefined, date("2026-11-07"), today, start)).toBe("weekend");
+  });
+});
+
+describe("expenseCategoryShares", () => {
+  it("gives each category its share of the known total", () => {
+    expect(expenseCategoryShares(cents(1000), [cents(250), cents(750), cents(0), null, cents(0)])).toEqual([
+      0.25,
+      0.75,
+      0,
+      null,
+      0,
+    ]);
+  });
+  it("has no shares without a positive total", () => {
+    expect(expenseCategoryShares(null, [cents(1)])).toEqual([null]);
+    expect(expenseCategoryShares(cents(0), [cents(0)])).toEqual([null]);
   });
 });

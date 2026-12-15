@@ -46,8 +46,7 @@
   transition: color var(--duration-short) var(--ease-standard);
 }
 /* I1-I5: meaningful user-triggered feedback; static cards never imitate controls. */
-.expense-field:focus-within > label,
-.expense-field:focus-within .expense-optional-label {
+.expense-field:focus-within > label {
   color: var(--color-accent);
 }
 .expense-field:focus-within .expense-input {

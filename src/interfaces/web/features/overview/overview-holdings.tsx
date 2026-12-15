@@ -16,6 +16,7 @@ import { HistoryTable } from "./history-table";
 import { HoldingsShareBar } from "./holdings-share-bar";
 import { fundColourSlots } from "./model/fund-colours";
 import { shareSegments } from "./model/share-segments";
+import { RowLink } from "../../shared/controls/row-link";
 
 /** A search box is only worth its space once a list is long enough to need one. */
 const SEARCH_FROM = 7;
@@ -165,10 +166,7 @@ export function HoldingsCard(props: {
                   />
                 </section>
               ))}
-            <a class="row-link plain" href="#months">
-              <span>Compare all statements</span>
-              <Icon name="chevron" size={18} />
-            </a>
+            <RowLink href="#months">Compare all statements</RowLink>
           </CardDisclosure>
         </div>
       )}

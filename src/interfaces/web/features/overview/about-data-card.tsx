@@ -1,8 +1,8 @@
 import type { JSX } from "preact";
 import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { formatDateBrief, type IsoDate } from "../../../../core/values/iso-date";
-import { Icon } from "../../shared/ui/icons";
 import type { OverviewKpi } from "./model/overview-model";
+import { RowLink } from "../../shared/controls/row-link";
 
 /** The meaning of every figure, in plain words. The exact definitions stay one click further down. */
 const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] = [
@@ -64,14 +64,8 @@ export function AboutDataCard(props: {
         {" · "}
         {plural(props.fundCount, "fund", "funds")} ever held
       </p>
-      <a class="row-link plain" href="#months">
-        <span>Month by month</span>
-        <Icon name="chevron" size={18} />
-      </a>
-      <a class="row-link plain" href="#checkpoints">
-        <span>Checkpoints</span>
-        <Icon name="chevron" size={18} />
-      </a>
+      <RowLink href="#months">Month by month</RowLink>
+      <RowLink href="#checkpoints">Checkpoints</RowLink>
       <CardDisclosure class="about-numbers dashboard-glossary" summary="What the numbers mean">
         <dl class="glossary">
           {GLOSSARY.map((entry) => (

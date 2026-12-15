@@ -1,8 +1,8 @@
 import type { JSX } from "preact";
-import { Icon } from "../../shared/ui/icons";
 import { Presence } from "../../shared/ui/presence";
 import type { AccountShared } from "./use-account-controller";
 import { Disclosure } from "../../shared/controls/disclosure";
+import { RowLink } from "../../shared/controls/row-link";
 
 export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
@@ -22,10 +22,7 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
       <h2 id="account-device-heading" class="card-title" tabIndex={-1}>
         Where your data lives
       </h2>
-      <a class="row-link plain" href="#checkpoints">
-        <span>View checkpoints</span>
-        <Icon name="chevron" size={18} />
-      </a>
+      <RowLink href="#checkpoints">View checkpoints</RowLink>
       <ul class="plain-list">
         <li>
           <strong>Google Sheet:</strong> Your record lives in your Drive. FolioDash can only access the spreadsheet it

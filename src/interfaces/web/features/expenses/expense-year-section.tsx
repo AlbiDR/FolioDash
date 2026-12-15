@@ -1,14 +1,20 @@
 import type { JSX } from "preact";
 import { formatDateLong } from "../../../../core/values/iso-date";
-import { EXPENSE_LABELS, expenseReport } from "../../../../core/expenses/work-expenses";
+import { EXPENSE_LABELS, expenseCategoryShares, expenseReport } from "../../../../core/expenses/work-expenses";
+import { formatPercent } from "../../../../core/values/percent";
 import { ExpenseAmount } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
 import { CardDisclosure } from "../../shared/controls/card-disclosure";
+import { RowLink } from "../../shared/controls/row-link";
+import { ShareBar } from "../../presentation/charts/share-bar";
 
 export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { x } = p.shared;
   const { hidden, year, setYear, policy, setPolicy, setMonth, report, yearConflicts, reportReady, years } = x;
+  const categoriesReady = reportReady && report.totalYearly !== null;
+  const recordedDays = report.completeDays + report.partialDays;
+  const shares = expenseCategoryShares(report.totalYearly, report.categoryTotals);
   return (
     <>
       <section class="expense-year-section" aria-labelledby="expense-year-heading">
@@ -16,31 +22,31 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
           <h2 id="expense-year-heading" tabIndex={-1}>
             Year {year}
           </h2>
+          {years.length > 1 && (
+            <ul class="expense-year-strip" aria-label="Reporting year">
+              {years.map((value) => {
+                const yearReport = expenseReport(p.shared.props.days, value, p.shared.props.today, policy);
+                return (
+                  <li key={value}>
+                    <button
+                      type="button"
+                      aria-pressed={value === year}
+                      onClick={() => {
+                        setYear(value);
+                        setMonth("");
+                      }}
+                    >
+                      <span class="expense-year-strip-year">{value}</span>
+                      <span class="expense-year-strip-total">
+                        <ExpenseAmount compact cents={yearReport.totalYearly} />
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
-        {years.length > 1 && (
-          <ul class="expense-year-strip" aria-label="Reporting year">
-            {years.map((value) => {
-              const yearReport = expenseReport(p.shared.props.days, value, p.shared.props.today, policy);
-              return (
-                <li key={value}>
-                  <button
-                    type="button"
-                    aria-pressed={value === year}
-                    onClick={() => {
-                      setYear(value);
-                      setMonth("");
-                    }}
-                  >
-                    <span class="expense-year-strip-year">{value}</span>
-                    <span class="expense-year-strip-total">
-                      <ExpenseAmount compact cents={yearReport.totalYearly} />
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
         <div class="expense-year-grid">
           <article class="card expense-annual" aria-label={`Annual total in ${String(year)}`}>
             <div class="expense-annual-actual">
@@ -64,35 +70,21 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
               </p>
               <p class="hint">Daily average × {report.weekdaysInYear} weekdays. Holidays and leave are not deducted.</p>
             </div>
-            <CardDisclosure id="expense-breakdown" class="expense-breakdown" summary="Categories">
-              <p class="card-subtitle">
-                Recorded amounts by category in {year}. Partial entries retain their known amounts.
-              </p>
-              <ul class="expense-category-list">
-                {EXPENSE_LABELS.map((label, index) => {
-                  const amount = report.categoryTotals[index] ?? null;
-                  const maximum = Math.max(1, ...report.categoryTotals.map((value) => value ?? 0));
-                  return (
-                    <li key={label}>
-                      <div>
-                        <span>{label}</span>
-                        <ExpenseAmount cents={reportReady && report.totalYearly !== null ? amount : null} />
-                      </div>
-                      {reportReady && report.totalYearly !== null && (
-                        <span class="expense-category-track" aria-hidden="true">
-                          <span
-                            class={`expense-category-bar expense-category-${String(index)}`}
-                            data-masked={hidden}
-                            style={{ width: hidden ? "100%" : `${String(((amount ?? 0) / maximum) * 100)}%` }}
-                          />
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-              <p class="hint">Bar lengths compare categories within this year; they do not imply good or bad.</p>
-            </CardDisclosure>
+            <RowLink
+              href="#expense-record"
+              class="expense-recorded-days"
+              detail={
+                report.partialDays > 0
+                  ? `${String(recordedDays)} · ${String(report.partialDays)} incomplete`
+                  : String(recordedDays)
+              }
+              onClick={(event) => {
+                event.preventDefault();
+                document.getElementById("expense-record")?.scrollIntoView({ behavior: "auto", block: "start" });
+              }}
+            >
+              Recorded days
+            </RowLink>
           </article>
           <section class="card expense-averages" aria-labelledby="expense-averages-heading">
             <div class="expense-card-heading">
@@ -145,6 +137,50 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                   </p>
                 </div>
               ))}
+            </div>
+            <div class="expense-categories" id="expense-breakdown" tabIndex={-1}>
+              <div class="expense-categories-head">
+                <h4 class="card-label">Categories</h4>
+                <span class="expense-categories-total">
+                  <ExpenseAmount compact cents={categoriesReady ? report.totalYearly : null} />
+                </span>
+              </div>
+              {categoriesReady && (
+                <ShareBar
+                  class="expense-share"
+                  arrival="whole"
+                  segments={
+                    hidden
+                      ? [{ key: "hidden", share: 1, class: "expense-category-masked" }]
+                      : EXPENSE_LABELS.map((label, index) => ({
+                          key: label,
+                          share: report.categoryTotals[index] ?? 0,
+                          class: `expense-category-${String(index)}`,
+                        })).filter((segment) => segment.share > 0)
+                  }
+                />
+              )}
+              <ul class="expense-category-legend">
+                {EXPENSE_LABELS.map((label, index) => {
+                  const amount = report.categoryTotals[index] ?? null;
+                  const share = shares[index] ?? null;
+                  return (
+                    <li key={label}>
+                      <span class="expense-category-name">
+                        <span class={`expense-category-dot expense-category-${String(index)}`} aria-hidden="true" />
+                        {label}
+                      </span>
+                      <span class="expense-category-figure">
+                        <ExpenseAmount compact cents={categoriesReady ? amount : null} />
+                        {categoriesReady && !hidden && share !== null && (
+                          <span class="expense-category-share">{formatPercent(share)}</span>
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p class="hint">Shares of {year}'s recorded amounts. Partial entries keep their known amounts.</p>
             </div>
             <CardDisclosure class="expense-definitions" summary="How these summaries work">
               <div class="expense-policy-control">

@@ -1,0 +1,49 @@
+import type { JSX, Ref } from "preact";
+import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
+
+/** One part of a share bar: its key, its share (any positive weight) and the class that gives it its colour. */
+export interface ShareBarSegment {
+  readonly key: string;
+  readonly share: number;
+  readonly class: string;
+  /** The segment whose row is pointed at or focused stands out while the others step back. */
+  readonly active?: boolean;
+}
+
+/**
+ * The one share bar: a single row of segments, each as wide as its share, in its own colour, separated by a hairline gap
+ * with rounded outer ends. Portfolio's Holdings draws each fund with it and Expenses draws each cost category. It is a
+ * picture of figures the rows beside it already state, so it is hidden from assistive technology.
+ *
+ * On arrival the segments either grow one after another from their own left edge (`segments`, the chart arrival recipe)
+ * or the whole bar wipes in from the left as one element (`whole`), for a screen whose arrival budget leaves room for
+ * one more animated element and not five. Both stop under reduced motion.
+ */
+export function ShareBar(props: {
+  readonly segments: readonly ShareBarSegment[];
+  readonly class?: string;
+  readonly arrival?: "segments" | "whole" | "none";
+  /** Set while one segment is pointed at, so the others can step back. */
+  readonly pointing?: boolean;
+  readonly barRef?: Ref<HTMLDivElement>;
+}): JSX.Element | null {
+  if (props.segments.length === 0) return null;
+  const arrival = props.arrival ?? "segments";
+  return (
+    <div
+      {...(props.barRef === undefined ? {} : { ref: props.barRef })}
+      class={`share-bar${arrival === "whole" ? " share-bar-wipe" : ""}${props.class === undefined ? "" : ` ${props.class}`}`}
+      aria-hidden="true"
+      data-pointing={props.pointing === true ? "" : undefined}
+    >
+      {props.segments.map((segment, index) => (
+        <span
+          key={segment.key}
+          class={arrival === "segments" ? `${segment.class} ${chartArrivalClass("segment")}` : segment.class}
+          data-active={segment.active === true ? "" : undefined}
+          style={{ flexGrow: segment.share, ...(arrival === "segments" ? chartArrivalOrder(index) : {}) }}
+        />
+      ))}
+    </div>
+  );
+}

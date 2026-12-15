@@ -10,6 +10,7 @@ import { Icon } from "../../shared/ui/icons";
 import { ExpenseAmount, shortDate, weekLabelFor } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
+import { RowLink } from "../../shared/controls/row-link";
 
 export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -120,8 +121,9 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
         </p>
       </div>
       {(report.partialDays > 0 || conflicts.length > 0) && (
-        <a
+        <RowLink
           class="expense-review-link"
+          tone="warning"
           href="#expense-record"
           onClick={(event) => {
             event.preventDefault();
@@ -130,9 +132,8 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
             document.getElementById("expense-record")?.scrollIntoView({ behavior: "auto", block: "start" });
           }}
         >
-          Needs attention: {countOf(report.partialDays + conflicts.length, "day", "days")}{" "}
-          <Icon name="chevron" size={18} />
-        </a>
+          Needs attention: {countOf(report.partialDays + conflicts.length, "day", "days")}
+        </RowLink>
       )}
     </article>
   );

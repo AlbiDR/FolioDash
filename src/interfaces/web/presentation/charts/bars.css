@@ -42,3 +42,25 @@
   stroke-dasharray: 3 3;
   opacity: 0.6;
 }
+
+/* The share bar (share-bar.tsx): one row of segments, each as wide as its share, in its own colour, a hairline gap between
+ * them and round outer ends. The screen that uses it sets the margins and may set the height. */
+.share-bar {
+  display: flex;
+  gap: 2px;
+  block-size: 0.5rem;
+}
+.share-bar > span {
+  flex: 1 1 0;
+  min-inline-size: 2px;
+  background: var(--series-color);
+  border-radius: 2px;
+}
+.share-bar > span:first-child {
+  border-start-start-radius: var(--shape-full);
+  border-end-start-radius: var(--shape-full);
+}
+.share-bar > span:last-child {
+  border-start-end-radius: var(--shape-full);
+  border-end-end-radius: var(--shape-full);
+}

@@ -5,7 +5,6 @@ import type { ChartSeries } from "../../presentation/charts/line-chart-geometry"
 import { estimatedGaps } from "../../presentation/charts/estimate/estimated-gap";
 import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { OverviewModel } from "./model/overview-model";
-import { Icon } from "../../shared/ui/icons";
 import { countOf } from "../../presentation/count-text";
 import { formatDateLong, type IsoDate, utcMidnight } from "../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../core/values/money";
@@ -15,6 +14,7 @@ import { FundValueCard } from "./cards/fund-value-card";
 import { fundColourSlots } from "./model/fund-colours";
 import { type PointBucket, pointBuckets, pointIndexes } from "./model/chart/chart-points";
 import { usePointStep } from "./use-point-step";
+import { RowLink } from "../../shared/controls/row-link";
 
 /** Statements shown before the rest go behind a disclosure, so a long history does not push the page's end away. */
 const HISTORY_RECENT = 12;
@@ -182,10 +182,7 @@ export function FundView(props: {
             )}
           </>
         )}
-        <a class="row-link plain" href="#months">
-          <span>Compare all statements month by month</span>
-          <Icon name="chevron" size={18} />
-        </a>
+        <RowLink href="#months">Compare all statements month by month</RowLink>
       </section>
     </section>
   );

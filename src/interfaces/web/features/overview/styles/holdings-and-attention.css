@@ -1,19 +1,4 @@
 /* ---------- Holdings: weight and trend in the row, and what moved beside it ---------- */
-.share-bar {
-  display: block;
-  inline-size: 4rem;
-  block-size: 0.375rem;
-  margin: var(--space-1) 0 0 auto;
-  border-radius: var(--shape-full);
-  background: var(--color-surface-2);
-  overflow: hidden;
-}
-.share-bar > span {
-  display: block;
-  block-size: 100%;
-  border-radius: inherit;
-  background: var(--color-accent);
-}
 /* On intermediate screens the analysis cards share the dashboard's whole width. */
 @container portfolio-dashboard (min-width: 47.501rem) and (max-width: 69.999rem) {
   .analysis-grid > :is(.cell-4, .cell-8) {

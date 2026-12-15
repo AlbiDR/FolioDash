@@ -35,7 +35,6 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
     entryDisabled,
   } = x;
   function renderField(index: 0 | 1 | 2 | 3 | 4): JSX.Element {
-    const optional = EXPENSE_OPTIONAL_INDICES.some((field) => field === index);
     return (
       <div
         data-filled={parsed.amounts[index] !== null}
@@ -43,10 +42,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
         key={EXPENSE_LABELS[index]}
       >
         <label for={`expense-${String(index)}`}>
-          <span class="expense-field-name">
-            {EXPENSE_LABELS[index]}
-            {optional && <span class="expense-optional-label">Optional</span>}
-          </span>
+          <span class="expense-field-name">{EXPENSE_LABELS[index]}</span>
         </label>
         <span class="expense-input">
           <input
@@ -131,6 +127,22 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
           </div>
         </div>
         <div class="expense-entry-actions">
+          {filled === 0 && (
+            <button
+              type="button"
+              disabled={hidden || entryDisabled}
+              onClick={() => {
+                setEditor((current) => ({
+                  ...current,
+                  draft: EMPTY_EXPENSE_DRAFT.map((_, index) =>
+                    EXPENSE_REQUIRED_INDICES.some((field) => field === index) ? "0" : "",
+                  ) as unknown as ExpenseDraft,
+                }));
+              }}
+            >
+              {editor.date === props.today ? "No costs today" : "No costs this day"}
+            </button>
+          )}
           <div class="expense-save-slot" data-private={hidden}>
             <button
               type="button"
@@ -168,22 +180,6 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
               Show amounts to edit
             </button>
           </div>
-          {filled === 0 && (
-            <button
-              type="button"
-              disabled={hidden || entryDisabled}
-              onClick={() => {
-                setEditor((current) => ({
-                  ...current,
-                  draft: EMPTY_EXPENSE_DRAFT.map((_, index) =>
-                    EXPENSE_REQUIRED_INDICES.some((field) => field === index) ? "0" : "",
-                  ) as unknown as ExpenseDraft,
-                }));
-              }}
-            >
-              {editor.date === props.today ? "No costs today" : "No costs this day"}
-            </button>
-          )}
         </div>
       </div>
     </>

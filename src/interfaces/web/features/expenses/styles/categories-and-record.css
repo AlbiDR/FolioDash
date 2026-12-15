@@ -1,52 +1,81 @@
 /* ---------- Categories, definitions, record ---------- */
-.expense-breakdown .card-subtitle {
-  margin-block: var(--space-1) var(--space-3);
-  line-height: var(--leading-body);
-}
-.expense-category-list {
+/* Categories, inside Your averages: one shared share bar (presentation/charts/share-bar.tsx), the category legend under
+ * it with each amount and share, and a caption. The bar is a picture of the legend's figures. */
+.expense-categories {
   display: grid;
   gap: var(--space-3);
-  padding-block: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
 }
-.expense-category-list li > div {
+.expense-categories:focus {
+  outline: none;
+}
+.expense-categories-head {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-1);
+  gap: var(--space-3);
+}
+.expense-categories-head .card-label {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+.expense-categories-total {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+.expense-share {
+  block-size: 0.625rem;
+}
+.expense-share > .expense-category-masked {
+  --series-color: var(--color-surface-2);
+}
+.expense-category-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.expense-category-legend li {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
   font-size: var(--text-small);
 }
-.expense-category-track {
-  display: block;
-  height: 0.625rem;
-  width: 100%;
-  background: var(--color-surface-2);
+.expense-category-name {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2);
+  color: var(--color-muted);
+}
+.expense-category-dot {
+  margin-top: calc((1lh - 0.5rem) / 2);
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
   border-radius: var(--shape-full);
-  overflow: hidden;
+  background: var(--series-color);
 }
-.expense-category-bar {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-accent);
+.expense-category-figure {
+  display: flex;
+  padding-inline-start: calc(0.5rem + var(--space-2));
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
 }
-.expense-category-bar[data-masked="true"] {
-  background: var(--color-surface-2);
+.expense-category-share {
+  color: var(--color-muted);
+  font-weight: var(--weight-regular);
 }
-.expense-category-0 {
-  background: var(--series-0);
-}
-.expense-category-1 {
-  background: var(--series-1);
-}
-.expense-category-2 {
-  background: var(--series-2);
-}
-.expense-category-3 {
-  background: var(--series-3);
-}
-.expense-category-4 {
-  background: var(--series-4);
+.expense-categories .hint {
+  margin: 0;
 }
 .expense-definitions p {
   margin-top: var(--space-3);
@@ -82,6 +111,12 @@
 .expense-record-filters > label:first-child {
   flex: 1 1 12rem;
   max-width: 18rem;
+}
+/* On a phone the month choice is as wide as the record rows under it. */
+@media (max-width: 47.999rem) {
+  .expense-record-filters > label:first-child {
+    max-width: none;
+  }
 }
 label.expense-review-filter {
   display: flex;

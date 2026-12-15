@@ -21,6 +21,7 @@ import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
 import "./styles/portfolio-polish.css";
 import { Presence } from "../../shared/ui/presence";
+import { RowLink } from "../../shared/controls/row-link";
 
 /**
  * The dashboard: every widget reads from one model and one time range, and
@@ -62,10 +63,7 @@ export function OverviewView(props: {
             Add your first statement <Icon name="chevron" size={18} />
           </a>
           <p class="hint">Your figures appear here after your first confirmed import.</p>
-          <a class="row-link plain" href="#checkpoints">
-            <span>Record a value-only checkpoint instead</span>
-            <Icon name="chevron" size={18} />
-          </a>
+          <RowLink href="#checkpoints">Record a value-only checkpoint instead</RowLink>
         </div>
       </section>
     );

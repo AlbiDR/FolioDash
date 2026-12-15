@@ -88,11 +88,8 @@
 .holdings-sort:has(> select:active) > .holdings-sort-face {
   opacity: 0.7;
 }
-/* The share bar: one segment per held fund, as wide as its share, in the fund's colour. */
+/* The Holdings share bar (the shared share bar, presentation/charts/share-bar.tsx): one segment per held fund. */
 .holdings-share {
-  display: flex;
-  gap: 2px;
-  block-size: 0.5rem;
   margin-block: var(--space-1) var(--space-3);
 }
 .holdings-nav-share-wrap {
@@ -140,20 +137,6 @@
 }
 .holdings-nav-share > span {
   position: relative;
-}
-.holdings-share > span {
-  flex: 1 1 0;
-  min-inline-size: 2px;
-  background: var(--series-color);
-  border-radius: 2px;
-}
-.holdings-share > span:first-child {
-  border-start-start-radius: var(--shape-full);
-  border-end-start-radius: var(--shape-full);
-}
-.holdings-share > span:last-child {
-  border-start-end-radius: var(--shape-full);
-  border-end-end-radius: var(--shape-full);
 }
 .holding {
   display: grid;

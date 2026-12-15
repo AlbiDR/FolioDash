@@ -100,19 +100,20 @@
   font-weight: var(--weight-regular);
 }
 
-/* Categories are a ranked list: the leading one carries the accent and the rest step down in neutral. */
+/* Category colours, one per cost, set as the series colour so the shared share bar and the legend dots both read
+ * it. Categories are a ranked list: the first carries the accent and the rest step down in neutral. */
 .expense-category-0 {
-  background: var(--color-accent);
+  --series-color: var(--color-accent);
 }
 .expense-category-1 {
-  background: color-mix(in srgb, var(--color-text) 58%, var(--color-surface));
+  --series-color: color-mix(in srgb, var(--color-text) 58%, var(--color-surface));
 }
 .expense-category-2 {
-  background: color-mix(in srgb, var(--color-text) 42%, var(--color-surface));
+  --series-color: color-mix(in srgb, var(--color-text) 42%, var(--color-surface));
 }
 .expense-category-3 {
-  background: color-mix(in srgb, var(--color-text) 30%, var(--color-surface));
+  --series-color: color-mix(in srgb, var(--color-text) 30%, var(--color-surface));
 }
 .expense-category-4 {
-  background: color-mix(in srgb, var(--color-text) 20%, var(--color-surface));
+  --series-color: color-mix(in srgb, var(--color-text) 20%, var(--color-surface));
 }

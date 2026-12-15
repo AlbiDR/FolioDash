@@ -49,20 +49,13 @@
   }
 }
 
-/* Expenses micro-motion. Each rule answers one question the person is asking: how big is this share (the category bars are
- * revealed from their left edge as one wipe, a single animated element so the page arrival stays inside its ceiling), where does this row lead (its chevron leans toward the destination on
+/* Expenses micro-motion. Each rule answers one question the person is asking: how big is this share (the category share bar is
+ * uncovered from its left edge as one wipe, share-bar-wipe in chart-arrival.css, a single animated element so the page
+ * arrival stays inside its ceiling), where does this row lead (its chevron leans toward the destination on
  * hover), which tile am I over (the record tile lifts one pixel and take the accent border), and
  * did the state change (the week's state dot eases between tones). Transform, opacity and colour only, on the motion
  * tokens; nothing moves under reduced motion. */
-@keyframes expense-bars-reveal {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .expense-category-list {
-    animation: expense-bars-reveal var(--duration-feedback) var(--ease-smooth) backwards;
-  }
   .expense-week-state::before {
     transition:
       background-color var(--duration-short) var(--ease-smooth),

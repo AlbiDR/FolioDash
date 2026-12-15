@@ -138,20 +138,6 @@
 .month-matrices > .card-subtitle {
   margin-bottom: var(--space-3);
 }
-.row-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: var(--touch-target);
-  color: inherit;
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
-}
-.row-link svg {
-  flex: none;
-  color: var(--color-muted);
-}
 
 /* ---------- Portfolio composition ---------- */
 /*
@@ -215,9 +201,6 @@
 @media (hover: hover) and (pointer: fine) {
   .hero-action:hover:not(:disabled) {
     background: color-mix(in srgb, var(--color-on-hero) 14%, transparent);
-  }
-  .row-link:hover {
-    color: var(--color-accent);
   }
 }
 

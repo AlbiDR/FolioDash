@@ -174,6 +174,17 @@ export function expenseTotals(days: readonly ExpenseDay[]): ExpenseTotals {
   };
 }
 
+/**
+ * Each category's share of the known total, as a ratio for display (0.28 is 28%). A share is null when there is no
+ * positive total or the category's own amount is unknown; it is never guessed as zero.
+ */
+export function expenseCategoryShares(
+  total: EuroCents | null,
+  categoryTotals: readonly (EuroCents | null)[],
+): readonly (number | null)[] {
+  return categoryTotals.map((amount) => (total === null || total <= 0 || amount === null ? null : amount / total));
+}
+
 export function sumExpenseDays(days: readonly ExpenseDay[]): EuroCents | null {
   return expenseTotals(days).total;
 }
