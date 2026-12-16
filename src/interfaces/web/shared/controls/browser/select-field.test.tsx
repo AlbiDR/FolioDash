@@ -126,13 +126,19 @@ it("turns the chevron when the list opens, and not for focus alone", async ({ sk
     if (!opened && select.isConnected) requestAnimationFrame(watch);
   };
   watch();
-  await userEvent.click(select);
-  await vi
-    .waitUntil(() => turned.mock.calls.length > 0)
-    .catch(() => {
-      // The list is the system's own, and WebKit without a screen on Linux shows none, so there is nothing to turn for.
-      skip(!opened && server.browser === "webkit" && server.platform === "linux", "this engine opened no list");
-    });
+  // A driven click on a busy machine can leave the system's list closed (Firefox on CI, beta run 49685095425), so it is
+  // pressed again, as a person would. A chevron that does not answer an open list stays still on every press.
+  for (let press = 0; press < 5 && turned.mock.calls.length === 0; press += 1) {
+    if (press > 0) {
+      await userEvent.keyboard("{Escape}");
+      select.blur();
+    }
+    await userEvent.click(select);
+    await vi.waitUntil(() => turned.mock.calls.length > 0, { timeout: 800 }).catch(() => undefined);
+  }
+  // The list is the system's own, and WebKit without a screen on Linux shows none, so there is nothing to turn for.
+  if (turned.mock.calls.length === 0)
+    skip(!opened && server.browser === "webkit" && server.platform === "linux", "this engine opened no list");
   expect(turned).toHaveBeenCalled();
   select.blur();
   await vi.waitFor(() => {
