@@ -142,7 +142,7 @@ describe("after checking an unknown save", () => {
     connect(connected);
     await press(host, CHECK);
     await expect.poll(now).toEqual(HELD);
-    expect(host.textContent).not.toContain("was not recorded");
+    expect(host.textContent).not.toContain("was not saved");
     connected = WORKBOOK;
     connect(connected);
     await press(host, CHECK);
@@ -174,12 +174,12 @@ describe("an error outside a save, once the answers are in", () => {
   it("can be resumed when the last answer says nothing was saved", async () => {
     const { now } = await stopAt(RECORD_RESULTS["not-saved"]);
     await expect.poll(now).toEqual(RESUMABLE);
-    expect(host.textContent).toContain("Import paused after 1 confirmed saves");
+    expect(host.textContent).toContain("Paused after 1 statement was saved");
   });
   it("must be checked first when the last answer was lost, and the check asks about that statement", async () => {
     const { now, asked } = await stopAt(RECORD_RESULTS.unknown);
     await expect.poll(now).toEqual(HELD);
-    expect(host.textContent).toContain("Import paused after 1 confirmed saves");
+    expect(host.textContent).toContain("Paused after 1 statement was saved");
     await press(host, CHECK);
     expect(asked.checks).toEqual([asked.writes[1]]);
     expect(asked.workbooks).toEqual([WORKBOOK]);

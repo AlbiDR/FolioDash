@@ -29,11 +29,12 @@ afterEach(() => {
 
 const CHECK = "button: Check what happened";
 const ERROR = "review-problem (alert)";
-const DO_NOT_REPEAT = "p: Do not try again yet. Checking reads your spreadsheet and writes nothing.";
+const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing.";
+const CONNECT_FIRST = "p: Do not try again yet. Connect your spreadsheet first, then look in your history for this.";
 const NOT_RELOADED = [
   ERROR,
   "h4: Saved, but not reloaded",
-  "p: The statement was recorded in your spreadsheet, but the ledger could not be read back. Do not record it again. Checking reads your spreadsheet and writes nothing.",
+  "p: This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
   CHECK,
 ];
 const LEDGER = oneMonth();
@@ -66,28 +67,23 @@ const now = (): string[][] => notices(host);
 const AFTER_SAVE: Readonly<Record<RecordResult["status"], string[][]>> = {
   recorded: [],
   "saved-not-reloaded": [NOT_RELOADED],
-  unknown: [[ERROR, "h4: The result is not known", "p: Synthetic lost answer.", DO_NOT_REPEAT, CHECK]],
+  unknown: [[ERROR, "h4: The result is not known yet", "p: Synthetic lost answer.", DO_NOT_REPEAT, CHECK]],
   "not-saved": [[ERROR, "h4: Not saved", "p: Synthetic refusal."]],
   stale: [
     [
       ERROR,
       "h4: Review is out of date",
-      "p: Another device changed your portfolio. This statement was not saved. Your inputs are still here. Start a fresh review against the updated history before confirming again.",
+      "p: Your history changed after this review, so this was not saved. Review it again with the latest data. Your answers are still here.",
     ],
   ],
   rejected: [
-    [
-      ERROR,
-      "h4: Not saved",
-      "p: The spreadsheet service checked the statement and did not accept it. Nothing was saved.",
-      "li: Synthetic rule.",
-    ],
+    [ERROR, "h4: Not saved", "p: Your spreadsheet did not accept this, so nothing was saved.", "li: Synthetic rule."],
   ],
   damaged: [
     [
       ERROR,
       "h4: Not saved",
-      "p: Synthetic damage. Nothing was saved. Do not record anything until the ledger is restored.",
+      "p: Synthetic damage. Nothing was saved. Do not save anything else until your history is restored.",
     ],
   ],
 };
@@ -104,8 +100,8 @@ describe("after a save", () => {
       .toEqual([
         [
           ERROR,
-          "h4: The result is not known",
-          "p: The save may or may not have been recorded. Check what happened before trying again.",
+          "h4: The result is not known yet",
+          "p: This may or may not have been saved. Check what happened before trying again.",
           DO_NOT_REPEAT,
           CHECK,
         ],
@@ -114,17 +110,15 @@ describe("after a save", () => {
   it("saved-not-reloaded, with no spreadsheet connected any more", async () => {
     const { connect } = await saveWith(() => RECORD_RESULTS["saved-not-reloaded"]);
     connect(false);
-    await expect.poll(now).toEqual([NOT_RELOADED.slice(0, -1)]);
+    await expect.poll(now).toEqual([[...NOT_RELOADED.slice(0, -1), CONNECT_FIRST]]);
   });
 });
 
 const AFTER_CHECK: Readonly<Record<CheckResult["status"], string[][]>> = {
   recorded: [],
   "saved-not-reloaded": [NOT_RELOADED],
-  "cannot-tell": [[ERROR, "h4: The result is not known", "p: Synthetic unreadable answer.", DO_NOT_REPEAT, CHECK]],
-  "not-recorded": [
-    [ERROR, "h4: Not saved", "p: The spreadsheet shows this statement was not recorded. It is safe to try again."],
-  ],
+  "cannot-tell": [[ERROR, "h4: The result is not known yet", "p: Synthetic unreadable answer.", DO_NOT_REPEAT, CHECK]],
+  "not-recorded": [[ERROR, "h4: Not saved", "p: Your spreadsheet shows this was not saved. You can safely try again."]],
 };
 
 describe("after checking an unknown save", () => {
@@ -141,18 +135,18 @@ describe("after checking an unknown save", () => {
 // The one deliberate difference from the notice this screen used to draw: an unknown save showed nothing at all once no
 // spreadsheet was connected, while every control stayed locked.
 describe("an unknown save, with no spreadsheet connected any more", () => {
-  const WORDS = [ERROR, "h4: The result is not known", "p: Synthetic lost answer.", DO_NOT_REPEAT];
+  const WORDS = [ERROR, "h4: The result is not known yet", "p: Synthetic lost answer."];
   it("still says so, stays locked, offers nothing, and can be checked once the spreadsheet is back", async () => {
     const { connect } = await saveWith(
       () => RECORD_RESULTS.unknown,
       () => CHECK_RESULTS["not-recorded"],
     );
     connect(false);
-    await expect.poll(now).toEqual([WORDS]);
+    await expect.poll(now).toEqual([[...WORDS, CONNECT_FIRST]]);
     expect(offers(host)).toEqual([]);
     expect([...host.querySelectorAll("fieldset")].every((group) => group.disabled)).toBe(true);
     connect(true);
-    await expect.poll(now).toEqual([[...WORDS, CHECK]]);
+    await expect.poll(now).toEqual([[...WORDS, DO_NOT_REPEAT, CHECK]]);
     await press(host, "Check what happened");
     await expect.poll(now).toEqual(AFTER_CHECK["not-recorded"]);
     expect(offers(host)).toEqual(["Confirm and record"]);

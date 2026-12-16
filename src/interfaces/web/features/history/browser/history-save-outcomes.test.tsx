@@ -143,7 +143,7 @@ describe.each(["save", "attach"] as const)("%s", (kind) => {
     connect(connected);
     await press(host, CHECK);
     await expect.poll(now).toEqual(HELD);
-    expect(host.textContent).not.toContain("not recorded");
+    expect(host.textContent).not.toContain("not saved");
     expect(host.textContent).not.toContain("were not attached");
     connected = WORKBOOK;
     connect(connected);

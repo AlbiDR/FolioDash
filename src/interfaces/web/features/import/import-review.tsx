@@ -135,7 +135,7 @@ export function RecordedSummary(props: { readonly ledger: LedgerState }): JSX.El
   if (latest === undefined) return null;
   return (
     <section aria-labelledby="recorded-heading" class="recorded">
-      <h3 id="recorded-heading">Recorded in this browser tab</h3>
+      <h3 id="recorded-heading">Saved in this browser tab only</h3>
       <p>
         {countOf(props.ledger.snapshots.length, "statement")}, latest {formatDateLong(latest.date)}. This is kept only
         while this page stays open; saving to Google is not connected yet.

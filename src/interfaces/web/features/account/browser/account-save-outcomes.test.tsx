@@ -159,7 +159,7 @@ describe("restoring the previous history", () => {
     );
     await open(waiting, save);
     await press(host, CHECK);
-    await expect.poll(() => host.textContent).toContain("The spreadsheet shows that the recovery was not recorded.");
+    await expect.poll(() => host.textContent).toContain("Your spreadsheet shows this was not restored.");
     expect(asked.checks).toEqual(["synthetic-earlier-command"]);
     expect(asked.workbooks).toEqual([WORKBOOK]);
   });

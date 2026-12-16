@@ -283,8 +283,7 @@ export function HistoryView(props: {
                 words: (
                   <>
                     <p>{saveText.historyFile.stopped(formatDateLong(phase.statement.date), phase.failure)}</p>
-                    {uncertain && save !== undefined && <p>{saveText.historyFile.doNotRepeat}</p>}
-                    {!uncertain && <p>Choose the file again to resume from what the spreadsheet holds.</p>}
+                    {!uncertain && <p>Choose the file again to resume from what your spreadsheet holds.</p>}
                   </>
                 ),
               }
@@ -307,15 +306,13 @@ export function HistoryView(props: {
           phase.name === "attach-stopped"
             ? {
                 answer: phase.failure,
-                title: uncertain ? saveText.attachment.titleToCheck : saveText.attachment.titleNotAttached,
+                title: isUncertainSave(phase.failure)
+                  ? saveText.attachment.titleToCheck[phase.failure.status]
+                  : saveText.attachment.titleNotAttached,
                 words: (
                   <>
                     <p>{saveText.attachment.text(phase.failure)}</p>
-                    {uncertain && save !== undefined ? (
-                      <p>{saveText.attachment.doNotRepeat}</p>
-                    ) : (
-                      <p>Choose the file again to try again.</p>
-                    )}
+                    {!uncertain && <p>Choose the file again to try again.</p>}
                   </>
                 ),
               }

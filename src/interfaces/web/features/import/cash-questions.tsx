@@ -38,7 +38,7 @@ type SaveState =
   /** The save, or a check of it, was answered, and the answer still has to be explained. */
   | { readonly name: "answered"; readonly answer: SaveProblem | CheckProblem };
 
-/** The notice for an answer. A rejection lists its reasons; an uncertain save also says not to try again yet. */
+/** The notice for an answer. A rejection lists its reasons. */
 function explain(answer: SaveProblem | CheckProblem): SaveToExplain<SaveProblem | CheckProblem> {
   const { statement } = saveText;
   const [title, text] =
@@ -58,7 +58,6 @@ function explain(answer: SaveProblem | CheckProblem): SaveToExplain<SaveProblem 
             ))}
           </ul>
         )}
-        {(answer.status === "unknown" || answer.status === "cannot-tell") && <p>{statement.doNotRepeat}</p>}
       </>
     ),
   };

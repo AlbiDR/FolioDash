@@ -61,6 +61,15 @@ function show(
   );
 }
 const HEAD = ["review-problem (alert)", "h4: Synthetic title", `p: ${WORDS}`];
+/** The notice of a save whose result is not known, up to its button. */
+const UNKNOWN = [...HEAD, "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing."];
+/** Not to repeat the save: a save that arrived says so in its own words, until there is no check to press. */
+const repeats = (answer: Answer, connected: boolean): string[] =>
+  !connected
+    ? ["p: Do not try again yet. Connect your spreadsheet first, then look in your history for this."]
+    : answer.status === "saved-not-reloaded"
+      ? []
+      : UNKNOWN.slice(-1);
 const wrapper = (): HTMLElement | null => host.querySelector(".presence");
 async function gone(): Promise<void> {
   await vi.waitFor(
@@ -103,7 +112,9 @@ const SETTLED = EVERY.filter(([, , offered]) => offered === RETRY);
 describe("what an answer may offer", () => {
   it.each(EVERY)("%s", (_name, answer, offered) => {
     show(told(answer));
-    expect(notices(host)).toEqual(offered === null ? [] : [[...HEAD, `button: ${offered}`]]);
+    expect(notices(host)).toEqual(
+      offered === null ? [] : [[...HEAD, ...(offered === CHECK ? repeats(answer, true) : []), `button: ${offered}`]],
+    );
     expect(host.childElementCount).toBe(offered === null ? 0 : 1);
   });
 
@@ -118,7 +129,7 @@ describe("what an answer may offer", () => {
 
   it.each(UNCERTAIN)("with no spreadsheet to ask the words stay, without a button, after %s", (_name, answer) => {
     show(told(answer, { next: SMUGGLED }), null);
-    expect(notices(host)).toEqual([HEAD]);
+    expect(notices(host)).toEqual([[...HEAD, ...repeats(answer, false)]]);
     expect(host.querySelector("button")).toBeNull();
   });
 
@@ -203,7 +214,7 @@ describe("coming, staying and going", () => {
     const notice = host.querySelector(".review-problem");
     show(told(RECORD_RESULTS.unknown), { onCheck, checking: true });
     expect(host.querySelector(".review-problem")).toBe(notice);
-    expect(notices(host)).toEqual([[...HEAD, "button: Checking the save… (disabled)"]]);
+    expect(notices(host)).toEqual([[...UNKNOWN, "button: Checking the save… (disabled)"]]);
     expect(host.querySelector("button")?.getAttribute("aria-busy")).toBe("true");
     host.querySelector("button")?.click();
     expect(onCheck).not.toHaveBeenCalled();

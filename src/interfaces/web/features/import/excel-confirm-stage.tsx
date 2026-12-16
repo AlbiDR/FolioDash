@@ -84,16 +84,18 @@ export function ExcelConfirmStage(props: {
             ? {
                 answer: failure,
                 title: pausedTitle,
-                words:
-                  failure.status === "rejected" ? (
-                    <ul>
-                      {failure.messages.map((item, index) => (
-                        <li key={index}>{item}</li>
-                      ))}
-                    </ul>
-                  ) : (
+                words: (
+                  <>
                     <p>{saveText.excelImport.text(failure)}</p>
-                  ),
+                    {failure.status === "rejected" && (
+                      <ul>
+                        {failure.messages.map((item, index) => (
+                          <li key={index}>{item}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
+                ),
                 next: { "not-saved": resume, stale: null, rejected: null, damaged: null },
               }
             : null

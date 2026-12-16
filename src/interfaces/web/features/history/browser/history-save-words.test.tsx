@@ -76,7 +76,8 @@ const now = (): string[][] => notices(host);
 const ERROR = "review-problem (alert)";
 const CHECK = "button: Check what happened";
 const CHECKING = "button: Checking the save… (disabled)";
-const DO_NOT_REPEAT = "p: Do not start again yet. Checking reads your spreadsheet and writes nothing.";
+const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing.";
+const CONNECT_FIRST = "p: Do not try again yet. Connect your spreadsheet first, then look in your history for this.";
 const DISCONNECTED = [
   "notice notice-warning (status)",
   "p: Connect to your spreadsheet on the Your data screen first. Nothing can be saved until then.",
@@ -85,26 +86,36 @@ const DISCONNECTED = [
 const stopped = (words: string, ...rest: string[]): string[][] => [
   [
     ERROR,
-    "h3: Stopped after 0 saved",
+    "h3: Paused at the first statement",
     `p: Statement dated 31 January 2026: ${words} Nothing after it was attempted.`,
     ...rest,
   ],
 ];
-const RESUME = "p: Choose the file again to resume from what the spreadsheet holds.";
+const RESUME = "p: Choose the file again to resume from what your spreadsheet holds.";
 const attachment = (title: string, words: string, ...rest: string[]): string[][] => [
   [ERROR, `h3: ${title}`, `p: ${words}`, ...rest],
 ];
 const NOT_ATTACHED = "The bank statements were not attached";
-const TO_CHECK = "Check the bank-statement attachment";
+const NOT_KNOWN = "The result is not known yet";
+const NOT_RELOADED = "Saved, but not reloaded";
 const AGAIN = "p: Choose the file again to try again.";
 
 const WORDS = {
   unknown: "Synthetic lost answer.",
-  "saved-not-reloaded": "This statement was recorded, but the ledger could not be read back.",
-  "not-saved": "Synthetic refusal. Nothing from this statement was recorded.",
-  stale: "The ledger in the spreadsheet changed while this ran. Nothing from this statement was recorded.",
-  rejected: "The service did not accept this statement: Synthetic rule. Nothing from it was recorded.",
-  damaged: "Synthetic damage. Do not record anything until the ledger is restored.",
+  "saved-not-reloaded":
+    "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
+  "not-saved": "Synthetic refusal. Nothing from this statement was saved.",
+  stale: "Your history changed after this review, so this was not saved. Review it again with the latest data.",
+  rejected: "Your spreadsheet did not accept this, so nothing from this statement was saved. Synthetic rule.",
+  damaged:
+    "Synthetic damage. Nothing from this statement was saved. Do not save anything else until your history is restored.",
+} as const;
+/** Nothing is sent before an attachment, so it can say that nothing at all was saved. */
+const ATTACH_WORDS = {
+  ...WORDS,
+  "not-saved": "Synthetic refusal. Nothing was saved.",
+  rejected: "Your spreadsheet did not accept this, so nothing was saved. Synthetic rule.",
+  damaged: "Synthetic damage. Nothing was saved. Do not save anything else until your history is restored.",
 } as const;
 
 type Pinned<T extends { readonly status: string }> = Readonly<Record<T["status"], string[][]>>;
@@ -112,7 +123,7 @@ const AFTER_WRITE: Readonly<Record<"save" | "attach", Pinned<RecordResult>>> = {
   save: {
     recorded: [],
     unknown: stopped(WORDS.unknown, DO_NOT_REPEAT, CHECK),
-    "saved-not-reloaded": stopped(WORDS["saved-not-reloaded"], DO_NOT_REPEAT, CHECK),
+    "saved-not-reloaded": stopped(WORDS["saved-not-reloaded"], CHECK),
     "not-saved": stopped(WORDS["not-saved"], RESUME),
     stale: stopped(WORDS.stale, RESUME),
     rejected: stopped(WORDS.rejected, RESUME),
@@ -120,31 +131,34 @@ const AFTER_WRITE: Readonly<Record<"save" | "attach", Pinned<RecordResult>>> = {
   },
   attach: {
     recorded: [],
-    unknown: attachment(TO_CHECK, WORDS.unknown, DO_NOT_REPEAT, CHECK),
-    "saved-not-reloaded": attachment(TO_CHECK, WORDS["saved-not-reloaded"], DO_NOT_REPEAT, CHECK),
-    "not-saved": attachment(NOT_ATTACHED, WORDS["not-saved"], AGAIN),
-    stale: attachment(NOT_ATTACHED, WORDS.stale, AGAIN),
-    rejected: attachment(NOT_ATTACHED, WORDS.rejected, AGAIN),
-    damaged: attachment(NOT_ATTACHED, WORDS.damaged, AGAIN),
+    unknown: attachment(NOT_KNOWN, ATTACH_WORDS.unknown, DO_NOT_REPEAT, CHECK),
+    "saved-not-reloaded": attachment(NOT_RELOADED, ATTACH_WORDS["saved-not-reloaded"], CHECK),
+    "not-saved": attachment(NOT_ATTACHED, ATTACH_WORDS["not-saved"], AGAIN),
+    stale: attachment(NOT_ATTACHED, ATTACH_WORDS.stale, AGAIN),
+    rejected: attachment(NOT_ATTACHED, ATTACH_WORDS.rejected, AGAIN),
+    damaged: attachment(NOT_ATTACHED, ATTACH_WORDS.damaged, AGAIN),
   },
 };
 const LOST = {
-  save: stopped("The save response was lost. Check what happened before continuing.", DO_NOT_REPEAT, CHECK),
+  save: stopped("This may or may not have been saved. Check what happened before trying again.", DO_NOT_REPEAT, CHECK),
   attach: attachment(
-    TO_CHECK,
-    "The attachment response was lost. Check what happened before continuing.",
+    NOT_KNOWN,
+    "This may or may not have been saved. Check what happened before trying again.",
     DO_NOT_REPEAT,
     CHECK,
   ),
 };
-/** With no spreadsheet to ask. The attachment's second sentence is today's, although its file field stays locked. */
+/** With no spreadsheet to ask, neither invites another try: the save may have arrived, and the file field stays locked. */
 const CUT_OFF = {
-  save: (words: string) => [DISCONNECTED, ...stopped(words)],
-  attach: (words: string) => [DISCONNECTED, ...attachment(TO_CHECK, words, AGAIN)],
+  save: (status: "unknown" | "saved-not-reloaded") => [DISCONNECTED, ...stopped(WORDS[status], CONNECT_FIRST)],
+  attach: (status: "unknown" | "saved-not-reloaded") => [
+    DISCONNECTED,
+    ...attachment(status === "unknown" ? NOT_KNOWN : NOT_RELOADED, ATTACH_WORDS[status], CONNECT_FIRST),
+  ],
 };
 const NOT_RECORDED = {
-  save: "p: The spreadsheet shows that statement was not recorded. Choose the file again to resume from there.",
-  attach: "p: The spreadsheet shows the bank statements were not attached. Choose the file again to try again.",
+  save: "p: Your spreadsheet shows this was not saved. You can safely try again. Choose the file again to resume from there.",
+  attach: "p: Your spreadsheet shows this was not saved. You can safely try again. Choose the file again.",
 };
 
 describe.each(["save", "attach"] as const)("%s", (kind) => {
@@ -159,7 +173,7 @@ describe.each(["save", "attach"] as const)("%s", (kind) => {
   it.each(["unknown", "saved-not-reloaded"] as const)("%s, with no spreadsheet connected any more", async (status) => {
     const { connect } = await runWith(kind, () => RECORD_RESULTS[status]);
     connect(false);
-    await expect.poll(now).toEqual(CUT_OFF[kind](WORDS[status]));
+    await expect.poll(now).toEqual(CUT_OFF[kind](status));
   });
   it("while a check runs the notice stays and its button says so", async () => {
     await runWith(

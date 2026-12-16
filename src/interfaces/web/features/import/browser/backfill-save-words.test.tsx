@@ -72,18 +72,29 @@ const problem = (): string | undefined => host.querySelector("#backfill-problem"
 /** The last words of the screen: while a save is uncertain, they are everything the stage shows. */
 const stage = (): string[] => partsOf(field(host, ".backfill-phase"));
 const held = (words: string): string[] => [
-  "p: Do not submit this change again until its outcome is checked.",
+  "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing.",
   `button: ${CHECK}`,
   `p (alert): ${words}`,
 ];
 
 const UNCERTAIN = ["unknown", "saved-not-reloaded"] as const;
-const NOT_RELOADED = "The change was saved but could not be reloaded.";
-const UNDO_UNKNOWN = "The recovery result is unknown. Check it before trying again.";
+const NOT_RELOADED =
+  "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.";
+const UNDO = {
+  unknown: "This may or may not have been restored. Check what happened before trying again.",
+  "saved-not-reloaded":
+    "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing.",
+} as const;
 const REFUSED = {
   "not-saved": "Synthetic refusal.",
-  rejected: "Synthetic rule.",
-  damaged: "Synthetic damage.",
+  rejected: "Your spreadsheet did not accept this, so nothing was saved. Synthetic rule.",
+  damaged: "Synthetic damage. Nothing was saved. Do not save anything else until your history is restored.",
+} as const;
+const UNDO_REFUSED = {
+  "not-saved": "Synthetic refusal.",
+  rejected: "Your spreadsheet did not accept this, so nothing was restored. Synthetic rule.",
+  damaged: "Synthetic damage. Nothing was restored.",
+  stale: "Your history changed after this review, so this was not restored. Review it again with the latest data.",
 } as const;
 
 describe("adding an earlier statement", () => {
@@ -101,7 +112,7 @@ describe("adding an earlier statement", () => {
       .poll(stage)
       .toEqual([
         "button: Start a new review",
-        "p (alert): Your history changed. Start the review again using the latest data.",
+        "p (alert): Your history changed after this review, so this was not saved. Review it again with the latest data.",
       ]);
   });
   it.each(["saved-not-reloaded", "cannot-tell"] as const)("then a check: %s", async (status) => {
@@ -116,7 +127,7 @@ describe("adding an earlier statement", () => {
       .poll(stage)
       .toEqual([
         "button: Start a new review",
-        "p (alert): The change did not occur. Start a new review against the checked spreadsheet.",
+        "p (alert): Your spreadsheet shows this was not saved. You can safely try again. Start the review again.",
       ]);
   });
 });
@@ -124,12 +135,10 @@ describe("adding an earlier statement", () => {
 describe("restoring the history from before it", () => {
   it.each(UNCERTAIN)("%s", async (status) => {
     await undoWith(RECORD_RESULTS[status]);
-    await expect.poll(stage).toEqual(held(UNDO_UNKNOWN));
+    await expect.poll(stage).toEqual(held(UNDO[status]));
   });
-  it.each(statusesOf({ ...REFUSED, stale: "" }))("%s", async (status) => {
+  it.each(statusesOf(UNDO_REFUSED))("%s", async (status) => {
     await undoWith(RECORD_RESULTS[status]);
-    await expect
-      .poll(problem)
-      .toBe(status === "stale" ? "Your history changed. Recovery was not performed." : REFUSED[status]);
+    await expect.poll(problem).toBe(UNDO_REFUSED[status]);
   });
 });

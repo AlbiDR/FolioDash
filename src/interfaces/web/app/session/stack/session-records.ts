@@ -202,19 +202,22 @@ export class SessionRecords {
           case "damaged":
             return {
               status: "cannot-tell",
-              message: `${outcome.message} Do not record anything until it is restored.`,
+              message: `${outcome.message} Do not save anything else until your history is restored.`,
             };
           case "update-required":
             return { status: "cannot-tell", message: `${outcome.message} Then check whether the change was saved.` };
           case "unreachable":
-            return { status: "cannot-tell", message: "The spreadsheet could not be checked. Try again shortly." };
+            return {
+              status: "cannot-tell",
+              message: "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.",
+            };
           case "committed": {
             const back = await this.sync.readBack(workbook, signed.token);
             if (back.status === "recorded" && pending?.ok === true && pending.commandId === commandId) {
               if (!this.core.deps.revisionPending?.clear(workbook.id, commandId))
                 return {
                   status: "cannot-tell",
-                  message: "The change is recorded, but its pending receipt could not be cleared on this device.",
+                  message: "The change is saved, but its pending receipt could not be cleared on this device.",
                 };
               this.core.set({ ...this.core.current, pendingRevision: null });
             }
@@ -296,7 +299,10 @@ export class SessionRecords {
         workbook,
       );
     } catch {
-      return { status: "unknown", message: "The result is not known. Check the change before trying again." };
+      return {
+        status: "unknown",
+        message: "This may or may not have been saved. Check what happened before trying again.",
+      };
     }
     if (generation !== this.core.generation) return ACCOUNT_CHANGED_DURING_SAVE;
     if (result.status !== "unknown" && result.status !== "committed" && result.status !== "already-committed") {
@@ -318,7 +324,7 @@ export class SessionRecords {
       return {
         status: "unknown",
         message:
-          "The change was recorded, but its pending receipt could not be cleared. Check the change before continuing.",
+          "The change was saved, but its pending receipt could not be cleared. Check the change before continuing.",
       };
     this.core.set({ ...this.core.current, pendingRevision: null });
     return read;

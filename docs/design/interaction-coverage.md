@@ -203,9 +203,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 6f015016b163-1 | [history-view.tsx:228](../../src/interfaces/web/features/history/history-view.tsx#L228) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 38dd2f4fda3b-1 | [backfill-done.tsx:22](../../src/interfaces/web/features/import/backfill-done.tsx#L22) | button / action | Restore the history from before this change | SOURCE CLASSIFIED; STATES OPEN |
 | bc22230538c1-1 | [backfill-done.tsx:37](../../src/interfaces/web/features/import/backfill-done.tsx#L37) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 731c4e114863-1 | [backfill-entry.tsx:279](../../src/interfaces/web/features/import/backfill-entry.tsx#L279) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
-| 73c2eb51ca97-1 | [backfill-entry.tsx:314](../../src/interfaces/web/features/import/backfill-entry.tsx#L314) | button / action | Back to earlier months | SOURCE CLASSIFIED; STATES OPEN |
-| c911260ac6f7-1 | [backfill-entry.tsx:354](../../src/interfaces/web/features/import/backfill-entry.tsx#L354) | button / action | Start a new review | SOURCE CLASSIFIED; STATES OPEN |
+| 731c4e114863-1 | [backfill-entry.tsx:283](../../src/interfaces/web/features/import/backfill-entry.tsx#L283) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
+| 73c2eb51ca97-1 | [backfill-entry.tsx:318](../../src/interfaces/web/features/import/backfill-entry.tsx#L318) | button / action | Back to earlier months | SOURCE CLASSIFIED; STATES OPEN |
+| c911260ac6f7-1 | [backfill-entry.tsx:358](../../src/interfaces/web/features/import/backfill-entry.tsx#L358) | button / action | Start a new review | SOURCE CLASSIFIED; STATES OPEN |
 | 6532e1ee667c-1 | [backfill-more.tsx:20](../../src/interfaces/web/features/import/backfill-more.tsx#L20) | button / action | Add another earlier month | SOURCE CLASSIFIED; STATES OPEN |
 | 1a6053813e96-1 | [backfill-more.tsx:32](../../src/interfaces/web/features/import/backfill-more.tsx#L32) | button / action | Review movements to first saved month | SOURCE CLASSIFIED; STATES OPEN |
 | 3406fbcfa314-1 | [backfill-preview.tsx:30](../../src/interfaces/web/features/import/backfill-preview.tsx#L30) | button / action | Back to movements | SOURCE CLASSIFIED; STATES OPEN |
@@ -223,10 +223,10 @@ One row is a source template; a fund-link template can render many controls. All
 | 23d75d80ec26-1 | [cash-fund-question.tsx:134](../../src/interfaces/web/features/import/cash-fund-question.tsx#L134) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4435c59e8af5-1 | [cash-fund-question.tsx:176](../../src/interfaces/web/features/import/cash-fund-question.tsx#L176) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 9e0047017e6d-1 | [cash-fund-question.tsx:210](../../src/interfaces/web/features/import/cash-fund-question.tsx#L210) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
-| 107e2130939a-1 | [cash-questions.tsx:276](../../src/interfaces/web/features/import/cash-questions.tsx#L276) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
+| 107e2130939a-1 | [cash-questions.tsx:275](../../src/interfaces/web/features/import/cash-questions.tsx#L275) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
 | 4767bc9ca621-1 | [excel-confirm-stage.tsx:27](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L27) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
 | 1e9f309afc20-1 | [excel-confirm-stage.tsx:59](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L59) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
-| 5d918dd1298a-1 | [excel-confirm-stage.tsx:110](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L110) | a / action | View your portfolio | SOURCE CLASSIFIED; STATES OPEN |
+| 5d918dd1298a-1 | [excel-confirm-stage.tsx:112](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L112) | a / action | View your portfolio | SOURCE CLASSIFIED; STATES OPEN |
 | 76cc4da88af3-1 | [excel-dates-step.tsx:62](../../src/interfaces/web/features/import/excel-dates-step.tsx#L62) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 03d1a530a0bf-1 | [excel-dates-step.tsx:87](../../src/interfaces/web/features/import/excel-dates-step.tsx#L87) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 480335099d2b-1 | [excel-dates-step.tsx:98](../../src/interfaces/web/features/import/excel-dates-step.tsx#L98) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

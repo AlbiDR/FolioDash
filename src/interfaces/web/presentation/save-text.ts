@@ -1,6 +1,7 @@
 import type { CheckResult, RecordResult } from "../../../applications/import/import-model";
 import type { ExpenseDiscardOutcome, ExpenseSaveOutcome } from "../../../applications/session/expense-model";
 import type { RestoreOutcome } from "../../../applications/session/session-model";
+import type { UncertainSave } from "../../../applications/session/uncertain-save";
 import { countOf } from "./count-text";
 
 /**
@@ -44,38 +45,57 @@ interface CheckpointResult {
 const passed = (result: { readonly message: string }): string => result.message;
 const joined = (result: { readonly messages: readonly string[] }): string => result.messages.join(" ");
 
-// Words that several screens already share.
-const RESPONSE_LOST = "The save response was lost. Check what happened before continuing.";
-const NOT_CHECKED = "The spreadsheet could not be checked. Try again shortly.";
-const NOT_CHECKED_NOTHING_SENT =
-  "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.";
-const DO_NOT_START_AGAIN = "Do not start again yet. Checking reads your spreadsheet and writes nothing.";
+// One sentence for one situation, on every screen (owner decision, 2026-12-16). A way back says "restored".
+const NOT_KNOWN = "The result is not known yet";
+const LOST = "This may or may not have been saved. Check what happened before trying again.";
+const LOST_RESTORE = "This may or may not have been restored. Check what happened before trying again.";
+const NOT_CHECKED = "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.";
+const NOT_RELOADED =
+  "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.";
+const NOT_RELOADED_RESTORE =
+  "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing.";
+const NOT_SAVED_AFTER_ALL = "Your spreadsheet shows this was not saved. You can safely try again.";
+const NOT_RESTORED_AFTER_ALL = "Your spreadsheet shows this was not restored. You can safely try again.";
+const STALE = "Your history changed after this review, so this was not saved. Review it again with the latest data.";
+const STALE_RESTORE =
+  "Your history changed after this review, so this was not restored. Review it again with the latest data.";
+const SAVED = "Saved to your spreadsheet and checked.";
+const RESTORED = "Restored in your spreadsheet and checked.";
+const SAVE_NOTHING_ELSE = "Do not save anything else until your history is restored.";
 
-const STATEMENT_NOT_RELOADED =
-  "The statement was recorded in your spreadsheet, but the ledger could not be read back. Do not record it again. Checking reads your spreadsheet and writes nothing.";
-const EXCEL_NOT_RELOADED =
-  "This statement was saved, but its history could not be read back. Check again before continuing.";
-const EARLIER_SAVED = "History saved and checked.";
-const EARLIER_NOT_RELOADED = "The change was saved but could not be reloaded.";
-const UNDO_DONE = "The previous history was restored and checked.";
-// These two screens say the same for `unknown` and `saved-not-reloaded` and drop the message that comes with `unknown`.
-// Neither sentence claims a save or its absence. The owner has not yet decided on clearer words.
-const UNDO_UNKNOWN = "The recovery result is unknown. Check it before trying again.";
-const RECOVERY_UNKNOWN = "The result is not confirmed. Check what happened before trying again.";
+/** In a run of several statements earlier ones may be saved, so only this one is spoken for. */
+const NOTHING_OF_IT_SAVED = "Nothing from this statement was saved.";
+const REFUSED = "Your spreadsheet did not accept this, so nothing was saved.";
+const REFUSED_RESTORE = "Your spreadsheet did not accept this, so nothing was restored.";
+const REFUSED_IN_RUN = "Your spreadsheet did not accept this, so nothing from this statement was saved.";
+
+/** How far a run of several statements came. Before the first one no count is given, since that one may be uncertain. */
+function pausedAfter(saved: number): string {
+  return saved === 0
+    ? "Paused at the first statement"
+    : `Paused after ${countOf(saved, "statement was", "statements were")} saved`;
+}
+
 const CHECKPOINT_WITHDRAWN = "Checkpoint withdrawn.";
 
 const historyFileText = byStatus<RecordResult>({
   // A run never stops on a recorded statement, so there is nothing to explain.
   recorded: "",
-  "not-saved": ({ message }) => `${message} Nothing from this statement was recorded.`,
-  stale: "The ledger in the spreadsheet changed while this ran. Nothing from this statement was recorded.",
-  rejected: (result) => `The service did not accept this statement: ${joined(result)} Nothing from it was recorded.`,
-  damaged: ({ message }) => `${message} Do not record anything until the ledger is restored.`,
-  "saved-not-reloaded": "This statement was recorded, but the ledger could not be read back.",
+  "not-saved": ({ message }) => `${message} ${NOTHING_OF_IT_SAVED}`,
+  stale: STALE,
+  rejected: (result) => `${REFUSED_IN_RUN} ${joined(result)}`,
+  damaged: ({ message }) => `${message} ${NOTHING_OF_IT_SAVED} ${SAVE_NOTHING_ELSE}`,
+  "saved-not-reloaded": NOT_RELOADED,
   unknown: passed,
 });
 
 export const saveText = {
+  /** Beside an uncertain save. Without a spreadsheet there is no check to press, so it says how to get to one. */
+  doNotRepeat: (connected: boolean): string =>
+    connected
+      ? "Do not try again yet. Checking only reads your spreadsheet and changes nothing."
+      : "Do not try again yet. Connect your spreadsheet first, then look in your history for this.",
+
   /** One statement, saved from its review. */
   statement: {
     title: {
@@ -84,30 +104,28 @@ export const saveText = {
       rejected: "Not saved",
       damaged: "Not saved",
       "saved-not-reloaded": "Saved, but not reloaded",
-      unknown: "The result is not known",
+      unknown: NOT_KNOWN,
     } satisfies Record<SaveProblem["status"], string>,
     /** The messages of a rejection are listed by the screen, below this sentence. */
     text: byStatus<SaveProblem>({
       "not-saved": passed,
-      stale:
-        "Another device changed your portfolio. This statement was not saved. Your inputs are still here. Start a fresh review against the updated history before confirming again.",
-      rejected: "The spreadsheet service checked the statement and did not accept it. Nothing was saved.",
-      damaged: ({ message }) => `${message} Nothing was saved. Do not record anything until the ledger is restored.`,
-      "saved-not-reloaded": STATEMENT_NOT_RELOADED,
+      stale: `${STALE} Your answers are still here.`,
+      rejected: REFUSED,
+      damaged: ({ message }) => `${message} Nothing was saved. ${SAVE_NOTHING_ELSE}`,
+      "saved-not-reloaded": NOT_RELOADED,
       unknown: passed,
     }),
     saved: (date: string, inSpreadsheet: boolean): string =>
-      `Statement for ${date} ${inSpreadsheet ? "saved to your spreadsheet and checked" : "recorded in this browser tab"}.`,
-    doNotRepeat: "Do not try again yet. Checking reads your spreadsheet and writes nothing.",
-    lost: "The save may or may not have been recorded. Check what happened before trying again.",
+      `Statement for ${date} ${inSpreadsheet ? "saved to your spreadsheet and checked" : "saved in this browser tab only"}.`,
+    lost: LOST,
     checkedTitle: {
       "saved-not-reloaded": "Saved, but not reloaded",
       "not-recorded": "Not saved",
-      "cannot-tell": "The result is not known",
+      "cannot-tell": NOT_KNOWN,
     } satisfies Record<CheckProblem["status"], string>,
     checked: byStatus<CheckProblem>({
-      "saved-not-reloaded": STATEMENT_NOT_RELOADED,
-      "not-recorded": "The spreadsheet shows this statement was not recorded. It is safe to try again.",
+      "saved-not-reloaded": NOT_RELOADED,
+      "not-recorded": NOT_SAVED_AFTER_ALL,
       "cannot-tell": passed,
     }),
     notChecked: NOT_CHECKED,
@@ -115,34 +133,32 @@ export const saveText = {
 
   /** Several statements from Excel files, saved one after the other. */
   excelImport: {
-    /** The messages of a rejection are listed by the screen instead. */
+    /** The messages of a rejection are listed by the screen, below this sentence. */
     text: byStatus<SaveProblem>({
       "not-saved": passed,
-      stale:
-        "Another device changed your history. Nothing from the stopped statement was saved. Return to selection and review the remaining statements against the updated history; reconnect in Your data if Google could not be checked.",
-      rejected: joined,
-      damaged: ({ message }) => `${message} Do not save more until your history is recovered.`,
-      "saved-not-reloaded": EXCEL_NOT_RELOADED,
-      unknown: ({ message }) => `${message} Do not retry this save until its outcome is checked.`,
+      stale: `${STALE} Return to statement selection for the remaining statements. Reconnect in Your data if Google could not be checked.`,
+      rejected: REFUSED_IN_RUN,
+      damaged: ({ message }) => `${message} ${NOTHING_OF_IT_SAVED} ${SAVE_NOTHING_ELSE}`,
+      "saved-not-reloaded": NOT_RELOADED,
+      unknown: passed,
     }),
     progress: (total: number, saved: number): string =>
       `${String(total)} statements reviewed. ${String(saved)} saved and checked. Each statement is saved separately; if saving stops, earlier confirmed statements remain saved.`,
-    statementSaved: "Saved and checked.",
+    statementSaved: SAVED,
     statementNotConfirmed: "Not yet confirmed saved.",
-    stoppedAfter: (saved: number): string => `Import paused after ${String(saved)} confirmed saves`,
+    stoppedAfter: pausedAfter,
     done: "All selected statements are saved to your spreadsheet and checked. Your portfolio is ready to view.",
-    changedBeforeSave:
-      "Your saved history changed after this review. Return to statement selection and review against the latest history before saving.",
+    changedBeforeSave: `${STALE} Return to statement selection.`,
     returnedToSelection:
       "Returned to statement selection. Reviewed answers will need to be entered again. Confirmed saves remain in your spreadsheet; exclude those dates before continuing.",
-    lost: RESPONSE_LOST,
+    lost: LOST,
     checked: byStatus<CheckResult>({
-      recorded: "The statement was saved and read back. You can continue with the remaining statements.",
-      "saved-not-reloaded": EXCEL_NOT_RELOADED,
-      "not-recorded": "The spreadsheet confirms that this statement was not recorded. You can resume safely.",
+      recorded: `${SAVED} You can continue with the remaining statements.`,
+      "saved-not-reloaded": NOT_RELOADED,
+      "not-recorded": NOT_SAVED_AFTER_ALL,
       "cannot-tell": passed,
     }),
-    notChecked: "The spreadsheet could not be checked. Nothing more was sent. Try checking again when connected.",
+    notChecked: NOT_CHECKED,
   },
 
   /** A history file, saved one statement after the other. */
@@ -150,63 +166,68 @@ export const saveText = {
     text: historyFileText,
     stopped: (date: string, failure: RecordResult): string =>
       `Statement dated ${date}: ${historyFileText(failure)} Nothing after it was attempted.`,
-    stoppedAfter: (saved: number): string => `Stopped after ${String(saved)} saved`,
+    stoppedAfter: pausedAfter,
     done: (saved: number, attached: number): string =>
-      `Done: ${attached > 0 ? `${countOf(attached, "bank statement")} attached, ` : ""}${countOf(saved, "month")} saved to your spreadsheet and read back. The Overview now shows the ledger the spreadsheet holds.`,
+      `Done: ${attached > 0 ? `${countOf(attached, "bank statement")} attached, ` : ""}${countOf(saved, "month")} saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds.`,
     /** The run itself failed, outside any one save. */
     interrupted:
       "Something went wrong. Nothing more was sent. Reload, connect again, and choose the file again to resume.",
-    doNotRepeat: DO_NOT_START_AGAIN,
-    lost: RESPONSE_LOST,
+    lost: LOST,
     checked: byStatus<CheckProblem>({
-      "saved-not-reloaded":
-        "That statement was recorded, but the ledger could not be read back. Check again before continuing.",
-      "not-recorded":
-        "The spreadsheet shows that statement was not recorded. Choose the file again to resume from there.",
+      "saved-not-reloaded": NOT_RELOADED,
+      "not-recorded": `${NOT_SAVED_AFTER_ALL} Choose the file again to resume from there.`,
       "cannot-tell": passed,
     }),
-    notChecked: NOT_CHECKED_NOTHING_SENT,
+    notChecked: NOT_CHECKED,
   },
 
   /** Bank statements attached to months that are already saved, in one step before a history file is saved. */
   attachment: {
     titleNotAttached: "The bank statements were not attached",
-    titleToCheck: "Check the bank-statement attachment",
-    /** The history file's own sentences, as today. */
-    text: historyFileText,
+    titleToCheck: {
+      "saved-not-reloaded": "Saved, but not reloaded",
+      unknown: NOT_KNOWN,
+    } satisfies Record<UncertainSave<RecordResult>["status"], string>,
+    /** Every attachment is sent in one step before any statement, so here nothing at all was saved. */
+    text: byStatus<RecordResult>({
+      // A recorded attachment goes on to the statements, so there is nothing to explain.
+      recorded: "",
+      "not-saved": ({ message }) => `${message} Nothing was saved.`,
+      stale: STALE,
+      rejected: (result) => `${REFUSED} ${joined(result)}`,
+      damaged: ({ message }) => `${message} Nothing was saved. ${SAVE_NOTHING_ELSE}`,
+      "saved-not-reloaded": NOT_RELOADED,
+      unknown: passed,
+    }),
     /** The stored statements could not be read, so the attachment was never sent. */
     notStarted:
-      "Your Google Sheet could not be read to check which bank statements are stored, so nothing was changed. Try again.",
-    doNotRepeat: DO_NOT_START_AGAIN,
-    lost: "The attachment response was lost. Check what happened before continuing.",
+      "Your spreadsheet could not be read to check which bank statements are stored, so nothing was changed. Try again.",
+    lost: LOST,
     checked: byStatus<CheckProblem>({
-      "saved-not-reloaded":
-        "The bank statements were attached, but the ledger could not be read back. Check again before continuing.",
-      "not-recorded":
-        "The spreadsheet shows the bank statements were not attached. Choose the file again to try again.",
+      "saved-not-reloaded": NOT_RELOADED,
+      "not-recorded": `${NOT_SAVED_AFTER_ALL} Choose the file again.`,
       "cannot-tell": passed,
     }),
-    notChecked: NOT_CHECKED_NOTHING_SENT,
+    notChecked: NOT_CHECKED,
   },
 
   /** Earlier months inserted before the first saved one. */
   earlierHistory: {
     text: byStatus<RecordResult>({
-      recorded: EARLIER_SAVED,
+      recorded: SAVED,
       "not-saved": passed,
-      stale: "Your history changed. Start the review again using the latest data.",
-      rejected: joined,
-      damaged: passed,
-      "saved-not-reloaded": EARLIER_NOT_RELOADED,
+      stale: STALE,
+      rejected: (result) => `${REFUSED} ${joined(result)}`,
+      damaged: ({ message }) => `${message} Nothing was saved. ${SAVE_NOTHING_ELSE}`,
+      "saved-not-reloaded": NOT_RELOADED,
       unknown: passed,
     }),
-    saved: EARLIER_SAVED,
-    doNotRepeat: "Do not submit this change again until its outcome is checked.",
-    lost: "The result is unknown. Check it before trying again.",
+    saved: SAVED,
+    lost: LOST,
     checked: byStatus<CheckResult>({
-      recorded: EARLIER_SAVED,
-      "saved-not-reloaded": EARLIER_NOT_RELOADED,
-      "not-recorded": "The change did not occur. Start a new review against the checked spreadsheet.",
+      recorded: SAVED,
+      "saved-not-reloaded": NOT_RELOADED,
+      "not-recorded": `${NOT_SAVED_AFTER_ALL} Start the review again.`,
       "cannot-tell": passed,
     }),
     notChecked: NOT_CHECKED,
@@ -215,20 +236,20 @@ export const saveText = {
   /** The way back offered straight after earlier months were inserted. */
   earlierHistoryUndo: {
     text: byStatus<RecordResult>({
-      recorded: UNDO_DONE,
+      recorded: RESTORED,
       "not-saved": passed,
-      stale: "Your history changed. Recovery was not performed.",
-      rejected: joined,
-      damaged: passed,
-      "saved-not-reloaded": UNDO_UNKNOWN,
-      unknown: UNDO_UNKNOWN,
+      stale: STALE_RESTORE,
+      rejected: (result) => `${REFUSED_RESTORE} ${joined(result)}`,
+      damaged: ({ message }) => `${message} Nothing was restored.`,
+      "saved-not-reloaded": NOT_RELOADED_RESTORE,
+      unknown: LOST_RESTORE,
     }),
-    saved: UNDO_DONE,
-    lost: UNDO_UNKNOWN,
+    saved: RESTORED,
+    lost: LOST_RESTORE,
     checked: byStatus<CheckResult>({
-      recorded: UNDO_DONE,
-      "saved-not-reloaded": EARLIER_NOT_RELOADED,
-      "not-recorded": "The recovery did not occur. Open Your data to review the current history before trying again.",
+      recorded: RESTORED,
+      "saved-not-reloaded": NOT_RELOADED_RESTORE,
+      "not-recorded": `${NOT_RESTORED_AFTER_ALL} Open Your data to look at your history first.`,
       "cannot-tell": passed,
     }),
     notChecked: NOT_CHECKED,
@@ -242,29 +263,29 @@ export const saveText = {
       stale: "History not restored",
       rejected: "History not restored",
       damaged: "History not restored",
-      "saved-not-reloaded": "Check the recovery",
-      unknown: "Check the recovery",
+      "saved-not-reloaded": "Restored, but not reloaded",
+      unknown: NOT_KNOWN,
     } satisfies Record<RecordResult["status"], string>,
     text: byStatus<RecordResult>({
-      recorded: "The portfolio and its attached bank statements were restored and checked.",
+      recorded: "Your history and its attached bank statements were restored in your spreadsheet and checked.",
       "not-saved": passed,
-      stale: "Your history changed. Review the latest data before restoring.",
-      rejected: joined,
-      damaged: passed,
-      "saved-not-reloaded": RECOVERY_UNKNOWN,
-      unknown: RECOVERY_UNKNOWN,
+      stale: STALE_RESTORE,
+      rejected: (result) => `${REFUSED_RESTORE} ${joined(result)}`,
+      damaged: ({ message }) => `${message} Nothing was restored.`,
+      "saved-not-reloaded": NOT_RELOADED_RESTORE,
+      unknown: LOST_RESTORE,
     }),
-    lost: RECOVERY_UNKNOWN,
+    lost: LOST_RESTORE,
     checkedTitle: {
       recorded: "History change confirmed",
-      "saved-not-reloaded": "Check the recovery",
+      "saved-not-reloaded": "Restored, but not reloaded",
       "not-recorded": "History not restored",
-      "cannot-tell": "Check the recovery",
+      "cannot-tell": NOT_KNOWN,
     } satisfies Record<CheckResult["status"], string>,
     checked: byStatus<CheckResult>({
-      recorded: "The portfolio was read back and checked.",
-      "saved-not-reloaded": "The recovery was recorded but the spreadsheet could not be reloaded.",
-      "not-recorded": "The spreadsheet shows that the recovery was not recorded. You can review it again.",
+      recorded: SAVED,
+      "saved-not-reloaded": NOT_RELOADED_RESTORE,
+      "not-recorded": NOT_RESTORED_AFTER_ALL,
       "cannot-tell": passed,
     }),
     notChecked: NOT_CHECKED,
@@ -273,16 +294,16 @@ export const saveText = {
   /** The spreadsheet written again from this device's copy. A failed sign-in has the account screen's own words. */
   deviceRestore: {
     title: {
-      restored: "Your Google Sheet was restored",
+      restored: "Your spreadsheet was restored",
       "nothing-to-restore": "Nothing to restore",
       "not-needed": "Nothing to restore",
-      unknown: "Restore not confirmed",
+      unknown: NOT_KNOWN,
       failed: "Could not restore",
     } satisfies Record<Restored["status"], string>,
     text: byStatus<Restored>({
       restored: "Everything saved on this device was written back, then read back and checked.",
       "nothing-to-restore": "This device holds no saved statements.",
-      "not-needed": "Your Google Sheet is fine.",
+      "not-needed": "Your spreadsheet is fine.",
       unknown: passed,
       failed: passed,
     }),
@@ -297,21 +318,21 @@ export const saveText = {
     text: byStatus<ExpenseSaveOutcome>({
       saved: ({ viewUpdated }) =>
         viewUpdated
-          ? "Saved to your Google Sheet."
+          ? "Saved to your spreadsheet."
           : "Your entry is saved. The readable sheet view needs a refresh; saving again is not needed.",
       conflict: passed,
       "not-saved": passed,
       unknown: passed,
     }),
-    savedInDemo: "Saved to this demo preview only. Your Google Sheet was not changed.",
-    lost: "The save outcome could not be confirmed. Keep this entry here and check the original save before continuing.",
+    savedInDemo: "Saved to this demo preview only. Your spreadsheet was not changed.",
+    lost: `${LOST} Keep this entry here until then.`,
     checked: byStatus<ExpenseSaveOutcome>({
       saved: "The original entry is confirmed saved. You can continue.",
       conflict: passed,
       "not-saved": passed,
       unknown: passed,
     }),
-    notChecked: "The original save still could not be checked. Nothing new was submitted.",
+    notChecked: NOT_CHECKED,
     discarded: byStatus<ExpenseDiscardOutcome>({
       discarded: "Google does not hold that save, so it was discarded. Its amounts are back in the form to save again.",
       kept: passed,
@@ -329,7 +350,7 @@ export const saveText = {
     }),
     doNotRepeat: "Check the original operation below before starting another restore.",
     /** For the restore and for its check alike. */
-    lost: "Recovery could not be confirmed. Keep the backup and check the original outcome.",
+    lost: `${LOST_RESTORE} Keep the backup until then.`,
     checked: byStatus<ExpenseSaveOutcome>({
       saved: "The original operation is confirmed and your expense records are checked.",
       conflict: passed,

@@ -189,8 +189,8 @@ describe("restoring the history from before it", () => {
     expect(asked.checks).toEqual([asked.writes[1]]);
   });
 
-  const SAVED = "History saved and checked.";
-  const RESTORED = "The previous history was restored and checked.";
+  const SAVED = "Saved to your spreadsheet and checked.";
+  const RESTORED = "Restored in your spreadsheet and checked.";
   it("says the history was restored only once the restore is confirmed", async () => {
     await undoWith(() => RECORD_RESULTS.recorded);
     await expect.poll(() => host.textContent).toContain(RESTORED);
@@ -214,7 +214,7 @@ describe("restoring the history from before it", () => {
     await expect.poll(() => host.textContent).toContain(SAVED);
     expect(host.textContent).not.toContain(RESTORED);
     expect(host.querySelector('[role="alert"]')?.textContent).toBe(
-      "The recovery did not occur. Open Your data to review the current history before trying again.",
+      "Your spreadsheet shows this was not restored. You can safely try again. Open Your data to look at your history first.",
     );
     expect(host.querySelector('input[type="checkbox"]')).toBeNull();
     expect(now()).toEqual(DONE);

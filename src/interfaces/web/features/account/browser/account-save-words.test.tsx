@@ -71,32 +71,39 @@ const success = (title: string, words: string): string[][] => [
   ["notice notice-success (status)", `h3: ${title}`, `p: ${words}`],
 ];
 const NOT_CONFIRMED = error(
-  "Check the recovery",
-  "The result is not confirmed. Check what happened before trying again.",
+  "The result is not known yet",
+  "This may or may not have been restored. Check what happened before trying again.",
+);
+const NOT_RELOADED = error(
+  "Restored, but not reloaded",
+  "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing.",
 );
 
 const AFTER_UNDO: Readonly<Record<RecordResult["status"], string[][]>> = {
   recorded: success(
     "Previous history restored",
-    "The portfolio and its attached bank statements were restored and checked.",
+    "Your history and its attached bank statements were restored in your spreadsheet and checked.",
   ),
-  "saved-not-reloaded": NOT_CONFIRMED,
+  "saved-not-reloaded": NOT_RELOADED,
   unknown: NOT_CONFIRMED,
   "not-saved": error("History not restored", "Synthetic refusal."),
-  stale: error("History not restored", "Your history changed. Review the latest data before restoring."),
-  rejected: error("History not restored", "Synthetic rule."),
-  damaged: error("History not restored", "Synthetic damage."),
+  stale: error(
+    "History not restored",
+    "Your history changed after this review, so this was not restored. Review it again with the latest data.",
+  ),
+  rejected: error(
+    "History not restored",
+    "Your spreadsheet did not accept this, so nothing was restored. Synthetic rule.",
+  ),
+  damaged: error("History not restored", "Synthetic damage. Nothing was restored."),
 };
 const AFTER_CHECK: Readonly<Record<CheckResult["status"], string[][]>> = {
-  recorded: success("History change confirmed", "The portfolio was read back and checked."),
-  "saved-not-reloaded": error(
-    "Check the recovery",
-    "The recovery was recorded but the spreadsheet could not be reloaded.",
-  ),
-  "cannot-tell": error("Check the recovery", "Synthetic unreadable answer."),
+  recorded: success("History change confirmed", "Saved to your spreadsheet and checked."),
+  "saved-not-reloaded": NOT_RELOADED,
+  "cannot-tell": error("The result is not known yet", "Synthetic unreadable answer."),
   "not-recorded": error(
     "History not restored",
-    "The spreadsheet shows that the recovery was not recorded. You can review it again.",
+    "Your spreadsheet shows this was not restored. You can safely try again.",
   ),
 };
 

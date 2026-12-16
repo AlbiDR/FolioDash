@@ -64,7 +64,7 @@ const assertions = await runSyntheticJourney({
     const appendsBefore = await evaluate("window.syntheticExpenses.appends()");
     await click("Check save outcome");
     await waitFor(
-      async () => (await evaluate(text("Saved to your Google Sheet.") + "||" + text("Your entry is saved."))) === true,
+      async () => (await evaluate(text("Saved to your spreadsheet.") + "||" + text("Your entry is saved."))) === true,
       "checked save result",
     );
     await check(
@@ -102,7 +102,7 @@ const assertions = await runSyntheticJourney({
     );
     await click("Save added expenses");
     await waitFor(
-      async () => (await evaluate(text("Saved to your Google Sheet.") + "||" + text("Your entry is saved."))) === true,
+      async () => (await evaluate(text("Saved to your spreadsheet.") + "||" + text("Your entry is saved."))) === true,
       "added expense saved",
     );
     await check(

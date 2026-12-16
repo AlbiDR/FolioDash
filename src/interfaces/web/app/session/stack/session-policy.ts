@@ -69,7 +69,7 @@ export const NEEDS: Readonly<Record<Exclude<SheetStatus, "unchecked" | "ok">, st
   damaged:
     "Your Google Sheet's records failed their checks, so they were not used. This device still has your saved copy. Nothing was changed.",
   "update-required": "Update FolioDash to open this history. Nothing was changed.",
-  "not-a-ledger": "The spreadsheet found is not a FolioDash ledger, so it was not changed.",
+  "not-a-ledger": "This is not a FolioDash spreadsheet, so it was not changed.",
 };
 
 type SignInFailure = Extract<SignInResult, { ok: false }>["reason"];

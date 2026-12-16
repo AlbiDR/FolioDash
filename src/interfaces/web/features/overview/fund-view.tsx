@@ -38,7 +38,7 @@ export function FundView(props: {
           <h2 id="fund-heading" class="card-title">
             Fund not found
           </h2>
-          <p>No fund with that identifier is in the ledger.</p>
+          <p>No fund with that identifier is in your history.</p>
         </div>
       </section>
     );

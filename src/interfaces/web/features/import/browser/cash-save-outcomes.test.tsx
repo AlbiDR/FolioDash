@@ -130,7 +130,7 @@ describe("after checking an unknown save", () => {
     connect(connected);
     await press(host, CHECK);
     await expect.poll(now).toEqual(HELD);
-    expect(host.textContent).not.toContain("was not recorded");
+    expect(host.textContent).not.toContain("was not saved");
     connected = WORKBOOK;
     connect(connected);
     await press(host, CHECK);

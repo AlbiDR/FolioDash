@@ -30,13 +30,15 @@ afterEach(() => {
 const ERROR = "review-problem (alert)";
 const CHECK = "button: Check what happened";
 const RESUME = "button: Resume remaining statements";
-const PAUSED = [ERROR, "h4: Import paused after 0 confirmed saves"];
+const PAUSED = [ERROR, "h4: Paused at the first statement"];
+const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing.";
+const CONNECT_FIRST = "p: Do not try again yet. Connect your spreadsheet first, then look in your history for this.";
 const NOT_RELOADED = [
   ...PAUSED,
-  "p: This statement was saved, but its history could not be read back. Check again before continuing.",
+  "p: This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
   CHECK,
 ];
-const UNKNOWN = [...PAUSED, "p: Synthetic lost answer. Do not retry this save until its outcome is checked.", CHECK];
+const UNKNOWN = [...PAUSED, "p: Synthetic lost answer.", DO_NOT_REPEAT, CHECK];
 const told = (words: string): string[] => ["notice (status)", `p: ${words}`];
 
 const LEDGER = oneMonth();
@@ -97,11 +99,22 @@ const AFTER_SAVE: Readonly<Record<RecordResult["status"], string[][]>> = {
   stale: [
     [
       ...PAUSED,
-      "p: Another device changed your history. Nothing from the stopped statement was saved. Return to selection and review the remaining statements against the updated history; reconnect in Your data if Google could not be checked.",
+      "p: Your history changed after this review, so this was not saved. Review it again with the latest data. Return to statement selection for the remaining statements. Reconnect in Your data if Google could not be checked.",
     ],
   ],
-  rejected: [[...PAUSED, "li: Synthetic rule."]],
-  damaged: [[...PAUSED, "p: Synthetic damage. Do not save more until your history is recovered."]],
+  rejected: [
+    [
+      ...PAUSED,
+      "p: Your spreadsheet did not accept this, so nothing from this statement was saved.",
+      "li: Synthetic rule.",
+    ],
+  ],
+  damaged: [
+    [
+      ...PAUSED,
+      "p: Synthetic damage. Nothing from this statement was saved. Do not save anything else until your history is restored.",
+    ],
+  ],
 };
 
 describe("after a save", () => {
@@ -116,31 +129,31 @@ describe("after a save", () => {
       .toEqual([
         [
           ...PAUSED,
-          "p: The save response was lost. Check what happened before continuing. Do not retry this save until its outcome is checked.",
+          "p: This may or may not have been saved. Check what happened before trying again.",
+          DO_NOT_REPEAT,
           CHECK,
         ],
       ]);
   });
-  it.each(["unknown", "saved-not-reloaded", "not-saved"] as const)(
-    "%s, with no spreadsheet connected any more",
-    async (status) => {
-      const { connect } = await saveWith(() => RECORD_RESULTS[status]);
-      connect(false);
-      await expect.poll(now).toEqual(AFTER_SAVE[status].map((notice) => notice.slice(0, -1)));
-    },
-  );
+  it.each([
+    ["unknown", [...PAUSED, "p: Synthetic lost answer.", CONNECT_FIRST]],
+    ["saved-not-reloaded", [...NOT_RELOADED.slice(0, -1), CONNECT_FIRST]],
+    ["not-saved", [...PAUSED, "p: Synthetic refusal."]],
+  ] as const)("%s, with no spreadsheet connected any more", async (status, notice) => {
+    const { connect } = await saveWith(() => RECORD_RESULTS[status]);
+    connect(false);
+    await expect.poll(now).toEqual([notice]);
+  });
 });
 
 const AFTER_CHECK: Readonly<Record<CheckResult["status"], string[][]>> = {
   recorded: [
-    told("The statement was saved and read back. You can continue with the remaining statements."),
-    [ERROR, "h4: Import paused after 1 confirmed saves", RESUME],
+    told("Saved to your spreadsheet and checked. You can continue with the remaining statements."),
+    [ERROR, "h4: Paused after 1 statement was saved", RESUME],
   ],
   "saved-not-reloaded": [NOT_RELOADED],
   "cannot-tell": [told("Synthetic unreadable answer."), UNKNOWN],
-  "not-recorded": [
-    [...PAUSED, "p: The spreadsheet confirms that this statement was not recorded. You can resume safely.", RESUME],
-  ],
+  "not-recorded": [[...PAUSED, "p: Your spreadsheet shows this was not saved. You can safely try again.", RESUME]],
 };
 
 describe("after checking an unknown save", () => {

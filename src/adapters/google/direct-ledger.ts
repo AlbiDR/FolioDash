@@ -75,7 +75,7 @@ export async function readDirect(
       : { status: "call-failed", failure: tab.failure, message: null };
   }
   if ("notALedger" in tab.value)
-    return { status: "refused", message: "This spreadsheet is not a FolioDash ledger, so it was not changed." };
+    return { status: "refused", message: "This is not a FolioDash spreadsheet, so it was not changed." };
   const { sheet, store } = storeOf(tab.value.rows);
   const selected = compatible ? compatibleStore(sheet) : store;
   const loaded = selected.load();

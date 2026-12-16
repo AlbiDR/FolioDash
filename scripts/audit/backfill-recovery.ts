@@ -38,7 +38,7 @@ const assertions = await runSyntheticJourney({
     await check("window.syntheticBackfill.dates().join(',')==='2026-01-31'", "preview does not save");
     await click("Confirm and save earlier statement");
     await waitFor(
-      async () => (await evaluate("document.body.innerText.includes('Do not submit this change again')")) === true,
+      async () => (await evaluate("document.body.innerText.includes('Do not try again yet')")) === true,
       "uncertain save outcome",
     );
     await check(
@@ -47,7 +47,8 @@ const assertions = await runSyntheticJourney({
     );
     await click("Check what happened");
     await waitFor(
-      async () => (await evaluate("document.body.innerText.includes('History saved and checked.')")) === true,
+      async () =>
+        (await evaluate("document.body.innerText.includes('Saved to your spreadsheet and checked.')")) === true,
       "checked save result",
     );
     await check(
@@ -58,14 +59,14 @@ const assertions = await runSyntheticJourney({
     await evaluate("document.querySelector('.notice-success input[type=checkbox]').click()");
     await click("Restore the history from before this change");
     await waitFor(
-      async () => (await evaluate("document.body.innerText.includes('Do not submit this change again')")) === true,
+      async () => (await evaluate("document.body.innerText.includes('Do not try again yet')")) === true,
       "uncertain restore outcome",
     );
     await check("window.syntheticBackfill.pending()!==null", "unknown restore retains a receipt");
     await click("Check what happened");
     await waitFor(
       async () =>
-        (await evaluate("document.body.innerText.includes('The previous history was restored and checked.')")) === true,
+        (await evaluate("document.body.innerText.includes('Restored in your spreadsheet and checked.')")) === true,
       "checked recovery result",
     );
     await check(

@@ -4,6 +4,7 @@ import { type UncertainSave, isUncertainSave } from "../../../applications/sessi
 import { CheckSaveButton } from "../shared/controls/check-save-button";
 import { Notice } from "../shared/controls/notice";
 import { ShowWhen } from "../shared/ui/show-when";
+import { saveText } from "./save-text";
 
 type Answer = RecordResult | CheckResult;
 
@@ -15,7 +16,10 @@ export interface SaveToExplain<T extends Answer> {
   /** What the save, or a check of it, answered. It alone decides whether a check or a next step is offered. */
   readonly answer: T;
   readonly title: string;
-  /** The paragraphs and lists, from `saveText`. They show whatever can or cannot be pressed. */
+  /**
+   * The paragraphs and lists, from `saveText`. They show whatever can or cannot be pressed. Not to try an uncertain save
+   * again is said here for every screen, so no screen can forget it or say the opposite.
+   */
   readonly words: ComponentChildren;
   /**
    * What the person can press next, for every settled status, or `null` where that is nothing. An uncertain status has
@@ -34,7 +38,7 @@ export interface SaveToExplain<T extends Answer> {
 export function SaveOutcome<T extends Answer>(props: {
   /** `null` while there is nothing to explain. */
   readonly outcome: SaveToExplain<T> | null;
-  /** `undefined` when there is no spreadsheet to ask. The words then stay, without a button. */
+  /** `undefined` when there is no spreadsheet to ask. The words then stay, without a button, and say to connect one. */
   readonly check: { readonly onCheck: () => void; readonly checking?: boolean } | undefined;
   /** The title's place in the outline of its screen. */
   readonly level: 3 | 4;
@@ -55,6 +59,10 @@ export function SaveOutcome<T extends Answer>(props: {
           }
         >
           {words}
+          {/* A save that arrived already says not to repeat it, so it only needs the way to a check it cannot press. */}
+          {isUncertainSave(answer) && (answer.status !== "saved-not-reloaded" || check === undefined) && (
+            <p>{saveText.doNotRepeat(check !== undefined)}</p>
+          )}
         </Notice>
       )}
     </ShowWhen>

@@ -125,7 +125,7 @@ const assertions = await runSyntheticJourney({
       "confirmation enables restore",
     );
     await click("Restore from this device");
-    await seen("Your Google Sheet was restored", "restored sheet");
+    await seen("Your spreadsheet was restored", "restored sheet");
     await check(
       "window.syntheticAccount.workbookExists() && window.syntheticAccount.sheet()==='ok' && window.syntheticAccount.statements()===1",
       "restore writes a new workbook, reads it back and keeps the history",

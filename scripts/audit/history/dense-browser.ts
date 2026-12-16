@@ -94,7 +94,7 @@ try {
         await click(`Confirm and save ${String(size)} statements`);
         const deadline = Date.now() + 8 * 60_000;
         while (!(await visible("All selected statements are saved"))) {
-          if (await visible("Import paused after"))
+          if (await visible("Paused a"))
             throw new Error(
               (await evaluate("document.querySelector('.review-problem[role=alert]')?.innerText")) as string,
             );
@@ -152,14 +152,14 @@ try {
       await consent();
       await evaluate("window.denseAudit.fault(false)");
       await click("Restore from this device");
-      await waitText("Restore not confirmed");
+      await waitText("The result is not known yet");
       assert.equal(await evaluate("window.denseAudit.writes()"), count, "failed restore publishes no rows");
       assert.equal(await evaluate("window.denseAudit.destinations()"), 1, "recovery commissions one destination");
 
       await consent();
       await evaluate("window.denseAudit.fault(true)");
       await click("Restore from this device");
-      await waitText("Your Google Sheet was restored");
+      await waitText("Your spreadsheet was restored");
       assert.equal(await evaluate("window.denseAudit.writes()"), count + 1, "recovery publishes exactly one revision");
       assert.equal(await evaluate("window.denseAudit.destinations()"), 1, "recovery reuses the checked destination");
       assert.equal(await evaluate("window.denseAudit.recoveredExactly()"), true);

@@ -15,7 +15,7 @@ export interface WriteDeps {
   readonly beforeRevisionWrite?: (fingerprint: string) => boolean;
 }
 
-const LOST = "The save may or may not have been recorded. Check what happened before trying again.";
+const LOST = "This may or may not have been saved. Check what happened before trying again.";
 
 function exactRows(left: readonly LedgerRow[], right: readonly LedgerRow[]): boolean {
   return (
@@ -49,7 +49,7 @@ export async function writeOnce(
   const before = await readLedgerRows(deps.rest, accessToken, workbookId);
   if (!before.ok) return notWritten(before.failure);
   if ("notALedger" in before.value)
-    return { status: "refused", message: "This spreadsheet is not a FolioDash ledger, so nothing was saved." };
+    return { status: "refused", message: "This is not a FolioDash spreadsheet, so nothing was saved." };
 
   const initial = storeOf(before.value.rows);
   const { sheet } = initial;
@@ -114,7 +114,7 @@ function notWritten(failure: RestFailure): RemoteCommit {
     status: "not-committed",
     message:
       failure === "network" || failure === "unavailable"
-        ? "Google could not be reached, so nothing was saved. It is safe to try again."
-        : "Nothing was saved. It is safe to try again.",
+        ? "Google could not be reached, so nothing was saved. You can safely try again."
+        : "Nothing was saved. You can safely try again.",
   };
 }

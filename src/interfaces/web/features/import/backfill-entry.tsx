@@ -158,7 +158,11 @@ export function BackfillEntry(props: {
     setProblem("");
     setStage("preview");
   }
-  function settle(result: RecordResult): void {
+  /** `words` are the undo's when a check settles one. */
+  function settle(
+    result: RecordResult,
+    words: typeof saveText.earlierHistory.text = saveText.earlierHistory.text,
+  ): void {
     if (result.status === "recorded") {
       props.onRecord(result.ledger);
       props.onLock(false);
@@ -168,11 +172,11 @@ export function BackfillEntry(props: {
       setProblem("");
     } else if (isUncertainSave(result)) {
       setStage("unknown");
-      setProblem(saveText.earlierHistory.text(result));
+      setProblem(words(result));
     } else {
       props.onLock(false);
       setStage(result.status === "stale" ? "restart" : "preview");
-      setProblem(saveText.earlierHistory.text(result));
+      setProblem(words(result));
     }
   }
   async function save(): Promise<void> {
@@ -198,7 +202,7 @@ export function BackfillEntry(props: {
     setStage("saving");
     void check(saveText.earlierHistory.notChecked, (result) => {
       if (result.status === "recorded" || result.status === "saved-not-reloaded") {
-        settle(result);
+        settle(result, operation === "restore" ? saveText.earlierHistoryUndo.text : saveText.earlierHistory.text);
         return;
       }
       if (result.status === "not-recorded") {
@@ -346,7 +350,7 @@ export function BackfillEntry(props: {
         {stage === "saving" && <p role="status">Checking your spreadsheet…</p>}
         {stage === "unknown" && (
           <>
-            <p>{saveText.earlierHistory.doNotRepeat}</p>
+            <p>{saveText.doNotRepeat(true)}</p>
             <CheckSaveButton onCheck={checkChange} />
           </>
         )}
