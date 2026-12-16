@@ -83,7 +83,7 @@
   margin: 0;
 }
 
-/* The quiet text button: a secondary action that should not compete with the primary one (Withdraw, Back to values). */
+/* The quiet text button: a secondary action that should not compete with the primary one (Remove, Back to values). */
 .quiet-action {
   background: transparent;
   color: var(--color-muted);

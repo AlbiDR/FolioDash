@@ -1,4 +1,4 @@
-import { prepareManualStatement } from "../../../features/import/manual-statement";
+import { prepareManualStatement } from "../../../features/import/manual/manual-statement";
 import { describe, expect, it } from "vitest";
 import { ISIN_A, ISIN_B } from "../../../../../../tests/fixtures/synthetic-fideuram-sheet";
 import { LEDGER_TAB, VIEW_TAB } from "../../../../../adapters/google/sheets-layout";

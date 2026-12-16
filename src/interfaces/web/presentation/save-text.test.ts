@@ -398,14 +398,14 @@ describe("work expenses", () => {
 describe("checkpoints", () => {
   const { checkpoint } = saveText;
 
-  it("says what a save, a withdrawal, its undo and a check came to", () => {
+  it("says what a save, a removal, its undo and a check came to", () => {
     const saved = { status: "saved", message: "" } as const;
     const same = { status: "no-change", message } as const;
     expect(checkpoint.added(saved)).toBe("Checkpoint saved.");
     expect(checkpoint.added(same)).toBe("Nothing to change.");
-    expect(checkpoint.withdrawn(saved)).toBe("Checkpoint withdrawn.");
-    expect(checkpoint.withdrawnNotice).toBe("Checkpoint withdrawn.");
-    expect(checkpoint.withdrawn(same)).toBe("That checkpoint was already withdrawn.");
+    expect(checkpoint.removed(saved)).toBe("Checkpoint removed.");
+    expect(checkpoint.removedNotice).toBe("Checkpoint removed.");
+    expect(checkpoint.removed(same)).toBe("That checkpoint was already removed.");
     expect(checkpoint.restored(saved)).toBe("Checkpoint restored.");
     expect(checkpoint.restored(same)).toBe("Nothing to change.");
     expect(checkpoint.checked(saved)).toBe("The earlier save is confirmed.");
@@ -413,7 +413,7 @@ describe("checkpoints", () => {
   });
 
   it("keeps the message of every other result", () => {
-    for (const text of [checkpoint.added, checkpoint.withdrawn, checkpoint.restored, checkpoint.checked])
+    for (const text of [checkpoint.added, checkpoint.removed, checkpoint.restored, checkpoint.checked])
       for (const status of ["refused", "not-saved", "unknown"] as const)
         expect(text({ status, message })).toBe(message);
   });

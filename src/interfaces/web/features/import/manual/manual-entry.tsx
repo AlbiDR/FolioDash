@@ -1,18 +1,18 @@
-import { ShowWhen } from "../../shared/ui/show-when";
-import { Field } from "../../shared/controls/field";
+import { ShowWhen } from "../../../shared/ui/show-when";
+import { Field } from "../../../shared/controls/field";
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
-import { formatEuro } from "../../../../core/values/money";
-import type { LedgerState } from "../../../../core/portfolio/ledger";
-import { AmountField } from "../../presentation/amount-field";
-import { Amount } from "../../presentation/privacy/privacy";
-import { CashQuestions } from "./cash-questions";
-import type { RemoteSave, ReviewStatement } from "../../../../applications/import/import-model";
+import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../../core/values/iso-date";
+import { formatEuro } from "../../../../../core/values/money";
+import type { LedgerState } from "../../../../../core/portfolio/ledger";
+import { AmountField } from "../../../presentation/amount-field";
+import { Amount } from "../../../presentation/privacy/privacy";
+import { CashQuestions } from "../cash-questions";
+import type { RemoteSave, ReviewStatement } from "../../../../../applications/import/import-model";
 import { type ManualRow, prepareManualStatement, wrongParts } from "./manual-statement";
-import { countOf } from "../../presentation/count-text";
-import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
-import { Notice } from "../../shared/controls/notice";
+import { countOf } from "../../../presentation/count-text";
+import { useFocusAfterRender } from "../../../shared/hooks/use-focus-after-render";
+import { Notice } from "../../../shared/controls/notice";
 
 interface EntryRow extends ManualRow {
   readonly id: string;
@@ -184,7 +184,12 @@ export function ManualEntry(props: {
                         />
                       )}
                     </Field>
-                    <Field id={`${row.id}-isin`} label="ISIN" {...marked(wrong.isin)}>
+                    <Field
+                      id={`${row.id}-isin`}
+                      label="ISIN"
+                      hint="The fund's 12-character code"
+                      {...marked(wrong.isin)}
+                    >
                       {(control) => (
                         <input
                           {...control}

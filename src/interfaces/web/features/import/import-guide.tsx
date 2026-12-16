@@ -1,0 +1,41 @@
+import type { JSX } from "preact";
+import { CardDisclosure } from "../../shared/controls/card-disclosure";
+
+/**
+ * What a new person needs before adding a statement: the order of the steps, which files are read and what to have at
+ * hand when typing. It says what the reader accepts today (docs/architecture/fideuram-xlsx-layout.md) and nothing more.
+ */
+export function ImportGuide(): JSX.Element {
+  return (
+    <CardDisclosure class="import-guide" summary="How it works and what you need">
+      <dl class="glossary">
+        <div>
+          <dt>The steps</dt>
+          <dd>
+            <ol>
+              <li>Choose a file or enter the values.</li>
+              <li>Check what was read and say whether money went in or out.</li>
+              <li>Connect Google, if you have not yet, and save to your own spreadsheet.</li>
+            </ol>
+            Nothing is saved before you confirm.
+          </dd>
+        </div>
+        <div>
+          <dt>The bank file</dt>
+          <dd>
+            The holdings file exactly as Fideuram exports it (.xlsx, with a sheet named Il Mio Patrimonio). Do not
+            rearrange its columns. You can choose several files at once, or one workbook with a statement on each sheet.
+            Files from other banks, .xls, .csv and PDF are not read: enter those values by hand.
+          </dd>
+        </div>
+        <div>
+          <dt>By hand</dt>
+          <dd>
+            The statement date, then each fund's name, value in euros and ISIN. The ISIN is the fund's 12-character
+            code; it is on your bank statement.
+          </dd>
+        </div>
+      </dl>
+    </CardDisclosure>
+  );
+}

@@ -5,7 +5,7 @@ import { RadioChoices } from "../../shared/controls/radio-choices";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
 import type { ReviewStatement } from "../../../../applications/import/import-model";
 import type { DraftRow } from "./backfill-types";
-import { type ManualRow, wrongParts } from "./manual-statement";
+import { type ManualRow, wrongParts } from "./manual/manual-statement";
 
 const METHODS = [
   ["manual", "Enter manually"],
@@ -99,7 +99,12 @@ export function BackfillValuesForm(props: {
                 />
               )}
             </Field>
-            <Field id={`backfill-isin-${String(row.id)}`} label="ISIN" {...marked(wrongParts(row).isin)}>
+            <Field
+              id={`backfill-isin-${String(row.id)}`}
+              label="ISIN"
+              hint="The fund's 12-character code"
+              {...marked(wrongParts(row).isin)}
+            >
               {(control) => (
                 <input
                   {...control}

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { PlanRow } from "../../../../core/statements/import-plan";
-import { type EuroCents, ZERO_CENTS } from "../../../../core/values/money";
-import { euros } from "../../../../../tests/fixtures/ledger-builders";
-import { BLANK, build } from "./cash-answers";
+import type { PlanRow } from "../../../../../core/statements/import-plan";
+import { type EuroCents, ZERO_CENTS } from "../../../../../core/values/money";
+import { euros } from "../../../../../../tests/fixtures/ledger-builders";
+import { BLANK, build } from "../cash-answers";
 import { prepareManualStatement, wrongParts } from "./manual-statement";
 const row = { name: "Synthetic fund", isin: "IE0004445015", amount: "10.000,25" };
 describe("manual statement validation", () => {

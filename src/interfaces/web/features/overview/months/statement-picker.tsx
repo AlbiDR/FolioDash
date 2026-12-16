@@ -1,15 +1,19 @@
 import type { JSX } from "preact";
 import { SelectField } from "../../../shared/controls/select-field";
-import { formatDateBrief, type IsoDate } from "../../../../../core/values/iso-date";
+import type { StatementLabel } from "../../../../../core/statements/statement-labels";
+import type { IsoDate } from "../../../../../core/values/iso-date";
 import { Icon } from "../../../shared/ui/icons";
+import { statementName } from "./months-parts";
 
 /**
  * "View one statement" (portfolio-mobile-redesign.md, Month by month): a date picker, Previous, Next and Latest, and
- * where the chosen statement sits in the series. The statement ring marks the open statement here and above its
+ * where the chosen month sits in the series. Each month is its closing statement, so the count is of months. The statement ring marks the open statement here and above its
  * column in the tables. Dates are short everywhere, as on the Portfolio.
  */
 export function StatementPicker(props: {
   readonly dates: readonly IsoDate[];
+  /** The month each statement is reported in, in the order of `dates`. */
+  readonly labels: readonly (StatementLabel | undefined)[];
   readonly index: number;
   readonly onSelect: (date: IsoDate) => void;
 }): JSX.Element {
@@ -26,7 +30,7 @@ export function StatementPicker(props: {
         View one statement
       </h2>
       <p class="card-subtitle">
-        Choose a statement or step through the months. Its column is tinted in the table below.
+        Each month is shown by its last statement. The column of the month you choose is tinted in the table below.
       </p>
       <SelectField
         label="Statement date"
@@ -38,9 +42,9 @@ export function StatementPicker(props: {
         }}
       >
         {dates
-          .map((entry) => (
+          .map((entry, position) => (
             <option key={entry} value={entry}>
-              {formatDateBrief(entry)}
+              {statementName(entry, props.labels[position])}
             </option>
           ))
           .reverse()}
@@ -59,7 +63,7 @@ export function StatementPicker(props: {
         </button>
       </div>
       <p class="statement-position" role="status" aria-atomic="true">
-        Statement {index + 1} of {dates.length}
+        Month {index + 1} of {dates.length}
       </p>
     </section>
   );

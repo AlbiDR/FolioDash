@@ -1,7 +1,16 @@
 import type { JSX } from "preact";
-import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
+import { type IsoDate, formatDateBrief, formatDateLong } from "../../../../../core/values/iso-date";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
 import type { OverviewModel } from "../model/overview-model";
+
+/**
+ * A statement named by its date and, where it closes the month before, by that month too: the statement of 1 October
+ * closes September, so September's column is the one marked for it.
+ */
+export function statementName(date: IsoDate, label: StatementLabel | undefined): string {
+  const closes = label?.kind === "closes-previous-month" ? ` · closes ${label.short}` : "";
+  return `${formatDateBrief(date)}${closes}`;
+}
 
 /** A column heading: the short name, with the exact export date for anyone who cannot see it. */
 export function StatementHeading(props: {

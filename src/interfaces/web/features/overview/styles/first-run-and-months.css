@@ -72,6 +72,10 @@
   border: 2px solid var(--color-accent);
   border-radius: 50%;
 }
+.matrix thead th.matrix-selected::before {
+  content: "";
+  margin-inline-end: var(--space-1);
+}
 .statement-ring {
   position: absolute;
   inset-inline-start: var(--space-3);

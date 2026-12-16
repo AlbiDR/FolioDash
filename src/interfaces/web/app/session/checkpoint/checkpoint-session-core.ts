@@ -194,7 +194,7 @@ export abstract class CheckpointSessionCore {
 
   /**
    * Takes an authoritative log Google just returned, without writing anything to Google: the list and the device
-   * copy catch up (for example with a withdrawal another device made). Returns a message when the copy could not be kept.
+   * copy catch up (for example with a removal another device made). Returns a message when the copy could not be kept.
    */
   protected adopt(id: string, commands: readonly CheckpointCommand[]): string | null {
     if (!holdsEveryCommand(commands, this.knownCommands(id))) return null;
@@ -317,7 +317,7 @@ export abstract class CheckpointSessionCore {
     const unconfirmed = entry.pending.map((command) =>
       command.kind === "add"
         ? `UNCONFIRMED\t${command.date}\t${amount(command.cents)}\t${command.note}`
-        : `UNCONFIRMED\twithdraw checkpoint ${command.target}`,
+        : `UNCONFIRMED\tremove checkpoint ${command.target}`,
     );
     return [...confirmed, ...unconfirmed].join("\n");
   }

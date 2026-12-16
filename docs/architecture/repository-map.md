@@ -83,6 +83,7 @@ src/
         │   │   └── browser/
         │   ├── import/
         │   │   ├── browser/
+        │   │   ├── manual/
         │   │   └── styles/
         │   └── overview/
         │       ├── browser/

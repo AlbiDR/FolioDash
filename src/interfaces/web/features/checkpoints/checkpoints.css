@@ -93,8 +93,8 @@
   margin: 0;
 }
 
-/* Each checkpoint is two lines: its date and value, then its note with Withdraw at the end. A list wide enough for it
- * becomes a table: date, note, value, Withdraw, under their column names. Withdraw always ends on the value's right
+/* Each checkpoint is two lines: its date and value, then its note with Remove at the end. A list wide enough for it
+ * becomes a table: date, note, value, Remove, under their column names. Remove always ends on the value's right
  * edge, and the confirmation takes a line of its own, so a row's date and value stay where they were while it is open. */
 .card:has(> .checkpoint-list),
 .card:has(> .checkpoint-head) {
@@ -131,7 +131,7 @@
   color: var(--color-muted);
   overflow-wrap: anywhere;
 }
-/* Withdraw is quiet secondary text, not a filled button repeated on every row (portfolio-mobile-redesign.md). */
+/* Remove is quiet secondary text, not a filled button repeated on every row (portfolio-mobile-redesign.md). */
 .checkpoint-list > li > .quiet-action {
   grid-column: 2;
   justify-self: end;
@@ -144,7 +144,7 @@
     color: var(--color-text);
   }
 }
-/* The notice after a withdrawal: its words on the left, Undo on the right, on the line the row had. */
+/* The notice after a removal: its words on the left, Undo on the right, on the line the row had. */
 .checkpoint-undo {
   display: flex;
   align-items: center;
@@ -160,7 +160,7 @@
   grid-row: 3;
   justify-self: start;
 }
-/* Notes and a quiet Withdraw share the second line; a row with no note still holds the line for its button. */
+/* Notes and a quiet Remove share the second line; a row with no note still holds the line for its button. */
 .checkpoint-list > li > .checkpoint-note,
 .checkpoint-list > li > .quiet-action {
   grid-row: 2;

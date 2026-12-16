@@ -1,11 +1,11 @@
 import type { JSX } from "preact";
-import { formatDateBrief } from "../../../../../core/values/iso-date";
+import type { StatementLabel } from "../../../../../core/statements/statement-labels";
 import type { EuroCents } from "../../../../../core/values/money";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { CardDisclosure } from "../../../shared/controls/card-disclosure";
 import { ChangeFigures, LedgerRow } from "../cards/value-ledger";
 import type { OverviewMonth } from "../model/overview-model";
-import { comparisonNote } from "./months-parts";
+import { comparisonNote, statementName } from "./months-parts";
 
 /**
  * The chosen statement as a value card (portfolio-mobile-redesign.md, Month by month): the Portfolio value card's
@@ -16,6 +16,7 @@ import { comparisonNote } from "./months-parts";
  */
 export function StatementCard(props: {
   readonly month: OverviewMonth;
+  readonly label: StatementLabel | undefined;
   readonly invested: EuroCents | null;
 }): JSX.Element {
   const { month } = props;
@@ -27,7 +28,7 @@ export function StatementCard(props: {
         Statement
         <span class="value-card-context">
           {" · "}
-          <time dateTime={month.date}>{formatDateBrief(month.date)}</time>
+          <time dateTime={month.date}>{statementName(month.date, props.label)}</time>
         </span>
       </h2>
       <p class="hero-value">

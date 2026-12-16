@@ -58,7 +58,7 @@ describe("a save that is not known to have failed", () => {
     expense.lost,
     expense.notChecked,
     expenseRestore.lost,
-    ...[checkpoint.added, checkpoint.withdrawn, checkpoint.restored, checkpoint.checked].map((text) => text(unknown)),
+    ...[checkpoint.added, checkpoint.removed, checkpoint.restored, checkpoint.checked].map((text) => text(unknown)),
   ];
 
   it("never reads as one that did: nothing says that nothing was saved", () => {

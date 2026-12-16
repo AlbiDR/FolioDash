@@ -212,7 +212,7 @@ Reference considered: the maintainer's before-and-after mock-up for this request
 **Checkpoints, 2026-12-06 (batch 2).**
 
 - **No reserved line under the form.** The save message's status line kept 1.5em and a gap free under the fields, which left about 40px of empty card. It now takes no space while it is empty, so the card ends at its padding under the fields, 24px, the same as above its title. The element stays in the page, so its live region still announces a save; the card grows by one line only after the person presses Save.
-- **Withdraw on its checkpoint's row.** On a list at least 36rem wide the date, the value and Withdraw share one line, with the note under the date. The Withdraw track is at least 8rem and its line as tall as the button, so opening the confirmation moves neither the date nor the value; the confirmation takes the whole next line. Values and buttons keep one right edge on every row. A narrower list keeps the stacked rows, because at 375px the three need about 340px of the 311px there is; there Withdraw ends on the value's right edge, so a row never has two right edges. `features/checkpoints/browser/checkpoints-view.test.tsx` renders the open confirmation, which the signed-out demo cannot show, and checks that nothing moves.
+- **Remove on its checkpoint's row.** On a list at least 36rem wide the date, the value and Remove share one line, with the note under the date. The Remove track is at least 8rem and its line as tall as the button, so opening the confirmation moves neither the date nor the value; the confirmation takes the whole next line. Values and buttons keep one right edge on every row. A narrower list keeps the stacked rows, because at 375px the three need about 340px of the 311px there is; there Withdraw ends on the value's right edge, so a row never has two right edges. `features/checkpoints/browser/checkpoints-view.test.tsx` renders the open confirmation, which the signed-out demo cannot show, and checks that nothing moves.
 - **Sample sentence.** "This is a sample set of checkpoints." is now "This is a sample checkpoint log.", in the same frame.
 
 **Changes card, 2026-12-06 (batch 2, maintainer decision).** The card was removed on 2026-12-10 (Portfolio redesign step 5); this entry is kept as history.
@@ -468,3 +468,15 @@ Also checked:
 16. A chart that fills the space its neighbours leave draws in unrounded units and eases its height while a slide runs (`use-chart-size.ts`, `monthly-bars.tsx`); a rounded unit steps the height by whole pixels on every frame.
 17. A notice already on screen carries on across a page change (`notice-continued`); a re-created notice must not replay its arrival over the page-change transition, which Safari drew as a dark flash. The interaction audit's route change journey (`scripts/audit/interactions/route-change-journey.ts`) checks it on four page changes: no arrival animation, and the notice's top edge and the toolbar never move.
 18. Controls that decide how a chart line is built (the point interval, the line choice) are one group in `LineOptions`, in the order period, interval, line choice in every layout; a new one joins that group instead of getting its own place in the header.
+
+## First-visit wording, 2026-12-16
+
+Request: four findings from an outside first-visit review, each confirmed on the rendered demo in Chromium and WebKit before it was changed.
+
+- **Statements and months are counted apart.** About this data counts every statement and the months they close ("110 statements over 46 months"). Month by month lists months, each shown by its last statement, so its position reads "Month 45 of 46".
+- **A statement that closes the month before says so.** The picker and the statement card read "1 Oct 2026 · closes Sep 26", because September's column is the one tinted for it. Only assistive technology was told before.
+- **The chosen column's tint shows again.** It was drawn behind the card's own background, so tinted and plain cells were the same colour in both engines and both themes; the table region is now its own stacking context. The statement ring above the column, which had no content and never rendered, is drawn as well.
+- **Adding a statement says what it needs.** Signed out, the context line says the sample portfolio is not part of one's own. The bank file option names the one layout that is read, and one collapsed row gives the steps, the accepted files and what typing needs. The ISIN fields say what an ISIN is.
+- **Remove, not Withdraw, for a checkpoint.** In a money app "withdraw" reads as taking money out. The stored command is unchanged.
+
+Reference considered: the existing card row (`CardDisclosure`) and field hint (`Field`), so no library search was needed and no new component was drawn.

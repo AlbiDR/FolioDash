@@ -140,7 +140,7 @@ describe("admitCheckpoint (P3)", () => {
       "admit",
     );
   });
-  it("counts a withdrawn checkpoint against the limit, and says so instead of promising a free place", () => {
+  it("counts a removed checkpoint against the limit, and says so instead of promising a free place", () => {
     const adds = Array.from({ length: ADD_ADMISSION_LIMIT }, (_, index): CheckpointCommand => ({
       id: `cmd-${String(index).padStart(8, "0")}`,
       kind: "add",

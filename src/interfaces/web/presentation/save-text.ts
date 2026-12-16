@@ -36,7 +36,7 @@ export type SaveProblem = Exclude<RecordResult, { readonly status: "recorded" }>
 export type CheckProblem = Exclude<CheckResult, { readonly status: "recorded" }>;
 type Restored = Exclude<RestoreOutcome, { readonly status: "sign-in-failed" }>;
 
-/** What a checkpoint save, withdrawal or check came to. The screen's own type has to fit it, status by status. */
+/** What a checkpoint save, removal or check came to. The screen's own type has to fit it, status by status. */
 interface CheckpointResult {
   readonly status: "saved" | "no-change" | "refused" | "not-saved" | "unknown";
   readonly message: string;
@@ -76,7 +76,7 @@ function pausedAfter(saved: number): string {
     : `Paused after ${countOf(saved, "statement was", "statements were")} saved`;
 }
 
-const CHECKPOINT_WITHDRAWN = "Checkpoint withdrawn.";
+const CHECKPOINT_REMOVED = "Checkpoint removed.";
 
 const historyFileText = byStatus<RecordResult>({
   // A run never stops on a recorded statement, so there is nothing to explain.
@@ -367,15 +367,15 @@ export const saveText = {
       "not-saved": passed,
       unknown: passed,
     }),
-    withdrawn: byStatus<CheckpointResult>({
-      saved: CHECKPOINT_WITHDRAWN,
-      "no-change": "That checkpoint was already withdrawn.",
+    removed: byStatus<CheckpointResult>({
+      saved: CHECKPOINT_REMOVED,
+      "no-change": "That checkpoint was already removed.",
       refused: passed,
       "not-saved": passed,
       unknown: passed,
     }),
-    /** Beside Undo, for as long as the withdrawal can be taken back. */
-    withdrawnNotice: CHECKPOINT_WITHDRAWN,
+    /** Beside Undo, for as long as the removal can be taken back. */
+    removedNotice: CHECKPOINT_REMOVED,
     restored: byStatus<CheckpointResult>({
       saved: "Checkpoint restored.",
       "no-change": "Nothing to change.",

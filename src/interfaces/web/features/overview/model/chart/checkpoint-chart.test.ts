@@ -38,7 +38,7 @@ describe("checkpoint markers on the chart", () => {
     expect(series?.markers).toBe(true);
   });
 
-  it("X5 to X7: one marker per date shows the latest, and the earlier returns when the latest is withdrawn", () => {
+  it("X5 to X7: one marker per date shows the latest, and the earlier returns when the latest is removed", () => {
     const both = chartMarkers([checkpoint("c1", "2026-10-20", 1200), checkpoint("c2", "2026-10-20", 1210)]);
     expect(both).toHaveLength(1);
     expect(both[0]).toMatchObject({ cents: cents(1210), count: 2 });

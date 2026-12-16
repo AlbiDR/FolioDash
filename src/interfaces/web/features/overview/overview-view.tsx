@@ -181,7 +181,12 @@ export function OverviewView(props: {
 
       <AnalysisSection model={props.model} range={props.range} bars={bars} fundSeries={d.fundSeries} years={years} />
 
-      <AboutDataCard dates={props.model.dates} fundCount={props.model.funds.length} kpis={kpis} />
+      <AboutDataCard
+        dates={props.model.dates}
+        monthCount={props.model.months.length}
+        fundCount={props.model.funds.length}
+        kpis={kpis}
+      />
     </section>
   );
 }

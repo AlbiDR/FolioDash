@@ -11,7 +11,7 @@ import { type CheckpointAction, type CheckpointScreenState, CheckpointsView } fr
 
 const host = document.createElement("div");
 // The app's body font, as the page sets it: without it the rows are drawn in the engine's default serif, which is wider
-// on Linux than on macOS and pushed Withdraw past its 8rem track there.
+// on Linux than on macOS and pushed Remove past its 8rem track there.
 host.style.fontFamily = "var(--font-body)";
 // The app reserves its scrollbar's room (shell.css), so a row opening a line taller never narrows the page.
 document.documentElement.style.scrollbarGutter = "stable";
@@ -69,7 +69,7 @@ function box(row: HTMLLIElement, selector: string): DOMRect {
   return (row.querySelector(selector) as HTMLElement).getBoundingClientRect();
 }
 
-it("keeps Withdraw on its checkpoint's row and moves nothing when the confirmation opens", async () => {
+it("keeps Remove on its checkpoint's row and moves nothing when the confirmation opens", async () => {
   const row = show(900);
   const date = box(row, ".checkpoint-date");
   const value = box(row, ".checkpoint-value .amount");
@@ -93,7 +93,7 @@ it("keeps Withdraw on its checkpoint's row and moves nothing when the confirmati
   expect(box(row, ".checkpoint-confirm").top).toBeGreaterThanOrEqual(button.bottom - 0.5);
 });
 
-it("ends Withdraw on the value's right edge when the rows stack", () => {
+it("ends Remove on the value's right edge when the rows stack", () => {
   const row = show(360);
   const value = box(row, ".checkpoint-value .amount");
   const button = box(row, ".quiet-action");
@@ -111,7 +111,7 @@ it("lists short dates and keeps the device note in one collapsed row", () => {
   expect(row.textContent).toContain("If a workbook is ever recreated from this device");
 });
 
-it("offers Undo after a withdrawal, which records the same checkpoint again once and then goes", async () => {
+it("offers Undo after a removal, which records the same checkpoint again once and then goes", async () => {
   const added: { date: string; cents: number; note: string }[] = [];
   const saved = (): Promise<CheckpointAction> => Promise.resolve({ status: "saved", message: "" });
   host.style.width = "900px";
@@ -137,7 +137,7 @@ it("offers Undo after a withdrawal, which records the same checkpoint again once
   });
   (host.querySelector(".checkpoint-confirm button") as HTMLButtonElement).click();
   await vi.waitFor(() => {
-    expect(host.querySelector(".checkpoint-undo")?.textContent).toContain("Checkpoint withdrawn.");
+    expect(host.querySelector(".checkpoint-undo")?.textContent).toContain("Checkpoint removed.");
   });
   const undo = host.querySelector(".checkpoint-undo button") as HTMLButtonElement;
   expect(undo.textContent).toBe("Undo");

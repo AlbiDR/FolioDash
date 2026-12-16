@@ -214,6 +214,8 @@ table {
  * without round() keeps the fixed width above. */
 .table-scroll:has(> .matrix) {
   container-type: inline-size;
+  /* Keeps the chosen column's tint, behind the table, in front of the card: a size container is no stacking context. */
+  isolation: isolate;
 }
 .matrix thead th:nth-child(n + 3) {
   --matrix-columns: round(down, (100cqi - 9rem) / 7.75rem, 1);

@@ -120,7 +120,7 @@ try {
       await waitText("Replayed 1096 of 1096 statements exactly");
 
       await evaluate('window.denseAudit.show("months")');
-      await waitText(`Statement ${String(months)} of ${String(months)}`);
+      await waitText(`Month ${String(months)} of ${String(months)}`);
       assert.equal(await evaluate('document.querySelector(".matrix.totals thead tr").cells.length'), months + 2);
       assert.equal(await evaluate('document.querySelector(".mobile-months select").options.length'), months);
       await evaluateWith(() => {
@@ -129,7 +129,7 @@ try {
         picker.value = "2024-02-29";
         picker.dispatchEvent(new Event("change", { bubbles: true }));
       });
-      await waitText(`Statement 3 of ${String(months)}`);
+      await waitText(`Month 3 of ${String(months)}`);
       assert.equal(await evaluate('document.querySelector(".month-summary time").dateTime'), "2024-02-29");
 
       await evaluate("window.denseAudit.missing()");

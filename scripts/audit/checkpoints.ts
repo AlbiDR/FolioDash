@@ -52,11 +52,11 @@ const assertions = await runSyntheticJourney({
       "a second checkpoint on the same date is listed",
     );
 
-    // Withdrawing asks first, Keep changes nothing, Withdraw removes it from the list and keeps it in the log.
+    // Removing asks first, Keep changes nothing, Remove removes it from the list and keeps it in the log.
     await evaluate("document.querySelector('.checkpoint-list > li button.quiet-action').click()");
     await check(
-      "!!document.querySelector('.checkpoint-confirm') && [...document.querySelectorAll('.checkpoint-confirm button')].map(b=>b.textContent.trim()).join()==='Withdraw,Keep'",
-      "withdrawing asks for confirmation",
+      "!!document.querySelector('.checkpoint-confirm') && [...document.querySelectorAll('.checkpoint-confirm button')].map(b=>b.textContent.trim()).join()==='Remove,Keep'",
+      "removing asks for confirmation",
     );
     await click("Keep");
     await check(
@@ -65,20 +65,20 @@ const assertions = await runSyntheticJourney({
     );
     await evaluate("document.querySelector('.checkpoint-list > li button.quiet-action').click()");
     await evaluate(
-      "[...document.querySelectorAll('.checkpoint-confirm button')].find(b=>b.textContent.trim()==='Withdraw').click()",
+      "[...document.querySelectorAll('.checkpoint-confirm button')].find(b=>b.textContent.trim()==='Remove').click()",
     );
     await waitFor(
       async () =>
         (await evaluate(
           "document.querySelectorAll('.checkpoint-list > li').length===1 && window.syntheticCheckpoints.remoteCommands()===3",
         )) === true,
-      "a withdrawn checkpoint leaves the list and stays in the log",
+      "a removed checkpoint leaves the list and stays in the log",
     );
 
-    // Undo records the withdrawn checkpoint again, once, and the notice then goes.
+    // Undo records the removed checkpoint again, once, and the notice then goes.
     await check(
       "[...document.querySelectorAll('.checkpoint-undo button')].map(b=>b.textContent.trim()).join()==='Undo'",
-      "a withdrawal offers Undo",
+      "a removal offers Undo",
     );
     await click("Undo");
     await waitFor(
@@ -90,14 +90,14 @@ const assertions = await runSyntheticJourney({
     );
     await evaluate("document.querySelector('.checkpoint-list > li button.quiet-action').click()");
     await evaluate(
-      "[...document.querySelectorAll('.checkpoint-confirm button')].find(b=>b.textContent.trim()==='Withdraw').click()",
+      "[...document.querySelectorAll('.checkpoint-confirm button')].find(b=>b.textContent.trim()==='Remove').click()",
     );
     await waitFor(
       async () =>
         (await evaluate(
           "document.querySelectorAll('.checkpoint-list > li').length===1 && window.syntheticCheckpoints.remoteCommands()===5",
         )) === true,
-      "the checkpoint is withdrawn again",
+      "the checkpoint is removed again",
     );
 
     // Privacy hides the amounts in the list at once.

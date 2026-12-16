@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
 import { Icon } from "../../shared/ui/icons";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
-import { ManualEntry } from "./manual-entry";
+import { ManualEntry } from "./manual/manual-entry";
 import { BackfillEntry } from "./backfill-entry";
 import { ExcelHistoryView } from "./excel-history-view";
 import { Review, RecordedSummary } from "./import-review";
@@ -18,6 +18,7 @@ import type {
 import { saveText } from "../../presentation/save-text";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { Notice } from "../../shared/controls/notice";
+import { ImportGuide } from "./import-guide";
 
 type Phase =
   | { readonly name: "idle" }
@@ -123,7 +124,9 @@ export function ImportView(props: {
         {!props.historyMode && method !== "earlier" && (
           <p class="card-subtitle import-context">
             {latestStatement === undefined
-              ? "Your first statement. It also sets the starting balances."
+              ? props.workbookId === undefined
+                ? "Start your own portfolio here. The sample one is not part of it. Your first statement also sets the starting balances."
+                : "Your first statement. It also sets the starting balances."
               : `Latest statement: ${formatDateLong(latestStatement.date)}.`}
           </p>
         )}
@@ -233,7 +236,8 @@ export function ImportView(props: {
               <p class="import-choice-text">
                 <strong>From a bank file</strong>
                 <span id="file-entry-privacy">
-                  Read in this browser, never uploaded. Saving stores what you reviewed in your own Google spreadsheet.
+                  The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving
+                  stores what you reviewed in your own Google spreadsheet.
                 </span>
               </p>
               <label
@@ -280,6 +284,8 @@ export function ImportView(props: {
               </div>
             )}
           </div>
+
+          <ImportGuide />
 
           <div aria-live="polite" data-busy={phase.name === "reading"} class="status">
             <ShowWhen value={phase.name === "reading"}>

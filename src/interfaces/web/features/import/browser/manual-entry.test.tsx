@@ -6,7 +6,7 @@ import { command, date, euros } from "../../../../../../tests/fixtures/ledger-bu
 import "../../../shared/tokens.css";
 import "../../../app/styles/forms-and-buttons.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
-import { ManualEntry } from "../manual-entry";
+import { ManualEntry } from "../manual/manual-entry";
 
 const host = document.createElement("div");
 document.body.append(host);

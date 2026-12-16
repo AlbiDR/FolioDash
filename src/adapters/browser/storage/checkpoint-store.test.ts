@@ -84,7 +84,7 @@ describe("checkpoint store", () => {
     expect(store.saveCopy({ workbookId: "wb-1", commands: huge, initialized: true })).toBe(false);
   });
 
-  it("CR-003 keeps the worst log the rules admit: the add limit with the longest escaped notes, every withdrawal and competing duplicates", () => {
+  it("CR-003 keeps the worst log the rules admit: the add limit with the longest escaped notes, every removal and competing duplicates", () => {
     const store = createCheckpointStore(() => memory(), "foliodash.");
     const kv = memory();
     const real = createCheckpointStore(() => kv, "foliodash.");

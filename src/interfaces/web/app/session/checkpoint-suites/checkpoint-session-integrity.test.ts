@@ -207,7 +207,7 @@ describe("checkpoint session", () => {
     expect(a.state.message).toMatch(/missing/u);
   });
 
-  it("CR-005 withdrawing something another device already withdrew brings this window up to date without writing", async () => {
+  it("CR-005 removing something another device already removed brings this window up to date without writing", async () => {
     const { session, google, workbook, appends } = await ready();
     await session.add(request());
     const target = required(session.state.active[0]);

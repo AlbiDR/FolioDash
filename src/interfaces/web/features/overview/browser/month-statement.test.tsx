@@ -11,6 +11,7 @@ import type { OverviewFund, OverviewFundLatest, OverviewMonth } from "../model/o
 import "../../../shared/tokens.css";
 import "../styles/summary.css";
 import "../../../app/styles/tables.css";
+import { statementLabels } from "../../../../../core/statements/statement-labels";
 
 const host = document.createElement("div");
 host.style.width = "358px";
@@ -42,7 +43,7 @@ const month: OverviewMonth = {
 };
 
 it("titles the statement card with its date and keeps the Portfolio value card's ledger", () => {
-  render(<StatementCard month={month} invested={cents(4_100_000)} />, host);
+  render(<StatementCard month={month} label={undefined} invested={cents(4_100_000)} />, host);
   expect(host.querySelector("h2")?.textContent).toBe("Statement · 15 Nov 2026");
   expect(host.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-15");
   const labels = [...host.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
@@ -51,20 +52,33 @@ it("titles the statement card with its date and keeps the Portfolio value card's
 });
 
 it("names the statements the changes were compared with in one collapsed row", () => {
-  render(<StatementCard month={month} invested={cents(4_100_000)} />, host);
+  render(<StatementCard month={month} label={undefined} invested={cents(4_100_000)} />, host);
   const row = host.querySelector("details") as HTMLDetailsElement;
   expect(row.querySelector("summary")?.textContent).toBe("Compared with which statements");
   expect(row.open).toBe(false);
   expect(row.textContent).toContain("15 October 2026 (month on month)");
 });
 
+it("says which month an early statement closes, since that month's column is the one tinted", () => {
+  const dates = [date("2026-09-01"), date("2026-10-01"), date("2026-10-15")];
+  const labels = statementLabels(dates);
+  render(<StatementPicker dates={dates} labels={labels} index={1} onSelect={vi.fn()} />, host);
+  expect([...host.querySelectorAll("option")].map((option) => option.textContent)).toEqual([
+    "15 Oct 2026",
+    "1 Oct 2026 · closes Sep 26",
+    "1 Sep 2026 · closes Aug 26",
+  ]);
+  render(<StatementCard month={{ ...month, date: date("2026-10-01") }} label={labels[1]} invested={null} />, host);
+  expect(host.querySelector("h2")?.textContent).toBe("Statement · 1 Oct 2026 · closes Sep 26");
+});
+
 it("steps through the statements, newest at the top of the picker, with the position in words", () => {
   const dates = [date("2026-09-15"), date("2026-10-15"), date("2026-11-15")];
   const chosen: string[] = [];
-  render(<StatementPicker dates={dates} index={1} onSelect={(next) => chosen.push(next)} />, host);
+  render(<StatementPicker dates={dates} labels={[]} index={1} onSelect={(next) => chosen.push(next)} />, host);
   const options = [...host.querySelectorAll("option")].map((option) => option.textContent);
   expect(options).toEqual(["15 Nov 2026", "15 Oct 2026", "15 Sep 2026"]);
-  expect(host.querySelector(".statement-position")?.textContent).toBe("Statement 2 of 3");
+  expect(host.querySelector(".statement-position")?.textContent).toBe("Month 2 of 3");
   const [previous, next, latest] = [...host.querySelectorAll<HTMLButtonElement>(".month-actions button")];
   previous?.click();
   next?.click();
@@ -74,7 +88,7 @@ it("steps through the statements, newest at the top of the picker, with the posi
 
 it("disables the steps that would leave the series", () => {
   const dates = [date("2026-10-15"), date("2026-11-15")];
-  render(<StatementPicker dates={dates} index={1} onSelect={vi.fn()} />, host);
+  render(<StatementPicker dates={dates} labels={[]} index={1} onSelect={vi.fn()} />, host);
   const [previous, next, latest] = [...host.querySelectorAll<HTMLButtonElement>(".month-actions button")];
   expect([previous?.disabled, next?.disabled, latest?.disabled]).toEqual([false, true, true]);
 });
@@ -164,6 +178,9 @@ it("lays the column tint over the chosen statement's column and moves it when an
   });
   expect(tint().left).toBeCloseTo(column(0).left, 0);
   expect(tint().width).toBeCloseTo(column(0).width, 0);
+  // Behind the table but in front of its card: without a stacking context here the card's own colour covers the tint.
+  const region = (host.querySelector(".matrix-selection") as HTMLElement).parentElement as HTMLElement;
+  expect(getComputedStyle(region).isolation).toBe("isolate");
   render(<Table selected={2} />, host);
   // The tint is laid out at the new column at once and only its drawing glides, so it settles exactly on it.
   await vi.waitFor(() => {

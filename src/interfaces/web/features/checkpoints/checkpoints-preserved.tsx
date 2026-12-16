@@ -42,10 +42,10 @@ export function PendingDescription(props: {
     );
   const target = props.active.find((entry) => entry.id === command.target);
   return target === undefined ? (
-    <>Withdrawal of a checkpoint</>
+    <>Removal of a checkpoint</>
   ) : (
     <>
-      Withdrawal of the checkpoint of {formatDateLong(target.date)}, <Amount cents={target.cents} />
+      Removal of the checkpoint of {formatDateLong(target.date)}, <Amount cents={target.cents} />
     </>
   );
 }

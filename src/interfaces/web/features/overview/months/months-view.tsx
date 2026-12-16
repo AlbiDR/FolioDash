@@ -20,14 +20,19 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
   const index = dates.findIndex((entry) => entry === date);
   const month = months[index];
   const observation = props.model.dates.indexOf(date as IsoDate);
+  const labels = dates.map((entry) => props.model.labels[props.model.dates.indexOf(entry)]);
   return (
     <section class="screen months-frame" aria-label="Statements by month">
       {month === undefined ? (
         <p>No statements have been imported yet.</p>
       ) : (
         <div class="months">
-          <StatementPicker dates={dates} index={index} onSelect={setSelected} />
-          <StatementCard month={month} invested={props.model.totals[observation]?.invested ?? null} />
+          <StatementPicker dates={dates} labels={labels} index={index} onSelect={setSelected} />
+          <StatementCard
+            month={month}
+            label={labels[index]}
+            invested={props.model.totals[observation]?.invested ?? null}
+          />
           <MonthFunds funds={props.model.funds} month={month} />
           <CompareMonths model={props.model} index={index} />
         </div>

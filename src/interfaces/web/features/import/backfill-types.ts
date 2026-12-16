@@ -1,4 +1,4 @@
-import type { ManualRow } from "./manual-statement";
+import type { ManualRow } from "./manual/manual-statement";
 
 export interface DraftRow extends ManualRow {
   readonly id: number;

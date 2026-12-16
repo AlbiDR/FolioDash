@@ -15,7 +15,7 @@ import { EMPTY_LEDGER, type LedgerState, violatesMonthlyStatementOrder } from ".
 import { computeMetrics } from "../../../../core/portfolio/metrics";
 import { CashQuestions } from "./cash-questions";
 import type { CashReviewDraft } from "./cash-answers";
-import { prepareManualStatement, type ManualRow } from "./manual-statement";
+import { prepareManualStatement, type ManualRow } from "./manual/manual-statement";
 import type { DraftRow, Stage } from "./backfill-types";
 import { BackfillDone } from "./backfill-done";
 import { BackfillMore } from "./backfill-more";

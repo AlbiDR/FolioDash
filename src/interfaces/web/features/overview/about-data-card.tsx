@@ -51,6 +51,8 @@ const plural = (count: number, one: string, many: string): string => `${String(c
  */
 export function AboutDataCard(props: {
   readonly dates: readonly IsoDate[];
+  /** How many months those statements close, which is what Month by month lists. */
+  readonly monthCount: number;
   readonly fundCount: number;
   readonly kpis: readonly OverviewKpi[];
 }): JSX.Element {
@@ -60,6 +62,7 @@ export function AboutDataCard(props: {
       <h3 class="card-title">About this data</h3>
       <p class="about-context">
         {plural(props.dates.length, "statement", "statements")}
+        {props.monthCount === 0 ? "" : ` over ${plural(props.monthCount, "month", "months")}`}
         {first === undefined ? "" : ` since ${formatDateBrief(first)}`}
         {" · "}
         {plural(props.fundCount, "fund", "funds")} ever held

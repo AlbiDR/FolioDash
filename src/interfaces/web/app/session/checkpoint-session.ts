@@ -46,7 +46,7 @@ export class CheckpointSession extends CheckpointSessionCore {
       note: request.note,
     });
   }
-  /** Withdraws an active checkpoint. */
+  /** Removes an active checkpoint. */
   void(target: string): Promise<CheckpointWriteResult> {
     return this.write({ id: this.deps.newId(), kind: "void", target });
   }
@@ -141,8 +141,8 @@ export class CheckpointSession extends CheckpointSessionCore {
         status: "no-change",
         message:
           note === null
-            ? "Nothing to change: that checkpoint is already withdrawn."
-            : `Nothing to change: that checkpoint is already withdrawn. ${note}`,
+            ? "Nothing to change: that checkpoint is already removed."
+            : `Nothing to change: that checkpoint is already removed. ${note}`,
       };
     }
     // The receipt must be durable before anything is sent, or a lost answer plus a reload could lose the command.
@@ -244,7 +244,7 @@ export class CheckpointSession extends CheckpointSessionCore {
     this.set({ ...this.current, pending: [], receiptsUnreadable: false, message: "" });
     if (outcome.status === "saved") return { status: "saved", message: "" };
     if (outcome.status === "no-op")
-      return { status: "no-change", message: "Nothing to change: that checkpoint is already withdrawn." };
+      return { status: "no-change", message: "Nothing to change: that checkpoint is already removed." };
     return { status: outcome.status === "refused" ? "refused" : "not-saved", message: outcome.message };
   }
   /** Reads the unresolved command back from Google. Never submits anything. */

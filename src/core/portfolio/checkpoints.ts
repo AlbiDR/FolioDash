@@ -12,10 +12,10 @@ import { isRecord } from "../values/record";
 
 export const MAX_NOTE_LENGTH = 120;
 /**
- * No more than this many `add` commands are admitted into a log, withdrawn ones included: a withdrawal is its own
- * command and never removes the add it names. It is sized so a whole log, withdrawals included and with every note at
+ * No more than this many `add` commands are admitted into a log, removed ones included: a removal is its own
+ * command and never removes the add it names. It is sized so a whole log, removals included and with every note at
  * its longest and fully escaped, still fits the device copy (CheckpointStore), and stays under `READ_SAFE_LIMIT`, so
- * counting only the active checkpoints would let add and withdraw pairs grow a log past what can be read.
+ * counting only the active checkpoints would let add and remove pairs grow a log past what can be read.
  */
 export const ADD_ADMISSION_LIMIT = 1_500;
 /** A log is readable up to this many physical commands; it absorbs concurrent overflow and duplicate rows. */
@@ -35,7 +35,7 @@ export interface AddCheckpointCommand {
 export interface VoidCheckpointCommand {
   readonly id: string;
   readonly kind: "void";
-  /** The id of the `add` being withdrawn. */
+  /** The id of the `add` being removed. */
   readonly target: string;
 }
 export type CheckpointCommand = AddCheckpointCommand | VoidCheckpointCommand;
@@ -120,12 +120,12 @@ export function parseCheckpointHistory(value: unknown): CheckpointHistory | null
   return { commands };
 }
 
-/** Active checkpoints in log order: an `add` that no `void` withdraws. */
+/** Active checkpoints in log order: an `add` that no `void` removes. */
 export function activeCheckpoints(commands: readonly CheckpointCommand[]): Checkpoint[] {
-  const withdrawn = new Set<string>();
-  for (const command of commands) if (command.kind === "void") withdrawn.add(command.target);
+  const removed = new Set<string>();
+  for (const command of commands) if (command.kind === "void") removed.add(command.target);
   return commands.flatMap((command): Checkpoint[] =>
-    command.kind === "add" && !withdrawn.has(command.id)
+    command.kind === "add" && !removed.has(command.id)
       ? [{ id: command.id, date: command.date, cents: command.cents, note: command.note }]
       : [],
   );
@@ -173,7 +173,7 @@ export function admitCheckpoint(
       return {
         status: "refuse",
         message:
-          "This log is full: it holds as many checkpoints as it accepts. Withdrawing one does not free a place, because a withdrawn checkpoint stays in the log.",
+          "This log is full: it holds as many checkpoints as it accepts. Removing one does not free a place, because a removed checkpoint stays in the log.",
       };
     return { status: "admit" };
   }

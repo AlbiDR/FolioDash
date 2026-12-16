@@ -577,7 +577,7 @@ Planned 2026-12-13 for the Portfolio sub-screens. It adds no new motion system: 
 **Appearing and disappearing.**
 
 - A fund the chosen statement did not hold leaves, and one it did arrives, with `leaving-rows.ts` and `arriving-rows.ts`.
-- A new checkpoint arrives with the checkpoint reveal. Withdraw lets the row leave, the list closes over its height and a notice offers Undo (the "undo or reverse a transient action" recipe). The write is immediate, and an unknown outcome is never retried blindly.
+- A new checkpoint arrives with the checkpoint reveal. Remove lets the row leave, the list closes over its height and a notice offers Undo (the "undo or reverse a transient action" recipe). The write is immediate, and an unknown outcome is never retried blindly.
 - The statement figures count when the picker changes. Privacy hiding is immediate (UXC-5).
 - A layer (the picker's list, a notice) rises from its trigger and leaves in 65 percent of its arrival time (`--time-exit`).
 
@@ -666,9 +666,9 @@ The rule for every card: a card sharing a row takes the row's height (equal heig
 Built 2026-12-13 from the mockups (`04 Checkpoints`), in `features/checkpoints/`:
 
 - **Layout.** Two cards in a size container (`checkpoints`): one column on a phone, and from 62rem the form on the left and the list on the right, the kept lists of other workbooks under both. Date and Total value sit side by side, the note and Save take the width, and Save is the neutral tonal button (disabled while the form is empty, as before). On a page-wide single card the three fields and Save share a row.
-- **List.** Short dates. A phone row is two lines: date and value, then the note with Withdraw at the end. From 36rem the list is a table (Date, Note, Value, Withdraw) under its column names; the first line is as tall as the button and the confirmation takes a line of its own, so opening it moves no figure. Withdraw is quiet secondary text.
+- **List.** Short dates. A phone row is two lines: date and value, then the note with Remove at the end. From 36rem the list is a table (Date, Note, Value, Remove) under its column names; the first line is as tall as the button and the confirmation takes a line of its own, so opening it moves no figure. Withdraw is quiet secondary text.
 - **About checkpoints.** The device note is the list card's one collapsible row, its text unchanged.
-- **Not drawn in the mockups, kept as built before:** the enabled Save state, the empty list ("No checkpoints yet.") and the confirm step for Withdraw. A new checkpoint arrives with the reveal and a withdrawn row fades out while the list closes over it (both were already in the app). After a withdrawal the list card shows "Checkpoint withdrawn." with Undo, which records the same date, amount and note again as one ordinary save: once only, blocked like any save, and an unknown outcome is handled as any (nothing is resent). The notice stays until the next save or withdrawal. The confirmation step before Withdraw is kept. Drawn in no mockup, and seen only in the synthetic audit and the browser test, not on a screen.
+- **Not drawn in the mockups, kept as built before:** the enabled Save state, the empty list ("No checkpoints yet.") and the confirm step for Remove. A new checkpoint arrives with the reveal and a withdrawn row fades out while the list closes over it (both were already in the app). After a withdrawal the list card shows "Checkpoint withdrawn." with Undo, which records the same date, amount and note again as one ordinary save: once only, blocked like any save, and an unknown outcome is handled as any (nothing is resent). The notice stays until the next save or withdrawal. The confirmation step before Withdraw is kept. Drawn in no mockup, and seen only in the synthetic audit and the browser test, not on a screen.
 
 ## Add a statement, the journey (built 2026-12-13)
 

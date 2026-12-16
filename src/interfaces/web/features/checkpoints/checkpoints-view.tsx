@@ -62,12 +62,12 @@ export function CheckpointsView(props: {
   // One for every action here, so nothing else can be sent while one is running.
   const { busy, run } = usePendingAction();
   const [confirming, setConfirming] = useState<string | null>(null);
-  // What the last withdrawal took off the chart, so one press can record it again. It lasts until the next action.
-  type Withdrawn = { date: IsoDate; cents: EuroCents; note: string };
-  const [undo, showUndo] = useState<Withdrawn | null>(null);
+  // What the last removal took off the chart, so one press can record it again. It lasts until the next action.
+  type Removed = { date: IsoDate; cents: EuroCents; note: string };
+  const [undo, showUndo] = useState<Removed | null>(null);
   // The press that records it again takes it here at once, so a second press before the screen updates finds nothing.
-  const undoable = useRef<Withdrawn | null>(null);
-  const setUndo = (next: Withdrawn | null): void => {
+  const undoable = useRef<Removed | null>(null);
+  const setUndo = (next: Removed | null): void => {
     undoable.current = next;
     showUndo(next);
   };
@@ -107,7 +107,7 @@ export function CheckpointsView(props: {
     else setProblem(result.message);
   }
 
-  async function withdraw(id: string): Promise<void> {
+  async function remove(id: string): Promise<void> {
     const entry = entries.find((candidate) => candidate.id === id);
     setConfirming(null);
     setOutcome("");
@@ -117,12 +117,12 @@ export function CheckpointsView(props: {
     if (result === undefined) return;
     if (result.status === "saved") {
       if (entry !== undefined) setUndo({ date: entry.date, cents: entry.cents, note: entry.note });
-      else setOutcome(saveText.checkpoint.withdrawn(result));
-    } else if (result.status === "no-change") setOutcome(saveText.checkpoint.withdrawn(result));
+      else setOutcome(saveText.checkpoint.removed(result));
+    } else if (result.status === "no-change") setOutcome(saveText.checkpoint.removed(result));
     else setProblem(result.message);
   }
 
-  /** Records the withdrawn checkpoint again as a new one. It is an ordinary save, so an unknown outcome is handled as any. */
+  /** Records the removed checkpoint again as a new one. It is an ordinary save, so an unknown outcome is handled as any. */
   async function restore(): Promise<void> {
     const back = undoable.current;
     if (back === null) return;
@@ -155,7 +155,7 @@ export function CheckpointsView(props: {
   const opened = useRef<ReadonlySet<string> | null>(null);
   if (opened.current === null && state.ready) opened.current = new Set(entries.map((entry) => entry.id));
   const known = opened.current;
-  // A withdrawn checkpoint stays while it fades, so the list never snaps shut.
+  // A removed checkpoint stays while it fades, so the list never snaps shut.
   const shown = useLeavingRows(entries, (entry) => entry.id).rows;
 
   return (
@@ -282,11 +282,11 @@ export function CheckpointsView(props: {
                       <span
                         class="checkpoint-confirm"
                         role="group"
-                        aria-label={`Withdraw the checkpoint of ${formatDateLong(entry.date)}`}
+                        aria-label={`Remove the checkpoint of ${formatDateLong(entry.date)}`}
                       >
                         <span>Take it off the chart? It stays in the log.</span>
-                        <button type="button" disabled={blocked} onClick={() => void withdraw(entry.id)}>
-                          Withdraw
+                        <button type="button" disabled={blocked} onClick={() => void remove(entry.id)}>
+                          Remove
                         </button>
                         <button
                           type="button"
@@ -302,12 +302,12 @@ export function CheckpointsView(props: {
                         type="button"
                         class="quiet-action"
                         disabled={blocked}
-                        aria-label={`Withdraw the checkpoint of ${formatDateLong(entry.date)}`}
+                        aria-label={`Remove the checkpoint of ${formatDateLong(entry.date)}`}
                         onClick={() => {
                           setConfirming(entry.id);
                         }}
                       >
-                        Withdraw
+                        Remove
                       </button>
                     )}
                   </li>
@@ -325,7 +325,7 @@ export function CheckpointsView(props: {
                 </button>
               }
             >
-              <p>{saveText.checkpoint.withdrawnNotice}</p>
+              <p>{saveText.checkpoint.removedNotice}</p>
             </Notice>
           </ShowWhen>
           <CardDisclosure summary="About checkpoints">
