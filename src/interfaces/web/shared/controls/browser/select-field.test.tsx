@@ -120,10 +120,10 @@ it("turns the chevron when the list opens, and not for focus alone", async ({ sk
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect(turned).not.toHaveBeenCalled();
   // Watched on every frame, because a driven click can open the list and close it again before it returns.
-  let opened = false;
+  const list = { opened: false };
   const watch = (): void => {
-    opened ||= select.matches(":open");
-    if (!opened && select.isConnected) requestAnimationFrame(watch);
+    list.opened ||= select.matches(":open");
+    if (!list.opened && select.isConnected) requestAnimationFrame(watch);
   };
   watch();
   // A driven click on a busy machine can leave the system's list closed (Firefox on CI, beta run 49685095425), so it is
@@ -138,7 +138,7 @@ it("turns the chevron when the list opens, and not for focus alone", async ({ sk
   }
   // The list is the system's own, and WebKit without a screen on Linux shows none, so there is nothing to turn for.
   if (turned.mock.calls.length === 0)
-    skip(!opened && server.browser === "webkit" && server.platform === "linux", "this engine opened no list");
+    skip(!list.opened && server.browser === "webkit" && server.platform === "linux", "this engine opened no list");
   expect(turned).toHaveBeenCalled();
   select.blur();
   await vi.waitFor(() => {
