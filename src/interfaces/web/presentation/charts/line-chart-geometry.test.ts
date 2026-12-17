@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type ChartLayout, type ChartSeries, computeLineChart } from "./line-chart-geometry";
+import { type ChartLayout, type ChartSeries, computeLineChart, roundedAxis } from "./line-chart-geometry";
 
 const DAY = 24 * 60 * 60 * 1000;
 const START = Date.UTC(2026, 0, 1);
@@ -127,7 +127,7 @@ describe("computeLineChart", () => {
   describe("rounded value axis", () => {
     const fitted: ChartLayout = { ...layout, includeZero: false };
     const data = [
-      series("a", [50_000, 52_000, 56_000], [0, 31, 62]),
+      series("a", [50_000, 52_000, 56_100], [0, 31, 62]),
       series("b", [43_000, 43_500, 50_500], [0, 31, 62]),
     ];
 
@@ -141,7 +141,7 @@ describe("computeLineChart", () => {
         if (index > 0) expect(value - (values[index - 1] ?? 0)).toBe(step);
       });
       expect(values).not.toContain(43_000);
-      expect(values).not.toContain(56_000);
+      expect(values).not.toContain(56_100);
     });
 
     it("spans a rounded range around the data, not from zero, by at most one step on each side", () => {
@@ -152,7 +152,7 @@ describe("computeLineChart", () => {
       expect([low, high]).toEqual([values[0], values[values.length - 1]]);
       expect(low).toBeGreaterThan(0);
       expect(43_000 - low).toBeLessThanOrEqual(step);
-      expect(high - 56_000).toBeLessThanOrEqual(step);
+      expect(high - 56_100).toBeLessThanOrEqual(step);
       const ys = geometry.series.flatMap((entry) => entry.points.map((point) => point.y));
       expect(Math.min(...ys)).toBeGreaterThan(geometry.plot.top);
       expect(Math.max(...ys)).toBeLessThan(geometry.plot.top + geometry.plot.height);
@@ -281,5 +281,45 @@ describe("recorded lines", () => {
   it("still breaks the line at a missing observation", () => {
     const geometry = computeLineChart([series("value", [10, 20, null, 15, 25], [0, 1, 2, 3, 4])], layout);
     expect(geometry.series[0]?.paths).toHaveLength(2);
+  });
+});
+
+describe("roundedAxis", () => {
+  it("keeps one tick step however the range falls, so a slightly higher peak does not loosen the chart", () => {
+    // The same history with its highest point at 55.3k and at 56.1k used to give 42k to 56k in steps of 2k, then 40k to 60k in steps of 5k.
+    const [lowTight, highTight, ticksTight] = roundedAxis(42.5, 55.7);
+    expect([lowTight, highTight]).toEqual([42, 56]);
+    expect(ticksTight).toEqual([42, 44, 46, 48, 50, 52, 54, 56]);
+    const [lowLoose, highLoose, ticksLoose] = roundedAxis(42.5, 56.5);
+    expect([lowLoose, highLoose]).toEqual([42, 58]);
+    expect(ticksLoose.slice(0, 2)).toEqual([42, 44]);
+  });
+
+  it("reaches at most one step beyond the range, with ticks on every step", () => {
+    for (const [low, high] of [
+      [0, 1],
+      [0, 37],
+      [120.5, 124.5],
+      [-5, 5],
+      [-300, -20],
+      [1000, 1_000_000],
+      [0.001, 0.0043],
+    ] as const) {
+      const [start, end, ticks] = roundedAxis(low, high);
+      const step = (ticks[1] ?? 0) - (ticks[0] ?? 0);
+      expect(start).toBeLessThanOrEqual(low + 1e-9);
+      expect(end).toBeGreaterThanOrEqual(high - 1e-9);
+      expect(low - start).toBeLessThan(step + 1e-9);
+      expect(end - high).toBeLessThan(step + 1e-9);
+      expect(ticks[0]).toBe(start);
+      expect(ticks.at(-1)).toBe(end);
+      expect(ticks.length).toBeLessThanOrEqual(12);
+    }
+  });
+
+  it("keeps a zero end at zero", () => {
+    const [start, end] = roundedAxis(0, 4_321);
+    expect(start).toBe(0);
+    expect(end).toBeGreaterThanOrEqual(4_321);
   });
 });

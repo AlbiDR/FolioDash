@@ -107,6 +107,29 @@ export function arrivalBaseline(geometry: ChartGeometry): number {
 /** Headroom above the highest and below the lowest value, as a share of the range, before the axis rounds outward. */
 const VALUE_BUFFER = 0.03;
 
+/**
+ * The value axis for a range: its rounded low and high, and the evenly spaced ticks between them. The step is chosen
+ * once, from the range itself, and the range is rounded outward to that step, so the axis never reaches further than
+ * one step beyond the data. Rounding with d3's `nice` and then asking for ticks again lets the second choice differ from
+ * the first: a range that rounds out to just past a threshold flips from 2k steps to 5k and leaves thousands of empty
+ * space above the highest point, so a slightly higher peak could give a visibly looser chart.
+ */
+export function roundedAxis(low: number, high: number): readonly [number, number, readonly number[]] {
+  const found = scaleLinear().domain([low, high]).ticks(TICK_TARGET);
+  const first = found[0];
+  const second = found[1];
+  if (first === undefined || second === undefined || !(second > first)) {
+    const scale = scaleLinear().domain([low, high]).nice(TICK_TARGET);
+    const [start, end] = scale.domain() as [number, number];
+    return [start, end, scale.ticks(TICK_TARGET)];
+  }
+  const step = second - first;
+  const exact = (count: number): number => Number((count * step).toPrecision(12));
+  const from = Math.floor(low / step + 1e-9);
+  const to = Math.ceil(high / step - 1e-9);
+  return [exact(from), exact(to), Array.from({ length: to - from + 1 }, (_, offset) => exact(from + offset))];
+}
+
 const MONTH_MS = 30.44 * DAY_MS;
 
 /** Every how many months the shared month scale labels: 12 past three years, 3 past eight months, otherwise 1. */
@@ -194,15 +217,13 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
   // highest value, which the end dot and the figures above the chart carry. The buffer never crosses zero, so values
   // that are never negative never get a negative step, and a zero end stays at zero.
   const buffer = (maxValue - minValue) * VALUE_BUFFER;
+  const [lowValue, highValue, yTickValues] = roundedAxis(
+    minValue >= 0 ? Math.max(0, minValue - buffer) : minValue - buffer,
+    maxValue <= 0 ? Math.min(0, maxValue + buffer) : maxValue + buffer,
+  );
   const yScale = scaleLinear()
-    .domain([
-      minValue >= 0 ? Math.max(0, minValue - buffer) : minValue - buffer,
-      maxValue <= 0 ? Math.min(0, maxValue + buffer) : maxValue + buffer,
-    ])
-    .nice(TICK_TARGET)
+    .domain([lowValue, highValue])
     .range([plot.top + plot.height, plot.top]);
-  const yTickValues = yScale.ticks(TICK_TARGET);
-  const [lowValue, highValue] = yScale.domain() as [number, number];
   // A chart that fills the days between statements keeps straight segments for what was recorded (the filled line,
   // which illustrates the days between, is the rounded one drawn by estimate/estimated-gap-layer.tsx). A chart
   // without the filled line draws its value lines as the same monotone curve, which passes through every statement and never goes beyond the two values it joins. Net invested
