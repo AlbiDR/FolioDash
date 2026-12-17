@@ -171,17 +171,15 @@ function resolveFailedPublish(
   try {
     const after = environment.store.load();
     if (after.status !== "ok")
-      return unknown(
-        "The save failed and the ledger could not be confirmed. Read the command outcome before retrying.",
-      );
+      return unknown("This may or may not have been saved. Check what happened before trying again.");
     // The receipt's own revision: a later writer may already have moved the ledger past it.
     const receipt = environment.store.findCommand(commandId);
     if (receipt !== null) return { status: "committed", revision: receipt.revision };
     return after.state.revision === revisionBefore
-      ? { status: "not-committed", message: "The save failed and nothing was recorded. It is safe to try again." }
-      : unknown("The save failed and the ledger changed in another way. Read the command outcome before retrying.");
+      ? { status: "not-committed", message: "Nothing was saved. You can safely try again." }
+      : unknown("This may or may not have been saved. Check what happened before trying again.");
   } catch {
-    return unknown("The save failed and the result could not be checked. Read the command outcome before retrying.");
+    return unknown("This may or may not have been saved. Check what happened before trying again.");
   }
 }
 
@@ -291,7 +289,7 @@ export function attachStatements(environment: ServiceEnvironment, request: Attac
         ? resolved
         : {
             status: "unknown",
-            message: "The save failed and the result could not be checked. Read the command outcome before retrying.",
+            message: "This may or may not have been saved. Check what happened before trying again.",
           };
     }
     return { status: "attached", revision: next.revision, count: request.items.length };
