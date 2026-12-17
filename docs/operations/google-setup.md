@@ -42,7 +42,7 @@ A browser-only app gets short-lived access, no refresh token, and a new token on
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 1. Open the app                                           | The saved copy shows at once and the chip reads "Saved on this device · tap to sync".                                                            |
 | 2. Next tap anywhere                                      | Access is renewed with a brief Google window that closes by itself when Google still has the session and grant, then the app checks for changes. |
-| 3. Renewal fails twice, or the browser blocked the window | The chip becomes "Reconnect to Google" and stays one tap away on every screen. Your data adds "Use a different Google account".                  |
+| 3. Renewal fails twice, or the browser blocked the window | The chip becomes "Reconnect with Google" and stays one tap away on every screen. Your data adds "Use a different Google account".                |
 
 ### Explicit reconnection
 

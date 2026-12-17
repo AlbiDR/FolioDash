@@ -13,6 +13,7 @@ export function ImportRoutes(props: {
   statementLocked: boolean;
   setStatementLocked: Dispatch<StateUpdater<boolean>>;
   setJsonImportLocked: Dispatch<StateUpdater<boolean>>;
+  setImportUnsaved: Dispatch<StateUpdater<boolean>>;
   session: Session;
 }): JSX.Element {
   const { route, data, jsonImportLocked, statementLocked, setStatementLocked, setJsonImportLocked, session } = props;
@@ -29,6 +30,7 @@ export function ImportRoutes(props: {
             save={session.save}
             workbookId={data.workbook?.id}
             onWorkflowLock={setStatementLocked}
+            onUnsaved={props.setImportUnsaved}
           />
         </div>
       )}
@@ -43,6 +45,7 @@ export function ImportRoutes(props: {
             save={session.save}
             workbookId={data.workbook?.id}
             onWorkflowLock={setStatementLocked}
+            onUnsaved={props.setImportUnsaved}
           />
         </div>
       )}

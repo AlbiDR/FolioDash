@@ -32,35 +32,11 @@
   letter-spacing: 0;
   text-transform: none;
 }
-.expense-state {
-  gap: var(--space-2);
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-muted);
-  font-weight: var(--weight-regular);
-}
-.expense-state::before,
-.expense-week-state::before {
-  content: "";
-  flex: none;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  border-radius: var(--shape-full);
-  background: var(--color-muted);
-}
-.expense-state.needs-review {
-  background: transparent;
-  color: var(--color-notice-text);
-}
-.expense-state.needs-review::before {
-  background: var(--color-caution);
-}
-.expense-annual .expense-state {
-  background: transparent;
+/* On the ink card the status keeps the card's own muted ink. */
+.expense-annual .status-tag {
   color: var(--color-hero-muted);
 }
-.expense-annual .expense-state::before {
+.expense-annual .status-tag::before {
   background: var(--color-hero-muted);
 }
 
@@ -70,25 +46,6 @@
 }
 .expense-week-date {
   white-space: nowrap;
-}
-.expense-week-state {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.expense-week-state[data-kind="no-work"]::before,
-.expense-week-state[data-kind="not-entered"]::before,
-.expense-week-state[data-kind="future"]::before,
-.expense-week-state[data-kind="outside-history"]::before,
-.expense-week-state[data-kind="weekend"]::before {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--color-muted);
-}
-.expense-week-state[data-kind="complete"]::before {
-  background: var(--color-gain);
-}
-.expense-week-state.needs-review::before {
-  background: var(--color-caution);
 }
 /* The yearly total is the one rich moment: an ink card with the figure set large. */
 .expense-annual .expense-metric-value {

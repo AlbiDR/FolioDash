@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import {
   expenseDayKind,
@@ -7,7 +8,7 @@ import {
   sumExpenseAmounts,
 } from "../../../../core/expenses/work-expenses";
 import { Icon } from "../../shared/ui/icons";
-import { ExpenseAmount, shortDate, weekLabelFor } from "./expense-format";
+import { ExpenseAmount, dayTone, shortDate, weekLabelFor } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
 import { RowLink } from "../../shared/controls/row-link";
@@ -82,12 +83,9 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
                 }}
               >
                 <span class="expense-week-date">{shortDate(date)}</span>
-                <span
-                  class={`expense-week-state ${kind === "partial" || conflict ? "needs-review" : ""}`}
-                  data-kind={kind}
-                >
+                <StatusTag class="expense-week-state" tone={props.ready ? dayTone(kind, conflict) : "quiet"}>
                   {!props.ready ? "Not checked" : conflict ? "Conflicting versions" : weekLabelFor(kind)}
-                </span>
+                </StatusTag>
                 <span class="expense-week-amount">
                   {day === undefined || filledExpenseFields(day.amounts) === 0 ? (
                     <span aria-hidden="true">-</span>

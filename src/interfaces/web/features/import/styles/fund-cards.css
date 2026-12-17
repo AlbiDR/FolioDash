@@ -34,11 +34,6 @@
   overflow-wrap: anywhere;
 }
 .fund-card-meta,
-.fund-card-state {
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-regular);
-}
 .fund-card-headline {
   display: grid;
   justify-items: end;

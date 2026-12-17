@@ -17,6 +17,7 @@ import type {
 } from "../../../../applications/import/import-model";
 import { saveText } from "../../presentation/save-text";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { FilePicker } from "../../shared/controls/file-picker";
 import { Notice } from "../../shared/controls/notice";
@@ -42,6 +43,8 @@ export function ImportView(props: {
   readonly initialPhase?: Phase;
   readonly historyMode?: boolean;
   readonly onWorkflowLock?: (locked: boolean) => void;
+  /** Whether values entered here would be lost by leaving now. */
+  readonly onUnsaved?: (unsaved: boolean) => void;
 }): JSX.Element {
   const [phase, setPhase] = useState<Phase>(props.initialPhase ?? { name: "idle" });
   const [sheetIndex, setSheetIndex] = useState(0);
@@ -53,6 +56,8 @@ export function ImportView(props: {
   const [fileSaveLocked, setFileSaveLocked] = useState(false);
   const [manualSaveLocked, setManualSaveLocked] = useState(false);
   const [backfillSaveLocked, setBackfillSaveLocked] = useState(false);
+  const [manualUnsaved, setManualUnsaved] = useState(false);
+  const [backfillUnsaved, setBackfillUnsaved] = useState(false);
   const saveLocked = fileSaveLocked || manualSaveLocked || backfillSaveLocked;
   const [batchLocked, setBatchLocked] = useState(false);
   const [recorded, setRecorded] = useState<IsoDate | null>(null);
@@ -102,6 +107,10 @@ export function ImportView(props: {
   const reviewReady =
     reviewed && phase.review.status === "reviewed" && phase.review.sheets.some((entry) => entry.outcome.ok);
   const reviewProblems = reviewed && !reviewReady;
+  useLeaveGuard(
+    reviewReady || (manualStarted && manualUnsaved) || (backfillStarted && backfillUnsaved),
+    props.onUnsaved,
+  );
   const latestStatement = props.ledger.snapshots.at(-1);
   const earlierAvailable =
     props.ledger.snapshots.length > 0 && props.workbookId !== undefined && props.save?.backfill !== undefined;
@@ -206,6 +215,7 @@ export function ImportView(props: {
               createRevision={props.createRevision}
               onRecord={props.onRecord}
               onSaveLock={setManualSaveLocked}
+              onUnsaved={setManualUnsaved}
               onStage={setManualStage}
               onSaved={(savedDate) => {
                 setRecorded(savedDate);
@@ -224,6 +234,7 @@ export function ImportView(props: {
               prepare={props.prepare}
               onRecord={props.onRecord}
               onLock={setBackfillSaveLocked}
+              onUnsaved={setBackfillUnsaved}
             />
           )}
         </div>
@@ -234,7 +245,7 @@ export function ImportView(props: {
                 <strong>From a bank file</strong>
                 <span id="file-entry-privacy">
                   The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving
-                  stores what you reviewed in your own Google spreadsheet.
+                  stores what you reviewed in your own Google Sheet.
                 </span>
               </p>
               <FilePicker

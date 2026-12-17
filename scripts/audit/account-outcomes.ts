@@ -74,7 +74,7 @@ const assertions = await runSyntheticJourney({
     // A refused session is a known non-write: the saved copy stays, and the next step is to reconnect.
     await evaluate("window.syntheticAccount.refuseNextRead()");
     await click("Sync now");
-    await seen("Reconnect to Google", "refused session");
+    await seen("Reconnect with Google", "refused session");
     await check("window.syntheticAccount.statements()===1", "a refused sync leaves the saved copy untouched");
     await check(
       "[...document.querySelectorAll('button')].some(button=>button.textContent.includes('Reconnect with Google'))",

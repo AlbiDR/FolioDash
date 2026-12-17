@@ -1,16 +1,20 @@
 import { type Route, routeFrom } from "./routes";
 
-/** What is holding the person on this screen: an import under review, or an expense draft. */
-export type NavigationLock = "import" | "expense";
+/** What is holding the person on this screen: an import under review, an expense draft, or values not saved yet. */
+export type NavigationLock = "import" | "expense" | "draft";
 
 export const LEAVE_MESSAGE: Readonly<Record<NavigationLock, string>> = {
   import: "Finish the import or return to statement selection before leaving. Your reviewed answers are still here.",
   expense: "Save or discard your expense draft before leaving. If a save is uncertain, check its outcome first.",
+  draft: "What you entered here is not saved yet. Save it first, or leave without saving and lose it.",
 };
 
-/** The lock that names the notice. An expense draft wins when both are held. */
-export function activeLock(importLocked: boolean, expenseLocked: boolean): NavigationLock | null {
-  return expenseLocked ? "expense" : importLocked ? "import" : null;
+/**
+ * The lock that names the notice. An expense draft wins when both are held; unsaved import values come last, as the
+ * only lock the person may leave through.
+ */
+export function activeLock(importLocked: boolean, expenseLocked: boolean, unsaved = false): NavigationLock | null {
+  return expenseLocked ? "expense" : importLocked ? "import" : unsaved ? "draft" : null;
 }
 
 /**
@@ -21,7 +25,7 @@ export function guardLockedLinks(
   event: MouseEvent,
   lock: NavigationLock | null,
   route: Route,
-  setNotice: (message: string) => void,
+  setNotice: (message: string, destination: string) => void,
 ): void {
   if (lock === null || !(event.target instanceof Element)) return;
   const link = event.target.closest<HTMLAnchorElement>("a[href]");
@@ -35,6 +39,6 @@ export function guardLockedLinks(
     routeFrom(destination.hash).name !== route.name
   ) {
     event.preventDefault();
-    setNotice(LEAVE_MESSAGE[lock]);
+    setNotice(LEAVE_MESSAGE[lock], destination.hash);
   }
 }

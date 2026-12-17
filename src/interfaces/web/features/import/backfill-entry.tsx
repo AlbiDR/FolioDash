@@ -1,3 +1,4 @@
+import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type {
@@ -31,6 +32,9 @@ import { useSaveCheck } from "../../presentation/use-save-check";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 
 /** Guided review of an earlier manual statement and the former opening month. */
+/** Steps whose answers exist only on this screen; a save in progress is held by `onLock` instead. */
+const UNSAVED_STAGES: ReadonlySet<Stage> = new Set(["opening", "more", "boundary", "preview"]);
+
 export function BackfillEntry(props: {
   readonly ledger: LedgerState;
   readonly workbookId: string;
@@ -38,6 +42,8 @@ export function BackfillEntry(props: {
   readonly prepare: ImportPreparer;
   readonly onRecord: (next: LedgerState) => void;
   readonly onLock: (locked: boolean) => void;
+  /** Whether values entered here would be lost by leaving now. */
+  readonly onUnsaved?: (unsaved: boolean) => void;
 }): JSX.Element {
   const [original, setOriginal] = useState(() => props.ledger);
   const [originalWorkbookId, setOriginalWorkbookId] = useState(() => props.workbookId);
@@ -73,6 +79,12 @@ export function BackfillEntry(props: {
   const priorMetrics = computeMetrics(original);
   const candidateMetrics = candidate === null ? [] : computeMetrics(candidate);
   const chosen = parseIsoDate(date);
+  useReportedLock(
+    UNSAVED_STAGES.has(stage) ||
+      (stage === "values" &&
+        (fileStatement !== null || rows.some((row) => `${row.name}${row.isin}${row.amount}`.trim() !== ""))),
+    props.onUnsaved,
+  );
   const manual = prepareManualStatement(rows);
   const selectedStatement = mode === "file" ? fileStatement?.statement : manual.ok ? manual.statement : undefined;
   const boundaryStatement: ReviewStatement | null =

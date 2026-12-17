@@ -402,7 +402,7 @@ export function CashQuestions(props: {
             ? "Nothing is saved until you review the complete history and confirm."
             : props.save === undefined
               ? "Not connected to Google: kept in this tab only, lost on reload."
-              : "Saves to your connected Google spreadsheet."}
+              : "Saves to your connected Google Sheet."}
         </p>
       </aside>
     </section>

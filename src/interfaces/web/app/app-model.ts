@@ -66,7 +66,7 @@ export function sourceOf(data: SessionState, needsAttention: boolean): SourceSta
     case "waiting":
       return { label: "Saved on this device · tap to sync", short: "Tap to sync" };
     case "reconnect":
-      return { label: "Reconnect to Google", short: "Reconnect" };
+      return { label: "Reconnect with Google", short: "Reconnect" };
     case "offline":
       return { label: "Google unavailable · device copy", short: "Device copy" };
     default:

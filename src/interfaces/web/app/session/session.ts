@@ -6,6 +6,7 @@ import type {
   VerifyOutcome,
   Workbook,
 } from "../../../../applications/session/session-model";
+import { signInFailed } from "../../presentation/google-text";
 import type { RemoteSave } from "../../../../applications/import/import-model";
 import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
 import { FRESH_RENEWAL } from "../../../../applications/session/renewal-policy";
@@ -14,7 +15,7 @@ import { ExpenseSession } from "./expense-session";
 import { CheckpointSession } from "./checkpoint-session";
 import { type CheckpointStore, createCheckpointStore } from "../../../../adapters/browser/storage/checkpoint-store";
 import type { KeyValueStore } from "../../../../adapters/browser/storage/ledger-cache";
-import { NEEDS, type SessionDeps, WRITE_MINIMUM_MILLISECONDS, signInFailed } from "./stack/session-policy";
+import { NEEDS, type SessionDeps, WRITE_MINIMUM_MILLISECONDS } from "./stack/session-policy";
 import { SessionCore, initialState } from "./stack/session-core";
 import { SessionAccess } from "./stack/session-access";
 import { SessionTidy } from "./stack/session-tidy";
@@ -235,7 +236,7 @@ export class Session {
     if (sheet !== "ok" && sheet !== "unchecked") return NEEDS[sheet];
     if (purpose === "read")
       return "Google could not check your workbook, so your saved checkpoint copy was kept. Check again shortly.";
-    return "Sync and check your Google workbook in Your data before saving a checkpoint.";
+    return "Sync and check your Google Sheet in Your data before saving a checkpoint.";
   }
 
   /** Why expenses cannot be read or changed now, in the same words the portfolio uses for its sheet. */
@@ -244,7 +245,7 @@ export class Session {
     if (sheet !== "ok" && sheet !== "unchecked") return NEEDS[sheet];
     if (purpose === "read")
       return "Google could not check your workbook, so your saved expense copy was kept. Check again shortly.";
-    return "Sync and check your Google workbook in Your data before changing expenses.";
+    return "Sync and check your Google Sheet in Your data before changing expenses.";
   }
 
   /**

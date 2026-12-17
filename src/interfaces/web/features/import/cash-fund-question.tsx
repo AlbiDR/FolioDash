@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { StatusTag } from "../../shared/controls/status-tag";
 import { CheckField } from "../../shared/controls/check-field";
 import { Field } from "../../shared/controls/field";
 import type { PlanRow } from "../../../../core/statements/import-plan";
@@ -94,7 +95,7 @@ export function FundQuestion(props: {
           </span>
           {
             // The title already says "Starting balances", so the state is shown only when it tells something new.
-            row.detected !== "Opening" && <span class="fund-card-state">{DETECTION_TEXT[row.detected]}</span>
+            row.detected !== "Opening" && <StatusTag class="fund-card-state">{DETECTION_TEXT[row.detected]}</StatusTag>
           }
         </span>
       </div>

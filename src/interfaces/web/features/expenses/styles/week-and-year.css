@@ -53,11 +53,6 @@
 .expense-week-date {
   font-weight: var(--weight-semibold);
 }
-.expense-week-state {
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  line-height: 1.4;
-}
 .expense-week-amount {
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
@@ -155,10 +150,6 @@ label.expense-year {
 }
 .expense-annual .expense-total {
   font-size: var(--text-title);
-}
-.expense-annual .expense-state {
-  background: var(--color-hero-muted);
-  color: var(--color-hero);
 }
 .expense-projection {
   display: grid;

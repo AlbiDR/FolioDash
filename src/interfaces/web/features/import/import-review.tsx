@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { Field } from "../../shared/controls/field";
+import { DateField, isLateDate, todayOnDevice } from "../../presentation/date-field";
 import { SelectField } from "../../shared/controls/select-field";
 import { useState } from "preact/hooks";
 import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
@@ -36,7 +36,8 @@ export function Review(props: {
   const { review, sheetIndex, date } = props;
   // This file review and its answers belong to the ledger the reviewer started from.
   const [reviewedLedger] = useState(props.ledger);
-  const chosen = parseIsoDate(date);
+  const today = todayOnDevice();
+  const chosen = isLateDate(date, today) ? null : parseIsoDate(date);
   const sheet = review.sheets[sheetIndex];
 
   return (
@@ -46,7 +47,7 @@ export function Review(props: {
         <p>Check the date, then answer the one question below.</p>
       </div>
 
-      <Field
+      <DateField
         id="statement-date"
         label="Statement date"
         class="statement-date"
@@ -56,19 +57,11 @@ export function Review(props: {
             {review.dateCandidate === null ? "" : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}.
           </>
         }
-      >
-        {(control) => (
-          <input
-            {...control}
-            type="date"
-            disabled={props.locked}
-            value={date}
-            onInput={(event) => {
-              props.onDate(event.currentTarget.value);
-            }}
-          />
-        )}
-      </Field>
+        value={date}
+        onDate={props.onDate}
+        notAfter={today}
+        disabled={props.locked}
+      />
 
       {review.sheets.length === 0 ? (
         <Notice tone="error" level={4} title="No holdings sheet found">

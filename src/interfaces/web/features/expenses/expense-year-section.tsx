@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import {
   EXPENSE_LABELS,
@@ -69,7 +70,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
             </div>
             <div class="expense-projection">
               <span class="card-label">
-                Yearly projection <span class="expense-state">Estimate</span>
+                Yearly projection <StatusTag class="expense-state">Estimate</StatusTag>
               </span>
               <p class="expense-total">
                 <ExpenseAmount cents={reportReady ? report.yearlyProjection : null} />
@@ -97,9 +98,9 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
               <h3 id="expense-averages-heading" class="card-title">
                 Your averages
               </h3>
-              <span class="expense-state">
+              <StatusTag class="expense-state">
                 {policy === "completed-periods" ? "Completed periods" : "Typical periods · estimate"}
-              </span>
+              </StatusTag>
             </div>
             <p class="card-subtitle">Saved entries only, for {year}. Your draft is not included.</p>
             <div class="expense-average-grid">

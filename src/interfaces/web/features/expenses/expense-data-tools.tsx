@@ -127,7 +127,7 @@ export function ExpenseDataTools(props: {
           Your work expense history
         </h2>
         <p class="card-subtitle">
-          A separate checked record in the same Google workbook. Portfolio figures and expense history keep their own
+          A separate checked record in the same Google Sheet. Portfolio figures and expense history keep their own
           recovery coverage.
         </p>
         <dl class="facts stacked">

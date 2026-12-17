@@ -49,7 +49,7 @@ export function ExcelConfirmStage(props: {
         <>
           <p>
             Confirm to save these statements, including their bank-sheet contents and your reviewed cash decisions, to
-            your connected Google spreadsheet.
+            your connected Google Sheet.
           </p>
           {save === undefined ? (
             <Notice tone="warning" role="static">

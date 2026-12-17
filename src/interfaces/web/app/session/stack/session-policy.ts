@@ -72,25 +72,6 @@ export const NEEDS: Readonly<Record<Exclude<SheetStatus, "unchecked" | "ok">, st
   "not-a-ledger": "This is not a FolioDash spreadsheet, so it was not changed.",
 };
 
-type SignInFailure = Extract<SignInResult, { ok: false }>["reason"];
-
-/** Why sign-in failed. What that means for the operation is the caller's to say: see `signInFailed`. */
-const SIGN_IN_REASON: Readonly<Record<SignInFailure, string>> = {
-  blocked: "The Google window was blocked. Allow pop-ups for this site and try again.",
-  timeout: "Google sign-in took too long. Close the old Google window and try again.",
-  denied: "Permission was declined.",
-  closed: "The sign-in window was closed.",
-  unavailable: "Google sign-in could not start.",
-};
-
-/**
- * A failed sign-in, followed by what it means here: "Nothing was saved." only where nothing could have been, never
- * while an earlier save is still being checked.
- */
-export function signInFailed(reason: SignInFailure, consequence: string): string {
-  return `${SIGN_IN_REASON[reason]} ${consequence}`;
-}
-
 export const NOT_SENT_TEXT = {
   unauthorised: "Google rejected the sign-in, so nothing was saved. Try again.",
   forbidden:

@@ -147,10 +147,6 @@
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
 }
-.expense-record-state {
-  font-size: var(--text-small);
-  color: var(--color-muted);
-}
 .expense-record-value {
   font-size: var(--text-lead);
   font-weight: var(--weight-semibold);

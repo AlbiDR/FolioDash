@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong, MONTH_NAMES } from "../../../../core/values/iso-date";
 import {
   EXPENSE_LABELS,
@@ -10,7 +11,7 @@ import { CheckField } from "../../shared/controls/check-field";
 import { SelectField } from "../../shared/controls/select-field";
 import { Icon } from "../../shared/ui/icons";
 import { countOf } from "../../presentation/count-text";
-import { ExpenseAmount, labelFor } from "./expense-format";
+import { ExpenseAmount, dayTone, labelFor } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 
 export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.Element {
@@ -132,12 +133,15 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
               >
                 <span class="expense-record-label">
                   <span class="expense-record-date">{formatDateLong(day.date)}</span>
-                  <span class={`expense-record-state ${status.partial ? "needs-review" : ""}`}>
+                  <StatusTag
+                    class="expense-record-state"
+                    tone={dayTone(expenseDayKind(day, day.date, props.today, report.startDate), status.partial)}
+                  >
                     {labelFor(expenseDayKind(day, day.date, props.today, report.startDate))}
                     {status.partial
                       ? ` · ${countOf(status.missingRequired.length, "daily cost", "daily costs")} missing`
                       : ""}
-                  </span>
+                  </StatusTag>
                 </span>
                 <span class="expense-record-value">
                   <ExpenseAmount compact cents={filledDay === 0 ? null : sumExpenseAmounts(day.amounts)} />

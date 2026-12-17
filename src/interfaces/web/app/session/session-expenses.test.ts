@@ -219,7 +219,7 @@ describe("expenses after Google access has lapsed", () => {
     const outcome = await reopened.expenses.save({ ...zeroDay, date: date("2026-11-03") });
     expect(outcome).toEqual({
       status: "not-saved",
-      message: "Sync and check your Google workbook in Your data before changing expenses.",
+      message: "Sync and check your Google Sheet in Your data before changing expenses.",
     });
     expect(google.files.size).toBe(before);
     await reopened.idle();

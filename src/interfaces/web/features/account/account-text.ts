@@ -1,5 +1,6 @@
 import type {
   ConnectOutcome,
+  SignInFailure,
   RestoreOutcome,
   SheetStatus,
   TidyOutcome,
@@ -8,6 +9,7 @@ import type {
 import { formatDateLong, formatMonthYear } from "../../../../core/values/iso-date";
 import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
+import { signInFailed } from "../../presentation/google-text";
 
 export interface Message {
   readonly good: boolean;
@@ -35,16 +37,19 @@ const CALL_FAILED: Readonly<Record<string, string>> = {
   unexpected: "Google answered in a way this app does not understand. Nothing was changed.",
 };
 
-const SIGN_IN: Readonly<Record<string, string>> = {
-  blocked:
-    "Your browser blocked the Google window. Allow pop-ups for this site, then choose Continue with Google or Sync now again.",
-  timeout:
-    "Google sign-in took too long. Close the old Google window and try again. Your saved copy is still available.",
-  denied: "Permission was declined. Nothing was created or changed.",
-  closed: "The sign-in window was closed. Nothing was created or changed.",
-  unavailable:
-    "Google sign-in could not start. Check that pop-ups are allowed and that this site's address is allowed for its client ID.",
+/** What a failed sign-in means in Your data, after the reason every screen gives. */
+const SIGN_IN_ENDING: Readonly<Record<SignInFailure, string>> = {
+  blocked: "Nothing was created or changed.",
+  timeout: "Your saved copy is still available.",
+  denied: "Nothing was created or changed.",
+  closed: "Nothing was created or changed.",
+  unavailable: "Check that this site's address is allowed for its client ID. Nothing was created or changed.",
 };
+const notSignedIn = (reason: SignInFailure): Message => ({
+  good: false,
+  title: "Not signed in",
+  body: signInFailed(reason, SIGN_IN_ENDING[reason]),
+});
 
 /** What a connect or sync result says to the person, in plain words. */
 export function describeConnect(outcome: ConnectOutcome): Message {
@@ -74,11 +79,11 @@ export function describeConnect(outcome: ConnectOutcome): Message {
         body: `Your saved copy matches your Google Sheet (${countOf(outcome.statements, "statement")}).`,
       };
     case "sign-in-failed":
-      return { good: false, title: "Not signed in", body: SIGN_IN[outcome.reason] ?? "Sign-in did not complete." };
+      return notSignedIn(outcome.reason);
     case "call-failed":
       return {
         good: false,
-        title: outcome.failure === "unauthorised" ? "Reconnect to Google" : "Could not reach your Google Sheet",
+        title: outcome.failure === "unauthorised" ? "Reconnect with Google" : "Could not reach your Google Sheet",
         body: `${CALL_FAILED[outcome.failure] ?? "Something went wrong."} Your saved copy was not changed.`,
       };
     case "needs-attention":
@@ -87,8 +92,7 @@ export function describeConnect(outcome: ConnectOutcome): Message {
 }
 
 export function describeRestore(outcome: RestoreOutcome): Message {
-  if (outcome.status === "sign-in-failed")
-    return { good: false, title: "Not signed in", body: SIGN_IN[outcome.reason] ?? "Sign-in did not complete." };
+  if (outcome.status === "sign-in-failed") return notSignedIn(outcome.reason);
   return {
     good: outcome.status === "restored" || outcome.status === "not-needed",
     title: saveText.deviceRestore.title[outcome.status],
@@ -110,7 +114,7 @@ export const SHEET_TEXT: Readonly<Record<SheetStatus, string>> = {
 export function describeVerify(outcome: VerifyOutcome): Message {
   switch (outcome.status) {
     case "sign-in-failed":
-      return { good: false, title: "Not signed in", body: SIGN_IN[outcome.reason] ?? "Sign-in did not complete." };
+      return notSignedIn(outcome.reason);
     case "needs-attention":
       return { good: false, title: "Your Google Sheet needs attention", body: outcome.message };
     case "failed":
@@ -159,7 +163,7 @@ export function describeVerify(outcome: VerifyOutcome): Message {
 export function describeTidy(outcome: TidyOutcome): Message {
   switch (outcome.status) {
     case "sign-in-failed":
-      return { good: false, title: "Not signed in", body: SIGN_IN[outcome.reason] ?? "Sign-in did not complete." };
+      return notSignedIn(outcome.reason);
     case "needs-attention":
       return { good: false, title: "Your Google Sheet needs attention", body: outcome.message };
     case "failed":

@@ -99,6 +99,8 @@ export function planExcelHistory(
   entries: readonly ExcelHistoryEntry[],
   ledger: LedgerState,
   cadence: StatementCadence = "monthly",
+  /** Today on the person's device. A statement records values already known, so none is dated after it. */
+  today?: IsoDate,
 ): ExcelHistoryPlan {
   const messages: string[] = [];
   const dates = new Set<string>();
@@ -112,6 +114,8 @@ export function planExcelHistory(
     if (!entry.sheet.outcome.ok) messages.push(`${label}: fix the reported sheet problems or exclude this statement.`);
     if (date === null) messages.push(`${label}: choose a complete statement date.`);
     else {
+      if (today !== undefined && date > today)
+        messages.push(`${label}: ${date} is after today. Choose the day the statement was exported.`);
       if (dates.has(date))
         messages.push(`${date}: more than one statement has this date. Correct the dates or exclude a duplicate.`);
       if (latest !== undefined && date <= latest)

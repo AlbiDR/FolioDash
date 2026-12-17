@@ -1,4 +1,5 @@
 import { saveText } from "../../presentation/save-text";
+import { todayOnDevice } from "../../presentation/date-field";
 import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
@@ -18,7 +19,7 @@ import type { CashReviewDraft } from "./cash-answers";
 import { ExcelConfirmStage } from "./excel-confirm-stage";
 import { ExcelDatesStep } from "./excel-dates-step";
 import type { DatedEntry, Failure, Stage } from "./excel-history-types";
-import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { Notice } from "../../shared/controls/notice";
 
@@ -48,15 +49,12 @@ export function ExcelHistoryView(props: {
   const busy = useRef(false);
   const heading = useStageFocus<HTMLHeadingElement>(`${stage} ${String(reviewIndex)}`);
   const cadence = props.save?.cadence ?? "monthly";
-  const plan = planExcelHistory(entries, props.ledger, cadence);
+  const plan = planExcelHistory(entries, props.ledger, cadence, todayOnDevice());
   const locked = stage !== "dates" && stage !== "done";
 
-  useReportedLock(locked, props.onLock);
+  useLeaveGuard(locked, props.onLock);
   useEffect(() => {
     if (!locked) return;
-    const leave = (event: BeforeUnloadEvent): void => {
-      event.preventDefault();
-    };
     const navigate = (event: MouseEvent): void => {
       const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
       if (anchor === null || anchor.getAttribute("href")?.startsWith("#") !== true) return;
@@ -67,10 +65,8 @@ export function ExcelHistoryView(props: {
       event.stopPropagation();
       setMessage("Finish this import or use the return button below before leaving this screen.");
     };
-    window.addEventListener("beforeunload", leave);
     document.addEventListener("click", navigate, true);
     return () => {
-      window.removeEventListener("beforeunload", leave);
       document.removeEventListener("click", navigate, true);
     };
   }, [locked]);

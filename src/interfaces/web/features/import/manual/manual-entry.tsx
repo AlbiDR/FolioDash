@@ -1,3 +1,6 @@
+import { useReportedLock } from "../../../shared/hooks/use-reported-lock";
+import { StatusTag } from "../../../shared/controls/status-tag";
+import { DateField, isLateDate, todayOnDevice } from "../../../presentation/date-field";
 import { ShowWhen } from "../../../shared/ui/show-when";
 import { CheckField } from "../../../shared/controls/check-field";
 import { Field } from "../../../shared/controls/field";
@@ -36,13 +39,6 @@ function startingRows(ledger: LedgerState): EntryRow[] {
     });
 }
 
-/** The date a person most likely means: today, in their own calendar. */
-function today(): string {
-  const now = new Date();
-  const two = (value: number): string => String(value).padStart(2, "0");
-  return `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-}
-
 export function ManualEntry(props: {
   readonly ledger: LedgerState;
   readonly save?: RemoteSave;
@@ -51,6 +47,8 @@ export function ManualEntry(props: {
   readonly createRevision: () => string;
   readonly onRecord: (next: LedgerState) => void;
   readonly onSaveLock?: (locked: boolean) => void;
+  /** Whether anything typed here is not saved yet. */
+  readonly onUnsaved?: (unsaved: boolean) => void;
   /** Which step the person is on: 1 typing the values, 2 answering about money. */
   readonly onStage?: (stage: 1 | 2) => void;
   /** Tells the page a statement was recorded, which then says so once for every way of adding one. */
@@ -69,7 +67,7 @@ export function ManualEntry(props: {
     const held = startingRows(props.ledger);
     return held.length ? held : [blank()];
   });
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState<string>(todayOnDevice);
   const [attempted, setAttempted] = useState(false);
   const [editing, setEditing] = useState(true);
   const [saveLocked, setSaveLocked] = useState(false);
@@ -85,6 +83,13 @@ export function ManualEntry(props: {
   const result = prepareManualStatement(rows);
   const chosen = parseIsoDate(date);
   const latest = props.ledger.snapshots.at(-1);
+  useReportedLock(
+    review !== null ||
+      rows.some(
+        (row) => row.amount.trim() !== "" || (!row.known && (row.name.trim() !== "" || row.isin.trim() !== "")),
+      ),
+    props.onUnsaved,
+  );
   const sameCount = rows.filter((row) => row.last !== undefined && row.amount.trim() === "").length;
 
   function update(id: string, field: keyof ManualRow, value: string): void {
@@ -93,7 +98,8 @@ export function ManualEntry(props: {
   function continueReview(event: Event): void {
     event.preventDefault();
     setAttempted(true);
-    if (chosen === null || !result.ok || (rows.length === 0 && !emptyConfirmed)) return;
+    if (chosen === null || isLateDate(date, todayOnDevice()) || !result.ok || (rows.length === 0 && !emptyConfirmed))
+      return;
     focusAfterRender("manual-review-heading");
     setReview({
       statement: result.statement,
@@ -109,7 +115,7 @@ export function ManualEntry(props: {
   function recorded(next: LedgerState): void {
     const savedOn = parseIsoDate(date);
     setRows(startingRows(next));
-    setDate(today());
+    setDate(todayOnDevice());
     setReview(null);
     setEditing(true);
     setAttempted(false);
@@ -136,23 +142,15 @@ export function ManualEntry(props: {
         </p>
       </header>
       <form hidden={!editing} onSubmit={continueReview}>
-        <Field
+        <DateField
           id="manual-date"
           label="Statement date"
           hint="The day these values are from. It is today unless you change it."
-        >
-          {(control) => (
-            <input
-              {...control}
-              type="date"
-              required
-              value={date}
-              onInput={(event) => {
-                setDate(event.currentTarget.value);
-              }}
-            />
-          )}
-        </Field>
+          required
+          value={date}
+          onDate={setDate}
+          notAfter={todayOnDevice()}
+        />
         <div class="manual-funds">
           {rows.map((row, index) => {
             const checked = prepareManualStatement([row]);
@@ -241,9 +239,9 @@ export function ManualEntry(props: {
                 )}
                 <div class="manual-fund-foot">
                   {row.last !== undefined && (
-                    <span class="manual-fund-state" data-same={row.amount.trim() === "" ? "true" : "false"}>
+                    <StatusTag class="manual-fund-state" tone={row.amount.trim() === "" ? "open" : "new"}>
                       {row.amount.trim() === "" ? "Unchanged" : "New value"}
-                    </span>
+                    </StatusTag>
                   )}
                   <button
                     type="button"

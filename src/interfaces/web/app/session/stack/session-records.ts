@@ -1,4 +1,5 @@
 import type { Workbook } from "../../../../../applications/session/session-model";
+import { signInFailed } from "../../../presentation/google-text";
 import {
   type DirectDeps,
   attachDirect,
@@ -21,7 +22,7 @@ import type {
   RecordResult,
   RemoteSave,
 } from "../../../../../applications/import/import-model";
-import { NOT_SENT_TEXT, WRITE_MINIMUM_MILLISECONDS, signInFailed } from "./session-policy";
+import { NOT_SENT_TEXT, WRITE_MINIMUM_MILLISECONDS } from "./session-policy";
 import type { SessionAccess } from "./session-access";
 import type { SessionCore } from "./session-core";
 import type { SessionSync } from "./session-sync";

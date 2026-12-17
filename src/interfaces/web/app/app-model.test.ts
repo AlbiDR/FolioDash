@@ -23,7 +23,7 @@ it("names each state that asks something of the person, and its short word is pa
   expect(states.map((state) => state?.label)).toEqual([
     "Sheet needs attention",
     "Saved on this device · tap to sync",
-    "Reconnect to Google",
+    "Reconnect with Google",
     "Google unavailable · device copy",
   ]);
   for (const state of states) expect(state?.label.toLowerCase()).toContain(state?.short.toLowerCase());

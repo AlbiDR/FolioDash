@@ -38,6 +38,19 @@ export function labelFor(kind: ReturnType<typeof expenseDayKind>): string {
   }
 }
 
+/**
+ * The tone of a day's state, the same in the day's heading, the week and the list of entries: settled when recorded,
+ * needing the person when costs are missing or two versions disagree, a ring when nothing can be there yet.
+ */
+export function dayTone(
+  kind: ReturnType<typeof expenseDayKind>,
+  needsReview: boolean,
+): "done" | "review" | "open" | "quiet" {
+  if (needsReview || kind === "partial") return "review";
+  if (kind === "complete") return "done";
+  return "open";
+}
+
 /** The week list has less room than the day heading, so its states are one word where they can be. */
 export function weekLabelFor(kind: ReturnType<typeof expenseDayKind>): string {
   switch (kind) {

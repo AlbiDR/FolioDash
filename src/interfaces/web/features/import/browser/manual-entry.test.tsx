@@ -87,6 +87,37 @@ it("defaults the statement date to today", async () => {
   );
 });
 
+it("refuses a statement dated after today, and tells the page that typed values are unsaved", async () => {
+  const unsaved: boolean[] = [];
+  render(
+    <PrivacyProvider hidden={false}>
+      <ManualEntry
+        ledger={ledger()}
+        workbookId={undefined}
+        createRevision={() => "synthetic-2"}
+        onRecord={() => undefined}
+        onUnsaved={(value) => unsaved.push(value)}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+  await settle();
+  expect(unsaved.at(-1)).toBe(false);
+  const dateField = host.querySelector<HTMLInputElement>("#manual-date") as HTMLInputElement;
+  dateField.value = "2999-01-01";
+  dateField.dispatchEvent(new Event("input", { bubbles: true }));
+  const field = input();
+  field.value = "1.020,50";
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  await settle();
+  expect(unsaved.at(-1)).toBe(true);
+  host.querySelector<HTMLFormElement>("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
+  await settle();
+  expect(host.querySelector(".review:not([hidden])")).toBeNull();
+  expect(host.querySelector<HTMLFormElement>("form")?.hidden).toBe(false);
+  expect(dateField.getAttribute("aria-invalid")).toBe("true");
+});
+
 it("marks each part for its own mistake: a wrong ISIN never marks the amount", async () => {
   render(
     <PrivacyProvider hidden={false}>

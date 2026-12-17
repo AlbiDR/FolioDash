@@ -19,6 +19,7 @@ import {
 } from "../../../../core/expenses/work-expenses";
 import { usePrivacy } from "../../presentation/privacy/privacy";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
+import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import {
   EMPTY_EXPENSE_DRAFT,
@@ -130,16 +131,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
       );
   }, [props.days, locked]);
 
-  useEffect(() => {
-    if (!locked) return;
-    const guard = (event: BeforeUnloadEvent): void => {
-      event.preventDefault();
-    };
-    window.addEventListener("beforeunload", guard);
-    return () => {
-      window.removeEventListener("beforeunload", guard);
-    };
-  }, [locked]);
+  useLeaveGuard(locked);
 
   const reviewHeading = useStageFocus<HTMLHeadingElement>(reviewing ? "review" : null);
 

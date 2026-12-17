@@ -1,9 +1,10 @@
 import type { JSX } from "preact";
+import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong, formatWeekdayDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { EXPENSE_LABELS, isWorkday } from "../../../../core/expenses/work-expenses";
 import { Icon } from "../../shared/ui/icons";
 import { ShowWhen } from "../../shared/ui/show-when";
-import { ExpenseAmount, labelFor, workdayLabel } from "./expense-format";
+import { ExpenseAmount, dayTone, labelFor, workdayLabel } from "./expense-format";
 import { ExpenseEntryForm } from "./expense-entry-form";
 import { ExpenseSaveStatus } from "./expense-save-status";
 import type { ExpenseShared } from "./use-expense-editor";
@@ -60,7 +61,16 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
             {formatWeekdayDateLong(editor.date)}
           </h2>
         </div>
-        <span class={`expense-state ${entryStatus.partial ? "needs-review" : ""}`}>
+        <StatusTag
+          class="expense-state"
+          tone={
+            entryStatus.partial
+              ? "review"
+              : !props.ready || dirty
+                ? "quiet"
+                : dayTone(selectedKind, selectedConflict !== undefined && !editor.resolving)
+          }
+        >
           {selectedConflict !== undefined && !editor.resolving
             ? "Conflicting versions"
             : dirty
@@ -68,7 +78,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
               : props.ready
                 ? labelFor(selectedKind)
                 : "Not checked"}
-        </span>
+        </StatusTag>
       </div>
       <div class="expense-date-controls" role="group" aria-label="Choose a workday">
         <button

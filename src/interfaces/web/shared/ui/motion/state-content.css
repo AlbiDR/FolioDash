@@ -171,6 +171,8 @@
 .expense-conflict {
   animation: workflow-arrive var(--duration-feedback) var(--ease-standard);
 }
+/* A day's own status arrives; the week and the list of entries keep theirs still, inside rows that already arrive
+ * (the choreography ceiling counts every moving part of a screen). */
 .expense-state {
   animation: state-arrive var(--duration-feedback) var(--ease-smooth);
 }
@@ -203,11 +205,6 @@
 }
 .hero {
   transition: background-color var(--duration-medium) var(--ease-smooth);
-}
-.expense-state {
-  transition:
-    color var(--duration-short) var(--ease-smooth),
-    background-color var(--duration-short) var(--ease-smooth);
 }
 .expense-week-list button {
   transition:
@@ -383,5 +380,20 @@ a.month-fund:active {
 @media (hover: hover) and (pointer: fine) {
   a.month-fund:hover {
     background: var(--color-surface-2);
+  }
+}
+/* Status tags: a new tone eases in, so a day turning settled or needing review is seen to change. */
+.status-tag {
+  transition: color var(--duration-feedback) var(--ease-state);
+}
+.status-tag::before {
+  transition:
+    background-color var(--duration-feedback) var(--ease-state),
+    box-shadow var(--duration-feedback) var(--ease-state);
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-tag,
+  .status-tag::before {
+    transition: none;
   }
 }

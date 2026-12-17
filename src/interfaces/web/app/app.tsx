@@ -5,6 +5,7 @@ import { MonthsView } from "../features/overview/months/months-view";
 import { OverviewView } from "../features/overview/overview-view";
 import { PrivacyProvider, usePrivacyChoice } from "../presentation/privacy/privacy";
 import { ShowWhen } from "../shared/ui/show-when";
+import { useLeaveGuard } from "../shared/hooks/use-leave-guard";
 import { PrivacyLink } from "../shared/controls/privacy-link";
 import { usePageMotion } from "../shared/ui/use-page-motion";
 import { useFundTitleContinuity } from "./fund-continuity";
@@ -63,22 +64,24 @@ export function App(): JSX.Element {
   const [jsonImportLocked, setJsonImportLocked] = useState(false);
   const importLocked = statementLocked || jsonImportLocked;
   const [expenseLocked, setExpenseLocked] = useState(false);
+  const [importUnsaved, setImportUnsaved] = useState(false);
   const [leaveNotice, setLeaveNotice] = useState("");
-  const lock = activeLock(importLocked, expenseLocked);
+  // Where the person was going when unsaved values stopped them, and whether they chose to go anyway.
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
+  const leaving = useRef(false);
+  const lock = activeLock(importLocked, expenseLocked, importUnsaved);
+  const stopped = (message: string, destination: string): void => {
+    setLeaveNotice(message);
+    setLeaveTo(destination);
+  };
   // A warning about leaving is about the draft or review that prompted it: it must not come back for the next one.
   useEffect(() => {
-    if (lock === null) setLeaveNotice("");
+    if (lock !== null) return;
+    setLeaveNotice("");
+    setLeaveTo(null);
+    leaving.current = false;
   }, [lock]);
-  useEffect(() => {
-    if (!importLocked && !expenseLocked) return;
-    const keepReview = (event: BeforeUnloadEvent): void => {
-      event.preventDefault();
-    };
-    window.addEventListener("beforeunload", keepReview);
-    return () => {
-      window.removeEventListener("beforeunload", keepReview);
-    };
-  }, [importLocked, expenseLocked]);
+  useLeaveGuard(lock !== null);
   // The person's data: the Google spreadsheet is the record, this device keeps a copy, and the session joins them.
   const [clientId, setClientId] = useState(() =>
     resolveClientId(import.meta.env.VITE_GOOGLE_CLIENT_ID, browserPrivacyStorage),
@@ -155,9 +158,10 @@ export function App(): JSX.Element {
   // Refresh the listener during commit so immediate navigation sees the route that just mounted.
   useLayoutEffect(() => {
     const update = (): void => {
-      if (lock !== null && routeFrom(window.location.hash).name !== route.name) {
+      if (lock !== null && !leaving.current && routeFrom(window.location.hash).name !== route.name) {
+        const destination = window.location.hash;
         window.history.replaceState(null, "", `#${route.name}`);
-        setLeaveNotice(LEAVE_MESSAGE[lock]);
+        stopped(LEAVE_MESSAGE[lock], destination);
         return;
       }
       setLeaveNotice("");
@@ -230,7 +234,7 @@ export function App(): JSX.Element {
       <SidebarShell
         wide={wide}
         onClickCapture={(event) => {
-          guardLockedLinks(event, lock, route, setLeaveNotice);
+          guardLockedLinks(event, lock, route, stopped);
         }}
       >
         <a
@@ -284,7 +288,24 @@ export function App(): JSX.Element {
             />
             <main ref={page} id="main-content" aria-labelledby="page-title" tabIndex={-1}>
               <ShowWhen value={lock !== null && leaveNotice !== ""}>
-                <Notice tone="warning">
+                <Notice
+                  tone="warning"
+                  action={
+                    lock === "draft" &&
+                    leaveTo !== null && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          leaving.current = true;
+                          setLeaveNotice("");
+                          window.location.hash = leaveTo;
+                        }}
+                      >
+                        Leave without saving
+                      </button>
+                    )
+                  }
+                >
                   <p>{leaveNotice}</p>
                 </Notice>
               </ShowWhen>
@@ -343,6 +364,7 @@ export function App(): JSX.Element {
                   jsonImportLocked={jsonImportLocked}
                   statementLocked={statementLocked}
                   setStatementLocked={setStatementLocked}
+                  setImportUnsaved={setImportUnsaved}
                   setJsonImportLocked={setJsonImportLocked}
                   session={session}
                 />

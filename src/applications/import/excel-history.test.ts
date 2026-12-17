@@ -186,4 +186,15 @@ describe("Excel history preflight", () => {
     const alreadyRecordedMonth = entries.slice(0, 1).map((entry) => ({ ...entry, date: "2026-02-28" }));
     expect(planExcelHistory(alreadyRecordedMonth, twoSavedMonths().ledger).ok).toBe(false);
   });
+  it("refuses a statement dated after today, and accepts one dated today", async () => {
+    const [entry] = (await prepareExcelHistory([file("x.xlsx")], prepare)).entries;
+    if (entry === undefined) throw new Error("The synthetic file gave no statement.");
+    const late = planExcelHistory([{ ...entry, date: "2026-06-02" }], EMPTY_LEDGER, "monthly", date("2026-06-01"));
+    expect(late.ok ? [] : late.messages).toEqual([
+      "x.xlsx / Bank: 2026-06-02 is after today. Choose the day the statement was exported.",
+    ]);
+    expect(planExcelHistory([{ ...entry, date: "2026-06-01" }], EMPTY_LEDGER, "monthly", date("2026-06-01")).ok).toBe(
+      true,
+    );
+  });
 });

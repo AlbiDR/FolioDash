@@ -10,6 +10,9 @@ describe("which lock names the notice", () => {
     expect(activeLock(true, false)).toBe("import");
     expect(activeLock(false, true)).toBe("expense");
     expect(activeLock(true, true)).toBe("expense");
+    expect(activeLock(false, false, true)).toBe("draft");
+    expect(activeLock(true, false, true)).toBe("import");
+    expect(activeLock(false, true, true)).toBe("expense");
   });
 });
 
@@ -20,7 +23,7 @@ describe("a click on a link while a review or draft is held", () => {
       return this.link;
     }
   }
-  function click(href: string, lock: "import" | "expense" | null, route: Route = { name: "overview" }) {
+  function click(href: string, lock: "import" | "expense" | "draft" | null, route: Route = { name: "overview" }) {
     vi.stubGlobal("Element", FakeElement);
     vi.stubGlobal("window", { location: { origin: "https://example.test", pathname: "/FolioDash/" } });
     const event = {
@@ -37,10 +40,10 @@ describe("a click on a link while a review or draft is held", () => {
   }
 
   it("is stopped, with the lock's own notice, when it would leave the screen", () => {
-    for (const lock of ["import", "expense"] as const) {
+    for (const lock of ["import", "expense", "draft"] as const) {
       const { event, notice } = click("https://example.test/FolioDash/#months", lock);
       expect(event.preventDefault).toHaveBeenCalledTimes(1);
-      expect(notice).toHaveBeenCalledWith(LEAVE_MESSAGE[lock]);
+      expect(notice).toHaveBeenCalledWith(LEAVE_MESSAGE[lock], "#months");
     }
   });
 

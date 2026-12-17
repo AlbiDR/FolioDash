@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { DateField, todayOnDevice } from "../../presentation/date-field";
 import { Field } from "../../shared/controls/field";
 import { FilePicker } from "../../shared/controls/file-picker";
 import { AmountField } from "../../presentation/amount-field";
@@ -61,19 +62,14 @@ export function BackfillValuesForm(props: {
           note={fileStatement !== null && <p role="status">Statement ready: {fileStatement.source.sheetName}</p>}
         />
       )}
-      <Field id="backfill-date" label="Valuation date">
-        {(control) => (
-          <input
-            {...control}
-            type="date"
-            required
-            value={date}
-            onInput={(event) => {
-              setDate(event.currentTarget.value);
-            }}
-          />
-        )}
-      </Field>
+      <DateField
+        id="backfill-date"
+        label="Valuation date"
+        required
+        value={date}
+        onDate={setDate}
+        notAfter={todayOnDevice()}
+      />
       {mode === "manual" &&
         rows.map((row, index) => (
           <fieldset key={row.id} class="manual-fund">

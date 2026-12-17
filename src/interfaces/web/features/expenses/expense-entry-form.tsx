@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { StatusTag } from "../../shared/controls/status-tag";
 import {
   EXPENSE_LABELS,
   EXPENSE_OPTIONAL_INDICES,
@@ -95,13 +96,17 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
                 : `${String(requiredEntered)} of ${String(EXPENSE_REQUIRED_INDICES.length)} daily costs`}
             </span>
             {entryStatus.partial && (
-              <span class="expense-state needs-review">
+              <StatusTag class="expense-state" tone="review">
                 {countOf(missingRequired, "daily cost needs", "daily costs need")} review
-              </span>
+              </StatusTag>
             )}
-            <span class="expense-state expense-zero-slot" aria-hidden={hidden || !entryStatus.complete || total !== 0}>
+            <StatusTag
+              class="expense-state expense-zero-slot"
+              tone="done"
+              hidden={hidden || !entryStatus.complete || total !== 0}
+            >
               Zero-cost day
-            </span>
+            </StatusTag>
           </div>
         </div>
         <div class="expense-entry-actions">

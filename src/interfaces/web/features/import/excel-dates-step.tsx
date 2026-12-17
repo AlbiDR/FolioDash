@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
+import { DateField, todayOnDevice } from "../../presentation/date-field";
 import { CheckField } from "../../shared/controls/check-field";
-import { Field } from "../../shared/controls/field";
 import type {
   ExcelHistoryEntry,
   ExcelHistoryReview,
@@ -25,6 +25,7 @@ export function ExcelDatesStep(props: {
   readonly begin: () => void;
 }): JSX.Element {
   const { entries, setEntries, change, plan, begin } = props;
+  const today = todayOnDevice();
   return (
     <>
       <p>
@@ -92,19 +93,16 @@ export function ExcelDatesStep(props: {
           >
             Include this statement
           </CheckField>
-          <Field id={`batch-date-${entry.id}`} label="Statement date">
-            {(control) => (
-              <input
-                {...control}
-                type="date"
-                value={entry.date}
-                disabled={!entry.selected}
-                onInput={(event) => {
-                  change(entry.id, { date: event.currentTarget.value });
-                }}
-              />
-            )}
-          </Field>
+          <DateField
+            id={`batch-date-${entry.id}`}
+            label="Statement date"
+            value={entry.date}
+            notAfter={today}
+            disabled={!entry.selected}
+            onDate={(date) => {
+              change(entry.id, { date });
+            }}
+          />
           {entry.sheet.outcome.ok ? (
             <p>
               {entry.sheet.outcome.statement.funds.length} funds. Funds subtotal:{" "}

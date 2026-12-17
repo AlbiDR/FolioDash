@@ -5,7 +5,7 @@ import { UNCONFIRMED, describeConnect, describeRestore } from "./account-text";
 describe("describeConnect", () => {
   it("names token renewal and superseded reads accurately", () => {
     const rejected = describeConnect({ status: "call-failed", failure: "unauthorised" });
-    expect(rejected.title).toBe("Reconnect to Google");
+    expect(rejected.title).toBe("Reconnect with Google");
     expect(rejected.body).toContain("Reconnect with Google");
     expect(rejected.body).toContain("saved copy was not changed");
     const superseded = describeConnect({ status: "superseded" });

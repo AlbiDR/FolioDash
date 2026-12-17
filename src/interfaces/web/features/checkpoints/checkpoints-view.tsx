@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { DateField } from "../../presentation/date-field";
 import { Field } from "../../shared/controls/field";
 import { useRef, useState } from "preact/hooks";
 import type { CheckpointSaveOutcome } from "../../../../applications/session/checkpoint-model";
@@ -200,20 +201,14 @@ export function CheckpointsView(props: {
             </Notice>
           </ShowWhen>
           <form class="checkpoint-form" onSubmit={(event) => void save(event)} noValidate>
-            <Field id="checkpoint-date" label="Date">
-              {(control) => (
-                <input
-                  {...control}
-                  type="date"
-                  value={date}
-                  max={props.today}
-                  disabled={blocked}
-                  onInput={(event) => {
-                    setDate(event.currentTarget.value);
-                  }}
-                />
-              )}
-            </Field>
+            <DateField
+              id="checkpoint-date"
+              label="Date"
+              value={date}
+              onDate={setDate}
+              notAfter={props.today}
+              disabled={blocked}
+            />
             <AmountField
               inputRef={amountInput}
               id="checkpoint-value"
