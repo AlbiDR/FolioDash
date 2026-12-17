@@ -376,7 +376,8 @@
 
 /* Settings rows: on a wide screen the label and its explanation sit on the left and the one action on the right, so an action is a control, not a bar across the page. A phone keeps the stacked, full-width action. */
 @media (min-width: 47.501rem) {
-  .account-section > button {
+  .account-section > button,
+  .account-section > .confirm-action > .confirm-rest {
     justify-self: start;
   }
   .account-health,

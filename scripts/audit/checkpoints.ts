@@ -55,17 +55,21 @@ const assertions = await runSyntheticJourney({
     // Removing asks first, Keep changes nothing, Remove removes it from the list and keeps it in the log.
     await evaluate("document.querySelector('.checkpoint-list > li button.quiet-action').click()");
     await check(
-      "!!document.querySelector('.checkpoint-confirm') && [...document.querySelectorAll('.checkpoint-confirm button')].map(b=>b.textContent.trim()).join()==='Remove,Keep'",
+      "!!document.querySelector('.checkpoint-ask .confirm-question') && [...document.querySelectorAll('.checkpoint-ask .confirm-question button')].map(b=>b.textContent.trim()).join()==='Remove,Keep'",
       "removing asks for confirmation",
     );
     await click("Keep");
-    await check(
-      "!document.querySelector('.checkpoint-confirm') && document.querySelectorAll('.checkpoint-list > li').length===2 && window.syntheticCheckpoints.remoteCommands()===2",
+    // The question closes as a layer, so it is gone once its motion ends.
+    await waitFor(
+      async () =>
+        (await evaluate(
+          "!document.querySelector('.checkpoint-ask .confirm-question') && document.querySelectorAll('.checkpoint-list > li').length===2 && window.syntheticCheckpoints.remoteCommands()===2",
+        )) === true,
       "Keep changes nothing",
     );
     await evaluate("document.querySelector('.checkpoint-list > li button.quiet-action').click()");
     await evaluate(
-      "[...document.querySelectorAll('.checkpoint-confirm button')].find(b=>b.textContent.trim()==='Remove').click()",
+      "[...document.querySelectorAll('.checkpoint-ask .confirm-question button')].find(b=>b.textContent.trim()==='Remove').click()",
     );
     await waitFor(
       async () =>
@@ -90,7 +94,7 @@ const assertions = await runSyntheticJourney({
     );
     await evaluate("document.querySelector('.checkpoint-list > li button.quiet-action').click()");
     await evaluate(
-      "[...document.querySelectorAll('.checkpoint-confirm button')].find(b=>b.textContent.trim()==='Remove').click()",
+      "[...document.querySelectorAll('.checkpoint-ask .confirm-question button')].find(b=>b.textContent.trim()==='Remove').click()",
     );
     await waitFor(
       async () =>

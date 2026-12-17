@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
+import { ConfirmAction } from "../../shared/controls/confirm-action";
 
 /**
  * The actions for a save whose outcome is unknown, wherever it is shown: check the original save, or, once the person
@@ -11,54 +12,29 @@ export function ExpenseUnresolvedSave(props: {
   readonly onCheck: () => void;
   readonly onDiscard?: (() => Promise<boolean>) | undefined;
 }): JSX.Element {
-  const [confirming, setConfirming] = useState(false);
-  if (confirming && props.onDiscard !== undefined) {
-    const discard = props.onDiscard;
-    return (
-      <>
-        <p>
-          Discard the earlier save? Google is checked first, and the save is discarded only if Google does not hold it.
-          Its amounts come back to the form so you can save them again.
-        </p>
-        <button
-          type="button"
-          disabled={props.busy}
-          onClick={() => {
-            void discard().then(() => {
-              setConfirming(false);
-            });
-          }}
-        >
-          Discard and keep amounts
-        </button>
-        <button
-          type="button"
-          disabled={props.busy}
-          onClick={() => {
-            setConfirming(false);
-          }}
-        >
-          Keep waiting
-        </button>
-      </>
-    );
-  }
+  const [asking, setAsking] = useState(false);
+  const check = (
+    <button type="button" disabled={props.busy} onClick={props.onCheck}>
+      {props.checkLabel}
+    </button>
+  );
+  if (props.onDiscard === undefined) return check;
   return (
-    <>
-      <button type="button" disabled={props.busy} onClick={props.onCheck}>
-        {props.checkLabel}
-      </button>
-      {props.onDiscard !== undefined && (
-        <button
-          type="button"
-          disabled={props.busy}
-          onClick={() => {
-            setConfirming(true);
-          }}
-        >
-          It never arrived
-        </button>
-      )}
-    </>
+    <ConfirmAction
+      look="plain"
+      asking={asking}
+      onAsk={setAsking}
+      beside={check}
+      label="It never arrived"
+      question="Discard the earlier save?"
+      confirmLabel="Discard and keep amounts"
+      busyLabel="Checking Google…"
+      keepLabel="Keep waiting"
+      disabled={props.busy}
+      onConfirm={props.onDiscard}
+    >
+      Google is checked first, and the save is discarded only if Google does not hold it. Its amounts come back to the
+      form so you can save them again.
+    </ConfirmAction>
   );
 }

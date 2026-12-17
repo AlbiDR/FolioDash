@@ -132,14 +132,20 @@
   overflow-wrap: anywhere;
 }
 /* Remove is quiet secondary text, not a filled button repeated on every row (portfolio-mobile-redesign.md). */
-.checkpoint-list > li > .quiet-action {
+.checkpoint-ask {
+  display: contents;
+}
+.checkpoint-ask > .confirm-rest {
   grid-column: 2;
+  grid-row: 2;
   justify-self: end;
+}
+.checkpoint-ask > .confirm-rest > .quiet-action {
   background: transparent;
   color: var(--color-muted);
 }
 @media (hover: hover) and (pointer: fine) {
-  .checkpoint-list > li > .quiet-action:not(:disabled):hover {
+  .checkpoint-ask > .confirm-rest > .quiet-action:not(:disabled):hover {
     background: color-mix(in srgb, var(--color-text) 8%, transparent);
     color: var(--color-text);
   }
@@ -155,14 +161,15 @@
 .checkpoint-undo > .quiet-action {
   flex: none;
 }
-.checkpoint-confirm {
+/* The question spans the row but asks the columns for no width, so opening it never moves the figures. */
+.checkpoint-ask > .presence {
   grid-column: 1 / -1;
   grid-row: 3;
-  justify-self: start;
+  inline-size: 0;
+  min-inline-size: 100%;
 }
 /* Notes and a quiet Remove share the second line; a row with no note still holds the line for its button. */
-.checkpoint-list > li > .checkpoint-note,
-.checkpoint-list > li > .quiet-action {
+.checkpoint-list > li > .checkpoint-note {
   grid-row: 2;
 }
 @container checkpoint-list-card (min-width: 36rem) {
@@ -199,25 +206,25 @@
     grid-column: 3;
     grid-row: 1;
   }
-  .checkpoint-list > li > .quiet-action {
+  .checkpoint-ask > .confirm-rest {
     grid-column: 4;
     grid-row: 1;
   }
   .checkpoint-date {
     grid-row: 1;
   }
-  .checkpoint-confirm {
+  .checkpoint-ask > .presence {
     grid-row: 2;
   }
 }
-/* The confirmation spans the row but asks the columns for no width, so opening it never moves the figures. */
-.checkpoint-confirm {
-  inline-size: 0;
-  min-inline-size: 100%;
+.checkpoint-ask .confirm-question {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+.checkpoint-ask .confirm-answers {
+  margin-top: 0;
 }
 .checkpoint-pending {
   margin: var(--space-2) 0;

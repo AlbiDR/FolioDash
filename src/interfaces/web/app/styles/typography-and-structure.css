@@ -278,7 +278,12 @@ p {
   color: var(--color-text);
   font-size: var(--text-body);
 }
+/* The button fills the width a phone gives it, as every other action of the page does. */
+.account-section > .confirm-action > .confirm-rest {
+  display: grid;
+}
 .account-section > button,
+.account-section > .confirm-action,
 .account-section > .more {
   margin-top: var(--space-1);
 }

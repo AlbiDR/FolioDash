@@ -204,7 +204,8 @@ html:has(.page-nav) {
 }
 /* An action sits on its own row under the text, so the icon always lines up with the first line and the sentence
  * around the action is never split. */
-:is(.notice, .review-problem, .review-adjustments) > button:not(.primary) {
+:is(.notice, .review-problem, .review-adjustments) > button:not(.primary),
+:is(.notice, .review-problem, .review-adjustments) .confirm-action button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -220,12 +221,54 @@ html:has(.page-nav) {
   text-align: center;
   cursor: pointer;
 }
-.notice > button:not(.primary) {
+.notice > button:not(.primary),
+:is(.notice, .review-problem, .review-adjustments) .confirm-action button {
   margin: var(--space-2) var(--space-2) 0 0;
 }
 :is(.review-problem, .review-adjustments) > button:not(.primary) {
   margin: var(--space-2) var(--space-2) 0 0;
 }
+/* ---------- A button that asks before it acts ----------
+ * `ConfirmAction` (shared/controls/confirm-action.tsx). The button and its question share one cell, so the room glides
+ * from the one to the other and nothing below jumps. The button keeps its place unseen while the question is open. */
+.confirm-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.confirm-action > * {
+  grid-area: 1 / 1;
+}
+.confirm-rest {
+  align-self: start;
+}
+.confirm-rest[inert] {
+  visibility: hidden;
+  opacity: 0;
+}
+.confirm-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.notice .confirm-answers {
+  gap: 0;
+  margin-top: 0;
+}
+.notice .confirm-question > p {
+  margin-top: var(--space-2);
+}
+/* The answer that acts leads, and the one that keeps things as they are stands back, on a card and on a tint alike. */
+.confirm-action .confirm-question .confirm-keep {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: var(--color-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .confirm-action .confirm-question .confirm-keep:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-text) 14%, transparent);
+  }
+}
+
 /* ---------- Banners: one slim row ----------
  * The banners above a page (the sample notice and the update notices, all drawn by shared/controls/banner.tsx) are the
  * notice family in one slim row: the sentence in secondary small text with its link in the text colour, then the one
@@ -275,7 +318,8 @@ html:has(.page-nav) {
   box-shadow: inset 0 0 0 1px var(--control-raised-edge);
   color: var(--color-text);
 }
-:is(.notice, .review-problem, .review-adjustments) > button:not(.primary):disabled {
+:is(.notice, .review-problem, .review-adjustments) > button:not(.primary):disabled,
+:is(.notice, .review-problem, .review-adjustments) .confirm-action button:disabled {
   opacity: 0.5;
   cursor: default;
 }
@@ -293,7 +337,8 @@ html:has(.page-nav) {
   button.status-chip:hover {
     background: var(--color-accent-soft);
   }
-  :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):not(:disabled):hover {
+  :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):not(:disabled):hover,
+  :is(.notice, .review-problem, .review-adjustments) .confirm-action button:not(:disabled):hover {
     background: color-mix(in srgb, var(--color-accent) 86%, var(--color-text));
   }
   .notice.banner > button:not(.primary):not(:disabled):hover {

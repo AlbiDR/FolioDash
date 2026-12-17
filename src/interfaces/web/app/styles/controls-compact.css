@@ -34,6 +34,7 @@
       .expense-note-actions button,
       .expense-week-controls button,
       .notice > button:not(.primary),
+      .notice .confirm-action button,
       .fund-search-controls .quiet-action
     ) {
     --hit-extend: calc((var(--touch-target) - var(--control-crowded)) / 2);
@@ -78,6 +79,7 @@
       .expense-note-actions button,
       .expense-week-controls button,
       .notice > button:not(.primary),
+      .notice .confirm-action button,
       .fund-search-controls .quiet-action
     ) {
     position: relative;
@@ -95,6 +97,7 @@
       .expense-note-actions button,
       .expense-week-controls button,
       .notice > button:not(.primary),
+      .notice .confirm-action button,
       .fund-search-controls .quiet-action
     )::after {
     content: "";

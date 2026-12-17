@@ -1,24 +1,15 @@
 import type { JSX } from "preact";
-import { ShowWhen } from "../../shared/ui/show-when";
+import { useState } from "preact/hooks";
 import type { AccountShared } from "./use-account-controller";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { RowLink } from "../../shared/controls/row-link";
 import { PrivacyLink } from "../../shared/controls/privacy-link";
-import { Notice } from "../../shared/controls/notice";
+import { ConfirmAction } from "../../shared/controls/confirm-action";
 
 export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
-  const {
-    actions,
-    busy,
-    forgetButton,
-    keepButton,
-    connectionHeading,
-    setMessage,
-    confirmForget,
-    setConfirmForget,
-    signedOut,
-  } = x;
+  const { actions, busy, connectionHeading, setMessage, signedOut } = x;
+  const [asking, setAsking] = useState(false);
   return (
     <section class="account-section" aria-labelledby="account-device-heading">
       <h2 id="account-device-heading" class="card-title" tabIndex={-1}>
@@ -40,63 +31,28 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
         </li>
       </ul>
       {!signedOut && (
-        <>
-          <ShowWhen value={confirmForget}>
-            <Notice
-              tone="error"
-              title="Forget this device?"
-              action={
-                <>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      actions.forget();
-                      setConfirmForget(false);
-                      setMessage({
-                        good: true,
-                        title: "This device was forgotten",
-                        body: "The saved copy on this device was removed. Your Google Sheet is unchanged.",
-                      });
-                      requestAnimationFrame(() => connectionHeading.current?.focus());
-                    }}
-                  >
-                    Yes, forget this device
-                  </button>{" "}
-                  <button
-                    type="button"
-                    ref={keepButton}
-                    disabled={busy}
-                    onClick={() => {
-                      setConfirmForget(false);
-                      requestAnimationFrame(() => forgetButton.current?.focus());
-                    }}
-                  >
-                    Keep it
-                  </button>
-                </>
-              }
-            >
-              <p>
-                This removes the saved copy, Google access and the remembered account from this device and signs you
-                out. Your Google Sheet is not touched, and you can continue with Google again any time.
-              </p>
-            </Notice>
-          </ShowWhen>
-          {!confirmForget && (
-            <button
-              type="button"
-              ref={forgetButton}
-              disabled={busy}
-              onClick={() => {
-                setConfirmForget(true);
-                requestAnimationFrame(() => keepButton.current?.focus());
-              }}
-            >
-              Forget this device
-            </button>
-          )}
-        </>
+        <ConfirmAction
+          look="panel"
+          asking={asking}
+          onAsk={setAsking}
+          label="Forget this device"
+          question="Forget this device?"
+          confirmLabel="Yes, forget this device"
+          keepLabel="Keep it"
+          disabled={busy}
+          onConfirm={() => {
+            actions.forget();
+            setMessage({
+              good: true,
+              title: "This device was forgotten",
+              body: "The saved copy on this device was removed. Your Google Sheet is unchanged.",
+            });
+            requestAnimationFrame(() => connectionHeading.current?.focus());
+          }}
+        >
+          This removes the saved copy, Google access and the remembered account from this device and signs you out. Your
+          Google Sheet is not touched, and you can continue with Google again any time.
+        </ConfirmAction>
       )}
       {!signedOut && (
         <Disclosure summary="How staying connected works">

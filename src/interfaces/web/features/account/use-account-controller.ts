@@ -34,8 +34,6 @@ export function useAccountController(props: AccountViewProps) {
   });
   const pending = running ? started : checking ? "restore-history" : null;
   const busy = pending !== null || pendingChange !== null;
-  const forgetButton = useRef<HTMLButtonElement>(null);
-  const keepButton = useRef<HTMLButtonElement>(null);
   const connectionHeading = useRef<HTMLHeadingElement>(null);
   const [message, setMessage] = useState<Message | null>(null);
   const [checkMessage, setCheckMessage] = useState<Message | null>(null);
@@ -43,7 +41,6 @@ export function useAccountController(props: AccountViewProps) {
   const [confirmRestore, setConfirmRestore] = useState(false);
   const [confirmHistoryRestore, setConfirmHistoryRestore] = useState(false);
   const [historyRestoreMessage, setHistoryRestoreMessage] = useState<Message | null>(null);
-  const [confirmForget, setConfirmForget] = useState(false);
   const [clientText, setClientText] = useState("");
   const [clientError, setClientError] = useState(false);
 
@@ -188,8 +185,6 @@ export function useAccountController(props: AccountViewProps) {
     pending,
     pendingChange,
     busy,
-    forgetButton,
-    keepButton,
     connectionHeading,
     message,
     setMessage,
@@ -200,8 +195,6 @@ export function useAccountController(props: AccountViewProps) {
     confirmHistoryRestore,
     setConfirmHistoryRestore,
     historyRestoreMessage,
-    confirmForget,
-    setConfirmForget,
     clientText,
     setClientText,
     clientError,

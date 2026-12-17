@@ -48,7 +48,7 @@ const assertions = await runSyntheticJourney({
       "Your data actions are compact controls beside their titles on a wide screen",
     );
     await check(
-      "(()=>{const forget=[...document.querySelectorAll('.account-section > button')].find(button=>button.textContent.trim()==='Forget this device');return !!forget&&forget.getBoundingClientRect().width<320})()",
+      "(()=>{const forget=[...document.querySelectorAll('.account-section > .confirm-action > .confirm-rest > button')].find(button=>button.textContent.trim()==='Forget this device');return !!forget&&forget.getBoundingClientRect().width<320})()",
       "Forget this device is a compact control, not a bar",
     );
     await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });

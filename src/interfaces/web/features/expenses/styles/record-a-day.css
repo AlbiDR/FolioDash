@@ -282,7 +282,8 @@ h3.expense-group-title {
 .expense-save-feedback > p:empty {
   padding: 0;
 }
-.expense-save-feedback > button {
+.expense-save-feedback > button,
+.expense-save-feedback .confirm-rest > button {
   margin-top: var(--space-2);
 }
 .expense-previous {

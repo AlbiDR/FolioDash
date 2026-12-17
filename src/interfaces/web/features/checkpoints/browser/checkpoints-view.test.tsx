@@ -81,7 +81,7 @@ it("keeps Remove on its checkpoint's row and moves nothing when the confirmation
 
   (row.querySelector(".quiet-action") as HTMLButtonElement).click();
   await vi.waitFor(() => {
-    expect(row.querySelector(".checkpoint-confirm")).not.toBeNull();
+    expect(row.querySelector(".checkpoint-ask .confirm-question")).not.toBeNull();
   });
   const dateOpen = box(row, ".checkpoint-date");
   const valueOpen = box(row, ".checkpoint-value .amount");
@@ -90,7 +90,7 @@ it("keeps Remove on its checkpoint's row and moves nothing when the confirmation
   expect(valueOpen.right).toBeCloseTo(value.right, 1);
   expect(valueOpen.top).toBeCloseTo(value.top, 1);
   // The confirmation takes the next line, under the row it belongs to.
-  expect(box(row, ".checkpoint-confirm").top).toBeGreaterThanOrEqual(button.bottom - 0.5);
+  expect(box(row, ".checkpoint-ask .confirm-question").top).toBeGreaterThanOrEqual(button.bottom - 0.5);
 });
 
 it("ends Remove on the value's right edge when the rows stack", () => {
@@ -133,9 +133,9 @@ it("offers Undo after a removal, which records the same checkpoint again once an
   expect(host.querySelector(".checkpoint-undo")).toBeNull();
   (host.querySelector(".checkpoint-list > li .quiet-action") as HTMLButtonElement).click();
   await vi.waitFor(() => {
-    expect(host.querySelector(".checkpoint-confirm")).not.toBeNull();
+    expect(host.querySelector(".checkpoint-ask .confirm-question")).not.toBeNull();
   });
-  (host.querySelector(".checkpoint-confirm button") as HTMLButtonElement).click();
+  (host.querySelector(".checkpoint-ask .confirm-question button") as HTMLButtonElement).click();
   await vi.waitFor(() => {
     expect(host.querySelector(".checkpoint-undo")?.textContent).toContain("Checkpoint removed.");
   });
@@ -148,6 +148,40 @@ it("offers Undo after a removal, which records the same checkpoint again once an
   });
   expect(added).toEqual([{ date: "2026-06-25", cents: 5303446, note: "Synthetic" }]);
   expect(host.querySelector(".checkpoint-feedback")?.textContent).toBe("Checkpoint restored.");
+});
+
+it("asks about one checkpoint at a time, and after a removal puts the focus on the list", async () => {
+  const onVoid = vi.fn((): Promise<CheckpointAction> => Promise.resolve({ status: "saved", message: "" }));
+  render(
+    <CheckpointsView
+      signedOut={false}
+      state={state}
+      today={isoDate("2026-12-06")}
+      onAdd={settled}
+      onVoid={onVoid}
+      onCheck={settled}
+      preservedText={() => ""}
+    />,
+    host,
+  );
+  const [first, second] = [...host.querySelectorAll<HTMLElement>(".checkpoint-list > li")];
+  const open = (row: HTMLElement | undefined): Element | null | undefined =>
+    row?.querySelector(".presence:not([inert]) .confirm-question");
+  first?.querySelector<HTMLButtonElement>(".quiet-action")?.click();
+  await vi.waitFor(() => {
+    expect(open(first)).not.toBeNull();
+  });
+  second?.querySelector<HTMLButtonElement>(".quiet-action")?.click();
+  await vi.waitFor(() => {
+    expect(open(second)).not.toBeNull();
+  });
+  expect(open(first)).toBeNull();
+  expect(document.activeElement?.closest("li")).toBe(second);
+  open(second)?.querySelector("button")?.click();
+  await vi.waitFor(() => {
+    expect(document.activeElement?.textContent.trim()).toBe("Your checkpoints");
+  });
+  expect(onVoid).toHaveBeenCalledExactlyOnceWith("synthetic-2");
 });
 
 it("puts the form and the list side by side at one height, with Save at the bottom of its card", () => {

@@ -10,6 +10,7 @@ import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { Amount } from "../../presentation/privacy/privacy";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
+import { ConfirmAction } from "../../shared/controls/confirm-action";
 import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { CheckpointHead, PendingDescription, PreservedList, listed } from "./checkpoints-preserved";
@@ -72,6 +73,7 @@ export function CheckpointsView(props: {
     showUndo(next);
   };
   const amountInput = useRef<HTMLInputElement>(null);
+  const listHeading = useRef<HTMLHeadingElement>(null);
 
   async function save(event: Event): Promise<void> {
     event.preventDefault();
@@ -109,13 +111,14 @@ export function CheckpointsView(props: {
 
   async function remove(id: string): Promise<void> {
     const entry = entries.find((candidate) => candidate.id === id);
-    setConfirming(null);
     setOutcome("");
     setProblem("");
     setUndo(null);
     const result = await run(() => props.onVoid(id));
     if (result === undefined) return;
     if (result.status === "saved") {
+      // The row goes, and the button that had the focus with it.
+      listHeading.current?.focus({ preventScroll: true });
       if (entry !== undefined) setUndo({ date: entry.date, cents: entry.cents, note: entry.note });
       else setOutcome(saveText.checkpoint.removed(result));
     } else if (result.status === "no-change") setOutcome(saveText.checkpoint.removed(result));
@@ -254,7 +257,9 @@ export function CheckpointsView(props: {
         </div>
 
         <div class="card">
-          <h2 class="card-title">Your checkpoints</h2>
+          <h2 class="card-title" tabIndex={-1} ref={listHeading}>
+            Your checkpoints
+          </h2>
           <p class="card-subtitle">
             Newest first. On the Performance chart a day shows its latest checkpoint; every one is listed here.
           </p>
@@ -278,38 +283,24 @@ export function CheckpointsView(props: {
                       <Amount cents={entry.cents} />
                     </span>
                     {entry.note !== "" && <span class="checkpoint-note">{entry.note}</span>}
-                    {confirming === entry.id ? (
-                      <span
-                        class="checkpoint-confirm"
-                        role="group"
-                        aria-label={`Remove the checkpoint of ${formatDateLong(entry.date)}`}
-                      >
-                        <span>Take it off the chart? It stays in the log.</span>
-                        <button type="button" disabled={blocked} onClick={() => void remove(entry.id)}>
-                          Remove
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setConfirming(null);
-                          }}
-                        >
-                          Keep
-                        </button>
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        class="quiet-action"
-                        disabled={blocked}
-                        aria-label={`Remove the checkpoint of ${formatDateLong(entry.date)}`}
-                        onClick={() => {
-                          setConfirming(entry.id);
-                        }}
-                      >
-                        Remove
-                      </button>
-                    )}
+                    <ConfirmAction
+                      look="plain"
+                      class="checkpoint-ask"
+                      buttonClass="quiet-action"
+                      asking={confirming === entry.id}
+                      onAsk={(asking) => {
+                        setConfirming((current) => (asking ? entry.id : current === entry.id ? null : current));
+                      }}
+                      label="Remove"
+                      name={`Remove the checkpoint of ${formatDateLong(entry.date)}`}
+                      question="Take it off the chart?"
+                      confirmLabel="Remove"
+                      keepLabel="Keep"
+                      disabled={blocked}
+                      onConfirm={() => remove(entry.id)}
+                    >
+                      It stays in the log.
+                    </ConfirmAction>
                   </li>
                 ))}
               </ul>

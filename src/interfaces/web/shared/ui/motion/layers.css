@@ -347,9 +347,15 @@ details[open]:not([data-closing]) > summary::before {
   }
 }
 
-/* A checkpoint's remove confirmation replaces its button inside the row; it enters as a layer (FD-029, phase 6). */
-.checkpoint-confirm {
-  animation: feedback-enter var(--duration-short) var(--ease-smooth);
+/* A button that asks gives its place to the question, which Presence brings in, and takes it back (FD-029, phase 6). */
+.confirm-rest {
+  transition: opacity var(--duration-short) var(--ease-standard);
+}
+/* Only its leaving waits for the fade: coming back it is there at once, because it takes the focus. */
+.confirm-rest[inert] {
+  transition:
+    opacity var(--duration-short) var(--ease-standard),
+    visibility var(--duration-short) var(--ease-standard);
 }
 /* A checkpoint added while its screen is open enters as a layer; rows present when it opened arrive with the page. */
 .checkpoint-list > li.checkpoint-new {
