@@ -32,7 +32,7 @@ export interface GapEndpoint {
   readonly cashUnmoved?: boolean;
 }
 
-/** Use adjacent recorded statements only, even when the displayed chart is sampled. */
+/** Join adjacent endpoints only. Where the chart is stepped, the caller passes the stepped points (`steppedEndpoints`). */
 export function estimatedGaps(endpoints: readonly GapEndpoint[]): readonly EstimatedGapPath[] {
   if (
     endpoints.some(

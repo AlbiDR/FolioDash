@@ -19,10 +19,8 @@ function sortedTimes(series: readonly ChartSeries[]): readonly number[] {
 }
 
 /**
- * The chart's series with each dashed one (net invested) drawn through every recorded observation, as the filled value
- * line is, not only through the points of the chosen step: money is added on a statement's date, so a short range at a
- * coarse step would otherwise start the line late, or leave it with fewer than two points and no line at all. A dashed
- * series with no recorded counterpart keeps its own points.
+ * The chart's series with each dashed one (net invested) drawn through the same observations as the filled value line,
+ * which are the points of the chosen step. A dashed series with no counterpart among them keeps its own points.
  */
 export function withRecordedSteps(
   series: readonly ChartSeries[],

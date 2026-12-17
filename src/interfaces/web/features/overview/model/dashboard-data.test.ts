@@ -66,13 +66,22 @@ describe("dashboardFor", () => {
     expect(short.allTimes).toHaveLength(model.dates.length);
   });
 
-  it("keeps estimate intervals based on recorded dates when chart sampling changes", () => {
+  it("draws the filled line through the points of the chosen step, never through the statements it leaves out", () => {
     const model = demoPortfolio("typical");
+    for (const step of ["day", "week", "month"] as const) {
+      const dashboard = computeDashboard(model, "All", [], step);
+      const shown = new Set(dashboard.shownTimes);
+      for (const interval of dashboard.estimatedIntervals) {
+        expect(shown.has(interval.start)).toBe(true);
+        expect(shown.has(interval.end)).toBe(true);
+      }
+      for (const observed of dashboard.estimateObservations) {
+        expect(observed.points.map((point) => point.time)).toEqual(dashboard.shownTimes);
+      }
+    }
     const everyStatement = computeDashboard(model, "All", [], "day");
-    const sampled = computeDashboard(model, "All", [], "month");
-    expect(sampled.estimatedIntervals).toEqual(everyStatement.estimatedIntervals);
-    expect(sampled.estimatedIntervals.length).toBeGreaterThan(0);
-    const first = sampled.estimatedIntervals[0];
+    expect(everyStatement.estimatedIntervals.length).toBeGreaterThan(0);
+    const first = everyStatement.estimatedIntervals[0];
     expect(first?.startCents).toBe(model.totals[0]?.value);
     expect(first?.endCents).toBe(model.totals[1]?.value);
   });

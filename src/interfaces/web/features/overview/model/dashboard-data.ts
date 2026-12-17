@@ -6,7 +6,7 @@ import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
 import { estimatedGaps, type EstimatedGapPath } from "../../../presentation/charts/estimate/estimated-gap";
 import { type ChartRange, rangeFromDate, rangeStart } from "./chart/chart-range";
-import { type Granularity, type PointBucket, pointBuckets, pointIndexes } from "./chart/chart-points";
+import { type Granularity, type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./chart/chart-points";
 import { fundColourSlots } from "./fund-colours";
 import { memoizeLast } from "../../../shared/ui/memo";
 import type { CheckpointMarker } from "../../../../../core/portfolio/checkpoints";
@@ -114,7 +114,6 @@ export function computeDashboard(
     time: timeAt(index),
     value: centsToEuros(totals[index]?.invested ?? null),
   });
-  const allIndexes = dates.slice(start).map((_, offset) => start + offset);
   const metricTrend = (metric: MonthMetric): (number | null)[] =>
     metricSeries(reportingMonths, metric).map((point) => point.value);
   return {
@@ -122,16 +121,20 @@ export function computeDashboard(
     shownTimes: indexes.map(timeAt),
     allTimes: dates.map(utcMidnight),
     estimatedIntervals: estimatedGaps(
-      dates.slice(start).map((date, offset) => ({
-        time: utcMidnight(date),
-        valueCents: totals[start + offset]?.value ?? null,
-        netInvestedCents: totals[start + offset]?.invested ?? null,
-        cashUnmoved: totals[start + offset]?.cashUnmoved === true,
-      })),
+      steppedEndpoints(
+        dates.slice(start).map((date, offset) => ({
+          time: utcMidnight(date),
+          valueCents: totals[start + offset]?.value ?? null,
+          netInvestedCents: totals[start + offset]?.invested ?? null,
+          cashUnmoved: totals[start + offset]?.cashUnmoved === true,
+        })),
+        start,
+        indexes,
+      ),
     ),
     estimateObservations: [
-      { id: "value", label: "Portfolio value", points: allIndexes.map(valuePoint) },
-      { id: "invested", label: "Net invested", dashed: true, points: allIndexes.map(investedPoint) },
+      { id: "value", label: "Portfolio value", points: indexes.map(valuePoint) },
+      { id: "invested", label: "Net invested", dashed: true, points: indexes.map(investedPoint) },
     ],
     totalSeries: [
       {

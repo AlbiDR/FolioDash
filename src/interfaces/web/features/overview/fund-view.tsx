@@ -12,7 +12,7 @@ import { Disclosure } from "../../shared/controls/disclosure";
 import { HistoryTable } from "./history-table";
 import { FundValueCard } from "./cards/fund-value-card";
 import { fundColourSlots } from "./model/fund-colours";
-import { type PointBucket, pointBuckets, pointIndexes } from "./model/chart/chart-points";
+import { type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./model/chart/chart-points";
 import { usePointStep } from "./use-point-step";
 import { RowLink } from "../../shared/controls/row-link";
 
@@ -67,7 +67,7 @@ export function FundView(props: {
         action === undefined || action === null || action === "Start" || action === "Reopen" || previous === "Close",
     };
   });
-  const estimateIntervals = estimatedGaps(estimateEndpoints);
+  const estimateIntervals = estimatedGaps(steppedEndpoints(estimateEndpoints, start, indexes));
   const valuePoint = (index: number) => {
     const period = closes.get(dates[index] as IsoDate);
     return {
@@ -86,8 +86,6 @@ export function FundView(props: {
     { id: "invested", label: "Net invested", dashed: true, points: at.map(investedPoint) },
   ];
   const series = seriesOf(indexes);
-  // The estimate marks are read against every statement, as the Portfolio's chart does, not only the ones drawn.
-  const everyStatement = seriesOf(shown.map((_, offset) => start + offset));
   const buckets: ReadonlyMap<number, PointBucket> =
     step.points === "week" || step.points === "month"
       ? new Map(
@@ -134,7 +132,7 @@ export function FundView(props: {
           description="Two lines over time for this fund: its value, and the cash invested in it, dashed."
           series={series}
           estimatedIntervals={estimateIntervals}
-          estimateObservations={everyStatement}
+          estimateObservations={series}
           fillFirst
           formatTime={monthLabel}
           nameObservation={observationName(props.model.dates, props.model.labels)}

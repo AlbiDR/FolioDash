@@ -130,3 +130,31 @@ export function pageTarget(time: number, direction: 1 | -1, granularity: Granula
   const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   return Date.UTC(year, month, Math.min(moment.getUTCDate(), lastDay));
 }
+
+/**
+ * Re-expresses per-statement gap endpoints for the statements that stand for a point (`indexes`, absolute positions in
+ * the full history; `endpoints[index - from]` belongs to statement `index`). A point that stands for several statements
+ * follows the previous point across all of them: money is known to be unmoved only if every statement in between says
+ * so, and a link is broken if any of them starts, reopens or follows a closed fund. The filled line then crosses the
+ * same days as the points the person sees, not the finer statements the step has left out.
+ */
+export function steppedEndpoints<T extends { readonly cashUnmoved?: boolean; readonly breakBefore?: boolean }>(
+  endpoints: readonly T[],
+  from: number,
+  indexes: readonly number[],
+): readonly T[] {
+  let begin = from;
+  return indexes.flatMap((close) => {
+    const members = endpoints.slice(begin - from, close - from + 1);
+    begin = close + 1;
+    const endpoint = endpoints[close - from];
+    if (endpoint === undefined) return [];
+    return [
+      {
+        ...endpoint,
+        cashUnmoved: members.every((member) => member.cashUnmoved === true),
+        breakBefore: members.some((member) => member.breakBefore === true),
+      },
+    ];
+  });
+}

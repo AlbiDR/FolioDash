@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { type IsoDate, parseIsoDate } from "../../../../../../core/values/iso-date";
-import { autoGranularity, hasSeveralPerMonth, pageTarget, pointBuckets, pointIndexes } from "./chart-points";
+import {
+  autoGranularity,
+  hasSeveralPerMonth,
+  pageTarget,
+  pointBuckets,
+  pointIndexes,
+  steppedEndpoints,
+} from "./chart-points";
 
 function dates(...texts: string[]): IsoDate[] {
   return texts.map((text) => {
@@ -93,5 +100,28 @@ describe("point buckets and page steps", () => {
     expect(pageTarget(march31, 1, "week")).toBe(Date.UTC(2026, 3, 30));
     expect(pageTarget(Date.UTC(2024, 1, 29), 1, "month")).toBe(Date.UTC(2025, 1, 28));
     expect(pageTarget(Date.UTC(2026, 0, 15), -1, "month")).toBe(Date.UTC(2025, 0, 15));
+  });
+
+  it("carries a point's cash and link state across every statement it stands for", () => {
+    const list = dates("2026-03-02", "2026-03-04", "2026-03-09", "2026-03-11");
+    const endpoints = [
+      { time: 0, cashUnmoved: true, breakBefore: false },
+      { time: 1, cashUnmoved: true, breakBefore: false },
+      { time: 2, cashUnmoved: true, breakBefore: false },
+      { time: 3, cashUnmoved: false, breakBefore: true },
+    ];
+    const stepped = steppedEndpoints(endpoints, 0, pointIndexes(list, 0, "week"));
+    expect(stepped.map((endpoint) => endpoint.time)).toEqual([1, 3]);
+    expect(stepped.map((endpoint) => endpoint.cashUnmoved)).toEqual([true, false]);
+    expect(stepped.map((endpoint) => endpoint.breakBefore)).toEqual([false, true]);
+    // One moved statement inside a point means the money is not known to be unmoved across it.
+    const moved = steppedEndpoints(
+      [endpoints[0], { ...endpoints[1], cashUnmoved: false }, ...endpoints.slice(2)].filter(
+        (endpoint): endpoint is (typeof endpoints)[number] => endpoint !== undefined,
+      ),
+      0,
+      [1, 3],
+    );
+    expect(moved[0]?.cashUnmoved).toBe(false);
   });
 });
