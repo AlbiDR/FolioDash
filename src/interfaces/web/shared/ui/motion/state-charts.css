@@ -179,18 +179,6 @@
     box-shadow: inset 0 0 0 1px transparent;
   }
 }
-/* Line choice: the filled and recorded value lines share one place, and switching crossfades one into the other. The
- * outgoing line leaves a beat quicker, so the two never read as a doubled line. Opacity only; no coordinate moves. */
-@media (prefers-reduced-motion: no-preference) {
-  .chart-series[data-line] :is(.filled-shape, .recorded-shape) {
-    transition: opacity var(--duration-medium) var(--ease-smooth);
-  }
-  .chart-series[data-line="filled"] .recorded-shape,
-  .chart-series[data-line="recorded"] .filled-shape {
-    transition-duration: var(--duration-feedback);
-  }
-}
-
 /* The Holdings share bar: the segment of the fund pointed at or focused grows a little taller and the others step back.
  * Only opacity and scale move, so the segments' widths stay exactly their shares. */
 .holdings-nav-share {

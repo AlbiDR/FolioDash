@@ -96,37 +96,17 @@ const assertions = await runSyntheticJourney({
       "the step is remembered for the session",
     );
 
-    // The value line is filled between statements by default, and the choice sits inside the chart's "Chart tools and
-    // values", never on the card face (portfolio-mobile-redesign.md, Settled conflicts).
-    const lineButton = (label: string): string =>
-      `[...document.querySelectorAll('.line-mode button')].find(b=>b.textContent.trim()==='${label}')`;
-    const line = "document.querySelector('.portfolio-trend [data-line]')";
-    const shown = (kind: string): string => `getComputedStyle(${line}.querySelector('.${kind}-shape')).opacity==='1'`;
+    // The value line is always the filled one, drawn through the points of the chosen step. There is no second,
+    // recorded line and no choice between them (maintainer decision 2026-12-17).
+    const trend = "document.querySelector('.portfolio-trend')";
     await check(
-      `${lineButton("Filled")}.getAttribute('aria-pressed')==='true' && ${line}.dataset.line==='filled'`,
-      "the line is filled between statements by default",
+      `${trend}.querySelectorAll('.line-mode, .recorded-shape, [data-line]').length===0`,
+      "the chart offers no line choice and draws no second, recorded line",
     );
     await check(
-      "document.querySelector('.line-mode .range-tabs[role=group]')?.getAttribute('aria-label')==='Days between statements'",
-      "the line choice is a named group of range tabs, not a checkbox",
+      `${trend}.querySelectorAll('.chart-series .line.filled-shape').length>=1`,
+      "the value line is the filled line",
     );
-    await check(
-      "(()=>{const mode=document.querySelector('.portfolio-trend .line-mode');return !!mode&&mode.closest('details')?.querySelector('summary')?.textContent.includes('Chart tools and values')===true&&!document.querySelector('.portfolio-trend .chart-controls .line-mode')})()",
-      "the line choice sits inside Chart tools and values, not on the card face",
-    );
-    await evaluate(`${lineButton("Recorded")}.click()`);
-    await settle(
-      `${line}.dataset.line==='recorded' && ${shown("recorded")} && getComputedStyle(${line}.querySelector('.filled-shape')).opacity==='0'`,
-      "choosing Recorded crossfades to the line through recorded values only",
-    );
-    await range("3M");
-    await settle(`${line}.dataset.line==='recorded'`, "the line choice holds when the period changes");
-    await evaluate(`${lineButton("Filled")}.click()`);
-    await settle(
-      `${line}.dataset.line==='filled' && ${shown("filled")}`,
-      "choosing Filled brings the filled line back",
-    );
-    await range("All");
 
     // The Portfolio value card's ledger states the month so far and the month before it.
     await check(

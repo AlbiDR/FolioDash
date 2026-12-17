@@ -4,9 +4,9 @@ import { useState } from "preact/hooks";
 
 const KEY = "foliodash.chart-choices.v1";
 
-/** Chart choices remembered for this browser session only: the period, the point step and the line between statements. */
-export type ChartChoiceKey = "range" | "points" | "line";
-const KEYS: readonly ChartChoiceKey[] = ["range", "points", "line"];
+/** Chart choices remembered for this browser session only: the period and the point step. */
+export type ChartChoiceKey = "range" | "points";
+const KEYS: readonly ChartChoiceKey[] = ["range", "points"];
 
 const sessionStore = (): DeviceStorage => window.sessionStorage;
 

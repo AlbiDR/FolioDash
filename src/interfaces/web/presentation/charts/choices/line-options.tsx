@@ -1,7 +1,6 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { RangeSelector } from "../../../shared/ui/range-selector";
-import { LINE_MODE_OPTIONS, type LineMode } from "../estimate/line-mode";
 import "./line-options.css";
 
 /** How many statements one point stands for, offered where a month holds several. Method syntax keeps a narrower id assignable. */
@@ -40,34 +39,6 @@ export function PointStep(props: { readonly interval: ChartIntervalChoice }): JS
         onChange={(id) => {
           choose();
           interval.onChange(id);
-        }}
-      />
-    </div>
-  );
-}
-
-/**
- * How the line crosses the days between statements (filled with an illustration, or recorded values only). Kept inside
- * "Chart tools and values" rather than on the card face (portfolio-mobile-redesign.md, Settled conflicts); the filled
- * line stays the default.
- */
-export function LineModeChoice(props: {
-  readonly value: LineMode;
-  readonly onChange: (mode: LineMode) => void;
-}): JSX.Element {
-  const [chosen, choose] = useChosen();
-  return (
-    <div class={`line-choice line-mode${chosen ? " chosen" : ""}`}>
-      <p class="line-choice-label" aria-hidden="true">
-        Days between statements
-      </p>
-      <RangeSelector
-        label="Days between statements"
-        options={LINE_MODE_OPTIONS}
-        value={props.value}
-        onChange={(id) => {
-          choose();
-          props.onChange(id);
         }}
       />
     </div>

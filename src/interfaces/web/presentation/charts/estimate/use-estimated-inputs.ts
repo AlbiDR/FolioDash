@@ -2,7 +2,6 @@ import { useMemo } from "preact/hooks";
 import type { ChartSeries } from "../line-chart-geometry";
 import type { EstimatedGapPath } from "./estimated-gap";
 import { estimateExtents } from "./estimated-gap-layer";
-import type { LineMode } from "./line-mode";
 import { parseIsoDate } from "../../../../../core/values/iso-date";
 import { dayName, type ObservationName } from "../inspection/observation-name";
 
@@ -39,9 +38,8 @@ export function useEstimatedInputs(
   series: readonly ChartSeries[],
   paths: readonly EstimatedGapPath[] | undefined,
   observations: readonly ChartSeries[] | undefined,
-  mode: LineMode,
 ) {
-  const enabled = mode === "filled" && paths !== undefined && observations !== undefined;
+  const enabled = paths !== undefined && observations !== undefined;
   const chartSeries = useMemo(
     () => (enabled ? [...withRecordedSteps(series, observations), estimateExtents(paths, observations)] : series),
     [enabled, series, paths, observations],

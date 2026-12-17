@@ -18,10 +18,8 @@ describe("chart choices", () => {
     const open = memory();
     writeChartChoice("range", "3M", open);
     writeChartChoice("points", "week", open);
-    writeChartChoice("line", "recorded", open);
     expect(readChartChoice("range", ["3M", "All"], open)).toBe("3M");
     expect(readChartChoice("points", ["day", "week"], open)).toBe("week");
-    expect(readChartChoice("line", ["filled", "recorded"], open)).toBe("recorded");
     writeChartChoice("points", null, open);
     expect(readChartChoice("points", ["day", "week"], open)).toBeNull();
     expect(readChartChoice("range", ["3M", "All"], open)).toBe("3M");
@@ -36,9 +34,9 @@ describe("chart choices", () => {
     const blocked = (): DeviceStorage => {
       throw new Error("blocked");
     };
-    expect(readChartChoice("line", ["filled"], blocked)).toBeNull();
+    expect(readChartChoice("points", ["day"], blocked)).toBeNull();
     expect(() => {
-      writeChartChoice("line", "filled", blocked);
+      writeChartChoice("points", "day", blocked);
     }).not.toThrow();
   });
 });

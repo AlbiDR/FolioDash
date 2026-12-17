@@ -12,7 +12,7 @@ import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
 import { LAYOUT, latestLineTime, nearestTime, positionsByTime } from "./line-chart-layout";
 import { ChartHighlightDetails, ChartLegend } from "./chart-legend";
 import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
-import { useFilledGeometry, useLineChoice } from "./estimate/use-filled-line";
+import { useFilledGeometry, useFilledInputs } from "./estimate/use-filled-line";
 import type { EstimatedGapPath } from "./estimate/estimated-gap";
 import {
   ChartReadout,
@@ -30,7 +30,7 @@ import { type ObservationName, spokenName } from "./inspection/observation-name"
 import { ChartDateControl } from "./chart-date-control";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { type ChartRangeChoice, chartControls } from "./chart-controls";
-import { type ChartIntervalChoice, LineModeChoice, PointStep } from "./choices/line-options";
+import { type ChartIntervalChoice, PointStep } from "./choices/line-options";
 
 import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./sizing/use-chart-size";
@@ -111,7 +111,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   useUpdateFade(plot, props.updateKey, hidden);
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
-  const line = useLineChoice(props.series, props.estimatedIntervals, props.estimateObservations);
+  const line = useFilledInputs(props.series, props.estimatedIntervals, props.estimateObservations);
   const { enabled: estimateMode, chartSeries, times, seriesTimes } = line;
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
@@ -166,7 +166,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   useGeometryMorph(
     seriesLayer,
     geometry,
-    `${props.updateKey ?? ""}|${line.mode}`,
+    props.updateKey ?? "",
     geometry.empty || valueAxis.ready,
     seriesFrame,
     clipId,
@@ -262,8 +262,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
   // The readout above already names every line, so the legend is only the highlight buttons. They live with the
   // chart tools, or in a disclosure of their own where a chart offers no tools, never as a second list of names.
   const tools = props.showInspectionDetails ?? true;
-  // How the line crosses the days between statements is chosen inside the chart's disclosure, never on its face.
-  const modeChoice = line.offered ? <LineModeChoice value={line.mode} onChange={line.setMode} /> : null;
   const legend = (
     <ChartLegend
       series={geometry.series}
@@ -338,7 +336,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
                   plot={geometry.plot}
                   series={visibleSeries}
                   filled={along.filled}
-                  filledOn={estimateMode}
                   activeTime={activeTime}
                   lastTime={lastTime}
                   fillFirst={props.fillFirst === true}
@@ -397,14 +394,13 @@ export function LineChart(props: LineChartProps): JSX.Element {
           {...(props.pageTarget === undefined ? {} : { pageTarget: props.pageTarget })}
         />
       </div>
-      {!tools && <ChartHighlightDetails legend={legend} choices={modeChoice} note={props.highlightNote} />}
+      {!tools && <ChartHighlightDetails legend={legend} note={props.highlightNote} />}
       {tools && (
         <ChartInspectionDetails
           id={props.id}
           title={props.title}
           {...(props.note === undefined ? {} : { note: props.note })}
           legend={legend}
-          choices={modeChoice}
           toolNote="Select a legend name to highlight its line. Select it again to show all equally. The scale stays the same. Lines between statements are drawn smoothly; only the marked points are recorded values."
           resetDisabled={selectedTime === null && hoveredTime === null && highlight === null}
           onReset={() => {

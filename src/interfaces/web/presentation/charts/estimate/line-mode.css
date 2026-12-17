@@ -1,5 +1,0 @@
-/* The value line is drawn twice, filled between statements and recorded only; just the chosen one shows. */
-.chart-series[data-line="filled"] .recorded-shape,
-.chart-series[data-line="recorded"] .filled-shape {
-  opacity: 0;
-}

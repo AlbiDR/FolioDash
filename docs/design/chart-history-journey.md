@@ -1,6 +1,6 @@
 # Chart history journey
 
-Status: **Implementation in progress, 2026-12-06.** Recorded statement roles are shown on Portfolio and Fund charts, and the filled value line is the default with a Filled or Recorded choice; the full journey remains open. The owner requested a recorded-entry hierarchy, optional illustrated gaps, a complete journey and polished interactions. This document records the direction and the decisions still needed; it does not amend existing contracts or authorize a financial data migration.
+Status: **Implementation in progress, 2026-12-06.** The Filled or Recorded choice described below was removed on 2026-12-17 (maintainer decision): the filled line is the only value line and follows the chosen point step. Recorded statement roles are shown on Portfolio and Fund charts, and the filled value line is the default with a Filled or Recorded choice; the full journey remains open. The owner requested a recorded-entry hierarchy, optional illustrated gaps, a complete journey and polished interactions. This document records the direction and the decisions still needed; it does not amend existing contracts or authorize a financial data migration.
 
 ## Outcome and journey
 

@@ -1,14 +1,2 @@
-/* The chart's two choices (line-options.tsx). The point step sits at the right of the control row, where the chart
- * header puts it (chart-header.css); the line choice sits inside "Chart tools and values", under the key, with its
- * label above it (portfolio-mobile-redesign.md, Settled conflicts). */
-.line-mode {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-1);
-  margin-top: var(--space-3);
-}
-.line-choice-label {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-small);
-}
+/* The chart's point step (line-options.tsx) sits at the right of the control row, where the chart header puts it
+ * (chart-header.css). */

@@ -265,7 +265,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 55cecc1996f4-1 | [chart-date-control.tsx:40](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L40) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 0c82748070c6-1 | [chart-legend.tsx:29](../../src/interfaces/web/presentation/charts/chart-legend.tsx#L29) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
 | cd2679f77e8c-1 | [inspection-details.tsx:40](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L40) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
-| 238a62a56cff-1 | [inspection-details.tsx:163](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L163) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
+| 238a62a56cff-1 | [inspection-details.tsx:160](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L160) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
 | 60e29306ad26-1 | [monthly-bars.tsx:222](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L222) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
 | bb719fe08649-1 | [privacy.tsx:98](../../src/interfaces/web/presentation/privacy/privacy.tsx#L98) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:136](../../src/interfaces/web/public/privacy/index.html#L136) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |

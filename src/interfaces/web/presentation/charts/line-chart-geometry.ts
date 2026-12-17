@@ -203,10 +203,9 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     .range([plot.top + plot.height, plot.top]);
   const yTickValues = yScale.ticks(TICK_TARGET);
   const [lowValue, highValue] = yScale.domain() as [number, number];
-  // Where a chart offers the Recorded line, recorded observations are joined by straight segments: only what was
-  // recorded is drawn, corner for corner, and the filled line, which illustrates the days between statements, is the
-  // rounded one (estimate/estimated-gap-layer.tsx). A chart without that choice draws its value lines as the same
-  // monotone curve, which passes through every statement and never goes beyond the two values it joins. Net invested
+  // A chart that fills the days between statements keeps straight segments for what was recorded (the filled line,
+  // which illustrates the days between, is the rounded one drawn by estimate/estimated-gap-layer.tsx). A chart
+  // without the filled line draws its value lines as the same monotone curve, which passes through every statement and never goes beyond the two values it joins. Net invested
   // (dashed, or a quiet companion) changes only when money is added, so it holds its value until the next statement.
   const straight = line<PlottedPoint>()
     .x((point) => point.x)

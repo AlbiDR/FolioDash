@@ -1,30 +1,27 @@
 import { useMemo, useRef } from "preact/hooks";
 import type { ChartGeometry, ChartSeries } from "../line-chart-geometry";
-import { useChartChoice } from "../choices/chart-choices";
 import { followPointer, magnetX, nextSpeed } from "../inspection/magnet";
 import { estimatedGapAt, type EstimatedGapPath } from "./estimated-gap";
 import { estimateCoordinates, filledShapes } from "./estimated-gap-layer";
-import { LINE_MODES } from "./line-mode";
 import { useEstimatedInputs } from "./use-estimated-inputs";
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 
 /**
- * The line choice for a chart that can fill the days between statements. Filled is the default, and the choice lasts
- * for the browser session, so the Portfolio and every fund open the way the person last left them.
+ * The inputs of a chart that fills the days between statements. The value line is always the filled one, through the
+ * points of the chosen step, so a chart is filled exactly when it is given the gaps and observations to fill.
  */
-export function useLineChoice(
+export function useFilledInputs(
   series: readonly ChartSeries[],
   paths: readonly EstimatedGapPath[] | undefined,
   observations: readonly ChartSeries[] | undefined,
 ) {
-  const [mode, setMode] = useChartChoice("line", LINE_MODES, "filled");
-  const inputs = useEstimatedInputs(series, paths, observations, mode);
-  return { mode, setMode, offered: paths !== undefined && observations !== undefined, ...inputs };
+  const inputs = useEstimatedInputs(series, paths, observations);
+  return { offered: paths !== undefined && observations !== undefined, ...inputs };
 }
 
 /**
- * The filled line's shapes and the date a pointer reads along it. Both lines are drawn while one is shown, so switching
- * crossfades in the chart's own style. While filled, a pointer leans toward recorded observations (inspection/magnet.ts).
+ * The filled line's shapes and the date a pointer reads along it. A pointer leans toward recorded observations
+ * (inspection/magnet.ts).
  */
 export function useFilledGeometry(
   geometry: ChartGeometry,
