@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { CheckField } from "../../shared/controls/check-field";
 import { Field } from "../../shared/controls/field";
 import type { PlanRow } from "../../../../core/statements/import-plan";
 import { RadioChoices } from "../../shared/controls/radio-choices";
@@ -172,16 +173,14 @@ export function FundQuestion(props: {
         </>
       )}
       {row.detected === "Reappeared" && (
-        <label>
-          <input
-            type="checkbox"
-            checked={answer.reopen}
-            onChange={(event) => {
-              update(row.isin, { reopen: event.currentTarget.checked });
-            }}
-          />{" "}
+        <CheckField
+          checked={answer.reopen}
+          onCheck={(reopen) => {
+            update(row.isin, { reopen });
+          }}
+        >
           This fund is held again
-        </label>
+        </CheckField>
       )}
       <Presence show={showMoney && !(row.detected === "Held" && row.value === 0 && answer.zero === "close")}>
         <div class="cash-movements">

@@ -6,6 +6,7 @@ import {
   expenseEntryStatus,
   sumExpenseAmounts,
 } from "../../../../core/expenses/work-expenses";
+import { CheckField } from "../../shared/controls/check-field";
 import { SelectField } from "../../shared/controls/select-field";
 import { Icon } from "../../shared/ui/icons";
 import { countOf } from "../../presentation/count-text";
@@ -58,17 +59,15 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
             </option>
           ))}
         </SelectField>
-        <label class="expense-review-filter">
-          <input
-            type="checkbox"
-            checked={reviewOnly}
-            onChange={(event) => {
-              setReviewOnly(event.currentTarget.checked);
-              setShowAll(true);
-            }}
-          />
+        <CheckField
+          checked={reviewOnly}
+          onCheck={(checked) => {
+            setReviewOnly(checked);
+            setShowAll(true);
+          }}
+        >
           Needs attention only
-        </label>
+        </CheckField>
       </div>
       {conflicts
         .filter(

@@ -21,7 +21,7 @@
   font: inherit;
   font-size: var(--text-body);
 }
-.expenses-dashboard label {
+.expenses-dashboard label:not(.check) {
   display: grid;
   gap: var(--space-1);
   font-size: var(--text-small);

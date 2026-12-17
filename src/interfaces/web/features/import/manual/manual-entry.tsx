@@ -1,4 +1,5 @@
 import { ShowWhen } from "../../../shared/ui/show-when";
+import { CheckField } from "../../../shared/controls/check-field";
 import { Field } from "../../../shared/controls/field";
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -304,16 +305,9 @@ export function ManualEntry(props: {
           Add a new fund
         </button>
         {rows.length === 0 && (
-          <label>
-            <input
-              type="checkbox"
-              checked={emptyConfirmed}
-              onChange={(event) => {
-                setEmptyConfirmed(event.currentTarget.checked);
-              }}
-            />{" "}
+          <CheckField checked={emptyConfirmed} onCheck={setEmptyConfirmed}>
             I hold no funds on this date. Review closures and full proceeds next.
-          </label>
+          </CheckField>
         )}
         <ShowWhen value={attempted && !result.ok && result.errors}>
           {(errors) => (

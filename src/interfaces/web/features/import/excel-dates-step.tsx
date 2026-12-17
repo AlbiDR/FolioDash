@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { CheckField } from "../../shared/controls/check-field";
 import { Field } from "../../shared/controls/field";
 import type {
   ExcelHistoryEntry,
@@ -83,16 +84,14 @@ export function ExcelDatesStep(props: {
           <legend>
             {entry.fileName} / {entry.sheet.name}
           </legend>
-          <label>
-            <input
-              type="checkbox"
-              checked={entry.selected}
-              onChange={(event) => {
-                change(entry.id, { selected: event.currentTarget.checked });
-              }}
-            />{" "}
+          <CheckField
+            checked={entry.selected}
+            onCheck={(selected) => {
+              change(entry.id, { selected });
+            }}
+          >
             Include this statement
-          </label>
+          </CheckField>
           <Field id={`batch-date-${entry.id}`} label="Statement date">
             {(control) => (
               <input

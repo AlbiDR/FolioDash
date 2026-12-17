@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
-import { Field } from "../../shared/controls/field";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { FilePicker } from "../../shared/controls/file-picker";
+import { useState } from "preact/hooks";
 import {
   type HistoryStatement,
   parseHistory,
@@ -18,10 +18,20 @@ import { SaveProgress } from "../../shared/controls/save-progress";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { SaveOutcome } from "../../presentation/save-outcome";
 import { saveText } from "../../presentation/save-text";
 import { useSaveCheck } from "../../presentation/use-save-check";
 import { Notice } from "../../shared/controls/notice";
+
+/**
+ * Where focus goes once the button that led on is gone. Saving, its end and its interruption are one step in one place,
+ * so whoever moves elsewhere while it runs is left there.
+ */
+function progressStep({ name }: Phase): string | null {
+  if (name === "checked") return "checked";
+  return name === "idle" || name === "reading" || name === "ready" || name === "problem" ? null : "saving";
+}
 
 export function HistoryView(props: {
   readonly ledger: LedgerState;
@@ -41,10 +51,10 @@ export function HistoryView(props: {
     sent: phase.name === "stopped" || phase.name === "attach-stopped" ? phase.sent : null,
   });
   const [checkMessage, setCheckMessage] = useState("");
-  const resultHeading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (phase.name === "ready" || phase.name === "problem") resultHeading.current?.focus();
-  }, [phase.name]);
+  const resultHeading = useStageFocus<HTMLHeadingElement>(
+    phase.name === "ready" || phase.name === "problem" ? phase.name : null,
+  );
+  const progress = useStageFocus<HTMLDivElement>(progressStep(phase));
 
   function plan(statements: readonly HistoryStatement[], ledger: LedgerState): void {
     setCheckMessage("");
@@ -223,22 +233,13 @@ export function HistoryView(props: {
           <p>Connect to your spreadsheet on the Your data screen first. Nothing can be saved until then.</p>
         </Notice>
       </ShowWhen>
-      <Field id="history-file" label="History file (.json)">
-        {(control) => (
-          <input
-            {...control}
-            type="file"
-            accept=".json,application/json"
-            disabled={busy || uncertain || save === undefined}
-            onChange={(event) => {
-              const input = event.currentTarget;
-              const file = input.files?.[0];
-              if (file !== undefined) void choose(file);
-              input.value = "";
-            }}
-          />
-        )}
-      </Field>
+      <FilePicker
+        id="history-file"
+        label="History file (.json)"
+        kind="json"
+        disabled={busy || uncertain || save === undefined}
+        onChoose={([file]) => void choose(file)}
+      />
 
       <ShowWhen value={phase.name === "problem" && phase}>
         {(problem) => (
@@ -257,7 +258,7 @@ export function HistoryView(props: {
             : { onStart: () => void startOnce(() => start(save, phase.statements, phase.toSave)) })}
         />
       )}
-      <div aria-live="polite" class="status" data-busy={busy}>
+      <div ref={progress} tabIndex={-1} aria-live="polite" class="status" data-busy={busy}>
         {phase.name === "reading" && <p>Reading and checking your history file…</p>}
         {checkMessage !== "" && <p>{checkMessage}</p>}
         {phase.name === "attaching" && (

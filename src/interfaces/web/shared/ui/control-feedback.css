@@ -122,15 +122,6 @@
     scale: var(--motion-choice-hover);
   }
 }
-.shell input[type="file"]::file-selector-button {
-  transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth),
-    scale var(--duration-press) var(--ease-standard);
-}
-.shell input[type="file"]:not(:disabled):active::file-selector-button {
-  scale: var(--motion-control-press);
-}
 .shell :is(button, input, select, textarea):disabled {
   opacity: 0.5;
 }
@@ -263,7 +254,8 @@
     scale: none;
     translate: none;
   }
-  .shell input[type="file"]::file-selector-button {
+  .file-box,
+  .file-button {
     transition: none !important;
     scale: none;
   }

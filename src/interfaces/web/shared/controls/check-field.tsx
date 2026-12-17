@@ -1,0 +1,31 @@
+import type { ComponentChildren, JSX, RefObject } from "preact";
+
+/**
+ * One tick box and the sentence it answers for. The box sits inside its label, so pressing the words ticks it too. The
+ * box stays the browser's own, tinted to the accent, so its keys, its state and its place in a form are never ours.
+ */
+export function CheckField(props: {
+  readonly checked: boolean;
+  readonly onCheck: (checked: boolean) => void;
+  readonly disabled?: boolean;
+  /** The sentence. */
+  readonly children: ComponentChildren;
+  /** For a screen that moves focus to the box. */
+  readonly inputRef?: RefObject<HTMLInputElement | null>;
+  readonly class?: string;
+}): JSX.Element {
+  return (
+    <label class={`check${props.class === undefined ? "" : ` ${props.class}`}`}>
+      <input
+        type="checkbox"
+        ref={props.inputRef ?? null}
+        checked={props.checked}
+        disabled={props.disabled}
+        onChange={(event) => {
+          props.onCheck(event.currentTarget.checked);
+        }}
+      />
+      <span>{props.children}</span>
+    </label>
+  );
+}

@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { Result } from "./account-result";
 import type { AccountShared } from "./use-account-controller";
+import { ConsentAction } from "../../shared/controls/consent-action";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";
 import { countOf } from "../../presentation/count-text";
@@ -8,18 +9,8 @@ import { saveText } from "../../presentation/save-text";
 
 export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
-  const {
-    state,
-    pending,
-    pendingChange,
-    busy,
-    confirmHistoryRestore,
-    setConfirmHistoryRestore,
-    historyRestoreMessage,
-    restoreHistory,
-    checkHistoryRestore,
-    signedOut,
-  } = x;
+  const { state, pending, pendingChange, busy, historyRestoreMessage, restoreHistory, checkHistoryRestore, signedOut } =
+    x;
   return (
     <>
       {!signedOut &&
@@ -34,28 +25,15 @@ export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): J
               made since then will no longer appear in the current portfolio. Work expenses are not changed.
             </p>
             {state.recoveryTarget != null && pendingChange === null && (
-              <>
-                <label class="check">
-                  <input
-                    type="checkbox"
-                    checked={confirmHistoryRestore}
-                    disabled={busy}
-                    onChange={(event) => {
-                      setConfirmHistoryRestore(event.currentTarget.checked);
-                    }}
-                  />{" "}
-                  I understand that this replaces the current portfolio history.
-                </label>
-                <PendingButton
-                  busy={pending === "restore-history"}
-                  label="Restore previous history"
-                  busyLabel="Restoring…"
-                  disabled={busy || !confirmHistoryRestore || state.sheet !== "ok"}
-                  onClick={() => {
-                    void restoreHistory();
-                  }}
-                />
-              </>
+              <ConsentAction
+                subject={[state.workbook.id, state.recoveryTarget, state.ledger.revision].join(" ")}
+                sentence="I understand that this replaces the current portfolio history."
+                label="Restore previous history"
+                busyLabel="Restoring…"
+                disabled={busy}
+                blocked={state.sheet !== "ok"}
+                onConfirm={restoreHistory}
+              />
             )}
             {pendingChange !== null && (
               <>
@@ -143,7 +121,7 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
 
 export function AccountRestore(p: { readonly shared: AccountShared }): JSX.Element {
   const { props, x } = p.shared;
-  const { state, pending, busy, confirmRestore, setConfirmRestore, restore, statements, canRestore } = x;
+  const { state, busy, restore, statements, canRestore } = x;
   return (
     <>
       {canRestore && (
@@ -164,24 +142,14 @@ export function AccountRestore(p: { readonly shared: AccountShared }): JSX.Eleme
             Checkpoints are not restored into a replacement workbook: this device keeps them, read only, on the{" "}
             <a href="#checkpoints">Checkpoints screen</a>.
           </p>
-          <label class="check">
-            <input
-              type="checkbox"
-              disabled={busy}
-              checked={confirmRestore}
-              onChange={(event) => {
-                setConfirmRestore(event.currentTarget.checked);
-              }}
-            />{" "}
-            Yes, restore my Google Sheet from this device
-          </label>
-          <PendingButton
-            class="primary"
-            busy={pending === "restore"}
+          <ConsentAction
+            subject={[state.workbook?.id, state.sheet, state.ledger.revision, props.expenseCommands].join(" ")}
+            sentence="Yes, restore my Google Sheet from this device"
+            buttonClass="primary"
             label="Restore from this device"
             busyLabel="Restoring and checking…"
-            disabled={busy || !confirmRestore}
-            onClick={() => void restore()}
+            disabled={busy}
+            onConfirm={restore}
           />
         </div>
       )}

@@ -119,18 +119,6 @@
     max-width: none;
   }
 }
-label.expense-review-filter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  cursor: pointer;
-}
-.expense-review-filter input {
-  width: 1.25rem;
-  height: 1.25rem;
-  accent-color: var(--color-accent);
-}
 .expense-record-list > li {
   border: 1px solid var(--color-border);
   border-radius: var(--shape-md);

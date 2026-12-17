@@ -102,6 +102,31 @@ const AFTER_WRITE: Readonly<Record<RecordResult["status"], unknown>> = {
   damaged: FREE,
 };
 
+describe("focus, once the button that started the save is gone", () => {
+  it.each(["recorded", "unknown", "not-saved"] as const)("%s: it is on the progress and its result", async (status) => {
+    await runWith("save", () => RECORD_RESULTS[status]);
+    const progress = field(host, ".status");
+    await expect.poll(() => document.activeElement).toBe(progress);
+  });
+  it("leaves someone who moved elsewhere during the save where they are", async () => {
+    let answer: (result: RecordResult) => void = () => undefined;
+    await runWith(
+      "save",
+      () =>
+        new Promise<RecordResult>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const elsewhere = document.createElement("button");
+    document.body.append(elsewhere);
+    elsewhere.focus();
+    answer(RECORD_RESULTS.unknown);
+    await expect.poll(() => offers(host)).toContain(CHECK);
+    expect(document.activeElement).toBe(elsewhere);
+    elsewhere.remove();
+  });
+});
+
 describe.each(["save", "attach"] as const)("%s", (kind) => {
   it.each(statusesOf(AFTER_WRITE))("%s", async (status) => {
     const { now, asked } = await runWith(kind, () => RECORD_RESULTS[status]);

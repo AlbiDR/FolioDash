@@ -38,8 +38,6 @@ export function useAccountController(props: AccountViewProps) {
   const [message, setMessage] = useState<Message | null>(null);
   const [checkMessage, setCheckMessage] = useState<Message | null>(null);
   const [tidyMessage, setTidyMessage] = useState<Message | null>(null);
-  const [confirmRestore, setConfirmRestore] = useState(false);
-  const [confirmHistoryRestore, setConfirmHistoryRestore] = useState(false);
   const [historyRestoreMessage, setHistoryRestoreMessage] = useState<Message | null>(null);
   const [clientText, setClientText] = useState("");
   const [clientError, setClientError] = useState(false);
@@ -80,7 +78,6 @@ export function useAccountController(props: AccountViewProps) {
               }
             : described,
         );
-        setConfirmRestore(false);
       } catch {
         setMessage(UNCONFIRMED);
       }
@@ -91,14 +88,7 @@ export function useAccountController(props: AccountViewProps) {
     const save = props.revisionSave;
     const recoverRevision = save?.recoverRevision?.bind(save);
     const { workbook, recoveryTarget } = state;
-    if (
-      busy ||
-      !confirmHistoryRestore ||
-      workbook === null ||
-      recoveryTarget == null ||
-      save === undefined ||
-      recoverRevision === undefined
-    )
+    if (busy || workbook === null || recoveryTarget == null || save === undefined || recoverRevision === undefined)
       return;
     await start("restore-history", async () => {
       const id = save.newCommandId();
@@ -106,7 +96,6 @@ export function useAccountController(props: AccountViewProps) {
       try {
         const result = await recoverRevision(recoveryTarget, id, state.ledger.revision, workbook.id);
         if (result.status === "recorded") {
-          setConfirmHistoryRestore(false);
           setHistoryRestoreMessage({
             good: true,
             title: saveText.previousHistory.title[result.status],
@@ -139,10 +128,7 @@ export function useAccountController(props: AccountViewProps) {
   function checkHistoryRestore(): void {
     if (pendingChange === null || pending !== null) return;
     void check(saveText.previousHistory.notChecked, (result) => {
-      if (result.status === "recorded") {
-        setUncertainRecovery(null);
-        setConfirmHistoryRestore(false);
-      } else if (result.status === "not-recorded") setUncertainRecovery(null);
+      if (result.status === "recorded" || result.status === "not-recorded") setUncertainRecovery(null);
       setHistoryRestoreMessage({
         good: result.status === "recorded",
         title: saveText.previousHistory.checkedTitle[result.status],
@@ -190,10 +176,6 @@ export function useAccountController(props: AccountViewProps) {
     setMessage,
     checkMessage,
     tidyMessage,
-    confirmRestore,
-    setConfirmRestore,
-    confirmHistoryRestore,
-    setConfirmHistoryRestore,
     historyRestoreMessage,
     clientText,
     setClientText,

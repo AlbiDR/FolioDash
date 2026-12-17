@@ -179,9 +179,6 @@
   .select-box {
     max-width: 100%;
   }
-  .field input[type="file"] {
-    padding-inline: var(--space-2);
-  }
   .field input[type="checkbox"],
   .field input[type="radio"] {
     width: auto;

@@ -143,7 +143,8 @@ describe("adding an earlier statement", () => {
   });
 });
 
-const UNDOABLE = { locked: false, offers: [UNDO] };
+/** The way back is still there, but its tick is spent: taking it again needs a new one. */
+const UNDOABLE = { locked: false, offers: [] };
 const AFTER_UNDO: Readonly<Record<RecordResult["status"], unknown>> = {
   recorded: DONE,
   "saved-not-reloaded": HELD,
@@ -174,6 +175,9 @@ describe("restoring the history from before it", () => {
     const { now, asked } = await undoWith(() => RECORD_RESULTS[status]);
     await expect.poll(now).toEqual(AFTER_UNDO[status]);
     expect(asked.writes).toHaveLength(2);
+    if (AFTER_UNDO[status] !== UNDOABLE) return;
+    await choose(host, UNDERSTOOD);
+    expect(offers(host)).toEqual([UNDO]);
   });
   it("a restore that throws is held like an unknown one", async () => {
     const { now } = await undoWith(() => Promise.reject(new Error("synthetic")));

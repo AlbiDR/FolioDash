@@ -19,6 +19,7 @@ import { ExcelConfirmStage } from "./excel-confirm-stage";
 import { ExcelDatesStep } from "./excel-dates-step";
 import type { DatedEntry, Failure, Stage } from "./excel-history-types";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { Notice } from "../../shared/controls/notice";
 
 export function ExcelHistoryView(props: {
@@ -45,15 +46,12 @@ export function ExcelHistoryView(props: {
   const [sent, setSent] = useState<SentSave | null>(null);
   const { checking, check } = useSaveCheck({ save: props.save, workbookId: props.workbookId, sent });
   const busy = useRef(false);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useStageFocus<HTMLHeadingElement>(`${stage} ${String(reviewIndex)}`);
   const cadence = props.save?.cadence ?? "monthly";
   const plan = planExcelHistory(entries, props.ledger, cadence);
   const locked = stage !== "dates" && stage !== "done";
 
   useReportedLock(locked, props.onLock);
-  useEffect(() => {
-    heading.current?.focus();
-  }, [stage, reviewIndex]);
   useEffect(() => {
     if (!locked) return;
     const leave = (event: BeforeUnloadEvent): void => {

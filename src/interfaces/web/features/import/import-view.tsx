@@ -1,6 +1,6 @@
 import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
 import { Icon } from "../../shared/ui/icons";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
@@ -17,6 +17,8 @@ import type {
 } from "../../../../applications/import/import-model";
 import { saveText } from "../../presentation/save-text";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { useStageFocus } from "../../shared/hooks/use-stage-focus";
+import { FilePicker } from "../../shared/controls/file-picker";
 import { Notice } from "../../shared/controls/notice";
 import { ImportGuide } from "./import-guide";
 
@@ -54,15 +56,10 @@ export function ImportView(props: {
   const saveLocked = fileSaveLocked || manualSaveLocked || backfillSaveLocked;
   const [batchLocked, setBatchLocked] = useState(false);
   const [recorded, setRecorded] = useState<IsoDate | null>(null);
-  const recordedMessage = useRef<HTMLParagraphElement>(null);
-  const reviewHeading = useRef<HTMLDivElement>(null);
+  const recordedMessage = useStageFocus<HTMLParagraphElement>(recorded);
+  // Each review is a step of its own, also when one follows another.
+  const reviewHeading = useStageFocus<HTMLDivElement>(phase.name === "reviewed" ? phase : null);
   useReportedLock(batchLocked || saveLocked, props.onWorkflowLock);
-  useEffect(() => {
-    if (phase.name === "reviewed") reviewHeading.current?.focus();
-  }, [phase]);
-  useEffect(() => {
-    if (recorded !== null) recordedMessage.current?.focus();
-  }, [recorded]);
   const fileSelection = useRef(0);
 
   async function choose(files: readonly File[]): Promise<void> {
@@ -240,27 +237,15 @@ export function ImportView(props: {
                   stores what you reviewed in your own Google spreadsheet.
                 </span>
               </p>
-              <label
-                for="statement-file"
-                class="button primary file-pick"
-                aria-disabled={saveLocked || batchLocked || phase.name === "reading" ? "true" : undefined}
-              >
-                Choose Excel files
-              </label>
-              <input
+              <FilePicker
                 id="statement-file"
-                class="visually-hidden"
-                disabled={saveLocked || batchLocked || phase.name === "reading"}
-                type="file"
+                look="button"
+                label="Choose Excel files"
+                kind="excel"
                 multiple
-                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                aria-describedby="file-entry-privacy"
-                onChange={(event) => {
-                  const input = event.currentTarget;
-                  const files = Array.from(input.files ?? []);
-                  if (files.length > 0) void choose(files);
-                  input.value = "";
-                }}
+                disabled={saveLocked || batchLocked || phase.name === "reading"}
+                describedBy="file-entry-privacy"
+                onChoose={(files) => void choose(files)}
               />
             </div>
             {!props.historyMode && (

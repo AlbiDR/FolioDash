@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { Field } from "../../shared/controls/field";
+import { FilePicker } from "../../shared/controls/file-picker";
 import { AmountField } from "../../presentation/amount-field";
 import { RadioChoices } from "../../shared/controls/radio-choices";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
@@ -51,24 +52,14 @@ export function BackfillValuesForm(props: {
         <RadioChoices name="backfill-method" value={mode} choices={METHODS} onChoose={setMode} />
       </fieldset>
       {mode === "file" && (
-        <Field
+        <FilePicker
           id="backfill-file"
           label="Bank statement (.xlsx)"
+          kind="excel"
+          disabled={reading}
+          onChoose={([file]) => void chooseFile(file)}
           note={fileStatement !== null && <p role="status">Statement ready: {fileStatement.source.sheetName}</p>}
-        >
-          {(control) => (
-            <input
-              {...control}
-              type="file"
-              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              disabled={reading}
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0];
-                if (file !== undefined) void chooseFile(file);
-              }}
-            />
-          )}
-        </Field>
+        />
       )}
       <Field id="backfill-date" label="Valuation date">
         {(control) => (

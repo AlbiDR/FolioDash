@@ -147,7 +147,8 @@ describe("restoring an expense backup", () => {
   });
 
   const HELD = { locked: true, fileOffered: false, offers: [CHECK] };
-  const AGAIN = { locked: false, fileOffered: true, offers: [RESTORE] };
+  /** Nothing is held and the backup is kept, but its tick is spent: restoring again needs a new one. */
+  const AGAIN = { locked: false, fileOffered: true, offers: [] };
   const AFTER: Readonly<Record<ExpenseSaveOutcome["status"], unknown>> = {
     saved: { locked: false, fileOffered: true, offers: [] },
     conflict: AGAIN,
@@ -158,6 +159,9 @@ describe("restoring an expense backup", () => {
     const asked = await restoreWith(() => EXPENSE_OUTCOMES[status]);
     await expect.poll(now).toEqual(AFTER[status]);
     expect(asked).toEqual({ restores: 1, checks: 0 });
+    if (AFTER[status] !== AGAIN) return;
+    await choose(host, "Restore this history");
+    expect(now().offers).toEqual([RESTORE]);
   });
   it("a restore that throws is held like an unknown one", async () => {
     await restoreWith(() => Promise.reject(new Error("synthetic")));

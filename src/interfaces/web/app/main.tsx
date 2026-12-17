@@ -11,6 +11,7 @@ import "./styles/controls-and-charts.css";
 import "./styles/tables.css";
 import "./styles/forms-and-buttons.css";
 import "./styles/review-and-your-data.css";
+import "./styles/choices-and-files.css";
 import "./styles/phone.css";
 import "./styles/content-and-notices.css";
 import "../features/overview/styles/summary.css";

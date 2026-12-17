@@ -19,6 +19,7 @@ import {
 } from "../../../../core/expenses/work-expenses";
 import { usePrivacy } from "../../presentation/privacy/privacy";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
+import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import {
   EMPTY_EXPENSE_DRAFT,
   expenseDraftChanged,
@@ -59,7 +60,6 @@ export function useExpenseEditor(props: ExpensesViewProps) {
   const [reviewOnly, setReviewOnly] = useState(false);
   const [month, setMonth] = useState("");
   const editorElement = useRef<HTMLElement>(null);
-  const reviewHeading = useRef<HTMLHeadingElement>(null);
   const parsed = parseExpenseDraft(editor.draft);
   const correctionIndices = expenseCorrectionIndices(parsed.amounts, editor.original);
   const needsCorrection = editor.resolving || correctionIndices.length > 0;
@@ -141,9 +141,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     };
   }, [locked]);
 
-  useEffect(() => {
-    if (reviewing) reviewHeading.current?.focus();
-  }, [reviewing]);
+  const reviewHeading = useStageFocus<HTMLHeadingElement>(reviewing ? "review" : null);
 
   function openDay(date: IsoDate): void {
     if (busy || waiting) return;

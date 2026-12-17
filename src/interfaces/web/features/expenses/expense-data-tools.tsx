@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
-import { Field } from "../../shared/controls/field";
+import { ConsentAction } from "../../shared/controls/consent-action";
+import { FilePicker } from "../../shared/controls/file-picker";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
@@ -30,7 +31,6 @@ export function ExpenseDataTools(props: {
   const [preview, setPreview] = useState<{ text: string; days: number; commands: number; conflicts: number } | null>(
     null,
   );
-  const [confirmed, setConfirmed] = useState(false);
   const { busy, run } = usePendingAction();
   // Which operation runs, or ran last. It only names the work while the screen is busy.
   const [operation, setOperation] = useState<"connect" | "restore" | "check">("connect");
@@ -57,7 +57,7 @@ export function ExpenseDataTools(props: {
     setMessage("Expense backup downloaded. It includes the complete saved correction history.");
   }
   async function recover(check = false): Promise<void> {
-    if (!check && (!confirmed || preview === null)) return;
+    if (!check && preview === null) return;
     await run(async () => {
       setOperation(check ? "check" : "restore");
       props.onLock(true);
@@ -69,7 +69,6 @@ export function ExpenseDataTools(props: {
         if (result.status === "saved") {
           setMessage(check ? saveText.expenseRestore.checked(result) : saveText.expenseRestore.text(result));
           setPreview(null);
-          setConfirmed(false);
         } else setMessage(result.message);
         props.onLock(unknown);
       } catch {
@@ -102,10 +101,8 @@ export function ExpenseDataTools(props: {
       }
     });
   }
-  async function chooseBackup(file: File | undefined): Promise<void> {
+  async function chooseBackup(file: File): Promise<void> {
     setPreview(null);
-    setConfirmed(false);
-    if (!file) return;
     if (file.size > 2_000_000) {
       setMessage("Choose an expense backup smaller than 2 MB.");
       return;
@@ -182,58 +179,41 @@ export function ExpenseDataTools(props: {
             Choose a FolioDash expense backup to check it first. Selecting a file does not write to Google. Restore
             requires your confirmation and preserves portfolio data.
           </p>
-          <Field label="Expense backup (JSON)">
-            {(control) => (
-              <input
-                {...control}
-                type="file"
-                accept=".json,application/json"
-                disabled={busy || uncertain || props.pending}
-                onChange={(event) => {
-                  void chooseBackup(event.currentTarget.files?.[0]);
-                }}
-              />
-            )}
-          </Field>
+          <FilePicker
+            label="Expense backup (JSON)"
+            kind="json"
+            disabled={busy || uncertain || props.pending}
+            onChoose={([file]) => void chooseBackup(file)}
+          />
           {preview !== null && (
             <Notice
               tone="result"
               role="static"
               action={
-                <button
-                  type="button"
-                  class="primary"
-                  disabled={busy || !confirmed || !props.ready || hasHistory || props.pending || uncertain}
-                  onClick={() => void recover()}
-                >
-                  Restore expense history
-                </button>
+                !hasHistory && (
+                  <ConsentAction
+                    subject={preview.text}
+                    sentence="Restore this history into my empty expense store"
+                    hint="Tick the confirmation above to enable restore once Google is checked."
+                    buttonClass="primary"
+                    label="Restore expense history"
+                    busyLabel="Restoring…"
+                    disabled={busy || uncertain}
+                    blocked={!props.ready || props.pending}
+                    onConfirm={recover}
+                  />
+                )
               }
             >
               <p>
                 {preview.days} recorded days, {preview.commands} saved entries and corrections, {preview.conflicts}{" "}
                 conflicting days requiring review.
               </p>
-              {hasHistory ? (
+              {hasHistory && (
                 <p>
                   Your expense store already contains saved history. Restore will refuse to overwrite it. Existing
                   entries can be corrected in Expenses.
                 </p>
-              ) : (
-                <label class="check">
-                  <input
-                    type="checkbox"
-                    checked={confirmed}
-                    disabled={busy || uncertain}
-                    onChange={(event) => {
-                      setConfirmed(event.currentTarget.checked);
-                    }}
-                  />
-                  Restore this history into my empty expense store
-                </label>
-              )}
-              {!hasHistory && !confirmed && (
-                <p class="hint">Tick the confirmation above to enable restore once Google is checked.</p>
               )}
               {(props.pending || uncertain) && <p class="hint">{saveText.expenseRestore.doNotRepeat}</p>}
             </Notice>

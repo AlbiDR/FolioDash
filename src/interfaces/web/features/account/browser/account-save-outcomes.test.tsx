@@ -20,7 +20,7 @@ import "../../../shared/tokens.css";
 import { AccountView } from "../account-view";
 
 // What Your data allows after each outcome of restoring the previous history, of checking it, and of restoring the
-// sheet from this device. Pinned before the shared rule for an uncertain save took over, and unchanged after it.
+// sheet from this device. Pinned before the shared rule for an uncertain save took over. Since `ConsentAction`, a tick is spent by every attempt.
 const host = document.createElement("div");
 document.body.append(host);
 afterEach(() => {
@@ -82,8 +82,8 @@ const now = () => ({
 });
 
 const HELD = { undo: false, check: true, others: 0 };
-const FREE = { undo: true, check: false, others: OTHERS.length };
-const DONE = { undo: false, check: false, others: OTHERS.length };
+/** Nothing is held, and the tick is spent: restoring again takes a new one. */
+const FREE = { undo: false, check: false, others: OTHERS.length };
 
 describe("restoring the previous history", () => {
   async function undoWith(result: () => RecordResult | Promise<RecordResult>, check?: () => CheckResult) {
@@ -94,8 +94,7 @@ describe("restoring the previous history", () => {
     return asked;
   }
   const AFTER_UNDO: Readonly<Record<RecordResult["status"], unknown>> = {
-    // The confirmation is cleared, so it cannot be pressed again by accident.
-    recorded: DONE,
+    recorded: FREE,
     "saved-not-reloaded": HELD,
     unknown: HELD,
     "not-saved": FREE,
@@ -108,12 +107,40 @@ describe("restoring the previous history", () => {
     await expect.poll(now).toEqual(AFTER_UNDO[status]);
     expect(asked.writes).toHaveLength(1);
   });
+  it.each(["not-saved", "stale", "rejected", "damaged"] as const)(
+    "%s: the old tick does not approve restoring another version",
+    async (status) => {
+      const { save, asked } = answeringSave(() => RECORD_RESULTS[status]);
+      const ticked = (): boolean => host.querySelector<HTMLInputElement>("label.check input")?.checked === true;
+      await open(STATE, save);
+      await choose(host, "I understand that this replaces");
+      await press(host, UNDO);
+      await expect.poll(now).toEqual(FREE);
+      await open({ ...STATE, ledger: { ...STATE.ledger, revision: "synthetic-newer" }, recoveryTarget: "other" }, save);
+      expect(ticked()).toBe(false);
+      expect(offers(host)).not.toContain(UNDO);
+      await choose(host, "I understand that this replaces");
+      await press(host, UNDO);
+      await expect.poll(() => asked.writes.length).toBe(2);
+    },
+  );
+  it("a tick lapses when the history changes before the restore is pressed", async () => {
+    const { save, asked } = answeringSave(() => RECORD_RESULTS.recorded);
+    await open(STATE, save);
+    await choose(host, "I understand that this replaces");
+    expect(offers(host)).toContain(UNDO);
+    await open({ ...STATE, ledger: { ...STATE.ledger, revision: "synthetic-newer" } }, save);
+    expect(offers(host)).not.toContain(UNDO);
+    await open(STATE, save);
+    expect(offers(host)).not.toContain(UNDO);
+    expect(asked.writes).toHaveLength(0);
+  });
   it("a restore that throws is held like an unknown one", async () => {
     await undoWith(() => Promise.reject(new Error("synthetic")));
     await expect.poll(now).toEqual(HELD);
   });
   const AFTER_CHECK: Readonly<Record<CheckResult["status"], unknown>> = {
-    recorded: DONE,
+    recorded: FREE,
     "saved-not-reloaded": HELD,
     "cannot-tell": HELD,
     "not-recorded": FREE,

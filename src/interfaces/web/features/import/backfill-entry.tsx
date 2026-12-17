@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import type {
   ImportPreparer,
   RecordRequest,
@@ -24,6 +24,7 @@ import { BackfillValuesForm } from "./backfill-values-form";
 import { CheckSaveButton } from "../../shared/controls/check-save-button";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
+import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { saveText } from "../../presentation/save-text";
 import { useSaveCheck } from "../../presentation/use-save-check";
@@ -44,10 +45,7 @@ export function BackfillEntry(props: {
   const [rows, setRows] = useState<readonly DraftRow[]>([{ id: 1, name: "", isin: "", amount: "" }]);
   const [date, setDate] = useState("");
   const [stage, setStage] = useState<Stage>("values");
-  const phase = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    phase.current?.focus({ preventScroll: true });
-  }, [stage]);
+  const phase = useStageFocus<HTMLDivElement>(stage);
   const focusAfterRender = useFocusAfterRender();
   const [problem, setProblem] = useState("");
   const [early, setEarly] = useState<readonly RecordRequest[]>([]);
@@ -70,7 +68,6 @@ export function BackfillEntry(props: {
     sent: commandId === null ? null : { commandId, workbookId: originalWorkbookId },
   });
   const [operation, setOperation] = useState<"save" | "restore">("save");
-  const [confirmRecovery, setConfirmRecovery] = useState(false);
   const [savedRevision, setSavedRevision] = useState<string | null>(null);
   const [undone, setUndone] = useState(false);
   const priorMetrics = computeMetrics(original);
@@ -226,7 +223,7 @@ export function BackfillEntry(props: {
   }
   async function recover(): Promise<void> {
     const recoverRevision = props.save.recoverRevision?.bind(props.save);
-    if (savedRevision === null || recoverRevision === undefined || !confirmRecovery) return;
+    if (savedRevision === null || recoverRevision === undefined) return;
     await run(async () => {
       props.onLock(true);
       const id = props.save.newCommandId();
@@ -376,14 +373,7 @@ export function BackfillEntry(props: {
           </button>
         )}
         <ShowWhen value={stage === "done"}>
-          <BackfillDone
-            savedRevision={savedRevision}
-            undone={undone}
-            confirmRecovery={confirmRecovery}
-            setConfirmRecovery={setConfirmRecovery}
-            restoring={writing}
-            recover={recover}
-          />
+          <BackfillDone savedRevision={savedRevision} undone={undone} restoring={writing} recover={recover} />
         </ShowWhen>
         <ShowWhen value={problem}>
           {(problem) => (

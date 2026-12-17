@@ -423,14 +423,6 @@
   padding-left: 1.25rem;
 }
 
-.check {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding-inline: var(--space-2);
-  font-weight: var(--weight-semibold);
-}
-
 details.card > summary {
   cursor: pointer;
   font-weight: var(--weight-semibold);

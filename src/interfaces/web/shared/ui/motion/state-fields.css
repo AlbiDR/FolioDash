@@ -10,27 +10,30 @@
 [dir="rtl"] .segmented.range-selector:not([dir="ltr"])::before {
   transform: translateX(calc(-1 * var(--segment-index) * (100% + 2px)));
 }
-/* 54: Native file-picker button hover feedback. */
-.field input::file-selector-button {
-  min-height: var(--touch-target);
-  padding: var(--space-2);
-  margin-right: var(--space-2);
-  border: 0;
-  border-radius: var(--shape-sm);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font: inherit;
-  cursor: pointer;
-  transition: background-color var(--duration-short) var(--ease-standard);
+/* 54: File-picker feedback. The browser's control lies unseen over the box, so the box answers for it. */
+.file-box {
+  transition:
+    border-color var(--duration-short) var(--ease-smooth),
+    box-shadow var(--duration-short) var(--ease-smooth);
+}
+.file-button {
+  transition:
+    background-color var(--duration-short) var(--ease-smooth),
+    scale var(--duration-press) var(--ease-standard);
+}
+.file-box:has(> input:focus-visible) {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+}
+.file-box > input:not(:disabled):active ~ .file-button {
+  scale: var(--motion-control-press);
 }
 @media (hover: hover) and (pointer: fine) {
-  .field input:not(:disabled):hover::file-selector-button {
-    background: var(--surface-high);
+  .file-box:has(> input:not(:disabled):hover) {
+    border-color: var(--color-accent);
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .field input::file-selector-button {
-    transition: none !important;
+  .file-box > input:not(:disabled):hover ~ .file-button {
+    background: var(--surface-high);
   }
 }
 .expenses-dashboard input {
