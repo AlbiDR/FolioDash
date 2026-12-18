@@ -5,6 +5,7 @@ import type { HoldingAction, LedgerState } from "../../../../core/portfolio/ledg
 import type { computeMetrics } from "../../../../core/portfolio/metrics";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { Stage } from "./backfill-types";
+import { InlineDisclosure } from "../../shared/controls/disclosure";
 
 const ACTION_LABEL: Readonly<Record<HoldingAction, string>> = {
   Start: "Starting balance",
@@ -72,8 +73,7 @@ export function BackfillPreview(props: {
         const after = candidateMetrics[index + early.length];
         if (after === undefined) return null;
         return (
-          <details key={before.date}>
-            <summary>Fund changes for {formatDateLong(before.date)}</summary>
+          <InlineDisclosure key={before.date} summary={<>Fund changes for {formatDateLong(before.date)}</>}>
             <div
               class="table-scroll"
               role="region"
@@ -116,7 +116,7 @@ export function BackfillPreview(props: {
                 </tbody>
               </table>
             </div>
-          </details>
+          </InlineDisclosure>
         );
       })}
       <p>

@@ -13,6 +13,7 @@ import { countOf } from "../../presentation/count-text";
 import { ExpenseAmount, dayTone, labelFor } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 import { OpenRow } from "../../shared/controls/open-row";
+import { InlineDisclosure } from "../../shared/controls/disclosure";
 
 export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -83,8 +84,7 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
               the other.
             </p>
             {conflict.versions.map((version, index) => (
-              <details key={version.revision}>
-                <summary>Version {index + 1}</summary>
+              <InlineDisclosure key={version.revision} summary={<>Version {index + 1}</>}>
                 <dl>
                   {EXPENSE_LABELS.map((label, field) => (
                     <div key={label}>
@@ -104,7 +104,7 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
                 >
                   Review this version
                 </button>
-              </details>
+              </InlineDisclosure>
             ))}
           </div>
         ))}

@@ -80,6 +80,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
     use: "Use OpenRow (shared/controls/open-row.tsx): a row that opens something in place, with its chevron and its feedback.",
     allowed: [],
   },
+  "details-by-hand": {
+    use: 'Use CardDisclosure for a card\'s last row, Disclosure for a secondary "more", or InlineDisclosure inside content (shared/controls/disclosure.tsx).',
+    allowed: ["shared/controls/card-disclosure.tsx", "shared/controls/disclosure.tsx"],
+  },
   "today-by-hand": {
     use: "Use todayOnDevice (presentation/date-field.tsx) for today's date, or Date.now() for a moment in time.",
     allowed: ["presentation/date-field.tsx"],
@@ -254,6 +258,7 @@ export function findings(file: SharedFile): Finding[] {
       const live = node.attributes.properties.some(
         (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText(source) === "aria-live",
       );
+      if (tag === "details") add("details-by-hand", node);
       if (intrinsic && (live || role === "status" || role === "alert" || role === "log"))
         add("live-region-by-hand", node);
       if (FIELD_TAGS.has(tag)) {

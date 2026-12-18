@@ -76,7 +76,7 @@ export function HoldingsCard(props: {
               </span>
               <Icon name="chevron" size={16} />
             </span>
-            {/* shared-allow field-control: a compact sort with its own face, which SelectField does not draw yet */}
+            {/* shared-allow field-control: the one sort dressed as a short label (Sort Default), not a field box; kept apart until a second use shows its shape */}
             <select
               id="holdings-sort"
               value={holdingsSort === null ? "" : `${holdingsSort.key}:${holdingsSort.direction}`}

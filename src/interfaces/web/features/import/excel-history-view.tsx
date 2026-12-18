@@ -23,6 +23,7 @@ import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { Notice } from "../../shared/controls/notice";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { InlineDisclosure } from "../../shared/controls/disclosure";
 
 export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
@@ -225,8 +226,7 @@ export function ExcelHistoryView(props: {
             saved yet.
           </p>
           {current.sheet.outcome.statement.adjustments.length > 0 && (
-            <details>
-              <summary>Checked readings from this sheet</summary>
+            <InlineDisclosure summary="Checked readings from this sheet">
               <ul>
                 {current.sheet.outcome.statement.adjustments.map((item, index) => (
                   <li key={index}>
@@ -234,7 +234,7 @@ export function ExcelHistoryView(props: {
                   </li>
                 ))}
               </ul>
-            </details>
+            </InlineDisclosure>
           )}
           <CashQuestions
             key={current.id}

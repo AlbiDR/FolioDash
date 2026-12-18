@@ -29,3 +29,25 @@ export function Disclosure(props: {
     </div>
   );
 }
+
+/**
+ * A disclosure inside content: a plain native `<details>` that opens one item in a list in place (an earlier version, a
+ * day's fund changes, the readings a sheet was checked with). It takes the shared disclosure behaviour and motion with no
+ * card or "more" frame of its own; its list places it.
+ *
+ * @catalogue Layout and navigation
+ * @instead a bare `<details>` inside content
+ */
+export function InlineDisclosure(props: {
+  readonly summary: ComponentChildren;
+  /** An extra class on the `<details>` element. */
+  readonly class?: string;
+  readonly children: ComponentChildren;
+}) {
+  return (
+    <details class={props.class}>
+      <summary>{props.summary}</summary>
+      {props.children}
+    </details>
+  );
+}

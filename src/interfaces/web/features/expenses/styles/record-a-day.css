@@ -49,6 +49,10 @@
 .expense-jump {
   grid-column: 1 / -1;
 }
+/* A field keeps a gap under it in a form; among the day's controls the row's own gap spaces it. */
+.field.expense-jump {
+  margin: 0;
+}
 .expense-jump input {
   width: 100%;
 }

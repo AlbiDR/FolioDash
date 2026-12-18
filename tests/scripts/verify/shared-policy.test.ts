@@ -138,6 +138,13 @@ describe("shared component contract", () => {
     ).toEqual([]);
   });
 
+  it("refuses a disclosure written by hand outside the disclosure files", () => {
+    expect(rules(check("features/x/list.tsx", "<details><summary>More</summary>x</details>;"))).toEqual([
+      "details-by-hand",
+    ]);
+    expect(check("shared/controls/disclosure.tsx", "<details><summary>More</summary>x</details>;")).toEqual([]);
+  });
+
   it("ignores comments and strings that only mention a pattern", () => {
     expect(
       check("features/x/a.ts", '// <input type="date"> and new Date() are mentioned here\nconst s = "<select>";'),

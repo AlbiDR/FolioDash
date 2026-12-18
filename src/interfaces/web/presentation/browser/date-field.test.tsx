@@ -59,3 +59,16 @@ it("knows today on this device", () => {
   const two = (value: number): string => String(value).padStart(2, "0");
   expect(todayOnDevice()).toBe(`${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`);
 });
+
+it("in its compact form hides the label but keeps the name", async () => {
+  const onDate = vi.fn<(value: string) => void>();
+  render(<DateField id="synthetic-jump" label="Jump to date" labelHidden value="2026-03-02" onDate={onDate} />, host);
+  const input = host.querySelector("input") as HTMLInputElement;
+  const label = host.querySelector("label") as HTMLLabelElement;
+  expect(label.classList.contains("visually-hidden")).toBe(true);
+  expect(input.labels?.[0]?.textContent).toBe("Jump to date");
+  input.value = "2026-03-09";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await settle();
+  expect(onDate).toHaveBeenCalledWith("2026-03-09");
+});

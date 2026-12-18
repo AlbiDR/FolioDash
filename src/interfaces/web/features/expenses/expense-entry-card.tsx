@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
+import { DateField } from "../../presentation/date-field";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong, formatWeekdayDateLong, parseIsoDate } from "../../../../core/values/iso-date";
@@ -11,6 +12,7 @@ import { ExpenseEntryForm } from "./expense-entry-form";
 import { ExpenseSaveStatus } from "./expense-save-status";
 import type { ExpenseShared } from "./use-expense-editor";
 import { Notice } from "../../shared/controls/notice";
+import { InlineDisclosure } from "../../shared/controls/disclosure";
 
 export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -116,21 +118,18 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
         >
           Next
         </button>
-        <label class="expense-jump">
-          <span class="visually-hidden">Jump to date</span>
-          {/* shared-allow date-input: a compact picker with a hidden label, which DateField does not draw yet */}
-          {/* shared-allow field-control: the same compact picker, labelled by its own wrapping label */}
-          <input
-            type="date"
-            aria-label="Jump to date"
-            value={editor.date}
-            disabled={busy || waiting}
-            onChange={(event) => {
-              const date = parseIsoDate(event.currentTarget.value);
-              if (date !== null) openDay(date);
-            }}
-          />
-        </label>
+        <DateField
+          id="expense-jump"
+          class="expense-jump"
+          label="Jump to date"
+          labelHidden
+          value={editor.date}
+          disabled={busy || waiting}
+          onDate={(value) => {
+            const date = parseIsoDate(value);
+            if (date !== null) openDay(date);
+          }}
+        />
       </div>
       <ShowWhen value={!isWorkday(editor.date)}>
         <Notice
@@ -276,16 +275,23 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
         </div>
       )}
       {earlierVersions.length > 0 && (
-        <details class="expense-previous">
-          <summary>
-            Previous saved versions <span class="expense-version-count">{earlierVersions.length}</span>
-          </summary>
+        <InlineDisclosure
+          class="expense-previous"
+          summary={
+            <>
+              Previous saved versions <span class="expense-version-count">{earlierVersions.length}</span>
+            </>
+          }
+        >
           <p class="hint">
             Earlier entries stay in history. Use their amounts as a draft, then review and confirm a new correction.
           </p>
           {earlierVersions.map((command, index) => (
-            <details class="expense-old-version" key={command.id}>
-              <summary>Earlier version {earlierVersions.length - index}</summary>
+            <InlineDisclosure
+              class="expense-old-version"
+              key={command.id}
+              summary={<>Earlier version {earlierVersions.length - index}</>}
+            >
               <dl>
                 {EXPENSE_LABELS.map((label, field) => (
                   <div key={label}>
@@ -305,9 +311,9 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
               >
                 Use these amounts
               </button>
-            </details>
+            </InlineDisclosure>
           ))}
-        </details>
+        </InlineDisclosure>
       )}
     </article>
   );

@@ -25,6 +25,8 @@ export function isLateDate(value: string, notAfter: IsoDate | undefined): boolea
  * The one field a person picks a date in: a Field around the browser's own date picker. Given `notAfter`, the picker
  * stops on that day, and a date typed past it is said to be wrong at once, so a screen only has to refuse it.
  *
+ * A compact picker, such as jumping to a day, hides its label where the screen around it already says what it is for.
+ *
  * @catalogue Fields and choices
  * @instead a bare `<input type="date">`
  */
@@ -40,6 +42,8 @@ export function DateField(props: {
   readonly required?: boolean;
   readonly disabled?: boolean | undefined;
   readonly class?: string;
+  /** The label is for screen readers only, where the screen around the picker already says what it is for. */
+  readonly labelHidden?: boolean;
 }): JSX.Element {
   const { notAfter } = props;
   const late = isLateDate(props.value, notAfter);
@@ -47,6 +51,7 @@ export function DateField(props: {
     <Field
       id={props.id}
       label={props.label}
+      labelHidden={props.labelHidden === true}
       hint={props.hint}
       error={
         props.error ?? (late && notAfter !== undefined ? `Choose ${formatDateLong(notAfter)} or earlier.` : undefined)
