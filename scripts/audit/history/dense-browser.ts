@@ -32,7 +32,7 @@ try {
       await evaluate("window.denseAudit.select(0, 1)");
       await waitText("Read from your file");
       assert.equal(await evaluate("window.denseAudit.writes()"), 0, "file selection does not write");
-      assert.equal(await evaluate("document.querySelector('#statement-date').value"), "2024-01-01");
+      assert.equal(await evaluate("document.querySelector('#statement-date').value"), "2023-01-01");
       await evaluateWith(() => {
         const inputs = [...document.querySelectorAll<HTMLInputElement>('.questions input[id*="-opening-"]')];
         if (inputs.length !== 2) throw new Error("Expected both opening balances.");
@@ -96,7 +96,7 @@ try {
         while (!(await visible("All selected statements are saved"))) {
           if (await visible("Paused a"))
             throw new Error(
-              (await evaluate("document.querySelector('.review-problem[role=alert]')?.innerText")) as string,
+              (await evaluate("document.querySelector('.review-problem[data-spoken=urgent]')?.innerText")) as string,
             );
           if (Date.now() >= deadline) throw new Error(`Timed out waiting for statements after ${String(offset)}.`);
           await delay(WAIT.importPoll);
@@ -104,7 +104,7 @@ try {
         console.log(`Confirmed ${String(offset + size)} of ${String(count)} through the import screen.`);
       }
 
-      // 36 calendar months plus December 2023: the first statement, on 1 January 2024, closes the month before it.
+      // 36 calendar months plus December 2022: the first statement, on 1 January 2023, closes the month before it.
       const months = 37;
       const metrics = await evaluate("window.denseAudit.metrics()");
       assert.deepEqual(metrics, {
@@ -129,7 +129,7 @@ try {
         picker.value = "2024-02-29";
         picker.dispatchEvent(new Event("change", { bubbles: true }));
       });
-      await waitText(`Month 3 of ${String(months)}`);
+      await waitText(`Month 15 of ${String(months)}`);
       assert.equal(await evaluate('document.querySelector(".month-summary time").dateTime'), "2024-02-29");
 
       await evaluate("window.denseAudit.missing()");

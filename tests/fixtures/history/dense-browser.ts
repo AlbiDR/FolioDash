@@ -24,7 +24,9 @@ const google = new FakeGoogle();
 const cache = createLedgerCache(() => window.localStorage, "foliodash.synthetic-dense-browser.ledger");
 const now = () => 1_800_000_000_000;
 const root = syntheticRoot();
-const start = parseIsoDate("2024-01-01");
+// Three years that end before any day the audit runs on (the import refuses a statement dated after today), and hold
+// the leap day of 2024.
+const start = parseIsoDate("2023-01-01");
 if (start === null) throw new Error("Missing synthetic starting date.");
 const startSerial = toSpreadsheetSerial(start);
 let session = makeSession(true);
@@ -172,7 +174,7 @@ Object.assign(window, {
       const remote = await session.refresh();
       const before = writes();
       // Exercise the write boundary even if a stale page retains a reviewed request.
-      const date = parseIsoDate("2027-01-01");
+      const date = parseIsoDate("2026-01-01");
       if (date === null) throw new Error("Invalid follow-up date");
       const answer = await session.save.record(
         { date, statement: { funds: [], fundsSubtotal: ZERO_CENTS }, commands: [] },
