@@ -17,6 +17,7 @@ import { type ManualRow, prepareManualStatement, wrongParts } from "./manual-sta
 import { countOf } from "../../../presentation/count-text";
 import { useFocusAfterRender } from "../../../shared/hooks/use-focus-after-render";
 import { Notice } from "../../../shared/controls/notice";
+import { LiveStatus } from "../../../shared/controls/live-status";
 
 interface EntryRow extends ManualRow {
   readonly id: string;
@@ -319,22 +320,22 @@ export function ManualEntry(props: {
           )}
         </ShowWhen>
         {attempted && rows.length === 0 && !emptyConfirmed && (
-          <p role="alert">Confirm that no funds are held, or add a fund.</p>
+          <LiveStatus urgent>Confirm that no funds are held, or add a fund.</LiveStatus>
         )}
-        <div class="manual-total" data-complete={result.ok} aria-live="polite">
+        <LiveStatus as="div" class="manual-total" data-complete={result.ok} quietAtFirst>
           <span>{countOf(rows.length, "fund")}</span>
           <strong>
             {result.ok ? <Amount cents={result.statement.fundsSubtotal} /> : "Complete the values to see the total"}
           </strong>
-        </div>
+        </LiveStatus>
         <ShowWhen value={sameCount > 0}>
           {() => (
-            <p class="hint manual-same-note" role="status">
+            <LiveStatus class="hint manual-same-note">
               {sameCount === rows.length
                 ? "Every fund keeps the value of the last statement."
                 : `${countOf(sameCount, "fund keeps", "funds keep")} the value of the last statement.`}{" "}
               You will see this again before saving.
-            </p>
+            </LiveStatus>
           )}
         </ShowWhen>
         <p class="hint">

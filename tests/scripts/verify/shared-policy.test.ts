@@ -112,6 +112,18 @@ describe("shared component contract", () => {
     expect(check("shared/motion/reduced-motion.ts", 'const q = "(prefers-reduced-motion: reduce)";')).toEqual([]);
   });
 
+  it("refuses a live region written on an element, but not a component's own role prop", () => {
+    expect(
+      rules(
+        check(
+          "features/x/view.tsx",
+          '<p role="status">a</p>;\n<div aria-live="polite">b</div>;\n<p role={"alert"}>c</p>;\n<span role="img" aria-label="x" />;',
+        ),
+      ),
+    ).toEqual(["live-region-by-hand", "live-region-by-hand", "live-region-by-hand"]);
+    expect(check("features/x/b.tsx", '<Notice tone="error" role="alert">a</Notice>;')).toEqual([]);
+  });
+
   it("ignores comments and strings that only mention a pattern", () => {
     expect(
       check("features/x/a.ts", '// <input type="date"> and new Date() are mentioned here\nconst s = "<select>";'),

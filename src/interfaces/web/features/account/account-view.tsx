@@ -7,6 +7,7 @@ import { AccountHealth, AccountHistoryRecovery, AccountOrganize, AccountRestore 
 import type { AccountViewProps } from "./account-types";
 import { useAccountController } from "./use-account-controller";
 import { ShowWhen } from "../../shared/ui/show-when";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 /** The one place to see and control where the person's data lives. Plain words, one clear next step. */
 export function AccountView(props: AccountViewProps): JSX.Element {
@@ -17,7 +18,7 @@ export function AccountView(props: AccountViewProps): JSX.Element {
   return (
     <section class="account screen" aria-labelledby="account-connection-heading">
       <p class="account-lead">Manage your connection, saved history and device copy.</p>
-      <div class="status" data-busy={busy} aria-live="polite">
+      <LiveStatus as="div" class="status" busy={busy}>
         <ShowWhen value={pending}>
           {(pending) => (
             <p>
@@ -35,7 +36,7 @@ export function AccountView(props: AccountViewProps): JSX.Element {
             </p>
           )}
         </ShowWhen>
-      </div>
+      </LiveStatus>
 
       <AccountConnectionCard shared={shared} />
 

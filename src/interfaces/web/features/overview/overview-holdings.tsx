@@ -18,6 +18,7 @@ import { HoldingsShareBar } from "./holdings-share-bar";
 import { fundColourSlots } from "./model/fund-colours";
 import { shareSegments } from "./model/share-segments";
 import { RowLink } from "../../shared/controls/row-link";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 /** A search box is only worth its space once a list is long enough to need one. */
 const SEARCH_FROM = 7;
@@ -106,12 +107,12 @@ export function HoldingsCard(props: {
           class="fund-search"
           describedBy="fund-search-help"
           note={
-            <p id="fund-search-help" class="hint visually-hidden" role="status" aria-atomic="true">
+            <LiveStatus id="fund-search-help" class="hint" hidden quietAtFirst>
               <span key={listedFunds.length} class="filter-count">
                 {listedFunds.length} of {funds.length} funds.
               </span>{" "}
               Filters holdings and recent fund history.
-            </p>
+            </LiveStatus>
           }
         >
           {(control) => (
@@ -140,9 +141,9 @@ export function HoldingsCard(props: {
           )}
         </Field>
       )}
-      <p class="visually-hidden" role="status" aria-atomic="true">
+      <LiveStatus hidden quietAtFirst>
         {holdingsSort === null ? "" : `Holdings sorted by ${describeSort(holdingsSort)}.`}
-      </p>
+      </LiveStatus>
       {funds.length > 0 && listedFunds.length === 0 && (
         <p class="empty-note search-empty">No funds match. Try another name or ISIN.</p>
       )}

@@ -65,10 +65,21 @@ export async function chooseFile(host: HTMLElement, selector: string, text: stri
   await settle();
 }
 
+/**
+ * How an element is announced, in ARIA's words: a part that speaks through the shared regions carries its urgency in
+ * `data-spoken` (urgent is spoken as an alert, polite as a status); anything else, by its role.
+ */
+function announcedAs(element: HTMLElement): string | null {
+  const spoken = element.dataset["spoken"];
+  if (spoken === "urgent") return "alert";
+  if (spoken === "polite") return "status";
+  return element.getAttribute("role");
+}
+
 /** The titles with their level, the words and the buttons inside `root` that can be read now, in page order. */
 export function partsOf(root: HTMLElement): string[] {
   return [...root.querySelectorAll<HTMLElement>("h3, h4, p, li, label, button")].filter(reachable).map((part) => {
-    const role = part.getAttribute("role");
+    const role = announcedAs(part);
     const words = `${part.tagName.toLowerCase()}${role === null ? "" : ` (${role})`}: ${(part.textContent || "").trim()}`;
     return part.matches(":disabled") ? `${words} (disabled)` : words;
   });
@@ -81,5 +92,5 @@ export function partsOf(root: HTMLElement): string[] {
 export function notices(host: HTMLElement): string[][] {
   return [...host.querySelectorAll<HTMLElement>(".notice, .review-problem, .review-adjustments")]
     .filter(reachable)
-    .map((notice) => [`${notice.className} (${notice.getAttribute("role") ?? "static"})`, ...partsOf(notice)]);
+    .map((notice) => [`${notice.className} (${announcedAs(notice) ?? "static"})`, ...partsOf(notice)]);
 }

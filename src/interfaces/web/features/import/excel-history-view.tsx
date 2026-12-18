@@ -22,6 +22,7 @@ import type { DatedEntry, Failure, Stage } from "./excel-history-types";
 import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { Notice } from "../../shared/controls/notice";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
@@ -202,9 +203,9 @@ export function ExcelHistoryView(props: {
           <p>{message}</p>
         </Notice>
       </ShowWhen>
-      <div class="status" data-busy={checking} aria-live="polite">
+      <LiveStatus as="div" class="status" busy={checking}>
         {checking && <p>Checking the interrupted save. Nothing more is being written.</p>}
-      </div>
+      </LiveStatus>
       {stage === "dates" && (
         <ExcelDatesStep
           review={props.review}

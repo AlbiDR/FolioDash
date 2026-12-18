@@ -7,6 +7,7 @@ import { Icon } from "../../../shared/ui/icons";
 import type { OverviewFund } from "../model/overview-model";
 import { Percent } from "../parts";
 import { ChangeFigures, FactRow, LedgerRow } from "./value-ledger";
+import { LiveStatus } from "../../../shared/controls/live-status";
 
 /**
  * The Fund value card on a fund's own page (portfolio-mobile-redesign.md, A fund's page): the same card as the
@@ -72,7 +73,7 @@ export function FundValueCard(props: {
           </>
         </FactRow>
       </dl>
-      <p class="copy-feedback" role="status" aria-atomic="true">
+      <LiveStatus class="copy-feedback">
         {copying
           ? "Copying ISIN…"
           : copyFeedback?.isin === fund.isin && (
@@ -80,7 +81,7 @@ export function FundValueCard(props: {
                 {copyFeedback.message}
               </span>
             )}
-      </p>
+      </LiveStatus>
       <div class="value-card-foot">
         <div class="value-card-isin">
           <span class="value-card-isin-label">ISIN</span>

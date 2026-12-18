@@ -1,5 +1,6 @@
 import type { ComponentChildren, JSX, RefObject } from "preact";
-import { useId } from "preact/hooks";
+import { useId, useRef } from "preact/hooks";
+import { useSpoken } from "./live-status";
 
 /** The look of each tone, from the one notice family in app/styles/content-and-notices.css. */
 const TONE_CLASS = {
@@ -29,10 +30,13 @@ export function Notice(props: {
   readonly tone: keyof typeof TONE_CLASS;
   /**
    * How it is announced. By default an error interrupts (`alert`) and the rest waits its turn (`status`). `static` is
-   * for text that is simply part of the page, or that already sits inside a live region. `region` is a static notice
-   * that is a landmark named by its title.
+   * for text that is simply part of the page, or that already sits inside a live status. `region` is a static notice
+   * that is a landmark named by its title. Announced words go through the shared regions (see `LiveStatus`), so a
+   * notice that arrives with its words is still heard; its buttons are not read.
    */
   readonly role?: "status" | "alert" | "static" | "region";
+  /** For a notice already there when the screen opens: it is spoken only once its words change. */
+  readonly quietAtFirst?: boolean;
   readonly title?: ComponentChildren;
   /** The title's place in the outline of its screen. */
   readonly level?: 3 | 4;
@@ -50,13 +54,16 @@ export function Notice(props: {
   const { tone, title, role = tone === "error" ? "alert" : "status" } = props;
   const Root = role === "region" ? "section" : "div";
   const Title = props.level === 4 ? "h4" : "h3";
+  const root = useRef<HTMLElement>(null);
+  useSpoken(root, role === "alert" ? "urgent" : role === "status" ? "polite" : null, props.quietAtFirst === true);
   return (
     <Root
+      ref={root as never}
       id={props.id}
       class={`${TONE_CLASS[tone]}${props.class === undefined ? "" : ` ${props.class}`}`}
-      role={role === "status" || role === "alert" ? role : undefined}
       aria-labelledby={role === "region" ? titleId : undefined}
       data-busy={tone === "busy" ? true : undefined}
+      data-spoken={role === "alert" ? "urgent" : role === "status" ? "polite" : undefined}
     >
       {title !== undefined && (
         <Title

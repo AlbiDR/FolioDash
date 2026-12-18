@@ -24,6 +24,7 @@ import {
 import "./styles/activity.css";
 import { countOf } from "../../presentation/count-text";
 import { useArrivingKeys } from "../../shared/motion/arriving-rows";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 export interface ActivityViewProps {
   readonly days: readonly ExpenseDay[];
@@ -152,9 +153,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
           </div>
         )}
         {weeks.length === 0 ? (
-          <p class="activity-empty" role="status">
-            No recorded day matches. Clear the search or choose All.
-          </p>
+          <LiveStatus class="activity-empty">No recorded day matches. Clear the search or choose All.</LiveStatus>
         ) : (
           weeks.map((week) => (
             <section class="activity-week" key={week.start} aria-label={`Week of ${activityDayLabel(week.start)}`}>

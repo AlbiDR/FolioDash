@@ -203,9 +203,12 @@ describe("coming, staying and going", () => {
     show(null);
     show(told(answer));
     await Promise.resolve();
-    const alert = host.querySelector('[role="alert"]');
+    const alert = host.querySelector('[data-spoken="urgent"]');
     expect(alert?.textContent).toContain(WORDS);
     expect(alert?.closest("[aria-hidden], [inert], [hidden]")).toBeNull();
+    // Spoken through the urgent region in the next frame, while the notice is still arriving.
+    await new Promise(requestAnimationFrame);
+    expect(document.querySelector('[data-announcer="urgent"]')?.textContent).toContain(WORDS);
     expect(wrapper()?.getAttribute("data-settled")).toBe("false");
   });
 

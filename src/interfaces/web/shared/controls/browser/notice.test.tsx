@@ -32,15 +32,15 @@ it("gives each tone its own look and its own announcement", () => {
   const drawn = (["info", "busy", "success", "warning", "error", "result"] as const).map((tone: Tone) => {
     render(<Notice tone={tone}>Synthetic</Notice>, host);
     const icon = getComputedStyle(root(), "::before");
-    return { tone, role: root().getAttribute("role"), busy: root().dataset["busy"], icon: icon.maskImage };
+    return { tone, role: root().dataset["spoken"], busy: root().dataset["busy"], icon: icon.maskImage };
   });
   expect(drawn.map(({ tone, role, busy }) => [tone, role, busy])).toEqual([
-    ["info", "status", undefined],
-    ["busy", "status", "true"],
-    ["success", "status", undefined],
-    ["warning", "status", undefined],
-    ["error", "alert", undefined],
-    ["result", "status", undefined],
+    ["info", "polite", undefined],
+    ["busy", "polite", "true"],
+    ["success", "polite", undefined],
+    ["warning", "polite", undefined],
+    ["error", "urgent", undefined],
+    ["result", "polite", undefined],
   ]);
   // The icon's shape differs, so a tone never rests on colour alone. A result looks like information.
   const icons = new Map(drawn.map(({ tone, icon }) => [tone, icon]));
@@ -56,7 +56,8 @@ it("is announced otherwise only where the screen says so", () => {
     </Notice>,
     host,
   );
-  expect(root().getAttribute("role")).toBe("alert");
+  expect(root().dataset["spoken"]).toBe("urgent");
+  expect(root().hasAttribute("role")).toBe(false);
   render(
     <Notice tone="error" role="static" title="Title">
       Synthetic
@@ -64,6 +65,7 @@ it("is announced otherwise only where the screen says so", () => {
     host,
   );
   expect(root().hasAttribute("role")).toBe(false);
+  expect(root().hasAttribute("data-spoken")).toBe(false);
   expect(root().hasAttribute("aria-labelledby")).toBe(false);
   render(
     <Notice tone="result" role="region" level={4} title="Read in a different form">
@@ -73,6 +75,7 @@ it("is announced otherwise only where the screen says so", () => {
   );
   expect(root().localName).toBe("section");
   expect(root().hasAttribute("role")).toBe(false);
+  expect(root().hasAttribute("data-spoken")).toBe(false);
   const name = document.getElementById(root().getAttribute("aria-labelledby") ?? "");
   expect([name?.localName, name?.textContent]).toEqual(["h4", "Read in a different form"]);
 });
@@ -190,7 +193,7 @@ it("is the Banner's base, so a banner is announced and shows work like any notic
     host,
   );
   expect([...root().classList]).toEqual(["notice", "banner", "synthetic"]);
-  expect([root().getAttribute("role"), root().dataset["busy"]]).toEqual(["status", "true"]);
+  expect([root().dataset["spoken"], root().dataset["busy"]]).toEqual(["polite", "true"]);
   expect([...root().children].map((child) => child.localName)).toEqual(["p", "i", "button", "a"]);
 });
 

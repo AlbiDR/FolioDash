@@ -25,10 +25,13 @@ export function Banner(props: {
   readonly busy?: boolean | undefined;
   /** Already on screen on the previous page: carries on without arriving again. */
   readonly continued?: boolean | undefined;
+  /** Already there when the app opens: spoken only once its words change. */
+  readonly quietAtFirst?: boolean;
 }): JSX.Element {
   return (
     <Notice
       tone={props.busy === true ? "busy" : "info"}
+      quietAtFirst={props.quietAtFirst === true || props.continued === true}
       class={`banner ${props.kind}${props.continued === true ? " notice-continued" : ""}`}
       action={
         <>

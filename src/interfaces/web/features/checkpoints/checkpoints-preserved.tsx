@@ -5,6 +5,7 @@ import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/c
 import { formatDateBrief, formatDateLong } from "../../../../core/values/iso-date";
 import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
 import { saveText } from "../../presentation/save-text";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 /** Newest date first; checkpoints on one date keep the order they were recorded in, latest first. */
 export function listed(active: readonly Checkpoint[]): readonly Checkpoint[] {
@@ -125,9 +126,7 @@ export function PreservedList(props: {
         >
           Copy as text
         </button>
-        <span role="status" aria-live="polite">
-          {copied}
-        </span>
+        <LiveStatus as="span">{copied}</LiveStatus>
       </div>
       <Field label="The same list as text">
         {(control) => (

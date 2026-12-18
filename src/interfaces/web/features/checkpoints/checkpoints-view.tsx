@@ -18,6 +18,7 @@ import { CheckpointHead, PendingDescription, PreservedList, listed } from "./che
 import { Notice } from "../../shared/controls/notice";
 import "./checkpoints.css";
 import { saveText } from "../../presentation/save-text";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 /** The slice of the checkpoint session this screen needs. The app supplies it; nothing here talks to Google. */
 export interface CheckpointScreenState {
@@ -241,9 +242,7 @@ export function CheckpointsView(props: {
               </button>
             </div>
           </form>
-          <p class="checkpoint-feedback" role="status" aria-live="polite">
-            {outcome}
-          </p>
+          <LiveStatus class="checkpoint-feedback">{outcome}</LiveStatus>
           <ShowWhen value={problem}>
             <Notice tone="warning" role="alert" id="checkpoint-problem">
               <p>{problem}</p>

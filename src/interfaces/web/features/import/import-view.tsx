@@ -22,6 +22,7 @@ import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { FilePicker } from "../../shared/controls/file-picker";
 import { Notice } from "../../shared/controls/notice";
 import { ImportGuide } from "./import-guide";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 type Phase =
   | { readonly name: "idle" }
@@ -283,7 +284,7 @@ export function ImportView(props: {
 
           <ImportGuide />
 
-          <div aria-live="polite" data-busy={phase.name === "reading"} class="status">
+          <LiveStatus as="div" busy={phase.name === "reading"} class="status">
             <ShowWhen value={phase.name === "reading"}>
               <Notice tone="busy" role="static">
                 <p>Reading and checking the file…</p>
@@ -294,7 +295,7 @@ export function ImportView(props: {
                 <p>The file was checked. It has problems, described below.</p>
               </Notice>
             </ShowWhen>
-          </div>
+          </LiveStatus>
 
           {phase.name === "batch" && (
             <ExcelHistoryView

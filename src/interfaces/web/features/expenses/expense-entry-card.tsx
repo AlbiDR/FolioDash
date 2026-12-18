@@ -1,4 +1,6 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
+import { LiveStatus } from "../../shared/controls/live-status";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong, formatWeekdayDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { EXPENSE_LABELS, isWorkday } from "../../../../core/expenses/work-expenses";
@@ -12,6 +14,10 @@ import { Notice } from "../../shared/controls/notice";
 
 export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
+  // The day the card opened on is read as its heading; once another day is chosen, every day shown is spoken.
+  const openedOn = useRef(p.shared.x.editor.date);
+  const moved = useRef(false);
+  if (p.shared.x.editor.date !== openedOn.current) moved.current = true;
   const {
     hidden,
     editor,
@@ -50,16 +56,16 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
       <div class="expense-card-heading">
         <div>
           <p class="eyebrow">Record a day</p>
-          <h2
+          <LiveStatus
+            as="h2"
             id="expense-entry-heading"
             class="card-title expense-date"
             key={editor.date}
-            aria-live="polite"
-            aria-atomic="true"
+            quietAtFirst={!moved.current}
             tabIndex={-1}
           >
             {formatWeekdayDateLong(editor.date)}
-          </h2>
+          </LiveStatus>
         </div>
         <StatusTag
           class="expense-state"

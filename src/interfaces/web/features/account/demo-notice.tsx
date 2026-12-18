@@ -5,6 +5,7 @@ import { describeConnect } from "./account-text";
 import { Banner } from "../../shared/controls/banner";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { PendingButton } from "../../shared/controls/pending-button";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 /**
  * The one form of the sample notice, the same on every screen while nobody is connected: "Sample <thing>." and the
@@ -56,9 +57,9 @@ export function DemoNotice(props: {
       continued={props.continued}
       problem={
         problem !== null && (
-          <p class="field-error" role="alert">
+          <LiveStatus class="field-error" urgent>
             {problem}
-          </p>
+          </LiveStatus>
         )
       }
       action={

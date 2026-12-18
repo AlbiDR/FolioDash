@@ -10,6 +10,7 @@ import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { Amount } from "../../presentation/privacy/privacy";
 import { type Answer, amount } from "./cash-answers";
 import "./styles/fund-cards.css";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 const SOLD_CHOICES = [
   ["yes", "Yes, fully sold"],
@@ -221,9 +222,9 @@ export function FundQuestion(props: {
       </Presence>
       <ShowWhen value={attempted && error}>
         {(error) => (
-          <p id={id("error")} class="field-error" role="alert">
+          <LiveStatus id={id("error")} class="field-error" urgent>
             {error}
-          </p>
+          </LiveStatus>
         )}
       </ShowWhen>
     </fieldset>

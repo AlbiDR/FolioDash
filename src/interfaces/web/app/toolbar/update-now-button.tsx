@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../../shared/ui/icons";
 import { UPDATE_LIMITS, type UpdateCheck, checkForUpdateNow } from "../platform/service-worker";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 const UPDATE_WORDS: Readonly<Record<UpdateCheck, string>> = {
   updating: "Loading the latest version…",
@@ -67,9 +68,9 @@ export function UpdateNowButton(props: { readonly locked: boolean }): JSX.Elemen
         <Icon key={state} name={state === "current" ? "check" : FAILED.has(state) ? "alert" : "refresh"} size={20} />
         <span class="visually-hidden">Get the latest version</span>
       </button>
-      <span class="visually-hidden" role="status">
+      <LiveStatus as="span" hidden>
         {state === "idle" ? "" : words}
-      </span>
+      </LiveStatus>
     </>
   );
 }

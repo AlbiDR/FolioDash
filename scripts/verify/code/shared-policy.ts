@@ -72,6 +72,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
     use: "Use prefersReducedMotion, onReducedMotionChange or useReducedMotion (shared/motion/reduced-motion.ts).",
     allowed: ["shared/motion/reduced-motion.ts"],
   },
+  "live-region-by-hand": {
+    use: "Use LiveStatus (shared/controls/live-status.tsx), or a Notice with its role, so the words are spoken through the regions kept on the page.",
+    allowed: [],
+  },
   "today-by-hand": {
     use: "Use todayOnDevice (presentation/date-field.tsx) for today's date, or Date.now() for a moment in time.",
     allowed: ["presentation/date-field.tsx"],
@@ -221,6 +225,13 @@ export function findings(file: SharedFile): Finding[] {
   const visit = (node: ts.Node): void => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const tag = node.tagName.getText(source);
+      const intrinsic = /^[a-z]/.test(tag);
+      const role = intrinsic ? attributeText(node, "role") : undefined;
+      const live = node.attributes.properties.some(
+        (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText(source) === "aria-live",
+      );
+      if (intrinsic && (live || role === "status" || role === "alert" || role === "log"))
+        add("live-region-by-hand", node);
       if (FIELD_TAGS.has(tag)) {
         const type = tag === "input" ? attributeText(node, "type") : undefined;
         const typeRule = type === undefined ? undefined : TYPE_RULES[type];

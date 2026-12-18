@@ -8,6 +8,7 @@ import type { StatementSource } from "../../../../applications/ledger/ledger-ser
 import type { ReviewStatement } from "../../../../applications/import/import-model";
 import type { DraftRow } from "./backfill-types";
 import { type ManualRow, wrongParts } from "./manual/manual-statement";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 const METHODS = [
   ["manual", "Enter manually"],
@@ -59,7 +60,7 @@ export function BackfillValuesForm(props: {
           kind="excel"
           disabled={reading}
           onChoose={([file]) => void chooseFile(file)}
-          note={fileStatement !== null && <p role="status">Statement ready: {fileStatement.source.sheetName}</p>}
+          note={fileStatement !== null && <LiveStatus>Statement ready: {fileStatement.source.sheetName}</LiveStatus>}
         />
       )}
       <DateField

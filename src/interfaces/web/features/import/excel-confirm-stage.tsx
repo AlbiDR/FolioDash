@@ -9,6 +9,7 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import { Notice } from "../../shared/controls/notice";
 import { SaveOutcome } from "../../presentation/save-outcome";
 import { saveText } from "../../presentation/save-text";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 /** From the final confirmation to the end: the saves in progress, a pause with its way on, or the finished history. */
 export function ExcelConfirmStage(props: {
@@ -69,13 +70,13 @@ export function ExcelConfirmStage(props: {
         </>
       )}
       {stage === "saving" && (
-        <div class="status" data-busy="true" role="status">
+        <LiveStatus as="div" class="status" busy>
           <p>
             Saving and checking statement {Math.min(saved + 1, statements.length)} of {statements.length}. Keep this
             page open.
           </p>
           <SaveProgress saved={saved} total={statements.length} />
-        </div>
+        </LiveStatus>
       )}
       <SaveOutcome
         level={4}
@@ -108,7 +109,7 @@ export function ExcelConfirmStage(props: {
       </ShowWhen>
       {stage === "done" && (
         <>
-          <p role="status">{saveText.excelImport.done}</p>
+          <LiveStatus>{saveText.excelImport.done}</LiveStatus>
           <a class="primary link-button" href="#overview">
             View your portfolio
           </a>

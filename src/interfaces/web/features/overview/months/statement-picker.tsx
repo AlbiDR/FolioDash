@@ -4,6 +4,7 @@ import type { StatementLabel } from "../../../../../core/statements/statement-la
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import { Icon } from "../../../shared/ui/icons";
 import { statementName } from "./months-parts";
+import { LiveStatus } from "../../../shared/controls/live-status";
 
 /**
  * "View one statement" (portfolio-mobile-redesign.md, Month by month): a date picker, Previous, Next and Latest, and
@@ -62,9 +63,9 @@ export function StatementPicker(props: {
           Latest
         </button>
       </div>
-      <p class="statement-position" role="status" aria-atomic="true">
+      <LiveStatus class="statement-position" quietAtFirst>
         Month {index + 1} of {dates.length}
-      </p>
+      </LiveStatus>
     </section>
   );
 }

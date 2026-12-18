@@ -30,6 +30,7 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import { saveText } from "../../presentation/save-text";
 import { useSaveCheck } from "../../presentation/use-save-check";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 /** Guided review of an earlier manual statement and the former opening month. */
 /** Steps whose answers exist only on this screen; a save in progress is held by `onLock` instead. */
@@ -356,7 +357,7 @@ export function BackfillEntry(props: {
             save={save}
           />
         )}
-        {stage === "saving" && <p role="status">Checking your spreadsheet…</p>}
+        {stage === "saving" && <LiveStatus>Checking your spreadsheet…</LiveStatus>}
         {stage === "unknown" && (
           <>
             <p>{saveText.doNotRepeat(true)}</p>
@@ -389,9 +390,9 @@ export function BackfillEntry(props: {
         </ShowWhen>
         <ShowWhen value={problem}>
           {(problem) => (
-            <p id="backfill-problem" class="field-error" role="alert">
+            <LiveStatus id="backfill-problem" class="field-error" urgent>
               {problem}
-            </p>
+            </LiveStatus>
           )}
         </ShowWhen>
       </div>

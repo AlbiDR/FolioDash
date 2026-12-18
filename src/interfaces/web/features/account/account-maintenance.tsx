@@ -6,6 +6,7 @@ import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";
 import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
@@ -93,11 +94,7 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
             Organize your spreadsheet
           </h2>
           <p class="card-subtitle">Your spreadsheet is maintained automatically. Rebuild its views here when needed.</p>
-          {state.organization !== undefined && (
-            <p role="status" class="hint">
-              {state.organization.message}
-            </p>
-          )}
+          {state.organization !== undefined && <LiveStatus class="hint">{state.organization.message}</LiveStatus>}
           <Disclosure summary="What organizing changes">
             <p class="hint">
               Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden

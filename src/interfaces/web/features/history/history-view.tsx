@@ -23,6 +23,7 @@ import { SaveOutcome } from "../../presentation/save-outcome";
 import { saveText } from "../../presentation/save-text";
 import { useSaveCheck } from "../../presentation/use-save-check";
 import { Notice } from "../../shared/controls/notice";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 /**
  * Where focus goes once the button that led on is gone. Saving, its end and its interruption are one step in one place,
@@ -258,7 +259,7 @@ export function HistoryView(props: {
             : { onStart: () => void startOnce(() => start(save, phase.statements, phase.toSave)) })}
         />
       )}
-      <div ref={progress} tabIndex={-1} aria-live="polite" class="status" data-busy={busy}>
+      <LiveStatus as="div" elementRef={progress} tabIndex={-1} class="status" busy={busy}>
         {phase.name === "reading" && <p>Reading and checking your history file…</p>}
         {checkMessage !== "" && <p>{checkMessage}</p>}
         {phase.name === "attaching" && (
@@ -273,7 +274,7 @@ export function HistoryView(props: {
           </div>
         )}
         {phase.name === "done" && <p>{saveText.historyFile.done(phase.saved, phase.attached)}</p>}
-      </div>
+      </LiveStatus>
       <SaveOutcome
         level={3}
         outcome={

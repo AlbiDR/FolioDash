@@ -217,7 +217,7 @@ describe("restoring the history from before it", () => {
     await press(host, CHECK);
     await expect.poll(() => host.textContent).toContain(SAVED);
     expect(host.textContent).not.toContain(RESTORED);
-    expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+    expect(host.querySelector('[data-spoken="urgent"]')?.textContent).toBe(
       "Your spreadsheet shows this was not restored. You can safely try again. Open Your data to look at your history first.",
     );
     expect(host.querySelector('input[type="checkbox"]')).toBeNull();

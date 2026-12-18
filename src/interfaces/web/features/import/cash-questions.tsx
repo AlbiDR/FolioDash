@@ -27,6 +27,7 @@ import { SaveOutcome, type SaveToExplain } from "../../presentation/save-outcome
 import { type CheckProblem, type SaveProblem, saveText } from "../../presentation/save-text";
 import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 const MONEY_MOVED_CHOICES = [
   ["yes", "Yes, money went in or out"],
@@ -324,30 +325,30 @@ export function CashQuestions(props: {
       </div>
       <div class="questions-foot">
         {result !== null && !result.ok && (
-          <div class="review-problem" role="alert" tabIndex={-1}>
+          <LiveStatus as="div" class="review-problem" urgent tabIndex={-1}>
             <h4>This cannot be recorded yet</h4>
             <ul>
               {result.issues.map((issue) => (
                 <li key={`${issue.code}-${issue.isin ?? ""}-${issue.message}`}>{issue.message}</li>
               ))}
             </ul>
-          </div>
+          </LiveStatus>
         )}
 
         {result?.ok === true && <CashSummary result={result} rows={rows} prefix={prefix} date={props.date} />}
 
         <ShowWhen value={hasErrors && attempted}>
-          <p class="field-error" role="alert">
+          <LiveStatus class="field-error" urgent>
             Some questions above still need an answer.
-          </p>
+          </LiveStatus>
         </ShowWhen>
-        <div aria-live="polite" data-busy={saving.name === "saving"} class="status">
+        <LiveStatus as="div" busy={saving.name === "saving"} class="status">
           {saving.name === "saving" && (
             <p>
               {saving.checking === true ? "Checking your spreadsheet without writing…" : "Saving to your spreadsheet…"}
             </p>
           )}
-        </div>
+        </LiveStatus>
         <SaveOutcome
           level={4}
           outcome={saving.name === "answered" ? explain(saving.answer) : null}
@@ -362,7 +363,7 @@ export function CashQuestions(props: {
             {answered} of {rows.length}
           </progress>
         )}
-        <p class="rail-status" role="status" aria-atomic="true">
+        <LiveStatus class="rail-status" quietAtFirst>
           {quickOffered
             ? "Same funds as your last statement. Nothing else to answer."
             : result?.ok === true
@@ -370,7 +371,7 @@ export function CashQuestions(props: {
               : rows.length === 0
                 ? "No funds to answer."
                 : `${String(answered)} of ${countOf(rows.length, "fund")} answered.`}
-        </p>
+        </LiveStatus>
         <dl class="facts stacked">
           <div>
             <dt>Net invested before</dt>

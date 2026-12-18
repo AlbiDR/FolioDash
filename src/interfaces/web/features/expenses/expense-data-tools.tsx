@@ -9,6 +9,7 @@ import { Disclosure } from "../../shared/controls/disclosure";
 import { Notice } from "../../shared/controls/notice";
 import { saveText } from "../../presentation/save-text";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 export function ExpenseDataTools(props: {
   readonly days: number;
@@ -224,7 +225,7 @@ export function ExpenseDataTools(props: {
             </button>
           )}
         </Disclosure>
-        <div role="status" aria-live="polite">
+        <LiveStatus as="div">
           {busy && (
             <p>
               {operation === "connect"
@@ -239,7 +240,7 @@ export function ExpenseDataTools(props: {
               <p>{message}</p>
             </Notice>
           </ShowWhen>
-        </div>
+        </LiveStatus>
       </div>
     </section>
   );

@@ -12,6 +12,7 @@ import { statementDateIssue } from "../../../../core/statements/import-plan";
 import { Amount } from "../../presentation/privacy/privacy";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { Notice } from "../../shared/controls/notice";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 /** The first step: pick the statements to include and check each date, before anything is reviewed. */
 export function ExcelDatesStep(props: {
@@ -134,9 +135,9 @@ export function ExcelDatesStep(props: {
           </Notice>
         )}
       </ShowWhen>
-      <p class="hint" aria-live="polite">
+      <LiveStatus class="hint" quietAtFirst>
         {entries.filter((entry) => entry.selected).length} of {entries.length} statements selected.
-      </p>
+      </LiveStatus>
       <button type="button" class="primary" disabled={!plan.ok || props.review.problems.length > 0} onClick={begin}>
         Review selected statements in date order
       </button>
