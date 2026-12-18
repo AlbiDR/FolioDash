@@ -172,7 +172,7 @@ it("turns the chevron when the system's list opens", async ({ skip }) => {
     await vi.waitUntil(() => list.turned, { timeout: 800 }).catch(() => undefined);
   }
   // The list is the system's own, outside the page. Chromium opens it for a driven click every time, so there it must
-  // open. Firefox on a busy CI machine (beta runs 49685095425 and 50195645926) and WebKit without a screen on Linux can
+  // open. Firefox on a busy CI machine (beta runs 49685095425, 50264597540 and 50265825280) and WebKit without a screen on Linux can
   // leave it closed through every press; there the turn cannot be judged, and the rule above still proves it.
   if (!list.opened) skip(server.browser !== "chromium", `${server.browser} opened no list for a driven click`);
   expect(list.opened).toBe(true);
