@@ -109,7 +109,29 @@ it("reports a choice once, with its value", async () => {
   expect(select.value).toBe("short");
 });
 
-it("turns the chevron when the list opens, and not for focus alone", async ({ skip }) => {
+/** Every style rule the page's stylesheets hold, inside @media, @supports and @layer blocks too. */
+function styleRules(): CSSStyleRule[] {
+  const rules: CSSStyleRule[] = [];
+  const walk = (list: CSSRuleList): void => {
+    for (const rule of Array.from(list)) {
+      if (rule instanceof CSSStyleRule) rules.push(rule);
+      if ("cssRules" in rule && rule.cssRules instanceof CSSRuleList) walk(rule.cssRules);
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules);
+  return rules;
+}
+
+it("holds a rule this engine accepts that turns the chevron while the list is open", () => {
+  // An engine drops a rule whose selector it cannot read, so finding it proves this engine turns the chevron whenever
+  // it reports its list open, whether or not a driven click can open the system's list here.
+  const turning = styleRules().filter(
+    (rule) => rule.selectorText.includes("select:open ~ svg") && rule.style.getPropertyValue("rotate") !== "",
+  );
+  expect(turning.map((rule) => rule.style.getPropertyValue("rotate"))).toEqual(["270deg"]);
+});
+
+it("keeps the chevron still for focus alone", async () => {
   render(<Choice />, host);
   const { select, chevron } = parts();
   const turned = vi.fn();
@@ -119,27 +141,42 @@ it("turns the chevron when the list opens, and not for focus alone", async ({ sk
   select.focus();
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect(turned).not.toHaveBeenCalled();
-  // Watched on every frame, because a driven click can open the list and close it again before it returns.
-  const list = { opened: false };
+  expect(getComputedStyle(chevron).rotate).toBe("90deg");
+});
+
+it("turns the chevron when the system's list opens", async ({ skip }) => {
+  render(<Choice />, host);
+  const { select, chevron } = parts();
+  // Judged on every frame while the list is open, because a driven click can open the list and close it again before it
+  // returns: the chevron is turning when it has a rotate transition under way or has left its resting angle.
+  const list = { opened: false, turned: false };
   const watch = (): void => {
-    list.opened ||= select.matches(":open");
-    if (!list.opened && select.isConnected) requestAnimationFrame(watch);
+    if (select.matches(":open")) {
+      list.opened = true;
+      list.turned ||=
+        getComputedStyle(chevron).rotate !== "90deg" ||
+        chevron
+          .getAnimations()
+          .some((motion) => motion instanceof CSSTransition && motion.transitionProperty === "rotate");
+    }
+    if (!list.turned && select.isConnected) requestAnimationFrame(watch);
   };
   watch();
-  // A driven click on a busy machine can leave the system's list closed (Firefox on CI, beta run 49685095425), so it is
-  // pressed again, as a person would. A chevron that does not answer an open list stays still on every press.
-  for (let press = 0; press < 5 && turned.mock.calls.length === 0; press += 1) {
+  // A driven click can leave the system's list closed on a busy machine, so it is pressed again, as a person would.
+  for (let press = 0; press < 5 && !list.turned; press += 1) {
     if (press > 0) {
       await userEvent.keyboard("{Escape}");
       select.blur();
     }
     await userEvent.click(select);
-    await vi.waitUntil(() => turned.mock.calls.length > 0, { timeout: 800 }).catch(() => undefined);
+    await vi.waitUntil(() => list.turned, { timeout: 800 }).catch(() => undefined);
   }
-  // The list is the system's own, and WebKit without a screen on Linux shows none, so there is nothing to turn for.
-  if (turned.mock.calls.length === 0)
-    skip(!list.opened && server.browser === "webkit" && server.platform === "linux", "this engine opened no list");
-  expect(turned).toHaveBeenCalled();
+  // The list is the system's own, outside the page. Chromium opens it for a driven click every time, so there it must
+  // open. Firefox on a busy CI machine (beta runs 49685095425 and 50195645926) and WebKit without a screen on Linux can
+  // leave it closed through every press; there the turn cannot be judged, and the rule above still proves it.
+  if (!list.opened) skip(server.browser !== "chromium", `${server.browser} opened no list for a driven click`);
+  expect(list.opened).toBe(true);
+  expect(list.turned).toBe(true);
   select.blur();
   await vi.waitFor(() => {
     expect(getComputedStyle(chevron).rotate).toBe("90deg");
