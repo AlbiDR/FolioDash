@@ -28,7 +28,7 @@ async function draftSaveIsReachable({ evaluate, check, visit }: JourneyContext, 
   await evaluate("document.querySelector('.expense-save-button').click()");
   await delay(WAIT.transition);
   await check(
-    "(()=>{const told=document.querySelector('.expense-save-dock [role=status] > p');const r=told.getBoundingClientRect();return told.textContent.startsWith('Saved')&&told.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()",
+    "(()=>{const told=document.querySelector('.expense-save-dock [data-spoken=polite] > p');const r=told.getBoundingClientRect();return told.textContent.startsWith('Saved')&&told.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()",
     `Expenses at ${String(width)}px: the result of a save is on screen, not below it`,
   );
 }

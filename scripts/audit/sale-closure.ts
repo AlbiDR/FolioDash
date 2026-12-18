@@ -39,7 +39,7 @@ const assertions = await runSyntheticJourney({
     // Nothing is recorded until every branch has its own explicit answer.
     await click("Confirm and record");
     await check(
-      "!window.syntheticSale.recorded() && !!document.querySelector('[role=alert]')",
+      "!window.syntheticSale.recorded() && !!document.querySelector('[data-spoken=urgent]')",
       "unanswered sale, zero and reopening questions block recording",
     );
     await check(

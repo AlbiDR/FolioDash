@@ -153,7 +153,7 @@ export async function expensesImportJourney({
     "fund answers use two aligned columns when the review has room",
   );
   await check(
-    "(()=>{const rail=document.querySelector('.questions-rail');const body=document.querySelector('.questions-body');const r=rail.getBoundingClientRect();const b=body.getBoundingClientRect();const cards=[...body.querySelectorAll('.fund-question')];const last=cards[cards.length-1].getBoundingClientRect();const follows=cards.length>4?getComputedStyle(rail).position==='sticky':r.bottom>=last.bottom-2;return follows&&r.left>=b.right-1&&Math.abs(r.top-b.top)<4&&rail.querySelector('progress').max>0&&rail.querySelector('[role=status]').textContent.includes('answered')})()",
+    "(()=>{const rail=document.querySelector('.questions-rail');const body=document.querySelector('.questions-body');const r=rail.getBoundingClientRect();const b=body.getBoundingClientRect();const cards=[...body.querySelectorAll('.fund-question')];const last=cards[cards.length-1].getBoundingClientRect();const follows=cards.length>4?getComputedStyle(rail).position==='sticky':r.bottom>=last.bottom-2;return follows&&r.left>=b.right-1&&Math.abs(r.top-b.top)<4&&rail.querySelector('progress').max>0&&rail.querySelector('[data-spoken=polite]').textContent.includes('answered')})()",
     "a wide import review keeps its summary beside the questions with its progress: reaching the last row of cards up to four funds, sticky beyond",
   );
 }

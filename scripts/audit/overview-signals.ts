@@ -59,9 +59,9 @@ const assertions = await runSyntheticJourney({
     await evaluate("window.syntheticOverview.setPending(false)");
     await settle();
 
-    // Notices use the shared warning notice, so they are announced as status.
+    // Notices use the shared warning notice, so they are spoken politely through the shared regions.
     await check(
-      "[...document.querySelectorAll('.attention .notice')].every(n=>n.classList.contains('notice-warning')&&n.getAttribute('role')==='status')",
+      "[...document.querySelectorAll('.attention .notice')].every(n=>n.classList.contains('notice-warning')&&n.dataset.spoken==='polite')",
       "attention items use the shared warning notice",
     );
 
