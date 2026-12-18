@@ -1,7 +1,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../motion/animate";
-import { useMediaQuery } from "./use-media-query";
+import { useReducedMotion } from "../motion/reduced-motion";
 
 /**
  * Keeps a notice on screen while it leaves, then gives its space back.
@@ -16,7 +16,7 @@ export function Presence(props: {
   readonly children: ComponentChildren;
   readonly class?: string;
 }): JSX.Element | null {
-  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const reduced = useReducedMotion();
   const [present, setPresent] = useState(props.show);
   const initiallyVisible = useRef(props.show);
   const [motion] = useState(() => createMotion());

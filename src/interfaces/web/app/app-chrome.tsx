@@ -1,6 +1,6 @@
 import type { JSX, RefObject } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import { REDUCED_MOTION_QUERY } from "../shared/motion/reduced-motion";
+import { onReducedMotionChange, prefersReducedMotion } from "../shared/motion/reduced-motion";
 import type { ConnectOutcome, SessionState } from "../../../applications/session/session-model";
 import { DemoNotice } from "../features/account/demo-notice";
 import { PrivacyToggle } from "../presentation/privacy/privacy";
@@ -92,7 +92,6 @@ export function AppNav(props: {
       activeBounds.current = bounds;
     };
 
-    const preference = matchMedia(REDUCED_MOTION_QUERY);
     const stop = (): void => {
       if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current);
       animationFrame.current = null;
@@ -112,7 +111,7 @@ export function AppNav(props: {
     });
     observer.observe(list);
     observer.observe(active);
-    preference.addEventListener("change", settle);
+    const stopListening = onReducedMotionChange(settle);
 
     // The motion advances by the time between drawn frames, never by more than three frames' worth at once. A view
     // transition holds rendering while it captures the page, and a slow device can stall for hundreds of milliseconds:
@@ -143,12 +142,12 @@ export function AppNav(props: {
       if (elapsed < NAV_SLOW_MS) animationFrame.current = requestAnimationFrame(frame);
       else animationFrame.current = null;
     };
-    if (previous === null || preference.matches || sidebarHidden) settle();
+    if (previous === null || prefersReducedMotion() || sidebarHidden) settle();
     else animationFrame.current = requestAnimationFrame(frame);
     return () => {
       stop();
       observer.disconnect();
-      preference.removeEventListener("change", settle);
+      stopListening();
     };
   }, [current, navigation, sidebarHidden]);
 

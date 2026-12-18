@@ -125,12 +125,12 @@ One row is a source template; a fund-link template can render many controls. All
 
 | ID | Source | Element / family | Control or context | State review |
 |---|---|---|---|---|
-| db59d45a3f21-1 | [app-chrome.tsx:165](../../src/interfaces/web/app/app-chrome.tsx#L165) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| 180ab658684e-1 | [app-chrome.tsx:204](../../src/interfaces/web/app/app-chrome.tsx#L204) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
-| d2c1f5df00a3-1 | [app-chrome.tsx:230](../../src/interfaces/web/app/app-chrome.tsx#L230) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 149f6117cff7-1 | [app-chrome.tsx:242](../../src/interfaces/web/app/app-chrome.tsx#L242) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-1 | [app-chrome.tsx:326](../../src/interfaces/web/app/app-chrome.tsx#L326) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| 10f4a7df280f-1 | [app-chrome.tsx:343](../../src/interfaces/web/app/app-chrome.tsx#L343) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| db59d45a3f21-1 | [app-chrome.tsx:164](../../src/interfaces/web/app/app-chrome.tsx#L164) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| 180ab658684e-1 | [app-chrome.tsx:203](../../src/interfaces/web/app/app-chrome.tsx#L203) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
+| d2c1f5df00a3-1 | [app-chrome.tsx:229](../../src/interfaces/web/app/app-chrome.tsx#L229) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 149f6117cff7-1 | [app-chrome.tsx:241](../../src/interfaces/web/app/app-chrome.tsx#L241) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-1 | [app-chrome.tsx:325](../../src/interfaces/web/app/app-chrome.tsx#L325) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| 10f4a7df280f-1 | [app-chrome.tsx:342](../../src/interfaces/web/app/app-chrome.tsx#L342) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | f6ff8d7b1b57-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Dismiss | SOURCE CLASSIFIED; STATES OPEN |
 | cfc0e7130053-1 | [app-update-notices.tsx:33](../../src/interfaces/web/app/app-update-notices.tsx#L33) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
 | ba191ec28307-1 | [app.tsx:241](../../src/interfaces/web/app/app.tsx#L241) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |

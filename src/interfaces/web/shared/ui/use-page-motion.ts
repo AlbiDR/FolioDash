@@ -2,7 +2,7 @@ import type { RefObject } from "preact";
 import { flushSync } from "preact/compat";
 import { useEffect, useMemo } from "preact/hooks";
 import { createMotion, type Motion, skipBy, timingFrom } from "../motion/animate";
-import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "../motion/reduced-motion";
+import { onReducedMotionChange, prefersReducedMotion } from "../motion/reduced-motion";
 
 /**
  * Interruptible controller shared by the hook and deterministic lifecycle checks. The motion of the page goes through
@@ -148,14 +148,13 @@ function longestPageChange(element: Element): number {
 export function usePageMotion(page: RefObject<HTMLElement | null>) {
   const motion = useMemo(() => createPageMotion(page), [page]);
   useEffect(() => {
-    const preference = window.matchMedia(REDUCED_MOTION_QUERY);
     const settle = (): void => {
-      if (preference.matches || document.hidden) motion.finish();
+      if (prefersReducedMotion() || document.hidden) motion.finish();
     };
-    preference.addEventListener("change", settle);
+    const stopListening = onReducedMotionChange(settle);
     document.addEventListener("visibilitychange", settle);
     return () => {
-      preference.removeEventListener("change", settle);
+      stopListening();
       document.removeEventListener("visibilitychange", settle);
       motion.cancel();
     };

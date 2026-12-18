@@ -18,7 +18,7 @@ afterEach(() => vi.unstubAllGlobals());
 it("stretches toward each destination and settles immediately when reduced motion changes", () => {
   const frames: FrameRequestCallback[] = [];
   const preference = new EventTarget();
-  vi.stubGlobal("matchMedia", () => preference);
+  vi.stubGlobal("window", { matchMedia: () => preference });
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -78,7 +78,7 @@ it("stretches toward each destination and settles immediately when reduced motio
 
 it("spends a long stall between drawn frames as three frames, so the stretch is still drawn afterwards", () => {
   const frames: FrameRequestCallback[] = [];
-  vi.stubGlobal("matchMedia", () => new EventTarget());
+  vi.stubGlobal("window", { matchMedia: () => new EventTarget() });
   vi.stubGlobal(
     "ResizeObserver",
     class {

@@ -105,6 +105,13 @@ describe("shared component contract", () => {
     expect(check("features/x/b.ts", "el.focus();\nrequestAnimationFrame(() => draw());")).toEqual([]);
   });
 
+  it("refuses the reduced-motion query written outside its one reader", () => {
+    expect(rules(check("features/x/a.ts", 'const q = window.matchMedia("(prefers-reduced-motion: reduce)");'))).toEqual(
+      ["reduced-motion-by-hand"],
+    );
+    expect(check("shared/motion/reduced-motion.ts", 'const q = "(prefers-reduced-motion: reduce)";')).toEqual([]);
+  });
+
   it("ignores comments and strings that only mention a pattern", () => {
     expect(
       check("features/x/a.ts", '// <input type="date"> and new Date() are mentioned here\nconst s = "<select>";'),

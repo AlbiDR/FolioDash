@@ -1,6 +1,6 @@
 import { createMotion, endBy } from "./animate";
 import { isSliding, onSlideEnd } from "./sidebar-slide";
-import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "./reduced-motion";
+import { onReducedMotionChange, prefersReducedMotion } from "./reduced-motion";
 import { motionMilliseconds } from "../ui/motion-timing";
 
 /** Where a card is laid out, without any transform it is drawn with. */
@@ -329,13 +329,11 @@ export function watchArrangement(): () => void {
   observer.observe(document.documentElement);
   observer.observe(document.body);
   const stopFollowing = onSlideEnd(record);
-  const preference = window.matchMedia(REDUCED_MOTION_QUERY);
-  const settle = (): void => {
-    if (preference.matches) finishCarries();
-  };
-  preference.addEventListener("change", settle);
+  const stopListening = onReducedMotionChange((reduced) => {
+    if (reduced) finishCarries();
+  });
   return () => {
-    preference.removeEventListener("change", settle);
+    stopListening();
     observer.disconnect();
     stopFollowing();
   };

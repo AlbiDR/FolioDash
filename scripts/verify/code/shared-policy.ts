@@ -68,6 +68,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
     use: "Use useFocusAfterRender (shared/hooks/use-focus-after-render.ts), which focuses once the render has shown it.",
     allowed: ["shared/hooks/use-focus-after-render.ts"],
   },
+  "reduced-motion-by-hand": {
+    use: "Use prefersReducedMotion, onReducedMotionChange or useReducedMotion (shared/motion/reduced-motion.ts).",
+    allowed: ["shared/motion/reduced-motion.ts"],
+  },
   "today-by-hand": {
     use: "Use todayOnDevice (presentation/date-field.tsx) for today's date, or Date.now() for a moment in time.",
     allowed: ["presentation/date-field.tsx"],
@@ -260,6 +264,8 @@ export function findings(file: SharedFile): Finding[] {
         add("tone-by-hand", node);
     } else if (ts.isStringLiteralLike(node) && node.text === "beforeunload") {
       add("before-unload", node);
+    } else if (ts.isStringLiteralLike(node) && node.text.includes("prefers-reduced-motion")) {
+      add("reduced-motion-by-hand", node);
     } else if (
       ts.isNewExpression(node) &&
       ts.isIdentifier(node.expression) &&

@@ -1,4 +1,4 @@
-import { REDUCED_MOTION_QUERY } from "../../shared/motion/reduced-motion";
+import { onReducedMotionChange, prefersReducedMotion } from "../../shared/motion/reduced-motion";
 
 const TRAVEL = 120;
 const DEPARTURE = 32;
@@ -22,7 +22,6 @@ export function connectHoldingsShareMotion(
   const dashboard = navigation.closest<HTMLElement>(".portfolio-dashboard");
   if (holdings === null || dashboard === null) return () => {};
 
-  const preference = window.matchMedia(REDUCED_MOTION_QUERY);
   const supportsTimeline = CSS.supports(
     "(animation-timeline: --holdings-share-entry) and (animation-range: exit-crossing -120px exit-crossing 0px) and (timeline-scope: --holdings-share-entry)",
   );
@@ -79,7 +78,7 @@ export function connectHoldingsShareMotion(
     }
     const pin = layoutTop(source) - inset - dockStart;
     const end = layoutTop(holdings) + holdings.offsetHeight - inset - (bounds.bottom - nav.top);
-    const fade = supportsTimeline && !preference.matches;
+    const fade = supportsTimeline && !prefersReducedMotion();
     limits = { start: pin - (fade ? TRAVEL : 0), pin, end, fade };
     followScroll();
   };
@@ -90,12 +89,12 @@ export function connectHoldingsShareMotion(
   if (header !== null) observer.observe(header);
   window.addEventListener("resize", measure);
   window.addEventListener("scroll", followScroll, { passive: true });
-  preference.addEventListener("change", measure);
+  const stopListening = onReducedMotionChange(measure);
   measure();
 
   return () => {
     observer.disconnect();
-    preference.removeEventListener("change", measure);
+    stopListening();
     window.removeEventListener("resize", measure);
     window.removeEventListener("scroll", followScroll);
     dashboard.removeAttribute("data-holdings-native-morph");

@@ -1,7 +1,7 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../shared/motion/animate";
-import { REDUCED_MOTION_QUERY } from "../../shared/motion/reduced-motion";
+import { onReducedMotionChange } from "../../shared/motion/reduced-motion";
 import { createSettle } from "../../shared/motion/settle";
 
 /**
@@ -29,14 +29,9 @@ export function useUpdateFade(
     motion.stop(node);
     plotted.current = node;
     if (changed) motion.play(node, [{ opacity: from }, { opacity: 1 }], timingFrom(style, "--duration-feedback"));
-    const preference = window.matchMedia(REDUCED_MOTION_QUERY);
-    const settleOnChange = (): void => {
-      if (preference.matches) motion.stop(node);
-    };
-    preference.addEventListener("change", settleOnChange);
-    return () => {
-      preference.removeEventListener("change", settleOnChange);
-    };
+    return onReducedMotionChange((reduced) => {
+      if (reduced) motion.stop(node);
+    });
   }, [updateKey, hidden]);
   useLayoutEffect(
     () => () => {
