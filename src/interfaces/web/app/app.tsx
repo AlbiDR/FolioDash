@@ -175,6 +175,7 @@ export function App(): JSX.Element {
       pageMotion.change(() => {
         setRoute(destination);
         window.scrollTo(0, 0);
+        // shared-allow focus-after-frame: the page takes focus inside the page change's own transition, timed by the motion layer
         requestAnimationFrame(() => page.current?.focus({ preventScroll: true }));
       });
     };

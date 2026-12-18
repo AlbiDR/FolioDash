@@ -1,5 +1,5 @@
 import { render, type JSX } from "preact";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { afterEach, expect, it, vi } from "vitest";
 import { useFocusAfterRender } from "../../hooks/use-focus-after-render";
 
@@ -76,4 +76,38 @@ it("scrolls a field below the visible area just far enough to show it", async ()
   // "Nearest" brings its bottom edge to the bottom of the view, not its top to the top.
   expect(box.top).toBeGreaterThanOrEqual(0);
   expect(Math.abs(box.bottom - document.documentElement.clientHeight)).toBeLessThanOrEqual(1);
+});
+
+/** A Check button that changes no state but asks for the problem's focus, as a second press of Save does. */
+function Checker(): JSX.Element {
+  const problem = useRef<HTMLParagraphElement>(null);
+  const focusAfterRender = useFocusAfterRender();
+  return (
+    <div>
+      <button
+        type="button"
+        id="check"
+        onClick={() => {
+          focusAfterRender(() => problem.current);
+        }}
+      >
+        Check
+      </button>
+      <p ref={problem} tabIndex={-1} id="problem">
+        Synthetic problem
+      </p>
+    </div>
+  );
+}
+
+it("focuses an element found by a function, even when nothing else changed, every time it is asked", async () => {
+  render(<Checker />, host);
+  for (const press of [1, 2]) {
+    expect(press).toBeGreaterThan(0);
+    host.querySelector<HTMLButtonElement>("#check")?.focus();
+    click("check");
+    await vi.waitFor(() => {
+      expect(document.activeElement?.id).toBe("problem");
+    });
+  }
 });

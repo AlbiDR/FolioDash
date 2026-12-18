@@ -64,6 +64,47 @@ describe("shared component contract", () => {
     expect(check("features/x/b.ts", "const moment = new Date(Date.now());\nconst stamp = Date.now();")).toEqual([]);
   });
 
+  it("refuses a count written with its own plural, but not words that only agree with a number", () => {
+    expect(
+      rules(
+        check(
+          "features/x/a.ts",
+          'const a = n === 1 ? "1 minute ago" : `${String(n)} minutes ago`;\nconst b = count !== 1 ? `${count} funds` : "1 fund";',
+        ),
+      ),
+    ).toEqual(["plural-by-hand", "plural-by-hand"]);
+    expect(
+      check(
+        "features/x/b.ts",
+        'const a = n === 1 ? "That month cannot" : "Those months cannot";\nconst b = d === 1 ? x > y : x < y;',
+      ),
+    ).toEqual([]);
+  });
+
+  it("refuses gain or loss chosen by comparing with zero, but not a colour chosen by position", () => {
+    expect(
+      rules(
+        check(
+          "features/x/a.ts",
+          'const t = p === null || p === 0 ? "none" : p > 0 ? "gain" : "loss";\nconst u = v < 0 ? "loss" : "gain";',
+        ),
+      ),
+    ).toEqual(["tone-by-hand", "tone-by-hand"]);
+    expect(check("features/x/b.ts", 'const t = index < 4 ? "loss" : "gain";')).toEqual([]);
+  });
+
+  it("refuses focus moved after a frame or a timer, but not focus moved at once", () => {
+    expect(
+      rules(
+        check(
+          "features/x/a.ts",
+          "requestAnimationFrame(() => el.focus());\nwindow.setTimeout(function () { ref.current?.focus(); }, 0);",
+        ),
+      ),
+    ).toEqual(["focus-after-frame", "focus-after-frame"]);
+    expect(check("features/x/b.ts", "el.focus();\nrequestAnimationFrame(() => draw());")).toEqual([]);
+  });
+
   it("ignores comments and strings that only mention a pattern", () => {
     expect(
       check("features/x/a.ts", '// <input type="date"> and new Date() are mentioned here\nconst s = "<select>";'),

@@ -3,6 +3,7 @@ import { CardDisclosure } from "../../shared/controls/card-disclosure";
 import { formatDateBrief, type IsoDate } from "../../../../core/values/iso-date";
 import type { OverviewKpi } from "./model/overview-model";
 import { RowLink } from "../../shared/controls/row-link";
+import { countOf } from "../../presentation/count-text";
 
 /** The meaning of every figure, in plain words. The exact definitions stay one click further down. */
 const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] = [
@@ -42,7 +43,6 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
  * of the move. The signed figure is always written in the cell, so the tint is only a quick read of where the big
  * months were. It appears once the history spans two calendar years, where a row of months is no longer the bars above.
  */
-const plural = (count: number, one: string, many: string): string => `${String(count)} ${count === 1 ? one : many}`;
 
 /**
  * The decided About this data card (portfolio-mobile-redesign.md), the last card on the page as reference material: a
@@ -61,11 +61,11 @@ export function AboutDataCard(props: {
     <div class="card cell-12 about-data">
       <h3 class="card-title">About this data</h3>
       <p class="about-context">
-        {plural(props.dates.length, "statement", "statements")}
-        {props.monthCount === 0 ? "" : ` over ${plural(props.monthCount, "month", "months")}`}
+        {countOf(props.dates.length, "statement")}
+        {props.monthCount === 0 ? "" : ` over ${countOf(props.monthCount, "month")}`}
         {first === undefined ? "" : ` since ${formatDateBrief(first)}`}
         {" · "}
-        {plural(props.fundCount, "fund", "funds")} ever held
+        {countOf(props.fundCount, "fund")} ever held
       </p>
       <RowLink href="#months">Month by month</RowLink>
       <RowLink href="#checkpoints">Checkpoints</RowLink>

@@ -6,7 +6,7 @@ import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
 import { formatPercent } from "../../../../core/values/percent";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
-import { toneClass } from "../../presentation/tone";
+import { toneClass, toneOf } from "../../presentation/tone";
 import { RETURN_THRESHOLDS, type ReturnsCell, type ReturnsYear } from "./model/returns-grid";
 
 const signed = (percent: number): string => formatPercent(percent, { signed: true });
@@ -23,7 +23,7 @@ const KEY_LABELS = [
 
 function Cell(props: { readonly cell: ReturnsCell }): JSX.Element {
   const { cell } = props;
-  const tone = cell.percent === null || cell.percent === 0 ? "none" : cell.percent > 0 ? "gain" : "loss";
+  const tone = toneOf(cell.percent) ?? "none";
   return (
     <li class="returns-cell" data-tone={tone} data-band={cell.band ?? 0} data-pending={cell.pending ? "" : undefined}>
       <span class="returns-cell-name">{cell.name}</span>

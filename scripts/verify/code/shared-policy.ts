@@ -56,6 +56,18 @@ export const RULES: Readonly<Record<string, Rule>> = {
     use: "Use useLeaveGuard (shared/hooks/use-leave-guard.ts).",
     allowed: ["shared/hooks/use-leave-guard.ts"],
   },
+  "plural-by-hand": {
+    use: 'Use countOf (presentation/count-text.ts): countOf(n, "fund"), or countOf(n, "fund keeps", "funds keep").',
+    allowed: ["presentation/count-text.ts"],
+  },
+  "tone-by-hand": {
+    use: "Use toneOf or toneClass (presentation/tone.ts), so zero and a missing figure take no colour.",
+    allowed: ["presentation/tone.ts"],
+  },
+  "focus-after-frame": {
+    use: "Use useFocusAfterRender (shared/hooks/use-focus-after-render.ts), which focuses once the render has shown it.",
+    allowed: ["shared/hooks/use-focus-after-render.ts"],
+  },
   "today-by-hand": {
     use: "Use todayOnDevice (presentation/date-field.tsx) for today's date, or Date.now() for a moment in time.",
     allowed: ["presentation/date-field.tsx"],
@@ -69,6 +81,7 @@ const TYPE_RULES: Readonly<Record<string, string>> = {
   radio: "radio-input",
   file: "file-input",
 };
+const TIMERS = new Set(["requestAnimationFrame", "setTimeout", "queueMicrotask"]);
 const WAIVER = /shared-allow\s+([a-z-]+)\s*:([^*\n]*)/g;
 
 /** Whether a file is held to the contract: production source of the web interface. */
@@ -119,6 +132,74 @@ function declares(source: ts.SourceFile, name: string): boolean {
   return found;
 }
 
+const isText = (node: ts.Node): boolean =>
+  ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node);
+
+/** The side of a comparison that is not the number `value`, when the condition compares with it. */
+function comparedWith(condition: ts.Expression, value: string): ts.Expression | undefined {
+  const node = ts.isParenthesizedExpression(condition) ? condition.expression : condition;
+  if (!ts.isBinaryExpression(node) || !EQUALITY.includes(node.operatorToken.kind)) return undefined;
+  if (ts.isNumericLiteral(node.right) && node.right.text === value) return node.left;
+  if (ts.isNumericLiteral(node.left) && node.left.text === value) return node.right;
+  return undefined;
+}
+
+/** Whether a branch writes the count itself in front: "1 minute ago", or `${String(count)} minutes ago`. */
+function writesCount(branch: ts.Expression, count: string, source: ts.SourceFile): boolean {
+  if (ts.isStringLiteral(branch) || ts.isNoSubstitutionTemplateLiteral(branch)) return /^1\s/u.test(branch.text);
+  if (!ts.isTemplateExpression(branch) || branch.head.text !== "") return false;
+  const first = branch.templateSpans[0]?.expression.getText(source).replace(/\s/gu, "");
+  return first === count || first === `String(${count})`;
+}
+
+/** Whether a condition compares something with the number `value`, on either side. */
+function comparesWith(condition: ts.Expression, value: string, operators: readonly ts.SyntaxKind[]): boolean {
+  const node = ts.isParenthesizedExpression(condition) ? condition.expression : condition;
+  if (!ts.isBinaryExpression(node)) return false;
+  if (!operators.includes(node.operatorToken.kind)) return false;
+  return [node.left, node.right].some((side) => ts.isNumericLiteral(side) && side.text === value);
+}
+
+const EQUALITY = [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken];
+const ORDER = [
+  ts.SyntaxKind.GreaterThanToken,
+  ts.SyntaxKind.LessThanToken,
+  ts.SyntaxKind.GreaterThanEqualsToken,
+  ts.SyntaxKind.LessThanEqualsToken,
+];
+
+/** Whether a branch, or a branch of a conditional inside it, is the word "gain" or "loss". */
+function namesTone(node: ts.Expression): boolean {
+  const inner = ts.isParenthesizedExpression(node) ? node.expression : node;
+  if (ts.isStringLiteral(inner)) return inner.text === "gain" || inner.text === "loss";
+  return ts.isConditionalExpression(inner) && (namesTone(inner.whenTrue) || namesTone(inner.whenFalse));
+}
+
+/** Whether a function given to a timer moves focus: it calls `.focus(` somewhere in its body. */
+function focuses(node: ts.Node): boolean {
+  let found = false;
+  const visit = (child: ts.Node): void => {
+    if (
+      ts.isCallExpression(child) &&
+      ts.isPropertyAccessExpression(child.expression) &&
+      child.expression.name.text === "focus"
+    )
+      found = true;
+    if (!found) ts.forEachChild(child, visit);
+  };
+  visit(node);
+  return found;
+}
+
+/** The name a call is made by: `f(...)`, `window.f(...)` or `x?.f(...)`, otherwise nothing. */
+function calledName(callee: ts.Expression): string | undefined {
+  if (ts.isIdentifier(callee)) return callee.text;
+  if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression)) {
+    return ["window", "globalThis", "self"].includes(callee.expression.text) ? callee.name.text : undefined;
+  }
+  return undefined;
+}
+
 /** Every place in one file that writes by hand what a shared component owns. */
 export function findings(file: SharedFile): Finding[] {
   const source = ts.createSourceFile(
@@ -151,6 +232,32 @@ export function findings(file: SharedFile): Finding[] {
           ts.isIdentifier(callee.expression) &&
           ["window", "globalThis", "self"].includes(callee.expression.text));
       if (browserConfirm) add("browser-confirm", node);
+      const timer = calledName(callee);
+      const [callback] = node.arguments;
+      if (
+        timer !== undefined &&
+        TIMERS.has(timer) &&
+        callback !== undefined &&
+        (ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) &&
+        focuses(callback)
+      )
+        add("focus-after-frame", node);
+    } else if (ts.isConditionalExpression(node)) {
+      const counted = comparedWith(node.condition, "1");
+      if (
+        counted !== undefined &&
+        isText(node.whenTrue) &&
+        isText(node.whenFalse) &&
+        [node.whenTrue, node.whenFalse].some((branch) =>
+          writesCount(branch, counted.getText(source).replace(/\s/gu, ""), source),
+        )
+      )
+        add("plural-by-hand", node);
+      if (
+        comparesWith(node.condition, "0", [...ORDER, ...EQUALITY]) &&
+        (namesTone(node.whenTrue) || namesTone(node.whenFalse))
+      )
+        add("tone-by-hand", node);
     } else if (ts.isStringLiteralLike(node) && node.text === "beforeunload") {
       add("before-unload", node);
     } else if (

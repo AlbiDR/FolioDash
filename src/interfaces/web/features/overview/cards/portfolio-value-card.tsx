@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { formatDateBrief, MONTH_NAMES, monthSerial, type IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
+import { countOf } from "../../../presentation/count-text";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { Icon } from "../../../shared/ui/icons";
 import type { HeadlineChange, OverviewHeadline, OverviewKpi } from "../model/overview-model";
@@ -66,7 +67,7 @@ export function PortfolioValueCard(props: {
           {" · "}
           {formatDateBrief(props.lastDate)}
           {" · "}
-          {props.fundCount === 1 ? "1 fund" : `${String(props.fundCount)} funds`}
+          {countOf(props.fundCount, "fund")}
         </span>
       </h2>
       <p class="hero-value">

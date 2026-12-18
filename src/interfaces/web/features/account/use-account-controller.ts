@@ -13,6 +13,7 @@ import type { AccountViewProps } from "./account-types";
 import { saveText } from "../../presentation/save-text";
 import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
+import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 
 type ActionKind = "connect" | "sync" | "restore" | "restore-history" | "verify" | "tidy";
 
@@ -35,6 +36,7 @@ export function useAccountController(props: AccountViewProps) {
   const pending = running ? started : checking ? "restore-history" : null;
   const busy = pending !== null || pendingChange !== null;
   const connectionHeading = useRef<HTMLHeadingElement>(null);
+  const focusAfterRender = useFocusAfterRender();
   const [message, setMessage] = useState<Message | null>(null);
   const [checkMessage, setCheckMessage] = useState<Message | null>(null);
   const [tidyMessage, setTidyMessage] = useState<Message | null>(null);
@@ -172,6 +174,7 @@ export function useAccountController(props: AccountViewProps) {
     pendingChange,
     busy,
     connectionHeading,
+    focusAfterRender,
     message,
     setMessage,
     checkMessage,

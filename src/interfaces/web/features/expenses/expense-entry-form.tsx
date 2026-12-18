@@ -12,10 +12,12 @@ import type { ExpenseShared } from "./use-expense-editor";
 import { AmountField } from "../../presentation/amount-field";
 import { countOf } from "../../presentation/count-text";
 import { PendingButton } from "../../shared/controls/pending-button";
+import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { EMPTY_EXPENSE_DRAFT, type ExpenseDraft } from "./expense-draft";
 
 export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
+  const focusAfterRender = useFocusAfterRender();
   const {
     hidden,
     editor,
@@ -155,9 +157,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
               disabled={!hidden || busy || waiting}
               onClick={() => {
                 props.onRevealAmounts?.();
-                requestAnimationFrame(() => {
-                  document.getElementById("expense-0")?.focus({ preventScroll: true });
-                });
+                focusAfterRender("expense-0");
               }}
             >
               Show amounts to edit

@@ -8,7 +8,7 @@ import { ConfirmAction } from "../../shared/controls/confirm-action";
 
 export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
-  const { actions, busy, connectionHeading, setMessage, signedOut } = x;
+  const { actions, busy, focusAfterRender, setMessage, signedOut } = x;
   const [asking, setAsking] = useState(false);
   return (
     <section class="account-section" aria-labelledby="account-device-heading">
@@ -47,7 +47,7 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
               title: "This device was forgotten",
               body: "The saved copy on this device was removed. Your Google Sheet is unchanged.",
             });
-            requestAnimationFrame(() => connectionHeading.current?.focus());
+            focusAfterRender("account-connection-heading");
           }}
         >
           This removes the saved copy, Google access and the remembered account from this device and signs you out. Your

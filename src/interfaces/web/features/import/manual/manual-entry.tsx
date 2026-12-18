@@ -332,7 +332,7 @@ export function ManualEntry(props: {
             <p class="hint manual-same-note" role="status">
               {sameCount === rows.length
                 ? "Every fund keeps the value of the last statement."
-                : `${countOf(sameCount, "fund")} keep${sameCount === 1 ? "s" : ""} the value of the last statement.`}{" "}
+                : `${countOf(sameCount, "fund keeps", "funds keep")} the value of the last statement.`}{" "}
               You will see this again before saving.
             </p>
           )}

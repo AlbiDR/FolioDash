@@ -1,4 +1,5 @@
 import type { ComponentProps } from "preact";
+import { countOf } from "../../presentation/count-text";
 import { useChartChoice } from "../../presentation/charts/choices/chart-choices";
 import type { LineChart } from "../../presentation/charts/line-chart";
 import type { IsoDate } from "../../../../core/values/iso-date";
@@ -55,7 +56,7 @@ export function usePointStep(
               bucketNote: (time: number, show: (value: number) => string) => {
                 const bucket = buckets.get(time);
                 if (bucket === undefined) return null;
-                const count = `${String(bucket.count)} ${bucket.count === 1 ? "statement" : "statements"}`;
+                const count = countOf(bucket.count, "statement");
                 return bucket.count === 1
                   ? `${bucket.label}: ${count}, close ${show(bucket.close)}`
                   : `${bucket.label}: ${count}, lowest ${show(bucket.low)}, highest ${show(bucket.high)}, close ${show(bucket.close)}`;

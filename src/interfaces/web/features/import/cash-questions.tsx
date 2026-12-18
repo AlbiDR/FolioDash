@@ -26,6 +26,7 @@ import { countOf } from "../../presentation/count-text";
 import { SaveOutcome, type SaveToExplain } from "../../presentation/save-outcome";
 import { type CheckProblem, type SaveProblem, saveText } from "../../presentation/save-text";
 import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
+import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 
 const MONEY_MOVED_CHOICES = [
   ["yes", "Yes, money went in or out"],
@@ -86,6 +87,7 @@ export function CashQuestions(props: {
   const prefix = useId();
   const inFlight = useRef(false);
   const questions = useRef<HTMLElement>(null);
+  const focusAfterRender = useFocusAfterRender();
   const locked = saving.name === "saving" || (saving.name === "answered" && isUncertainSave(saving.answer));
   const stale = saving.name === "answered" && saving.answer.status === "stale";
   const savingLabel = saving.name === "saving" && saving.checking === true ? "Checking the save…" : "Saving statement…";
@@ -194,13 +196,11 @@ export function CashQuestions(props: {
     if (locked || inFlight.current) return;
     setAttempted(true);
     if (result === null || !result.ok) {
-      requestAnimationFrame(() => {
-        const target =
-          needsMoneyQuestion && moneyMoved === ""
-            ? questions.current?.querySelector<HTMLInputElement>(".choice input")
-            : questions.current?.querySelector<HTMLElement>('[data-invalid="true"] input, .review-problem');
-        target?.focus();
-      });
+      focusAfterRender(() =>
+        needsMoneyQuestion && moneyMoved === ""
+          ? questions.current?.querySelector<HTMLInputElement>(".choice input")
+          : questions.current?.querySelector<HTMLElement>('[data-invalid="true"] input, .review-problem'),
+      );
       return;
     }
     submit(built.commands, result.state);
@@ -225,12 +225,8 @@ export function CashQuestions(props: {
 
   function chooseMoneyMoved(): void {
     setMoneyMoved("yes");
-    // The money fields mount on the render this answer causes, so focus waits for it (two frames: render, then paint).
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        questions.current?.querySelector<HTMLInputElement>(".fund-question input[type=text]")?.focus();
-      });
-    });
+    // The money fields mount on the render this answer causes, so focus waits for it.
+    focusAfterRender(() => questions.current?.querySelector<HTMLInputElement>(".fund-question input[type=text]"));
   }
 
   /** Where the portfolio stands before this statement, from the same metrics Month by month uses. */
