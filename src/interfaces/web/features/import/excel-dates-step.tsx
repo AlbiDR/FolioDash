@@ -13,6 +13,7 @@ import { Amount } from "../../presentation/privacy/privacy";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { Notice } from "../../shared/controls/notice";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { IssueList } from "../../shared/controls/issue-list";
 
 /** The first step: pick the statements to include and check each date, before anything is reviewed. */
 export function ExcelDatesStep(props: {
@@ -44,21 +45,13 @@ export function ExcelDatesStep(props: {
       </p>
       <ShowWhen value={props.review.problems}>
         <Notice tone="error" level={4} title="Choose the files again to resolve these problems">
-          <ul>
-            {props.review.problems.map((problem, index) => (
-              <li key={index}>{problem}</li>
-            ))}
-          </ul>
+          <IssueList items={props.review.problems} />
         </Notice>
       </ShowWhen>
       <ShowWhen value={props.review.notices}>
         <Notice tone="warning" role="static" level={4} title="Sheets not included">
           <p>Check that none of these sheets contain statements you need.</p>
-          <ul>
-            {props.review.notices.map((notice, index) => (
-              <li key={index}>{notice}</li>
-            ))}
-          </ul>
+          <IssueList items={props.review.notices} />
         </Notice>
       </ShowWhen>
       {props.ledger.snapshots.at(-1) !== undefined && (
@@ -111,14 +104,12 @@ export function ExcelDatesStep(props: {
             </p>
           ) : (
             <Notice tone="error" role="static">
-              <ul>
-                {entry.sheet.outcome.issues.map((issue, index) => (
-                  <li key={index}>
-                    {issue.cell === null ? "" : `${issue.cell}: `}
-                    {issue.message}
-                  </li>
-                ))}
-              </ul>
+              <IssueList
+                items={entry.sheet.outcome.issues.map((issue) => ({
+                  message: issue.message,
+                  cells: issue.cell === null ? [] : [issue.cell],
+                }))}
+              />
               <p>Choose a fresh bank export, or exclude this statement.</p>
             </Notice>
           )}
@@ -127,11 +118,7 @@ export function ExcelDatesStep(props: {
       <ShowWhen value={!plan.ok && plan.messages}>
         {(messages) => (
           <Notice tone="error" role="status">
-            <ul>
-              {messages.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
+            <IssueList items={messages} />
           </Notice>
         )}
       </ShowWhen>

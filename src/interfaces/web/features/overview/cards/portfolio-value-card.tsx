@@ -2,10 +2,9 @@ import type { JSX } from "preact";
 import { formatDateBrief, MONTH_NAMES, monthSerial, type IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
 import { countOf } from "../../../presentation/count-text";
-import { Amount } from "../../../presentation/privacy/privacy";
 import { Icon } from "../../../shared/ui/icons";
 import type { HeadlineChange, OverviewHeadline, OverviewKpi } from "../model/overview-model";
-import { ChangeFigures, LedgerRow } from "./value-ledger";
+import { ChangeFigures, LedgerRow, ValueCard } from "./value-ledger";
 
 /** A month's name, for example `November`, from any day in it. */
 function monthName(date: IsoDate): string {
@@ -60,33 +59,19 @@ export function PortfolioValueCard(props: {
 }): JSX.Element {
   const months = monthRows(props.headline, props.lastDate);
   return (
-    <div class="card hero value-card cell-4">
-      <h2 id="overview-heading" class="value-card-title">
-        Portfolio value
-        <span class="value-card-context">
-          {" · "}
-          {formatDateBrief(props.lastDate)}
-          {" · "}
-          {countOf(props.fundCount, "fund")}
-        </span>
-      </h2>
-      <p class="hero-value">
-        <Amount cents={props.value} />
-      </p>
-      <dl class="value-ledger hero-gain">
-        <LedgerRow label="Net invested" kind="invested">
-          <dd class="value-ledger-amount">
-            <Amount cents={props.invested} />
-          </dd>
-        </LedgerRow>
-        <LedgerRow label="Total gain" kind="gain">
-          <ChangeFigures cents={props.gain?.amount ?? null} ratio={props.gain?.percent ?? null} />
-        </LedgerRow>
-        {months}
-      </dl>
+    <ValueCard
+      headingId="overview-heading"
+      title="Portfolio value"
+      context={[formatDateBrief(props.lastDate), countOf(props.fundCount, "fund")]}
+      class="cell-4"
+      value={props.value}
+      invested={props.invested}
+      gain={{ label: "Total gain", cents: props.gain?.amount ?? null, ratio: props.gain?.percent ?? null }}
+      rows={months}
+    >
       <a class="hero-action value-card-action" href="#import">
         <Icon name="import" size={20} /> Add statement
       </a>
-    </div>
+    </ValueCard>
   );
 }

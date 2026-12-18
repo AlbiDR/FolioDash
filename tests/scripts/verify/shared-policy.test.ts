@@ -145,6 +145,45 @@ describe("shared component contract", () => {
     expect(check("shared/controls/disclosure.tsx", "<details><summary>More</summary>x</details>;")).toEqual([]);
   });
 
+  it("refuses a chosen file read by hand, but not a response read as text", () => {
+    expect(
+      rules(
+        check(
+          "features/x/a.ts",
+          "const a = await file.text();\nconst b = await backupFile.arrayBuffer();\nconst c = new FileReader();",
+        ),
+      ),
+    ).toEqual(["file-read-by-hand", "file-read-by-hand", "file-read-by-hand"]);
+    expect(check("features/x/b.ts", "const a = await page.text();\nconst b = await response.arrayBuffer();")).toEqual(
+      [],
+    );
+    expect(check("shared/controls/file-picker.tsx", "const a = await file.text();")).toEqual([]);
+  });
+
+  it("refuses a list written inside a Notice, but not one elsewhere", () => {
+    expect(
+      rules(check("features/x/view.tsx", '<Notice tone="error"><p>Why</p><ul><li>One</li></ul></Notice>;')),
+    ).toEqual(["issue-list-by-hand"]);
+    expect(check("features/x/view.tsx", "<section><ul><li>One</li></ul></section>;")).toEqual([]);
+  });
+
+  it("refuses an ISIN box and a value card written outside their components", () => {
+    expect(
+      rules(
+        check(
+          "features/x/view.tsx",
+          '<Field label="ISIN">{(control) => <input {...control} />}</Field>;\n<div class="card hero value-card cell-4" />;',
+        ),
+      ),
+    ).toEqual(["isin-field-by-hand", "value-card-by-hand"]);
+    expect(
+      check(
+        "features/x/view.tsx",
+        '<h2 class="value-card-title" />;\n<Field label="Fund name">{(control) => <input {...control} />}</Field>;',
+      ),
+    ).toEqual([]);
+  });
+
   it("ignores comments and strings that only mention a pattern", () => {
     expect(
       check("features/x/a.ts", '// <input type="date"> and new Date() are mentioned here\nconst s = "<select>";'),

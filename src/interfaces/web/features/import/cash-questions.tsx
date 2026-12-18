@@ -28,6 +28,7 @@ import { type CheckProblem, type SaveProblem, saveText } from "../../presentatio
 import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { IssueList } from "../../shared/controls/issue-list";
 
 const MONEY_MOVED_CHOICES = [
   ["yes", "Yes, money went in or out"],
@@ -53,13 +54,7 @@ function explain(answer: SaveProblem | CheckProblem): SaveToExplain<SaveProblem 
     words: (
       <>
         <p>{text}</p>
-        {answer.status === "rejected" && (
-          <ul>
-            {answer.messages.map((message) => (
-              <li key={message}>{message}</li>
-            ))}
-          </ul>
-        )}
+        {answer.status === "rejected" && <IssueList items={answer.messages} />}
       </>
     ),
   };

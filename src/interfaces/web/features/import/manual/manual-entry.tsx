@@ -3,7 +3,7 @@ import { StatusTag } from "../../../shared/controls/status-tag";
 import { DateField, isLateDate, todayOnDevice } from "../../../presentation/date-field";
 import { ShowWhen } from "../../../shared/ui/show-when";
 import { CheckField } from "../../../shared/controls/check-field";
-import { Field } from "../../../shared/controls/field";
+import { FundDraftFields } from "./fund-draft-fields";
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../../core/values/iso-date";
@@ -18,6 +18,7 @@ import { countOf } from "../../../presentation/count-text";
 import { useFocusAfterRender } from "../../../shared/hooks/use-focus-after-render";
 import { Notice } from "../../../shared/controls/notice";
 import { LiveStatus } from "../../../shared/controls/live-status";
+import { IssueList } from "../../../shared/controls/issue-list";
 
 interface EntryRow extends ManualRow {
   readonly id: string;
@@ -171,39 +172,15 @@ export function ManualEntry(props: {
                 {row.known ? (
                   <p class="hint">{row.isin}</p>
                 ) : (
-                  <>
-                    <Field id={`${row.id}-name`} label="Fund name" {...marked(wrong.name)}>
-                      {(control) => (
-                        <input
-                          {...control}
-                          required
-                          value={row.name}
-                          onInput={(event) => {
-                            update(row.id, "name", event.currentTarget.value);
-                          }}
-                        />
-                      )}
-                    </Field>
-                    <Field
-                      id={`${row.id}-isin`}
-                      label="ISIN"
-                      hint="The fund's 12-character code"
-                      {...marked(wrong.isin)}
-                    >
-                      {(control) => (
-                        <input
-                          {...control}
-                          required
-                          autoCapitalize="characters"
-                          spellcheck={false}
-                          value={row.isin}
-                          onInput={(event) => {
-                            update(row.id, "isin", event.currentTarget.value.toUpperCase());
-                          }}
-                        />
-                      )}
-                    </Field>
-                  </>
+                  <FundDraftFields
+                    ids={{ name: `${row.id}-name`, isin: `${row.id}-isin` }}
+                    name={row.name}
+                    isin={row.isin}
+                    marks={{ name: marked(wrong.name), isin: marked(wrong.isin) }}
+                    onChange={(part, value) => {
+                      update(row.id, part, value);
+                    }}
+                  />
                 )}
                 <AmountField
                   id={`${row.id}-value`}
@@ -311,11 +288,7 @@ export function ManualEntry(props: {
         <ShowWhen value={attempted && !result.ok && result.errors}>
           {(errors) => (
             <Notice tone="error" level={4} title="Check your entries">
-              <ul>
-                {errors.map((error) => (
-                  <li key={error}>{error}</li>
-                ))}
-              </ul>
+              <IssueList items={errors} />
             </Notice>
           )}
         </ShowWhen>

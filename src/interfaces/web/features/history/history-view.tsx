@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { FilePicker } from "../../shared/controls/file-picker";
+import { FilePicker, readTextFile } from "../../shared/controls/file-picker";
 import { useState } from "preact/hooks";
 import {
   type HistoryStatement,
@@ -71,14 +71,12 @@ export function HistoryView(props: {
     setFileName(file.name);
     setCheckMessage("");
     setPhase({ name: "reading" });
-    let text: string;
-    try {
-      text = await file.text();
-    } catch {
+    const read = await readTextFile(file);
+    if (!read.ok) {
       setPhase({ name: "problem", message: "The file could not be read." });
       return;
     }
-    const parsed = parseHistory(text);
+    const parsed = parseHistory(read.content);
     if (!parsed.ok) setPhase({ name: "problem", message: parsed.message });
     else plan(parsed.statements, props.ledger);
   }

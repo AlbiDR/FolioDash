@@ -1,6 +1,5 @@
 import type { JSX } from "preact";
 import { DateField, todayOnDevice } from "../../presentation/date-field";
-import { Field } from "../../shared/controls/field";
 import { FilePicker } from "../../shared/controls/file-picker";
 import { AmountField } from "../../presentation/amount-field";
 import { RadioChoices } from "../../shared/controls/radio-choices";
@@ -8,6 +7,7 @@ import type { StatementSource } from "../../../../applications/ledger/ledger-ser
 import type { ReviewStatement } from "../../../../applications/import/import-model";
 import type { DraftRow } from "./backfill-types";
 import { type ManualRow, wrongParts } from "./manual/manual-statement";
+import { FundDraftFields } from "./manual/fund-draft-fields";
 import { LiveStatus } from "../../shared/controls/live-status";
 
 const METHODS = [
@@ -75,35 +75,15 @@ export function BackfillValuesForm(props: {
         rows.map((row, index) => (
           <fieldset key={row.id} class="manual-fund">
             <legend>Fund {index + 1}</legend>
-            <Field id={`backfill-name-${String(row.id)}`} label="Fund name" {...marked(wrongParts(row).name)}>
-              {(control) => (
-                <input
-                  {...control}
-                  required
-                  value={row.name}
-                  onInput={(event) => {
-                    update(row.id, "name", event.currentTarget.value);
-                  }}
-                />
-              )}
-            </Field>
-            <Field
-              id={`backfill-isin-${String(row.id)}`}
-              label="ISIN"
-              hint="The fund's 12-character code"
-              {...marked(wrongParts(row).isin)}
-            >
-              {(control) => (
-                <input
-                  {...control}
-                  required
-                  value={row.isin}
-                  onInput={(event) => {
-                    update(row.id, "isin", event.currentTarget.value.toUpperCase());
-                  }}
-                />
-              )}
-            </Field>
+            <FundDraftFields
+              ids={{ name: `backfill-name-${String(row.id)}`, isin: `backfill-isin-${String(row.id)}` }}
+              name={row.name}
+              isin={row.isin}
+              marks={{ name: marked(wrongParts(row).name), isin: marked(wrongParts(row).isin) }}
+              onChange={(part, value) => {
+                update(row.id, part, value);
+              }}
+            />
             <AmountField
               id={`backfill-value-${String(row.id)}`}
               label="Value"

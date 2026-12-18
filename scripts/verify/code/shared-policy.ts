@@ -84,6 +84,22 @@ export const RULES: Readonly<Record<string, Rule>> = {
     use: 'Use CardDisclosure for a card\'s last row, Disclosure for a secondary "more", or InlineDisclosure inside content (shared/controls/disclosure.tsx).',
     allowed: ["shared/controls/card-disclosure.tsx", "shared/controls/disclosure.tsx"],
   },
+  "file-read-by-hand": {
+    use: "Use readTextFile, which refuses an oversized file before reading it, or fileBytesLater (shared/controls/file-picker.tsx).",
+    allowed: ["shared/controls/file-picker.tsx"],
+  },
+  "issue-list-by-hand": {
+    use: "Use IssueList (shared/controls/issue-list.tsx) for a list inside a Notice, so its cells are written and spoken one way.",
+    allowed: [],
+  },
+  "isin-field-by-hand": {
+    use: "Use FundDraftFields (features/import/manual/fund-draft-fields.tsx), so the ISIN box is never corrected by the keyboard.",
+    allowed: ["features/import/manual/fund-draft-fields.tsx"],
+  },
+  "value-card-by-hand": {
+    use: "Use ValueCard (features/overview/cards/value-ledger.tsx), so every value card has the same title line, value and ledger.",
+    allowed: ["features/overview/cards/value-ledger.tsx"],
+  },
   "today-by-hand": {
     use: "Use todayOnDevice (presentation/date-field.tsx) for today's date, or Date.now() for a moment in time.",
     allowed: ["presentation/date-field.tsx"],
@@ -98,6 +114,7 @@ const TYPE_RULES: Readonly<Record<string, string>> = {
   file: "file-input",
 };
 const TIMERS = new Set(["requestAnimationFrame", "setTimeout", "queueMicrotask"]);
+const FILE_READS = new Set(["text", "arrayBuffer", "bytes", "stream"]);
 const WAIVER = /shared-allow\s+([a-z-]+)\s*:([^*\n]*)/g;
 
 /** Whether a file is held to the contract: production source of the web interface. */
@@ -138,6 +155,30 @@ function isOpeningRow(element: ts.JsxElement, source: ts.SourceFile): boolean {
     (child) => ts.isJsxElement(child) && child.openingElement.tagName.getText(source) === "span",
   );
   return chevron && parts;
+}
+
+/** Whether a call reads a chosen file by hand: `file.text()`, `upload.arrayBuffer()` and the like, on a name ending in "file". */
+function readsFile(node: ts.CallExpression): boolean {
+  const callee = node.expression;
+  return (
+    ts.isPropertyAccessExpression(callee) &&
+    FILE_READS.has(callee.name.text) &&
+    ts.isIdentifier(callee.expression) &&
+    /file$/iu.test(callee.expression.text)
+  );
+}
+
+/** Whether a list sits inside a Notice: the element is a `<ul>` or `<ol>` with a `<Notice>` among its ancestors. */
+function insideNotice(node: ts.Node, source: ts.SourceFile): boolean {
+  for (let parent = node.parent; !ts.isSourceFile(parent); parent = parent.parent) {
+    if (ts.isJsxElement(parent) && parent.openingElement.tagName.getText(source) === "Notice") return true;
+  }
+  return false;
+}
+
+/** Whether a class attribute names the value card itself (`value-card`), not one of its parts (`value-card-title`). */
+function namesValueCard(element: ts.JsxOpeningLikeElement): boolean {
+  return (attributeText(element, "class") ?? "").split(/\s+/u).includes("value-card");
 }
 
 /** Whether a field element takes Field's attributes: it spreads `control`, as Field's render function hands it. */
@@ -259,6 +300,9 @@ export function findings(file: SharedFile): Finding[] {
         (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText(source) === "aria-live",
       );
       if (tag === "details") add("details-by-hand", node);
+      if ((tag === "ul" || tag === "ol") && insideNotice(node, source)) add("issue-list-by-hand", node);
+      if (tag === "Field" && attributeText(node, "label") === "ISIN") add("isin-field-by-hand", node);
+      if (intrinsic && namesValueCard(node)) add("value-card-by-hand", node);
       if (intrinsic && (live || role === "status" || role === "alert" || role === "log"))
         add("live-region-by-hand", node);
       if (FIELD_TAGS.has(tag)) {
@@ -276,6 +320,7 @@ export function findings(file: SharedFile): Finding[] {
           ts.isIdentifier(callee.expression) &&
           ["window", "globalThis", "self"].includes(callee.expression.text));
       if (browserConfirm) add("browser-confirm", node);
+      if (readsFile(node)) add("file-read-by-hand", node);
       const timer = calledName(callee);
       const [callback] = node.arguments;
       if (
@@ -306,6 +351,8 @@ export function findings(file: SharedFile): Finding[] {
       add("before-unload", node);
     } else if (ts.isStringLiteralLike(node) && node.text.includes("prefers-reduced-motion")) {
       add("reduced-motion-by-hand", node);
+    } else if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "FileReader") {
+      add("file-read-by-hand", node);
     } else if (
       ts.isNewExpression(node) &&
       ts.isIdentifier(node.expression) &&

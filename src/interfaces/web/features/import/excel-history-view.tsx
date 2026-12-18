@@ -24,6 +24,7 @@ import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { Notice } from "../../shared/controls/notice";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
+import { IssueList } from "../../shared/controls/issue-list";
 
 export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
@@ -227,13 +228,12 @@ export function ExcelHistoryView(props: {
           </p>
           {current.sheet.outcome.statement.adjustments.length > 0 && (
             <InlineDisclosure summary="Checked readings from this sheet">
-              <ul>
-                {current.sheet.outcome.statement.adjustments.map((item, index) => (
-                  <li key={index}>
-                    {item.cell}: {item.message}
-                  </li>
-                ))}
-              </ul>
+              <IssueList
+                items={current.sheet.outcome.statement.adjustments.map((item) => ({
+                  message: item.message,
+                  cells: item.cell === null ? [] : [item.cell],
+                }))}
+              />
             </InlineDisclosure>
           )}
           <CashQuestions

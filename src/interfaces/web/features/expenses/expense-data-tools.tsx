@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { ConsentAction } from "../../shared/controls/consent-action";
-import { FilePicker } from "../../shared/controls/file-picker";
+import { FilePicker, readTextFile } from "../../shared/controls/file-picker";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
@@ -104,22 +104,23 @@ export function ExpenseDataTools(props: {
   }
   async function chooseBackup(file: File): Promise<void> {
     setPreview(null);
-    if (file.size > 2_000_000) {
-      setMessage("Choose an expense backup smaller than 2 MB.");
+    const read = await readTextFile(file, 2_000_000);
+    if (!read.ok) {
+      setMessage(
+        read.problem === "too-large"
+          ? "Choose an expense backup smaller than 2 MB."
+          : "The backup could not be read. Nothing was changed.",
+      );
       return;
     }
-    try {
-      const text = await file.text();
-      const checked = props.onPreview(text);
-      if (checked === null) {
-        setMessage("This backup failed its format, history or checksum checks. Nothing was changed.");
-        return;
-      }
-      setPreview({ text, ...checked });
-      setMessage("Backup checked. Review its coverage before confirming.");
-    } catch {
-      setMessage("The backup could not be read. Nothing was changed.");
+    const text = read.content;
+    const checked = props.onPreview(text);
+    if (checked === null) {
+      setMessage("This backup failed its format, history or checksum checks. Nothing was changed.");
+      return;
     }
+    setPreview({ text, ...checked });
+    setMessage("Backup checked. Review its coverage before confirming.");
   }
   return (
     <section class="account screen" aria-labelledby="expense-data-heading">

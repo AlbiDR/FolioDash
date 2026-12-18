@@ -192,6 +192,7 @@ export function CheckpointsView(props: {
               }
             >
               <p>{saveText.unresolved.checkpoint}</p>
+              {/* shared-allow issue-list-by-hand: the changes waiting for an answer, each drawn as its own sentence with dates and amounts, not a list of messages */}
               <ul class="checkpoint-pending">
                 {state.pending.map((command) => (
                   <li key={command.id}>

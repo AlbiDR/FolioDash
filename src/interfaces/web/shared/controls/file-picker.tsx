@@ -13,7 +13,8 @@ const ACCEPT = {
  * dropping a file on it stay. It is emptied after every choice, or choosing the same file again, once corrected, would
  * do nothing; the name of the last file is therefore ours to show.
  *
- * It only hands the files over. Reading and refusing them is the screen's.
+ * It only hands the files over. A screen reads them with readTextFile or fileBytesLater, below, and decides itself
+ * what a refusal says.
  *
  * @catalogue Fields and choices
  * @instead a bare `<input type="file">`
@@ -81,4 +82,45 @@ export function FilePicker(
       )}
     </Field>
   );
+}
+
+/** What reading a chosen file gave: its content, or why there is none. */
+export type FileRead<T> =
+  { readonly ok: true; readonly content: T } | { readonly ok: false; readonly problem: "too-large" | "unreadable" };
+
+/**
+ * Reads a chosen file as text, refusing one over `maxBytes` before anything is read, so a wrong choice cannot stall
+ * the page. A file that cannot be read gives a problem instead of an exception; the screen's own words say which.
+ *
+ * @catalogue Fields and choices
+ * @instead `file.text()`, or a size check of the screen's own
+ */
+export async function readTextFile(file: File, maxBytes?: number): Promise<FileRead<string>> {
+  if (maxBytes !== undefined && file.size > maxBytes) return { ok: false, problem: "too-large" };
+  try {
+    return { ok: true, content: await file.text() };
+  } catch {
+    return { ok: false, problem: "unreadable" };
+  }
+}
+
+/**
+ * A chosen file as the import reads it: its name, size and date at once, and its bytes only when asked, so a file
+ * that is refused for its name or size is never read.
+ *
+ * @catalogue Fields and choices
+ * @instead `new Uint8Array(await file.arrayBuffer())` written beside the file's name and size
+ */
+export function fileBytesLater(file: File): {
+  readonly name: string;
+  readonly size: number;
+  readonly lastModified: number;
+  read(): Promise<Uint8Array>;
+} {
+  return {
+    name: file.name,
+    size: file.size,
+    lastModified: file.lastModified,
+    read: async () => new Uint8Array(await file.arrayBuffer()),
+  };
 }

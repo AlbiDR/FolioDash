@@ -18,6 +18,7 @@ import { CashQuestions } from "./cash-questions";
 import type { CashReviewDraft } from "./cash-answers";
 import { prepareManualStatement, type ManualRow } from "./manual/manual-statement";
 import type { DraftRow, Stage } from "./backfill-types";
+import { fileBytesLater } from "../../shared/controls/file-picker";
 import { BackfillDone } from "./backfill-done";
 import { BackfillMore } from "./backfill-more";
 import { BackfillPreview } from "./backfill-preview";
@@ -111,12 +112,7 @@ export function BackfillEntry(props: {
     setFileStatement(null);
     setProblem("");
     try {
-      const result = await props.prepare({
-        name: file.name,
-        size: file.size,
-        lastModified: file.lastModified,
-        read: async () => new Uint8Array(await file.arrayBuffer()),
-      });
+      const result = await props.prepare(fileBytesLater(file));
       if (result.status !== "reviewed" || result.sheets.length !== 1) {
         setProblem("Choose a workbook containing exactly one supported statement.");
         return;

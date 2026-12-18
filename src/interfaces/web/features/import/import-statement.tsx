@@ -5,8 +5,7 @@ import { groupBy } from "../../../../core/values/collections";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { countOf } from "../../presentation/count-text";
 import { Notice } from "../../shared/controls/notice";
-
-const MAX_CELLS_LISTED = 8;
+import { IssueList } from "../../shared/controls/issue-list";
 
 const ISSUE_TITLE: Readonly<Record<string, string>> = {
   "layout-not-found": "Not a supported holdings sheet",
@@ -32,14 +31,13 @@ function groupAdjustments(adjustments: readonly ReviewAdjustment[]): { message: 
 export function Issues(props: { readonly issues: readonly ReviewIssue[] }): JSX.Element {
   return (
     <Notice tone="error" level={4} title="This sheet cannot be imported">
-      <ul>
-        {props.issues.map((issue) => (
-          <li key={`${issue.code}-${issue.cell ?? ""}-${issue.message}`}>
-            <strong>{ISSUE_TITLE[issue.code] ?? "Problem"}</strong>
-            {issue.cell === null ? "" : ` (cell ${issue.cell})`}: {issue.message}
-          </li>
-        ))}
-      </ul>
+      <IssueList
+        items={props.issues.map((issue) => ({
+          title: ISSUE_TITLE[issue.code] ?? "Problem",
+          message: issue.message,
+          cells: issue.cell === null ? [] : [issue.cell],
+        }))}
+      />
       <p>If you changed this file by hand, export it again from the bank and choose the new file.</p>
     </Notice>
   );
@@ -64,19 +62,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
             The file was not in the bank's exact form. Each reading below was checked against the other numbers in the
             file, and nothing was guessed.
           </p>
-          <ul>
-            {adjustments.map((group) => (
-              <li key={group.message}>
-                {group.message}
-                {group.cells.length > 0 &&
-                  ` (${group.cells.slice(0, MAX_CELLS_LISTED).join(", ")}${
-                    group.cells.length > MAX_CELLS_LISTED
-                      ? `, and ${String(group.cells.length - MAX_CELLS_LISTED)} more`
-                      : ""
-                  })`}
-              </li>
-            ))}
-          </ul>
+          <IssueList items={adjustments} />
         </Notice>
       )}
 

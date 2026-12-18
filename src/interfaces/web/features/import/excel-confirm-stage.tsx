@@ -10,6 +10,7 @@ import { Notice } from "../../shared/controls/notice";
 import { SaveOutcome } from "../../presentation/save-outcome";
 import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { IssueList } from "../../shared/controls/issue-list";
 
 /** From the final confirmation to the end: the saves in progress, a pause with its way on, or the finished history. */
 export function ExcelConfirmStage(props: {
@@ -88,13 +89,7 @@ export function ExcelConfirmStage(props: {
                 words: (
                   <>
                     <p>{saveText.excelImport.text(failure)}</p>
-                    {failure.status === "rejected" && (
-                      <ul>
-                        {failure.messages.map((item, index) => (
-                          <li key={index}>{item}</li>
-                        ))}
-                      </ul>
-                    )}
+                    {failure.status === "rejected" && <IssueList items={failure.messages} />}
                   </>
                 ),
                 next: { "not-saved": resume, stale: null, rejected: null, damaged: null },

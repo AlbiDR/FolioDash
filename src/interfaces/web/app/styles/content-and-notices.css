@@ -195,6 +195,12 @@ html:has(.page-nav) {
   margin: var(--space-2) 0 0;
   padding-left: var(--space-3);
 }
+/* IssueList: the cells come first, set apart from the words in figures of one width, so a column of them lines up. */
+.issue-list .issue-cells {
+  margin-right: var(--space-1);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
 .notice a,
 .review-problem a,
 .review-adjustments a {

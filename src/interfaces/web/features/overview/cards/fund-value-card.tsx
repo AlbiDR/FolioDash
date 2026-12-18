@@ -1,12 +1,11 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { formatDateBrief, type IsoDate } from "../../../../../core/values/iso-date";
-import { Amount } from "../../../presentation/privacy/privacy";
 import { CardDisclosure } from "../../../shared/controls/card-disclosure";
 import { Icon } from "../../../shared/ui/icons";
 import type { OverviewFund } from "../model/overview-model";
 import { Percent } from "../parts";
-import { ChangeFigures, FactRow, LedgerRow } from "./value-ledger";
+import { ChangeFigures, FactRow, LedgerRow, ValueCard } from "./value-ledger";
 import { LiveStatus } from "../../../shared/controls/live-status";
 
 /**
@@ -46,33 +45,32 @@ export function FundValueCard(props: {
   const copied = copyFeedback?.isin === fund.isin && copyFeedback.ok;
   const label = copying ? "Copying ISIN" : copied ? "ISIN copied" : "Copy ISIN";
   return (
-    <div class="card hero value-card cell-4">
-      <h2 id="fund-value-heading" class="value-card-title">
-        Fund value
-        {lastDate !== undefined && <span class="value-card-context">{` · ${formatDateBrief(lastDate)}`}</span>}
-      </h2>
-      <p class="hero-value">
-        <Amount cents={latest?.value ?? null} />
-      </p>
-      <dl class="value-ledger hero-gain">
-        <LedgerRow label="Net invested" kind="invested">
-          <dd class="value-ledger-amount">
-            <Amount cents={latest?.netInvested ?? null} />
-          </dd>
-        </LedgerRow>
-        <LedgerRow label={fund.status === "closed" ? "Gain · closed" : "Gain"} kind="gain">
-          <ChangeFigures cents={latest?.gain ?? null} ratio={latest?.gainPercent ?? null} />
-        </LedgerRow>
-        <LedgerRow label="Month on month" kind="month">
-          <ChangeFigures cents={latest?.monthlyGain ?? null} ratio={latest?.monthlyGainPercent ?? null} />
-        </LedgerRow>
-        <FactRow label="Share of portfolio">
-          <>
-            <span class={`holding-key fund-${String(slot)}`} aria-hidden="true" />
-            <Percent ratio={latest?.share ?? null} />
-          </>
-        </FactRow>
-      </dl>
+    <ValueCard
+      headingId="fund-value-heading"
+      title="Fund value"
+      context={lastDate === undefined ? [] : [formatDateBrief(lastDate)]}
+      class="cell-4"
+      value={latest?.value ?? null}
+      invested={latest?.netInvested ?? null}
+      gain={{
+        label: fund.status === "closed" ? "Gain · closed" : "Gain",
+        cents: latest?.gain ?? null,
+        ratio: latest?.gainPercent ?? null,
+      }}
+      rows={
+        <>
+          <LedgerRow label="Month on month" kind="month">
+            <ChangeFigures cents={latest?.monthlyGain ?? null} ratio={latest?.monthlyGainPercent ?? null} />
+          </LedgerRow>
+          <FactRow label="Share of portfolio">
+            <>
+              <span class={`holding-key fund-${String(slot)}`} aria-hidden="true" />
+              <Percent ratio={latest?.share ?? null} />
+            </>
+          </FactRow>
+        </>
+      }
+    >
       <LiveStatus class="copy-feedback">
         {copying
           ? "Copying ISIN…"
@@ -103,6 +101,6 @@ export function FundValueCard(props: {
           <p>Net invested is cash in minus cash out. Gain % is measured against it.</p>
         </CardDisclosure>
       </div>
-    </div>
+    </ValueCard>
   );
 }

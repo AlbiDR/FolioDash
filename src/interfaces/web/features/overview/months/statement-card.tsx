@@ -1,9 +1,8 @@
 import type { JSX } from "preact";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
 import type { EuroCents } from "../../../../../core/values/money";
-import { Amount } from "../../../presentation/privacy/privacy";
 import { CardDisclosure } from "../../../shared/controls/card-disclosure";
-import { ChangeFigures, LedgerRow } from "../cards/value-ledger";
+import { ChangeFigures, LedgerRow, ValueCard } from "../cards/value-ledger";
 import type { OverviewMonth } from "../model/overview-model";
 import { comparisonNote, statementName } from "./months-parts";
 
@@ -22,42 +21,34 @@ export function StatementCard(props: {
   const { month } = props;
   const note = comparisonNote(month);
   return (
-    <div class="card hero value-card month-summary">
-      <span class="month-confirm-cue" key={month.date} aria-hidden="true" />
-      <h2 id="statement-heading" class="value-card-title">
-        Statement
-        <span class="value-card-context">
-          {" · "}
-          <time dateTime={month.date}>{statementName(month.date, props.label)}</time>
-        </span>
-      </h2>
-      <p class="hero-value">
-        <Amount cents={month.value} />
-      </p>
-      <dl class="value-ledger hero-gain">
-        <LedgerRow label="Net invested" kind="invested">
-          <dd class="value-ledger-amount">
-            <Amount cents={props.invested} />
-          </dd>
-        </LedgerRow>
-        <LedgerRow label="Total gain" kind="gain">
-          <ChangeFigures cents={month.gain} ratio={month.gainPercent} />
-        </LedgerRow>
-        <LedgerRow label="Month on month" kind="month">
-          <ChangeFigures cents={month.monthlyGain} ratio={month.monthlyGainPercent} />
-        </LedgerRow>
-        <LedgerRow label="Year to date" kind="month">
-          <ChangeFigures cents={month.yearToDateGain} ratio={month.yearToDatePercent} />
-        </LedgerRow>
-        <LedgerRow label="Year on year" kind="month">
-          <ChangeFigures cents={month.yearOverYearGain} ratio={month.yearOverYearPercent} />
-        </LedgerRow>
-      </dl>
+    <ValueCard
+      headingId="statement-heading"
+      title="Statement"
+      context={[<time dateTime={month.date}>{statementName(month.date, props.label)}</time>]}
+      class="month-summary"
+      lead={<span class="month-confirm-cue" key={month.date} aria-hidden="true" />}
+      value={month.value}
+      invested={props.invested}
+      gain={{ label: "Total gain", cents: month.gain, ratio: month.gainPercent }}
+      rows={
+        <>
+          <LedgerRow label="Month on month" kind="month">
+            <ChangeFigures cents={month.monthlyGain} ratio={month.monthlyGainPercent} />
+          </LedgerRow>
+          <LedgerRow label="Year to date" kind="month">
+            <ChangeFigures cents={month.yearToDateGain} ratio={month.yearToDatePercent} />
+          </LedgerRow>
+          <LedgerRow label="Year on year" kind="month">
+            <ChangeFigures cents={month.yearOverYearGain} ratio={month.yearOverYearPercent} />
+          </LedgerRow>
+        </>
+      }
+    >
       {note !== null && (
         <CardDisclosure summary="Compared with which statements">
           <p>{note}</p>
         </CardDisclosure>
       )}
-    </div>
+    </ValueCard>
   );
 }

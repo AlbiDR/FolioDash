@@ -18,7 +18,7 @@ import { saveText } from "../../presentation/save-text";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
-import { FilePicker } from "../../shared/controls/file-picker";
+import { FilePicker, fileBytesLater } from "../../shared/controls/file-picker";
 import { Notice } from "../../shared/controls/notice";
 import { ImportGuide } from "./import-guide";
 import { LiveStatus } from "../../shared/controls/live-status";
@@ -72,12 +72,7 @@ export function ImportView(props: {
     const selection = ++fileSelection.current;
     setRecorded(null);
     setPhase({ name: "reading" });
-    const wrapped: ImportFile[] = files.map((file) => ({
-      name: file.name,
-      size: file.size,
-      lastModified: file.lastModified,
-      read: async () => new Uint8Array(await file.arrayBuffer()),
-    }));
+    const wrapped: ImportFile[] = files.map((file) => fileBytesLater(file));
     try {
       if (props.historyMode || wrapped.length > 1) {
         const review = await prepareExcelHistory(wrapped, props.prepare);
