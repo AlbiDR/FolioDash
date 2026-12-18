@@ -17,6 +17,9 @@ export interface FieldControl {
  *
  * The screen decides when an answer is wrong; the field only says it. A field that becomes wrong shakes once, but never
  * under the person's fingers: an answer still being typed waits until they leave the field or press Enter.
+ *
+ * @catalogue Fields and choices
+ * @instead a label, hint and error written by hand around a control
  */
 export function Field(props: {
   readonly label: ComponentChildren;

@@ -7,7 +7,12 @@ import type { ComponentChildren, JSX } from "preact";
  */
 export type StatusTone = "quiet" | "done" | "review" | "open" | "new";
 
-/** A state in a word, with its dot. One look for every status in the app; the dot and colour ease to a new tone. */
+/**
+ * A state in a word, with its dot. One look for every status in the app; the dot and colour ease to a new tone.
+ *
+ * @catalogue Messages and status
+ * @instead a status pill, badge or dot styled by hand
+ */
 export function StatusTag(props: {
   readonly tone?: StatusTone;
   readonly children: ComponentChildren;

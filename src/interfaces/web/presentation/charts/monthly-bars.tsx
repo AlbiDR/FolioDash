@@ -54,6 +54,9 @@ const PENDING_GAP = 10;
  * pattern without stating an amount; values appear only in the table and the
  * inspection card, and not at all while amounts are hidden. They are read like
  * the line charts: hover, a touch that scrubs and stays, or the month slider.
+ *
+ * @catalogue Charts
+ * @instead bars drawn by hand
  */
 export function MonthlyBars(props: {
   readonly id: string;

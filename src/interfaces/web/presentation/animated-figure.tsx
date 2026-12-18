@@ -14,11 +14,16 @@ interface AnimatedFigureProps {
 }
 
 /**
+ * A figure that counts to its value and eases when it changes, while its exact text stays readable.
+ *
  * Keep the exact text in the layout and accessibility tree. Only the visual overlay is interpolated.
  *
  * A figure at rest is one span holding its text. The slot and the counting overlay exist only while it counts up on a
  * cold open, and go once it has: a statement or a month matrix shows hundreds of figures, and four elements each made
  * them most of the page, which every theme change and every relayout had to restyle.
+ *
+ * @catalogue Amounts and privacy
+ * @instead a figure whose digits are animated by hand
  */
 export function AnimatedFigure(props: AnimatedFigureProps): JSX.Element {
   const element = useRef<HTMLSpanElement>(null);

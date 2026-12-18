@@ -49,7 +49,12 @@ const PARTS: Readonly<Record<IconName, readonly string[]>> = {
   ],
 };
 
-/** A small outline icon that takes its colour from the text. Decorative: the label beside it carries the meaning. */
+/**
+ * A small outline icon that takes its colour from the text. Decorative: the label beside it carries the meaning.
+ *
+ * @catalogue Layout and navigation
+ * @instead an SVG icon copied into a component
+ */
 export function Icon(props: { readonly name: IconName; readonly size?: number }): JSX.Element {
   const size = props.size ?? 24;
   return (

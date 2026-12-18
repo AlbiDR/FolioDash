@@ -2,7 +2,12 @@ import type { ComponentChildren, JSX } from "preact";
 import { type IsoDate, formatDateLong, parseIsoDate, toIsoDate } from "../../../core/values/iso-date";
 import { Field } from "../shared/controls/field";
 
-/** Today in the person's own calendar, on this device. A clock outside the supported years is refused, not guessed. */
+/**
+ * Today in the person's own calendar, on this device. A clock outside the supported years is refused, not guessed.
+ *
+ * @catalogue Behaviour
+ * @instead `new Date()` for today's date
+ */
 export function todayOnDevice(): IsoDate {
   const now = new Date();
   const today = toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -19,6 +24,9 @@ export function isLateDate(value: string, notAfter: IsoDate | undefined): boolea
 /**
  * The one field a person picks a date in: a Field around the browser's own date picker. Given `notAfter`, the picker
  * stops on that day, and a date typed past it is said to be wrong at once, so a screen only has to refuse it.
+ *
+ * @catalogue Fields and choices
+ * @instead a bare `<input type="date">`
  */
 export function DateField(props: {
   readonly id: string;

@@ -14,6 +14,9 @@ const ACCEPT = {
  * do nothing; the name of the last file is therefore ours to show.
  *
  * It only hands the files over. Reading and refusing them is the screen's.
+ *
+ * @catalogue Fields and choices
+ * @instead a bare `<input type="file">`
  */
 export function FilePicker(
   props: Omit<ComponentProps<typeof Field>, "children" | "edge"> & {

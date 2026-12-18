@@ -27,7 +27,12 @@ export function useChangeCue(element: RefObject<Element | null>, value: unknown,
   }, [element, player, value]);
 }
 
-/** Wraps content whose meaning changes in place, and cues each change of `value`. */
+/**
+ * Wraps content whose meaning changes in place, and cues each change of `value`.
+ *
+ * @catalogue Motion
+ * @instead a value that swaps in place without a cue
+ */
 export function ChangeCue(props: {
   readonly value: unknown;
   readonly class?: string;

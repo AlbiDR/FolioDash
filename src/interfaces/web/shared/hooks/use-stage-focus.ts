@@ -9,6 +9,9 @@ import { prefersReducedMotion } from "../motion/reduced-motion";
  * `stage` names what is shown, and `null` means there is nothing to move to. Focus moves once for each new value and
  * never again while it stays, so a person who has gone elsewhere is not pulled back. The page scrolls only when the
  * start of the step is out of view.
+ *
+ * @catalogue Behaviour
+ * @instead calling `.focus()` by hand when a step appears
  */
 export function useStageFocus<Target extends HTMLElement>(stage: unknown): RefObject<Target | null> {
   const target = useRef<Target>(null);

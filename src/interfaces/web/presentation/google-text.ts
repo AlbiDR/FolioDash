@@ -12,7 +12,12 @@ export const SIGN_IN_REASON: Readonly<Record<SignInFailure, string>> = {
   unavailable: "Google sign-in could not start.",
 };
 
-/** A failed sign-in, followed by what it means here: "Nothing was saved." only where nothing could have been. */
+/**
+ * A failed sign-in, followed by what it means here: "Nothing was saved." only where nothing could have been.
+ *
+ * @catalogue Words
+ * @instead a screen's own sentence for a failed Google sign-in
+ */
 export function signInFailed(reason: SignInFailure, consequence: string): string {
   return `${SIGN_IN_REASON[reason]} ${consequence}`;
 }

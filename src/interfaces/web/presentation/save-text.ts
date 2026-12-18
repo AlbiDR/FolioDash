@@ -89,6 +89,12 @@ const historyFileText = byStatus<RecordResult>({
   unknown: passed,
 });
 
+/**
+ * The sentence each screen shows for a save result, by status. Every save message comes from here.
+ *
+ * @catalogue Words
+ * @instead a screen's own sentence for a save result
+ */
 export const saveText = {
   /** Beside an uncertain save. Without a spreadsheet there is no check to press, so it says how to get to one. */
   doNotRepeat: (connected: boolean): string =>

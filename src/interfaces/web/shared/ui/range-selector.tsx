@@ -60,6 +60,9 @@ function chosenBox(group: HTMLElement): IndicatorBox | null {
  * The "dots" look draws each option as a letter over a dot on the same thin line, with no underline (the Performance
  * point step, D W M): the chosen dot is an accent disc in a thin ring and its letter accent and semibold. Each option
  * then shows its `short` letter and is named by its full label.
+ *
+ * @catalogue Fields and choices
+ * @instead period tabs or buttons made by hand
  */
 export function RangeSelector<Id extends string>(props: {
   readonly label: string;

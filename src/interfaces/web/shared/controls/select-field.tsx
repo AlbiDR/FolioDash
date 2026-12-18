@@ -5,6 +5,9 @@ import { Field } from "./field";
 /**
  * The one field a person picks from a list in: a Field around a native select, with our own box and chevron, so it looks
  * the same in every browser. The list that opens stays the system's own. The options are the caller's `<option>`s.
+ *
+ * @catalogue Fields and choices
+ * @instead a bare `<select>`
  */
 export function SelectField(
   props: Omit<ComponentProps<typeof Field>, "children" | "edge"> & {

@@ -16,6 +16,9 @@ const STRAY_PRESS_MS = 500;
  * closes when the action ends, whatever came of it: what came of it is the screen's to say, and the screen moves the
  * focus where the button does not survive its own action. The rules for the two answers are those of Astryx's
  * AlertDialog (MIT, Meta), recorded in docs/design/astryx-reference.md; no code was ported.
+ *
+ * @catalogue Actions
+ * @instead `window.confirm` or a yes-or-no step made by hand
  */
 export function ConfirmAction(props: {
   readonly asking: boolean;

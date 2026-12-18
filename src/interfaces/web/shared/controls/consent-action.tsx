@@ -11,6 +11,9 @@ import { PendingButton } from "./pending-button";
  * One tick is worth one attempt at one thing. It is spent when the action ends, whatever came of it, and it lapses when
  * what it was given for changes, so an old tick can never approve something the person has not seen. The tick is kept
  * here and nowhere else, so no screen can forget to clear it.
+ *
+ * @catalogue Actions
+ * @instead a disabled button beside a separate tick box
  */
 export function ConsentAction(props: {
   /** What the tick is given for: everything that decides what the action would do. Another value is another question. */

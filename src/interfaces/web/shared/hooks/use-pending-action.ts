@@ -17,6 +17,9 @@ export interface PendingAction {
  * succeeds, is refused or throws. It never tries again. One hook covers every action that must wait for the others.
  *
  * Leaving the screen does not cancel the action, which still reports to whoever started it.
+ *
+ * @catalogue Behaviour
+ * @instead a busy flag kept by hand around an action
  */
 export function usePendingAction(): PendingAction {
   // Two presses can arrive before a render shows the first, so the guard cannot be the state.

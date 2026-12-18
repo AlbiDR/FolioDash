@@ -17,6 +17,9 @@ const TONE_CLASS = {
  *
  * It arrives and leaves through the `Presence` around it, and through its own entrance where there is none, so it has no
  * motion of its own here. It never hides itself: the screen decides when it goes.
+ *
+ * @catalogue Messages and status
+ * @instead a message box styled by hand
  */
 export function Notice(props: {
   /**

@@ -102,6 +102,9 @@ export interface LineChartProps {
  * legend and table. When amounts are hidden, no value is written on the axis, in
  * the readout, in the table or in the page's data attributes; only the shape
  * remains. The plotted values are also available as a table.
+ *
+ * @catalogue Charts
+ * @instead an SVG line drawn by hand or a chart library
  */
 export function LineChart(props: LineChartProps): JSX.Element {
   const hidden = usePrivacy();

@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import process from "node:process";
 import { renderMap } from "../../docs/repository-map-render.ts";
+import { CATALOGUE_DOCUMENT, collectCatalogue, withCatalogue } from "../../docs/component-catalogue.ts";
 import { ruleProblems, linkProblems, orphanProblems, pathProblems, type DocumentFile } from "./docs-policy.ts";
 import { trackedFiles } from "../../lib/tracked-files.ts";
 
@@ -34,12 +35,23 @@ const mapProblems =
   exists(MAP) && readFileSync(MAP, "utf8") === renderMap(files, (file) => readFileSync(file, "utf8"))
     ? []
     : [`${MAP}: missing or out of date; run npm run docs:map`];
+const catalogue = collectCatalogue(
+  files.filter((path) => path.startsWith("src/")).map((path) => ({ path, text: readFileSync(path, "utf8") })),
+);
+const catalogueText = exists(CATALOGUE_DOCUMENT) ? readFileSync(CATALOGUE_DOCUMENT, "utf8") : "";
+const catalogueProblems = [
+  ...catalogue.problems,
+  ...(withCatalogue(catalogueText, catalogue.entries) === catalogueText
+    ? []
+    : [`${CATALOGUE_DOCUMENT}: missing or out of date; run npm run docs:components`]),
+];
 const problems = [
   ...linkProblems(documents, exists),
   ...pathProblems(documents, exists),
   ...orphanProblems(documents),
   ...ruleProblems(adr, documents),
   ...mapProblems,
+  ...catalogueProblems,
 ];
 if (problems.length > 0) {
   console.error(`Documentation check failed: ${String(problems.length)} problems.\n${problems.join("\n")}`);

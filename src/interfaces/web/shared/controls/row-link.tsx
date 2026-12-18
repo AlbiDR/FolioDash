@@ -6,6 +6,9 @@ import { Icon } from "../ui/icons";
  * on the right edge that leans toward the destination under a pointer. It is the link sibling of CardDisclosure's row, so
  * a card can end on either and they read as one family (Month by month, Checkpoints, Compare all statements, Recorded
  * days). A screen that routes on the fragment keeps the plain link; one that only scrolls passes `onClick`.
+ *
+ * @catalogue Layout and navigation
+ * @instead a link row with its own chevron
  */
 export function RowLink(props: {
   readonly href: string;

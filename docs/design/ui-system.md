@@ -2,6 +2,8 @@
 
 Status: **Implemented and checked in an emulated browser, with amendments through 2026-12-10. Physical-device, deployed-origin, other-engine and screen-reader checks are not done.**
 
+The shared components themselves are listed in the [component catalogue](components.md), generated from the code. This document records why they look and behave as they do.
+
 This is the design system the screens are now built from. Its screen frame and container policy are set out under Screen structure below. Beyond placing blocks, it makes the pieces they are made of consistent, so that a screen is assembled from a few parts instead of styled one block at a time. It is a presentation change. Financial calculations, parsers, persistence, Google access, save and recovery semantics, consent flows, routes and destinations are untouched. Every figure still comes from the canonical models, and every screenshot and measurement uses synthetic data.
 
 Astryx is a recurring reference for structure and interactions; the [reference and pattern register](astryx-reference.md) records adaptations. FolioDash tokens own the Apple-inspired translucent navigation and floating controls, with solid, readable financial surfaces.

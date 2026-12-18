@@ -30,6 +30,9 @@ export interface SaveCheck {
  *
  * Whatever goes wrong leaves the save uncertain, never "not recorded": a check that throws, a save with no spreadsheet
  * to look in, and an answer that would release the screen after the connected spreadsheet changed.
+ *
+ * @catalogue Behaviour
+ * @instead writing again to find out whether a save arrived
  */
 export function useSaveCheck(screen: {
   readonly save: Pick<RemoteSave, "check"> | undefined;

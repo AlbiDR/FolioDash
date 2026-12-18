@@ -1,6 +1,8 @@
 import type { ComponentChildren, JSX } from "preact";
 
 /**
+ * The collapsible row at the end of every card.
+ *
  * The one collapsible row every card ends with (portfolio-mobile-redesign.md, Rules shared by every card): a divider
  * above it, its label on the card's left text edge and a chevron on the right edge, turning up while it is open.
  *
@@ -13,6 +15,9 @@ import type { ComponentChildren, JSX } from "preact";
  * `display: none`, with no height motion of its own) and the Transitions accordion (a button over a `grid-template-rows`
  * 0fr to 1fr transition, 250 ms on the settle curve) were considered. Neither is ported: both replace the native
  * disclosure with a button and script state, and FolioDash's disclosures already animate both ways natively.
+ *
+ * @catalogue Layout and navigation
+ * @instead a card's own show-more row
  */
 export function CardDisclosure(props: {
   readonly summary: ComponentChildren;

@@ -28,6 +28,7 @@
     "verify:style": "node scripts/verify/code/style.ts",
     "verify:docs": "node scripts/verify/project/docs.ts",
     "docs:map": "node scripts/docs/repository-map.ts",
+    "docs:components": "node scripts/docs/components.ts",
     "verify:structure": "node scripts/verify/code/structure.ts",
     "verify:repository": "node scripts/verify/code/repository.ts",
     "audit:history": "esbuild scripts/audit/benchmark-history.ts --bundle --platform=node --format=esm --outfile=dist/benchmarks/history.mjs && node dist/benchmarks/history.mjs",

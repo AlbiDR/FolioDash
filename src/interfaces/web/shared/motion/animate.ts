@@ -79,9 +79,14 @@ export interface Motion {
 }
 
 /**
+ * Plays motion on one part of a page, one motion per element, and nothing under reduced motion.
+ *
  * The motion of one part of a page. An element keeps at most one motion, so a new one replaces the last and never
  * stacks on it. Reduced motion is read on every call, so a change of preference takes effect at once. Every motion ends
  * by twice its length on the wall clock, whether or not the page drew its frames.
+ *
+ * @catalogue Motion
+ * @instead calling `element.animate` directly
  */
 export function createMotion(reduced: () => boolean = prefersReducedMotion): Motion {
   const current = new WeakMap<Element, { readonly animation: Animation; readonly callOff: () => void }>();

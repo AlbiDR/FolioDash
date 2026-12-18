@@ -18,6 +18,9 @@ export interface ShareBarSegment {
  * On arrival the segments either grow one after another from their own left edge (`segments`, the chart arrival recipe)
  * or the whole bar wipes in from the left as one element (`whole`), for a screen whose arrival budget leaves room for
  * one more animated element and not five. Both stop under reduced motion.
+ *
+ * @catalogue Charts
+ * @instead a stacked bar made by hand
  */
 export function ShareBar(props: {
   readonly segments: readonly ShareBarSegment[];

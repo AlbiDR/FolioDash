@@ -75,6 +75,9 @@ export type UncertainSave<T extends SaveAnswer> = Extract<T, { readonly status: 
 /**
  * Whether a save must not be sent again until the spreadsheet has been checked. It takes the whole answer, never a bare
  * status, because the same word means something else in other unions. An answer it does not know counts as uncertain.
+ *
+ * @catalogue Behaviour
+ * @instead treating an unknown save as failed, or retrying it
  */
 export function isUncertainSave<T extends SaveAnswer>(answer: T): answer is UncertainSave<T> {
   return STANDING[answer.status] !== "settled";

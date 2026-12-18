@@ -2,7 +2,12 @@ import type { ComponentChildren, JSX } from "preact";
 import { Suspense } from "preact/compat";
 import { useErrorBoundary, useLayoutEffect, useState } from "preact/hooks";
 
-/** On-demand screens retain a readable loading and recovery path, including offline failures. */
+/**
+ * A screen loaded on demand, with a readable loading state and a way back when loading fails. On-demand screens retain a readable loading and recovery path, including offline failures.
+ *
+ * @catalogue Layout and navigation
+ * @instead a lazily loaded screen without loading and error states
+ */
 export function DeferredView(props: { readonly children: ComponentChildren }): JSX.Element {
   const failure: unknown = useErrorBoundary()[0];
   if (failure !== undefined && failure !== null) {

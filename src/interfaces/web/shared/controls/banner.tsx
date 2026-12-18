@@ -7,6 +7,9 @@ import { Notice } from "./notice";
  * then the one action as a quiet squircle button, then an optional caption link. When the row is too narrow the action
  * drops under the sentence; nothing is clipped. The caller keeps its own button so its handler, state and accessible
  * name stay where they are decided.
+ *
+ * @catalogue Messages and status
+ * @instead a message above the page styled by hand
  */
 export function Banner(props: {
   /** The notice's own class (`demo-notice`, `app-update`), kept for the screens and audits that find it. */

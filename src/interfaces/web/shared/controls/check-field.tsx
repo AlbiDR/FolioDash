@@ -3,6 +3,9 @@ import type { ComponentChildren, JSX, RefObject } from "preact";
 /**
  * One tick box and the sentence it answers for. The box sits inside its label, so pressing the words ticks it too. The
  * box stays the browser's own, tinted to the accent, so its keys, its state and its place in a form are never ours.
+ *
+ * @catalogue Fields and choices
+ * @instead a bare `<input type="checkbox">`
  */
 export function CheckField(props: {
   readonly checked: boolean;

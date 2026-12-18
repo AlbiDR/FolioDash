@@ -13,6 +13,9 @@ import { prefersReducedMotion } from "../motion/reduced-motion";
  * The chips are buttons, not fragment links, because the app routes on the address's fragment; so the section on screen
  * is found with an IntersectionObserver, the fallback the platform's own scroll-spy (`:target-current`) documents, and
  * mirrored in `aria-current`.
+ *
+ * @catalogue Layout and navigation
+ * @instead section links or a section menu made by hand
  */
 export function PageNav(props: {
   readonly items: readonly { readonly id: string; readonly label: string }[];

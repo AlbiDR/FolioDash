@@ -54,6 +54,9 @@ export function mergeLeaving<T>(
 /**
  * Keeps rows that have just left on screen while they fade, then drops them. `version` changes each time rows are
  * dropped, so a row glide can run when the space closes. Reduced motion drops them at once.
+ *
+ * @catalogue Motion
+ * @instead rows that vanish without leaving
  */
 export function useLeavingRows<T>(
   items: readonly T[],

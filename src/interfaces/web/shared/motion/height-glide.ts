@@ -9,6 +9,9 @@ import { createMotion, timingFrom } from "./animate";
  *
  * Owner decision 2026-11-27 (FD-029, phase 6 tail): a card's height may animate here, once, over the medium duration,
  * because no transform can move the content below the card without distorting it.
+ *
+ * @catalogue Motion
+ * @instead a box whose height snaps when rows come and go
  */
 export function useHeightGlide(box: RefObject<HTMLElement | null>, changeKey: string): void {
   const [state] = useState(() => ({ motion: createMotion(), height: 0, key: changeKey }));

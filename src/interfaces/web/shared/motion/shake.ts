@@ -9,7 +9,12 @@
  */
 import { type Motion, timingFrom } from "./animate";
 
-/** Shakes the part of a field that draws its edge, once. It only draws attention: the error is already on screen. */
+/**
+ * Shakes the part of a field that draws its edge, once. It only draws attention: the error is already on screen.
+ *
+ * @catalogue Motion
+ * @instead an error shake made by hand
+ */
 export function shake(element: Element, motion: Motion): void {
   const style = getComputedStyle(element);
   const far = style.getPropertyValue("--motion-shake").trim();

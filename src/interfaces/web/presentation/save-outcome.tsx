@@ -34,6 +34,9 @@ export interface SaveToExplain<T extends Answer> {
  * nothing.
  *
  * It only shows. The screen sends, checks, and keeps its own stage and lock.
+ *
+ * @catalogue Messages and status
+ * @instead a screen's own message for a failed or uncertain save
  */
 export function SaveOutcome<T extends Answer>(props: {
   /** `null` while there is nothing to explain. */

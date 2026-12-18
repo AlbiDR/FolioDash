@@ -47,7 +47,12 @@ export function axisLabelText(label: string, hidden: boolean): string {
   return hidden ? MASK : label;
 }
 
-/** Text for an amount, with its number hidden when asked. Percentages never go through this: they reveal no amount. */
+/**
+ * Text for an amount, with its number hidden when asked. Percentages never go through this: they reveal no amount.
+ *
+ * @catalogue Amounts and privacy
+ * @instead formatting an amount to text without the privacy choice
+ */
 export function amountText(cents: EuroCents, hidden: boolean, signed = false): string {
   const formatted = signed ? formatSignedEuro(cents) : formatEuro(cents);
   return hidden ? maskNumbers(formatted) : formatted;

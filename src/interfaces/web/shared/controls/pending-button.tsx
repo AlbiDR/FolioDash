@@ -7,6 +7,9 @@ import { ChangeCue } from "../ui/change-cue";
  * other label keeps its room, so the button never changes width and nothing beside it moves.
  *
  * It is not the guard against a second run: the caller is, because the button only knows what it was last told.
+ *
+ * @catalogue Actions
+ * @instead a button that keeps its own busy flag
  */
 export function PendingButton({
   busy,

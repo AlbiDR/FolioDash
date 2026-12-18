@@ -4,7 +4,12 @@ import { Field } from "../shared/controls/field";
 import { Presence } from "../shared/ui/presence";
 import { useMaskedAmountInput, usePrivacy } from "./privacy/privacy";
 
-/** Whether a typed amount cannot be used: it is not in Italian notation, or it is below zero. Blank counts as unusable. */
+/**
+ * Whether a typed amount cannot be used: it is not in Italian notation, or it is below zero. Blank counts as unusable.
+ *
+ * @catalogue Amounts and privacy
+ * @instead checking a typed amount by hand
+ */
 export function isUnusableAmount(text: string): boolean {
   const cents = parseItalianAmount(text);
   return cents === null || cents < 0;
@@ -14,6 +19,9 @@ export function isUnusableAmount(text: string): boolean {
  * The one field a person types a euro amount into: a Field that names the currency, hides the amount with the privacy
  * choice and says what empty means. While amounts are hidden it shows the mask, and a press, Enter or Space shows the
  * amounts again.
+ *
+ * @catalogue Fields and choices
+ * @instead a text input for euros
  */
 export function AmountField(props: {
   readonly id: string;

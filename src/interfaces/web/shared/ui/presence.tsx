@@ -3,7 +3,14 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../motion/animate";
 import { useMediaQuery } from "./use-media-query";
 
-/** Retains only the outgoing notice until its space collapses. Dismissed actions stop immediately. */
+/**
+ * Keeps a notice on screen while it leaves, then gives its space back.
+ *
+ * Retains only the outgoing notice until its space collapses. Dismissed actions stop immediately.
+ *
+ * @catalogue Messages and status
+ * @instead removing a notice at once, without letting it leave
+ */
 export function Presence(props: {
   readonly show: boolean;
   readonly children: ComponentChildren;

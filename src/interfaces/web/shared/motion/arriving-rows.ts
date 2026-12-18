@@ -11,6 +11,9 @@ export function arrivingKeys(keys: readonly string[], before: ReadonlySet<string
 /**
  * The rows that arrived since the previous render. Only they fade in; a row that stays keeps its element and is never
  * faded again. The counterpart of useLeavingRows.
+ *
+ * @catalogue Motion
+ * @instead fading every row in on each render
  */
 export function useArrivingKeys(keys: readonly string[]): ReadonlySet<string> {
   const listed = useRef<ReadonlySet<string> | null>(null);

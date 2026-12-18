@@ -1,0 +1,168 @@
+# Shared components
+
+Every shared building block of the interface, on one page: what it is, what it replaces and what it is built from. Look here before writing any field, button, message, status, chart, sentence, hook or motion. If one fits, use it; if it almost fits, extend it rather than writing a second one.
+
+The tables below are generated from the code. Each building block describes itself where it is written, so this page cannot drift from it: change a description in its source file, then run `npm run docs:components`. `npm run verify:docs` fails while this page is out of date, and while a file in `shared/controls/`, `shared/hooks/` or directly in `presentation/` has no entry.
+
+Why each one looks and behaves as it does is recorded in the [UI system](ui-system.md), and its search across the approved libraries in the [Astryx reference](astryx-reference.md). Motion has its own rules in the [motion layer](motion-layer.md).
+
+## When to make a new one
+
+A pattern becomes a shared component when it is used in **two or more places**, or when getting it wrong once would cost one of these:
+
+- **money**: a figure, an amount or a financial write;
+- **privacy**: an amount shown while amounts are hidden, or data sent where it should not go;
+- **accessibility**: a name, a focus or an announcement a screen reader needs;
+- **lost work**: something typed that could vanish without a word;
+- **an uncertain save**: a save to Google whose outcome is unknown, which must never be retried blindly;
+- **a browser quirk**: something one engine draws or handles differently, fixed once for all;
+- **the interaction and motion contract**: hover, press, focus, busy and reduced motion;
+- **the words**: the same thing named or said the same way everywhere;
+- **security**: sign-in, tokens, or a file from outside.
+
+Make it only when its shape can be predicted. With one use and no risk above, wait for the second use, which shows the real shape. A part that belongs to one screen stays in that screen's feature.
+
+## How to add one
+
+1. Find before you build: search the approved libraries in [component sources](component-sources.md), and record the search.
+2. Put it in the lowest layer that can hold it: `shared/` knows nothing of money, funds or privacy; `presentation/` may.
+3. In its doc comment, say in the first sentence what it is, then add two tags:
+
+   ```ts
+   /**
+    * The one field a person picks a date in: a Field around the browser's own date picker.
+    *
+    * @catalogue Fields and choices
+    * @instead a bare `<input type="date">`
+    */
+   ```
+
+   `@catalogue` names its group below; `@instead` says what it replaces, which is what a reader would otherwise have written.
+
+4. Move every existing copy onto it, then run `npm run docs:components`.
+
+## Catalogue
+
+<!-- component-catalogue:start -->
+
+### Fields and choices
+
+Everything a person types, picks, ticks or chooses a file with.
+
+| Component         | What it is                                                                                                                                            | Use it instead of                                        | Built from                    | File                                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------- |
+| **AmountField**   | The one field a person types a euro amount into: a Field that names the currency, hides the amount with the privacy choice and says what empty means. | a text input for euros                                   | Field, Presence, usePrivacy   | [amount-field.tsx](../../src/interfaces/web/presentation/amount-field.tsx)      |
+| **CheckField**    | One tick box and the sentence it answers for.                                                                                                         | a bare `<input type="checkbox">`                         | -                             | [check-field.tsx](../../src/interfaces/web/shared/controls/check-field.tsx)     |
+| **DateField**     | The one field a person picks a date in: a Field around the browser's own date picker.                                                                 | a bare `<input type="date">`                             | Field                         | [date-field.tsx](../../src/interfaces/web/presentation/date-field.tsx)          |
+| **Field**         | One labelled control: its label, the control itself, what is wrong and what to enter.                                                                 | a label, hint and error written by hand around a control | createMotion, shake, ShowWhen | [field.tsx](../../src/interfaces/web/shared/controls/field.tsx)                 |
+| **FilePicker**    | The one way a person gives the app a file.                                                                                                            | a bare `<input type="file">`                             | ChangeCue, Field              | [file-picker.tsx](../../src/interfaces/web/shared/controls/file-picker.tsx)     |
+| **RadioChoices**  | The radio buttons for one answer.                                                                                                                     | radio buttons written one by one                         | -                             | [radio-choices.tsx](../../src/interfaces/web/shared/controls/radio-choices.tsx) |
+| **RangeSelector** | Range tabs: one option is always selected.                                                                                                            | period tabs or buttons made by hand                      | -                             | [range-selector.tsx](../../src/interfaces/web/shared/ui/range-selector.tsx)     |
+| **SelectField**   | The one field a person picks from a list in: a Field around a native select, with our own box and chevron, so it looks the same in every browser.     | a bare `<select>`                                        | Field, Icon                   | [select-field.tsx](../../src/interfaces/web/shared/controls/select-field.tsx)   |
+
+### Actions
+
+Buttons that do something, and the rules that keep doing it safe.
+
+| Component           | What it is                                                                           | Use it instead of                                 | Built from                                            | File                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **CheckSaveButton** | The way out of an unknown save outcome: it reads the spreadsheet and writes nothing. | a retry after a save whose outcome is unknown     | PendingButton                                         | [check-save-button.tsx](../../src/interfaces/web/shared/controls/check-save-button.tsx) |
+| **ConfirmAction**   | A button that asks before it acts.                                                   | `window.confirm` or a yes-or-no step made by hand | Notice, PendingButton, ShowWhen, usePendingAction     | [confirm-action.tsx](../../src/interfaces/web/shared/controls/confirm-action.tsx)       |
+| **ConsentAction**   | A button that stays locked until the person ticks a sentence saying what it will do. | a disabled button beside a separate tick box      | CheckField, PendingButton, ShowWhen, usePendingAction | [consent-action.tsx](../../src/interfaces/web/shared/controls/consent-action.tsx)       |
+| **PendingButton**   | One button for an action that takes time.                                            | a button that keeps its own busy flag             | ChangeCue                                             | [pending-button.tsx](../../src/interfaces/web/shared/controls/pending-button.tsx)       |
+
+### Messages and status
+
+What the app tells the person, and the state something is in.
+
+| Component        | What it is                                                                                                                      | Use it instead of                                                  | Built from                                                   | File                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| **Banner**       | The one banner above a page: the sample notice and both update notices draw through it, so they share one anatomy and one look. | a message above the page styled by hand                            | Notice                                                       | [banner.tsx](../../src/interfaces/web/shared/controls/banner.tsx)               |
+| **Notice**       | What the app tells the person, in one anatomy: a title, the words, then what they can do about it.                              | a message box styled by hand                                       | -                                                            | [notice.tsx](../../src/interfaces/web/shared/controls/notice.tsx)               |
+| **Presence**     | Keeps a notice on screen while it leaves, then gives its space back.                                                            | removing a notice at once, without letting it leave                | createMotion, useMediaQuery                                  | [presence.tsx](../../src/interfaces/web/shared/ui/presence.tsx)                 |
+| **SaveOutcome**  | What a screen shows when a save to the person's spreadsheet did not simply succeed.                                             | a screen's own message for a failed or uncertain save              | CheckSaveButton, isUncertainSave, Notice, saveText, ShowWhen | [save-outcome.tsx](../../src/interfaces/web/presentation/save-outcome.tsx)      |
+| **SaveProgress** | The bar under "Saving…": how many of a run's statements are confirmed saved.                                                    | a progress bar made by hand                                        | -                                                            | [save-progress.tsx](../../src/interfaces/web/shared/controls/save-progress.tsx) |
+| **ShowWhen**     | Content that is there only while its value is: an error, a message, a list, or a plain yes or no.                               | `{value && ...}` for an error, message or list that comes and goes | Presence                                                     | [show-when.tsx](../../src/interfaces/web/shared/ui/show-when.tsx)               |
+| **StatusTag**    | A state in a word, with its dot.                                                                                                | a status pill, badge or dot styled by hand                         | -                                                            | [status-tag.tsx](../../src/interfaces/web/shared/controls/status-tag.tsx)       |
+
+### Layout and navigation
+
+Sections, disclosures, rows that lead elsewhere, and icons.
+
+| Component          | What it is                                                                                                                                                                                  | Use it instead of                                       | Built from           | File                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| **CardDisclosure** | The collapsible row at the end of every card.                                                                                                                                               | a card's own show-more row                              | -                    | [card-disclosure.tsx](../../src/interfaces/web/shared/controls/card-disclosure.tsx) |
+| **DeferredView**   | A screen loaded on demand, with a readable loading state and a way back when loading fails.                                                                                                 | a lazily loaded screen without loading and error states | -                    | [deferred-view.tsx](../../src/interfaces/web/shared/ui/deferred-view.tsx)           |
+| **Disclosure**     | The secondary "more" disclosure: a native `<details>` whose summary may carry a one-line description.                                                                                       | a `<details>` styled by hand                            | -                    | [disclosure.tsx](../../src/interfaces/web/shared/controls/disclosure.tsx)           |
+| **Icon**           | A small outline icon that takes its colour from the text.                                                                                                                                   | an SVG icon copied into a component                     | -                    | [icons.tsx](../../src/interfaces/web/shared/ui/icons.tsx)                           |
+| **PageNav**        | The section bar: one centred row of chips on every screen that has sections (portfolio-mobile-redesign.md, Section bar).                                                                    | section links or a section menu made by hand            | prefersReducedMotion | [page-nav.tsx](../../src/interfaces/web/shared/ui/page-nav.tsx)                     |
+| **PrivacyLink**    | The one link to the privacy policy.                                                                                                                                                         | a second link to the privacy page                       | -                    | [privacy-link.tsx](../../src/interfaces/web/shared/controls/privacy-link.tsx)       |
+| **RowLink**        | The one row that leads somewhere else: its label on the card's left text edge, an optional quiet detail, and a chevron on the right edge that leans toward the destination under a pointer. | a link row with its own chevron                         | Icon                 | [row-link.tsx](../../src/interfaces/web/shared/controls/row-link.tsx)               |
+
+### Amounts and privacy
+
+Figures that follow the privacy choice, and the gain and loss colours.
+
+| Component            | What it is                                                                                        | Use it instead of                                       | Built from                             | File                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Amount**           | An amount that follows the privacy choice.                                                        | printing a formatted amount directly                    | amountText, AnimatedFigure, usePrivacy | [privacy.tsx](../../src/interfaces/web/presentation/privacy/privacy.tsx)             |
+| **amountText**       | Text for an amount, with its number hidden when asked.                                            | formatting an amount to text without the privacy choice | -                                      | [privacy-choice.ts](../../src/interfaces/web/presentation/privacy/privacy-choice.ts) |
+| **AnimatedFigure**   | A figure that counts to its value and eases when it changes, while its exact text stays readable. | a figure whose digits are animated by hand              | createMotion, prefersReducedMotion     | [animated-figure.tsx](../../src/interfaces/web/presentation/animated-figure.tsx)     |
+| **isUnusableAmount** | Whether a typed amount cannot be used: it is not in Italian notation, or it is below zero.        | checking a typed amount by hand                         | -                                      | [amount-field.tsx](../../src/interfaces/web/presentation/amount-field.tsx)           |
+| **PrivacyToggle**    | The one button that shows or hides every amount on every screen.                                  | a second button that shows or hides amounts             | Icon                                   | [privacy.tsx](../../src/interfaces/web/presentation/privacy/privacy.tsx)             |
+| **toneOf**           | Whether a figure reads as a gain or a loss.                                                       | choosing the gain or loss colour by comparing with zero | -                                      | [tone.ts](../../src/interfaces/web/presentation/tone.ts)                             |
+| **usePrivacy**       | Whether amounts are hidden now: true while they are.                                              | reading the privacy choice from storage                 | -                                      | [privacy.tsx](../../src/interfaces/web/presentation/privacy/privacy.tsx)             |
+
+### Charts
+
+The charts a screen places. Their internals stay inside `presentation/charts/`.
+
+| Component         | What it is                                                                                                                                      | Use it instead of                            | Built from                | File                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
+| **chartControls** | The period control in every chart header.                                                                                                       | a chart's own period control                 | RangeSelector             | [chart-controls.tsx](../../src/interfaces/web/presentation/charts/chart-controls.tsx) |
+| **LineChart**     | A multi-series line chart drawn as SVG.                                                                                                         | an SVG line drawn by hand or a chart library | chartControls, usePrivacy | [line-chart.tsx](../../src/interfaces/web/presentation/charts/line-chart.tsx)         |
+| **MonthlyBars**   | Bars above and below a zero line, gains in the gain colour and losses in the loss colour.                                                       | bars drawn by hand                           | toneOf, usePrivacy        | [monthly-bars.tsx](../../src/interfaces/web/presentation/charts/monthly-bars.tsx)     |
+| **ShareBar**      | The one share bar: a single row of segments, each as wide as its share, in its own colour, separated by a hairline gap with rounded outer ends. | a stacked bar made by hand                   | -                         | [share-bar.tsx](../../src/interfaces/web/presentation/charts/share-bar.tsx)           |
+
+### Words
+
+Sentences and counts that must read the same on every screen.
+
+| Component        | What it is                                                                                                    | Use it instead of                                   | Built from | File                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------- | ---------------------------------------------------------------------- |
+| **countOf**      | A count with its words, in the one form every screen uses: "1 fund", "3 funds", "1 day needs", "2 days need". | writing "1 fund" and "3 funds" by hand              | -          | [count-text.ts](../../src/interfaces/web/presentation/count-text.ts)   |
+| **saveText**     | The sentence each screen shows for a save result, by status.                                                  | a screen's own sentence for a save result           | countOf    | [save-text.ts](../../src/interfaces/web/presentation/save-text.ts)     |
+| **signInFailed** | A failed sign-in, followed by what it means here: "Nothing was saved." only where nothing could have been.    | a screen's own sentence for a failed Google sign-in | -          | [google-text.ts](../../src/interfaces/web/presentation/google-text.ts) |
+
+### Behaviour
+
+Hooks for saving, checking, focus, locks and unsaved work.
+
+| Component               | What it is                                                                                                                                                  | Use it instead of                                              | Built from                        | File                                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------- |
+| **isUncertainSave**     | Whether a save must not be sent again until the spreadsheet has been checked.                                                                               | treating an unknown save as failed, or retrying it             | -                                 | [uncertain-save.ts](../../src/applications/session/uncertain-save.ts)                        |
+| **todayOnDevice**       | Today in the person's own calendar, on this device.                                                                                                         | `new Date()` for today's date                                  | -                                 | [date-field.tsx](../../src/interfaces/web/presentation/date-field.tsx)                       |
+| **useFocusAfterRender** | Moves focus to an element that a coming render shows, such as a fund row just added or the notice that offers undo.                                         | `setTimeout` before focusing something just added              | -                                 | [use-focus-after-render.ts](../../src/interfaces/web/shared/hooks/use-focus-after-render.ts) |
+| **useLeaveGuard**       | Keeps unsaved work from being lost without a word.                                                                                                          | a `beforeunload` listener written by hand                      | useReportedLock                   | [use-leave-guard.ts](../../src/interfaces/web/shared/hooks/use-leave-guard.ts)               |
+| **useMediaQuery**       | Whether a CSS media query currently matches, following changes as the window resizes.                                                                       | `matchMedia` read by hand                                      | -                                 | [use-media-query.ts](../../src/interfaces/web/shared/ui/use-media-query.ts)                  |
+| **usePendingAction**    | Runs one action at a time: a press while one is running does nothing, and busy always ends, whether the action succeeds, is refused or throws.              | a busy flag kept by hand around an action                      | -                                 | [use-pending-action.ts](../../src/interfaces/web/shared/hooks/use-pending-action.ts)         |
+| **useReportedLock**     | Reports a screen's save lock to the app while the screen is shown, and releases it when the screen goes, so a closed screen never leaves navigation locked. | locking navigation without releasing it when the screen closes | -                                 | [use-reported-lock.ts](../../src/interfaces/web/shared/hooks/use-reported-lock.ts)           |
+| **useSaveCheck**        | Asks the person's spreadsheet whether an uncertain save arrived, without writing.                                                                           | writing again to find out whether a save arrived               | isUncertainSave, usePendingAction | [use-save-check.ts](../../src/interfaces/web/presentation/use-save-check.ts)                 |
+| **useStageFocus**       | Moves focus to the start of a step when that step appears, because the button that led there is usually gone and its focus with it.                         | calling `.focus()` by hand when a step appears                 | prefersReducedMotion              | [use-stage-focus.ts](../../src/interfaces/web/shared/hooks/use-stage-focus.ts)               |
+
+### Motion
+
+The shared motion primitives. Every motion goes through them (see the motion layer).
+
+| Component                | What it is                                                                                                                                            | Use it instead of                              | Built from           | File                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------- | ----------------------------------------------------------------------------- |
+| **ChangeCue**            | Wraps content whose meaning changes in place, and cues each change of `value`.                                                                        | a value that swaps in place without a cue      | -                    | [change-cue.tsx](../../src/interfaces/web/shared/ui/change-cue.tsx)           |
+| **createMotion**         | Plays motion on one part of a page, one motion per element, and nothing under reduced motion.                                                         | calling `element.animate` directly             | prefersReducedMotion | [animate.ts](../../src/interfaces/web/shared/motion/animate.ts)               |
+| **prefersReducedMotion** | Whether the person has asked for reduced motion.                                                                                                      | reading `prefers-reduced-motion` by hand       | -                    | [reduced-motion.ts](../../src/interfaces/web/shared/motion/reduced-motion.ts) |
+| **shake**                | Shakes the part of a field that draws its edge, once.                                                                                                 | an error shake made by hand                    | -                    | [shake.ts](../../src/interfaces/web/shared/motion/shake.ts)                   |
+| **useArrivingKeys**      | The rows that arrived since the previous render.                                                                                                      | fading every row in on each render             | -                    | [arriving-rows.ts](../../src/interfaces/web/shared/motion/arriving-rows.ts)   |
+| **useHeightGlide**       | Eases a box from its last height to its new one when `changeKey` changes, so a card that gains or loses rows does not snap and drag what is below it. | a box whose height snaps when rows come and go | createMotion         | [height-glide.ts](../../src/interfaces/web/shared/motion/height-glide.ts)     |
+| **useLeavingRows**       | Keeps rows that have just left on screen while they fade, then drops them.                                                                            | rows that vanish without leaving               | prefersReducedMotion | [leaving-rows.ts](../../src/interfaces/web/shared/motion/leaving-rows.ts)     |
+| **useRowGlide**          | Glides the rows under `root` that match `rowSelector` to their new places when `orderKey` changes.                                                    | rows that jump when their order changes        | -                    | [use-row-glide.ts](../../src/interfaces/web/shared/ui/use-row-glide.ts)       |
+
+<!-- component-catalogue:end -->

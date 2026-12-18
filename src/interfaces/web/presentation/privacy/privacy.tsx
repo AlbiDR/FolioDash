@@ -9,6 +9,12 @@ import { MASK, amountText, readPrivacyChoice, writePrivacyChoice } from "./priva
 const PrivacyContext = createContext(true);
 const RevealContext = createContext<() => void>(() => undefined);
 
+/**
+ * Whether amounts are hidden now: true while they are. Every figure and field reads the choice here.
+ *
+ * @catalogue Amounts and privacy
+ * @instead reading the privacy choice from storage
+ */
 export function usePrivacy(): boolean {
   return useContext(PrivacyContext);
 }
@@ -58,6 +64,9 @@ export function useMaskedAmountInput(reveal?: () => void): (value: string) => {
  * fixed width (set in CSS, never taken from the figure), so switching does not
  * move anything, and the width does not reveal how large the number is. A hidden
  * amount is announced as hidden, not read out.
+ *
+ * @catalogue Amounts and privacy
+ * @instead printing a formatted amount directly
  */
 export function Amount(props: {
   readonly cents: EuroCents | null;
@@ -87,6 +96,12 @@ function formatSignedFrame(value: number): string {
   return amountText(toEuroCents(Math.round(value)) ?? ZERO_CENTS, false, true);
 }
 
+/**
+ * The one button that shows or hides every amount on every screen.
+ *
+ * @catalogue Amounts and privacy
+ * @instead a second button that shows or hides amounts
+ */
 export function PrivacyToggle(props: {
   readonly hidden: boolean;
   readonly onChange: (hidden: boolean) => void;
