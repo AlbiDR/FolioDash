@@ -2,6 +2,7 @@ import type { JSX, RefObject } from "preact";
 import { parseItalianAmount } from "../../../core/values/money";
 import { Field } from "../shared/controls/field";
 import { Presence } from "../shared/ui/presence";
+import { maskNumbers } from "./privacy/privacy-choice";
 import { useMaskedAmountInput, usePrivacy } from "./privacy/privacy";
 
 /**
@@ -18,7 +19,7 @@ export function isUnusableAmount(text: string): boolean {
 /**
  * The one field a person types a euro amount into: a Field that names the currency, hides the amount with the privacy
  * choice and says what empty means. While amounts are hidden it shows the mask, and a press, Enter or Space shows the
- * amounts again.
+ * amounts again. A placeholder is masked too, because it may hold an earlier amount.
  *
  * @catalogue Fields and choices
  * @instead a text input for euros
@@ -87,7 +88,7 @@ export function AmountField(props: {
             type="text"
             inputMode="decimal"
             autoComplete="off"
-            placeholder={placeholder}
+            placeholder={hidden && placeholder !== undefined ? maskNumbers(placeholder) : placeholder}
             required={required}
             disabled={disabled}
             {...masked}

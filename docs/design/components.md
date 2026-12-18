@@ -41,6 +41,25 @@ Make it only when its shape can be predicted. With one use and no risk above, wa
 
 4. Move every existing copy onto it, then run `npm run docs:components`.
 
+## Guardrails
+
+`npm run verify:shared` (part of `npm run verify`) refuses code that writes by hand what a shared component already owns, and names the component to use. Each rule lives in `scripts/verify/code/shared-policy.ts` with the files allowed to write its pattern, which are the component's own.
+
+| Rule              | Refuses                                                                       | Use instead                                          |
+| ----------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `field-control`   | an `<input>`, `<select>` or `<textarea>` that does not take Field's `control` | Field, or the field component for the kind of answer |
+| `date-input`      | `<input type="date">`                                                         | DateField                                            |
+| `checkbox-input`  | `<input type="checkbox">`                                                     | CheckField, or ConsentAction                         |
+| `radio-input`     | `<input type="radio">`                                                        | RadioChoices                                         |
+| `file-input`      | `<input type="file">`                                                         | FilePicker                                           |
+| `browser-confirm` | the browser's `confirm()`                                                     | ConfirmAction, or ConsentAction                      |
+| `before-unload`   | a `beforeunload` listener                                                     | useLeaveGuard                                        |
+| `today-by-hand`   | `new Date()` with nothing given                                               | todayOnDevice, or `Date.now()` for a moment in time  |
+
+A rule is added when every copy of its pattern has been moved onto the component, so the check never starts with a list of things to fix later. Comments and strings that only mention a pattern are ignored.
+
+A real exception is written on the lines just above the code, with its reason: `// shared-allow <rule>: <reason>`, or `{/* shared-allow <rule>: <reason> */}` in markup. An exception with no reason excuses nothing, and one with an unknown rule or nothing left to excuse fails the check, so none can outlive the code it excused. There are three, in [expense-entry-card.tsx](../../src/interfaces/web/features/expenses/expense-entry-card.tsx) (a compact jump-to-date picker, two rules) and [overview-holdings.tsx](../../src/interfaces/web/features/overview/overview-holdings.tsx) (a compact sort list): both have a compact look the shared fields do not draw yet.
+
 ## Catalogue
 
 <!-- component-catalogue:start -->

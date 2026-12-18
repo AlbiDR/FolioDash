@@ -160,18 +160,18 @@ One row is a source template; a fund-link template can render many controls. All
 | c267658a38c9-1 | [expense-entry-card.tsx:84](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L84) | button / action | {stepName("Previous", previousDay)} | SOURCE CLASSIFIED; STATES OPEN |
 | a5bd70cae37c-1 | [expense-entry-card.tsx:94](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L94) | button / action | Today | SOURCE CLASSIFIED; STATES OPEN |
 | aeb782e59124-1 | [expense-entry-card.tsx:103](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L103) | button / action | {stepName("Next", nextDay)} | SOURCE CLASSIFIED; STATES OPEN |
-| 1f45fbc38e57-1 | [expense-entry-card.tsx:115](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L115) | input / field | Jump to date | SOURCE CLASSIFIED; STATES OPEN |
-| 53422b789b19-1 | [expense-entry-card.tsx:135](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L135) | button / action | {'Previous workday, ${workdayLabel(previousWorkday)}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 52914b5ece35-1 | [expense-entry-card.tsx:148](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L148) | button / action | {'Next workday, ${workdayLabel(nextWorkday)}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 4770e94f0ceb-1 | [expense-entry-card.tsx:176](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L176) | button / action | Discard draft | SOURCE CLASSIFIED; STATES OPEN |
-| eb0a37625454-1 | [expense-entry-card.tsx:213](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L213) | button / action | Confirm correction | SOURCE CLASSIFIED; STATES OPEN |
-| e5bfa4c01040-1 | [expense-entry-card.tsx:216](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L216) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
-| ce9580aec11c-1 | [expense-entry-card.tsx:238](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L238) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
-| dab25c45976b-1 | [expense-entry-card.tsx:246](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L246) | button / action | Save this day | SOURCE CLASSIFIED; STATES OPEN |
-| c1da53d40cfc-1 | [expense-entry-card.tsx:249](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L249) | button / action | Discard and open day | SOURCE CLASSIFIED; STATES OPEN |
-| b8715bf1e565-1 | [expense-entry-card.tsx:272](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L272) | summary / action | Previous saved versions | SOURCE CLASSIFIED; STATES OPEN |
-| 39a91636d8c4-1 | [expense-entry-card.tsx:280](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L280) | summary / action | Earlier version | SOURCE CLASSIFIED; STATES OPEN |
-| ee716063e655-1 | [expense-entry-card.tsx:291](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L291) | button / action | Use these amounts | SOURCE CLASSIFIED; STATES OPEN |
+| 1f45fbc38e57-1 | [expense-entry-card.tsx:117](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L117) | input / field | Jump to date | SOURCE CLASSIFIED; STATES OPEN |
+| 53422b789b19-1 | [expense-entry-card.tsx:137](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L137) | button / action | {'Previous workday, ${workdayLabel(previousWorkday)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 52914b5ece35-1 | [expense-entry-card.tsx:150](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L150) | button / action | {'Next workday, ${workdayLabel(nextWorkday)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 4770e94f0ceb-1 | [expense-entry-card.tsx:178](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L178) | button / action | Discard draft | SOURCE CLASSIFIED; STATES OPEN |
+| eb0a37625454-1 | [expense-entry-card.tsx:215](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L215) | button / action | Confirm correction | SOURCE CLASSIFIED; STATES OPEN |
+| e5bfa4c01040-1 | [expense-entry-card.tsx:218](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L218) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
+| ce9580aec11c-1 | [expense-entry-card.tsx:240](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L240) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
+| dab25c45976b-1 | [expense-entry-card.tsx:248](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L248) | button / action | Save this day | SOURCE CLASSIFIED; STATES OPEN |
+| c1da53d40cfc-1 | [expense-entry-card.tsx:251](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L251) | button / action | Discard and open day | SOURCE CLASSIFIED; STATES OPEN |
+| b8715bf1e565-1 | [expense-entry-card.tsx:274](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L274) | summary / action | Previous saved versions | SOURCE CLASSIFIED; STATES OPEN |
+| 39a91636d8c4-1 | [expense-entry-card.tsx:282](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L282) | summary / action | Earlier version | SOURCE CLASSIFIED; STATES OPEN |
+| ee716063e655-1 | [expense-entry-card.tsx:293](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L293) | button / action | Use these amounts | SOURCE CLASSIFIED; STATES OPEN |
 | bbd7f7133dcf-1 | [expense-entry-form.tsx:114](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L114) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 73a1f4b124ab-1 | [expense-entry-form.tsx:150](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L150) | button / action | Show amounts to edit | SOURCE CLASSIFIED; STATES OPEN |
 | 54f13622d800-1 | [expense-record-card.tsx:45](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L45) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -234,12 +234,12 @@ One row is a source template; a fund-link template can render many controls. All
 | 79cf421c777e-1 | [statement-picker.tsx:53](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L53) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
 | 3c0944f58611-1 | [statement-picker.tsx:57](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L57) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | c28569ac3f19-1 | [statement-picker.tsx:61](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L61) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
-| 67f64a81561c-1 | [overview-holdings.tsx:78](../../src/interfaces/web/features/overview/overview-holdings.tsx#L78) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN |
-| ebf6ed5fe131-1 | [overview-holdings.tsx:118](../../src/interfaces/web/features/overview/overview-holdings.tsx#L118) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 2cc174d3262d-1 | [overview-holdings.tsx:135](../../src/interfaces/web/features/overview/overview-holdings.tsx#L135) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
+| 67f64a81561c-1 | [overview-holdings.tsx:79](../../src/interfaces/web/features/overview/overview-holdings.tsx#L79) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN |
+| ebf6ed5fe131-1 | [overview-holdings.tsx:119](../../src/interfaces/web/features/overview/overview-holdings.tsx#L119) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 2cc174d3262d-1 | [overview-holdings.tsx:136](../../src/interfaces/web/features/overview/overview-holdings.tsx#L136) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
 | 4c27cd5734fc-1 | [overview-view.tsx:63](../../src/interfaces/web/features/overview/overview-view.tsx#L63) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
 | 3a1966c1235b-1 | [overview-view.tsx:114](../../src/interfaces/web/features/overview/overview-view.tsx#L114) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| e72e22573d67-1 | [amount-field.tsx:84](../../src/interfaces/web/presentation/amount-field.tsx#L84) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| d154df309c09-1 | [amount-field.tsx:85](../../src/interfaces/web/presentation/amount-field.tsx#L85) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | fefb37079761-1 | [amount-field.test.tsx:46](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L46) | button / action | Hide | SOURCE CLASSIFIED; STATES OPEN |
 | cfe357128923-1 | [amount-field.test.tsx:54](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L54) | button / action | Break | SOURCE CLASSIFIED; STATES OPEN |
 | f2e64951b0af-1 | [masked-amount-input.test.tsx:15](../../src/interfaces/web/presentation/browser/masked-amount-input.test.tsx#L15) | input / field | Amount | SOURCE CLASSIFIED; STATES OPEN |

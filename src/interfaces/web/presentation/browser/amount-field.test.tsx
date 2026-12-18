@@ -158,6 +158,20 @@ it("hides a typed amount at once, and Enter or Space shows it again without typi
   }
 });
 
+it("masks a placeholder that holds an amount while amounts are hidden", () => {
+  const draw = (hidden: boolean) => {
+    render(
+      <PrivacyProvider hidden={hidden} onReveal={() => undefined}>
+        <AmountField id="last" label="Synthetic value" value="" placeholder="1.234,56" onInput={() => undefined} />
+      </PrivacyProvider>,
+      host,
+    );
+    return host.querySelector("input")?.getAttribute("placeholder");
+  };
+  expect(draw(true)).not.toMatch(/\d/u);
+  expect(draw(false)).toBe("1.234,56");
+});
+
 it("says what empty means only while the field is empty", async () => {
   render(<Screen />, host);
   expect(host.querySelector(".amount-empty-note")?.textContent).toBe("Left empty counts as 0,00.");

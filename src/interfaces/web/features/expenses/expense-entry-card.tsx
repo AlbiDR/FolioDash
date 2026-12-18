@@ -112,6 +112,8 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
         </button>
         <label class="expense-jump">
           <span class="visually-hidden">Jump to date</span>
+          {/* shared-allow date-input: a compact picker with a hidden label, which DateField does not draw yet */}
+          {/* shared-allow field-control: the same compact picker, labelled by its own wrapping label */}
           <input
             type="date"
             aria-label="Jump to date"
