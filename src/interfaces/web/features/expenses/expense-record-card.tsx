@@ -9,10 +9,10 @@ import {
 } from "../../../../core/expenses/work-expenses";
 import { CheckField } from "../../shared/controls/check-field";
 import { SelectField } from "../../shared/controls/select-field";
-import { Icon } from "../../shared/ui/icons";
 import { countOf } from "../../presentation/count-text";
 import { ExpenseAmount, dayTone, labelFor } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
+import { OpenRow } from "../../shared/controls/open-row";
 
 export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -123,8 +123,7 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
           const filledDay = status.filled;
           return (
             <li key={day.date}>
-              <button
-                type="button"
+              <OpenRow
                 disabled={busy || waiting}
                 onClick={() => {
                   openDay(day.date);
@@ -146,9 +145,8 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
                 <span class="expense-record-value">
                   <ExpenseAmount compact cents={filledDay === 0 ? null : sumExpenseAmounts(day.amounts)} />
                 </span>
-                <Icon name="chevron" size={16} />
                 <span class="visually-hidden">{status.partial ? "Review day" : "Edit day"}</span>
-              </button>
+              </OpenRow>
             </li>
           );
         })}

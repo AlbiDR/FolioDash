@@ -2,7 +2,6 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
-import { Icon } from "../../shared/ui/icons";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { ManualEntry } from "./manual/manual-entry";
 import { BackfillEntry } from "./backfill-entry";
@@ -23,6 +22,7 @@ import { FilePicker } from "../../shared/controls/file-picker";
 import { Notice } from "../../shared/controls/notice";
 import { ImportGuide } from "./import-guide";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { OpenRow } from "../../shared/controls/open-row";
 
 type Phase =
   | { readonly name: "idle" }
@@ -354,19 +354,18 @@ export function ImportView(props: {
               Back to adding a statement
             </button>
           ) : (
-            <button
-              type="button"
+            <OpenRow
               class="earlier-row"
+              size={18}
               disabled={saveLocked || batchLocked || phase.name === "reading"}
-              aria-controls="earlier-entry-panel"
+              controls="earlier-entry-panel"
               onClick={() => {
                 setBackfillStarted(true);
                 setMethod("earlier");
               }}
             >
               <span>Add earlier history</span>
-              <Icon name="chevron" size={18} />
-            </button>
+            </OpenRow>
           ))}
       </div>
       {props.save === undefined && <RecordedSummary ledger={props.ledger} />}

@@ -12,6 +12,7 @@ import { ExpenseAmount, dayTone, shortDate, weekLabelFor } from "./expense-forma
 import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
 import { RowLink } from "../../shared/controls/row-link";
+import { OpenRow } from "../../shared/controls/open-row";
 
 export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -74,9 +75,8 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
           const conflict = conflicts.some((entry) => entry.date === date);
           return (
             <li key={date}>
-              <button
-                type="button"
-                aria-pressed={date === editor.date}
+              <OpenRow
+                pressed={date === editor.date}
                 disabled={busy || waiting}
                 onClick={() => {
                   openDay(date);
@@ -93,8 +93,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
                     <ExpenseAmount compact cents={sumExpenseAmounts(day.amounts)} />
                   )}
                 </span>
-                <Icon name="chevron" size={16} />
-              </button>
+              </OpenRow>
             </li>
           );
         })}

@@ -76,6 +76,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
     use: "Use LiveStatus (shared/controls/live-status.tsx), or a Notice with its role, so the words are spoken through the regions kept on the page.",
     allowed: [],
   },
+  "open-row-by-hand": {
+    use: "Use OpenRow (shared/controls/open-row.tsx): a row that opens something in place, with its chevron and its feedback.",
+    allowed: [],
+  },
   "today-by-hand": {
     use: "Use todayOnDevice (presentation/date-field.tsx) for today's date, or Date.now() for a moment in time.",
     allowed: ["presentation/date-field.tsx"],
@@ -111,6 +115,25 @@ function attributeText(element: ts.JsxOpeningLikeElement, name: string): string 
       return ts.isStringLiteral(value.expression) ? value.expression.text : undefined;
   }
   return undefined;
+}
+
+/**
+ * Whether a button is a row that opens something: it holds parts of its own (a `<span>`) and a chevron of its own. A
+ * step button ("Next" and its arrow) holds no part, so it is not one.
+ */
+function isOpeningRow(element: ts.JsxElement, source: ts.SourceFile): boolean {
+  if (element.openingElement.tagName.getText(source) !== "button") return false;
+  const children = element.children.filter((child) => !(ts.isJsxText(child) && child.containsOnlyTriviaWhiteSpaces));
+  const chevron = children.some(
+    (child) =>
+      ts.isJsxSelfClosingElement(child) &&
+      child.tagName.getText(source) === "Icon" &&
+      attributeText(child, "name") === "chevron",
+  );
+  const parts = children.some(
+    (child) => ts.isJsxElement(child) && child.openingElement.tagName.getText(source) === "span",
+  );
+  return chevron && parts;
 }
 
 /** Whether a field element takes Field's attributes: it spreads `control`, as Field's render function hands it. */
@@ -223,6 +246,7 @@ export function findings(file: SharedFile): Finding[] {
     found.push({ rule, line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1 });
   };
   const visit = (node: ts.Node): void => {
+    if (ts.isJsxElement(node) && isOpeningRow(node, source)) add("open-row-by-hand", node);
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const tag = node.tagName.getText(source);
       const intrinsic = /^[a-z]/.test(tag);

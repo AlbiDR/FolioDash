@@ -124,6 +124,20 @@ describe("shared component contract", () => {
     expect(check("features/x/b.tsx", '<Notice tone="error" role="alert">a</Notice>;')).toEqual([]);
   });
 
+  it("refuses a button row that ends on its own chevron, but not a step button", () => {
+    expect(
+      rules(
+        check(
+          "features/x/rows.tsx",
+          '<button type="button"><span>Add earlier history</span>\n<Icon name="chevron" size={18} />\n</button>;',
+        ),
+      ),
+    ).toEqual(["open-row-by-hand"]);
+    expect(
+      check("features/x/step.tsx", '<button type="button">Next<Icon name="chevron" size={16} /></button>;'),
+    ).toEqual([]);
+  });
+
   it("ignores comments and strings that only mention a pattern", () => {
     expect(
       check("features/x/a.ts", '// <input type="date"> and new Date() are mentioned here\nconst s = "<select>";'),

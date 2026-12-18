@@ -61,9 +61,12 @@
       background-color var(--duration-short) var(--ease-smooth),
       scale var(--duration-short) var(--ease-smooth);
   }
-  .expense-week-list button > svg,
-  .expense-record-list button > svg {
+  button.open-row > svg:last-child {
     transition: translate var(--duration-short) var(--ease-smooth);
+  }
+  /* The opening row's chevron leans toward what opens, on keyboard focus as under a pointer. */
+  button.open-row:focus-visible > svg:last-child {
+    translate: var(--motion-nudge) 0;
   }
   .expense-record-list > li {
     transition:
@@ -75,9 +78,8 @@
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .expense-week-list button:not(:disabled):hover > svg,
-  .expense-record-list button:not(:disabled):hover > svg {
-    translate: 2px 0;
+  button.open-row:not(:disabled):hover > svg:last-child {
+    translate: var(--motion-nudge) 0;
   }
   .expense-record-list > li:has(button:not(:disabled):hover) {
     border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));

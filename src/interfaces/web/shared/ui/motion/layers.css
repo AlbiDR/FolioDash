@@ -317,8 +317,7 @@ details[open]:not([data-closing]) > summary::before {
   .app-update:focus-within {
     translate: 0 -1px;
   }
-  .expense-week-list button:active,
-  .expense-record-list button:active,
+  button.open-row:not(:disabled):active,
   .expense-note-actions button:active {
     translate: 0 1px;
   }

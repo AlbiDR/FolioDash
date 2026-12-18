@@ -161,10 +161,6 @@
 
 /* Hover only where a pointer can hover; on touch it would stick after a tap and look selected. Rows and buttons only. */
 @media (hover: hover) and (pointer: fine) {
-  .expense-week-list button:hover:not(:disabled, [aria-pressed="true"]),
-  .expense-record-list button:hover:not(:disabled) {
-    background: var(--color-accent-soft);
-  }
   .expense-note button:hover:not(:disabled),
   .expense-review button:not(.primary):hover:not(:disabled),
   .expense-conflict button:hover:not(:disabled) {

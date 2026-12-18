@@ -206,13 +206,8 @@
 .hero {
   transition: background-color var(--duration-medium) var(--ease-smooth);
 }
-.expense-week-list button {
-  transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth),
-    transform var(--duration-press) var(--ease-smooth);
-}
-.expense-record-list button {
+/* The shared opening row (OpenRow): its tint, its pressed ring and its press, for every screen. */
+button.open-row {
   transition:
     background-color var(--duration-short) var(--ease-smooth),
     box-shadow var(--duration-short) var(--ease-smooth),
@@ -240,13 +235,12 @@
   translate: 0 var(--motion-nudge);
 }
 @media (hover: hover) and (pointer: fine) {
-  .expense-week-list button:not(:disabled):hover,
-  .expense-record-list button:not(:disabled):hover {
+  button.open-row:not(:disabled):hover {
     background-color: var(--color-accent-soft);
   }
 }
-.expense-week-list button:focus-visible,
-.expense-record-list button:focus-visible {
+/* `:not(:disabled)` also lifts it above a screen's own plain-button reset, which had hidden this tint on focus. */
+button.open-row:focus-visible:not(:disabled) {
   background-color: var(--color-accent-soft);
 }
 @media (prefers-reduced-motion: no-preference) {
