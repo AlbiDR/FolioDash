@@ -22,3 +22,6 @@ export function dayName(day: IsoDate, kind: string | null): ObservationName {
 export function spokenName(name: ObservationName): string {
   return name.kind === null ? name.date : `${name.date}, ${name.kind}`;
 }
+
+/** What a chart says where a figure has no value to show: a fund not held yet, a day between statements, a month with no comparison. */
+export const NOT_KNOWN = "Not known";

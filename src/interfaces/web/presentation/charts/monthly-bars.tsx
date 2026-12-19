@@ -7,7 +7,7 @@ import { DatePill } from "./axis/date-pill";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
-import { type ObservationName, spokenName } from "./inspection/observation-name";
+import { NOT_KNOWN, type ObservationName, spokenName } from "./inspection/observation-name";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { TimeAxis } from "./axis/time-axis";
 import { monthScaleStep } from "./line-chart-geometry";
@@ -316,7 +316,7 @@ export function MonthlyBars(props: {
               {
                 key: "value",
                 label: props.valueLabel ?? props.title,
-                value: shown.value === null ? "Unavailable" : signed(shown.value),
+                value: shown.value === null ? NOT_KNOWN : signed(shown.value),
               },
             ]}
           />
@@ -331,7 +331,7 @@ export function MonthlyBars(props: {
           valueText={
             shown === undefined
               ? "No observation"
-              : `${named(shown)}: ${shown.value === null ? "Unavailable" : show(shown.value)}`
+              : `${named(shown)}: ${shown.value === null ? NOT_KNOWN : show(shown.value)}`
           }
           onFocus={() => {
             setHovered(null);

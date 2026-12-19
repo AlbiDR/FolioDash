@@ -5,6 +5,7 @@ import { RING_RADIUS } from "./plot/chart-fades";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
+import { NOT_KNOWN } from "./inspection/observation-name";
 import { clipRect } from "./motion/camera-flight";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
@@ -12,18 +13,7 @@ import { SeriesSwatch } from "./chart-legend";
 import { isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
 
-/**
- * What a line shows at a time where it has no point. A dashed line (net invested) with recorded points either side of
- * an inspected day between statements is not known there: the later statement recorded money in or out, on a day it
- * does not say. Anywhere else the line simply has nothing to show.
- */
-export function missingFigure(entry: PlottedSeries, time: number | undefined): string {
-  if (time === undefined || !entry.dashed) return "Unavailable";
-  const between = entry.points.some((point) => point.time < time) && entry.points.some((point) => point.time > time);
-  return between ? "Not known" : "Unavailable";
-}
-
-/** The values at one time, spoken: each plain line's label and figure, or what `missingFigure` says where it has no point there. */
+/** The values at one time, spoken: each plain line's label and figure, or "Not known" where it has no point there. */
 export function describeValues(
   series: readonly PlottedSeries[],
   time: number | undefined,
@@ -33,7 +23,7 @@ export function describeValues(
     .filter((entry) => !entry.muted)
     .map((entry) => {
       const point = entry.points.find((candidate) => candidate.time === time);
-      return `${entry.label}: ${point === undefined ? missingFigure(entry, time) : show(point.value)}${point?.detail == null ? "" : ` (${point.detail})`}`;
+      return `${entry.label}: ${point === undefined ? NOT_KNOWN : show(point.value)}${point?.detail == null ? "" : ` (${point.detail})`}`;
     })
     .join("; ");
 }
@@ -238,7 +228,7 @@ export function ChartInspectionTooltip(props: {
       {
         key: entry.id,
         label: entry.label,
-        value: point === undefined ? missingFigure(entry, props.time) : props.show(point.value),
+        value: point === undefined ? NOT_KNOWN : props.show(point.value),
         reserved: entry.markers && point === undefined,
       },
     ];
