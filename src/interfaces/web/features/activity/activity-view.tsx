@@ -146,6 +146,50 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
         </div>
       </section>
 
+      <aside class="card cell-4 activity-totals" aria-labelledby="activity-totals-title">
+        <h2 id="activity-totals-title" class="card-title">
+          In this view
+        </h2>
+        <dl class="activity-figures">
+          <div class="activity-lead">
+            <dt>Recorded total</dt>
+            <dd>{totals.total === null ? "Not fully known" : <Amount cents={totals.total} />}</dd>
+          </div>
+          <div>
+            <dt>Complete days</dt>
+            <dd>
+              <AnimatedFigure
+                value={totals.completeDays}
+                text={formatFigureCount(totals.completeDays)}
+                format={formatFigureCount}
+              />
+            </dd>
+          </div>
+          <div>
+            <dt>Partial days</dt>
+            <dd>
+              <AnimatedFigure
+                value={totals.partialDays}
+                text={formatFigureCount(totals.partialDays)}
+                format={formatFigureCount}
+              />
+            </dd>
+          </div>
+        </dl>
+        <p class="card-subtitle">Partial days add only the amounts they have. Nothing is filled in.</p>
+        <h3 class="activity-subhead">Categories</h3>
+        <dl class="activity-figures">
+          {EXPENSE_LABELS.map((label, index) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>
+                <Amount cents={totals.categoryTotals[index] ?? null} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
+
       <section ref={list} class="card cell-8 activity-list" aria-labelledby="activity-list-title">
         <h2 id="activity-list-title" class="card-title">
           Recorded days
@@ -191,50 +235,6 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
           ))
         )}
       </section>
-
-      <aside class="card cell-4 activity-totals" aria-labelledby="activity-totals-title">
-        <h2 id="activity-totals-title" class="card-title">
-          In this view
-        </h2>
-        <dl class="activity-figures">
-          <div class="activity-lead">
-            <dt>Recorded total</dt>
-            <dd>{totals.total === null ? "Not fully known" : <Amount cents={totals.total} />}</dd>
-          </div>
-          <div>
-            <dt>Complete days</dt>
-            <dd>
-              <AnimatedFigure
-                value={totals.completeDays}
-                text={formatFigureCount(totals.completeDays)}
-                format={formatFigureCount}
-              />
-            </dd>
-          </div>
-          <div>
-            <dt>Partial days</dt>
-            <dd>
-              <AnimatedFigure
-                value={totals.partialDays}
-                text={formatFigureCount(totals.partialDays)}
-                format={formatFigureCount}
-              />
-            </dd>
-          </div>
-        </dl>
-        <p class="card-subtitle">Partial days add only the amounts they have. Nothing is filled in.</p>
-        <h3 class="activity-subhead">Categories</h3>
-        <dl class="activity-figures">
-          {EXPENSE_LABELS.map((label, index) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>
-                <Amount cents={totals.categoryTotals[index] ?? null} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </aside>
     </section>
   );
 }
