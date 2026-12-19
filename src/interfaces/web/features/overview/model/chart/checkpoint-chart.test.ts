@@ -118,6 +118,7 @@ describe("checkpoint markers on the chart", () => {
 
   it("only the demo has one sample checkpoint per year", () => {
     expect(demoCheckpoints(demoPortfolio("typical")).map((entry) => entry.date.slice(0, 4))).toEqual([
+      "2022",
       "2023",
       "2024",
       "2025",

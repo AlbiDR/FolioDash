@@ -4,7 +4,7 @@ import { applyImport } from "../../../../core/statements/import-plan";
 import { parseIsoDate } from "../../../../core/values/iso-date";
 import { parseIsin } from "../../../../core/values/isin";
 import { ZERO_CENTS, toEuroCents } from "../../../../core/values/money";
-import { demoPortfolio } from "../demo/demo-portfolio";
+import { demoLedger, demoPortfolio } from "../demo/demo-portfolio";
 import { overviewFromLedger } from "./overview-from-ledger";
 
 describe("overviewFromLedger", () => {
@@ -83,19 +83,37 @@ describe("overviewFromLedger", () => {
 
   it("shows several years of gains and losses in the default showcase", () => {
     const model = demoPortfolio("typical");
-    // 46 months, the earlier ones with up to three extra statements on scattered days, the last four with early-month
-    // statements: two each, and seven each (every second day) in the last two.
-    expect(model.dates.length).toBeGreaterThan(64);
+    // 60 months, the earlier ones with up to five extra statements on scattered days and one stretch of weekly ones,
+    // the last five with early-month statements: two each, and seven each (every second day) in the last three.
+    expect(model.dates.length).toBeGreaterThan(150);
     expect(new Set(model.dates).size).toBe(model.dates.length);
     expect(model.dates).toEqual([...model.dates].sort());
-    expect(model.months).toHaveLength(46);
-    expect(model.dates.at(0)).toBe("2023-01-15");
-    expect(model.dates.at(-1)).toBe("2026-10-15");
-    expect(model.funds).toHaveLength(8);
+    expect(model.months).toHaveLength(60);
+    expect(model.dates.at(0)).toBe("2022-01-15");
+    expect(model.dates.at(-1)).toBe("2026-12-15");
+    expect(model.funds).toHaveLength(14);
     expect(model.months.some((month) => (month.monthlyGain ?? 0) < 0)).toBe(true);
     expect(model.months.some((month) => (month.monthlyGain ?? 0) > 0)).toBe(true);
     expect(model.months.at(-1)?.yearOverYearPercent).not.toBeNull();
     expect(model.funds.some((fund) => fund.status === "active" && (fund.latest?.gain ?? 0) < 0)).toBe(true);
+  });
+
+  it("spreads the default demo's money over time and buys one closed fund again", () => {
+    const ledger = demoLedger("typical");
+    const holdings = ledger.snapshots.flatMap((snapshot) => Object.values(snapshot.holdings));
+    // Money moves after a fund's first statement, in and out, rather than all at one point.
+    expect(holdings.filter((holding) => holding.action === "Keep" && holding.moneyIn > 0).length).toBeGreaterThan(20);
+    expect(holdings.filter((holding) => holding.action === "Keep" && holding.moneyOut > 0).length).toBeGreaterThan(2);
+    // Clean Energy is sold and later reopened.
+    const model = demoPortfolio("typical");
+    const energy = model.funds.find((fund) => fund.name === "Demo Clean Energy");
+    const sold = energy?.values.findIndex((value) => value === 0) ?? -1;
+    expect(sold).toBeGreaterThan(0);
+    expect(energy?.values.slice(sold + 1).some((value) => value !== null && value > 0)).toBe(true);
+    expect(energy?.status).toBe("active");
+    // One stretch has a statement every week.
+    const days = model.dates.map((date) => Date.parse(date) / 86_400_000);
+    expect(days.slice(1).filter((day, index) => day - (days[index] ?? 0) === 7).length).toBeGreaterThan(10);
   });
 
   it("builds every demo variant from the real ledger rules, for any number of funds", () => {
