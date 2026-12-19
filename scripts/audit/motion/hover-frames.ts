@@ -50,7 +50,7 @@ const SCREENS: readonly Screen[] = [
       CARD,
       { label: "chart panel", selector: "#main-content figure.chart" },
       { label: "fund link", selector: ".holdings-list a" },
-      { label: "disclosure row", selector: "details.card-disclosure > summary" },
+      { label: "card dialog row", selector: ".card-dialog > button.open-row" },
       { label: "period button", selector: ".range-selector button:not([aria-pressed=true])" },
       { label: "scrolling table", selector: ".table-scroll" },
       BUTTON,
@@ -58,7 +58,7 @@ const SCREENS: readonly Screen[] = [
   },
   {
     route: "expenses",
-    targets: [CARD, { label: "disclosure row", selector: "details.card-disclosure > summary" }, BUTTON],
+    targets: [CARD, { label: "card dialog row", selector: ".card-dialog > button.open-row" }, BUTTON],
   },
   {
     route: "activity",

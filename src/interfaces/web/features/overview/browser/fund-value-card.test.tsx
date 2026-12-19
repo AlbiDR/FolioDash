@@ -64,10 +64,10 @@ it("marks the gain of a closed fund as closed", () => {
   expect(card.querySelector(".value-ledger-gain dt")?.textContent).toBe("Gain · closed");
 });
 
-it("explains how the figures are measured in the card's one collapsible row, closed to begin with", () => {
-  const row = show().querySelector("details.card-disclosure") as HTMLDetailsElement;
-  expect(row.querySelector("summary")?.textContent).toBe("How it's measured");
-  expect(row.open).toBe(false);
+it("explains how the figures are measured behind the card's one row, which opens a panel, closed to begin with", () => {
+  const card = show();
+  expect(card.querySelector(".card-dialog > button")?.textContent).toBe("How it's measured");
+  expect((card.querySelector(".card-dialog > dialog") as HTMLDialogElement).open).toBe(false);
 });
 
 it("copies the ISIN and says so", async () => {

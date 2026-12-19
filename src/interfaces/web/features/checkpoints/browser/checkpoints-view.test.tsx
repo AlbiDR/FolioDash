@@ -101,14 +101,19 @@ it("ends Remove on the value's right edge when the rows stack", () => {
   expect(button.right).toBeCloseTo(value.right, 0);
 });
 
-it("lists short dates and keeps the device note in one collapsed row", () => {
+it("lists short dates and keeps the device note behind one row that opens a panel", async () => {
   show(900);
   const dates = [...host.querySelectorAll(".checkpoint-date")].map((date) => date.textContent);
   expect(dates).toEqual(["25 Jun 2026", "25 Jul 2025"]);
-  const row = host.querySelector(".checkpoints .card-disclosure") as HTMLDetailsElement;
-  expect(row.querySelector("summary")?.textContent).toBe("About checkpoints");
-  expect(row.open).toBe(false);
-  expect(row.textContent).toContain("If a workbook is ever recreated from this device");
+  const row = host.querySelector(".checkpoints .card-dialog > button") as HTMLButtonElement;
+  expect(row.textContent).toBe("About checkpoints");
+  const panel = host.querySelector(".checkpoints .card-dialog > dialog") as HTMLDialogElement;
+  expect(panel.open).toBe(false);
+  row.click();
+  await vi.waitFor(() => {
+    expect(panel.open).toBe(true);
+  });
+  expect(panel.textContent).toContain("If a workbook is ever recreated from this device");
 });
 
 it("offers Undo after a removal, which records the same checkpoint again once and then goes", async () => {

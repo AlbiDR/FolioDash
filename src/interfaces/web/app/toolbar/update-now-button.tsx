@@ -24,6 +24,8 @@ const FAILED: ReadonlySet<string> = new Set<UpdateCheck>(["offline", "failed", "
  */
 export function UpdateNowButton(props: { readonly locked: boolean; readonly ready?: boolean }): JSX.Element | null {
   const [state, setState] = useState<"idle" | "checking" | UpdateCheck>("idle");
+  // Whether the arrows are coming back after an answer, so they spin back in then and not when the page first loads.
+  const [returning, setReturning] = useState(false);
   // The check outlasts a render, so it reads the lock as it is when the new version is ready.
   const locked = useRef(props.locked);
   locked.current = props.locked;
@@ -32,6 +34,7 @@ export function UpdateNowButton(props: { readonly locked: boolean; readonly read
     // The reload ends "updating". Where none came, because a review began or the browser ignored it, the arrows stop too.
     const timer = window.setTimeout(
       () => {
+        setReturning(true);
         setState("idle");
       },
       state === "updating" ? 2 * UPDATE_LIMITS.takeover : 4000,
@@ -60,7 +63,9 @@ export function UpdateNowButton(props: { readonly locked: boolean; readonly read
         aria-busy={busy}
         data-state={state}
         data-ready={props.ready === true && state === "idle" ? "true" : undefined}
+        data-returning={returning && state === "idle" ? "true" : undefined}
         onClick={() => {
+          setReturning(false);
           setState("checking");
           void checkForUpdateNow(() => locked.current).then(setState, () => {
             setState("offline");

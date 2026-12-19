@@ -51,12 +51,17 @@ it("titles the statement card with its date and keeps the Portfolio value card's
   expect(host.querySelectorAll(".value-ledger-month .loss")).toHaveLength(2);
 });
 
-it("names the statements the changes were compared with in one collapsed row", () => {
+it("names the statements the changes were compared with in a panel its one row opens", async () => {
   render(<StatementCard month={month} label={undefined} invested={cents(4_100_000)} />, host);
-  const row = host.querySelector("details") as HTMLDetailsElement;
-  expect(row.querySelector("summary")?.textContent).toBe("Compared with which statements");
-  expect(row.open).toBe(false);
-  expect(row.textContent).toContain("15 October 2026 (month on month)");
+  const row = host.querySelector(".card-dialog > button") as HTMLButtonElement;
+  expect(row.textContent).toBe("Compared with which statements");
+  const panel = host.querySelector(".card-dialog > dialog") as HTMLDialogElement;
+  expect(panel.open).toBe(false);
+  row.click();
+  await vi.waitFor(() => {
+    expect(panel.open).toBe(true);
+  });
+  expect(panel.textContent).toContain("15 October 2026 (month on month)");
 });
 
 it("says which month an early statement closes, since that month's column is the one tinted", () => {

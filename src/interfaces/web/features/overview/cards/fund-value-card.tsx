@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { formatDateBrief, type IsoDate } from "../../../../../core/values/iso-date";
-import { CardDisclosure } from "../../../shared/controls/card-disclosure";
+import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import { Icon } from "../../../shared/ui/icons";
 import type { OverviewFund } from "../model/overview-model";
 import { Percent } from "../parts";
@@ -97,9 +97,9 @@ export function FundValueCard(props: {
             <Icon name={copied ? "check" : "copy"} size={18} />
           </button>
         </div>
-        <CardDisclosure summary="How it's measured">
+        <CardDialog class="value-card-method" summary="How it's measured" title="Fund value: how it's measured">
           <p>Net invested is cash in minus cash out. Gain % is measured against it.</p>
-        </CardDisclosure>
+        </CardDialog>
       </div>
     </ValueCard>
   );

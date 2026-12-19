@@ -387,7 +387,21 @@ details[open]:not([data-closing]) > summary::before {
     animation: dialog-backdrop-enter var(--time-arrival) var(--ease-settle);
   }
   dialog.detail-dialog[data-closing]::backdrop {
-    animation: dialog-backdrop-exit var(--time-exit) var(--ease-state) forwards;
+    animation: dialog-backdrop-exit var(--dialog-exit) var(--ease-state) forwards;
+  }
+  /* The panel's heading and then its content rise in after the panel itself has nearly landed, so it reads as a panel
+   * that arrives and then fills, not as one picture moving. Each leg settles on the settle curve. */
+  dialog.detail-dialog[open] > .detail-dialog-panel > * {
+    animation: dialog-content-rise var(--time-arrival) var(--ease-settle) backwards;
+  }
+  dialog.detail-dialog[open] > .detail-dialog-panel > :first-child {
+    animation-delay: calc(var(--time-stagger) * 3);
+  }
+  dialog.detail-dialog[open] > .detail-dialog-panel > :nth-child(n + 2) {
+    animation-delay: calc(var(--time-stagger) * 5);
+  }
+  dialog.detail-dialog[open] .detail-dialog-close > svg {
+    animation: dialog-close-turn var(--time-arrival) var(--ease-settle) calc(var(--time-stagger) * 4) backwards;
   }
 }
 @keyframes dialog-backdrop-enter {
@@ -398,5 +412,17 @@ details[open]:not([data-closing]) > summary::before {
 @keyframes dialog-backdrop-exit {
   to {
     opacity: 0;
+  }
+}
+@keyframes dialog-content-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+}
+@keyframes dialog-close-turn {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.4);
   }
 }

@@ -15,12 +15,14 @@ import { createDialogController, type DialogController } from "./dialog-controll
  * the bottom of the screen. Its content stays inside the app's own tree, so hidden amounts stay hidden in it at once.
  * Its opening and closing live in dialog-controller.ts.
  *
- * Library search, 2026-12-19 (component-sources.md): Astryx `Dialog` ported for its behaviour and entrance (a 16 px
- * step from the opening row and a scale from 0.95, on the arrival time and settle curve, the tokens closest to its 550 ms
- * and its curve) and its plain tinted backdrop, which it keeps free of blur because a full-screen blur is costly to
- * repaint. Astryx `BottomSheet` was read for the phone sheet; only its look is taken. Departures: a short exit (Astryx
- * closes at once), so the panel does not vanish under the person's finger; under reduced motion it neither travels nor
- * scales, and simply appears.
+ * Library search, 2026-12-19 (component-sources.md): Astryx `Dialog` ported for its behaviour (the native modal, the
+ * `cancel` event as the close request) and its plain tinted backdrop, which it keeps free of blur because a full-screen
+ * blur is costly to repaint. Astryx `BottomSheet` was read for the phone sheet; only its look is taken. Departures, by
+ * owner direction (2026-12-19: motion is embraced or not used): where Astryx steps 16 px toward its opener, this panel
+ * grows out of the row that opened it, flies the whole way and overshoots a touch before it settles, its heading and
+ * content rising in after it (layers.css), and it shrinks back toward that row when it closes (Astryx closes at once);
+ * a phone's sheet springs up past its place and settles. Under reduced motion it neither travels nor scales, and simply
+ * appears.
  *
  * @catalogue Layout and navigation
  * @instead a modal, popup or overlay built by hand
@@ -52,7 +54,7 @@ export function DetailDialog(props: {
       motion,
       timing: (duration, easing) => timingFrom(getComputedStyle(dialog), duration, easing),
       docked: () => getComputedStyle(dialog).getPropertyValue("--dialog-docked").trim() === "1",
-      view: () => ({ width: window.innerWidth, height: window.innerHeight }),
+      box: () => dialog.getBoundingClientRect(),
       onClosed: () => {
         onClose.current();
       },

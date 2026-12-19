@@ -11,7 +11,7 @@ import { formatPercent } from "../../../../core/values/percent";
 import { ExpenseAmount, categoryToneClass } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
-import { CardDisclosure } from "../../shared/controls/card-disclosure";
+import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { RowLink } from "../../shared/controls/row-link";
 import { SelectField } from "../../shared/controls/select-field";
 import { ShareBar } from "../../presentation/charts/share-bar";
@@ -189,7 +189,11 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 })}
               </ul>
             </div>
-            <CardDisclosure class="expense-definitions" summary="How these summaries work">
+            <CardDialog
+              class="expense-definitions"
+              summary="How these summaries work"
+              title="How the expense summaries work"
+            >
               <SelectField
                 label="Weekly and monthly view"
                 class="expense-policy"
@@ -220,7 +224,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
               {report.startDate !== null && (
                 <p>Tracked history begins {formatDateLong(report.startDate)}. Earlier dates have no coverage.</p>
               )}
-            </CardDisclosure>
+            </CardDialog>
           </section>
         </div>
       </section>

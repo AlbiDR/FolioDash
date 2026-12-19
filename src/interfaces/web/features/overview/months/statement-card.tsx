@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
 import type { EuroCents } from "../../../../../core/values/money";
-import { CardDisclosure } from "../../../shared/controls/card-disclosure";
+import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import { ChangeFigures, LedgerRow, ValueCard } from "../cards/value-ledger";
 import type { OverviewMonth } from "../model/overview-model";
 import { comparisonNote, statementName } from "./months-parts";
@@ -45,9 +45,9 @@ export function StatementCard(props: {
       }
     >
       {note !== null && (
-        <CardDisclosure summary="Compared with which statements">
+        <CardDialog summary="Compared with which statements">
           <p>{note}</p>
-        </CardDisclosure>
+        </CardDialog>
       )}
     </ValueCard>
   );

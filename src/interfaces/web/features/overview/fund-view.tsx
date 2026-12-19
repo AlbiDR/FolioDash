@@ -8,7 +8,7 @@ import type { OverviewModel } from "./model/overview-model";
 import { countOf } from "../../presentation/count-text";
 import { formatDateLong, type IsoDate, utcMidnight } from "../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../core/values/money";
-import { Disclosure } from "../../shared/controls/disclosure";
+import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { HistoryTable } from "./history-table";
 import { FundValueCard } from "./cards/fund-value-card";
 import { fundColourSlots } from "./model/fund-colours";
@@ -168,8 +168,10 @@ export function FundView(props: {
               ))}
             </div>
             {earlier.length > 0 && (
-              <Disclosure
+              <CardDialog
                 summary="Earlier statements"
+                title={`${fund.name}: earlier statements`}
+                class="earlier-statements"
                 description={
                   <>
                     {earlier.length} more{oldest === undefined ? "" : `, back to ${formatDateLong(oldest)}`}.
@@ -177,7 +179,7 @@ export function FundView(props: {
                 }
               >
                 <HistoryTable rows={earlier} month="short" label={`${fund.name} earlier statement values`} />
-              </Disclosure>
+              </CardDialog>
             )}
           </>
         )}

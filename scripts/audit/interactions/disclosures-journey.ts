@@ -58,8 +58,8 @@ export async function disclosuresJourney({
     "fund page leads with its Fund value card, then the chart, then its history",
   );
   await check(
-    "(()=>{const tables=[...document.querySelectorAll('.fund-history table')];const dates=tables.flatMap(table=>[...table.querySelectorAll('tbody th')].map(cell=>Date.parse(cell.textContent)));return tables.length===3&&tables[0].tBodies[0].rows.length+tables[1].tBodies[0].rows.length===12&&dates.length>64&&tables[2].tBodies[0].rows.length===dates.length-12&&dates.every((date,index)=>index===0||dates[index-1]>date)&&document.querySelector('.fund-history details').open})()",
-    "fund history shows the 12 newest statements first, in two halves, and the rest in Earlier statements",
+    "(()=>{const tables=[...document.querySelectorAll('.fund-history table')];const dates=tables.flatMap(table=>[...table.querySelectorAll('tbody th')].map(cell=>Date.parse(cell.textContent)));return tables.length===3&&tables[0].tBodies[0].rows.length+tables[1].tBodies[0].rows.length===12&&dates.length>64&&tables[2].tBodies[0].rows.length===dates.length-12&&dates.every((date,index)=>index===0||dates[index-1]>date)&&!!tables[2].closest('dialog.detail-dialog')&&document.querySelector('.fund-history .card-dialog > button').textContent.includes('Earlier statements')})()",
+    "fund history shows the 12 newest statements first, in two halves, and the rest in the Earlier statements panel",
   );
   await check(
     "(()=>{const card=document.querySelector('.value-card').getBoundingClientRect();const chart=document.querySelector('.portfolio-trend').getBoundingClientRect();return Math.abs(card.bottom-chart.bottom)<2&&card.width<chart.width})()",

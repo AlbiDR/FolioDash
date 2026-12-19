@@ -37,8 +37,15 @@ const PARTS: Readonly<Record<IconName, readonly string[]>> = {
     "M9 4v16",
     "M15.5 9.5 13 12l2.5 2.5",
   ],
-  refresh: ["M19.5 12a7.5 7.5 0 1 1-2.2-5.3", "M19.5 4.5v4.8h-4.8"],
-  /* Back to the default view: refresh turned the other way, an arc returning to where it began. */
+  /* Get the latest: two arrows chasing each other clockwise round a cycle, so it never reads as the reset's single arc.
+   * Parts in drawing order: the upper arc, its head, the lower arc, its head (state-navigation.css draws them in pairs). */
+  refresh: [
+    "M4.5 12a7.5 7.5 0 0 1 12.9-5.2l2.1 2.2",
+    "M19.5 4.5V9H15",
+    "M19.5 12a7.5 7.5 0 0 1-12.9 5.2L4.5 15",
+    "M4.5 19.5V15H9",
+  ],
+  /* Back to the default view: one arc turning back counter-clockwise to where it began. */
   reset: ["M4.5 12a7.5 7.5 0 1 0 2.2-5.3", "M4.5 4.5v4.8h4.8"],
   check: ["M5 12.5l4.5 4.5L19 7.5"],
   close: ["M6 6l12 12", "M18 6L6 18"],

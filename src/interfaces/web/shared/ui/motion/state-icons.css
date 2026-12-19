@@ -205,75 +205,152 @@
   }
 }
 
-/* A view's reset icon (ResetView, shared/controls/actions/reset-view.tsx), alive the way its arrow suggests.
- * Arriving: the squircle fades and grows into its slot while the arrow winds a quarter turn into place, its arc draws
- * itself in from the tail, and the arrowhead lands last. Under a pointer or keyboard focus the arrow leans back, as if
- * about to turn the view back, and further under a press. The reset itself turns it once all the way round (the script
- * adds that turn on top of the lean) while the squircle leaves, slowly enough for the turn to be seen. Only opacity,
- * scale, rotate and the arc's dash move; nothing here runs under reduced motion. */
+/* A view's reset icon (ResetView, shared/controls/actions/reset-view.tsx), moving the way its arrow promises, and fully:
+ * owner direction, 2026-12-19, that motion is embraced or not used at all.
+ * Arriving: the squircle pops up from a third of its size and overshoots before it settles, the arrow winds three
+ * quarters of a turn into place while its arc draws itself in from the tail, and the arrowhead lands last with a kick.
+ * Under a pointer it lifts onto a shadow and the arrow leans back, ready; keyboard focus gives the same lean. A press
+ * squashes the squircle and pulls the arrow further back. The reset itself (the script) whips the arrow round twice,
+ * swells and then shrinks the squircle away, while a ring in the accent leaves it. Leaving without a press (Escape, the
+ * slider back at its default), it turns and shrinks away. The overshoots are drawn in keyframes on the settle curve,
+ * not with the rebound easing, which stays a chart mark's. Only opacity, scale, rotate, translate, shadow, colour and
+ * the arc's dash move; nothing here runs under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   button.icon-button.reset-view {
     transition:
-      opacity var(--duration-medium) var(--ease-state) var(--time-stagger),
-      scale var(--duration-medium) var(--ease-smooth) var(--time-stagger),
+      opacity var(--duration-medium) var(--ease-state),
+      scale var(--duration-medium) var(--ease-smooth),
+      rotate var(--duration-medium) var(--ease-smooth),
+      translate var(--duration-short) var(--ease-smooth),
+      box-shadow var(--duration-short) var(--ease-smooth),
       color var(--duration-short) var(--ease-smooth),
       background-color var(--duration-short) var(--ease-smooth);
+  }
+  .shell button.icon-button.reset-view[data-active="false"] {
+    rotate: 90deg;
   }
   button.icon-button.reset-view[data-active="true"] {
-    transition:
-      opacity var(--duration-short) var(--ease-state),
-      scale var(--duration-feedback) var(--ease-smooth),
-      color var(--duration-short) var(--ease-smooth),
-      background-color var(--duration-short) var(--ease-smooth);
+    animation: reset-pop var(--duration-arrival) var(--ease-smooth);
   }
   button.icon-button.reset-view > svg {
-    transition: rotate var(--duration-feedback) var(--ease-smooth);
+    transition:
+      rotate var(--duration-feedback) var(--ease-smooth),
+      scale var(--duration-feedback) var(--ease-smooth);
   }
   button.icon-button.reset-view[data-active="true"] > svg {
-    animation: reset-wind var(--duration-medium) var(--ease-smooth);
+    animation: reset-wind var(--duration-arrival) var(--ease-smooth);
   }
   button.icon-button.reset-view[data-active="true"] > svg > .icon-part:first-child {
     stroke-dasharray: 1;
-    animation: reset-arc-draw var(--duration-medium) var(--ease-smooth);
+    animation: reset-arc-draw var(--duration-arrival) var(--ease-smooth);
   }
   button.icon-button.reset-view[data-active="true"] > svg > .icon-part:last-child {
     transform-box: fill-box;
     transform-origin: center;
-    animation: reset-head-land var(--duration-medium) var(--ease-smooth);
+    animation: reset-head-land var(--duration-arrival) var(--ease-smooth);
   }
   button.icon-button.reset-view[data-active="true"]:focus-visible > svg {
-    rotate: -35deg;
+    rotate: -60deg;
+  }
+  .shell button.icon-button.reset-view[data-active="true"]:active {
+    scale: 0.86;
+    translate: 0 0;
   }
   button.icon-button.reset-view[data-active="true"]:active > svg {
-    rotate: -70deg;
+    rotate: -120deg;
+    scale: 0.9;
+  }
+  /* The ring that leaves the squircle on a reset, in the accent, drawn on its own edge. It is ::before, because
+   * ::after is the compact tier's 48px hit box (controls-compact.css). */
+  button.icon-button.reset-view::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px var(--color-accent);
+    opacity: 0;
+    pointer-events: none;
+  }
+  button.icon-button.reset-view[data-resetting]::before {
+    animation: reset-ripple var(--duration-arrival) var(--ease-smooth);
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .shell button.icon-button.reset-view[data-active="true"]:hover:not(:active) {
+    translate: 0 var(--motion-lift);
+    box-shadow:
+      inset 0 0 0 1px var(--control-raised-edge),
+      var(--depth-float);
+  }
   button.icon-button.reset-view[data-active="true"]:hover:not(:active) > svg {
-    rotate: -35deg;
+    rotate: -60deg;
+    scale: 1.08;
+  }
+}
+@keyframes reset-pop {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: 45deg;
+  }
+  55% {
+    opacity: 1;
+    scale: 1.14;
+    rotate: -6deg;
+  }
+  80% {
+    scale: 0.96;
+    rotate: 2deg;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
   }
 }
 @keyframes reset-wind {
-  from {
-    transform: rotate(90deg);
+  0% {
+    transform: rotate(270deg) scale(0.5);
+  }
+  70% {
+    transform: rotate(-18deg) scale(1.08);
+  }
+  100% {
+    transform: none;
   }
 }
 @keyframes reset-arc-draw {
-  from {
+  0%,
+  10% {
     stroke-dashoffset: 1;
   }
-  to {
+  75%,
+  100% {
     stroke-dashoffset: 0;
   }
 }
 @keyframes reset-head-land {
   0%,
-  55% {
+  60% {
     opacity: 0;
-    transform: scale(0.4);
+    transform: scale(0.2);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1.6);
   }
   100% {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes reset-ripple {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
   }
 }

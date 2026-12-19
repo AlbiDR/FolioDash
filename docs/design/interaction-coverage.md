@@ -139,7 +139,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 45a72053fe1a-1 | [theme-switch.tsx:74](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L74) | button / action | {'Theme: ${props.shown}. Switch to ${other}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 3870259d32d0-1 | [theme-switch.tsx:107](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L107) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN |
 | 0ad848976a41-1 | [update-chip.tsx:14](../../src/interfaces/web/app/toolbar/update-chip.tsx#L14) | button / action | Updated to | SOURCE CLASSIFIED; STATES OPEN |
-| 3ec57de1d957-1 | [update-now-button.tsx:55](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L55) | button / action | icon-button update-now | SOURCE CLASSIFIED; STATES OPEN |
+| 328d32795a9b-1 | [update-now-button.tsx:58](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L58) | button / action | icon-button update-now | SOURCE CLASSIFIED; STATES OPEN |
 | 2709a8c1c450-1 | [account-client-id.tsx:25](../../src/interfaces/web/features/account/account-client-id.tsx#L25) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | e98c9f23d6cd-1 | [account-client-id.tsx:39](../../src/interfaces/web/features/account/account-client-id.tsx#L39) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
 | df3eb53bfc8e-1 | [account-connection-card.tsx:65](../../src/interfaces/web/features/account/account-connection-card.tsx#L65) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
@@ -249,7 +249,7 @@ One row is a source template; a fund-link template can render many controls. All
 | ed2d1530e46f-1 | [index.html:243](../../src/interfaces/web/public/privacy/index.html#L243) | a / action | github.com/AlbiDR/FolioDash | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-2 | [index.html:247](../../src/interfaces/web/public/privacy/index.html#L247) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
 | 145a635bff48-1 | [index.html:249](../../src/interfaces/web/public/privacy/index.html#L249) | a / action | Back to FolioDash | SOURCE CLASSIFIED; STATES OPEN |
-| 1f3ff22646a3-1 | [reset-view.tsx:39](../../src/interfaces/web/shared/controls/actions/reset-view.tsx#L39) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 9be5cde58ec1-1 | [reset-view.tsx:52](../../src/interfaces/web/shared/controls/actions/reset-view.tsx#L52) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 74bc1645f2da-1 | [confirm-action.test.tsx:44](../../src/interfaces/web/shared/controls/browser/confirm-action.test.tsx#L44) | button / action | Elsewhere | SOURCE CLASSIFIED; STATES OPEN |
 | 85bcb155a0b1-1 | [confirm-action.test.tsx:107](../../src/interfaces/web/shared/controls/browser/confirm-action.test.tsx#L107) | button / action | Check | SOURCE CLASSIFIED; STATES OPEN |
 | acf23015c929-1 | [field.test.tsx:34](../../src/interfaces/web/shared/controls/browser/field.test.tsx#L34) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -270,8 +270,8 @@ One row is a source template; a fund-link template can render many controls. All
 | c3f4c9abf07e-1 | [check-field.tsx:22](../../src/interfaces/web/shared/controls/check-field.tsx#L22) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 2278523769d4-1 | [confirm-action.tsx:97](../../src/interfaces/web/shared/controls/confirm-action.tsx#L97) | button / action | confirm-keep | SOURCE CLASSIFIED; STATES OPEN |
 | 60cf5363c4dd-1 | [confirm-action.tsx:118](../../src/interfaces/web/shared/controls/confirm-action.tsx#L118) | button / action | {name} | SOURCE CLASSIFIED; STATES OPEN |
-| 839a6bf17173-1 | [detail-dialog.tsx:75](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L75) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
-| e3f8820026a5-1 | [detail-dialog.tsx:97](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L97) | button / action | Close | SOURCE CLASSIFIED; STATES OPEN |
+| 839a6bf17173-1 | [detail-dialog.tsx:77](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L77) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
+| e3f8820026a5-1 | [detail-dialog.tsx:99](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L99) | button / action | Close | SOURCE CLASSIFIED; STATES OPEN |
 | ffe5317f5b8a-1 | [disclosure.tsx:23](../../src/interfaces/web/shared/controls/disclosure.tsx#L23) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4b8e0d4f41f0-1 | [disclosure.tsx:49](../../src/interfaces/web/shared/controls/disclosure.tsx#L49) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5a9bd1fe2722-1 | [file-picker.tsx:49](../../src/interfaces/web/shared/controls/file-picker.tsx#L49) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

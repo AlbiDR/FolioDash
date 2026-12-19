@@ -213,44 +213,152 @@
   }
 }
 
-/* The update button's arrows turn while the server is asked for a newer version; reduced motion keeps them still. */
+/* The update button (app/toolbar/update-now-button.tsx), alive the way its two chasing arrows promise: owner direction,
+ * 2026-12-19, that motion is embraced or not used at all.
+ * Under a pointer or keyboard focus the arrows turn a quarter round clockwise and grow, ready; a press squashes them and
+ * turns them further. Asking the server, they wind back first, then whip round and round, fast through the middle of
+ * each turn and easing at its ends, so the turning has a pulse rather than a mechanical spin. The answer lands: a tick
+ * pops past its size while it draws itself, a mark when no update came shakes no. When the answer has been kept long
+ * enough, the arrows spin back in from half a turn, drawing in pair by pair. A waiting new version pops its accent dot
+ * in and sends two rings out from it. Reduced motion keeps everything still and shows each state at once. */
 @media (prefers-reduced-motion: no-preference) {
+  .update-now svg {
+    transition:
+      rotate var(--duration-feedback) var(--ease-smooth),
+      scale var(--duration-feedback) var(--ease-smooth);
+  }
+  .update-now[data-state="idle"]:focus-visible svg {
+    rotate: 90deg;
+    scale: 1.1;
+  }
+  .update-now[data-state="idle"]:active svg {
+    rotate: 150deg;
+    scale: 0.85;
+  }
   .update-now[aria-busy="true"] svg {
-    animation: update-turn var(--time-loop) linear infinite;
+    animation:
+      update-windup var(--duration-short) var(--ease-smooth),
+      update-turn var(--time-loop) var(--ease-morph) var(--duration-short) infinite;
   }
-}
-@keyframes update-turn {
-  to {
-    rotate: 1turn;
-  }
-}
-/* Its answer arrives with a small settle, the tick drawn along its stroke; under focus the arrows turn a little, as the
- * privacy control's eye does. Reduced motion shows the answer at once and keeps the arrows still. */
-@media (prefers-reduced-motion: no-preference) {
-  .update-now:is([data-state="current"], [data-state="offline"], [data-state="failed"], [data-state="unavailable"])
-    svg {
-    animation: update-answer var(--time-emphasis) var(--ease-settle);
+  .update-now[data-state="current"] svg {
+    animation: update-pop var(--time-arrival) var(--ease-settle);
   }
   .update-now[data-state="current"] .icon-part {
     stroke-dasharray: 1;
-    animation: update-tick var(--time-layer) var(--ease-settle);
+    animation: update-tick var(--time-layer) var(--ease-settle) var(--time-stagger) backwards;
   }
-  .update-now svg {
-    transition: rotate var(--time-state) var(--ease-state);
+  .update-now:is([data-state="offline"], [data-state="failed"], [data-state="unavailable"]) svg {
+    animation: update-shake var(--time-arrival) var(--ease-settle);
   }
-  .update-now[data-state="idle"]:focus-visible svg {
-    rotate: -30deg;
+  .update-now[data-returning="true"] svg {
+    animation: update-return var(--time-arrival) var(--ease-settle);
+  }
+  .update-now[data-returning="true"] .icon-part {
+    stroke-dasharray: 1;
+    animation: update-tick var(--time-layer) var(--ease-settle) backwards;
+  }
+  .update-now[data-returning="true"] .icon-part:nth-child(n + 3) {
+    animation-delay: calc(var(--time-stagger) * 2);
+  }
+  .update-now[data-ready="true"]::before {
+    animation:
+      update-dot-pop var(--time-arrival) var(--ease-settle),
+      update-dot-ring var(--time-arrival) var(--ease-smooth) var(--time-arrival) 2;
   }
 }
-@keyframes update-answer {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .update-now[data-state="idle"]:hover:not(:active) svg {
+    rotate: 90deg;
+    scale: 1.1;
+  }
+}
+@keyframes update-windup {
+  to {
+    rotate: -60deg;
+    scale: 0.85;
+  }
+}
+@keyframes update-turn {
   from {
-    scale: 0.6;
+    rotate: -60deg;
+  }
+  to {
+    rotate: 300deg;
+  }
+}
+@keyframes update-pop {
+  0% {
     opacity: 0;
+    scale: 0.3;
+  }
+  55% {
+    opacity: 1;
+    scale: 1.25;
+  }
+  80% {
+    scale: 0.94;
+  }
+  100% {
+    scale: 1;
   }
 }
 @keyframes update-tick {
   from {
     stroke-dashoffset: 1;
+  }
+}
+@keyframes update-shake {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  25% {
+    opacity: 1;
+    scale: 1.1;
+    rotate: -14deg;
+  }
+  45% {
+    rotate: 12deg;
+  }
+  65% {
+    rotate: -8deg;
+  }
+  82% {
+    rotate: 4deg;
+  }
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes update-return {
+  from {
+    opacity: 0;
+    rotate: -180deg;
+    scale: 0.5;
+  }
+}
+@keyframes update-dot-pop {
+  0% {
+    scale: 0;
+  }
+  60% {
+    scale: 1.5;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes update-dot-ring {
+  0% {
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      0 0 0 2px var(--color-accent);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      0 0 0 10px transparent;
   }
 }
 

@@ -12,7 +12,7 @@ import { Amount } from "../../presentation/privacy/privacy";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { ConfirmAction } from "../../shared/controls/confirm-action";
-import { CardDisclosure } from "../../shared/controls/card-disclosure";
+import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { CheckpointHead, PendingDescription, PreservedList, listed } from "./checkpoints-preserved";
 import { Notice } from "../../shared/controls/notice";
@@ -314,12 +314,12 @@ export function CheckpointsView(props: {
               <p>{saveText.checkpoint.removedNotice}</p>
             </Notice>
           </ShowWhen>
-          <CardDisclosure summary="About checkpoints">
+          <CardDialog summary="About checkpoints">
             <p class="footnote">
               If a workbook is ever recreated from this device, checkpoints are not restored into it. This list stays on
               this device until you choose Forget this device.
             </p>
-          </CardDisclosure>
+          </CardDialog>
         </div>
 
         {state.preserved.map((entry) => (

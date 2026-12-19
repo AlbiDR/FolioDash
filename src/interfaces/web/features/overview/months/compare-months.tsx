@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
-import { CardDisclosure } from "../../../shared/controls/card-disclosure";
+import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import type { OverviewModel } from "../model/overview-model";
 import { Percent, Signed } from "../parts";
 import { columnClass } from "../model/month-columns";
@@ -215,9 +215,9 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
       <p class="footnote">
         A dash means the figure cannot be calculated from the statements recorded. Average growth is not shown yet.
       </p>
-      <CardDisclosure summary="How the marks work">
+      <CardDialog summary="How the marks work">
         <MarksLegend latestInProgress={latestInProgress} />
-      </CardDisclosure>
+      </CardDialog>
     </section>
   );
 }

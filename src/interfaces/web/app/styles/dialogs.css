@@ -35,6 +35,9 @@
 .card-dialog > button.open-row > svg {
   color: var(--color-muted);
 }
+.card-dialog > button.open-row:has(.disclosure-description) {
+  padding-block: var(--space-2);
+}
 .card-dialog > button.open-row:active:not(:disabled) {
   background-color: color-mix(in srgb, var(--color-text) 9%, transparent);
 }

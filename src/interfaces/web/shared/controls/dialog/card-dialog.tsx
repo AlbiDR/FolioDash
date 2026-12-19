@@ -20,6 +20,8 @@ import { DetailDialog } from "./detail-dialog";
 export function CardDialog(props: {
   /** The row's label. */
   readonly summary: ComponentChildren;
+  /** A one-line note under the label, as Disclosure has: what opens, for example "52 more, back to 15 Jul 2020". */
+  readonly description?: ComponentChildren;
   /** The panel's heading; the row's label when omitted. */
   readonly title?: ComponentChildren;
   /** Classes that name the panel's content for its own styles (for example `chart-table`). */
@@ -43,7 +45,10 @@ export function CardDialog(props: {
           setOpen(true);
         }}
       >
-        <span>{props.summary}</span>
+        <span>
+          {props.summary}
+          {props.description === undefined ? null : <span class="disclosure-description">{props.description}</span>}
+        </span>
       </OpenRow>
       <DetailDialog
         id={id}

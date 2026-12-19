@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Motion } from "../../motion/animate";
-import { createDialogController, entranceFrames, entranceOffset, EXIT_FRAMES, type Opener } from "./dialog-controller";
+import { createDialogController, entranceFrames, exitFrames, travelFrom, type Opener } from "./dialog-controller";
 
 /** A native dialog as the controller sees it: whether it is open, its data attributes, and its two methods. */
 function makePanel() {
@@ -57,50 +57,57 @@ function setUp(options: { readonly reduced?: boolean; readonly docked?: boolean 
     motion: motion.motion,
     timing: (duration, easing) => ({ duration: tokens[duration] ?? 0, easing }),
     docked: () => options.docked === true,
-    view: () => ({ width: 1440, height: 900 }),
+    box: () => ({ left: 270, top: 150, width: 900, height: 600 }),
     onClosed,
   });
   return { panel, motion, onClosed, controller };
 }
 
-describe("entranceOffset", () => {
-  it("steps 16px from the opener toward the middle of the screen, as Astryx does", () => {
-    const offset = entranceOffset({ left: 1000, top: 700, width: 200, height: 40 }, { width: 1440, height: 900 });
-    expect(Math.round(Math.hypot(offset.x, offset.y))).toBe(16);
-    expect(offset.x).toBeGreaterThan(0);
-    expect(offset.y).toBeGreaterThan(0);
+describe("travelFrom", () => {
+  it("runs from the panel's centre to the opening row's centre, so the panel grows out of that row", () => {
+    expect(
+      travelFrom({ left: 1000, top: 700, width: 200, height: 40 }, { left: 270, top: 150, width: 900, height: 600 }),
+    ).toEqual({ x: 380, y: 270 });
   });
 
-  it("rises from just below its place when nothing opened it", () => {
-    expect(entranceOffset(null, { width: 1440, height: 900 })).toEqual({ x: 0, y: 16 });
-  });
-
-  it("does not divide by zero for an opener in the very middle", () => {
-    expect(entranceOffset({ left: 710, top: 440, width: 20, height: 20 }, { width: 1440, height: 900 })).toEqual({
-      x: 0,
-      y: 0,
-    });
+  it("rises from 32px below its place when nothing opened it", () => {
+    expect(travelFrom(null, { left: 0, top: 0, width: 10, height: 10 })).toEqual({ x: 0, y: 32 });
   });
 });
 
-describe("entranceFrames", () => {
-  it("rises a docked sheet from the bottom edge and steps a centred panel in from its opener", () => {
-    expect(entranceFrames(true, { x: 3, y: 4 })[0]).toEqual({ opacity: 0, transform: "translateY(100%)" });
-    expect(entranceFrames(false, { x: 3, y: 4 })[0]).toEqual({
+describe("entranceFrames and exitFrames", () => {
+  it("grows a centred panel from a third of its size at the row, overshoots in place, and settles", () => {
+    const frames = entranceFrames(false, { x: 380, y: 270 });
+    expect(frames[0]).toEqual({ opacity: 0, transform: "translate(380px, 270px) scale(0.35)", offset: 0 });
+    expect(frames[2]).toEqual({ transform: "translate(0px, 0px) scale(1.025)", offset: 0.72 });
+    expect(frames.at(-1)).toEqual({ opacity: 1, transform: "none", offset: 1 });
+  });
+
+  it("springs a docked sheet up past its place and drops it back out", () => {
+    expect(entranceFrames(true, { x: 3, y: 4 }).map((frame) => frame.transform)).toEqual([
+      "translateY(100%)",
+      "translateY(-2.5%)",
+      "none",
+    ]);
+    expect(exitFrames(true, { x: 3, y: 4 }).at(-1)).toEqual({ transform: "translateY(100%)" });
+  });
+
+  it("shrinks a centred panel most of the way back toward its row as it fades", () => {
+    expect(exitFrames(false, { x: 100, y: 200 }).at(-1)).toEqual({
       opacity: 0,
-      transform: "translate(3px, 4px) scale(0.95)",
+      transform: "translate(70px, 140px) scale(0.5)",
     });
-    expect(entranceFrames(false, { x: 3, y: 4 })[1]).toEqual({ opacity: 1, transform: "none" });
   });
 });
 
 describe("createDialogController", () => {
-  it("opens as a modal and arrives on the arrival time, held at its first frame until it starts", () => {
+  it("opens as a modal and arrives on the arrival time, held at its first frame until it starts, each leg eased", () => {
     const { panel, motion, controller } = setUp();
     controller.show(makeOpener());
     expect(panel.showModal).toHaveBeenCalledOnce();
     expect(motion.played[0]?.duration).toBe(560);
     expect(motion.played[0]?.fill).toBe("backwards");
+    expect(motion.played[0]?.frames.every((frame) => frame.easing === "--ease-settle")).toBe(true);
     controller.show(makeOpener());
     expect(panel.showModal).toHaveBeenCalledOnce();
   });
@@ -108,7 +115,7 @@ describe("createDialogController", () => {
   it("docks without travelling sideways on a phone", () => {
     const { motion, controller } = setUp({ docked: true });
     controller.show(makeOpener());
-    expect(motion.played[0]?.frames[0]).toEqual({ opacity: 0, transform: "translateY(100%)" });
+    expect(motion.played[0]?.frames[0]).toMatchObject({ transform: "translateY(100%)" });
   });
 
   it("plays its exit before it closes, ignores a second request meanwhile, then returns focus", async () => {
@@ -118,7 +125,7 @@ describe("createDialogController", () => {
     controller.requestClose();
     controller.requestClose();
     expect(motion.played).toHaveLength(2);
-    expect(motion.played[1]?.frames).toBe(EXIT_FRAMES);
+    expect(motion.played[1]?.frames.at(-1)).toEqual({ opacity: 0, transform: "translate(266px, 189px) scale(0.5)" });
     expect(motion.played[1]?.duration).toBe(247);
     expect(panel.dataset.closing).toBe("");
     expect(panel.open).toBe(true);

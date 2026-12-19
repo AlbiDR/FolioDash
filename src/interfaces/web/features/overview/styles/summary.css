@@ -319,7 +319,7 @@
   overflow-wrap: normal;
 }
 /* The foot of a Fund value card: the ISIN with Copy beside it, and the one collapsible row on the same line where the
- * card has room. Where it has not, the row wraps beneath; opened, it takes a line of its own. */
+ * card has room. Where it has not, the row wraps beneath. */
 .value-card-foot {
   display: flex;
   flex-wrap: wrap;
@@ -338,14 +338,15 @@
   color: var(--color-hero-muted);
   font-size: var(--text-small);
 }
-.value-card-foot > details.card-disclosure {
+/* Its "How it's measured" row opens a panel above the page (CardDialog), so it never takes a line of its own: it
+ * shares the foot with the ISIN, its label beside its chevron at the card's right edge. */
+.value-card-foot > .card-dialog {
   flex: 1 1 9.5rem;
   margin-top: 0;
   border-top: 0;
 }
-.value-card-foot > details.card-disclosure[open] {
-  flex-basis: 100%;
-  border-top: 1px solid var(--hero-rule);
+.value-card-foot > .card-dialog > button.open-row {
+  justify-content: flex-end;
 }
 .value-card-copy {
   flex: none;

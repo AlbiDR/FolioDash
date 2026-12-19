@@ -23,7 +23,7 @@
     column-gap: var(--space-5);
   }
 }
-.fund-history .more {
+.fund-history .card-dialog {
   margin-top: var(--space-2);
 }
 .fund-history .row-link {

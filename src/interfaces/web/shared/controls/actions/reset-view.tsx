@@ -3,8 +3,19 @@ import { useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../motion/animate";
 import { Icon } from "../../ui/icons";
 
-/** The press that resets: the arrow turns once all the way back, on top of the lean it already has under the pointer. */
-const SPIN: Keyframe[] = [{ rotate: "0deg" }, { rotate: "-360deg" }];
+/** The reset: the arrow whips round twice the way it points, on top of the lean it already has, and settles. */
+const SPIN: Keyframe[] = [{ rotate: "0deg" }, { rotate: "-720deg" }];
+
+/** The squircle answers the reset: it squashes under the press, swells, then shrinks away as the view comes back. */
+const DEPART: Keyframe[] = [
+  { scale: "1", opacity: 1, offset: 0 },
+  { scale: "0.84", opacity: 1, offset: 0.16 },
+  { scale: "1.2", opacity: 1, offset: 0.45 },
+  { scale: "0.2", opacity: 0, offset: 1 },
+];
+
+/** How long the ripple that leaves the squircle on a reset is kept, after which its attribute is removed. */
+const RIPPLE_KEPT_MS = 1200;
 
 /**
  * A small squircle icon that puts a view back to its default: a chart's pinned date or highlighted line, a list's chosen
@@ -18,10 +29,12 @@ const SPIN: Keyframe[] = [{ rotate: "0deg" }, { rotate: "-360deg" }];
  * because a reset that is always on screen says nothing about the view, and the owner asked for it to appear only when
  * it applies. Its slot is kept, so nothing moves when it arrives. No code ported.
  *
- * It is alive in the way its arrow suggests (state-icons.css): arriving, the arc draws itself in as the icon winds into
- * place and the arrowhead lands last; under a pointer the arrow leans back, further under a press; and a reset turns it
- * once all the way round while it leaves. Its surface is the toolbar's raised squircle. Under reduced motion it simply
- * appears and goes.
+ * It moves the way its arrow promises, and fully (owner direction, 2026-12-19: motion is embraced or not used). Arriving
+ * (state-icons.css), the squircle pops up from small and overshoots, the arrow winds three quarters of a turn into
+ * place as its arc draws itself in, and the arrowhead lands last with a kick. Under a pointer it lifts and the arrow
+ * leans back, ready; a press squashes it and pulls the arrow further back. A reset whips the arrow round twice, the
+ * squircle swells and sends a ripple out, then shrinks away as the view returns. Its surface is the toolbar's raised
+ * squircle. Under reduced motion it simply appears and goes.
  *
  * @catalogue Actions
  * @instead a "Reset" text button, or a reset control that is always shown and greyed out
@@ -45,12 +58,19 @@ export function ResetView(props: {
       aria-hidden={props.active ? undefined : "true"}
       data-active={props.active ? "true" : "false"}
       onClick={(event) => {
-        const icon = event.currentTarget.querySelector("svg");
-        if (icon !== null)
-          motion.play(icon, SPIN, {
-            ...timingFrom(getComputedStyle(event.currentTarget), "--duration-medium", "--ease-smooth"),
-            composite: "add",
-          });
+        const button = event.currentTarget;
+        const style = getComputedStyle(button);
+        const icon = button.querySelector("svg");
+        const timing = timingFrom(style, "--duration-arrival", "--ease-smooth");
+        if (icon !== null) motion.play(icon, SPIN, { ...timing, composite: "add" });
+        // Each leg of the squircle's answer eases on its own, so the squash, the swell and the leaving each settle.
+        const legs = DEPART.map((frame) => ({ ...frame, easing: timing.easing }));
+        if (motion.play(button, legs, { ...timing, easing: "linear" }) !== null) {
+          button.dataset.resetting = "";
+          setTimeout(() => {
+            delete button.dataset.resetting;
+          }, RIPPLE_KEPT_MS);
+        }
         props.onReset();
       }}
     >

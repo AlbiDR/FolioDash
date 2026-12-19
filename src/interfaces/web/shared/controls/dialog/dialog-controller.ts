@@ -2,9 +2,6 @@
 // Copyright (c) 2026 Meta Platforms, Inc. Notice: docs/design/component-sources.md#licences-and-notices.
 import type { Motion, MotionTiming } from "../../motion/animate";
 
-/** How far the panel travels toward its place from the row that opened it, as in Astryx (16 px). */
-const TRAVEL = 16;
-
 interface Box {
   readonly left: number;
   readonly top: number;
@@ -12,28 +9,52 @@ interface Box {
   readonly height: number;
 }
 
-/** Where the panel starts its entrance: a short step from the opening row toward the middle of the screen (Astryx). */
-export function entranceOffset(
-  from: Box | null,
-  view: { readonly width: number; readonly height: number },
-): { readonly x: number; readonly y: number } {
-  if (from === null) return { x: 0, y: TRAVEL };
-  const dx = from.left + from.width / 2 - view.width / 2;
-  const dy = from.top + from.height / 2 - view.height / 2;
-  const distance = Math.hypot(dx, dy) || 1;
-  return { x: Math.round((dx / distance) * TRAVEL), y: Math.round((dy / distance) * TRAVEL) };
+/** How far below its place a panel that nothing opened rises from. */
+const RISE = 32;
+
+/**
+ * The way from the panel's place to the row that opened it, centre to centre: the panel grows out of that row and
+ * shrinks back into it. Astryx steps only 16 px toward the row; owner direction, 2026-12-19, asks for motion that is
+ * embraced, so the panel travels the whole way. A panel nothing opened rises from just below its place.
+ */
+export function travelFrom(opener: Box | null, panel: Box): { readonly x: number; readonly y: number } {
+  if (opener === null) return { x: 0, y: RISE };
+  return {
+    x: Math.round(opener.left + opener.width / 2 - (panel.left + panel.width / 2)),
+    y: Math.round(opener.top + opener.height / 2 - (panel.top + panel.height / 2)),
+  };
 }
 
-/** The panel's entrance: a sheet rises from the bottom edge; a centred panel steps in from its opener and grows. */
-export function entranceFrames(docked: boolean, offset: { readonly x: number; readonly y: number }): Keyframe[] {
-  const from = docked
-    ? { opacity: 0, transform: "translateY(100%)" }
-    : { opacity: 0, transform: `translate(${String(offset.x)}px, ${String(offset.y)}px) scale(0.95)` };
-  return [from, { opacity: 1, transform: "none" }];
+const at = (travel: { readonly x: number; readonly y: number }, share: number, scale: number): string =>
+  `translate(${String(Math.round(travel.x * share))}px, ${String(Math.round(travel.y * share))}px) scale(${String(scale)})`;
+
+/**
+ * The panel's entrance. A centred panel grows out of its row, small and clear, flies to the middle, overshoots a touch
+ * and settles; a docked sheet springs up from the bottom edge past its place and settles back. Each leg eases on its own.
+ */
+export function entranceFrames(docked: boolean, travel: { readonly x: number; readonly y: number }): Keyframe[] {
+  if (docked)
+    return [
+      { transform: "translateY(100%)", offset: 0 },
+      { transform: "translateY(-2.5%)", offset: 0.7 },
+      { transform: "none", offset: 1 },
+    ];
+  return [
+    { opacity: 0, transform: at(travel, 1, 0.35), offset: 0 },
+    { opacity: 1, offset: 0.3 },
+    { transform: at(travel, 0, 1.025), offset: 0.72 },
+    { opacity: 1, transform: "none", offset: 1 },
+  ];
 }
 
-/** The panel's exit: a short fade with a slight shrink, so it does not vanish under the person's finger. */
-export const EXIT_FRAMES: Keyframe[] = [{ opacity: 1 }, { opacity: 0, transform: "scale(0.98)" }];
+/** The panel's exit: a centred panel shrinks back toward its row as it fades; a sheet drops below the bottom edge. */
+export function exitFrames(docked: boolean, travel: { readonly x: number; readonly y: number }): Keyframe[] {
+  if (docked) return [{ transform: "none" }, { transform: "translateY(100%)" }];
+  return [
+    { opacity: 1, transform: "none" },
+    { opacity: 0, transform: at(travel, 0.7, 0.5) },
+  ];
+}
 
 /** The control that opened the panel: the entrance starts from it and focus returns to it. */
 export interface Opener {
@@ -56,7 +77,8 @@ export interface DialogSettings {
   readonly timing: (durationToken: string, easingToken: string) => MotionTiming;
   /** Whether the panel is a sheet docked to the bottom of the screen (a phone). */
   readonly docked: () => boolean;
-  readonly view: () => { readonly width: number; readonly height: number };
+  /** Where the open panel sits on screen, measured once it is open. */
+  readonly box: () => Box;
   /** Called once the panel has finished closing, by any means. */
   readonly onClosed: () => void;
 }
@@ -75,6 +97,10 @@ export interface DialogController {
 export function createDialogController(panel: DialogPanel & Element, settings: DialogSettings): DialogController {
   let opener: Opener | null = null;
   let closing = false;
+  let travel = { x: 0, y: RISE };
+  let docked = false;
+  /** Each leg of a motion eases on its own; the motion as a whole runs at an even pace. */
+  const legs = (frames: Keyframe[], easing: string): Keyframe[] => frames.map((frame) => ({ ...frame, easing }));
 
   const finish = (): void => {
     closing = false;
@@ -93,10 +119,12 @@ export function createDialogController(panel: DialogPanel & Element, settings: D
       if (panel.open) return;
       opener = from;
       panel.showModal();
-      const docked = settings.docked();
-      const offset = docked ? { x: 0, y: 0 } : entranceOffset(from?.getBoundingClientRect() ?? null, settings.view());
-      settings.motion.play(panel, entranceFrames(docked, offset), {
-        ...settings.timing("--time-arrival", "--ease-settle"),
+      docked = settings.docked();
+      travel = travelFrom(from?.getBoundingClientRect() ?? null, settings.box());
+      const timing = settings.timing("--time-arrival", "--ease-settle");
+      settings.motion.play(panel, legs(entranceFrames(docked, travel), timing.easing), {
+        ...timing,
+        easing: "linear",
         fill: "backwards",
       });
     },
@@ -104,7 +132,7 @@ export function createDialogController(panel: DialogPanel & Element, settings: D
       if (!panel.open || closing) return;
       closing = true;
       panel.dataset.closing = "";
-      const animation = settings.motion.play(panel, EXIT_FRAMES, {
+      const animation = settings.motion.play(panel, exitFrames(docked, travel), {
         ...settings.timing("--dialog-exit", "--ease-state"),
         fill: "forwards",
       });
