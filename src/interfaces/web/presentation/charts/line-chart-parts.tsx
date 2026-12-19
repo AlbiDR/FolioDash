@@ -11,7 +11,6 @@ import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { SeriesSwatch } from "./chart-legend";
 import { isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
-import { formatDayMonth, parseIsoDate } from "../../../../core/values/iso-date";
 
 /**
  * What a line shows at a time where it has no point. A dashed line (net invested) with recorded points either side of
@@ -20,10 +19,8 @@ import { formatDayMonth, parseIsoDate } from "../../../../core/values/iso-date";
  */
 export function missingFigure(entry: PlottedSeries, time: number | undefined): string {
   if (time === undefined || !entry.dashed) return "Unavailable";
-  const later = entry.points.find((point) => point.time > time);
-  const earlier = entry.points.some((point) => point.time < time);
-  const day = later === undefined ? null : parseIsoDate(new Date(later.time).toISOString().slice(0, 10));
-  return earlier && day !== null ? `Not known, money moved by ${formatDayMonth(day)}` : "Unavailable";
+  const between = entry.points.some((point) => point.time < time) && entry.points.some((point) => point.time > time);
+  return between ? "Not known" : "Unavailable";
 }
 
 /** The values at one time, spoken: each plain line's label and figure, or what `missingFigure` says where it has no point there. */
