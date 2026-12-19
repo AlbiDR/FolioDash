@@ -235,12 +235,16 @@
   font-size: var(--text-lead);
   font-weight: var(--weight-semibold);
 }
+.value-ledger-invested,
 .value-ledger-month,
 .value-ledger-fact {
   padding: var(--space-3) 0;
 }
+/* Every row sits in its own ruled band, so a card taller than its rows shares the spare height between four equal
+ * bands instead of leaving Net invested floating above an unruled gap. */
 .value-ledger-month + :is(.value-ledger-month, .value-ledger-fact),
-.value-ledger-fact + .value-ledger-fact {
+.value-ledger-fact + .value-ledger-fact,
+.value-ledger-invested + .value-ledger-gain {
   border-top: 1px solid var(--hero-rule);
 }
 /* A fact (a share with its colour key, an identifier) takes the room of the amount and the percentage together. */
