@@ -120,7 +120,7 @@ An owner recording is the evidence; read it before guessing.
 1. Extract the frames of the recording (AVFoundation decodes it natively on macOS) and tile or diff them around the moment: this shows what moved, in which frame, and for how many frames.
 2. Reproduce in two engines: Chromium with `Page.startScreencast` or per-frame `requestAnimationFrame` sampling of bounding boxes, and Playwright WebKit for the Safari engine. A defect that shows only in Safari is common; a headless run that is clean does not clear it.
 3. Slow the motion by scrubbing `document.getAnimations()` with `currentTime`. Changing `playbackRate` does not slow a layout animation.
-4. Measure per-frame steps (a plot's height, a card's width) and the worst frame time. A fix is a number, for example a worst frame of 33 ms against 50 to 67 ms, never "looks smooth".
+4. Measure per-frame steps (a plot's height, a card's width) and the worst frame time. `npm run audit:hover-frames` does this for hover, press and release in Chrome and WebKit and fails on any frame that reflows the control or its neighbours. A fix is a number, for example a worst frame of 33 ms against 50 to 67 ms, never "looks smooth".
 5. Run local browser audits one at a time: they bind the same port.
 6. Say what stayed unverified (real Safari, 120 Hz, a physical device) until the owner has tested it.
 
