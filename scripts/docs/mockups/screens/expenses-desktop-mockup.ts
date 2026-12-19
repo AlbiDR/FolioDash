@@ -311,7 +311,7 @@ function drawYearCards(svg: Svg, y: number, h: number): void {
       [`  ${String(Math.round((cents / YEAR.total) * 100))}%`, FAINT, 400, 0],
     ]);
   });
-  foldRow(svg, x, footY, w, "How these summaries work");
+  foldRow(svg, x, footY, w, "How these summaries work", "right");
   svg.close();
 }
 
@@ -323,10 +323,10 @@ function drawRecord(svg: Svg, y: number): number {
   const tilesTop = y + 128;
   const tileH = 56;
   const rows = 3;
-  const h = tilesTop - y + rows * tileH + (rows - 1) * 8 + 56;
+  const footY = tilesTop + rows * tileH + (rows - 1) * 8 + 16;
+  const h = footY - y + 60 + 12;
   panel(svg, X0, y, X1 - X0, h);
   svg.text(x, y + 36, "Your record", 18, FG, 600);
-  pillButton(svg, right - 128, y + 18, 128, 36, "View all days");
   // Filters on one row: the month select and the attention filter.
   svg.text(x, y + 74, "Month", 13, MUTED, 400);
   svg.rect(x, y + 84, 280, 36, 12, FIELD_FILL);
@@ -346,14 +346,18 @@ function drawRecord(svg: Svg, y: number): number {
     svg.text(tx + tileW - 36, ty + 28, money(dayTotal(day)), 14, FG, 500, "end");
     svg.chevron(tx + tileW - 18, ty + 28, FAINT, 0.28, "right");
   });
+  // The newest days stay in the card; the rest open in a panel from the row at its foot, so the card never grows.
+  rule(svg, x, footY, w);
+  svg.text(x, footY + 24, "View all days", 14, FG, 400);
   svg.text(
     x,
-    y + h - 26,
+    footY + 44,
     `Showing ${String(rows * 2)} of ${String(DAYS.length)} recorded days in this view.`,
     13,
-    FAINT,
+    MUTED,
     400,
   );
+  svg.chevron(x + w - 8, footY + 34, FAINT, 0.32, "right");
   svg.close();
   return y + h;
 }

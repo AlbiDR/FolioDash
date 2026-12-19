@@ -287,7 +287,7 @@ function drawYear(svg: Svg, y: number): number {
     svg.text(CR - 44, ly, money(cents), 13, FG, 500, "end");
     svg.text(CR, ly, `${String(Math.round((cents / YEAR.total) * 100))}%`, 13, FAINT, 400, "end");
   });
-  foldRow(svg, top + avgH - 16 - 44, "How these summaries work");
+  foldRow(svg, top + avgH - 16 - 44, "How these summaries work", undefined, "right");
   return top + avgH + GAP;
 }
 
@@ -295,10 +295,10 @@ function drawRecord(svg: Svg, y: number): number {
   const shown = 6;
   const tileH = 52;
   const tilesTop = y + 146;
-  const h = tilesTop - y + shown * (tileH + 8) - 8 + 48;
+  const footY = tilesTop + shown * (tileH + 8) - 8 + 14;
+  const h = footY - y + 58 + 8;
   card(svg, y, h);
   svg.text(CX, y + 32, "Your record", 18, FG, 600);
-  pill(svg, CR - 120, y + 14, 120, 36, "View all days");
   svg.rect(CX, y + 64, CW, 40, 12, FIELD_FILL);
   svg.text(CX + 14, y + 85, "All months in 2026", 14, FG, 400);
   svg.chevron(CR - 18, y + 84, MUTED, 0.26, "down");
@@ -314,14 +314,18 @@ function drawRecord(svg: Svg, y: number): number {
     svg.text(CR - 30, ty + 26, money(dayTotal(day)), 14, FG, 500, "end");
     svg.chevron(CR - 14, ty + 26, FAINT, 0.26, "right");
   });
+  // The newest days stay in the card; the rest open in a sheet from the row at its foot, so the card never grows.
+  rule(svg, footY);
+  svg.text(CX, footY + 23, "View all days", 14, FG, 400);
   svg.text(
     CX,
-    y + h - 22,
+    footY + 42,
     `Showing ${String(shown)} of ${String(DAYS.length)} recorded days in this view.`,
     12,
-    FAINT,
+    MUTED,
     400,
   );
+  svg.chevron(CR - 6, footY + 32, FAINT, 0.28, "right");
   return y + h;
 }
 
