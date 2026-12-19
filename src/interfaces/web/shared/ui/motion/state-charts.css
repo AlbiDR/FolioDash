@@ -7,7 +7,7 @@
 }
 .chart-plot:has(.chart-date-control input:focus-visible) .date-pill-content,
 .chart-axis-plot:has(.chart-date-control input:focus-visible) .date-pill-content {
-  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 /* 30: Chart legend spotlight (bounds and every plotted observation stay unchanged). */
 .chart-legend-button {

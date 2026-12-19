@@ -23,14 +23,14 @@
 }
 .file-box:has(> input:focus-visible) {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 .file-box > input:not(:disabled):active ~ .file-button {
   scale: var(--motion-control-press);
 }
 @media (hover: hover) and (pointer: fine) {
-  .file-box:has(> input:not(:disabled):hover) {
-    border-color: var(--color-accent);
+  .file-box:has(> input:not(:disabled, :focus-visible):hover) {
+    border-color: color-mix(in srgb, var(--color-text) 32%, var(--color-border));
   }
   .file-box > input:not(:disabled):hover ~ .file-button {
     background: var(--surface-high);
@@ -175,12 +175,12 @@
 @media (hover: hover) and (pointer: fine) {
   .field input:not(:disabled, [aria-invalid="true"]):hover,
   .field select:not(:disabled, [aria-invalid="true"]):hover {
-    border-color: var(--color-muted);
+    border-color: color-mix(in srgb, var(--color-text) 32%, var(--color-border));
   }
 }
 .field input:focus-visible,
 .field select:focus-visible {
-  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 .field :is(input, select, textarea)[aria-invalid="true"] {
   border-color: var(--color-error);

@@ -166,7 +166,7 @@ h3.expense-group-title {
 }
 .expense-field > .amount-box > input:focus-visible {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 .expense-field[data-invalid="true"] > .amount-box > input {
   border-color: var(--color-error);

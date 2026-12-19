@@ -145,10 +145,14 @@
 }
 .shell :is(input, select, textarea):not(:disabled):focus-visible {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 .shell input[aria-invalid="true"] {
   border-color: var(--color-error);
+}
+.shell :is(input, select, textarea)[aria-invalid="true"]:not(:disabled):focus-visible {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error) 16%, transparent);
 }
 .shell input:is([type="checkbox"], [type="radio"]) {
   --interaction-family: choice;
@@ -160,8 +164,9 @@
   --interaction-family: slider;
 }
 @media (hover: hover) and (pointer: fine) {
-  .shell :is(input, select, textarea):not(:disabled):hover {
-    box-shadow: 0 0 0 2px var(--color-accent-soft);
+  /* A field answers the pointer with a firmer edge, never a halo: the halo is kept for focus, so the two never look alike. */
+  .shell :is(input, select, textarea):not(:disabled, :focus-visible, [aria-invalid="true"]):hover {
+    border-color: color-mix(in srgb, var(--color-text) 32%, var(--color-border));
   }
   .shell input:is([type="checkbox"], [type="radio"]):not(:disabled):hover {
     scale: var(--motion-choice-hover);

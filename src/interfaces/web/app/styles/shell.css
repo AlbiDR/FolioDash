@@ -42,12 +42,17 @@ a {
   outline: none;
 }
 
-a:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+/* These draw their own ring (control-feedback.css: an inner accent ring, or an accent border with a soft halo), so the
+ * outline stays transparent: it shows only where the ring cannot, as in forced-colours mode. */
 summary:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid var(--color-accent);
+  outline: 2px solid transparent;
   outline-offset: 2px;
 }
 
