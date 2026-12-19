@@ -197,20 +197,28 @@ p {
 .more > details + details {
   border-top: 1px solid var(--color-border);
 }
+/* The label leads and the chevron closes the row at the right, as on a card's disclosure and on a link row, so every
+ * row that opens or goes somewhere ends the same way. A description sits under the label. */
 .more > details > summary {
   display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
   padding-block: var(--space-2);
   font-weight: var(--weight-semibold);
 }
 .more > details > summary::before {
-  margin-top: var(--space-2);
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 0.25rem 0 0;
+  color: var(--color-muted);
+  transform: rotate(45deg);
 }
-.more > details > summary {
-  align-items: start;
+.more > details[open]:not([data-closing]) > summary::before {
+  transform: rotate(225deg);
 }
 .more > details > summary > .disclosure-description {
-  grid-column: 2;
+  grid-column: 1;
 }
 .more > details[open] > summary {
   padding-bottom: var(--space-1);
