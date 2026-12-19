@@ -51,7 +51,7 @@ export function ChartHighlightDetails(props: {
   readonly note: string | undefined;
 }): JSX.Element {
   return (
-    <CardDisclosure class="chart-table chart-highlight" summary="Highlight a line">
+    <CardDisclosure class="chart-table chart-highlight" summary="Chart lines">
       {props.legend}
       {props.note !== undefined && <p class="chart-note">{props.note}</p>}
     </CardDisclosure>

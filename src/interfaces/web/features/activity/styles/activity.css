@@ -54,6 +54,11 @@
 .activity-field.activity-status {
   flex: 0 0 auto;
 }
+/* The tabs take the height of the fields beside them, so the Status label sits on the same line as theirs. */
+.activity-status .range-tabs {
+  min-height: var(--touch-target);
+  align-items: center;
+}
 /* On a phone the status filter takes its own row and its three tabs share the card's width, so the control never runs
  * past the card whatever the font. The underline is measured from the chosen label, so it still lands under it. */
 @media (max-width: 30rem) {

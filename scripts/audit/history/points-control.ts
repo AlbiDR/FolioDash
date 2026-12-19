@@ -30,7 +30,7 @@ const assertions = await runSyntheticJourney({
 
     const openValues = async (): Promise<void> => {
       await evaluate(
-        "(()=>{const d=[...document.querySelectorAll('details')].find(e=>e.querySelector('summary')?.textContent.includes('Chart tools and values'));if(d)d.open=true})()",
+        "(()=>{const d=[...document.querySelectorAll('details')].find(e=>e.querySelector('summary')?.textContent.includes('Chart details'));if(d)d.open=true})()",
       );
     };
     await openValues();

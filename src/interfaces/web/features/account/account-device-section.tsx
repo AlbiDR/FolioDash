@@ -16,20 +16,20 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
         Where your data lives
       </h2>
       <RowLink href="#checkpoints">View checkpoints</RowLink>
-      <ul class="plain-list">
-        <li>
-          <strong>Google Sheet:</strong> Your record lives in your Drive. FolioDash can only access the spreadsheet it
-          created.
-        </li>
-        <li>
-          <strong>This device:</strong> A local copy helps FolioDash open quickly and can be rebuilt from your Google
-          Sheet.
-        </li>
-        <li>
-          <strong>On a shared device:</strong> Anyone using this unlocked browser can see your data. Use Forget this
-          device when you finish.
-        </li>
-      </ul>
+      <dl class="facts prose">
+        <div>
+          <dt>Google Sheet</dt>
+          <dd>Your record lives in your Drive. FolioDash can only access the spreadsheet it created.</dd>
+        </div>
+        <div>
+          <dt>This device</dt>
+          <dd>A local copy helps FolioDash open quickly and can be rebuilt from your Google Sheet.</dd>
+        </div>
+        <div>
+          <dt>On a shared device</dt>
+          <dd>Anyone using this unlocked browser can see your data. Use Forget this device when you finish.</dd>
+        </div>
+      </dl>
       {!signedOut && (
         <ConfirmAction
           look="panel"

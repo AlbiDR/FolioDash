@@ -131,8 +131,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 149f6117cff7-1 | [app-chrome.tsx:241](../../src/interfaces/web/app/app-chrome.tsx#L241) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
 | d9dee6c8cf89-1 | [app-chrome.tsx:325](../../src/interfaces/web/app/app-chrome.tsx#L325) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
 | 10f4a7df280f-1 | [app-chrome.tsx:342](../../src/interfaces/web/app/app-chrome.tsx#L342) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| f6ff8d7b1b57-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Dismiss | SOURCE CLASSIFIED; STATES OPEN |
-| cfc0e7130053-1 | [app-update-notices.tsx:33](../../src/interfaces/web/app/app-update-notices.tsx#L33) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
+| b6c44f8c1232-1 | [app-update-notices.tsx:25](../../src/interfaces/web/app/app-update-notices.tsx#L25) | button / action | Dismiss | SOURCE CLASSIFIED; STATES OPEN |
+| cfc0e7130053-1 | [app-update-notices.tsx:41](../../src/interfaces/web/app/app-update-notices.tsx#L41) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
 | ba191ec28307-1 | [app.tsx:241](../../src/interfaces/web/app/app.tsx#L241) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 76cd6ace33a1-1 | [app.tsx:297](../../src/interfaces/web/app/app.tsx#L297) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
 | 9c42073eeadf-1 | [fund-continuity.test.tsx:12](../../src/interfaces/web/app/browser/fund-continuity.test.tsx#L12) | a / action | {isin} | SOURCE CLASSIFIED; STATES OPEN |

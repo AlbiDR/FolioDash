@@ -69,7 +69,7 @@ export function AboutDataCard(props: {
       </p>
       <RowLink href="#months">Month by month</RowLink>
       <RowLink href="#checkpoints">Checkpoints</RowLink>
-      <CardDisclosure class="about-numbers dashboard-glossary" summary="What the numbers mean">
+      <CardDisclosure class="about-numbers dashboard-glossary" summary="Definitions">
         <dl class="glossary">
           {GLOSSARY.map((entry) => (
             <div key={entry.term}>

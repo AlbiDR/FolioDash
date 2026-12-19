@@ -145,7 +145,7 @@ export function ChartInspectionDetails(props: {
   return (
     <CardDisclosure
       class="chart-table"
-      summary="Chart tools and values"
+      summary="Chart details"
       onOpening={() => {
         setOpened(true);
       }}

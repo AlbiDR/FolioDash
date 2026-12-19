@@ -12,7 +12,7 @@ import type { OverviewFund } from "./model/overview-model";
  * The key to "Value of each fund" (portfolio-mobile-redesign.md, Value of each fund): as many columns as the card holds, and per held fund the
  * nickname, a dotted key beside what was put in, and a solid key beside what it is worth now. It reads "put in this,
  * now worth that" and always shows the latest statement; the chart's values card shows the point being read. It is not
- * interactive: the buttons that highlight one line are in the chart's own "Highlight a line", and highlighting one steps
+ * interactive: the buttons that highlight one line are in the chart's own "Chart lines", and highlighting one steps
  * the other funds back here too.
  */
 export function FundLegend(props: {

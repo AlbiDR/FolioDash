@@ -14,6 +14,7 @@ export type IconName =
   | "sidebar"
   | "refresh"
   | "check"
+  | "close"
   | "copy"
   | "alert";
 
@@ -37,6 +38,7 @@ const PARTS: Readonly<Record<IconName, readonly string[]>> = {
   ],
   refresh: ["M19.5 12a7.5 7.5 0 1 1-2.2-5.3", "M19.5 4.5v4.8h-4.8"],
   check: ["M5 12.5l4.5 4.5L19 7.5"],
+  close: ["M6 6l12 12", "M18 6L6 18"],
   copy: [
     "M9 9a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z",
     "M15 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1",

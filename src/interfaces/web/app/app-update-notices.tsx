@@ -1,6 +1,8 @@
 import type { JSX } from "preact";
 import { Banner } from "../shared/controls/banner";
 import { ShowWhen } from "../shared/ui/show-when";
+import { Icon } from "../shared/ui/icons";
+import { describeBuild } from "./platform/update-notice";
 
 /** The two update notices: which version just arrived, and a newer one that is waiting for the person's choice. */
 export function AppUpdateNotices(props: {
@@ -14,16 +16,22 @@ export function AppUpdateNotices(props: {
   return (
     <>
       <ShowWhen value={updatedTo}>
-        <Banner
-          kind="app-update"
-          action={
-            <button type="button" onClick={acknowledgeUpdate}>
-              Dismiss
-            </button>
-          }
-        >
-          FolioDash was updated. Now running {updatedTo}.
-        </Banner>
+        {(build) => {
+          const { revision, builtAt } = describeBuild(build);
+          return (
+            <Banner
+              kind="app-update"
+              action={
+                <button type="button" class="banner-dismiss" aria-label="Dismiss" onClick={acknowledgeUpdate}>
+                  <Icon name="close" size={16} />
+                </button>
+              }
+            >
+              FolioDash updated to <strong class="build-revision">{revision}</strong>
+              {builtAt !== null && <span class="build-time">, built {builtAt}</span>}
+            </Banner>
+          );
+        }}
       </ShowWhen>
       <ShowWhen value={applyUpdate}>
         {(apply) => (
