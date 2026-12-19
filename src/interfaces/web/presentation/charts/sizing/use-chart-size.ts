@@ -9,6 +9,8 @@ const ROW_TOLERANCE = 8;
 
 /** The share of a card's spare height that its plot takes when the card has rows that grow beside it. */
 const SPREAD_SHARE = 0.5;
+/** The change at rest, a pixel fraction per line of a spread list, that is rounding coming back, not a change. */
+const REST_ROUNDING = 0.25;
 /** How long after a panel in a chart's row last changed height the chart still follows it frame by frame. */
 const PANEL_SETTLE_MS = 100;
 
@@ -200,9 +202,12 @@ export function useChartSize(
       // At rest, a change under half a pixel is the browser's rounding coming back, not a change: the extra is split
       // between the rows' lines and each line's padding is rounded to the layout grid, so the rows grew by a little more
       // or less than was written, the next read corrected for it, and the card and rows traded a fifth of a pixel on
-      // every frame, forever. While a panel moves or the plot glides, every frame is written.
+      // every frame, forever. While a panel moves or the plot glides, every frame is written. Each line's padding is
+      // rounded on its own, so the rounding that comes back grows with the lines (six fund rows traded 0.56 pixel, over a
+      // half, on every frame): the band is a quarter pixel a line, and never under half a pixel.
       const applied = Number(spreadState.node.getAttribute("data-spread-applied") ?? "0");
-      if (!panelMoved && smoothing === 0 && extra > 0 && applied > 0 && Math.abs(extra - applied) < 0.5) return;
+      const rounding = Math.max(0.5, REST_ROUNDING * spreadState.lines);
+      if (!panelMoved && smoothing === 0 && extra > 0 && applied > 0 && Math.abs(extra - applied) < rounding) return;
       spreadState.node.style.setProperty("--spread-pad", `${String(extra / Math.max(1, spreadState.lines))}px`);
       spreadState.node.setAttribute("data-spread-applied", String(extra));
     };

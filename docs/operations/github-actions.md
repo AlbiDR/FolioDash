@@ -67,19 +67,19 @@ The runner refuses more than twelve lanes: with the seven other jobs of a releas
 
 Measured on the first release run (CI #2, `952a309`, 2026-12-09). The time is the lane's audits alone. Each job adds about 15 seconds of checkout and setup, and the image pull adds about 21 seconds to a WebKit or Firefox job:
 
-| Lane                                     | Audits                                                                            | Measured |
-| ---------------------------------------- | --------------------------------------------------------------------------------- | -------- |
-| `chrome-interactions-portfolio`          | interaction part `portfolio`                                                      | 54 s     |
-| `chrome-interactions-records-and-reload` | interaction part `records`, reload stability                                      | 84 s     |
-| `chrome-interactions-phone`              | interaction part `phone`                                                          | 46 s     |
-| `chrome-accessibility-and-polish`        | accessibility, portfolio polish                                                   | 61 s     |
-| `chrome-motion-and-recovery`             | reduced motion, choreography, the other seven recovery audits                     | 106 s    |
-| `chrome-page-overflow`                   | page overflow in Chrome                                                           | 96 s     |
-| `chrome-cross-engine`                    | cross-engine audit (Chrome on Pixel), component tests in Chromium                 | 51 s     |
-| `webkit-page-overflow`                   | page overflow in the Safari engine                                                | 94 s     |
-| `webkit-cross-engine`                    | cross-engine audit (Safari engine, desktop and iPhone), component tests in WebKit | 47 s     |
-| `firefox-page-overflow`                  | page overflow in Firefox                                                          | 91 s     |
-| `firefox-cross-engine`                   | cross-engine audit (Firefox), component tests in Firefox                          | 46 s     |
+| Lane                                     | Audits                                                                                                               | Measured                   |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `chrome-interactions-portfolio`          | interaction part `portfolio`                                                                                         | 54 s                       |
+| `chrome-interactions-records-and-reload` | interaction part `records`, reload stability                                                                         | 84 s                       |
+| `chrome-interactions-phone`              | interaction part `phone`                                                                                             | 46 s                       |
+| `chrome-accessibility-and-polish`        | accessibility, portfolio polish                                                                                      | 61 s                       |
+| `chrome-motion-and-recovery`             | reduced motion, choreography, the other seven recovery audits                                                        | 106 s                      |
+| `chrome-page-overflow`                   | page overflow in Chrome                                                                                              | 96 s                       |
+| `chrome-cross-engine`                    | cross-engine audit (Chrome on Pixel), hover frames in Chrome, component tests in Chromium                            | 51 s plus the hover frames |
+| `webkit-page-overflow`                   | page overflow in the Safari engine                                                                                   | 94 s                       |
+| `webkit-cross-engine`                    | cross-engine audit (Safari engine, desktop and iPhone), hover frames in the Safari engine, component tests in WebKit | 47 s plus the hover frames |
+| `firefox-page-overflow`                  | page overflow in Firefox                                                                                             | 91 s                       |
+| `firefox-cross-engine`                   | cross-engine audit (Firefox), component tests in Firefox                                                             | 46 s                       |
 
 The WebKit page overflow job is the longest, 141 seconds with the image pull, and sets the release time with the build before it and the deployment after it. The audits use the Chrome that `scripts/lib/local-browser.ts` finds (the `CHROME_PATH` override, or the platform default). The app ships its body font (FD-032, [ui-system.md](../design/ui-system.md)), so the text geometry they assert does not depend on the runner's fonts. On Linux the headless Chrome reports no fine pointer, so the range selector's hover lift is asserted only as absent there (`scripts/audit/interactions/range-selector-journey.ts`).
 
