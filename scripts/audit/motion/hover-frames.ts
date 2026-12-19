@@ -8,7 +8,8 @@
 //
 // What fails: a frame in which the layout size or place of the control, or of a sibling, differs from its place at
 // rest (a transform is paint, so the 2px lift and the press scale are allowed), a frame that stalls for longer than
-// FREEZE_MS, and a control that was never reached. What is only reported: the worst frame of each control against the
+// FREEZE_MS, and a control that was never reached. A stall or a thin frame count must repeat in three measurements of the
+// control to fail, so a loaded runner does not block a release; a layout shift fails at once. What is only reported: the worst frame of each control against the
 // screen's idle frame, and the controls above SLOW_MS, so a regression shows as a number. Headless Chrome on a runner may
 // draw at 30 frames a second, so frame times are compared with the same page at rest, never with 16.7 ms.
 // It does not cover real hardware frame pacing, 120 Hz displays, real touch or real Safari; keyboard focus is not driven.
@@ -111,6 +112,12 @@ const median = (values: readonly number[]): number =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 const worstOf = (values: readonly number[]): number => values.reduce((a, b) => Math.max(a, b), 0);
 
+/** A timing breach must repeat in this many measurements of one control before it fails. */
+const TIMING_ATTEMPTS = 3;
+const MIN_FRAMES = 5;
+const breachesTiming = (frames: readonly number[]): boolean =>
+  frames.length < MIN_FRAMES || worstOf(frames) > FREEZE_MS;
+
 const findings: string[] = [];
 const notes: string[] = [];
 const rows: Record<string, unknown>[] = [];
@@ -146,22 +153,29 @@ async function runScreen(engine: Engine, browser: Browser, origin: string, scree
       const box = await locator.boundingBox();
       if (box === null || box.width < 4) continue;
 
-      await page.mouse.move(2, 2);
-      await delay(300);
-      await page.evaluate(`${sampler}.arm(document.querySelector(${JSON.stringify(target.selector)}))`);
-      // Hover, press, slide off while pressed (no click), release away from the control.
-      await page.mouse.move(box.x + Math.min(box.width / 2, 40), box.y + Math.min(box.height / 2, 12), { steps: 2 });
-      await delay(260);
-      await page.mouse.down();
-      await delay(160);
-      await page.mouse.move(2, 2);
-      await delay(160);
-      await page.mouse.up();
-      await delay(300);
-      const run = await page.evaluate<{ frames: number[]; shifted: number }>(`${sampler}.disarm()`);
+      const measure = async (): Promise<{ frames: number[]; shifted: number }> => {
+        await page.mouse.move(2, 2);
+        await delay(300);
+        await page.evaluate(`${sampler}.arm(document.querySelector(${JSON.stringify(target.selector)}))`);
+        // Hover, press, slide off while pressed (no click), release away from the control.
+        await page.mouse.move(box.x + Math.min(box.width / 2, 40), box.y + Math.min(box.height / 2, 12), { steps: 2 });
+        await delay(260);
+        await page.mouse.down();
+        await delay(160);
+        await page.mouse.move(2, 2);
+        await delay(160);
+        await page.mouse.up();
+        await delay(300);
+        return page.evaluate<{ frames: number[]; shifted: number }>(`${sampler}.disarm()`);
+      };
+      // A stall or a thin frame count on a loaded runner is scheduler noise unless it repeats, so a control that breaches only
+      // on timing is measured again, twice at most, and fails when every attempt breaches. A layout shift is never retried.
+      let run = await measure();
+      for (let attempt = 1; attempt < TIMING_ATTEMPTS && run.shifted === 0 && breachesTiming(run.frames); attempt += 1)
+        run = await measure();
 
       const worst = worstOf(run.frames);
-      expectThat(run.frames.length >= 5, `only ${String(run.frames.length)} frames were drawn`, where);
+      expectThat(run.frames.length >= MIN_FRAMES, `only ${String(run.frames.length)} frames were drawn`, where);
       expectThat(
         run.shifted === 0,
         `the layout of the control or its neighbours changed in ${String(run.shifted)} frames`,

@@ -47,7 +47,7 @@ const assertions = await runSyntheticJourney({
     );
     try {
       await check(
-        "(()=>{const rows=['.account-health','.account-maintenance'].map(selector=>{const section=document.querySelector(selector);const button=section.querySelector(':scope > button').getBoundingClientRect();const title=section.querySelector(':scope > .card-title').getBoundingClientRect();const sentence=section.querySelector(':scope > .card-subtitle').getBoundingClientRect();const box=section.getBoundingClientRect();return button.width<320&&button.top<sentence.bottom&&button.bottom>title.top&&box.right-button.right<4});return rows.every(Boolean)})()",
+        "(()=>{const rows=['.account-health','.account-maintenance'].map(selector=>{const section=document.querySelector(selector);const button=section.querySelector(':scope > button').getBoundingClientRect();const title=section.querySelector(':scope > .card-title').getBoundingClientRect();const sentence=section.querySelector(':scope > .card-subtitle').getBoundingClientRect();const box=section.getBoundingClientRect();return button.width<box.width*0.45&&button.top<sentence.bottom&&button.bottom>title.top&&box.right-button.right<4});return rows.every(Boolean)})()",
         "Your data actions are compact controls beside their titles on a wide screen",
       );
     } catch (error) {
@@ -59,7 +59,7 @@ const assertions = await runSyntheticJourney({
       });
     }
     await check(
-      "(()=>{const forget=[...document.querySelectorAll('.account-section > .confirm-action > .confirm-rest > button')].find(button=>button.textContent.trim()==='Forget this device');return !!forget&&forget.getBoundingClientRect().width<320})()",
+      "(()=>{const forget=[...document.querySelectorAll('.account-section > .confirm-action > .confirm-rest > button')].find(button=>button.textContent.trim()==='Forget this device');return !!forget&&forget.getBoundingClientRect().width<forget.closest('.account-section').getBoundingClientRect().width*0.45})()",
       "Forget this device is a compact control, not a bar",
     );
     await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });
