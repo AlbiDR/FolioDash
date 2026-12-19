@@ -27,7 +27,7 @@ export async function holdingsJourney({
   await visit("checkpoints");
   await survey("Checkpoints / desktop / signed out");
   await check(
-    "document.querySelectorAll('.checkpoint-list > li').length===4 && !!document.querySelector('.checkpoint-form button[type=submit]').disabled",
+    "document.querySelectorAll('.checkpoint-list > li').length===5 && !!document.querySelector('.checkpoint-form button[type=submit]').disabled",
     "the sample checkpoints for each demo year are listed and saving is switched off while signed out",
   );
   await visit("overview", 1440, "many");
