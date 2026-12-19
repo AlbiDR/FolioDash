@@ -162,27 +162,31 @@
 }
 
 @container portfolio-dashboard (min-width: 70rem) {
+  /* The intro sentence is row 1, so the composition below starts at row 2. */
+  .portfolio-dashboard > .screen-intro {
+    grid-row: 1;
+  }
   .portfolio-dashboard > .hero {
     grid-column: 1 / 6;
-    grid-row: 1;
+    grid-row: 2;
   }
   .portfolio-dashboard > .portfolio-trend {
     grid-column: 6 / -1;
-    grid-row: 1;
+    grid-row: 2;
     /* Not stretched: the plot grows to the column beside it, up to its cap, and the card then ends at its content
      * rather than holding an empty band. */
     align-self: start;
   }
-  /* Needs attention comes first; while it shows, the composition starts one row lower. The section bar follows the
-   * composition, as the page navigation did. */
+  /* Needs attention follows the intro; while it shows, the composition starts one row lower. The section bar follows
+   * the composition, as the page navigation did. */
   .portfolio-dashboard > .portfolio-attention {
-    grid-row: 1;
+    grid-row: 2;
   }
   .portfolio-dashboard:has(> .portfolio-attention) > .hero {
-    grid-row: 2;
+    grid-row: 3;
   }
   .portfolio-dashboard:has(> .portfolio-attention) > .portfolio-trend {
-    grid-row: 2;
+    grid-row: 3;
   }
 }
 @media (min-width: 47.501rem) {

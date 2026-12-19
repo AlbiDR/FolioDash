@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { ScreenIntro } from "../../presentation/screen-intro";
 import { Field } from "../../shared/controls/field";
 import { SelectField } from "../../shared/controls/select-field";
 import { useMemo, useRef, useState } from "preact/hooks";
@@ -91,6 +92,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
 
   return (
     <section class="dash activity-dashboard" aria-label="Recorded activity">
+      <ScreenIntro>Browse every recorded day, with its totals and what is still missing.</ScreenIntro>
       <section class="card cell-12 activity-tools" aria-label="Find recorded days">
         <div class="activity-controls">
           <Field label="Search" class="activity-field activity-search">

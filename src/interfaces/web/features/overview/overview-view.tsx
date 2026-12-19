@@ -21,6 +21,7 @@ import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
 import "./styles/portfolio-polish.css";
 import { ShowWhen } from "../../shared/ui/show-when";
+import { ScreenIntro } from "../../presentation/screen-intro";
 import { RowLink } from "../../shared/controls/row-link";
 import { Notice } from "../../shared/controls/notice";
 
@@ -106,6 +107,7 @@ export function OverviewView(props: {
 
   return (
     <section aria-labelledby="overview-heading" class="dash portfolio-dashboard">
+      <ScreenIntro>Your funds, what they are worth and how they have moved.</ScreenIntro>
       <ShowWhen value={attention} class="portfolio-attention cell-12">
         <section class="attention" aria-label="Needs attention">
           {attention.map((item) => (

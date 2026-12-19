@@ -7,6 +7,7 @@ import { AccountHealth, AccountHistoryRecovery, AccountOrganize, AccountRestore 
 import type { AccountViewProps } from "./account-types";
 import { useAccountController } from "./use-account-controller";
 import { ShowWhen } from "../../shared/ui/show-when";
+import { ScreenIntro } from "../../presentation/screen-intro";
 import { LiveStatus } from "../../shared/controls/live-status";
 
 /** The one place to see and control where the person's data lives. Plain words, one clear next step. */
@@ -17,7 +18,7 @@ export function AccountView(props: AccountViewProps): JSX.Element {
 
   return (
     <section class="account screen" aria-labelledby="account-connection-heading">
-      <p class="account-lead">Manage your connection, saved history and device copy.</p>
+      <ScreenIntro>Manage your connection, saved history and device copy.</ScreenIntro>
       <LiveStatus as="div" class="status" busy={busy}>
         <ShowWhen value={pending}>
           {(pending) => (

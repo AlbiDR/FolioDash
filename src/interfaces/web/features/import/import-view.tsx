@@ -23,6 +23,7 @@ import { Notice } from "../../shared/controls/notice";
 import { ImportGuide } from "./import-guide";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { OpenRow } from "../../shared/controls/open-row";
+import { ScreenIntro } from "../../presentation/screen-intro";
 
 type Phase =
   | { readonly name: "idle" }
@@ -124,13 +125,13 @@ export function ImportView(props: {
               : "New statement"}
         </h2>
         {!props.historyMode && method !== "earlier" && (
-          <p class="card-subtitle import-context">
+          <ScreenIntro class="import-context">
             {latestStatement === undefined
               ? props.workbookId === undefined
                 ? "Start your own portfolio here. The sample one is not part of it. Your first statement also sets the starting balances."
                 : "Your first statement. It also sets the starting balances."
               : `Latest statement: ${formatDateLong(latestStatement.date)}.`}
-          </p>
+          </ScreenIntro>
         )}
         <ol
           class="journey-steps"

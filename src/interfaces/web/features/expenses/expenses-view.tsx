@@ -1,4 +1,5 @@
 import { ShowWhen } from "../../shared/ui/show-when";
+import { ScreenIntro } from "../../presentation/screen-intro";
 import type { JSX } from "preact";
 import { PageNav } from "../../shared/ui/page-nav";
 import { ExpenseEntryCard } from "./expense-entry-card";
@@ -25,6 +26,7 @@ export function ExpensesView(props: ExpensesViewProps): JSX.Element {
 
   return (
     <section class="dash expenses-dashboard">
+      <ScreenIntro>Record each day's spending and see how the week and year add up.</ScreenIntro>
       <ShowWhen value={recordsNotice} class="cell-12">
         <Notice
           tone="info"
