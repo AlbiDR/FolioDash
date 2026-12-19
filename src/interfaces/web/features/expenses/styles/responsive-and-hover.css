@@ -22,6 +22,11 @@
     gap: var(--space-2) var(--space-3);
   }
 }
+/* A day with no form, a weekend or one still to come, holds only a note. The card ends at that note instead of being
+ * stretched to the height of the week beside it, which left a hollow band between the date controls and the note. */
+.expense-entry:has(.expense-note) {
+  align-self: start;
+}
 @media (max-width: 70rem) {
   .expense-entry,
   .expense-week,
