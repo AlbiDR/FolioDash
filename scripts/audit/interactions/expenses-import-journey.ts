@@ -20,6 +20,12 @@ export async function expensesImportJourney({
     "(()=>{const list=document.querySelector('.expense-record-list');const rows=[...list.children];return rows.length>=6&&getComputedStyle(list).gridTemplateColumns.split(' ').length===2&&list.scrollWidth<=list.clientWidth+1&&rows.every(row=>row.getBoundingClientRect().width>200)&&document.documentElement.scrollWidth<=innerWidth})()",
     "a long expense record flows into two columns on a wide screen",
   );
+  // The record card shows its newest six days; the rest open in a panel, so the card keeps its height. A day chosen in the
+  // panel closes it and opens in the editor, which takes the focus.
+  await check(
+    "(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));const card=document.querySelector('.expense-record');const row=card.querySelector(':scope > .card-dialog > button');const shown=card.querySelectorAll(':scope > .expense-record-list > li').length;const before=card.getBoundingClientRect().height;row.click();const dialog=row.parentElement.querySelector('dialog.detail-dialog');for(let i=0;i<80&&!dialog.hasAttribute('data-settled');i++)await wait(50);const days=[...dialog.querySelectorAll('.expense-record-list > li button')];const counted=row.textContent.includes('Showing '+shown+' of '+days.length+' recorded days');const kept=card.getBoundingClientRect().height===before;const pick=days.at(-1);const date=pick.querySelector('.expense-record-date').textContent;pick.click();for(let i=0;i<40&&dialog.open;i++)await wait(50);await wait(100);const heading=document.getElementById('expense-entry-heading');return shown===6&&days.length>6&&counted&&kept&&!dialog.open&&heading.textContent.includes(date)&&document.activeElement===heading})()",
+    "the record card keeps its newest days and opens the rest in a panel, whose days open in the editor",
+  );
   await survey("Expenses / desktop / initial and disclosures");
   if (
     (await evaluate(

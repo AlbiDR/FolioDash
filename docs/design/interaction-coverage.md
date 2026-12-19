@@ -170,11 +170,10 @@ One row is a source template; a fund-link template can render many controls. All
 | c1da53d40cfc-1 | [expense-entry-card.tsx:267](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L267) | button / action | Discard and open day | SOURCE CLASSIFIED; STATES OPEN |
 | 2127cc91f653-1 | [expense-entry-card.tsx:318](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L318) | button / action | Use these amounts | SOURCE CLASSIFIED; STATES OPEN |
 | bbd7f7133dcf-1 | [expense-entry-form.tsx:118](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L118) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 54f13622d800-1 | [expense-record-card.tsx:47](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L47) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 3651bc75974e-1 | [expense-record-card.tsx:101](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L101) | button / action | Review this version | SOURCE CLASSIFIED; STATES OPEN |
+| 3651bc75974e-1 | [expense-record-card.tsx:90](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L90) | button / action | Review this version | SOURCE CLASSIFIED; STATES OPEN |
 | e0fa33234aed-1 | [expense-unresolved-save.tsx:17](../../src/interfaces/web/features/expenses/expense-unresolved-save.tsx#L17) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| eac9600058e2-1 | [expense-week-card.tsx:52](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L52) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
-| af95713683f8-1 | [expense-week-card.tsx:62](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L62) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
+| eac9600058e2-1 | [expense-week-card.tsx:51](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L51) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
+| af95713683f8-1 | [expense-week-card.tsx:61](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L61) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
 | 07ea31428519-1 | [expense-year-section.tsx:38](../../src/interfaces/web/features/expenses/expense-year-section.tsx#L38) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 7d4c744251af-1 | [expenses-view.tsx:35](../../src/interfaces/web/features/expenses/expenses-view.tsx#L35) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |
 | ccd32c1faf68-1 | [history-ready.tsx:26](../../src/interfaces/web/features/history/history-ready.tsx#L26) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
@@ -270,8 +269,8 @@ One row is a source template; a fund-link template can render many controls. All
 | c3f4c9abf07e-1 | [check-field.tsx:22](../../src/interfaces/web/shared/controls/check-field.tsx#L22) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 2278523769d4-1 | [confirm-action.tsx:97](../../src/interfaces/web/shared/controls/confirm-action.tsx#L97) | button / action | confirm-keep | SOURCE CLASSIFIED; STATES OPEN |
 | 60cf5363c4dd-1 | [confirm-action.tsx:118](../../src/interfaces/web/shared/controls/confirm-action.tsx#L118) | button / action | {name} | SOURCE CLASSIFIED; STATES OPEN |
-| 58e323c486e5-1 | [detail-dialog.tsx:94](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L94) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
-| e3f8820026a5-1 | [detail-dialog.tsx:117](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L117) | button / action | Close | SOURCE CLASSIFIED; STATES OPEN |
+| 211ee63f3c71-1 | [detail-dialog.tsx:104](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L104) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
+| e3f8820026a5-1 | [detail-dialog.tsx:127](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L127) | button / action | Close | SOURCE CLASSIFIED; STATES OPEN |
 | ffe5317f5b8a-1 | [disclosure.tsx:23](../../src/interfaces/web/shared/controls/disclosure.tsx#L23) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4b8e0d4f41f0-1 | [disclosure.tsx:49](../../src/interfaces/web/shared/controls/disclosure.tsx#L49) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5a9bd1fe2722-1 | [file-picker.tsx:49](../../src/interfaces/web/shared/controls/file-picker.tsx#L49) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../motion/animate";
 import { Icon } from "../../ui/icons";
 import { createDialogController, type DialogController } from "./dialog-controller";
+import { PanelClose } from "./panel-close";
 import { PanelSettled } from "./panel-rows";
 
 /**
@@ -49,6 +50,8 @@ export function DetailDialog(props: {
   const [settled, setSettled] = useState(false);
   /** Counts closings, so an entrance that a close cut short and a reopening followed does not settle the new one. */
   const closings = useRef(0);
+  /** What a control inside asked to run once the panel has closed (usePanelClose). */
+  const afterClose = useRef<(() => void) | null>(null);
   const onClose = useRef(props.onClose);
   onClose.current = props.onClose;
 
@@ -74,6 +77,9 @@ export function DetailDialog(props: {
         closings.current += 1;
         setSettled(false);
         onClose.current();
+        const then = afterClose.current;
+        afterClose.current = null;
+        then?.();
       },
     });
     return controller.current;
@@ -89,6 +95,10 @@ export function DetailDialog(props: {
   const requestClose = (): void => {
     control()?.requestClose();
   };
+  const [closePanel] = useState(() => (then?: () => void): void => {
+    afterClose.current = then ?? null;
+    control()?.requestClose();
+  });
 
   return (
     <dialog
@@ -119,7 +129,9 @@ export function DetailDialog(props: {
           </button>
         </header>
         <div class={props.class === undefined ? "detail-dialog-body" : `detail-dialog-body ${props.class}`}>
-          <PanelSettled.Provider value={settled}>{props.children}</PanelSettled.Provider>
+          <PanelClose.Provider value={closePanel}>
+            <PanelSettled.Provider value={settled}>{props.children}</PanelSettled.Provider>
+          </PanelClose.Provider>
         </div>
       </div>
     </dialog>

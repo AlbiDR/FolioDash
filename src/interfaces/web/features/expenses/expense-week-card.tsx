@@ -23,7 +23,6 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
     week,
     setWeek,
     busy,
-    setShowAll,
     setReviewOnly,
     waiting,
     conflicts,
@@ -128,7 +127,6 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
           onClick={(event) => {
             event.preventDefault();
             setReviewOnly(true);
-            setShowAll(true);
             document.getElementById("expense-record")?.scrollIntoView({ behavior: "auto", block: "start" });
           }}
         >

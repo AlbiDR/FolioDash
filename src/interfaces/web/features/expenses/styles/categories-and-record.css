@@ -129,6 +129,10 @@
   display: grid;
   gap: var(--space-2);
 }
+/* In the panel of all days the list stands clear of the panel's heading. */
+.detail-dialog-body.expense-record-all {
+  padding-top: var(--space-4);
+}
 /* The count line under the list stands one gap below the last row, like the rows stand from each other. */
 .expense-record-list + .hint {
   margin-top: var(--space-3);

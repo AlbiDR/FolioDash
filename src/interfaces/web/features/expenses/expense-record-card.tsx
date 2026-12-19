@@ -1,11 +1,12 @@
 import type { JSX } from "preact";
 import { StatusTag } from "../../shared/controls/status-tag";
-import { formatDateLong, MONTH_NAMES } from "../../../../core/values/iso-date";
+import { formatDateLong, MONTH_NAMES, type IsoDate } from "../../../../core/values/iso-date";
 import {
   EXPENSE_LABELS,
   expenseDayKind,
   expenseEntryStatus,
   sumExpenseAmounts,
+  type ExpenseDay,
 } from "../../../../core/expenses/work-expenses";
 import { CheckField } from "../../shared/controls/check-field";
 import { SelectField } from "../../shared/controls/select-field";
@@ -15,27 +16,24 @@ import type { ExpenseShared } from "./use-expense-editor";
 import { OpenRow } from "../../shared/controls/open-row";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
 import { RevealGate } from "../../presentation/privacy/reveal-gate";
+import { CardDialog } from "../../shared/controls/dialog/card-dialog";
+import { usePanelClose } from "../../shared/controls/dialog/panel-close";
+import { usePanelRows } from "../../shared/controls/dialog/panel-rows";
+import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 
 export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
   const {
     hidden,
     year,
-    busy,
-    showAll,
-    setShowAll,
     reviewOnly,
     setReviewOnly,
     month,
     setMonth,
-    editorElement,
-    waiting,
     locked,
     conflicts,
-    report,
     matchingDays,
     displayedDays,
-    openDay,
     chooseVersion,
   } = x;
   return (
@@ -44,14 +42,6 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
         <h2 id="expense-record-heading" class="card-title" tabIndex={-1}>
           Your record
         </h2>
-        <button
-          type="button"
-          onClick={() => {
-            setShowAll((value) => !value);
-          }}
-        >
-          {showAll ? "Show recent days" : "View all days"}
-        </button>
       </div>
       <div class="expense-record-filters">
         <SelectField label="Month" value={month} onChange={setMonth}>
@@ -66,7 +56,6 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
           checked={reviewOnly}
           onCheck={(checked) => {
             setReviewOnly(checked);
-            setShowAll(true);
           }}
         >
           Needs attention only
@@ -123,45 +112,77 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
             : "Your expense record has not been checked yet."}
         </p>
       )}
-      <ul class="expense-record-list">
-        {displayedDays.map((day) => {
-          const status = expenseEntryStatus(day.amounts);
-          const filledDay = status.filled;
-          return (
-            <li key={day.date}>
-              <OpenRow
-                disabled={busy || waiting}
-                onClick={() => {
-                  openDay(day.date);
-                  editorElement.current?.scrollIntoView({ behavior: "auto", block: "start" });
-                }}
-              >
-                <span class="expense-record-label">
-                  <span class="expense-record-date">{formatDateLong(day.date)}</span>
-                  <StatusTag
-                    class="expense-record-state"
-                    tone={dayTone(expenseDayKind(day, day.date, props.today, report.startDate), status.partial)}
-                  >
-                    {labelFor(expenseDayKind(day, day.date, props.today, report.startDate))}
-                    {status.partial
-                      ? ` · ${countOf(status.missingRequired.length, "daily cost", "daily costs")} missing`
-                      : ""}
-                  </StatusTag>
-                </span>
-                <span class="expense-record-value">
-                  <ExpenseAmount compact cents={filledDay === 0 ? null : sumExpenseAmounts(day.amounts)} />
-                </span>
-                <span class="visually-hidden">{status.partial ? "Review day" : "Edit day"}</span>
-              </OpenRow>
-            </li>
-          );
-        })}
-      </ul>
-      {!showAll && matchingDays.length > displayedDays.length && (
-        <p class="hint">
-          Showing {displayedDays.length} of {matchingDays.length} recorded days in this view.
-        </p>
+      <DayList days={displayedDays} shared={p.shared} />
+      {matchingDays.length > displayedDays.length && (
+        <CardDialog
+          class="expense-record-all"
+          summary="View all days"
+          description={`Showing ${String(displayedDays.length)} of ${String(matchingDays.length)} recorded days in this view.`}
+          title={`Your record: ${month === "" ? "" : `${MONTH_NAMES[Number(month) - 1] ?? ""} `}${String(year)}${reviewOnly ? ", needing attention" : ""}`}
+        >
+          <DayList days={matchingDays} shared={p.shared} inPanel />
+        </CardDialog>
       )}
     </article>
+  );
+}
+
+/**
+ * Recorded days as rows that open the day in the editor. In the panel of all days it shows the panel's first screen
+ * while the panel moves, and a day chosen there closes the panel before the editor takes the day and the focus.
+ */
+function DayList(p: {
+  readonly days: readonly ExpenseDay[];
+  readonly shared: ExpenseShared;
+  readonly inPanel?: boolean;
+}): JSX.Element {
+  const { props, x } = p.shared;
+  const { busy, waiting, report, openDay, editorElement } = x;
+  const days = usePanelRows(p.days);
+  const closePanel = usePanelClose();
+  const focusAfterRender = useFocusAfterRender();
+  const open = (date: IsoDate): void => {
+    openDay(date);
+    editorElement.current?.scrollIntoView({ behavior: "auto", block: "start" });
+  };
+  return (
+    <ul class="expense-record-list">
+      {days.map((day) => {
+        const status = expenseEntryStatus(day.amounts);
+        const filledDay = status.filled;
+        const kind = expenseDayKind(day, day.date, props.today, report.startDate);
+        return (
+          <li key={day.date}>
+            <OpenRow
+              disabled={busy || waiting}
+              onClick={() => {
+                if (p.inPanel !== true) {
+                  open(day.date);
+                  return;
+                }
+                closePanel(() => {
+                  open(day.date);
+                  focusAfterRender("expense-entry-heading");
+                });
+              }}
+            >
+              <span class="expense-record-label">
+                <span class="expense-record-date">{formatDateLong(day.date)}</span>
+                <StatusTag class="expense-record-state" tone={dayTone(kind, status.partial)}>
+                  {labelFor(kind)}
+                  {status.partial
+                    ? ` · ${countOf(status.missingRequired.length, "daily cost", "daily costs")} missing`
+                    : ""}
+                </StatusTag>
+              </span>
+              <span class="expense-record-value">
+                <ExpenseAmount compact cents={filledDay === 0 ? null : sumExpenseAmounts(day.amounts)} />
+              </span>
+              <span class="visually-hidden">{status.partial ? "Review day" : "Edit day"}</span>
+            </OpenRow>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

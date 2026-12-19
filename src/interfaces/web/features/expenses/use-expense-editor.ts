@@ -34,6 +34,9 @@ import type { Editor, ExpensesViewProps, SaveRequest } from "./expense-types";
 import { saveText } from "../../presentation/save-text";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 
+/** How many of the newest recorded days the record card shows; the rest open in its panel of all days. */
+const RECORD_RECENT_DAYS = 6;
+
 function editorFor(date: IsoDate, days: readonly ExpenseDay[]): Editor {
   const day = days.find((entry) => entry.date === date);
   return {
@@ -57,7 +60,6 @@ export function useExpenseEditor(props: ExpensesViewProps) {
   const [pending, setPending] = useState<SaveRequest | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [destination, setDestination] = useState<IsoDate | null>(null);
-  const [showAll, setShowAll] = useState(false);
   const [reviewOnly, setReviewOnly] = useState(false);
   const [month, setMonth] = useState("");
   const editorElement = useRef<HTMLElement>(null);
@@ -103,7 +105,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
         (!reviewOnly || expenseEntryStatus(day.amounts).partial),
     )
     .sort((a, b) => b.date.localeCompare(a.date));
-  const displayedDays = showAll ? matchingDays : matchingDays.slice(0, 6);
+  const displayedDays = matchingDays.slice(0, RECORD_RECENT_DAYS);
   const total = parsed.invalid.length === 0 ? sumExpenseAmounts(parsed.amounts) : null;
   const cannotSave =
     hidden ||
@@ -310,8 +312,6 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     setReviewing,
     destination,
     setDestination,
-    showAll,
-    setShowAll,
     reviewOnly,
     setReviewOnly,
     month,
