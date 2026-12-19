@@ -245,5 +245,9 @@
   .activity-row .amount {
     grid-column: 1 / -1;
     justify-self: start;
+    /* Alone on its line the figure sits on the date's left edge: the shared right-aligned minimum width would push it
+     * inwards by whatever the figure leaves empty. */
+    min-width: 0;
+    text-align: start;
   }
 }

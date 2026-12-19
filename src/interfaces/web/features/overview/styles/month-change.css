@@ -53,6 +53,8 @@
   row-gap: var(--space-1);
   min-height: var(--touch-target);
   padding: var(--space-2) var(--space-1);
+  /* The padding is the row's hover room: the same margin takes it back, so the fund names stand on the card's text edge. */
+  margin-inline: calc(-1 * var(--space-1));
   border-radius: var(--shape-sm);
   color: inherit;
   font-size: var(--text-small);

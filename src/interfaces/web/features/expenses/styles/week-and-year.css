@@ -179,6 +179,12 @@ label.expense-year {
 .expense-annual > :last-child {
   margin-top: auto;
 }
+/* "auto" replaces the disclosure's own gap, so with no spare height it would touch what is above it; the element above
+ * keeps that gap instead. */
+.expense-averages > :nth-last-child(2),
+.expense-annual > :nth-last-child(2) {
+  margin-bottom: var(--space-3);
+}
 .expense-metric-value {
   font-size: var(--text-title);
   font-weight: var(--weight-semibold);

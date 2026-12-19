@@ -143,6 +143,13 @@
   justify-self: center;
   transform: none;
 }
+/* Each swatch is about 36px wide on a phone, narrower than two neighbouring labels, so the outer steps are named and
+ * the 1,5% steps between are left to the swatches. */
+@media (max-width: 30rem) {
+  .returns-key-labels > li:is(:nth-child(2), :nth-child(6)) {
+    visibility: hidden;
+  }
+}
 .returns-method {
   margin-top: var(--space-3);
 }
