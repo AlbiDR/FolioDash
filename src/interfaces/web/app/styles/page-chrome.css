@@ -131,6 +131,35 @@ button.status-chip {
   cursor: pointer;
 }
 
+/* The version that just arrived: words in the toolbar's own type, the revision in the text colour. It has no room on a
+ * phone, where the bar is one row. */
+.update-chip strong {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 47.5rem) {
+  .update-chip {
+    display: none;
+  }
+}
+/* A newer version is waiting: the refresh button wears the accent dot until it is loaded. */
+.update-now {
+  position: relative;
+}
+.update-now[data-ready="true"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-surface);
+  pointer-events: none;
+}
+
 .link-button {
   display: inline-grid;
   place-items: center;

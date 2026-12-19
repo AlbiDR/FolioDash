@@ -318,42 +318,6 @@ html:has(.page-nav) {
   box-shadow: inset 0 0 0 1px var(--control-raised-edge);
   color: var(--color-text);
 }
-/* The update notice's dismiss is a close mark, not a raised button: a notice that says "updated" should not weigh as much
- * as the page. It is drawn 2rem square inside its 3rem hit box (negative margins keep the row one line high), takes the
- * muted colour, and a neutral tint on hover and while pressed. The revision it reports is tabular text in the text
- * colour; the build time is quieter still. */
-.shell .notice.banner > button.banner-dismiss {
-  --hit-extend: 0.5rem;
-  position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: 2rem;
-  min-inline-size: 0;
-  block-size: 2rem;
-  min-block-size: 0;
-  margin: 0;
-  padding: 0;
-  border-radius: var(--shape-sm);
-  background: transparent;
-  box-shadow: none;
-  color: var(--color-muted);
-}
-.shell .notice.banner > button.banner-dismiss::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--hit-extend));
-}
-.shell .notice.banner > button.banner-dismiss:active {
-  background: color-mix(in srgb, var(--color-text) 12%, transparent);
-}
-.banner .build-revision {
-  color: var(--color-text);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-.banner .build-time {
-  font-variant-numeric: tabular-nums;
-}
 :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):disabled,
 :is(.notice, .review-problem, .review-adjustments) .confirm-action button:disabled {
   opacity: 0.5;
@@ -377,11 +341,7 @@ html:has(.page-nav) {
   :is(.notice, .review-problem, .review-adjustments) .confirm-action button:not(:disabled):hover {
     background: color-mix(in srgb, var(--color-accent) 86%, var(--color-text));
   }
-  .shell .notice.banner > button.banner-dismiss:not(:disabled):hover {
-    background: color-mix(in srgb, var(--color-text) 8%, transparent);
-    color: var(--color-text);
-  }
-  .notice.banner > button:not(.primary):not(.banner-dismiss):not(:disabled):hover {
+  .notice.banner > button:not(.primary):not(:disabled):hover {
     background: linear-gradient(
       color-mix(in srgb, var(--color-text) 8%, var(--control-raised-top)),
       color-mix(in srgb, var(--color-text) 8%, var(--control-raised-bottom))

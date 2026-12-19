@@ -12,6 +12,7 @@ import { ThemeControl } from "./toolbar/theme-control";
 import { SourceLabel } from "./toolbar/source-label";
 import { TitleMorph } from "./toolbar/title-morph";
 import { UpdateNowButton } from "./toolbar/update-now-button";
+import { UpdateChip } from "./toolbar/update-chip";
 import { BrandMark } from "./brand-mark";
 import { SidebarToggle, useSidebar } from "./toolbar/sidebar-state";
 import { DEMO_VARIANTS, type demoVariantFrom } from "./demo/demo-portfolio";
@@ -188,9 +189,13 @@ export function AppTopbar(props: {
   hidden: boolean;
   setHidden: (hidden: boolean) => void;
   pageMotion: ReturnType<typeof usePageMotion>;
+  updateReady: boolean;
+  updatedTo: string | null;
+  acknowledgeUpdate: () => void;
 }): JSX.Element {
   const title = useRef<HTMLHeadingElement>(null);
   const { header, wide, route, pageTitle, data, source, session, hidden, setHidden, pageMotion, reviewLocked } = props;
+  const { updateReady, updatedTo, acknowledgeUpdate } = props;
   return (
     <header
       ref={header}
@@ -243,7 +248,8 @@ export function AppTopbar(props: {
           </a>
         ))}
       <div class="topbar-controls">
-        <UpdateNowButton locked={reviewLocked} />
+        {updatedTo !== null && <UpdateChip build={updatedTo} onDismiss={acknowledgeUpdate} />}
+        <UpdateNowButton locked={reviewLocked} ready={updateReady} />
         <ThemeControl />
         <PrivacyToggle
           hidden={hidden}
@@ -259,8 +265,6 @@ export function AppTopbar(props: {
 
 export function AppNotices(props: {
   applyUpdate: (() => void) | null;
-  updatedTo: string | null;
-  acknowledgeUpdate: () => void;
   importLocked: boolean;
   expenseLocked: boolean;
   portfolioScreen: boolean;
@@ -272,8 +276,6 @@ export function AppNotices(props: {
 }): JSX.Element {
   const {
     applyUpdate,
-    updatedTo,
-    acknowledgeUpdate,
     importLocked,
     expenseLocked,
     portfolioScreen,
@@ -292,13 +294,7 @@ export function AppNotices(props: {
   });
   return (
     <>
-      <AppUpdateNotices
-        applyUpdate={applyUpdate}
-        updatedTo={updatedTo}
-        acknowledgeUpdate={acknowledgeUpdate}
-        importLocked={importLocked}
-        expenseLocked={expenseLocked}
-      />
+      <AppUpdateNotices applyUpdate={applyUpdate} importLocked={importLocked} expenseLocked={expenseLocked} />
       <ShowWhen value={sample}>
         {(shown) => (
           <DemoNotice

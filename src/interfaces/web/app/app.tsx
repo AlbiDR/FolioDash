@@ -271,13 +271,14 @@ export function App(): JSX.Element {
               setHidden={setHidden}
               pageMotion={pageMotion}
               reviewLocked={importLocked || expenseLocked}
-            />
-            <AppNotices
-              applyUpdate={applyUpdate}
+              updateReady={applyUpdate !== null}
               updatedTo={updatedFrom !== null && !updateAcknowledged ? __APP_BUILD__ : null}
               acknowledgeUpdate={() => {
                 setUpdateAcknowledged(true);
               }}
+            />
+            <AppNotices
+              applyUpdate={applyUpdate}
               importLocked={importLocked}
               expenseLocked={expenseLocked}
               portfolioScreen={portfolioScreen}

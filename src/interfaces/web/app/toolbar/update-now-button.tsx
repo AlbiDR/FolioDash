@@ -22,7 +22,7 @@ const FAILED: ReadonlySet<string> = new Set<UpdateCheck>(["offline", "failed", "
  * otherwise the answer shows briefly on the button, a tick or a mark, and as its tooltip and status. Production builds only, since development has
  * no service worker, and unavailable while an import or expense review could be lost.
  */
-export function UpdateNowButton(props: { readonly locked: boolean }): JSX.Element | null {
+export function UpdateNowButton(props: { readonly locked: boolean; readonly ready?: boolean }): JSX.Element | null {
   const [state, setState] = useState<"idle" | "checking" | UpdateCheck>("idle");
   // The check outlasts a render, so it reads the lock as it is when the new version is ready.
   const locked = useRef(props.locked);
@@ -43,7 +43,9 @@ export function UpdateNowButton(props: { readonly locked: boolean }): JSX.Elemen
   if (!import.meta.env.PROD) return null;
   const words =
     state === "idle"
-      ? "Get the latest version"
+      ? props.ready === true
+        ? "A new version is ready. Press to load it."
+        : "Get the latest version"
       : state === "checking"
         ? "Checking for a newer version…"
         : UPDATE_WORDS[state];
@@ -57,6 +59,7 @@ export function UpdateNowButton(props: { readonly locked: boolean }): JSX.Elemen
         disabled={props.locked || busy}
         aria-busy={busy}
         data-state={state}
+        data-ready={props.ready === true && state === "idle" ? "true" : undefined}
         onClick={() => {
           setState("checking");
           void checkForUpdateNow(() => locked.current).then(setState, () => {
