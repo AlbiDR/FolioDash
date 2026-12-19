@@ -38,9 +38,11 @@ const assertions = await runSyntheticJourney({
     // Sync, verify and organize report their own outcomes.
     // Settings rows: on a wide screen the action is a compact control beside its title; on a phone it stays a full-width action.
     await call("Emulation.setDeviceMetricsOverride", { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
+    // The page has no navigation, so the content takes the column beside the one the real navigation fills.
+    await evaluate("document.getElementById('root').style.gridColumn='2'");
     await delay(WAIT.layout);
     await check(
-      "(()=>{const cards=[...document.querySelectorAll('.account-section > .plain-list li')].map(e=>e.getBoundingClientRect());return cards.length===3&&cards.every(r=>Math.abs(r.top-cards[0].top)<1&&Math.abs(r.height-cards[0].height)<1)&&cards[0].right<=cards[1].left&&cards[1].right<=cards[2].left})()",
+      "(()=>{const cards=[...document.querySelectorAll('.account-section > .facts > div')].map(e=>e.getBoundingClientRect());return cards.length===3&&cards.every(r=>Math.abs(r.top-cards[0].top)<1&&Math.abs(r.height-cards[0].height)<1)&&cards[0].right<=cards[1].left&&cards[1].right<=cards[2].left})()",
       "storage facts align in one row on a wide screen",
     );
     await check(
