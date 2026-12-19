@@ -91,7 +91,7 @@ describe("overviewFromLedger", () => {
     expect(model.months).toHaveLength(60);
     expect(model.dates.at(0)).toBe("2022-01-15");
     expect(model.dates.at(-1)).toBe("2026-12-15");
-    expect(model.funds).toHaveLength(14);
+    expect(model.funds).toHaveLength(10);
     expect(model.months.some((month) => (month.monthlyGain ?? 0) < 0)).toBe(true);
     expect(model.months.some((month) => (month.monthlyGain ?? 0) > 0)).toBe(true);
     expect(model.months.at(-1)?.yearOverYearPercent).not.toBeNull();

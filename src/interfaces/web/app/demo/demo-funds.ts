@@ -44,7 +44,7 @@ export const GLOBAL_EQUITY: DemoFundSpec = {
 };
 
 /**
- * The default demo: fourteen funds over five years, added and sold at different times, one of them bought again, with
+ * The default demo: ten funds over five years, added and sold at different times, one of them bought again, with
  * regular contributions, lump sums and part-sales, so the money in and out is spread across the history.
  */
 export const TYPICAL: readonly DemoFundSpec[] = [
@@ -147,33 +147,6 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     flows: [{ month: 40, amount: 2500 }],
   },
   {
-    name: "Demo Healthcare",
-    code: "DEMOHC",
-    startIndex: 18,
-    endIndex: null,
-    startValue: 4400,
-    monthlyGrowth: 0.0055,
-    invested: 4400,
-    swing: 0.02,
-    marketExposure: 0.6,
-    flows: [
-      { month: 24, amount: 600 },
-      { month: 36, amount: 600 },
-      { month: 48, amount: 600 },
-    ],
-  },
-  {
-    name: "Demo Listed Infrastructure",
-    code: "DEMOIN",
-    startIndex: 21,
-    endIndex: 50,
-    startValue: 3600,
-    monthlyGrowth: 0.0045,
-    invested: 3600,
-    swing: 0.021,
-    marketExposure: 0.65,
-  },
-  {
     name: "Demo Gold",
     code: "DEMOGD",
     startIndex: 24,
@@ -184,30 +157,6 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     swing: 0.04,
     marketExposure: -0.25,
     flows: [{ month: 45, amount: 1000 }],
-  },
-  {
-    name: "Demo Japan Equity",
-    code: "DEMOJP",
-    startIndex: 27,
-    endIndex: null,
-    startValue: 5200,
-    monthlyGrowth: 0.0035,
-    invested: 5200,
-    swing: 0.03,
-    marketExposure: 0.9,
-    flows: regularFlows(30, 54, 6, 400),
-  },
-  {
-    name: "Demo Quality Dividend",
-    code: "DEMODV",
-    startIndex: 33,
-    endIndex: null,
-    startValue: 4700,
-    monthlyGrowth: 0.004,
-    invested: 4700,
-    swing: 0.013,
-    marketExposure: 0.7,
-    flows: regularFlows(36, 57, 3, 400),
   },
   {
     name: "Demo AI and Robotics",
