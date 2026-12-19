@@ -41,12 +41,6 @@ html:has(.page-nav) {
   padding: var(--section-bar-inset);
   list-style: none;
   border-radius: calc(var(--shape-md) + var(--section-bar-inset));
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow:
-    var(--glass-shadow),
-    inset 0 0 0 1px var(--glass-edge);
 }
 .page-nav .page-nav-item {
   position: relative;

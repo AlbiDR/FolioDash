@@ -51,7 +51,7 @@ export function PageNav(props: {
   }, [ids]);
   return (
     <nav class="page-nav" aria-label="Sections">
-      <ul class="page-nav-jumps">
+      <ul class="page-nav-jumps glass-surface">
         {props.items.map((item) => (
           <li key={item.id}>
             <button

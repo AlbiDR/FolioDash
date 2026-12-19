@@ -152,7 +152,7 @@ export function AppNav(props: {
   }, [current, navigation, sidebarHidden]);
 
   return (
-    <nav ref={navigation} class="main-nav" id="main-nav" aria-label="Main" inert={sidebarHidden}>
+    <nav ref={navigation} class="main-nav glass-surface" id="main-nav" aria-label="Main" inert={sidebarHidden}>
       <p class="brand">
         <BrandMark />
         FolioDash
@@ -194,7 +194,7 @@ export function AppTopbar(props: {
   return (
     <header
       ref={header}
-      class="topbar"
+      class="topbar glass-surface"
       // Where the figures come from, also when no status needs showing: the audits read it, nothing styles it.
       data-source={data.mode === "signed-out" ? "demo" : (data.connection ?? "connected")}
     >

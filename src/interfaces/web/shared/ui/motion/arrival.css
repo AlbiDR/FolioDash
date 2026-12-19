@@ -290,7 +290,6 @@
  * for WebKit only. */
 :root[data-theme-blurless] {
   --glass: color-mix(in srgb, var(--color-surface) 92%, transparent);
-  --nav-background: var(--glass);
 }
 :root[data-theme-reveal]::view-transition-old(root),
 :root[data-theme-reveal]::view-transition-new(root) {

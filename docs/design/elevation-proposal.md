@@ -10,7 +10,7 @@ An audit of every shadow in `src/interfaces/web` on 2026-12-19 found:
 
 - The system is deliberate. Flat has nothing, a card has one 1px edge (`--depth-card`) and no shadow, and the hero has one soft shadow (`--depth-hero`). Dark mode takes its depth from edges and surface steps.
 - No theme draws more than one soft shadow at a time. `--depth-hero`, `--shadow-card`, `--shadow-card-lift` and `--glass-shadow` each hold a light layer and a dark layer, and the layer for the other theme is transparent. A real stack (a tight contact layer, a body and a wide ambient layer) does not exist anywhere. A single large blur is what makes a raised surface look pasted on.
-- The floating surfaces take the single `--glass-shadow` (`0 10px 40px`): the navigation (`shell.css`), the top bar (`page-chrome.css`) and the notice (`content-and-notices.css`). The chart tooltip takes `--shadow-card`.
+- The floating surfaces take the single `--glass-shadow` (`0 10px 40px`): the navigation (`shell.css`), the top bar (`page-chrome.css`) and the section bar (`content-and-notices.css`). The chart tooltip takes `--shadow-card`.
 - Some shadows sit outside the tiers: `--shadow-handle` has no dark pair, and two shadows are tinted with the accent (`--shadow-inspect`, `state-controls.css:56`).
 - Several offsets are off the 4px grid (`0 6px`, `0 14px`, `0 0 0 2.5px`).
 
@@ -34,7 +34,7 @@ Astryx and the approved component libraries were not searched for an elevation p
 | `--depth-flat`         | Rows, plain content                                                         | None                                                                                |
 | `--depth-card`         | Cards, charts (edge only)                                                   | None                                                                                |
 | `--depth-hero`         | The summary card, in the page flow                                          | Layered stack in light                                                              |
-| `--depth-float` (new)  | The navigation, top bar, notice, chart tooltip: what sits above the content | Layered stack in light, replaces `--glass-shadow` and the tooltip's `--shadow-card` |
+| `--depth-float` (new)  | The navigation, top bar, section bar, chart tooltip: what sits above the content | Layered stack in light, replaces `--glass-shadow` and the tooltip's `--shadow-card` |
 | Overlay (modal, sheet) | None exists today                                                           | Not added. Add it with the first real overlay, not before.                          |
 
 ### Light theme values (starting points)
