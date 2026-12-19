@@ -7,6 +7,7 @@ import { ManualEntry } from "./manual/manual-entry";
 import { BackfillEntry } from "./backfill-entry";
 import { ExcelHistoryView } from "./excel-history-view";
 import { Review, RecordedSummary } from "./import-review";
+import { SavedStatements } from "./saved-statements";
 import { prepareExcelHistory, type ExcelHistoryReview } from "../../../../applications/import/excel-history";
 import type {
   ImportFile,
@@ -365,6 +366,7 @@ export function ImportView(props: {
           ))}
       </div>
       {props.save === undefined && <RecordedSummary ledger={props.ledger} />}
+      {props.save !== undefined && !props.historyMode && <SavedStatements ledger={props.ledger} />}
     </section>
   );
 }

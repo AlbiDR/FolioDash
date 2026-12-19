@@ -415,3 +415,22 @@ details.card > summary {
 .skip-link:focus {
   transform: translateY(0);
 }
+
+/* Saved statements on Import: ruled rows of a date and a fund count, the same hairline language as the other lists. */
+.saved-statements-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.saved-statements-list > li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums;
+}
+.saved-statements-funds {
+  color: var(--color-muted);
+}

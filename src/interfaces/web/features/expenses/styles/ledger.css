@@ -1,10 +1,6 @@
 /* The ledger treatment of the Expenses screen (docs/design/ui-system.md, "Ledger treatment of Expenses").
  * The graphite palette itself lives in the shared tokens. This screen adds ruled rows with a status dot, quiet
- * controls at the control radius, two weights, and one rich moment: the yearly total. */
-.expenses-dashboard {
-  --weight-semibold: 500;
-}
-
+ * controls at the control radius, the shared weights, and one rich moment: the yearly total. */
 /* Controls: the shared pill shape, as an outline instead of a blue tint, so the one primary action stands out. Hover,
  * focus and press come from the shared control feedback; the hover surface is restated because the fill is transparent. */
 .expenses-dashboard button:not(.primary, .quiet, .page-nav-item) {
