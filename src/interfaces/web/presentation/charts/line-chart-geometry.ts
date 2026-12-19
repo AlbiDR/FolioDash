@@ -104,30 +104,41 @@ export function arrivalBaseline(geometry: ChartGeometry): number {
   return geometry.plot.top + geometry.plot.height * zero;
 }
 
-/** Headroom above the highest and below the lowest value, as a share of the range, before the axis rounds outward. */
-const VALUE_BUFFER = 0.03;
+/** Headroom above the highest and below the lowest value, as a share of the range: just enough that a stroke on the edge is not clipped. */
+const VALUE_BUFFER = 0.01;
+
+/** The finest step the floor and the ceiling are rounded to: about this many steps across the range. */
+const FINE_TARGET = 12;
 
 /**
- * The value axis for a range: its rounded low and high, and the evenly spaced ticks between them. The step is chosen
- * once, from the range itself, and the range is rounded outward to that step, so the axis never reaches further than
- * one step beyond the data. Rounding with d3's `nice` and then asking for ticks again lets the second choice differ from
- * the first: a range that rounds out to just past a threshold flips from 2k steps to 5k and leaves thousands of empty
- * space above the highest point, so a slightly higher peak could give a visibly looser chart.
+ * The value axis for a range: its floor and ceiling, and the ticks between them. The floor and the ceiling are each
+ * rounded outward to a fine step, so the axis stops just past the lowest and the highest value (for example -4.5k and
+ * +4k) and leaves no empty buffer. The ticks between them are the round steps of a coarser grid, so the labels stay
+ * readable; a coarse tick too close to either end is dropped, because the end is labelled itself. The scale is one
+ * linear scale, so only the labels differ from side to side, never the height of a euro.
  */
 export function roundedAxis(low: number, high: number): readonly [number, number, readonly number[]] {
-  const found = scaleLinear().domain([low, high]).ticks(TICK_TARGET);
-  const first = found[0];
-  const second = found[1];
-  if (first === undefined || second === undefined || !(second > first)) {
+  const exact = (value: number): number => Number(value.toPrecision(12));
+  const stepOf = (target: number): number => {
+    const found = scaleLinear().domain([low, high]).ticks(target);
+    const first = found[0];
+    const second = found[1];
+    return first === undefined || second === undefined ? 0 : second - first;
+  };
+  const fine = stepOf(FINE_TARGET);
+  const coarse = stepOf(TICK_TARGET);
+  if (!(fine > 0) || !(coarse > 0)) {
     const scale = scaleLinear().domain([low, high]).nice(TICK_TARGET);
     const [start, end] = scale.domain() as [number, number];
     return [start, end, scale.ticks(TICK_TARGET)];
   }
-  const step = second - first;
-  const exact = (count: number): number => Number((count * step).toPrecision(12));
-  const from = Math.floor(low / step + 1e-9);
-  const to = Math.ceil(high / step - 1e-9);
-  return [exact(from), exact(to), Array.from({ length: to - from + 1 }, (_, offset) => exact(from + offset))];
+  const floor = exact(Math.floor(low / fine + 1e-9) * fine);
+  const ceiling = exact(Math.ceil(high / fine - 1e-9) * fine);
+  const between = scaleLinear()
+    .domain([floor, ceiling])
+    .ticks(TICK_TARGET)
+    .filter((tick) => tick - floor >= coarse * 0.6 - 1e-9 && ceiling - tick >= coarse * 0.6 - 1e-9);
+  return [floor, ceiling, [floor, ...between, ceiling]];
 }
 
 const MONTH_MS = 30.44 * DAY_MS;

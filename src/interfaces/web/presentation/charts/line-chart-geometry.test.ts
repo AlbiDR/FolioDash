@@ -131,31 +131,30 @@ describe("computeLineChart", () => {
       series("b", [43_000, 43_500, 50_500], [0, 31, 62]),
     ];
 
-    it("labels round, evenly spaced steps, not the lowest or highest plotted value", () => {
+    it("labels the floor and the ceiling and round steps between them, not the plotted extremes", () => {
       const geometry = computeLineChart(data, fitted);
       const values = geometry.yTicks.map((tick) => tick.value);
-      const step = (values[1] ?? 0) - (values[0] ?? 0);
+      const inner = values.slice(1, -1);
+      const step = (inner[1] ?? 0) - (inner[0] ?? 0);
       expect([1_000, 2_000, 5_000, 10_000]).toContain(step);
-      values.forEach((value, index) => {
+      inner.forEach((value) => {
         expect(value % step).toBe(0);
-        if (index > 0) expect(value - (values[index - 1] ?? 0)).toBe(step);
       });
-      expect(values).not.toContain(43_000);
       expect(values).not.toContain(56_100);
     });
 
-    it("spans a rounded range around the data, not from zero, by at most one step on each side", () => {
+    it("spans the data by less than a fine step on each side, with no buffer", () => {
       const geometry = computeLineChart(data, fitted);
       const [low, high] = geometry.domain?.value ?? [0, 0];
       const values = geometry.yTicks.map((tick) => tick.value);
-      const step = (values[1] ?? 0) - (values[0] ?? 0);
       expect([low, high]).toEqual([values[0], values[values.length - 1]]);
       expect(low).toBeGreaterThan(0);
-      expect(43_000 - low).toBeLessThanOrEqual(step);
-      expect(high - 56_100).toBeLessThanOrEqual(step);
+      const range = 56_100 - 43_000;
+      expect(43_000 - low).toBeLessThan(range / 8);
+      expect(high - 56_100).toBeLessThan(range / 8);
       const ys = geometry.series.flatMap((entry) => entry.points.map((point) => point.y));
-      expect(Math.min(...ys)).toBeGreaterThan(geometry.plot.top);
-      expect(Math.max(...ys)).toBeLessThan(geometry.plot.top + geometry.plot.height);
+      expect(Math.min(...ys)).toBeGreaterThanOrEqual(geometry.plot.top - 1e-6);
+      expect(Math.max(...ys)).toBeLessThanOrEqual(geometry.plot.top + geometry.plot.height + 1e-6);
     });
 
     it("never draws a negative step for values that are never negative", () => {
@@ -285,17 +284,15 @@ describe("recorded lines", () => {
 });
 
 describe("roundedAxis", () => {
-  it("keeps one tick step however the range falls, so a slightly higher peak does not loosen the chart", () => {
-    // The same history with its highest point at 55.3k and at 56.1k used to give 42k to 56k in steps of 2k, then 40k to 60k in steps of 5k.
-    const [lowTight, highTight, ticksTight] = roundedAxis(42.5, 55.7);
-    expect([lowTight, highTight]).toEqual([42, 56]);
-    expect(ticksTight).toEqual([42, 44, 46, 48, 50, 52, 54, 56]);
-    const [lowLoose, highLoose, ticksLoose] = roundedAxis(42.5, 56.5);
-    expect([lowLoose, highLoose]).toEqual([42, 58]);
-    expect(ticksLoose.slice(0, 2)).toEqual([42, 44]);
+  it("stops just past the lowest and the highest value, each rounded to a fine step of its own", () => {
+    const [low, high, ticks] = roundedAxis(-4_480, 3_620);
+    expect([low, high]).toEqual([-4_500, 4_000]);
+    expect(ticks[0]).toBe(-4_500);
+    expect(ticks.at(-1)).toBe(4_000);
+    expect(ticks).toContain(0);
   });
 
-  it("reaches at most one step beyond the range, with ticks on every step", () => {
+  it("reaches less than a fine step beyond the range, with the ends and every tick in order inside it", () => {
     for (const [low, high] of [
       [0, 1],
       [0, 37],
@@ -304,15 +301,17 @@ describe("roundedAxis", () => {
       [-300, -20],
       [1000, 1_000_000],
       [0.001, 0.0043],
+      [42.5, 56.5],
     ] as const) {
       const [start, end, ticks] = roundedAxis(low, high);
-      const step = (ticks[1] ?? 0) - (ticks[0] ?? 0);
+      const range = high - low;
       expect(start).toBeLessThanOrEqual(low + 1e-9);
       expect(end).toBeGreaterThanOrEqual(high - 1e-9);
-      expect(low - start).toBeLessThan(step + 1e-9);
-      expect(end - high).toBeLessThan(step + 1e-9);
+      expect(low - start).toBeLessThan(range / 4);
+      expect(end - high).toBeLessThan(range / 4);
       expect(ticks[0]).toBe(start);
       expect(ticks.at(-1)).toBe(end);
+      expect(ticks).toEqual([...ticks].sort((a, b) => a - b));
       expect(ticks.length).toBeLessThanOrEqual(12);
     }
   });
