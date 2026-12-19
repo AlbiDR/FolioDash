@@ -162,30 +162,38 @@
 }
 
 @container portfolio-dashboard (min-width: 70rem) {
-  /* The intro sentence is row 1, so the composition below starts at row 2. */
-  .portfolio-dashboard > .screen-intro {
-    grid-row: 1;
-  }
   .portfolio-dashboard > .hero {
     grid-column: 1 / 6;
-    grid-row: 2;
+    grid-row: 1;
   }
   .portfolio-dashboard > .portfolio-trend {
     grid-column: 6 / -1;
-    grid-row: 2;
+    grid-row: 1;
     /* Not stretched: the plot grows to the column beside it, up to its cap, and the card then ends at its content
      * rather than holding an empty band. */
     align-self: start;
   }
-  /* Needs attention follows the intro; while it shows, the composition starts one row lower. The section bar follows
-   * the composition, as the page navigation did. */
+  /* Needs attention comes first; while it shows, the composition starts one row lower. The section bar follows the
+   * composition, as the page navigation did. */
   .portfolio-dashboard > .portfolio-attention {
-    grid-row: 2;
+    grid-row: 1;
   }
   .portfolio-dashboard:has(> .portfolio-attention) > .hero {
-    grid-row: 3;
+    grid-row: 2;
   }
   .portfolio-dashboard:has(> .portfolio-attention) > .portfolio-trend {
+    grid-row: 2;
+  }
+  /* The Portfolio screen opens with its intro sentence in row 1, so everything below it starts one row lower. A fund's
+   * page has no intro and keeps the rows above: pinning them lower there would leave row 1 free and let its history
+   * card slide up above the value and the chart. */
+  .portfolio-dashboard:has(> .screen-intro) > .screen-intro {
+    grid-row: 1;
+  }
+  .portfolio-dashboard:has(> .screen-intro) > :is(.hero, .portfolio-trend, .portfolio-attention) {
+    grid-row: 2;
+  }
+  .portfolio-dashboard:has(> .screen-intro):has(> .portfolio-attention) > :is(.hero, .portfolio-trend) {
     grid-row: 3;
   }
 }
