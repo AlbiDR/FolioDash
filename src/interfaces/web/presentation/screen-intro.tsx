@@ -8,5 +8,5 @@ import type { ComponentChildren, JSX } from "preact";
  * @instead a lead paragraph written for one screen
  */
 export function ScreenIntro(props: { readonly children: ComponentChildren; readonly class?: string }): JSX.Element {
-  return <p class={["screen-intro", "cell-12", props.class].filter(Boolean).join(" ")}>{props.children}</p>;
+  return <p class={["screen-intro", props.class].filter(Boolean).join(" ")}>{props.children}</p>;
 }
