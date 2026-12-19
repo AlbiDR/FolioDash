@@ -37,6 +37,10 @@ export function ChartDateControl(props: {
   return (
     <label class="chart-date-control">
       <span>{months ? "Explore months" : "Explore dates"}</span>
+      {/* The slider's help stays in the page; the same words in the chart's details panel exist only once it is opened. */}
+      <span id={`${props.id}-inspection-help`} hidden>
+        {`Use the slider to explore ${months ? "months" : "dates"}. Escape returns the chart to its default view.`}
+      </span>
       <input
         ref={props.input}
         type="range"

@@ -234,11 +234,10 @@ One row is a source template; a fund-link template can render many controls. All
 | f2e64951b0af-1 | [masked-amount-input.test.tsx:15](../../src/interfaces/web/presentation/browser/masked-amount-input.test.tsx#L15) | input / field | Amount | SOURCE CLASSIFIED; STATES OPEN |
 | 5e0f8b73bc19-1 | [reveal-gate.test.tsx:27](../../src/interfaces/web/presentation/browser/reveal-gate.test.tsx#L27) | button / action | Use these amounts | SOURCE CLASSIFIED; STATES OPEN |
 | 15c7cf61ec16-1 | [save-outcome.test.tsx:29](../../src/interfaces/web/presentation/browser/save-outcome.test.tsx#L29) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 55cecc1996f4-1 | [chart-date-control.tsx:40](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L40) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 55cecc1996f4-1 | [chart-date-control.tsx:44](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L44) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 0c82748070c6-1 | [chart-legend.tsx:29](../../src/interfaces/web/presentation/charts/chart-legend.tsx#L29) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
 | cd2679f77e8c-1 | [inspection-details.tsx:40](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L40) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
-| 238a62a56cff-1 | [inspection-details.tsx:160](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L160) | button / action | Reset chart inspection | SOURCE CLASSIFIED; STATES OPEN |
-| 60e29306ad26-1 | [monthly-bars.tsx:225](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L225) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
+| 60e29306ad26-1 | [monthly-bars.tsx:237](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L237) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
 | 18ccc0fbaa61-1 | [date-field.tsx:62](../../src/interfaces/web/presentation/date-field.tsx#L62) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | bb719fe08649-1 | [privacy.tsx:121](../../src/interfaces/web/presentation/privacy/privacy.tsx#L121) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | a66ab8b9f0a5-1 | [reveal-gate.tsx:41](../../src/interfaces/web/presentation/privacy/reveal-gate.tsx#L41) | button / action | {["reveal-gate-show", props.revealClass].filter(Boolean).join(" ")} | SOURCE CLASSIFIED; STATES OPEN |
@@ -250,6 +249,7 @@ One row is a source template; a fund-link template can render many controls. All
 | ed2d1530e46f-1 | [index.html:243](../../src/interfaces/web/public/privacy/index.html#L243) | a / action | github.com/AlbiDR/FolioDash | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-2 | [index.html:247](../../src/interfaces/web/public/privacy/index.html#L247) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
 | 145a635bff48-1 | [index.html:249](../../src/interfaces/web/public/privacy/index.html#L249) | a / action | Back to FolioDash | SOURCE CLASSIFIED; STATES OPEN |
+| 1f3ff22646a3-1 | [reset-view.tsx:39](../../src/interfaces/web/shared/controls/actions/reset-view.tsx#L39) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 74bc1645f2da-1 | [confirm-action.test.tsx:44](../../src/interfaces/web/shared/controls/browser/confirm-action.test.tsx#L44) | button / action | Elsewhere | SOURCE CLASSIFIED; STATES OPEN |
 | 85bcb155a0b1-1 | [confirm-action.test.tsx:107](../../src/interfaces/web/shared/controls/browser/confirm-action.test.tsx#L107) | button / action | Check | SOURCE CLASSIFIED; STATES OPEN |
 | acf23015c929-1 | [field.test.tsx:34](../../src/interfaces/web/shared/controls/browser/field.test.tsx#L34) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -270,6 +270,8 @@ One row is a source template; a fund-link template can render many controls. All
 | c3f4c9abf07e-1 | [check-field.tsx:22](../../src/interfaces/web/shared/controls/check-field.tsx#L22) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 2278523769d4-1 | [confirm-action.tsx:97](../../src/interfaces/web/shared/controls/confirm-action.tsx#L97) | button / action | confirm-keep | SOURCE CLASSIFIED; STATES OPEN |
 | 60cf5363c4dd-1 | [confirm-action.tsx:118](../../src/interfaces/web/shared/controls/confirm-action.tsx#L118) | button / action | {name} | SOURCE CLASSIFIED; STATES OPEN |
+| 839a6bf17173-1 | [detail-dialog.tsx:75](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L75) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
+| e3f8820026a5-1 | [detail-dialog.tsx:97](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L97) | button / action | Close | SOURCE CLASSIFIED; STATES OPEN |
 | ffe5317f5b8a-1 | [disclosure.tsx:23](../../src/interfaces/web/shared/controls/disclosure.tsx#L23) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4b8e0d4f41f0-1 | [disclosure.tsx:49](../../src/interfaces/web/shared/controls/disclosure.tsx#L49) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5a9bd1fe2722-1 | [file-picker.tsx:49](../../src/interfaces/web/shared/controls/file-picker.tsx#L49) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

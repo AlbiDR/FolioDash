@@ -10,6 +10,7 @@ import { usePrivacy } from "../privacy/privacy";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
 import { LAYOUT, latestLineTime, nearestTime, positionsByTime } from "./line-chart-layout";
+import { ResetView } from "../../shared/controls/actions/reset-view";
 import { ChartHighlightDetails, ChartLegend } from "./chart-legend";
 import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
 import { useFilledGeometry, useFilledInputs } from "./estimate/use-filled-line";
@@ -291,6 +292,17 @@ export function LineChart(props: LineChartProps): JSX.Element {
       <figcaption class="chart-title" id={titleId}>
         {props.title}
       </figcaption>
+      {/* A pinned date or a highlighted line is a chosen view; a passing pointer is not, so it does not raise the reset. */}
+      <ResetView
+        class="chart-reset-view"
+        active={selectedTime !== null || highlight !== null}
+        label="Reset chart inspection"
+        onReset={() => {
+          resetInspection();
+          if (dateControl.current?.disabled === false) dateControl.current.focus({ preventScroll: true });
+          else container.current?.focus({ preventScroll: true });
+        }}
+      />
       {props.subtitle !== undefined && <p class="chart-subtitle">{props.subtitle}</p>}
       {props.figures?.({ highlight }) ?? (
         <ChartReadout
@@ -405,12 +417,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
           {...(props.note === undefined ? {} : { note: props.note })}
           legend={legend}
           toolNote="Select a legend name to highlight its line. Select it again to show all equally. The scale stays the same. Lines between statements are drawn smoothly; only the marked points are recorded values."
-          resetDisabled={selectedTime === null && hoveredTime === null && highlight === null}
-          onReset={() => {
-            resetInspection();
-            if (dateControl.current?.disabled === false) dateControl.current.focus({ preventScroll: true });
-            else container.current?.focus({ preventScroll: true });
-          }}
           series={props.series}
           times={seriesTimes}
           nameObservation={nameOf}

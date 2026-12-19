@@ -302,6 +302,11 @@ export async function portfolioJourney({
     "document.activeElement?.id==='monthly-change-title' && !!document.activeElement.closest('.dashboard-analysis') && !document.activeElement.closest('details:not([open])')",
     "the section bar focuses the Monthly change in gain card, the first of the trends",
   );
+  // Chart lines opens a panel above the page and builds its content on first opening; opened and closed, the
+  // explanation stays in the page for the check below.
+  await evaluate(
+    "(async()=>{const row=document.getElementById('funds-chart-title').closest('figure').querySelector('.card-dialog > button');row.click();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));row.parentElement.querySelector('.detail-dialog-close').click();await new Promise(r=>setTimeout(r,400))})()",
+  );
   // The decided Value of each fund (portfolio-mobile-redesign.md): a two-column legend of nickname, dotted key with what was
   // put in, solid key with what it is worth, a value axis that starts at 0, and the explanation inside Chart lines.
   await check(
@@ -324,15 +329,18 @@ export async function portfolioJourney({
     "each year of returns is one row of twelve on a wide card",
   );
   // The decided About this data card: the last card, a context line, Month by month and Checkpoints with a right chevron,
-  // Definitions last and opening in place, and no free-standing footer under it.
+  // Definitions last and opening in a panel above the page, and no free-standing footer under it.
   await check(
-    "(()=>{const card=document.querySelector('.portfolio-dashboard > .about-data');const parts=[...card.children].map(e=>e.className.split(' ')[0]||e.tagName.toLowerCase());const rows=[...card.querySelectorAll('a.row-link')];return card===card.parentElement.lastElementChild&&/^\\d+ statements? over \\d+ months? since \\d{1,2} [A-Z][a-z]{2} \\d{4} \u00b7 \\d+ funds? ever held$/.test(card.querySelector('.about-context').textContent.trim())&&rows.map(r=>r.textContent.trim()).join()==='Month by month,Checkpoints'&&rows.every(r=>!!r.querySelector('svg'))&&card.lastElementChild.matches('details.about-numbers')&&card.lastElementChild.querySelector('summary').textContent.trim()==='Definitions'&&!document.querySelector('.portfolio-dashboard > .more')})()",
+    "(()=>{const card=document.querySelector('.portfolio-dashboard > .about-data');const parts=[...card.children].map(e=>e.className.split(' ')[0]||e.tagName.toLowerCase());const rows=[...card.querySelectorAll('a.row-link')];return card===card.parentElement.lastElementChild&&/^\\d+ statements? over \\d+ months? since \\d{1,2} [A-Z][a-z]{2} \\d{4} \u00b7 \\d+ funds? ever held$/.test(card.querySelector('.about-context').textContent.trim())&&rows.map(r=>r.textContent.trim()).join()==='Month by month,Checkpoints'&&rows.every(r=>!!r.querySelector('svg'))&&card.lastElementChild.matches('.card-dialog')&&card.lastElementChild.querySelector(':scope > button').textContent.trim()==='Definitions'&&!document.querySelector('.portfolio-dashboard > .more')})()",
     "About this data is the last card, with its context line, two linked rows and Definitions last",
   );
-  await evaluate("document.querySelector('.about-numbers > summary').click()");
+  await evaluate("document.querySelector('.about-data .card-dialog > button').click()");
   await check(
-    "(()=>{const d=document.querySelector('.about-numbers');return d.open&&d.querySelectorAll('.glossary dt').length>5&&d.textContent.includes('Exact definitions')})()",
-    "Definitions opens in place with the plain meanings and the exact definitions",
+    "(()=>{const d=document.querySelector('.about-data dialog');return d.open&&d.matches(':modal')&&d.querySelectorAll('.glossary dt').length>5&&d.textContent.includes('Exact definitions')})()",
+    "Definitions opens in a panel with the plain meanings and the exact definitions",
+  );
+  await evaluate(
+    "(async()=>{document.querySelector('.about-data .detail-dialog-close').click();await new Promise(r=>setTimeout(r,400))})()",
   );
   await evaluate("document.querySelector('.about-data a[href*=months]').click()");
   await waitFor(

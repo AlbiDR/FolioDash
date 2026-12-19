@@ -112,7 +112,9 @@ src/
         ├── service-worker/
         └── shared/
             ├── controls/
-            │   └── browser/
+            │   ├── actions/
+            │   ├── browser/
+            │   └── dialog/
             ├── hooks/
             │   └── browser/
             ├── motion/

@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { CardDisclosure } from "../../shared/controls/card-disclosure";
+import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import type { PlottedSeries } from "./line-chart-geometry";
 import { seriesClass } from "./line-chart-layout";
 
@@ -45,15 +45,18 @@ export function ChartLegend(props: {
   );
 }
 
-/** The highlight buttons in a disclosure of their own, for a chart that offers no tools; the chart's own note follows. */
+/**
+ * The highlight buttons in a panel of their own, for a chart that offers no tools; the chart's own note follows. A panel
+ * above the page, so the long fund list never makes the card, or the card beside it, taller.
+ */
 export function ChartHighlightDetails(props: {
   readonly legend: JSX.Element;
   readonly note: string | undefined;
 }): JSX.Element {
   return (
-    <CardDisclosure class="chart-table chart-highlight" summary="Chart lines">
+    <CardDialog class="chart-table chart-highlight" summary="Chart lines">
       {props.legend}
       {props.note !== undefined && <p class="chart-note">{props.note}</p>}
-    </CardDisclosure>
+    </CardDialog>
   );
 }

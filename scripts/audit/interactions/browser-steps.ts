@@ -49,7 +49,11 @@ export function createSteps({ origin, call, evaluate, waitFor }: LocalBrowser) {
     );
   };
   const openDetails = async (): Promise<void> => {
-    await evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)");
+    // A card's detail panel (CardDialog) builds its content on first opening and keeps it. Each is opened, given a frame
+    // to render open, and closed with its own button, so its content is in the page without a modal covering it.
+    await evaluate(
+      "(async()=>{document.querySelectorAll('details').forEach(d=>d.open=true);for(const b of document.querySelectorAll('.card-dialog > button')){b.click();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));b.parentElement.querySelector('.detail-dialog-close')?.click()}await new Promise(r=>setTimeout(r,400))})()",
+    );
     await delay(WAIT.expand);
   };
   return { check, visit, openDetails };

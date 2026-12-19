@@ -84,6 +84,8 @@
   --color-text: light-dark(#1b1c1f, #f1f1f3);
   --color-muted: light-dark(#5d6066, #a3a6ad);
   --color-border: light-dark(rgba(16, 19, 28, 0.1), rgba(255, 255, 255, 0.1));
+  /* The tint over the page behind a detail panel (Astryx's overlay colour). */
+  --color-overlay: light-dark(rgba(1, 18, 40, 0.4), rgba(17, 17, 18, 0.6));
   --color-grid: light-dark(rgba(16, 19, 28, 0.1), rgba(255, 255, 255, 0.1));
   --color-inspect-edge: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
   --color-card-edge-lift: color-mix(in srgb, var(--color-accent) 35%, var(--edge-card));

@@ -61,6 +61,8 @@ export function discoverInteractions(sources: readonly InteractionSource[]): Int
           else if (["select", "textarea"].includes(tag)) family = "field";
           else if (!native && !custom && scroll) family = "scroll-region";
           else if (file.endsWith("range-selector.tsx") && tag === "button") family = "period-option";
+          // A modal dialog's own click is a press on the dimmed page around its panel, which closes it.
+          else if (tag === "dialog" && attributes.has("onClick")) family = "dialog-backdrop";
           else if (!native && !/^(button|tab|switch|checkbox|radio|menuitem|option|slider|link)$/.test(role))
             family = "unclassified";
           const signature = (ts.isJsxOpeningElement(node) && ts.isJsxElement(node.parent) ? node.parent : node)

@@ -1,11 +1,13 @@
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { ChartReadout, ChartSeriesLayer } from "../charts/line-chart-parts";
 import type { ObservationName } from "../charts/inspection/observation-name";
 import { ChartInspectionDetails, ChartValuesTable } from "../charts/inspection/inspection-details";
 import { computeLineChart, type ChartSeries } from "../charts/line-chart-geometry";
 import { visibleFormatter } from "../privacy/privacy-choice";
 import "../../shared/tokens.css";
+import "../../app/styles/dialogs.css";
 
 const host = document.createElement("div");
 document.body.append(host);
@@ -132,8 +134,6 @@ const details = () => (
   <ChartInspectionDetails
     id="t"
     title="Values"
-    resetDisabled
-    onReset={() => undefined}
     series={series}
     times={[0, 1, 2]}
     nameObservation={(time) => ({ date: `Date ${String(time)}`, kind: null })}
@@ -141,34 +141,38 @@ const details = () => (
   />
 );
 
-it("builds the values table only for a row that is pressed, and keeps it once built", async () => {
+it("builds the chart details only for a row that is pressed, and keeps them once built", async () => {
   render(details(), host);
   expect(host.querySelector(".chart-values")).toBeNull();
-  expect(host.querySelector(".chart-tools")).not.toBeNull();
-  host.querySelector("summary")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  expect(host.querySelector(".chart-tools")).toBeNull();
+  const row = host.querySelector(".card-dialog > button") as HTMLButtonElement;
+  row.click();
   await vi.waitFor(() => {
     expect(host.querySelectorAll(".chart-values tbody tr")).toHaveLength(3);
   });
-  (host.querySelector("details") as HTMLDetailsElement).open = true;
-  (host.querySelector("details") as HTMLDetailsElement).open = false;
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  const dialog = host.querySelector("dialog") as HTMLDialogElement;
+  expect(dialog.matches(":modal")).toBe(true);
+  expect(host.querySelector(".chart-tools")).not.toBeNull();
+  (host.querySelector(".detail-dialog-close") as HTMLButtonElement).click();
+  await vi.waitFor(() => {
+    expect(dialog.open).toBe(false);
+  });
   expect(host.querySelectorAll(".chart-values tbody tr")).toHaveLength(3);
 });
 
-it("builds the values table for a row opened by keyboard or by any other means", async () => {
+it("opens the chart details by keyboard, and returns focus to the row when they close", async () => {
   render(details(), host);
-  host.querySelector("summary")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(host.querySelector(".chart-values")).toBeNull();
-  host.querySelector("summary")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  const row = host.querySelector(".card-dialog > button") as HTMLButtonElement;
+  row.focus();
+  await userEvent.keyboard("{Enter}");
+  const dialog = host.querySelector("dialog") as HTMLDialogElement;
   await vi.waitFor(() => {
-    expect(host.querySelector(".chart-values")).not.toBeNull();
+    expect(dialog.open).toBe(true);
   });
-  render(null, host);
-  render(details(), host);
-  expect(host.querySelector(".chart-values")).toBeNull();
-  (host.querySelector("details") as HTMLDetailsElement).open = true;
+  expect(host.querySelector(".chart-values")).not.toBeNull();
+  await userEvent.keyboard("{Escape}");
   await vi.waitFor(() => {
-    expect(host.querySelector(".chart-values")).not.toBeNull();
+    expect(dialog.open).toBe(false);
   });
+  expect(document.activeElement).toBe(row);
 });

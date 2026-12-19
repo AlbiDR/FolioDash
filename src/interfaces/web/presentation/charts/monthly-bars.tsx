@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { usePrivacy } from "../privacy/privacy";
 import { ChartDateControl } from "./chart-date-control";
 import { DatePill } from "./axis/date-pill";
+import { ResetView } from "../../shared/controls/actions/reset-view";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
@@ -113,12 +114,17 @@ export function MonthlyBars(props: {
     onChoose?.(chosen);
   }, [chosen, onChoose]);
   const present = props.bars.flatMap((bar) => (bar.value === null ? [] : [bar.value]));
-  // A signed axis of round steps around the bars, with the zero line among them.
-  const scale = scaleLinear()
-    .domain([Math.min(0, ...present), Math.max(0, ...present)])
-    .nice(3);
-  const [bottom = 0, top = 0] = scale.domain();
-  const ticks = scale.ticks(3);
+  // The floor and the ceiling are each rounded outward to a fine step of their own, so the axis stops just past the
+  // lowest and the highest bar (for example -4.5k and +4k) and the plot is not left with empty buffer. One scale
+  // serves both sides, so a euro is the same height above and below the zero line; only the labels differ.
+  const low = Math.min(0, ...present);
+  const high = Math.max(0, ...present);
+  const found = scaleLinear().domain([low, high]).ticks(12);
+  const fine = found.length >= 2 ? (found[1] ?? 0) - (found[0] ?? 0) : 0;
+  const exact = (value: number): number => Number(value.toPrecision(12));
+  const bottom = fine > 0 ? exact(Math.floor(low / fine + 1e-9) * fine) : low;
+  const top = fine > 0 ? exact(Math.ceil(high / fine - 1e-9) * fine) : high;
+  const ticks = [...new Set([bottom, 0, top])];
   const span = top - bottom;
   const plotHeight = drawing - PAD.top - PAD.bottom;
   const zeroY = span === 0 ? PAD.top + plotHeight : PAD.top + (top / span) * plotHeight;
@@ -199,6 +205,12 @@ export function MonthlyBars(props: {
         resetInspection();
       }}
     >
+      <ResetView
+        class="chart-reset-view"
+        active={selected !== undefined}
+        label="Reset chart inspection"
+        onReset={resetInspection}
+      />
       {props.figures ?? (
         <>
           {/* The readout keeps the latest month; the card beside a bar being read says what, the date pill says when. */}
@@ -351,8 +363,6 @@ export function MonthlyBars(props: {
         title={props.title}
         step="month"
         {...(props.note === undefined ? {} : { note: props.note })}
-        resetDisabled={!reading}
-        onReset={resetInspection}
         series={tableSeries}
         times={tableTimes}
         nameObservation={(index) => {

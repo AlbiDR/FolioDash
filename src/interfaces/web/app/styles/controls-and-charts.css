@@ -228,7 +228,8 @@ select {
   margin: 0;
 }
 
-.bars svg {
+/* The chart drawing only: other icons in the card (a row's chevron, the details panel) keep their own size. */
+.bars svg.bars-svg {
   display: block;
   width: 100%;
   height: auto;

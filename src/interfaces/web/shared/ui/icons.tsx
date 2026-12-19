@@ -13,6 +13,7 @@ export type IconName =
   | "eye-off"
   | "sidebar"
   | "refresh"
+  | "reset"
   | "check"
   | "close"
   | "copy"
@@ -37,6 +38,8 @@ const PARTS: Readonly<Record<IconName, readonly string[]>> = {
     "M15.5 9.5 13 12l2.5 2.5",
   ],
   refresh: ["M19.5 12a7.5 7.5 0 1 1-2.2-5.3", "M19.5 4.5v4.8h-4.8"],
+  /* Back to the default view: refresh turned the other way, an arc returning to where it began. */
+  reset: ["M4.5 12a7.5 7.5 0 1 0 2.2-5.3", "M4.5 4.5v4.8h4.8"],
   check: ["M5 12.5l4.5 4.5L19 7.5"],
   close: ["M6 6l12 12", "M18 6L6 18"],
   copy: [

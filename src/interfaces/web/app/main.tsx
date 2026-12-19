@@ -15,6 +15,7 @@ import "./styles/choices-and-files.css";
 import "./styles/status-tags.css";
 import "./styles/phone.css";
 import "./styles/content-and-notices.css";
+import "./styles/dialogs.css";
 import "../features/overview/styles/summary.css";
 import "../features/overview/styles/holdings-and-attention.css";
 import "../features/overview/styles/fund.css";

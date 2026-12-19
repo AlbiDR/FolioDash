@@ -379,3 +379,24 @@ details[open]:not([data-closing]) > summary::before {
     filter: blur(0);
   }
 }
+
+/* The tint behind a detail panel (DetailDialog) fades in with the panel's arrival and out with its exit. The panel's
+ * own entrance and exit run on Animate (detail-dialog.tsx). Under reduced motion the tint simply appears. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.detail-dialog[open]::backdrop {
+    animation: dialog-backdrop-enter var(--time-arrival) var(--ease-settle);
+  }
+  dialog.detail-dialog[data-closing]::backdrop {
+    animation: dialog-backdrop-exit var(--time-exit) var(--ease-state) forwards;
+  }
+}
+@keyframes dialog-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dialog-backdrop-exit {
+  to {
+    opacity: 0;
+  }
+}

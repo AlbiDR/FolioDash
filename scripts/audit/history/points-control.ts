@@ -30,7 +30,9 @@ const assertions = await runSyntheticJourney({
 
     const openValues = async (): Promise<void> => {
       await evaluate(
-        "(()=>{const d=[...document.querySelectorAll('details')].find(e=>e.querySelector('summary')?.textContent.includes('Chart details'));if(d)d.open=true})()",
+        // Chart details opens a panel above the page; its values stay built once it has been opened and closed, so the
+        // checks below can still change the period on the page behind it.
+        "(async()=>{const b=[...document.querySelectorAll('.card-dialog > button')].find(e=>e.textContent.includes('Chart details'));if(!b)return;b.click();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));b.parentElement.querySelector('.detail-dialog-close')?.click();await new Promise(r=>setTimeout(r,400))})()",
       );
     };
     await openValues();

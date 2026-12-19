@@ -35,6 +35,11 @@ describe("interaction discovery", () => {
       discoverInteractions([{ file: "new.tsx", text: '<div role="button" onClick={go}>Go</div>' }])[0]?.family,
     ).toBe("action");
   });
+  it("names a dialog's backdrop press as its own family, still open for review", () => {
+    expect(discoverInteractions([{ file: "new.tsx", text: "<dialog onClick={close}>Panel</dialog>" }])[0]?.family).toBe(
+      "dialog-backdrop",
+    );
+  });
   it("ignores event delegation and programmatic focus landmarks", () => {
     expect(
       discoverInteractions([

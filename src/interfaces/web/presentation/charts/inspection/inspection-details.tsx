@@ -1,7 +1,7 @@
 import { memo } from "preact/compat";
 import { useState } from "preact/hooks";
 import type { ComponentChildren, JSX } from "preact";
-import { CardDisclosure } from "../../../shared/controls/card-disclosure";
+import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import type { ChartSeries } from "../line-chart-geometry";
 import { ChartDay } from "./chart-day";
 import type { ObservationName } from "./observation-name";
@@ -120,7 +120,8 @@ export function ChartDate(props: { readonly label: string }): JSX.Element {
 
 /**
  * The chart tools and the complete, accessible data view, behind one disclosure. Every chart read by pointing uses it,
- * so the reset, the help and the values table read and behave the same in every card.
+ * so the help and the values table read and behave the same in every card. Its reset is not here: a ResetView beside the
+ * chart appears while the chart is off its default view.
  */
 export function ChartInspectionDetails(props: {
   readonly id: string;
@@ -132,8 +133,6 @@ export function ChartInspectionDetails(props: {
   readonly hint?: string;
   /** A closing note on the tools, for example how the legend highlights a line. */
   readonly toolNote?: string;
-  readonly resetDisabled: boolean;
-  readonly onReset: () => void;
   readonly series: readonly ChartSeries[];
   readonly times: readonly number[];
   readonly nameObservation: (time: number) => ObservationName;
@@ -143,9 +142,10 @@ export function ChartInspectionDetails(props: {
   // it is built when the row is first opened and kept afterwards. This halves what the Portfolio mounts when it opens.
   const [opened, setOpened] = useState(false);
   return (
-    <CardDisclosure
+    <CardDialog
       class="chart-table"
       summary="Chart details"
+      title={`${props.title}: chart details`}
       onOpening={() => {
         setOpened(true);
       }}
@@ -156,15 +156,10 @@ export function ChartInspectionDetails(props: {
           {props.note !== undefined && <p class="chart-note">{props.note}</p>}
         </div>
         {props.legend}
-        <div class="chart-inspection-actions">
-          <button class="quiet-action chart-reset" type="button" disabled={props.resetDisabled} onClick={props.onReset}>
-            Reset chart inspection
-          </button>
-          <span class="hint" id={`${props.id}-inspection-help`}>
-            {props.hint ??
-              `Explore ${props.step === "month" ? "months" : "dates"} with the slider. Escape resets inspection.`}
-          </span>
-        </div>
+        <p class="hint chart-inspection-hint">
+          {props.hint ??
+            `Explore ${props.step === "month" ? "months" : "dates"} with the slider. Escape, or the reset icon beside the chart, returns it to its default view.`}
+        </p>
         {props.toolNote !== undefined && <p class="chart-tool-note">{props.toolNote}</p>}
       </div>
       {opened && (
@@ -178,6 +173,6 @@ export function ChartInspectionDetails(props: {
           show={props.show}
         />
       )}
-    </CardDisclosure>
+    </CardDialog>
   );
 }

@@ -204,3 +204,76 @@
     }
   }
 }
+
+/* A view's reset icon (ResetView, shared/controls/actions/reset-view.tsx), alive the way its arrow suggests.
+ * Arriving: the squircle fades and grows into its slot while the arrow winds a quarter turn into place, its arc draws
+ * itself in from the tail, and the arrowhead lands last. Under a pointer or keyboard focus the arrow leans back, as if
+ * about to turn the view back, and further under a press. The reset itself turns it once all the way round (the script
+ * adds that turn on top of the lean) while the squircle leaves, slowly enough for the turn to be seen. Only opacity,
+ * scale, rotate and the arc's dash move; nothing here runs under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  button.icon-button.reset-view {
+    transition:
+      opacity var(--duration-medium) var(--ease-state) var(--time-stagger),
+      scale var(--duration-medium) var(--ease-smooth) var(--time-stagger),
+      color var(--duration-short) var(--ease-smooth),
+      background-color var(--duration-short) var(--ease-smooth);
+  }
+  button.icon-button.reset-view[data-active="true"] {
+    transition:
+      opacity var(--duration-short) var(--ease-state),
+      scale var(--duration-feedback) var(--ease-smooth),
+      color var(--duration-short) var(--ease-smooth),
+      background-color var(--duration-short) var(--ease-smooth);
+  }
+  button.icon-button.reset-view > svg {
+    transition: rotate var(--duration-feedback) var(--ease-smooth);
+  }
+  button.icon-button.reset-view[data-active="true"] > svg {
+    animation: reset-wind var(--duration-medium) var(--ease-smooth);
+  }
+  button.icon-button.reset-view[data-active="true"] > svg > .icon-part:first-child {
+    stroke-dasharray: 1;
+    animation: reset-arc-draw var(--duration-medium) var(--ease-smooth);
+  }
+  button.icon-button.reset-view[data-active="true"] > svg > .icon-part:last-child {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: reset-head-land var(--duration-medium) var(--ease-smooth);
+  }
+  button.icon-button.reset-view[data-active="true"]:focus-visible > svg {
+    rotate: -35deg;
+  }
+  button.icon-button.reset-view[data-active="true"]:active > svg {
+    rotate: -70deg;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  button.icon-button.reset-view[data-active="true"]:hover:not(:active) > svg {
+    rotate: -35deg;
+  }
+}
+@keyframes reset-wind {
+  from {
+    transform: rotate(90deg);
+  }
+}
+@keyframes reset-arc-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes reset-head-land {
+  0%,
+  55% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

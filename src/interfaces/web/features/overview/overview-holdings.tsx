@@ -1,6 +1,6 @@
 import type { JSX, RefObject } from "preact";
 import { Field } from "../../shared/controls/field";
-import { CardDisclosure } from "../../shared/controls/card-disclosure";
+import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { useRef, useState } from "preact/hooks";
 import { Icon } from "../../shared/ui/icons";
 import { HoldingsList } from "./holdings-list";
@@ -157,8 +157,9 @@ export function HoldingsCard(props: {
       {funds.length === 0 && <p class="empty-note">No funds are held.</p>}
       {listedFunds.length > 0 && (
         <div class="more recent-fund-history">
-          <CardDisclosure
-            summary={<span>Recent fund history</span>}
+          <CardDialog
+            class="recent-fund-history-panel"
+            summary="Recent fund history"
             onOpening={() => {
               setHistoryOpened(true);
             }}
@@ -177,7 +178,7 @@ export function HoldingsCard(props: {
                 </section>
               ))}
             <RowLink href="#months">Compare all statements</RowLink>
-          </CardDisclosure>
+          </CardDialog>
         </div>
       )}
     </div>

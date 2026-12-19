@@ -56,9 +56,6 @@
     transform: scaleX(1);
   }
 }
-.chart-reset {
-  margin-top: var(--space-2);
-}
 @media (hover: hover) and (pointer: fine) {
   /* Set B: charts, tables and content-state feedback (68-92). */
   /* 68: Chart legend hover surface. */
@@ -91,10 +88,6 @@
 /* 72: Axis labels around the date pill fade out and back, never moving or changing text. */
 .chart-time-axis .chart-tick {
   transition: opacity var(--duration-medium) var(--ease-smooth);
-}
-/* 88: Chart-reset action confirms that inspection is now active. */
-.chart-reset:not(:disabled) {
-  animation: motion-edge var(--duration-feedback) var(--ease-smooth);
 }
 /* Cards, charts and stat blocks are containers, not controls: they get no press or focus feedback of their own,
  * and the links and buttons inside them carry it. On fine pointers a card lifts on hover; that rule lives in
@@ -152,9 +145,6 @@
   }
   .chart-legend-button:focus-visible .chart-swatch {
     rotate: 5deg;
-  }
-  .chart-reset:active {
-    scale: var(--motion-control-press);
   }
   .chart-readout-item[data-highlighted="true"] {
     translate: 0 -1px;
