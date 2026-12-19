@@ -15,6 +15,8 @@
     [role="option"]
   ):not(svg *) {
   --interaction-family: action;
+  --tint-hover: color-mix(in srgb, var(--color-text) 6%, transparent);
+  --tint-press: color-mix(in srgb, var(--color-text) 10%, transparent);
   transition:
     color var(--duration-short) var(--ease-smooth),
     background-color var(--duration-short) var(--ease-smooth),
@@ -40,10 +42,7 @@
     [role="menuitem"],
     [role="option"]
   ):not(svg *):not(:disabled, [aria-disabled="true"]):focus-visible {
-  translate: 0 var(--motion-lift);
-  box-shadow:
-    inset 0 0 0 1px currentColor,
-    0 0 0 4px var(--color-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 .shell
   :is(
@@ -61,7 +60,7 @@
   scale: var(--motion-control-press);
   translate: 0 0;
   filter: brightness(var(--motion-control-brightness));
-  box-shadow: inset 0 0 0 1px currentColor;
+  box-shadow: inset 0 0 0 999px var(--tint-press);
 }
 @media (hover: hover) and (pointer: fine) {
   .shell
@@ -77,15 +76,61 @@
       [role="menuitem"],
       [role="option"]
     ):not(svg *):not(:disabled, [aria-disabled="true"]):hover {
-    translate: 0 var(--motion-lift);
-    box-shadow:
-      inset 0 0 0 1px currentColor,
-      0 3px 10px var(--color-accent-soft);
+    box-shadow: inset 0 0 0 999px var(--tint-hover);
   }
   /* Inline links cannot translate: their animated underline provides the same visible response. */
   .shell a[href]:not(svg *):hover {
     text-decoration-color: currentColor;
   }
+}
+
+/* Rows that lead somewhere or open something (a card's disclosure, a group of disclosure rows, a row link) are not
+ * buttons: they answer touch with a soft rounded tint that bleeds a little past the text, never a hard outline, a lift
+ * or a shrink. The bleed is cancelled by an equal negative margin, so the label stays on the card's text edge. Keyboard
+ * focus keeps a visible ring, inside the tint. */
+.shell
+  :is(details.card-disclosure > summary, .more > details > summary, .row-link:not(.row-link-warning)):not(svg *):not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  --row-bleed: var(--space-2);
+  margin-inline: calc(-1 * var(--row-bleed));
+  padding-inline: var(--row-bleed);
+  border-radius: var(--shape-md);
+}
+.shell
+  :is(details.card-disclosure > summary, .more > details > summary, .row-link:not(.row-link-warning)):not(svg *):not(
+    :disabled,
+    [aria-disabled="true"]
+  ):is(:hover, :focus-visible, :active) {
+  translate: 0 0;
+  scale: 1;
+  filter: none;
+  box-shadow: none;
+}
+.shell
+  :is(details.card-disclosure > summary, .more > details > summary, .row-link:not(.row-link-warning)):not(svg *):not(
+    :disabled,
+    [aria-disabled="true"]
+  ):focus-visible {
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .shell
+    :is(details.card-disclosure > summary, .more > details > summary, .row-link:not(.row-link-warning)):not(svg *):not(
+      :disabled,
+      [aria-disabled="true"]
+    ):hover {
+    background: color-mix(in srgb, var(--color-text) 5%, transparent);
+  }
+}
+.shell
+  :is(details.card-disclosure > summary, .more > details > summary, .row-link:not(.row-link-warning)):not(svg *):not(
+    :disabled,
+    [aria-disabled="true"]
+  ):active {
+  background: color-mix(in srgb, var(--color-text) 9%, transparent);
 }
 
 .shell :is(input, select, textarea) {
