@@ -124,7 +124,7 @@ details[open]:not([data-closing]) > summary::before {
 }
 @media (hover: hover) and (pointer: fine) {
   .status-chip:hover {
-    box-shadow: inset 0 0 0 1px var(--color-accent);
+    box-shadow: inset 0 0 0 999px var(--tint-hover);
   }
 }
 /* 46: Source dot settles only when the actual source tone changes. */

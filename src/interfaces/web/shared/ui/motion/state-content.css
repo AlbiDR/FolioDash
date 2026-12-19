@@ -135,16 +135,12 @@
   translate: var(--motion-nudge) var(--motion-nudge);
 }
 /* Static data rows and cards do not react to the pointer: only what can be pressed suggests that it can. */
-.matrix tbody tr {
+.matrix tbody tr,
+.holdings-table tbody tr:has(.stretched) {
   transition: background-color var(--duration-short) var(--ease-smooth);
 }
-.matrix tbody tr:focus-within {
-  background-color: var(--color-accent-soft);
-}
-@media (hover: hover) and (pointer: fine) {
-  .matrix tbody tr:hover {
-    background-color: var(--color-accent-soft);
-  }
+.matrix tbody tr:has(:is(a, button):focus-visible) {
+  background-color: var(--tint-hover);
 }
 /* Motion refinement: 4 arrivals, 17 transitions, 15 microtransitions and 5 interactions.
  * Inventory and verification: docs/operations/interactions.md. No delayed actions. Period changes morph chart lines, and

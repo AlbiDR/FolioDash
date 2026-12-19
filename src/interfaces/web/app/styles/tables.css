@@ -36,10 +36,28 @@ table {
   letter-spacing: 0;
   text-transform: none;
 }
+/* A row that is a link answers as a whole row: one neutral tint across it, pressed a step deeper, and the keyboard ring
+ * drawn round the row. The stretched link inside never draws its own outline, lift or tint over just its text. */
+.shell .holdings-table .stretched:not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible, :active) {
+  translate: 0 0;
+  scale: 1;
+  filter: none;
+  box-shadow: none;
+  outline: none;
+}
 @media (hover: hover) and (pointer: fine) {
-  .holdings-table tbody tr:has(a[href]):hover {
-    background: var(--color-surface-2);
+  .holdings-table tbody tr:has(.stretched:hover) {
+    background: var(--tint-hover, color-mix(in srgb, var(--color-text) 6%, transparent));
   }
+}
+.holdings-table tbody tr:has(.stretched:active) {
+  background: var(--tint-press, color-mix(in srgb, var(--color-text) 10%, transparent));
+}
+.holdings-table tbody tr:has(.stretched:focus-visible) {
+  background: var(--tint-hover, color-mix(in srgb, var(--color-text) 6%, transparent));
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+  border-radius: var(--shape-sm);
 }
 
 .holdings-table {
