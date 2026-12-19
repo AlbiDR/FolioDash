@@ -364,14 +364,14 @@ html:has(.page-nav) {
  * looks like a selection, so none of these apply there; touch gets the pressed state in shared/ui/interactions/. */
 @media (hover: hover) and (pointer: fine) {
   .nav-link:hover {
-    background: var(--color-accent-soft);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
   .icon-button:hover {
-    background: var(--color-accent-soft);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
   a.status-chip:hover,
   button.status-chip:hover {
-    background: var(--color-accent-soft);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
   :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):not(:disabled):hover,
   :is(.notice, .review-problem, .review-adjustments) .confirm-action button:not(:disabled):hover {

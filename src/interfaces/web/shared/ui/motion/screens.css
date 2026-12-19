@@ -82,7 +82,7 @@
     translate: var(--motion-nudge) 0;
   }
   .expense-record-list > li:has(button:not(:disabled):hover) {
-    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+    border-color: color-mix(in srgb, var(--color-text) 24%, var(--color-border));
     translate: 0 -1px;
   }
   .expense-week-list button:not(:disabled):hover .expense-week-state::before {

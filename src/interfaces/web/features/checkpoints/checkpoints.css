@@ -58,7 +58,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .checkpoint-actions > button:not(:disabled):hover {
-    background: color-mix(in srgb, var(--color-text) 10%, var(--surface-low));
+    background: color-mix(in srgb, var(--color-text) 6%, var(--surface-low));
   }
 }
 /* A narrow card stacks the date and the value too. */
@@ -146,7 +146,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .checkpoint-ask > .confirm-rest > .quiet-action:not(:disabled):hover {
-    background: color-mix(in srgb, var(--color-text) 8%, transparent);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
     color: var(--color-text);
   }
 }

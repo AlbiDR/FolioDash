@@ -17,7 +17,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .expenses-dashboard button:not(.primary, .quiet, .page-nav-item):hover:not(:disabled) {
-    background: var(--color-surface-2);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
 }
 .expenses-dashboard .expense-note button,

@@ -111,7 +111,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .month-actions button:not(:disabled):hover {
-    background: color-mix(in srgb, var(--color-text) 10%, var(--surface-low));
+    background: color-mix(in srgb, var(--color-text) 6%, var(--surface-low));
   }
 }
 /* The statement card shares the Portfolio value card's surface. Its rows share the spare height on a wide screen. */

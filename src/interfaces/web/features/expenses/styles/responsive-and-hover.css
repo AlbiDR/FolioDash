@@ -164,7 +164,7 @@
   .expense-note button:hover:not(:disabled),
   .expense-review button:not(.primary):hover:not(:disabled),
   .expense-conflict button:hover:not(:disabled) {
-    background: var(--color-accent-soft);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
 }
 

@@ -83,7 +83,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .quiet-action:not(:disabled):hover {
-    background: color-mix(in srgb, var(--color-text) 8%, transparent);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
     color: var(--color-text);
   }
 }

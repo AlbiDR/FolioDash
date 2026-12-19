@@ -63,7 +63,7 @@
   /* Set B: charts, tables and content-state feedback (68-92). */
   /* 68: Chart legend hover surface. */
   .chart-legend-button:hover {
-    background: var(--color-accent-soft);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
 }
 /* 69: Keyboard-focused legend swatch nudges into view. */

@@ -227,12 +227,12 @@ button.open-row {
 }
 @media (hover: hover) and (pointer: fine) {
   button.open-row:not(:disabled):hover {
-    background-color: var(--color-accent-soft);
+    background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
 }
 /* `:not(:disabled)` also lifts it above a screen's own plain-button reset, which had hidden this tint on focus. */
 button.open-row:focus-visible:not(:disabled) {
-  background-color: var(--color-accent-soft);
+  background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .row-link > svg,
