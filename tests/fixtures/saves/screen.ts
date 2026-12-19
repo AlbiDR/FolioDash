@@ -9,10 +9,14 @@ function reachable(element: HTMLElement): boolean {
   return element.closest("[inert], [hidden], details:not([open])") === null && element.getClientRects().length > 0;
 }
 
-/** The words on every button that can be pressed, in page order. A notice on its way out is inert, so it is not counted. */
+/**
+ * The words on every button that can be pressed, in page order. A notice on its way out is inert, so it is not counted,
+ * and neither is a row that opens a card's panel (`open-row` with `aria-controls`): it reads, it does not act, as the
+ * disclosures it replaced were summaries and never buttons.
+ */
 export function offers(host: HTMLElement): string[] {
   return [...host.querySelectorAll("button")]
-    .filter((button) => !button.matches(":disabled") && reachable(button))
+    .filter((button) => !button.matches(":disabled, .open-row[aria-controls]") && reachable(button))
     .map((button) => (button.textContent || "").trim());
 }
 

@@ -48,12 +48,6 @@
   border-radius: var(--shape-md);
   box-shadow: inset 0 0 0 1px var(--control-raised-edge);
 }
-/* The icon keeps the toolbar's size; its hit box reaches 8px past each edge, so a finger finds it (web-quality.md, Section bar). */
-.reset-view::after {
-  content: "";
-  position: absolute;
-  inset: -0.5rem;
-}
 /* Scoped under the shell to stand above every control's disabled look (`.shell :is(button, …):disabled`, half opacity). */
 .shell button.icon-button.reset-view[data-active="false"] {
   opacity: 0;
