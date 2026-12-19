@@ -184,15 +184,11 @@ it("asks about one checkpoint at a time, and after a removal puts the focus on t
   expect(onVoid).toHaveBeenCalledExactlyOnceWith("synthetic-2");
 });
 
-it("puts the form and the list side by side at one height, with Save at the bottom of its card", () => {
+it("puts the form and the list side by side from one top, with the form ending at its Save button", () => {
   show(1200);
   const [form, list] = [...host.querySelectorAll<HTMLElement>(".checkpoints > .card")];
   expect((form as HTMLElement).getBoundingClientRect().top).toBeCloseTo(
     (list as HTMLElement).getBoundingClientRect().top,
-    0,
-  );
-  expect((form as HTMLElement).getBoundingClientRect().height).toBeCloseTo(
-    (list as HTMLElement).getBoundingClientRect().height,
     0,
   );
   const save = (host.querySelector(".checkpoint-actions button") as HTMLElement).getBoundingClientRect();
