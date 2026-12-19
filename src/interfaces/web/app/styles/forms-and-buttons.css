@@ -5,6 +5,10 @@
   display: grid;
   gap: var(--space-3);
 }
+/* Import's blocks sit the screen-wide gap apart, like every other screen's. */
+.import {
+  gap: var(--gap);
+}
 
 /* Workspaces use the available width; individual text blocks retain a readable measure. */
 .import,
