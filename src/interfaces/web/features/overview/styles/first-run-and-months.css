@@ -18,8 +18,8 @@
 
 /* ---------- Month by month ---------- */
 /* One column in the reading order of a phone: the picker, the statement, its funds, then Compare all months. A wide
- * screen puts the picker and the statement side by side, then gives Compare all months a full-width row of its own
- * (the scrolling tables need the width) and runs the funds under it. The page answers to its
+ * screen puts the picker across the top, the statement beside its funds, then gives Compare all months a full-width
+ * row of its own (the scrolling tables need the width). The page answers to its
  * own width, as the Portfolio does, so a sidebar slide or a breakpoint never leaves it in between. */
 .months-frame {
   container: months / inline-size;
@@ -32,22 +32,38 @@
   .months {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-areas:
-      "picker statement"
-      "compare compare"
-      "funds funds";
-    align-items: start;
+      "picker picker"
+      "statement funds"
+      "compare compare";
+    align-items: stretch;
   }
   .months > .statement-picker {
     grid-area: picker;
+    /* The picker is a bar on the grid below: its heading stands over the statement's column, its field and steps over the funds'. */
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-3);
+    align-items: end;
+  }
+  .months > .statement-picker > :is(.card-title, .card-subtitle, .statement-position) {
+    grid-column: 1;
+  }
+  .months > .statement-picker > :is(.statement-field, .month-actions) {
+    grid-column: 2;
+  }
+  .months > .statement-picker > .statement-field {
+    grid-row: 1 / span 2;
+  }
+  .months > .statement-picker > .month-actions {
+    grid-row: 3;
   }
   .months > .month-summary {
     grid-area: statement;
   }
-  .months > .month-matrices {
-    grid-area: compare;
-  }
   .months > .month-funds-card {
     grid-area: funds;
+  }
+  .months > .month-matrices {
+    grid-area: compare;
   }
 }
 .statement-picker {
