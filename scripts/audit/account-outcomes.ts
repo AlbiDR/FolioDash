@@ -45,10 +45,19 @@ const assertions = await runSyntheticJourney({
       "(()=>{const cards=[...document.querySelectorAll('.account-section > .facts > div')].map(e=>e.getBoundingClientRect());return cards.length===3&&cards.every(r=>Math.abs(r.top-cards[0].top)<1&&Math.abs(r.height-cards[0].height)<1)&&cards[0].right<=cards[1].left&&cards[1].right<=cards[2].left})()",
       "storage facts align in one row on a wide screen",
     );
-    await check(
-      "(()=>{const rows=['.account-health','.account-maintenance'].map(selector=>{const section=document.querySelector(selector);const button=section.querySelector(':scope > button').getBoundingClientRect();const title=section.querySelector(':scope > .card-title').getBoundingClientRect();const sentence=section.querySelector(':scope > .card-subtitle').getBoundingClientRect();const box=section.getBoundingClientRect();return button.width<320&&button.top<sentence.bottom&&button.bottom>title.top&&box.right-button.right<4});return rows.every(Boolean)})()",
-      "Your data actions are compact controls beside their titles on a wide screen",
-    );
+    try {
+      await check(
+        "(()=>{const rows=['.account-health','.account-maintenance'].map(selector=>{const section=document.querySelector(selector);const button=section.querySelector(':scope > button').getBoundingClientRect();const title=section.querySelector(':scope > .card-title').getBoundingClientRect();const sentence=section.querySelector(':scope > .card-subtitle').getBoundingClientRect();const box=section.getBoundingClientRect();return button.width<320&&button.top<sentence.bottom&&button.bottom>title.top&&box.right-button.right<4});return rows.every(Boolean)})()",
+        "Your data actions are compact controls beside their titles on a wide screen",
+      );
+    } catch (error) {
+      const measured = await evaluate(
+        "JSON.stringify(['.account-health','.account-maintenance'].map(selector=>{const section=document.querySelector(selector);const rect=element=>{const r=element.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom].map(Math.round)};return{selector,box:rect(section),button:rect(section.querySelector(':scope > button')),title:rect(section.querySelector(':scope > .card-title')),sentence:rect(section.querySelector(':scope > .card-subtitle'))}}))",
+      );
+      throw new Error(`${error instanceof Error ? error.message : String(error)} (measured ${String(measured)})`, {
+        cause: error,
+      });
+    }
     await check(
       "(()=>{const forget=[...document.querySelectorAll('.account-section > .confirm-action > .confirm-rest > button')].find(button=>button.textContent.trim()==='Forget this device');return !!forget&&forget.getBoundingClientRect().width<320})()",
       "Forget this device is a compact control, not a bar",
