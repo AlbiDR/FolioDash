@@ -188,16 +188,16 @@
       translate: 28px -28px;
     }
     .privacy-toggle:hover .privacy-icon {
-      scale: 1.08;
+      scale: var(--motion-choice-hover);
     }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sidebar-toggle:active > svg {
-    scale: 0.94;
+    scale: var(--motion-icon-press);
   }
   .back-button:active > svg {
-    translate: -2px 0;
+    translate: calc(-1 * var(--motion-nudge)) 0;
   }
   .privacy-toggle:focus-visible .privacy-icon {
     rotate: -8deg;
@@ -208,11 +208,8 @@
   .page-nav .page-nav-item:active {
     scale: var(--motion-control-press);
   }
-  .topbar-title:focus-within {
-    translate: 0 -1px;
-  }
   .privacy-toggle:active .privacy-icon {
-    scale: 0.86;
+    scale: var(--motion-icon-press);
   }
 }
 

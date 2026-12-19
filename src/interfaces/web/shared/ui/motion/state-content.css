@@ -23,12 +23,12 @@
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .row-link-warning:hover::before {
-    scale: 1.25;
+    scale: var(--motion-dot-grow);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .row-link-warning:focus-visible::before {
-    scale: 1.25;
+    scale: var(--motion-dot-grow);
   }
 }
 /* 36: Changed statement month receives a brief border confirmation, not a number tween. The cue is its own keyed
@@ -249,7 +249,7 @@ button.open-row:focus-visible:not(:disabled) {
   }
   .row-link:active > svg,
   .holdings-list a:active > svg {
-    scale: 0.88;
+    scale: var(--motion-icon-press);
   }
   /* The shared row link eases its colour, and the warning row its tint and its dot, which grows a step under a pointer
    * like the week's state dot, so the row answers as one control. */
@@ -265,10 +265,10 @@ button.open-row:focus-visible:not(:disabled) {
     scale: var(--motion-control-press);
   }
   .month-step:active > svg {
-    scale: 0.9;
+    scale: var(--motion-icon-press);
   }
   .account a:active {
-    translate: 2px 0;
+    translate: var(--motion-nudge) 0;
   }
 }
 

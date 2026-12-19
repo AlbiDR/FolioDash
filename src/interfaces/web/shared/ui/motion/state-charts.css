@@ -142,13 +142,13 @@
 @media (prefers-reduced-motion: no-preference) {
   @media (hover: hover) and (pointer: fine) {
     .chart-legend-button:hover .chart-swatch {
-      scale: 1.08;
+      scale: var(--motion-choice-hover);
     }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .chart-legend-button:active .chart-swatch {
-    scale: 0.9;
+    scale: var(--motion-icon-press);
   }
   .chart-legend-button:focus-visible .chart-swatch {
     rotate: 5deg;

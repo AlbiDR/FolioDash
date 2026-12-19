@@ -86,6 +86,6 @@
     translate: 0 -1px;
   }
   .expense-week-list button:not(:disabled):hover .expense-week-state::before {
-    scale: 1.25;
+    scale: var(--motion-dot-grow);
   }
 }

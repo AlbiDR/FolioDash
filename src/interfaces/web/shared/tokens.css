@@ -197,6 +197,8 @@
   --motion-shake: 6px; /* how far a wrong field swings, and how far back on its last leg */
   --motion-shake-return: 4px;
   --motion-press: 0.98;
+  --motion-icon-press: 0.9; /* an icon inside a control that is being pressed */
+  --motion-dot-grow: 1.25; /* a state dot answering its row */
   --motion-control-press: 0.97;
   --motion-control-brightness: 0.94;
   --motion-choice-hover: 1.08;
@@ -321,6 +323,8 @@
     --motion-control-press: 1;
     --motion-choice-hover: 1;
     --motion-press: 1;
+    --motion-icon-press: 1;
+    --motion-dot-grow: 1;
     --motion-nudge: 0px;
     --motion-lift: 0px;
     --motion-shake: 0px;

@@ -195,14 +195,7 @@ summary:focus-visible {
 }
 @media (prefers-reduced-motion: no-preference) {
   .quiet-action:active > svg {
-    scale: 0.88;
-  }
-  .primary:active,
-  .secondary:active {
-    translate: 0 1px;
-  }
-  .demo-notice button:active {
-    translate: 0 1px;
+    scale: var(--motion-icon-press);
   }
 }
 
