@@ -18,7 +18,8 @@
 
 /* ---------- Month by month ---------- */
 /* One column in the reading order of a phone: the picker, the statement, its funds, then Compare all months. A wide
- * screen puts the picker and the statement beside the comparison and runs the funds under them. The page answers to its
+ * screen puts the picker and the statement side by side, then gives Compare all months a full-width row of its own
+ * (the scrolling tables need the width) and runs the funds under it. The page answers to its
  * own width, as the Portfolio does, so a sidebar slide or a breakpoint never leaves it in between. */
 .months-frame {
   container: months / inline-size;
@@ -31,10 +32,9 @@
   .months {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-areas:
-      "picker compare"
-      "statement compare"
+      "picker statement"
+      "compare compare"
       "funds funds";
-    grid-template-rows: auto 1fr auto;
     align-items: start;
   }
   .months > .statement-picker {
@@ -42,8 +42,6 @@
   }
   .months > .month-summary {
     grid-area: statement;
-    /* The statement ends level with the comparison; its ledger rows share the height. */
-    align-self: stretch;
   }
   .months > .month-matrices {
     grid-area: compare;
@@ -114,7 +112,7 @@
     background: color-mix(in srgb, var(--color-text) 6%, var(--surface-low));
   }
 }
-/* The statement card shares the Portfolio value card's surface. Its rows share the spare height on a wide screen. */
+/* The statement card shares the Portfolio value card's surface. */
 .months > .month-summary {
   position: relative;
   display: flex;
