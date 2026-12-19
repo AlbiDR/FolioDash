@@ -22,7 +22,7 @@ export interface ReturnsCell {
 /** One calendar year: a heading with its total, and January to June then July to December, the empty half left out. */
 export interface ReturnsYear {
   readonly year: number;
-  /** "Year to date", "<Mon> to Dec" for a first year that began part-way, otherwise the year. */
+  /** "Year to date", "<year> from <Mon>" for a first year that began part-way, otherwise the year. */
   readonly heading: string;
   /** The year's compounded return from core, never summed from the cells; null when it cannot be measured. */
   readonly total: number | null;
@@ -77,7 +77,12 @@ export function returnsYears(input: {
     const first = total?.partial === true && total.firstMonth !== null ? SHORT_MONTH_NAMES[total.firstMonth - 1] : null;
     years.push({
       year,
-      heading: year === input.currentYear ? "Year to date" : first === null ? String(year) : `${first ?? ""} to Dec`,
+      heading:
+        year === input.currentYear
+          ? "Year to date"
+          : first === null
+            ? String(year)
+            : `${String(year)} from ${first ?? ""}`,
       total: total?.percent ?? null,
       halves,
     });

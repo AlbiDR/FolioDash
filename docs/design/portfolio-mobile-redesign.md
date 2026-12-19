@@ -446,7 +446,7 @@ A fund's page and Month by month show their own figure in this same card: same s
 ## Monthly returns
 
 - **Layout:** no sideways scrolling.
-  - Year blocks run newest first. Each year has a white heading with its total on the right in green or red: "Year to date" for the current year, and "<first month with a return> to Dec" for a partial first year (the first statement's month has no return, so in a history starting in July it reads "Aug to Dec").
+  - Year blocks run newest first. Each year has a white heading with its total on the right in green or red: "Year to date" for the current year, and "<year> from <first month with a return>" for a partial first year (the first statement's month has no return, so in a history starting in July 2025 it reads "2025 from Aug"; it was "Aug to Dec" until 2026-12-19, which left the year unnamed).
   - Year totals are compounded from the months, never summed. They include the unfinished month, as Year to date does today, and come from the canonical calculation in core.
 - **Cells:** each month is a cell with its name on top and its return below. Two rows of six cells (January to June, July to December) keep fixed calendar positions.
   - A half-year with no data is left out. Inside a shown half-year, a month with no return (before the first statement, or with no close before it) is a dimmed cell with its name and a dash.
