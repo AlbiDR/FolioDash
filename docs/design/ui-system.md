@@ -423,6 +423,16 @@ Maintainer decision (FD-032): ship one web font so every platform, every audit r
 - **Component tests draw it too.** `config/vitest.browser.config.ts` serves the app's public folder, so the browser component tests draw Inter in Chromium, WebKit and Firefox. Before, the font's URL went unserved there and each engine fell back to its own system font: on a Linux runner the Checkpoints test measured its Withdraw button 7 px off in WebKit and Firefox. `shared/ui/browser/body-font.test.tsx` fails if the face, any of its three weights or its 97% size stops loading.
 - **Not verified:** real Safari, Firefox, Windows and Android devices, which now draw Inter where each drew its own system font before.
 
+## Elevation, 2026-12-19
+
+Prototype of the [elevation proposal](elevation-proposal.md), then amended after the owner compared five card shadows side by side on the page grey.
+
+- **Hero and floating surfaces.** `--depth-hero` and the new `--depth-float` (navigation, top bar, notice, chart tooltip) are contact, body and ambient layers in light from one neutral tint (`--shadow-tint`), with opacity falling as blur grows. Dark keeps its single deep shadow. On their own these were not visible on the page grey, which is why the card tier changed too.
+- **Card tier amended (owner pick E).** A card keeps its 1px edge and now also carries a three-layer shadow in light: `0 1px 2px` at 0.18, `0 4px 12px -2px` at 0.17 and `0 16px 32px -4px` at 0.18. Dark keeps the edge alone. This amends amendment 4, which gave a card an edge and no shadow. The edge contrast figures are unchanged.
+- **Card hover.** `--shadow-card-lift` is a stronger three-layer step with the same layer count and order as the resting shadow, so the paint-only transition (UXC-12) interpolates layer to layer.
+- **Departure from the references.** The layered-shadow guide (uitweak) and the unslop skill both prefer small neutral shadows; the owner chose a stronger card shadow than either's example values. Claymorphism was considered and rejected for a data-dense screen.
+- **Not verified.** WebKit, the rendered audit, every screen at 375px, the dense Holdings and Month by month cards, dark theme on every card, and a frame measurement of the hover transition.
+
 ## Evidence
 
 Scratch measuring harness kept outside the repository: headless Google Chrome over the DevTools Protocol, fresh profile each run (no service worker), reduced motion emulated, the built-in synthetic demo and a synthetic device copy seeded into browser storage, bank files from the generated synthetic onboarding fixtures. Widths 320, 375, 430, 768 and 1440, light and dark.

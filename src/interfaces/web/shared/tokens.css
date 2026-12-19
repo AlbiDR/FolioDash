@@ -38,12 +38,15 @@
   --card-padding: clamp(1rem, 1.7vw, 1.5rem);
   --shadow-card:
     0 1px 2px light-dark(rgba(20, 20, 24, 0.04), transparent), 0 6px 26px light-dark(transparent, rgba(0, 0, 0, 0.12));
-  /* Depth tiers (UI system amendment 4). A surface takes exactly one: flat has no edge, card has one 1px edge and no
-   * shadow, hero has one soft shadow and no edge. The card edge measures 1.75:1 against the card and 1.51:1 against the
+  /* Depth tiers (UI system amendment 4, card tier amended 2026-12-19). A surface takes exactly one: flat has no edge, card
+   * has one 1px edge and, in light, a layered shadow (none in dark), hero has a shadow and no edge. The card edge measures 1.75:1 against the card and 1.51:1 against the
    * page here, and 1.54:1 and 1.72:1 in dark. */
   --edge-card: light-dark(rgba(16, 19, 28, 0.25), rgba(255, 255, 255, 0.14));
   --depth-flat: none;
-  --depth-card: inset 0 0 0 1px var(--edge-card);
+  --depth-card:
+    inset 0 0 0 1px var(--edge-card), 0 1px 2px light-dark(rgb(var(--shadow-tint) / 0.18), transparent),
+    0 4px 12px -2px light-dark(rgb(var(--shadow-tint) / 0.17), transparent),
+    0 16px 32px -4px light-dark(rgb(var(--shadow-tint) / 0.18), transparent), 0 14px 36px transparent;
   --card-depth: var(--depth-card); /* what a card or a chart takes unless a surface names another tier */
   /* Elevation prototype (docs/design/elevation-proposal.md): the raised tiers are a stack of contact, body and ambient
    * layers in light, from one neutral tint, with opacity falling as blur grows. Dark keeps its single deep shadow, so a
@@ -59,8 +62,12 @@
     0 8px 16px -4px light-dark(rgb(var(--shadow-tint) / 0.08), transparent),
     0 16px 32px -8px light-dark(rgb(var(--shadow-tint) / 0.1), transparent),
     0 10px 40px light-dark(transparent, rgba(0, 0, 0, 0.5));
+  /* The card's hover shadow. Same layer count and order as --depth-card, so the hover interpolates layer to layer. */
   --shadow-card-lift:
-    0 4px 14px light-dark(rgba(20, 20, 24, 0.06), transparent), 0 14px 36px light-dark(transparent, rgba(0, 0, 0, 0.34));
+    0 1px 3px light-dark(rgb(var(--shadow-tint) / 0.2), transparent),
+    0 8px 16px -2px light-dark(rgb(var(--shadow-tint) / 0.2), transparent),
+    0 20px 40px -4px light-dark(rgb(var(--shadow-tint) / 0.22), transparent),
+    0 14px 36px light-dark(transparent, rgba(0, 0, 0, 0.34));
   --shadow-handle: 0 1px 3px rgba(0, 0, 0, 0.18);
   /* The segmented control (shared/ui/range-selector.tsx): a flat track, and a raised surface on the chosen segment that is
    * lighter than the track in both themes, with a hairline edge so it holds its shape on either. */

@@ -1,6 +1,6 @@
 # Elevation scale proposal
 
-Status: **Proposal, 2026-12-19, with a local prototype of the hero and float tokens in `shared/tokens.css` (uncommitted). The values are starting points checked only in the Chromium preview in light and dark, not in WebKit, and not yet approved.**
+Status: **Proposal, 2026-12-19. The hero and float tokens are built and pushed (`f80f498`); the card tier is amended to variant E after the owner's side-by-side pick, built and uncommitted. Decisions and the not-verified list are recorded in [UI system](ui-system.md#elevation-2026-12-19).**
 
 This proposes a small, layered elevation scale for the surfaces that float, and leaves the surfaces that do not float alone. It builds on the depth tiers in [UI system](ui-system.md) (amendment 4: a surface takes exactly one tier) and does not replace them.
 
