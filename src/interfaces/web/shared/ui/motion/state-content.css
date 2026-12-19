@@ -167,7 +167,7 @@
 .expense-state {
   animation: state-arrive var(--duration-feedback) var(--ease-smooth);
 }
-.card {
+:is(.card, figure.chart) {
   transition:
     background-color var(--duration-medium) var(--ease-smooth),
     border-color var(--duration-feedback) var(--ease-smooth);
@@ -175,14 +175,14 @@
 @media (hover: hover) and (pointer: fine) {
   /* Cards answer a fine pointer with a small lift and a brighter edge. Their content stays where it is inside the card,
  * and keyboard focus is never delayed. Reduced motion keeps the edge and drops the lift. */
-  .card {
+  :is(.card, figure.chart) {
     transition:
       translate var(--duration-feedback) var(--ease-smooth),
       box-shadow var(--duration-feedback) var(--ease-smooth),
       background-color var(--duration-medium) var(--ease-smooth),
       border-color var(--duration-feedback) var(--ease-smooth);
   }
-  .card:hover {
+  :is(.card, figure.chart):hover {
     translate: 0 var(--motion-lift);
     box-shadow:
       inset 0 0 0 1px var(--color-card-edge-lift),
@@ -190,7 +190,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card:hover {
+  :is(.card, figure.chart):hover {
     translate: none;
   }
 }
