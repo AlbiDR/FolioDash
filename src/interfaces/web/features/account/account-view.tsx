@@ -13,6 +13,7 @@ import { LiveStatus } from "../../shared/controls/live-status";
 /** The one place to see and control where the person's data lives. Plain words, one clear next step. */
 export function AccountView(props: AccountViewProps): JSX.Element {
   const x = useAccountController(props);
+  const [revision, builtAt] = props.build.split(" - ");
   const shared = { props, x };
   const { state, pending, busy, signedOut } = x;
 
@@ -65,7 +66,16 @@ export function AccountView(props: AccountViewProps): JSX.Element {
       <AccountDeviceSection shared={shared} />
 
       <AccountClientId shared={shared} />
-      <p class="footnote build-stamp">FolioDash build: {props.build}</p>
+      <p class="footnote build-stamp">
+        FolioDash build:{" "}
+        {builtAt === undefined ? (
+          props.build
+        ) : (
+          <>
+            {revision} - <span class="build-time">{builtAt}</span>
+          </>
+        )}
+      </p>
     </section>
   );
 }

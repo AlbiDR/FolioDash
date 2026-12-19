@@ -415,8 +415,12 @@ details.card > summary {
 }
 
 .build-stamp {
-  margin: 0 var(--space-1);
+  margin: 0;
   user-select: all;
+}
+/* The time of the build stays on one line: it would otherwise break at the hyphens of its date. */
+.build-time {
+  white-space: nowrap;
 }
 
 .skip-link {
