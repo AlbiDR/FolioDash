@@ -72,7 +72,7 @@ export function AccountView(props: AccountViewProps): JSX.Element {
           props.build
         ) : (
           <>
-            {revision} - <span class="build-time">{builtAt}</span>
+            {revision} · <span class="build-time">{builtAt}</span>
           </>
         )}
       </p>
