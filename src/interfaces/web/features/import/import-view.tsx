@@ -129,7 +129,7 @@ export function ImportView(props: {
           <ScreenIntro class="import-context">
             {latestStatement === undefined
               ? props.workbookId === undefined
-                ? "Start your own portfolio here. The sample one is not part of it. Your first statement also sets the starting balances."
+                ? "Your first statement also sets the starting balances."
                 : "Your first statement. It also sets the starting balances."
               : `Latest statement: ${formatDateLong(latestStatement.date)}.`}
           </ScreenIntro>
