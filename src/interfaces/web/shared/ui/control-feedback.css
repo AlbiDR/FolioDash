@@ -228,11 +228,6 @@
 .shell :is(.chart-values-scroll, .table-scroll):focus-visible {
   box-shadow: inset 0 0 0 2px var(--color-accent);
 }
-@media (hover: hover) and (pointer: fine) {
-  .shell :is(.chart-svg, .chart-values-scroll, .table-scroll):hover {
-    box-shadow: inset 0 0 0 1px var(--color-accent);
-  }
-}
 
 /* Keep selection separate from hover/focus. The moving pill or underline remains visible throughout. Two classes, so
  * the family wins over the generic action rule above whatever order the layers load in. */
@@ -304,7 +299,4 @@
     transition: none !important;
     scale: none;
   }
-}
-.shell .chart-svg:active {
-  box-shadow: inset 0 0 0 2px var(--color-accent);
 }

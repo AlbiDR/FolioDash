@@ -313,16 +313,9 @@ details[open]:not([data-closing]) > summary::before {
   .notice a:active {
     translate: 2px 0;
   }
-  .review-problem:focus-within,
-  .app-update:focus-within {
-    translate: 0 -1px;
-  }
   button.open-row:not(:disabled):active,
   .expense-note-actions button:active {
     translate: 0 1px;
-  }
-  .history-progress:focus-within {
-    scale: 1.01;
   }
   .review-problem button:active,
   .expense-conflict button:active {
@@ -330,9 +323,6 @@ details[open]:not([data-closing]) > summary::before {
   }
   .app-update button:active {
     scale: var(--motion-control-press);
-  }
-  .status-chip:focus-within {
-    translate: 0 -1px;
   }
 }
 @keyframes feedback-enter {

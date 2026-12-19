@@ -84,11 +84,6 @@
 .table-scroll {
   transition: box-shadow var(--duration-short) var(--ease-standard);
 }
-.table-scroll:focus-visible {
-  box-shadow: inset 0 0 0 1px var(--color-accent);
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
 /* 84: Phone holding name responds to focus/hover. */
 .holding-name {
   transition: color var(--duration-short) var(--ease-standard);
@@ -272,20 +267,8 @@ button.open-row:focus-visible:not(:disabled) {
   .month-step:active > svg {
     scale: 0.9;
   }
-  .matrix tbody tr:focus-within {
-    translate: 2px 0;
-  }
-  .expense-state:focus-within {
-    translate: 0 -1px;
-  }
   .account a:active {
     translate: 2px 0;
-  }
-  .expense-review:focus-within {
-    translate: 0 -1px;
-  }
-  .expense-conflict:focus-within {
-    translate: 0 -1px;
   }
 }
 
