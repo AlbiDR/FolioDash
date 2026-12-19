@@ -233,6 +233,17 @@
 .shell :is(.chart-values-scroll, .table-scroll):focus-visible {
   box-shadow: inset 0 0 0 2px var(--color-accent);
 }
+/* Pointing at a chart or a scrolling table draws the same quiet neutral edge a field shows on hover: enough to say it can
+ * be read or scrolled, with no blue and no lift (the card around it already lifts). */
+@media (hover: hover) and (pointer: fine) {
+  .shell :is(.chart-svg, .chart-values-scroll, .table-scroll):hover:not(:focus-visible) {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 20%, transparent);
+  }
+}
+/* A touch has no hover, so pressing a chart shows the same edge while the finger is on it. */
+.shell .chart-svg:active {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 20%, transparent);
+}
 
 /* Keep selection separate from hover/focus. The moving pill or underline remains visible throughout. Two classes, so
  * the family wins over the generic action rule above whatever order the layers load in. */
