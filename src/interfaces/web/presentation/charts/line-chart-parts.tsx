@@ -76,7 +76,7 @@ export function ChartSeriesLayer(props: {
   // One ring decision for the whole chart (line-chart-layout.ts).
   const ringHistory = statementRings(props.series, props.rings);
   return (
-    <>
+    <g class="chart-series-layer">
       {props.series.map((entry, index) => {
         // A plain value line fades out at both ends; a dashed, quiet or marker series keeps its own look.
         const plain = isValueLine(entry);
@@ -132,7 +132,7 @@ export function ChartSeriesLayer(props: {
           </g>
         );
       })}
-    </>
+    </g>
   );
 }
 

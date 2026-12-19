@@ -1,9 +1,7 @@
 /* Chart motion. Moved here from charts.css and bars.css in phase 3, ahead of the arrival recipes, in their original order. */
-.chart-series {
+/* The series are revealed as one layer, not one animation per series: a chart of ten funds is one element in the arrival. */
+.chart-series-layer {
   animation: chart-reveal var(--duration-medium) var(--ease-smooth);
-}
-.chart-series.unfocused {
-  animation: none;
 }
 
 @keyframes chart-reveal {
