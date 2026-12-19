@@ -45,9 +45,20 @@
   --depth-flat: none;
   --depth-card: inset 0 0 0 1px var(--edge-card);
   --card-depth: var(--depth-card); /* what a card or a chart takes unless a surface names another tier */
+  /* Elevation prototype (docs/design/elevation-proposal.md): the raised tiers are a stack of contact, body and ambient
+   * layers in light, from one neutral tint, with opacity falling as blur grows. Dark keeps its single deep shadow, so a
+   * theme change and a hover interpolate layer to layer. */
+  --shadow-tint: 16 19 28;
   --depth-hero:
-    0 12px 32px -8px light-dark(rgba(16, 19, 28, 0.3), transparent),
+    0 1px 2px light-dark(rgb(var(--shadow-tint) / 0.12), transparent),
+    0 8px 16px -4px light-dark(rgb(var(--shadow-tint) / 0.14), transparent),
+    0 24px 48px -12px light-dark(rgb(var(--shadow-tint) / 0.16), transparent),
     0 14px 36px -10px light-dark(transparent, rgba(0, 0, 0, 0.7));
+  --depth-float:
+    0 1px 2px light-dark(rgb(var(--shadow-tint) / 0.1), transparent),
+    0 8px 16px -4px light-dark(rgb(var(--shadow-tint) / 0.08), transparent),
+    0 16px 32px -8px light-dark(rgb(var(--shadow-tint) / 0.1), transparent),
+    0 10px 40px light-dark(transparent, rgba(0, 0, 0, 0.5));
   --shadow-card-lift:
     0 4px 14px light-dark(rgba(20, 20, 24, 0.06), transparent), 0 14px 36px light-dark(transparent, rgba(0, 0, 0, 0.34));
   --shadow-handle: 0 1px 3px rgba(0, 0, 0, 0.18);
@@ -97,7 +108,7 @@
   /* Glass: only for bars and floating controls. */
   --glass: light-dark(rgba(255, 255, 255, 0.62), rgba(30, 31, 34, 0.55));
   --glass-edge: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.14));
-  --glass-shadow: 0 10px 40px light-dark(rgba(16, 19, 28, 0.1), rgba(0, 0, 0, 0.5));
+  --glass-shadow: var(--depth-float);
   --glass-blur: blur(28px) saturate(190%);
   --nav-background: var(--glass);
 
@@ -274,6 +285,7 @@
     --glass-blur: none;
     --glass-edge: CanvasText;
     --glass-shadow: none;
+    --depth-float: none;
     --series-0: CanvasText;
     --series-1: CanvasText;
     --series-2: CanvasText;

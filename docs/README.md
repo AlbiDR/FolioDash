@@ -36,6 +36,7 @@ How the interface looks, moves and is organised.
 | [Component sources](design/component-sources.md)         | The find-before-you-build rule, the approved component libraries and their licence notices                                  |
 | [Design studies](design/design-studies.md)               | What the chart look and Portfolio composition studies compared, what was chosen or rejected, and lessons for the next study |
 | [Chart history journey](design/chart-history-journey.md) | Recorded points, optional illustrated gaps, the journey, motion and verification                                            |
+| [Elevation scale proposal](design/elevation-proposal.md) | A layered shadow scale for floating surfaces only, the audit behind it, open questions and the proof a change needs         |
 
 ### The Portfolio screen
 
