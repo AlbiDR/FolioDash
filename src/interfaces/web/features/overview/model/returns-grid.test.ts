@@ -28,14 +28,11 @@ describe("returns years", () => {
     expect(years[1]?.total).toBe(0.01);
   });
 
-  it("names the current year Year to date and a first year that began part-way by its first month", () => {
+  it("names only the current year Year to date and every other year by its year", () => {
     const years = returnsYears(input);
     expect(years[0]?.heading).toBe("Year to date");
-    expect(years[1]?.heading).toBe("2025 from Dec");
-    expect(returnsYears({ ...input, currentYear: 2027 }).map((year) => year.heading)).toEqual([
-      "2026",
-      "2025 from Dec",
-    ]);
+    expect(years[1]?.heading).toBe("2025");
+    expect(returnsYears({ ...input, currentYear: 2027 }).map((year) => year.heading)).toEqual(["2026", "2025"]);
   });
 
   it("keeps fixed calendar positions and leaves a half-year with no return out", () => {
