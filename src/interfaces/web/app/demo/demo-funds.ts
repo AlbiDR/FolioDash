@@ -50,13 +50,14 @@ export const GLOBAL_EQUITY: DemoFundSpec = {
 export const TYPICAL: readonly DemoFundSpec[] = [
   {
     ...GLOBAL_EQUITY,
+    name: "Global Equity",
     monthlyGrowth: 0.0065,
     swing: 0.018,
     marketExposure: 1,
     flows: [...regularFlows(3, 36, 3, 500), ...regularFlows(39, 57, 3, 750), { month: 41, amount: -3000 }],
   },
   {
-    name: "Demo Euro Bonds",
+    name: "Euro Bonds",
     code: "DEMOBD",
     startIndex: 2,
     endIndex: null,
@@ -72,7 +73,7 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     ],
   },
   {
-    name: "Demo Tech Growth",
+    name: "Tech Growth",
     code: "DEMOTC",
     startIndex: 0,
     endIndex: 4,
@@ -83,7 +84,7 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     marketExposure: 1.25,
   },
   {
-    name: "Demo Emerging Markets",
+    name: "Emerging Markets",
     code: "DEMOEM",
     startIndex: 0,
     endIndex: null,
@@ -99,7 +100,7 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     ],
   },
   {
-    name: "Demo Clean Energy",
+    name: "Clean Energy",
     code: "DEMOCE",
     startIndex: 6,
     endIndex: 27,
@@ -112,7 +113,7 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     reopen: { month: 41 },
   },
   {
-    name: "Demo Global Small Caps",
+    name: "Global Small Caps",
     code: "DEMOSC",
     startIndex: 9,
     endIndex: null,
@@ -124,7 +125,7 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     flows: regularFlows(12, 30, 2, 300),
   },
   {
-    name: "Demo Listed Property",
+    name: "Listed Property",
     code: "DEMOLP",
     startIndex: 12,
     endIndex: 36,
@@ -135,7 +136,7 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     marketExposure: 0.8,
   },
   {
-    name: "Demo Short-Term Bonds",
+    name: "Short-Term Bonds",
     code: "DEMOST",
     startIndex: 15,
     endIndex: null,
@@ -147,7 +148,7 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     flows: [{ month: 40, amount: 2500 }],
   },
   {
-    name: "Demo Gold",
+    name: "Gold",
     code: "DEMOGD",
     startIndex: 24,
     endIndex: null,
@@ -159,7 +160,7 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     flows: [{ month: 45, amount: 1000 }],
   },
   {
-    name: "Demo AI and Robotics",
+    name: "AI and Robotics",
     code: "DEMOAI",
     startIndex: 44,
     endIndex: null,

@@ -15,8 +15,8 @@ describe("overviewFromLedger", () => {
 
   it("shows no value before a fund was held nor after the statement that closed it", () => {
     const model = demoPortfolio("typical");
-    const closed = model.funds.find((fund) => fund.name === "Demo Tech Growth");
-    const bonds = model.funds.find((fund) => fund.name === "Demo Euro Bonds");
+    const closed = model.funds.find((fund) => fund.name === "Tech Growth");
+    const bonds = model.funds.find((fund) => fund.name === "Euro Bonds");
     // Held until the statement that closed it (value zero), absent afterwards. Statements fall on scattered days, so
     // the closing one is found by its zero value.
     const closing = closed?.values.findIndex((value) => value === 0) ?? -1;
@@ -106,7 +106,7 @@ describe("overviewFromLedger", () => {
     expect(holdings.filter((holding) => holding.action === "Keep" && holding.moneyOut > 0).length).toBeGreaterThan(2);
     // Clean Energy is sold and later reopened.
     const model = demoPortfolio("typical");
-    const energy = model.funds.find((fund) => fund.name === "Demo Clean Energy");
+    const energy = model.funds.find((fund) => fund.name === "Clean Energy");
     const sold = energy?.values.findIndex((value) => value === 0) ?? -1;
     expect(sold).toBeGreaterThan(0);
     expect(energy?.values.slice(sold + 1).some((value) => value !== null && value > 0)).toBe(true);
@@ -179,7 +179,7 @@ describe("fund names", () => {
       expect(new Set(model.funds.map((fund) => fund.isin)).size).toBe(model.funds.length);
     }
     const typical = demoPortfolio("typical");
-    expect(typical.funds.find((fund) => fund.name === "Demo Global Equity")?.fullName).toBe("Demo Global Equity");
+    expect(typical.funds.find((fund) => fund.name === "Global Equity")?.fullName).toBe("Global Equity");
   });
 
   it("keeps a preferred name given at import as the short name and the statement's name as the full name", () => {
@@ -270,7 +270,7 @@ describe("per-fund month rows", () => {
 
   it("gives no percentage to a fund in the month it was closed", () => {
     const model = demoPortfolio("typical");
-    const closedIn = model.funds.find((fund) => fund.name === "Demo Tech Growth");
+    const closedIn = model.funds.find((fund) => fund.name === "Tech Growth");
     // Closed on the statement whose value is zero (see the first test above).
     const closing = closedIn?.values.findIndex((value) => value === 0) ?? -1;
     const month = model.months.find((entry) => entry.date === model.dates[closing]);
