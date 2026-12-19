@@ -214,7 +214,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 661b33ef594b-1 | [manual-entry.tsx:331](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L331) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
 | f1a69df78918-1 | [fund-value-card.tsx:87](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L87) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 4e29a3f987b9-1 | [portfolio-value-card.tsx:72](../../src/interfaces/web/features/overview/cards/portfolio-value-card.tsx#L72) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
-| 37b9628c4afe-1 | [history-table.tsx:23](../../src/interfaces/web/features/overview/history-table.tsx#L23) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
+| e69b91672e8b-1 | [history-table.tsx:25](../../src/interfaces/web/features/overview/history-table.tsx#L25) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 16fce0d2e18d-1 | [holdings-list.tsx:51](../../src/interfaces/web/features/overview/holdings-list.tsx#L51) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
 | c0250b714c88-1 | [month-change-rows.tsx:86](../../src/interfaces/web/features/overview/month-change-rows.tsx#L86) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
 | a053c70a3fdd-1 | [compare-months.tsx:83](../../src/interfaces/web/features/overview/months/compare-months.tsx#L83) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
@@ -270,8 +270,8 @@ One row is a source template; a fund-link template can render many controls. All
 | c3f4c9abf07e-1 | [check-field.tsx:22](../../src/interfaces/web/shared/controls/check-field.tsx#L22) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 2278523769d4-1 | [confirm-action.tsx:97](../../src/interfaces/web/shared/controls/confirm-action.tsx#L97) | button / action | confirm-keep | SOURCE CLASSIFIED; STATES OPEN |
 | 60cf5363c4dd-1 | [confirm-action.tsx:118](../../src/interfaces/web/shared/controls/confirm-action.tsx#L118) | button / action | {name} | SOURCE CLASSIFIED; STATES OPEN |
-| 839a6bf17173-1 | [detail-dialog.tsx:77](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L77) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
-| e3f8820026a5-1 | [detail-dialog.tsx:99](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L99) | button / action | Close | SOURCE CLASSIFIED; STATES OPEN |
+| 58e323c486e5-1 | [detail-dialog.tsx:94](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L94) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
+| e3f8820026a5-1 | [detail-dialog.tsx:117](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L117) | button / action | Close | SOURCE CLASSIFIED; STATES OPEN |
 | ffe5317f5b8a-1 | [disclosure.tsx:23](../../src/interfaces/web/shared/controls/disclosure.tsx#L23) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4b8e0d4f41f0-1 | [disclosure.tsx:49](../../src/interfaces/web/shared/controls/disclosure.tsx#L49) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5a9bd1fe2722-1 | [file-picker.tsx:49](../../src/interfaces/web/shared/controls/file-picker.tsx#L49) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

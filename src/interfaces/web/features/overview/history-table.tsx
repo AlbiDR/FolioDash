@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import type { IsoDate } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
+import { usePanelRows } from "../../shared/controls/dialog/panel-rows";
 import { ChartDay } from "../../presentation/charts/inspection/chart-day";
 import { Amount } from "../../presentation/privacy/privacy";
 
@@ -19,6 +20,7 @@ export function HistoryTable(props: {
   /** The second of two side-by-side halves of one list: its heading shows only while the halves sit side by side. */
   readonly continued?: boolean;
 }): JSX.Element {
+  const rows = usePanelRows(props.rows);
   return (
     <div class="table-scroll flat" role="region" aria-label={props.label} tabIndex={0}>
       <table
@@ -36,7 +38,7 @@ export function HistoryTable(props: {
           </tr>
         </thead>
         <tbody>
-          {props.rows.map((row) => (
+          {rows.map((row) => (
             <tr key={row.date}>
               <th scope="row">
                 <ChartDay day={row.date} month={props.month ?? "long"} />

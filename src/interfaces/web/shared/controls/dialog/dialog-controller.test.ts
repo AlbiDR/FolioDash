@@ -53,14 +53,16 @@ function setUp(options: { readonly reduced?: boolean; readonly docked?: boolean 
   const panel = makePanel();
   const motion = makeMotion(options.reduced);
   const onClosed = vi.fn();
+  const onSettled = vi.fn();
   const controller = createDialogController(panel as unknown as typeof panel & Element, {
     motion: motion.motion,
     timing: (duration, easing) => ({ duration: tokens[duration] ?? 0, easing }),
     docked: () => options.docked === true,
     box: () => ({ left: 270, top: 150, width: 900, height: 600 }),
+    onSettled,
     onClosed,
   });
-  return { panel, motion, onClosed, controller };
+  return { panel, motion, onClosed, onSettled, controller };
 }
 
 describe("travelFrom", () => {
@@ -110,6 +112,18 @@ describe("createDialogController", () => {
     expect(motion.played[0]?.frames.every((frame) => frame.easing === "--ease-settle")).toBe(true);
     controller.show(makeOpener());
     expect(panel.showModal).toHaveBeenCalledOnce();
+  });
+
+  it("settles once its entrance has finished, or at once under reduced motion", async () => {
+    const moving = setUp();
+    moving.controller.show(makeOpener());
+    expect(moving.onSettled).not.toHaveBeenCalled();
+    moving.motion.finish();
+    await Promise.resolve();
+    expect(moving.onSettled).toHaveBeenCalledOnce();
+    const still = setUp({ reduced: true });
+    still.controller.show(makeOpener());
+    expect(still.onSettled).toHaveBeenCalledOnce();
   });
 
   it("docks without travelling sideways on a phone", () => {

@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../motion/animate";
 import { Icon } from "../../ui/icons";
 import { createDialogController, type DialogController } from "./dialog-controller";
+import { PanelSettled } from "./panel-rows";
 
 /**
  * A panel above the page for detail that would otherwise stretch a card and the cards beside it.
@@ -13,7 +14,8 @@ import { createDialogController, type DialogController } from "./dialog-controll
  * opened it, and Escape, Android's back gesture (the dialog's own `cancel` event) and a press on the dimmed page close
  * it. On a wide screen it is a centred panel that arrives from the row that opened it; on a phone it is a sheet docked to
  * the bottom of the screen. Its content stays inside the app's own tree, so hidden amounts stay hidden in it at once.
- * Its opening and closing live in dialog-controller.ts.
+ * Its opening and closing live in dialog-controller.ts; a long list inside it shows its first screen while the panel
+ * moves (usePanelRows, panel-rows.ts).
  *
  * Library search, 2026-12-19 (component-sources.md): Astryx `Dialog` ported for its behaviour (the native modal, the
  * `cancel` event as the close request) and its plain tinted backdrop, which it keeps free of blur because a full-screen
@@ -44,6 +46,9 @@ export function DetailDialog(props: {
   const [motion] = useState(() => createMotion());
   const controller = useRef<DialogController | null>(null);
   const pressStartedOnBackdrop = useRef(false);
+  const [settled, setSettled] = useState(false);
+  /** Counts closings, so an entrance that a close cut short and a reopening followed does not settle the new one. */
+  const closings = useRef(0);
   const onClose = useRef(props.onClose);
   onClose.current = props.onClose;
 
@@ -55,7 +60,19 @@ export function DetailDialog(props: {
       timing: (duration, easing) => timingFrom(getComputedStyle(dialog), duration, easing),
       docked: () => getComputedStyle(dialog).getPropertyValue("--dialog-docked").trim() === "1",
       box: () => dialog.getBoundingClientRect(),
+      onSettled: () => {
+        // The heading and content rise in a little after the panel itself (layers.css): the rest of a long list waits
+        // until they too stand still, so its one long frame falls where nothing moves.
+        const opening = closings.current;
+        const moving = dialog.getAnimations({ subtree: true }).map((animation) => animation.finished);
+        void Promise.allSettled(moving).then(() => {
+          if (closings.current === opening) setSettled(true);
+        });
+      },
       onClosed: () => {
+        // A closed panel goes back to its first screen, so the next entrance starts as light as this one did.
+        closings.current += 1;
+        setSettled(false);
         onClose.current();
       },
     });
@@ -78,6 +95,7 @@ export function DetailDialog(props: {
       ref={ref}
       id={props.id}
       class="detail-dialog"
+      data-settled={settled ? "" : undefined}
       aria-labelledby={props.id === undefined ? undefined : `${props.id}-title`}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -101,7 +119,7 @@ export function DetailDialog(props: {
           </button>
         </header>
         <div class={props.class === undefined ? "detail-dialog-body" : `detail-dialog-body ${props.class}`}>
-          {props.children}
+          <PanelSettled.Provider value={settled}>{props.children}</PanelSettled.Provider>
         </div>
       </div>
     </dialog>

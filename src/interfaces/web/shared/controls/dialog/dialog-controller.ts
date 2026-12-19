@@ -79,6 +79,8 @@ export interface DialogSettings {
   readonly docked: () => boolean;
   /** Where the open panel sits on screen, measured once it is open. */
   readonly box: () => Box;
+  /** Called once the entrance has finished, or at once when there is none: the panel stands still from here on. */
+  readonly onSettled: () => void;
   /** Called once the panel has finished closing, by any means. */
   readonly onClosed: () => void;
 }
@@ -122,11 +124,14 @@ export function createDialogController(panel: DialogPanel & Element, settings: D
       docked = settings.docked();
       travel = travelFrom(from?.getBoundingClientRect() ?? null, settings.box());
       const timing = settings.timing("--time-arrival", "--ease-settle");
-      settings.motion.play(panel, legs(entranceFrames(docked, travel), timing.easing), {
+      const entrance = settings.motion.play(panel, legs(entranceFrames(docked, travel), timing.easing), {
         ...timing,
         easing: "linear",
         fill: "backwards",
       });
+      // An entrance cut short by a close never settles.
+      if (entrance === null) settings.onSettled();
+      else entrance.finished.then(settings.onSettled, () => undefined);
     },
     requestClose() {
       if (!panel.open || closing) return;
