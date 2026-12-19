@@ -11,8 +11,22 @@ import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { SeriesSwatch } from "./chart-legend";
 import { isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
+import { formatDayMonth, parseIsoDate } from "../../../../core/values/iso-date";
 
-/** The values at one time, spoken: each plain line's label and figure, or "Unavailable" where it has no point there. */
+/**
+ * What a line shows at a time where it has no point. A dashed line (net invested) with recorded points either side of
+ * an inspected day between statements is not known there: the later statement recorded money in or out, on a day it
+ * does not say. Anywhere else the line simply has nothing to show.
+ */
+export function missingFigure(entry: PlottedSeries, time: number | undefined): string {
+  if (time === undefined || !entry.dashed) return "Unavailable";
+  const later = entry.points.find((point) => point.time > time);
+  const earlier = entry.points.some((point) => point.time < time);
+  const day = later === undefined ? null : parseIsoDate(new Date(later.time).toISOString().slice(0, 10));
+  return earlier && day !== null ? `Not known, money moved by ${formatDayMonth(day)}` : "Unavailable";
+}
+
+/** The values at one time, spoken: each plain line's label and figure, or what `missingFigure` says where it has no point there. */
 export function describeValues(
   series: readonly PlottedSeries[],
   time: number | undefined,
@@ -22,7 +36,7 @@ export function describeValues(
     .filter((entry) => !entry.muted)
     .map((entry) => {
       const point = entry.points.find((candidate) => candidate.time === time);
-      return `${entry.label}: ${point === undefined ? "Unavailable" : show(point.value)}${point?.detail == null ? "" : ` (${point.detail})`}`;
+      return `${entry.label}: ${point === undefined ? missingFigure(entry, time) : show(point.value)}${point?.detail == null ? "" : ` (${point.detail})`}`;
     })
     .join("; ");
 }
@@ -227,7 +241,7 @@ export function ChartInspectionTooltip(props: {
       {
         key: entry.id,
         label: entry.label,
-        value: point === undefined ? "Unavailable" : props.show(point.value),
+        value: point === undefined ? missingFigure(entry, props.time) : props.show(point.value),
         reserved: entry.markers && point === undefined,
       },
     ];
