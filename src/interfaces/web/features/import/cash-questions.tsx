@@ -395,7 +395,7 @@ export function CashQuestions(props: {
           {props.onReview !== undefined
             ? "Nothing is saved until you review the complete history and confirm."
             : props.save === undefined
-              ? "Not connected to Google: kept in this tab only, lost on reload."
+              ? saveText.notConnected
               : "Saves to your connected Google Sheet."}
         </p>
       </aside>

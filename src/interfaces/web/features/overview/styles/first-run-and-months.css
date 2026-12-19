@@ -1,4 +1,4 @@
-/* ---------- Empty portfolio ---------- */
+/* ---------- Empty portfolio, and Month by month with nothing to show ---------- */
 .empty-portfolio {
   display: grid;
   justify-items: start;
@@ -93,7 +93,9 @@
 }
 .month-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Equal where there is room; on a 320px phone a column is never narrower than its words, so Previous keeps its own
+   * padding instead of running into the pill's edge. */
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
   gap: var(--space-2);
 }
 .month-actions button {

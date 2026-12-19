@@ -136,7 +136,10 @@ export function HistoryView(props: {
               item.commandId,
               expectedRevision,
             );
-            return result.status === "recorded" ? { ok: true, ledger: result.ledger } : { ok: false, failure: result };
+            if (result.status !== "recorded") return { ok: false, failure: result };
+            // Kept as each answer arrives, so an error outside a save still reports every month that was saved.
+            latest = result.ledger;
+            return { ok: true, ledger: result.ledger };
           } catch {
             return {
               ok: false,

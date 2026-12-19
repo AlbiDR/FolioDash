@@ -14,6 +14,7 @@ import { countOf } from "../../presentation/count-text";
 import { RowLink } from "../../shared/controls/row-link";
 import { OpenRow } from "../../shared/controls/open-row";
 import { MissingValue } from "../../presentation/missing-value";
+import { LiveStatus } from "../../shared/controls/live-status";
 
 export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -41,10 +42,11 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
           <h2 id="expense-week-heading" class="card-title" tabIndex={-1}>
             Your week
           </h2>
-          <p class="card-subtitle">
+          {/* Said when the week changes, so the arrows are not silent to a screen reader. */}
+          <LiveStatus class="card-subtitle" quietAtFirst>
             {dates[0] === undefined ? "" : formatDateLong(dates[0])} to{" "}
             {dates[4] === undefined ? "" : formatDateLong(dates[4])}
-          </p>
+          </LiveStatus>
         </div>
         <div class="expense-week-controls">
           <button

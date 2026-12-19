@@ -88,7 +88,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
           aria-label="Portfolio totals by month"
           tabIndex={0}
         >
-          <table class="matrix totals" aria-label="Portfolio totals by month">
+          <table class="matrix totals">
             <thead>
               <tr>
                 <th scope="col" class="matrix-label">
@@ -171,7 +171,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
           aria-label="Fund history by month"
           tabIndex={0}
         >
-          <table class="matrix" aria-label="Value and net invested by fund and month">
+          <table class="matrix">
             <thead>
               <tr>
                 <th scope="col" class="matrix-label">

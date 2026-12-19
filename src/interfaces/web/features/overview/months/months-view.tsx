@@ -6,6 +6,7 @@ import { CompareMonths } from "./compare-months";
 import { MonthFunds } from "./month-funds";
 import { StatementCard } from "./statement-card";
 import { StatementPicker } from "./statement-picker";
+import { Icon } from "../../../shared/ui/icons";
 
 /**
  * Month by month (portfolio-mobile-redesign.md): the picker, the chosen statement as a value card, its funds as the
@@ -24,7 +25,12 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
   return (
     <section class="screen months-frame" aria-label="Statements by month">
       {month === undefined ? (
-        <p>No statements have been imported yet.</p>
+        <div class="card empty-portfolio">
+          <p>No statements have been imported yet.</p>
+          <a class="primary link-button" href="#import">
+            Add your first statement <Icon name="chevron" size={18} />
+          </a>
+        </div>
       ) : (
         <div class="months">
           <StatementPicker dates={dates} labels={labels} index={index} onSelect={setSelected} />

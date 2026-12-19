@@ -15,7 +15,7 @@ import {
   statementOf,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { choose, offers, press, pressTwice, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ExcelHistoryView } from "../excel-history-view";
@@ -56,6 +56,7 @@ async function saveWith(
   check?: Parameters<typeof answeringSave>[1],
   review = REVIEW,
   onRecord: () => void = () => undefined,
+  confirm: typeof press = press,
 ) {
   const { save, asked } = answeringSave(result, check);
   const locks: boolean[] = [];
@@ -84,7 +85,7 @@ async function saveWith(
     await choose(host, "No money moved");
     await press(host, "Keep these answers and continue");
   }
-  await press(host, `Confirm and save ${String(review.entries.length)} statements`);
+  await confirm(host, `Confirm and save ${String(review.entries.length)} statements`);
   return { asked, connect, now: () => ({ locked: locks.at(-1), offers: offers(host) }) };
 }
 
@@ -107,6 +108,11 @@ describe("after a save", () => {
   it.each(statusesOf(AFTER_SAVE))("%s", async (status) => {
     const { now, asked } = await saveWith(() => RECORD_RESULTS[status]);
     await expect.poll(now).toEqual(AFTER_SAVE[status]);
+    expect(asked.writes).toHaveLength(1);
+  });
+  it("two presses in one turn send once", async () => {
+    const { asked, now } = await saveWith(() => RECORD_RESULTS.recorded, undefined, REVIEW, undefined, pressTwice);
+    await expect.poll(now).toEqual(DONE);
     expect(asked.writes).toHaveLength(1);
   });
   it("a save that throws is held like an unknown one", async () => {

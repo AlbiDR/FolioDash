@@ -173,8 +173,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 54f13622d800-1 | [expense-record-card.tsx:47](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L47) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 3651bc75974e-1 | [expense-record-card.tsx:101](../../src/interfaces/web/features/expenses/expense-record-card.tsx#L101) | button / action | Review this version | SOURCE CLASSIFIED; STATES OPEN |
 | e0fa33234aed-1 | [expense-unresolved-save.tsx:17](../../src/interfaces/web/features/expenses/expense-unresolved-save.tsx#L17) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| eac9600058e2-1 | [expense-week-card.tsx:50](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L50) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
-| af95713683f8-1 | [expense-week-card.tsx:60](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L60) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
+| eac9600058e2-1 | [expense-week-card.tsx:52](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L52) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
+| af95713683f8-1 | [expense-week-card.tsx:62](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L62) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
 | 07ea31428519-1 | [expense-year-section.tsx:38](../../src/interfaces/web/features/expenses/expense-year-section.tsx#L38) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 7d4c744251af-1 | [expenses-view.tsx:33](../../src/interfaces/web/features/expenses/expenses-view.tsx#L33) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |
 | ccd32c1faf68-1 | [history-ready.tsx:26](../../src/interfaces/web/features/history/history-ready.tsx#L26) | button / action | primary | SOURCE CLASSIFIED; STATES OPEN |
@@ -198,8 +198,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 5d918dd1298a-1 | [excel-confirm-stage.tsx:108](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L108) | a / action | View your portfolio | SOURCE CLASSIFIED; STATES OPEN |
 | 76cc4da88af3-1 | [excel-dates-step.tsx:58](../../src/interfaces/web/features/import/excel-dates-step.tsx#L58) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1abb4c7be4eb-1 | [excel-dates-step.tsx:128](../../src/interfaces/web/features/import/excel-dates-step.tsx#L128) | button / action | Review selected statements in date order | SOURCE CLASSIFIED; STATES OPEN |
-| b8997719f6cd-1 | [excel-history-view.tsx:278](../../src/interfaces/web/features/import/excel-history-view.tsx#L278) | button / action | Previous statement (keep answers) | SOURCE CLASSIFIED; STATES OPEN |
-| 575c276d5de4-1 | [excel-history-view.tsx:283](../../src/interfaces/web/features/import/excel-history-view.tsx#L283) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| b8997719f6cd-1 | [excel-history-view.tsx:281](../../src/interfaces/web/features/import/excel-history-view.tsx#L281) | button / action | Previous statement (keep answers) | SOURCE CLASSIFIED; STATES OPEN |
+| 575c276d5de4-1 | [excel-history-view.tsx:286](../../src/interfaces/web/features/import/excel-history-view.tsx#L286) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 9d0e312bd25a-1 | [import-view.tsx:172](../../src/interfaces/web/features/import/import-view.tsx#L172) | button / action | Add another | SOURCE CLASSIFIED; STATES OPEN |
 | e32c99b230b8-1 | [import-view.tsx:181](../../src/interfaces/web/features/import/import-view.tsx#L181) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
 | 3033e6cc9cbd-1 | [import-view.tsx:196](../../src/interfaces/web/features/import/import-view.tsx#L196) | button / action | Use an Excel file instead | SOURCE CLASSIFIED; STATES OPEN |
@@ -217,8 +217,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 37b9628c4afe-1 | [history-table.tsx:23](../../src/interfaces/web/features/overview/history-table.tsx#L23) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 16fce0d2e18d-1 | [holdings-list.tsx:51](../../src/interfaces/web/features/overview/holdings-list.tsx#L51) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
 | c0250b714c88-1 | [month-change-rows.tsx:86](../../src/interfaces/web/features/overview/month-change-rows.tsx#L86) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
-| fa6b03751948-1 | [compare-months.tsx:83](../../src/interfaces/web/features/overview/months/compare-months.tsx#L83) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
-| 326504420ad5-1 | [compare-months.tsx:166](../../src/interfaces/web/features/overview/months/compare-months.tsx#L166) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
+| a053c70a3fdd-1 | [compare-months.tsx:83](../../src/interfaces/web/features/overview/months/compare-months.tsx#L83) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
+| 91910843e17a-1 | [compare-months.tsx:166](../../src/interfaces/web/features/overview/months/compare-months.tsx#L166) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
+| 264e690a0f7d-1 | [months-view.tsx:30](../../src/interfaces/web/features/overview/months/months-view.tsx#L30) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
 | 79cf421c777e-1 | [statement-picker.tsx:54](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L54) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
 | 3c0944f58611-1 | [statement-picker.tsx:58](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L58) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | c28569ac3f19-1 | [statement-picker.tsx:62](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L62) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |

@@ -25,6 +25,7 @@ import { Notice } from "../../shared/controls/notice";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
 import { IssueList } from "../../shared/controls/issue-list";
+import { usePendingAction } from "../../shared/hooks/use-pending-action";
 
 export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
@@ -49,7 +50,8 @@ export function ExcelHistoryView(props: {
   /** The save that stopped the import, as it was sent. */
   const [sent, setSent] = useState<SentSave | null>(null);
   const { checking, check } = useSaveCheck({ save: props.save, workbookId: props.workbookId, sent });
-  const busy = useRef(false);
+  // One save run at a time: a second press while one runs does nothing, and the guard always ends.
+  const { run: saveOnce } = usePendingAction();
   const heading = useStageFocus<HTMLHeadingElement>(`${stage} ${String(reviewIndex)}`);
   const cadence = props.save?.cadence ?? "monthly";
   const plan = planExcelHistory(entries, props.ledger, cadence, todayOnDevice());
@@ -112,12 +114,14 @@ export function ExcelHistoryView(props: {
   }
 
   async function saveRemaining(save: RemoteSave): Promise<void> {
-    if (busy.current) return;
+    await saveOnce(() => saveRemainingNow(save));
+  }
+
+  async function saveRemainingNow(save: RemoteSave): Promise<void> {
     if (props.ledger.revision !== base.revision) {
       setMessage(saveText.excelImport.changedBeforeSave);
       return;
     }
-    busy.current = true;
     setStage("saving");
     setMessage("");
     const { workbookId } = props;
@@ -161,7 +165,6 @@ export function ExcelHistoryView(props: {
     setFailure(known.stopped?.failure ?? null);
     setSent(known.stopped?.sent ?? null);
     setStage(known.saved === statements.length ? "done" : "stopped");
-    busy.current = false;
   }
 
   function checkStopped(): void {

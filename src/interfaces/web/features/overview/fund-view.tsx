@@ -39,6 +39,7 @@ export function FundView(props: {
             Fund not found
           </h2>
           <p>No fund with that identifier is in your history.</p>
+          <RowLink href="#overview">See the funds you hold</RowLink>
         </div>
       </section>
     );

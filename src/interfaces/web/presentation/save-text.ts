@@ -96,6 +96,9 @@ const historyFileText = byStatus<RecordResult>({
  * @instead a screen's own sentence for a save result
  */
 export const saveText = {
+  /** Wherever something is kept before a spreadsheet is connected: one sentence, so every screen says it the same way. */
+  notConnected: "Not connected to Google yet: kept in this browser tab only, and lost when it reloads.",
+
   /** Beside an uncertain save. Without a spreadsheet there is no check to press, so it says how to get to one. */
   doNotRepeat: (connected: boolean): string =>
     connected

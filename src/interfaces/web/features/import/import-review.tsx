@@ -11,6 +11,7 @@ import { CashQuestions } from "./cash-questions";
 import { Issues, Statement } from "./import-statement";
 import { countOf } from "../../presentation/count-text";
 import { Notice } from "../../shared/controls/notice";
+import { saveText } from "../../presentation/save-text";
 
 const SOURCE_TEXT: Readonly<Record<DateSource, string>> = {
   "file-created": "from when the bank created the file",
@@ -130,8 +131,8 @@ export function RecordedSummary(props: { readonly ledger: LedgerState }): JSX.El
     <section aria-labelledby="recorded-heading" class="recorded">
       <h3 id="recorded-heading">Saved in this browser tab only</h3>
       <p>
-        {countOf(props.ledger.snapshots.length, "statement")}, latest {formatDateLong(latest.date)}. This is kept only
-        while this page stays open; saving to Google is not connected yet.
+        {countOf(props.ledger.snapshots.length, "statement")}, latest {formatDateLong(latest.date)}.{" "}
+        {saveText.notConnected}
       </p>
       <table class="funds">
         <thead>
