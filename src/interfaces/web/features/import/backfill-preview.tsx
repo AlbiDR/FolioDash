@@ -6,6 +6,7 @@ import type { computeMetrics } from "../../../../core/portfolio/metrics";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { Stage } from "./backfill-types";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
+import { MissingValue } from "../../presentation/missing-value";
 
 const ACTION_LABEL: Readonly<Record<HoldingAction, string>> = {
   Start: "Starting balance",
@@ -58,11 +59,15 @@ export function BackfillPreview(props: {
                   <td>
                     <Amount cents={before.invested} />
                   </td>
-                  <td>{after === undefined ? "-" : <Amount cents={after.invested} />}</td>
+                  <td>
+                    <Amount cents={after?.invested ?? null} />
+                  </td>
                   <td>
                     <Amount cents={before.gain} />
                   </td>
-                  <td>{after === undefined ? "-" : <Amount cents={after.gain} />}</td>
+                  <td>
+                    <Amount cents={after?.gain ?? null} />
+                  </td>
                 </tr>
               );
             })}
@@ -98,16 +103,18 @@ export function BackfillPreview(props: {
                       <td>
                         {(() => {
                           const action = candidate.snapshots[index + early.length]?.holdings[isin]?.action;
-                          return action === undefined ? "-" : ACTION_LABEL[action];
+                          return action === undefined ? <MissingValue spoken="No change" /> : ACTION_LABEL[action];
                         })()}
                       </td>
                       <td>
-                        {before.funds[isin] === undefined ? "-" : <Amount cents={before.funds[isin].netInvested} />}
+                        <Amount cents={before.funds[isin]?.netInvested ?? null} />
                       </td>
                       <td>
                         <Amount cents={after.funds[isin]?.netInvested ?? null} />
                       </td>
-                      <td>{before.funds[isin] === undefined ? "-" : <Amount cents={before.funds[isin].gain} />}</td>
+                      <td>
+                        <Amount cents={before.funds[isin]?.gain ?? null} />
+                      </td>
                       <td>
                         <Amount cents={after.funds[isin]?.gain ?? null} />
                       </td>

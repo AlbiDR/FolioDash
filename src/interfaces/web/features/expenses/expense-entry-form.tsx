@@ -14,6 +14,7 @@ import { countOf } from "../../presentation/count-text";
 import { PendingButton } from "../../shared/controls/pending-button";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { EMPTY_EXPENSE_DRAFT, type ExpenseDraft } from "./expense-draft";
+import { RevealGate } from "../../presentation/privacy/reveal-gate";
 
 export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -113,6 +114,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
         </div>
         <div class="expense-entry-actions">
           {filled === 0 && (
+            // shared-allow reveal-gate-by-hand: it sits beside the save slot, whose "Show amounts to edit" shows the amounts for both
             <button
               type="button"
               disabled={hidden || entryDisabled}
@@ -128,41 +130,38 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
               {editor.date === props.today ? "No costs today" : "No costs this day"}
             </button>
           )}
-          <div class="expense-save-slot" data-private={hidden}>
-            <PendingButton
-              class="primary expense-save-button"
-              aria-hidden={hidden}
-              tabIndex={hidden ? -1 : 0}
-              busy={busy}
-              label={
-                editor.resolving
-                  ? "Save resolution"
-                  : needsCorrection
-                    ? "Review correction"
-                    : editor.revision !== null
-                      ? "Save added expenses"
-                      : entryStatus.complete
-                        ? "Save day"
-                        : "Save partial day"
-              }
-              busyLabel="Saving…"
-              disabled={cannotSave}
-              onClick={() => void save()}
-            />
-            <button
-              type="button"
-              class="primary expense-reveal"
-              aria-hidden={!hidden}
-              tabIndex={hidden ? 0 : -1}
-              disabled={!hidden || busy || waiting}
-              onClick={() => {
-                props.onRevealAmounts?.();
-                focusAfterRender("expense-0");
-              }}
-            >
-              Show amounts to edit
-            </button>
-          </div>
+          <RevealGate
+            class="expense-save-slot"
+            revealClass="primary expense-reveal"
+            label="Show amounts to edit"
+            disabled={busy || waiting}
+            onReveal={() => {
+              props.onRevealAmounts?.();
+              focusAfterRender("expense-0");
+            }}
+          >
+            {(gated) => (
+              <PendingButton
+                {...gated}
+                class="primary expense-save-button"
+                busy={busy}
+                label={
+                  editor.resolving
+                    ? "Save resolution"
+                    : needsCorrection
+                      ? "Review correction"
+                      : editor.revision !== null
+                        ? "Save added expenses"
+                        : entryStatus.complete
+                          ? "Save day"
+                          : "Save partial day"
+                }
+                busyLabel="Saving…"
+                disabled={cannotSave}
+                onClick={() => void save()}
+              />
+            )}
+          </RevealGate>
         </div>
         <ExpenseSaveStatus shared={p.shared} />
       </div>

@@ -113,7 +113,7 @@ export async function holdingsJourney({
   );
   await survey("Portfolio / three years / monthly returns");
   await evaluate(
-    "window.auditGridValues=[...document.querySelectorAll('.returns-card .returns-year')].reverse().flatMap(year=>[...year.querySelectorAll('.returns-cell-value')]).map(cell=>cell.textContent.trim()).filter(text=>!text.endsWith('no return'))",
+    "window.auditGridValues=[...document.querySelectorAll('.returns-card .returns-year')].reverse().flatMap(year=>[...year.querySelectorAll('.returns-cell-value')]).map(cell=>cell.textContent.trim()).filter(text=>text!=='-')",
   );
   await evaluate("location.hash='#months'");
   await waitFor(

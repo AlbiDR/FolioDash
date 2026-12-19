@@ -4,7 +4,7 @@ import { SelectField } from "../../shared/controls/select-field";
 import { useMemo, useRef, useState } from "preact/hooks";
 import { EXPENSE_LABELS, type ExpenseDay } from "../../../../core/expenses/work-expenses";
 import { AnimatedFigure, formatFigureCount } from "../../presentation/animated-figure";
-import { Amount } from "../../presentation/privacy/privacy";
+import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
 import { RangeSelector } from "../../shared/ui/range-selector";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
 import {
@@ -17,6 +17,7 @@ import {
   activityWeeks,
   parseActivitySort,
   parseActivityStatus,
+  shownSort,
   type ActivityRow,
   type ActivitySort,
   type ActivityStatus,
@@ -68,18 +69,24 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
   const [chosenMonth, setMonth] = useState("");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<ActivitySort>("newest");
+  const hidden = usePrivacy();
+  // While amounts are hidden the chosen sort is kept, and comes back once they are shown.
+  const order = shownSort(sort, hidden);
 
   const months = useMemo(() => activityMonths(days), [days]);
   // A month chosen before the days changed (the sample giving way to the person's own) may no longer exist; the list and
   // the select then both read "Any month" instead of filtering by a month nobody can see.
   const month = months.some((item) => item.key === chosenMonth) ? chosenMonth : "";
-  const rows = useMemo(() => activityRows(days, { status, month, query, sort }), [days, status, month, query, sort]);
+  const rows = useMemo(
+    () => activityRows(days, { status, month, query, sort, amountsHidden: hidden }),
+    [days, status, month, query, sort, hidden],
+  );
   const weeks = useMemo(() => activityWeeks(rows), [rows]);
   const totals = useMemo(() => activityTotals(rows), [rows]);
   // Surviving keyed rows glide to their new places when a filter or the sort changes what is listed; a day newly listed
   // fades in, and a day that stays is never re-faded (FD-029, phase 6).
   const list = useRef<HTMLElement>(null);
-  useRowGlide(list, ".activity-row", JSON.stringify([status, month, query, sort]));
+  useRowGlide(list, ".activity-row", JSON.stringify([status, month, query, order, hidden]));
   const fresh = useArrivingKeys(rows.map((row) => row.day.date));
 
   return (
@@ -92,7 +99,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
                 {...control}
                 type="search"
                 value={query}
-                placeholder="Dates, categories or amounts"
+                placeholder={hidden ? "Dates or categories" : "Dates, categories or amounts"}
                 onInput={(event) => {
                   setQuery(event.currentTarget.value);
                 }}
@@ -110,13 +117,15 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
           <SelectField
             label="Sort"
             class="activity-field"
-            value={sort}
+            value={order}
+            hint={hidden ? "Largest first needs amounts shown." : undefined}
+            hintHidden
             onChange={(value) => {
               setSort(parseActivitySort(value));
             }}
           >
             {ACTIVITY_SORTS.map((item) => (
-              <option key={item} value={item}>
+              <option key={item} value={item} disabled={hidden && item === "largest"}>
                 {SORT_LABELS[item]}
               </option>
             ))}

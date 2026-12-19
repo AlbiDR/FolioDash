@@ -32,6 +32,11 @@ export interface ActivityOptions {
   readonly month: string;
   readonly query: string;
   readonly sort: ActivitySort;
+  /**
+   * Amounts are hidden on screen. The search then matches dates and categories only, and Largest first lists the newest
+   * first, so neither a typed number nor the order can tell what a hidden total is.
+   */
+  readonly amountsHidden: boolean;
 }
 
 export interface ActivityRow {
@@ -98,13 +103,18 @@ export function activityMonths(days: readonly ExpenseDay[]): readonly ActivityMo
     .map(([key, date]) => ({ key, label: formatMonthYear(date) }));
 }
 
-function matchesQuery(row: ActivityRow, query: string): boolean {
+function matchesQuery(row: ActivityRow, query: string, amountsHidden: boolean): boolean {
   if (query === "") return true;
   if (row.day.date.includes(query)) return true;
   if (activityDayLabel(row.day.date).toLowerCase().includes(query)) return true;
   if (formatDateLong(row.day.date).toLowerCase().includes(query)) return true;
-  if (row.total !== null && formatEuro(row.total).toLowerCase().includes(query)) return true;
+  if (!amountsHidden && row.total !== null && formatEuro(row.total).toLowerCase().includes(query)) return true;
   return row.day.amounts.some((amount, index) => amount !== null && categoryLabel(index).toLowerCase().includes(query));
+}
+
+/** The order the list really takes: by size only while the sizes can be seen. */
+export function shownSort(sort: ActivitySort, amountsHidden: boolean): ActivitySort {
+  return amountsHidden && sort === "largest" ? "newest" : sort;
 }
 
 function compareRows(sort: ActivitySort): (left: ActivityRow, right: ActivityRow) => number {
@@ -130,9 +140,9 @@ export function activityRows(days: readonly ExpenseDay[], options: ActivityOptio
       filledCount: status.filled,
       missingLabels: status.missingRequired.map(categoryLabel),
     };
-    return matchesQuery(row, query) ? [row] : [];
+    return matchesQuery(row, query, options.amountsHidden) ? [row] : [];
   });
-  return rows.sort(compareRows(options.sort));
+  return rows.sort(compareRows(shownSort(options.sort, options.amountsHidden)));
 }
 
 /** Groups rows by their Monday, in the order the rows already have, so the chosen sort carries into the groups. */

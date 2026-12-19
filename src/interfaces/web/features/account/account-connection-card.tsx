@@ -5,6 +5,7 @@ import { Icon } from "../../shared/ui/icons";
 import { SHEET_TEXT } from "./account-text";
 import { Result } from "./account-result";
 import type { AccountShared } from "./use-account-controller";
+import { MissingValue } from "../../presentation/missing-value";
 
 export function AccountConnectionCard(p: { readonly shared: AccountShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -59,7 +60,7 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
               <dt>Your Google Sheet</dt>
               <dd>
                 {state.workbook === null ? (
-                  "-"
+                  <MissingValue spoken="None" />
                 ) : (
                   <a href={state.workbook.url} target="_blank" rel="noreferrer">
                     Open in Google Sheets
@@ -73,7 +74,9 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
             </div>
             <div>
               <dt>Last checked against Google</dt>
-              <dd>{state.syncedAt === null ? "-" : describeAge(props.now, state.syncedAt)}</dd>
+              <dd>
+                {state.syncedAt === null ? <MissingValue spoken="Not yet" /> : describeAge(props.now, state.syncedAt)}
+              </dd>
             </div>
             <div>
               <dt>Sheet health</dt>

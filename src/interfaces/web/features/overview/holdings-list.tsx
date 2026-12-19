@@ -4,6 +4,7 @@ import { Icon } from "../../shared/ui/icons";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Percent, Signed } from "./parts";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
+import { MissingValue } from "../../presentation/missing-value";
 
 /**
  * The phone's holdings: one rounded container per fund (portfolio-mobile-redesign.md, Holdings). A tinted top part
@@ -79,7 +80,7 @@ export function HoldingsList(props: {
               <span class="holding-fact">
                 <span class="holding-label">Share</span>
                 {fund.status === "closed" ? (
-                  "-"
+                  <MissingValue spoken="None, closed" />
                 ) : (
                   <span class="holding-share">
                     <span class={`holding-key fund-${String(props.slots.get(fund.isin) ?? 1)}`} aria-hidden="true" />

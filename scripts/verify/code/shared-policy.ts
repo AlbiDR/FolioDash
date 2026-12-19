@@ -100,6 +100,14 @@ export const RULES: Readonly<Record<string, Rule>> = {
     use: "Use ValueCard (features/overview/cards/value-ledger.tsx), so every value card has the same title line, value and ledger.",
     allowed: ["features/overview/cards/value-ledger.tsx"],
   },
+  "missing-value-by-hand": {
+    use: "Pass null to Amount or Percent, or use MissingValue (presentation/missing-value.tsx), so a missing value is named for a screen reader and never read as a minus sign.",
+    allowed: ["presentation/missing-value.tsx"],
+  },
+  "reveal-gate-by-hand": {
+    use: "Wrap the action in RevealGate (presentation/privacy/reveal-gate.tsx), so while amounts are hidden a button that shows them stands in its place.",
+    allowed: [],
+  },
   "today-by-hand": {
     use: "Use todayOnDevice (presentation/date-field.tsx) for today's date, or Date.now() for a moment in time.",
     allowed: ["presentation/date-field.tsx"],
@@ -174,6 +182,42 @@ function insideNotice(node: ts.Node, source: ts.SourceFile): boolean {
     if (ts.isJsxElement(parent) && parent.openingElement.tagName.getText(source) === "Notice") return true;
   }
   return false;
+}
+
+/** Whether a dash is written as a value in markup: `{x ? "-" : y}`, or `-` alone as an element's text. */
+function writesDash(node: ts.Node): boolean {
+  if (ts.isJsxText(node)) return node.text.trim() === "-";
+  if (!ts.isStringLiteral(node) || node.text !== "-") return false;
+  let parent = node.parent;
+  while (ts.isParenthesizedExpression(parent) || ts.isConditionalExpression(parent)) parent = parent.parent;
+  return ts.isJsxExpression(parent);
+}
+
+/** Whether an expression turns on `hidden`, the privacy choice: `hidden || busy`, `busy || hidden`. */
+function mentionsHidden(node: ts.Expression): boolean {
+  const inner = ts.isParenthesizedExpression(node) ? node.expression : node;
+  if (ts.isIdentifier(inner)) return inner.text === "hidden";
+  return (
+    ts.isBinaryExpression(inner) &&
+    inner.operatorToken.kind === ts.SyntaxKind.BarBarToken &&
+    (mentionsHidden(inner.left) || mentionsHidden(inner.right))
+  );
+}
+
+/** Whether a button is turned off while amounts are hidden, outside the RevealGate that offers to show them. */
+function hiddenDisabledButton(element: ts.JsxOpeningLikeElement, source: ts.SourceFile): boolean {
+  const tag = element.tagName.getText(source);
+  if (tag !== "button" && tag !== "PendingButton") return false;
+  const disabled = element.attributes.properties.find(
+    (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText(source) === "disabled",
+  );
+  const value = disabled !== undefined && ts.isJsxAttribute(disabled) ? disabled.initializer : undefined;
+  if (value === undefined || !ts.isJsxExpression(value) || value.expression === undefined) return false;
+  if (!mentionsHidden(value.expression)) return false;
+  for (let parent = element.parent; !ts.isSourceFile(parent); parent = parent.parent) {
+    if (ts.isJsxElement(parent) && parent.openingElement.tagName.getText(source) === "RevealGate") return false;
+  }
+  return true;
 }
 
 /** Whether a class attribute names the value card itself (`value-card`), not one of its parts (`value-card-title`). */
@@ -292,6 +336,7 @@ export function findings(file: SharedFile): Finding[] {
   };
   const visit = (node: ts.Node): void => {
     if (ts.isJsxElement(node) && isOpeningRow(node, source)) add("open-row-by-hand", node);
+    if (writesDash(node)) add("missing-value-by-hand", node);
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const tag = node.tagName.getText(source);
       const intrinsic = /^[a-z]/.test(tag);
@@ -300,6 +345,7 @@ export function findings(file: SharedFile): Finding[] {
         (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText(source) === "aria-live",
       );
       if (tag === "details") add("details-by-hand", node);
+      if (hiddenDisabledButton(node, source)) add("reveal-gate-by-hand", node);
       if ((tag === "ul" || tag === "ol") && insideNotice(node, source)) add("issue-list-by-hand", node);
       if (tag === "Field" && attributeText(node, "label") === "ISIN") add("isin-field-by-hand", node);
       if (intrinsic && namesValueCard(node)) add("value-card-by-hand", node);

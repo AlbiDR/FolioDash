@@ -14,6 +14,7 @@ import { ExpenseAmount, dayTone, labelFor } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 import { OpenRow } from "../../shared/controls/open-row";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
+import { RevealGate } from "../../presentation/privacy/reveal-gate";
 
 export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -95,15 +96,20 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
                     </div>
                   ))}
                 </dl>
-                <button
-                  type="button"
-                  disabled={hidden || locked}
-                  onClick={() => {
-                    chooseVersion(conflict, version.amounts);
-                  }}
-                >
-                  Review this version
-                </button>
+                <RevealGate disabled={locked}>
+                  {(gated) => (
+                    <button
+                      {...gated}
+                      type="button"
+                      disabled={hidden || locked}
+                      onClick={() => {
+                        chooseVersion(conflict, version.amounts);
+                      }}
+                    >
+                      Review this version
+                    </button>
+                  )}
+                </RevealGate>
               </InlineDisclosure>
             ))}
           </div>

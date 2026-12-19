@@ -370,7 +370,9 @@ export function CashQuestions(props: {
         <dl class="facts stacked">
           <div>
             <dt>Net invested before</dt>
-            <dd>{before === undefined ? "-" : <Amount cents={before.invested} />}</dd>
+            <dd>
+              <Amount cents={before?.invested ?? null} />
+            </dd>
           </div>
           <div>
             <dt>Net invested after</dt>

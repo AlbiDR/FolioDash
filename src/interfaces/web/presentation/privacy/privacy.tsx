@@ -5,6 +5,7 @@ import { type EuroCents, toEuroCents, ZERO_CENTS } from "../../../../core/values
 import { AnimatedFigure } from "../animated-figure";
 import { Icon } from "../../shared/ui/icons";
 import { MASK, amountText, readPrivacyChoice, writePrivacyChoice } from "./privacy-choice";
+import { NO_AMOUNT } from "../missing-value";
 
 const PrivacyContext = createContext(true);
 const RevealContext = createContext<() => void>(() => undefined);
@@ -17,6 +18,11 @@ const RevealContext = createContext<() => void>(() => undefined);
  */
 export function usePrivacy(): boolean {
   return useContext(PrivacyContext);
+}
+
+/** Turns the hiding off, as the person asked: the app's own way to show amounts again. */
+export function useReveal(): () => void {
+  return useContext(RevealContext);
 }
 
 export function PrivacyProvider(props: {
@@ -84,6 +90,8 @@ export function Amount(props: {
       text={props.cents === null ? (props.empty ?? "-") : amountText(props.cents, hidden, signed)}
       format={signed ? formatSignedFrame : formatFrame}
       masked={masked}
+      // A word given for an empty amount ("Blank") is read as it is; the dash is named instead.
+      {...(props.cents === null && props.empty === undefined ? { missing: NO_AMOUNT } : {})}
     />
   );
 }

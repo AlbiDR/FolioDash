@@ -15,6 +15,7 @@ import {
   activityWeeks,
   parseActivitySort,
   parseActivityStatus,
+  shownSort,
   type ActivityOptions,
 } from "./activity-model";
 
@@ -44,7 +45,7 @@ const DAYS: readonly ExpenseDay[] = [
   day("2026-10-30", [24000, null, null, null, null]),
 ];
 
-const ALL: ActivityOptions = { status: "all", month: "", query: "", sort: "newest" };
+const ALL: ActivityOptions = { status: "all", month: "", query: "", sort: "newest", amountsHidden: false };
 
 function datesOf(options: Partial<ActivityOptions>): string[] {
   return activityRows(DAYS, { ...ALL, ...options }).map((row) => row.day.date);
@@ -96,6 +97,15 @@ describe("activityRows", () => {
 });
 
 describe("activityWeeks", () => {
+  it("while amounts are hidden, finds no day by its amount and never orders by size", () => {
+    expect(datesOf({ query: "1.180,00", amountsHidden: true })).toEqual([]);
+    expect(datesOf({ query: "lunch", amountsHidden: true })).toEqual(["2026-11-13", "2026-11-11", "2026-11-09"]);
+    expect(datesOf({ sort: "largest", amountsHidden: true })).toEqual(datesOf({ sort: "newest" }));
+    expect(shownSort("largest", true)).toBe("newest");
+    expect(shownSort("oldest", true)).toBe("oldest");
+    expect(shownSort("largest", false)).toBe("largest");
+  });
+
   it("groups rows under their Monday, in the order of the sorted rows", () => {
     const weeks = activityWeeks(activityRows(DAYS, ALL));
     expect(weeks.map((week) => week.start)).toEqual(["2026-11-09", "2026-10-26"]);

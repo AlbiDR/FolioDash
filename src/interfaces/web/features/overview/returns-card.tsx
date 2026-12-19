@@ -8,6 +8,7 @@ import { formatPercent } from "../../../../core/values/percent";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 import { toneClass, toneOf } from "../../presentation/tone";
 import { RETURN_THRESHOLDS, type ReturnsCell, type ReturnsYear } from "./model/returns-grid";
+import { MissingValue } from "../../presentation/missing-value";
 
 const signed = (percent: number): string => formatPercent(percent, { signed: true });
 
@@ -28,14 +29,7 @@ function Cell(props: { readonly cell: ReturnsCell }): JSX.Element {
     <li class="returns-cell" data-tone={tone} data-band={cell.band ?? 0} data-pending={cell.pending ? "" : undefined}>
       <span class="returns-cell-name">{cell.name}</span>
       <span class="returns-cell-value">
-        {cell.percent === null ? (
-          <>
-            <span aria-hidden="true">-</span>
-            <span class="visually-hidden">no return</span>
-          </>
-        ) : (
-          signed(cell.percent)
-        )}
+        {cell.percent === null ? <MissingValue spoken="no return" /> : signed(cell.percent)}
       </span>
     </li>
   );

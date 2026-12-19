@@ -294,3 +294,16 @@ fieldset p .amount,
   color: var(--color-muted);
   user-select: none;
 }
+/* RevealGate: the action and the button that shows amounts share one cell, so the row keeps its size and the swap is
+ * immediate; only the one that can be used is visible. */
+.reveal-gate {
+  display: inline-grid;
+}
+.reveal-gate > * {
+  grid-area: 1 / 1;
+}
+.reveal-gate[data-private="true"] > :first-child,
+.reveal-gate[data-private="false"] > .reveal-gate-show {
+  visibility: hidden;
+  pointer-events: none;
+}

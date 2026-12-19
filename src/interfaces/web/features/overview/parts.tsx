@@ -4,6 +4,7 @@ import { formatPercent } from "../../../../core/values/percent";
 import { AnimatedFigure } from "../../presentation/animated-figure";
 import { Amount } from "../../presentation/privacy/privacy";
 import { toneClass } from "../../presentation/tone";
+import { NO_PERCENTAGE } from "../../presentation/missing-value";
 
 export function Signed(props: { readonly cents: EuroCents | null }): JSX.Element {
   return (
@@ -54,6 +55,7 @@ export function Percent(props: {
         value={props.ratio}
         text={formatPercent(props.ratio, { signed })}
         format={signed ? formatSignedPercent : formatPercent}
+        missing={NO_PERCENTAGE}
       />
     </span>
   );

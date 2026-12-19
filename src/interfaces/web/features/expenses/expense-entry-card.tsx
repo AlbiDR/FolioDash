@@ -13,6 +13,7 @@ import { ExpenseSaveStatus } from "./expense-save-status";
 import type { ExpenseShared } from "./use-expense-editor";
 import { Notice } from "../../shared/controls/notice";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
+import { RevealGate } from "../../presentation/privacy/reveal-gate";
 
 export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -217,9 +218,19 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
               )}
             </dl>
             <div class="expense-entry-actions">
-              <button class="primary" type="button" disabled={hidden || busy} onClick={() => void save(true)}>
-                Confirm correction
-              </button>
+              <RevealGate revealClass="primary" disabled={busy}>
+                {(gated) => (
+                  <button
+                    {...gated}
+                    class="primary"
+                    type="button"
+                    disabled={hidden || busy}
+                    onClick={() => void save(true)}
+                  >
+                    Confirm correction
+                  </button>
+                )}
+              </RevealGate>
               <button
                 type="button"
                 disabled={busy}
@@ -302,15 +313,20 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
                   </div>
                 ))}
               </dl>
-              <button
-                type="button"
-                disabled={hidden || locked || !props.ready || selectedConflict !== undefined}
-                onClick={() => {
-                  recoverVersion(command);
-                }}
-              >
-                Use these amounts
-              </button>
+              <RevealGate disabled={locked}>
+                {(gated) => (
+                  <button
+                    {...gated}
+                    type="button"
+                    disabled={hidden || locked || !props.ready || selectedConflict !== undefined}
+                    onClick={() => {
+                      recoverVersion(command);
+                    }}
+                  >
+                    Use these amounts
+                  </button>
+                )}
+              </RevealGate>
             </InlineDisclosure>
           ))}
         </InlineDisclosure>

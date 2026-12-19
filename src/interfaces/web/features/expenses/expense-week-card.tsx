@@ -13,6 +13,7 @@ import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
 import { RowLink } from "../../shared/controls/row-link";
 import { OpenRow } from "../../shared/controls/open-row";
+import { MissingValue } from "../../presentation/missing-value";
 
 export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -88,7 +89,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
                 </StatusTag>
                 <span class="expense-week-amount">
                   {day === undefined || filledExpenseFields(day.amounts) === 0 ? (
-                    <span aria-hidden="true">-</span>
+                    <MissingValue spoken="Nothing recorded" />
                   ) : (
                     <ExpenseAmount compact cents={sumExpenseAmounts(day.amounts)} />
                   )}

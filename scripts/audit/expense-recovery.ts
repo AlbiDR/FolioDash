@@ -151,12 +151,12 @@ const assertions = await runSyntheticJourney({
     );
     await evaluate("document.querySelector('.expense-conflict details').open=true");
     await check(
-      "[...document.querySelectorAll('.expense-conflict button')].every(button=>button.disabled)",
+      "[...document.querySelectorAll('.expense-conflict button:not(.reveal-gate-show)')].every(button=>button.disabled)",
       "versions cannot be reviewed over an unsaved draft",
     );
     await click("Discard draft");
     await check(
-      "[...document.querySelectorAll('.expense-conflict button')].every(button=>!button.disabled)",
+      "[...document.querySelectorAll('.expense-conflict button:not(.reveal-gate-show)')].every(button=>!button.disabled)",
       "discarding the draft allows a version to be reviewed",
     );
     await click("Review this version");

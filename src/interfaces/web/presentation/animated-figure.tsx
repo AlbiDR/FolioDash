@@ -11,6 +11,8 @@ interface AnimatedFigureProps {
   readonly format: (value: number) => string;
   readonly class?: string;
   readonly masked?: boolean;
+  /** What a screen reader says while there is no value, in place of the dash on screen. */
+  readonly missing?: string;
 }
 
 /**
@@ -34,6 +36,7 @@ export function AnimatedFigure(props: AnimatedFigureProps): JSX.Element {
   /** A count-up plays at most once: one that has ended, or was stopped by a change, never starts again. */
   const counted = useRef(false);
   const { value, text, format } = props;
+  const spokenMissing = value === null && props.masked !== true ? props.missing : undefined;
   // A figure that changes while it is on screen is cued, never counted, and its exact text is there from the first
   // frame (FD-029, phase 7). Hiding or showing amounts is a privacy change: instant and silent, so it never cues.
   const shown = useRef({ text, masked: props.masked === true });
@@ -121,8 +124,8 @@ export function AnimatedFigure(props: AnimatedFigureProps): JSX.Element {
     <span
       ref={element}
       class={`animated-figure ${props.class ?? ""}`}
-      role={props.masked === true ? "img" : undefined}
-      aria-label={props.masked === true ? "Amount hidden" : undefined}
+      role={props.masked === true || spokenMissing !== undefined ? "img" : undefined}
+      aria-label={props.masked === true ? "Amount hidden" : spokenMissing}
     >
       {counting ? (
         <span class="figure-slot">

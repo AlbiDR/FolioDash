@@ -184,6 +184,37 @@ describe("shared component contract", () => {
     ).toEqual([]);
   });
 
+  it("refuses a dash written in markup, but not one handed to a chart as data", () => {
+    expect(
+      rules(
+        check(
+          "features/x/view.tsx",
+          '<td>{after === undefined ? "-" : <Amount cents={after} />}</td>;\n<span aria-hidden="true">-</span>;',
+        ),
+      ),
+    ).toEqual(["missing-value-by-hand", "missing-value-by-hand"]);
+    expect(
+      check("features/x/view.tsx", 'const item = { text: point === undefined ? "-" : show(point) };\n<p>a - b</p>;'),
+    ).toEqual([]);
+  });
+
+  it("refuses a button turned off while amounts are hidden, unless a RevealGate stands in for it", () => {
+    expect(
+      rules(
+        check(
+          "features/x/view.tsx",
+          "<button disabled={busy || hidden}>Use</button>;\n<PendingButton disabled={hidden} />;",
+        ),
+      ),
+    ).toEqual(["reveal-gate-by-hand", "reveal-gate-by-hand"]);
+    expect(
+      check(
+        "features/x/view.tsx",
+        "<RevealGate>{(gated) => <button {...gated} disabled={hidden || busy}>Use</button>}</RevealGate>;\n<button disabled={!hidden}>Show</button>;",
+      ),
+    ).toEqual([]);
+  });
+
   it("ignores comments and strings that only mention a pattern", () => {
     expect(
       check("features/x/a.ts", '// <input type="date"> and new Date() are mentioned here\nconst s = "<select>";'),
