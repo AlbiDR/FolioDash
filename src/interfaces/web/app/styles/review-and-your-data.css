@@ -323,6 +323,23 @@
   text-wrap: balance;
 }
 
+/* Before a connection exists the card is a sentence and one action: on a wide screen the action sits opposite the
+ * sentence, instead of leaving the right of the card empty. */
+@media (min-width: 48rem) {
+  .account-summary:has(> .primary) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-6);
+  }
+  .account-summary:has(> .primary) > * {
+    grid-column: 1;
+  }
+  .account-summary:has(> .primary) > .primary {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
+  }
+}
+
 /* The connection's state is a dot and a word: quiet when idle, green when the last Google check completed, amber when
  * the person needs to act. The dot sits on the first line of a sentence that wraps. */
 .account-status {

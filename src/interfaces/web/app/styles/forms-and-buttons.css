@@ -165,16 +165,17 @@
   min-height: 1.5rem;
 }
 
-/* An empty live region stays in the page for screen readers but takes no room, so it adds no gap of its own. */
-:is(.review, .import, .entry-panel) > .status:empty {
+/* An idle live region stays in the page for screen readers but leaves the layout: a grid row of zero height would still
+ * be followed by a row gap, and a negative margin cannot take that gap back, so it is clipped out of flow instead.
+ * Its message arrives inside an animation wrapper, so on Your data it is idle while it holds no paragraph. */
+:is(.review, .import, .entry-panel) > .status:empty,
+.account > .status:not(:has(p)) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   min-height: 0;
-  height: 0;
-  margin-top: calc(-1 * var(--space-3));
-}
-.account > .status:empty {
-  min-height: 0;
-  height: 0;
-  margin-top: calc(-1 * var(--gap));
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .questions,

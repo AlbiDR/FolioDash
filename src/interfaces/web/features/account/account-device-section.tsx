@@ -15,7 +15,6 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
       <h2 id="account-device-heading" class="card-title" tabIndex={-1}>
         Where your data lives
       </h2>
-      <RowLink href="#checkpoints">View checkpoints</RowLink>
       <dl class="facts prose">
         <div>
           <dt>Google Sheet</dt>
@@ -30,6 +29,7 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
           <dd>Anyone using this unlocked browser can see your data. Use Forget this device when you finish.</dd>
         </div>
       </dl>
+      <RowLink href="#checkpoints">View checkpoints</RowLink>
       {!signedOut && (
         <ConfirmAction
           look="panel"
