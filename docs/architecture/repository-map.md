@@ -138,6 +138,7 @@ tests/
 ├── regression/
 ├── scripts/
 │   ├── artifacts/
+│   ├── audit/
 │   ├── docs/
 │   ├── lib/
 │   ├── setup/
@@ -151,6 +152,7 @@ scripts/
 ├── artifacts/
 ├── audit/
 │   ├── browsers/
+│   ├── dependencies/
 │   ├── history/
 │   ├── interactions/
 │   └── motion/

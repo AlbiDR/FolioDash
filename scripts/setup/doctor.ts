@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
+import { parsePending, pendingSummary } from "../audit/dependencies/outdated-policy.ts";
 import { parseConfig, SKILL_MARKER, skillFinding } from "./agent-tooling-policy.ts";
 import { driftFindings, nodeFinding, type Finding, type Level } from "./doctor-policy.ts";
 
@@ -82,6 +83,17 @@ findings.push(
     const marker = join(homedir(), ".agents", "skills", name, SKILL_MARKER);
     return existsSync(marker) ? readFileSync(marker, "utf8").trim() : null;
   }),
+);
+
+// The weekly update holds every new major for a person (docs/operations/dependencies.md, "Keeping current").
+const held = pendingSummary(
+  existsSync("config/pending-majors.json") ? parsePending(readFileSync("config/pending-majors.json", "utf8")) : [],
+  new Date().toISOString().slice(0, 10),
+);
+findings.push(
+  held === null
+    ? { level: "pass", name: "Majors", detail: "no new major version is waiting" }
+    : { level: "warn", name: "Majors", detail: held },
 );
 
 const hooksPath = run("git", ["rev-parse", "--git-path", "hooks/commit-msg"]);

@@ -25,6 +25,16 @@ Recorded verification of this major-version override (applied at 11.0.1; the pin
 
 The lockfile also synchronises its root Node requirement with the existing `package.json` requirement of `>=22.18.0`; the declared supported version was not changed by this fix.
 
+## Keeping current
+
+Decided 2026-12-20. Nothing here depends on a person remembering, on Dependabot or on an account outside the repository.
+
+- **Weekly, automatic.** The `update-dependencies` job of the weekly run (Wednesday) checks out `beta` and runs `node scripts/audit/dependencies/outdated.ts --apply`. That moves every npm package, every SHA-pinned action and the Playwright image to the newest release of the **same major line** (below 1.0 the minor is the breaking part), formats, runs `npm run verify:workflows` and `npm run verify`, and pushes one commit to `beta` only when all of it is green. The commit carries the author of `beta`'s previous commit, so the contributors list and `verify:contributors` are unchanged. A push made with the workflow token starts no run, so releasing `stable` repeats every lane on the combined state before anything is published. A red job changes nothing; a person or an agent fixes it.
+- **Majors are held, never applied.** Each new major (npm package, action, or a newer Node LTS line) is recorded in `config/pending-majors.json` with the date it was first seen. The date stays while the same major waits, so the age is visible. `npm run doctor` lists them, oldest first, as a `Majors` warning.
+- **Taking a major is a task.** Read the release notes, change the code it needs, run `npm run verify`, then commit. The entry leaves the record on the next weekly run. Report to the owner before starting one; do not leave one aging without saying so.
+- **By hand.** `npm run audit:outdated` prints the same report and changes nothing; add `--apply` to edit the files.
+- **Not covered by the weekly run:** the browser lanes (they run when `stable` is released), real Google sign-in and physical devices.
+
 ## Later Dependabot alerts
 
 Alerts 8 and 10 identified later vulnerabilities in minimatch; the override is 11.0.10, which also fixes the subsequent low-severity GHSA-3924-r96c-gp9w advisory. Alerts 9, 11 and 12 identified Windows command or argument injection in cross-spawn; the lockfile resolves 7.1.2, newer than the listed fixes (reviewed 2026-12-06). Both packages are development-only transitive dependencies. Reconsider the minimatch override when parent packages resolve to a patched release without it.

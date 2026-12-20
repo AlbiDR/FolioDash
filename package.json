@@ -22,6 +22,7 @@
     "test:browser": "vitest run --config config/vitest.browser.config.ts",
     "test:browser:install": "playwright install webkit firefox",
     "verify:coverage": "node scripts/verify/code/coverage.ts",
+    "audit:outdated": "node scripts/audit/dependencies/outdated.ts",
     "audit:dependencies": "npm audit --omit=dev --audit-level=moderate",
     "verify:pwa": "node scripts/verify/output/pwa.ts",
     "preview": "npm run build && vite preview --config config/vite.config.ts --host localhost --port 1234 --strictPort",

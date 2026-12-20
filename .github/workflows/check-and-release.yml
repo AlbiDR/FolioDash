@@ -548,3 +548,56 @@ jobs:
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
+
+  # The weekly dependency update (docs/operations/dependencies.md, "Keeping current"). It moves every package, pinned
+  # action and the Playwright image to the newest release of the same major line on beta, runs the same source gate as
+  # a push, and pushes only when that is green. A new major is never applied: it is recorded in
+  # config/pending-majors.json with the date it was first seen. The commit is authored as the owner's own previous
+  # commit on beta, so the contributors list and the attribution check are unchanged. A push made with the workflow
+  # token starts no new run, so the release of stable repeats every lane on the combined state.
+  update-dependencies:
+    name: Update dependencies on beta
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out beta
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: beta
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
+
+      - name: Apply the updates
+        run: node scripts/audit/dependencies/outdated.ts --apply --report "$RUNNER_TEMP/report.md"
+
+      - name: Format what changed
+        run: npm run format
+
+      - name: Check the workflow definitions
+        run: npm run verify:workflows
+
+      - name: Verify the source
+        run: npm run verify
+
+      - name: Commit and push to beta
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add -A
+          { echo "chore: weekly dependency update"; echo; cat "$RUNNER_TEMP/report.md"; } > "$RUNNER_TEMP/message.txt"
+          git commit --file "$RUNNER_TEMP/message.txt"
+          # The checkout keeps no credentials (like every job), so the push carries the token for this one command.
+          header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $header" push origin HEAD:beta
