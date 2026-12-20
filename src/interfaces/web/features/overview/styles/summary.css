@@ -210,9 +210,11 @@
   font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
+/* Amounts end on one shared edge, so their last digits stand in one column whether or not a row has a percentage. */
 .value-ledger-amount {
   grid-column: 2;
   font-size: var(--text-body);
+  text-align: end;
 }
 .value-ledger-percent {
   grid-column: 3;
@@ -284,6 +286,7 @@
   }
   .value-ledger-amount {
     grid-column: 1;
+    text-align: start;
   }
   .value-ledger-percent {
     grid-column: 2;
