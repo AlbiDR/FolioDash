@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { parseIsin } from "./isin";
 
@@ -31,8 +31,8 @@ const validIsin = fc.tuple(country, security).map(([prefix, rest]) => {
 });
 
 describe("ISIN identity", () => {
-  it("accepts every identifier whose check digit is right, and returns it canonical", () => {
-    fc.assert(
+  it("accepts every identifier whose check digit is right, and returns it canonical", async () => {
+    await fc.assert(
       fc.property(validIsin, (isin) => {
         expect(parseIsin(isin)).toBe(isin);
         expect(parseIsin(`  ${isin.toLowerCase()} `)).toBe(isin);
@@ -40,8 +40,8 @@ describe("ISIN identity", () => {
     );
   });
 
-  it("rejects the same identifier with any other check digit", () => {
-    fc.assert(
+  it("rejects the same identifier with any other check digit", async () => {
+    await fc.assert(
       fc.property(validIsin, fc.integer({ min: 1, max: 9 }), (isin, offset) => {
         const wrong = String((Number(isin.slice(-1)) + offset) % 10);
         expect(parseIsin(`${isin.slice(0, -1)}${wrong}`)).toBeNull();
@@ -49,8 +49,8 @@ describe("ISIN identity", () => {
     );
   });
 
-  it("rejects an identifier of the wrong length", () => {
-    fc.assert(
+  it("rejects an identifier of the wrong length", async () => {
+    await fc.assert(
       fc.property(validIsin, fc.constantFrom(...CHARACTERS), (isin, extra) => {
         expect(parseIsin(`${isin}${extra}`)).toBeNull();
         expect(parseIsin(isin.slice(0, -1))).toBeNull();

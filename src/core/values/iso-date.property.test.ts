@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   compareIsoDates,
@@ -24,8 +24,8 @@ const validDate = fc
   });
 
 describe("date-only values", () => {
-  it("round-trips through their text form and keeps the year-month key as a prefix", () => {
-    fc.assert(
+  it("round-trips through their text form and keeps the year-month key as a prefix", async () => {
+    await fc.assert(
       fc.property(validDate, (date) => {
         expect(parseIsoDate(date)).toBe(date);
         expect(date.startsWith(monthKey(date))).toBe(true);
@@ -33,8 +33,8 @@ describe("date-only values", () => {
     );
   });
 
-  it("rejects days that do not exist, including 29 February in a common year", () => {
-    fc.assert(
+  it("rejects days that do not exist, including 29 February in a common year", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1900, max: 2999 }), (year) => {
         expect(toIsoDate(year, 2, 30)).toBeNull();
         expect(toIsoDate(year, 4, 31)).toBeNull();
@@ -43,8 +43,8 @@ describe("date-only values", () => {
     );
   });
 
-  it("orders chronologically, antisymmetrically, the same way the text sorts", () => {
-    fc.assert(
+  it("orders chronologically, antisymmetrically, the same way the text sorts", async () => {
+    await fc.assert(
       fc.property(validDate, validDate, (left, right) => {
         const order = Math.sign(compareIsoDates(left, right));
         expect(order).toBe(left < right ? -1 : left > right ? 1 : 0);
@@ -53,8 +53,8 @@ describe("date-only values", () => {
     );
   });
 
-  it("round-trips through a spreadsheet serial number", () => {
-    fc.assert(
+  it("round-trips through a spreadsheet serial number", async () => {
+    await fc.assert(
       fc.property(validDate, (date) => {
         const serial = toSpreadsheetSerial(date);
         expect(fromSpreadsheetSerial(serial, false)).toBe(date satisfies IsoDate);
@@ -62,8 +62,8 @@ describe("date-only values", () => {
     );
   });
 
-  it("rejects non-dates written in the right shape", () => {
-    fc.assert(
+  it("rejects non-dates written in the right shape", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 13, max: 99 }), fc.integer({ min: 1, max: 28 }), (month, day) => {
         expect(parseIsoDate(`2026-${String(month)}-${String(day).padStart(2, "0")}`)).toBeNull();
       }),

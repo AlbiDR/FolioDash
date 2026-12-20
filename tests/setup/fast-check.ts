@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 // One setting for every property test, so none of them reads the environment. The seed is fixed by default so a
 // run is reproducible and a CI failure can be replayed exactly; set FOLIODASH_FC_SEED to another number, and

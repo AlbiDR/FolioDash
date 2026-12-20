@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { canonicalJson } from "./canonical-json";
 
@@ -16,16 +16,16 @@ function reverseKeys(value: unknown): unknown {
 }
 
 describe("canonical JSON", () => {
-  it("does not depend on the order in which an object's keys were inserted", () => {
-    fc.assert(
+  it("does not depend on the order in which an object's keys were inserted", async () => {
+    await fc.assert(
       fc.property(fc.jsonValue(), (value) => {
         expect(canonicalJson(reverseKeys(value))).toBe(canonicalJson(value));
       }),
     );
   });
 
-  it("is a fixed point: canonicalising its own output changes nothing", () => {
-    fc.assert(
+  it("is a fixed point: canonicalising its own output changes nothing", async () => {
+    await fc.assert(
       fc.property(fc.jsonValue(), (value) => {
         const once = canonicalJson(value);
         expect(canonicalJson(JSON.parse(once))).toBe(once);
@@ -33,7 +33,7 @@ describe("canonical JSON", () => {
     );
   });
 
-  it("gives equal text only to values that are equal once their keys are sorted", () => {
+  it("gives equal text only to values that are equal once their keys are sorted", async () => {
     const sorted = (value: unknown): unknown => {
       if (Array.isArray(value)) return value.map(sorted);
       if (typeof value === "object" && value !== null) {
@@ -45,7 +45,7 @@ describe("canonical JSON", () => {
       }
       return value;
     };
-    fc.assert(
+    await fc.assert(
       fc.property(fc.jsonValue(), fc.jsonValue(), (left, right) => {
         if (canonicalJson(left) === canonicalJson(right)) {
           expect(JSON.stringify(sorted(left))).toBe(JSON.stringify(sorted(right)));

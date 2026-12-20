@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { reconciles } from "../../src/adapters/fideuram/fideuram-values";
 import { type Decimal, decimalFromParts } from "../../src/core/values/decimal";
@@ -31,8 +31,8 @@ const price = decimal(10_000_000, 0, 6);
 const rate = fc.option(decimal(5_000_000, 3, 6), { nil: null });
 
 describe("Fideuram value reconciliation", () => {
-  it("accepts the market value the bank would print, rounded to the cent", () => {
-    fc.assert(
+  it("accepts the market value the bank would print, rounded to the cent", async () => {
+    await fc.assert(
       fc.property(quantity, price, rate, (q, p, r) => {
         const { expected } = floatingGap(q, p, r, 0);
         fc.pre(expected * 100 < Number.MAX_SAFE_INTEGER);
@@ -41,8 +41,8 @@ describe("Fideuram value reconciliation", () => {
     );
   });
 
-  it("gives the old floating-point answer wherever that answer was not decided by rounding noise", () => {
-    fc.assert(
+  it("gives the old floating-point answer wherever that answer was not decided by rounding noise", async () => {
+    await fc.assert(
       fc.property(quantity, price, rate, fc.integer({ min: -50_000, max: 50_000 }), (q, p, r, offset) => {
         const { expected } = floatingGap(q, p, r, 0);
         const value = Math.round(expected * 100) + offset;
