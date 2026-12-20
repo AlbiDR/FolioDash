@@ -12,8 +12,11 @@ import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { AmountField } from "../../../presentation/amount-field";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { CashQuestions } from "../cash-questions";
-import type { RemoteSave, ReviewStatement } from "../../../../../applications/import/import-model";
-import { type ManualRow, prepareManualStatement, wrongParts } from "./manual-statement";
+import type { ManualSheetBuilder, RemoteSave, ReviewStatement } from "../../../../../applications/import/import-model";
+import { type ManualRow, manualSource, prepareManualStatement, wrongParts } from "./manual-statement";
+import { InlineDisclosure } from "../../../shared/controls/disclosure";
+import { Field } from "../../../shared/controls/field";
+import type { StatementSource } from "../../../../../applications/ledger/ledger-service";
 import { countOf } from "../../../presentation/count-text";
 import { useFocusAfterRender } from "../../../shared/hooks/use-focus-after-render";
 import { Notice } from "../../../shared/controls/notice";
@@ -47,6 +50,8 @@ export function ManualEntry(props: {
   /** The spreadsheet connected now. */
   readonly workbookId: string | undefined;
   readonly createRevision: () => string;
+  /** Lays what was typed out as the bank's own sheet, so it is saved like an imported statement. */
+  readonly buildSheet: ManualSheetBuilder;
   readonly onRecord: (next: LedgerState) => void;
   readonly onSaveLock?: (locked: boolean) => void;
   /** Whether anything typed here is not saved yet. */
@@ -80,6 +85,7 @@ export function ManualEntry(props: {
     statement: ReviewStatement;
     carried: readonly string[];
     date: NonNullable<ReturnType<typeof parseIsoDate>>;
+    source: StatementSource | null;
     key: string;
   } | null>(null);
   const result = prepareManualStatement(rows);
@@ -88,7 +94,11 @@ export function ManualEntry(props: {
   useReportedLock(
     review !== null ||
       rows.some(
-        (row) => row.amount.trim() !== "" || (!row.known && (row.name.trim() !== "" || row.isin.trim() !== "")),
+        (row) =>
+          row.amount.trim() !== "" ||
+          (row.shares ?? "").trim() !== "" ||
+          (row.cost ?? "").trim() !== "" ||
+          (!row.known && (row.name.trim() !== "" || row.isin.trim() !== "")),
       ),
     props.onUnsaved,
   );
@@ -107,6 +117,7 @@ export function ManualEntry(props: {
       statement: result.statement,
       carried: result.carried,
       date: chosen,
+      source: manualSource(rows, chosen, props.buildSheet),
       key: JSON.stringify([chosen, rows]),
     });
     setEditing(false);
@@ -209,6 +220,41 @@ export function ManualEntry(props: {
                     </ul>
                   )}
                 </ShowWhen>
+                <InlineDisclosure summary="Advanced (optional)" class="manual-fund-advanced">
+                  <p class="hint">
+                    Add what the statement shows to follow this fund's price per share. Leave both empty if you do not
+                    have them.
+                  </p>
+                  <Field
+                    id={`${row.id}-shares`}
+                    label="Shares held"
+                    hint="The number of shares, for example 12,5"
+                    {...marked(wrong.shares)}
+                  >
+                    {(control) => (
+                      <input
+                        {...control}
+                        type="text"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        value={row.shares ?? ""}
+                        onInput={(event) => {
+                          update(row.id, "shares", event.currentTarget.value);
+                        }}
+                      />
+                    )}
+                  </Field>
+                  <AmountField
+                    id={`${row.id}-cost`}
+                    label="Cost per share"
+                    hint="What one share cost you, for example 45,67"
+                    value={row.cost ?? ""}
+                    {...marked(wrong.cost)}
+                    onInput={(value) => {
+                      update(row.id, "cost", value);
+                    }}
+                  />
+                </InlineDisclosure>
                 {row.known && (
                   <p id={`${row.id}-removal-help`} class="visually-hidden">
                     If you sold all of this fund, mark it as no longer held. You will review the sale and proceeds
@@ -349,6 +395,7 @@ export function ManualEntry(props: {
             onSaveLock={lock}
             {...(props.save === undefined ? {} : { save: props.save })}
             workbookId={props.workbookId}
+            {...(review.source === null ? {} : { source: review.source })}
           />
         </div>
       )}

@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
 import type { PlanRow } from "../../../../../core/statements/import-plan";
+import type { IsoDate } from "../../../../../core/values/iso-date";
 import { type EuroCents, ZERO_CENTS } from "../../../../../core/values/money";
 import { euros } from "../../../../../../tests/fixtures/ledger-builders";
 import { BLANK, build } from "../cash-answers";
-import { prepareManualStatement, wrongParts } from "./manual-statement";
+import { buildManualSheet } from "../../../../../adapters/fideuram/fideuram-manual-sheet";
+import { interpretStatement } from "../../../app/session/interpret-statement";
+import { parseStoredSheet, toStoredSheet } from "../../../../../core/statements/raw-sheet";
+import { manualSource, plainDecimal, prepareManualStatement, wrongParts } from "./manual-statement";
 const row = { name: "Synthetic fund", isin: "IE0004445015", amount: "10.000,25" };
 describe("manual statement validation", () => {
   it("says which part of a fund is wrong, and takes a blank known value as unchanged", () => {
-    expect(wrongParts(row)).toEqual({ name: false, isin: false, amount: false });
+    expect(wrongParts(row)).toEqual({ name: false, isin: false, amount: false, shares: false, cost: false });
     expect(wrongParts({ name: " ", isin: "IE0004445016", amount: "-1,00" })).toEqual({
       name: true,
       isin: true,
       amount: true,
+      shares: false,
+      cost: false,
     });
     expect(wrongParts({ ...row, amount: "" }).amount).toBe(true);
     expect(wrongParts({ ...row, amount: "", last: 123456 as EuroCents }).amount).toBe(false);
@@ -83,5 +89,55 @@ describe("an amount left empty", () => {
   it("reads a typed amount as typed", () => {
     const built = build([opening], { [opening.isin]: { ...BLANK, opening: "900,50" } }, "");
     expect(built.commands[0]).toMatchObject({ openingNetInvested: euros(900.5) });
+  });
+});
+
+describe("a typed statement and an imported one are two ways to one result", () => {
+  const typed = [
+    { name: "Synthetic fund", isin: "IE0004445015", amount: "10.000,25", shares: "1.234,5678", cost: "7,5" },
+    { name: "Other fund", isin: "XSDEMOEQ0008", amount: "500,00" },
+  ];
+  const date = "2026-12-01" as IsoDate;
+
+  it("reads Italian shares and cost as exact plain decimals, and refuses what is not above zero", () => {
+    expect(plainDecimal("1.234,5678")).toBe("1234.5678");
+    expect(plainDecimal("12,5")).toBe("12.5");
+    expect(plainDecimal("7")).toBe("7");
+    for (const bad of ["0", "0,00", "-3", "1.2", "1,2,3", "abc", ""]) expect(plainDecimal(bad)).toBeNull();
+    expect(wrongParts({ ...row, shares: "abc" }).shares).toBe(true);
+    expect(wrongParts({ ...row, shares: "", cost: "" })).toMatchObject({ shares: false, cost: false });
+    expect(prepareManualStatement([{ ...row, cost: "-1" }]).ok).toBe(false);
+  });
+
+  it("saves a source that the bank-file reader reads back as the same funds, total and shares", () => {
+    const source = manualSource(typed, date, buildManualSheet);
+    const prepared = prepareManualStatement(typed);
+    expect(source).not.toBeNull();
+    expect(prepared.ok).toBe(true);
+    if (source === null || !prepared.ok) return;
+    const read = interpretStatement(source.sheet);
+    expect(read.ok).toBe(true);
+    if (!read.ok) return;
+    expect(read.statement.funds).toEqual(prepared.statement.funds);
+    expect(read.statement.fundsSubtotal).toBe(prepared.statement.fundsSubtotal);
+    // Only the fund that was given shares has units, exactly as a file without a quantity would give none.
+    expect(read.units).toEqual({ IE0004445015: "1234.5678" });
+  });
+
+  it("survives being stored and read back, as every imported sheet does", () => {
+    const source = manualSource(typed, date, buildManualSheet);
+    expect(source).not.toBeNull();
+    if (source === null) return;
+    const stored = parseStoredSheet(JSON.parse(JSON.stringify(toStoredSheet(source.sheet))));
+    expect(stored).toEqual(source.sheet);
+    expect(source.sheetName).toBe("Manual 2026-12-01");
+  });
+
+  it("gives a fund kept at its last value no shares, and no source when the entry is wrong", () => {
+    const carried = [{ ...typed[0], name: "Synthetic fund", isin: "IE0004445015", amount: "", last: 100 as EuroCents }];
+    const source = manualSource(carried, date, buildManualSheet);
+    const read = source === null ? null : interpretStatement(source.sheet);
+    expect(read?.ok && read.units).toEqual({});
+    expect(manualSource([{ ...row, amount: "" }], date, buildManualSheet)).toBeNull();
   });
 });

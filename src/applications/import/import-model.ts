@@ -70,6 +70,18 @@ export type ImportReview =
       readonly ignoredSheets?: readonly string[];
     };
 
+/** One fund as typed by hand. `shares` and `cost` are plain decimal text such as `12.345`, never Italian notation. */
+export interface ManualSheetFund {
+  readonly isin: string;
+  readonly name: string;
+  readonly marketValue: EuroCents;
+  readonly shares?: string;
+  readonly cost?: string;
+}
+
+/** Lays a typed statement out as the bank's own holdings sheet, so it is saved and read exactly like an imported one. */
+export type ManualSheetBuilder = (funds: readonly ManualSheetFund[]) => RawSheet;
+
 /** Reads and checks a file entirely in the browser. Nothing is saved or sent anywhere. */
 export type ImportPreparer = (file: ImportFile) => Promise<ImportReview>;
 

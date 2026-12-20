@@ -1,3 +1,4 @@
+import { buildManualSheet } from "../../../../../adapters/fideuram/fideuram-manual-sheet";
 import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import { applyImport } from "../../../../../core/statements/import-plan";
@@ -41,6 +42,7 @@ function mount(): void {
         ledger={ledger()}
         workbookId={undefined}
 
+        buildSheet={buildManualSheet}
         createRevision={() => "synthetic-2"}
         onRecord={() => undefined}
       />
@@ -94,6 +96,7 @@ it("refuses a statement dated after today, and tells the page that typed values 
       <ManualEntry
         ledger={ledger()}
         workbookId={undefined}
+        buildSheet={buildManualSheet}
         createRevision={() => "synthetic-2"}
         onRecord={() => undefined}
         onUnsaved={(value) => unsaved.push(value)}
@@ -124,6 +127,7 @@ it("marks each part for its own mistake: a wrong ISIN never marks the amount", a
       <ManualEntry
         ledger={EMPTY_LEDGER}
         workbookId={undefined}
+        buildSheet={buildManualSheet}
         createRevision={() => "synthetic-3"}
         onRecord={() => undefined}
       />
@@ -153,4 +157,41 @@ it("marks each part for its own mistake: a wrong ISIN never marks the amount", a
   expect(amount().getAttribute("aria-invalid")).toBe("true");
   const described = amount().getAttribute("aria-describedby")?.split(" ") ?? [];
   expect(described.every((id) => document.getElementById(id) !== null)).toBe(true);
+});
+
+it("keeps shares and cost optional, and marks only the one that cannot be read", async () => {
+  render(
+    <PrivacyProvider hidden={false}>
+      <ManualEntry
+        ledger={EMPTY_LEDGER}
+        workbookId={undefined}
+        buildSheet={buildManualSheet}
+        createRevision={() => "synthetic-4"}
+        onRecord={() => undefined}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+  await settle();
+  const type = (selector: string, text: string): void => {
+    const field = host.querySelector<HTMLInputElement>(selector);
+    if (field === null) throw new Error(`No field ${selector}`);
+    field.value = text;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  type("[id$='-name']", "Synthetic fund");
+  type("[id$='-isin']", "IE0004445015");
+  type("[id$='-value']", "10,00");
+  type("[id$='-shares']", "abc");
+  await settle();
+  host.querySelector("form")?.requestSubmit();
+  await settle();
+  expect(host.querySelector("[id$='-shares']")?.getAttribute("aria-invalid")).toBe("true");
+  expect(host.querySelector("[id$='-cost']")?.getAttribute("aria-invalid")).toBe("false");
+  expect(host.querySelector("[id$='-value']")?.getAttribute("aria-invalid")).toBe("false");
+  type("[id$='-shares']", "");
+  await settle();
+  host.querySelector("form")?.requestSubmit();
+  await settle();
+  expect(host.querySelector(".review:not([hidden])")).not.toBeNull();
 });

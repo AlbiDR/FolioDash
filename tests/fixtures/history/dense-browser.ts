@@ -1,6 +1,7 @@
 // Production import and account controls with an isolated, synthetic Google transport.
 import { h, render } from "preact";
 import { readAllDirect } from "../../../src/adapters/google/direct-ledger";
+import { buildManualSheet } from "../../../src/adapters/fideuram/fideuram-manual-sheet";
 import { presentStatement } from "../../../src/adapters/fideuram/fideuram-presentation";
 import { createLedgerCache } from "../../../src/adapters/browser/storage/ledger-cache";
 import { canonicalJson } from "../../../src/core/integrity/canonical-json";
@@ -59,6 +60,7 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
       hidden: false,
       children: h(ImportView, {
         prepare: prepareImport,
+        buildSheet: buildManualSheet,
         ledger: state.ledger,
         createRevision: () => crypto.randomUUID(),
         save: session.save,

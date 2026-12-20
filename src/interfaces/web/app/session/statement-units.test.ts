@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { buildManualSheet } from "../../../../adapters/fideuram/fideuram-manual-sheet";
+import { manualSource } from "../../features/import/manual/manual-statement";
+import { formatEuro } from "../../../../core/values/money";
+import type { IsoDate } from "../../../../core/values/iso-date";
+import { syntheticSheet } from "../../../../../tests/fixtures/synthetic-fideuram-sheet";
 import { twoSavedMonths } from "../../../../../tests/fixtures/saved-months";
 import { statementUnits } from "../../../../applications/import/rebuild";
 import { interpretStatement } from "./interpret-statement";
@@ -26,5 +31,26 @@ describe("units read from the saved bank statements (FD-034)", () => {
     }));
     expect(statementUnits(unreadable, interpretStatement)).toEqual([]);
     expect(statementUnits(sources, () => ({ ok: false, message: "no" }))).toEqual([]);
+  });
+
+  it("gives a statement typed by hand the same funds, total and units as the Excel it was copied from", () => {
+    const excel = interpretStatement(syntheticSheet());
+    expect(excel.ok).toBe(true);
+    if (!excel.ok) return;
+    const italian = (plain: string): string => plain.replace(".", ",");
+    const typed = excel.statement.funds.map((fund) => ({
+      name: fund.name,
+      isin: fund.isin,
+      amount: formatEuro(fund.marketValue).replace("€", ""),
+      ...(excel.units?.[fund.isin] === undefined ? {} : { shares: italian(excel.units[fund.isin] ?? "") }),
+    }));
+    const source = manualSource(typed, "2026-02-28" as IsoDate, buildManualSheet);
+    expect(source).not.toBeNull();
+    if (source === null) return;
+    const byHand = interpretStatement(source.sheet);
+    expect(byHand.ok).toBe(true);
+    if (!byHand.ok) return;
+    expect(byHand.statement).toEqual(excel.statement);
+    expect(byHand.units).toEqual(excel.units);
   });
 });

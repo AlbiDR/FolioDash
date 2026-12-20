@@ -4,6 +4,7 @@ import type { SessionState } from "../../../applications/session/session-model";
 import type { Route } from "./routes";
 import { HistoryView, ImportView, prepareImport } from "./app-views";
 import type { Session } from "./session/session";
+import { buildManualSheet } from "../../../adapters/fideuram/fideuram-manual-sheet";
 import { Disclosure } from "../shared/controls/disclosure";
 
 export function ImportRoutes(props: {
@@ -24,6 +25,7 @@ export function ImportRoutes(props: {
           <ImportView
             key={data.workbook?.id ?? "signed-out"}
             prepare={prepareImport}
+            buildSheet={buildManualSheet}
             ledger={data.ledger}
             createRevision={() => crypto.randomUUID()}
             onRecord={() => undefined}
@@ -39,6 +41,7 @@ export function ImportRoutes(props: {
           <ImportView
             historyMode
             prepare={prepareImport}
+            buildSheet={buildManualSheet}
             ledger={data.ledger}
             createRevision={() => crypto.randomUUID()}
             onRecord={() => undefined}

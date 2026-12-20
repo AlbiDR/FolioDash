@@ -12,6 +12,7 @@ import { prepareExcelHistory, type ExcelHistoryReview } from "../../../../applic
 import type {
   ImportFile,
   ImportPreparer,
+  ManualSheetBuilder,
   ImportReview,
   RemoteSave,
 } from "../../../../applications/import/import-model";
@@ -36,6 +37,7 @@ const JOURNEY_STEPS = ["Values", "Money in and out", "Saved"] as const;
 
 export function ImportView(props: {
   readonly prepare: ImportPreparer;
+  readonly buildSheet: ManualSheetBuilder;
   readonly ledger: LedgerState;
   /** The spreadsheet connected now, whichever way in is used: a save is checked only where it was sent. */
   readonly workbookId: string | undefined;
@@ -211,6 +213,7 @@ export function ImportView(props: {
             <ManualEntry
               ledger={props.ledger}
               createRevision={props.createRevision}
+              buildSheet={props.buildSheet}
               onRecord={props.onRecord}
               onSaveLock={setManualSaveLocked}
               onUnsaved={setManualUnsaved}
