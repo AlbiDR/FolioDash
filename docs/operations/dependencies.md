@@ -14,7 +14,7 @@ Development tooling is excluded (maintainer decision, 2026-11-17): GHSA-fc5q-39x
 
 The override addresses [GHSA-g3hv-75wg-m249 / CVE-2026-118764](https://github.com/advisories/GHSA-g3hv-75wg-m249), tracked by [Dependabot alert 1](https://github.com/AlbiDR/FolioDash/security/dependabot/1). Crafted glob patterns can amplify preprocessing work and consume excessive CPU/memory. This dependency is development tooling, not part of the browser's bank statement reader.
 
-The advisory identifies 11.0.1 as the first patched release. The override applies to all minimatch requests; review its scope when dependencies change. Version 11.0.10 supports the project's Node 22 CI version. Remove it when the parent packages naturally resolve to patched versions, after a clean install, audit and project checks pass.
+The advisory identifies 11.0.1 as the first patched release. The override applies to all minimatch requests; review its scope when dependencies change. Version 11.0.10 supports the project's Node 26 CI version. Remove it when the parent packages naturally resolve to patched versions, after a clean install, audit and project checks pass.
 
 Recorded verification of this major-version override (applied at 11.0.1; the pin was later raised to 11.0.10):
 

@@ -145,7 +145,7 @@ The interface uses English labels and Italian/EUR formatting. The installable ap
 
 ## Run locally
 
-Use **Node.js 22.18.0 or newer** and npm.
+Use **Node.js 26 (the current LTS) or newer** and npm.
 
 ```sh
 git clone https://github.com/AlbiDR/FolioDash.git
@@ -190,7 +190,7 @@ One pure financial kernel owns the calculations. Use cases connect it to the int
 
 `npm run verify` covers repository boundaries and structure, documentation, style, formatting, attribution and punctuation policies, types, lint, tests with coverage, Pages artifact integrity, production/PWA output, and a scan for credentials.
 
-CI checks Node 22; the existing Pages pipeline publishes the checked artifact. The [Actions guide](docs/operations/github-actions.md) describes the pipeline.
+CI checks Node 26; the existing Pages pipeline publishes the checked artifact. The [Actions guide](docs/operations/github-actions.md) describes the pipeline.
 
 </details>
 
