@@ -4,10 +4,12 @@ name: Check and release
 # push never cancels an older one, so every commit gets its own verdict), and the site is published from the run of
 # the commit that is still the head of the released branch (stable unless a run is started by hand on another, such as beta). Pull requests, the weekly drift check and manual runs use the same jobs.
 #
-# One shortcut, and it fails closed: a push to stable is normally the fast-forward of a commit that a beta run already judged
-# in full. The plan job looks for that run (same commit, a push to beta, every job green, its build still kept and still
-# carrying the current public client ID). If it finds one, the checks are not repeated: the release publishes that run's
-# audited build after a fresh dependency audit. If anything is missing or unclear, every check runs again.
+# One shortcut, and it fails closed: a push to stable may reuse a beta run of the same commit that judged it in full. The
+# plan job looks for that run (same commit, a push to beta, every job green, its build still kept and still carrying the
+# current public client ID, and Firefox lanes among its jobs). If it finds one, the checks are not repeated: the release
+# publishes that run's audited build after a fresh dependency audit. If anything is missing or unclear, every check runs
+# again. A push to beta leaves the Firefox lanes out to be quick (the release, the weekly run and a manual run run them),
+# so today no beta run qualifies and every release runs every check; the shortcut stays in place for the day one does.
 #
 # Where things run (docs/operations/github-actions.md):
 # - Chrome lanes run on the plain runner, which ships Google Chrome.
@@ -97,8 +99,13 @@ jobs:
           else
             kept=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate/artifacts?per_page=100" \
               --jq '[.artifacts[] | select(.expired == false) | .name] | join(" ")') || kept=""
+            # A push to beta runs no Firefox lane, so such a run does not stand for a release.
+            firefox=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate/jobs?per_page=100" \
+              --jq '[.jobs[] | select((.name | startswith("Firefox: ")) and .conclusion == "success")] | length') || firefox=0
             if [[ " $kept " != *" web-build "* || " $kept " != *" readme-screenshots "* ]]; then
               echo "::notice::The build of run $candidate is no longer kept, so every check runs."
+            elif [[ "$firefox" -lt 1 ]]; then
+              echo "::notice::Run $candidate ran no Firefox lane, so every check runs."
             elif gh run download "$candidate" --repo "$GITHUB_REPOSITORY" --name web-build --dir "$RUNNER_TEMP/earlier-build" \
               && grep -rqF -- "$VITE_GOOGLE_CLIENT_ID" "$RUNNER_TEMP/earlier-build"; then
               reused="$candidate"
@@ -130,8 +137,11 @@ jobs:
       - name: List the audit lanes
         id: lanes
         run: |
+          # A push to beta leaves the Firefox lanes to the release, the weekly run and a manual run (docs/operations/github-actions.md).
+          without=()
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/beta" ]]; then without=(--without firefox); fi
           printf 'chrome=%s\n' "$(node scripts/audit/rendered.ts --lanes chrome)" >> "$GITHUB_OUTPUT"
-          printf 'playwright=%s\n' "$(node scripts/audit/rendered.ts --lanes playwright)" >> "$GITHUB_OUTPUT"
+          printf 'playwright=%s\n' "$(node scripts/audit/rendered.ts --lanes playwright "${without[@]}")" >> "$GITHUB_OUTPUT"
 
       - name: Build the production site
         run: npm run build

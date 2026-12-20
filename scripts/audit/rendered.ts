@@ -9,6 +9,8 @@ import process from "node:process";
 //   npm run audit:rendered                      every lane, one after another, as CI runs them in parallel
 //   npm run audit:rendered -- chrome-page-overflow   one lane
 //   node scripts/audit/rendered.ts --lanes chrome    the CI matrix of one engine family (chrome or playwright)
+//   node scripts/audit/rendered.ts --lanes playwright --without firefox   the same without the lanes of one engine, which
+//                                                    a push to beta leaves to the release and the weekly run
 
 type Engine = "chrome" | "webkit" | "firefox";
 /** An npm script and the arguments passed to it after `--`. */
@@ -21,10 +23,10 @@ interface Lane {
   readonly video?: true;
 }
 
-// Each lane is a runner, about 20 seconds of setup and a share of the account's concurrent jobs. With the six other jobs
-// of a release (build, verify, CodeQL, screenshots, site, publish) twelve lanes make eighteen jobs, under the twenty a
-// free account runs at once.
-const MAX_LANES = 12;
+// Each lane is a runner, about 20 seconds of setup and a share of the account's concurrent jobs. Beside the lanes run
+// verify, CodeQL, the screenshots and, in the weekly run, the dense history and the dependency update: thirteen lanes
+// make eighteen jobs at most at once, under the twenty a free account runs at once.
+const MAX_LANES = 13;
 
 const RECOVERY: readonly Command[] = [
   ["audit:backfill-recovery"],
@@ -63,15 +65,23 @@ export const LANES: Readonly<Record<string, Lane>> = {
     ],
     video: true,
   },
-  "webkit-page-overflow": { engine: "webkit", commands: [["audit:page-overflow", "Safari engine"]] },
-  "webkit-cross-engine": {
+  // The Safari engine is the owner's own, so it runs on every push, in lanes cut to about the same length: the page
+  // overflow audit in two shares and the rest in two lanes.
+  "webkit-page-overflow-first-half": {
+    engine: "webkit",
+    commands: [["audit:page-overflow", "Safari engine", "--shard", "1/2"]],
+  },
+  "webkit-page-overflow-second-half": {
+    engine: "webkit",
+    commands: [["audit:page-overflow", "Safari engine", "--shard", "2/2"]],
+  },
+  "webkit-cross-engine": { engine: "webkit", commands: [["audit:cross-engine", "Safari engine"]], video: true },
+  "webkit-hover-and-components": {
     engine: "webkit",
     commands: [
-      ["audit:cross-engine", "Safari engine"],
       ["audit:hover-frames", "Safari engine"],
       ["test:browser", "--project", "webkit"],
     ],
-    video: true,
   },
   "firefox-page-overflow": { engine: "firefox", commands: [["audit:page-overflow", "Firefox"]] },
   "firefox-cross-engine": {
@@ -114,8 +124,12 @@ const [first, second] = process.argv.slice(2);
 if (Object.keys(LANES).length > MAX_LANES)
   throw new Error(`Rendered audits need at most ${String(MAX_LANES)} lanes; see MAX_LANES.`);
 if (first === "--lanes") {
-  const family = Object.entries(LANES).filter(([, lane]) =>
-    second === "chrome" ? lane.engine === "chrome" : second === "playwright" && lane.engine !== "chrome",
+  const withoutAt = process.argv.indexOf("--without");
+  const without = withoutAt === -1 ? undefined : process.argv[withoutAt + 1];
+  const family = Object.entries(LANES).filter(
+    ([, lane]) =>
+      lane.engine !== without &&
+      (second === "chrome" ? lane.engine === "chrome" : second === "playwright" && lane.engine !== "chrome"),
   );
   if (family.length === 0) throw new Error(`Unknown engine family: ${String(second)}. Use chrome or playwright.`);
   const include = family.map(([name, lane]) => ({ lane: name, title: title(name, lane), video: lane.video === true }));

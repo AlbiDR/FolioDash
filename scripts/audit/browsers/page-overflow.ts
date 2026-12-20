@@ -32,6 +32,7 @@ import {
   type SelectorReport,
 } from "./page-overflow-probes.ts";
 import { WAIT } from "../../lib/audit-timing.ts";
+import { pick, shardFrom } from "../../lib/shard.ts";
 import { SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
 
 const ROOT = resolve("dist/web");
@@ -293,11 +294,15 @@ type Kind = "measure" | "selectors" | "controls";
 const TASKS: readonly {
   readonly scheme: (typeof SCHEMES)[number];
   readonly kind: Kind;
+  /** The selectors are the longest work, so they are dealt in two halves: this is the half, by position. */
+  readonly half?: 0 | 1;
 }[] = [
-  { scheme: "dark", kind: "measure" },
+  // The order is the balance of `--shard 1/2` and `2/2` (about 160 s and 120 s of work, from the CI log of 2026-12-20).
+  { scheme: "dark", kind: "selectors", half: 0 },
   { scheme: "light", kind: "measure" },
-  { scheme: "dark", kind: "selectors" },
   { scheme: "dark", kind: "controls" },
+  { scheme: "dark", kind: "selectors", half: 1 },
+  { scheme: "dark", kind: "measure" },
 ];
 
 async function runTask(
@@ -305,6 +310,7 @@ async function runTask(
   engine: string,
   scheme: (typeof SCHEMES)[number],
   kind: Kind,
+  half: 0 | 1 | undefined,
 ): Promise<void> {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
@@ -332,8 +338,11 @@ async function runTask(
     await delay(WAIT.move);
     if (kind === "measure") for (const route of ROUTES) await measure(page, route, here);
     if (kind === "selectors")
-      for (const target of SELECTORS)
-        if (target.widths === undefined || target.widths.includes(width))
+      for (const [position, target] of SELECTORS.entries())
+        if (
+          (half === undefined || position % 2 === half) &&
+          (target.widths === undefined || target.widths.includes(width))
+        )
           await checkSelector(page, target.route, target.selector, here);
     if (kind === "controls") for (const route of CONTROL_ROUTES) await checkControls(page, route, here);
   }
@@ -341,7 +350,9 @@ async function runTask(
 }
 
 // `npm run audit:page-overflow -- Firefox` runs one engine, which is how CI gives each engine its own machine.
-const only = process.argv[2];
+// `--shard 1/2` runs half of the tasks of each engine, which is how CI gives one engine two machines.
+const only = process.argv[2]?.startsWith("--") === true ? undefined : process.argv[2];
+const tasks = pick(TASKS, shardFrom(process.argv.slice(2)));
 const selected = ENGINES.filter((engine) => only === undefined || engine.name === only);
 if (selected.length === 0)
   throw new Error(`Unknown engine: ${String(only)}. Use one of ${ENGINES.map((engine) => engine.name).join(", ")}.`);
@@ -357,12 +368,12 @@ try {
       });
       try {
         await Promise.all(
-          TASKS.map(async (task) => {
+          tasks.map(async (task) => {
             const started = performance.now();
-            await runTask(browser, engine.name, task.scheme, task.kind);
+            await runTask(browser, engine.name, task.scheme, task.kind, task.half);
             // Printed so a CI log shows which task sets the audit's length.
             console.log(
-              `${engine.name}, ${task.scheme} ${task.kind}: ${((performance.now() - started) / 1000).toFixed(0)} s`,
+              `${engine.name}, ${task.scheme} ${task.kind}${task.half === undefined ? "" : ` ${String(task.half + 1)}/2`}: ${((performance.now() - started) / 1000).toFixed(0)} s`,
             );
           }),
         );
