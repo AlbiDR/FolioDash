@@ -24,9 +24,9 @@ interface Lane {
 }
 
 // Each lane is a runner, about 20 seconds of setup and a share of the account's concurrent jobs. Beside the lanes run
-// verify, CodeQL, the screenshots and, in the weekly run, the dense history and the dependency update: thirteen lanes
-// make eighteen jobs at most at once, under the twenty a free account runs at once.
-const MAX_LANES = 13;
+// verify, CodeQL, the screenshots and, in the weekly run, the dense history and the dependency update: fourteen lanes
+// make nineteen jobs at most at once, under the twenty a free account runs at once.
+const MAX_LANES = 14;
 
 const RECOVERY: readonly Command[] = [
   ["audit:backfill-recovery"],
@@ -47,22 +47,22 @@ export const LANES: Readonly<Record<string, Lane>> = {
     commands: [["audit:interactions", "records"], ["audit:reload-stability"]],
   },
   "chrome-interactions-phone": { engine: "chrome", commands: [["audit:interactions", "phone"]] },
-  "chrome-accessibility-and-polish": {
+  "chrome-accessibility-and-recovery": {
     engine: "chrome",
-    commands: [["audit:accessibility"], ["audit:portfolio-polish"]],
+    commands: [["audit:accessibility"], ["audit:portfolio-polish"], ["audit:reduced-motion"], ...RECOVERY],
   },
-  "chrome-motion-and-recovery": {
-    engine: "chrome",
-    commands: [["audit:reduced-motion"], ["audit:choreography"], ...RECOVERY],
-  },
+  "chrome-choreography": { engine: "chrome", commands: [["audit:choreography"]] },
   "chrome-page-overflow": { engine: "chrome", commands: [["audit:page-overflow", "Chrome"]] },
-  "chrome-cross-engine": {
+  "chrome-hover-and-components": {
     engine: "chrome",
     commands: [
-      ["audit:cross-engine", "Chrome, Pixel"],
       ["audit:hover-frames", "Chrome"],
       ["test:browser", "--project", "chromium"],
     ],
+  },
+  "chrome-cross-engine": {
+    engine: "chrome",
+    commands: [["audit:cross-engine", "Chrome, Pixel"]],
     video: true,
   },
   // The Safari engine is the owner's own, so it runs on every push, in lanes cut to about the same length: the page

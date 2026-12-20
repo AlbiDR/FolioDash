@@ -64,7 +64,7 @@ flowchart LR
 
 [The rendered audit runner](../../scripts/audit/rendered.ts) owns lane membership. A lane is one CI job: a list of audits for one engine. `npm run audit:rendered` runs every lane locally, one after another, and `npm run audit:rendered -- chrome-page-overflow` runs one. CI reads its two matrices from the same file (`node scripts/audit/rendered.ts --lanes chrome` and `--lanes playwright`), so a lane added there appears in CI without a workflow change. A lane runs all its audits and reports every failure at the end, so one failed audit never hides another.
 
-The runner refuses more than thirteen lanes. Beside the lanes run `verify`, CodeQL and the screenshots (and, in the weekly run, the dense history audits and the dependency update), so thirteen lanes make at most eighteen jobs at once, and a free account runs twenty. When an audit grows or a new one arrives, put it in a lane of the engine it needs and rebalance by measured time instead of adding lanes. An audit that is itself the longest piece is cut into shares with `--shard i/n` (`scripts/lib/shard.ts`), as the page overflow audit is.
+The runner refuses more than fourteen lanes. Beside the lanes run `verify`, CodeQL and the screenshots (and, in the weekly run, the dense history audits and the dependency update), so fourteen lanes make at most nineteen jobs at once, and a free account runs twenty. When an audit grows or a new one arrives, put it in a lane of the engine it needs and rebalance by measured time instead of adding lanes. An audit that is itself the longest piece is cut into shares with `--shard i/n` (`scripts/lib/shard.ts`), as the page overflow audit is.
 
 Measured on the first release run (CI #2, `952a309`, 2026-12-09). The time is the lane's audits alone. Each job adds about 15 seconds of checkout and setup, and the image pull adds about 21 seconds to a WebKit or Firefox job:
 
@@ -73,10 +73,11 @@ Measured on the first release run (CI #2, `952a309`, 2026-12-09). The time is th
 | `chrome-interactions-portfolio`          | interaction part `portfolio`                                                                                         | 54 s                       |
 | `chrome-interactions-records-and-reload` | interaction part `records`, reload stability                                                                         | 84 s                       |
 | `chrome-interactions-phone`              | interaction part `phone`                                                                                             | 46 s                       |
-| `chrome-accessibility-and-polish`        | accessibility, portfolio polish                                                                                      | 61 s                       |
-| `chrome-motion-and-recovery`             | reduced motion, choreography, the other seven recovery audits                                                        | 106 s                      |
+| `chrome-accessibility-and-recovery`      | accessibility, portfolio polish, reduced motion, the recovery audits                                                 | about 95 s (to measure)    |
+| `chrome-choreography`                    | choreography                                                                                                         | 75 s (2026-12-20)          |
 | `chrome-page-overflow`                   | page overflow in Chrome                                                                                              | 96 s                       |
-| `chrome-cross-engine`                    | cross-engine audit (Chrome on Pixel), hover frames in Chrome, component tests in Chromium                            | 51 s plus the hover frames |
+| `chrome-cross-engine`                    | cross-engine audit (Chrome on Pixel)                                                                                 | 45 s (2026-12-20)          |
+| `chrome-hover-and-components`            | hover frames in Chrome, component tests in Chromium                                                                  | 34 s plus 28 s (2026-12-20) |
 | `webkit-page-overflow-first-half`        | page overflow in the Safari engine, `--shard 1/2` (three of the five tasks of the audit)                             | about 55 s (to measure)    |
 | `webkit-page-overflow-second-half`       | page overflow in the Safari engine, `--shard 2/2` (the other two tasks)                                              | about 45 s (to measure)    |
 | `webkit-cross-engine`                    | cross-engine audit (Safari engine, desktop and iPhone)                                                               | 63 s (2026-12-20)          |
