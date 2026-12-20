@@ -34,7 +34,9 @@ it("eases a box from its old height to its new one when its key changes, and not
   await vi.waitFor(() => {
     expect(box().getAnimations().length).toBeGreaterThan(0);
   });
-  const frames = (box().getAnimations()[0]?.effect as KeyframeEffect).getKeyframes();
+  const effect = box().getAnimations()[0]?.effect;
+  expect(effect).toBeInstanceOf(KeyframeEffect);
+  const frames = (effect as KeyframeEffect).getKeyframes();
   expect(frames[0]?.["height"]).toBe("160px");
   expect(frames.at(-1)?.["height"]).toBe("80px");
 });

@@ -14,6 +14,7 @@ async function deflateRaw(data: Uint8Array): Promise<Uint8Array> {
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
+    // oxlint-disable-next-line typescript/no-unnecessary-condition -- this file is also compiled by config/tsconfig.json, where the reader value may be undefined
     if (value !== undefined) chunks.push(value);
   }
   return concat(chunks);

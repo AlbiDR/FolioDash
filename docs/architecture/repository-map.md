@@ -132,6 +132,7 @@ tests/
 │   ├── history/
 │   ├── saves/
 │   └── session/
+├── lint-canary/
 ├── performance/
 ├── properties/
 ├── regression/

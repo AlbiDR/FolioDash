@@ -282,7 +282,7 @@ One row is a source template; a fund-link template can render many controls. All
 | e2f4780af4e3-1 | [select-field.tsx:28](../../src/interfaces/web/shared/controls/select-field.tsx#L28) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 735aeb8d5a24-1 | [use-pending-action.test.tsx:20](../../src/interfaces/web/shared/hooks/browser/use-pending-action.test.tsx#L20) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6b9aafc8b79c-1 | [use-stage-focus.test.tsx:18](../../src/interfaces/web/shared/hooks/browser/use-stage-focus.test.tsx#L18) | button / action | Elsewhere | SOURCE CLASSIFIED; STATES OPEN |
-| 9cad9846dbc6-1 | [change-cue.test.tsx:81](../../src/interfaces/web/shared/ui/browser/change-cue.test.tsx#L81) | button / action | declined | SOURCE CLASSIFIED; STATES OPEN |
+| 9cad9846dbc6-1 | [change-cue.test.tsx:83](../../src/interfaces/web/shared/ui/browser/change-cue.test.tsx#L83) | button / action | declined | SOURCE CLASSIFIED; STATES OPEN |
 | 8cfcca95fe93-1 | [disclosure.test.tsx:20](../../src/interfaces/web/shared/ui/browser/disclosure.test.tsx#L20) | summary / action | More | SOURCE CLASSIFIED; STATES OPEN |
 | 8cfcca95fe93-2 | [disclosure.test.tsx:52](../../src/interfaces/web/shared/ui/browser/disclosure.test.tsx#L52) | summary / action | More | SOURCE CLASSIFIED; STATES OPEN |
 | 89ba933e390d-1 | [show-when.test.tsx:26](../../src/interfaces/web/shared/ui/browser/show-when.test.tsx#L26) | button / action | Fix | SOURCE CLASSIFIED; STATES OPEN |

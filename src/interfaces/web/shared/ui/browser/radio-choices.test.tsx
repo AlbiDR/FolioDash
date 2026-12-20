@@ -32,7 +32,9 @@ it("checks the answer given and reports the one chosen, also when its words are 
   const [yes, no] = [...host.querySelectorAll<HTMLInputElement>("input")];
   expect(no?.checked).toBe(true);
   expect(yes?.checked).toBe(false);
-  (yes?.parentElement as HTMLLabelElement).click();
+  const label = yes?.parentElement;
+  expect(label).toBeInstanceOf(HTMLLabelElement);
+  (label as HTMLLabelElement).click();
   expect(choose).toHaveBeenCalledTimes(1);
   expect(choose).toHaveBeenCalledWith("yes");
 });

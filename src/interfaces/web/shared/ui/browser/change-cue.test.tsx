@@ -31,7 +31,9 @@ it("plays nothing on the first render, then one fade up from the update opacity 
   });
   const [animation] = animationsOf(cue);
   expect(animation).toBeDefined();
-  const frames = (animation?.effect as KeyframeEffect).getKeyframes();
+  const effect = animation?.effect;
+  expect(effect).toBeInstanceOf(KeyframeEffect);
+  const frames = (effect as KeyframeEffect).getKeyframes();
   expect(frames.map((frame) => Number(frame["opacity"]))).toEqual([0.65, 1]);
   expect(cue.textContent).toBe("Copied");
 

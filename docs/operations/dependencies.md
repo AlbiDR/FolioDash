@@ -6,11 +6,11 @@ Status: **Maintained reference. The audit covers production dependencies only; d
 
 ## Audit scope
 
-Development tooling is excluded (maintainer decision, 2026-11-17): GHSA-fc5q-39xc-vjpf (picomatch ReDoS, high, no patched version; 4.0.7 is the latest release) is reachable only through vite, vitest and typescript-eslint at build and test time and is not shipped. Run `npm audit --audit-level=moderate` without the flag to see the full tree and restore the full gate once picomatch publishes a fix.
+Development tooling is excluded (maintainer decision, 2026-11-17): GHSA-fc5q-39xc-vjpf (picomatch ReDoS, high, no patched version; 4.0.7 is the latest release) is reachable only through vite and vitest at build and test time and is not shipped. Run `npm audit --audit-level=moderate` without the flag to see the full tree and restore the full gate once picomatch publishes a fix.
 
 ## Current security override
 
-`package.json` overrides minimatch to the exact patched release `11.0.10`. The locked package is used by ESLint 10.17.0, `@eslint/config-array` 0.23.5 and TypeScript-ESLint 8.76.0. Their latest published versions still request vulnerable version 10.
+`package.json` overrides minimatch to the exact patched release `11.0.10`. The locked package is used by Stryker core 10.2.0 (ESLint and typescript-eslint, the other users, were removed on 2026-12-20), whose latest release still requests vulnerable version 10.
 
 The override addresses [GHSA-g3hv-75wg-m249 / CVE-2026-118764](https://github.com/advisories/GHSA-g3hv-75wg-m249), tracked by [Dependabot alert 1](https://github.com/AlbiDR/FolioDash/security/dependabot/1). Crafted glob patterns can amplify preprocessing work and consume excessive CPU/memory. This dependency is development tooling, not part of the browser's bank statement reader.
 
@@ -20,7 +20,7 @@ Recorded verification of this major-version override (applied at 11.0.1; the pin
 
 - Clean `npm ci --ignore-scripts` succeeds and `npm run audit:dependencies` reports zero vulnerabilities.
 - All 536 tests, type checking, linting, production build, PWA and Apps Script bundle checks pass.
-- ESLint's complete before/after file lists are identical: 142 files, zero errors and warnings. This checks that the glob-library change did not quietly omit lint targets.
+- (2026-11, ESLint era) ESLint's complete before/after file lists are identical: 142 files, zero errors and warnings. This checks that the glob-library change did not quietly omit lint targets.
 - `npm ls minimatch` shows only 11.0.1 across the affected dependency chains.
 
 The lockfile also synchronises its root Node requirement with the existing `package.json` requirement of `>=22.18.0`; the declared supported version was not changed by this fix.
@@ -29,11 +29,13 @@ The lockfile also synchronises its root Node requirement with the existing `pack
 
 Alerts 8 and 10 identified later vulnerabilities in minimatch; the override is 11.0.10, which also fixes the subsequent low-severity GHSA-3924-r96c-gp9w advisory. Alerts 9, 11 and 12 identified Windows command or argument injection in cross-spawn; the lockfile resolves 7.1.2, newer than the listed fixes (reviewed 2026-12-06). Both packages are development-only transitive dependencies. Reconsider the minimatch override when parent packages resolve to a patched release without it.
 
-## Compiler: TypeScript 7
+## Compiler and linter: TypeScript 7 and oxlint
 
-Since 2026-12-20 the project is type-checked by TypeScript 7.1.2, the native compiler (Apache-2.0, development dependency only, exact-pinned), installed under the alias `typescript-7`. `npm run verify:types` calls `node_modules/typescript-7/bin/tsc` for the four configurations; it takes under a second where TypeScript 6 took about six.
+Since 2026-12-20 the project is type-checked by TypeScript 7.1.2, the native compiler (Apache-2.0, development dependency only, exact-pinned) installed as `typescript`. `npm run verify:types` runs it on the four configurations in under a second; TypeScript 6 took about six. It runs the compiler by path (`scripts/verify/code/types.ts`) because the compatibility build below ships an older `tsc` that npm links over `node_modules/.bin/tsc`.
 
-TypeScript 7 has no JavaScript compiler API, and typescript-eslint (and so the lint) still reads that API. The package named `typescript` is therefore `@typescript/typescript6` 6.0.2, Microsoft's compatibility build of TypeScript 6, installed under that name for tools that import it. Nothing is compiled with it. The aim is for it to disappear: remove it when typescript-eslint supports TypeScript 7 (its experimental native backend, `projectService.EXPERIMENTAL_backend`, exists since 8.73) or when the lint moves to a tool built on the native compiler. Until then both versions must be updated together.
+The linter is oxlint 1.98.0 with type-aware rules from `oxlint-tsgolint` 7.1.2000 (both MIT, development only, exact-pinned), which run on the native compiler. It replaced ESLint with typescript-eslint, which reads the compiler API that TypeScript 7 does not have. The rules are listed explicitly in `config/oxlint.json`: all 120 rules ESLint ran, except `no-octal` (a syntax error in a module). The type-aware backend finds its projects through the solution file `tsconfig.json` at the root (REP-1); without it, type information silently falls back to default compiler options. `npm run verify:lint-canary` lints `tests/lint-canary/`, which holds a deliberate violation for each rule, and fails if any configured rule stops reporting, so a renamed rule or a broken type backend cannot pass unnoticed. Before the switch both linters ran on that canary: 190 of 191 findings were identical; the one difference is `no-extraneous-class` on a class holding only a static block, which oxlint does not report. oxlint also reported four places ESLint had missed, since fixed.
+
+TypeScript 7 has no JavaScript compiler API, and five repository scripts (the repository policy, shared-code policy, interaction inventory, repository map and component catalogue) use it to parse source. They import `typescript-6`, that is `@typescript/typescript6` 6.0.2, Microsoft's compatibility build of TypeScript 6. It only parses; nothing is compiled with it. Remove it when those scripts move to a parser built for the native toolchain.
 
 ## Formatter: Prettier
 

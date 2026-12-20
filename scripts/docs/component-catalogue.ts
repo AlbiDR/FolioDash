@@ -3,7 +3,7 @@
 // catalogue and `@instead <what>` names what it replaces. Pure, so `npm run docs:components` writes the catalogue and
 // `npm run verify:docs` checks it is current and complete.
 
-import ts from "typescript";
+import ts from "typescript-6";
 
 export interface SourceText {
   readonly path: string;

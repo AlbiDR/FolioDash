@@ -4,7 +4,7 @@
 // `// shared-allow <rule>: <reason>` (or `{/* ... */}` in markup) on the lines just above it; an exception with no
 // reason, an unknown rule or nothing left to excuse is itself a problem, so none can outlive the code it excused.
 
-import ts from "typescript";
+import ts from "typescript-6";
 
 export interface SharedFile {
   readonly path: string;
