@@ -60,6 +60,10 @@
   color: var(--color-muted);
   opacity: 0.7;
 }
+/* The optional shares and cost sit under a card row; its note keeps a clear gap above the first box. */
+.manual-fund-advanced > .hint {
+  margin-block: var(--space-2) var(--space-2-5);
+}
 /* The state in words and the one rare action share a line, so a fund takes three short lines, not five. */
 .manual-fund-foot {
   display: flex;

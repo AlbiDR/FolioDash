@@ -14,7 +14,7 @@ import { Amount } from "../../../presentation/privacy/privacy";
 import { CashQuestions } from "../cash-questions";
 import type { ManualSheetBuilder, RemoteSave, ReviewStatement } from "../../../../../applications/import/import-model";
 import { type ManualRow, manualSource, prepareManualStatement, wrongParts } from "./manual-statement";
-import { InlineDisclosure } from "../../../shared/controls/disclosure";
+import { CardDisclosure } from "../../../shared/controls/card-disclosure";
 import { Field } from "../../../shared/controls/field";
 import type { StatementSource } from "../../../../../applications/ledger/ledger-service";
 import { countOf } from "../../../presentation/count-text";
@@ -220,7 +220,7 @@ export function ManualEntry(props: {
                     </ul>
                   )}
                 </ShowWhen>
-                <InlineDisclosure summary="Advanced (optional)" class="manual-fund-advanced">
+                <CardDisclosure summary="Advanced (optional)" class="manual-fund-advanced">
                   <p class="hint">
                     Add what the statement shows to follow this fund's price per share. Leave both empty if you do not
                     have them.
@@ -254,7 +254,7 @@ export function ManualEntry(props: {
                       update(row.id, "cost", value);
                     }}
                   />
-                </InlineDisclosure>
+                </CardDisclosure>
                 {row.known && (
                   <p id={`${row.id}-removal-help`} class="visually-hidden">
                     If you sold all of this fund, mark it as no longer held. You will review the sale and proceeds
