@@ -1,5 +1,6 @@
 import { interpretFideuramSheet } from "../../../../adapters/fideuram/fideuram-layout";
 import type { InterpretStatement } from "../../../../applications/import/rebuild";
+import { decimalToString } from "../../../../core/values/decimal";
 
 /** Today's bank-file reader, offered to the layers that must re-read a stored statement. */
 export const interpretStatement: InterpretStatement = (sheet) => {
@@ -15,5 +16,10 @@ export const interpretStatement: InterpretStatement = (sheet) => {
       })),
       fundsSubtotal: result.statement.fundsSubtotal,
     },
+    units: Object.fromEntries(
+      result.statement.funds.flatMap((fund) =>
+        fund.quantity === null || fund.quantity.units <= BigInt(0) ? [] : [[fund.isin, decimalToString(fund.quantity)]],
+      ),
+    ),
   };
 };

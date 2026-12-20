@@ -20,6 +20,7 @@ export function initialState(deps: SessionDeps): SessionState {
       : {
           mode: "device-copy",
           ledger: copy.ledger,
+          ...(copy.units === undefined ? {} : { units: copy.units }),
           workbook: copy.workbook,
           syncedAt: copy.syncedAt,
           sheet: "unchecked",

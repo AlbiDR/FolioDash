@@ -50,6 +50,21 @@ export interface OverviewFund {
   readonly actions?: readonly ("Start" | "Add" | "Keep" | "Close" | "Reopen" | "Closed" | null)[];
   /** Per statement, as `OverviewModel.totals[].cashUnmoved` for this fund alone; absent means unknown. */
   readonly cashUnmoved?: readonly boolean[];
+  /**
+   * Euro price of one share on the same dates (FD-034): the value over the units the saved bank statement lists.
+   * Null where no saved statement gives units. Not a personal amount, so it is shown when amounts are hidden.
+   */
+  readonly prices?: readonly (number | null)[];
+  /**
+   * The fund's lines as a chart draws them: `values` and `netInvested`, except that a sold fund stays at zero value, with
+   * the net invested it was left with, until it is bought again, and up to the end of the month or week it was sold in
+   * when it never is. So the line drops to zero at the sale whatever the point step, and rises from zero at the
+   * statement that records the purchase (FD-033). Tables keep `values`, where a sold fund has no row.
+   */
+  readonly plotted?: {
+    readonly values: readonly (EuroCents | null)[];
+    readonly netInvested: readonly (EuroCents | null)[];
+  };
   readonly latest: OverviewFundLatest | null;
 }
 

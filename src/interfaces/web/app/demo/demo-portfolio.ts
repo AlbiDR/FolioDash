@@ -21,6 +21,7 @@ import { EMPTY_LEDGER, type LedgerState, type StatementCadence } from "../../../
 import { type EuroCents, ZERO_CENTS, toEuroCents } from "../../../../core/values/money";
 import type { OverviewModel } from "../../features/overview/model/overview-model";
 import { overviewFromLedger } from "../session/overview-from-ledger";
+import type { StatementUnits } from "../../../../core/portfolio/share-price";
 
 /**
  * Synthetic portfolios for developing the screens. Each one is recorded through
@@ -159,42 +160,81 @@ function ledgerFor(
   return ledger;
 }
 
-/**
- * The default demo: five years of monthly statements. The earlier months hold up to five extra days each, one stretch
- * a statement every week, the last months early-month statements and the last three one every second day, so no
- * feature is hidden (the owner develops against this portfolio).
- */
-function typicalLedger(): LedgerState {
-  const { dates, months } = denseRecentDates(60, 2022, 5, 3, {
-    mostScattered: 5,
-    weeklyFrom: 28,
-    weeklyUntil: 33,
-  });
-  return ledgerFor(TYPICAL, dates, (index) => months[index] ?? index, "valuation-date");
+interface DemoSetup {
+  readonly specs: readonly DemoFundSpec[];
+  readonly dates: readonly IsoDate[];
+  readonly monthsAt?: (index: number) => number;
+  readonly cadence?: StatementCadence;
+}
+
+/** The funds and dates behind a demo variant. */
+function setupOf(variant: DemoVariant): DemoSetup | null {
+  switch (variant) {
+    case "typical": {
+      // Five years of monthly statements. The earlier months hold up to five extra days each, one stretch a statement
+      // every week, the last months early-month statements and the last three one every second day, so no feature is
+      // hidden (the owner develops against this portfolio).
+      const { dates, months } = denseRecentDates(60, 2022, 5, 3, {
+        mostScattered: 5,
+        weeklyFrom: 28,
+        weeklyUntil: 33,
+      });
+      return { specs: TYPICAL, dates, monthsAt: (index) => months[index] ?? index, cadence: "valuation-date" };
+    }
+    case "single":
+      return { specs: [GLOBAL_EQUITY], dates: statementDates(6, 2025) };
+    case "many":
+      return { specs: MANY, dates: statementDates(10, 2025) };
+    case "different":
+      return { specs: DIFFERENT, dates: statementDates(9, 2025) };
+    case "long":
+      return { specs: LONG, dates: statementDates(30, 2025) };
+    case "frequent":
+      return {
+        specs: FREQUENT,
+        dates: weeklyDates(70),
+        monthsAt: (index) => (index * 7) / 30.4,
+        cadence: "valuation-date",
+      };
+    case "empty":
+      return null;
+  }
 }
 
 /** The synthetic ledger behind a demo variant, built by the real ledger rules. */
 export function demoLedger(variant: DemoVariant): LedgerState {
-  switch (variant) {
-    case "typical":
-      return typicalLedger();
-    case "single":
-      return ledgerFor([GLOBAL_EQUITY], statementDates(6, 2025));
-    case "many":
-      return ledgerFor(MANY, statementDates(10, 2025));
-    case "different":
-      return ledgerFor(DIFFERENT, statementDates(9, 2025));
-    case "long":
-      return ledgerFor(LONG, statementDates(30, 2025));
-    case "frequent":
-      return ledgerFor(FREQUENT, weeklyDates(70), (index) => (index * 7) / 30.4, "valuation-date");
-    case "empty":
-      return EMPTY_LEDGER;
-  }
+  const setup = setupOf(variant);
+  return setup === null ? EMPTY_LEDGER : ledgerFor(setup.specs, setup.dates, setup.monthsAt, setup.cadence);
+}
+
+/** A synthetic price for one share: a starting price drawn from the fund's code, moving as the fund's own growth. */
+function demoPriceAt(spec: DemoFundSpec, month: number): number {
+  let codes = 0;
+  for (let index = 0; index < spec.code.length; index++) codes += spec.code.charCodeAt(index);
+  return (8 + (codes % 40)) * growthFactor(spec, spec.startIndex, month);
+}
+
+/**
+ * The units a demo statement lists (FD-034), as a bank statement would: the value over a synthetic price, to three
+ * places. The demo's price per share is then read from them through the same path as a person's statements.
+ */
+export function demoUnits(variant: DemoVariant): StatementUnits[] {
+  const setup = setupOf(variant);
+  if (setup === null) return [];
+  return setup.dates.map((date, index) => {
+    const month = setup.monthsAt?.(index) ?? index;
+    const listed = setup.specs.filter((spec) => isListed(spec, month) && valueAt(spec, month) > 0);
+    return {
+      date,
+      units: Object.fromEntries(
+        listed.map((spec) => [demoIsin(spec.code), (valueAt(spec, month) / demoPriceAt(spec, month)).toFixed(3)]),
+      ),
+    };
+  });
 }
 
 export function demoPortfolio(variant: DemoVariant): OverviewModel {
-  return overviewFromLedger(demoLedger(variant), "demo");
+  return overviewFromLedger(demoLedger(variant), "demo", demoUnits(variant));
 }
 
 export function demoVariantFrom(search: string): DemoVariant {

@@ -1,4 +1,5 @@
 import type { LedgerState } from "../../core/portfolio/ledger";
+import type { StatementUnits } from "../../core/portfolio/share-price";
 import type { RebuildReport } from "../import/rebuild";
 
 export interface Workbook {
@@ -93,6 +94,8 @@ export interface SessionState {
    */
   readonly connection?: "connected" | "waiting" | "renewing" | "reconnect" | "offline";
   readonly ledger: LedgerState;
+  /** The units on each retained bank statement (FD-034), read on load. Not part of the ledger and never written. */
+  readonly units?: readonly StatementUnits[];
   readonly workbook: Workbook | null;
   /** When the ledger was last confirmed against the spreadsheet, in milliseconds since 1970. */
   readonly syncedAt: number | null;

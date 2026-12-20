@@ -2,6 +2,7 @@ import type { CallFailure } from "../../applications/session/session-model";
 import type { LedgerReadFailure } from "../../applications/ledger/ledger-service";
 import type { LedgerState } from "../../core/portfolio/ledger";
 import type { IsoDate } from "../../core/values/iso-date";
+import type { SourceRecord } from "../../applications/import/statement-source";
 
 /** What reading the ledger can turn up. Shared by every way of reaching the person's spreadsheet. */
 export type RemoteRead =
@@ -12,6 +13,8 @@ export type RemoteRead =
       readonly recoveryTarget?: string | null;
       /** Dates of the retained bank statements, each of which has a readable Bank tab. */
       readonly sourceDates?: readonly IsoDate[];
+      /** The retained bank statements themselves, for reading their units (FD-034). Never written back. */
+      readonly sources?: readonly SourceRecord[];
     }
   | LedgerReadFailure
   | { readonly status: "workbook-unavailable" }

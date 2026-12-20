@@ -208,7 +208,7 @@ export function App(): JSX.Element {
   const [range, setRange] = useChartChoice("range", CHART_RANGE_IDS, "All");
   const wide = useMediaQuery("(min-width: 64rem)");
   const variant = demoVariantFrom(window.location.search);
-  const model = data.mode === "signed-out" ? demoFor(variant) : overviewFor(data.ledger, "recorded");
+  const model = data.mode === "signed-out" ? demoFor(variant) : overviewFor(data.ledger, "recorded", data.units);
   const shownCheckpoints = data.mode === "signed-out" ? demoCheckpointsFor(model) : checkpointData.active;
   // Markers are observations to read, so none are drawn once the log failed its integrity check; the screen still lists the device copy.
   const checkpointMarkers = markersFor(

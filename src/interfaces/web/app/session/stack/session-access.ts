@@ -16,6 +16,7 @@ import {
   signInOptionsFor,
 } from "../../../../../applications/session/renewal-policy";
 import { fetchAccountHint } from "../../../../../adapters/google/account-hint";
+import type { StatementUnits } from "../../../../../core/portfolio/share-price";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { DRIVE_FILE_SCOPE } from "./session-policy";
 import type { SessionCore } from "./session-core";
@@ -157,8 +158,13 @@ export class SessionAccess {
     return renewalNeedsThePerson(this.renewal) ? "reconnect" : "waiting";
   }
 
-  keep(workbook: Workbook, ledger: LedgerState): void {
-    this.core.deps.cache.save({ workbook, ledger, syncedAt: this.core.deps.now() });
+  keep(workbook: Workbook, ledger: LedgerState, units?: readonly StatementUnits[]): void {
+    this.core.deps.cache.save({
+      workbook,
+      ledger,
+      syncedAt: this.core.deps.now(),
+      ...(units === undefined ? {} : { units }),
+    });
     if (this.token !== null && this.validToken() !== null)
       this.core.deps.googleSession?.save({
         ...this.token,

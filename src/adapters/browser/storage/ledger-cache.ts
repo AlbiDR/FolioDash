@@ -3,6 +3,7 @@ import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";
 import { packLedgerCopy, unpackLedgerCopy } from "../../ledger/compact-ledger-copy";
 import { asRecord } from "../../../core/values/record";
+import { type StatementUnits, isStatementUnits } from "../../../core/portfolio/share-price";
 
 const KEY = "foliodash.ledger.v1";
 const VERSION = 1;
@@ -28,6 +29,8 @@ export interface DeviceCopy {
   readonly ledger: LedgerState;
   /** Milliseconds since 1970 when the ledger was last confirmed against the spreadsheet. */
   readonly syncedAt: number;
+  /** The units read from the retained statements (FD-034), so the price per share opens offline too. */
+  readonly units?: readonly StatementUnits[];
 }
 
 export interface LedgerCache {
@@ -41,25 +44,46 @@ function decodeCopy(stored: Record<string, unknown>, length: number): LedgerStat
   if (stored["version"] === VERSION) return parseLedgerState(stored["ledger"]);
   const dense = stored["version"] === DENSE_VERSION;
   if ((!dense && stored["version"] !== COMPACT_VERSION) || length > MAX_CHARACTERS) return null;
-  const payload = { workbook: stored["workbook"], syncedAt: stored["syncedAt"], ledger: stored["ledger"] };
+  const payload = {
+    workbook: stored["workbook"],
+    syncedAt: stored["syncedAt"],
+    ledger: stored["ledger"],
+    ...("units" in stored ? { units: stored["units"] } : {}),
+  };
   const checked = dense ? { ...payload, version: DENSE_VERSION } : payload;
   return stored["checksum"] === sha256Hex(canonicalJson(checked))
     ? unpackLedgerCopy(payload.ledger, dense ? "valuation-date" : "monthly")
     : null;
 }
 
+/** Units the device copy holds, or none when they are missing or not in the expected shape. Never refuses the ledger. */
+function unitsOf(value: unknown): readonly StatementUnits[] | undefined {
+  return Array.isArray(value) && value.every(isStatementUnits) ? value : undefined;
+}
+
+/** The copy with its units when they fit; a copy too large with them is kept without them, never dropped for them. */
 function encodeCopy(copy: DeviceCopy): string | null {
+  if (copy.units === undefined) return encodeFigures(copy);
+  const withUnits = encodeFigures(copy);
+  return withUnits !== null && withUnits.length <= MAX_CHARACTERS
+    ? withUnits
+    : encodeFigures({ workbook: copy.workbook, ledger: copy.ledger, syncedAt: copy.syncedAt });
+}
+
+function encodeFigures(copy: DeviceCopy): string | null {
   const dense = hasDenseHistory(copy.ledger);
+  const units = copy.units === undefined ? {} : { units: copy.units };
   if (!dense) {
     const plain = JSON.stringify({
       version: VERSION,
       workbook: copy.workbook,
       ledger: copy.ledger,
       syncedAt: copy.syncedAt,
+      ...units,
     });
     if (plain.length <= MAX_CHARACTERS) return plain;
   }
-  const payload = { workbook: copy.workbook, syncedAt: copy.syncedAt, ledger: packLedgerCopy(copy.ledger) };
+  const payload = { workbook: copy.workbook, syncedAt: copy.syncedAt, ledger: packLedgerCopy(copy.ledger), ...units };
   if (JSON.stringify(payload).length > MAX_CHARACTERS) return null;
   const version = dense ? DENSE_VERSION : COMPACT_VERSION;
   const checked = dense ? { ...payload, version } : payload;
@@ -93,7 +117,13 @@ export function createLedgerCache(open: () => KeyValueStore, key = KEY): LedgerC
           clear();
           return null;
         }
-        return { workbook: { id: workbook["id"], url: workbook["url"] }, ledger, syncedAt: stored["syncedAt"] };
+        const units = unitsOf(stored["units"]);
+        return {
+          workbook: { id: workbook["id"], url: workbook["url"] },
+          ledger,
+          syncedAt: stored["syncedAt"],
+          ...(units === undefined ? {} : { units }),
+        };
       } catch {
         clear();
         return null;

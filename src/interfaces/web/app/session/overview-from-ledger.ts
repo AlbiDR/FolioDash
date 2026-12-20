@@ -1,4 +1,5 @@
 import { type LedgerState, cashUnmoved } from "../../../../core/portfolio/ledger";
+import { type StatementUnits, sharePrices } from "../../../../core/portfolio/share-price";
 import { fundNames } from "../../../../core/portfolio/fund-names";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
@@ -8,7 +9,7 @@ import {
   computeYearTotals,
 } from "../../../../core/portfolio/period-close";
 import { reportingMonths, statementLabels } from "../../../../core/statements/statement-labels";
-import { type IsoDate, monthStart } from "../../../../core/values/iso-date";
+import { type IsoDate, dayNumber, monthStart } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
 import type {
   OverviewFund,
@@ -17,13 +18,46 @@ import type {
   OverviewModel,
 } from "../../features/overview/model/overview-model";
 
+/** Days a sale stays drawn at zero for a fund never bought again, so a weekly point after it still shows the drop. */
+const SOLD_WEEK_DAYS = 7;
+
+/** A fund's value and net invested as a chart draws them (`OverviewFund.plotted`). */
+function plottedLines(
+  state: LedgerState,
+  isin: string,
+  monthOf: ReadonlyMap<IsoDate | undefined, unknown>,
+): { values: (EuroCents | null)[]; netInvested: (EuroCents | null)[] } {
+  const values: (EuroCents | null)[] = [];
+  const netInvested: (EuroCents | null)[] = [];
+  let sale: IsoDate | null = null;
+  state.snapshots.forEach((snapshot, index) => {
+    const holding = snapshot.holdings[isin];
+    if (holding?.action === "Close") sale = snapshot.date;
+    const boughtAgain =
+      holding?.action === "Closed" &&
+      state.snapshots.slice(index + 1).some((later) => later.holdings[isin]?.action === "Reopen");
+    const nearSale =
+      sale !== null &&
+      (monthOf.get(snapshot.date) === monthOf.get(sale) ||
+        dayNumber(snapshot.date) - dayNumber(sale) <= SOLD_WEEK_DAYS);
+    const drawn = holding !== undefined && (holding.action !== "Closed" || boughtAgain || nearSale);
+    values.push(drawn ? holding.value : null);
+    netInvested.push(drawn ? holding.netInvested : null);
+  });
+  return { values, netInvested };
+}
+
 /**
  * Turns a ledger into the overview's model using the metrics kernel. This is the
  * composition root's stand-in for an application-layer query. The labels carry
  * the reporting policy's exact definitions so nothing is presented as more than
  * it is.
  */
-export function overviewFromLedger(state: LedgerState, source: OverviewModel["source"]): OverviewModel {
+export function overviewFromLedger(
+  state: LedgerState,
+  source: OverviewModel["source"],
+  units: readonly StatementUnits[] = [],
+): OverviewModel {
   const metrics = computeMetrics(state);
   // Month rows and headline comparisons are month closes (FD-031); each statement keeps its own figures, under the same policy.
   const months = computePeriodCloseMetrics(state);
@@ -43,16 +77,17 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
   const funds: OverviewFund[] = state.funds.map((fund) => {
     const current = latest?.funds[fund.isin];
     const names = fundNames(fund);
+    const values = state.snapshots.map((snapshot) => {
+      const holding = snapshot.holdings[fund.isin];
+      return holding === undefined || holding.action === "Closed" ? null : holding.value;
+    });
     return {
       isin: fund.isin,
       name: names.short,
       fullName: names.full,
       status: current?.status ?? "active",
       // A fund shows no value before it was held, nor after the statement that closed it.
-      values: state.snapshots.map((snapshot) => {
-        const holding = snapshot.holdings[fund.isin];
-        return holding === undefined || holding.action === "Closed" ? null : holding.value;
-      }),
+      values,
       netInvested: state.snapshots.map((snapshot) => {
         const holding = snapshot.holdings[fund.isin];
         return holding === undefined || holding.action === "Closed" ? null : holding.netInvested;
@@ -62,6 +97,8 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
         const holding = snapshot.holdings[fund.isin];
         return holding !== undefined && cashUnmoved(holding);
       }),
+      prices: sharePrices(dates, values, fund.isin, units),
+      plotted: plottedLines(state, fund.isin, monthOf),
       latest:
         current === undefined
           ? null

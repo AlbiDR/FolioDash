@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseIsoDate } from "../../../core/values/iso-date";
 import { EMPTY_LEDGER } from "../../../core/portfolio/ledger";
+import type { StatementUnits } from "../../../core/portfolio/share-price";
 import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";
 import { syntheticHistory } from "../../../../tests/fixtures/synthetic-history";
@@ -17,6 +18,12 @@ const memory = (): KeyValueStore & { data: Map<string, string> } => {
     setItem: (key, value) => void data.set(key, value),
     removeItem: (key) => void data.delete(key),
   };
+};
+const KEY = "foliodash.ledger.v1";
+const isoDay = (text: string) => {
+  const day = parseIsoDate(text);
+  if (day === null) throw new Error("not a date");
+  return day;
 };
 const blocked = (): KeyValueStore => {
   throw new Error("blocked");
@@ -197,6 +204,38 @@ describe("ledger cache", () => {
     expect(() => {
       cache.clear();
     }).not.toThrow();
+  });
+
+  it("keeps the statements' units with the copy, and drops only malformed or oversized units, never the figures", async () => {
+    const store = memory();
+    const cache = createLedgerCache(() => store);
+    const units: readonly StatementUnits[] = [{ date: isoDay("2026-01-31"), units: { XS1: "12.5" } }];
+    const copy = { ...copyOf(await realLedger()), units };
+    expect(cache.save(copy)).toBe(true);
+    expect(cache.load()).toEqual(copy);
+    // The checksum covers the units, so a changed checksummed copy is not trusted at all.
+    const stored = JSON.parse(store.data.get(KEY) ?? "{}") as Record<string, unknown>;
+    store.data.set(KEY, JSON.stringify({ ...stored, units: [{ date: "2026-01-31", units: { XS1: 3 } }] }));
+    expect(cache.load()).toBeNull();
+
+    // A plain copy with units in the wrong shape still opens, without them.
+    const plain = copyOf(syntheticHistory(2, 1));
+    cache.save(plain);
+    const kept = JSON.parse(store.data.get(KEY) ?? "{}") as Record<string, unknown>;
+    store.data.set(KEY, JSON.stringify({ ...kept, units: "not a list" }));
+    expect(cache.load()).toEqual(plain);
+
+    // Units too large to fit beside the figures are not kept; the figures are.
+    const big = copyOf(syntheticHistory(1096, 50));
+    const fundUnits = Object.fromEntries(
+      Array.from({ length: 50 }, (_, fund) => [`XS${String(fund).padStart(10, "0")}`, "123456.789"]),
+    );
+    const many: readonly StatementUnits[] = Array.from({ length: 1096 }, () => ({
+      date: isoDay("2030-01-01"),
+      units: fundUnits,
+    }));
+    expect(cache.save({ ...big, units: many })).toBe(true);
+    expect(cache.load()).toEqual(big);
   });
 
   it("is the same ledger the demo screens use, so a kept copy renders without recalculation errors", () => {

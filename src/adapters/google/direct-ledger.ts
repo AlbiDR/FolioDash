@@ -87,7 +87,9 @@ export async function readDirect(
     state: loaded.state,
     ignoredTrailingRows: loaded.ignoredTrailingRows,
     ...(recoveryTarget === null ? {} : { recoveryTarget }),
-    ...(sources.status === "ok" ? { sourceDates: sources.sources.map((source) => source.date) } : {}),
+    ...(sources.status === "ok"
+      ? { sourceDates: sources.sources.map((source) => source.date), sources: sources.sources }
+      : {}),
   };
 }
 

@@ -4,7 +4,7 @@ import { applyImport } from "../../../../core/statements/import-plan";
 import { parseIsoDate } from "../../../../core/values/iso-date";
 import { parseIsin } from "../../../../core/values/isin";
 import { ZERO_CENTS, toEuroCents } from "../../../../core/values/money";
-import { demoLedger, demoPortfolio } from "../demo/demo-portfolio";
+import { DEMO_VARIANTS, demoLedger, demoPortfolio } from "../demo/demo-portfolio";
 import { overviewFromLedger } from "./overview-from-ledger";
 
 describe("overviewFromLedger", () => {
@@ -114,6 +114,67 @@ describe("overviewFromLedger", () => {
     // One stretch has a statement every week.
     const days = model.dates.map((date) => Date.parse(date) / 86_400_000);
     expect(days.slice(1).filter((day, index) => day - (days[index] ?? 0) === 7).length).toBeGreaterThan(10);
+  });
+
+  it("gives each fund a price per share only where a statement lists its units (FD-034)", () => {
+    const ledger = demoLedger("single");
+    const first = ledger.snapshots[0];
+    const isin = ledger.funds[0]?.isin;
+    if (first === undefined || isin === undefined) throw new Error("the demo has a first statement");
+    const value = first.holdings[isin]?.value ?? 0;
+    // Units on the first statement only, as if every later one were typed by hand.
+    const units = [{ date: first.date, units: { [isin]: "4" } }];
+    const prices = overviewFromLedger(ledger, "recorded", units).funds[0]?.prices;
+    expect(prices?.[0]).toBe(value / 100 / 4);
+    expect(prices?.slice(1)).toEqual(ledger.snapshots.slice(1).map(() => null));
+    expect(overviewFromLedger(ledger, "recorded").funds[0]?.prices?.every((price) => price === null)).toBe(true);
+  });
+
+  it("draws a sold fund at zero until it is bought again, and through the month of a sale that is final", () => {
+    const model = demoPortfolio("typical");
+    const fund = (name: string) => {
+      const found = model.funds.find((entry) => entry.name === name);
+      if (found?.plotted === undefined || found.actions === undefined) throw new Error(`${name} is in the demo`);
+      return { ...found, plotted: found.plotted, actions: found.actions };
+    };
+    // Clean Energy is sold, then bought again: every statement in between is drawn at zero, with the net invested the
+    // sale left (its proceeds above what was paid in), and the tables still show no row for them.
+    const clean = fund("Clean Energy");
+    const sale = clean.actions.indexOf("Close");
+    const again = clean.actions.indexOf("Reopen");
+    expect(sale).toBeGreaterThan(0);
+    expect(again).toBeGreaterThan(sale + 1);
+    for (let index = sale; index < again; index++) {
+      expect(clean.plotted.values[index]).toBe(0);
+      expect(clean.plotted.netInvested[index]).toBe(clean.netInvested[sale]);
+      if (index > sale) expect(clean.values[index]).toBeNull();
+    }
+    expect(clean.plotted.values[again]).toBe(clean.values[again]);
+
+    // Tech Growth is sold for good: zero through the rest of that month (or the week after), then nothing.
+    const tech = fund("Tech Growth");
+    const end = tech.actions.indexOf("Close");
+    const drawn = tech.plotted.values.flatMap((value, index) => (value === null || index < end ? [] : [index]));
+    expect(drawn[0]).toBe(end);
+    expect(drawn.every((index) => tech.plotted.values[index] === 0)).toBe(true);
+    const saleDate = model.dates[end] ?? "";
+    for (const index of drawn) {
+      const date = model.dates[index] ?? "";
+      const days = (Date.parse(date) - Date.parse(saleDate)) / 86_400_000;
+      expect(date.slice(0, 7) === saleDate.slice(0, 7) || days <= 7).toBe(true);
+    }
+    expect(tech.plotted.values.at(-1)).toBeNull();
+  });
+
+  it("gives the demo funds a price on every statement they are held on, from synthetic units", () => {
+    for (const variant of DEMO_VARIANTS.map((entry) => entry.id)) {
+      for (const fund of demoPortfolio(variant).funds) {
+        fund.values.forEach((value, index) => {
+          if (value !== null && value > 0) expect(fund.prices?.[index]).toBeGreaterThan(0);
+          else expect(fund.prices?.[index]).toBeNull();
+        });
+      }
+    }
   });
 
   it("builds every demo variant from the real ledger rules, for any number of funds", () => {

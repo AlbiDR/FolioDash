@@ -160,13 +160,20 @@ export function computeDashboard(
         label: `${fund.name}: net invested`,
         fundSlot: colours.get(fund.isin) ?? 1,
         muted: true,
-        points: indexes.map((index) => ({ time: timeAt(index), value: centsToEuros(fund.netInvested[index] ?? null) })),
+        points: indexes.map((index) => ({
+          time: timeAt(index),
+          value: centsToEuros((fund.plotted?.netInvested ?? fund.netInvested)[index] ?? null),
+        })),
       })),
       ...funds.map((fund) => ({
         id: fund.isin,
         label: fund.name,
         fundSlot: colours.get(fund.isin) ?? 1,
-        points: indexes.map((index) => ({ time: timeAt(index), value: centsToEuros(fund.values[index] ?? null) })),
+        // A sold fund is drawn at zero until it is bought again (OverviewFund.plotted).
+        points: indexes.map((index) => ({
+          time: timeAt(index),
+          value: centsToEuros((fund.plotted?.values ?? fund.values)[index] ?? null),
+        })),
       })),
     ],
     bars: metricSeries(reportingMonths, "monthlyGain").map((entry) => {

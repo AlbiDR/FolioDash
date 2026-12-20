@@ -11,7 +11,9 @@ import {
   statementTabTitle,
   tidyLedgerTab,
 } from "../../../../../adapters/google/direct-ledger";
-import { verifyRebuild } from "../../../../../applications/import/rebuild";
+import { statementUnits, verifyRebuild } from "../../../../../applications/import/rebuild";
+import type { SourceRecord } from "../../../../../applications/import/statement-source";
+import type { StatementUnits } from "../../../../../core/portfolio/share-price";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { RawSheet } from "../../../../../core/statements/raw-sheet";
 import { canonicalJson } from "../../../../../core/integrity/canonical-json";
@@ -125,11 +127,13 @@ export class SessionSync {
     const changed = read.state.revision !== copy.revision;
     // Only reuse an identical copy after checking the authoritative rows. A revision alone cannot validate a device copy.
     const ledger = !changed && canonicalJson(copy) === canonicalJson(read.state) ? copy : read.state;
-    this.access.keep(workbook, ledger);
+    const units = this.unitsOf(read.sources);
+    this.access.keep(workbook, ledger, units);
     this.core.set({
       mode: "online",
       connection: "connected",
       ledger,
+      ...(units === undefined ? {} : { units }),
       workbook,
       syncedAt: this.core.deps.now(),
       sheet: "ok",
@@ -157,6 +161,11 @@ export class SessionSync {
       statements: read.state.snapshots.length,
       changed,
     };
+  }
+
+  /** The units on the retained statements (FD-034); none when the statements could not be read. */
+  private unitsOf(sources: readonly SourceRecord[] | undefined): readonly StatementUnits[] | undefined {
+    return sources === undefined ? undefined : statementUnits(sources, this.core.deps.interpret);
   }
 
   /** Has the expense and checkpoint sessions read the workbook again, in the background. */
@@ -266,11 +275,13 @@ export class SessionSync {
     const read = await readDirect(this.core.deps.rest, accessToken, workbook.id, true);
     if (generation !== this.core.generation || sequence !== this.syncSequence) return { status: "saved-not-reloaded" };
     if (read.status !== "ok") return { status: "saved-not-reloaded" };
-    this.access.keep(workbook, read.state);
+    const units = this.unitsOf(read.sources);
+    this.access.keep(workbook, read.state, units);
     this.core.set({
       mode: "online",
       connection: "connected",
       ledger: read.state,
+      ...(units === undefined ? {} : { units }),
       workbook,
       syncedAt: this.core.deps.now(),
       sheet: "ok",
