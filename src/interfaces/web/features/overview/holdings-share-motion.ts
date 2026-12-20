@@ -55,7 +55,17 @@ export function connectHoldingsShareMotion(
     }
     paint(true, position >= limits.pin, limits.fade ? Math.min(1, (limits.end - position) / DEPARTURE) : 1);
   };
+  /** What each custom property was last given: a write of the same value still invalidates every style below `dashboard`. */
+  const written = new Map<string, string>();
+  const give = (target: HTMLElement, name: string, value: string): void => {
+    const key = `${name}@${target === dashboard ? "dashboard" : "dock"}`;
+    if (written.get(key) === value) return;
+    written.set(key, value);
+    target.style.setProperty(name, value);
+  };
   const measure = (): void => {
+    // Every read of the layout comes first and every write after: a write between two reads makes the browser lay the page
+    // out again for the next read, and this runs on every frame of a window resize.
     const style = getComputedStyle(dock);
     const from = source.getBoundingClientRect();
     const bounds = dock.getBoundingClientRect();
@@ -69,25 +79,34 @@ export function connectHoldingsShareMotion(
       paint(false, false, 1);
       return;
     }
-    if (supportsTimeline) {
-      dashboard.style.setProperty("--holdings-share-travel", `${String(TRAVEL)}px`);
-      dashboard.style.setProperty("--holdings-share-dock-start", `${String(dockStart)}px`);
-      dock.style.setProperty("--holdings-share-shift", `${String(from.left - bounds.left - left)}px`);
-      dock.style.setProperty("--holdings-share-scale", String(from.width / width));
-      dashboard.setAttribute("data-holdings-native-morph", "");
-    }
     const pin = layoutTop(source) - inset - dockStart;
     const end = layoutTop(holdings) + holdings.offsetHeight - inset - (bounds.bottom - nav.top);
+    if (supportsTimeline) {
+      give(dashboard, "--holdings-share-travel", `${String(TRAVEL)}px`);
+      give(dashboard, "--holdings-share-dock-start", `${String(dockStart)}px`);
+      give(dock, "--holdings-share-shift", `${String(from.left - bounds.left - left)}px`);
+      give(dock, "--holdings-share-scale", String(from.width / width));
+      if (!dashboard.hasAttribute("data-holdings-native-morph"))
+        dashboard.setAttribute("data-holdings-native-morph", "");
+    }
     const fade = supportsTimeline && !prefersReducedMotion();
     limits = { start: pin - (fade ? TRAVEL : 0), pin, end, fade };
     followScroll();
   };
 
+  // The observer answers every frame of a resize before it is painted, so the dock never lags its layout. The window's own
+  // resize event adds nothing while that goes on; it only catches a change that resized none of the watched elements, once
+  // the resizing has stopped.
+  let settling = 0;
+  const measureWhenStill = (): void => {
+    clearTimeout(settling);
+    settling = window.setTimeout(measure, 120);
+  };
   const observer = new ResizeObserver(measure);
   for (const element of [source, dock, navigation, holdings, dashboard]) observer.observe(element);
   const header = document.querySelector(".topbar");
   if (header !== null) observer.observe(header);
-  window.addEventListener("resize", measure);
+  window.addEventListener("resize", measureWhenStill);
   window.addEventListener("scroll", followScroll, { passive: true });
   const stopListening = onReducedMotionChange(measure);
   measure();
@@ -95,7 +114,8 @@ export function connectHoldingsShareMotion(
   return () => {
     observer.disconnect();
     stopListening();
-    window.removeEventListener("resize", measure);
+    clearTimeout(settling);
+    window.removeEventListener("resize", measureWhenStill);
     window.removeEventListener("scroll", followScroll);
     dashboard.removeAttribute("data-holdings-native-morph");
     dashboard.style.removeProperty("--holdings-share-dock-start");

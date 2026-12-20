@@ -136,25 +136,29 @@ const UNARRANGED = new Set(["TABLE", "svg", "CANVAS", "SELECT"]);
 const DEPTH = 4;
 const MOST = 400;
 
-function origin(node: HTMLElement): LaidOut {
-  let left = 0;
-  let top = 0;
-  for (let at: HTMLElement | null = node; at !== null; at = at.offsetParent as HTMLElement | null) {
-    left += at.offsetLeft;
-    top += at.offsetTop;
-  }
-  return { left, top };
+/**
+ * Where `node` is laid out: its own offset plus its offset parent's, all the way up. A pass over many parts shares one
+ * `memo`, so each element up the chain is read once however many parts sit under it, not once per part.
+ */
+function origin(node: HTMLElement, memo: Map<HTMLElement, LaidOut> = new Map()): LaidOut {
+  const known = memo.get(node);
+  if (known !== undefined) return known;
+  const above = node.offsetParent as HTMLElement | null;
+  const base = above === null ? { left: 0, top: 0 } : origin(above, memo);
+  const here = { left: base.left + node.offsetLeft, top: base.top + node.offsetTop };
+  memo.set(node, here);
+  return here;
 }
 
 /**
  * Where a part is laid out, and its place and share across what arranges it: its parent, or for a page's own root,
  * the window, so the shell's own breakpoint (the sidebar becoming a drawer) counts as a rearrangement too.
  */
-function placed(part: HTMLElement): Placed {
-  const { left, top } = origin(part);
+function placed(part: HTMLElement, memo: Map<HTMLElement, LaidOut>): Placed {
+  const { left, top } = origin(part, memo);
   const parent = part.parentElement;
   const root = parent === null || part.matches(PAGE_ROOTS);
-  const start = root ? 0 : origin(parent).left;
+  const start = root ? 0 : origin(parent, memo).left;
   const span = Math.max(1, root ? document.documentElement.clientWidth : parent.clientWidth);
   const width = part.offsetWidth;
   return { left, top, width, height: part.offsetHeight, across: (left - start) / span, share: width / span };
@@ -190,7 +194,8 @@ function isSection(part: HTMLElement): boolean {
 
 /** Where each part is laid out now. */
 export function placesOf(parts: readonly HTMLElement[]): Map<HTMLElement, Placed> {
-  return new Map(parts.map((part) => [part, placed(part)]));
+  const memo = new Map<HTMLElement, LaidOut>();
+  return new Map(parts.map((part) => [part, placed(part, memo)]));
 }
 
 function layerTiming(): { readonly duration: number; readonly easing: string } {
@@ -209,9 +214,10 @@ function layerTiming(): { readonly duration: number; readonly easing: string } {
  */
 export function carryJumps(places: Map<HTMLElement, Placed>): number {
   const jumped: { readonly part: HTMLElement; readonly jump: PlaceJump }[] = [];
+  const memo = new Map<HTMLElement, LaidOut>();
   for (const [part, before] of places) {
     if (!part.isConnected) continue;
-    const now = placed(part);
+    const now = placed(part, memo);
     places.set(part, now);
     const jump = placeJump(before, now);
     if (jump !== null) jumped.push({ part, jump });

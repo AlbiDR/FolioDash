@@ -25,11 +25,17 @@ export function useFocusVisibility(
       const bounds = bar.getBoundingClientRect();
       return bounds.top <= parseFloat(getComputedStyle(bar).top) + 1 ? bounds.bottom : 0;
     };
+    // A write of the value already there still invalidates the style of the whole document, and this runs on every frame of
+    // a window resize.
+    let written = previous;
     const measure = (): void => {
       const element = stickyHeader();
       const clearance =
         element === null ? 0 : element.getBoundingClientRect().height + parseFloat(getComputedStyle(element).top);
-      root.style.setProperty("--header-clearance", `${String(Math.ceil(clearance))}px`);
+      const value = `${String(Math.ceil(clearance))}px`;
+      if (value === written) return;
+      written = value;
+      root.style.setProperty("--header-clearance", value);
     };
     const revealFocus = (event: FocusEvent): void => {
       const target = event.target;

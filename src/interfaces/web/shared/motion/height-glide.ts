@@ -2,10 +2,23 @@ import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "./animate";
 
+interface GlideState {
+  readonly motion: ReturnType<typeof createMotion>;
+  /** The height the box last rested at, and the one before it: what its glide starts from when the box changes height. */
+  height: number;
+  before: number;
+  key: string;
+  /** The glide running now, if any: a height drawn mid-glide is not a resting height. */
+  gliding: Animation | null;
+  watching: HTMLElement | null;
+  observer: ResizeObserver | null;
+}
+
 /**
  * Eases a box from its last height to its new one when `changeKey` changes, so a card that gains or loses rows does not
- * snap and drag what is below it. The height is recorded after every render, so an unrelated render cannot start a
- * movement. Reduced motion, and a box that did not change height, take their place at once.
+ * snap and drag what is below it. The resting height is kept by a resize observer, which reports it after the page is
+ * laid out: reading it after every render made the browser lay the page out again once per card on every frame of a
+ * window resize. Reduced motion, and a box that did not change height, take their place at once.
  *
  * Owner decision 2026-11-27 (FD-029, phase 6 tail): a card's height may animate here, once, over the medium duration,
  * because no transform can move the content below the card without distorting it.
@@ -14,26 +27,60 @@ import { createMotion, timingFrom } from "./animate";
  * @instead a box whose height snaps when rows come and go
  */
 export function useHeightGlide(box: RefObject<HTMLElement | null>, changeKey: string): void {
-  const [state] = useState(() => ({ motion: createMotion(), height: 0, key: changeKey }));
+  const [state] = useState<GlideState>(() => ({
+    motion: createMotion(),
+    height: 0,
+    before: 0,
+    key: changeKey,
+    gliding: null,
+    watching: null,
+    observer: null,
+  }));
+  useLayoutEffect(
+    () => () => {
+      state.observer?.disconnect();
+      state.observer = null;
+      state.watching = null;
+    },
+    [state],
+  );
   useLayoutEffect(() => {
     const node = box.current;
     if (node === null) return;
-    const previous = state.height;
+    if (state.watching !== node && typeof ResizeObserver !== "undefined") {
+      state.observer?.disconnect();
+      state.observer = new ResizeObserver((entries) => {
+        const entry = entries.at(-1);
+        if (entry === undefined || state.gliding !== null) return;
+        const height = entry.borderBoxSize[0]?.blockSize ?? entry.target.getBoundingClientRect().height;
+        if (Math.abs(height - state.height) < 0.5) return;
+        state.before = state.height;
+        state.height = height;
+      });
+      state.observer.observe(node);
+      state.watching = node;
+    }
     const changed = state.key !== changeKey;
-    // An unrelated render leaves a glide in progress alone; the height is recorded again once it is at rest.
+    // An unrelated render leaves a glide in progress alone, and the observer keeps the height. The first render has
+    // nothing recorded yet, so it reads the box once.
     if (!changed) {
-      if (node.getAnimations().length === 0) state.height = node.getBoundingClientRect().height;
+      if (state.height === 0) state.height = node.getBoundingClientRect().height;
       return;
     }
     // The glide still running is part of what is drawn: measure the box at rest, then restart from where it was drawn.
     const drawn = node.getBoundingClientRect().height;
     state.motion.stop(node);
+    state.gliding = null;
     const height = node.getBoundingClientRect().height;
+    // The observer may have seen the new layout already, in the frame that changed it: the height to glide from is then
+    // the one before.
+    const previous = Math.abs(state.height - height) < 1 ? state.before : state.height;
+    state.before = previous;
     state.height = height;
     state.key = changeKey;
     if (previous === 0 || Math.abs(previous - height) < 1) return;
     const from = Math.abs(drawn - height) >= 1 ? drawn : previous;
-    state.motion.play(
+    const animation = state.motion.play(
       node,
       [
         { height: `${String(from)}px`, overflow: "clip" },
@@ -41,5 +88,11 @@ export function useHeightGlide(box: RefObject<HTMLElement | null>, changeKey: st
       ],
       timingFrom(getComputedStyle(node)),
     );
+    if (animation === null) return;
+    state.gliding = animation;
+    const done = (): void => {
+      if (state.gliding === animation) state.gliding = null;
+    };
+    animation.finished.then(done, done);
   });
 }

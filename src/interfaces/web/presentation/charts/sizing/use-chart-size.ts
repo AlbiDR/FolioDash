@@ -1,132 +1,18 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
 import { isSliding } from "../../../shared/motion/sidebar-slide";
-import { boxOf, inChartFrame } from "./chart-frame";
+import { boxOf, inChartFrame, type ChartFrameJob } from "./chart-frame";
+import { linesOf, naturalHeightOf, openedHeightOf, rowOf, rowsContentHeight, rowsGrown, slack } from "./card-measure";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "../line-chart-layout";
-
-/** How far above or below a row's edge a card may sit and still belong to that row (a hovered card is lifted). */
-const ROW_TOLERANCE = 8;
 
 /** The share of a card's spare height that its plot takes when the card has rows that grow beside it. */
 const SPREAD_SHARE = 0.5;
 /** The change at rest, a pixel fraction per line of a spread list, that is rounding coming back, not a change. */
 const REST_ROUNDING = 0.25;
+/** How far a glide's goal may differ from its last read and still be the same goal: the card's rounding coming back. */
+const GOAL_JITTER = 1.5;
 /** How long after a panel in a chart's row last changed height the chart still follows it frame by frame. */
 const PANEL_SETTLE_MS = 100;
-
-const cells = new WeakMap<HTMLElement, HTMLElement>();
-
-/** The ancestor of `node` that is a cell of a grid. It is found by walking up once and checked by one style read after:
- * it only changes if a breakpoint turns the grid into something else. */
-function cellOf(node: HTMLElement): HTMLElement {
-  const known = cells.get(node);
-  const grid = known?.parentElement;
-  if (known !== undefined && grid !== null && grid !== undefined && getComputedStyle(grid).display.endsWith("grid")) {
-    return known;
-  }
-  let cell: HTMLElement = node;
-  while (cell.parentElement !== null && !getComputedStyle(cell.parentElement).display.endsWith("grid")) {
-    cell = cell.parentElement;
-  }
-  cells.set(node, cell);
-  return cell;
-}
-
-/** The chart's grid cell and the cells beside it in the same rows, if it sits in a grid. */
-function rowOf(node: HTMLElement): { readonly cell: Element; readonly neighbours: readonly Element[] } | null {
-  const cell = cellOf(node);
-  const grid = cell.parentElement;
-  if (grid === null) return null;
-  const box = boxOf(cell);
-  const neighbours = [...grid.children].filter((other) => {
-    if (other === cell) return false;
-    const top = boxOf(other).top;
-    // A card lifted by its hover feedback sits a pixel or two above its row; the next row starts a whole gap below.
-    return top >= box.top - ROW_TOLERANCE && top < box.bottom - ROW_TOLERANCE;
-  });
-  return { cell, neighbours };
-}
-
-/**
- * How far the lowest neighbour in the chart's rows reaches below the chart's cell. Negative when the plot holds the row
- * open past every neighbour, which is height to give back; positive when the cell is not stretched and ends above them,
- * which is height the plot may take, up to its cap. Then a card the plot cannot fill ends at its content.
- */
-function slack(row: ReturnType<typeof rowOf>): number {
-  if (row === null || row.neighbours.length === 0) return 0;
-  const bottom = Math.max(...row.neighbours.map((other) => boxOf(other).top + naturalHeightOf(other)));
-  return bottom - boxOf(row.cell).bottom;
-}
-
-/**
- * The height a `data-spread-rows` list would have with no spare height shared into it: its height less the space this
- * hook added under its lines (`data-spread-applied`), which the hook alone writes, so it is known and never measured.
- */
-function rowsContentHeight(rows: Element): number {
-  return boxOf(rows).height - Number(rows.getAttribute("data-spread-applied") ?? "0");
-}
-
-/** How much taller than their content the rows of `rows` are, because they were given spare height. */
-function rowsGrown(rows: Element): number {
-  return Math.max(0, boxOf(rows).height - rowsContentHeight(rows));
-}
-
-/** The number of lines a grid of items is laid out in. */
-function linesOf(rows: Element): number {
-  // Layout positions, not the painted boxes: the rows rise into place as the page arrives, and counting lines from
-  // where they were drawn mid-rise split the space between the wrong number of lines.
-  return new Set([...rows.children].map((item) => Math.round(boxOf(item).top))).size;
-}
-
-/**
- * A neighbouring card's height without what its own plot has taken beyond the plot's natural height (the plot says
- * that height in `data-natural-plot`). A card whose plot fills its row is as tall as the row; this is the height it
- * would end at by itself, which does not change with what this chart does, so reading it cannot feed back.
- */
-/** How much taller a card's disclosures make it than with all of them closed, as they stand now (mid-animation too). */
-function openedHeightOf(card: Element): number {
-  return [...card.querySelectorAll("details")].reduce((sum, details) => {
-    const summary = details.querySelector("summary");
-    return sum + Math.max(0, boxOf(details).height - (summary === null ? 0 : boxOf(summary).height));
-  }, 0);
-}
-
-function naturalHeightOf(card: Element): number {
-  const top = boxOf(card).top;
-  // Height the card's rows were given beyond their content is spare, not content, in a card whose plot fills its row.
-  const grown = [...card.querySelectorAll("[data-spread-rows]")].reduce((sum, rows) => sum + rowsGrown(rows), 0);
-  // A card holding a chart directly (stretched to its row, its background fills the space below its content) ends where
-  // its content ends, which does not depend on the row.
-  // A card whose height is set (`matchHeight`) needs that height and what its open panels add, whatever its plot is
-  // doing: reading its box instead caught it for a moment taller than it would be, as its panel grew before the plot gave
-  // way, and the card beside it grew toward that and back.
-  const matched = card.matches("[data-match-height]") ? card : card.querySelector(":scope > [data-match-height]");
-  if (matched !== null) {
-    return (
-      Number(matched.getAttribute("data-match-height")) + openedHeightOf(matched) + boxOf(matched).top - boxOf(card).top
-    );
-  }
-  const figure = card.querySelector(":scope > figure.chart");
-  const end = figure?.lastElementChild;
-  if (figure !== null && end !== null && end !== undefined) {
-    const style = getComputedStyle(figure);
-    return boxOf(end).bottom + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth) - top;
-  }
-  const plotNode = card.querySelector("[data-natural-plot]");
-  // Where its last content ends, not where the row ends: a card stretched to its row has spare height below its content
-  // until its own plot and rows take it, and counting that spare as content held the row at its old height.
-  const holder = card.lastElementChild;
-  const last = holder?.lastElementChild ?? holder;
-  const cardStyle = getComputedStyle(card);
-  const height =
-    (last === null
-      ? boxOf(card).height
-      : boxOf(last).bottom + parseFloat(cardStyle.paddingBottom) + parseFloat(cardStyle.borderBottomWidth) - top) -
-    grown;
-  if (plotNode === null) return height;
-  const natural = Number(plotNode.getAttribute("data-natural-plot"));
-  return height - Math.max(0, boxOf(plotNode).height - natural);
-}
 
 /**
  * The plot's measured width, and the height it may fill when its card is stretched beside taller neighbours. A width
@@ -166,6 +52,8 @@ export function useChartSize(
     // grew the plot to its cap.
     let row = fillHeight ? rowOf(node) : null;
     const watched = new Set<Element>();
+    /** The number of lines the space written into the rows' `--spread-pad` was shared between. */
+    let padLines = 0;
     /** The card's rows that share its spare height with the plot, and what there is to share, written with the plot. */
     let spreadState: {
       readonly node: HTMLElement;
@@ -210,6 +98,7 @@ export function useChartSize(
       if (!panelMoved && smoothing === 0 && extra > 0 && applied > 0 && Math.abs(extra - applied) < rounding) return;
       spreadState.node.style.setProperty("--spread-pad", `${String(extra / Math.max(1, spreadState.lines))}px`);
       spreadState.node.setAttribute("data-spread-applied", String(extra));
+      padLines = Math.max(1, spreadState.lines);
     };
     /** Spare height the card has beyond the other content, which the plot may take. A plot that already holds its row
      * open past every neighbour gives that height back, and a card that ends above its neighbours may grow to them, so
@@ -292,7 +181,10 @@ export function useChartSize(
         // No shape cap here (maintainer's request, 2026-12-13): a card that matches a taller neighbour is filled by its
         // plot rather than left with an empty band below its content; more height spreads the lines further apart.
         const plot = Math.max(least, Math.floor(plotHeight));
-        if (spread instanceof HTMLElement) spreadState = { node: spread, total, budget, lines: linesOf(spread) };
+        if (spread instanceof HTMLElement) {
+          spreadState = { node: spread, total, budget, lines: linesOf(spread) };
+          followHeight(spread);
+        }
         return plot;
       }
       // A card with rows that grow (`data-spread-rows`) shares its spare height between them and the plot: the rows' own
@@ -307,7 +199,13 @@ export function useChartSize(
         const grown = rowsGrown(rows);
         const total = inner - (other - grown) + slack(row);
         const shared = natural + Math.max(0, total - natural) * SPREAD_SHARE;
-        spreadState = { node: rows, total, budget: Number.POSITIVE_INFINITY, lines: linesOf(rows) };
+        spreadState = {
+          node: rows,
+          total,
+          budget: Number.POSITIVE_INFINITY,
+          lines: linesOf(rows),
+        };
+        followHeight(rows);
         return Math.max(
           floor,
           Math.min(FILL_MAX_HEIGHT, Math.round(measuredWidth * FILL_MAX_RATIO), Math.floor(shared)),
@@ -321,32 +219,48 @@ export function useChartSize(
     /** The filled height now drawn, and where the smoothing below is taking it. */
     let shown: number | null = null;
     let goal: number | null = null;
+    /** Whether a step of the glide is waiting for the shared frame (1) or not (0), and the way to call it off. */
     let smoothing = 0;
+    let cancelSmoothing: (() => void) | null = null;
     /**
      * While the sidebar slides, and until the height has reached its goal, the height closes on the goal by a quarter of
      * the way a frame, and never by less than a pixel and a half: what the layout beside the chart does in steps (a
      * neighbour's legend wrapping, a heading taking a second line) moves the plot by a few pixels at once, which read as
      * a tremble on the chart, so the plot follows it smoothly instead.
      */
-    const approach = (): void => {
+    const approach: ChartFrameJob = () => {
       smoothing = 0;
+      cancelSmoothing = null;
       // The goal is read again on every frame of the glide: a card beside a panel that is still opening or closing has
       // a new height each frame, and a glide toward the height it had when it began ended short and had to start over,
       // which showed as the plot settling in several steps.
-      if (fillHeight && goal !== null) goal = spare() ?? goal;
-      if (goal === null) return;
-      const from = shown ?? goal;
-      const gap = goal - from;
-      if (Math.abs(gap) <= 0.5) {
-        shown = goal;
-        applySpread(goal);
-        setFilledHeight(goal);
-        return;
+      // A re-read within a pixel of the goal in force is the card answering the step just written (its height, rounded
+      // down, follows the plot's by a pixel), not a new goal: taking it set the plot one pixel the other way, the card
+      // answered again, and the glide never reached its goal, drawing the bars 192 and 193 high on every frame for as long
+      // as the page stayed open (WebKit, 2026-12-20).
+      if (fillHeight && goal !== null) {
+        const reread = spare();
+        if (reread !== null && Math.abs(reread - goal) > GOAL_JITTER) goal = reread;
       }
-      shown = from + Math.sign(gap) * Math.min(Math.abs(gap), Math.max(1.5, Math.abs(gap) * 0.25));
-      applySpread(shown, goal);
-      setFilledHeight(shown);
-      smoothing = requestAnimationFrame(approach);
+      if (goal === null) return undefined;
+      const aim = goal;
+      const from = shown ?? aim;
+      const gap = aim - from;
+      // A step is a read and then a write in the frame every chart shares, so the glide of one chart never makes the
+      // browser lay the page out again for the read of the next.
+      return () => {
+        if (Math.abs(gap) <= 0.5) {
+          shown = aim;
+          applySpread(aim);
+          setFilledHeight(aim);
+          return;
+        }
+        shown = from + Math.sign(gap) * Math.min(Math.abs(gap), Math.max(1.5, Math.abs(gap) * 0.25));
+        applySpread(shown, aim);
+        setFilledHeight(shown);
+        smoothing = 1;
+        cancelSmoothing = inChartFrame(approach);
+      };
     };
     /** Sets the filled height to `target`, unless it is within a rounding of the current one. */
     const takeHeight = (target: number | null): void => {
@@ -357,7 +271,8 @@ export function useChartSize(
       // the motion, and a plot gliding behind it let the card grow past its row and sink back, and the rows beside it
       // wobble as the two curves met (the monthly card closing its panel, 2026-12-13).
       if (panelMoved && !isSliding() && smoothing !== 0) {
-        cancelAnimationFrame(smoothing);
+        cancelSmoothing?.();
+        cancelSmoothing = null;
         smoothing = 0;
         glideStart = null;
       }
@@ -372,7 +287,8 @@ export function useChartSize(
             plot: shown ?? target,
             extra: Number(spreadState?.node.getAttribute("data-spread-applied") ?? "0"),
           };
-          smoothing = requestAnimationFrame(approach);
+          smoothing = 1;
+          cancelSmoothing = inChartFrame(approach);
         }
         return;
       }
@@ -410,6 +326,55 @@ export function useChartSize(
       cancelFill?.();
       cancelFill = inChartFrame(refill);
     };
+    /**
+     * The height the list sharing its card's spare height was drawn at in the last two frames, from an observer that does
+     * nothing else: a read of the list inside the frame that changed its width already sees the new height.
+     */
+    let drawn: {
+      readonly node: Element;
+      current: number;
+      previous: number;
+    } | null = null;
+    const heights = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (drawn === null || entry.target !== drawn.node) continue;
+        drawn.previous = drawn.current;
+        drawn.current = entry.borderBoxSize[0]?.blockSize ?? entry.contentRect.height;
+      }
+    });
+    const followHeight = (rows: HTMLElement): void => {
+      if (drawn?.node === rows) return;
+      heights.disconnect();
+      const height = rows.getBoundingClientRect().height;
+      drawn = { node: rows, current: height, previous: height };
+      heights.observe(rows);
+    };
+    /**
+     * A new width can put the list's items on more or fewer lines (a legend of four columns becoming three). The space
+     * shared into it is set per line, so the same space per line on another number of lines changed its height in one
+     * frame (a legend of two lines growing by 117 pixels and easing back over the next twelve). The space is taken again
+     * before the frame is painted so that the list keeps the height it was drawn at, as far as its content allows, and
+     * the glide that follows carries it to where the layout wants it.
+     */
+    const keepSpreadHeight = (): void => {
+      if (spreadState === null || drawn === null || drawn.node !== spreadState.node) return;
+      const { node: rows, budget } = spreadState;
+      const lines = linesOf(rows);
+      const pad = parseFloat(rows.style.getPropertyValue("--spread-pad"));
+      // `padLines` is the count the space in place was shared between: the list's own count may be newer already, read
+      // by a fill earlier in this same delivery.
+      if (padLines === 0 || lines === padLines || lines === 0 || !(pad > 0)) return;
+      const now = rows.getBoundingClientRect().height;
+      const height = Math.abs(drawn.current - now) < 0.5 ? drawn.previous : drawn.current;
+      const kept = Math.max(0, Math.min(budget, height - (now - pad * lines)));
+      rows.style.setProperty("--spread-pad", `${String(kept / lines)}px`);
+      rows.setAttribute("data-spread-applied", String(kept));
+      padLines = lines;
+      spreadState = { ...spreadState, lines };
+      // A glide that began earlier in this delivery took the space before this correction as where it starts from, and
+      // would put that space back in its first step.
+      if (glideStart !== null) glideStart = { ...glideStart, extra: kept };
+    };
     const observer = new ResizeObserver((entries) => {
       // A neighbour settling, such as a chart beside this one finishing its first layout, changes the row's height.
       // A card that matches a neighbour's height answers it before the frame is painted: waiting for the next frame let
@@ -436,6 +401,7 @@ export function useChartSize(
       }
       const before = measuredWidth;
       measuredWidth = nextWidth;
+      keepSpreadHeight();
       // Until the redraw at the new width lands, the box keeps the height its drawing is computed for: the old
       // drawing's proportions would otherwise change the card's height for that one frame. A plot narrower than
       // `minWidth` is scaled down by the browser and keeps its natural height.
@@ -460,7 +426,8 @@ export function useChartSize(
     setWidth(measuredWidth);
     fill();
     return () => {
-      cancelAnimationFrame(smoothing);
+      cancelSmoothing?.();
+      heights.disconnect();
       observer.disconnect();
       cancelFill?.();
       plot.current?.style.removeProperty("height");

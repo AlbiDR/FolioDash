@@ -1,7 +1,6 @@
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { useColumnCount } from "../../shared/motion/column-count";
-import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
 import { Amount } from "../../presentation/privacy/privacy";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
@@ -23,7 +22,9 @@ export function FundLegend(props: {
   const slots = fundColourSlots(props.funds);
   const held = props.funds.filter((fund) => fund.status === "active" && fund.latest !== null);
   // The card's width decides the columns. When it changes them (the sidebar sliding, a resize) the funds glide to their
-  // new places and the legend eases to its new height, so the chart below it follows instead of jumping.
+  // new places. The legend's height is not eased here: the chart beside it shares the card's spare height with the legend
+  // (`data-spread-rows`, use-chart-size.ts), so that one glide moves the legend and the plot together, and a second one
+  // on the legend alone made the two fight over the same height.
   const list = useRef<HTMLUListElement>(null);
   const columns = useColumnCount(list);
   // The first count (from zero, after the page's first layout) is not a change of columns: the key was already in place,
@@ -31,7 +32,6 @@ export function FundLegend(props: {
   const firstCount = useRef(0);
   if (firstCount.current === 0) firstCount.current = columns;
   const columnsKey = columns === firstCount.current ? "first" : String(columns);
-  useHeightGlide(list, columnsKey);
   useRowGlide(list, ":scope > li", columnsKey);
   if (held.length === 0) return null;
   return (
