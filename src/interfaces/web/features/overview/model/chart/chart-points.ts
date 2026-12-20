@@ -24,8 +24,12 @@ export const GRANULARITIES: readonly {
   { id: "month", label: "Month", adjective: "monthly", choice: "Monthly" },
 ];
 
-/** Each range's own step: weekly up to a year, monthly beyond it, so a point stays readable at any length. */
+/**
+ * Each range's own step, so a point stays readable at any length: daily for a month or a quarter (a weekly step would
+ * leave a handful of points), weekly up to a year, monthly beyond it (owner, 2026-12-20).
+ */
 export function autoGranularity(range: ChartRange): Granularity {
+  if (range === "1M" || range === "3M") return "day";
   return range === "3Y" || range === "All" ? "month" : "week";
 }
 

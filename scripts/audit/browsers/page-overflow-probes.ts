@@ -171,10 +171,11 @@ export interface Measurement {
  * recorded in docs/operations/web-quality.md: at least 40px wide there, 48px from 23rem up, and never past the card. The
  * underline is measured from the chosen tab's label (range-selector.tsx), so it must sit exactly under it whatever the
  * width: its left edge and width equal the label's and its bottom the tab's within half a pixel, for the first and the
- * last option, and it is 2px tall. (Until the 2026-12-10 redesign this measured a raised surface over the whole button.)
+ * last option, and it is 2px tall. A screen with several selectors (a fund's page has one on each chart) has each measured
+ * on its own, `which` being its place among them. (Until the 2026-12-10 redesign this measured a raised surface over the whole button.)
  */
-export const selectorScript = (selector: string): string => `(() => {
-  const group = document.querySelector(${JSON.stringify(selector)});
+export const selectorScript = (selector: string, which = 0): string => `(() => {
+  const group = document.querySelectorAll(${JSON.stringify(selector)})[${String(which)}] ?? null;
   if (group === null) return null;
   const buttons = [...group.querySelectorAll("button")];
   const chosen = buttons.findIndex((button) => button.getAttribute("aria-pressed") === "true");

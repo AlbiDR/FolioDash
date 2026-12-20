@@ -54,7 +54,7 @@ export async function disclosuresJourney({
   // scatters extra statement days through its early months, so the count is only bounded below (the 64 of the regular
   // monthly and recent-month statements); every date still has to be strictly older than the one before it.
   await check(
-    "(()=>{const hero=document.querySelector('.value-card');const chart=document.querySelector('#fund-chart, .chart');const history=document.querySelector('.fund-history');return !!hero&&!!chart&&!!history&&!!(hero.compareDocumentPosition(chart)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(chart.compareDocumentPosition(history)&Node.DOCUMENT_POSITION_FOLLOWING)&&hero.querySelectorAll('.value-ledger-row').length===4&&!!hero.querySelector('.value-card-isin .isin-code')})()",
+    "(()=>{const hero=document.querySelector('.value-card');const chart=document.querySelector('#fund-chart, .chart');const history=document.querySelector('.fund-history');return !!hero&&!!chart&&!!history&&!!(hero.compareDocumentPosition(chart)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(chart.compareDocumentPosition(history)&Node.DOCUMENT_POSITION_FOLLOWING)&&hero.querySelectorAll('.value-ledger-row').length===4&&!!hero.querySelector('.value-card-identity .isin-code')})()",
     "fund page leads with its Fund value card, then the chart, then its history",
   );
   await check(
@@ -62,8 +62,8 @@ export async function disclosuresJourney({
     "fund history shows the 12 newest statements first, in two halves, and the rest in the Earlier statements panel, which holds only its first screen while closed",
   );
   await check(
-    "(()=>{const card=document.querySelector('.value-card').getBoundingClientRect();const chart=document.querySelector('.portfolio-trend').getBoundingClientRect();return Math.abs(card.bottom-chart.bottom)<2&&card.width<chart.width})()",
-    "the Fund value card ends level with Performance, so neither leaves an empty band",
+    "(()=>{const card=document.querySelector('.value-card').getBoundingClientRect();const price=document.querySelector('.fund-price').getBoundingClientRect();const performance=document.querySelector('.portfolio-trend').getBoundingClientRect();return Math.abs(card.bottom-price.bottom)<2&&card.width<price.width&&performance.top>=card.bottom&&performance.width>=card.width+price.width})()",
+    "the Fund value card ends level with Price per share beside it, and Performance spans the row below, so neither leaves an empty band",
   );
   await survey("Fund / desktop / disclosures open");
   await evaluate(

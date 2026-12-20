@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseIsoDate, utcMidnight } from "../../../../../../core/values/iso-date";
-import { euroAxisLabel, euroLabel, monthLabel } from "./chart-data";
+import { euroAxisLabel, euroLabel, monthLabel, priceAxisLabel, priceLabel } from "./chart-data";
 import { centsToEuros } from "../../../../../../core/values/money";
 
 describe("chart axis text", () => {
@@ -59,4 +59,30 @@ it("moves an axis label to the next unit when rounding reaches it, and never pri
   expect(euroAxisLabel(999.6)).toBe("1k");
   expect(euroAxisLabel(-0.4)).toBe("0");
   expect(euroAxisLabel(1500)).toBe("1,5k");
+});
+
+describe("price per share text (FD-034)", () => {
+  it("writes a price to four decimals, keeping at least the cents", () => {
+    expect(priceLabel(12.3456)).toBe("12,3456€");
+    expect(priceLabel(12.3)).toBe("12,30€");
+    expect(priceLabel(12.34)).toBe("12,34€");
+    expect(priceLabel(12.345)).toBe("12,345€");
+    expect(priceLabel(1204.5)).toBe("1.204,50€");
+    // 0.123456 € rounds to 0.1235 €.
+    expect(priceLabel(0.123456)).toBe("0,1235€");
+    expect(priceLabel(-1.5)).toBe("-1,50€");
+    expect(priceLabel(-0.00001)).toBe("0,00€");
+    expect(priceLabel(Number.NaN)).toBe("");
+  });
+
+  it("writes an axis price with up to two decimals below ten euros and one above", () => {
+    expect(priceAxisLabel(11.5)).toBe("11,5");
+    expect(priceAxisLabel(12)).toBe("12");
+    expect(priceAxisLabel(9.25)).toBe("9,25");
+    // Italian notation groups thousands from five digits, as on the amount axis.
+    expect(priceAxisLabel(1250)).toBe("1250");
+    expect(priceAxisLabel(12500)).toBe("12.500");
+    expect(priceAxisLabel(0)).toBe("0");
+    expect(priceAxisLabel(Number.POSITIVE_INFINITY)).toBe("");
+  });
 });

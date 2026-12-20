@@ -18,13 +18,9 @@ function dates(...texts: string[]): IsoDate[] {
 }
 
 describe("chart points", () => {
-  it("gives weekly steps up to a year and monthly beyond", () => {
-    expect(["3M", "6M", "YTD", "1Y"].map((range) => autoGranularity(range as never))).toEqual([
-      "week",
-      "week",
-      "week",
-      "week",
-    ]);
+  it("gives daily steps for a month or a quarter, weekly up to a year and monthly beyond", () => {
+    expect(["1M", "3M"].map((range) => autoGranularity(range as never))).toEqual(["day", "day"]);
+    expect(["6M", "YTD", "1Y"].map((range) => autoGranularity(range as never))).toEqual(["week", "week", "week"]);
     expect(["3Y", "All"].map((range) => autoGranularity(range as never))).toEqual(["month", "month"]);
   });
 

@@ -1,4 +1,43 @@
-/* ---------- A fund's page: the Fund value card and Performance share the Portfolio's layout, then the history ---------- */
+/* ---------- A fund's page: the Fund value card, Price per share and Performance, then the history ---------- */
+/* Wide: the Fund value card sits beside Price per share, and Performance, the fund's money chart, takes the whole row
+ * below them. Stacked, the reading order is the document's: the card, Performance, then the price. The arrival order
+ * follows the rows on screen, so the price rises with the card and Performance after them. */
+@container portfolio-dashboard (min-width: 70rem) {
+  .portfolio-dashboard.fund-page > .fund-price {
+    grid-column: 5 / -1;
+    grid-row: 1;
+  }
+  .portfolio-dashboard.fund-page > .portfolio-trend {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  /* Above the page-wide reading-order rule (page-chrome.css), which numbers sections by document position. */
+  #main-content > .portfolio-dashboard.fund-page > .fund-price {
+    --arrival-index: 1;
+  }
+  #main-content > .portfolio-dashboard.fund-page > .portfolio-trend {
+    --arrival-index: 2;
+  }
+}
+/* Narrower, every part takes the whole row, in document order. */
+@container portfolio-dashboard (max-width: 69.999rem) {
+  .portfolio-dashboard.fund-page > .fund-price {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 47.501rem) and (max-width: 73.75rem) {
+  .portfolio-dashboard.fund-page > :is(.fund-price, .portfolio-trend) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+@media (min-width: 47.501rem) {
+  .fund-price > .chart {
+    height: 100%;
+    align-content: flex-start;
+  }
+}
+
 /* The statement history reads in two columns where the card has room for them, so a date and its figures stay close
  * together; narrower, the two halves are one list and the second half's heading is not repeated. */
 .fund-history {

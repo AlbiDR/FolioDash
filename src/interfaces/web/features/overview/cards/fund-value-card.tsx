@@ -11,8 +11,9 @@ import { LiveStatus } from "../../../shared/controls/live-status";
 /**
  * The Fund value card on a fund's own page (portfolio-mobile-redesign.md, A fund's page): the same card as the
  * Portfolio value card, built on the same ledger, for one fund. Under the value it keeps Net invested, Gain, the month
- * on month change, the fund's share of the portfolio and its ISIN, then the one action that belongs to it, Copy ISIN,
- * and the one collapsible row that explains how the figures are measured. Every figure comes from the overview model;
+ * on month change and the fund's share of the portfolio. Its ISIN names the fund rather than measuring it, so it is a
+ * small line under the title with Copy beside it (owner, 2026-12-20), and under a rule across the card sits the one
+ * collapsible row that explains how the figures are measured. Every figure comes from the overview model;
  * nothing here calculates.
  */
 export function FundValueCard(props: {
@@ -36,7 +37,7 @@ export function FundValueCard(props: {
       await navigator.clipboard.writeText(isin);
       setCopyFeedback({ isin, message: "ISIN copied.", ok: true });
     } catch {
-      setCopyFeedback({ isin, message: "Could not copy. Select and copy the ISIN above.", ok: false });
+      setCopyFeedback({ isin, message: `Could not copy. The ISIN is ${isin}.`, ok: false });
     } finally {
       copyPending.current = false;
       setCopying(false);
@@ -50,6 +51,27 @@ export function FundValueCard(props: {
       title="Fund value"
       context={lastDate === undefined ? [] : [formatDateBrief(lastDate)]}
       class="cell-4"
+      identity={
+        <>
+          {/* The whole ISIN is the Copy control (owner, 2026-12-20); a screen reader hears the ISIN, then the action. */}
+          <span class="visually-hidden">ISIN {fund.isin}</span>
+          <button
+            class="value-card-copy"
+            type="button"
+            aria-label={label}
+            title={label}
+            disabled={copying}
+            onClick={() => {
+              void copyIsin(fund.isin);
+            }}
+          >
+            <span class="isin-code" aria-hidden="true">
+              {fund.isin}
+            </span>
+            <Icon name={copied ? "check" : "copy"} size={16} />
+          </button>
+        </>
+      }
       value={latest?.value ?? null}
       invested={latest?.netInvested ?? null}
       gain={{
@@ -81,22 +103,6 @@ export function FundValueCard(props: {
             )}
       </LiveStatus>
       <div class="value-card-foot">
-        <div class="value-card-isin">
-          <span class="value-card-isin-label">ISIN</span>
-          <span class="isin-code">{fund.isin}</span>
-          <button
-            class="value-card-copy"
-            type="button"
-            aria-label={label}
-            title={label}
-            disabled={copying}
-            onClick={() => {
-              void copyIsin(fund.isin);
-            }}
-          >
-            <Icon name={copied ? "check" : "copy"} size={18} />
-          </button>
-        </div>
         <CardDialog class="value-card-method" summary="How it's measured" title="Fund value: how it's measured">
           <p>Net invested is cash in minus cash out. Gain % is measured against it.</p>
         </CardDialog>

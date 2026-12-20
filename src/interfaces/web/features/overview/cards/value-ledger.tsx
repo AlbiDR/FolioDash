@@ -63,6 +63,8 @@ export function ValueCard(props: {
   readonly rows?: ComponentChildren;
   /** Drawn before the title, such as a cue that restarts when the card shows another month. */
   readonly lead?: ComponentChildren;
+  /** A small line under the title that says which thing the card is of, such as a fund's ISIN; never a figure. */
+  readonly identity?: ComponentChildren;
   readonly children?: ComponentChildren;
 }): JSX.Element {
   return (
@@ -74,6 +76,7 @@ export function ValueCard(props: {
           <span class="value-card-context">{props.context.map((part) => [" · ", part])}</span>
         )}
       </h2>
+      {props.identity !== undefined && <p class="value-card-identity">{props.identity}</p>}
       <p class="hero-value">
         <Amount cents={props.value} />
       </p>

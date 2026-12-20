@@ -88,6 +88,11 @@ export interface LineChartProps {
   /** Text shown when there is nothing to plot. */
   readonly emptyMessage: string;
   /**
+   * The values reveal no amount the person owns, such as one share's price (FD-034), so they stay written when amounts
+   * are hidden. Never set it for a value, a gain or anything that adds up to one.
+   */
+  readonly revealsNoAmount?: boolean;
+  /**
    * Draws a values card beside the observation being read and marks it on every line. The card says what was read, the
    * date pill when, and the readout above keeps the latest observation, so each fact is shown once.
    */
@@ -108,7 +113,7 @@ export interface LineChartProps {
  * @instead an SVG line drawn by hand or a chart library
  */
 export function LineChart(props: LineChartProps): JSX.Element {
-  const hidden = usePrivacy();
+  const hidden = usePrivacy() && props.revealsNoAmount !== true;
   const plot = useRef<SVGSVGElement>(null);
   const seriesLayer = useRef<SVGGElement>(null);
   const seriesFrame = useRef<SVGGElement>(null);

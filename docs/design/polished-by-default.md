@@ -206,6 +206,10 @@ What changes for a person, under `src/interfaces/web/`:
 
 **Audits.** The Portfolio polish audit's in-app headline journey now asserts the new behaviour strictly: on entry from Activity the headline shows its exact amount from its first frame and never counts. The privacy check it carried moved to a cold open, where counting happens, with the same two assertions.
 
+### Ceiling raise, 2026-12-20 (owner decision)
+
+A fund's page gained its Price per share chart (FD-034), a real new card with its own marks, so its two arrivals rose: `fund:enter` from 15 elements and 545 ms to 20 and 573 ms, `fund:open` from 14 and 780 ms to 19 and 835 ms. The owner decided that a limit must not shrink deliberate, bold motion into timid micro-animation, so these two ceilings were raised to the measurement and no other screen's changed. Ceilings still only fall afterwards (`--record`), and a further rise needs its own decision.
+
 ### Phase 5 record, 2026-11-26
 
 - **Pages change inside a view transition (decision 3).** Where the browser has same-document view transitions, `src/interfaces/web/shared/ui/use-page-motion.ts` commits an in-app navigation inside `document.startViewTransition`, holding the latest destination until the old page has been captured, so rapid clicks still land on the last one. A forced finish (reduced motion switched on, or the page hidden) commits at once and skips the transition, and a skipped or replaced transition's rejected promises are handled. Browsers without view transitions keep the earlier page exit; reduced motion uses neither.

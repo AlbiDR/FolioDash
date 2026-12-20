@@ -3,7 +3,14 @@ import { availableRanges, type ChartRange, rangeStart } from "./model/chart/char
 import { LineChart } from "../../presentation/charts/line-chart";
 import type { ChartSeries } from "../../presentation/charts/line-chart-geometry";
 import { estimatedGaps } from "../../presentation/charts/estimate/estimated-gap";
-import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
+import {
+  euroLabel,
+  euroAxisLabel,
+  monthLabel,
+  observationName,
+  priceAxisLabel,
+  priceLabel,
+} from "./model/chart/chart-data";
 import type { OverviewModel } from "./model/overview-model";
 import { countOf } from "../../presentation/count-text";
 import { formatDateLong, type IsoDate, utcMidnight } from "../../../../core/values/iso-date";
@@ -20,8 +27,9 @@ import { RowLink } from "../../shared/controls/row-link";
 const HISTORY_RECENT = 12;
 
 /**
- * One fund (portfolio-mobile-redesign.md, A fund's page): its Fund value card beside the Performance chart, then its
- * statement history. The card and the chart are the Portfolio's, for one fund, on the shared time range and step.
+ * One fund (portfolio-mobile-redesign.md, A fund's page): its Fund value card, Performance, Price per share, then its
+ * statement history. On a wide page the card sits beside Price per share and Performance takes the row below them
+ * (fund.css); stacked, Performance comes right after the card. Both charts carry the shared time range and step.
  */
 export function FundView(props: {
   readonly model: OverviewModel;
@@ -55,17 +63,20 @@ export function FundView(props: {
       : pointIndexes(dates, start, step.points);
   const timeAt = (index: number): number => utcMidnight(dates[index] as IsoDate);
   const closes = new Map(props.model.months.map((month) => [month.date, month.period]));
+  // A sold fund is drawn at zero until it is bought again (OverviewFund.plotted), so the line breaks only where it is
+  // first opened or after a stretch with nothing drawn.
+  const lineValues = fund.plotted?.values ?? fund.values;
+  const lineInvested = fund.plotted?.netInvested ?? fund.netInvested;
   const estimateEndpoints = shown.map((date, offset) => {
     const index = start + offset;
     const action = fund.actions?.[index];
-    const previous = fund.actions?.[index - 1];
     return {
       time: utcMidnight(date),
-      valueCents: fund.values[index] ?? null,
-      netInvestedCents: fund.netInvested[index] ?? null,
+      valueCents: lineValues[index] ?? null,
+      netInvestedCents: lineInvested[index] ?? null,
       cashUnmoved: fund.cashUnmoved?.[index] === true,
       breakBefore:
-        action === undefined || action === null || action === "Start" || action === "Reopen" || previous === "Close",
+        action === undefined || action === null || action === "Start" || (lineValues[index - 1] ?? null) === null,
     };
   });
   const estimateIntervals = estimatedGaps(steppedEndpoints(estimateEndpoints, start, indexes));
@@ -73,26 +84,53 @@ export function FundView(props: {
     const period = closes.get(dates[index] as IsoDate);
     return {
       time: timeAt(index),
-      value: centsToEuros(fund.values[index] ?? null),
+      value: centsToEuros(lineValues[index] ?? null),
       breakBefore: estimateEndpoints[index - start]?.breakBefore ?? true,
       role: period === undefined ? ("statement" as const) : ("close" as const),
     };
   };
   const investedPoint = (index: number) => ({
     time: timeAt(index),
-    value: centsToEuros(fund.netInvested[index] ?? null),
+    value: centsToEuros(lineInvested[index] ?? null),
   });
   const seriesOf = (at: readonly number[]): ChartSeries[] => [
     { id: "value", label: "Fund value", points: at.map(valuePoint) },
     { id: "invested", label: "Net invested", dashed: true, points: at.map(investedPoint) },
   ];
   const series = seriesOf(indexes);
+  // One share's price on each statement whose saved bank statement lists the fund's units (FD-034); elsewhere a gap.
+  const priceAt = (index: number): number | null => fund.prices?.[index] ?? null;
+  const priceSeries: ChartSeries[] = [
+    {
+      id: "price",
+      label: "Price per share",
+      points: indexes.map((index) => ({
+        time: timeAt(index),
+        value: priceAt(index),
+        breakBefore: estimateEndpoints[index - start]?.breakBefore ?? true,
+        role: closes.has(dates[index] as IsoDate) ? ("close" as const) : ("statement" as const),
+      })),
+    },
+  ];
+  const priceBuckets: ReadonlyMap<number, PointBucket> =
+    step.points === "week" || step.points === "month"
+      ? new Map(
+          pointBuckets(
+            dates,
+            dates.map((_, index) => priceAt(index)),
+            start,
+            step.points,
+          ).map((bucket) => [timeAt(bucket.index), bucket] as const),
+        )
+      : new Map();
+  const everyNote =
+    step.points === undefined || step.points === "day" ? "" : ` Each point is the last statement of a ${step.points}.`;
   const buckets: ReadonlyMap<number, PointBucket> =
     step.points === "week" || step.points === "month"
       ? new Map(
           pointBuckets(
             dates,
-            fund.values.map((value) => centsToEuros(value)),
+            lineValues.map((value) => centsToEuros(value)),
             start,
             step.points,
           ).map((bucket) => [timeAt(bucket.index), bucket] as const),
@@ -115,11 +153,10 @@ export function FundView(props: {
   return (
     <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard fund-page">
       <FundValueCard fund={fund} lastDate={lastDate} slot={slot} />
-      <div class="cell-8 portfolio-trend">
+      <div class="cell-12 portfolio-trend">
         <LineChart
           id="fund-chart"
           inspectionTooltip
-          fillHeight
           updateKey={props.range}
           title="Performance"
           rings="always"
@@ -140,6 +177,27 @@ export function FundView(props: {
           formatValue={euroLabel}
           formatAxisValue={euroAxisLabel}
           emptyMessage="This fund has no value to plot yet."
+        />
+      </div>
+      <div class="cell-8 fund-price">
+        <LineChart
+          id="fund-price-chart"
+          inspectionTooltip
+          fillHeight
+          updateKey={props.range}
+          title="Price per share"
+          rings="always"
+          revealsNoAmount
+          range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
+          note={`One share's price in euros, from each saved bank statement: its value over the units it lists. It moves only with the market, whatever you paid in or took out. Statements typed by hand list no units, so they leave a gap.${everyNote}`}
+          {...step.chartProps(priceBuckets)}
+          description="One line over time for this fund: the euro price of one share, with gaps where no saved statement lists the units."
+          series={priceSeries}
+          formatTime={monthLabel}
+          nameObservation={observationName(props.model.dates, props.model.labels)}
+          formatValue={priceLabel}
+          formatAxisValue={priceAxisLabel}
+          emptyMessage="No saved bank statement lists this fund's units yet, so there is no price to plot."
         />
       </div>
       <section class="card cell-12 fund-history" aria-labelledby="fund-history-heading">

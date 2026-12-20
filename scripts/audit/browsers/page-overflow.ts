@@ -113,7 +113,13 @@ async function openScreen(page: Page, route: string, where: string): Promise<voi
 
 async function checkSelector(page: Page, route: string, selector: string, where: string): Promise<void> {
   await openScreen(page, route, where);
-  const buttons = page.locator(`${selector} button`);
+  const groups = await page.locator(selector).count();
+  expectThat(groups > 0, "no period selector on the screen", `${where}, ${route}`);
+  for (let group = 0; group < groups; group++) await checkGroup(page, route, selector, group, where);
+}
+
+async function checkGroup(page: Page, route: string, selector: string, group: number, where: string): Promise<void> {
+  const buttons = page.locator(selector).nth(group).locator("button");
   const count = await buttons.count();
   for (const index of [0, count - 1]) {
     await buttons.nth(index).click();
@@ -121,9 +127,9 @@ async function checkSelector(page: Page, route: string, selector: string, where:
     await page.mouse.move(1, 1);
     await delay(WAIT.pillRest);
     // On a loaded runner the pill can still be sliding after the fixed wait, so it is measured where it rests.
-    const here = `${where}, ${route}, option ${String(index + 1)}`;
+    const here = `${where}, ${route}${group === 0 ? "" : `, selector ${String(group + 1)}`}, option ${String(index + 1)}`;
     await settleMotion(page, here);
-    const report = await page.evaluate<SelectorReport | null>(selectorScript(selector));
+    const report = await page.evaluate<SelectorReport | null>(selectorScript(selector, group));
     if (report === null) {
       expectThat(false, "no period selector on the screen", here);
       continue;

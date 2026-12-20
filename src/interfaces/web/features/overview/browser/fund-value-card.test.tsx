@@ -48,7 +48,7 @@ it("names the card Fund value with the fund's latest statement date", () => {
   expect(host.querySelector("h2")?.textContent).toBe("Fund value");
 });
 
-it("keeps the Portfolio value card's ledger: net invested, gain, month on month and the share; the ISIN is in the foot", () => {
+it("keeps the Portfolio value card's ledger: net invested, gain, month on month and the share; the ISIN names it under the title", () => {
   const card = show();
   const labels = [...card.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
   expect(labels).toEqual(["Net invested", "Gain", "Month on month", "Share of portfolio"]);
@@ -56,7 +56,8 @@ it("keeps the Portfolio value card's ledger: net invested, gain, month on month 
   expect(percents).toEqual(["+10,75%", "-1,40%"]);
   expect(card.querySelectorAll(".value-ledger-month .loss")).toHaveLength(2);
   expect(card.querySelector(".value-ledger-fact .holding-key")?.className).toContain("fund-2");
-  expect(card.querySelector(".isin-code")?.textContent).toBe("XSDEMOEQ0008");
+  expect(card.querySelector(".value-card-identity .isin-code")?.textContent).toBe("XSDEMOEQ0008");
+  expect(card.querySelector(".value-card-identity")?.textContent).toContain("ISIN");
 });
 
 it("marks the gain of a closed fund as closed", () => {
@@ -75,7 +76,7 @@ it("copies the ISIN and says so", async () => {
   vi.stubGlobal("navigator", { clipboard: { writeText } });
   const button = show().querySelector(".value-card-copy") as HTMLButtonElement;
   expect(button.getAttribute("aria-label")).toBe("Copy ISIN");
-  expect(button.closest(".value-card-isin")?.textContent).toContain("XSDEMOEQ0008");
+  expect(button.textContent).toContain("XSDEMOEQ0008");
   await act(() => {
     button.click();
     return Promise.resolve();
@@ -92,7 +93,7 @@ it("says when the ISIN could not be copied, and leaves the button usable", async
     button.click();
     return Promise.resolve();
   });
-  expect(host.querySelector(".copy-result")?.textContent).toBe("Could not copy. Select and copy the ISIN above.");
+  expect(host.querySelector(".copy-result")?.textContent).toBe("Could not copy. The ISIN is XSDEMOEQ0008.");
   expect((host.querySelector(".value-card-copy") as HTMLButtonElement).disabled).toBe(false);
   vi.unstubAllGlobals();
 });

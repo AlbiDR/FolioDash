@@ -176,12 +176,14 @@
 }
 
 @container portfolio-dashboard (min-width: 70rem) {
+  /* The figures card needs less width than a chart, so it takes four of the twelve columns and the chart beside it
+   * eight (owner, 2026-12-20). */
   .portfolio-dashboard > .hero {
-    grid-column: 1 / 6;
+    grid-column: 1 / 5;
     grid-row: 1;
   }
   .portfolio-dashboard > .portfolio-trend {
-    grid-column: 6 / -1;
+    grid-column: 5 / -1;
     grid-row: 1;
     /* Not stretched: the plot grows to the column beside it, up to its cap, and the card then ends at its content
      * rather than holding an empty band. */

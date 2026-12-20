@@ -21,6 +21,30 @@ export function euroLabel(value: number): string {
   return cents === null ? "" : formatEuro(cents);
 }
 
+/**
+ * One share's euro price (FD-034), in the same style as an amount but to the four decimal places a bank prints, with
+ * trailing zeros past the cents left out: 12,3456€, 12,30€, 1.204,50€.
+ */
+export function priceLabel(value: number): string {
+  if (!Number.isFinite(value)) return "";
+  const scaled = Math.round(Math.abs(value) * 10_000);
+  const whole = Math.trunc(scaled / 10_000)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/gu, ".");
+  const fraction = (scaled % 10_000)
+    .toString()
+    .padStart(4, "0")
+    .replace(/0{1,2}$/u, "");
+  return `${value < 0 && scaled > 0 ? "-" : ""}${whole},${fraction}€`;
+}
+
+/** A price on the axis: up to two decimals below ten euros and one above, so close ticks such as 11,5 and 12 stay apart. */
+export function priceAxisLabel(value: number): string {
+  if (!Number.isFinite(value)) return "";
+  const digits = value !== 0 && Math.abs(value) < 10 ? 2 : 1;
+  return new Intl.NumberFormat("it-IT", { maximumFractionDigits: digits }).format(value);
+}
+
 /** Axis display only: k denotes thousands, M millions. Readouts and tables always retain euroLabel's exact cents. */
 export function euroAxisLabel(value: number): string {
   if (!Number.isFinite(value)) return "";

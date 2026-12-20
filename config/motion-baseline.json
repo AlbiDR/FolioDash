@@ -49,14 +49,14 @@
   },
   "fund:enter": {
     "kinds": 7,
-    "elements": 15,
-    "settle": 545,
+    "elements": 20,
+    "settle": 573,
     "loops": 0
   },
   "fund:open": {
     "kinds": 7,
-    "elements": 14,
-    "settle": 780,
+    "elements": 19,
+    "settle": 835,
     "loops": 0
   },
   "history:enter": {

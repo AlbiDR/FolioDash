@@ -148,21 +148,40 @@
     display: grid;
     /* The value column never goes below what the largest figure needs, so the value never wraps. */
     grid-template-columns: minmax(20rem, 1fr) minmax(20rem, 28rem);
-    grid-template-rows: auto auto 1fr;
+    /* Title, identity (a fund's ISIN, absent on the Portfolio card, where its row is empty), value, action. */
+    grid-template-rows: auto auto auto 1fr;
     column-gap: var(--space-5);
     align-items: start;
   }
-  .portfolio-dashboard > .value-card > :is(.value-card-title, .hero-value, .value-card-action) {
+  .portfolio-dashboard > .value-card > :is(.value-card-title, .value-card-identity, .hero-value, .value-card-action) {
     grid-column: 1;
+  }
+  .portfolio-dashboard > .value-card > .value-card-title {
+    grid-row: 1;
+  }
+  .portfolio-dashboard > .value-card > .value-card-identity {
+    grid-row: 2;
+  }
+  .portfolio-dashboard > .value-card > .hero-value {
+    grid-row: 3;
+  }
+  .portfolio-dashboard > .value-card > .value-card-action {
+    grid-row: 4;
   }
   .portfolio-dashboard > .value-card > .value-ledger {
     grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 4;
     margin-top: 0;
   }
   .portfolio-dashboard > .value-card > .value-card-action {
     align-self: end;
     max-inline-size: 24rem;
+  }
+  /* A Fund value card's foot closes the whole card, under both columns: its rule runs the card's width and the ISIN and
+   * "How it's measured" share one line (owner, 2026-12-20). */
+  .portfolio-dashboard > .value-card > .value-card-foot {
+    grid-column: 1 / -1;
+    grid-row: 5;
   }
 }
 .value-card-title {
@@ -249,13 +268,14 @@
 .value-ledger-invested + .value-ledger-gain {
   border-top: 1px solid var(--hero-rule);
 }
-/* A fact (a share with its colour key, an identifier) takes the room of the amount and the percentage together. */
+/* A fact (a share with its colour key, an identifier) takes the room of the amount and the percentage together, and
+ * ends where every percentage ends, at the card's right edge, so no row floats mid-card (owner, 2026-12-20). */
 .value-ledger-fact-figure {
   grid-column: 2 / -1;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  justify-self: start;
+  justify-self: end;
   font-size: var(--text-body);
 }
 /* The compression ladder, by the card's content width. Each step is a different layout, not a scale: type keeps its
@@ -283,6 +303,10 @@
   }
   .value-ledger :is(dt, .value-ledger-note, .value-ledger-fact-figure) {
     grid-column: 1 / -1;
+  }
+  /* Under its label, a fact starts where every amount starts. */
+  .value-ledger-fact-figure {
+    justify-self: start;
   }
   .value-ledger-amount {
     grid-column: 1;
@@ -321,35 +345,36 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
-/* The foot of a Fund value card: the ISIN with Copy beside it, and the one collapsible row on the same line where the
- * card has room. Where it has not, the row wraps beneath. */
+/* The foot of a Fund value card: its one collapsible row, under a rule across the card (owner, 2026-12-20). The ISIN is
+ * a ledger fact above it, so the foot never has to share its line. */
 .value-card-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-3);
   margin-top: var(--space-3);
   border-top: 1px solid var(--hero-rule);
 }
-.value-card-isin {
+/* What the card is of, a fund's ISIN: small and quiet under the title, since it names the fund and measures nothing.
+ * The whole ISIN with its icon is the Copy control, which keeps its touch target without pushing the value down, and
+ * its text starts on the title's edge. */
+.value-card-identity {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-}
-.value-card-isin-label {
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
   color: var(--color-hero-muted);
   font-size: var(--text-small);
 }
-/* Its "How it's measured" row opens a panel above the page (CardDialog), so it never takes a line of its own: it
- * shares the foot with the ISIN, its label beside its chevron at the card's right edge. */
+.value-card-identity > .value-card-copy {
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin-block: calc((var(--touch-target) - 1lh) / -2);
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  font: inherit;
+}
+/* Its "How it's measured" row opens a panel above the page (CardDialog) and reads as every card's last row, Chart details
+ * included: the label at the left, the chevron at the right, the whole row the control. */
 .value-card-foot > .card-dialog {
-  flex: 1 1 9.5rem;
   margin-top: 0;
   border-top: 0;
-}
-.value-card-foot > .card-dialog > button.open-row {
-  justify-content: flex-end;
 }
 .value-card-copy {
   flex: none;
