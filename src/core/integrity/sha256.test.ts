@@ -24,3 +24,16 @@ describe("sha256Hex", () => {
     expect(sha256Hex("a".repeat(64))).toBe("ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb");
   });
 });
+
+describe("text the platform encoder would change", () => {
+  // Checksums already stored were computed with a lone surrogate written as its own three-byte form. These values come
+  // from the implementation before the encoder was introduced, so a change here would break stored checksums.
+  it.each([
+    ["a\ud800b", "45e334b6c74ca5db8d8f8fcd1157fb31a2ebc9953e0d8d182e37b6b67e6a1705"],
+    ["\udc00", "b2d612a08bec1f41120ebd961f62ef19678375b5788c70d3f8f4c02e345ed412"],
+    ["x\ud83d", "1ab59e13d16333af9701315640edec807b1eb6892a1fcf2132eeb7a6068900a4"],
+    ["ok \u{1F600} \ud83d", "f362b24946b1fc7d414a7103c79496be698f32e0c60e94710f211f6a5edd4424"],
+  ])("keeps the stored checksum for %j", (text, expected) => {
+    expect(sha256Hex(text)).toBe(expected);
+  });
+});

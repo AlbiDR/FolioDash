@@ -1,4 +1,6 @@
 // SHA-256 in plain code, so the same checksum can be computed without depending on a runtime's crypto API.
+// It runs on every save over the whole ledger, so it works on 32-bit words in locals with no per-call allocation
+// beyond the message itself.
 
 const ROUND_CONSTANTS = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98,
@@ -11,7 +13,18 @@ const ROUND_CONSTANTS = new Uint32Array([
   0xc67178f2,
 ]);
 
-function utf8Bytes(text: string): number[] {
+const encoder = new TextEncoder();
+/** A high surrogate not followed by a low one, or a low one not preceded by a high one. */
+const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?:^|[^\ud800-\udbff])[\udc00-\udfff]/;
+const schedule = new Int32Array(64);
+
+/**
+ * The UTF-8 bytes of the text. A well-formed string takes the platform encoder. A lone surrogate is written as the
+ * three bytes of its own code point, which is what every checksum already stored was computed from (the platform
+ * encoder would write U+FFFD instead and change them), so such text keeps the explicit encoding.
+ */
+function utf8Bytes(text: string): Uint8Array {
+  if (!LONE_SURROGATE.test(text)) return encoder.encode(text);
   const bytes: number[] = [];
   for (const character of text) {
     const code = character.codePointAt(0) ?? 0;
@@ -21,11 +34,7 @@ function utf8Bytes(text: string): number[] {
     else
       bytes.push(0xf0 | (code >> 18), 0x80 | ((code >> 12) & 0x3f), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
   }
-  return bytes;
-}
-
-function rotateRight(value: number, bits: number): number {
-  return (value >>> bits) | (value << (32 - bits));
+  return Uint8Array.from(bytes);
 }
 
 /** The lower-case hexadecimal SHA-256 of the text's UTF-8 bytes. */
@@ -39,48 +48,55 @@ export function sha256Hex(text: string): string {
   view.setUint32(paddedLength - 8, Math.floor((message.length * 8) / 0x100000000));
   view.setUint32(paddedLength - 4, (message.length * 8) >>> 0);
 
-  const state = new Uint32Array([
-    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
-  ]);
-  const schedule = new Uint32Array(64);
+  let h0 = 0x6a09e667 | 0;
+  let h1 = 0xbb67ae85 | 0;
+  let h2 = 0x3c6ef372 | 0;
+  let h3 = 0xa54ff53a | 0;
+  let h4 = 0x510e527f | 0;
+  let h5 = 0x9b05688c | 0;
+  let h6 = 0x1f83d9ab | 0;
+  let h7 = 0x5be0cd19 | 0;
   for (let offset = 0; offset < paddedLength; offset += 64) {
-    for (let index = 0; index < 16; index++) schedule[index] = view.getUint32(offset + index * 4);
+    for (let index = 0; index < 16; index++) schedule[index] = view.getInt32(offset + index * 4);
     for (let index = 16; index < 64; index++) {
       const a = schedule[index - 15] ?? 0;
       const b = schedule[index - 2] ?? 0;
-      const small0 = rotateRight(a, 7) ^ rotateRight(a, 18) ^ (a >>> 3);
-      const small1 = rotateRight(b, 17) ^ rotateRight(b, 19) ^ (b >>> 10);
-      schedule[index] = ((schedule[index - 16] ?? 0) + small0 + (schedule[index - 7] ?? 0) + small1) >>> 0;
+      const small0 = ((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3);
+      const small1 = ((b >>> 17) | (b << 15)) ^ ((b >>> 19) | (b << 13)) ^ (b >>> 10);
+      schedule[index] = ((schedule[index - 16] ?? 0) + small0 + (schedule[index - 7] ?? 0) + small1) | 0;
     }
-    let [a, b, c, d, e, f, g, h] = state as unknown as number[] as [
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-    ];
+    let a = h0;
+    let b = h1;
+    let c = h2;
+    let d = h3;
+    let e = h4;
+    let f = h5;
+    let g = h6;
+    let h = h7;
     for (let index = 0; index < 64; index++) {
-      const sum1 = rotateRight(e, 6) ^ rotateRight(e, 11) ^ rotateRight(e, 25);
+      const sum1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
       const choice = (e & f) ^ (~e & g);
-      const temp1 = (h + sum1 + choice + (ROUND_CONSTANTS[index] ?? 0) + (schedule[index] ?? 0)) >>> 0;
-      const sum0 = rotateRight(a, 2) ^ rotateRight(a, 13) ^ rotateRight(a, 22);
+      const temp1 = (h + sum1 + choice + (ROUND_CONSTANTS[index] ?? 0) + (schedule[index] ?? 0)) | 0;
+      const sum0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
       const majority = (a & b) ^ (a & c) ^ (b & c);
-      const temp2 = (sum0 + majority) >>> 0;
+      const temp2 = (sum0 + majority) | 0;
       h = g;
       g = f;
       f = e;
-      e = (d + temp1) >>> 0;
+      e = (d + temp1) | 0;
       d = c;
       c = b;
       b = a;
-      a = (temp1 + temp2) >>> 0;
+      a = (temp1 + temp2) | 0;
     }
-    [a, b, c, d, e, f, g, h].forEach((value, index) => {
-      state[index] = ((state[index] ?? 0) + value) >>> 0;
-    });
+    h0 = (h0 + a) | 0;
+    h1 = (h1 + b) | 0;
+    h2 = (h2 + c) | 0;
+    h3 = (h3 + d) | 0;
+    h4 = (h4 + e) | 0;
+    h5 = (h5 + f) | 0;
+    h6 = (h6 + g) | 0;
+    h7 = (h7 + h) | 0;
   }
-  return [...state].map((word) => word.toString(16).padStart(8, "0")).join("");
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map((word) => (word >>> 0).toString(16).padStart(8, "0")).join("");
 }
