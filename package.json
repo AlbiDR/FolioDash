@@ -17,6 +17,8 @@
     "verify:oracle": "node scripts/verify/output/oracle.ts",
     "lint": "eslint --flag unstable_native_nodejs_ts_config --config config/eslint.config.ts src tests scripts config",
     "test": "vitest run --config config/vitest.config.ts --project unit --coverage && vitest run --config config/vitest.config.ts --project scripts",
+    "test:changed": "vitest run --config config/vitest.config.ts --project unit --changed",
+    "test:failed": "vitest run --config config/vitest.config.ts --project unit --last-failed",
     "test:browser": "vitest run --config config/vitest.browser.config.ts",
     "test:browser:install": "playwright install webkit firefox",
     "verify:coverage": "node scripts/verify/code/coverage.ts",
