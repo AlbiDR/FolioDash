@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { estimatedGapAt, estimatedGapPath, estimatedGaps } from "./estimated-gap";
 
-describe("illustrative midpoint path", () => {
-  it("keeps recorded endpoints and applies the recorded net cash as a midpoint jump", () => {
+describe("illustrative path with cash at the closing statement", () => {
+  it("keeps recorded endpoints and steps by the net cash at the statement that records it", () => {
     const path = estimatedGapPath({
       start: 0,
       end: 100,
@@ -12,21 +12,27 @@ describe("illustrative midpoint path", () => {
     });
     expect(path).not.toBeNull();
     if (path === null) throw new Error("Expected an illustrative path");
-    expect(path.beforeCashCents).toBe(1_050_000);
-    expect(path.afterCashCents).toBe(1_450_000);
+    // 1,500,000 recorded less 400,000 added: 1,100,000 just before the cash; half-way 1,050,000 on the straight line.
+    expect(path.beforeCashCents).toBe(1_100_000);
+    expect(path.middleCents).toBe(1_050_000);
+    expect(path.endCents).toBe(1_500_000);
   });
 
   it("leaves impossible negative paths and invalid endpoints unavailable", () => {
+    // 200 added but only 10 recorded: the value before the cash would be -190.
     expect(estimatedGapPath({ start: 0, end: 10, startCents: 100, endCents: 10, netCashCents: 200 })).toBeNull();
-    expect(estimatedGapPath({ start: 0, end: 10, startCents: 10, endCents: 100, netCashCents: -200 })).toBeNull();
+    // 200 taken out leaving 100: the fund was worth 300 just before, a possible path.
+    expect(
+      estimatedGapPath({ start: 0, end: 10, startCents: 10, endCents: 100, netCashCents: -200 })?.beforeCashCents,
+    ).toBe(300);
     expect(estimatedGapPath({ start: 10, end: 10, startCents: 10, endCents: 100, netCashCents: 0 })).toBeNull();
     expect(estimatedGapPath({ start: 0, end: 10, startCents: Number.NaN, endCents: 100, netCashCents: 0 })).toBeNull();
   });
 
   it("accepts real zeroes and keeps a no-flow path continuous", () => {
     const path = estimatedGapPath({ start: 0, end: 10, startCents: 0, endCents: 100, netCashCents: 0 });
-    expect(path?.beforeCashCents).toBe(50);
-    expect(path?.afterCashCents).toBe(50);
+    expect(path?.middleCents).toBe(50);
+    expect(path?.beforeCashCents).toBe(100);
   });
 
   it("uses consecutive statements and never crosses missing values or lifecycle breaks", () => {

@@ -12,11 +12,14 @@ export interface EstimatedGap {
 
 export interface EstimatedGapPath {
   readonly start: number;
+  /** Half-way through the interval, where the line passes its straight-line value: it keeps the curve's shape. */
   readonly middle: number;
   readonly end: number;
   readonly startCents: number;
+  /** The illustrated value half-way, on the straight line from the start to the value before the cash moved. */
+  readonly middleCents: number;
+  /** The value just before the cash moved, at the closing statement (FD-033): the recorded value less the net cash. */
   readonly beforeCashCents: number;
-  readonly afterCashCents: number;
   readonly endCents: number;
   /** Net invested on every day of the interval, known exactly when the later statement records no money in or out. */
   readonly heldNetInvestedCents?: number | null;
@@ -70,9 +73,11 @@ export function estimatedGaps(endpoints: readonly GapEndpoint[]): readonly Estim
 }
 
 /**
- * Construct a visual-only linear path with an assumed midpoint cash movement.
- * The two sides of the jump share a time but remain separate values. No part of
- * this path is a recorded observation or an input to a financial calculation.
+ * Construct a visual-only path whose cash movement counts at the closing statement,
+ * the statement that records it (FD-033). The line follows the market movement to
+ * the recorded value less the net cash, then steps to the recorded value at that
+ * statement. No part of this path is a recorded observation or an input to a
+ * financial calculation.
  */
 export function estimatedGapPath(gap: EstimatedGap): EstimatedGapPath | null {
   const { start, end, startCents, endCents, netCashCents } = gap;
@@ -87,19 +92,10 @@ export function estimatedGapPath(gap: EstimatedGap): EstimatedGapPath | null {
     endCents < 0
   )
     return null;
-  const baselineTotal = startCents + endCents - netCashCents;
-  if (!Number.isSafeInteger(baselineTotal)) return null;
-  const beforeCashCents = baselineTotal / 2;
-  const afterCashCents = beforeCashCents + netCashCents;
-  if (
-    !Number.isFinite(beforeCashCents) ||
-    !Number.isFinite(afterCashCents) ||
-    beforeCashCents < 0 ||
-    afterCashCents < 0 ||
-    afterCashCents > Number.MAX_SAFE_INTEGER
-  )
-    return null;
-  return { start, middle: start + (end - start) / 2, end, startCents, beforeCashCents, afterCashCents, endCents };
+  const beforeCashCents = endCents - netCashCents;
+  if (!Number.isSafeInteger(beforeCashCents) || beforeCashCents < 0) return null;
+  const middleCents = (startCents + beforeCashCents) / 2;
+  return { start, middle: start + (end - start) / 2, end, startCents, middleCents, beforeCashCents, endCents };
 }
 
 /** Locate the interval at a date without creating a point for every missing day. */

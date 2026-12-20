@@ -7,8 +7,8 @@ const gap: EstimatedGapPath = {
   middle: 15,
   end: 20,
   startCents: 100,
-  beforeCashCents: 100,
-  afterCashCents: 100,
+  middleCents: 150,
+  beforeCashCents: 200,
   endCents: 200,
 };
 const times = [0, 10, 20, 60];

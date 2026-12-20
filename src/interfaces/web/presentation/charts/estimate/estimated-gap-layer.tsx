@@ -13,8 +13,8 @@ export function estimateExtents(paths: readonly EstimatedGapPath[], observations
     points: [
       ...observations.flatMap((series) => series.points),
       ...paths.flatMap((path) => [
-        { time: path.middle, value: centsToEuros(path.beforeCashCents) },
-        { time: path.middle, value: centsToEuros(path.afterCashCents) },
+        { time: path.middle, value: centsToEuros(path.middleCents) },
+        { time: path.end, value: centsToEuros(path.beforeCashCents) },
       ]),
     ],
   };
@@ -120,8 +120,8 @@ export function filledShapes(
 }
 
 /**
- * The filled line in data units (time, euros): each run is joined, and is split into segments where the illustration
- * jumps by its assumed cash movement. Each segment is one monotone curve, so it is rounded at every statement without
+ * The filled line in data units (time, euros): each run is joined, and is split into segments half-way through each
+ * gap and where the illustration steps by its cash movement, at the statement that records it. Each segment is one monotone curve, so it is rounded at every statement without
  * reaching beyond the values it joins. A lifecycle break, a missing value or an interval without an illustration ends
  * the run, so nothing unrelated is joined.
  */
@@ -134,7 +134,8 @@ function filledRuns(paths: readonly EstimatedGapPath[], observations: readonly C
   let run: CurvePoint[][] = [];
   let previous: number | null = null;
   const flush = (): void => {
-    const kept = run.filter((segment) => segment.length >= 2);
+    // A lone point after a step is the recorded value the cash stepped up or down to, so it is kept.
+    const kept = run.filter((segment, index) => segment.length >= 2 || (index > 0 && segment.length === 1));
     if (kept.length > 0) runs.push(kept);
     run = [];
   };
@@ -152,8 +153,13 @@ function filledRuns(paths: readonly EstimatedGapPath[], observations: readonly C
     if (!joined) flush();
     if (run.length === 0) run.push([]);
     if (joined && gap !== undefined && gap.end === point.time) {
-      run.at(-1)?.push({ x: gap.middle, y: centsToEuros(gap.beforeCashCents) });
-      run.push([{ x: gap.middle, y: centsToEuros(gap.afterCashCents) }]);
+      // The half-way anchor keeps the curve's shape; the cash then steps the line at the statement that records it.
+      run.at(-1)?.push({ x: gap.middle, y: centsToEuros(gap.middleCents) });
+      run.push([{ x: gap.middle, y: centsToEuros(gap.middleCents) }]);
+      if (gap.beforeCashCents !== gap.endCents) {
+        run.at(-1)?.push({ x: gap.end, y: centsToEuros(gap.beforeCashCents) });
+        run.push([]);
+      }
     }
     run.at(-1)?.push({ x: point.time, y: point.value });
     previous = point.time;
@@ -170,6 +176,7 @@ export function filledValue(
 ): number | null {
   let value: number | null = null;
   for (const run of filledRuns(paths, observations))
-    for (const segment of run) value = monotoneValue(segment, time) ?? value;
+    for (const segment of run)
+      value = (segment.length === 1 && segment[0]?.x === time ? segment[0].y : monotoneValue(segment, time)) ?? value;
   return value;
 }
