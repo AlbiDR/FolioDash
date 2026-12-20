@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimatedGapAt, estimatedGapPath, estimatedGaps } from "./estimated-gap";
+import { estimatedGapAt, estimatedGapPath, estimatedGaps, estimatedPriceGaps } from "./estimated-gap";
 
 describe("illustrative path with cash at the closing statement", () => {
   it("keeps recorded endpoints and steps by the net cash at the statement that records it", () => {
@@ -55,6 +55,39 @@ describe("illustrative path with cash at the closing statement", () => {
       estimatedGaps([
         { time: 3 * day, valueCents: 120, netInvestedCents: 100 },
         { time: 0, valueCents: 100, netInvestedCents: 100 },
+      ]),
+    ).toEqual([]);
+  });
+});
+
+describe("illustrative path for a price", () => {
+  const day = 86_400_000;
+  it("joins two adjacent prices with no cash step, and carries euros times 100", () => {
+    const [path, ...rest] = estimatedPriceGaps([
+      { time: 0, price: 10 },
+      { time: 4 * day, price: 12.5 },
+    ]);
+    expect(rest).toEqual([]);
+    expect(path).toMatchObject({ start: 0, middle: 2 * day, end: 4 * day, startCents: 1000, endCents: 1250 });
+    expect(path?.middleCents).toBe(1125);
+    expect(path?.beforeCashCents).toBe(path?.endCents);
+    expect(path?.heldNetInvestedCents).toBeNull();
+  });
+
+  it("illustrates nothing across a missing price, a new start, or a next day", () => {
+    expect(
+      estimatedPriceGaps([
+        { time: 0, price: 10 },
+        { time: 4 * day, price: null },
+        { time: 8 * day, price: 11 },
+        { time: 12 * day, price: 12, breakBefore: true },
+        { time: 13 * day, price: 13 },
+      ]),
+    ).toEqual([]);
+    expect(
+      estimatedPriceGaps([
+        { time: 5, price: 1 },
+        { time: 5, price: 2 },
       ]),
     ).toEqual([]);
   });

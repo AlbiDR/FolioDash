@@ -98,6 +98,56 @@ export function estimatedGapPath(gap: EstimatedGap): EstimatedGapPath | null {
   return { start, middle: start + (end - start) / 2, end, startCents, middleCents, beforeCashCents, endCents };
 }
 
+/** A statement's price of one share in euros, with a boundary preventing a link from its predecessor. */
+export interface PriceEndpoint {
+  readonly time: number;
+  readonly price: number | null;
+  readonly breakBefore?: boolean;
+}
+
+/**
+ * The same illustration for a price line: between two adjacent prices, a smooth curve through both. No cash is
+ * involved, so there is no step. The estimate layer draws a path in hundredths of a euro, so a price is carried
+ * there as euros times 100 and comes back out as the same euros; this is only how the one layer is shared, and none
+ * of it is a recorded price or an input to a calculation. Where either price is missing, nothing is illustrated.
+ */
+export function estimatedPriceGaps(endpoints: readonly PriceEndpoint[]): readonly EstimatedGapPath[] {
+  if (
+    endpoints.some(
+      (endpoint, index) =>
+        !Number.isFinite(endpoint.time) || (index > 0 && endpoint.time <= (endpoints[index - 1]?.time ?? Infinity)),
+    )
+  )
+    return [];
+  const paths: EstimatedGapPath[] = [];
+  for (let index = 1; index < endpoints.length; index += 1) {
+    const before = endpoints[index - 1];
+    const after = endpoints[index];
+    if (
+      before?.price == null ||
+      after?.price == null ||
+      after.breakBefore === true ||
+      !Number.isFinite(before.price) ||
+      !Number.isFinite(after.price) ||
+      after.time - before.time <= DAY_MILLISECONDS
+    )
+      continue;
+    const startCents = before.price * 100;
+    const endCents = after.price * 100;
+    paths.push({
+      start: before.time,
+      middle: before.time + (after.time - before.time) / 2,
+      end: after.time,
+      startCents,
+      middleCents: (startCents + endCents) / 2,
+      beforeCashCents: endCents,
+      endCents,
+      heldNetInvestedCents: null,
+    });
+  }
+  return paths;
+}
+
 /** Locate the interval at a date without creating a point for every missing day. */
 export function estimatedGapAt(paths: readonly EstimatedGapPath[], time: number): EstimatedGapPath | null {
   if (!Number.isFinite(time)) return null;

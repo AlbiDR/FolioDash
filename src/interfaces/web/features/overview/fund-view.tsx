@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { availableRanges, type ChartRange, rangeStart } from "./model/chart/chart-range";
 import { LineChart } from "../../presentation/charts/line-chart";
 import type { ChartSeries } from "../../presentation/charts/line-chart-geometry";
-import { estimatedGaps } from "../../presentation/charts/estimate/estimated-gap";
+import { estimatedGaps, estimatedPriceGaps } from "../../presentation/charts/estimate/estimated-gap";
 import {
   euroLabel,
   euroAxisLabel,
@@ -102,7 +102,8 @@ export function FundView(props: {
   const priceAt = (index: number): number | null => fund.prices?.[index] ?? null;
   const priceSeries: ChartSeries[] = [
     {
-      id: "price",
+      // The one filled line of a chart is the series named "value", so the price takes that name here.
+      id: "value",
       label: "Price per share",
       points: indexes.map((index) => ({
         time: timeAt(index),
@@ -112,6 +113,17 @@ export function FundView(props: {
       })),
     },
   ];
+  const priceIntervals = estimatedPriceGaps(
+    steppedEndpoints(
+      shown.map((date, offset) => ({
+        time: utcMidnight(date),
+        price: priceAt(start + offset),
+        breakBefore: estimateEndpoints[offset]?.breakBefore ?? true,
+      })),
+      start,
+      indexes,
+    ),
+  );
   const priceBuckets: ReadonlyMap<number, PointBucket> =
     step.points === "week" || step.points === "month"
       ? new Map(
@@ -193,6 +205,9 @@ export function FundView(props: {
           {...step.chartProps(priceBuckets)}
           description="One line over time for this fund: the euro price of one share, with gaps where no saved statement lists the units."
           series={priceSeries}
+          estimatedIntervals={priceIntervals}
+          estimateObservations={priceSeries}
+          fillFirst
           formatTime={monthLabel}
           nameObservation={observationName(props.model.dates, props.model.labels)}
           formatValue={priceLabel}
