@@ -35,6 +35,9 @@ const MEASURE = `(() => {
     // Motion nobody can see, such as a heading inside a closed disclosure, is not part of the arrival; counting it would
     // also make the measure depend on when lazily loaded content happens to mount.
     if (t && !t.checkVisibility()) continue;
+    // The outgoing page's exit runs in the view transition's pseudo-elements. It is not part of the arrival (see the header),
+    // yet on a slow runner the previous navigation's transition can still be running when the arrival is measured.
+    if (String(animation.effect?.pseudoElement ?? '').startsWith('::view-transition')) continue;
     items.push((animation.animationName ?? animation.transitionProperty ?? 'script') + '@' + (t ? t.tagName.toLowerCase() + '.' + String(t.getAttribute('class') ?? '').split(' ').slice(0, 2).join('.') : '?') + (animation.effect?.pseudoElement ?? ''));
     names.add(animation instanceof CSSAnimation ? animation.animationName
       : animation instanceof CSSTransition ? 'transition ' + animation.transitionProperty : 'script');
