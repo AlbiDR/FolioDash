@@ -1,6 +1,6 @@
-// Frozen output of legacy-parity-v1 (`computeMetrics` in src/core/portfolio/metrics.ts) for
-// `monthlyGoldenLedger()`, captured on 2026-11-29 before period-close-v1 existed. It is data, not a
-// second implementation: regenerate it only with an explicit decision to change the legacy policy.
+// Frozen output of the retired legacy-parity-v1 policy for `monthlyGoldenLedger()`, captured on
+// 2026-11-29. It is data, not a second implementation. Its euro figures are still exact under
+// observed-cash-v1 (FD-033), so the tests use them as an independent oracle; never regenerate it.
 import type { StatementMetrics } from "../../../src/core/portfolio/metrics";
 
 const ROWS = `

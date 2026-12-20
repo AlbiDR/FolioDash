@@ -13,7 +13,7 @@ import {
  * after a month ends holds that month's close, so naming it after the month it
  * was made in is misleading, and one taken a little early is still that month's
  * close. This module decides which month each statement belongs to. It reads no
- * money: reporting policy "period-close-v1" groups figures by the same months, so a
+ * money: reporting policy "observed-cash-v1" groups figures by the same months, so a
  * statement's name and the month row it is reported in always agree (owner
  * decision D1, revised 2026-11-29).
  */
@@ -154,7 +154,7 @@ export function statementLabels(dates: readonly IsoDate[]): readonly StatementLa
 
 /**
  * The month each statement belongs to, as a month serial, in the order given. The single
- * source of month membership for names and for period-close-v1 figures.
+ * source of month membership for names and for observed-cash-v1 figures.
  */
 export function reportingMonths(dates: readonly IsoDate[]): readonly number[] {
   return memberships(dates).map((entry) => entry.month);

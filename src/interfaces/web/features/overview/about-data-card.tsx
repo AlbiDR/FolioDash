@@ -34,7 +34,7 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
   {
     term: "Percentages",
     meaning:
-      "Gain is divided by net invested. Period percentages are returns adjusted for money you added or took out, estimated from your statements. None is a yearly rate.",
+      "Gain is divided by net invested. Period percentages are time-weighted: money you add or take out counts at the statement that records it, so they show how your funds did, whatever your timing. None is a yearly rate.",
   },
 ];
 

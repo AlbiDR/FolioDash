@@ -258,7 +258,7 @@ export function parseLedgerState(value: unknown, cadence: StatementCadence = "mo
   return validateLedger(candidate, cadence).length === 0 ? candidate : null;
 }
 
-/** A history requiring date-based admission also uses period-close-v1 reporting. */
+/** A history with several statements in a month: it needs date-based admission. */
 export function hasDenseHistory(state: LedgerState): boolean {
   return state.snapshots.some((snapshot, index) => {
     const previous = state.snapshots[index - 1];

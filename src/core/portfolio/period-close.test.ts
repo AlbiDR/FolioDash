@@ -28,24 +28,37 @@ function dense(entries: readonly Entry[]): LedgerState {
   return state;
 }
 
-/** The year-to-date baseline and the year-to-date and year-on-year percentages are the accepted differences (section D). */
-const DIFFERENT = new Set(["yearToDateFrom", "yearToDateGain", "yearToDatePercent", "yearOverYearPercent"]);
+/** FD-031 D1 moved the year-to-date baseline; FD-033 changed every percentage. The euro figures are unchanged. */
+const CHANGED = new Set([
+  "yearToDateFrom",
+  "yearToDateGain",
+  "yearToDatePercent",
+  "yearOverYearPercent",
+  "monthlyGainPercent",
+]);
 
-/** The fields legacy-parity-v1 and period-close-v1 must agree on for one statement per month. */
-function shared(row: StatementMetrics): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(row).filter(([key]) => !DIFFERENT.has(key)));
+/** A row's figures that legacy-parity-v1 and observed-cash-v1 must agree on, funds included. */
+function unchanged(row: StatementMetrics): Record<string, unknown> {
+  const kept = Object.fromEntries(Object.entries(row).filter(([key]) => !CHANGED.has(key)));
+  const funds = Object.fromEntries(
+    Object.entries(row.funds).map(([isin, fund]) => [
+      isin,
+      Object.fromEntries(Object.entries(fund).filter(([key]) => !CHANGED.has(key))),
+    ]),
+  );
+  return { ...kept, funds };
 }
 
-describe("period-close-v1 on one statement per month", () => {
+describe("month rows on one statement per month", () => {
   const rows = computePeriodCloseMetrics(monthlyGoldenLedger());
 
-  it("the frozen legacy output still matches legacy-parity-v1", () => {
-    expect(JSON.parse(JSON.stringify(computeMetrics(monthlyGoldenLedger())))).toEqual(LEGACY_MONTHLY_GOLDEN);
+  it("keeps every euro figure of the frozen legacy output, outside the year-to-date baseline", () => {
+    expect(rows).toHaveLength(LEGACY_MONTHLY_GOLDEN.length);
+    expect(rows.map(unchanged)).toEqual(LEGACY_MONTHLY_GOLDEN.map(unchanged));
   });
 
-  it("reproduces every legacy figure outside the differences accepted in D1 and D3", () => {
-    expect(rows).toHaveLength(LEGACY_MONTHLY_GOLDEN.length);
-    expect(rows.map(shared)).toEqual(LEGACY_MONTHLY_GOLDEN.map(shared));
+  it("reports each statement exactly as its month row when every month has one statement", () => {
+    expect(computeMetrics(monthlyGoldenLedger())).toEqual(rows);
   });
 
   it("starts year to date at the previous December close, falling back to the first January statement", () => {
@@ -59,8 +72,9 @@ describe("period-close-v1 on one statement per month", () => {
     expect(at("2024-01-31")?.yearToDateFrom).toBeNull();
   });
 
-  it("chains year-to-date and year-on-year percentages from the same single steps legacy reports", () => {
-    // Oracle from the frozen legacy fields: each step is its change in gain over the opening value plus net cash.
+  it("chains every percentage from single steps of change in gain over the opening value", () => {
+    // Oracle from the frozen legacy euro fields alone: each step is its change in gain over the opening value,
+    // because cash counts at the statement that records it (FD-033).
     const golden = LEGACY_MONTHLY_GOLDEN;
     const chained = (from: string, to: string): number => {
       const start = golden.findIndex((row) => row.date === from);
@@ -70,11 +84,13 @@ describe("period-close-v1 on one statement per month", () => {
         const before = golden[index - 1];
         const after = golden[index];
         if (before === undefined || after === undefined || after.periodGain === null) throw new Error("bad oracle");
-        product *= 1 + after.periodGain / (before.total + after.invested - before.invested);
+        product *= 1 + after.periodGain / before.total;
       }
       return product - 1;
     };
     for (const row of rows) {
+      if (row.consecutive && row.previousDate !== null)
+        expect(row.monthlyGainPercent).toBeCloseTo(chained(row.previousDate, row.date), 12);
       if (row.yearToDateFrom !== null)
         expect(row.yearToDatePercent).toBeCloseTo(chained(row.yearToDateFrom, row.date), 12);
       if (row.yearOverYearFrom !== null)
@@ -86,7 +102,7 @@ describe("period-close-v1 on one statement per month", () => {
   });
 });
 
-describe("period-close-v1 for a monthly early exporter", () => {
+describe("month rows for a monthly early exporter", () => {
   it("reports each early export as the month it closes, so year to date starts at the export that closes December", () => {
     let state = EMPTY_LEDGER;
     const entries: Entry[] = [
@@ -106,13 +122,13 @@ describe("period-close-v1 for a monthly early exporter", () => {
     expect(rows.map((row) => row.date)).toEqual(["2026-01-02", "2026-02-03", "2026-03-02"]);
     expect(rows[2]).toMatchObject({ consecutive: true, monthlyGain: euros(3), yearToDateFrom: "2026-01-02" });
     expect(rows[2]?.yearToDateGain).toBe(euros(5));
-    // Legacy reached the same figures here only because its first-January baseline happened to be that export.
-    const legacy = computeMetrics(state)[2];
-    expect(legacy).toMatchObject({ monthlyGain: euros(3), yearToDateFrom: "2026-01-02", yearToDateGain: euros(5) });
+    // The statement's own row uses the same months and baselines, so it agrees with its month row.
+    const statement = computeMetrics(state)[2];
+    expect(statement).toMatchObject({ monthlyGain: euros(3), yearToDateFrom: "2026-01-02", yearToDateGain: euros(5) });
   });
 });
 
-describe("period-close-v1 with several statements in a month", () => {
+describe("month rows with several statements in a month", () => {
   it("closes each month on its last statement and compares closes", () => {
     const state = dense([
       ["2026-01-31", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
@@ -128,23 +144,24 @@ describe("period-close-v1 with several statements in a month", () => {
     expect(rows[1]?.funds[A]?.monthlyGainPercent).toBeCloseTo(0.08, 12);
   });
 
-  it("an intermediate valuation changes the estimate, not the euros (Codex-04 example)", () => {
+  it("knowing when the cash moved changes the return, not the euros (Codex-04 example)", () => {
     const endpoints = dense([
       ["2026-01-31", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
       ["2026-02-28", [[A, 130]], [command(A, "Keep", { moneyIn: euros(20) })]],
     ]);
     const detailed = dense([
       ["2026-01-31", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
-      ["2026-02-10", [[A, 110]], [command(A, "Keep")]],
-      ["2026-02-28", [[A, 130]], [command(A, "Keep", { moneyIn: euros(20) })]],
+      ["2026-02-10", [[A, 110]], [command(A, "Keep", { moneyIn: euros(20) })]],
+      ["2026-02-28", [[A, 130]], [command(A, "Keep")]],
     ]);
     const [, single] = computePeriodCloseMetrics(endpoints);
     const [, chained] = computePeriodCloseMetrics(detailed);
     expect(single?.monthlyGain).toBe(euros(10));
     expect(chained?.monthlyGain).toBe(euros(10));
-    // 10 / (100 + 20) on the endpoints alone; 10/100 then 0/(110 + 20) with the February 10 valuation.
-    expect(single?.monthlyGainPercent).toBeCloseTo(10 / 120, 12);
-    expect(chained?.monthlyGainPercent).toBeCloseTo(0.1, 12);
+    // Endpoints alone: the 20 counts on 28 February, so 10 on 100.
+    expect(single?.monthlyGainPercent).toBeCloseTo(0.1, 12);
+    // Recorded on 10 February: 110 - 20 = 90 on 100, then 130 on 110, so 0.9 x 130/110.
+    expect(chained?.monthlyGainPercent).toBeCloseTo(0.9 * (130 / 110) - 1, 12);
   });
 
   it("reports a genuine return after a near-total withdrawal, a full loss, and a flow that is not a gain", () => {
@@ -152,8 +169,8 @@ describe("period-close-v1 with several statements in a month", () => {
       ["2026-01-31", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
       ["2026-02-28", [[A, 0.6]], [command(A, "Keep", { moneyOut: euros(99.5) })]],
     ]);
-    // Gain moves from 0 to 0.60 - 0.50 = 0.10 on a base of 100 - 99.50.
-    expect(computePeriodCloseMetrics(withdrawal)[1]?.monthlyGainPercent).toBeCloseTo(0.2, 12);
+    // Gain moves from 0 to 0.60 - 0.50 = 0.10 on January's value of 100; the withdrawal counts on 28 February.
+    expect(computePeriodCloseMetrics(withdrawal)[1]?.monthlyGainPercent).toBeCloseTo(0.001, 12);
     const deposit = dense([
       ["2026-01-31", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
       ["2026-02-28", [[A, 300]], [command(A, "Keep", { moneyIn: euros(200) })]],
@@ -251,7 +268,7 @@ describe("period-close-v1 with several statements in a month", () => {
     const months = computePeriodCloseMetrics(state);
     expect(months.map((entry) => entry.date)).toEqual(["2026-01-31", "2026-02-28", "2026-04-16"]);
     expect(months[1]).toMatchObject({ previousDate: "2026-01-31", monthlyGain: euros(12) });
-    // 0/(100 + 20) then 12/120 compounds to 10 percent.
+    // 0 on 100 (the 20 counts on 10 February) then 12 on 120 compounds to 10 percent.
     expect(months[1]?.monthlyGainPercent).toBeCloseTo(0.1, 12);
     expect(months[1]?.funds[A]?.monthlyGainPercent).toBeCloseTo(0.1, 12);
     expect(months[2]).toMatchObject({ total: euros(150), monthlyGain: null, monthlyGainPercent: null });
@@ -269,17 +286,47 @@ describe("period-close-v1 with several statements in a month", () => {
     });
   });
 
-  it("makes the whole period unavailable when one step has no positive base, while its euros stay exact", () => {
+  it("measures a withdrawal larger than the gain at the statement that records it", () => {
     const state = dense([
       ["2026-01-31", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
-      // All 100 withdrawn while the fund still shows 50: that step's base is 100 - 100 = 0.
+      // All 100 withdrawn while the fund still shows 50: it was worth 150 just before.
       ["2026-02-10", [[A, 50]], [command(A, "Keep", { moneyOut: euros(100) })]],
       ["2026-02-27", [[A, 55]], [command(A, "Keep")]],
     ]);
     const february = computePeriodCloseMetrics(state)[1];
     expect(february?.monthlyGain).toBe(euros(55));
-    expect(february?.monthlyGainPercent).toBeNull();
-    expect(february?.funds[A]?.monthlyGainPercent).toBeNull();
+    // 50 on 100, then 5 on 50: 1.5 x 1.1.
+    expect(february?.monthlyGainPercent).toBeCloseTo(1.5 * 1.1 - 1, 12);
+    expect(february?.funds[A]?.monthlyGainPercent).toBeCloseTo(1.5 * 1.1 - 1, 12);
+  });
+
+  it("skips a step that opens at zero value, so a first purchase manufactures no return", () => {
+    const state = dense([
+      [
+        "2026-01-31",
+        [
+          [A, 100],
+          [B, 0],
+        ],
+        [
+          command(A, "Start", { openingNetInvested: euros(100) }),
+          command(B, "Start", { openingNetInvested: ZERO_CENTS }),
+        ],
+      ],
+      [
+        "2026-02-27",
+        [
+          [A, 110],
+          [B, 55],
+        ],
+        [command(A, "Keep"), command(B, "Keep", { moneyIn: euros(50) })],
+      ],
+    ]);
+    const february = computePeriodCloseMetrics(state)[1];
+    // B opened at zero: its 5 stays in the euro gain, and its own step is skipped, so no percentage exists for it.
+    expect(february?.funds[B]).toMatchObject({ monthlyGain: euros(5), monthlyGainPercent: null });
+    // The portfolio opened at 100: gain moves 0 to 15 (110 + 55 - 150) on 100.
+    expect(february?.monthlyGainPercent).toBeCloseTo(0.15, 12);
   });
 
   it("marks a month estimated when any of its statements carries reconstructed cash", () => {

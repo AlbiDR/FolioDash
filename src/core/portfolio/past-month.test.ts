@@ -55,7 +55,7 @@ describe("past month comparison", () => {
     expect(computePastMonthComparison(EMPTY_LEDGER)).toBeNull();
   });
 
-  it("excludes deposits from gain and leaves invalid percentages unavailable", () => {
+  it("excludes deposits from gain and counts a withdrawal at the statement that records it", () => {
     const deposit = dense([
       ["2026-01-31", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
       ["2026-02-28", [[A, 120]], [command(A, "Keep", { moneyIn: euros(20) })]],
@@ -65,7 +65,8 @@ describe("past month comparison", () => {
       ["2026-01-31", [[A, 100]], [command(A, "Start", { openingNetInvested: euros(100) })]],
       ["2026-02-28", [[A, 50]], [command(A, "Keep", { moneyOut: euros(100) })]],
     ]);
-    expect(computePastMonthComparison(withdrawal)).toMatchObject({ gain: euros(50), percent: null });
+    // Gain moves from 0 to 50 - 0 = 50 on January's value of 100: the fund rose to 150 before 100 was taken out.
+    expect(computePastMonthComparison(withdrawal)).toMatchObject({ gain: euros(50), percent: 0.5 });
   });
 
   it("clamps month ends and handles leap years and year boundaries", () => {

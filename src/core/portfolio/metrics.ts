@@ -1,29 +1,38 @@
-import { type IsoDate, monthSerial } from "../values/iso-date";
-import { type HoldingStatus, type LedgerState, type Snapshot, cashUnmoved } from "./ledger";
+import type { IsoDate } from "../values/iso-date";
+import { reportingMonths } from "../statements/statement-labels";
+import type { HoldingStatus, LedgerState, Snapshot } from "./ledger";
 import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../values/money";
 
 /**
- * Reporting policy "legacy-parity-v1" (initial policy accepted in decision FD-007).
+ * Reporting policy "observed-cash-v1" (decision FD-033, 2026-12-20). It replaces
+ * legacy-parity-v1 (FD-007) and period-close-v1 (FD-031) altogether.
  *
- * These are the definitions of the existing Sheets project, kept and labelled so
- * results can be compared with it. They are not a statement that these are the
- * right definitions, and a different method needs its own decision:
+ * - One cash-timing rule: money moved between two statements counts on the date of
+ *   the first statement that records it, the end of the gap. That date is the latest
+ *   the money can have moved, so no date is invented (FIN-10).
+ * - Net invested is cumulative cash in minus cash out. Gain is value minus net
+ *   invested; a closed fund keeps its result. A percentage needs a positive
+ *   denominator and is otherwise unavailable, never zero.
+ * - A step between consecutive statements returns its change in gain over its
+ *   opening value: with the cash at the end, (closing value - cash) / opening value - 1.
+ *   A step that opens at zero value is skipped, because no capital was invested during
+ *   it (FIN-12); its euro result stays in the gain.
+ * - A period's percentage chains its steps, the product of (1 + r) minus 1. That is
+ *   a time-weighted return: the fund's own performance, whenever the cash went in.
+ *   A step that cannot be measured makes the period unavailable, and so does a period
+ *   with no counted step.
+ * - A statement belongs to the month its name gives (`reportingMonths`, FD-025), and
+ *   a month's close is its last statement. Every figure, per statement and per month,
+ *   compares with the previous month's close (month on month), the previous December's
+ *   close or else the year's first January statement before it (year to date), and
+ *   the close of the same month a year earlier (year on year). A missing month is a gap.
+ * - A fund has a period percentage only while it is active at every statement in the
+ *   period and is not reopened inside it.
  *
- * - Net invested is cumulative cash in minus cash out. A closed fund keeps its
- *   result, so realised gains stay in the totals.
- * - Gain is value minus net invested. A percentage needs a positive denominator
- *   and is otherwise unavailable, never zero.
- * - Month on month needs the previous statement to fall in the immediately
- *   preceding calendar month. Its percentage assumes cash moved before the return.
- * - Year to date is the change in gain since the January statement of the same
- *   year. It is not a return since 1 January.
- * - Year on year is the change in gain against the statement of the same
- *   calendar month one year earlier.
- *
- * None of these is annualised, and none is a time-weighted or money-weighted
- * return. Percentages that depend on when cash moved are estimates.
+ * Nothing is annualised. The money-weighted return and the timing effect are in
+ * `money-weighted.ts`, under the same rule.
  */
-export const REPORTING_POLICY = "legacy-parity-v1";
+export const REPORTING_POLICY = "observed-cash-v1";
 
 export interface FundMetrics {
   readonly value: EuroCents;
@@ -43,13 +52,13 @@ export interface StatementMetrics {
   readonly invested: EuroCents;
   readonly gain: EuroCents;
   readonly gainPercent: number | null;
-  /** True when the previous statement is in the immediately preceding calendar month. */
+  /** True when the previous month has a close to compare with. */
   readonly consecutive: boolean;
   /** The date of the statement the figures below were compared with. Names the baseline only; it changes no figure. */
   readonly previousDate: IsoDate | null;
   readonly yearToDateFrom: IsoDate | null;
   readonly yearOverYearFrom: IsoDate | null;
-  /** Change in gain since the previous statement, across any gap. */
+  /** Change in gain since the previous row's statement, across any gap. */
   readonly periodGain: EuroCents | null;
   readonly monthlyGain: EuroCents | null;
   readonly monthlyGainPercent: number | null;
@@ -57,7 +66,7 @@ export interface StatementMetrics {
   readonly yearToDatePercent: number | null;
   readonly yearOverYearGain: EuroCents | null;
   readonly yearOverYearPercent: number | null;
-  /** True when any cash moved or any cash figure is reconstructed, so percentages are estimates. */
+  /** True when any cash moved or any cash figure is reconstructed, so the cash timing behind a percentage is unknown. */
   readonly estimated: boolean;
   readonly funds: Readonly<Record<string, FundMetrics>>;
 }
@@ -80,13 +89,21 @@ export function ratio(amount: EuroCents | null, denominator: number): number | n
   return Number.isFinite(result) ? result : null;
 }
 
-/**
- * The single-step estimate every period percentage is built from: the change in gain over the
- * opening value plus the net cash recorded in the step, as if that cash moved at the opening
- * valuation (FD-007). Null when that base is not positive.
- */
-export function stepReturn(gainChange: EuroCents | null, openingValue: number, netCash: number): number | null {
-  return ratio(gainChange, openingValue + netCash);
+/** One step's return, `"skip"` when it opens at zero value, null when it cannot be measured. */
+export type Step = number | null | "skip";
+
+/** The single step every period percentage is built from: change in gain over the opening value (cash at the end). */
+export function stepReturn(gainChange: EuroCents, openingValue: number): Step {
+  return openingValue === 0 ? "skip" : ratio(gainChange, openingValue);
+}
+
+/** Compounds steps. One counted step is returned exactly. */
+export function chain(steps: readonly Step[]): number | null {
+  if (steps.includes(null)) return null;
+  const counted = steps.filter((entry): entry is number => typeof entry === "number");
+  if (counted.length === 0) return null;
+  const result = counted.reduce((total, next) => (1 + total) * (1 + next) - 1);
+  return Number.isFinite(result) ? result : null;
 }
 
 function netInvestedOf(snapshot: Snapshot): EuroCents {
@@ -99,92 +116,138 @@ export function statementAmounts(snapshot: Snapshot): Pick<StatementMetrics, "to
   return { total, invested, gain: exact(subtractCents(total, invested)) };
 }
 
-/** Selects earlier observations for the legacy report without inspecting their values. */
-function legacyBaselines(
-  date: IsoDate,
-  previous: IsoDate | undefined,
-  firstByMonth: Map<number, number>,
-  index: number,
-) {
-  const month = monthSerial(date);
-  const consecutive = previous !== undefined && monthSerial(previous) === month - 1;
-  const january = firstByMonth.get(Math.floor(month / 12) * 12) ?? -1;
-  const lastYear = firstByMonth.get(month - 12) ?? -1;
-  // Only earlier observations qualify. Keep the first observation in a month.
-  if (!firstByMonth.has(month)) firstByMonth.set(month, index);
-  return { consecutive, january, lastYear };
+/** One statement with its portfolio amounts. */
+export interface ReportPoint {
+  readonly snapshot: Snapshot;
+  readonly total: EuroCents;
+  readonly invested: EuroCents;
+  readonly gain: EuroCents;
 }
 
-/** Computes the reporting figures for every recorded statement. Pure and deterministic. */
-export function computeMetrics(state: LedgerState): StatementMetrics[] {
-  const results: StatementMetrics[] = [];
-  const firstByMonth = new Map<number, number>();
+export function reportPoints(state: LedgerState): ReportPoint[] {
+  return state.snapshots.map((snapshot) => ({ snapshot, ...statementAmounts(snapshot) }));
+}
 
-  state.snapshots.forEach((snapshot, index) => {
-    const previous = index > 0 ? state.snapshots[index - 1] : undefined;
-    const { total, invested: netInvested, gain } = statementAmounts(snapshot);
-    const prior = results[index - 1];
-    const { consecutive, january, lastYear } = legacyBaselines(snapshot.date, previous?.date, firstByMonth, index);
-    const periodGain = prior === undefined ? null : exact(subtractCents(gain, prior.gain));
-    const monthlyGain = consecutive ? periodGain : null;
+/** The portfolio's time-weighted return from statement `from` to statement `to`. */
+export function portfolioReturn(points: readonly ReportPoint[], from: number, to: number): number | null {
+  const steps: Step[] = [];
+  for (let index = from + 1; index <= to; index++) {
+    const before = points[index - 1];
+    const after = points[index];
+    if (before === undefined || after === undefined) return null;
+    steps.push(stepReturn(exact(subtractCents(after.gain, before.gain)), before.total));
+  }
+  return chain(steps);
+}
 
-    const change = (baseline: number): { gain: EuroCents; base: number; from: IsoDate } | null => {
-      const earlier = results[baseline];
-      if (earlier === undefined) return null;
-      return {
-        gain: exact(subtractCents(gain, earlier.gain)),
-        base: earlier.total,
-        from: earlier.date,
-      };
-    };
-    const yearToDate = change(january);
-    const yearOverYear = change(lastYear);
+function fundGain(snapshot: Snapshot | undefined, isin: string): EuroCents {
+  const holding = snapshot?.holdings[isin];
+  return holding === undefined ? ZERO_CENTS : exact(subtractCents(holding.value, holding.netInvested));
+}
 
-    const funds: Record<string, FundMetrics> = {};
-    for (const [isin, holding] of Object.entries(snapshot.holdings)) {
-      const before = previous?.holdings[isin];
-      const fundGain = exact(subtractCents(holding.value, holding.netInvested));
-      const priorGain = before === undefined ? ZERO_CENTS : exact(subtractCents(before.value, before.netInvested));
-      const fundPeriod = previous === undefined ? null : exact(subtractCents(fundGain, priorGain));
-      const fundMonthly = consecutive ? fundPeriod : null;
-      const comparable =
-        before !== undefined && before.status === "active" && holding.status === "active" ? before : null;
-      funds[isin] = {
-        value: holding.value,
-        netInvested: holding.netInvested,
-        status: holding.status,
-        gain: fundGain,
-        gainPercent: ratio(fundGain, holding.netInvested),
-        monthlyGain: fundMonthly,
-        monthlyGainPercent:
-          consecutive && comparable !== null
-            ? stepReturn(fundMonthly, comparable.value, holding.moneyIn - holding.moneyOut)
-            : null,
-        share: ratio(holding.value, total),
-      };
-    }
+/** One fund's time-weighted return from statement `from` to statement `to`, while it is held throughout. */
+export function fundReturn(points: readonly ReportPoint[], isin: string, from: number, to: number): number | null {
+  const steps: Step[] = [];
+  for (let index = from + 1; index <= to; index++) {
+    const before = points[index - 1]?.snapshot.holdings[isin];
+    const after = points[index]?.snapshot.holdings[isin];
+    if (before === undefined || after === undefined) return null;
+    if (before.status !== "active" || after.status !== "active" || after.action === "Reopen") return null;
+    const gainChange = exact(
+      subtractCents(fundGain(points[index]?.snapshot, isin), fundGain(points[index - 1]?.snapshot, isin)),
+    );
+    steps.push(stepReturn(gainChange, before.value));
+  }
+  return chain(steps);
+}
 
-    results.push({
-      date: snapshot.date,
-      total,
-      invested: netInvested,
-      gain,
-      gainPercent: ratio(gain, netInvested),
-      consecutive,
-      previousDate: previous?.date ?? null,
-      yearToDateFrom: yearToDate?.from ?? null,
-      yearOverYearFrom: yearOverYear?.from ?? null,
-      periodGain,
-      monthlyGain,
-      monthlyGainPercent:
-        consecutive && prior !== undefined ? stepReturn(monthlyGain, prior.total, netInvested - prior.invested) : null,
-      yearToDateGain: yearToDate?.gain ?? null,
-      yearToDatePercent: yearToDate === null ? null : ratio(yearToDate.gain, yearToDate.base),
-      yearOverYearGain: yearOverYear?.gain ?? null,
-      yearOverYearPercent: yearOverYear === null ? null : ratio(yearOverYear.gain, yearOverYear.base),
-      estimated: Object.values(snapshot.holdings).some((holding) => !cashUnmoved(holding)),
-      funds,
-    });
+/** The statements, their reporting months and each month's first statement and close. */
+export interface ReportFrame {
+  readonly points: readonly ReportPoint[];
+  readonly months: readonly number[];
+  /** Month serial to the index of its last statement, in month order. */
+  readonly closeOf: ReadonlyMap<number, number>;
+  readonly firstOf: ReadonlyMap<number, number>;
+}
+
+export function reportFrame(state: LedgerState): ReportFrame {
+  const months = reportingMonths(state.snapshots.map((snapshot) => snapshot.date));
+  const closeOf = new Map<number, number>();
+  const firstOf = new Map<number, number>();
+  months.forEach((month, index) => {
+    closeOf.set(month, index);
+    if (!firstOf.has(month)) firstOf.set(month, index);
   });
-  return results;
+  return { points: reportPoints(state), months, closeOf, firstOf };
+}
+
+const moved = (snapshot: Snapshot): boolean =>
+  Object.values(snapshot.holdings).some((holding) => holding.moneyIn !== 0 || holding.moneyOut !== 0);
+
+/**
+ * The figures of statement `index`. `previous` names the row before it, whose statements after it up to `index` are
+ * this row's own: the previous statement for a statement row, the previous month's close for a month row.
+ */
+export function reportRow(frame: ReportFrame, index: number, previous: number | undefined): StatementMetrics {
+  const point = frame.points[index];
+  const month = frame.months[index];
+  if (point === undefined || month === undefined) throw new Error("A reported statement is missing.");
+  const open = frame.closeOf.get(month - 1);
+  const january = Math.floor(month / 12) * 12;
+  const firstJanuary = frame.firstOf.get(january);
+  const yearStart =
+    frame.closeOf.get(january - 1) ?? (firstJanuary !== undefined && firstJanuary < index ? firstJanuary : undefined);
+  const lastYear = frame.closeOf.get(month - 12);
+  const prior = previous === undefined ? undefined : frame.points[previous];
+  const change = (from: number | undefined): EuroCents | null => {
+    const base = from === undefined ? undefined : frame.points[from];
+    return base === undefined ? null : exact(subtractCents(point.gain, base.gain));
+  };
+  const opening = open === undefined ? undefined : frame.points[open]?.snapshot;
+
+  const funds: Record<string, FundMetrics> = {};
+  for (const [isin, holding] of Object.entries(point.snapshot.holdings)) {
+    const gain = exact(subtractCents(holding.value, holding.netInvested));
+    funds[isin] = {
+      value: holding.value,
+      netInvested: holding.netInvested,
+      status: holding.status,
+      gain,
+      gainPercent: ratio(gain, holding.netInvested),
+      monthlyGain: open === undefined ? null : exact(subtractCents(gain, fundGain(opening, isin))),
+      monthlyGainPercent: open === undefined ? null : fundReturn(frame.points, isin, open, index),
+      share: ratio(holding.value, point.total),
+    };
+  }
+
+  const own = frame.points.slice(previous === undefined ? 0 : previous + 1, index + 1);
+  return {
+    date: point.snapshot.date,
+    total: point.total,
+    invested: point.invested,
+    gain: point.gain,
+    gainPercent: ratio(point.gain, point.invested),
+    consecutive: open !== undefined,
+    previousDate: prior?.snapshot.date ?? null,
+    yearToDateFrom: yearStart === undefined ? null : (frame.points[yearStart]?.snapshot.date ?? null),
+    yearOverYearFrom: lastYear === undefined ? null : (frame.points[lastYear]?.snapshot.date ?? null),
+    periodGain: prior === undefined ? null : exact(subtractCents(point.gain, prior.gain)),
+    monthlyGain: change(open),
+    monthlyGainPercent: open === undefined ? null : portfolioReturn(frame.points, open, index),
+    yearToDateGain: change(yearStart),
+    yearToDatePercent: yearStart === undefined ? null : portfolioReturn(frame.points, yearStart, index),
+    yearOverYearGain: change(lastYear),
+    yearOverYearPercent: lastYear === undefined ? null : portfolioReturn(frame.points, lastYear, index),
+    estimated: own.some(
+      (entry) =>
+        moved(entry.snapshot) || Object.values(entry.snapshot.holdings).some((holding) => !holding.cashVerified),
+    ),
+    funds,
+  };
+}
+
+/** The figures of every recorded statement. Pure and deterministic. */
+export function computeMetrics(state: LedgerState): StatementMetrics[] {
+  const frame = reportFrame(state);
+  return frame.points.map((_, index) => reportRow(frame, index, index === 0 ? undefined : index - 1));
 }

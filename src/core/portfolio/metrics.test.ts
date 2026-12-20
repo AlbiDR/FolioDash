@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type FundCommand, applyImport } from "../statements/import-plan";
 import { EMPTY_LEDGER, type LedgerState } from "./ledger";
-import { computeMetrics } from "./metrics";
+import { chain, computeMetrics, portfolioReturn, reportFrame, reportPoints, reportRow, stepReturn } from "./metrics";
 import { ZERO_CENTS } from "../values/money";
 import { command, date, euros, fundStatement, syntheticIsin } from "../../../tests/fixtures/ledger-builders";
 
@@ -77,12 +77,12 @@ describe("computeMetrics", () => {
       monthlyGain: euros(70),
       estimated: true,
     });
-    // Denominator: previous total 1,500 + net cash this period (1,400 - 1,350 = 50) = 1,550.
-    expect(february?.monthlyGainPercent).toBeCloseTo(70 / 1550, 12);
+    // Cash counts at the statement that records it (FD-033), so the base is January's value alone: 1,500.
+    expect(february?.monthlyGainPercent).toBeCloseTo(70 / 1500, 12);
     expect(february?.gainPercent).toBeCloseTo(220 / 1400, 12);
   });
 
-  it("year to date uses the January statement of the same year; year on year needs the same month last year", () => {
+  it("year to date falls back to the January statement without a December close; year on year needs the same month", () => {
     const february = computeMetrics(twoMonths())[1];
     expect(february?.yearToDateGain).toBe(euros(70));
     expect(february?.yearToDatePercent).toBeCloseTo(70 / 1500, 12);
@@ -90,17 +90,17 @@ describe("computeMetrics", () => {
     expect(computeMetrics(twoMonths())[0]?.yearToDateGain).toBeNull();
   });
 
-  it("per fund: gain, share and month on month with the cash-adjusted denominator", () => {
+  it("per fund: gain, share and month on month over the opening value", () => {
     const funds = computeMetrics(twoMonths())[1]?.funds;
-    // A: gain 1,100 - 1,000 = 100; was 100; no change. Denominator 1,000 + 100 - 0.
+    // A: gain 1,100 - 1,000 = 100; was 100; no change. Base: January's value, 1,000.
     expect(funds?.[A]).toMatchObject({ gain: euros(100), monthlyGain: ZERO_CENTS });
     expect(funds?.[A]?.gainPercent).toBeCloseTo(0.1, 12);
     expect(funds?.[A]?.monthlyGainPercent).toBeCloseTo(0, 12);
     expect(funds?.[A]?.share).toBeCloseTo(1100 / 1620, 12);
-    // B: gain 520 - 400 = 120; was 50; change 70. Denominator 500 + 0 - 50 = 450.
+    // B: gain 520 - 400 = 120; was 50; change 70. Base: January's value, 500; the 50 taken out counts in February.
     expect(funds?.[B]).toMatchObject({ gain: euros(120), monthlyGain: euros(70) });
     expect(funds?.[B]?.gainPercent).toBeCloseTo(0.3, 12);
-    expect(funds?.[B]?.monthlyGainPercent).toBeCloseTo(70 / 450, 12);
+    expect(funds?.[B]?.monthlyGainPercent).toBeCloseTo(70 / 500, 12);
   });
 
   it("a gap in months keeps the change since last statement but not month on month", () => {
@@ -147,13 +147,15 @@ describe("computeMetrics", () => {
       [command(A, "Keep"), command(B, "Keep")],
     );
     const [, february2026, january2027, february2027] = computeMetrics(state);
-    // January 2027: gain 1,900 - 1,400 = 500 against January 2026 gain 150: change 350 on a base of 1,500.
+    // January 2027: gain 1,900 - 1,400 = 500 against January 2026 gain 150: change 350. The percentage chains
+    // January to February 2026 (70 on 1,500) and February 2026 to January 2027 (500 - 220 = 280 on 1,620).
     expect(january2027?.yearOverYearGain).toBe(euros(350));
-    expect(january2027?.yearOverYearPercent).toBeCloseTo(350 / 1500, 12);
+    expect(january2027?.yearOverYearPercent).toBeCloseTo((1 + 70 / 1500) * (1 + 280 / 1620) - 1, 12);
     expect(january2027?.yearToDateGain).toBeNull();
-    // February 2027: gain 1,960 - 1,400 = 560 against February 2026 gain 220: change 340 on a base of 1,620.
+    // February 2027: gain 1,960 - 1,400 = 560 against February 2026 gain 220: change 340. The percentage chains
+    // 280 on 1,620 to January 2027, then 560 - 500 = 60 on 1,900.
     expect(february2027?.yearOverYearGain).toBe(euros(340));
-    expect(february2027?.yearOverYearPercent).toBeCloseTo(340 / 1620, 12);
+    expect(february2027?.yearOverYearPercent).toBeCloseTo((1 + 280 / 1620) * (1 + 60 / 1900) - 1, 12);
     // Year to date since the January 2027 statement: 560 - 500 = 60 on a base of 1,900.
     expect(february2027?.yearToDateGain).toBe(euros(60));
     expect(february2027?.yearToDatePercent).toBeCloseTo(60 / 1900, 12);
@@ -231,5 +233,27 @@ describe("computeMetrics", () => {
     const before = JSON.stringify(state);
     expect(computeMetrics(state)).toEqual(computeMetrics(state));
     expect(JSON.stringify(state)).toBe(before);
+  });
+});
+
+describe("step returns and chaining", () => {
+  it("skips a step that opens at zero value and refuses one that cannot be measured", () => {
+    expect(stepReturn(euros(5), 0)).toBe("skip");
+    expect(stepReturn(euros(5), 10_000)).toBeCloseTo(0.05, 12);
+    expect(stepReturn(euros(5), -100)).toBeNull();
+  });
+
+  it("compounds counted steps, ignores skipped ones and is unavailable without a counted step", () => {
+    expect(chain([0.1, "skip", 0.2])).toBeCloseTo(1.1 * 1.2 - 1, 12);
+    expect(chain([0.1, null])).toBeNull();
+    expect(chain(["skip"])).toBeNull();
+    expect(chain([])).toBeNull();
+    expect(chain([Number.POSITIVE_INFINITY])).toBeNull();
+  });
+
+  it("is unavailable beyond the recorded statements, and a missing statement cannot be reported", () => {
+    const state = twoMonths();
+    expect(portfolioReturn(reportPoints(state), 0, 5)).toBeNull();
+    expect(() => reportRow(reportFrame(state), 7, 6)).toThrow();
   });
 });

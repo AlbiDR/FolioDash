@@ -109,8 +109,8 @@ export function ReturnsCard(props: { readonly years: readonly ReturnsYear[] }): 
       <ColourKey />
       <CardDialog class="returns-method" summary="How it’s measured" title="Returns: how they’re measured">
         <p>
-          Each month is measured from the previous month’s close. When money was paid in or taken out during a month,
-          its percentage is an estimate.
+          Each month is measured from the previous month’s close. Money paid in or taken out counts at the statement
+          that records it, so when it moved during a month, its percentage is an estimate.
         </p>
       </CardDialog>
     </div>

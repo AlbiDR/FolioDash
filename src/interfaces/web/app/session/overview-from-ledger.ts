@@ -25,7 +25,7 @@ import type {
  */
 export function overviewFromLedger(state: LedgerState, source: OverviewModel["source"]): OverviewModel {
   const metrics = computeMetrics(state);
-  // Month rows and headline comparisons follow period-close-v1 (FD-031); each statement keeps its own point figures.
+  // Month rows and headline comparisons are month closes (FD-031); each statement keeps its own figures, under the same policy.
   const months = computePeriodCloseMetrics(state);
   const dates = state.snapshots.map((snapshot) => snapshot.date);
   const monthOf = new Map(reportingMonths(dates).map((month, index) => [dates[index], month]));
@@ -107,7 +107,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
             amount: pastMonth?.gain ?? null,
             percent: pastMonth?.percent ?? null,
             signed: true,
-            note: "Change in gain over actual statement dates, using the nearest opening statement within seven days of one calendar month earlier. The percentage is an estimated cash-flow-adjusted return: each step assumes its cash moved at the earlier statement.",
+            note: "Change in gain over actual statement dates, using the nearest opening statement within seven days of one calendar month earlier. The percentage is time-weighted: money added or taken out counts at the statement that records it.",
             comparedWith: pastMonth?.from ?? null,
             comparisonEnd: pastMonth?.to ?? null,
             comparisonTarget: pastMonth?.target ?? null,
@@ -118,7 +118,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
             amount: latest.yearToDateGain,
             percent: latest.yearToDatePercent,
             signed: true,
-            note: "Change in gain since last December's close, or this year's first January statement when there is none. The percentage is an estimated cash-flow-adjusted return chained across the statements in between: each step assumes its cash moved at the earlier statement.",
+            note: "Change in gain since last December's close, or this year's first January statement when there is none. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it.",
             comparedWith: latest.yearToDateFrom,
             trail: trail(latest.yearToDateFrom),
           },
@@ -127,7 +127,7 @@ export function overviewFromLedger(state: LedgerState, source: OverviewModel["so
             amount: latest.yearOverYearGain,
             percent: latest.yearOverYearPercent,
             signed: true,
-            note: "Change in gain since the close of the same month last year. The percentage is an estimated cash-flow-adjusted return chained across the statements in between: each step assumes its cash moved at the earlier statement.",
+            note: "Change in gain since the close of the same month last year. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it.",
             comparedWith: latest.yearOverYearFrom,
             trail: trail(latest.yearOverYearFrom),
           },

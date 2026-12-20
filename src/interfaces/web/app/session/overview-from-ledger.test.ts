@@ -69,7 +69,7 @@ describe("overviewFromLedger", () => {
   it("reports one monthly summary per month, closed on its last statement, and one net invested value per statement, with the same gaps as the fund values", () => {
     const model = demoPortfolio("typical");
     // The default showcase holds several statements in its last months, so a month closes on one of them (the one
-    // nearest its end, period-close-v1): each close is a recorded statement, in order, and the last is the latest.
+    // nearest its end, month closes, FD-031): each close is a recorded statement, in order, and the last is the latest.
     const closes = model.months.map((month) => month.date);
     expect(closes.every((date) => model.dates.includes(date))).toBe(true);
     expect(closes).toEqual([...closes].sort());
@@ -122,7 +122,7 @@ describe("overviewFromLedger", () => {
     expect(demoPortfolio("different").funds.map((fund) => fund.name)).toContain("Example Climate Fund");
     expect(demoPortfolio("empty").funds).toEqual([]);
   });
-  it("reports a history with several statements in a month by month close (period-close-v1)", () => {
+  it("reports a history with several statements in a month by month close (month closes, FD-031)", () => {
     let fund = "";
     for (let digit = 0; digit < 10 && fund === ""; digit++) fund = parseIsin(`XSDENSE0000${String(digit)}`) ?? "";
     let state: LedgerState = EMPTY_LEDGER;

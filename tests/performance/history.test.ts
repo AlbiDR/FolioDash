@@ -18,12 +18,14 @@ describe("synthetic history growth", () => {
       invested: 10_000_000,
       gain,
       monthlyGain: 1000,
-      yearToDateGain: 11_000,
+      // Since the December 2098 close: twelve months of 1,000 cents.
+      yearToDateGain: 12_000,
       yearOverYearGain: 12_000,
       estimated: false,
     });
     expect(metrics[0]?.yearToDateGain).toBeNull();
-    expect(metrics[12]?.yearToDateGain).toBeNull();
+    // January 2001 is measured from the December 2000 close.
+    expect(metrics[12]?.yearToDateGain).toBe(1000);
     expect(metrics[12]?.yearOverYearGain).toBe(12_000);
     const model = overviewFromLedger(ledger, "recorded");
     expect(model.dates).toHaveLength(1200);
