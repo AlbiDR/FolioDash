@@ -181,3 +181,13 @@ export function describeTidy(outcome: TidyOutcome): Message {
     }
   }
 }
+
+/** From this many tabs the workbook is worth watching: a full Organize runs in several groups. */
+export const MANY_TABS = 150;
+
+/** The workbook's size, so a growing history is noticed long before it causes a failure. */
+export function describeTabCount(tabs: number): string {
+  const size = `Your workbook has ${countOf(tabs, "tab")}.`;
+  if (tabs < MANY_TABS) return size;
+  return `${size} A long history is organized in groups. Google's own limit on tabs is not confirmed here, so keep an eye on this number.`;
+}

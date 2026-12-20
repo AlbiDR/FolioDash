@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { describeTabCount } from "./account-text";
 import { Result } from "./account-result";
 import type { AccountShared } from "./use-account-controller";
 import { ConsentAction } from "../../shared/controls/consent-action";
@@ -95,6 +96,7 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
           </h2>
           <p class="card-subtitle">Your spreadsheet is maintained automatically. Rebuild its views here when needed.</p>
           {state.organization !== undefined && <LiveStatus class="hint">{state.organization.message}</LiveStatus>}
+          {state.workbookTabs !== undefined && <p class="hint">{describeTabCount(state.workbookTabs)}</p>}
           <Disclosure summary="What organizing changes">
             <p class="hint">
               Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden

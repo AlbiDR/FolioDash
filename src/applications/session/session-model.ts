@@ -104,6 +104,8 @@ export interface SessionState {
     readonly status: "pending" | "organizing" | "current" | "needs-attention";
     readonly message: string;
   };
+  /** How many tabs the Google workbook holds, known after the last organization check. */
+  readonly workbookTabs?: number;
   /** Rows after the last commit: an interrupted write, ignored and harmless. */
   readonly trailingRows: number;
   /** Prior history available for explicit recovery after an earlier insertion. */

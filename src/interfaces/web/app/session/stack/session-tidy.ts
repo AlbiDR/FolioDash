@@ -92,6 +92,7 @@ export class SessionTidy {
         return;
       }
       this.organizationChecked = workbook.id;
+      if (needed.tabCount !== undefined) this.core.set({ ...this.core.current, workbookTabs: needed.tabCount });
       if (needed.value) {
         this.core.set({
           ...this.core.current,

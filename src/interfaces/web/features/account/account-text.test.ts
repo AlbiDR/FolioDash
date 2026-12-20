@@ -119,3 +119,12 @@ describe("UNCONFIRMED", () => {
     expect(UNCONFIRMED.body).not.toMatch(/nothing .*changed/iu);
   });
 });
+
+describe("describeTabCount", () => {
+  it("states the size plainly and adds a note only for a large workbook", async () => {
+    const { describeTabCount, MANY_TABS } = await import("./account-text");
+    expect(describeTabCount(1)).toBe("Your workbook has 1 tab.");
+    expect(describeTabCount(MANY_TABS - 1)).not.toContain("keep an eye");
+    expect(describeTabCount(MANY_TABS)).toContain("keep an eye");
+  });
+});

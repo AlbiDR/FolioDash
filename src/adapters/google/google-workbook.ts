@@ -128,16 +128,18 @@ export async function needsOrganization(
   token: string,
   workbookId: string,
   expectedViews: readonly string[] = [],
-): Promise<RestResult<boolean>> {
+): Promise<RestResult<boolean> & { readonly tabCount?: number }> {
   const version = await outdatedLayout(rest, token, workbookId);
-  if (!version.ok || version.value || expectedViews.length === 0) return version;
+  if (!version.ok || expectedViews.length === 0) return version;
+  // The tab listing is already read here, so the workbook's size costs no further request.
   const tabs = await listTabs(rest, token, workbookId);
-  if (!tabs.ok) return tabs;
+  if (!tabs.ok) return version.value ? version : tabs;
   return {
     ok: true,
-    value: expectedViews.some(
-      (title) => !tabs.value.some((tab) => tab.title === title || tab.viewRoles.includes(title)),
-    ),
+    value:
+      version.value ||
+      expectedViews.some((title) => !tabs.value.some((tab) => tab.title === title || tab.viewRoles.includes(title))),
+    tabCount: tabs.value.length,
   };
 }
 
@@ -168,6 +170,15 @@ function candidatesFor(existing: readonly TabInfo[], tab: GridTab): readonly Tab
       (tab.legacyGrids !== undefined && numberedView(candidate.title, tab.title)),
   );
 }
+
+/**
+ * The most tabs one organization batch writes. A real run took 32 seconds for about 180 tabs, just past the
+ * browser's 30-second request limit. A tab's requests measure about 49 KiB (npm run audit:tab-scale), so 180 tabs
+ * were a 9 MB request against Google's advice of about 2 MB. Twenty tabs is about 1 MB.
+ */
+export const ORGANIZATION_GROUP_TABS = 20;
+
+const NOT_SUBMITTED = "No organization batch was submitted.";
 
 export type GridWriteResult = RestResult<true> & {
   readonly message?: string;
@@ -205,6 +216,8 @@ export async function writeGridTabs(
   // Never let a view operation target the financial log or repeat a role in one batch.
   if (tabs.some((tab) => tab.title === LEDGER_TAB) || new Set(tabs.map((tab) => tab.title)).size !== tabs.length)
     return fail("unexpected");
+  if (options.completeOrganization === true && tabs.length > ORGANIZATION_GROUP_TABS)
+    return writeInGroups(rest, accessToken, workbookId, tabs, options);
   const existing = await listTabs(rest, accessToken, workbookId);
   if (!existing.ok) return existing;
   let organized = [...existing.value];
@@ -247,7 +260,7 @@ export async function writeGridTabs(
     const error = (message: string): GridWriteResult => ({
       ok: false,
       failure: "unexpected",
-      message: `${message} No organization batch was submitted. Saved records are preserved.`,
+      message: `${message} ${NOT_SUBMITTED} Saved records are preserved.`,
     });
     if (
       owned.some(
@@ -367,4 +380,40 @@ export async function writeGridTabs(
   )
     return { ok: true, value: true, consolidatedTabs, preservedTabs };
   return written;
+}
+
+/**
+ * A full organization of many tabs, written as several batches. Each earlier group is an ordinary idempotent view
+ * write. Only the last group carries the completion marker and the run marker, so the organization is current
+ * only when every group has applied. A group that fails stops the run and is never resent: the marker is absent,
+ * so the next maintenance run organizes again and the views, which are rebuildable, simply converge.
+ */
+async function writeInGroups(
+  rest: RestClient,
+  accessToken: string,
+  workbookId: string,
+  tabs: readonly GridTab[],
+  options: Parameters<typeof writeGridTabs>[4],
+): Promise<GridWriteResult> {
+  const groups: GridTab[][] = [];
+  for (let at = 0; at < tabs.length; at += ORGANIZATION_GROUP_TABS)
+    groups.push(tabs.slice(at, at + ORGANIZATION_GROUP_TABS));
+  let consolidatedTabs = 0;
+  let preservedTabs = 0;
+  for (const [index, group] of groups.entries()) {
+    const last = index === groups.length - 1;
+    const written = await writeGridTabs(rest, accessToken, workbookId, group, last ? options : {});
+    if (!written.ok) {
+      if (index === 0) return written;
+      const detail = (written.message ?? "").replace(NOT_SUBMITTED, "").trim();
+      return {
+        ...written,
+        message:
+          `Organization stopped after ${String(index)} of ${String(groups.length)} groups of tabs; the rest is still pending. ${detail}`.trim(),
+      };
+    }
+    consolidatedTabs += written.consolidatedTabs ?? 0;
+    preservedTabs += written.preservedTabs ?? 0;
+  }
+  return { ok: true, value: true, consolidatedTabs, preservedTabs };
 }
