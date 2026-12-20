@@ -29,6 +29,12 @@ The lockfile also synchronises its root Node requirement with the existing `pack
 
 Alerts 8 and 10 identified later vulnerabilities in minimatch; the override is 11.0.10, which also fixes the subsequent low-severity GHSA-3924-r96c-gp9w advisory. Alerts 9, 11 and 12 identified Windows command or argument injection in cross-spawn; the lockfile resolves 7.1.2, newer than the listed fixes (reviewed 2026-12-06). Both packages are development-only transitive dependencies. Reconsider the minimatch override when parent packages resolve to a patched release without it.
 
+## Compiler: TypeScript 7
+
+Since 2026-12-20 the project is type-checked by TypeScript 7.1.2, the native compiler (Apache-2.0, development dependency only, exact-pinned), installed under the alias `typescript-7`. `npm run verify:types` calls `node_modules/typescript-7/bin/tsc` for the four configurations; it takes under a second where TypeScript 6 took about six.
+
+TypeScript 7 has no JavaScript compiler API, and typescript-eslint (and so the lint) still reads that API. The package named `typescript` is therefore `@typescript/typescript6` 6.0.2, Microsoft's compatibility build of TypeScript 6, installed under that name for tools that import it. Nothing is compiled with it. The aim is for it to disappear: remove it when typescript-eslint supports TypeScript 7 (its experimental native backend, `projectService.EXPERIMENTAL_backend`, exists since 8.73) or when the lint moves to a tool built on the native compiler. Until then both versions must be updated together.
+
 ## Formatter: Prettier
 
 Prettier was added on 2026-11-17 for the organization standard. Prettier 3.10.3, MIT licence, development dependency only, exact-pinned. It is pinned exactly because formatter output changes between releases, and a drifting range would make the format check flaky. Release 3.10.3 was published on 2026-12-14; the owner chose to keep every dependency on its latest release (2026-12-20). It runs only at development time through `npm run format` and `npm run verify:format`, with configuration in `config/prettier.json`, and ships nothing to the browser. It is installed with `--ignore-scripts` like every other dependency. Markdown, YAML and the public asset folder are outside its scope for now.

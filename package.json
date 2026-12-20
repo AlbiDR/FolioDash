@@ -11,7 +11,7 @@
     "verify:contributors": "node scripts/verify/project/contributors.ts",
     "verify:punctuation": "node scripts/verify/code/punctuation.ts",
     "verify:workflows": "node scripts/verify/project/workflows.ts",
-    "verify:types": "tsc --project config/tsconfig.json && tsc --project config/tsconfig.web.json && tsc --project config/tsconfig.scripts.json && tsc --project config/tsconfig.worker.json",
+    "verify:types": "node node_modules/typescript-7/bin/tsc --project config/tsconfig.json && node node_modules/typescript-7/bin/tsc --project config/tsconfig.web.json && node node_modules/typescript-7/bin/tsc --project config/tsconfig.scripts.json && node node_modules/typescript-7/bin/tsc --project config/tsconfig.worker.json",
     "format": "prettier --config config/prettier.json --write \"src/**/*.{ts,tsx,css,json}\" \"tests/**/*.ts\" \"scripts/**/*.ts\" \"config/**/*.{ts,json}\" \"!src/interfaces/web/public/**\"",
     "verify:format": "prettier --config config/prettier.json --check \"src/**/*.{ts,tsx,css,json}\" \"tests/**/*.ts\" \"scripts/**/*.ts\" \"config/**/*.{ts,json}\" \"!src/interfaces/web/public/**\"",
     "verify:oracle": "node scripts/verify/output/oracle.ts",
@@ -89,7 +89,8 @@
     "fast-check": "5.0.1",
     "playwright": "1.66.1",
     "prettier": "3.10.3",
-    "typescript": "~6.0.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-7": "npm:typescript@7.1.2",
     "typescript-eslint": "^8.72.1",
     "vite": "^8.4.4",
     "vitest": "5.1.2"
