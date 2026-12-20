@@ -5,7 +5,7 @@
   "type": "module",
   "description": "A private portfolio tracker for Mac and Android.",
   "scripts": {
-    "dev": "vite --config config/vite.config.ts --host 127.0.0.1",
+    "dev": "vite --config config/vite.config.ts --host 127.0.0.1 --bypass-lock",
     "build": "vite build --config config/vite.config.ts",
     "verify": "npm run verify:repository && npm run verify:structure && npm run verify:docs && npm run verify:style && npm run verify:tests && npm run verify:format && npm run verify:interactions && npm run verify:shared && npm run verify:contributors && npm run verify:punctuation && npm run verify:types && npm run lint && npm run verify:lint-canary && npm test && npm run verify:coverage && npm run build && npm run verify:pwa && npm run verify:content",
     "verify:contributors": "node scripts/verify/project/contributors.ts",
@@ -25,7 +25,7 @@
     "audit:outdated": "node scripts/audit/dependencies/outdated.ts",
     "audit:dependencies": "npm audit --omit=dev --audit-level=moderate",
     "verify:pwa": "node scripts/verify/output/pwa.ts",
-    "preview": "npm run build && vite preview --config config/vite.config.ts --host localhost --port 1234 --strictPort",
+    "preview": "npm run build && vite preview --config config/vite.config.ts --host localhost --port 1234 --strictPort --bypass-lock",
     "verify:content": "node scripts/verify/code/content.ts",
     "verify:tests": "node scripts/verify/code/tests.ts",
     "verify:style": "node scripts/verify/code/style.ts",

@@ -318,6 +318,9 @@ export async function withLocalBrowser(
         "--port",
         String(APP_PORT),
         "--strictPort",
+        // Vite 8 refuses a second server for the project: without this, the developer's server on 1234 or another
+        // audit's preview would fail this one.
+        "--bypass-lock",
       ],
       { stdio: ["ignore", "pipe", "ignore"] },
     );
