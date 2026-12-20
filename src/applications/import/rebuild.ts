@@ -6,26 +6,9 @@ import { EMPTY_LEDGER, type LedgerState, type Snapshot, type StatementCadence } 
 import { type RawSheet, parseStoredSheet } from "../../core/statements/raw-sheet";
 
 /** Reads a bank statement sheet into what the ledger needs. The bank adapter provides it; this layer does not know the bank. */
-export type InterpretStatement = (sheet: RawSheet) =>
-  | {
-      readonly ok: true;
-      readonly statement: StatementInput;
-      /** Units each fund holds, by ISIN, as exact decimal text (FD-034). Read for the price per share only. */
-      readonly units?: Readonly<Record<string, string>>;
-    }
-  | { readonly ok: false; readonly message: string };
-
-/**
- * The units on each retained bank statement (FD-034), read with today's reader. A statement that cannot be read, or
- * lists no units, is left out, so its date shows no price rather than a guessed one.
- */
-export function statementUnits(sources: readonly SourceRecord[], interpret: InterpretStatement): StatementUnits[] {
-  return sources.flatMap((source) => {
-    const sheet = parseStoredSheet(source.sheet);
-    const read = sheet === null ? null : interpret(sheet);
-    return read?.ok === true && read.units !== undefined ? [{ date: source.date, units: read.units }] : [];
-  });
-}
+export type InterpretStatement = (
+  sheet: RawSheet,
+) => { readonly ok: true; readonly statement: StatementInput } | { readonly ok: false; readonly message: string };
 
 export interface RebuildReport {
   /** Months in the saved ledger. */
