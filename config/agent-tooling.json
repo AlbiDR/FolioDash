@@ -3,13 +3,13 @@
     {
       "name": "modern-web-guidance",
       "repository": "https://github.com/GoogleChrome/modern-web-guidance.git",
-      "commit": "2b4aa13a72dd47cd135b06ce5abfccd92e19b24f",
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
       "path": "skills/modern-web-guidance"
     },
     {
       "name": "unslop",
       "repository": "https://github.com/heydamir/unslop.git",
-      "commit": "620163eedb3529d9cd23a3994ed8d287d06f760d",
+      "commit": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
       "path": "skills/unslop"
     }
   ]
