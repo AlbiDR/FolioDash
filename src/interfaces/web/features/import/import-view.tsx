@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
+import type { StatementUnits } from "../../../../core/portfolio/share-price";
 import { ManualEntry } from "./manual/manual-entry";
 import { BackfillEntry } from "./backfill-entry";
 import { ExcelHistoryView } from "./excel-history-view";
@@ -38,6 +39,8 @@ const JOURNEY_STEPS = ["Values", "Money in and out", "Saved"] as const;
 export function ImportView(props: {
   readonly prepare: ImportPreparer;
   readonly buildSheet: ManualSheetBuilder;
+  /** The units on the retained statements, so a typed share count that makes a price jump is flagged. */
+  readonly units?: readonly StatementUnits[];
   readonly ledger: LedgerState;
   /** The spreadsheet connected now, whichever way in is used: a save is checked only where it was sent. */
   readonly workbookId: string | undefined;
@@ -214,6 +217,7 @@ export function ImportView(props: {
               ledger={props.ledger}
               createRevision={props.createRevision}
               buildSheet={props.buildSheet}
+              {...(props.units === undefined ? {} : { units: props.units })}
               onRecord={props.onRecord}
               onSaveLock={setManualSaveLocked}
               onUnsaved={setManualUnsaved}

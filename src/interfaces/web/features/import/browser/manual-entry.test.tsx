@@ -195,3 +195,42 @@ it("keeps shares and cost optional, and marks only the one that cannot be read",
   await settle();
   expect(host.querySelector(".review:not([hidden])")).not.toBeNull();
 });
+
+it("warns on the review step when typed shares make the price jump, and still lets the person go on", async () => {
+  render(
+    <PrivacyProvider hidden={false}>
+      <ManualEntry
+        ledger={ledger()}
+        workbookId={undefined}
+        buildSheet={buildManualSheet}
+        units={[{ date: date("2026-10-31"), units: { [A]: "100" } }]}
+        createRevision={() => "synthetic-5"}
+        onRecord={() => undefined}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+  await settle();
+  const type = (selector: string, text: string): void => {
+    const field = host.querySelector<HTMLInputElement>(selector);
+    if (field === null) throw new Error(`No field ${selector}`);
+    field.value = text;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  // One share cost 10,04 last time; 1.004,00 over 10 shares is 100,40.
+  type("[id$='-value']", "1.004,00");
+  type("[id$='-shares']", "10");
+  await settle();
+  host.querySelector("form")?.requestSubmit();
+  await settle();
+  const notice = host.querySelector(".review:not([hidden]) .notice-warning");
+  expect(notice?.textContent).toContain("Synthetic Global Equity: one share moves from 10,04€ to 100,40€");
+  expect(host.querySelector(".review:not([hidden]) button.quiet-action")).not.toBeNull();
+  type("[id$='-shares']", "100");
+  await settle();
+  host.querySelector<HTMLButtonElement>(".review:not([hidden]) .quiet-action")?.click();
+  await settle();
+  host.querySelector("form")?.requestSubmit();
+  await settle();
+  expect(host.querySelector(".review:not([hidden]) .notice-warning")).toBeNull();
+});

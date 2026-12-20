@@ -26,6 +26,7 @@ export function ImportRoutes(props: {
             key={data.workbook?.id ?? "signed-out"}
             prepare={prepareImport}
             buildSheet={buildManualSheet}
+            {...(data.units === undefined ? {} : { units: data.units })}
             ledger={data.ledger}
             createRevision={() => crypto.randomUUID()}
             onRecord={() => undefined}
@@ -42,6 +43,7 @@ export function ImportRoutes(props: {
             historyMode
             prepare={prepareImport}
             buildSheet={buildManualSheet}
+            {...(data.units === undefined ? {} : { units: data.units })}
             ledger={data.ledger}
             createRevision={() => crypto.randomUUID()}
             onRecord={() => undefined}

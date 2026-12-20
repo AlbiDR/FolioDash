@@ -9,11 +9,19 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../../core/values/iso-date";
 import { formatEuro } from "../../../../../core/values/money";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
+import type { StatementUnits } from "../../../../../core/portfolio/share-price";
 import { AmountField } from "../../../presentation/amount-field";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { CashQuestions } from "../cash-questions";
 import type { ManualSheetBuilder, RemoteSave, ReviewStatement } from "../../../../../applications/import/import-model";
-import { type ManualRow, manualSource, prepareManualStatement, wrongParts } from "./manual-statement";
+import {
+  type ManualRow,
+  manualSource,
+  prepareManualStatement,
+  priceJumpText,
+  priceJumps,
+  wrongParts,
+} from "./manual-statement";
 import { CardDisclosure } from "../../../shared/controls/card-disclosure";
 import { Field } from "../../../shared/controls/field";
 import type { StatementSource } from "../../../../../applications/ledger/ledger-service";
@@ -52,6 +60,8 @@ export function ManualEntry(props: {
   readonly createRevision: () => string;
   /** Lays what was typed out as the bank's own sheet, so it is saved like an imported statement. */
   readonly buildSheet: ManualSheetBuilder;
+  /** The units on the retained statements, to tell when a typed share count makes a price jump. */
+  readonly units?: readonly StatementUnits[];
   readonly onRecord: (next: LedgerState) => void;
   readonly onSaveLock?: (locked: boolean) => void;
   /** Whether anything typed here is not saved yet. */
@@ -86,6 +96,7 @@ export function ManualEntry(props: {
     carried: readonly string[];
     date: NonNullable<ReturnType<typeof parseIsoDate>>;
     source: StatementSource | null;
+    jumps: readonly string[];
     key: string;
   } | null>(null);
   const result = prepareManualStatement(rows);
@@ -118,6 +129,7 @@ export function ManualEntry(props: {
       carried: result.carried,
       date: chosen,
       source: manualSource(rows, chosen, props.buildSheet),
+      jumps: priceJumps(rows, chosen, props.ledger, props.units ?? []).map(priceJumpText),
       key: JSON.stringify([chosen, rows]),
     });
     setEditing(false);
@@ -385,6 +397,11 @@ export function ManualEntry(props: {
           >
             Back to values
           </button>
+          {review.jumps.length > 0 && (
+            <Notice tone="warning" level={4} title="Check the number of shares">
+              <IssueList items={review.jumps} />
+            </Notice>
+          )}
           <CashQuestions
             key={review.key}
             statement={review.statement}

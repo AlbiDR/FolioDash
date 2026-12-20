@@ -1,6 +1,15 @@
 import { parseIsin } from "../../../../../core/values/isin";
 import { isSafeFundName } from "../../../../../core/portfolio/ledger";
-import { addCents, type EuroCents, parseItalianAmount, ZERO_CENTS } from "../../../../../core/values/money";
+import {
+  addCents,
+  type EuroCents,
+  formatEuro,
+  parseItalianAmount,
+  toEuroCents,
+  ZERO_CENTS,
+} from "../../../../../core/values/money";
+import type { LedgerState } from "../../../../../core/portfolio/ledger";
+import { type StatementUnits, sharePrice } from "../../../../../core/portfolio/share-price";
 import type { ManualSheetBuilder, ReviewStatement } from "../../../../../applications/import/import-model";
 import type { StatementSource } from "../../../../../applications/ledger/ledger-service";
 import type { IsoDate } from "../../../../../core/values/iso-date";
@@ -123,4 +132,52 @@ export function manualSource(
     };
   });
   return { sheetName: `Manual ${date}`, sheet: buildSheet(funds) };
+}
+
+/** A price per share that moves by more than this share of the last one is worth a second look. */
+const PRICE_JUMP_LIMIT = 0.4;
+
+export interface PriceJump {
+  readonly name: string;
+  /** What one share cost on the last statement and what the typed figures make it now, in euros. */
+  readonly before: number;
+  readonly now: number;
+}
+
+function euroPrice(price: number): string {
+  const cents = toEuroCents(Math.round(price * 100));
+  return cents === null ? "" : formatEuro(cents);
+}
+
+/** How a jump reads in the review: the fund, then the two prices. */
+export function priceJumpText(jump: PriceJump): string {
+  return `${jump.name}: one share moves from ${euroPrice(jump.before)} to ${euroPrice(jump.now)}. Check the number of shares.`;
+}
+
+/**
+ * The funds whose typed shares make the price per share jump from the last statement, which is how a mistyped share
+ * count shows. It only compares what can be compared: a fund with no typed shares, no readable last price (a
+ * hand-typed or older statement lists none) or no earlier statement is left out. It warns and never blocks.
+ */
+export function priceJumps(
+  rows: readonly ManualRow[],
+  date: IsoDate,
+  ledger: LedgerState,
+  units: readonly StatementUnits[],
+): PriceJump[] {
+  const previous = ledger.snapshots.filter((snapshot) => snapshot.date < date).at(-1);
+  const listed = previous === undefined ? undefined : units.find((statement) => statement.date === previous.date);
+  if (previous === undefined || listed === undefined) return [];
+  return rows.flatMap((row) => {
+    const isin = parseIsin(row.isin),
+      amount = parseItalianAmount(row.amount),
+      shares = plainDecimal(row.shares),
+      held = isin === null ? undefined : previous.holdings[isin];
+    if (isin === null || amount === null || shares === null || held === undefined) return [];
+    const before = sharePrice(held.value, listed.units[isin]),
+      now = sharePrice(amount, shares);
+    return before === null || now === null || Math.abs(now / before - 1) <= PRICE_JUMP_LIMIT
+      ? []
+      : [{ name: row.name.trim(), before, now }];
+  });
 }
