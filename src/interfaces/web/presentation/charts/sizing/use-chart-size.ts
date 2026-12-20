@@ -13,6 +13,8 @@ const REST_ROUNDING = 0.25;
 const GOAL_JITTER = 1.5;
 /** How long after a panel in a chart's row last changed height the chart still follows it frame by frame. */
 const PANEL_SETTLE_MS = 100;
+/** The longest a glide of the plot's height may take once the sidebar is not sliding: it then lands on its goal. */
+const GLIDE_CAP_MS = 500;
 
 /**
  * The plot's measured width, and the height it may fill when its card is stretched beside taller neighbours. A width
@@ -222,6 +224,8 @@ export function useChartSize(
     /** Whether a step of the glide is waiting for the shared frame (1) or not (0), and the way to call it off. */
     let smoothing = 0;
     let cancelSmoothing: (() => void) | null = null;
+    /** When the glide in progress began, outside a sidebar slide, or null. */
+    let glideBegan: number | null = null;
     /**
      * While the sidebar slides, and until the height has reached its goal, the height closes on the goal by a quarter of
      * the way a frame, and never by less than a pixel and a half: what the layout beside the chart does in steps (a
@@ -244,12 +248,17 @@ export function useChartSize(
       }
       if (goal === null) return undefined;
       const aim = goal;
-      const from = shown ?? aim;
+      const now = performance.now();
+      glideBegan = isSliding() ? null : (glideBegan ?? now);
+      // A goal that keeps moving under the glide's own writes must not keep it going: past the cap it lands on the goal
+      // (WebKit zoomed out, where sizes are fractional, 2026-12-20).
+      const from = glideBegan !== null && now - glideBegan > GLIDE_CAP_MS ? aim : (shown ?? aim);
       const gap = aim - from;
       // A step is a read and then a write in the frame every chart shares, so the glide of one chart never makes the
       // browser lay the page out again for the read of the next.
       return () => {
         if (Math.abs(gap) <= 0.5) {
+          glideBegan = null;
           shown = aim;
           applySpread(aim);
           setFilledHeight(aim);
@@ -274,6 +283,7 @@ export function useChartSize(
         cancelSmoothing?.();
         cancelSmoothing = null;
         smoothing = 0;
+        glideBegan = null;
         glideStart = null;
       }
       if (
