@@ -3,7 +3,8 @@
 // catalogue and `@instead <what>` names what it replaces. Pure, so `npm run docs:components` writes the catalogue and
 // `npm run verify:docs` checks it is current and complete.
 
-import ts from "typescript-6";
+import { childrenOf, identifierName, is, isFunction, parseSource } from "../lib/source-ast.ts";
+import type { Comment, Node } from "../lib/source-ast.ts";
 
 export interface SourceText {
   readonly path: string;
@@ -51,19 +52,52 @@ export function firstSentence(text: string): string {
   return match?.[1] ?? flat;
 }
 
-function exportedName(statement: ts.Statement): string | undefined {
-  const modifiers = ts.canHaveModifiers(statement) ? ts.getModifiers(statement) : undefined;
-  if (modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) !== true) return undefined;
-  if (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) return statement.name?.text;
-  if (ts.isVariableStatement(statement)) {
-    const [declaration] = statement.declarationList.declarations;
-    return declaration !== undefined && ts.isIdentifier(declaration.name) ? declaration.name.text : undefined;
-  }
+/** The declaration a top-level statement makes, whether or not it is exported. */
+function declarationOf(statement: Node): Node | null {
+  if (is(statement, "ExportNamedDeclaration") || is(statement, "ExportDefaultDeclaration"))
+    return statement.declaration;
+  return statement;
+}
+
+/** The name a top-level statement declares, exported or not. */
+function declaredName(statement: Node): string | undefined {
+  const declaration = declarationOf(statement);
+  if (isFunction(declaration) || is(declaration, "ClassDeclaration")) return declaration.id?.name;
+  if (is(declaration, "VariableDeclaration")) return identifierName(declaration.declarations[0]?.id);
   return undefined;
 }
 
-const commentText = (comment: string | ts.NodeArray<ts.JSDocComment> | undefined): string =>
-  (ts.getTextOfJSDocComment(comment) ?? "").replace(/\s+/g, " ").trim();
+/** The name an exported declaration carries, otherwise undefined. */
+function exportedName(statement: Node): string | undefined {
+  return is(statement, "ExportNamedDeclaration") || is(statement, "ExportDefaultDeclaration")
+    ? declaredName(statement)
+    : undefined;
+}
+
+interface DocBlock {
+  readonly description: string;
+  readonly tags: readonly { readonly name: string; readonly comment: string }[];
+}
+
+const flatten = (text: string): string => text.replace(/\s+/g, " ").trim();
+
+/** A doc comment split into its description and its `@tag text` entries; a tag starts at an `@` after whitespace, as in TypeScript. */
+function docBlock(comment: Comment): DocBlock {
+  const text = comment.value
+    .slice(1)
+    .split("\n")
+    .map((line) => line.replace(/^\s*\*?\s?/, ""))
+    .join("\n");
+  const marks = [...text.matchAll(/(?<=^|\s)@(\w+)/g)];
+  const first = marks[0]?.index ?? text.length;
+  return {
+    description: flatten(text.slice(0, first)),
+    tags: marks.map((mark, index) => ({
+      name: mark[1] ?? "",
+      comment: flatten(text.slice(mark.index + mark[0].length, marks[index + 1]?.index ?? text.length)),
+    })),
+  };
+}
 
 interface Use {
   readonly name: string;
@@ -76,37 +110,24 @@ interface Parsed {
   readonly problems: readonly string[];
 }
 
-/** The name a top-level statement declares, exported or not. */
-function declaredName(statement: ts.Statement): string | undefined {
-  if (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) return statement.name?.text;
-  if (ts.isVariableStatement(statement)) {
-    const [declaration] = statement.declarationList.declarations;
-    return declaration !== undefined && ts.isIdentifier(declaration.name) ? declaration.name.text : undefined;
-  }
-  return undefined;
-}
-
 /** The imported names a statement uses, following the file's own unexported declarations it reaches. */
-function usesOf(
-  statement: ts.Statement,
-  imports: ReadonlyMap<string, Use>,
-  locals: ReadonlyMap<string, ts.Statement>,
-): Use[] {
+function usesOf(statement: Node, imports: ReadonlyMap<string, Use>, locals: ReadonlyMap<string, Node>): Use[] {
   const found = new Map<string, Use>();
-  const visited = new Set<ts.Node>([statement]);
-  const walk = (node: ts.Node): void => {
-    if (ts.isIdentifier(node)) {
-      const imported = imports.get(node.text);
-      if (imported !== undefined) found.set(node.text, imported);
-      const local = locals.get(node.text);
+  const visited = new Set<Node>([statement]);
+  const visit = (node: Node): void => {
+    const name = identifierName(node);
+    if (name !== undefined) {
+      const imported = imports.get(name);
+      if (imported !== undefined) found.set(name, imported);
+      const local = locals.get(name);
       if (local !== undefined && !visited.has(local)) {
         visited.add(local);
-        walk(local);
+        visit(local);
       }
     }
-    ts.forEachChild(node, walk);
+    for (const child of childrenOf(node)) visit(child);
   };
-  walk(statement);
+  visit(statement);
   return [...found.values()];
 }
 
@@ -122,18 +143,20 @@ function resolveImport(from: string, specifier: string, known: ReadonlySet<strin
 }
 
 function parse(file: SourceText, known: ReadonlySet<string>): Parsed {
-  const ast = ts.createSourceFile(file.path, file.text, ts.ScriptTarget.Latest, true);
+  const source = parseSource(file.path, file.text);
   const entries: Parsed["entries"][number][] = [];
   const imports = new Map<string, Use>();
-  const locals = new Map<string, ts.Statement>();
+  const locals = new Map<string, Node>();
   const problems: string[] = [];
-  for (const statement of ast.statements) {
-    if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier)) {
-      const from = resolveImport(file.path, statement.moduleSpecifier.text, known);
-      const bindings = statement.importClause?.namedBindings;
-      if (from !== undefined && bindings !== undefined && ts.isNamedImports(bindings))
-        for (const element of bindings.elements)
-          imports.set(element.name.text, { name: (element.propertyName ?? element.name).text, from });
+  for (const statement of source.program.body) {
+    if (is(statement, "ImportDeclaration") && typeof statement.source.value === "string") {
+      const from = resolveImport(file.path, statement.source.value, known);
+      if (from !== undefined)
+        for (const element of statement.specifiers) {
+          if (!is(element, "ImportSpecifier")) continue;
+          const imported = is(element.imported, "Identifier") ? element.imported.name : element.imported.value;
+          imports.set(element.local.name, { name: imported, from });
+        }
       continue;
     }
     const local = declaredName(statement);
@@ -141,17 +164,25 @@ function parse(file: SourceText, known: ReadonlySet<string>): Parsed {
     if (exportedName(statement) === undefined) locals.set(local, statement);
     else imports.set(local, { name: local, from: file.path });
   }
-  for (const statement of ast.statements) {
+  let previousEnd = 0;
+  for (const statement of source.program.body) {
+    const leading = source.comments.filter(
+      (comment) =>
+        comment.type === "Block" &&
+        comment.value.startsWith("*") &&
+        comment.start >= previousEnd &&
+        comment.end <= statement.start,
+    );
+    previousEnd = statement.end;
     const name = exportedName(statement);
     if (name === undefined) continue;
-    for (const doc of ts.getJSDocCommentsAndTags(statement)) {
-      if (!ts.isJSDoc(doc)) continue;
-      const tags = doc.tags ?? [];
-      const group = tags.find((tag) => tag.tagName.text === "catalogue");
+    for (const comment of leading) {
+      const doc = docBlock(comment);
+      const group = doc.tags.find((tag) => tag.name === "catalogue");
       if (group === undefined) continue;
-      const groupName = commentText(group.comment);
-      const instead = commentText(tags.find((tag) => tag.tagName.text === "instead")?.comment);
-      const summary = firstSentence(commentText(doc.comment));
+      const groupName = group.comment;
+      const instead = doc.tags.find((tag) => tag.name === "instead")?.comment ?? "";
+      const summary = firstSentence(doc.description);
       const where = `${file.path}: ${name}`;
       if (!GROUPS.some((known) => known.name === groupName))
         problems.push(`${where}: "${groupName}" is not a catalogue group (${GROUPS.map((g) => g.name).join(", ")})`);

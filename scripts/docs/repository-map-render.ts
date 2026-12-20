@@ -1,7 +1,7 @@
 // Renders docs/architecture/repository-map.md from the files themselves: the folder tree and the layer
 // dependency diagram. It is pure, so `npm run docs:map` writes it and `npm run verify:docs` checks it is current.
 
-import ts from "typescript-6";
+import { is, parseSource, walk } from "../lib/source-ast.ts";
 import { layer } from "../verify/code/repository-policy.ts";
 
 const NODE_OF = (name: string): string => (name.startsWith("feature:") ? "features" : name);
@@ -25,14 +25,12 @@ export function layerEdges(files: readonly string[], read: (file: string) => str
     if (!/^src\/.*\.tsx?$/.test(file) || /\.test\.tsx?$/.test(file) || file.endsWith(".d.ts")) continue;
     const from = layer(file);
     if (from === null) continue;
-    const ast = ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest, true);
-    const visit = (node: ts.Node): void => {
+    walk(parseSource(file, read(file)).program, (node) => {
       let specifier: string | undefined;
-      if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier !== undefined) {
-        if (ts.isStringLiteral(node.moduleSpecifier)) specifier = node.moduleSpecifier.text;
-      } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
-        const [argument] = node.arguments;
-        if (argument !== undefined && ts.isStringLiteral(argument)) specifier = argument.text;
+      if (is(node, "ImportDeclaration") || is(node, "ExportNamedDeclaration") || is(node, "ExportAllDeclaration")) {
+        if (node.source !== null) specifier = typeof node.source.value === "string" ? node.source.value : undefined;
+      } else if (is(node, "ImportExpression")) {
+        specifier = is(node.source, "Literal") && typeof node.source.value === "string" ? node.source.value : undefined;
       }
       if (specifier?.startsWith(".")) {
         const base = [...file.split("/").slice(0, -1), ...specifier.split("/")].reduce<string[]>((path, part) => {
@@ -44,9 +42,7 @@ export function layerEdges(files: readonly string[], read: (file: string) => str
         const to = target === undefined ? null : layer(target);
         if (to !== null && NODE_OF(to) !== NODE_OF(from)) edges.add(`${NODE_OF(from)}|${NODE_OF(to)}`);
       }
-      ts.forEachChild(node, visit);
-    };
-    visit(ast);
+    });
   }
   const rank = (name: string): number => ORDER.indexOf(name);
   return [...edges]

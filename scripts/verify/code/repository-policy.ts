@@ -1,4 +1,5 @@
-import ts from "typescript-6";
+import { is, parseSource, stringValue, walk as walkTree } from "../../lib/source-ast.ts";
+import type { Node } from "../../lib/source-ast.ts";
 
 // The root is the first thing a visitor sees, so this list stays minimal: a new entry needs a documented reason
 // that no tool-supported explicit path in config/ can meet (CleanStack section 4.3). tsconfig.json is the solution
@@ -98,19 +99,19 @@ export function architectureProblems(sources: readonly SourceFile[]): string[] {
       problems.push(`${file}: source has no architecture owner`);
       continue;
     }
-    const ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+    const source = parseSource(file, text);
     const edges: string[] = [];
     graph.set(file, edges);
-    const check = (node: ts.Node, specifier: ts.Node | undefined): void => {
-      const line = ast.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+    const check = (node: Node, specifier: Node | null | undefined): void => {
+      const line = source.lineAt(node.start);
       const fail = (message: string): void => {
         problems.push(`${file}:${String(line)}: ${message}`);
       };
-      if (specifier === undefined || !ts.isStringLiteralLike(specifier)) {
+      const spec = stringValue(specifier);
+      if (spec === undefined) {
         fail("nonliteral module dependency cannot be checked");
         return;
       }
-      const spec = specifier.text;
       if (!spec.startsWith(".")) {
         const externalAllowed = ["app", "shared", "presentation"].includes(owner) || owner.startsWith("feature:");
         if (!externalAllowed || !/^(?:preact(?:\/|$)|d3-(?:array|scale|shape)$)/.test(spec))
@@ -135,22 +136,22 @@ export function architectureProblems(sources: readonly SourceFile[]): string[] {
         fail(`forbidden dependency ${target}`);
       edges.push(target);
     };
-    const visit = (node: ts.Node): void => {
-      if (ts.isImportDeclaration(node) || (ts.isExportDeclaration(node) && node.moduleSpecifier !== undefined))
-        check(node, node.moduleSpecifier);
-      if (ts.isImportEqualsDeclaration(node))
-        check(node, ts.isExternalModuleReference(node.moduleReference) ? node.moduleReference.expression : undefined);
-      if (ts.isImportTypeNode(node))
-        check(node, ts.isLiteralTypeNode(node.argument) ? node.argument.literal : undefined);
+    walkTree(source.program, (node) => {
       if (
-        ts.isCallExpression(node) &&
-        (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-          (ts.isIdentifier(node.expression) && node.expression.text === "require"))
+        is(node, "ImportDeclaration") ||
+        ((is(node, "ExportNamedDeclaration") || is(node, "ExportAllDeclaration")) && node.source !== null)
       )
+        check(node, node.source);
+      if (is(node, "TSImportEqualsDeclaration"))
+        check(
+          node,
+          is(node.moduleReference, "TSExternalModuleReference") ? node.moduleReference.expression : undefined,
+        );
+      if (is(node, "TSImportType")) check(node, node.source);
+      if (is(node, "ImportExpression")) check(node, node.source);
+      if (is(node, "CallExpression") && is(node.callee, "Identifier") && node.callee.name === "require")
         check(node, node.arguments[0]);
-      ts.forEachChild(node, visit);
-    };
-    visit(ast);
+    });
   }
   const visited = new Set<string>();
   const active = new Set<string>();

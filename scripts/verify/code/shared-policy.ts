@@ -4,7 +4,8 @@
 // `// shared-allow <rule>: <reason>` (or `{/* ... */}` in markup) on the lines just above it; an exception with no
 // reason, an unknown rule or nothing left to excuse is itself a problem, so none can outlive the code it excused.
 
-import ts from "typescript-6";
+import { is, isFunction, parseSource, stringValue, walk } from "../../lib/source-ast.ts";
+import type { Node, NodeOf, ParsedSource } from "../../lib/source-ast.ts";
 
 export interface SharedFile {
   readonly path: string;
@@ -135,236 +136,256 @@ interface Finding {
   readonly line: number;
 }
 
-function attributeText(element: ts.JsxOpeningLikeElement, name: string): string | undefined {
-  for (const attribute of element.attributes.properties) {
-    if (!ts.isJsxAttribute(attribute) || attribute.name.getText() !== name) continue;
-    const value = attribute.initializer;
-    if (value !== undefined && ts.isStringLiteral(value)) return value.text;
-    if (value !== undefined && ts.isJsxExpression(value) && value.expression !== undefined)
-      return ts.isStringLiteral(value.expression) ? value.expression.text : undefined;
+type Opening = NodeOf<"JSXOpeningElement">;
+type Element = NodeOf<"JSXElement">;
+
+/** An attribute's value when it is written as a string, in quotes or in braces. */
+function attributeText(element: Opening, name: string, source: ParsedSource): string | undefined {
+  for (const attribute of element.attributes) {
+    if (!is(attribute, "JSXAttribute") || source.textOf(attribute.name) !== name) continue;
+    const value = attribute.value;
+    if (is(value, "Literal") && typeof value.value === "string") return value.value;
+    if (is(value, "JSXExpressionContainer") && !is(value.expression, "JSXEmptyExpression"))
+      return typeof (value.expression as Partial<NodeOf<"Literal">>).value === "string" &&
+        is(value.expression, "Literal")
+        ? (value.expression.value as string)
+        : undefined;
   }
   return undefined;
 }
+
+/** A self-closing element: `<Icon />`, as opposed to one with children and a closing tag. */
+const isSelfClosing = (node: Node): node is Element => is(node, "JSXElement") && node.closingElement === null;
 
 /**
  * Whether a button is a row that opens something: it holds parts of its own (a `<span>`) and a chevron of its own. A
  * step button ("Next" and its arrow) holds no part, so it is not one.
  */
-function isOpeningRow(element: ts.JsxElement, source: ts.SourceFile): boolean {
-  if (element.openingElement.tagName.getText(source) !== "button") return false;
-  const children = element.children.filter((child) => !(ts.isJsxText(child) && child.containsOnlyTriviaWhiteSpaces));
+function isOpeningRow(element: Element, source: ParsedSource): boolean {
+  if (source.textOf(element.openingElement.name) !== "button") return false;
+  const children = element.children.filter(
+    (child) => !(is(child, "JSXText") && (child.raw ?? child.value).trim() === ""),
+  );
   const chevron = children.some(
     (child) =>
-      ts.isJsxSelfClosingElement(child) &&
-      child.tagName.getText(source) === "Icon" &&
-      attributeText(child, "name") === "chevron",
+      isSelfClosing(child) &&
+      source.textOf(child.openingElement.name) === "Icon" &&
+      attributeText(child.openingElement, "name", source) === "chevron",
   );
   const parts = children.some(
-    (child) => ts.isJsxElement(child) && child.openingElement.tagName.getText(source) === "span",
+    (child) =>
+      is(child, "JSXElement") && child.closingElement !== null && source.textOf(child.openingElement.name) === "span",
   );
   return chevron && parts;
 }
 
 /** Whether a call reads a chosen file by hand: `file.text()`, `upload.arrayBuffer()` and the like, on a name ending in "file". */
-function readsFile(node: ts.CallExpression): boolean {
-  const callee = node.expression;
+function readsFile(node: NodeOf<"CallExpression">): boolean {
+  const callee = node.callee;
   return (
-    ts.isPropertyAccessExpression(callee) &&
-    FILE_READS.has(callee.name.text) &&
-    ts.isIdentifier(callee.expression) &&
-    /file$/iu.test(callee.expression.text)
+    is(callee, "MemberExpression") &&
+    !callee.computed &&
+    is(callee.property, "Identifier") &&
+    FILE_READS.has(callee.property.name) &&
+    is(callee.object, "Identifier") &&
+    /file$/iu.test(callee.object.name)
   );
 }
 
 /** Whether a list sits inside a Notice: the element is a `<ul>` or `<ol>` with a `<Notice>` among its ancestors. */
-function insideNotice(node: ts.Node, source: ts.SourceFile): boolean {
-  for (let parent = node.parent; !ts.isSourceFile(parent); parent = parent.parent) {
-    if (ts.isJsxElement(parent) && parent.openingElement.tagName.getText(source) === "Notice") return true;
-  }
-  return false;
+function insideNotice(ancestors: readonly Node[], source: ParsedSource): boolean {
+  return ancestors.some((parent) => is(parent, "JSXElement") && source.textOf(parent.openingElement.name) === "Notice");
+}
+
+/** The expression inside any parentheses. */
+function unwrap(node: Node): Node {
+  return is(node, "ParenthesizedExpression") ? node.expression : node;
 }
 
 /** Whether a dash is written as a value in markup: `{x ? "-" : y}`, or `-` alone as an element's text. */
-function writesDash(node: ts.Node): boolean {
-  if (ts.isJsxText(node)) return node.text.trim() === "-";
-  if (!ts.isStringLiteral(node) || node.text !== "-") return false;
-  let parent = node.parent;
-  while (ts.isParenthesizedExpression(parent) || ts.isConditionalExpression(parent)) parent = parent.parent;
-  return ts.isJsxExpression(parent);
+function writesDash(node: Node, ancestors: readonly Node[]): boolean {
+  if (is(node, "JSXText")) return (node.raw ?? node.value).trim() === "-";
+  if (!is(node, "Literal") || node.value !== "-") return false;
+  let index = ancestors.length - 1;
+  while (
+    index >= 0 &&
+    (is(ancestors[index], "ParenthesizedExpression") || is(ancestors[index], "ConditionalExpression"))
+  )
+    index -= 1;
+  return is(ancestors[index], "JSXExpressionContainer");
 }
 
 /** Whether an expression turns on `hidden`, the privacy choice: `hidden || busy`, `busy || hidden`. */
-function mentionsHidden(node: ts.Expression): boolean {
-  const inner = ts.isParenthesizedExpression(node) ? node.expression : node;
-  if (ts.isIdentifier(inner)) return inner.text === "hidden";
+function mentionsHidden(node: Node): boolean {
+  const inner = unwrap(node);
+  if (is(inner, "Identifier")) return inner.name === "hidden";
   return (
-    ts.isBinaryExpression(inner) &&
-    inner.operatorToken.kind === ts.SyntaxKind.BarBarToken &&
+    is(inner, "LogicalExpression") &&
+    inner.operator === "||" &&
     (mentionsHidden(inner.left) || mentionsHidden(inner.right))
   );
 }
 
 /** Whether a button is turned off while amounts are hidden, outside the RevealGate that offers to show them. */
-function hiddenDisabledButton(element: ts.JsxOpeningLikeElement, source: ts.SourceFile): boolean {
-  const tag = element.tagName.getText(source);
+function hiddenDisabledButton(element: Opening, ancestors: readonly Node[], source: ParsedSource): boolean {
+  const tag = source.textOf(element.name);
   if (tag !== "button" && tag !== "PendingButton") return false;
-  const disabled = element.attributes.properties.find(
-    (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText(source) === "disabled",
+  const disabled = element.attributes.find(
+    (attribute) => is(attribute, "JSXAttribute") && source.textOf(attribute.name) === "disabled",
   );
-  const value = disabled !== undefined && ts.isJsxAttribute(disabled) ? disabled.initializer : undefined;
-  if (value === undefined || !ts.isJsxExpression(value) || value.expression === undefined) return false;
+  const value = is(disabled, "JSXAttribute") ? disabled.value : null;
+  if (!is(value, "JSXExpressionContainer") || is(value.expression, "JSXEmptyExpression")) return false;
   if (!mentionsHidden(value.expression)) return false;
-  for (let parent = element.parent; !ts.isSourceFile(parent); parent = parent.parent) {
-    if (ts.isJsxElement(parent) && parent.openingElement.tagName.getText(source) === "RevealGate") return false;
-  }
-  return true;
+  return !ancestors.some(
+    (parent) => is(parent, "JSXElement") && source.textOf(parent.openingElement.name) === "RevealGate",
+  );
 }
 
 /** Whether a class attribute names the value card itself (`value-card`), not one of its parts (`value-card-title`). */
-function namesValueCard(element: ts.JsxOpeningLikeElement): boolean {
-  return (attributeText(element, "class") ?? "").split(/\s+/u).includes("value-card");
+function namesValueCard(element: Opening, source: ParsedSource): boolean {
+  return (attributeText(element, "class", source) ?? "").split(/\s+/u).includes("value-card");
 }
 
 /** Whether a field element takes Field's attributes: it spreads `control`, as Field's render function hands it. */
-function spreadsControl(element: ts.JsxOpeningLikeElement): boolean {
-  return element.attributes.properties.some(
+function spreadsControl(element: Opening): boolean {
+  return element.attributes.some(
     (attribute) =>
-      ts.isJsxSpreadAttribute(attribute) &&
-      ts.isIdentifier(attribute.expression) &&
-      attribute.expression.text === "control",
+      is(attribute, "JSXSpreadAttribute") &&
+      is(attribute.argument, "Identifier") &&
+      attribute.argument.name === "control",
   );
 }
 
 /** Whether the file declares its own function or value named `name`, so a call to it is not the browser's. */
-function declares(source: ts.SourceFile, name: string): boolean {
+function declares(source: ParsedSource, name: string): boolean {
   let found = false;
-  const visit = (node: ts.Node): void => {
-    if (
-      (ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
-      node.name !== undefined &&
-      ts.isIdentifier(node.name) &&
-      node.name.text === name
-    )
-      found = true;
-    if (!found) ts.forEachChild(node, visit);
+  const named = (pattern: Node | null): boolean => {
+    if (is(pattern, "AssignmentPattern")) return named(pattern.left);
+    if (is(pattern, "RestElement")) return named(pattern.argument);
+    return is(pattern, "Identifier") && pattern.name === name;
   };
-  visit(source);
+  walk(source.program, (node) => {
+    if (found) return;
+    if (isFunction(node))
+      found = (node.type !== "FunctionExpression" && named(node.id)) || node.params.some((param) => named(param));
+    else if (is(node, "VariableDeclarator")) found = named(node.id);
+    else if (is(node, "ArrowFunctionExpression")) found = node.params.some((param) => named(param));
+  });
   return found;
 }
 
-const isText = (node: ts.Node): boolean =>
-  ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node);
+const isText = (node: Node): boolean => stringValue(node) !== undefined || is(node, "TemplateLiteral");
+
+const isNumber = (node: Node, value: string): boolean =>
+  is(node, "Literal") && typeof node.value === "number" && node.raw === value;
 
 /** The side of a comparison that is not the number `value`, when the condition compares with it. */
-function comparedWith(condition: ts.Expression, value: string): ts.Expression | undefined {
-  const node = ts.isParenthesizedExpression(condition) ? condition.expression : condition;
-  if (!ts.isBinaryExpression(node) || !EQUALITY.includes(node.operatorToken.kind)) return undefined;
-  if (ts.isNumericLiteral(node.right) && node.right.text === value) return node.left;
-  if (ts.isNumericLiteral(node.left) && node.left.text === value) return node.right;
+function comparedWith(condition: Node, value: string): Node | undefined {
+  const node = unwrap(condition);
+  if (!is(node, "BinaryExpression") || !EQUALITY.includes(node.operator)) return undefined;
+  if (isNumber(node.right, value)) return node.left;
+  if (isNumber(node.left, value)) return node.right;
   return undefined;
 }
 
 /** Whether a branch writes the count itself in front: "1 minute ago", or `${String(count)} minutes ago`. */
-function writesCount(branch: ts.Expression, count: string, source: ts.SourceFile): boolean {
-  if (ts.isStringLiteral(branch) || ts.isNoSubstitutionTemplateLiteral(branch)) return /^1\s/u.test(branch.text);
-  if (!ts.isTemplateExpression(branch) || branch.head.text !== "") return false;
-  const first = branch.templateSpans[0]?.expression.getText(source).replace(/\s/gu, "");
+function writesCount(branch: Node, count: string, source: ParsedSource): boolean {
+  const plain = stringValue(branch);
+  if (plain !== undefined) return /^1\s/u.test(plain);
+  if (!is(branch, "TemplateLiteral") || branch.expressions.length === 0 || branch.quasis[0]?.value.cooked !== "")
+    return false;
+  const first = source.textOf(branch.expressions[0] as Node).replace(/\s/gu, "");
   return first === count || first === `String(${count})`;
 }
 
 /** Whether a condition compares something with the number `value`, on either side. */
-function comparesWith(condition: ts.Expression, value: string, operators: readonly ts.SyntaxKind[]): boolean {
-  const node = ts.isParenthesizedExpression(condition) ? condition.expression : condition;
-  if (!ts.isBinaryExpression(node)) return false;
-  if (!operators.includes(node.operatorToken.kind)) return false;
-  return [node.left, node.right].some((side) => ts.isNumericLiteral(side) && side.text === value);
+function comparesWith(condition: Node, value: string, operators: readonly string[]): boolean {
+  const node = unwrap(condition);
+  if (!is(node, "BinaryExpression")) return false;
+  if (!operators.includes(node.operator)) return false;
+  return [node.left, node.right].some((side) => isNumber(side, value));
 }
 
-const EQUALITY = [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken];
-const ORDER = [
-  ts.SyntaxKind.GreaterThanToken,
-  ts.SyntaxKind.LessThanToken,
-  ts.SyntaxKind.GreaterThanEqualsToken,
-  ts.SyntaxKind.LessThanEqualsToken,
-];
+const EQUALITY = ["===", "!=="];
+const ORDER = [">", "<", ">=", "<="];
 
 /** Whether a branch, or a branch of a conditional inside it, is the word "gain" or "loss". */
-function namesTone(node: ts.Expression): boolean {
-  const inner = ts.isParenthesizedExpression(node) ? node.expression : node;
-  if (ts.isStringLiteral(inner)) return inner.text === "gain" || inner.text === "loss";
-  return ts.isConditionalExpression(inner) && (namesTone(inner.whenTrue) || namesTone(inner.whenFalse));
+function namesTone(node: Node): boolean {
+  const inner = unwrap(node);
+  if (is(inner, "Literal") && typeof inner.value === "string") return inner.value === "gain" || inner.value === "loss";
+  return is(inner, "ConditionalExpression") && (namesTone(inner.consequent) || namesTone(inner.alternate));
 }
 
 /** Whether a function given to a timer moves focus: it calls `.focus(` somewhere in its body. */
-function focuses(node: ts.Node): boolean {
+function focuses(node: Node): boolean {
   let found = false;
-  const visit = (child: ts.Node): void => {
+  walk(node, (child) => {
     if (
-      ts.isCallExpression(child) &&
-      ts.isPropertyAccessExpression(child.expression) &&
-      child.expression.name.text === "focus"
+      is(child, "CallExpression") &&
+      is(child.callee, "MemberExpression") &&
+      !child.callee.computed &&
+      is(child.callee.property, "Identifier") &&
+      child.callee.property.name === "focus"
     )
       found = true;
-    if (!found) ts.forEachChild(child, visit);
-  };
-  visit(node);
+  });
   return found;
 }
 
 /** The name a call is made by: `f(...)`, `window.f(...)` or `x?.f(...)`, otherwise nothing. */
-function calledName(callee: ts.Expression): string | undefined {
-  if (ts.isIdentifier(callee)) return callee.text;
-  if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression)) {
-    return ["window", "globalThis", "self"].includes(callee.expression.text) ? callee.name.text : undefined;
-  }
+function calledName(callee: Node): string | undefined {
+  if (is(callee, "Identifier")) return callee.name;
+  if (
+    is(callee, "MemberExpression") &&
+    !callee.computed &&
+    is(callee.object, "Identifier") &&
+    is(callee.property, "Identifier")
+  )
+    return ["window", "globalThis", "self"].includes(callee.object.name) ? callee.property.name : undefined;
   return undefined;
 }
 
 /** Every place in one file that writes by hand what a shared component owns. */
 export function findings(file: SharedFile): Finding[] {
-  const source = ts.createSourceFile(
-    file.path,
-    file.text,
-    ts.ScriptTarget.Latest,
-    true,
-    file.path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  );
+  const source = parseSource(file.path, file.text);
   const ownConfirm = declares(source, "confirm");
   const found: Finding[] = [];
-  const add = (rule: string, node: ts.Node): void => {
-    found.push({ rule, line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1 });
+  const add = (rule: string, node: Node): void => {
+    found.push({ rule, line: source.lineAt(node.start) });
   };
-  const visit = (node: ts.Node): void => {
-    if (ts.isJsxElement(node) && isOpeningRow(node, source)) add("open-row-by-hand", node);
-    if (writesDash(node)) add("missing-value-by-hand", node);
-    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
-      const tag = node.tagName.getText(source);
+  walk(source.program, (node, ancestors) => {
+    if (is(node, "JSXElement") && isOpeningRow(node, source)) add("open-row-by-hand", node);
+    if (writesDash(node, ancestors)) add("missing-value-by-hand", node);
+    if (is(node, "JSXOpeningElement")) {
+      const tag = source.textOf(node.name);
       const intrinsic = /^[a-z]/.test(tag);
-      const role = intrinsic ? attributeText(node, "role") : undefined;
-      const live = node.attributes.properties.some(
-        (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText(source) === "aria-live",
+      const role = intrinsic ? attributeText(node, "role", source) : undefined;
+      const live = node.attributes.some(
+        (attribute) => is(attribute, "JSXAttribute") && source.textOf(attribute.name) === "aria-live",
       );
       if (tag === "details") add("details-by-hand", node);
-      if (hiddenDisabledButton(node, source)) add("reveal-gate-by-hand", node);
-      if ((tag === "ul" || tag === "ol") && insideNotice(node, source)) add("issue-list-by-hand", node);
-      if (tag === "Field" && attributeText(node, "label") === "ISIN") add("isin-field-by-hand", node);
-      if (intrinsic && namesValueCard(node)) add("value-card-by-hand", node);
+      if (hiddenDisabledButton(node, ancestors.slice(0, -1), source)) add("reveal-gate-by-hand", node);
+      if ((tag === "ul" || tag === "ol") && insideNotice(ancestors, source)) add("issue-list-by-hand", node);
+      if (tag === "Field" && attributeText(node, "label", source) === "ISIN") add("isin-field-by-hand", node);
+      if (intrinsic && namesValueCard(node, source)) add("value-card-by-hand", node);
       if (intrinsic && (live || role === "status" || role === "alert" || role === "log"))
         add("live-region-by-hand", node);
       if (FIELD_TAGS.has(tag)) {
-        const type = tag === "input" ? attributeText(node, "type") : undefined;
+        const type = tag === "input" ? attributeText(node, "type", source) : undefined;
         const typeRule = type === undefined ? undefined : TYPE_RULES[type];
         if (typeRule !== undefined) add(typeRule, node);
         if (!spreadsControl(node)) add("field-control", node);
       }
-    } else if (ts.isCallExpression(node)) {
-      const callee = node.expression;
+    } else if (is(node, "CallExpression")) {
+      const callee = node.callee;
       const browserConfirm =
-        (ts.isIdentifier(callee) && callee.text === "confirm" && !ownConfirm) ||
-        (ts.isPropertyAccessExpression(callee) &&
-          callee.name.text === "confirm" &&
-          ts.isIdentifier(callee.expression) &&
-          ["window", "globalThis", "self"].includes(callee.expression.text));
+        (is(callee, "Identifier") && callee.name === "confirm" && !ownConfirm) ||
+        (is(callee, "MemberExpression") &&
+          !callee.computed &&
+          is(callee.property, "Identifier") &&
+          callee.property.name === "confirm" &&
+          is(callee.object, "Identifier") &&
+          ["window", "globalThis", "self"].includes(callee.object.name));
       if (browserConfirm) add("browser-confirm", node);
       if (readsFile(node)) add("file-read-by-hand", node);
       const timer = calledName(callee);
@@ -373,43 +394,41 @@ export function findings(file: SharedFile): Finding[] {
         timer !== undefined &&
         TIMERS.has(timer) &&
         callback !== undefined &&
-        (ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) &&
+        (is(callback, "ArrowFunctionExpression") || is(callback, "FunctionExpression")) &&
         focuses(callback)
       )
         add("focus-after-frame", node);
-    } else if (ts.isConditionalExpression(node)) {
-      const counted = comparedWith(node.condition, "1");
+    } else if (is(node, "ConditionalExpression")) {
+      const counted = comparedWith(node.test, "1");
       if (
         counted !== undefined &&
-        isText(node.whenTrue) &&
-        isText(node.whenFalse) &&
-        [node.whenTrue, node.whenFalse].some((branch) =>
-          writesCount(branch, counted.getText(source).replace(/\s/gu, ""), source),
+        isText(node.consequent) &&
+        isText(node.alternate) &&
+        [node.consequent, node.alternate].some((branch) =>
+          writesCount(branch, source.textOf(counted).replace(/\s/gu, ""), source),
         )
       )
         add("plural-by-hand", node);
       if (
-        comparesWith(node.condition, "0", [...ORDER, ...EQUALITY]) &&
-        (namesTone(node.whenTrue) || namesTone(node.whenFalse))
+        comparesWith(node.test, "0", [...ORDER, ...EQUALITY]) &&
+        (namesTone(node.consequent) || namesTone(node.alternate))
       )
         add("tone-by-hand", node);
-    } else if (ts.isStringLiteralLike(node) && node.text === "beforeunload") {
+    } else if (stringValue(node) === "beforeunload") {
       add("before-unload", node);
-    } else if (ts.isStringLiteralLike(node) && node.text.includes("prefers-reduced-motion")) {
+    } else if (stringValue(node)?.includes("prefers-reduced-motion") === true) {
       add("reduced-motion-by-hand", node);
-    } else if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "FileReader") {
+    } else if (is(node, "NewExpression") && is(node.callee, "Identifier") && node.callee.name === "FileReader") {
       add("file-read-by-hand", node);
     } else if (
-      ts.isNewExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === "Date" &&
-      (node.arguments === undefined || node.arguments.length === 0)
+      is(node, "NewExpression") &&
+      is(node.callee, "Identifier") &&
+      node.callee.name === "Date" &&
+      node.arguments.length === 0
     ) {
       add("today-by-hand", node);
     }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
+  });
   return found;
 }
 
