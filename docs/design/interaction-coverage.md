@@ -212,7 +212,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 7582d3f0495d-1 | [manual-entry.tsx:331](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L331) | button / action | Add a new fund | SOURCE CLASSIFIED; STATES OPEN |
 | 52e76f607d53-1 | [manual-entry.tsx:375](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L375) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
 | 661b33ef594b-1 | [manual-entry.tsx:389](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L389) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
-| 8788ad6446a6-1 | [fund-value-card.tsx:58](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L58) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 8788ad6446a6-1 | [fund-value-card.tsx:68](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L68) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 4e29a3f987b9-1 | [portfolio-value-card.tsx:72](../../src/interfaces/web/features/overview/cards/portfolio-value-card.tsx#L72) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
 | e69b91672e8b-1 | [history-table.tsx:25](../../src/interfaces/web/features/overview/history-table.tsx#L25) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 16fce0d2e18d-1 | [holdings-list.tsx:51](../../src/interfaces/web/features/overview/holdings-list.tsx#L51) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |

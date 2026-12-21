@@ -37,13 +37,16 @@ const CHANGED = new Set([
   "monthlyGainPercent",
 ]);
 
+/** Fund figures the legacy output never had: a fund's gain split by its last full sale, checked in metrics.test.ts. */
+const ADDED = new Set(["closedGain", "openGain"]);
+
 /** A row's figures that legacy-parity-v1 and observed-cash-v1 must agree on, funds included. */
 function unchanged(row: StatementMetrics): Record<string, unknown> {
   const kept = Object.fromEntries(Object.entries(row).filter(([key]) => !CHANGED.has(key)));
   const funds = Object.fromEntries(
     Object.entries(row.funds).map(([isin, fund]) => [
       isin,
-      Object.fromEntries(Object.entries(fund).filter(([key]) => !CHANGED.has(key))),
+      Object.fromEntries(Object.entries(fund).filter(([key]) => !CHANGED.has(key) && !ADDED.has(key))),
     ]),
   );
   return { ...kept, funds };

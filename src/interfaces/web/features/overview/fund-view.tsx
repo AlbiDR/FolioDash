@@ -14,7 +14,7 @@ import {
 import type { OverviewModel } from "./model/overview-model";
 import { countOf } from "../../presentation/count-text";
 import { formatDateLong, type IsoDate, utcMidnight } from "../../../../core/values/iso-date";
-import { centsToEuros } from "../../../../core/values/money";
+import { type EuroCents, centsToEuros } from "../../../../core/values/money";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { HistoryTable } from "./history-table";
 import { FundValueCard } from "./cards/fund-value-card";
@@ -22,6 +22,33 @@ import { fundColourSlots } from "./model/fund-colours";
 import { type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./model/chart/chart-points";
 import { usePointStep } from "./use-point-step";
 import { RowLink } from "../../shared/controls/row-link";
+
+/** One stretch of consecutive statements drawn while nothing is held, with the Closed Gain the sale left. */
+export interface IdleSpan {
+  readonly from: number;
+  readonly to: number;
+  readonly closedGain: EuroCents | null;
+}
+
+/** The stretches, from first to last statement, of each run of consecutive statements drawn while nothing is held. */
+export function idleRuns(
+  dates: readonly IsoDate[],
+  idle: readonly boolean[],
+  closedGain: readonly (EuroCents | null)[] = [],
+): readonly IdleSpan[] {
+  const runs: { from: number; to: number; closedGain: EuroCents | null }[] = [];
+  let inside = false;
+  dates.forEach((date, index) => {
+    const time = utcMidnight(date);
+    if (idle[index] !== true) inside = false;
+    else if (inside) (runs.at(-1) as { to: number }).to = time;
+    else {
+      runs.push({ from: time, to: time, closedGain: closedGain[index] ?? null });
+      inside = true;
+    }
+  });
+  return runs;
+}
 
 /** Statements shown before the rest go behind a disclosure, so a long history does not push the page's end away. */
 const HISTORY_RECENT = 12;
@@ -67,6 +94,18 @@ export function FundView(props: {
   // first opened or after a stretch with nothing drawn.
   const lineValues = fund.plotted?.values ?? fund.values;
   const lineInvested = fund.plotted?.netInvested ?? fund.netInvested;
+  // While nothing is held the dashed line runs along zero (OverviewFund.plotted.shownNetInvested); the estimated days
+  // between statements keep the real figures above.
+  const shownInvested = fund.plotted?.shownNetInvested ?? lineInvested;
+  // Nothing is held from the first statement that records a sold-out fund to the last one before it is bought again.
+  const idleSpans = idleRuns(dates, fund.plotted?.idle ?? [], fund.plotted?.closedGain ?? []);
+  const idleAt = (time: number): boolean => idleSpans.some(({ from, to }) => time >= from && time <= to);
+  // Where nothing is held the popup says only what the sale left, the fund's Closed Gain (core `closedGains`).
+  const idleReading = (time: number): { readonly label: string; readonly value: number } | null => {
+    const cents = idleSpans.find(({ from, to }) => time >= from && time <= to)?.closedGain ?? null;
+    const euros = centsToEuros(cents);
+    return euros === null ? null : { label: "Closed Gain", value: euros };
+  };
   const estimateEndpoints = shown.map((date, offset) => {
     const index = start + offset;
     const action = fund.actions?.[index];
@@ -91,7 +130,7 @@ export function FundView(props: {
   };
   const investedPoint = (index: number) => ({
     time: timeAt(index),
-    value: centsToEuros(lineInvested[index] ?? null),
+    value: centsToEuros(shownInvested[index] ?? null),
   });
   const seriesOf = (at: readonly number[]): ChartSeries[] => [
     { id: "value", label: "Fund value", points: at.map(valuePoint) },
@@ -183,6 +222,8 @@ export function FundView(props: {
           series={series}
           estimatedIntervals={estimateIntervals}
           estimateObservations={series}
+          idleAt={idleAt}
+          idleReading={idleReading}
           fillFirst
           formatTime={monthLabel}
           nameObservation={observationName(props.model.dates, props.model.labels)}

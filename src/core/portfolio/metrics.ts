@@ -154,16 +154,18 @@ function fundGain(snapshot: Snapshot | undefined, isin: string): EuroCents {
 }
 
 /**
- * A fund's gain as fixed by its last full sale at or before statement `index`: its value then (zero) less the net
- * invested it was left with. Cash in and out never change it afterwards, so a purchase after the sale adds to the open
- * gain only. No cost-basis method is involved, because only a whole sale-out is counted.
+ * Each fund's gain as fixed by its last full sale, at every statement: its value then (zero) less the net invested it was
+ * left with. Cash in and out never change it afterwards, so a purchase after the sale adds to the open gain only. No
+ * cost-basis method is involved, because only a whole sale-out is counted. One forward pass, so a long history costs
+ * no more than its size.
  */
-export function closedGainOf(points: readonly ReportPoint[], isin: string, index: number): EuroCents {
-  for (let at = index; at >= 0; at--) {
-    const holding = points[at]?.snapshot.holdings[isin];
-    if (holding?.action === "Close") return exact(subtractCents(holding.value, holding.netInvested));
-  }
-  return ZERO_CENTS;
+export function closedGains(points: readonly ReportPoint[]): readonly ReadonlyMap<string, EuroCents>[] {
+  const fixed = new Map<string, EuroCents>();
+  return points.map((point) => {
+    for (const [isin, holding] of Object.entries(point.snapshot.holdings))
+      if (holding.action === "Close") fixed.set(isin, exact(subtractCents(holding.value, holding.netInvested)));
+    return new Map(fixed);
+  });
 }
 
 /** One fund's time-weighted return from statement `from` to statement `to`, while it is held throughout. */
@@ -189,6 +191,8 @@ export interface ReportFrame {
   /** Month serial to the index of its last statement, in month order. */
   readonly closeOf: ReadonlyMap<number, number>;
   readonly firstOf: ReadonlyMap<number, number>;
+  /** Per statement, each fund's gain fixed by its last full sale up to it (`closedGains`); a fund never sold is absent. */
+  readonly closed: readonly ReadonlyMap<string, EuroCents>[];
 }
 
 export function reportFrame(state: LedgerState): ReportFrame {
@@ -199,7 +203,8 @@ export function reportFrame(state: LedgerState): ReportFrame {
     closeOf.set(month, index);
     if (!firstOf.has(month)) firstOf.set(month, index);
   });
-  return { points: reportPoints(state), months, closeOf, firstOf };
+  const points = reportPoints(state);
+  return { points, months, closeOf, firstOf, closed: closedGains(points) };
 }
 
 const moved = (snapshot: Snapshot): boolean =>
@@ -229,7 +234,7 @@ export function reportRow(frame: ReportFrame, index: number, previous: number | 
   const funds: Record<string, FundMetrics> = {};
   for (const [isin, holding] of Object.entries(point.snapshot.holdings)) {
     const gain = exact(subtractCents(holding.value, holding.netInvested));
-    const closedGain = closedGainOf(frame.points, isin, index);
+    const closedGain = frame.closed[index]?.get(isin) ?? ZERO_CENTS;
     funds[isin] = {
       value: holding.value,
       netInvested: holding.netInvested,

@@ -53,6 +53,32 @@ it("retains the selected and last exact points without mounting hidden dense-his
   expect(host.querySelector("circle.is-last")?.getAttribute("data-time")).toBe("59");
 });
 
+it("rings no point where nothing is held, even while it is read, but keeps the last one", () => {
+  render(
+    <svg>
+      <ChartSeriesLayer
+        id="test"
+        plot={geometry.plot}
+        series={geometry.series}
+        activeTime={20}
+        lastTime={59}
+        fillFirst={false}
+        hidden={false}
+        highlight={null}
+        rings="always"
+        idleAt={(time) => time >= 10 && time <= 30}
+      />
+    </svg>,
+    host,
+  );
+  const times = [...host.querySelectorAll("circle")].map((circle) => Number(circle.dataset.time));
+  expect(times).toContain(9);
+  expect(times).toContain(31);
+  expect(times).toContain(59);
+  expect(times.some((time) => time >= 10 && time <= 30)).toBe(false);
+  expect(host.querySelector("circle.is-active")).toBeNull();
+});
+
 it("does not rebuild a stable values table on re-render, but updates immediately for privacy or new data", () => {
   const date = vi.fn((time: number): ObservationName => ({ date: `Date ${String(time)}`, kind: null }));
   const times = [0, 1];

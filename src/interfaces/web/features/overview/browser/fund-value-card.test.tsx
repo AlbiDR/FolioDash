@@ -3,6 +3,7 @@ import { act } from "preact/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
+import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { FundValueCard } from "../cards/fund-value-card";
 import type { OverviewFund } from "../model/overview-model";
 import "../../../shared/tokens.css";
@@ -30,6 +31,8 @@ const fund: OverviewFund = {
     value: cents(2_436_487),
     netInvested: cents(2_200_000),
     gain: cents(236_487),
+    closedGain: cents(0),
+    openGain: cents(236_487),
     gainPercent: 0.1075,
     monthlyGain: cents(-33_640),
     monthlyGainPercent: -0.014,
@@ -60,6 +63,38 @@ it("keeps the Portfolio value card's ledger: net invested, gain, month on month 
   expect(card.querySelector(".value-card-identity")?.textContent).toContain("ISIN");
 });
 
+it("splits Gain into Open Gain and Closed Gain under it for a fund sold out and bought again, and only then", async () => {
+  const sold: OverviewFund = {
+    ...fund,
+    latest: {
+      ...(fund.latest as NonNullable<OverviewFund["latest"]>),
+      closedGain: cents(113_301),
+      openGain: cents(123_186),
+    },
+  };
+  render(
+    <PrivacyProvider hidden={false}>
+      <FundValueCard fund={sold} lastDate={"2026-12-04" as IsoDate} slot={2} />
+    </PrivacyProvider>,
+    host,
+  );
+  const card = host.querySelector(".value-card") as HTMLElement;
+  const labels = [...card.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
+  expect(labels).toEqual(["Net invested", "Gain", "Open Gain", "Closed Gain", "Month on month", "Share of portfolio"]);
+  const parts = [...card.querySelectorAll(".value-ledger-part .value-ledger-amount")].map((cell) => cell.textContent);
+  expect(parts).toEqual(["+1.231,86€", "+1.133,01€"]);
+  // A fund never sold out, and a fund that is closed now, keep one Gain.
+  await act(() => {
+    (card.querySelector(".card-dialog > button") as HTMLButtonElement).click();
+    return Promise.resolve();
+  });
+  expect(card.querySelector(".card-dialog")?.textContent).toContain(
+    "Closed Gain is the result your last full sale fixed",
+  );
+  expect(show().querySelectorAll(".value-ledger-part")).toHaveLength(0);
+  expect(show({ ...sold, status: "closed" }).querySelectorAll(".value-ledger-part")).toHaveLength(0);
+});
+
 it("marks the gain of a closed fund as closed", () => {
   const card = show({ ...fund, status: "closed" });
   expect(card.querySelector(".value-ledger-gain dt")?.textContent).toBe("Gain · closed");
@@ -87,7 +122,9 @@ it("copies the ISIN and says so", async () => {
 });
 
 it("says when the ISIN could not be copied, and leaves the button usable", async () => {
-  vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } });
+  vi.stubGlobal("navigator", {
+    clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+  });
   const button = show().querySelector(".value-card-copy") as HTMLButtonElement;
   await act(() => {
     button.click();

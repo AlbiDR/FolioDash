@@ -25,6 +25,8 @@ import {
   PlotClip,
 } from "./line-chart-parts";
 import { estimatedName } from "./estimate/use-estimated-inputs";
+import { NO_HOLDING } from "./inspection/observation-name";
+import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { type ObservationName, spokenName } from "./inspection/observation-name";
@@ -58,6 +60,14 @@ export interface LineChartProps {
   readonly series: readonly ChartSeries[];
   readonly estimatedIntervals?: readonly EstimatedGapPath[];
   readonly estimateObservations?: readonly ChartSeries[];
+  /**
+   * True at a time when the chart's subject is not held at all (a fund sold out, before it is bought again). Such a time
+   * is named "No holding" in place of its kind, carries no ring, and shows no values where it is read: the lines run
+   * through it, but there is nothing to say about it.
+   */
+  readonly idleAt?: (time: number) => boolean;
+  /** The one figure read at an idle time, if any: a label and a euro value, in a popup of its own line. */
+  readonly idleReading?: (time: number) => { readonly label: string; readonly value: number } | null;
   /** Names a position on the time axis. Generated ticks are calendar positions, so this must describe a date, not a statement. */
   readonly formatTime: (time: number) => string;
   /** Names an observation as its exact day, then its kind, wherever it is read. Defaults to `formatTime` alone. */
@@ -235,13 +245,18 @@ export function LineChart(props: LineChartProps): JSX.Element {
       : null;
   const baseline = geometry.plot.top + geometry.plot.height;
   // A day between statements is named as estimated, in the same shape as a statement or a checkpoint.
-  const nameOf = (time: number): ObservationName =>
+  const plainName = (time: number): ObservationName =>
     estimateMode && !times.includes(time)
       ? estimatedName(time)
       : (props.nameObservation?.(time) ?? {
           date: props.formatTime(time),
           kind: null,
         });
+  const nameOf = (time: number): ObservationName =>
+    props.idleAt?.(time) === true ? { ...plainName(time), kind: NO_HOLDING } : plainName(time);
+  // Where nothing is held there is no value to read: no dots, no values card, and the spoken value says so.
+  const idleNow = activeTime !== undefined && props.idleAt?.(activeTime) === true;
+  const idleReading = idleNow ? (props.idleReading?.(activeTime) ?? null) : null;
   const observation = (time: number): string => spokenName(nameOf(time));
   const name = activeTime === undefined ? null : nameOf(activeTime);
   // Each fact is shown once while reading: the values card says what, the date pill says when (the readout names no
@@ -257,12 +272,15 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const details = reserveKind
     ? [
         ...new Set(
-          [...times, ...seriesTimes].map((time) => nameOf(time).kind ?? "").concat(estimateMode ? ["Estimated"] : []),
+          [...times, ...seriesTimes]
+            .map((time) => nameOf(time).kind ?? "")
+            .concat(estimateMode ? ["Estimated"] : [])
+            .concat(props.idleAt === undefined ? [] : [NO_HOLDING]),
         ),
       ]
     : undefined;
   const bucket = activeTime === undefined ? null : (props.bucketNote?.(activeTime, show) ?? null);
-  const valueSummary = describeValues(inspectionSeries, activeTime, show);
+  const valueSummary = idleNow ? NO_HOLDING : describeValues(inspectionSeries, activeTime, show);
   function resetInspection(): void {
     setScrubbed(null);
     setHovered(null);
@@ -362,11 +380,14 @@ export function LineChart(props: LineChartProps): JSX.Element {
                   hidden={hidden}
                   highlight={highlight}
                   {...(props.rings === undefined ? {} : { rings: props.rings })}
+                  {...(props.idleAt === undefined ? {} : { idleAt: props.idleAt })}
                 />
               </g>
             </g>
           </g>
-          {showTooltip && <ChartInspectionDots series={inspectionSeries} time={activeTime} highlight={highlight} />}
+          {showTooltip && !idleNow && (
+            <ChartInspectionDots series={inspectionSeries} time={activeTime} highlight={highlight} />
+          )}
         </svg>
         {pill !== null && (
           <DatePill
@@ -378,7 +399,13 @@ export function LineChart(props: LineChartProps): JSX.Element {
             order={activeTime ?? 0}
           />
         )}
-        {showTooltip && activeTime !== undefined && (
+        {showTooltip && idleNow && idleReading !== null && (
+          <InspectionTooltip
+            anchor={activeX / layout.width}
+            rows={[{ key: "idle", label: idleReading.label, value: show(idleReading.value) }]}
+          />
+        )}
+        {showTooltip && !idleNow && activeTime !== undefined && (
           <ChartInspectionTooltip
             series={inspectionSeries}
             time={activeTime}

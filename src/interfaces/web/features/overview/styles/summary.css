@@ -261,6 +261,22 @@
 .value-ledger-fact {
   padding: var(--space-3) 0;
 }
+/* Open Gain and Closed Gain are the two parts of the Gain above them (owner, 2026-12-21). They sit tight beneath it and
+ * under one rule, which moves from below Gain to below the last part, so the three read as one figure. */
+.value-ledger-part {
+  padding: var(--space-1) 0;
+}
+.value-ledger-part dt {
+  padding-inline-start: var(--space-3);
+}
+.value-ledger-gain:has(+ .value-ledger-part) {
+  padding-block-end: var(--space-1);
+  border-bottom: 0;
+}
+.value-ledger-part:not(:has(+ .value-ledger-part)) {
+  padding-block-end: var(--space-3);
+  border-bottom: 1px solid var(--ledger-strong-rule);
+}
 /* Every row sits in its own ruled band, so a card taller than its rows shares the spare height between four equal
  * bands instead of leaving Net invested floating above an unruled gap. */
 .value-ledger-month + :is(.value-ledger-month, .value-ledger-fact),

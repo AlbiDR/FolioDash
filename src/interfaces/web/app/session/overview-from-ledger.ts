@@ -2,7 +2,7 @@ import { type LedgerState, cashUnmoved } from "../../../../core/portfolio/ledger
 import { type StatementUnits, sharePrices } from "../../../../core/portfolio/share-price";
 import { fundNames } from "../../../../core/portfolio/fund-names";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
-import { computeMetrics } from "../../../../core/portfolio/metrics";
+import { type StatementMetrics, computeMetrics } from "../../../../core/portfolio/metrics";
 import {
   computePastMonthComparison,
   computePeriodCloseMetrics,
@@ -26,9 +26,13 @@ function plottedLines(
   state: LedgerState,
   isin: string,
   monthOf: ReadonlyMap<IsoDate | undefined, unknown>,
-): { values: (EuroCents | null)[]; netInvested: (EuroCents | null)[] } {
+  metrics: readonly StatementMetrics[],
+): NonNullable<OverviewFund["plotted"]> {
   const values: (EuroCents | null)[] = [];
   const netInvested: (EuroCents | null)[] = [];
+  const shownNetInvested: (EuroCents | null)[] = [];
+  const idle: boolean[] = [];
+  const closedGain: (EuroCents | null)[] = [];
   let sale: IsoDate | null = null;
   state.snapshots.forEach((snapshot, index) => {
     const holding = snapshot.holdings[isin];
@@ -43,8 +47,12 @@ function plottedLines(
     const drawn = holding !== undefined && (holding.action !== "Closed" || boughtAgain || nearSale);
     values.push(drawn ? holding.value : null);
     netInvested.push(drawn ? holding.netInvested : null);
+    // While sold out the dashed line runs along zero; the result of the sale is the fund's Closed Gain.
+    shownNetInvested.push(drawn ? (holding.status === "closed" ? (0 as EuroCents) : holding.netInvested) : null);
+    idle.push(drawn && holding.action === "Closed");
+    closedGain.push(metrics[index]?.funds[isin]?.closedGain ?? null);
   });
-  return { values, netInvested };
+  return { values, netInvested, shownNetInvested, idle, closedGain };
 }
 
 /**
@@ -98,7 +106,7 @@ export function overviewFromLedger(
         return holding !== undefined && cashUnmoved(holding);
       }),
       prices: sharePrices(dates, values, fund.isin, units),
-      plotted: plottedLines(state, fund.isin, monthOf),
+      plotted: plottedLines(state, fund.isin, monthOf, metrics),
       latest:
         current === undefined
           ? null
@@ -106,6 +114,8 @@ export function overviewFromLedger(
               value: current.value,
               netInvested: current.netInvested,
               gain: current.gain,
+              closedGain: current.closedGain,
+              openGain: current.openGain,
               gainPercent: current.gainPercent,
               monthlyGain: current.monthlyGain,
               monthlyGainPercent: current.monthlyGainPercent,

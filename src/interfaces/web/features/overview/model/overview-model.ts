@@ -28,6 +28,10 @@ export interface OverviewFundLatest {
   readonly value: EuroCents;
   readonly netInvested: EuroCents;
   readonly gain: EuroCents;
+  /** The part of `gain` fixed by the fund's last full sale (core `closedGains`); zero for a fund never sold out. */
+  readonly closedGain: EuroCents;
+  /** The part of `gain` earned since the last purchase after that sale; `gain` is `closedGain` plus `openGain`. */
+  readonly openGain: EuroCents;
   readonly gainPercent: number | null;
   readonly monthlyGain: EuroCents | null;
   readonly monthlyGainPercent: number | null;
@@ -64,6 +68,16 @@ export interface OverviewFund {
   readonly plotted?: {
     readonly values: readonly (EuroCents | null)[];
     readonly netInvested: readonly (EuroCents | null)[];
+    /**
+     * The net invested line as it is drawn: `netInvested`, except zero wherever the fund is sold out, so the dashed line
+     * runs along zero while nothing is held. The figure itself stays in `netInvested`, which the estimated days between
+     * statements are built from, and in the fund's Closed Gain.
+     */
+    readonly shownNetInvested: readonly (EuroCents | null)[];
+    /** True at each statement drawn while nothing is held: no ring, and "No holding" where it is read. */
+    readonly idle: readonly boolean[];
+    /** The fund's Closed Gain at each statement (core `closedGains`), read in the popup while nothing is held. */
+    readonly closedGain: readonly (EuroCents | null)[];
   };
   readonly latest: OverviewFundLatest | null;
 }

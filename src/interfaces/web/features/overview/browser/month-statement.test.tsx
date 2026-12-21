@@ -102,6 +102,8 @@ const point = (value: number): OverviewFundLatest => ({
   value: cents(value),
   netInvested: cents(2_000_000),
   gain: cents(value - 2_000_000),
+  closedGain: cents(0),
+  openGain: cents(value - 2_000_000),
   gainPercent: (value - 2_000_000) / 2_000_000,
   monthlyGain: null,
   monthlyGainPercent: null,

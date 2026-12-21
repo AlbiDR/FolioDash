@@ -12,7 +12,7 @@ import { Percent, Signed } from "../parts";
 /** One row of the ledger: its label, then an amount and a percentage, each on its own shared edge. */
 export function LedgerRow(props: {
   readonly label: string;
-  readonly kind: "invested" | "gain" | "month" | "fact";
+  readonly kind: "invested" | "gain" | "part" | "month" | "fact";
   readonly children: JSX.Element | JSX.Element[];
 }): JSX.Element {
   return (

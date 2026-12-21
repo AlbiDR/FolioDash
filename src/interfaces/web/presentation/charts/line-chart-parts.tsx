@@ -72,6 +72,8 @@ export function ChartSeriesLayer(props: {
   readonly filled?: FilledLine | null;
   /** `always` rings every plotted point; the default rings a short enough history (line-chart-layout.ts). */
   readonly rings?: "auto" | "always";
+  /** Times at which nothing is held: their points carry no ring, even while read (`LineChartProps.idleAt`). */
+  readonly idleAt?: (time: number) => boolean;
 }): JSX.Element {
   // One ring decision for the whole chart (line-chart-layout.ts).
   const ringHistory = statementRings(props.series, props.rings);
@@ -112,7 +114,9 @@ export function ChartSeriesLayer(props: {
             {(entry.muted || entry.markers
               ? []
               : entry.points.filter(
-                  (point) => ringed || point.time === props.activeTime || point.time === props.lastTime,
+                  (point) =>
+                    point.time === props.lastTime ||
+                    (props.idleAt?.(point.time) !== true && (ringed || point.time === props.activeTime)),
                 )
             ).map((point) => {
               const active = point.time === props.activeTime;

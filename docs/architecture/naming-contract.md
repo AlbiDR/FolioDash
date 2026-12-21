@@ -60,8 +60,12 @@ One word has one meaning. Domain terms are defined by their owning document; thi
 | Receipt       | The unsent command a screen writes to the device and reads back before sending, so a lost save can be described     | [Checkpoints](../operations/checkpoints.md)             |
 | Synthetic     | Generated data with no relation to a real person; the only data allowed in the repository                           | [AGENTS.md](../../AGENTS.md)                            |
 | Baseline      | A frozen state a refactor is compared against. Never called a checkpoint                                            | This document                                           |
+| Closed Gain   | The part of a fund's Gain fixed by its last full sale; a later purchase never changes it. Not the fund's status     | `closedGains` in `src/core/portfolio/metrics.ts`        |
+| Open Gain     | The part of a fund's Gain earned since it was bought again after that sale; Closed Gain plus Open Gain is Gain      | `closedGains` in `src/core/portfolio/metrics.ts`        |
 | Oracle        | The built-output comparison that proves a refactor changed no built byte                                            | [Repository policy](../operations/repository-policy.md) |
 | Ratchet       | A check that tolerates recorded violations but never allows a new one                                               | This document                                           |
+
+**Why "Closed Gain" is not a status.** A fund's status is active or closed (`HoldingStatus`), and the Fund value card marks a closed fund as `Gain · closed`. Closed Gain and Open Gain are shown only for a fund that is active again after a sale, so the two never appear together. The labels are written in full, never as "Closed" or "Open" alone (owner, 2026-12-21; the wording is a candidate the owner may still change).
 
 **Why "checkpoint" is reserved.** It is a product feature (FD-026) with its own screen, storage and recovery rules. Using it for a repository state would make "restore the checkpoint" ambiguous between a git tag and a user's financial record. Process words are baseline, oracle and ratchet.
 

@@ -166,6 +166,29 @@ describe("overviewFromLedger", () => {
     expect(tech.plotted.values.at(-1)).toBeNull();
   });
 
+  it("runs the dashed net invested along zero while a fund is sold out, keeps its figure as Closed Gain, and marks those statements idle", () => {
+    const model = demoPortfolio("typical");
+    const clean = model.funds.find((entry) => entry.name === "Clean Energy");
+    if (clean?.plotted === undefined || clean.actions === undefined) throw new Error("Clean Energy is in the demo");
+    const sale = clean.actions.indexOf("Close");
+    const again = clean.actions.indexOf("Reopen");
+    for (let index = sale; index < again; index++) {
+      // Drawn at zero from the sale on, whatever the sale left; the real figure stays in `netInvested` for the estimates.
+      expect(clean.plotted.shownNetInvested[index]).toBe(0);
+      expect(clean.plotted.idle[index]).toBe(index > sale);
+    }
+    expect(clean.plotted.idle[sale]).toBe(false);
+    expect(clean.plotted.idle[again]).toBe(false);
+    expect(clean.plotted.shownNetInvested[again]).toBe(clean.netInvested[again]);
+    // The result the sale fixed is the fund's Closed Gain, and it is what its Gain holds apart from the Open Gain.
+    const latest = clean.latest;
+    if (latest === null) throw new Error("Clean Energy has a latest figure");
+    expect(latest.closedGain).toBe(0 - (clean.netInvested[sale] ?? 0));
+    expect(latest.closedGain + latest.openGain).toBe(latest.gain);
+    // The popup reads that same figure at every statement while nothing is held.
+    for (let index = sale + 1; index < again; index++) expect(clean.plotted.closedGain[index]).toBe(latest.closedGain);
+  });
+
   it("gives the demo funds a price on every statement they are held on, from synthetic units", () => {
     for (const variant of DEMO_VARIANTS.map((entry) => entry.id)) {
       for (const fund of demoPortfolio(variant).funds) {

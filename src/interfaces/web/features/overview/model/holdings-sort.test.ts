@@ -29,6 +29,8 @@ function fund(
             value: cents(value),
             netInvested: cents(1000),
             gain: cents(value - 1000),
+            closedGain: cents(0),
+            openGain: cents(value - 1000),
             gainPercent: percent,
             monthlyGain: null,
             monthlyGainPercent: null,

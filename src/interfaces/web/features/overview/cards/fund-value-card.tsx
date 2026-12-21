@@ -4,7 +4,7 @@ import { formatDateBrief, type IsoDate } from "../../../../../core/values/iso-da
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import { Icon } from "../../../shared/ui/icons";
 import type { OverviewFund } from "../model/overview-model";
-import { Percent } from "../parts";
+import { Percent, Signed } from "../parts";
 import { ChangeFigures, FactRow, LedgerRow, ValueCard } from "./value-ledger";
 import { LiveStatus } from "../../../shared/controls/live-status";
 
@@ -25,7 +25,11 @@ export function FundValueCard(props: {
 }): JSX.Element {
   const { fund, lastDate, slot } = props;
   const latest = fund.latest;
-  const [copyFeedback, setCopyFeedback] = useState<{ isin: string; message: string; ok: boolean } | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState<{
+    isin: string;
+    message: string;
+    ok: boolean;
+  } | null>(null);
   const [copying, setCopying] = useState(false);
   const copyPending = useRef(false);
   async function copyIsin(isin: string): Promise<void> {
@@ -37,7 +41,11 @@ export function FundValueCard(props: {
       await navigator.clipboard.writeText(isin);
       setCopyFeedback({ isin, message: "ISIN copied.", ok: true });
     } catch {
-      setCopyFeedback({ isin, message: `Could not copy. The ISIN is ${isin}.`, ok: false });
+      setCopyFeedback({
+        isin,
+        message: `Could not copy. The ISIN is ${isin}.`,
+        ok: false,
+      });
     } finally {
       copyPending.current = false;
       setCopying(false);
@@ -45,6 +53,8 @@ export function FundValueCard(props: {
   }
   const copied = copyFeedback?.isin === fund.isin && copyFeedback.ok;
   const label = copying ? "Copying ISIN" : copied ? "ISIN copied" : "Copy ISIN";
+  // A fund that was sold out and bought again splits its Gain in two, so the result of the sale is stated, not hidden.
+  const splitGain = fund.status === "active" && latest !== null && latest.closedGain !== 0;
   return (
     <ValueCard
       headingId="fund-value-heading"
@@ -81,6 +91,20 @@ export function FundValueCard(props: {
       }}
       rows={
         <>
+          {splitGain && (
+            <>
+              <LedgerRow label="Open Gain" kind="part">
+                <dd class="value-ledger-amount">
+                  <Signed cents={latest.openGain} />
+                </dd>
+              </LedgerRow>
+              <LedgerRow label="Closed Gain" kind="part">
+                <dd class="value-ledger-amount">
+                  <Signed cents={latest.closedGain} />
+                </dd>
+              </LedgerRow>
+            </>
+          )}
           <LedgerRow label="Month on month" kind="month">
             <ChangeFigures cents={latest?.monthlyGain ?? null} ratio={latest?.monthlyGainPercent ?? null} />
           </LedgerRow>
@@ -105,6 +129,12 @@ export function FundValueCard(props: {
       <div class="value-card-foot">
         <CardDialog class="value-card-method" summary="How it's measured" title="Fund value: how it's measured">
           <p>Net invested is cash in minus cash out. Gain % is measured against it.</p>
+          {splitGain && (
+            <p>
+              Closed Gain is the result your last full sale fixed. Open Gain is what the fund has earned since you
+              bought it again. Together they make Gain.
+            </p>
+          )}
         </CardDialog>
       </div>
     </ValueCard>

@@ -25,3 +25,6 @@ export function spokenName(name: ObservationName): string {
 
 /** What a chart says where a figure has no value to show: a fund not held yet, a day between statements, a month with no comparison. */
 export const NOT_KNOWN = "Not known";
+
+/** What a chart names a day on which its subject is not held at all, in place of the kind of observation. */
+export const NO_HOLDING = "No holding";
