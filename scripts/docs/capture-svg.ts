@@ -15,7 +15,7 @@ import { eachPopup } from "./popups.ts";
 import { buildApp, openScreen, prepareBrowser } from "./screen-page.ts";
 
 const OUTPUT = resolve(process.env["SCREENS_OUT"] ?? "dist/screens");
-const [, , , popupMode = "auto"] = process.argv.slice(2);
+const [, , , popupMode = "auto"] = process.argv.slice(2).filter((argument) => !argument.startsWith("--"));
 if (!["auto", "popups", "plain"].includes(popupMode))
   throw new Error("The fourth argument is auto (popups in the file, except where kept apart), popups or plain.");
 const selection = parseSelection("capture:svg", process.argv.slice(2));

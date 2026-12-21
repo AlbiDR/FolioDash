@@ -105,13 +105,19 @@ export interface Group {
 export interface Selection {
   readonly screens: readonly Screen[];
   readonly groups: readonly Group[];
+  /** `--style=<name>`: names a paired file `<screen>-<name>` in place of the devices and themes it holds. */
+  readonly style?: string;
 }
 
 /**
- * Reads `[screen|all] [phone|desktop|pair|all] [light|dark|pair|all]`. `pair` puts every device (or theme) side by side in
+ * Reads `[screen|all] [phone|desktop|pair|all] [light|dark|pair|all] [--style=<name>]`. `pair` puts every device (or theme) side by side in
  * one file, `all` writes each on its own, and a name writes that one. Devices pair by default, the theme is dark.
  */
-export function parseSelection(command: string, argv: readonly string[]): Selection {
+export function parseSelection(command: string, allArguments: readonly string[]): Selection {
+  const argv = allArguments.filter((argument) => !argument.startsWith("--style="));
+  const style = allArguments.find((argument) => argument.startsWith("--style="))?.slice("--style=".length);
+  if (style !== undefined && !/^[a-z0-9]+(-[a-z0-9]+)*$/u.test(style))
+    throw new Error("--style names a look in lower case letters, digits and hyphens, such as --style=live.");
   const [screenName = "portfolio", deviceName = "pair", themeName = "dark"] = argv;
   const screens = screenName === "all" ? SCREENS : SCREENS.filter((entry) => entry.name === screenName);
   const split = <Item>(choice: string, items: readonly Item[], is: (item: Item) => boolean): Item[][] =>
@@ -126,7 +132,12 @@ export function parseSelection(command: string, argv: readonly string[]): Select
     throw new Error(
       `Usage: npm run ${command} [all|${SCREENS.map((entry) => entry.name).join("|")}] [pair|all|phone|desktop] [pair|all|light|dark]`,
     );
-  return { screens, groups: devices.flatMap((d) => themes.map((t) => ({ devices: d, themes: t }))) };
+  const groups = devices.flatMap((d) => themes.map((t) => ({ devices: d, themes: t })));
+  if (style !== undefined && groups.length > 1)
+    throw new Error(
+      "--style names one file per screen, so it needs one group: pair (or one name) for the device and the theme.",
+    );
+  return { screens, groups, ...(style === undefined ? {} : { style }) };
 }
 
 export interface Capturer {
@@ -193,7 +204,7 @@ export async function runGroups(
         await writePair(
           browser,
           options.output,
-          `${screen.name}-${groupName(group.devices, group.themes)}${name === "" ? "" : `--${name}`}`,
+          `${screen.name}-${options.selection.style ?? groupName(group.devices, group.themes)}${name === "" ? "" : `--${name}`}`,
           shots,
           COMBINED_LIMIT,
         );
