@@ -1,5 +1,5 @@
 // Part of the page-to-SVG converter (see export-page.ts). Bundled into one script for the page by capture-svg.ts.
-import { num, type Context } from "./context.ts";
+import { family, num, type Context } from "./context.ts";
 
 /** Inline <svg> elements and images. */
 export function makeInline(ctx: Context, colour: (css: string) => string | null) {
@@ -79,7 +79,7 @@ export function makeInline(ctx: Context, colour: (css: string) => string | null)
       // A reference is written as url(#id): an id in quotes would not survive the style attribute.
       const value = style.getPropertyValue(property).replace(/url\("?([^")]+)"?\)/g, "url($1)");
       if (SVG_DEFAULTS[property] === value) continue;
-      baked.push(`${property}:${value}`);
+      baked.push(`${property}:${property === "font-family" ? family(value) : value}`);
     }
     if (style.transform !== "none")
       baked.push(`transform:${style.transform}`, `transform-origin:${style.transformOrigin}`);

@@ -1,5 +1,5 @@
 // Part of the page-to-SVG converter (see export-page.ts). Bundled into one script for the page by capture-svg.ts.
-import { esc, num } from "./context.ts";
+import { esc, family, num } from "./context.ts";
 
 /** Text: one <text> per rendered line, at the position Chrome gave its first character. */
 export function makeText(colour: (css: string) => string | null) {
@@ -20,7 +20,7 @@ export function makeText(colour: (css: string) => string | null) {
   };
   const textStyle = (style: CSSStyleDeclaration, fill: string): string => {
     const parts = [
-      `font-family:${style.fontFamily.replace(/"/g, "'")}`,
+      `font-family:${family(style.fontFamily)}`,
       `font-size:${style.fontSize}`,
       `font-weight:${style.fontWeight}`,
       `fill:${fill}`,

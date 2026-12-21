@@ -14,6 +14,8 @@ export interface PictureComparison {
   /** The share of differing pixels in each band of `band` rows, top to bottom, to say where the page diverges. */
   readonly bands: readonly number[];
   readonly band: number;
+  /** The tiles of the picture with the most differing pixels, worst first, as device-pixel positions. */
+  readonly hotspots: readonly { readonly x: number; readonly y: number; readonly share: number }[];
   /** Reference picture dimmed, with every differing pixel in red, as a PNG data URL. */
   readonly map: string;
   /** The SVG as the browser drew it, as a PNG data URL. */
@@ -46,6 +48,9 @@ export async function comparePictures(svg: string, png: string, threshold: numbe
   if (a === undefined || b === undefined) throw new Error("A canvas could not be read.");
   const band = 400;
   const counts = new Array<number>(Math.ceil(height / band)).fill(0);
+  const tile = 80;
+  const tilesAcross = Math.ceil(width / tile);
+  const tiles = new Map<number, number>();
   const map = new Uint8ClampedArray(a.length);
   let differing = 0;
   let strict = 0;
@@ -80,6 +85,8 @@ export async function comparePictures(svg: string, png: string, threshold: numbe
       differing++;
       const row = Math.floor(index / 4 / width);
       counts[Math.floor(row / band)] = (counts[Math.floor(row / band)] ?? 0) + 1;
+      const key = Math.floor(row / tile) * tilesAcross + Math.floor((index / 4 - row * width) / tile);
+      tiles.set(key, (tiles.get(key) ?? 0) + 1);
       map[index] = 255;
       map[index + 1] = 0;
       map[index + 2] = 60;
@@ -103,6 +110,14 @@ export async function comparePictures(svg: string, png: string, threshold: numbe
     meanDifference: sum / (width * height),
     bands: counts.map((count) => count / (width * band)),
     band,
+    hotspots: [...tiles.entries()]
+      .sort((first, second) => second[1] - first[1])
+      .slice(0, 12)
+      .map(([key, count]) => ({
+        x: (key % tilesAcross) * tile,
+        y: Math.floor(key / tilesAcross) * tile,
+        share: count / (tile * tile),
+      })),
     map: mapCanvas.toDataURL("image/png"),
     drawn: right.toDataURL("image/png"),
   };

@@ -72,74 +72,17 @@ export function makeShapes(
     return { tag: "path", attributes: `d="${pathOf(x, y, w, h, corners)}"` };
   };
 
-  // ---- gradients (linear only; the page's other backgrounds are counted)
-  const gradient = (image: string, x: number, y: number, w: number, h: number): string | null => {
-    const match = /^linear-gradient\((.*)\)$/s.exec(image);
-    if (match?.[1] === undefined) return null;
-    const args = splitTop(match[1], ",");
-    let angle = 180;
-    const first = args[0] ?? "";
-    if (/^-?[\d.]+deg$/.test(first)) {
-      angle = Number.parseFloat(first);
-      args.shift();
-    } else if (first.startsWith("to ")) {
-      const to = first.slice(3);
-      const table: Record<string, number> = {
-        top: 0,
-        right: 90,
-        bottom: 180,
-        left: 270,
-        "top right": 45,
-        "right top": 45,
-        "bottom right": 135,
-        "right bottom": 135,
-        "bottom left": 225,
-        "left bottom": 225,
-        "top left": 315,
-        "left top": 315,
-      };
-      angle = table[to] ?? 180;
-      args.shift();
-    }
-    const radians = (angle * Math.PI) / 180;
-    const dx = Math.sin(radians);
-    const dy = -Math.cos(radians);
-    const length = Math.abs(w * dx) + Math.abs(h * dy);
-    const cx = x + w / 2;
-    const cy = y + h / 2;
-    const stops = args.map((entry) => {
-      const parts = splitTop(entry, " ");
-      const last = parts[parts.length - 1] ?? "";
-      const hasPosition = parts.length > 1 && /^-?[\d.]+%$/.test(last);
-      return {
-        colour: colour(hasPosition ? parts.slice(0, -1).join(" ") : entry),
-        offset: hasPosition ? Number.parseFloat(last) / 100 : null,
-      };
-    });
-    if (stops.length < 2 || stops.some((stop) => stop.colour === null)) {
-      // A transparent stop is a colour for a gradient, so it is spelled out rather than skipped.
-      if (stops.length < 2) return null;
-    }
-    const id = `g${String(next())}`;
-    const body = stops
-      .map((stop, index) => {
-        const offset = stop.offset ?? (stops.length === 1 ? 0 : index / (stops.length - 1));
-        const value = stop.colour ?? "rgba(0,0,0,0)";
-        const opacity = /^rgba\(([^)]*)\)$/.exec(value)?.[1]?.split(",")[3];
-        const solid = value.replace(/^rgba\(([^,]*),([^,]*),([^,]*),[^)]*\)$/, "rgb($1,$2,$3)");
-        return `<stop offset="${num(offset)}" stop-color="${solid}"${opacity === undefined ? "" : ` stop-opacity="${opacity}"`}/>`;
-      })
-      .join("");
-    defs.push(
-      `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${num(cx - (dx * length) / 2)}" y1="${num(cy - (dy * length) / 2)}" x2="${num(cx + (dx * length) / 2)}" y2="${num(cy + (dy * length) / 2)}">${body}</linearGradient>`,
-    );
-    return `url(#${id})`;
-  };
-
   // ---- shadows: outer ones are drawn blurred and clipped to the outside of the box, as CSS does.
-  const shadows = (style: CSSStyleDeclaration, x: number, y: number, w: number, h: number): string => {
-    if (style.boxShadow === "none") return "";
+  const shadows = (
+    style: CSSStyleDeclaration,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ): { readonly outer: string; readonly inner: string } => {
+    if (style.boxShadow === "none") return { outer: "", inner: "" };
     let result = "";
+    let inside = "";
     for (const entry of splitTop(style.boxShadow, ",")) {
       const inset = /\binset\b/.test(entry);
       const functional = /(?:rgba?|color|oklab|oklch|lab|lch|hsla?)\([^)]*\)/.exec(entry);
@@ -165,7 +108,7 @@ export function makeShapes(
           defs.push(
             `<filter id="${filterId}" filterUnits="userSpaceOnUse" x="${num(x - margin)}" y="${num(y - margin)}" width="${num(w + 2 * margin)}" height="${num(h + 2 * margin)}"><feGaussianBlur stdDeviation="${num(blur / 2)}"/></filter>`,
           );
-        result += `<g clip-path="url(#${clipId})"><path fill-rule="evenodd" d="M${num(x - margin)},${num(y - margin)}H${num(x + w + margin)}V${num(y + h + margin)}H${num(x - margin)}Z ${pathOf(x + offsetX + spread, y + offsetY + spread, w - 2 * spread, h - 2 * spread, hole)}" fill="${tint}"${blur > 0 ? ` filter="url(#${filterId})"` : ""}/></g>`;
+        inside += `<g clip-path="url(#${clipId})"><path fill-rule="evenodd" d="M${num(x - margin)},${num(y - margin)}H${num(x + w + margin)}V${num(y + h + margin)}H${num(x - margin)}Z ${pathOf(x + offsetX + spread, y + offsetY + spread, w - 2 * spread, h - 2 * spread, hole)}" fill="${tint}"${blur > 0 ? ` filter="url(#${filterId})"` : ""}/></g>`;
         continue;
       }
       const clipId = `c${String(next())}`;
@@ -180,8 +123,8 @@ export function makeShapes(
       const shape = shapeAttributes(x + offsetX - spread, y + offsetY - spread, w + 2 * spread, h + 2 * spread, grown);
       result += `<g clip-path="url(#${clipId})"><${shape.tag} ${shape.attributes} fill="${tint}"${blur > 0 ? ` filter="url(#${filterId})"` : ""}/></g>`;
     }
-    return result;
+    return { outer: result, inner: inside };
   };
 
-  return { cornersOf, shrink, mapCorners, pathOf, shapeAttributes, gradient, shadows };
+  return { cornersOf, shrink, mapCorners, pathOf, shapeAttributes, shadows };
 }

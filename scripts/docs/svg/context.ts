@@ -24,3 +24,6 @@ export function createContext(): Context {
 export const esc = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export const num = (value: number): string => String(Math.round(value * 100) / 100);
+
+/** The page's font stack is long and its fallbacks are system fonts the file does not carry; the embedded font and a generic one say the same. */
+export const family = (css: string): string => (/^"?Inter"?,/.test(css) ? "Inter, sans-serif" : css.replace(/"/g, "'"));

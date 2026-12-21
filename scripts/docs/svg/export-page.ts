@@ -9,9 +9,13 @@ export interface PageExport {
   readonly notes: Readonly<Record<string, number>>;
 }
 
+import { makeBox } from "./box.ts";
+import { makeClip } from "./clip.ts";
 import { makeColour } from "./colour.ts";
 import { createContext, esc, num } from "./context.ts";
+import { makeGradients } from "./gradients.ts";
 import { makeInline } from "./inline.ts";
+import { makePseudo } from "./pseudo.ts";
 import { makeShapes } from "./shapes.ts";
 import { makeText } from "./text.ts";
 
@@ -21,7 +25,12 @@ export function exportPage(fontCss: string): PageExport {
   const width = document.documentElement.clientWidth;
   const height = Math.ceil(document.documentElement.scrollHeight);
   const { colour, splitTop } = makeColour(note);
-  const { cornersOf, shrink, mapCorners, shapeAttributes, gradient, shadows } = makeShapes(ctx, colour, splitTop);
+  const shapes = makeShapes(ctx, colour, splitTop);
+  const { cornersOf, shapeAttributes } = shapes;
+  const { gradient } = makeGradients(ctx, colour, splitTop);
+  const { paintBox } = makeBox(ctx, colour, splitTop, shapes, gradient);
+  const { pseudoOf } = makePseudo(ctx, colour, paintBox);
+  const { clipOf } = makeClip(ctx);
   const { ascentOf, textStyle, textOf } = makeText(colour);
   const { inlineSvg, imageOf } = makeInline(ctx, colour);
 
@@ -34,72 +43,6 @@ export function exportPage(fontCss: string): PageExport {
     if (style.zIndex !== "auto" && (positioned || style.display === "flex" || style.display === "grid"))
       return Number.parseInt(style.zIndex, 10);
     return stacking ? 0.5 : 0;
-  };
-
-  const paintBox = (element: Element, style: CSSStyleDeclaration, rect: DOMRect): string => {
-    const x = rect.left + window.scrollX;
-    const y = rect.top + window.scrollY;
-    const w = rect.width;
-    const h = rect.height;
-    if (w <= 0 || h <= 0) return "";
-    const corners = cornersOf(style, w, h);
-    let result = shadows(style, x, y, w, h);
-    const layers = style.backgroundImage === "none" ? [] : splitTop(style.backgroundImage, ",");
-    const fill = style.visibility === "hidden" ? null : colour(style.backgroundColor);
-    const shape = shapeAttributes(x, y, w, h, corners);
-    if (fill !== null) result += `<${shape.tag} ${shape.attributes} fill="${fill}"/>`;
-    for (const layer of [...layers].reverse()) {
-      const paint = gradient(layer, x, y, w, h);
-      if (paint === null)
-        note(layer.startsWith("repeating") ? "repeating gradient not drawn" : "background image not drawn");
-      else result += `<${shape.tag} ${shape.attributes} fill="${paint}"/>`;
-    }
-    const widths = [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].map(
-      (value) => Number.parseFloat(value),
-    );
-    const styles = [style.borderTopStyle, style.borderRightStyle, style.borderBottomStyle, style.borderLeftStyle];
-    const tints = [style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor];
-    if (widths.some((value) => value > 0) && style.visibility !== "hidden") {
-      const uniform =
-        widths.every((value) => value === widths[0]) &&
-        tints.every((tint) => tint === tints[0]) &&
-        styles.every((kind) => kind === "solid");
-      if (uniform) {
-        const edge = colour(tints[0] ?? "");
-        const bw = widths[0] ?? 0;
-        if (edge !== null) {
-          const inner = shapeAttributes(
-            x + bw / 2,
-            y + bw / 2,
-            w - bw,
-            h - bw,
-            mapCorners(corners, (corner) => shrink(corner, bw / 2)),
-          );
-          result += `<${inner.tag} ${inner.attributes} fill="none" stroke="${edge}" stroke-width="${num(bw)}"/>`;
-        }
-      } else {
-        const sides: [number, number, number, number, number][] = [
-          [0, x, y, w, widths[0] ?? 0],
-          [1, x + w - (widths[1] ?? 0), y, widths[1] ?? 0, h],
-          [2, x, y + h - (widths[2] ?? 0), w, widths[2] ?? 0],
-          [3, x, y, widths[3] ?? 0, h],
-        ];
-        for (const [index, sx, sy, sw, sh] of sides) {
-          const edge = (widths[index] ?? 0) > 0 && styles[index] !== "none" ? colour(tints[index] ?? "") : null;
-          if (edge === null) continue;
-          if (styles[index] !== "solid") note(`${styles[index] ?? "border"} border drawn solid`);
-          result += `<rect x="${num(sx)}" y="${num(sy)}" width="${num(sw)}" height="${num(sh)}" fill="${edge}"/>`;
-        }
-      }
-    }
-    for (const pseudo of ["::before", "::after"] as const) {
-      const content = getComputedStyle(element, pseudo).content;
-      if (content !== "none" && content !== "normal") note(`${pseudo} content not drawn`);
-    }
-    if (style.backdropFilter !== "none") note("backdrop blur not drawn");
-    if (style.clipPath !== "none") note("clip-path not drawn");
-    if (style.maskImage !== "none") note("mask not drawn");
-    return result;
   };
 
   const controlText = (
@@ -126,50 +69,60 @@ export function exportPage(fontCss: string): PageExport {
     const opacity = Number.parseFloat(style.opacity);
     if (opacity === 0) return "";
     const rect = element.getBoundingClientRect();
+    const x = rect.left + window.scrollX;
+    const y = rect.top + window.scrollY;
+    const clip = clipOf(style, x, y, rect.width, rect.height);
+    if (clip.empty) return "";
     let inner = "";
     if (element instanceof SVGSVGElement) inner = style.visibility === "hidden" ? "" : inlineSvg(element, rect);
     else if (element instanceof HTMLImageElement) inner = style.visibility === "hidden" ? "" : imageOf(element, rect);
     else {
       const items: { key: number; markup: string }[] = [];
+      for (const which of ["::before", "::after"] as const) {
+        const markup = pseudoOf(element, which, rect);
+        const key = getComputedStyle(element, which).position === "static" ? 0 : 0.5;
+        if (markup !== "") items.push({ key, markup });
+      }
+      // ::before comes first among equals and ::after last, whatever their keys.
+      const after = items.filter((item) => item.markup.startsWith('<g data-el="after"'));
+      const before = items.filter((item) => !after.includes(item));
+      const content: { key: number; markup: string }[] = [];
       for (const child of element.childNodes) {
         if (child instanceof Text) {
-          if (child.data.trim() !== "") items.push({ key: 0, markup: textOf(child, style) });
-        } else if (child instanceof Element) items.push({ key: stackKey(child), markup: walk(child) });
+          if (child.data.trim() !== "") content.push({ key: 0, markup: textOf(child, style) });
+        } else if (child instanceof Element) content.push({ key: stackKey(child), markup: walk(child) });
       }
-      items.sort((a, b) => a.key - b.key);
+      const ordered = [...before, ...content, ...after];
+      ordered.sort((a, b) => a.key - b.key);
       if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
         if (["checkbox", "radio", "range", "file", "color"].includes((element as HTMLInputElement).type))
           note(`${(element as HTMLInputElement).type} control not drawn`);
-        else items.push({ key: 0, markup: controlText(element, style, rect) });
+        else ordered.push({ key: 0, markup: controlText(element, style, rect) });
       }
-      inner = items.map((item) => item.markup).join("");
+      inner = ordered.map((item) => item.markup).join("");
     }
-    const box = paintBox(element, style, rect);
+    const box = paintBox(style, x, y, rect.width, rect.height);
+    if (style.backdropFilter !== "none") note("backdrop blur not drawn");
+    if (style.maskImage !== "none") note("mask not drawn");
     if (box === "" && inner === "") return "";
     const clipped = style.overflowX !== "visible" || style.overflowY !== "visible";
-    let clipAttribute = "";
+    let overflowClip = "";
     if (clipped && inner !== "" && rect.width > 0 && rect.height > 0) {
       const bt = Number.parseFloat(style.borderTopWidth);
       const bl = Number.parseFloat(style.borderLeftWidth);
       const bw = rect.width - bl - Number.parseFloat(style.borderRightWidth);
       const bh = rect.height - bt - Number.parseFloat(style.borderBottomWidth);
       const id = `c${String(next())}`;
-      const inside = shapeAttributes(
-        rect.left + window.scrollX + bl,
-        rect.top + window.scrollY + bt,
-        bw,
-        bh,
-        cornersOf(style, rect.width, rect.height),
-      );
+      const inside = shapeAttributes(x + bl, y + bt, bw, bh, cornersOf(style, rect.width, rect.height));
       defs.push(`<clipPath id="${id}"><${inside.tag} ${inside.attributes}/></clipPath>`);
-      clipAttribute = ` clip-path="url(#${id})"`;
+      overflowClip = ` clip-path="url(#${id})"`;
     }
     const label =
       typeof element.className === "string" && element.className.trim() !== ""
         ? element.className.trim()
         : element.tagName.toLowerCase();
-    const attributes = `data-el="${esc(label.split(/\s+/)[0] ?? label)}"${opacity < 1 ? ` opacity="${num(opacity)}"` : ""}`;
-    const body = clipAttribute === "" ? `${box}${inner}` : `${box}<g${clipAttribute}>${inner}</g>`;
+    const attributes = `data-el="${esc(label.split(/\s+/)[0] ?? label)}"${opacity < 1 ? ` opacity="${num(opacity)}"` : ""}${clip.attribute}`;
+    const body = overflowClip === "" ? `${box}${inner}` : `${box}<g${overflowClip}>${inner}</g>`;
     return `<g ${attributes}>${body}</g>`;
   };
 
@@ -184,5 +137,6 @@ export function exportPage(fontCss: string): PageExport {
 ${body}
 </svg>
 `;
-  return { svg, notes };
+  // One element to a line, so a file can be read, searched and edited line by line.
+  return { svg: svg.replace(/></g, ">\n<"), notes };
 }

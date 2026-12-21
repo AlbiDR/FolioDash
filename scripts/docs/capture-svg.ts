@@ -16,7 +16,7 @@ const OUTPUT = resolve(process.env["SCREENS_OUT"] ?? "dist/screens");
 /** Pixels that differ by more than this in any channel (of 255) count as different. */
 const THRESHOLD = 24;
 /** The share of the picture that may differ before the export is called wrong. */
-const MAX_DIFFERING = 0.02;
+const MAX_DIFFERING = 0.005;
 
 const [screenName = "portfolio", deviceName = "phone", themeName = "dark"] = process.argv.slice(2);
 const screen = SCREENS.find((entry) => entry.name === screenName);
@@ -70,6 +70,7 @@ const report = {
     .map((share, index) => ({ rows: `${String(index * result.band)}-${String((index + 1) * result.band)}`, share }))
     .filter((entry) => entry.share > 0.02)
     .map((entry) => `${entry.rows}: ${percent(entry.share)}`),
+  hotspots: result.hotspots.map((spot) => `x${String(spot.x)} y${String(spot.y)}: ${percent(spot.share)}`),
   notDrawn: notes,
 };
 writeFileSync(join(OUTPUT, `${stem}-report.json`), `${JSON.stringify(report, null, 2)}\n`);
