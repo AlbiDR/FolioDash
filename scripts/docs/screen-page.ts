@@ -80,37 +80,61 @@ async function openSections(evaluate: LocalBrowser["evaluate"]): Promise<number>
 }
 
 /**
- * Opens `screen` in `theme` at the device's width, waits until it is idle and lays it out at its full height, so a fixed
- * sidebar and the top bar fill the picture. `load` is a number that makes this page load differ from the last one.
- * Returns the page height drawn and the height it asked for (they differ when the page is cut at MAX_HEIGHT).
+ * Waits until the page in the browser is idle, opens its collapsed sections and lays it out at its full height, so a
+ * fixed sidebar and the top bar fill the picture. Returns the page height drawn, the height it asked for (they differ
+ * when the page is cut at MAX_HEIGHT) and how many sections it opened.
+ */
+export async function settleScreen(
+  { call, evaluate, waitFor }: LocalBrowser,
+  device: Device,
+): Promise<{ readonly height: number; readonly content: number; readonly opened: number }> {
+  const opened = await openSections(evaluate);
+  await evaluate("document.fonts.ready");
+  await waitFor(async () => (await evaluate(MOTION_SETTLED)) === true, "an idle page");
+  const content = Number(await evaluate("Math.ceil(document.documentElement.scrollHeight)"));
+  const height = Math.min(Math.max(content, device.height), MAX_HEIGHT);
+  await call("Emulation.setDeviceMetricsOverride", {
+    width: device.width,
+    height,
+    deviceScaleFactor: device.scale,
+    mobile: device.mobile,
+  });
+  await new Promise((done) => setTimeout(done, WAIT.reflow));
+  await evaluate("window.scrollTo(0,0)");
+  return { height, content, opened };
+}
+
+/**
+ * Opens `screen` in `theme` at the device's width on the demo portfolio `variant` and settles it (settleScreen).
+ * `load` is a number that makes this page load differ from the last one.
  */
 export async function openScreen(
-  { call, evaluate, waitFor, origin }: LocalBrowser,
+  browser: LocalBrowser,
   screen: Screen,
   device: Device,
   theme: Theme,
   load: number,
+  variant = "typical",
 ): Promise<{ readonly height: number; readonly content: number; readonly opened: number }> {
+  const { call, evaluate, waitFor, origin } = browser;
   await call("Emulation.setEmulatedMedia", {
     features: [
       { name: "prefers-color-scheme", value: theme },
       { name: "prefers-reduced-motion", value: "reduce" },
     ],
   });
-  const metrics = (height: number): Promise<unknown> =>
-    call("Emulation.setDeviceMetricsOverride", {
-      width: device.width,
-      height,
-      deviceScaleFactor: device.scale,
-      mobile: device.mobile,
-    });
-  await metrics(device.height);
+  await call("Emulation.setDeviceMetricsOverride", {
+    width: device.width,
+    height: device.height,
+    deviceScaleFactor: device.scale,
+    mobile: device.mobile,
+  });
   // A new query on every load, so a move between two screens is a real page load and the demo starts afresh.
-  const url = `${origin}/?demo=typical&shot=${String(load)}${screen.hash}`;
+  const url = `${origin}/?demo=${variant}&shot=${String(load)}${screen.hash}`;
   await call("Page.navigate", { url });
   await waitFor(
     async () => (await evaluate(screenArrived(url, screen.fund === true ? undefined : screen.heading))) === true,
-    `${screen.name} (${device.name}, ${theme})`,
+    `${screen.name} (${device.name}, ${theme}, ${variant})`,
   );
   if (screen.fund === true) {
     // A fund page is reached the way a person reaches it: through the first fund the demo lists.
@@ -122,15 +146,7 @@ export async function openScreen(
       "the fund page",
     );
   }
-  const opened = await openSections(evaluate);
-  await evaluate("document.fonts.ready");
-  await waitFor(async () => (await evaluate(MOTION_SETTLED)) === true, "an idle page");
-  const content = Number(await evaluate("Math.ceil(document.documentElement.scrollHeight)"));
-  const height = Math.min(Math.max(content, device.height), MAX_HEIGHT);
-  await metrics(height);
-  await new Promise((done) => setTimeout(done, WAIT.reflow));
-  await evaluate("window.scrollTo(0,0)");
-  return { height, content, opened };
+  return settleScreen(browser, device);
 }
 
 /** The page as it is now, as PNG bytes in base64. */
