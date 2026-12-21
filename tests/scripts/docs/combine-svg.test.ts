@@ -22,6 +22,8 @@ describe("combining exported pages", () => {
     const ids = [...svg.matchAll(/\bid="([^"]*)"/gu)].map((match) => match[1]);
     expect(new Set(ids).size).toBe(ids.length);
     expect(brokenReferences(svg)).toEqual([]);
+    // Outside the pages the file is transparent, so a PNG of it sits on any background.
+    expect(svg).not.toContain('id="board"');
   });
 
   it("refuses something that is not an exported page", () => {

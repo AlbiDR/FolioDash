@@ -16,7 +16,8 @@ export interface Panel {
 const GAP = 120;
 const HEADER = 64;
 const MARGIN = 80;
-const BOARD = "#7a7a7a";
+/** Readable on a white and on a black background, since the file has none of its own. */
+const LABEL = "#8a8a8a";
 
 const root = /^<svg\b([^>]*)>/u;
 const style = /<style>[\s\S]*?<\/style>/u;
@@ -50,7 +51,7 @@ export function brokenReferences(svg: string): string[] {
 
 const escapeText = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;");
 
-/** One SVG holding every panel: rows top to bottom, panels left to right, each under its label, on a neutral board. */
+/** One SVG holding every panel: rows top to bottom, panels left to right, each under its label, on a transparent canvas. */
 export function combinePanels(panels: readonly Panel[]): {
   readonly svg: string;
   readonly width: number;
@@ -82,7 +83,7 @@ export function combinePanels(panels: readonly Panel[]): {
         `<clipPath id="${id}-bounds"><rect width="${String(entry.width)}" height="${String(entry.height)}"/></clipPath>`,
       );
       parts.push(
-        `<text id="${id}-label" x="${String(x)}" y="${String(y + HEADER - 20)}" style="font-family:Inter, sans-serif;font-size:28px;font-weight:600;fill:#ffffff">${escapeText(entry.panel.label)}</text>`,
+        `<text id="${id}-label" x="${String(x)}" y="${String(y + HEADER - 20)}" style="font-family:Inter, sans-serif;font-size:28px;font-weight:600;fill:${LABEL}">${escapeText(entry.panel.label)}</text>`,
         `<g id="${id}" transform="translate(${String(x)} ${String(top)})" clip-path="url(#${id}-bounds)">`,
         prefixIds(entry.inner, id),
         "</g>",
@@ -99,7 +100,6 @@ export function combinePanels(panels: readonly Panel[]): {
     `<svg xmlns="http://www.w3.org/2000/svg" style="-webkit-font-smoothing:antialiased" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}">`,
     fonts,
     `<defs>${defs.join("")}</defs>`,
-    `<rect id="board" width="${String(width)}" height="${String(height)}" fill="${BOARD}"/>`,
     ...parts,
     "</svg>",
     "",
