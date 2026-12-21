@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type Placed, arrangementJump, carryJumps, placeJump, watchArrangement } from "./layout-glide";
+import {
+  type Placed,
+  arrangementJump,
+  carryJumps,
+  finishCarries,
+  followCarries,
+  placeJump,
+  watchArrangement,
+} from "./layout-glide";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -119,6 +127,57 @@ describe("carryJumps", () => {
       [{ transform: "translate(0px, -130px)" }, { transform: "none" }],
       expect.anything(),
     );
+  });
+
+  it("keeps a carry on course when the layout settles under it a frame later, and forgets it once it has arrived", () => {
+    page();
+    const carry = {
+      playState: "running",
+      cancel: vi.fn(),
+      finish: vi.fn(),
+      addEventListener: vi.fn(),
+      effect: { getComputedTiming: () => ({ endTime: 380, localTime: 80 }) },
+    };
+    const card = part({ left: 20, top: 1772, width: 1220, height: 300 });
+    card.animate.mockReturnValueOnce(carry);
+    expect(carryJumps(new Map([[key(card), at(20, 685, 600, 300)]]))).toBe(1);
+    card.offsetTop = 1426;
+    followCarries();
+    expect(card.animate).toHaveBeenLastCalledWith([{ translate: "0px 346px" }, { translate: "0px 0px" }], {
+      duration: 300,
+      easing: "ease-settle",
+      composite: "add",
+    });
+    followCarries();
+    expect(card.animate).toHaveBeenCalledTimes(2);
+    carry.playState = "finished";
+    card.offsetTop = 1400;
+    followCarries();
+    expect(card.animate).toHaveBeenCalledTimes(2);
+  });
+
+  it("ends a carry and its follow at once, holding nothing on the part", () => {
+    page();
+    const carry = {
+      playState: "running",
+      cancel: vi.fn(),
+      finish: vi.fn(),
+      addEventListener: vi.fn(),
+      effect: { getComputedTiming: () => ({ endTime: 380, localTime: 80 }) },
+    };
+    const follow = { playState: "running", cancel: vi.fn(), finish: vi.fn(), addEventListener: vi.fn() };
+    const card = part({ left: 20, top: 1772, width: 1220, height: 300 });
+    card.animate.mockReturnValueOnce(carry).mockReturnValueOnce(follow);
+    carryJumps(new Map([[key(card), at(20, 685, 600, 300)]]));
+    card.offsetTop = 1426;
+    followCarries();
+    finishCarries();
+    expect(carry.finish).toHaveBeenCalledOnce();
+    expect(follow.finish).toHaveBeenCalledOnce();
+    carry.playState = "finished";
+    card.offsetTop = 1000;
+    followCarries();
+    expect(card.animate).toHaveBeenCalledTimes(2);
   });
 
   it("records the new places but moves nothing with reduced motion, nor a part that has left the page", () => {

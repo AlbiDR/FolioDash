@@ -39,6 +39,14 @@ export interface FundMetrics {
   readonly netInvested: EuroCents;
   readonly status: HoldingStatus;
   readonly gain: EuroCents;
+  /**
+   * The part of `gain` already fixed by the fund's last full sale: the result it was left with when its value reached
+   * zero, which a later purchase does not change. Zero for a fund never sold out. `gain` is always `closedGain` plus
+   * `openGain`.
+   */
+  readonly closedGain: EuroCents;
+  /** The part of `gain` earned since the last purchase after a sale, or all of it for a fund never sold out. */
+  readonly openGain: EuroCents;
   readonly gainPercent: number | null;
   readonly monthlyGain: EuroCents | null;
   readonly monthlyGainPercent: number | null;
@@ -145,6 +153,19 @@ function fundGain(snapshot: Snapshot | undefined, isin: string): EuroCents {
   return holding === undefined ? ZERO_CENTS : exact(subtractCents(holding.value, holding.netInvested));
 }
 
+/**
+ * A fund's gain as fixed by its last full sale at or before statement `index`: its value then (zero) less the net
+ * invested it was left with. Cash in and out never change it afterwards, so a purchase after the sale adds to the open
+ * gain only. No cost-basis method is involved, because only a whole sale-out is counted.
+ */
+export function closedGainOf(points: readonly ReportPoint[], isin: string, index: number): EuroCents {
+  for (let at = index; at >= 0; at--) {
+    const holding = points[at]?.snapshot.holdings[isin];
+    if (holding?.action === "Close") return exact(subtractCents(holding.value, holding.netInvested));
+  }
+  return ZERO_CENTS;
+}
+
 /** One fund's time-weighted return from statement `from` to statement `to`, while it is held throughout. */
 export function fundReturn(points: readonly ReportPoint[], isin: string, from: number, to: number): number | null {
   const steps: Step[] = [];
@@ -208,11 +229,14 @@ export function reportRow(frame: ReportFrame, index: number, previous: number | 
   const funds: Record<string, FundMetrics> = {};
   for (const [isin, holding] of Object.entries(point.snapshot.holdings)) {
     const gain = exact(subtractCents(holding.value, holding.netInvested));
+    const closedGain = closedGainOf(frame.points, isin, index);
     funds[isin] = {
       value: holding.value,
       netInvested: holding.netInvested,
       status: holding.status,
       gain,
+      closedGain,
+      openGain: exact(subtractCents(gain, closedGain)),
       gainPercent: ratio(gain, holding.netInvested),
       monthlyGain: open === undefined ? null : exact(subtractCents(gain, fundGain(opening, isin))),
       monthlyGainPercent: open === undefined ? null : fundReturn(frame.points, isin, open, index),

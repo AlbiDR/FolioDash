@@ -1,4 +1,4 @@
-import { createMotion } from "./animate";
+import { createMotion, endBy } from "./animate";
 import { isSliding, onSlideEnd } from "./sidebar-slide";
 import { onReducedMotionChange, prefersReducedMotion } from "./reduced-motion";
 import { motionMilliseconds } from "../ui/motion-timing";
@@ -53,8 +53,10 @@ export function placeJump(before: Placed, after: Placed): PlaceJump | null {
 
 const motion = createMotion();
 
-/** The carries playing now: a card is carried by one animation, and a new carry replaces it. */
-const carrying = new Set<Animation>();
+/** Each part being carried, with the place its carry was measured against. */
+const carries = new Map<HTMLElement, { readonly animation: Animation; laid: LaidOut }>();
+/** The follows added to carries, ended together with them. */
+const follows = new Set<Animation>();
 
 const PAGE_ROOTS = "#main-content > :is(.dash, .screen, .account, .import), #main-content > .route-frame > .import";
 /** Parts never searched for arranged children: their rows and marks have motion of their own. */
@@ -159,23 +161,49 @@ export function carryJumps(places: Map<HTMLElement, Placed>): number {
       [{ transform: `translate(${String(-jump.x)}px, ${String(-jump.y)}px)` }, { transform: "none" }],
       timing,
     );
-    if (animation !== null) {
-      carrying.add(animation);
-      const done = (): void => void carrying.delete(animation);
-      animation.addEventListener("finish", done);
-      animation.addEventListener("cancel", done);
-    }
+    if (animation !== null) carries.set(part, { animation, laid: origin(part) });
     moved += 1;
   }
   return moved;
 }
 
-/** Ends every carry at once, each part at rest where it is laid out. A carry plays without a fill and leaves no transform. */
+/**
+ * Keeps each carry on course when the layout under it settles after the change: a chart that keeps its old height for
+ * one frame, for example, moves every section below it again a frame later. The part stays drawn where it is, and the
+ * difference eases out over the rest of the carry, added to it. This is the only thing added to a slide, and it is
+ * measured against the layout, never against what is drawn, so it cannot chase its own movement.
+ */
+export function followCarries(): void {
+  for (const [part, carry] of carries) {
+    const timing = carry.animation.effect?.getComputedTiming();
+    const remaining = Number(timing?.endTime ?? 0) - Number(timing?.localTime ?? 0);
+    if (!part.isConnected || carry.animation.playState !== "running" || remaining <= 0) {
+      carries.delete(part);
+      continue;
+    }
+    const laid = origin(part);
+    const x = carry.laid.left - laid.left;
+    const y = carry.laid.top - laid.top;
+    if (Math.abs(x) < 1 && Math.abs(y) < 1) continue;
+    carry.laid = laid;
+    const follow = part.animate([{ translate: `${String(x)}px ${String(y)}px` }, { translate: "0px 0px" }], {
+      duration: remaining,
+      easing: layerTiming().easing,
+      composite: "add",
+    });
+    endBy(follow, remaining);
+    follows.add(follow);
+    follow.addEventListener("finish", () => follows.delete(follow));
+  }
+}
+
+/** Ends every carry and every follow added to one at once, each part at rest where it is laid out. A carry plays without a fill and leaves nothing on the part. */
 export function finishCarries(): void {
-  for (const animation of carrying) {
+  for (const animation of [...follows, ...[...carries.values()].map((carry) => carry.animation)]) {
     if (animation.playState === "running" || animation.playState === "paused") animation.finish();
   }
-  carrying.clear();
+  follows.clear();
+  carries.clear();
 }
 
 /**
@@ -216,6 +244,9 @@ export function watchArrangement(): () => void {
     if (now !== width) {
       width = now;
       if (!document.hidden) carryJumps(places);
+    } else {
+      // A change of content: keep running carries on course as the layout settles under them.
+      followCarries();
     }
     record();
   };
