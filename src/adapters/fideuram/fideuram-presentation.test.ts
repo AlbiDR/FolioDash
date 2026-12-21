@@ -23,6 +23,21 @@ describe("presentStatement", () => {
     expect(grid.widths[grid.widths.length - 1]).toBe(28);
   });
 
+  it("leaves out the bank's notes printed below the total", () => {
+    const base = syntheticSheet();
+    const notes = [
+      [
+        undefined,
+        text("Le valorizzazioni e i rendimenti sono indicati tenendo conto dell'ultimo NAV/prezzo conosciuto"),
+      ],
+      [undefined, text('"N.A.": Non applicabile')],
+    ];
+    const noisy = { ...base, rows: [...base.rows, ...notes] };
+    const grid = presentStatement(noisy);
+    expect(grid).toEqual(presentStatement(base));
+    expect(grid.cells.flat().some((cell) => String(cell.value).includes("N.A."))).toBe(false);
+  });
+
   it("shows header and category rows as such", () => {
     expect(at(syntheticSheet(), ROW.header, COL.B)?.emphasis).toBe("header");
     expect(at(syntheticSheet(), ROW.fundsCategory, COL.C)?.emphasis).toBe("strong");

@@ -96,10 +96,25 @@ function typed(
   }
 }
 
+function isTotalRow(row: readonly (RawCell | undefined)[]): boolean {
+  return row.some((cell) => cell?.kind === "text" && cell.text.trim().toLowerCase() === "totale visualizzato");
+}
+
 function isStrongRow(row: readonly (RawCell | undefined)[]): boolean {
   const category = row[COLUMN.C];
   if (category?.kind === "text" && category.text.trim() !== "") return true;
-  return row.some((cell) => cell?.kind === "text" && cell.text.trim().toLowerCase() === "totale visualizzato");
+  return isTotalRow(row);
+}
+
+/**
+ * The rows the tab shows: everything up to and including the bank's "Totale visualizzato" row. What the bank prints
+ * below it (valuation notes, the "N.A." / "N.D." legend and similar) is not statement data and is not carried over.
+ * When there is no total row after the header, nothing is cut.
+ */
+function statementRows(sheet: RawSheet, header: number | null): RawSheet["rows"] {
+  if (header === null) return sheet.rows;
+  const total = sheet.rows.findIndex((row, index) => index > header && isTotalRow(row));
+  return total === -1 ? sheet.rows : sheet.rows.slice(0, total + 1);
 }
 
 /**
@@ -108,14 +123,15 @@ function isStrongRow(row: readonly (RawCell | undefined)[]): boolean {
  * rates and risk as numbers with their own formats), the header and category rows
  * standing out, the bank's column widths, and one narrow empty margin around it.
  * A cell that cannot be read in exactly one way stays as the file wrote it. The
- * exact statement is kept in the ledger; this tab is a view of it.
+ * bank's notes below the total are left out, so the tab holds the statement only.
+ * The exact statement is kept in the ledger; this tab is a view of it.
  */
 export function presentStatement(sheet: RawSheet): Grid {
   const header = findHeader(sheet);
   const read = interpretFideuramSheet(sheet);
   const positions = new Map((read.ok ? read.statement.funds : []).map((fund) => [fund.isin, fund] as const));
   const labels = new Map(FIDEURAM_HEADERS);
-  const rows = sheet.rows.map((row, rowIndex) => {
+  const rows = statementRows(sheet, header).map((row, rowIndex) => {
     const strong = header !== null && rowIndex > header && isStrongRow(row);
     return Array.from({ length: Math.max(row.length, COLUMN.M + 1) }, (_, column): GridCell => {
       const raw = rawCell(row[column]);
