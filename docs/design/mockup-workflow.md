@@ -19,6 +19,10 @@ For a redesign of a whole screen, where layout and wording change together and t
 
 The app is the truth. The pictures stay as the record of the design and are not kept in step with later changes. The README images are real captures of the demo (`npm run capture:readme`), not these.
 
+## Pictures of the current UI
+
+The drawn mockups above show a design, so they go stale by design. For a picture of what the app looks like now, run `npm run capture:screens`. It builds the app first, opens it on the synthetic demo (`/?demo=typical`) in a fresh local-only Chrome and writes every screen as a whole page, at phone (390 wide, 2x) and desktop (1440 wide, 1x), in light and dark, to `dist/screens/` (or the folder in `SCREENS_OUT`). `dist/screens/receipt.json` records the git revision, whether the working tree was clean and the digest of the build, so a picture can be traced to the code it shows. The folder is not committed: it is regenerated on demand, so it cannot go out of date. `capture:readme` is the separate command for the cropped README images.
+
 ## Notes
 
 - The sources are TypeScript because `scripts/` accepts only `.ts`; drawing both pictures takes about a tenth of a second, so speed was never the question.
