@@ -1,4 +1,4 @@
-import { createMotion, endBy } from "./animate";
+import { createMotion } from "./animate";
 import { isSliding, onSlideEnd } from "./sidebar-slide";
 import { onReducedMotionChange, prefersReducedMotion } from "./reduced-motion";
 import { motionMilliseconds } from "../ui/motion-timing";
@@ -29,106 +29,32 @@ export function arrangementJump(before: LaidOut, after: LaidOut): { readonly x: 
   return Math.abs(y) > 24 || Math.abs(x) > 64 ? { x, y } : null;
 }
 
-/** How a part changed between two drawn frames, when it moved by a jump or its arrangement changed. */
+/** How a part moved between two drawn frames, and whether its arrangement changed. */
 export interface PlaceJump {
   readonly x: number;
   readonly y: number;
-  /** How much wider and taller it became when it gained a column's width; it is revealed from its old size. */
-  readonly wider: number;
-  readonly taller: number;
   /** It changed column or width, which only a different arrangement does; moving down alone can be text rewrapping. */
   readonly rearranged: boolean;
 }
 
 /**
- * A part that a breakpoint changes in one frame: how far it moved, how much it grew, and whether it was rearranged.
- * Null when it only glided. Height alone never counts, because text rewrapping changes it a little on every frame.
+ * A part that a breakpoint moved in one frame: how far, and whether it was rearranged. Null when it only glided or
+ * stayed. Size alone never counts: a part that only became wider or narrower is drawn at its new size at once, because
+ * a card is a size container and answers to its own width on every frame.
  */
 export function placeJump(before: Placed, after: Placed): PlaceJump | null {
   const moved = arrangementJump(before, after);
-  const widthChange = after.width - before.width;
   // A different arrangement moves a part to another column or changes how much of its row it takes; a page that is
   // only wider or narrower keeps every part's place and share, however far it moved.
   const rearranged = Math.abs(after.across - before.across) > 0.15 || Math.abs(after.share - before.share) > 0.15;
-  if (moved === null && !rearranged) return null;
-  const wider = rearranged && widthChange > 64 ? widthChange : 0;
-  return {
-    x: moved?.x ?? 0,
-    y: moved?.y ?? 0,
-    wider,
-    taller: wider > 0 ? Math.max(0, after.height - before.height) : 0,
-    rearranged,
-  };
+  if (moved === null) return null;
+  return { x: moved.x, y: moved.y, rearranged };
 }
 
 const motion = createMotion();
 
-/** Each part being carried, with the place its carry was measured against. */
-const carries = new Map<HTMLElement, { readonly animation: Animation; laid: LaidOut }>();
-
-/** The page roots whose sections arrive in shared/ui/motion/arrival.css: the arranged parts start under these. */
-/** One frame at 60 Hz: the most a carry advances between two drawn frames. */
-const FRAME = 1000 / 60;
-/** A paced animation: its length, when it began, the time it was last drawn at and the time it may still take back. */
-interface Pace {
-  readonly length: number;
-  readonly begun: number;
-  drawn: number;
-  left: number;
-}
-/** The carries playing now, and the follows added to them, kept on pace with the frames actually drawn. */
-const paced = new Map<Animation, Pace>();
-let pacing = false;
-
-/**
- * Keeps `animation` from skipping ahead: a frame that took long to draw, such as the one in which the page lays out at
- * its new width and its charts redraw on a slow device, would otherwise move a part most of its way at once, which is
- * the jump the carry exists to avoid. The time such a frame lost beyond one frame is taken back, from every paced
- * animation alike so a carry and its follow stay together. An animation takes back at most `budget`, its own length,
- * so where every frame is slow, as on a throttled or busy machine, it still arrives within twice its length instead of
- * crawling one frame's worth at a time and leaving the page drawn out of place. One frame longer than the whole
- * animation ends it before the next is drawn, so an animation that such a frame ended is set going again from where it
- * was last drawn, within the same two lengths.
- */
-function pace(animation: Animation, length: number): void {
-  paced.set(animation, { length, begun: performance.now(), drawn: 0, left: length });
-  if (pacing) return;
-  pacing = true;
-  let last = performance.now();
-  const step = (now: number): void => {
-    const elapsed = now - last;
-    const lost = elapsed - FRAME;
-    last = now;
-    for (const [each, kept] of paced) {
-      const time = each.currentTime;
-      if (each.playState === "finished" && lost > FRAME && now - kept.begun < 2 * kept.length) {
-        const back = Math.min(lost, kept.left);
-        const resumed = kept.drawn + elapsed - back;
-        if (resumed < kept.length) {
-          each.currentTime = resumed;
-          kept.drawn = resumed;
-          kept.left -= back;
-          continue;
-        }
-      }
-      if (each.playState !== "running") {
-        paced.delete(each);
-        continue;
-      }
-      if (typeof time !== "number") continue;
-      const back = lost > FRAME ? Math.min(lost, kept.left, time) : 0;
-      if (back > 0) each.currentTime = time - back;
-      kept.drawn = time - back;
-      kept.left -= back;
-    }
-    if (paced.size === 0) {
-      pacing = false;
-      return;
-    }
-    requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
+/** The carries playing now: a card is carried by one animation, and a new carry replaces it. */
+const carrying = new Set<Animation>();
 
 const PAGE_ROOTS = "#main-content > :is(.dash, .screen, .account, .import), #main-content > .route-frame > .import";
 /** Parts never searched for arranged children: their rows and marks have motion of their own. */
@@ -210,7 +136,8 @@ function layerTiming(): { readonly duration: number; readonly easing: string } {
  * Carries every part that jumped since `places` was recorded from where it was to where it now sits, and records the
  * new places. Only a change that rearranged some part (a breakpoint) moves anything: then the parts it pushed down are
  * carried too, while text rewrapping on an ordinary frame of a resize moves nothing. A part inside one that jumped
- * travels with it. Returns how many parts it moved.
+ * travels with it. A part is carried by one slide and nothing else: it is drawn at its new size from the first frame,
+ * never opened from its old one, and nothing is added to the slide once it is playing. Returns how many parts it moved.
  */
 export function carryJumps(places: Map<HTMLElement, Placed>): number {
   const jumped: { readonly part: HTMLElement; readonly jump: PlaceJump }[] = [];
@@ -225,65 +152,30 @@ export function carryJumps(places: Map<HTMLElement, Placed>): number {
   if (!jumped.some(({ jump }) => jump.rearranged)) return 0;
   const timing = layerTiming();
   let moved = 0;
-  // Only a part that visibly moves carries its contents; one that merely became narrower in place does not.
-  const carried = jumped.filter(({ jump }) => jump.x !== 0 || jump.y !== 0 || jump.wider !== 0);
-  for (const { part, jump } of carried) {
-    if (carried.some((other) => other.part !== part && other.part.contains(part))) continue;
-    const from: Keyframe = { transform: `translate(${String(-jump.x)}px, ${String(-jump.y)}px)` };
-    const to: Keyframe = { transform: "none" };
-    if (jump.wider > 0) {
-      // Revealed from its old size, keeping its own rounded corners while it opens.
-      const round = getComputedStyle(part).borderRadius;
-      from["clipPath"] = `inset(0 ${String(jump.wider)}px ${String(jump.taller)}px 0 round ${round})`;
-      to["clipPath"] = `inset(0 0 0 0 round ${round})`;
-    }
-    const animation = motion.play(part, [from, to], timing);
+  for (const { part, jump } of jumped) {
+    if (jumped.some((other) => other.part !== part && other.part.contains(part))) continue;
+    const animation = motion.play(
+      part,
+      [{ transform: `translate(${String(-jump.x)}px, ${String(-jump.y)}px)` }, { transform: "none" }],
+      timing,
+    );
     if (animation !== null) {
-      carries.set(part, { animation, laid: origin(part) });
-      pace(animation, timing.duration);
+      carrying.add(animation);
+      const done = (): void => void carrying.delete(animation);
+      animation.addEventListener("finish", done);
+      animation.addEventListener("cancel", done);
     }
     moved += 1;
   }
   return moved;
 }
 
-/**
- * Keeps each carry on course when the layout under it settles after the change: a chart that keeps its old height
- * for one frame, for example, moves every section below it again a frame later. The part stays drawn where it is,
- * and the difference eases out over the rest of the carry, added to it so that a reveal goes on as it was.
- */
-export function followCarries(): void {
-  for (const [part, carry] of carries) {
-    const timing = carry.animation.effect?.getComputedTiming();
-    const remaining = Number(timing?.endTime ?? 0) - Number(timing?.localTime ?? 0);
-    if (!part.isConnected || carry.animation.playState !== "running" || remaining <= 0) {
-      carries.delete(part);
-      continue;
-    }
-    const laid = origin(part);
-    const x = carry.laid.left - laid.left;
-    const y = carry.laid.top - laid.top;
-    if (Math.abs(x) < 1 && Math.abs(y) < 1) continue;
-    carry.laid = laid;
-    const follow = part.animate([{ translate: `${String(x)}px ${String(y)}px` }, { translate: "0px 0px" }], {
-      duration: remaining,
-      easing: layerTiming().easing,
-      composite: "add",
-    });
-    endBy(follow, remaining);
-    pace(follow, remaining);
-  }
-}
-/**
- * Ends every carry and every follow added to one at once, each part at rest where it is laid out. A carry plays without
- * a fill and is never paused, so a finished one leaves nothing on the part: no transform, translate or clip.
- */
+/** Ends every carry at once, each part at rest where it is laid out. A carry plays without a fill and leaves no transform. */
 export function finishCarries(): void {
-  for (const animation of [...paced.keys(), ...[...carries.values()].map((carry) => carry.animation)]) {
+  for (const animation of carrying) {
     if (animation.playState === "running" || animation.playState === "paused") animation.finish();
   }
-  paced.clear();
-  carries.clear();
+  carrying.clear();
 }
 
 /**
@@ -291,9 +183,8 @@ export function finishCarries(): void {
  * a column count or a tablet turned, instead of letting them jump to their new rows and columns. Charts redraw at the
  * new width in the same frame (presentation/charts/sizing/use-chart-size.ts), so no layout hold is announced. Where every
  * part is laid out is recorded whenever the window, the page or one of its sections changes size, a page change
- * included. Reduced motion, a hidden
- * page and a glide already under way leave the change at once, and turning reduced motion on ends any carry under way.
- * Returns the way to stop watching.
+ * included. Reduced motion, a hidden page and a sidebar slide leave the change at once, and turning reduced motion on
+ * ends any carry under way. Returns the way to stop watching.
  */
 export function watchArrangement(): () => void {
   let width = document.documentElement.clientWidth;
@@ -324,10 +215,7 @@ export function watchArrangement(): () => void {
     const now = document.documentElement.clientWidth;
     if (now !== width) {
       width = now;
-      if (!prefersReducedMotion() && !document.hidden) carryJumps(places);
-    } else {
-      // A change of content: keep running carries on course as the layout settles under them.
-      followCarries();
+      if (!document.hidden) carryJumps(places);
     }
     record();
   };

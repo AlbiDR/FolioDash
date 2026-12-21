@@ -3,6 +3,10 @@
   display: grid;
   gap: var(--space-3);
   align-content: start;
+  /* A part carried to its new place (layout-glide.ts) starts a few hundred pixels to the side and a chart's grid reaches
+   * past its plot: neither may widen the page. Safari scales a page to fit what overflows it, which changes the width
+   * the glide watches and starts another carry. Clipped, not hidden: no scroll container, so sticky parts keep working. */
+  overflow-x: clip;
 }
 #main-content > * {
   min-width: 0;
