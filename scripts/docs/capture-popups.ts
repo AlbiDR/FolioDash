@@ -1,4 +1,5 @@
-// Writes every popup of a screen as an editable SVG, so a redesign cannot forget the panels that open from a card's row.
+// Writes every popup of a screen as its own editable SVG, page behind it included (capture:svg puts the panels in the
+// screen's file instead; this is for a screen whose popups are kept apart, or a popup seen in its page).
 // `npm run capture:popups [screen|all] [phone|desktop|pair|all] [light|dark|pair|all]` (default: portfolio, phone and desktop side by side, dark; see capture-svg.ts for pair and all) builds the app, opens
 // the screen on the synthetic demo, finds each row that opens a panel (CardDialog), scrolls it into view at the device's
 // own height, opens it and exports what a person sees: the page behind, the dimmed backdrop and the panel on top. Each
@@ -7,11 +8,11 @@
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import process from "node:process";
-import { MOTION_SETTLED } from "../lib/demo-page.ts";
 import { withLocalBrowser } from "../lib/local-browser.ts";
 import { parseSelection, runGroups } from "./export-pair.ts";
 import { percent } from "./export-shot.ts";
-import { buildApp, openScreen, prepareBrowser } from "./screen-page.ts";
+import { eachPopup } from "./popups.ts";
+import { buildApp, prepareBrowser } from "./screen-page.ts";
 
 const OUTPUT = join(resolve(process.env["SCREENS_OUT"] ?? "dist/screens"), "popups");
 const selection = parseSelection("capture:popups", process.argv.slice(2));
@@ -21,64 +22,26 @@ const selection = parseSelection("capture:popups", process.argv.slice(2));
  * reproduce (it is counted in the report as "backdrop blur not drawn").
  */
 const MAX_DIFFERING = 0.01;
-const ROWS = ".card-dialog > button";
-const slug = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
 
 buildApp();
 mkdirSync(OUTPUT, { recursive: true });
 let load = 0;
+const nextLoad = (): number => {
+  load += 1;
+  return load;
+};
 let result: Awaited<ReturnType<typeof runGroups>> = { written: 0, failures: [] };
 await withLocalBrowser(
   async (browser) => {
-    const { call, evaluate, waitFor } = browser;
     await prepareBrowser(browser);
     result = await runGroups(browser, {
       output: OUTPUT,
       selection,
       limit: MAX_DIFFERING,
       capture: async ({ screen, device, theme, shoot }) => {
-        load += 1;
-        await openScreen(browser, screen, device, theme, load);
-        const labels = (await evaluate(
-          `[...document.querySelectorAll(${JSON.stringify(ROWS)})].map((row) => row.textContent.trim())`,
-        )) as string[];
-        const used = new Map<string, number>();
-        for (const [index, label] of labels.entries()) {
-          // Each panel starts from a fresh page, so no panel inherits what the one before it left behind.
-          load += 1;
-          await openScreen(browser, screen, device, theme, load);
-          await call("Emulation.setDeviceMetricsOverride", {
-            width: device.width,
-            height: device.height,
-            deviceScaleFactor: device.scale,
-            mobile: device.mobile,
-          });
-          await evaluate(
-            `(() => { const row = document.querySelectorAll(${JSON.stringify(ROWS)})[${String(index)}]; row.scrollIntoView({ block: "center" }); row.click(); })()`,
-          );
-          await waitFor(async () => (await evaluate("!!document.querySelector('dialog:modal')")) === true, label);
-          await waitFor(async () => (await evaluate(MOTION_SETTLED)) === true, `${label} settled`);
-          // The file is named after the panel's heading, which says more than the row ("Chart details" is on two cards).
-          const heading = String(
-            await evaluate(
-              `(() => { const panel = document.querySelector("dialog:modal"); return (document.getElementById(panel.getAttribute("aria-labelledby") ?? "") ?? panel.querySelector("h1, h2, h3"))?.textContent ?? ""; })()`,
-            ),
-          );
-          const name = slug(heading === "" ? label : heading);
-          used.set(name, (used.get(name) ?? 0) + 1);
-          const count = used.get(name) ?? 1;
-          const view = (await evaluate("({ x: scrollX, y: scrollY, width: innerWidth, height: innerHeight })")) as {
-            x: number;
-            y: number;
-            width: number;
-            height: number;
-          };
-          await shoot(`${name}${count > 1 ? `-${String(count)}` : ""}`, view);
-        }
+        await eachPopup(browser, screen, device, theme, nextLoad, async (popup) => {
+          await shoot(popup.name, popup.view);
+        });
       },
     });
   },

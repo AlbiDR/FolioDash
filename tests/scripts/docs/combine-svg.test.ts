@@ -12,13 +12,14 @@ describe("combining exported pages", () => {
 
   it("places panels side by side in rows, keeps one font and shares no id between panels", () => {
     const { svg, width, height } = combinePanels([
-      { id: "phone", label: "Phone", row: 0, svg: page(390, 900, "x") },
-      { id: "desktop", label: "Desktop", row: 0, svg: page(1440, 500, "x") },
-      { id: "phone-light", label: "Phone light", row: 1, svg: page(390, 900, "x") },
+      { id: "phone", label: "Phone", block: 0, row: 0, svg: page(390, 900, "x") },
+      { id: "desktop", label: "Desktop", block: 0, row: 0, svg: page(1440, 500, "x") },
+      { id: "phone-light", label: "Phone light", block: 1, row: 0, svg: page(390, 900, "x") },
     ]);
     expect(svg.match(/<style>/gu)).toHaveLength(1);
-    expect(width).toBe(80 + 390 + 120 + 1440 + 80);
-    expect(height).toBe(80 + 64 + 900 + 120 + 64 + 900 + 80);
+    // Two blocks side by side: the first holds a phone and a desktop, the second a phone.
+    expect(width).toBe(80 + 390 + 120 + 1440 + 240 + 390 + 80);
+    expect(height).toBe(80 + 64 + 900 + 80);
     const ids = [...svg.matchAll(/\bid="([^"]*)"/gu)].map((match) => match[1]);
     expect(new Set(ids).size).toBe(ids.length);
     expect(brokenReferences(svg)).toEqual([]);
@@ -32,13 +33,15 @@ describe("combining exported pages", () => {
 
   it("moves a popup, whose page is scrolled, back to its panel", () => {
     const popup = page(390, 844, "x").replace('viewBox="0 0 390 844"', 'viewBox="10 2451 390 844"');
-    const { svg } = combinePanels([{ id: "phone", label: "Phone", row: 0, svg: popup }]);
+    const { svg } = combinePanels([{ id: "phone", label: "Phone", block: 0, row: 0, svg: popup }]);
     expect(svg).toContain('transform="translate(70 -2307)"');
     // Its clip is the panel's rectangle in the file, not in the moved page.
     expect(svg).toContain('<clipPath id="phone-bounds"><rect x="80" y="144" width="390" height="844"/>');
   });
 
   it("refuses something that is not an exported page", () => {
-    expect(() => combinePanels([{ id: "a", label: "A", row: 0, svg: "<p/>" }])).toThrow(/not an exported page/u);
+    expect(() => combinePanels([{ id: "a", label: "A", block: 0, row: 0, svg: "<p/>" }])).toThrow(
+      /not an exported page/u,
+    );
   });
 });

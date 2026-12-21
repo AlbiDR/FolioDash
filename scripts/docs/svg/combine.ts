@@ -7,7 +7,9 @@ export interface Panel {
   readonly id: string;
   /** Shown above the panel, e.g. `Phone, 390 px, dark`. */
   readonly label: string;
-  /** Panels with the same row sit side by side; rows stack top to bottom. */
+  /** Blocks (a theme, say) sit side by side, left to right. */
+  readonly block: number;
+  /** Within a block, panels with the same row sit side by side and rows stack top to bottom. */
   readonly row: number;
   /** The exported SVG of the page. */
   readonly svg: string;
@@ -51,7 +53,7 @@ export function brokenReferences(svg: string): string[] {
 
 const escapeText = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;");
 
-/** One SVG holding every panel: rows top to bottom, panels left to right, each under its label, on a transparent canvas. */
+/** One SVG holding every panel: blocks left to right, rows top to bottom, panels left to right, each under its label, on a transparent canvas. */
 export function combinePanels(panels: readonly Panel[]): {
   readonly svg: string;
   readonly width: number;
@@ -77,39 +79,48 @@ export function combinePanels(panels: readonly Panel[]): {
     const inner = panel.svg.slice(tag.length, panel.svg.lastIndexOf("</svg>")).replace(style, "").trim();
     return { panel, width, height, minX, minY, fonts, inner };
   });
-  const rows = [...new Set(panels.map((panel) => panel.row))].sort((a, b) => a - b);
-  let y = MARGIN;
-  let canvasWidth = 0;
+  const blocks = [...new Set(panels.map((panel) => panel.block))].sort((a, b) => a - b);
+  let blockX = MARGIN;
+  let canvasHeight = 0;
   const parts: string[] = [];
   const defs: string[] = [];
   const placed = new Map<string, { x: number; y: number; width: number; height: number }>();
-  for (const row of rows) {
-    const members = parsed.filter((entry) => entry.panel.row === row);
-    let x = MARGIN;
-    for (const entry of members) {
-      const top = y + HEADER;
-      const id = entry.panel.id;
-      parts.push(
-        `<text id="${id}-label" x="${String(x)}" y="${String(y + HEADER - 20)}" style="font-family:Inter, sans-serif;font-size:28px;font-weight:600;fill:${LABEL}">${escapeText(entry.panel.label)}</text>`,
-        // The clip is in the file's own coordinates and the page moves inside it: a clip on the moved group is read by some
-        // editors in the wrong space, which empties the panel.
-        `<g id="${id}" clip-path="url(#${id}-bounds)">`,
-        `<g id="${id}-screen" transform="translate(${String(x - entry.minX)} ${String(top - entry.minY)})">`,
-        prefixIds(entry.inner, id),
-        "</g>",
-        "</g>",
-      );
-      defs.push(
-        `<clipPath id="${id}-bounds"><rect x="${String(x)}" y="${String(top)}" width="${String(entry.width)}" height="${String(entry.height)}"/></clipPath>`,
-      );
-      placed.set(id, { x, y: top, width: entry.width, height: entry.height });
-      x += entry.width + GAP;
+  for (const block of blocks) {
+    const inBlock = parsed.filter((entry) => entry.panel.block === block);
+    const rows = [...new Set(inBlock.map((entry) => entry.panel.row))].sort((a, b) => a - b);
+    let y = MARGIN;
+    let blockWidth = 0;
+    for (const row of rows) {
+      const members = inBlock.filter((entry) => entry.panel.row === row);
+      let x = blockX;
+      for (const entry of members) {
+        const top = y + HEADER;
+        const id = entry.panel.id;
+        parts.push(
+          `<text id="${id}-label" x="${String(x)}" y="${String(y + HEADER - 20)}" style="font-family:Inter, sans-serif;font-size:28px;font-weight:600;fill:${LABEL}">${escapeText(entry.panel.label)}</text>`,
+          // The clip is in the file's own coordinates and the page moves inside it: a clip on the moved group is read by
+          // some editors in the wrong space, which empties the panel.
+          `<g id="${id}" clip-path="url(#${id}-bounds)">`,
+          `<g id="${id}-screen" transform="translate(${String(x - entry.minX)} ${String(top - entry.minY)})">`,
+          prefixIds(entry.inner, id),
+          "</g>",
+          "</g>",
+        );
+        defs.push(
+          `<clipPath id="${id}-bounds"><rect x="${String(x)}" y="${String(top)}" width="${String(entry.width)}" height="${String(entry.height)}"/></clipPath>`,
+        );
+        placed.set(id, { x, y: top, width: entry.width, height: entry.height });
+        x += entry.width + GAP;
+      }
+      blockWidth = Math.max(blockWidth, x - GAP - blockX);
+      y += HEADER + Math.max(...members.map((entry) => entry.height)) + GAP;
     }
-    canvasWidth = Math.max(canvasWidth, x - GAP + MARGIN);
-    y += HEADER + Math.max(...members.map((entry) => entry.height)) + GAP;
+    canvasHeight = Math.max(canvasHeight, y - GAP + MARGIN);
+    blockX += blockWidth + GAP * 2;
   }
+  const canvasWidth = blockX - GAP * 2 + MARGIN;
   const width = canvasWidth;
-  const height = y - GAP + MARGIN;
+  const height = canvasHeight;
   const fonts = parsed[0]?.fonts ?? "";
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" style="-webkit-font-smoothing:antialiased" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}">`,

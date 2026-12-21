@@ -48,6 +48,10 @@ export async function exportShot(
   const page = (await browser.evaluate(
     `__pageToSvg.exportPage(${JSON.stringify(fontCss)}${view === undefined ? "" : `, ${JSON.stringify(view)}`})`,
   )) as PageExport;
+  if (view?.overlayOnly === true) {
+    // A panel with nothing behind it cannot be compared with a screenshot of the page; the file that holds it proves it.
+    return { svg: page.svg, png, differing: 0, report: { overlay: true, notDrawn: page.notes } };
+  }
   if (write) {
     writeFileSync(join(output, `${stem}.svg`), page.svg);
     writeFileSync(join(output, `${stem}.png`), Buffer.from(png, "base64"));

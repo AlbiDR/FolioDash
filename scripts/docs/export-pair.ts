@@ -6,6 +6,7 @@ import { join } from "node:path";
 import type { LocalBrowser } from "../lib/local-browser.ts";
 import { exportShot, percent, type ShotResult } from "./export-shot.ts";
 import { DEVICES, SCREENS, THEMES, type Device, type Screen, type Theme } from "./screen-page.ts";
+import type { OpenPopup } from "./popups.ts";
 import type { PageView } from "./svg/export-page.ts";
 import { brokenReferences, combinePanels } from "./svg/combine.ts";
 import { comparePanels } from "./svg/compare-panels.ts";
@@ -27,6 +28,15 @@ export interface PanelShot {
   readonly png: string;
   readonly differing: number;
   readonly report: Readonly<Record<string, unknown>>;
+  /** Set for a popup's panel, which sits under the page's panels in the file, drawn without the page behind it. */
+  readonly overlay?: { readonly name: string; readonly title: string; readonly region: Region };
+}
+
+export interface Region {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
 }
 
 /** The part of a file name for the devices and themes in a file: one name, or all of them joined when paired. */
@@ -44,12 +54,19 @@ export async function writePair(
 ): Promise<void> {
   const themes = [...new Set(shots.map((shot) => shot.theme))];
   const pairedThemes = themes.length > 1;
-  const panels = shots.map((shot) => ({
-    id: pairedThemes ? `${shot.device.name}-${shot.theme}` : shot.device.name,
-    label: `${shot.device.name === "phone" ? "Phone" : "Desktop"}, ${String(shot.device.width)} px, ${shot.theme}`,
-    row: themes.indexOf(shot.theme),
-    svg: shot.svg,
-  }));
+  // The popups in the order they were first seen; each gets a row under the page, in every theme.
+  const popups = [...new Set(shots.flatMap((shot) => (shot.overlay === undefined ? [] : [shot.overlay.name])))];
+  const panels = shots.map((shot) => {
+    const prefix = pairedThemes ? `${shot.device.name}-${shot.theme}` : shot.device.name;
+    const base = `${shot.device.name === "phone" ? "Phone" : "Desktop"}, ${String(shot.device.width)} px, ${shot.theme}`;
+    return {
+      id: shot.overlay === undefined ? prefix : `${prefix}-popup-${shot.overlay.name}`,
+      label: shot.overlay === undefined ? base : shot.overlay.title,
+      block: themes.indexOf(shot.theme),
+      row: shot.overlay === undefined ? 0 : 1 + popups.indexOf(shot.overlay.name),
+      svg: shot.svg,
+    };
+  });
   const { svg, width, height, boxes } = combinePanels(panels);
   const broken = brokenReferences(svg);
   if (broken.length > 0) throw new Error(`${stem} points at ids it does not define: ${broken.slice(0, 5).join(", ")}.`);
@@ -59,6 +76,7 @@ export async function writePair(
     svg,
     [...boxes],
     shots.map((shot) => shot.png),
+    shots.map((shot) => shot.overlay?.region ?? null),
     PANEL_THRESHOLD,
   )) as number[];
   writeFileSync(join(output, `${stem}.svg`), svg);
@@ -117,6 +135,8 @@ export interface Capturer {
   readonly theme: Theme;
   /** Exports the page as it is now under `name` (empty for the screen itself), proved against its screenshot. */
   readonly shoot: (name: string, view?: PageView) => Promise<ShotResult>;
+  /** Adds the popup that is open to the screen's file, drawn as its panel and backdrop alone. */
+  readonly attach: (popup: OpenPopup) => Promise<void>;
 }
 
 /**
@@ -129,6 +149,8 @@ export async function runGroups(
     readonly output: string;
     readonly selection: Selection;
     readonly limit: number;
+    /** Popups are attached to the screen's file, so even a file of one page and one theme is combined. */
+    readonly withPopups?: boolean;
     readonly capture: (capturer: Capturer) => Promise<void>;
   },
 ): Promise<{ readonly written: number; readonly failures: readonly string[] }> {
@@ -136,7 +158,7 @@ export async function runGroups(
   let written = 0;
   for (const screen of options.selection.screens) {
     for (const group of options.selection.groups) {
-      const single = group.devices.length === 1 && group.themes.length === 1;
+      const single = group.devices.length === 1 && group.themes.length === 1 && options.withPopups !== true;
       const grouped = new Map<string, PanelShot[]>();
       for (const theme of group.themes) {
         for (const device of group.devices) {
@@ -151,14 +173,22 @@ export async function runGroups(
             else grouped.set(name, [...(grouped.get(name) ?? []), { device, theme, ...shot }]);
             return shot;
           };
-          await options.capture({ screen, device, theme, shoot });
+          const attach = async (popup: OpenPopup): Promise<void> => {
+            const shot = await exportShot(browser, options.output, "", { ...popup.view, overlayOnly: true }, false);
+            grouped.set("", [
+              ...(grouped.get("") ?? []),
+              { device, theme, ...shot, overlay: { name: popup.name, title: popup.title, region: popup.region } },
+            ]);
+          };
+          await options.capture({ screen, device, theme, shoot, attach });
         }
       }
       for (const [name, shots] of grouped) {
+        const pages = shots.filter((shot) => shot.overlay === undefined);
         const expected = group.devices.length * group.themes.length;
-        if (shots.length < expected)
+        if (pages.length < expected)
           console.log(
-            `${name === "" ? screen.name : name}: only ${String(shots.length)} of ${String(expected)} panels exist.`,
+            `${name === "" ? screen.name : name}: only ${String(pages.length)} of ${String(expected)} panels exist.`,
           );
         await writePair(
           browser,

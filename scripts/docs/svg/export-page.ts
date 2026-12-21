@@ -26,6 +26,8 @@ export interface PageView {
   readonly y: number;
   readonly width: number;
   readonly height: number;
+  /** Draws only the modal panel and its backdrop, on nothing: the page behind it is left to the file that holds it. */
+  readonly overlayOnly?: boolean;
 }
 
 export function exportPage(fontCss: string, view?: PageView): PageExport {
@@ -159,7 +161,7 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
   const page = getComputedStyle(document.body).backgroundColor;
   const backdrop =
     colour(page) ?? colour(getComputedStyle(document.documentElement).backgroundColor) ?? "rgb(255,255,255)";
-  let body = walk(document.body);
+  let body = view?.overlayOnly === true ? "" : walk(document.body);
   drawingTopLayer = true;
   for (const panel of document.querySelectorAll("dialog:modal")) {
     const veil = getComputedStyle(panel, "::backdrop");
@@ -172,8 +174,7 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" style="-webkit-font-smoothing:antialiased" width="${String(width)}" height="${String(height)}" viewBox="${String(view?.x ?? 0)} ${String(view?.y ?? 0)} ${String(width)} ${String(height)}">
 <style>${fontCss}</style>
 <defs>${defs.join("")}</defs>
-<rect data-el="page" x="${String(view?.x ?? 0)}" y="${String(view?.y ?? 0)}" width="${String(width)}" height="${String(height)}" fill="${backdrop}"/>
-${body}
+${view?.overlayOnly === true ? "" : `<rect data-el="page" x="${String(view?.x ?? 0)}" y="${String(view?.y ?? 0)}" width="${String(width)}" height="${String(height)}" fill="${backdrop}"/>\n`}${body}
 </svg>
 `;
   // One element to a line, so a file can be read, searched and edited line by line.
