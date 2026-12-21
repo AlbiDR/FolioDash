@@ -122,7 +122,9 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
     if (style.backdropFilter !== "none") note("backdrop blur not drawn");
     if (style.maskImage !== "none") note("mask not drawn");
     if (box === "" && inner === "") return "";
-    const clipped = style.overflowX !== "visible" || style.overflowY !== "visible";
+    const clipX = style.overflowX !== "visible";
+    const clipY = style.overflowY !== "visible";
+    const clipped = clipX || clipY;
     let overflowClip = "";
     if (clipped && inner !== "" && rect.width > 0 && rect.height > 0) {
       const bt = Number.parseFloat(style.borderTopWidth);
@@ -130,7 +132,15 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
       const bw = rect.width - bl - Number.parseFloat(style.borderRightWidth);
       const bh = rect.height - bt - Number.parseFloat(style.borderBottomWidth);
       const id = `c${String(next())}`;
-      const inside = shapeAttributes(x + bl, y + bt, bw, bh, cornersOf(style, rect.width, rect.height));
+      // An axis that is not clipped stays open, so a shadow or a glow that reaches past that edge is still drawn.
+      const open = 100_000;
+      const inside =
+        clipX && clipY
+          ? shapeAttributes(x + bl, y + bt, bw, bh, cornersOf(style, rect.width, rect.height))
+          : {
+              tag: "rect",
+              attributes: `x="${num(clipX ? x + bl : -open)}" y="${num(clipY ? y + bt : -open)}" width="${num(clipX ? bw : 2 * open)}" height="${num(clipY ? bh : 2 * open)}"`,
+            };
       defs.push(`<clipPath id="${id}"><${inside.tag} ${inside.attributes}/></clipPath>`);
       overflowClip = ` clip-path="url(#${id})"`;
     }

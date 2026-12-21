@@ -1,5 +1,5 @@
 // Writes every popup of a screen as an editable SVG, so a redesign cannot forget the panels that open from a card's row.
-// `npm run capture:popups [screen|all] [phone|desktop] [light|dark]` (default: portfolio phone dark) builds the app, opens
+// `npm run capture:popups [screen|all] [phone|desktop|all] [light|dark|all]` (default: portfolio phone dark) builds the app, opens
 // the screen on the synthetic demo, finds each row that opens a panel (CardDialog), scrolls it into view at the device's
 // own height, opens it and exports what a person sees: the page behind, the dimmed backdrop and the panel on top. Each
 // goes to <SCREENS_OUT or dist/screens>/popups/<screen>-<device>-<theme>--<row>.svg with its screenshot and report, and is
@@ -15,12 +15,15 @@ import { buildApp, DEVICES, openScreen, prepareBrowser, SCREENS, THEMES } from "
 const OUTPUT = join(resolve(process.env["SCREENS_OUT"] ?? "dist/screens"), "popups");
 const [screenName = "portfolio", deviceName = "phone", themeName = "dark"] = process.argv.slice(2);
 const screens = screenName === "all" ? SCREENS : SCREENS.filter((entry) => entry.name === screenName);
-const device = DEVICES.find((entry) => entry.name === deviceName);
-const theme = THEMES.find((entry) => entry === themeName);
-if (screens.length === 0 || device === undefined || theme === undefined)
+const devices = deviceName === "all" ? DEVICES : DEVICES.filter((entry) => entry.name === deviceName);
+const themes = themeName === "all" ? THEMES : THEMES.filter((entry) => entry === themeName);
+if (screens.length === 0 || devices.length === 0 || themes.length === 0)
   throw new Error(
-    `Usage: npm run capture:popups [all|${SCREENS.map((entry) => entry.name).join("|")}] [phone|desktop] [light|dark]`,
+    `Usage: npm run capture:popups [all|${SCREENS.map((entry) => entry.name).join("|")}] [all|phone|desktop] [all|light|dark]`,
   );
+const combinations = devices.flatMap((device) =>
+  themes.flatMap((theme) => screens.map((screen) => ({ device, theme, screen }))),
+);
 
 /**
  * More than a page may differ: behind a panel the page shows through the top bar's blurred glass, which an SVG cannot
@@ -43,7 +46,7 @@ await withLocalBrowser(
     const { call, evaluate, waitFor } = browser;
     await prepareBrowser(browser);
     let load = 0;
-    for (const screen of screens) {
+    for (const { device, theme, screen } of combinations) {
       load += 1;
       await openScreen(browser, screen, device, theme, load);
       const labels = (await evaluate(

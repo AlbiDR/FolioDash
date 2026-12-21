@@ -1,45 +1,52 @@
-// Turns a screen of the built app into an editable SVG and proves it against a screenshot of the same page.
-// `npm run capture:svg [screen] [phone|desktop] [light|dark]` (default: portfolio phone dark) builds the app, opens the
-// screen on the synthetic demo with every collapsed section open, writes the page as SVG shapes
+// Turns screens of the built app into editable SVGs and proves each against a screenshot of the same page.
+// `npm run capture:svg [screen|all] [phone|desktop|all] [light|dark|all]` (default: portfolio phone dark) builds the app,
+// opens each screen on the synthetic demo with every collapsed section open, writes the page as SVG shapes
 // (scripts/docs/svg/export-page.ts) and then draws that SVG again and compares it pixel by pixel with the screenshot
 // (export-shot.ts). It writes the .svg, the screenshot, a map of the differences (red) and the report to dist/screens
-// (SCREENS_OUT), and fails when more of the picture differs than MAX_DIFFERING. Popups: capture-popups.ts.
+// (SCREENS_OUT), carries on past a screen that differs too much, and fails at the end naming each one. Popups:
+// capture-popups.ts.
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import process from "node:process";
 import { withLocalBrowser } from "../lib/local-browser.ts";
-import { exportShot, MAX_DIFFERING, percent, type ShotResult } from "./export-shot.ts";
+import { exportShot, MAX_DIFFERING, percent } from "./export-shot.ts";
 import { buildApp, DEVICES, openScreen, prepareBrowser, SCREENS, THEMES } from "./screen-page.ts";
 
 const OUTPUT = resolve(process.env["SCREENS_OUT"] ?? "dist/screens");
 
 const [screenName = "portfolio", deviceName = "phone", themeName = "dark"] = process.argv.slice(2);
-const screen = SCREENS.find((entry) => entry.name === screenName);
-const device = DEVICES.find((entry) => entry.name === deviceName);
-const theme = THEMES.find((entry) => entry === themeName);
-if (screen === undefined || device === undefined || theme === undefined)
+const screens = screenName === "all" ? SCREENS : SCREENS.filter((entry) => entry.name === screenName);
+const devices = deviceName === "all" ? DEVICES : DEVICES.filter((entry) => entry.name === deviceName);
+const themes = themeName === "all" ? THEMES : THEMES.filter((entry) => entry === themeName);
+if (screens.length === 0 || devices.length === 0 || themes.length === 0)
   throw new Error(
-    `Usage: npm run capture:svg [${SCREENS.map((entry) => entry.name).join("|")}] [phone|desktop] [light|dark]`,
+    `Usage: npm run capture:svg [all|${SCREENS.map((entry) => entry.name).join("|")}] [all|phone|desktop] [all|light|dark]`,
   );
 
 buildApp();
 mkdirSync(OUTPUT, { recursive: true });
-const stem = `${screen.name}-${device.name}-${theme}`;
 
-let shot: ShotResult | undefined;
+const failures: string[] = [];
+let load = 0;
 await withLocalBrowser(
   async (browser) => {
     await prepareBrowser(browser);
-    const { opened } = await openScreen(browser, screen, device, theme, 0);
-    console.log(`${String(opened)} collapsed sections opened.`);
-    shot = await exportShot(browser, OUTPUT, stem);
+    for (const device of devices) {
+      for (const theme of themes) {
+        for (const screen of screens) {
+          const stem = `${screen.name}-${device.name}-${theme}`;
+          load += 1;
+          const { opened } = await openScreen(browser, screen, device, theme, load);
+          const shot = await exportShot(browser, OUTPUT, stem);
+          const state = shot.differing > MAX_DIFFERING ? "DIFFERS" : "ok";
+          console.log(`${stem}: ${percent(shot.differing)} differ, ${String(opened)} sections opened (${state})`);
+          if (shot.differing > MAX_DIFFERING) failures.push(`${stem} ${percent(shot.differing)}`);
+        }
+      }
+    }
   },
   Number(process.env["FOLIODASH_AUDIT_PORT"] ?? 4198),
 );
-if (shot === undefined) throw new Error("The comparison did not run.");
-console.log(JSON.stringify(shot.report, null, 2));
-if (shot.differing > MAX_DIFFERING)
-  throw new Error(
-    `${percent(shot.differing)} of ${stem} differs from the screenshot (limit ${percent(MAX_DIFFERING)}).`,
-  );
-console.log(`${stem}.svg matches its screenshot: ${percent(shot.differing)} of pixels differ.`);
+if (failures.length > 0)
+  throw new Error(`More than ${percent(MAX_DIFFERING)} differs from the screenshot in: ${failures.join(", ")}.`);
+console.log(`${String(load)} SVGs written to ${OUTPUT}, each within ${percent(MAX_DIFFERING)} of its screenshot.`);
