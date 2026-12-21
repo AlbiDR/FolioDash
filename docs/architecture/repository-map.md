@@ -157,7 +157,8 @@ scripts/
 │   ├── interactions/
 │   └── motion/
 ├── docs/
-│   └── mockups/
+│   ├── mockups/
+│   └── svg/
 ├── lib/
 ├── setup/
 └── verify/

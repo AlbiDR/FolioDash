@@ -21,7 +21,12 @@ The app is the truth. The pictures stay as the record of the design and are not 
 
 ## Pictures of the current UI
 
-The drawn mockups above show a design, so they go stale by design. For a picture of what the app looks like now, run `npm run capture:screens`. It builds the app first, opens it on the synthetic demo (`/?demo=typical`) in a fresh local-only Chrome and writes every screen as a whole page, at phone (390 wide, 2x) and desktop (1440 wide, 1x), in light and dark, to `dist/screens/` (or the folder in `SCREENS_OUT`). `dist/screens/receipt.json` records the git revision, whether the working tree was clean and the digest of the build, so a picture can be traced to the code it shows. The folder is not committed: it is regenerated on demand, so it cannot go out of date. `capture:readme` is the separate command for the cropped README images.
+The drawn mockups above show a design, so they go stale by design. Two commands show what the app looks like now. Both build the app first, open it on the synthetic demo (`/?demo=typical`) in a fresh local-only Chrome, and write to `dist/screens/` (or the folder in `SCREENS_OUT`), which is not committed: the pictures are regenerated on demand, so they cannot go out of date.
+
+- `npm run capture:screens` writes every screen as a whole-page PNG, at phone (390 wide, 2x) and desktop (1440 wide, 1x), in light and dark, with `receipt.json` recording the git revision, whether the working tree was clean and the digest of the build.
+- `npm run capture:svg [screen] [phone|desktop] [light|dark]` (default: portfolio phone dark) writes one screen as an editable SVG. `scripts/docs/svg/` walks the rendered page and writes each box, border, shadow, line of text, chart and image as plain SVG shapes at the page's own pixel coordinates, grouped under the element's class name (`data-el`). It then draws the SVG again and compares it pixel by pixel with a screenshot, writes a map of the differences, and fails when more than 2% of the picture differs. What it cannot draw (pseudo-elements, backdrop blur, repeating gradients) is counted in the `notDrawn` part of its report instead of being dropped silently. The font is embedded, so the file looks the same on any machine.
+
+An SVG made this way is a starting point for a clean-up or a redesign: change the file, decide on the picture, then build the change in the app, which stays the truth. `capture:readme` is the separate command for the cropped README images. While working on these scripts, `SCREENS_SKIP_BUILD=1` reuses the build in `dist/web`.
 
 ## Notes
 

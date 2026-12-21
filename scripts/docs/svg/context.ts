@@ -1,0 +1,26 @@
+// Part of the page-to-SVG converter (see export-page.ts). Bundled into one script for the page by capture-svg.ts.
+
+/** What every part of the converter shares: the notes about what could not be drawn, the shared <defs>, and an id counter. */
+export interface Context {
+  readonly note: (key: string) => void;
+  readonly notes: Record<string, number>;
+  readonly defs: string[];
+  readonly next: () => number;
+}
+
+export function createContext(): Context {
+  const notes: Record<string, number> = {};
+  let counter = 0;
+  return {
+    notes,
+    defs: [],
+    note: (key) => {
+      notes[key] = (notes[key] ?? 0) + 1;
+    },
+    next: () => ++counter,
+  };
+}
+
+export const esc = (text: string): string =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const num = (value: number): string => String(Math.round(value * 100) / 100);

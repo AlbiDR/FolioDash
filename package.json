@@ -43,6 +43,7 @@
     "build:acceptance": "vite build --config config/vite.acceptance.config.ts",
     "preview:acceptance": "vite preview --config config/vite.acceptance.config.ts",
     "capture:screens": "node scripts/docs/capture-screens.ts",
+    "capture:svg": "node scripts/docs/capture-svg.ts",
     "capture:readme": "node scripts/docs/capture-readme.ts",
     "docs:readme": "node scripts/docs/render-readme-gallery.ts",
     "docs:mockups": "node scripts/docs/mockups/render-portfolio-mockups.ts",
