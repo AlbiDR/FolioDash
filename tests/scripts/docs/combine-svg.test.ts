@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { brokenReferences, combinePanels, prefixIds } from "../../../scripts/docs/svg/combine.ts";
+
+const page = (width: number, height: number, name: string): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}">\n<style>@font-face{font-family:"Inter"}</style>\n<clipPath id="c1"><rect width="10" height="10"/></clipPath>\n<g id="${name}" clip-path="url(#c1)"><use href="#c1"/></g>\n</svg>\n`;
+
+describe("combining exported pages", () => {
+  it("prefixes every id and the references that point at it, and leaves foreign references alone", () => {
+    const out = prefixIds(`<g id="a" clip-path="url(#a)"/><use href="#a"/><use href="#elsewhere"/>`, "p");
+    expect(out).toBe(`<g id="p-a" clip-path="url(#p-a)"/><use href="#p-a"/><use href="#elsewhere"/>`);
+  });
+
+  it("places panels side by side in rows, keeps one font and shares no id between panels", () => {
+    const { svg, width, height } = combinePanels([
+      { id: "phone", label: "Phone", row: 0, svg: page(390, 900, "x") },
+      { id: "desktop", label: "Desktop", row: 0, svg: page(1440, 500, "x") },
+      { id: "phone-light", label: "Phone light", row: 1, svg: page(390, 900, "x") },
+    ]);
+    expect(svg.match(/<style>/gu)).toHaveLength(1);
+    expect(width).toBe(80 + 390 + 120 + 1440 + 80);
+    expect(height).toBe(80 + 64 + 900 + 120 + 64 + 900 + 80);
+    const ids = [...svg.matchAll(/\bid="([^"]*)"/gu)].map((match) => match[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(brokenReferences(svg)).toEqual([]);
+  });
+
+  it("refuses something that is not an exported page", () => {
+    expect(() => combinePanels([{ id: "a", label: "A", row: 0, svg: "<p/>" }])).toThrow(/not an exported page/u);
+  });
+});

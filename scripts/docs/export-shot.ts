@@ -17,16 +17,21 @@ export const MAX_DIFFERING = 0.005;
 const percent = (share: number): string => `${(share * 100).toFixed(2)}%`;
 
 export interface ShotResult {
+  readonly svg: string;
   readonly differing: number;
   readonly report: Readonly<Record<string, unknown>>;
 }
 
-/** Exports what the browser shows now. `view` limits the picture to a window of the page (a panel above it, say). */
+/**
+ * Exports what the browser shows now. `view` limits the picture to a window of the page (a panel above it, say).
+ * `write: false` writes no files and returns the SVG, for a capture that puts several pages in one file.
+ */
 export async function exportShot(
   browser: LocalBrowser,
   output: string,
   stem: string,
   view?: PageView,
+  write = true,
 ): Promise<ShotResult> {
   // The picture carries the app's own font, so it looks the same on a machine without it.
   const fontCss = String(
@@ -41,11 +46,15 @@ export async function exportShot(
   const page = (await browser.evaluate(
     `__pageToSvg.exportPage(${JSON.stringify(fontCss)}${view === undefined ? "" : `, ${JSON.stringify(view)}`})`,
   )) as PageExport;
-  writeFileSync(join(output, `${stem}.svg`), page.svg);
-  writeFileSync(join(output, `${stem}.png`), Buffer.from(png, "base64"));
+  if (write) {
+    writeFileSync(join(output, `${stem}.svg`), page.svg);
+    writeFileSync(join(output, `${stem}.png`), Buffer.from(png, "base64"));
+  }
   const result = (await browser.evaluateWith(comparePictures, page.svg, png, THRESHOLD)) as PictureComparison;
-  writeFileSync(join(output, `${stem}-differences.png`), Buffer.from(result.map.split(",")[1] ?? "", "base64"));
-  writeFileSync(join(output, `${stem}-svg-drawn.png`), Buffer.from(result.drawn.split(",")[1] ?? "", "base64"));
+  if (write) {
+    writeFileSync(join(output, `${stem}-differences.png`), Buffer.from(result.map.split(",")[1] ?? "", "base64"));
+    writeFileSync(join(output, `${stem}-svg-drawn.png`), Buffer.from(result.drawn.split(",")[1] ?? "", "base64"));
+  }
   const report = {
     picture: `${String(result.width)}x${String(result.height)}px`,
     differing: percent(result.differing),
@@ -58,8 +67,8 @@ export async function exportShot(
     hotspots: result.hotspots.map((spot) => `x${String(spot.x)} y${String(spot.y)}: ${percent(spot.share)}`),
     notDrawn: page.notes,
   };
-  writeFileSync(join(output, `${stem}-report.json`), `${JSON.stringify(report, null, 2)}\n`);
-  return { differing: result.differing, report };
+  if (write) writeFileSync(join(output, `${stem}-report.json`), `${JSON.stringify(report, null, 2)}\n`);
+  return { svg: page.svg, differing: result.differing, report };
 }
 
 export { percent };
