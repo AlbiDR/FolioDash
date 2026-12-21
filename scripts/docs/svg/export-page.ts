@@ -15,6 +15,7 @@ import { makeColour } from "./colour.ts";
 import { createContext, esc, num } from "./context.ts";
 import { makeGradients } from "./gradients.ts";
 import { makeInline } from "./inline.ts";
+import { makeLayerNames } from "./layer-names.ts";
 import { makePseudo } from "./pseudo.ts";
 import { makeShapes } from "./shapes.ts";
 import { makeText } from "./text.ts";
@@ -41,6 +42,7 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
   const { pseudoOf } = makePseudo(ctx, colour, paintBox, { ascentOf, textStyle });
   const { clipOf } = makeClip(ctx);
   const { inlineSvg, imageOf } = makeInline(ctx, colour);
+  const { layerId } = makeLayerNames();
 
   // ---- the walk
   const SKIPPED = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "HEAD", "LINK", "META", "TITLE"]);
@@ -148,7 +150,8 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
       typeof element.className === "string" && element.className.trim() !== ""
         ? element.className.trim()
         : element.tagName.toLowerCase();
-    const attributes = `data-el="${esc(label.split(/\s+/)[0] ?? label)}"${opacity < 1 ? ` opacity="${num(opacity)}"` : ""}${clip.attribute}`;
+    const kind = label.split(/\s+/)[0] ?? label;
+    const attributes = `id="${esc(layerId(element, kind))}" data-el="${esc(kind)}"${opacity < 1 ? ` opacity="${num(opacity)}"` : ""}${clip.attribute}`;
     const body = overflowClip === "" ? `${box}${inner}` : `${box}<g${overflowClip}>${inner}</g>`;
     return `<g ${attributes}>${body}</g>`;
   };
