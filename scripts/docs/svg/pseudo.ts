@@ -1,11 +1,15 @@
 // Part of the page-to-SVG converter (see export-page.ts). Bundled into one script for the page by capture-svg.ts.
-import { num, type Context } from "./context.ts";
+import { esc, num, type Context } from "./context.ts";
 
 /** ::before and ::after boxes that paint something: a line, a strip, a rotated chevron, an icon cut out with a mask. */
 export function makePseudo(
   ctx: Context,
   colour: (css: string) => string | null,
   paintBox: (style: CSSStyleDeclaration, x: number, y: number, w: number, h: number) => string,
+  text: {
+    readonly ascentOf: (style: CSSStyleDeclaration) => number;
+    readonly textStyle: (style: CSSStyleDeclaration, fill: string) => string;
+  },
 ) {
   const { note } = ctx;
 
@@ -102,15 +106,55 @@ export function makePseudo(
     return new XMLSerializer().serializeToString(icon);
   };
 
+  /** Generated text (a label from `content`) as one line in its box: the app's small captions are drawn this way. */
+  const textBox = (
+    which: "::before" | "::after",
+    words: string,
+    style: CSSStyleDeclaration,
+    box: { x: number; y: number; w: number; h: number },
+  ): string => {
+    const fill = colour(style.color);
+    if (fill === null) return "";
+    const shown =
+      style.textTransform === "uppercase"
+        ? words.toUpperCase()
+        : style.textTransform === "lowercase"
+          ? words.toLowerCase()
+          : words;
+    const ascent = text.ascentOf(style);
+    const descent = Number.parseFloat(style.fontSize) * 0.25;
+    const baseline = box.y + (box.h - (ascent + descent)) / 2 + ascent;
+    const align =
+      style.textAlign === "right" || style.textAlign === "end"
+        ? "end"
+        : style.textAlign === "center"
+          ? "middle"
+          : "start";
+    const left = align === "start" ? box.x : align === "end" ? box.x + box.w : box.x + box.w / 2;
+    const anchor = align === "start" ? "" : ` text-anchor="${align}"`;
+    const safe = esc(shown);
+    return `<g data-el="${which === "::before" ? "before" : "after"}"><text xml:space="preserve" x="${num(left)}" y="${num(baseline)}"${anchor} style="${esc(text.textStyle(style, fill))}">${safe}</text></g>`;
+  };
+
   const pseudoOf = (element: Element, which: "::before" | "::after", rect: DOMRect): string => {
     const style = getComputedStyle(element, which);
-    if (style.content === "none" || style.content === "normal" || style.display === "none") return "";
-    if (!painted(style)) {
-      if (style.content !== '""' && style.content !== "" && Number.parseFloat(style.height) > 0)
-        note(`${which} text not drawn`);
+    if (
+      style.content === "none" ||
+      style.content === "normal" ||
+      style.display === "none" ||
+      style.visibility === "hidden"
+    )
       return "";
-    }
     const box = boxOf(element, which, style, rect);
+    if (!painted(style)) {
+      const words = /^"(.+)"$/s.exec(style.content)?.[1];
+      if (words === undefined) return "";
+      if (box === null) {
+        if (Number.parseFloat(style.height) > 0) note(`${which} text not drawn`);
+        return "";
+      }
+      return textBox(which, words, style, box);
+    }
     if (box === null) return "";
     const tint = colour(style.backgroundColor);
     let markup =

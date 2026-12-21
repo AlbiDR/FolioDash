@@ -26,8 +26,12 @@ export async function comparePictures(svg: string, png: string, threshold: numbe
   const load = (source: string): Promise<HTMLImageElement> =>
     new Promise((resolve, reject) => {
       const image = new Image();
-      image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error("A picture would not load."));
+      image.onload = () => {
+        resolve(image);
+      };
+      image.onerror = () => {
+        reject(new Error("A picture would not load."));
+      };
       image.src = source;
     });
   const reference = await load(`data:image/png;base64,${png}`);

@@ -42,7 +42,7 @@ export function makeColour(note: (key: string) => void): {
       result =
         (pixel[3] ?? 0) === 0
           ? null
-          : `rgba(${pixel[0] ?? 0},${pixel[1] ?? 0},${pixel[2] ?? 0},${num((pixel[3] ?? 0) / 255)})`;
+          : `rgba(${String(pixel[0] ?? 0)},${String(pixel[1] ?? 0)},${String(pixel[2] ?? 0)},${num((pixel[3] ?? 0) / 255)})`;
       note("colour read through a canvas");
     }
     colours.set(css, result);

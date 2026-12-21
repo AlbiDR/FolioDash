@@ -13,7 +13,7 @@ export function makeShapes(
   colour: (css: string) => string | null,
   splitTop: (text: string, separator: string) => string[],
 ) {
-  const { defs, note, next } = ctx;
+  const { defs, next } = ctx;
   // ---- shapes
   const toPixels = (value: string, basis: number): number =>
     value.endsWith("%") ? (Number.parseFloat(value) * basis) / 100 : Number.parseFloat(value) || 0;

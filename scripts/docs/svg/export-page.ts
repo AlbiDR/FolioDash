@@ -19,19 +19,27 @@ import { makePseudo } from "./pseudo.ts";
 import { makeShapes } from "./shapes.ts";
 import { makeText } from "./text.ts";
 
-export function exportPage(fontCss: string): PageExport {
+/** A window onto the page, in page coordinates: what a person sees with a panel open, instead of the whole page. */
+export interface PageView {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export function exportPage(fontCss: string, view?: PageView): PageExport {
   const ctx = createContext();
   const { defs, note, next, notes } = ctx;
-  const width = document.documentElement.clientWidth;
-  const height = Math.ceil(document.documentElement.scrollHeight);
+  const width = view?.width ?? document.documentElement.clientWidth;
+  const height = view?.height ?? Math.ceil(document.documentElement.scrollHeight);
   const { colour, splitTop } = makeColour(note);
   const shapes = makeShapes(ctx, colour, splitTop);
   const { cornersOf, shapeAttributes } = shapes;
   const { gradient } = makeGradients(ctx, colour, splitTop);
   const { paintBox } = makeBox(ctx, colour, splitTop, shapes, gradient);
-  const { pseudoOf } = makePseudo(ctx, colour, paintBox);
-  const { clipOf } = makeClip(ctx);
   const { ascentOf, textStyle, textOf } = makeText(colour);
+  const { pseudoOf } = makePseudo(ctx, colour, paintBox, { ascentOf, textStyle });
+  const { clipOf } = makeClip(ctx);
   const { inlineSvg, imageOf } = makeInline(ctx, colour);
 
   // ---- the walk
@@ -63,17 +71,26 @@ export function exportPage(fontCss: string): PageExport {
     return `<text x="${num(left)}" y="${num(baseline)}" style="${esc(textStyle(style, fill))}">${esc(shown)}</text>`;
   };
 
+  // A modal panel sits in the top layer, above everything whatever its place in the tree, so it is drawn last.
+  let drawingTopLayer = false;
   const walk = (element: Element): string => {
     if (SKIPPED.has(element.tagName) || !(element as HTMLElement).checkVisibility()) return "";
+    if (!drawingTopLayer && element.matches("dialog:modal")) return "";
     const style = getComputedStyle(element);
     const opacity = Number.parseFloat(style.opacity);
     if (opacity === 0) return "";
     const rect = element.getBoundingClientRect();
     const x = rect.left + window.scrollX;
     const y = rect.top + window.scrollY;
+    // With a window onto the page, what lies wholly outside it is left out.
+    if (
+      view !== undefined &&
+      (x + rect.width < view.x || x > view.x + view.width || y + rect.height < view.y || y > view.y + view.height)
+    )
+      return "";
     const clip = clipOf(style, x, y, rect.width, rect.height);
     if (clip.empty) return "";
-    let inner = "";
+    let inner: string;
     if (element instanceof SVGSVGElement) inner = style.visibility === "hidden" ? "" : inlineSvg(element, rect);
     else if (element instanceof HTMLImageElement) inner = style.visibility === "hidden" ? "" : imageOf(element, rect);
     else {
@@ -129,11 +146,20 @@ export function exportPage(fontCss: string): PageExport {
   const page = getComputedStyle(document.body).backgroundColor;
   const backdrop =
     colour(page) ?? colour(getComputedStyle(document.documentElement).backgroundColor) ?? "rgb(255,255,255)";
-  const body = walk(document.body);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" style="-webkit-font-smoothing:antialiased" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}">
+  let body = walk(document.body);
+  drawingTopLayer = true;
+  for (const panel of document.querySelectorAll("dialog:modal")) {
+    const veil = getComputedStyle(panel, "::backdrop");
+    const tint = colour(veil.backgroundColor);
+    if (veil.backdropFilter !== "none") note("backdrop blur not drawn");
+    if (tint !== null)
+      body += `<rect data-el="backdrop" x="${num(window.scrollX)}" y="${num(window.scrollY)}" width="${num(document.documentElement.getBoundingClientRect().width)}" height="${num(window.innerHeight)}" fill="${tint}"/>`;
+    body += walk(panel);
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" style="-webkit-font-smoothing:antialiased" width="${String(width)}" height="${String(height)}" viewBox="${String(view?.x ?? 0)} ${String(view?.y ?? 0)} ${String(width)} ${String(height)}">
 <style>${fontCss}</style>
 <defs>${defs.join("")}</defs>
-<rect data-el="page" width="${String(width)}" height="${String(height)}" fill="${backdrop}"/>
+<rect data-el="page" x="${String(view?.x ?? 0)}" y="${String(view?.y ?? 0)}" width="${String(width)}" height="${String(height)}" fill="${backdrop}"/>
 ${body}
 </svg>
 `;
