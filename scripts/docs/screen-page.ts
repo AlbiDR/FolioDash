@@ -60,6 +60,26 @@ export async function prepareBrowser(browser: LocalBrowser): Promise<void> {
 }
 
 /**
+ * Opens every collapsed section (`<details>`) on the page, so a picture always shows what is inside them and a
+ * redesign cannot forget a section nobody expanded. Sections whose content is built only when opened reveal further
+ * ones, so it repeats until none is left closed. Returns how many it opened.
+ */
+async function openSections(evaluate: LocalBrowser["evaluate"]): Promise<number> {
+  let opened = 0;
+  for (let round = 0; round < 5; round += 1) {
+    const now = Number(
+      await evaluate(
+        `(() => { const closed = [...document.querySelectorAll("details:not([open])")]; for (const one of closed) one.open = true; return closed.length; })()`,
+      ),
+    );
+    if (now === 0) break;
+    opened += now;
+    await new Promise((done) => setTimeout(done, WAIT.reflow));
+  }
+  return opened;
+}
+
+/**
  * Opens `screen` in `theme` at the device's width, waits until it is idle and lays it out at its full height, so a fixed
  * sidebar and the top bar fill the picture. `load` is a number that makes this page load differ from the last one.
  * Returns the page height drawn and the height it asked for (they differ when the page is cut at MAX_HEIGHT).
@@ -70,7 +90,7 @@ export async function openScreen(
   device: Device,
   theme: Theme,
   load: number,
-): Promise<{ readonly height: number; readonly content: number }> {
+): Promise<{ readonly height: number; readonly content: number; readonly opened: number }> {
   await call("Emulation.setEmulatedMedia", {
     features: [
       { name: "prefers-color-scheme", value: theme },
@@ -102,6 +122,7 @@ export async function openScreen(
       "the fund page",
     );
   }
+  const opened = await openSections(evaluate);
   await evaluate("document.fonts.ready");
   await waitFor(async () => (await evaluate(MOTION_SETTLED)) === true, "an idle page");
   const content = Number(await evaluate("Math.ceil(document.documentElement.scrollHeight)"));
@@ -109,7 +130,7 @@ export async function openScreen(
   await metrics(height);
   await new Promise((done) => setTimeout(done, WAIT.reflow));
   await evaluate("window.scrollTo(0,0)");
-  return { height, content };
+  return { height, content, opened };
 }
 
 /** The page as it is now, as PNG bytes in base64. */

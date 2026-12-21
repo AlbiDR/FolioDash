@@ -36,7 +36,8 @@ let notes: PageExport["notes"] = {};
 await withLocalBrowser(
   async (browser) => {
     await prepareBrowser(browser);
-    await openScreen(browser, screen, device, theme, 0);
+    const { opened } = await openScreen(browser, screen, device, theme, 0);
+    console.log(`${String(opened)} collapsed sections opened.`);
     // The picture carries the app's own font, so it looks the same on a machine without it.
     const fontCss = String(
       await browser.evaluate(`(async () => {
