@@ -1,6 +1,6 @@
 // Puts several exported pages (phone and desktop, light and dark) into one SVG, side by side, so a redesign is done on
-// all of them in one file and one cannot be forgotten. Each page keeps its own coordinates inside a clipped group named
-// after it; its ids are prefixed so two pages never share one. Pure string work: the pages come from export-page.ts.
+// all of them in one file and one cannot be forgotten. Each page keeps its own coordinates inside a group named
+// after it, cut to its own rectangle; its ids are prefixed so two pages never share one. Pure string work: the pages come from export-page.ts.
 
 export interface Panel {
   /** Names the panel's group and prefixes its ids, e.g. `phone` or `desktop-light`. */
@@ -56,6 +56,13 @@ export function combinePanels(panels: readonly Panel[]): {
   readonly svg: string;
   readonly width: number;
   readonly height: number;
+  /** Where each panel sits in the file, in the order given. */
+  readonly boxes: readonly {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  }[];
 } {
   if (panels.length === 0) throw new Error("There is nothing to combine.");
   const parsed = panels.map((panel) => {
@@ -64,30 +71,38 @@ export function combinePanels(panels: readonly Panel[]): {
       throw new Error(`Panel ${panel.id} is not an exported page.`);
     const width = Number(attribute(tag, "width"));
     const height = Number(attribute(tag, "height"));
+    // A popup is a window onto a scrolled page: its coordinates start at the viewBox's corner, not at zero.
+    const [minX = 0, minY = 0] = attribute(tag, "viewBox").split(/\s+/u).map(Number);
     const fonts = style.exec(panel.svg)?.[0] ?? "";
     const inner = panel.svg.slice(tag.length, panel.svg.lastIndexOf("</svg>")).replace(style, "").trim();
-    return { panel, width, height, fonts, inner };
+    return { panel, width, height, minX, minY, fonts, inner };
   });
   const rows = [...new Set(panels.map((panel) => panel.row))].sort((a, b) => a - b);
   let y = MARGIN;
   let canvasWidth = 0;
   const parts: string[] = [];
   const defs: string[] = [];
+  const placed = new Map<string, { x: number; y: number; width: number; height: number }>();
   for (const row of rows) {
     const members = parsed.filter((entry) => entry.panel.row === row);
     let x = MARGIN;
     for (const entry of members) {
       const top = y + HEADER;
       const id = entry.panel.id;
-      defs.push(
-        `<clipPath id="${id}-bounds"><rect width="${String(entry.width)}" height="${String(entry.height)}"/></clipPath>`,
-      );
       parts.push(
         `<text id="${id}-label" x="${String(x)}" y="${String(y + HEADER - 20)}" style="font-family:Inter, sans-serif;font-size:28px;font-weight:600;fill:${LABEL}">${escapeText(entry.panel.label)}</text>`,
-        `<g id="${id}" transform="translate(${String(x)} ${String(top)})" clip-path="url(#${id}-bounds)">`,
+        // The clip is in the file's own coordinates and the page moves inside it: a clip on the moved group is read by some
+        // editors in the wrong space, which empties the panel.
+        `<g id="${id}" clip-path="url(#${id}-bounds)">`,
+        `<g id="${id}-screen" transform="translate(${String(x - entry.minX)} ${String(top - entry.minY)})">`,
         prefixIds(entry.inner, id),
         "</g>",
+        "</g>",
       );
+      defs.push(
+        `<clipPath id="${id}-bounds"><rect x="${String(x)}" y="${String(top)}" width="${String(entry.width)}" height="${String(entry.height)}"/></clipPath>`,
+      );
+      placed.set(id, { x, y: top, width: entry.width, height: entry.height });
       x += entry.width + GAP;
     }
     canvasWidth = Math.max(canvasWidth, x - GAP + MARGIN);
@@ -104,5 +119,10 @@ export function combinePanels(panels: readonly Panel[]): {
     "</svg>",
     "",
   ].join("\n");
-  return { svg, width, height };
+  return {
+    svg,
+    width,
+    height,
+    boxes: panels.map((panel) => placed.get(panel.id) ?? { x: 0, y: 0, width: 0, height: 0 }),
+  };
 }

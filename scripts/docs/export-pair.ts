@@ -8,12 +8,23 @@ import { exportShot, percent, type ShotResult } from "./export-shot.ts";
 import { DEVICES, SCREENS, THEMES, type Device, type Screen, type Theme } from "./screen-page.ts";
 import type { PageView } from "./svg/export-page.ts";
 import { brokenReferences, combinePanels } from "./svg/combine.ts";
+import { comparePanels } from "./svg/compare-panels.ts";
 import { renderSvg } from "./svg/render-svg.ts";
+
+/** The same difference threshold export-shot.ts uses. */
+const PANEL_THRESHOLD = 24;
+
+/**
+ * How much of a panel may differ once combined. This comparison allows no pixel of slack (the one on each page allows
+ * one), so it is looser; it is there to catch a panel that is blank, shifted or missing, which differs by far more.
+ */
+const COMBINED_LIMIT = 0.05;
 
 export interface PanelShot {
   readonly device: Device;
   readonly theme: Theme;
   readonly svg: string;
+  readonly png: string;
   readonly differing: number;
   readonly report: Readonly<Record<string, unknown>>;
 }
@@ -29,6 +40,7 @@ export async function writePair(
   output: string,
   stem: string,
   shots: readonly PanelShot[],
+  limit: number,
 ): Promise<void> {
   const themes = [...new Set(shots.map((shot) => shot.theme))];
   const pairedThemes = themes.length > 1;
@@ -38,14 +50,32 @@ export async function writePair(
     row: themes.indexOf(shot.theme),
     svg: shot.svg,
   }));
-  const { svg, width, height } = combinePanels(panels);
+  const { svg, width, height, boxes } = combinePanels(panels);
   const broken = brokenReferences(svg);
   if (broken.length > 0) throw new Error(`${stem} points at ids it does not define: ${broken.slice(0, 5).join(", ")}.`);
+  // The file as a whole is proved too: each panel, cut out of the combined picture, against its own screenshot.
+  const shares = (await browser.evaluateWith(
+    comparePanels,
+    svg,
+    [...boxes],
+    shots.map((shot) => shot.png),
+    PANEL_THRESHOLD,
+  )) as number[];
   writeFileSync(join(output, `${stem}.svg`), svg);
   const png = String(await browser.evaluateWith(renderSvg, svg, width, height, 2));
   writeFileSync(join(output, `${stem}.png`), Buffer.from(png.split(",")[1] ?? "", "base64"));
-  const report = Object.fromEntries(shots.map((shot, index) => [panels[index]?.id ?? "", shot.report]));
+  const report = Object.fromEntries(
+    shots.map((shot, index) => [
+      panels[index]?.id ?? "",
+      { ...shot.report, combinedDiffering: percent(shares[index] ?? 0) },
+    ]),
+  );
   writeFileSync(join(output, `${stem}-report.json`), `${JSON.stringify(report, null, 2)}\n`);
+  const worst = shares.findIndex((share) => share > limit);
+  if (worst >= 0)
+    throw new Error(
+      `${stem}: panel ${panels[worst]?.id ?? ""} differs by ${percent(shares[worst] ?? 0)} once combined.`,
+    );
 }
 
 /** The devices and themes that share one file. A group of one device and one theme is a file of its own page. */
@@ -135,6 +165,7 @@ export async function runGroups(
           options.output,
           `${screen.name}-${groupName(group.devices, group.themes)}${name === "" ? "" : `--${name}`}`,
           shots,
+          COMBINED_LIMIT,
         );
         written += 1;
       }

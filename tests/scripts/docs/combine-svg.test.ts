@@ -24,6 +24,18 @@ describe("combining exported pages", () => {
     expect(brokenReferences(svg)).toEqual([]);
     // Outside the pages the file is transparent, so a PNG of it sits on any background.
     expect(svg).not.toContain('id="board"');
+    // A panel is clipped by a group that is not moved, and moved by the group inside it.
+    expect(svg).toMatch(
+      /<g id="phone" clip-path="url\(#phone-bounds\)">\n<g id="phone-screen" transform="translate\(/u,
+    );
+  });
+
+  it("moves a popup, whose page is scrolled, back to its panel", () => {
+    const popup = page(390, 844, "x").replace('viewBox="0 0 390 844"', 'viewBox="10 2451 390 844"');
+    const { svg } = combinePanels([{ id: "phone", label: "Phone", row: 0, svg: popup }]);
+    expect(svg).toContain('transform="translate(70 -2307)"');
+    // Its clip is the panel's rectangle in the file, not in the moved page.
+    expect(svg).toContain('<clipPath id="phone-bounds"><rect x="80" y="144" width="390" height="844"/>');
   });
 
   it("refuses something that is not an exported page", () => {

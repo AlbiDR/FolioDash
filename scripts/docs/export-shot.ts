@@ -18,6 +18,8 @@ const percent = (share: number): string => `${(share * 100).toFixed(2)}%`;
 
 export interface ShotResult {
   readonly svg: string;
+  /** The screenshot the SVG was proved against, base64. */
+  readonly png: string;
   readonly differing: number;
   readonly report: Readonly<Record<string, unknown>>;
 }
@@ -68,7 +70,7 @@ export async function exportShot(
     notDrawn: page.notes,
   };
   if (write) writeFileSync(join(output, `${stem}-report.json`), `${JSON.stringify(report, null, 2)}\n`);
-  return { svg: page.svg, differing: result.differing, report };
+  return { svg: page.svg, png, differing: result.differing, report };
 }
 
 export { percent };
