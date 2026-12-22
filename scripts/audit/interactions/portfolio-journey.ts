@@ -237,7 +237,7 @@ export async function portfolioJourney({
   );
   // The boxes add up to the Portfolio value card's headline, which stays the one place the total is shown.
   await check(
-    "(()=>{const n=text=>parseFloat(text.replace(/[^0-9,\\-]/g,'').replace(',','.'));const boxes=[...document.querySelectorAll('.holdings-list > li')];const sum=boxes.reduce((acc,li)=>acc+(Number.isNaN(n(li.querySelector('.holding-value').textContent.replace('Value','')))?0:n(li.querySelector('.holding-value').textContent.replace('Value',''))),0);return boxes.length>0&&Math.abs(n(document.querySelector('.hero-value').textContent)-sum)<0.05})()",
+    "(()=>{const n=text=>parseFloat(text.replace('\\u2212','-').replace(/[^0-9,\\-]/g,'').replace(',','.'));const boxes=[...document.querySelectorAll('.holdings-list > li')];const sum=boxes.reduce((acc,li)=>acc+(Number.isNaN(n(li.querySelector('.holding-value').textContent.replace('Value','')))?0:n(li.querySelector('.holding-value').textContent.replace('Value',''))),0);return boxes.length>0&&Math.abs(n(document.querySelector('.hero-value').textContent)-sum)<0.05})()",
     "the fund boxes add up to the Portfolio value headline",
   );
   await check(
@@ -251,7 +251,7 @@ export async function portfolioJourney({
   );
   // Holdings sort, from the one control: a choice sorts, the order is announced, and the default order comes back.
   await evaluate(
-    "window.auditHoldingNames=()=>[...document.querySelectorAll('.holdings-list .holding-name')].map(a=>a.textContent);window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};window.auditPercents=()=>[...document.querySelectorAll('.holdings-list > li:not(.row-leaving)')].filter(li=>!li.textContent.includes('Closed \\u00b7')).map(li=>parseFloat(li.querySelector('.holding-headline').lastElementChild.textContent.replace('Gain percent','').replace('+','').replace(/\\./g,'').replace(',','.').replace(/[^0-9.\\-]/g,'')))",
+    "window.auditHoldingNames=()=>[...document.querySelectorAll('.holdings-list .holding-name')].map(a=>a.textContent);window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};window.auditPercents=()=>[...document.querySelectorAll('.holdings-list > li:not(.row-leaving)')].filter(li=>!li.textContent.includes('Closed \\u00b7')).map(li=>parseFloat(li.querySelector('.holding-headline').lastElementChild.textContent.replace('Gain percent','').replace('+','').replace('\\u2212','-').replace(/\\./g,'').replace(',','.').replace(/[^0-9.\\-]/g,'')))",
   );
   await evaluate("window.auditDefaultOrder=window.auditHoldingNames().join('|')");
   await evaluate("window.auditSort('gainPercent:desc')");

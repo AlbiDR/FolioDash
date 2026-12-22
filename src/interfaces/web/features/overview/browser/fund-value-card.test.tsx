@@ -56,7 +56,7 @@ it("keeps the Portfolio value card's ledger: net invested, gain, month on month 
   const labels = [...card.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
   expect(labels).toEqual(["Net invested", "Gain", "Month on month", "Share of portfolio"]);
   const percents = [...card.querySelectorAll(".value-ledger-percent")].map((cell) => cell.textContent);
-  expect(percents).toEqual(["+10,75%", "-1,40%"]);
+  expect(percents).toEqual(["+10,75%", "\u22121,40%"]);
   expect(card.querySelectorAll(".value-ledger-month .loss")).toHaveLength(2);
   expect(card.querySelector(".value-ledger-fact .holding-key")?.className).toContain("fund-2");
   expect(card.querySelector(".value-card-identity .isin-code")?.textContent).toBe("XSDEMOEQ0008");

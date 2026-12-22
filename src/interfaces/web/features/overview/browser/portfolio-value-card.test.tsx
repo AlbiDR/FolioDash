@@ -55,7 +55,7 @@ it("lists net invested, total gain, the month so far and last month, a loss mark
   const card = show(inProgress);
   expect(labels(card)).toEqual(["Net invested", "Total gain", "Month so far", "Last month"]);
   const percents = [...card.querySelectorAll(".value-ledger-percent")].map((cell) => cell.textContent);
-  expect(percents).toEqual(["+9,15%", "+1,15%", "-1,81%"]);
+  expect(percents).toEqual(["+9,15%", "+1,15%", "\u22121,81%"]);
   const lastMonth = card.querySelectorAll(".value-ledger-month")[1] as HTMLElement;
   expect(lastMonth.querySelectorAll(".loss")).toHaveLength(2);
   expect(card.querySelector(".value-card-action")?.getAttribute("href")).toBe("#import");

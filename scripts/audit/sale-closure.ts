@@ -127,7 +127,7 @@ const assertions = await runSyntheticJourney({
     );
     // What the summary promised is what was recorded.
     await check(
-      "(()=>{const text=[...document.querySelectorAll('.questions-rail .facts > div')].find(row=>row.textContent.includes('Net invested after')).querySelector('dd').textContent;const shown=Math.round(parseFloat(text.replace(/[^0-9,\\-]/g,'').replace(',','.'))*100);return Number.isFinite(shown)&&shown===window.syntheticSale.marchInvested()})()",
+      "(()=>{const text=[...document.querySelectorAll('.questions-rail .facts > div')].find(row=>row.textContent.includes('Net invested after')).querySelector('dd').textContent;const shown=Math.round(parseFloat(text.replace('\\u2212','-').replace(/[^0-9,\\-]/g,'').replace(',','.'))*100);return Number.isFinite(shown)&&shown===window.syntheticSale.marchInvested()})()",
       "the summary's net invested after equals the total the recorded statement holds",
     );
   },

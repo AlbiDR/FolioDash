@@ -79,7 +79,7 @@ const assertions = await runSyntheticJourney({
       "gain and loss cells",
     );
     await check(
-      "[...document.querySelectorAll('.returns-cell-value')].every(cell=>cell.textContent.trim()==='-'?cell.querySelector('.missing-value[role=img][aria-label=\"no return\"]')!==null:/^[+-]?\\d+,\\d\\d%$/.test(cell.textContent.trim()))",
+      "[...document.querySelectorAll('.returns-cell-value')].every(cell=>cell.textContent.trim()==='-'?cell.querySelector('.missing-value[role=img][aria-label=\"no return\"]')!==null:/^[+\\u2212]?\\d+,\\d\\d%$/.test(cell.textContent.trim()))",
       "every filled cell writes its signed percentage, so the tint is never the only cue",
     );
   },
