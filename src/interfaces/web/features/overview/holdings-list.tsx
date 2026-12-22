@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { shownIsin } from "../../../../core/values/isin";
 import type { OverviewFund } from "./model/overview-model";
 import { Icon } from "../../shared/ui/icons";
 import { Amount } from "../../presentation/privacy/privacy";
@@ -54,7 +55,7 @@ export function HoldingsList(props: {
                 <span class="holding-name">{fund.name}</span>
                 {fund.fullName !== fund.name && <span class="holding-meta">{fund.fullName}</span>}
                 <span class="holding-meta holding-isin">
-                  {fund.status === "closed" ? `Closed · ${fund.isin}` : fund.isin}
+                  {[fund.status === "closed" ? "Closed" : null, shownIsin(fund.isin)].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <span class="holding-headline">

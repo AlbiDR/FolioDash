@@ -1,4 +1,4 @@
-import { parseIsin } from "../../../../../core/values/isin";
+import { fundIdFor } from "../../../../../core/values/isin";
 import { isSafeFundName } from "../../../../../core/portfolio/ledger";
 import {
   addCents,
@@ -56,7 +56,7 @@ export function wrongParts(row: ManualRow): {
   const unchanged = row.last !== undefined && row.amount.trim() === "";
   return {
     name: !isSafeFundName(row.name.trim()),
-    isin: parseIsin(row.isin) === null,
+    isin: fundIdFor(row.isin, row.name) === null,
     amount: !unchanged && (amount === null || amount < 0),
     shares: optionalWrong(row.shares),
     cost: optionalWrong(row.cost),
@@ -74,12 +74,13 @@ export function prepareManualStatement(
   let total = ZERO_CENTS;
   rows.forEach((row, index) => {
     const label = `Fund ${String(index + 1)}`,
-      isin = parseIsin(row.isin),
       name = row.name.trim(),
+      isin = fundIdFor(row.isin, name),
       same = row.last !== undefined && row.amount.trim() === "",
       amount = same ? (row.last ?? null) : parseItalianAmount(row.amount);
-    if (isin === null) errors.push(`${label}: enter a valid ISIN, including its check digit.`);
-    else if (seen.has(isin)) errors.push(`${label}: this ISIN is already listed.`);
+    if (isin === null) errors.push(`${label}: enter a valid ISIN, including its check digit, or leave it empty.`);
+    else if (seen.has(isin))
+      errors.push(`${label}: this fund is already listed, with the same ISIN or the same name and no ISIN.`);
     else seen.add(isin);
     if (!isSafeFundName(name)) errors.push(`${label}: enter a valid fund name.`);
     if (amount === null || amount < 0)
@@ -169,7 +170,7 @@ export function priceJumps(
   const listed = previous === undefined ? undefined : units.find((statement) => statement.date === previous.date);
   if (previous === undefined || listed === undefined) return [];
   return rows.flatMap((row) => {
-    const isin = parseIsin(row.isin),
+    const isin = fundIdFor(row.isin, row.name),
       amount = parseItalianAmount(row.amount),
       shares = plainDecimal(row.shares),
       held = isin === null ? undefined : previous.holdings[isin];

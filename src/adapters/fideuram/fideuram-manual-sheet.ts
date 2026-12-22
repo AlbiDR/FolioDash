@@ -1,5 +1,6 @@
 import type { ManualSheetFund } from "../../applications/import/import-model";
 import type { RawCell, RawSheet } from "../../core/statements/raw-sheet";
+import { nameFundId } from "../../core/values/isin";
 import type { EuroCents } from "../../core/values/money";
 import { COLUMN } from "./fideuram-reconcile";
 import { FIDEURAM_HEADERS } from "./fideuram-layout";
@@ -53,7 +54,8 @@ export function buildManualSheet(funds: readonly ManualSheetFund[]): RawSheet {
     rows.push(
       row({
         [COLUMN.B]: text(fund.name),
-        [COLUMN.E]: text(fund.isin),
+        // A fund known by its name leaves the cell empty, as long as that name still gives the same identity.
+        ...(fund.isin === nameFundId(fund.name) ? {} : { [COLUMN.E]: text(fund.isin) }),
         ...(fund.shares === undefined ? {} : { [COLUMN.G]: number(fund.shares) }),
         ...(fund.cost === undefined ? {} : { [COLUMN.J]: number(fund.cost) }),
         [COLUMN.M]: number(euros(fund.marketValue)),

@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { shownIsin } from "../../../../core/values/isin";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { CheckField } from "../../shared/controls/check-field";
 import { Field } from "../../shared/controls/field";
@@ -81,7 +82,7 @@ export function FundQuestion(props: {
           <span class="fund-card-name" id={id("title")}>
             {row.name}
           </span>
-          <span class="fund-card-meta">{row.isin}</span>
+          <span class="fund-card-meta">{shownIsin(row.isin) ?? "No ISIN"}</span>
         </span>
         <span class="fund-card-headline">
           <span class="fund-card-value">

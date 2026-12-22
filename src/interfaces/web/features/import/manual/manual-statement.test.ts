@@ -8,6 +8,7 @@ import { buildManualSheet } from "../../../../../adapters/fideuram/fideuram-manu
 import { interpretStatement } from "../../../app/session/interpret-statement";
 import { parseStoredSheet, toStoredSheet } from "../../../../../core/statements/raw-sheet";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
+import { nameFundId } from "../../../../../core/values/isin";
 import {
   manualSource,
   plainDecimal,
@@ -182,5 +183,27 @@ describe("a typed share count that makes the price jump", () => {
     expect(check([typed("10.500,00", "100")], "2026-01-31" as IsoDate)).toEqual([]);
     expect(priceJumps([typed("10.500,00", "100")], "2026-02-28" as IsoDate, ledger, [])).toEqual([]);
     expect(check([{ ...typed("10.500,00", "100"), isin: "IE0004445016" }])).toEqual([]);
+  });
+});
+
+describe("a fund typed without an ISIN", () => {
+  const nameless = { name: "Synthetic pension", isin: "", amount: "100,00" };
+
+  it("is accepted and known by its name, once per statement", () => {
+    expect(wrongParts(nameless).isin).toBe(false);
+    const result = prepareManualStatement([nameless, row]);
+    expect(result.ok && result.statement.funds.map((fund) => fund.isin)).toEqual([nameFundId(nameless.name), row.isin]);
+    expect(prepareManualStatement([nameless, { ...nameless, name: "synthetic PENSION" }]).ok).toBe(false);
+  });
+
+  it("is read back from its saved sheet with the same identity, also when its shown name was changed", () => {
+    for (const fund of [nameless, { ...nameless, name: "Renamed", isin: nameFundId("As first given") }]) {
+      const source = manualSource([fund], "2026-01-31" as IsoDate, buildManualSheet);
+      const sheet = source === null ? null : parseStoredSheet(toStoredSheet(source.sheet));
+      const read = sheet === null ? null : interpretStatement(sheet);
+      expect(read?.ok && read.statement.funds.map((entry) => entry.isin)).toEqual([
+        fund.isin === "" ? nameFundId(fund.name) : fund.isin,
+      ]);
+    }
   });
 });

@@ -1,4 +1,5 @@
 import { computeMetrics, type StatementMetrics } from "../../core/portfolio/metrics";
+import { shownIsin } from "../../core/values/isin";
 import type { LedgerState } from "../../core/portfolio/ledger";
 import { type Grid, type GridCell, bufferedGrid, dateCell, euroCell, plainCell } from "./sheet-grid";
 
@@ -72,8 +73,8 @@ function reportGrid(
   );
   for (const [isin, fund] of funds) {
     lines.push([
-      plainCell(names.get(isin) ?? isin),
-      plainCell(isin),
+      plainCell(names.get(isin) ?? shownIsin(isin) ?? ""),
+      plainCell(shownIsin(isin) ?? ""),
       plainCell(fund.status === "closed" ? "Closed" : "Active"),
       euroCell(fund.value),
       euroCell(fund.netInvested),

@@ -9,7 +9,7 @@ export interface DraftMark {
 
 /**
  * The name and ISIN of a fund typed in by hand, as typed values and earlier history both ask for them. The ISIN is a
- * code, not a word: the phone keyboard writes capitals and neither corrects, completes nor underlines it, and it is
+ * code, not a word, and may be left empty: the phone keyboard writes capitals and neither corrects, completes nor underlines it, and it is
  * kept in capitals as it is typed. The value is the screen's own, since what it means differs: today's value, or the
  * value on an earlier date.
  */
@@ -35,11 +35,10 @@ export function FundDraftFields(props: {
           />
         )}
       </Field>
-      <Field id={ids.isin} label="ISIN" hint="The fund's 12-character code" {...marks.isin}>
+      <Field id={ids.isin} label="ISIN" hint="Optional: the fund's 12-character code, if it has one" {...marks.isin}>
         {(control) => (
           <input
             {...control}
-            required
             autoComplete="off"
             autoCapitalize="characters"
             // Chrome and Safari read autocorrect as an on or off switch, so the word "off" would turn it on.

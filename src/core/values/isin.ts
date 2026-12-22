@@ -23,3 +23,36 @@ export function parseIsin(raw: string): string | null {
   }
   return sum % 10 === 0 ? candidate : null;
 }
+
+const NAME_ID = /^NAME-[0-9A-F]{16}$/;
+
+/**
+ * The identity of a fund that has no ISIN (FIN-1): a fixed-length code made from its name, ignoring capitals and
+ * spacing, so the same name on a later statement is the same fund. It is safe in a cell, an address and an element id.
+ */
+export function nameFundId(name: string): string {
+  // FNV-1a, 64 bit: short and stable. It tells names apart and is not a security measure.
+  let hash = 0xcbf29ce484222325n;
+  for (const byte of new TextEncoder().encode(name.normalize("NFC").trim().replace(/\s+/g, " ").toUpperCase()))
+    hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 0x100000001b3n);
+  return `NAME-${hash.toString(16).toUpperCase().padStart(16, "0")}`;
+}
+
+/** A fund identity as it is stored and passed around: a valid ISIN or a name code. Null otherwise. */
+export function parseFundId(raw: string): string | null {
+  const candidate = raw.trim().toUpperCase();
+  return NAME_ID.test(candidate) ? candidate : parseIsin(candidate);
+}
+
+/**
+ * The identity of a fund as entered or read: the ISIN when one is given, its name code when the ISIN is left empty.
+ * Null when something was given and it is wrong, so a mistyped ISIN is never silently replaced by the name.
+ */
+export function fundIdFor(isin: string, name: string): string | null {
+  return isin.trim() === "" ? nameFundId(name) : parseFundId(isin);
+}
+
+/** The ISIN to show for a fund, or null when it has none. */
+export function shownIsin(id: string): string | null {
+  return NAME_ID.test(id) ? null : id;
+}

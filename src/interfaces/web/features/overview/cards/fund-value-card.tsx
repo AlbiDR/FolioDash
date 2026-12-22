@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { shownIsin } from "../../../../../core/values/isin";
 import { useRef, useState } from "preact/hooks";
 import { formatDateBrief, type IsoDate } from "../../../../../core/values/iso-date";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
@@ -51,6 +52,8 @@ export function FundValueCard(props: {
       setCopying(false);
     }
   }
+  // A fund known only by its name has no ISIN to show or copy.
+  const isin = shownIsin(fund.isin);
   const copied = copyFeedback?.isin === fund.isin && copyFeedback.ok;
   const label = copying ? "Copying ISIN" : copied ? "ISIN copied" : "Copy ISIN";
   // A fund that was sold out and bought again splits its Gain in two, so the result of the sale is stated, not hidden.
@@ -62,25 +65,27 @@ export function FundValueCard(props: {
       context={lastDate === undefined ? [] : [formatDateBrief(lastDate)]}
       class="cell-4"
       identity={
-        <>
-          {/* The whole ISIN is the Copy control (owner, 2026-12-20); a screen reader hears the ISIN, then the action. */}
-          <span class="visually-hidden">ISIN {fund.isin}</span>
-          <button
-            class="value-card-copy"
-            type="button"
-            aria-label={label}
-            title={label}
-            disabled={copying}
-            onClick={() => {
-              void copyIsin(fund.isin);
-            }}
-          >
-            <span class="isin-code" aria-hidden="true">
-              {fund.isin}
-            </span>
-            <Icon name={copied ? "check" : "copy"} size={16} />
-          </button>
-        </>
+        isin === null ? undefined : (
+          <>
+            {/* The whole ISIN is the Copy control (owner, 2026-12-20); a screen reader hears the ISIN, then the action. */}
+            <span class="visually-hidden">ISIN {isin}</span>
+            <button
+              class="value-card-copy"
+              type="button"
+              aria-label={label}
+              title={label}
+              disabled={copying}
+              onClick={() => {
+                void copyIsin(isin);
+              }}
+            >
+              <span class="isin-code" aria-hidden="true">
+                {isin}
+              </span>
+              <Icon name={copied ? "check" : "copy"} size={16} />
+            </button>
+          </>
+        )
       }
       value={latest?.value ?? null}
       invested={latest?.netInvested ?? null}

@@ -7,6 +7,7 @@ import {
   plainCell,
   rawCell,
 } from "../../applications/ledger/sheet-grid";
+import { fundIdFor } from "../../core/values/isin";
 import { type Decimal, decimalToNumber } from "../../core/values/decimal";
 import type { RawCell, RawSheet } from "../../core/statements/raw-sheet";
 import { FIDEURAM_HEADERS, type FundPosition, findHeader, interpretFideuramSheet } from "./fideuram-layout";
@@ -26,7 +27,7 @@ const RATE = "0.0000";
 const PERCENT = "0.00%";
 
 /** Column positions in the bank's holdings layout, zero-based (B = 1). */
-const COLUMN = { C: 2, E: 4, F: 5, G: 6, H: 7, I: 8, J: 9, K: 10, L: 11, M: 12 } as const;
+const COLUMN = { B: 1, C: 2, E: 4, F: 5, G: 6, H: 7, I: 8, J: 9, K: 10, L: 11, M: 12 } as const;
 
 /** Bank column widths in pixels, from column A (an empty margin) to N (an empty margin). */
 const WIDTHS = [28, 240, 91, 150, 105, 127, 59, 66, 56, 134, 103, 84, 106];
@@ -140,7 +141,9 @@ export function presentStatement(sheet: RawSheet): Grid {
       const emphasis = header !== null && rowIndex === header ? "header" : strong ? "strong" : null;
       if (rowIndex === header) return { ...plainCell(labels.get(column) ?? value, "header"), alignment };
       const isin = rawCell(row[COLUMN.E]).value;
-      const position = typeof isin === "string" ? positions.get(isin.trim()) : undefined;
+      const name = rawCell(row[COLUMN.B]).value;
+      const id = typeof name === "string" && typeof isin === "string" ? fundIdFor(isin, name) : null;
+      const position = id === null ? undefined : positions.get(id);
       const reading =
         header !== null && rowIndex > header ? typed(row[column], column, sheet.date1904, position) : null;
       const display = column < COLUMN.F && typeof value === "number" ? String(value) : value;

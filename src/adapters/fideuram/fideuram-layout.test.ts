@@ -14,6 +14,7 @@ import {
   withoutRow,
 } from "../../../tests/fixtures/synthetic-fideuram-sheet";
 import { interpretFideuramSheet } from "./fideuram-layout";
+import { nameFundId } from "../../core/values/isin";
 import type { RawSheet } from "../../core/statements/raw-sheet";
 
 function interpretOk(sheet: RawSheet) {
@@ -223,5 +224,15 @@ describe("files that must be rejected", () => {
   it("rejects a product name that a spreadsheet would read as a formula", () => {
     const issues = interpretFailure(withCell(syntheticSheet(), ROW.productA, COL.B, text("=cmd")));
     expect(issues).toContainEqual(expect.objectContaining({ code: "unreadable-value", cell: "B5" }));
+  });
+});
+
+describe("a product row without an ISIN", () => {
+  it("is read, known by its name, and said so in the review", () => {
+    const statement = interpretOk(withCell(syntheticSheet(), ROW.productA, COL.E, undefined));
+    expect(statement.funds[0]?.isin).toBe(nameFundId(statement.funds[0]?.name ?? ""));
+    expect(statement.adjustments.map((entry) => entry.message)).toEqual([
+      `${statement.funds[0]?.name ?? ""} has no ISIN, so it is matched by its name`,
+    ]);
   });
 });

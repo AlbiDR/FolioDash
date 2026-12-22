@@ -148,7 +148,7 @@ The root is the first thing a visitor sees, so it is an entry and control surfac
 
 ### 5.1 Identity, money and dates
 
-- **FIN-1** Identity is the validated ISIN within a portfolio, never row position or display name. A closed fund stays in historical records, and absence from an extract is not proof of sale.
+- **FIN-1** Identity is the validated ISIN within a portfolio, never row position or display name. A fund that has no ISIN is identified by its name as it was first given, ignoring capitals and spacing (FD-035). A closed fund stays in historical records, and absence from an extract is not proof of sale.
 - **FIN-2** EUR money is stored as exact integer cents with checked arithmetic and explicit bounds. Stored cash is never a binary floating-point number.
 - **FIN-3** A rate is a calculated ratio with an explicit denominator and a finite-result check. Unknown is not zero, and a UI dash means an unavailable result, never a persisted number.
 - **FIN-4** A statement date is a date-only ISO value. Import and commit times are stored separately as instants. Import time is never used as valuation time, and a date is never shifted by a time-zone conversion.

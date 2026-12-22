@@ -1,4 +1,4 @@
-import { parseIsin } from "../../../core/values/isin";
+import { parseFundId } from "../../../core/values/isin";
 
 export type Route =
   | { readonly name: "overview" }
@@ -21,7 +21,7 @@ export function routeFrom(hash: string): Route {
   if (hash === "#months") return { name: "months" };
   if (hash === "#checkpoints") return { name: "checkpoints" };
   if (hash.startsWith("#fund/")) {
-    const isin = parseIsin(hash.slice("#fund/".length));
+    const isin = parseFundId(hash.slice("#fund/".length));
     if (isin !== null) return { name: "fund", isin };
   }
   return { name: "overview" };

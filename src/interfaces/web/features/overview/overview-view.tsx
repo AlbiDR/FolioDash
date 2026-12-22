@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { shownIsin } from "../../../../core/values/isin";
 import { useRef, useState } from "preact/hooks";
 import { type IsoDate, monthSerial } from "../../../../core/values/iso-date";
 import { reportingMonths } from "../../../../core/statements/statement-labels";
@@ -78,7 +79,9 @@ export function OverviewView(props: {
   const { held, bars } = d;
   const query = fundQuery.trim().toLocaleLowerCase("en");
   const listedFunds = sortHoldings(
-    [...d.held, ...d.closed].filter((fund) => `${fund.name} ${fund.isin}`.toLocaleLowerCase("en").includes(query)),
+    [...d.held, ...d.closed].filter((fund) =>
+      `${fund.name} ${shownIsin(fund.isin) ?? ""}`.toLocaleLowerCase("en").includes(query),
+    ),
     holdingsSort,
   );
   const attention =

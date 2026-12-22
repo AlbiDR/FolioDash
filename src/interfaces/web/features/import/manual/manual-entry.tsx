@@ -1,4 +1,5 @@
 import { useReportedLock } from "../../../shared/hooks/use-reported-lock";
+import { shownIsin } from "../../../../../core/values/isin";
 import { StatusTag } from "../../../shared/controls/status-tag";
 import { DateField, isLateDate, todayOnDevice } from "../../../presentation/date-field";
 import { ShowWhen } from "../../../shared/ui/show-when";
@@ -193,7 +194,7 @@ export function ManualEntry(props: {
               >
                 <legend>{row.known ? row.name : `New fund ${String(index + 1)}`}</legend>
                 {row.known ? (
-                  <p class="hint">{row.isin}</p>
+                  <p class="hint">{shownIsin(row.isin) ?? "No ISIN"}</p>
                 ) : (
                   <FundDraftFields
                     ids={{ name: `${row.id}-name`, isin: `${row.id}-isin` }}

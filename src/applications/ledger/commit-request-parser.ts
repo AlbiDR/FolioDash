@@ -1,7 +1,7 @@
 import { parseStoredSheet } from "../../core/statements/raw-sheet";
 import type { CommitRequest, StatementSource } from "./ledger-service";
 import type { FundCommand, StatementInput } from "../../core/statements/import-plan";
-import { parseIsin } from "../../core/values/isin";
+import { parseFundId } from "../../core/values/isin";
 import { parseIsoDate } from "../../core/values/iso-date";
 import type { HoldingAction } from "../../core/portfolio/ledger";
 import { type EuroCents, toEuroCents } from "../../core/values/money";
@@ -47,7 +47,7 @@ export function parseCommitRequest(input: unknown): ParsedRequest {
   const funds: StatementInput["funds"][number][] = [];
   for (const entry of fundsInput as unknown[]) {
     const fund = asRecord(entry);
-    const isin = typeof fund?.["isin"] === "string" ? parseIsin(fund["isin"]) : null;
+    const isin = typeof fund?.["isin"] === "string" ? parseFundId(fund["isin"]) : null;
     const name = text(fund?.["name"], 160);
     const marketValue = cents(fund?.["marketValue"]);
     if (isin === null || name === null || marketValue === null || marketValue < 0)
@@ -62,7 +62,7 @@ export function parseCommitRequest(input: unknown): ParsedRequest {
   const commands: FundCommand[] = [];
   for (const entry of commandsInput as unknown[]) {
     const item = asRecord(entry);
-    const isin = typeof item?.["isin"] === "string" ? parseIsin(item["isin"]) : null;
+    const isin = typeof item?.["isin"] === "string" ? parseFundId(item["isin"]) : null;
     const action = text(item?.["action"], 20);
     const moneyIn = cents(item?.["moneyIn"]);
     const moneyOut = cents(item?.["moneyOut"]);

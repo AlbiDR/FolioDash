@@ -1,5 +1,5 @@
 import type { Decimal } from "../../core/values/decimal";
-import { parseIsin } from "../../core/values/isin";
+import { fundIdFor, shownIsin } from "../../core/values/isin";
 import { isSafeFundName } from "../../core/portfolio/ledger";
 import type { EuroCents } from "../../core/values/money";
 import { type RawSheet, cellAt, cellRef } from "../../core/statements/raw-sheet";
@@ -247,7 +247,11 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
       continue;
     }
 
-    if (present(sheet, row, COLUMN.B) && !present(sheet, row, COLUMN.D) && present(sheet, row, COLUMN.E)) {
+    if (
+      present(sheet, row, COLUMN.B) &&
+      !present(sheet, row, COLUMN.D) &&
+      (present(sheet, row, COLUMN.E) || present(sheet, row, COLUMN.M))
+    ) {
       if (contract === null) {
         addIssue("unsupported-structure", cellRef(row, COLUMN.B), "A product row has no contract row above it.");
         continue;
@@ -258,6 +262,12 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
         continue;
       }
       funds.push(product.fund);
+      if (!present(sheet, row, COLUMN.E) && shownIsin(product.fund.isin) === null) {
+        adjustments.push({
+          cell: cellRef(row, COLUMN.E),
+          message: `${product.fund.name} has no ISIN, so it is matched by its name`,
+        });
+      }
       contract.products.push({ row, value: product.fund.marketValue, risk: product.risk });
       for (const message of product.adjustments) adjustments.push({ cell: cellRef(row, COLUMN.M), message });
       continue;
@@ -320,13 +330,21 @@ function readProduct(
     return null;
   }
   const rawIsin = cellAt(sheet, row, COLUMN.E);
-  const isin = rawIsin?.kind === "text" ? parseIsin(rawIsin.text) : null;
+  const isin = isMissing(rawIsin)
+    ? fundIdFor("", name)
+    : rawIsin?.kind === "text"
+      ? fundIdFor(rawIsin.text, name)
+      : null;
   if (isin === null) {
     addIssue("invalid-identifier", cellRef(row, COLUMN.E), "The ISIN is malformed or its check digit is wrong.");
     return null;
   }
   if (seenIsins.has(isin)) {
-    addIssue("duplicate-identifier", cellRef(row, COLUMN.E), "This ISIN appears more than once.");
+    addIssue(
+      "duplicate-identifier",
+      cellRef(row, COLUMN.E),
+      "This fund appears more than once: the same ISIN, or the same name without an ISIN.",
+    );
     return null;
   }
   const marketValue = pick(readMoney(cellAt(sheet, row, COLUMN.M), false), row, COLUMN.M, "The market value", true);

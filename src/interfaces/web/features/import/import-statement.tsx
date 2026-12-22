@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { shownIsin } from "../../../../core/values/isin";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { ReviewAdjustment, ReviewIssue, ReviewStatement } from "../../../../applications/import/import-model";
 import { groupBy } from "../../../../core/values/collections";
@@ -85,7 +86,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
                 <tr key={fund.isin}>
                   <th scope="row">
                     {fund.name}
-                    <span class="fund-isin">{fund.isin}</span>
+                    <span class="fund-isin">{shownIsin(fund.isin) ?? "No ISIN"}</span>
                   </th>
                   <td>
                     <Amount cents={fund.marketValue} />

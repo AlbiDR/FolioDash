@@ -1,5 +1,5 @@
 import { type IsoDate, monthSerial, parseIsoDate } from "../values/iso-date";
-import { parseIsin } from "../values/isin";
+import { parseFundId } from "../values/isin";
 import { type EuroCents, addCents, subtractCents } from "../values/money";
 import { isRecord } from "../values/record";
 
@@ -118,7 +118,7 @@ export function validateLedger(state: LedgerState, cadence: StatementCadence = "
 
   const known = new Set<string>();
   for (const fund of state.funds) {
-    if (parseIsin(fund.isin) !== fund.isin || known.has(fund.isin)) {
+    if (parseFundId(fund.isin) !== fund.isin || known.has(fund.isin)) {
       add("invalid-fund", fund.isin, "A fund has an invalid or repeated ISIN.");
     }
     known.add(fund.isin);

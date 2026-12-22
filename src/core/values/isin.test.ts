@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseIsin } from "./isin";
+import { fundIdFor, nameFundId, parseFundId, parseIsin, shownIsin } from "./isin";
 
 describe("parseIsin", () => {
   // Public ISO 6166 example identifiers, not holdings.
@@ -21,4 +21,23 @@ describe("parseIsin", () => {
       expect(parseIsin(value)).toBeNull();
     },
   );
+});
+
+describe("the identity of a fund with no ISIN", () => {
+  it("is the same code for a name whatever its capitals and spacing, and passes as a fund identity", () => {
+    const id = nameFundId("Synthetic  Pension Fund ");
+    expect(id).toMatch(/^NAME-[0-9A-F]{16}$/);
+    expect(nameFundId("synthetic pension fund")).toBe(id);
+    expect(nameFundId("Synthetic Pension Fund 2")).not.toBe(id);
+    expect(parseFundId(id)).toBe(id);
+    expect(parseIsin(id)).toBeNull();
+    expect(shownIsin(id)).toBeNull();
+    expect(shownIsin("US0378331005")).toBe("US0378331005");
+  });
+
+  it("stands in only for an empty ISIN, never for a wrong one", () => {
+    expect(fundIdFor("  ", "Synthetic")).toBe(nameFundId("Synthetic"));
+    expect(fundIdFor("US0378331006", "Synthetic")).toBeNull();
+    expect(fundIdFor("us0378331005", "Synthetic")).toBe("US0378331005");
+  });
 });

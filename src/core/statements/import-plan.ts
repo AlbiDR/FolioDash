@@ -14,7 +14,7 @@ import {
   violatesStatementOrder,
 } from "../portfolio/ledger";
 import { type EuroCents, ZERO_CENTS, addCents, subtractCents, toEuroCents } from "../values/money";
-import { parseIsin } from "../values/isin";
+import { parseFundId } from "../values/isin";
 import { isRecord } from "../values/record";
 
 /** What the bank statement says, reduced to what the ledger needs. */
@@ -60,7 +60,7 @@ export function isFundCommand(value: unknown): value is FundCommand {
   const whole = (amount: unknown): boolean => typeof amount === "number" && toEuroCents(amount) !== null;
   return (
     typeof isin === "string" &&
-    parseIsin(isin) === isin &&
+    parseFundId(isin) === isin &&
     isHoldingAction(action) &&
     whole(moneyIn) &&
     whole(moneyOut) &&
