@@ -40,7 +40,7 @@ export async function exportShot(
     await browser.evaluate(`(async () => {
       const bytes = new Uint8Array(await (await fetch("/fonts/inter-latin.woff2")).arrayBuffer());
       let text = ""; for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
-      return '@font-face{font-family:"Inter";src:url(data:font/woff2;base64,' + btoa(text) + ') format("woff2");font-weight:400 600;font-style:normal;size-adjust:97%}';
+      return '@font-face{font-family:"Inter";src:url(data:font/woff2;base64,' + btoa(text) + ') format("woff2");font-weight:400 600;font-style:normal}';
     })()`),
   );
   const png = await screenshot(browser);

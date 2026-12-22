@@ -27,3 +27,10 @@ export const num = (value: number): string => String(Math.round(value * 100) / 1
 
 /** The page's font stack is long and its fallbacks are system fonts the file does not carry; the embedded font and a generic one say the same. */
 export const family = (css: string): string => (/^"?Inter"?,/.test(css) ? "Inter, sans-serif" : css.replace(/"/g, "'"));
+
+/** The `size-adjust` of the app's Inter face (tokens.css). */
+export const INTER_SIZE_ADJUST = 0.97;
+
+/** The size written into the file: the one Inter is really drawn at, because design tools ignore `@font-face` rules. */
+export const drawnSize = (fontFamily: string, fontSize: string): string =>
+  family(fontFamily).startsWith("Inter,") ? `${num(Number.parseFloat(fontSize) * INTER_SIZE_ADJUST)}px` : fontSize;
