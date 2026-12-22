@@ -23,6 +23,12 @@
 .hero .loss {
   color: var(--hero-loss);
 }
+/* A card's opening row (CardDialog) on the dark card: its ink, chevron and tints are mixed from the card's colours,
+ * not the page's, which on the light theme are near black. */
+.hero .card-dialog > button.open-row {
+  --color-text: var(--color-on-hero);
+  --color-muted: var(--color-hero-muted);
+}
 .hero .masked {
   color: inherit;
 }
