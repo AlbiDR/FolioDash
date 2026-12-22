@@ -39,7 +39,7 @@ describe("euroAxisLabel", () => {
     expect(euroAxisLabel(-0)).toBe("0");
     expect(euroAxisLabel(125)).toBe("125");
     expect(euroAxisLabel(1250)).toBe("1,3k");
-    expect(euroAxisLabel(-1250)).toBe("-1,3k");
+    expect(euroAxisLabel(-1250)).toBe("−1,3k");
     expect(euroAxisLabel(136078.49)).toBe("136,1k");
     expect(euroAxisLabel(1250000)).toBe("1,3M");
     expect(euroLabel(136078.49)).toContain("136.078,49");
@@ -54,7 +54,7 @@ it("moves an axis label to the next unit when rounding reaches it, and never pri
   expect(euroAxisLabel(999_999)).toBe("1M");
   expect(euroAxisLabel(999_950)).toBe("1M");
   expect(euroAxisLabel(999_949)).toBe("999,9k");
-  expect(euroAxisLabel(-999_999)).toBe("-1M");
+  expect(euroAxisLabel(-999_999)).toBe("−1M");
   expect(euroAxisLabel(999_999_999)).toBe("1000M");
   expect(euroAxisLabel(999.6)).toBe("1k");
   expect(euroAxisLabel(-0.4)).toBe("0");
@@ -70,7 +70,7 @@ describe("price per share text (FD-034)", () => {
     expect(priceLabel(1204.5)).toBe("1.204,50€");
     // 0.123456 € rounds to 0.1235 €.
     expect(priceLabel(0.123456)).toBe("0,1235€");
-    expect(priceLabel(-1.5)).toBe("-1,50€");
+    expect(priceLabel(-1.5)).toBe("−1,50€");
     expect(priceLabel(-0.00001)).toBe("0,00€");
     expect(priceLabel(Number.NaN)).toBe("");
   });

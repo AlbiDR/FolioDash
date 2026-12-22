@@ -10,8 +10,8 @@ describe("formatPercent", () => {
 
   it("marks the sign only when asked, and never shows a negative zero", () => {
     expect(formatPercent(0.0452, { signed: true })).toBe("+4,52%");
-    expect(formatPercent(-0.05)).toBe("-5,00%");
-    expect(formatPercent(-0.05, { signed: true })).toBe("-5,00%");
+    expect(formatPercent(-0.05)).toBe("−5,00%");
+    expect(formatPercent(-0.05, { signed: true })).toBe("−5,00%");
     expect(formatPercent(0, { signed: true })).toBe("0,00%");
     expect(formatPercent(-0.00001)).toBe("0,00%");
   });

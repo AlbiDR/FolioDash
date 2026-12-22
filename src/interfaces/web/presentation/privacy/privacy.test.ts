@@ -50,7 +50,7 @@ describe("amountText", () => {
 
   it("keeps a sign, since the figure is still read as a gain or a loss, and hides every digit", () => {
     expect(amountText(cents, true, true)).toBe(`+${MASK}€`);
-    expect(amountText(-5 as EuroCents, true)).toBe(`-${MASK}€`);
+    expect(amountText(-5 as EuroCents, true)).toBe(`−${MASK}€`);
     for (const value of [0, 1, 99, 100, 123456, 987654321, -123456]) {
       expect(amountText(value as EuroCents, true, true)).not.toMatch(/\d/u);
     }

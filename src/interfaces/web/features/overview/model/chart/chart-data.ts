@@ -7,6 +7,7 @@ import {
   utcMidnight,
 } from "../../../../../../core/values/iso-date";
 import { formatEuro, toEuroCents } from "../../../../../../core/values/money";
+import { MINUS_SIGN } from "../../../../../../core/values/signs";
 import { type StatementLabel, reportingMonths } from "../../../../../../core/statements/statement-labels";
 import { type ObservationName, dayName } from "../../../../presentation/charts/inspection/observation-name";
 
@@ -35,14 +36,19 @@ export function priceLabel(value: number): string {
     .toString()
     .padStart(4, "0")
     .replace(/0{1,2}$/u, "");
-  return `${value < 0 && scaled > 0 ? "-" : ""}${whole},${fraction}€`;
+  return `${value < 0 && scaled > 0 ? MINUS_SIGN : ""}${whole},${fraction}€`;
+}
+
+/** The number formatter writes a hyphen for a negative figure; an axis shows the same minus sign as every amount. */
+function axisNumber(value: number, digits: number): string {
+  return new Intl.NumberFormat("it-IT", { maximumFractionDigits: digits }).format(value).replace("-", MINUS_SIGN);
 }
 
 /** A price on the axis: up to two decimals below ten euros and one above, so close ticks such as 11,5 and 12 stay apart. */
 export function priceAxisLabel(value: number): string {
   if (!Number.isFinite(value)) return "";
   const digits = value !== 0 && Math.abs(value) < 10 ? 2 : 1;
-  return new Intl.NumberFormat("it-IT", { maximumFractionDigits: digits }).format(value);
+  return axisNumber(value, digits);
 }
 
 /** Axis display only: k denotes thousands, M millions. Readouts and tables always retain euroLabel's exact cents. */
@@ -65,7 +71,7 @@ export function euroAxisLabel(value: number): string {
   while (at < 2 && Math.abs(roundedIn(at)) >= 1_000) at += 1;
   const unit = units[at] ?? units[0];
   const shown = roundedIn(at);
-  return `${new Intl.NumberFormat("it-IT", { maximumFractionDigits: unit.digits }).format(shown === 0 ? 0 : shown)}${unit.suffix}`;
+  return `${axisNumber(shown === 0 ? 0 : shown, unit.digits)}${unit.suffix}`;
 }
 
 /**

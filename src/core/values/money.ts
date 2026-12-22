@@ -1,10 +1,12 @@
+import { MINUS_SIGN } from "./signs";
+
 declare const euroCentsBrand: unique symbol;
 
 /** Euro money as a whole number of cents. Never a binary-float amount of euros. */
 export type EuroCents = number & { readonly [euroCentsBrand]: true };
 
 const MAX_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
-const ITALIAN_AMOUNT = /^([+-]?)(\d+|[1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d{1,2}))?$/u;
+const ITALIAN_AMOUNT = /^([+\u2212-]?)(\d+|[1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d{1,2}))?$/u;
 const US_AMOUNT = /^([+-]?)(\d+|\d{1,3}(?:,\d{3})+)(?:\.(\d{1,2}))?$/u;
 const PLAIN_DECIMAL = /^([+-]?)(\d+)(?:\.(\d+))?$/u;
 
@@ -42,7 +44,8 @@ export function subtractCents(left: EuroCents, right: EuroCents): EuroCents | nu
 /**
  * Parses an amount typed by a person in Italian notation: dot for thousands,
  * comma for at most two decimals, optional sign and euro sign. Ambiguous or
- * foreign forms such as `1.5` or `1,000.50` are rejected, not guessed.
+ * foreign forms such as `1.5` or `1,000.50` are rejected, not guessed. A minus may be typed as a hyphen or, as the
+ * app shows it, as the minus sign.
  */
 export function parseItalianAmount(text: string): EuroCents | null {
   const match = ITALIAN_AMOUNT.exec(text.replace(/[\s€]/gu, ""));
@@ -50,7 +53,7 @@ export function parseItalianAmount(text: string): EuroCents | null {
   const whole = (match[2] ?? "").replaceAll(".", "");
   const fraction = (match[3] ?? "").padEnd(2, "0");
   const cents = BigInt(whole) * HUNDRED + BigInt(fraction);
-  return fromBigInt(match[1] === "-" ? -cents : cents);
+  return fromBigInt(match[1] === "-" || match[1] === MINUS_SIGN ? -cents : cents);
 }
 
 /**
@@ -89,7 +92,7 @@ export function formatEuro(amount: EuroCents): string {
   const magnitude = BigInt(Math.abs(amount));
   const euros = (magnitude / HUNDRED).toString().replace(/\B(?=(\d{3})+(?!\d))/gu, ".");
   const cents = (magnitude % HUNDRED).toString().padStart(2, "0");
-  return `${amount < 0 ? "-" : ""}${euros},${cents}€`;
+  return `${amount < 0 ? MINUS_SIGN : ""}${euros},${cents}€`;
 }
 
 /**

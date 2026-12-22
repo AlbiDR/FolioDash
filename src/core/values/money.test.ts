@@ -49,6 +49,11 @@ describe("parseItalianAmount", () => {
     expect(parseItalianAmount(text)).toBe(expected);
   });
 
+  it("reads a typed hyphen and the minus sign the app shows alike", () => {
+    expect(parseItalianAmount("-12,34€")).toBe(-1234);
+    expect(parseItalianAmount("−12,34€")).toBe(-1234);
+  });
+
   it("never returns negative zero", () => {
     expect(Object.is(parseItalianAmount("-0,00"), 0)).toBe(true);
   });
@@ -115,7 +120,7 @@ describe("formatEuro", () => {
   it.each([
     [123456, "1.234,56€"],
     [5, "0,05€"],
-    [-100000, "-1.000,00€"],
+    [-100000, "−1.000,00€"],
     [0, "0,00€"],
   ])("formats %i cents as %j", (value, expected) => {
     expect(formatEuro(cents(value))).toBe(expected);
@@ -131,7 +136,7 @@ describe("formatEuro", () => {
 describe("formatSignedEuro", () => {
   it("shows a plus for gains, a minus for losses and no sign for zero", () => {
     expect(formatSignedEuro(cents(7000))).toBe("+70,00€");
-    expect(formatSignedEuro(cents(-5000))).toBe("-50,00€");
+    expect(formatSignedEuro(cents(-5000))).toBe("−50,00€");
     expect(formatSignedEuro(cents(0))).toBe("0,00€");
   });
 });

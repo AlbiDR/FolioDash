@@ -5,6 +5,7 @@ import { useColumnCount } from "../../shared/motion/column-count";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
 import { formatPercent } from "../../../../core/values/percent";
+import { MINUS_SIGN } from "../../../../core/values/signs";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 import { toneClass, toneOf } from "../../presentation/tone";
 import { RETURN_THRESHOLDS, type ReturnsCell, type ReturnsYear } from "./model/returns-grid";
@@ -17,7 +18,7 @@ const keyPercent = (value: number): string => `${String(Math.round(value * 1000)
 
 /** The size of move each colour step begins at, in the order the key shows them: strongest loss to strongest gain. */
 const KEY_LABELS = [
-  ...[...RETURN_THRESHOLDS].reverse().map((value) => `-${keyPercent(value)}`),
+  ...[...RETURN_THRESHOLDS].reverse().map((value) => `${MINUS_SIGN}${keyPercent(value)}`),
   "0",
   ...RETURN_THRESHOLDS.map((value) => `+${keyPercent(value)}`),
 ] as const;
