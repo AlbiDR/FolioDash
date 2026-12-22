@@ -444,7 +444,8 @@ details.card > summary {
   padding: 0;
   list-style: none;
 }
-.saved-statements-list > li {
+.saved-statements-list > li,
+.saved-statements-list > div {
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
@@ -452,6 +453,29 @@ details.card > summary {
   border-top: 1px solid var(--color-border);
   font-variant-numeric: tabular-nums;
 }
+.saved-statements-list dd {
+  margin: 0;
+}
 .saved-statements-funds {
   color: var(--color-muted);
+}
+.saved-statements-latest {
+  display: grid;
+  gap: var(--space-3);
+}
+.saved-statements-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-2);
+}
+.saved-statements-taken-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.saved-statements-taken-back > p {
+  margin: 0;
 }

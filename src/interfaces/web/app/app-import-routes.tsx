@@ -31,6 +31,7 @@ export function ImportRoutes(props: {
             createRevision={() => crypto.randomUUID()}
             onRecord={() => undefined}
             save={session.save}
+            takenBack={data.takenBack ?? null}
             workbookId={data.workbook?.id}
             onWorkflowLock={setStatementLocked}
             onUnsaved={props.setImportUnsaved}

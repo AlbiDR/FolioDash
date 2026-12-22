@@ -2,7 +2,7 @@ import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import type { LedgerState, Snapshot } from "../../../../../core/portfolio/ledger";
 import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
-import { SavedStatements } from "../saved-statements";
+import { SavedStatements } from "../saved/saved-statements";
 
 const host = document.createElement("div");
 document.body.append(host);

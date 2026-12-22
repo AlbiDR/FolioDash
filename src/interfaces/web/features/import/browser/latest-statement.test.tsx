@@ -1,0 +1,107 @@
+// First, as in the app: it changes how fields report what is typed.
+import "preact/compat";
+import { render } from "preact";
+import { afterEach, expect, it } from "vitest";
+import type { LatestChange, RecordResult, RemoteSave } from "../../../../../applications/import/import-model";
+import type { TakenBackStatement } from "../../../../../applications/session/session-model";
+import { date } from "../../../../../../tests/fixtures/ledger-builders";
+import { RECORD_RESULTS, WORKBOOK, answeringSave, oneMonth } from "../../../../../../tests/fixtures/saves/outcomes";
+import { field, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
+import "../../../shared/tokens.css";
+import { PrivacyProvider } from "../../../presentation/privacy/privacy";
+import { ImportView } from "../import-view";
+import { buildManualSheet } from "../../../../../adapters/fideuram/fideuram-manual-sheet";
+
+const host = document.createElement("div");
+document.body.append(host);
+afterEach(() => {
+  render(null, host);
+  host.replaceChildren();
+});
+
+const LEDGER = oneMonth();
+
+function show(result: RecordResult, takenBack: TakenBackStatement | null = null) {
+  const { save } = answeringSave(() => result);
+  const changes: (readonly [LatestChange["kind"], string])[] = [];
+  const port: RemoteSave = {
+    ...save,
+    cadence: "valuation-date",
+    revise: (change, _id, revision) => {
+      changes.push([change.kind, revision]);
+      return Promise.resolve(result);
+    },
+  };
+  render(
+    <PrivacyProvider hidden={false}>
+      <ImportView
+        prepare={() => Promise.resolve({ status: "unreadable-file", message: "Synthetic." })}
+        buildSheet={buildManualSheet}
+        ledger={LEDGER}
+        createRevision={() => "synthetic-preview"}
+        onRecord={() => undefined}
+        save={port}
+        workbookId={WORKBOOK}
+        takenBack={takenBack}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+  return changes;
+}
+
+it("asks before removing the latest statement, then removes it against the history on screen", async () => {
+  const changes = show(RECORD_RESULTS.recorded);
+  await press(host, "Remove latest");
+  expect(changes).toEqual([]);
+  // The second press of a double click is ignored, so the answer comes a moment later.
+  await new Promise((done) => setTimeout(done, 550));
+  await press(host, "Yes, remove it");
+  expect(changes).toEqual([["remove", LEDGER.revision]]);
+});
+
+it("offers only the check while a removal's outcome is unknown", async () => {
+  show(RECORD_RESULTS.unknown);
+  await press(host, "Remove latest");
+  await new Promise((done) => setTimeout(done, 550));
+  await press(host, "Yes, remove it");
+  await expect.poll(() => offers(host)).toContain("Check what happened");
+  expect(offers(host)).not.toContain("Remove latest");
+  expect(offers(host)).not.toContain("Replace latest");
+});
+
+it("shows what is being replaced, and lets it be kept", async () => {
+  show(RECORD_RESULTS.recorded);
+  await press(host, "Replace latest");
+  expect(host.querySelector(".import-replacing")?.textContent).toContain("Replacing the statement of 31 January 2026");
+  expect(host.querySelector(".saved-statements")).toBeNull();
+  expect(host.querySelector(".import-context")?.textContent ?? "").not.toContain("31 January");
+  await press(host, "Keep it as it is");
+  await settle();
+  expect(host.querySelector(".saved-statements")).not.toBeNull();
+});
+
+it("offers to put back a removed statement", async () => {
+  const changes = show(RECORD_RESULTS.recorded, { date: date("2026-02-28"), replaced: false });
+  expect(host.textContent).toContain("The statement of 28 February 2026 was removed.");
+  await press(host, "Put it back");
+  await new Promise((done) => setTimeout(done, 550));
+  await press(host, "Yes, put it back");
+  expect(changes).toEqual([["undo", LEDGER.revision]]);
+});
+
+it("saves values typed by hand as a replacement, never as one more statement", async () => {
+  const changes = show(RECORD_RESULTS.recorded);
+  await press(host, "Replace latest");
+  await press(host, "Enter values");
+  // The month being replaced was the first, so the entry starts again with no funds and no earlier value.
+  const id = field(host, ".manual-entry input[id$='-value']").id;
+  await type(host, `#${id.replace("-value", "-name")}`, "Synthetic");
+  await type(host, `#${id.replace("-value", "-isin")}`, "US0378331005");
+  await type(host, `#${id}`, "1.020,50");
+  host.querySelector<HTMLFormElement>(".manual-entry form")?.requestSubmit();
+  await settle();
+  await type(host, ".review input[inputmode='decimal']", "900");
+  await press(host, "Confirm and record");
+  expect(changes).toEqual([["replace", LEDGER.revision]]);
+});

@@ -118,7 +118,13 @@ export type CheckResult =
   | { readonly status: "cannot-tell"; readonly message: string };
 
 /** Saves to the user's own Google spreadsheet. Offered only once the user has connected. */
+/** A change to the latest saved statement only. `undo` puts back what the last such change took out. */
+export type LatestChange =
+  { readonly kind: "remove" } | { readonly kind: "undo" } | ({ readonly kind: "replace" } & RecordRequest);
+
 export interface RemoteSave {
+  /** Present where statements are saved by valuation date, which this change needs. */
+  revise?(change: LatestChange, commandId: string, expectedRevision: string): Promise<RecordResult>;
   readonly cadence?: StatementCadence;
   newCommandId(): string;
   record(request: RecordRequest, commandId: string, expectedRevision: string): Promise<RecordResult>;

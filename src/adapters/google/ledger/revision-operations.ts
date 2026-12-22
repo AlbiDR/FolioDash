@@ -1,11 +1,16 @@
 import { prepareBackfillReview, type BackfillStatement } from "../../../applications/import/backfill-review";
 import type { InterpretStatement } from "../../../applications/import/rebuild";
-import type { ServiceEnvironment } from "../../../applications/ledger/ledger-service";
+import type { LedgerStore, ServiceEnvironment } from "../../../applications/ledger/ledger-service";
 import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";
 import type { FundCommand } from "../../../core/statements/import-plan";
 import { toStoredSheet } from "../../../core/statements/raw-sheet";
 import { RowLedgerStore } from "../../ledger/row-ledger-store";
+import type { LatestChange } from "../../../applications/import/import-model";
+import type { SourceRecord } from "../../../applications/import/statement-source";
+import { type LedgerState, validateLedger, withoutLatestStatement } from "../../../core/portfolio/ledger";
+import { applyImport } from "../../../core/statements/import-plan";
+import { DenseStore } from "./dense-store";
 import { type Operation, type Outcome, rejected, unwritten, written } from "./operation-outcome";
 
 /** A store read that did not come back ok: damaged data stays damaged, anything else is a refusal. */
@@ -31,7 +36,7 @@ function openLedger(environment: ServiceEnvironment) {
 
 /** A repeated command id replays or conflicts; a moved revision is stale; otherwise the request may proceed. */
 function settled(
-  open: Exclude<ReturnType<typeof openLedger>, Outcome>,
+  open: { readonly store: Pick<LedgerStore, "findCommand">; readonly state: LedgerState },
   request: { readonly commandId: string; readonly expectedRevision: string },
   hash: string,
   reusedMessage: string,
@@ -150,5 +155,86 @@ export function backfillOperation(
         state.revision,
       );
     });
+  };
+}
+
+/** Removes or replaces the latest statement, or puts back the one the last such change took out. */
+export function reviseOperation(
+  deps: { readonly newRevision: () => string },
+  request: { readonly commandId: string; readonly expectedRevision: string; readonly change: LatestChange },
+): Operation {
+  return (environment) => {
+    const store = environment.store;
+    if (!(store instanceof DenseStore))
+      return unwritten({ status: "damaged", message: "The revision store is unavailable." });
+    const loaded = store.load();
+    if (loaded.status !== "ok") return unreadable(loaded);
+    const { change, commandId } = request;
+    const hash = sha256Hex(
+      canonicalJson({
+        kind: "revise-latest",
+        expectedRevision: request.expectedRevision,
+        change:
+          change.kind === "replace" && change.source !== undefined
+            ? {
+                ...change,
+                source: { sheetName: change.source.sheetName, sheet: toStoredSheet(change.source.sheet) },
+              }
+            : change,
+      }),
+    );
+    const early = settled(
+      { store, state: loaded.state },
+      request,
+      hash,
+      "This change identifier was already used for another request.",
+    );
+    if (early !== null) return early;
+    if (commandId.trim() === "") return rejected("The change identifier is missing.");
+
+    const revision = deps.newRevision();
+    const receipt = { commandId, revision, requestHash: hash };
+    const failed = "The change could not be prepared. Nothing was sent.";
+    const state = loaded.state;
+    const revise = (next: LedgerState, source?: SourceRecord): Outcome =>
+      publishing(revision, failed, () => {
+        store.revise(next, receipt, source);
+      });
+
+    if (change.kind === "undo") {
+      const back = store.takenBack();
+      if (back === null) return rejected("There is no removed or replaced statement to put back.");
+      const base = back.replaced ? withoutLatestStatement(state) : state;
+      const next = {
+        revision,
+        funds: [...base.funds, ...back.funds],
+        snapshots: [...base.snapshots, back.snapshot],
+      };
+      if (validateLedger(next, "valuation-date").length > 0) return rejected(failed);
+      const source = back.source === undefined ? undefined : { ...back.source, commandId };
+      if (back.replaced) return revise(next, source);
+      return publishing(revision, failed, () => {
+        store.publish(next, receipt, source === undefined ? [] : [source]);
+      });
+    }
+
+    if (state.snapshots.length === 0) return rejected("There is no saved statement to change.");
+    const base = withoutLatestStatement(state);
+    if (change.kind === "remove") return revise({ ...base, revision });
+    const applied = applyImport(base, change.statement, change.date, change.commands, revision, "valuation-date");
+    if (!applied.ok)
+      return unwritten({ status: "rejected", messages: applied.issues.map((issue) => issue.message).slice(0, 10) });
+    return revise(
+      applied.state,
+      change.source === undefined
+        ? undefined
+        : {
+            date: change.date,
+            commandId,
+            sheetName: change.source.sheetName,
+            commands: change.commands,
+            sheet: toStoredSheet(change.source.sheet),
+          },
+    );
   };
 }

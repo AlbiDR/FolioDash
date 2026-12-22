@@ -2,13 +2,15 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
-import type { LedgerState } from "../../../../core/portfolio/ledger";
+import { type LedgerState, withoutLatestStatement } from "../../../../core/portfolio/ledger";
+import type { TakenBackStatement } from "../../../../applications/session/session-model";
 import type { StatementUnits } from "../../../../core/portfolio/share-price";
 import { ManualEntry } from "./manual/manual-entry";
 import { BackfillEntry } from "./backfill-entry";
 import { ExcelHistoryView } from "./excel-history-view";
 import { Review, RecordedSummary } from "./import-review";
-import { SavedStatements } from "./saved-statements";
+import { SavedStatements } from "./saved/saved-statements";
+import { ReplacingNotice } from "./saved/replacing-notice";
 import { prepareExcelHistory, type ExcelHistoryReview } from "../../../../applications/import/excel-history";
 import type {
   ImportFile,
@@ -48,6 +50,8 @@ export function ImportView(props: {
   readonly onRecord: (next: LedgerState) => void;
   /** Present once a spreadsheet is connected; statements are then saved there instead of kept in this tab. */
   readonly save?: RemoteSave;
+  /** The statement the latest change removed or replaced, which can still be put back. */
+  readonly takenBack?: TakenBackStatement | null;
   readonly initialPhase?: Phase;
   readonly historyMode?: boolean;
   readonly onWorkflowLock?: (locked: boolean) => void;
@@ -66,7 +70,10 @@ export function ImportView(props: {
   const [backfillSaveLocked, setBackfillSaveLocked] = useState(false);
   const [manualUnsaved, setManualUnsaved] = useState(false);
   const [backfillUnsaved, setBackfillUnsaved] = useState(false);
-  const saveLocked = fileSaveLocked || manualSaveLocked || backfillSaveLocked;
+  const [latestLocked, setLatestLocked] = useState(false);
+  /** The history as it was when a replacement started. The new statement is reviewed without its latest month. */
+  const [replacing, setReplacing] = useState<LedgerState | null>(null);
+  const saveLocked = fileSaveLocked || manualSaveLocked || backfillSaveLocked || latestLocked;
   const [batchLocked, setBatchLocked] = useState(false);
   const [recorded, setRecorded] = useState<IsoDate | null>(null);
   const recordedMessage = useStageFocus<HTMLParagraphElement>(recorded);
@@ -74,6 +81,34 @@ export function ImportView(props: {
   const reviewHeading = useStageFocus<HTMLDivElement>(phase.name === "reviewed" ? phase : null);
   useReportedLock(batchLocked || saveLocked, props.onWorkflowLock);
   const fileSelection = useRef(0);
+
+  const ledger = replacing === null ? props.ledger : withoutLatestStatement(replacing);
+  const revise = props.save?.revise?.bind(props.save);
+  const save: RemoteSave | undefined =
+    replacing === null || props.save === undefined || revise === undefined
+      ? props.save
+      : {
+          ...props.save,
+          record: (request, commandId, expectedRevision) =>
+            revise({ kind: "replace", ...request }, commandId, expectedRevision),
+        };
+
+  /** Starts over with an empty entry, either to replace the latest statement or to leave it. */
+  function restart(next: LedgerState | null): void {
+    fileSelection.current++;
+    setReplacing(next);
+    setPhase({ name: "idle" });
+    setMethod("file");
+    setManualStarted(false);
+    setManualStage(1);
+    setManualUnsaved(false);
+    setRecorded(null);
+  }
+
+  function saved(date: IsoDate): void {
+    if (replacing !== null) restart(null);
+    setRecorded(date);
+  }
 
   async function choose(files: readonly File[]): Promise<void> {
     const selection = ++fileSelection.current;
@@ -89,7 +124,11 @@ export function ImportView(props: {
       const first = wrapped[0];
       if (first === undefined) return;
       const review = await props.prepare(first);
-      if (review.status === "reviewed" && (review.sheets.length > 1 || (review.workbookSheetCount ?? 0) > 1)) {
+      if (
+        replacing === null &&
+        review.status === "reviewed" &&
+        (review.sheets.length > 1 || (review.workbookSheetCount ?? 0) > 1)
+      ) {
         const batch = await prepareExcelHistory(wrapped, () => Promise.resolve(review));
         if (selection === fileSelection.current) setPhase({ name: "batch", review: batch });
         return;
@@ -114,9 +153,12 @@ export function ImportView(props: {
     reviewReady || (manualStarted && manualUnsaved) || (backfillStarted && backfillUnsaved),
     props.onUnsaved,
   );
-  const latestStatement = props.ledger.snapshots.at(-1);
+  const latestStatement = ledger.snapshots.at(-1);
   const earlierAvailable =
-    props.ledger.snapshots.length > 0 && props.workbookId !== undefined && props.save?.backfill !== undefined;
+    replacing === null &&
+    props.ledger.snapshots.length > 0 &&
+    props.workbookId !== undefined &&
+    props.save?.backfill !== undefined;
   return (
     <section aria-labelledby="import-heading" class="import">
       <div class="import-header">
@@ -130,7 +172,7 @@ export function ImportView(props: {
               ? "Add earlier history"
               : "New statement"}
         </h2>
-        {!props.historyMode && method !== "earlier" && (
+        {!props.historyMode && method !== "earlier" && replacing === null && (
           <ScreenIntro class="import-context">
             {latestStatement === undefined
               ? props.workbookId === undefined
@@ -197,6 +239,15 @@ export function ImportView(props: {
           </Notice>
         )}
       </ShowWhen>
+      {replacing !== null && (
+        <ReplacingNotice
+          ledger={replacing}
+          disabled={saveLocked || batchLocked}
+          onCancel={() => {
+            restart(null);
+          }}
+        />
+      )}
       <div class="card import-workspace" data-history={props.historyMode ? "true" : undefined}>
         <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
           {!props.historyMode && (
@@ -214,7 +265,7 @@ export function ImportView(props: {
           )}
           {manualStarted && (
             <ManualEntry
-              ledger={props.ledger}
+              ledger={ledger}
               createRevision={props.createRevision}
               buildSheet={props.buildSheet}
               {...(props.units === undefined ? {} : { units: props.units })}
@@ -222,10 +273,8 @@ export function ImportView(props: {
               onSaveLock={setManualSaveLocked}
               onUnsaved={setManualUnsaved}
               onStage={setManualStage}
-              onSaved={(savedDate) => {
-                setRecorded(savedDate);
-              }}
-              {...(props.save === undefined ? {} : { save: props.save })}
+              onSaved={saved}
+              {...(save === undefined ? {} : { save })}
               workbookId={props.workbookId}
             />
           )}
@@ -233,7 +282,7 @@ export function ImportView(props: {
         <div id="earlier-entry-panel" class="entry-panel" hidden={method !== "earlier"}>
           {backfillStarted && props.save !== undefined && props.workbookId !== undefined && (
             <BackfillEntry
-              ledger={props.ledger}
+              ledger={ledger}
               workbookId={props.workbookId}
               save={props.save}
               prepare={props.prepare}
@@ -256,9 +305,9 @@ export function ImportView(props: {
               <FilePicker
                 id="statement-file"
                 look="button"
-                label="Choose Excel files"
+                label={replacing === null ? "Choose Excel files" : "Choose an Excel file"}
                 kind="excel"
-                multiple
+                multiple={replacing === null}
                 disabled={saveLocked || batchLocked || phase.name === "reading"}
                 describedBy="file-entry-privacy"
                 onChoose={(files) => void choose(files)}
@@ -305,10 +354,10 @@ export function ImportView(props: {
             <ExcelHistoryView
               key={fileSelection.current}
               review={phase.review}
-              ledger={props.ledger}
+              ledger={ledger}
               onRecord={props.onRecord}
               onLock={setBatchLocked}
-              {...(props.save === undefined ? {} : { save: props.save })}
+              {...(save === undefined ? {} : { save })}
               workbookId={props.workbookId}
             />
           )}
@@ -329,15 +378,15 @@ export function ImportView(props: {
                   onDate={setDate}
                   onSaveLock={setFileSaveLocked}
                   locked={saveLocked}
-                  ledger={props.ledger}
+                  ledger={ledger}
                   createRevision={props.createRevision}
-                  {...(props.save === undefined ? {} : { save: props.save })}
+                  {...(save === undefined ? {} : { save })}
                   workbookId={props.workbookId}
                   onRecord={(next, savedDate) => {
                     props.onRecord(next);
                     setFileSaveLocked(false);
-                    setRecorded(savedDate);
                     setPhase({ name: "idle" });
+                    saved(savedDate);
                   }}
                 />
               )}
@@ -373,7 +422,30 @@ export function ImportView(props: {
           ))}
       </div>
       {props.save === undefined && <RecordedSummary ledger={props.ledger} />}
-      {props.save !== undefined && !props.historyMode && <SavedStatements ledger={props.ledger} />}
+      {props.save !== undefined && !props.historyMode && replacing === null && (
+        <SavedStatements
+          ledger={props.ledger}
+          {...(props.save.revise === undefined || props.workbookId === undefined
+            ? {}
+            : {
+                latest: {
+                  save: props.save,
+                  workbookId: props.workbookId,
+                  takenBack: props.takenBack ?? null,
+                  disabled: saveLocked || batchLocked || phase.name === "reading",
+                  onReplace: () => {
+                    restart(props.ledger);
+                    window.scrollTo({ top: 0 });
+                  },
+                  onRecord: (next) => {
+                    setRecorded(null);
+                    props.onRecord(next);
+                  },
+                  onLock: setLatestLocked,
+                },
+              })}
+        />
+      )}
     </section>
   );
 }

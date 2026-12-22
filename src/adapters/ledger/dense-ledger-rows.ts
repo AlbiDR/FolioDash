@@ -10,6 +10,7 @@ import {
   isWellFormedFund,
   isWellFormedSnapshot,
   validateLedger,
+  withoutLatestStatement,
 } from "../../core/portfolio/ledger";
 import type { IsoDate } from "../../core/values/iso-date";
 import {
@@ -28,6 +29,7 @@ import { projectMonthlyRows } from "./ordered-monthly-rows";
 import {
   DENSE_APPEND_SCHEMA,
   DENSE_ORDERED_SCHEMA,
+  DENSE_REVISE_SCHEMA,
   type LedgerRow,
   SAFE_CELL_LENGTH,
   isDenseSchema,
@@ -40,7 +42,18 @@ interface DenseHead {
   readonly receipts: ReadonlyMap<string, CommandReceipt>;
 }
 
+/** What the latest change took back, while that change is still the head of the history. */
+export interface TakenBack {
+  readonly snapshot: Snapshot;
+  /** The funds that first appeared in that observation. */
+  readonly funds: readonly Fund[];
+  readonly source?: SourceRecord;
+  /** Whether another observation was appended in its place. */
+  readonly replaced: boolean;
+}
+
 export interface DenseHistory extends DenseHead {
+  readonly takenBack: TakenBack | null;
   readonly sources: readonly SourceRecord[];
   readonly ignoredTrailingRows: number;
 }
@@ -126,6 +139,54 @@ function commitRow(receipt: CommandReceipt, payload: readonly LedgerRow[]): Ledg
   };
 }
 
+/**
+ * Prepares a revision that takes back the latest observation and, for a replacement, appends one in its place. The
+ * rows of the observation taken back stay in the log, so it can be put back. It binds to its predecessor exactly as an
+ * ordered append does.
+ */
+export function prepareDenseRevise(
+  previous: DenseHead,
+  next: LedgerState,
+  receipt: CommandReceipt,
+  source?: SourceRecord,
+): readonly LedgerRow[] {
+  demand(next.revision.length > 0 && receipt.revision === next.revision, "Invalid dense revision.");
+  demand(
+    receipt.commandId.length > 0 && !previous.receipts.has(receipt.commandId),
+    "A dense command was already recorded.",
+  );
+  demand(previous.state.snapshots.length > 0, "There is no observation to take back.");
+  const base = withoutLatestStatement(previous.state);
+  const added = next.snapshots.length - base.snapshots.length;
+  demand(
+    (added === 0 || added === 1) &&
+      preservesPrefix(base.snapshots, next.snapshots) &&
+      preservesPrefix(base.funds, next.funds),
+    "A dense revision may change only the latest observation and its funds.",
+  );
+  demand(validateLedger(next, "valuation-date").length === 0, "The dense ledger breaks its own rules.");
+  const snapshot = added === 1 ? next.snapshots.at(-1) : undefined;
+  demand(
+    source === undefined || (source.date === snapshot?.date && source.commandId === receipt.commandId),
+    "The source and receipt do not belong to the revised observation.",
+  );
+  const header = checkedRow(next.revision, "META", {
+    schema: DENSE_REVISE_SCHEMA,
+    funds: next.funds.slice(base.funds.length),
+    parent: previous.checksum,
+    parentRevision: previous.state.revision,
+    identity: sha256Hex(canonicalJson(receipt)),
+  });
+  const observations = snapshot === undefined ? [] : [checkedRow(next.revision, "SNAPSHOT", snapshot)];
+  const timeline = checkedRow(
+    next.revision,
+    "TIMELINE",
+    observations.map((row) => [1, row.checksum]),
+  );
+  const payload = [header, ...observations, timeline, ...sourceRows(next.revision, source)];
+  return [...payload, commitRow(receipt, payload)];
+}
+
 /** A device restore publishes one complete figures-only revision under an empty predecessor. */
 export function prepareDenseRestore(
   previous: DenseHead,
@@ -186,6 +247,8 @@ function denseRevision(
   readonly funds: readonly Fund[];
   readonly snapshots: readonly Snapshot[];
   readonly restore: boolean;
+  /** Takes back the latest observation before adding its own, if it has one. */
+  readonly revise: boolean;
   readonly receipt: CommandReceipt;
   readonly hasSource: boolean;
   readonly parent: string | null;
@@ -195,7 +258,7 @@ function denseRevision(
 } {
   const { count, commandId, requestHash } = commitOf(commit.payload);
   const start = index - count;
-  demand(start >= previousEnd && count >= 3 && commandId.length > 0, "Invalid dense commit boundary.");
+  demand(start >= previousEnd && count >= 2 && commandId.length > 0, "Invalid dense commit boundary.");
   const payload = rows.slice(start, index);
   demand(
     payload.every(
@@ -212,7 +275,7 @@ function denseRevision(
   const meta = parsedObject(header.payload);
   const receipt = { commandId, requestHash, revision: commit.revision };
   const schema = meta["schema"];
-  if (typeof schema === "number" && Number.isSafeInteger(schema) && schema > DENSE_ORDERED_SCHEMA)
+  if (typeof schema === "number" && Number.isSafeInteger(schema) && schema > DENSE_REVISE_SCHEMA)
     throw new LedgerUpdateRequired("Update FolioDash to open this history.");
   const parent = meta["parent"];
   demand(
@@ -221,7 +284,9 @@ function denseRevision(
       meta["identity"] === sha256Hex(canonicalJson(receipt)),
     "A dense revision has an invalid parent or receipt.",
   );
-  const ordered = schema === DENSE_ORDERED_SCHEMA;
+  const revise = schema === DENSE_REVISE_SCHEMA;
+  const ordered = schema === DENSE_ORDERED_SCHEMA || revise;
+  demand(revise || count >= 3, "Invalid dense commit boundary.");
   const parentRevision = meta["parentRevision"];
   demand(!ordered || typeof parentRevision === "string", "An ordered proposal has no predecessor revision.");
   const predecessor = {
@@ -232,6 +297,7 @@ function denseRevision(
   };
   const referenceStart = ordered ? 0 : start;
   if (meta["restore"] === true) {
+    demand(!revise, "A revision cannot also be a recovery.");
     demand(Array.isArray(meta["funds"]) && meta["funds"].length === 0, "A restore header cannot declare extra funds.");
     const checked = readRestoredCopy(body, commit.revision, referenceStart);
     return {
@@ -239,21 +305,32 @@ function denseRevision(
       snapshots: checked.snapshots,
       receipt,
       restore: true,
+      revise: false,
       hasSource: false,
       ...predecessor,
     };
   }
-  const [observation, timeline, ...sources] = body;
+  // A removal carries no observation: its empty timeline says so.
+  const removal = revise && body[0]?.type === "TIMELINE";
+  const observation = removal ? undefined : body[0];
+  const timeline = body[removal ? 0 : 1];
+  const sources = body.slice(removal ? 1 : 2);
   demand(
-    observation?.type === "SNAPSHOT" && timeline?.type === "TIMELINE" && sources.every((row) => row.type === "SOURCE"),
+    (removal ? sources.length === 0 : observation?.type === "SNAPSHOT") &&
+      timeline?.type === "TIMELINE" &&
+      sources.every((row) => row.type === "SOURCE"),
     "A dense revision has an invalid shape.",
   );
   const funds = meta["funds"];
   demand(Array.isArray(funds) && funds.every(isWellFormedFund), "Invalid dense fund list.");
   demand(
-    timeline.payload === canonicalJson([[referenceStart + 1, observation.checksum]]),
+    timeline.payload === canonicalJson(observation === undefined ? [] : [[referenceStart + 1, observation.checksum]]),
     "Invalid dense timeline reference.",
   );
+  if (observation === undefined) {
+    demand(funds.length === 0, "A removal cannot declare funds.");
+    return { funds: [], snapshots: [], receipt, restore: false, revise, hasSource: false, ...predecessor };
+  }
   const snapshot = parsedObject(observation.payload);
   demand(isWellFormedSnapshot(snapshot), "Invalid dense observation.");
   return {
@@ -261,6 +338,7 @@ function denseRevision(
     snapshots: [snapshot as unknown as Snapshot],
     receipt,
     restore: false,
+    revise,
     hasSource: sources.length > 0,
     ...predecessor,
   };
@@ -323,6 +401,7 @@ function legacyPrefix(
   const prefix = rows.slice(0, end);
   const legacy = decodeRows(prefix);
   return {
+    takenBack: null,
     state: legacy.state,
     rowCount: end,
     checksum,
@@ -347,6 +426,8 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
   let { checksum, rowCount } = legacy;
   let revision = legacy.state.revision;
   let ordered = false;
+  let latest: (Omit<TakenBack, "source"> & { readonly commandId: string | undefined }) | null = null;
+  const dropped = new Set<string>();
   for (const [index, row] of rows.entries()) {
     if (index < legacy.rowCount || row.type !== "COMMIT") continue;
     const block = denseRevision(rows, row, index, rowCount);
@@ -364,6 +445,17 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
     demand(row.revision.length > 0 && !revisions.has(row.revision), "A dense revision identifier was reused.");
     demand(!receipts.has(block.receipt.commandId), "A dense command was recorded more than once.");
     accepted.push(...rows.slice(block.start, rowCount));
+    latest = null;
+    if (block.revise) {
+      const removed = snapshots.pop();
+      demand(removed !== undefined, "A revision has no observation to take back.");
+      const commandId = sourceReceipts.get(removed.date);
+      if (commandId !== undefined) dropped.add(`${removed.date} ${commandId}`);
+      sourceReceipts.delete(removed.date);
+      const kept = funds.filter((fund) => fund.firstDate < removed.date);
+      const gone = funds.splice(0, funds.length, ...kept).filter((fund) => fund.firstDate >= removed.date);
+      latest = { snapshot: removed, funds: gone, replaced: block.snapshots.length > 0, commandId };
+    }
     funds.push(...block.funds);
     demand(
       !block.restore || (funds.length === block.funds.length && snapshots.length === 0),
@@ -380,7 +472,8 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
   }
   const state = { funds, snapshots, revision };
   demand(validateLedger(state, "valuation-date").length === 0, "The dense ledger breaks its own rules.");
-  const sources = decodeSourceHistory(accepted, "checked-dense-revisions").sources;
+  const stored = decodeSourceHistory(accepted, "checked-dense-revisions").sources;
+  const sources = stored.filter((source) => !dropped.has(`${source.date} ${source.commandId}`));
   const dates = new Set(snapshots.map((snapshot) => snapshot.date));
   demand(
     sources.length === sourceReceipts.size &&
@@ -388,5 +481,12 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
       sources.every((source) => dates.has(source.date) && sourceReceipts.get(source.date) === source.commandId),
     "A source does not belong to its dense observation.",
   );
-  return { state, rowCount: rows.length, checksum, receipts, sources, ignoredTrailingRows: rows.length - rowCount };
+  let takenBack: TakenBack | null = null;
+  if (latest !== null) {
+    const { commandId, ...rest } = latest;
+    const source = stored.find((item) => item.date === rest.snapshot.date && item.commandId === commandId);
+    takenBack = source === undefined ? rest : { ...rest, source };
+  }
+  const ignoredTrailingRows = rows.length - rowCount;
+  return { state, takenBack, rowCount: rows.length, checksum, receipts, sources, ignoredTrailingRows };
 }

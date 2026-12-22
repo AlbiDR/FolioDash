@@ -270,6 +270,22 @@ describe("when the sheet and the device copy disagree, the copy is protected", (
     expect(outcome.status).toBe("unknown");
   });
 
+  it("a history emptied by removing its statements is followed, not reported as wiped", async () => {
+    const session = world().make({ allowDenseWrites: true });
+    await session.connect();
+    await saved(session, january);
+    await saved(session, february);
+    const revise = session.save.revise?.bind(session.save);
+    if (revise === undefined) throw new Error("Dated saving was not switched on.");
+    for (const commandId of ["remove-latest", "remove-first"])
+      expect(await revise({ kind: "remove" }, commandId, session.state.ledger.revision)).toMatchObject({
+        status: "recorded",
+      });
+    expect(await session.refresh()).toMatchObject({ status: "connected", statements: 0 });
+    expect(session.state.ledger.snapshots).toHaveLength(0);
+    expect(session.state.takenBack).toMatchObject({ replaced: false });
+  });
+
   it("an emptied sheet is reported, the copy is kept, and a restore refills that same sheet", async () => {
     const { google, session } = await withCopy();
     const id = session.state.workbook?.id ?? "";

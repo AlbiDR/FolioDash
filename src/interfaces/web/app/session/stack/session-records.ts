@@ -9,6 +9,7 @@ import {
   outcomeDirect,
   readAllDirect,
   recoverRevisionDirect,
+  reviseDirect,
 } from "../../../../../adapters/google/direct-ledger";
 import type { RemoteCommit } from "../../../../../adapters/google/ledger-results";
 import type { AttachItem } from "../../../../../applications/ledger/ledger-service";
@@ -18,6 +19,7 @@ import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { RawSheet } from "../../../../../core/statements/raw-sheet";
 import type {
   CheckResult,
+  LatestChange,
   RecordRequest,
   RecordResult,
   RemoteSave,
@@ -113,6 +115,20 @@ export class SessionRecords {
           [],
           expectedWorkbookId,
         ),
+
+      ...(this.core.deps.allowDenseWrites === true
+        ? {
+            revise: (change: LatestChange, commandId: string, expectedRevision: string): Promise<RecordResult> =>
+              this.saveStatements(
+                "Check the previous history change before changing a statement.",
+                (deps, token, workbookId) =>
+                  reviseDirect(deps, token, workbookId, { commandId, expectedRevision, change }),
+                change.kind === "replace" && change.source !== undefined
+                  ? [{ date: change.date, sheet: change.source.sheet }]
+                  : [],
+              ),
+          }
+        : {}),
 
       record: (request: RecordRequest, commandId: string, expectedRevision: string): Promise<RecordResult> =>
         this.saveStatements(

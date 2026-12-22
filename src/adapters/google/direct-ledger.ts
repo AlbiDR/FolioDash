@@ -22,7 +22,7 @@ import { RowLedgerStore } from "../ledger/row-ledger-store";
 import { type GridTab, createWorkbook, findWorkbook, writeGridTabs, type WorkbookIdentity } from "./google-workbook";
 import { readLedgerRows, tidyLedgerTab as tidyTab } from "./workbook/ledger-rows";
 import { storeOf } from "./ledger/buffered-row-sheet";
-import { backfillOperation, recoverOperation } from "./ledger/revision-operations";
+import { backfillOperation, recoverOperation, reviseOperation } from "./ledger/revision-operations";
 import { DenseStore, compatibleStore } from "./ledger/dense-store";
 import { outcomeOf, rejected, unwritten, written } from "./ledger/operation-outcome";
 import { writeOnce } from "./ledger/write-once";
@@ -82,11 +82,13 @@ export async function readDirect(
   if (loaded.status !== "ok") return loaded;
   const recoveryTarget = selected instanceof RowLedgerStore ? selected.recoveryTarget() : null;
   const sources = selected.loadSources();
+  const back = selected instanceof DenseStore ? selected.takenBack() : null;
   return {
     status: "ok",
     state: loaded.state,
     ignoredTrailingRows: loaded.ignoredTrailingRows,
     ...(recoveryTarget === null ? {} : { recoveryTarget }),
+    ...(back === null ? {} : { takenBack: { date: back.snapshot.date, replaced: back.replaced } }),
     ...(sources.status === "ok"
       ? { sourceDates: sources.sources.map((source) => source.date), sources: sources.sources }
       : {}),
@@ -194,6 +196,16 @@ export function backfillDirect(
   interpret: InterpretStatement,
 ): Promise<RemoteCommit> {
   return writeOnce(deps, accessToken, workbookId, backfillOperation(deps, request, interpret));
+}
+
+/** Removes, replaces or puts back the latest statement as one guarded revision. */
+export function reviseDirect(
+  deps: DirectDeps,
+  accessToken: string,
+  workbookId: string,
+  request: Parameters<typeof reviseOperation>[1],
+): Promise<RemoteCommit> {
+  return writeOnce(deps, accessToken, workbookId, reviseOperation(deps, request), (sheet) => new DenseStore(sheet));
 }
 
 /** Resolves a lost answer by reading the sheet. It writes nothing. */

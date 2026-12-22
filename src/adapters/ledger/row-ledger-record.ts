@@ -23,6 +23,9 @@ export const DENSE_ORDERED_SCHEMA = 4;
 /** Ordered Sheets proposals that keep monthly ledger semantics and logical row references. */
 export const MONTHLY_ORDERED_SCHEMA = 5;
 
+/** A dated proposal that takes back the latest observation, and may append one in its place. */
+export const DENSE_REVISE_SCHEMA = 6;
+
 export function isDenseSchema(schema: unknown): boolean {
-  return schema === DENSE_APPEND_SCHEMA || schema === DENSE_ORDERED_SCHEMA;
+  return schema === DENSE_APPEND_SCHEMA || schema === DENSE_ORDERED_SCHEMA || schema === DENSE_REVISE_SCHEMA;
 }

@@ -1,3 +1,4 @@
+import type { IsoDate } from "../../core/values/iso-date";
 import type { LedgerState } from "../../core/portfolio/ledger";
 import type { StatementUnits } from "../../core/portfolio/share-price";
 import type { RebuildReport } from "../import/rebuild";
@@ -108,6 +109,8 @@ export interface SessionState {
   readonly workbookTabs?: number;
   /** Rows after the last commit: an interrupted write, ignored and harmless. */
   readonly trailingRows: number;
+  /** The statement the latest change removed or replaced, while it can still be put back. */
+  readonly takenBack?: TakenBackStatement | null;
   /** Prior history available for explicit recovery after an earlier insertion. */
   readonly recoveryTarget?: string | null;
   /** A revision operation whose outcome must be checked before another portfolio write. */
@@ -126,6 +129,12 @@ export type ConnectOutcome =
       readonly sheet: Exclude<SheetStatus, "unchecked" | "ok">;
       readonly message: string;
     };
+
+export interface TakenBackStatement {
+  readonly date: IsoDate;
+  /** Whether another statement was saved in its place. */
+  readonly replaced: boolean;
+}
 
 export type RestoreOutcome =
   | { readonly status: "restored"; readonly workbook: Workbook }

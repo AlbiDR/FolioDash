@@ -75,3 +75,15 @@ A local acceptance build using the separately named synthetic workbook was conne
 A second manual insertion for November changed the reviewed December and January net-invested and gain figures. The app saved all three months, and history check replayed the revised bank-source decisions. After restoring the prior two-month revision, history check again replayed the original bank source exactly. This was an authenticated Google read/write/read-back and recovery run in the isolated local acceptance build, not a deployed-origin or physical-device test. It does not prove simultaneous Google writer races, uncertain-write fencing under real network failures, or full original-XLSX retention. No normal FolioDash workbook was used in this test.
 
 In the same isolated workbook, two local browser tabs reviewed changes against the same saved history and submitted them close together: a normal February append was recorded, and the earlier-history review was rejected as stale. The resulting three-month history was healthy and replayed its one attached source. This is evidence of the observed same-browser, real-Google outcome; the timing does not establish that both requests reached Google's atomic claim concurrently, and it is not a physical two-device proof.
+
+## Changing the latest statement
+
+A wrong latest statement is changed on the Import screen, under **Saved statements**:
+
+- **Replace latest** opens a new entry, by file or by hand, reviewed against the history without the latest month, with the saved values shown beside it. The new statement may carry another date, so a wrong date is corrected the same way.
+- **Remove latest** asks first, then takes the month out. Removing again takes out the one before.
+- **Put it back** is offered while the latest change is a removal or a replacement.
+
+Only the latest statement can be changed: later months are built on the ones before them. Each change is one new revision under the same expected-revision check, command receipt and uncertain-outcome check as a save. Nothing is deleted from the records tab, so what was taken out stays in the log.
+
+In the records tab a removal or replacement is a schema 6 proposal: a header binding it to its predecessor, the replacement observation and bank statement if there is one, and an empty timeline if there is none. An app that does not know schema 6 reports that it needs an update and writes nothing, so every device has to run the updated app. A history with all its statements removed keeps its revision, which is how it is told apart from a wiped records tab. The readable Bank tab of a removed date is left in the spreadsheet.

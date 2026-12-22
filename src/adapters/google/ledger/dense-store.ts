@@ -8,9 +8,11 @@ import type { SourceRecord } from "../../../applications/import/statement-source
 import type { LedgerState } from "../../../core/portfolio/ledger";
 import {
   type DenseHistory,
+  type TakenBack,
   containsDenseRevision,
   prepareDenseAppend,
   prepareDenseRestore,
+  prepareDenseRevise,
   readDenseHistory,
 } from "../../ledger/dense-ledger-rows";
 import { DENSE_ORDERED_SCHEMA } from "../../ledger/row-ledger-record";
@@ -71,11 +73,23 @@ export class DenseStore implements LedgerStore {
       const append = prepareDenseAppend(previous, next, receipt, sources[0], DENSE_ORDERED_SCHEMA);
       this.sheet.appendRows(append.rows);
       this.checked = {
+        takenBack: null,
         ...append.head,
         sources: [...previous.sources, ...sources],
         ignoredTrailingRows: 0,
       };
     }
+  }
+
+  /** Takes back the latest observation, appending `next`'s latest one in its place when it has one more. */
+  revise(next: LedgerState, receipt: CommandReceipt, source?: SourceRecord): void {
+    this.sheet.appendRows(prepareDenseRevise(this.history(), next, receipt, source));
+    this.checked = readDenseHistory(this.sheet.readRows());
+  }
+
+  /** What the latest change took back, or `null` when the latest change took nothing back. */
+  takenBack(): TakenBack | null {
+    return containsDenseRevision(this.sheet.readRows()) ? this.history().takenBack : null;
   }
 }
 

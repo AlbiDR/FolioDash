@@ -123,7 +123,8 @@ export class SessionSync {
       case "ok":
         break;
     }
-    if (read.state.snapshots.length === 0 && copy.snapshots.length > 0) return attention("emptied");
+    // A history emptied by removing its statements still carries a revision; a wiped records tab has none.
+    if (read.state.revision === "" && copy.snapshots.length > 0) return attention("emptied");
     const changed = read.state.revision !== copy.revision;
     // Only reuse an identical copy after checking the authoritative rows. A revision alone cannot validate a device copy.
     const ledger = !changed && canonicalJson(copy) === canonicalJson(read.state) ? copy : read.state;
@@ -139,6 +140,7 @@ export class SessionSync {
       sheet: "ok",
       trailingRows: read.ignoredTrailingRows,
       recoveryTarget: read.recoveryTarget ?? null,
+      takenBack: read.takenBack ?? null,
     });
     if (this.tidy.tidied !== workbook.id) {
       this.tidy.tidied = workbook.id;
@@ -287,6 +289,7 @@ export class SessionSync {
       sheet: "ok",
       trailingRows: read.ignoredTrailingRows,
       recoveryTarget: read.recoveryTarget ?? null,
+      takenBack: read.takenBack ?? null,
     });
     this.refreshFeatures();
     // The readable tab is a convenience; its failure never affects the saved records.
