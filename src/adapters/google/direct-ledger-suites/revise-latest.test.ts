@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ISIN,
   date,
   first,
   readyWorkbook,
@@ -8,7 +9,7 @@ import {
 } from "../../../../tests/fixtures/google-adapters/direct-ledger-support";
 import type { RawSheet } from "../../../core/statements/raw-sheet";
 import type { StatementChange } from "../../../applications/import/import-model";
-import { commitDirect, readDirect, reviseDirect } from "../direct-ledger";
+import { commitDirect, readAllDirect, readDirect, reviseDirect } from "../direct-ledger";
 import { LEDGER_TAB } from "../sheets-layout";
 
 const drop = (of: string): StatementChange => ({ kind: "remove", of: date(of) });
@@ -175,5 +176,18 @@ describe("changing a saved statement", () => {
     const rows = google.tab(workbook.id, LEDGER_TAB)?.rows.length;
     expect(await change("remove-1", revision, drop("2026-01-09"))).toMatchObject({ status: "rejected" });
     expect(google.tab(workbook.id, LEDGER_TAB)?.rows.length).toBe(rows);
+  });
+
+  it("describes a recalculated statement's bank decisions from what it now says", async () => {
+    const { google, deps, token, workbook, read, change } = await savedThrice();
+    await change("remove-1", (await read()).state.revision, drop("2026-01-01"));
+    const all = await readAllDirect(deps.rest, token, workbook.id, true);
+    if (all.status !== "ok") throw new Error(all.status);
+    expect(all.sources.map((source) => source.commands.map((command) => command.action))).toEqual([
+      ["Start"],
+      ["Keep"],
+    ]);
+    expect(all.sources[0]?.commands[0]?.openingNetInvested).toBe(all.state.snapshots[0]?.holdings[ISIN]?.netInvested);
+    expect(google.tab(workbook.id, LEDGER_TAB)).toBeDefined();
   });
 });

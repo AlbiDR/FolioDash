@@ -132,4 +132,35 @@ describe("changing a saved statement", () => {
     const result = changeStatement(soldInFebruary(), FEBRUARY, corrected, "r2");
     expect(result.ok ? "" : result.message).toContain("already sold");
   });
+
+  it("refuses a correction that records a later sale or purchase earlier, so money is never counted twice", () => {
+    const opening = snapshot(JANUARY, { [A]: holding(1100, 1000, "Start") });
+    const sold = ledger([
+      opening,
+      snapshot(FEBRUARY, { [A]: holding(1100, 1000, "Keep") }),
+      snapshot(MARCH, { [A]: holding(0, -100, "Close", 0, 1100) }),
+    ]);
+    const soldSooner = ledger([opening, snapshot(FEBRUARY, { [A]: holding(0, -100, "Close", 0, 1100) })]);
+    expect(changeStatement(sold, FEBRUARY, soldSooner, "r2")).toMatchObject({ ok: false });
+
+    const bought = ledger([
+      opening,
+      snapshot(FEBRUARY, { [A]: holding(1100, 1000, "Keep") }),
+      snapshot(MARCH, { [A]: holding(1100, 1000, "Keep"), [B]: holding(800, 800, "Add", 800) }),
+    ]);
+    const boughtSooner = ledger([
+      opening,
+      snapshot(FEBRUARY, { [A]: holding(1100, 1000, "Keep"), [B]: holding(800, 800, "Add", 800) }),
+    ]);
+    expect(changeStatement(bought, FEBRUARY, boughtSooner, "r2")).toMatchObject({ ok: false });
+  });
+
+  it("refuses to delete a sale that a later repurchase follows, so its result is not lost", () => {
+    const rebought = ledger([
+      snapshot(JANUARY, { [A]: holding(1100, 1000, "Start") }),
+      snapshot(FEBRUARY, { [A]: holding(0, -500, "Close", 0, 1500) }),
+      snapshot(MARCH, { [A]: holding(300, -200, "Reopen", 300) }),
+    ]);
+    expect(changeStatement(rebought, FEBRUARY, null, "r2")).toMatchObject({ ok: false });
+  });
 });

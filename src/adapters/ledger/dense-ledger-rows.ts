@@ -11,6 +11,7 @@ import {
   isWellFormedSnapshot,
   validateLedger,
 } from "../../core/portfolio/ledger";
+import { decisionsFor } from "../../core/statements/statement-change";
 import type { IsoDate } from "../../core/values/iso-date";
 import {
   DamagedLedger,
@@ -375,6 +376,8 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
   let ordered = false;
   let latest: (Omit<TakenBack, "source" | "replaced"> & Pick<TakenBack, "replaced"> & SourceOf) | null = null;
   const dropped = new Set<string>();
+  /** Statements appended again by a change further back: their bank statements' decisions are read from them. */
+  const recalculated = new Set<IsoDate>();
   const drop = (date: IsoDate): string | undefined => {
     const commandId = sourceReceipts.get(date);
     if (commandId !== undefined) dropped.add(`${date} ${commandId}`);
@@ -415,6 +418,7 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
       for (const snapshot of removed) if (!added.has(snapshot.date)) drop(snapshot.date);
       const before = funds.filter((fund) => fund.firstDate < first.date);
       const gone = funds.splice(0, funds.length, ...before).filter((fund) => fund.firstDate >= first.date);
+      for (const snapshot of block.snapshots) recalculated.add(snapshot.date);
       const replaced = block.snapshots.length === block.take;
       if (block.supersedes)
         latest = {
@@ -433,7 +437,10 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
     );
     snapshots.push(...block.snapshots);
     const observation = block.snapshots[0];
-    if (block.hasSource && observation !== undefined) sourceReceipts.set(observation.date, block.receipt.commandId);
+    if (block.hasSource && observation !== undefined) {
+      sourceReceipts.set(observation.date, block.receipt.commandId);
+      recalculated.delete(observation.date);
+    }
     receipts.set(block.receipt.commandId, block.receipt);
     revisions.add(row.revision);
     revision = row.revision;
@@ -446,7 +453,11 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
   // By date: one put back is stored after the later ones it belongs before.
   const sources = stored
     .filter((source) => !dropped.has(`${source.date} ${source.commandId}`))
-    .sort((one, other) => one.date.localeCompare(other.date));
+    .sort((one, other) => one.date.localeCompare(other.date))
+    .map((source) => {
+      const snapshot = recalculated.has(source.date) ? snapshots.find((item) => item.date === source.date) : undefined;
+      return snapshot === undefined ? source : { ...source, commands: decisionsFor(snapshot, source.commands) };
+    });
   const dates = new Set(snapshots.map((snapshot) => snapshot.date));
   demand(
     sources.length === sourceReceipts.size &&

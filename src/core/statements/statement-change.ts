@@ -1,5 +1,6 @@
 import { type IsoDate, formatDateLong } from "../values/iso-date";
 import { type EuroCents, addCents, subtractCents } from "../values/money";
+import type { FundCommand } from "./import-plan";
 import { type Fund, type Holding, type LedgerState, type Snapshot, validateLedger } from "../portfolio/ledger";
 
 export type StatementChangeResult =
@@ -45,7 +46,10 @@ export function changeStatement(
       message: "The corrected statement was not reviewed against this history.",
     };
 
-  const known = new Map<string, Fund>([...(replacement?.funds ?? []), ...state.funds].map((fund) => [fund.isin, fund]));
+  // A fund the kept history does not hold is named as the correction names it.
+  const kept = new Set(base.funds.map((fund) => fund.isin));
+  const corrected = (replacement?.funds ?? []).filter((fund) => !kept.has(fund.isin));
+  const known = new Map<string, Fund>([...state.funds, ...corrected].map((fund) => [fund.isin, fund]));
   const nameOf = (isin: string): string => known.get(isin)?.name ?? isin;
   const later = state.snapshots.slice(index + 1);
   const snapshots = [...base.snapshots, ...(added === undefined ? [] : [added])];
@@ -121,6 +125,8 @@ function carryMoney(removed: Snapshot, next: Snapshot): Snapshot {
     holdings[isin] = {
       ...holding,
       action,
+      // The explanation goes where the money goes.
+      comment: holding.comment === "" ? gone.comment : holding.comment,
       moneyIn: sum(gone.moneyIn, holding.moneyIn),
       moneyOut: sum(gone.moneyOut, holding.moneyOut),
       cashVerified: gone.cashVerified && holding.cashVerified,
@@ -168,8 +174,15 @@ function replay(previous: Snapshot | undefined, snapshot: Snapshot, nameOf: (isi
             : holding.status === "closed"
               ? "Close"
               : "Keep";
-      // A sale or a new purchase is only ever one that was recorded: a later month that merely kept the fund, or
-      // merely showed it as sold, would otherwise invent one.
+      // A recorded purchase or sale stays exactly that, or the change is refused: turned into something else it would
+      // be counted twice, or its result lost. A later month that merely kept the fund, or showed it as sold, must not
+      // become a sale or a purchase that was never recorded either.
+      const recorded = holding.action === "Add" || holding.action === "Reopen" || holding.action === "Close";
+      if (recorded && action !== holding.action)
+        throw new Refusal(
+          `The statement of ${date} records ${holding.action === "Close" ? "selling" : "buying"} ${nameOf(isin)}, ` +
+            "which this change would count twice or lose. Delete that statement first.",
+        );
       if (action === "Close" && holding.action !== "Close")
         throw new Refusal(
           `The statement of ${date} shows ${nameOf(isin)} as already sold, but it would still be held before it.`,
@@ -184,4 +197,24 @@ function replay(previous: Snapshot | undefined, snapshot: Snapshot, nameOf: (isi
     }
   }
   return { ...snapshot, holdings };
+}
+
+/**
+ * The decisions that now describe a recalculated statement, so checking it against its bank statement replays what is
+ * saved. A preferred fund name given earlier is kept.
+ */
+export function decisionsFor(snapshot: Snapshot, earlier: readonly FundCommand[]): readonly FundCommand[] {
+  const names = new Map(earlier.map((command) => [command.isin, command.name]));
+  return Object.entries(snapshot.holdings).map(([isin, holding]) => {
+    const name = names.get(isin);
+    return {
+      isin,
+      action: holding.action,
+      moneyIn: holding.moneyIn,
+      moneyOut: holding.moneyOut,
+      comment: holding.comment,
+      ...(holding.action === "Start" ? { openingNetInvested: holding.netInvested } : {}),
+      ...(name === undefined ? {} : { name }),
+    };
+  });
 }
