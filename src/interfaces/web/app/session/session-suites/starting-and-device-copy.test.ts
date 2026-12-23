@@ -277,8 +277,11 @@ describe("when the sheet and the device copy disagree, the copy is protected", (
     await saved(session, february);
     const revise = session.save.revise?.bind(session.save);
     if (revise === undefined) throw new Error("Dated saving was not switched on.");
-    for (const commandId of ["remove-latest", "remove-first"])
-      expect(await revise({ kind: "remove" }, commandId, session.state.ledger.revision)).toMatchObject({
+    for (const [commandId, of] of [
+      ["remove-latest", february.date],
+      ["remove-first", january.date],
+    ] as const)
+      expect(await revise({ kind: "remove", of }, commandId, session.state.ledger.revision)).toMatchObject({
         status: "recorded",
       });
     expect(await session.refresh()).toMatchObject({ status: "connected", statements: 0 });

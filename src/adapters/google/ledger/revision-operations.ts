@@ -6,9 +6,10 @@ import { sha256Hex } from "../../../core/integrity/sha256";
 import type { FundCommand } from "../../../core/statements/import-plan";
 import { toStoredSheet } from "../../../core/statements/raw-sheet";
 import { RowLedgerStore } from "../../ledger/row-ledger-store";
-import type { LatestChange } from "../../../applications/import/import-model";
+import type { StatementChange } from "../../../applications/import/import-model";
 import type { SourceRecord } from "../../../applications/import/statement-source";
-import { type LedgerState, validateLedger, withoutLatestStatement } from "../../../core/portfolio/ledger";
+import { type LedgerState, validateLedger } from "../../../core/portfolio/ledger";
+import { changeStatement, historyBefore } from "../../../core/statements/statement-change";
 import { applyImport } from "../../../core/statements/import-plan";
 import { DenseStore } from "./dense-store";
 import { type Operation, type Outcome, rejected, unwritten, written } from "./operation-outcome";
@@ -158,10 +159,14 @@ export function backfillOperation(
   };
 }
 
-/** Removes or replaces the latest statement, or puts back the one the last such change took out. */
+/** Deletes or corrects a saved statement, or puts back what the last such change took out. */
 export function reviseOperation(
   deps: { readonly newRevision: () => string },
-  request: { readonly commandId: string; readonly expectedRevision: string; readonly change: LatestChange },
+  request: {
+    readonly commandId: string;
+    readonly expectedRevision: string;
+    readonly change: StatementChange;
+  },
 ): Operation {
   return (environment) => {
     const store = environment.store;
@@ -172,7 +177,7 @@ export function reviseOperation(
     const { change, commandId } = request;
     const hash = sha256Hex(
       canonicalJson({
-        kind: "revise-latest",
+        kind: "revise-statement",
         expectedRevision: request.expectedRevision,
         change:
           change.kind === "replace" && change.source !== undefined
@@ -196,37 +201,48 @@ export function reviseOperation(
     const receipt = { commandId, revision, requestHash: hash };
     const failed = "The change could not be prepared. Nothing was sent.";
     const state = loaded.state;
-    const revise = (next: LedgerState, source?: SourceRecord): Outcome =>
+    const revise = (next: LedgerState, kept: number, supersedes: boolean, source?: SourceRecord): Outcome =>
       publishing(revision, failed, () => {
-        store.revise(next, receipt, source);
+        store.revise(next, receipt, kept, supersedes, source);
       });
 
     if (change.kind === "undo") {
       const back = store.takenBack();
       if (back === null) return rejected("There is no removed or replaced statement to put back.");
-      const base = back.replaced ? withoutLatestStatement(state) : state;
+      const base = historyBefore(state, back.kept);
       const next = {
         revision,
         funds: [...base.funds, ...back.funds],
-        snapshots: [...base.snapshots, back.snapshot],
+        snapshots: [...base.snapshots, ...back.snapshots],
       };
       if (validateLedger(next, "valuation-date").length > 0) return rejected(failed);
       const source = back.source === undefined ? undefined : { ...back.source, commandId };
-      if (back.replaced) return revise(next, source);
+      if (state.snapshots.length > back.kept) return revise(next, back.kept, back.replaced, source);
       return publishing(revision, failed, () => {
         store.publish(next, receipt, source === undefined ? [] : [source]);
       });
     }
 
-    if (state.snapshots.length === 0) return rejected("There is no saved statement to change.");
-    const base = withoutLatestStatement(state);
-    if (change.kind === "remove") return revise({ ...base, revision });
-    const applied = applyImport(base, change.statement, change.date, change.commands, revision, "valuation-date");
-    if (!applied.ok)
-      return unwritten({ status: "rejected", messages: applied.issues.map((issue) => issue.message).slice(0, 10) });
+    const index = state.snapshots.findIndex((snapshot) => snapshot.date === change.of);
+    if (index < 0) return rejected("That statement is no longer saved.");
+    let replacement: LedgerState | null = null;
+    if (change.kind === "replace") {
+      const before = historyBefore(state, index);
+      const applied = applyImport(before, change.statement, change.date, change.commands, revision, "valuation-date");
+      if (!applied.ok)
+        return unwritten({
+          status: "rejected",
+          messages: applied.issues.map((issue) => issue.message).slice(0, 10),
+        });
+      replacement = applied.state;
+    }
+    const changed = changeStatement(state, change.of, replacement, revision);
+    if (!changed.ok) return rejected(changed.message);
     return revise(
-      applied.state,
-      change.source === undefined
+      changed.state,
+      index,
+      true,
+      change.kind !== "replace" || change.source === undefined
         ? undefined
         : {
             date: change.date,

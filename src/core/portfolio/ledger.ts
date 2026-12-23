@@ -265,17 +265,3 @@ export function hasDenseHistory(state: LedgerState): boolean {
     return previous !== undefined && monthSerial(snapshot.date) === monthSerial(previous.date);
   });
 }
-
-/**
- * The ledger as it stood before its latest statement: that month, and the funds that first appeared in it, are left
- * out. The revision is kept, so a review made on this base is still checked against the history it came from.
- */
-export function withoutLatestStatement(state: LedgerState): LedgerState {
-  const latest = state.snapshots.at(-1);
-  if (latest === undefined) return state;
-  return {
-    revision: state.revision,
-    funds: state.funds.filter((fund) => fund.firstDate < latest.date),
-    snapshots: state.snapshots.slice(0, -1),
-  };
-}

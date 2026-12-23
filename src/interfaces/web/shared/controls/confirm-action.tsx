@@ -23,8 +23,8 @@ const STRAY_PRESS_MS = 500;
 export function ConfirmAction(props: {
   readonly asking: boolean;
   readonly onAsk: (asking: boolean) => void;
-  /** The words on the button that asks. */
-  readonly label: string;
+  /** The words on the button that asks, or an icon where `name` says what it does. */
+  readonly label: ComponentChildren;
   /** Says which one, where several buttons carry the same words. It names the button and the question. */
   readonly name?: string;
   readonly question: string;
@@ -37,6 +37,8 @@ export function ConfirmAction(props: {
   readonly onConfirm: () => unknown;
   /** A reason that neither asking nor confirming is possible now. Keeping always is, until the action has started. */
   readonly disabled: boolean;
+  /** The question can be asked and read, but the action it describes is not possible. */
+  readonly confirmDisabled?: boolean;
   /** `panel` draws the question as a warning; `plain` is for a question that already stands in a row or a notice. */
   readonly look: "panel" | "plain";
   /** What stands before the button, and makes way for the question with it. */
@@ -91,7 +93,7 @@ export function ConfirmAction(props: {
         busy={busy}
         label={confirmLabel}
         busyLabel={props.busyLabel ?? confirmLabel}
-        disabled={disabled}
+        disabled={disabled || props.confirmDisabled === true}
         onClick={(event) => void confirm(event)}
       />
       <button

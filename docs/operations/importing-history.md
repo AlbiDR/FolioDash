@@ -76,16 +76,20 @@ A second manual insertion for November changed the reviewed December and January
 
 In the same isolated workbook, two local browser tabs reviewed changes against the same saved history and submitted them close together: a normal February append was recorded, and the earlier-history review was rejected as stale. The resulting three-month history was healthy and replayed its one attached source. This is evidence of the observed same-browser, real-Google outcome; the timing does not establish that both requests reached Google's atomic claim concurrently, and it is not a physical two-device proof.
 
-## Changing the latest statement
+## Changing a saved statement
 
-A wrong latest statement is changed on the Import screen, under **Saved statements**:
+A wrong statement is changed on the Import screen, under **Saved statements**, where each one has **Replace** and a trashcan. The newest six are listed until **Show all** is pressed.
 
-- **Replace latest** opens a new entry, by file or by hand, reviewed against the history without the latest month, with the saved values shown beside it. The new statement may carry another date, so a wrong date is corrected the same way.
-- **Remove latest** asks first, then takes the month out. Removing again takes out the one before.
-- **Put it back** is offered while the latest change is a removal or a replacement.
+- **Replace** opens a new entry, by file or by hand, reviewed against the history before that statement, with the saved values shown beside it. The new statement may carry another date, as long as it stays between its neighbours.
+- **Delete** asks first, saying how many later statements are recalculated.
+- **Put it back** is offered while the latest change is a deletion or a replacement.
 
-Only the latest statement can be changed: later months are built on the ones before them. Each change is one new revision under the same expected-revision check, command receipt and uncertain-outcome check as a save. Nothing is deleted from the records tab, so what was taken out stays in the log.
+Later statements keep their values, which are the bank's. Their net invested and each fund's action are recalculated. Money recorded in a deleted statement is counted in the next one, so net invested afterwards stays the same. Before a correction is saved, the screen says what net invested at the latest statement becomes.
 
-In the records tab a removal or replacement is a schema 6 proposal: a header binding it to its predecessor, the replacement observation and bank statement if there is one, and an empty timeline if there is none. An app that does not know schema 6 reports that it needs an update and writes nothing, so every device has to run the updated app. A history with all its statements removed keeps its revision, which is how it is told apart from a wiped records tab. The readable Bank tab of a removed date is left in the spreadsheet.
+A change the later statements cannot follow is refused and nothing is sent: a correction that leaves out a fund a later statement lists, one that would leave a later statement showing a sale or a purchase that was never recorded, or a date that passes the next statement. Correct or delete the later statements first.
 
-Checked against real Google on 2026-12-23 with the synthetic acceptance build of `cb6e815f` ([isolation](onboarding-acceptance.md#isolation-before-google-access)): remove, put back, replace by hand and put back each saved and survived a reload, and the Portfolio value went 1.300,00, 1.400,00 and back to 1.300,00 EUR. Not covered: replacing from an Excel file, a second device, and a lost connection during a change.
+Each change is one new revision, written in one append under the same expected-revision check, command receipt and uncertain-outcome check as a save, so it is applied whole or not at all. Nothing is deleted from the records tab: what was taken out stays in the log.
+
+In the records tab a change to the latest statement is a schema 6 proposal, and one further back is schema 7: a header binding it to its predecessor and saying how many observations it takes back, the observations appended in their place, and the corrected bank statement if there is one. Later bank statements are kept, not rewritten. An app that does not know the schema reports that it needs an update and writes nothing, so every device has to run the updated app. A history with all its statements deleted keeps its revision, which is how it is told apart from a wiped records tab. The readable Bank tab of a deleted date is left in the spreadsheet.
+
+Checked against real Google on 2026-12-23 with the synthetic acceptance build ([isolation](onboarding-acceptance.md#isolation-before-google-access)): deleting the latest and an older statement, replacing the latest and an older one by hand, and putting each back saved and survived a reload. Not covered: replacing from an Excel file, a second device, and a lost connection during a change.

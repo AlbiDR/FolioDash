@@ -19,7 +19,7 @@ import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { RawSheet } from "../../../../../core/statements/raw-sheet";
 import type {
   CheckResult,
-  LatestChange,
+  StatementChange,
   RecordRequest,
   RecordResult,
   RemoteSave,
@@ -118,7 +118,7 @@ export class SessionRecords {
 
       ...(this.core.deps.allowDenseWrites === true
         ? {
-            revise: (change: LatestChange, commandId: string, expectedRevision: string): Promise<RecordResult> =>
+            revise: (change: StatementChange, commandId: string, expectedRevision: string): Promise<RecordResult> =>
               this.saveStatements(
                 "Check the previous history change before changing a statement.",
                 (deps, token, workbookId) =>

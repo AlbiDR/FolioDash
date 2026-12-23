@@ -1,3 +1,4 @@
+import type { StatementChangeResult } from "../../core/statements/statement-change";
 import type { FundCommand, StatementInput } from "../../core/statements/import-plan";
 import type { IsoDate } from "../../core/values/iso-date";
 import type { LedgerState, StatementCadence } from "../../core/portfolio/ledger";
@@ -119,13 +120,21 @@ export type CheckResult =
 
 /** Saves to the user's own Google spreadsheet. Offered only once the user has connected. */
 /** A change to the latest saved statement only. `undo` puts back what the last such change took out. */
-export type LatestChange =
-  { readonly kind: "remove" } | { readonly kind: "undo" } | ({ readonly kind: "replace" } & RecordRequest);
+export type StatementChange =
+  | { readonly kind: "remove"; readonly of: IsoDate }
+  | { readonly kind: "undo" }
+  | ({ readonly kind: "replace"; readonly of: IsoDate } & RecordRequest);
 
 export interface RemoteSave {
   /** Present where statements are saved by valuation date, which this change needs. */
-  revise?(change: LatestChange, commandId: string, expectedRevision: string): Promise<RecordResult>;
+  revise?(change: StatementChange, commandId: string, expectedRevision: string): Promise<RecordResult>;
   readonly cadence?: StatementCadence;
+  /** Present while a statement further back is being corrected: what recording it does to the ones after it. */
+  readonly outlook?: {
+    /** The history as it is saved now. */
+    readonly current: LedgerState;
+    readonly after: (reviewed: LedgerState) => StatementChangeResult;
+  };
   newCommandId(): string;
   record(request: RecordRequest, commandId: string, expectedRevision: string): Promise<RecordResult>;
   backfill?(

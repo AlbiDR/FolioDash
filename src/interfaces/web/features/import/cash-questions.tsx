@@ -17,6 +17,7 @@ import type { ReviewStatement } from "../../../../applications/import/import-mod
 import { type Answer, BLANK, type CashReviewDraft, build } from "./cash-answers";
 import { FundQuestion } from "./cash-fund-question";
 import { CashSummary } from "./cash-summary";
+import { ChangeOutlook } from "./saved/change-outlook";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { Disclosure } from "../../shared/controls/disclosure";
@@ -233,6 +234,10 @@ export function CashQuestions(props: {
   /** And as it would stand once these answers are recorded; only known when every fund is answered and the result is valid. */
   const afterState = result?.ok === true ? result.state : quickOffered ? quick.state : undefined;
   const after = afterState === undefined ? undefined : computeMetrics(afterState).at(-1);
+  const outlook = props.save?.outlook;
+  const changed = outlook === undefined || afterState === undefined ? undefined : outlook.after(afterState);
+  /** A correction the later statements cannot follow is never sent. */
+  const blocked = changed?.ok === false;
   const unanswered = Object.keys(built.errors).length;
   const answered = Math.max(0, rows.length - unanswered);
 
@@ -262,7 +267,7 @@ export function CashQuestions(props: {
               label="No money moved, save"
               busyLabel={savingLabel}
               onClick={recordNothingMoved}
-              disabled={locked || stale}
+              disabled={locked || stale || blocked}
             />
             <button type="button" class="quiet-action" onClick={chooseMoneyMoved} disabled={locked}>
               Yes, money went in or out
@@ -381,6 +386,9 @@ export function CashQuestions(props: {
             </dd>
           </div>
         </dl>
+        {outlook !== undefined && changed !== undefined && (
+          <ChangeOutlook current={outlook.current} changed={changed} />
+        )}
         {!quickOffered && (
           <PendingButton
             class="primary"
@@ -388,7 +396,7 @@ export function CashQuestions(props: {
             label={props.onReview === undefined ? "Confirm and record" : "Keep these answers and continue"}
             busyLabel={savingLabel}
             onClick={record}
-            disabled={locked || stale}
+            disabled={locked || stale || blocked}
           />
         )}
         <p class="hint rail-hint">

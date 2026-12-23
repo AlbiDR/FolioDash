@@ -12,9 +12,9 @@ import {
   containsDenseRevision,
   prepareDenseAppend,
   prepareDenseRestore,
-  prepareDenseRevise,
   readDenseHistory,
 } from "../../ledger/dense-ledger-rows";
+import { prepareDenseRevise } from "../../ledger/dense-ledger-revise";
 import { DENSE_ORDERED_SCHEMA } from "../../ledger/row-ledger-record";
 import { DamagedLedger, LedgerUpdateRequired } from "../../ledger/row-ledger-decode";
 import type { RowLedgerStore } from "../../ledger/row-ledger-store";
@@ -81,9 +81,9 @@ export class DenseStore implements LedgerStore {
     }
   }
 
-  /** Takes back the latest observation, appending `next`'s latest one in its place when it has one more. */
-  revise(next: LedgerState, receipt: CommandReceipt, source?: SourceRecord): void {
-    this.sheet.appendRows(prepareDenseRevise(this.history(), next, receipt, source));
+  /** Takes back every observation from `kept` on and appends `next`'s in their place, as one write. */
+  revise(next: LedgerState, receipt: CommandReceipt, kept: number, supersedes: boolean, source?: SourceRecord): void {
+    this.sheet.appendRows(prepareDenseRevise(this.history(), next, receipt, kept, supersedes, source));
     this.checked = readDenseHistory(this.sheet.readRows());
   }
 

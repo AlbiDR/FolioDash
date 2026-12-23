@@ -17,6 +17,7 @@ export type IconName =
   | "check"
   | "close"
   | "copy"
+  | "trash"
   | "alert";
 
 /** Each icon is a few parts so its pieces can move on their own (see motion/state-icons.css). Order is the contract. */
@@ -53,6 +54,7 @@ const PARTS: Readonly<Record<IconName, readonly string[]>> = {
     "M9 9a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z",
     "M15 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1",
   ],
+  trash: ["M4 7h16", "M9 7V4h6v3", "M6 7l1 13h10l1-13", "M10 11v6M14 11v6"],
   alert: ["M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0", "M12 7.5v5", "M12 16.5h.01"],
   eye: ["M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12", "M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0"],
   "eye-off": [

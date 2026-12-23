@@ -1,0 +1,135 @@
+import { describe, expect, it } from "vitest";
+import { type IsoDate, parseIsoDate } from "../values/iso-date";
+import type { EuroCents } from "../values/money";
+import type { Holding, LedgerState, Snapshot } from "../portfolio/ledger";
+import { validateLedger } from "../portfolio/ledger";
+import { changeStatement, historyBefore } from "./statement-change";
+
+const A = "US0378331005";
+const B = "AU0000XVGZA3";
+const day = (text: string): IsoDate => {
+  const parsed = parseIsoDate(text);
+  if (parsed === null) throw new Error(text);
+  return parsed;
+};
+const cents = (value: number) => value as EuroCents;
+const JANUARY = day("2026-01-31");
+const FEBRUARY = day("2026-02-28");
+const MARCH = day("2026-03-31");
+
+function holding(value: number, netInvested: number, action: Holding["action"], moneyIn = 0, moneyOut = 0): Holding {
+  return {
+    value: cents(value),
+    netInvested: cents(netInvested),
+    moneyIn: cents(moneyIn),
+    moneyOut: cents(moneyOut),
+    status: action === "Close" || action === "Closed" ? "closed" : "active",
+    action,
+    cashVerified: true,
+    comment: "",
+  };
+}
+
+function snapshot(date: IsoDate, holdings: Record<string, Holding>): Snapshot {
+  const total = Object.values(holdings).reduce((sum, item) => sum + item.value, 0);
+  return { date, fundsSubtotal: cents(total), holdings };
+}
+
+function ledger(snapshots: readonly Snapshot[]): LedgerState {
+  const funds = [A, B].flatMap((isin) => {
+    const first = snapshots.find((item) => isin in item.holdings);
+    return first === undefined ? [] : [{ isin, name: isin, fullName: isin, firstDate: first.date }];
+  });
+  const state = { revision: "r1", funds, snapshots };
+  expect(validateLedger(state, "valuation-date")).toEqual([]);
+  return state;
+}
+
+/** A second fund is bought in February with 500, and 100 more goes into the first. */
+const history = () =>
+  ledger([
+    snapshot(JANUARY, { [A]: holding(1100, 1000, "Start") }),
+    snapshot(FEBRUARY, { [A]: holding(1250, 1100, "Keep", 100), [B]: holding(500, 500, "Add", 500) }),
+    snapshot(MARCH, { [A]: holding(1300, 1100, "Keep"), [B]: holding(520, 500, "Keep") }),
+  ]);
+
+function changed(result: ReturnType<typeof changeStatement>): LedgerState {
+  if (!result.ok) throw new Error(result.message);
+  return result.state;
+}
+
+describe("changing a saved statement", () => {
+  it("counts a deleted month's money in the next one, so net invested stays the same", () => {
+    const next = changed(changeStatement(history(), FEBRUARY, null, "r2"));
+    expect(next.snapshots.map((item) => item.date)).toEqual([JANUARY, MARCH]);
+    expect(next.snapshots[1]?.holdings[A]).toMatchObject({ netInvested: 1100, moneyIn: 100, action: "Keep" });
+    expect(next.snapshots[1]?.holdings[B]).toMatchObject({ netInvested: 500, moneyIn: 500, action: "Add" });
+    expect(next.funds.find((fund) => fund.isin === B)?.firstDate).toBe(MARCH);
+  });
+
+  it("makes the second statement the opening one when the first is deleted", () => {
+    const next = changed(changeStatement(history(), JANUARY, null, "r2"));
+    expect(next.snapshots[0]?.holdings[A]).toMatchObject({ netInvested: 1100, moneyIn: 0, action: "Start" });
+    expect(next.snapshots[0]?.holdings[B]).toMatchObject({ netInvested: 500, moneyIn: 0, action: "Start" });
+    expect(next.snapshots[1]?.holdings[B]).toMatchObject({ netInvested: 500, action: "Keep" });
+  });
+
+  it("recalculates later net invested from a corrected amount", () => {
+    const before = historyBefore(history(), 1);
+    const corrected = ledger([
+      ...before.snapshots,
+      snapshot(FEBRUARY, { [A]: holding(1250, 1200, "Keep", 200), [B]: holding(500, 500, "Add", 500) }),
+    ]);
+    const next = changed(changeStatement(history(), FEBRUARY, corrected, "r2"));
+    expect(next.snapshots[2]?.holdings[A]?.netInvested).toBe(1200);
+    expect(next.snapshots[2]?.fundsSubtotal).toBe(1820);
+  });
+
+  it("refuses a correction that leaves out a fund a later statement lists", () => {
+    const before = historyBefore(history(), 1);
+    const corrected = ledger([...before.snapshots, snapshot(FEBRUARY, { [A]: holding(1250, 1100, "Keep", 100) })]);
+    const result = changeStatement(history(), FEBRUARY, corrected, "r2");
+    expect(result.ok ? "" : result.message).toContain("leaves out");
+  });
+
+  it("refuses a correction that sells a fund a later statement still holds", () => {
+    const before = historyBefore(history(), 1);
+    const corrected = ledger([
+      ...before.snapshots,
+      snapshot(FEBRUARY, { [A]: holding(0, -250, "Close", 0, 1250), [B]: holding(500, 500, "Add", 500) }),
+    ]);
+    expect(changeStatement(history(), FEBRUARY, corrected, "r2")).toMatchObject({ ok: false });
+  });
+
+  it("refuses a date that moves past the next statement", () => {
+    const before = historyBefore(history(), 1);
+    const corrected = ledger([
+      ...before.snapshots,
+      snapshot(day("2026-04-30"), { [A]: holding(1250, 1100, "Keep", 100), [B]: holding(500, 500, "Add", 500) }),
+    ]);
+    expect(changeStatement(history(), FEBRUARY, corrected, "r2")).toMatchObject({ ok: false });
+  });
+
+  /** The first fund is sold in February and stays sold in March. */
+  const soldInFebruary = () =>
+    ledger([
+      snapshot(JANUARY, { [A]: holding(1100, 1000, "Start"), [B]: holding(500, 500, "Start") }),
+      snapshot(FEBRUARY, { [A]: holding(1250, 1000, "Keep"), [B]: holding(0, -20, "Close", 0, 520) }),
+      snapshot(MARCH, { [A]: holding(1300, 1000, "Keep"), [B]: holding(0, -20, "Closed") }),
+    ]);
+
+  it("moves a deleted month's sale to the next one", () => {
+    const next = changed(changeStatement(soldInFebruary(), FEBRUARY, null, "r2"));
+    expect(next.snapshots[1]?.holdings[B]).toMatchObject({ action: "Close", moneyOut: 520, netInvested: -20 });
+  });
+
+  it("refuses a correction that keeps a fund the next statement shows as already sold", () => {
+    const before = historyBefore(soldInFebruary(), 1);
+    const corrected = ledger([
+      ...before.snapshots,
+      snapshot(FEBRUARY, { [A]: holding(1250, 1000, "Keep"), [B]: holding(500, 500, "Keep") }),
+    ]);
+    const result = changeStatement(soldInFebruary(), FEBRUARY, corrected, "r2");
+    expect(result.ok ? "" : result.message).toContain("already sold");
+  });
+});

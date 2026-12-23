@@ -2,7 +2,8 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
-import { type LedgerState, withoutLatestStatement } from "../../../../core/portfolio/ledger";
+import type { LedgerState } from "../../../../core/portfolio/ledger";
+import { changeStatement, historyBefore } from "../../../../core/statements/statement-change";
 import type { TakenBackStatement } from "../../../../applications/session/session-model";
 import type { StatementUnits } from "../../../../core/portfolio/share-price";
 import { ManualEntry } from "./manual/manual-entry";
@@ -71,8 +72,14 @@ export function ImportView(props: {
   const [manualUnsaved, setManualUnsaved] = useState(false);
   const [backfillUnsaved, setBackfillUnsaved] = useState(false);
   const [latestLocked, setLatestLocked] = useState(false);
-  /** The history as it was when a replacement started. The new statement is reviewed without its latest month. */
-  const [replacing, setReplacing] = useState<LedgerState | null>(null);
+  /**
+   * The statement being corrected, and the history as it was when that started. The new statement is reviewed against
+   * what came before it.
+   */
+  const [replacing, setReplacing] = useState<{
+    readonly ledger: LedgerState;
+    readonly of: IsoDate;
+  } | null>(null);
   const saveLocked = fileSaveLocked || manualSaveLocked || backfillSaveLocked || latestLocked;
   const [batchLocked, setBatchLocked] = useState(false);
   const [recorded, setRecorded] = useState<IsoDate | null>(null);
@@ -82,7 +89,8 @@ export function ImportView(props: {
   useReportedLock(batchLocked || saveLocked, props.onWorkflowLock);
   const fileSelection = useRef(0);
 
-  const ledger = replacing === null ? props.ledger : withoutLatestStatement(replacing);
+  const replaced = replacing?.ledger.snapshots.findIndex((snapshot) => snapshot.date === replacing.of) ?? -1;
+  const ledger = replacing === null ? props.ledger : historyBefore(replacing.ledger, replaced);
   const revise = props.save?.revise?.bind(props.save);
   const save: RemoteSave | undefined =
     replacing === null || props.save === undefined || revise === undefined
@@ -90,11 +98,19 @@ export function ImportView(props: {
       : {
           ...props.save,
           record: (request, commandId, expectedRevision) =>
-            revise({ kind: "replace", ...request }, commandId, expectedRevision),
+            revise({ kind: "replace", of: replacing.of, ...request }, commandId, expectedRevision),
+          ...(replaced === replacing.ledger.snapshots.length - 1
+            ? {}
+            : {
+                outlook: {
+                  current: replacing.ledger,
+                  after: (reviewed) => changeStatement(replacing.ledger, replacing.of, reviewed, "preview"),
+                },
+              }),
         };
 
-  /** Starts over with an empty entry, either to replace the latest statement or to leave it. */
-  function restart(next: LedgerState | null): void {
+  /** Starts over with an empty entry, either to correct a saved statement or to leave it. */
+  function restart(next: typeof replacing): void {
     fileSelection.current++;
     setReplacing(next);
     setPhase({ name: "idle" });
@@ -241,7 +257,8 @@ export function ImportView(props: {
       </ShowWhen>
       {replacing !== null && (
         <ReplacingNotice
-          ledger={replacing}
+          ledger={replacing.ledger}
+          of={replacing.of}
           disabled={saveLocked || batchLocked}
           onCancel={() => {
             restart(null);
@@ -428,13 +445,13 @@ export function ImportView(props: {
           {...(props.save.revise === undefined || props.workbookId === undefined
             ? {}
             : {
-                latest: {
+                actions: {
                   save: props.save,
                   workbookId: props.workbookId,
                   takenBack: props.takenBack ?? null,
                   disabled: saveLocked || batchLocked || phase.name === "reading",
-                  onReplace: () => {
-                    restart(props.ledger);
+                  onReplace: (of) => {
+                    restart({ ledger: props.ledger, of });
                     window.scrollTo({ top: 0 });
                   },
                   onRecord: (next) => {

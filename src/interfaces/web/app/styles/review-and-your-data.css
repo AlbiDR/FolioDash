@@ -463,11 +463,22 @@ details.card > summary {
   display: grid;
   gap: var(--space-3);
 }
-.saved-statements-actions {
+.saved-statements-list > li:has(.saved-statements-row) {
+  display: block;
+}
+.saved-statements-row .confirm-rest {
   display: flex;
-  flex-wrap: wrap;
-  align-items: start;
+  align-items: center;
   gap: var(--space-2);
+}
+.saved-statements-date {
+  display: grid;
+  white-space: nowrap;
+  margin-inline-end: auto;
+}
+.saved-statements-row .confirm-rest button {
+  flex: none;
+  padding-inline: var(--space-3);
 }
 .saved-statements-taken-back {
   display: flex;

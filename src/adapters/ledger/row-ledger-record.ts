@@ -26,6 +26,17 @@ export const MONTHLY_ORDERED_SCHEMA = 5;
 /** A dated proposal that takes back the latest observation, and may append one in its place. */
 export const DENSE_REVISE_SCHEMA = 6;
 
+/**
+ * A dated proposal that takes back several observations and appends them again, recalculated: a statement further back
+ * than the latest was deleted or corrected.
+ */
+export const DENSE_REWRITE_SCHEMA = 7;
+
 export function isDenseSchema(schema: unknown): boolean {
-  return schema === DENSE_APPEND_SCHEMA || schema === DENSE_ORDERED_SCHEMA || schema === DENSE_REVISE_SCHEMA;
+  return (
+    schema === DENSE_APPEND_SCHEMA ||
+    schema === DENSE_ORDERED_SCHEMA ||
+    schema === DENSE_REVISE_SCHEMA ||
+    schema === DENSE_REWRITE_SCHEMA
+  );
 }

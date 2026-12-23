@@ -10,7 +10,6 @@ import {
   isWellFormedFund,
   isWellFormedSnapshot,
   validateLedger,
-  withoutLatestStatement,
 } from "../../core/portfolio/ledger";
 import type { IsoDate } from "../../core/values/iso-date";
 import {
@@ -24,28 +23,36 @@ import {
   recordsChecksum,
   storedObject,
 } from "./row-ledger-decode";
+import {
+  type DenseHead,
+  SOURCE_PIECE,
+  checkedRow,
+  commitRow,
+  demandOneWrite,
+  preservesPrefix,
+  sourceRows,
+} from "./dense-ledger-write";
 import { packLedgerCopy, unpackLedgerCopy } from "./compact-ledger-copy";
 import { projectMonthlyRows } from "./ordered-monthly-rows";
 import {
   DENSE_APPEND_SCHEMA,
   DENSE_ORDERED_SCHEMA,
   DENSE_REVISE_SCHEMA,
+  DENSE_REWRITE_SCHEMA,
   type LedgerRow,
   SAFE_CELL_LENGTH,
   isDenseSchema,
 } from "./row-ledger-record";
 
-interface DenseHead {
-  readonly state: LedgerState;
-  readonly rowCount: number;
-  readonly checksum: string | null;
-  readonly receipts: ReadonlyMap<string, CommandReceipt>;
-}
-
 /** What the latest change took back, while that change is still the head of the history. */
 export interface TakenBack {
+  /** How many observations from the start the change left alone. */
+  readonly kept: number;
+  /** The observation that was deleted or corrected. */
   readonly snapshot: Snapshot;
-  /** The funds that first appeared in that observation. */
+  /** It and every one after it, as they stood. */
+  readonly snapshots: readonly Snapshot[];
+  /** The funds that first appeared in those observations. */
   readonly funds: readonly Fund[];
   readonly source?: SourceRecord;
   /** Whether another observation was appended in its place. */
@@ -58,22 +65,17 @@ export interface DenseHistory extends DenseHead {
   readonly ignoredTrailingRows: number;
 }
 
-const EMPTY: DenseHead = { state: EMPTY_LEDGER, rowCount: 0, checksum: null, receipts: new Map() };
-const MAX_RESTORE_BYTES = 1_750_000;
-const SOURCE_PIECE = 20_000;
-
-function checkedRow(revision: string, type: LedgerRow["type"], data: unknown): LedgerRow {
-  const payload = canonicalJson(data);
-  demand(payload.length <= SAFE_CELL_LENGTH, "A dense ledger record exceeds the safe cell size.");
-  return { revision, type, payload, checksum: sha256Hex(payload) };
+/** The receipt the taken-back bank statement was saved under. */
+interface SourceOf {
+  readonly commandId: string | undefined;
 }
 
-function preservesPrefix<T>(earlier: readonly T[], next: readonly T[]): boolean {
-  return (
-    earlier.length <= next.length &&
-    earlier.every((item, index) => item === next[index] || canonicalJson(item) === canonicalJson(next[index]))
-  );
-}
+const EMPTY: DenseHead = {
+  state: EMPTY_LEDGER,
+  rowCount: 0,
+  checksum: null,
+  receipts: new Map(),
+};
 
 /**
  * Prepares a complete dated revision. Ordered proposals bind to their predecessor and use block-relative references.
@@ -128,65 +130,6 @@ export function prepareDenseAppend(
   return { rows, head: { state: next, rowCount: base.rowCount + rows.length, checksum: commit.checksum, receipts } };
 }
 
-function commitRow(receipt: CommandReceipt, payload: readonly LedgerRow[]): LedgerRow {
-  return {
-    ...checkedRow(receipt.revision, "COMMIT", {
-      count: payload.length,
-      commandId: receipt.commandId,
-      requestHash: receipt.requestHash,
-    }),
-    checksum: recordsChecksum(payload),
-  };
-}
-
-/**
- * Prepares a revision that takes back the latest observation and, for a replacement, appends one in its place. The
- * rows of the observation taken back stay in the log, so it can be put back. It binds to its predecessor exactly as an
- * ordered append does.
- */
-export function prepareDenseRevise(
-  previous: DenseHead,
-  next: LedgerState,
-  receipt: CommandReceipt,
-  source?: SourceRecord,
-): readonly LedgerRow[] {
-  demand(next.revision.length > 0 && receipt.revision === next.revision, "Invalid dense revision.");
-  demand(
-    receipt.commandId.length > 0 && !previous.receipts.has(receipt.commandId),
-    "A dense command was already recorded.",
-  );
-  demand(previous.state.snapshots.length > 0, "There is no observation to take back.");
-  const base = withoutLatestStatement(previous.state);
-  const added = next.snapshots.length - base.snapshots.length;
-  demand(
-    (added === 0 || added === 1) &&
-      preservesPrefix(base.snapshots, next.snapshots) &&
-      preservesPrefix(base.funds, next.funds),
-    "A dense revision may change only the latest observation and its funds.",
-  );
-  demand(validateLedger(next, "valuation-date").length === 0, "The dense ledger breaks its own rules.");
-  const snapshot = added === 1 ? next.snapshots.at(-1) : undefined;
-  demand(
-    source === undefined || (source.date === snapshot?.date && source.commandId === receipt.commandId),
-    "The source and receipt do not belong to the revised observation.",
-  );
-  const header = checkedRow(next.revision, "META", {
-    schema: DENSE_REVISE_SCHEMA,
-    funds: next.funds.slice(base.funds.length),
-    parent: previous.checksum,
-    parentRevision: previous.state.revision,
-    identity: sha256Hex(canonicalJson(receipt)),
-  });
-  const observations = snapshot === undefined ? [] : [checkedRow(next.revision, "SNAPSHOT", snapshot)];
-  const timeline = checkedRow(
-    next.revision,
-    "TIMELINE",
-    observations.map((row) => [1, row.checksum]),
-  );
-  const payload = [header, ...observations, timeline, ...sourceRows(next.revision, source)];
-  return [...payload, commitRow(receipt, payload)];
-}
-
 /** A device restore publishes one complete figures-only revision under an empty predecessor. */
 export function prepareDenseRestore(
   previous: DenseHead,
@@ -220,19 +163,8 @@ export function prepareDenseRestore(
   const links = payload.slice(1).map((row, index) => [start + index + 1, row.checksum]);
   payload.push(checkedRow(next.revision, "TIMELINE", links));
   const rows = [...payload, commitRow(receipt, payload)];
-  const encoder = new TextEncoder();
-  const bytes = rows.reduce((total, row) => total + encoder.encode(JSON.stringify(row)).length + 192, 0);
-  demand(bytes <= MAX_RESTORE_BYTES, "The device history exceeds the safe size for one recovery write.");
+  demandOneWrite(rows, "The device history exceeds the safe size for one recovery write.");
   return rows;
-}
-
-function sourceRows(revision: string, source: SourceRecord | undefined): LedgerRow[] {
-  if (source === undefined) return [];
-  const text = canonicalJson(source);
-  const count = Math.ceil(text.length / SOURCE_PIECE);
-  return Array.from({ length: count }, (_, k) =>
-    checkedRow(revision, "SOURCE", { k, n: count, d: text.slice(k * SOURCE_PIECE, (k + 1) * SOURCE_PIECE) }),
-  );
 }
 
 const parsedObject = (payload: string): Record<string, unknown> =>
@@ -247,8 +179,10 @@ function denseRevision(
   readonly funds: readonly Fund[];
   readonly snapshots: readonly Snapshot[];
   readonly restore: boolean;
-  /** Takes back the latest observation before adding its own, if it has one. */
-  readonly revise: boolean;
+  /** Takes back this many observations before adding its own; none for an append. */
+  readonly take: number;
+  /** Whether the first observation taken back was deleted or corrected, not only recalculated. */
+  readonly supersedes: boolean;
   readonly receipt: CommandReceipt;
   readonly hasSource: boolean;
   readonly parent: string | null;
@@ -275,7 +209,7 @@ function denseRevision(
   const meta = parsedObject(header.payload);
   const receipt = { commandId, requestHash, revision: commit.revision };
   const schema = meta["schema"];
-  if (typeof schema === "number" && Number.isSafeInteger(schema) && schema > DENSE_REVISE_SCHEMA)
+  if (typeof schema === "number" && Number.isSafeInteger(schema) && schema > DENSE_REWRITE_SCHEMA)
     throw new LedgerUpdateRequired("Update FolioDash to open this history.");
   const parent = meta["parent"];
   demand(
@@ -284,8 +218,16 @@ function denseRevision(
       meta["identity"] === sha256Hex(canonicalJson(receipt)),
     "A dense revision has an invalid parent or receipt.",
   );
-  const revise = schema === DENSE_REVISE_SCHEMA;
+  const rewrite = schema === DENSE_REWRITE_SCHEMA;
+  const revise = rewrite || schema === DENSE_REVISE_SCHEMA;
   const ordered = schema === DENSE_ORDERED_SCHEMA || revise;
+  const take = rewrite ? meta["take"] : revise ? 1 : 0;
+  const supersedes = rewrite ? meta["supersedes"] : revise;
+  demand(
+    typeof take === "number" && Number.isSafeInteger(take) && take >= (revise ? 1 : 0),
+    "A dense revision takes back an invalid number of observations.",
+  );
+  demand(typeof supersedes === "boolean", "A dense revision does not say what it replaces.");
   demand(revise || count >= 3, "Invalid dense commit boundary.");
   const parentRevision = meta["parentRevision"];
   demand(!ordered || typeof parentRevision === "string", "An ordered proposal has no predecessor revision.");
@@ -305,40 +247,45 @@ function denseRevision(
       snapshots: checked.snapshots,
       receipt,
       restore: true,
-      revise: false,
+      take: 0,
+      supersedes: false,
       hasSource: false,
       ...predecessor,
     };
   }
-  // A removal carries no observation: its empty timeline says so.
-  const removal = revise && body[0]?.type === "TIMELINE";
-  const observation = removal ? undefined : body[0];
-  const timeline = body[removal ? 0 : 1];
-  const sources = body.slice(removal ? 1 : 2);
+  // Only a revision that takes observations back may add none, or more than one.
+  const timelineAt = body.findIndex((row) => row.type === "TIMELINE");
+  const observations = body.slice(0, Math.max(timelineAt, 0));
+  const timeline = body[timelineAt];
+  const sources = body.slice(timelineAt + 1);
   demand(
-    (removal ? sources.length === 0 : observation?.type === "SNAPSHOT") &&
-      timeline?.type === "TIMELINE" &&
-      sources.every((row) => row.type === "SOURCE"),
+    timeline !== undefined &&
+      (rewrite || (revise ? observations.length <= 1 : observations.length === 1)) &&
+      observations.every((row) => row.type === "SNAPSHOT") &&
+      sources.every((row) => row.type === "SOURCE") &&
+      (observations.length > 0 || sources.length === 0),
     "A dense revision has an invalid shape.",
   );
   const funds = meta["funds"];
   demand(Array.isArray(funds) && funds.every(isWellFormedFund), "Invalid dense fund list.");
+  demand(Array.isArray(funds) && funds.every(isWellFormedFund), "Invalid dense fund list.");
   demand(
-    timeline.payload === canonicalJson(observation === undefined ? [] : [[referenceStart + 1, observation.checksum]]),
+    timeline.payload === canonicalJson(observations.map((row, k) => [referenceStart + k + 1, row.checksum])),
     "Invalid dense timeline reference.",
   );
-  if (observation === undefined) {
-    demand(funds.length === 0, "A removal cannot declare funds.");
-    return { funds: [], snapshots: [], receipt, restore: false, revise, hasSource: false, ...predecessor };
-  }
-  const snapshot = parsedObject(observation.payload);
-  demand(isWellFormedSnapshot(snapshot), "Invalid dense observation.");
+  demand(observations.length > 0 || funds.length === 0, "A removal cannot declare funds.");
+  const snapshots = observations.map((row) => {
+    const snapshot = parsedObject(row.payload);
+    demand(isWellFormedSnapshot(snapshot), "Invalid dense observation.");
+    return snapshot as unknown as Snapshot;
+  });
   return {
     funds: funds as Fund[],
-    snapshots: [snapshot as unknown as Snapshot],
+    snapshots,
     receipt,
     restore: false,
-    revise,
+    take,
+    supersedes,
     hasSource: sources.length > 0,
     ...predecessor,
   };
@@ -426,8 +373,14 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
   let { checksum, rowCount } = legacy;
   let revision = legacy.state.revision;
   let ordered = false;
-  let latest: (Omit<TakenBack, "source"> & { readonly commandId: string | undefined }) | null = null;
+  let latest: (Omit<TakenBack, "source" | "replaced"> & Pick<TakenBack, "replaced"> & SourceOf) | null = null;
   const dropped = new Set<string>();
+  const drop = (date: IsoDate): string | undefined => {
+    const commandId = sourceReceipts.get(date);
+    if (commandId !== undefined) dropped.add(`${date} ${commandId}`);
+    sourceReceipts.delete(date);
+    return commandId;
+  };
   for (const [index, row] of rows.entries()) {
     if (index < legacy.rowCount || row.type !== "COMMIT") continue;
     const block = denseRevision(rows, row, index, rowCount);
@@ -446,15 +399,32 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
     demand(!receipts.has(block.receipt.commandId), "A dense command was recorded more than once.");
     accepted.push(...rows.slice(block.start, rowCount));
     latest = null;
-    if (block.revise) {
-      const removed = snapshots.pop();
-      demand(removed !== undefined, "A revision has no observation to take back.");
-      const commandId = sourceReceipts.get(removed.date);
-      if (commandId !== undefined) dropped.add(`${removed.date} ${commandId}`);
-      sourceReceipts.delete(removed.date);
-      const kept = funds.filter((fund) => fund.firstDate < removed.date);
-      const gone = funds.splice(0, funds.length, ...kept).filter((fund) => fund.firstDate >= removed.date);
-      latest = { snapshot: removed, funds: gone, replaced: block.snapshots.length > 0, commandId };
+    if (block.take > 0) {
+      const kept = snapshots.length - block.take;
+      demand(kept >= 0, "A revision has no observation to take back.");
+      const removed = snapshots.splice(kept);
+      const [first] = removed;
+      demand(first !== undefined, "A revision has no observation to take back.");
+      const added = new Set(block.snapshots.map((snapshot) => snapshot.date));
+      demand(
+        block.supersedes || removed.every((snapshot) => added.has(snapshot.date)),
+        "A revision lost an observation it did not replace.",
+      );
+      // A recalculated observation keeps its bank statement; a deleted or corrected one does not.
+      const commandId = block.supersedes ? drop(first.date) : undefined;
+      for (const snapshot of removed) if (!added.has(snapshot.date)) drop(snapshot.date);
+      const before = funds.filter((fund) => fund.firstDate < first.date);
+      const gone = funds.splice(0, funds.length, ...before).filter((fund) => fund.firstDate >= first.date);
+      const replaced = block.snapshots.length === block.take;
+      if (block.supersedes)
+        latest = {
+          kept,
+          snapshot: first,
+          snapshots: removed,
+          funds: gone,
+          replaced,
+          commandId,
+        };
     }
     funds.push(...block.funds);
     demand(
@@ -473,7 +443,10 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
   const state = { funds, snapshots, revision };
   demand(validateLedger(state, "valuation-date").length === 0, "The dense ledger breaks its own rules.");
   const stored = decodeSourceHistory(accepted, "checked-dense-revisions").sources;
-  const sources = stored.filter((source) => !dropped.has(`${source.date} ${source.commandId}`));
+  // By date: one put back is stored after the later ones it belongs before.
+  const sources = stored
+    .filter((source) => !dropped.has(`${source.date} ${source.commandId}`))
+    .sort((one, other) => one.date.localeCompare(other.date));
   const dates = new Set(snapshots.map((snapshot) => snapshot.date));
   demand(
     sources.length === sourceReceipts.size &&
