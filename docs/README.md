@@ -45,6 +45,8 @@ How the interface looks, moves and is organised.
 | [Portfolio mobile redesign](design/portfolio-mobile-redesign.md) | The card order, shared card rules, colour and nicknames, each card's content, rejected treatments, settled conflicts and open items; built |
 | [Mockup workflow](design/mockup-workflow.md)                     | How a screen is designed on pictures before it is built, and the command that redraws them                                                 |
 
+The design file itself is built from `design/`; its README there explains the build and the checks.
+
 ## Operations
 
 How the project is run, verified, configured and released.

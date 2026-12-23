@@ -95,6 +95,7 @@ export function renderMap(files: readonly string[], read: (file: string) => stri
     ["tests", 3],
     ["scripts", 2],
     ["config", 1],
+    ["design", 2],
     ["docs", 2],
   ];
   const parts = [

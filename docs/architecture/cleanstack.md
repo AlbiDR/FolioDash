@@ -122,13 +122,14 @@ layers:
 
 The root is the first thing a visitor sees, so it is an entry and control surface and nothing more (FD-015).
 
-- **REP-1** The root holds `README.md`, `AGENTS.md`, `.gitignore`, `package.json`, `package-lock.json`, `tsconfig.json` (a solution file that only references the four projects in `config/`, because the type-aware linter and editors discover projects by that name and have no flag for another path) and the folders `.github`, `config`, `docs`, `scripts`, `src` and `tests`. `npm run verify:repository` rejects anything else. Everything else has a home in the table below.
+- **REP-1** The root holds `README.md`, `AGENTS.md`, `.gitignore`, `package.json`, `package-lock.json`, `tsconfig.json` (a solution file that only references the four projects in `config/`, because the type-aware linter and editors discover projects by that name and have no flag for another path) and the folders `.github`, `config`, `design`, `docs`, `scripts`, `src` and `tests`. `npm run verify:repository` rejects anything else. Everything else has a home in the table below.
 - **REP-2** A new root entry needs a written reason that a tool-supported explicit path under `config/` cannot meet. Editor, version-manager and Git-attribute dotfiles are deliberately absent, and the policy test rejects them. A forwarding wrapper or duplicate configuration is never added to hide a file.
 - **REP-3** Root material is never a TODO, plan, notes, fix or final document, an unreviewed dump, an archived version, a ZIP bundle, a copied bank export, a generated screenshot, an experiment script or a second implementation left beside the canonical source.
 - **REP-4** Private financial files belong outside the repository. An ignore rule is defence in depth, not evidence that anything was audited, and a hidden folder is not a privacy boundary.
 - **REP-5** Build output, dependencies, caches and reports are ignored artifacts. No folder is created empty or for a future need (PRN-1).
 - **REP-6** `LICENSE` and `CHANGELOG.md` appear when licensing (FD-011, Open) and releases exist. Reusing legacy source needs a licence and provenance review.
 - **REP-7** File and folder names, file length, folder size, domain grouping and vocabulary follow the [naming and structure contract](naming-contract.md), enforced by `npm run verify:structure`.
+- **REP-8** `design/` is the source of the FolioDash design file, by the owner's decision of 2026-12-23. It has a root folder because it is neither application source, nor tooling that checks or ships the app, nor a document: it is what the interface is built from. It holds only its code (`.mjs`, `.py`), its synthetic figures and its guides; what it builds stays in the ignored `design/build/`. Its code follows REP-7 but is not type-checked, linted or formatted. `npm run verify:design` fails when the app moves away from what `design/map/` says about it. Nothing in `src/` may import it.
 
 | Content                                                       | Home                                                  |
 | ------------------------------------------------------------- | ----------------------------------------------------- |
@@ -139,6 +140,7 @@ The root is the first thing a visitor sees, so it is an entry and control surfac
 | Unit tests                                                    | beside their subject                                  |
 | Cross-layer tests and synthetic fixtures                      | `tests/`                                              |
 | Executable tooling, by purpose                                | `scripts/verify`, `audit`, `artifacts`, `docs`, `lib` |
+| Source of the design file                                     | `design/`                                             |
 | Tool and deployment settings, reached by explicit path        | `config/`                                             |
 | Documents                                                     | `docs/architecture`, `docs/design`, `docs/operations` |
 | Synthetic design mockups cited by a design document, PNG only | `docs/design/images/`                                 |

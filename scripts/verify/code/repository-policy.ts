@@ -12,7 +12,7 @@ const ROOT_FILES = new Set([
   "package-lock.json",
   "tsconfig.json",
 ]);
-const ROOT_DIRECTORIES = new Set([".github", "config", "docs", "scripts", "src", "tests"]);
+const ROOT_DIRECTORIES = new Set([".github", "config", "design", "docs", "scripts", "src", "tests"]);
 const GENERATED_OR_PRIVATE =
   /(?:^|\/)(?:node_modules|dist|build|coverage|private|local-data|backups|imports|\.Monthly Exports|\.cache|test-results|playwright-report)(?:\/|$)|(?:^|\/)\.env(?:\.|$)|\.(?:xlsx?|xlsm|csv|pdf|sqlite3?|db|log|zip|pem|key)$|(?:^|\/)(?:\.DS_Store|\.clasp(?:rc)?\.json)$/i;
 
@@ -45,6 +45,10 @@ export function pathProblems(files: readonly string[]): string[] {
       problems.push(`${file}: configuration directory contains non-configuration content`);
     if (file.startsWith("scripts/") && !file.endsWith(".ts"))
       problems.push(`${file}: tooling directory contains non-tooling content`);
+    // The design project runs on Node and Python as it is, without the app's compiler; what it builds stays in the
+    // git-ignored design/build (CleanStack section 4.3, REP-8).
+    if (file.startsWith("design/") && !/\.(?:mjs|py|json|md)$/.test(file))
+      problems.push(`${file}: the design folder holds only its source, figures and guides`);
     if (/\.test\.tsx?$/.test(file) && !/^(?:src|tests|scripts)\//.test(file))
       problems.push(`${file}: a test file must live in src, tests or scripts, where a test runner looks`);
     if (file.startsWith("tests/") && !file.endsWith(".ts"))

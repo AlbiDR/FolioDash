@@ -172,6 +172,19 @@ config/
 ```
 
 ```text
+design/
+├── data/
+├── file/
+├── guides/
+├── map/
+├── parts/
+├── screens/
+│   └── signed-in/
+├── system/
+└── tools/
+```
+
+```text
 docs/
 ├── architecture/
 ├── design/

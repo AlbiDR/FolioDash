@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite --config config/vite.config.ts --host 127.0.0.1 --bypass-lock",
     "build": "vite build --config config/vite.config.ts",
-    "verify": "npm run verify:repository && npm run verify:structure && npm run verify:docs && npm run verify:style && npm run verify:tests && npm run verify:format && npm run verify:interactions && npm run verify:shared && npm run verify:contributors && npm run verify:punctuation && npm run verify:types && npm run lint && npm run verify:lint-canary && npm test && npm run verify:coverage && npm run build && npm run verify:pwa && npm run verify:content",
+    "verify": "npm run verify:repository && npm run verify:structure && npm run verify:docs && npm run verify:style && npm run verify:tests && npm run verify:format && npm run verify:interactions && npm run verify:shared && npm run verify:design && npm run verify:contributors && npm run verify:punctuation && npm run verify:types && npm run lint && npm run verify:lint-canary && npm test && npm run verify:coverage && npm run build && npm run verify:pwa && npm run verify:content",
     "verify:contributors": "node scripts/verify/project/contributors.ts",
     "verify:punctuation": "node scripts/verify/code/punctuation.ts",
     "verify:workflows": "node scripts/verify/project/workflows.ts",
@@ -48,6 +48,9 @@
     "capture:svg": "node scripts/docs/capture-svg.ts",
     "capture:readme": "node scripts/docs/capture-readme.ts",
     "docs:readme": "node scripts/docs/render-readme-gallery.ts",
+    "build:design": "node design/build.mjs",
+    "audit:design": "node design/check.mjs",
+    "verify:design": "node design/check.mjs --source",
     "build:pages": "node scripts/artifacts/pages.ts",
     "docs:interactions": "node scripts/verify/output/interactions.ts --write",
     "verify:interactions": "node scripts/verify/output/interactions.ts",

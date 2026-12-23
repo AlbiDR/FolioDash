@@ -1,0 +1,26 @@
+# Rules for building from this file
+
+For anyone, person or AI, who turns this design into code or adds to it.
+
+## Building the app
+
+- Start from the component's description and its linked source file. Extend that code; do not write a second version of it.
+- Use the token's code name, shown on every variable. Never copy a raw color or size.
+- A status of "change" means the app has another value today. "New" means the app does not have it yet, and the name is a proposal.
+- Take behavior from the annotations: motion, focus, reduced motion and hidden amounts are not visible in a picture.
+- Never change the meaning of a word, label or figure. The app's words are the reference.
+- The app's own contracts for money, privacy, motion and accessibility come before this file.
+
+## Adding to the design
+
+- Use an existing component before drawing a new one.
+- Colors, spaces, radii, edges and type come from variables; depth and gradients from styles; icons from the Icons page. Nothing is drawn by hand twice.
+- One graphite card per screen, and one filled blue action.
+- A new component needs a group, a name and an entry in the mapping in the same step. The check refuses it otherwise.
+
+## Names
+
+- Tokens: group/name, as in space/3. Styles: depth/card, surface/control.
+- Components: a plain noun, first letter capital, as in Fund card. Variant names say what differs: Kind, Interaction, Open, Chosen.
+- Interaction is always one of Rest, Hover, Pressed, Focus, Disabled, Busy or Invalid.
+- Icons: Icon/name. Status marks: Mark/name.

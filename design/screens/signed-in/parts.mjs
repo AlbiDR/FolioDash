@@ -1,0 +1,84 @@
+// Shared pieces of the signed-in screens. All figures and dates on them are mock values from the synthetic demo.
+import { frame, text, rect, instance, mark } from "../../file/lib.mjs";
+import { C, card } from "../../parts/components.mjs";
+import * as D from "../../system/data.mjs";
+import * as kit from "../wrong-kit.mjs";
+import { fixes } from "../sections.mjs";
+
+export const full = { sizingH: "fill" };
+export const fix = (of, find, set) => fixes.push({ of, find, set });
+export const eur = D.eur;
+
+export function screen(device, x, body) {
+  const phone = device === "Phone";
+  const f = frame(null, { name: device, x, y: 0, w: phone ? 390 : 1185, layout: "v", gap: "space/0", fill: "color/background" });
+  const page = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
+  body(page, phone);
+  return f;
+}
+
+export const sheet = (p, name, phone, o = {}) => frame(p, { name, layout: "v", gap: o.gap ?? "space/3", pad: phone ? "space/3" : "space/4", ...card, ...o.box });
+export const group = (p, name, gap = "space/1") => frame(p, { name, layout: "v", gap });
+export const h = (p, s, style = "lead/semibold") => text(p, s, style, "color/text", { name: "Heading", fill: true });
+export const para = (p, s, color = "color/muted") => text(p, s, "small/regular", color, { fill: true });
+export const hint = (p, s) => text(p, s, "caption/regular", "color/muted", { fill: true });
+export const divider = (p) => rect(p, { name: "Divider", fill: "edge/card", w: 100, h: 1, sizingH: "fill" });
+
+/** Buttons in a row on desktop, stacked full width on a phone. */
+export function actions(p, phone, list) {
+  const row = frame(p, { name: "Actions", layout: phone ? "v" : "h", gap: "space/2", cross: phone ? "min" : "center" });
+  for (const [label, kind = "Secondary", width = 200, more = {}] of list) button(row, phone, label, kind, width, more);
+  return row;
+}
+/** A button whose long label wraps on a phone, as the app's buttons do. */
+export function button(p, phone, label, kind = "Secondary", width = 200, more = {}) {
+  const long = phone && label.length > 30;
+  const b = instance(p, C.Button, { Kind: kind, Label: label, ...more }, phone ? { ...full, height: long ? 64 : 48 } : { width });
+  if (long) fix(b, { name: "Label" }, { textAutoResize: "height", sizingH: "fill", textAlign: "center" });
+  return b;
+}
+export function link(p, label, kind = "Action") {
+  return instance(frame(p, { name: "Link", layout: "h" }), C.Link, { Kind: kind, Label: label });
+}
+export const disclosure = (p, label) => instance(p, C["Disclosure row"], { Label: label, Chevron: "Down" }, full);
+export const status = (p, kind, label) => instance(p, C.Status, { Kind: kind, Label: label });
+/** A status sentence that wraps: the Status component hugs one line. */
+export function statusLine(p, color, words) {
+  const row = frame(p, { name: "Status line", layout: "h", gap: "space/2", cross: "min" });
+  const dot = frame(row, { name: "Dot box", w: 8, h: 16, layout: "h", cross: "center" });
+  mark(dot, { "color/gain": "status-done", "color/warning": "status-review" }[color] ?? "status-idle");
+  text(row, words, "small/regular", "color/text", { name: "Status", fill: true });
+}
+export const fact = (p, label, value, layout = "Row", o = full) => instance(p, C.Fact, { Layout: layout, Label: label, Value: value }, o);
+/** Facts side by side on desktop (label over value), ruled rows on a phone. */
+export function facts(p, phone, list) {
+  const box = frame(p, { name: "Facts", layout: phone ? "v" : "h", gap: phone ? "space/0" : "space/3", cross: "min" });
+  for (const [label, value] of list) fact(box, label, value, phone ? "Row" : "Stacked");
+  return box;
+}
+
+/** A labeled field with a value in it, on the library's well. */
+export function field(p, label, value, { muted = false, help, box = {} } = {}) {
+  const f = frame(p, { name: label, layout: "v", gap: "space/1", ...box });
+  text(f, label, "small/semibold", "color/text", { name: "Label", fill: true });
+  const well = instance(f, C["Search field"], { Placeholder: value }, full);
+  if (!muted) fix(well, { name: "Placeholder" }, { fill: { $var: "color/text" } });
+  if (help) hint(f, help);
+  return f;
+}
+export const check = (p, label, on) => kit.consent(p, label, on ? "Yes" : "No");
+export function trail(p, step) { return instance(p, C["Step trail"], { Step: step }); }
+
+/* ---------- the shared parts from the states work (parts-states.mjs) ---------- */
+export function message(p, tone, { title, body = [], consent, actions: list = [] } = {}, phone) {
+  return kit.message({ phone }, p, tone[0].toUpperCase() + tone.slice(1), { title, body: body.length ? body.join("\n\n") : undefined, consent,
+    actions: list.map(([label, kind = "Secondary", , more = {}]) => [label, { kind, state: more.Interaction ?? "Rest" }]) });
+}
+export function radios(p, phone, choices, chosen) {
+  const row = frame(p, { name: "Choices", layout: phone ? "v" : "h", gap: phone ? "space/1" : "space/3", cross: "min" });
+  choices.forEach((label, i) => instance(row, C["Radio choice"], { Label: label, Chosen: i === chosen ? "Yes" : "No", Interaction: "Rest" }, phone ? full : { width: 296 }));
+}
+export function progress(p, width, share) {
+  const bar = instance(p, C["Save progress"], {}, { width });
+  fix(bar, { name: "Fill" }, share > 0 ? { width: Math.round(width * share) } : { visible: false });
+}

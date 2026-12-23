@@ -1,6 +1,6 @@
 {
-  "codeExtensions": [".ts", ".tsx", ".css"],
-  "namedAreas": ["src", "tests", "scripts", "config"],
+  "codeExtensions": [".ts", ".tsx", ".css", ".mjs", ".py"],
+  "namedAreas": ["src", "tests", "scripts", "config", "design"],
   "maxLinesPerFile": 500,
   "maxCodeFilesPerDirectory": 20
 }

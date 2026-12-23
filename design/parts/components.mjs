@@ -1,0 +1,306 @@
+// Every reusable part, built only from tokens. Screens may use nothing that repeats outside this file.
+import { add, ref, frame, text, rect, line, icon, instance, brandMark } from "../file/lib.mjs";
+import { control, STATES } from "../system/states.mjs";
+import { held, latest, totalGain, current, previous, eur, pct } from "../system/data.mjs";
+import { C, each, single, set, prop, raised, well, card, glass, centered, ITEMS } from "./kit.mjs";
+import { expenseParts, activityParts, importParts, fundParts, monthParts, trailParts, factParts, popupParts } from "./page-parts.mjs";
+
+export * from "./kit.mjs";
+
+export function components() {
+  // Icon button
+  set("Icon button", each(["refresh", "eye", "panel", "close", "chevron-left", "chevron", "eye-off", "sidebar-closed", "reset"]).map(([n, state]) => {
+    const f = control(null, "raised", state, { name: `Icon=${n}, Interaction=${state}`, w: 40, h: 40, ...centered, radius: "shape/md" });
+    icon(f, n, "size/icon", "color/text");
+    return f;
+  }));
+
+  // Button: the one filled primary, and the raised secondary. Busy words are the app's own.
+  const labels = [];
+  set("Button", each(["Primary", "Accent", "Secondary"], [...STATES, "Busy"]).map(([kind, state]) => {
+    const primary = kind !== "Secondary"; // Accent is the primary button without the download mark
+    const on = state === "Disabled" && primary ? "color/muted" : "color/on-accent";
+    const f = control(null, primary ? "primary" : "raised", state, { name: `Kind=${kind}, Interaction=${state}`, w: 200, h: primary ? 48 : 40, ...centered, pad: ["space/0", "space/3"], gap: "space/2", radius: "shape/md" });
+    if (kind === "Primary" && state !== "Busy") icon(f, "download", "size/icon", on);
+    labels.push(text(f, state === "Busy" ? (primary ? "Saving…" : "Waiting for Google…") : primary ? "Add statement" : "Continue with Google", primary ? "body/semibold" : "small/semibold", primary ? on : "color/text", { name: "Label" }));
+    return f;
+  }), 6);
+  prop("Label", labels);
+
+  // a text link or quiet action
+  const linkLabels = [];
+  const LINKS = { Action: ["small/semibold", "color/muted"], Demo: ["small/regular", "color/accent"], Legal: ["caption/regular", "color/muted"] };
+  set("Link", each(Object.keys(LINKS)).map(([kind, state]) => {
+    const f = control(null, "flat", state, { name: `Kind=${kind}, Interaction=${state}`, layout: "h", sizingH: "hug", h: 44, pad: ["space/0", "space/2"], radius: "shape/sm" });
+    linkLabels.push(text(f, { Action: "Clear search", Demo: "One fund", Legal: "Privacy policy" }[kind], ...LINKS[kind], { name: "Label", underline: kind === "Legal" || state === "Hover" }));
+    return f;
+  }));
+  prop("Label", linkLabels);
+
+  // navigation entry: one variant per destination, so the sidebar and tab bar are built from it
+  const navLabels = [];
+  set("Nav item", ITEMS.flatMap(([item, ic]) => ["Sidebar", "Tab"].flatMap((place) => ["No", "Yes"].flatMap((current) => STATES.map((state) => {
+    const tab = place === "Tab", on = current === "Yes";
+    const f = control(null, on ? "surface" : "flat", state, { name: `Item=${item}, Place=${place}, Current=${current}, Interaction=${state}`, layout: tab ? "v" : "h", sizingH: "fixed", w: tab ? 72 : 176, h: tab ? 48 : 40, gap: tab ? "space/1" : "space/2-5", pad: ["space/0", tab ? "space/0" : "space/2-5"], main: tab ? "center" : "min", cross: "center", radius: "shape/md" });
+    if (on && state === "Rest") add("node.set", { ids: [ref(f)], stroke: { $var: "edge/control" } });
+    icon(f, ic, "size/icon", on ? "color/accent" : "color/muted", { selected: on });
+    navLabels.push(text(f, item, tab ? (on ? "caption/semibold" : "caption/regular") : on ? "small/semibold" : "small/regular", on ? "color/accent" : "color/muted", { name: "Label" }));
+    return f;
+  })))));
+  prop("Label", navLabels);
+
+  // Segment, the track that holds segments, and the three tracks the app uses
+  const segs = [];
+  set("Segment", each([["Idle", "Tab"], ["Selected", "Tab"], ["Idle", "Small"], ["Selected", "Small"]]).map(([[chosen, sz], state]) => {
+    const on = chosen === "Selected", small = sz === "Small";
+    const f = control(null, on ? "surface" : "flat", state, { name: `State=${chosen}, Size=${sz}, Interaction=${state}`, w: small ? 36 : 96, h: small ? 28 : 32, ...centered, radius: "shape/sm" });
+    if (on && state === "Rest") add("node.set", { ids: [ref(f)], stroke: { $var: "edge/control" } });
+    segs.push(text(f, small ? "All" : "Holdings", small ? (on ? "caption/semibold" : "caption/regular") : on ? "small/semibold" : "small/regular", on ? "color/accent" : "color/muted", { name: "Label" }));
+    return f;
+  }));
+  prop("Label", segs);
+  const track = (name, items, chosen, segSize, w) => {
+    const t = frame(null, { name, w, h: segSize === "Tab" ? 40 : 36, layout: "h", pad: "space/1", radius: "shape/md", ...well });
+    items.forEach((l, i) => instance(t, C.Segment, { State: i === chosen ? "Selected" : "Idle", Size: segSize, Label: l }, { sizingH: "fill", sizingV: "fill" }));
+    return single(name, t);
+  };
+  track("Section tabs", ["Performance", "Holdings", "Trends"], 0, "Tab", 328);
+  const range = track("Range", ["1M", "3M", "6M", "YTD", "1Y", "3Y", "All"], 6, "Small", 264);
+  add("node.set", { ids: [ref(range)], height: 44 });
+  // the point step is a setting, not a second range: a small button that opens its three choices
+  const LIVE = ["Rest", "Hover", "Pressed", "Focus"];
+  const stepLabels = [];
+  set("Step picker", ["No", "Yes"].flatMap((open) => LIVE.map((state) => {
+    const f = control(null, "raised", open === "Yes" && state === "Rest" ? "Pressed" : state, { name: `Open=${open}, Interaction=${state}`, h: 36, sizingH: "hug", layout: "h", gap: "space/1", pad: ["space/0", "space/2", "space/0", "space/2-5"], cross: "center", radius: "shape/md" });
+    stepLabels.push(text(f, "Monthly", "small/semibold", "color/text", { name: "Label" }));
+    icon(f, open === "Yes" ? "chevron-up" : "chevron-down", "size/icon-small", "color/muted");
+    return f;
+  })), 4);
+  prop("Label", stepLabels);
+  const optionLabels = [];
+  set("Step option", ["No", "Yes"].flatMap((chosen) => LIVE.map((state) => {
+    const on = chosen === "Yes";
+    const f = control(null, "flat", state, { name: `Chosen=${chosen}, Interaction=${state}`, w: 160, h: 44, layout: "h", main: "spaceBetween", cross: "center", pad: ["space/0", "space/2-5"], radius: "shape/md" });
+    if (on && state === "Rest") add("node.set", { ids: [ref(f)], fill: { $var: "column/chosen" } });
+    optionLabels.push(text(f, "Monthly", on ? "small/semibold" : "small/regular", on ? "color/accent" : "color/text", { name: "Label" }));
+    if (on) icon(f, "check", "size/icon-small", "color/accent");
+    return f;
+  })), 4);
+  prop("Label", optionLabels);
+  set("Step menu", ["Daily", "Weekly", "Monthly"].map((value) => {
+    const f = frame(null, { name: "Value=" + value, w: 168, layout: "v", gap: "space/0", pad: "space/1", ...card, depth: "lift" });
+    text(frame(f, { name: "Head", layout: "h", pad: ["space/2", "space/2-5", "space/1", "space/2-5"] }), "One point per", "caption/regular", "color/muted", { name: "Heading" });
+    for (const label of ["Daily", "Weekly", "Monthly"]) instance(f, C["Step option"], { Chosen: label === value ? "Yes" : "No", Interaction: "Rest", Label: label }, { sizingH: "fill" });
+    return f;
+  }), 3);
+
+  const theme = frame(null, { name: "Theme switch", h: 40, sizingH: "hug", layout: "h", pad: "space/1", radius: "shape/md", ...well });
+  icon(frame(theme, { name: "Light option", w: 32, h: 32, ...centered }), "sun", "size/icon-small", "color/muted");
+  instance(theme, C.Segment, { State: "Selected", Size: "Tab", Label: "Auto" }, { width: 40 });
+  single("Theme switch", theme);
+
+  // Disclosure row, sort control, search field
+  const drl = [], spv = [], sft = [];
+  // Right opens a popup; Down and Up are a row that opens in place
+  set("Disclosure row", each([["Right", "chevron"], ["Down", "chevron-down"], ["Up", "chevron-up"]]).map(([[way, mark], state]) => {
+    const f = control(null, "surface", state, { name: `Chevron=${way}, Interaction=${state}`, w: 320, h: 48, layout: "h", main: "spaceBetween", pad: ["space/0", "space/3"], radius: "shape/md" });
+    drl.push(text(f, "Chart details", "small/semibold", "color/text", { name: "Label" }));
+    icon(f, mark, "size/icon-small", "color/muted");
+    return f;
+  }));
+  prop("Label", drl);
+
+  set("Sort control", STATES.map((state) => {
+    const f = control(null, "raised", state, { name: "Interaction=" + state, h: 36, sizingH: "hug", layout: "h", gap: "space/2", pad: ["space/0", "space/2-5", "space/0", "space/3"], radius: "shape/md" });
+    text(f, "Sort", "caption/regular", "color/muted");
+    spv.push(text(f, "Default", "caption/semibold", "color/text", { name: "Value" }));
+    icon(f, "chevron-down", "size/icon-small", "color/muted");
+    return f;
+  }));
+  prop("Value", spv);
+
+  set("Search field", [...STATES.filter((s) => s !== "Pressed"), "Invalid"].map((state) => {
+    const f = control(null, "well", state, { name: "Interaction=" + state, w: 296, h: 48, layout: "h", pad: ["space/0", "space/3"], radius: "shape/md" });
+    sft.push(text(f, "Name or ISIN", "small/regular", "color/muted", { name: "Placeholder" }));
+    return f;
+  }), 5);
+  prop("Placeholder", sft);
+
+  // Sample notice: informs, so flat and dashed
+  const messages = [], noticeButtons = [];
+  set("Notice", ["Stacked", "Row", "Message"].map((layout) => {
+    const stacked = layout === "Stacked", bare = layout === "Message"; // Message: the screen itself holds the button
+    const f = frame(null, { name: "Layout=" + layout, w: stacked ? 328 : 900, layout: stacked ? "v" : "h", gap: "space/2-5", pad: "space/3", radius: "shape/lg", fill: "color/surface-2", stroke: "edge/notice" });
+    add("node.set", { ids: [ref(f)], dashes: [6, 4] });
+    const m = frame(f, { name: "Message", layout: "h", gap: "space/2", cross: "min" });
+    icon(m, "info", "size/icon-small", "color/muted");
+    messages.push(text(m, "Sample portfolio. Continue with Google to see your own statements.", "small/regular", "color/muted", { name: "Message", fill: true }));
+    if (!bare) noticeButtons.push(instance(f, C.Button, { Kind: "Secondary", Label: "Continue with Google" }, stacked ? { sizingH: "fill" } : { width: 200 }));
+    return f;
+  }));
+
+  // Value card: the one focal surface on a screen
+  const stats = { label: [], amount: [], percent: [] };
+  set("Stat row", ["Plain", "Change", "Total"].map((kind) => {
+    const total = kind === "Total", plain = kind === "Plain";
+    const f = frame(null, { name: "Emphasis=" + kind, w: 312, h: total ? 48 : 40, layout: "h", gap: "space/2" });
+    add("node.set", { ids: [ref(f)], stroke: { $var: "edge/hero" }, strokeTopWeight: plain ? 0 : 1, strokeRightWeight: 0, strokeBottomWeight: 0, strokeLeftWeight: 0 });
+    stats.label.push(text(f, total ? "Total gain" : plain ? "Net invested" : "Month so far", total ? "body/semibold" : "small/regular", total ? "color/on-hero" : "color/hero-muted", { name: "Label", fill: true }));
+    stats.amount.push(text(f, total ? "+20.095,65€" : plain ? "64.140,52€" : "+1.786,33€", total ? "body/semibold" : plain ? "small/semibold" : "small/regular", plain ? "color/on-hero" : "color/hero-gain", { name: "Amount", align: "right", w: 104 }));
+    stats.percent.push(text(f, plain ? " " : total ? "+31,33%" : "+2,17%", total ? "body/semibold" : "small/regular", "color/hero-gain", { name: "Percent", align: "right", w: 76 }));
+    return f;
+  }));
+  prop("Label", stats.label); prop("Amount", stats.amount); prop("Percent", stats.percent);
+
+  const vc = frame(null, { name: "Value card", w: 328, layout: "v", gap: "space/0", pad: "space/3", radius: "shape/lg", stroke: "edge/hero", depth: "hero", gradient: ["hero/top", "color/hero"] });
+  const head = frame(vc, { name: "Title", layout: "h", gap: "space/1", cross: "baseline" });
+  text(head, "Portfolio value", "body/semibold", "color/on-hero");
+  const meta = text(head, "· 15 Dec 2026 · 8 funds", "caption/regular", "color/hero-muted", { name: "Meta" });
+  const figure = text(frame(vc, { name: "Figure", layout: "h", pad: ["space/2", "space/0"] }), eur(latest.value), "display/semibold", "color/on-hero", { name: "Figure" });
+  [["Plain", "Net invested", eur(latest.invested), " "], ["Total", "Total gain", eur(totalGain.amount, true), pct(totalGain.percent)],
+    ["Change", "Month so far", eur(current.gain, true), pct(current.percent)], ["Change", "Last month", eur(previous.gain, true), pct(previous.percent)]]
+    .forEach(([k, l, a, p]) => instance(vc, C["Stat row"], { Emphasis: k, Label: l, Amount: a, Percent: p }, { sizingH: "fill" }));
+  const cta = frame(vc, { name: "Action", layout: "h", pad: ["space/3", "space/0", "space/0", "space/0"] });
+  instance(cta, C.Button, { Kind: "Primary", Label: "Add statement" }, { sizingH: "fill" });
+  single("Value card", vc); prop("Figure", [figure]); prop("Meta", [meta]);
+
+  // Fund card: tappable, so raised
+  const fields = ["Name", "ISIN", "Value", "Return", "Gain", "Net invested", "Share"];
+  const slot = Object.fromEntries(fields.map((n) => [n, []]));
+  set("Fund card", each(["Gain", "Loss"]).map(([result, state]) => {
+    const c = result === "Gain" ? "color/gain" : "color/loss";
+    const f = control(null, "surface", state, { name: `Result=${result}, Interaction=${state}`, w: 296, layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md" });
+    const top = frame(f, { name: "Head", layout: "h", main: "spaceBetween", cross: "min" });
+    const l = frame(top, { name: "Identity", layout: "v", sizingH: "hug", gap: "space/1" });
+    const r = frame(top, { name: "Worth", layout: "v", sizingH: "hug", gap: "space/1", cross: "max" });
+    slot.Name.push(text(l, "Global Equity", "body/semibold", "color/text", { name: "Name" }));
+    slot.ISIN.push(text(l, "XSDEMOEQ0008", "caption/regular", "color/muted", { name: "ISIN" }));
+    slot.Value.push(text(r, "28.952,39€", "body/semibold", "color/text", { name: "Value" }));
+    slot.Return.push(text(r, result === "Gain" ? "+50,40%" : "−13,66%", "small/semibold", c, { name: "Return" }));
+    const groove = frame(f, { name: "Groove", layout: "v" });
+    rect(groove, { fill: "groove/base", w: 272, h: 1, sizingH: "fill" });
+    rect(groove, { fill: "groove/light", w: 272, h: 1, sizingH: "fill" });
+    const bottom = frame(f, { name: "Figures", layout: "h", gap: "space/1", main: "spaceBetween" });
+    for (const [label, key, color] of [["Gain", "Gain", c], ["Net invested", "Net invested", "color/text"], ["Share", "Share", "color/text"]]) {
+      const g = frame(bottom, { name: label, layout: "v", gap: "space/1", sizingH: "fixed", w: { Gain: 84, "Net invested": 84, Share: 68 }[label] });
+      text(g, label, "caption/regular", "color/muted");
+      if (label === "Share") {
+        const s = frame(g, { name: "Share line", layout: "h", gap: "space/1", sizingH: "hug" });
+        rect(s, { name: "Swatch", fill: "fund/1", w: 8, h: 8 });
+        slot[key].push(text(s, "34,37%", "small/semibold", color, { name: "Share value" }));
+      } else slot[key].push(text(g, label === "Gain" ? (result === "Gain" ? "+9.702,39€" : "−1.065,19€") : "19.250,00€", "small/semibold", color, { name: label + " value" }));
+    }
+    icon(bottom, "chevron", "size/icon-small", "color/muted");
+    return f;
+  }));
+  fields.forEach((n) => prop(n, slot[n]));
+
+  // Month cell: eight strengths of the same two hues, plus empty
+  const months = { m: [], v: [] };
+  const tones = ["empty", "loss-1", "loss-2", "loss-3", "loss-4", "gain-1", "gain-2", "gain-3", "gain-4"];
+  set("Month cell", tones.map((tone) => {
+    const f = frame(null, { name: "Tone=" + tone, w: 45, h: 44, layout: "v", cross: "center", main: "spaceBetween", pad: ["space/1", "space/0"], radius: "shape/sm",
+      ...(tone === "empty" ? { fill: "color/surface", stroke: "edge/card" } : { fill: "heat/" + tone }) });
+    months.m.push(text(f, "Jan", "caption/regular", "color/text", { name: "Month", align: "center", fill: true }));
+    months.v.push(text(f, "-", "caption/semibold", "color/text", { name: "Change" }));
+    add("node.set", { ids: [ref(f)], strokesIncluded: false }); // an edge (empty, month in progress) never moves the words
+    return f;
+  }), 9);
+  prop("Month", months.m); prop("Change", months.v);
+
+  // Mover row (monthly change, by fund)
+  const mr = frame(null, { name: "Mover row", w: 296, layout: "v", gap: "space/2" });
+  const mh = frame(mr, { name: "Top line", layout: "h", gap: "space/2" });
+  const mn = text(mh, "Global Equity", "small/regular", "color/text", { name: "Name", fill: true });
+  const ma = text(mh, "+520,00€", "small/semibold", "color/gain", { name: "Amount" });
+  const mp = text(mh, "+1,83%", "caption/regular", "color/muted", { name: "Percent", w: 48, align: "right" });
+  icon(mh, "chevron", "size/icon-small", "color/muted");
+  const bar = frame(mr, { name: "Bar", layout: "h", gap: "space/1" });
+  const left = frame(bar, { name: "Loss side", layout: "h", h: 6, main: "max", fill: "well/fill", radius: "shape/full" });
+  rect(bar, { name: "Zero", fill: "color/muted", w: 4, h: 12, radius: "shape/full" });
+  const right = frame(bar, { name: "Gain side", layout: "h", h: 6, fill: "well/fill", radius: "shape/full" });
+  rect(right, { name: "Fill", fill: "color/gain", w: 100, h: 6, radius: "shape/full" });
+  single("Mover row", mr); prop("Name", [mn]); prop("Amount", [ma]); prop("Percent", [mp]);
+
+  // Fund legend
+  const fl = frame(null, { name: "Fund legend", w: 140, layout: "v", gap: "space/1" });
+  const fn = text(fl, "Global Equity", "small/regular", "color/text", { name: "Name" });
+  const slots = [["Invested", [2, 4], "caption/regular", "color/muted"], ["Value", [], "small/semibold", "color/text"]].map(([name, dash, style, color]) => {
+    const k = frame(fl, { name: name + " line", layout: "h", gap: "space/1" });
+    line(k, name + " key", "M0 0 L14 0", "fund/1", 2, { dashes: dash });
+    return text(k, name === "Invested" ? "19.250,00€" : "28.952,39€", style, color, { name });
+  });
+  single("Fund legend", fl); prop("Name", [fn]); prop("Invested", [slots[0]]); prop("Value", [slots[1]]);
+
+  // Sheet header legend item (performance chart)
+  const lg = frame(null, { name: "Series figure", w: 148, layout: "v", gap: "space/1" });
+  const lk = frame(lg, { name: "Key", layout: "h", gap: "space/2" });
+  line(lk, "Key line", "M0 0 L24 0", "color/accent", 2.5);
+  const ll = text(lk, "Portfolio value", "caption/regular", "color/muted", { name: "Series" });
+  const lv = text(lg, "84.236,17€", "title/semibold", "color/text", { name: "Amount" });
+  single("Series figure", lg); prop("Series", [ll]); prop("Amount", [lv]);
+
+  // Navigation
+  const nav = (parent, label, ic, on, tab) => instance(parent, C["Nav item"], { Item: label, Place: tab ? "Tab" : "Sidebar", Current: on ? "Yes" : "No", Label: label }, { sizingH: "fill" });
+  const bars = ["Portfolio", "Expenses", "Activity", "Import", "Your data"];
+  set("Sidebar", bars.map((current) => {
+    const sb = frame(null, { name: "Current=" + current, w: 208, h: 900, layout: "v", gap: "space/1", pad: "space/3", ...glass });
+    const brand = frame(sb, { name: "Brand", layout: "h", gap: "space/2", pad: ["space/1", "space/1", "space/4", "space/1"] });
+    brandMark(brand, 28);
+    text(brand, "FolioDash", "lead/semibold", "color/text");
+    ITEMS.slice(0, 4).forEach(([l, i]) => nav(sb, l, i, l === current, false));
+    const spacer = frame(sb, { name: "Spacer", layout: "h", h: 420 });
+    add("node.set", { ids: [ref(spacer)], sizingV: "fill" });
+    rect(sb, { name: "Divider", fill: "edge/card", w: 176, h: 1, sizingH: "fill" });
+    nav(sb, "Your data", "link", current === "Your data", false);
+    instance(frame(sb, { name: "Legal", layout: "h", pad: ["space/1", "space/1"] }), C.Link, { Kind: "Legal", Label: "Privacy policy" });
+    return sb;
+  }), 2);
+
+  // Phone dock: a floating sheet, inset from the screen edges by the page padding. 16 outer, 4 gap, 12 chip.
+  set("Tab bar", bars.map((current) => {
+    const tb = frame(null, { name: "Current=" + current, w: 358, layout: "h", gap: "space/0", pad: "space/1", ...glass, depth: "lift" });
+    ITEMS.forEach(([l, i]) => nav(tb, l, i, l === current, true));
+    return tb;
+  }), 1);
+
+  set("Privacy button", STATES.map((state) => {
+    const f = control(null, "raised", state, { name: "Interaction=" + state, w: 176, h: 40, ...centered, gap: "space/2", radius: "shape/md" });
+    icon(f, "eye", "size/icon", "color/text");
+    text(f, "Amounts shown", "small/semibold", "color/text", { name: "Label" });
+    return f;
+  }));
+
+  // One header for both widths, on the same sheet. Desktop: 16 around the controls, 8 within a group, 16 between groups.
+  // Phone: 16 outer, 4 gap, 12 control, so the corners nest; 40px controls take a 44px hit box in the app.
+  const titles2 = [];
+  set("Top bar", ["Desktop", "Phone"].flatMap((place) => ["No", "Yes"].map((back) => {
+    const phone = place === "Phone", within = phone ? "space/1" : "space/2";
+    const bar2 = frame(null, { name: `Place=${place}, Back=${back}`, w: phone ? 358 : 1153, h: phone ? 48 : 72, layout: "h", gap: phone ? "space/1" : "space/3", pad: phone ? ["space/0", "space/1"] : ["space/0", "space/3"], ...glass });
+    const group = (name) => frame(bar2, { name, layout: "h", sizingH: "hug", gap: within });
+    if (!phone || back === "Yes") {
+      const lead = group("Leading");
+      if (!phone) instance(lead, C["Icon button"], { Icon: "panel" });
+      if (back === "Yes") instance(lead, C["Icon button"], { Icon: "chevron-left" });
+    }
+    const heading = frame(bar2, { name: "Heading", layout: "h", pad: ["space/0", "space/0", "space/0", !phone || back === "Yes" ? "space/0" : "space/2"] });
+    titles2.push(text(heading, "Portfolio", phone ? "body/semibold" : "title/semibold", "color/text", { name: "Title", fill: true }));
+    const actions = group("Actions");
+    instance(actions, C["Theme switch"]); // set once and rarely touched, so it sits furthest from the corner
+    instance(actions, C["Icon button"], { Icon: "refresh" });
+    if (phone) instance(actions, C["Icon button"], { Icon: "eye" });
+    else instance(actions, C["Privacy button"], {}, { width: 176 });
+    return bar2;
+  })), 1);
+  prop("Title", titles2);
+  popupParts();
+  expenseParts(track);
+  activityParts(track);
+  importParts();
+  fundParts();
+  monthParts();
+  trailParts();
+  factParts();
+}
+// Expenses: what the day form, the week and the record are made of.
+export const fundCount = held.length;

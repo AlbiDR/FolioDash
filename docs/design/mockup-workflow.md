@@ -4,6 +4,10 @@ How a screen is designed on pictures before it is built. It was used for the [Po
 
 The pictures are no longer drawn by hand. Earlier ones were TypeScript generators that drew an imagined screen from an invented history; they were retired on 2026-12-21 because they drew a design, not the app, and drifted from it. The pictures are now made from the running app, so they always show the current UI.
 
+## The design file
+
+Since 2026-12-23 the redesign lives in one design file built from the source in `design/`, not in separate pictures. The old generators were retired because nothing noticed when the app moved away from them. This one records what every color, size, component and icon becomes in the app (`design/map/`), and `npm run verify:design` compares that record with the app on every check. When it fails, change the entry in the same commit as the app. `npm run build:design` writes the file to `design/build/` (it needs the FigCraft command line) and `npm run audit:design` checks the result. The steps below still make the pictures of the current app that stand beside each proposal.
+
 ## When to use it
 
 For a redesign of a whole screen, where layout and wording change together and the owner decides by looking. A small change to one control does not need a picture.

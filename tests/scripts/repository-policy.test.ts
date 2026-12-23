@@ -22,6 +22,10 @@ describe("lean root and artifact policy", () => {
         "tsconfig.json",
         "config/prettier.json",
         "config/tsconfig.json",
+        "design/README.md",
+        "design/build.mjs",
+        "design/tools/split.py",
+        "design/data/model.json",
         "docs/README.md",
         core,
         "scripts/build.ts",
@@ -50,6 +54,11 @@ describe("lean root and artifact policy", () => {
     "docs/release.zip",
     "private/portfolio.json",
     ".Monthly Exports/note.txt",
+    "design/build/foliodash.figcraft",
+    "design/foliodash.figcraft",
+    "design/live.svg",
+    "design/start.png",
+    "design/export.csv",
   ])("rejects %s", (file) => {
     expect(pathProblems([file]).length).toBeGreaterThan(0);
   });

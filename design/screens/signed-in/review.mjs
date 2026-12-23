@@ -1,0 +1,120 @@
+// The statement review and its questions (import-review.tsx, import-statement.tsx, cash-*.tsx). Mock values:
+// three demo funds, with a statement dated 17 December 2026 that does not exist in the demo model.
+import { frame, text, instance } from "../../file/lib.mjs";
+import { C } from "../../parts/components.mjs";
+import { openHead } from "../import.mjs";
+import * as P from "./parts.mjs";
+
+export const FUNDS = [
+  { name: "Global Equity", isin: "XSDEMOEQ0008", value: "29.104,20€", net: "19.250,00€" },
+  { name: "Euro Bonds", isin: "XSDEMOBD0006", value: "10.231,05€", net: "9.000,00€" },
+  { name: "Gold", isin: "XSDEMOGD0001", value: "4.612,75€", net: "4.000,00€" },
+];
+export const TOTAL = "43.948,00€";
+
+export function figure(p) {
+  const f = P.group(p, "Portfolio value figure");
+  text(f, "Portfolio value", "small/semibold", "color/muted");
+  text(f, TOTAL, "figure/semibold", "color/text");
+  P.hint(f, "3 funds found");
+}
+export function found(p) {
+  openHead(p, "Funds found");
+  P.hint(p, "3 funds, each with its market value.");
+  const t = frame(p, { name: "Funds found", layout: "v", gap: "space/0" });
+  instance(t, C["Table row"], { Kind: "Head", First: "Fund", Second: " ", Third: "Market value" }, P.full);
+  for (const f of FUNDS) instance(t, C["Table row"], { Kind: "Noted", First: f.name, Note: f.isin, Second: " ", Third: f.value }, P.full);
+  P.disclosure(p, "Categories in the file");
+  P.hint(p, `Grand total ${TOTAL}; why it can differ from the portfolio value.`);
+}
+
+/** One fund's card: the names and value on top, then its one question. */
+export function fundCard(p, f, { state = "Still held", before = true, amounts, opening } = {}, phone) {
+  const c = frame(p, { name: "Fund question · " + f.name, layout: "v", gap: "space/0", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
+  const top = frame(c, { name: "Top", layout: "h", gap: "space/2", main: "spaceBetween", pad: "space/2-5", cross: "min", fill: "color/surface-2", radius: "shape/md" });
+  const id = P.group(top, "Identity");
+  text(id, f.name, "body/semibold", "color/text", { fill: true });
+  P.hint(id, f.isin);
+  const worth = frame(top, { name: "Worth", layout: "v", sizingH: "hug", gap: "space/1", cross: "max" });
+  text(worth, f.value, "body/semibold", "color/text");
+  if (state) text(worth, state, "caption/regular", "color/muted");
+  if (!before && !amounts && !opening) return;
+  const foot = frame(c, { name: "Question", layout: "v", gap: "space/2", pad: "space/2-5" });
+  if (before) P.fact(foot, "Net invested before", f.net);
+  if (opening) P.field(foot, "Net invested on this date (EUR)", opening, { help: undefined });
+  if (amounts) {
+    const pair = frame(foot, { name: "Money movements", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
+    ["Money added to this fund (EUR)", "Money received from this fund (EUR)"].forEach((l, i) =>
+      P.field(pair, l, amounts[i] || "0,00", { muted: !amounts[i], help: amounts[i] ? undefined : "Left empty counts as 0,00." }));
+    P.link(foot, "No money moved for this fund");
+  }
+}
+
+function summary(p, phone, date, rows) {
+  const s = P.group(p, "What will be recorded", "space/2");
+  P.h(s, `What will be recorded for ${date}`, "body/semibold");
+  for (const [f, action, inn, out, net] of rows) {
+    P.divider(s);
+    text(s, f.name, "small/semibold", "color/text", { fill: true });
+    const cells = [["After this update", action], ["Money added", inn], ["Money received", out], ["Net invested", net]];
+    if (phone) for (let i = 0; i < 4; i += 2) P.facts(s, false, cells.slice(i, i + 2));
+    else P.facts(s, false, cells);
+  }
+  P.hint(s, "Check the money added and received for each fund, including both sides of any switch. Percentages that depend on when cash moved are estimates.");
+}
+
+function rail(p, phone, o) {
+  const r = P.sheet(p, "Ready rail", true, { box: phone ? {} : { sizingH: "fixed", w: 320 } });
+  P.h(r, o.head, "body/semibold");
+  P.hint(r, o.date);
+  if (o.share !== undefined) P.progress(r, 286, o.share);
+  P.para(r, o.status, "color/text");
+  const facts = P.group(r, "Facts", "space/0");
+  P.fact(facts, "Net invested before", o.before);
+  P.fact(facts, "Net invested after", o.after);
+  if (o.button) instance(r, C.Button, { Kind: "Accent", Label: o.button }, { ...P.full, height: 48 });
+  P.hint(r, o.foot);
+}
+
+/**
+ * mode: "quick" (the one-press routine day), "answered" (money moved), "opening" (first statement).
+ * review: true inside a longer import, where nothing is saved yet.
+ */
+export function questions(parent, phone, o) {
+  const { mode, date = "17 December 2026", since = "15 December 2026", review = false, funds = FUNDS } = o;
+  const cols = frame(parent, { name: "Questions", layout: phone ? "v" : "h", gap: phone ? "space/3" : "space/4", cross: "min" });
+  const main = P.group(cols, "Questions body", "space/3");
+  P.divider(main);
+  P.h(main, mode === "opening" ? "Starting balances" : "Money in and out", "body/semibold");
+  P.para(main, mode === "opening"
+    ? `For each fund, enter money paid in minus money received as of ${date}. This is separate from market value.`
+    : `Since ${since}, count money paid in or received. Exclude price changes.`);
+  if (mode === "quick") {
+    P.para(main, `Did money go in or out since ${since}?`, "color/text");
+    P.actions(main, phone, [["No money moved, save", "Accent", 220], ["Yes, money went in or out", "Secondary", 240]]);
+    P.hint(main, "Same funds as your last statement, so there is nothing else to answer.");
+  }
+  if (mode === "answered") {
+    text(main, "Did money go in or out?", "small/semibold", "color/text", { fill: true });
+    P.radios(main, phone, ["Yes, money went in or out", "No money moved"], 0);
+    openHead(main, "What counts as money in or out");
+    P.hint(main, "Extra investments, partial sales, distributions, switches.");
+    P.hint(main, "Include extra investments, partial sales, cash distributions and switches. New funds and full sales are reviewed separately below. For a switch, record money received from the old fund and money added to the new one.");
+    P.hint(main, "Money added is contributions and money switched into a fund. Money received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit. Enter 0 where there was none.");
+  }
+  const opening = o.openings ?? ["19.250,00", "9.000,00", "4.000,00"], amounts = [["500,00", ""], ["", "250,00"], ["", ""]];
+  funds.forEach((f, i) => fundCard(main, f, mode === "opening" ? { state: null, before: false, opening: opening[i] } : { amounts: mode === "answered" ? amounts[i] : undefined }, phone));
+  const money = [["500,00€", "0,00€"], ["0,00€", "250,00€"], ["0,00€", "0,00€"]];
+  const after = o.after ?? ["19.750,00€", "8.750,00€", "4.000,00€"];
+  if (mode === "answered") summary(main, phone, date, funds.map((f, i) => [f, "Still held", ...money[i], after[i]]));
+  const first = mode === "opening";
+  rail(cols, phone, {
+    head: review ? "Ready to continue?" : "Ready to save?", date,
+    share: mode === "quick" ? undefined : 1,
+    status: mode === "quick" ? "Same funds as your last statement. Nothing else to answer." : "Every fund is answered. Ready to continue.",
+    before: first ? "-" : o.total ?? "32.250,00€",
+    after: first ? o.total ?? "32.250,00€" : mode === "answered" ? o.totalAfter ?? "32.500,00€" : o.total ?? "32.250,00€",
+    button: mode === "quick" ? undefined : review ? "Keep these answers and continue" : "Confirm and record",
+    foot: review ? "Nothing is saved until you review the complete history and confirm." : "Saves to your connected Google Sheet.",
+  });
+}
