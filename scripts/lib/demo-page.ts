@@ -36,7 +36,7 @@ export const SCREEN_HEADINGS: Readonly<Record<string, string>> = {
   expenses: "Work expenses",
   activity: "Activity",
   import: "Add a statement",
-  history: "Import a whole history",
+  history: "Import history",
   connection: "Your data",
 };
 
