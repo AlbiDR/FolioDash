@@ -1,6 +1,6 @@
 // Portfolio's popups: a sheet from the bottom on phone, a centered dialog on desktop.
 import { add, ref, V, frame, text, line, instance } from "../file/lib.mjs";
-import { C } from "../parts/components.mjs";
+import { C, floating } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
 import * as W from "./popup-text.mjs";
 import { fixes } from "./sections.mjs";
@@ -12,9 +12,9 @@ const PHONE = 390, DESKTOP = 1425, DIALOG = 896;
 
 export function popup(parent, device, title, fill, { tall = true } = {}) {
   const phone = device === "Phone";
-  const screen = frame(parent, { name: `${device} · ${title}`, w: phone ? PHONE : DESKTOP, h: phone ? 844 : 900, layout: "v", fill: "color/background" });
+  const screen = frame(parent, { name: `${device} · ${title}`, w: phone ? PHONE : DESKTOP, h: phone ? 844 : 900, layout: "v", gradient: ["page/top", "page/bottom"] });
   const scrim = frame(screen, { name: "Scrim", w: phone ? PHONE : DESKTOP, h: phone ? 844 : 900, layout: "v", main: phone ? "max" : "center", cross: "center", fill: "overlay/scrim" });
-  const panel = frame(scrim, { name: "Panel", w: phone ? PHONE : DIALOG, h: tall ? (phone ? 796 : 672) : undefined, layout: "v", fill: "color/surface", stroke: "edge/card", depth: "hero", radius: "shape/lg" });
+  const panel = frame(scrim, { name: "Panel", w: phone ? PHONE : DIALOG, h: tall ? (phone ? 796 : 672) : undefined, layout: "v", ...floating });
   set(panel, { clip: true, ...(phone ? { cornerRadius: [16, 16, 0, 0] } : {}) });
   instance(panel, C["Popup header"], { Title: title }, { sizingH: "fill" });
   const body = frame(panel, { name: "Body", layout: "v", gap: "space/2-5", pad: ["space/3", "space/3", "space/4", "space/3"] });

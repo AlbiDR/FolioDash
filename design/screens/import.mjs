@@ -11,9 +11,9 @@ const HISTORY = "Saves a whole history file to your connected spreadsheet, one s
 
 // an open section: the live screen shows both unfolded
 // the app's own disclosure, drawn open: the same row every other screen uses
-export function openHead(p, label) {
+export function openHead(p, label, phone = true) {
   const row = instance(p, C["Disclosure row"], { Label: label, Chevron: "Up" }, full);
-  if (label.length > 36) { // wraps on a phone, so the row grows with it
+  if (phone && label.length > 36) { // wraps on a phone, so the row grows with it
     add("node.set", { ids: [ref(row)], sizingV: "fixed", height: 64 });
     fixes.push({ of: row, find: { name: "Label", type: "TEXT" }, set: { sizingH: "fill", textAutoResize: "height" } });
   }
@@ -44,14 +44,14 @@ function workspace(parent, phone) {
   const bank = way("From a bank file", "The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet.");
   const hand = way("By hand", "Type each fund's new value. Leave a fund empty when nothing changed.");
   if (!phone) for (const c of [bank, hand]) fix(c, { type: "INSTANCE" }, { sizingH: "fixed", width: 200 });
-  if (!phone) for (const c of [bank, hand]) add("node.set", { ids: [ref(c)], sizingV: "fixed", height: 160, mainAlign: "spaceBetween" }); // one height, buttons level
+  if (!phone) for (const c of [bank, hand]) add("node.set", { ids: [ref(c)], sizingV: "fixed", height: 160 }), fix(c, { name: "Body" }, { sizingV: "fill" }); // one height, buttons level
   rect(s, { name: "Divider", fill: "edge/card", w: 100, h: 1, sizingH: "fill" });
   openHead(s, "How it works and what you need");
   guide(s, phone);
 }
 export function history(parent, box = {}) {
   const h = frame(parent, { name: "History file", layout: "v", gap: "space/2", pad: box.pad ?? "space/3", ...card });
-  openHead(h, "Import an existing FolioDash JSON history file");
+  openHead(h, "Import an existing FolioDash JSON history file", !box.pad);
   text(h, "Import history", "body/semibold", "color/text", { name: "Heading" });
   text(h, HISTORY, "small/regular", "color/muted", { fill: true });
   const field = frame(h, { name: "Field", layout: "v", gap: "space/1" });
@@ -65,7 +65,7 @@ function notice(p, layout) {
 const intro = (p) => text(p, INTRO, "small/regular", "color/muted", { name: "Intro", fill: true });
 
 export function phone(x) {
-  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", fill: "color/background" });
+  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"] });
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   notice(body, "Stacked");
   intro(body);
@@ -77,7 +77,7 @@ export function phone(x) {
 }
 
 export function desktop(x) {
-  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", gap: "space/4", pad: "space/3", cross: "min", fill: "color/background" });
+  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", gap: "space/4", pad: "space/3", cross: "min", gradient: ["page/top", "page/bottom"] });
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   notice(main, "Row");
   intro(main);

@@ -4,7 +4,7 @@ import { C } from "../parts/components.mjs";
 import * as S from "./sections.mjs";
 
 const page = (o) => {
-  return frame(null, { ...o, fill: "color/background" }); // no pinned mode: the page's Theme switch decides
+  return frame(null, { ...o, gradient: ["page/top", "page/bottom"] }); // no pinned mode: the page's Theme switch decides
 };
 
 export function phone(x) {
@@ -32,14 +32,14 @@ export function desktop(x) {
   S.notice(main, "Row");
   S.intro(main);
   const hero = frame(main, { name: "Hero", layout: "h", gap: "space/4", cross: "min" });
-  instance(hero, C["Value card"], {}, { width: 360 });
+  instance(hero, C["Value card"], { Layout: "Desktop" }, { width: 360 });
   S.performance(hero, { width: 769, pad: "space/4", chartHeight: 240, box: { sizingH: "fixed", w: 769 } });
   S.tabs(main);
   const w = { width: 1153, pad: "space/4" };
   S.holdings(main, { ...w, columns: 3 });
   const trends = frame(main, { name: "Trends", layout: "h", gap: "space/4", cross: "min" });
   S.monthlyChange(trends, { width: 360, pad: "space/4", box: { sizingH: "fixed", w: 360 } });
-  S.fundValues(trends, { width: 769, pad: "space/4", columns: 4, chartHeight: 320, box: { sizingH: "fixed", w: 769 } });
+  S.fundValues(trends, { width: 769, pad: "space/4", columns: 4, chartHeight: 428, box: { sizingH: "fixed", w: 769 } });
   S.monthlyReturns(main, { ...w, columns: 12 });
   S.about(main, w);
   S.demos(main, w);

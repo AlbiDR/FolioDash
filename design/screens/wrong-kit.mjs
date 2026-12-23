@@ -76,7 +76,7 @@ export function progress(c, parent, done, total, width) {
  */
 export function board(device, x, name, rows) {
   const phone = device === "phone";
-  const f = frame(null, { name: phone ? "Phone" : "Desktop", x, y: 0, w: phone ? 390 : 1185, layout: "v", gap: "space/4", pad: "space/3", fill: "color/background" });
+  const f = frame(null, { name: phone ? "Phone" : "Desktop", x, y: 0, w: phone ? 390 : 1185, layout: "v", gap: "space/4", pad: "space/3", gradient: ["page/top", "page/bottom"] });
   const state = (parent, [caption, draw, width]) => {
     const box = frame(parent, { name: "State: " + caption, layout: "v", gap: "space/2", ...(width ? { w: width, sizingH: "fixed" } : {}) });
     words(box, caption, "caption/semibold", "color/muted", { name: "Caption" });

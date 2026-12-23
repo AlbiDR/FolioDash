@@ -23,18 +23,22 @@ export function layoutComponents({ FILE, exec, get, on, id, captions, columns })
   const run = (list) => exec(FILE, [on, ...list]);
   const set = (ids, props) => ({ command: "node.set", params: { ids, ...props } });
   // 1. each set as a table
-  for (const [name, ref] of Object.entries(C)) {
-    const box = get(on, [id(ref)])[0];
-    if (box.type !== "COMPONENT_SET") continue;
-    const kids = get(on, box.children.map((c) => c.id ?? c));
+  const all = Object.keys(C), read = () => Object.fromEntries(get(on, all.map((n) => id(C[n]))).map((b, i) => [all[i], b])); // one run for all of them
+  const sets = Object.entries(read()).filter(([, b]) => b.type === "COMPONENT_SET");
+  const variants = get(on, sets.flatMap(([, b]) => b.children.map((c) => c.id ?? c)));
+  const moves = [];
+  for (const [name, box] of sets) {
+    const kids = variants.splice(0, box.children.length);
     const cols = columns[name];
     const width = Array.from({ length: cols }, (_, c) => Math.max(0, ...kids.filter((_, i) => i % cols === c).map((k) => k.width)));
     const height = Array.from({ length: Math.ceil(kids.length / cols) }, (_, r) => Math.max(...kids.slice(r * cols, (r + 1) * cols).map((k) => k.height)));
     const at = (list, i) => list.slice(0, i).reduce((a, v) => a + v + PAD, PAD);
-    run([set([box.id], { width: at(width, cols), height: at(height, height.length) }),
+    moves.push(set([box.id], { width: at(width, cols), height: at(height, height.length) }),
       ...kids.map((k, i) => set([k.id], { x: at(width, i % cols), y: at(height, Math.floor(i / cols)) })),
-      ...(name === "Stat row" ? [set([box.id], { fill: { $var: "color/hero" } })] : [])]);
+      ...(name === "Stat row" ? [set([box.id], { fill: { $var: "color/hero" } })] : []));
   }
+  run(moves);
+  const placed = read();
   // 2. groups down the page, components flowing across
   const places = [];
   let y = 0;
@@ -43,7 +47,7 @@ export function layoutComponents({ FILE, exec, get, on, id, captions, columns })
     y += 72;
     let x = 0, tall = 0;
     for (const name of names) {
-      const box = get(on, [id(C[name])])[0];
+      const box = placed[name];
       if (x && x + box.width > PAGE) { x = 0; y += tall + GAP; tall = 0; }
       places.push(set([id(captions.names[name])], { x, y }), set([box.id], { x, y: y + 32 }));
       x += Math.max(box.width, 160) + GAP;

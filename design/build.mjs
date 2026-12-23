@@ -3,7 +3,7 @@ import { rmSync, existsSync, readdirSync, renameSync } from "node:fs";
 import { execFile, execFileSync } from "node:child_process";
 import { promisify } from "node:util";
 import { DESIGN as FINAL, LIVE, out, tool } from "./paths.mjs";
-import { add, ref, commands, foundations, drawMasters, exec, text, instance } from "./file/lib.mjs";
+import { add, ref, commands, foundations, drawMasters, exec, later, picture, text, instance } from "./file/lib.mjs";
 import { documentParts } from "./file/document.mjs";
 import { indexPage, guidesPage, orderPages, sectionPages, linkIndex, writeIndex } from "./file/organize.mjs";
 import { keepHandEdits, stamp } from "./file/hand-edits.mjs";
@@ -104,14 +104,18 @@ exec(FILE, [portfolio, ...fixes.flatMap((f, i) => (f.props
   ? found[i].result.ids.map((one) => ({ command: "instance.setProperties", params: { ids: [one], properties: f.props } }))
   : [{ command: "node.set", params: { ids: f.find ? found[i].result.ids : [id(f.of)], ...f.set } }]))]);
 
-// side-by-side cards share the tallest height; the row with the graphite card is left alone, so that card hugs on every screen
+// side-by-side cards share the tallest height; a deep card puts its spare height above the figure
 for (const [screen, design] of Object.entries(designed)) {
   const portfolio = onPage(screen);
-  const row = exec(FILE, [portfolio, { command: "node.find", params: { root: id(design[1]), name: "Trends", type: "FRAME" } }], { save: false })[1].result.ids[0];
-  if (!row) continue; // not every screen has side-by-side cards
-  const boxes = get(portfolio, get(portfolio, [row])[0].children.map((c) => c.id ?? c));
-  const height = Math.max(...boxes.map((b) => b.height));
-  exec(FILE, [portfolio, ...boxes.map((b) => ({ command: "node.set", params: { ids: [b.id], sizingV: "fixed", height } }))]);
+  const find = (root, name) => ({ command: "node.find", params: { root, name, type: "FRAME" } });
+  const rows = exec(FILE, [portfolio, find(id(design[1]), "Hero"), find(id(design[1]), "Trends")], { save: false }).slice(1).flatMap((r) => r.result.ids);
+  for (const row of rows) { // not every screen has side-by-side cards
+    const boxes = get(portfolio, get(portfolio, [row])[0].children.map((c) => c.id ?? c));
+    const height = Math.max(...boxes.map((b) => b.height));
+    const tops = exec(FILE, [portfolio, ...boxes.map((b) => find(b.id, "Stratum 0"))], { save: false }).slice(1).flatMap((r) => r.result.ids);
+    later(portfolio, ...boxes.map((b) => ({ command: "node.set", params: { ids: [b.id], sizingV: "fixed", height } })));
+    if (tops.length) later({ command: "node.set", params: { ids: tops, sizingV: "fill" } });
+  }
 }
 for (const [screen, design] of Object.entries(designed)) exec(FILE, [onPage(screen), { command: "node.set", params: { ids: [id(design[0])], name: "Phone" } }, { command: "node.set", params: { ids: [id(design[1])], name: "Desktop" } }]);
 
@@ -119,12 +123,10 @@ for (const [screen, design] of Object.entries(designed)) exec(FILE, [onPage(scre
 function sideBySide(on, sc, [phoneRef, desktopRef, sheetRef], { popups, heads, titles }) {
   const slug = sc.live.toLowerCase().replaceAll(" ", "-"), views = out("live-views/" + slug);
   split(sc, views, 224, 1185, { HEADER: "cut" });
-  const place = (nodeId, x, y, more = {}) => exec(FILE, [on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } }]);
+  const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
   const live = (file, name, x, y) => {
     if (!existsSync(`${views}/${file}.svg`)) return 0; // the capture has no view of this popup
-    const got = exec(FILE, [on, { command: "file.import", params: { path: `${views}/${file}.svg`, x, y } }])[1].result;
-    place(got.id, x, y, { name: "Live today, " + name, locked: true });
-    return get(on, [got.id])[0].height;
+    return picture(FILE, on, `${views}/${file}.svg`, "Live today, " + name, x, y).height;
   };
   const size = (nodeId) => get(on, [nodeId])[0].height;
   const X = [0, 430, 950, 2430]; // desktop columns are the content alone; the sidebar and header have their own pages // live phone, proposal phone, live desktop, proposal desktop
@@ -154,11 +156,9 @@ function split(sc, views, x, w, env = {}) {
 function sidebarPage(on, sc, sheetRef) {
   const views = out("live-views/sidebar");
   split(sc, views, 0, 224);
-  const place = (nodeId, x, y, more = {}) => exec(FILE, [on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } }]);
+  const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
   const live = (file, name, x) => {
-    const got = exec(FILE, [on, { command: "file.import", params: { path: `${views}/${file}.svg`, x, y: 0 } }])[1].result;
-    place(got.id, x, 0, { name: "Live today, " + name, locked: true });
-    return get(on, [got.id])[0].height;
+    return picture(FILE, on, `${views}/${file}.svg`, "Live today, " + name, x, 0).height;
   };
   const height = live("desktop-light", "sidebar", 0);
   sidebar.states.forEach((s, i) => place(id(s), 280 + i * 240 + 16, 16, { height: height - 32 }));
@@ -171,11 +171,8 @@ function sidebarPage(on, sc, sheetRef) {
 function navbarPage(on, sc, sheetRef) {
   const views = out("live-views/navbar");
   split(sc, views, 0, 390, { ONLY_BAR: "1" });
-  const place = (nodeId, x, y, more = {}) => exec(FILE, [on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } }]);
-  const live = (file, name, x) => {
-    const got = exec(FILE, [on, { command: "file.import", params: { path: `${views}/${file}.svg`, x, y: 0 } }])[1].result;
-    place(got.id, x, 0, { name: "Live today, " + name, locked: true });
-  };
+  const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
+  const live = (file, name, x) => picture(FILE, on, `${views}/${file}.svg`, "Live today, " + name, x, 0);
   live("phone-light", "navbar", 0);
   navbar.states.forEach((s, i) => place(id(s), 486, i * 72, { width: 358 })); // 16 in from each side of a 390 phone
   live("phone-dark", "navbar, dark", 940);
@@ -185,30 +182,27 @@ function navbarPage(on, sc, sheetRef) {
 
 // the header, like the two bars, is drawn once here and left off every screen
 function headerPage(on, sheetRef) {
-  const place = (nodeId, x, y, more = {}) => exec(FILE, [on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } }]);
+  const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
   const views = header.bars.map(({ live }) => {
     const slug = live.toLowerCase().replaceAll(" ", "-"), dir = out("live-views/header/" + slug);
     split({ live }, dir, 224, 1185, { HEADER: "only" });
     return dir;
   });
-  const picture = (i, file, name, x, y) => {
-    const got = exec(FILE, [on, { command: "file.import", params: { path: `${views[i]}/${file}.svg`, x, y } }])[1].result;
-    place(got.id, x, y, { name: `Live today, ${header.bars[i].live} ${name}`, locked: true });
-  };
+  const live = (i, file, name, x, y) => picture(FILE, on, `${views[i]}/${file}.svg`, `Live today, ${header.bars[i].live} ${name}`, x, y);
   const X = [0, 430, 950, 2430], ROW = 120; // the same columns as the screen pages
   X.forEach((x, i) => place(id(header.heads[i]), x, -48));
   header.bars.forEach((bar, i) => {
     const y = i * ROW; // each proposal is centered on the live header beside it
-    picture(i, "phone-light", "header, phone", X[0], y);
+    live(i, "phone-light", "header, phone", X[0], y);
     place(id(bar.phone), X[1] + 16, y + 4, { width: 358 });
-    picture(i, "desktop-light", "header, desktop", X[2], y);
+    live(i, "desktop-light", "header, desktop", X[2], y);
     place(id(bar.desktop), X[3] + 16, y + 12, { width: 1153 });
   });
   const dark = header.bars.length * ROW + 120;
   place(id(header.heads[4]), 0, dark - 48);
   header.bars.forEach((_, i) => {
-    picture(i, "phone-dark", "header, phone, dark", X[0], dark + i * ROW);
-    picture(i, "desktop-dark", "header, desktop, dark", X[2], dark + i * ROW);
+    live(i, "phone-dark", "header, phone, dark", X[0], dark + i * ROW);
+    live(i, "desktop-dark", "header, desktop, dark", X[2], dark + i * ROW);
   });
   place(id(sheetRef), -440, 0);
 }
@@ -219,7 +213,7 @@ for (const [name, refs] of made) {
   const sc = screens.find((s) => s.page === name);
   if (pairs[name]) {
     const top = sideBySide(on, sc, refs, pairs[name]);
-    placeSignedIn({ FILE, exec, get, on, id, made: signedIn[name] ?? [], top, x: [430, 2430] });
+    placeSignedIn({ get, on, id, made: signedIn[name] ?? [], top, x: [430, 2430] });
     continue;
   }
   if (name === "Sidebar") { sidebarPage(on, sc, refs[0]); continue; }
@@ -234,10 +228,8 @@ for (const [name, refs] of made) {
   const popups = existsSync(`${dir}/popups`) ? readdirSync(`${dir}/popups`).filter((f) => f.endsWith(".svg")).map((f) => `popups/${f}`) : [];
   let y = 0;
   for (const file of [slug, ...popups]) {
-    const got = exec(FILE, [on, { command: "file.import", params: { path: `${dir}/${file}`, x, y } }])[1].result;
     const label = file === slug ? "Live today" : "Live today, " + file.split("--")[1].replace(".svg", "").replaceAll("-", " ");
-    exec(FILE, [on, { command: "node.set", params: { ids: [got.id], name: label, x, y, locked: true } }]);
-    y += get(on, [got.id])[0].height + 80;
+    y += picture(FILE, on, `${dir}/${file}`, label, x, y).height + 80;
   }
 }
 

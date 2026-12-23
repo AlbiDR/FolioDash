@@ -5,12 +5,12 @@ import { sheet, fixes } from "./sections.mjs";
 import { popup } from "./popups.mjs";
 
 const fix = (of, find, set) => fixes.push({ of, find, set });
-const kind = (of, Kind) => fixes.push({ of, find: { name: "Status" }, props: { Kind } });
+const kind = (of, Kind, Label = Kind) => fixes.push({ of, find: { name: "Status" }, props: { Kind, Label } });
 const full = { sizingH: "fill" };
 const centered = (p, name) => frame(p, { name, layout: "h", main: "center" });
 const title = (p, s) => text(p, s, "lead/semibold", "color/text", { name: "Heading" });
 const note = (p, s, o = {}) => text(p, s, "caption/regular", "color/muted", { fill: true, ...o });
-const groove = (p) => rect(p, { name: "Divider", fill: "edge/card", w: 100, h: 1, sizingH: "fill" });
+const divider = (p) => rect(p, { name: "Divider", fill: "edge/divider", w: 100, h: 1, sizingH: "fill" });
 const row = (p, name, o = {}) => frame(p, { name, layout: "h", gap: "space/2", cross: "min", ...o });
 const status = (p, kind, label = kind) => instance(p, C.Status, { Kind: kind, Label: label });
 
@@ -60,7 +60,7 @@ function entry(parent, width, phone, box) {
   text(opt, "Either one completes a day, including 0", "caption/regular", "color/muted");
   amounts("Optional", ["Dinner", "Other expenses"]);
   note(s, "Amounts in euros, like 12,50. Enter 0 when nothing was paid; blanks stay blank.");
-  groove(s);
+  divider(s);
   const act = frame(s, { name: "Actions", layout: phone ? "v" : "h", gap: "space/2", ...(phone ? {} : { main: "max" }) });
   instance(act, C.Button, { Kind: "Secondary", Label: "No costs today" }, phone ? { ...full, height: 48 } : { width: 180, height: 48 });
   const save = instance(act, C.Button, { Kind: "Primary", Interaction: "Disabled", Label: "Save partial day" }, phone ? full : { width: 220 });
@@ -89,11 +89,10 @@ function week(parent, width, phone, box) {
     const list = frame(s, { name: "Days", layout: "v", gap: "space/2" });
     for (const [d, amount, st] of WEEK) {
       const r = instance(list, C["Day row"], { Date: d, Amount: amount }, full);
-      if (st !== "Recorded") kind(r, "Not entered");
-      fix(r, { name: "Label", type: "TEXT" }, { characters: st });
+      if (st !== "Recorded") kind(r, "Not entered", st);
     }
   }
-  groove(s);
+  divider(s);
   const total = row(s, "Week total", { main: "spaceBetween", cross: "baseline" });
   text(total, "Week total", "small/semibold", "color/muted");
   text(total, "23,85€", "title/semibold", "color/text");
@@ -117,12 +116,12 @@ function averages(parent, width, phone, box) {
     text(top, value, "title/semibold", "color/text");
     note(a, why);
   }
-  groove(s);
+  divider(s);
   const ch = row(s, "Categories head", { main: "spaceBetween", cross: "baseline" });
   text(ch, "Categories", "small/semibold", "color/text");
   text(ch, "174,20€", "caption/regular", "color/muted");
   const bar = frame(s, { name: "Category bar", layout: "h", h: 16, gap: "space/0", pad: "space/1", radius: "shape/full", fill: "well/fill", stroke: "edge/well" });
-  barEnds(CATEGORIES.filter((c) => c[3]).map(([name, , , v]) => rect(bar, { name, fill: "category/" + name.toLowerCase(), w: +(((inner - 8) * v) / 174.2).toFixed(2), h: 8, stroke: "well/fill" })));
+  barEnds(CATEGORIES.filter((c) => c[3]).map(([name, , , v]) => rect(bar, { name, fill: "category/" + name.toLowerCase(), w: +(((inner - 10) * v) / 174.2).toFixed(2), h: 6, stroke: "well/fill" })));
   const keys = frame(s, { name: "Category key", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
   for (const [name, amount, share] of CATEGORIES) {
     const k = frame(keys, { name, layout: phone ? "h" : "v", gap: "space/2", ...(phone ? {} : { sizingH: "fixed", w: (inner - 32) / 5 }) });
@@ -155,7 +154,7 @@ function top(parent, layout) {
 function noticeWords(of) { fix(of, { name: "Message", type: "TEXT" }, { characters: "Sample expense tracker. Continue with Google to start your own." }); }
 
 export function phone(x) {
-  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", fill: "color/background" });
+  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"] });
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   noticeWords(instance(body, C.Notice, { Layout: "Stacked" }, full));
   text(body, INTRO, "small/regular", "color/muted", { name: "Intro", fill: true });
@@ -171,7 +170,7 @@ export function phone(x) {
 }
 
 export function desktop(x) {
-  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", gap: "space/4", pad: "space/3", cross: "min", fill: "color/background" });
+  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", gap: "space/4", pad: "space/3", cross: "min", gradient: ["page/top", "page/bottom"] });
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   noticeWords(instance(main, C.Notice, { Layout: "Row" }, full));
   text(main, INTRO, "small/regular", "color/muted", { name: "Intro", fill: true });
@@ -181,7 +180,7 @@ export function desktop(x) {
   instance(centered(main, "Tabs"), C["Expense tabs"]);
   title(main, "Year 2026");
   const year = frame(main, { name: "Trends", layout: "h", gap: "space/4", cross: "min" });
-  instance(year, C["Total card"], {}, { width: 360 });
+  instance(year, C["Total card"], { Layout: "Desktop" }, { width: 360 });
   averages(year, 769, false, { sizingH: "fixed", w: 769 });
   record(main, 1153, false);
   return f;

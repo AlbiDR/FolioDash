@@ -15,9 +15,9 @@ function connected(body, phone) {
   P.h(c, "Your connection");
   P.statusLine(c, "color/gain", "Your last Google check completed. Changes are checked automatically while the app is open.");
   const facts = frame(c, { name: "Sheet facts", layout: phone ? "v" : "h", gap: phone ? "space/0" : "space/3", cross: "min" });
-  const sheetFact = P.group(facts, "Your Google Sheet");
+  const sheetFact = frame(facts, { name: "Your Google Sheet", layout: "v", gap: "space/1", pad: ["space/2", "space/0"] }); // as a stacked Fact
   text(sheetFact, "Your Google Sheet", "small/regular", "color/muted", { fill: true });
-  P.link(sheetFact, "Open in Google Sheets", "Demo");
+  P.link(sheetFact, "Open in Google Sheets", "Demo", 18);
   for (const [l, v] of [["Statements saved", "248"], ["Last checked against Google", "2 minutes ago"], ["Sheet health", "Healthy: every record passed its checks"]])
     P.fact(facts, l, v, "Stacked");
   P.actions(c, phone, [["Sync now", "Accent", 200]]);

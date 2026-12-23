@@ -1,13 +1,13 @@
 // The pages that are not screens: how to use the file, and the foundations. Built from the same tokens.
 import { add, ref, frame, text, rect, instance } from "./lib.mjs";
-import { C } from "../parts/components.mjs";
+import { C, card, raised, well, box, deepCard, stratum } from "../parts/components.mjs";
 import { STATES } from "../system/states.mjs";
 import { demoChoice } from "../screens/sections.mjs";
 import * as T from "../system/tokens.mjs";
 import { everywhere } from "./inventory.mjs";
 import { contents } from "./organize.mjs";
 
-const sheet = (name, w) => frame(null, { name, w, layout: "v", gap: "space/3", pad: "space/4", fill: "color/surface", stroke: "edge/card", radius: "shape/lg", depth: "card" });
+const sheet = (name, w) => frame(null, { name, w, layout: "v", gap: "space/3", pad: "space/4", ...card });
 const heading = (p, s) => text(p, s, "lead/semibold", "color/text");
 const line_ = (p, s, style = "small/regular", color = "color/muted") => text(p, s, style, color, { fill: true });
 
@@ -68,39 +68,49 @@ export function foundationsPage() {
     text(row, `${n} · ${v}`, "caption/regular", "color/muted", { w: 200 });
     rect(row, { fill: "color/accent", w: v, h: 12 });
   }
-  heading(sizes, "Radius and depth");
-  const row = frame(sizes, { name: "Depth", layout: "h", gap: "space/3", cross: "min" });
-  for (const [label, o] of [["Sheet", { fill: "color/surface", stroke: "edge/card", depth: "card", radius: "shape/lg" }],
-    ["Raised: tap", { gradient: ["control/top", "control/bottom"], stroke: "edge/control", strokeWidth: 1, depth: "control", radius: "shape/md" }],
-    ["Inset: holds", { fill: "well/fill", stroke: "edge/well", strokeWidth: 1, depth: "well", radius: "shape/md" }],
-    ["Core", { gradient: ["hero/top", "color/hero"], depth: "hero", stroke: "edge/hero", radius: "shape/lg" }]]) {
-    const c = frame(row, { name: label, w: 128, sizingH: "fixed", layout: "v", gap: "space/2" });
-    frame(c, { name: "Sample", w: 128, h: 64, layout: "h", ...o });
-    text(c, label, "caption/regular", "color/muted");
+  heading(sizes, "Radius");
+  const corners = frame(sizes, { name: "Radius", layout: "h", gap: "space/3", cross: "min" });
+  for (const [n, v] of Object.entries(T.shape)) {
+    const c = frame(corners, { name: n, w: 88, sizingH: "fixed", layout: "v", gap: "space/2" });
+    rect(c, { name: "Sample", fill: "well/fill", stroke: "edge/field", w: 88, h: 48, radius: n });
+    text(c, v > 99 ? n + " · full" : `${n} · ${v}`, "caption/regular", "color/muted");
   }
-  return [colors, type, sizes];
+  const rules = sheet("Tonal Stratamorphism", 960);
+  heading(rules, "Six heights, one light");
+  line_(rules, "Each layer up is one step lighter, in light and in dark. The light comes from above: raised tops catch it, sunken tops hold the shade. One deep card per screen runs from ink to blue.");
+  const heights = frame(rules, { name: "Heights", layout: "h", gap: "space/3", cross: "min", pad: "space/4", radius: "shape/lg", gradient: ["page/top", "page/bottom"], stroke: "edge/divider" });
+  const row = { gradient: ["control/top", "control/bottom"], stroke: "edge/raised", depth: "row", radius: "shape/md" };
+  for (const [label, use, o] of [["Sunken", "Holds a value or a choice", { ...well, radius: "shape/md" }], ["Page", "The ground", { gradient: ["page/top", "page/bottom"], stroke: "edge/divider", radius: "shape/md" }],
+    ["Sheet", "Groups what belongs together", card], ["Row", "Opens something", row], ["Button", "Does something", { ...raised, radius: "shape/md" }], ["Deep", "The one thing to read first", null]]) {
+    const c = frame(heights, { name: label, w: 128, sizingH: "fixed", layout: "v", gap: "space/2" });
+    if (o) frame(c, { name: "Sample", w: 128, h: 80, layout: "h", ...o });
+    else { const d = deepCard(c, "Sample", { w: 128, h: 80 }); for (let i = 0; i < 5; i++) frame(stratum(d, i, false, i ? {} : { pad: "space/0" }), { name: "Room", layout: "h", h: i ? 12 : 1 }); }
+    text(c, label, "small/semibold", "color/text");
+    text(c, use, "caption/regular", "color/muted", { fill: true });
+  }
+  return [rules, colors, type, sizes];
 }
 
 /** Every control in every state, from the same components the screens use. */
 export function statesPage() {
   const s = sheet("Control states", 1500);
   heading(s, "Control states");
-  line_(s, "Hover and press tint as the app does. Press also sinks the control; the 3% shrink is motion and is not drawn. Focus is a 2px ring. Disabled is half strength. Busy keeps its words readable.");
+  line_(s, "Hover and press tint as the app does. Press also sinks the control; the 3% shrink is motion and is not drawn. Focus is a 2px ring just outside the edge, or in its place where there is none. Disabled is half strength. Busy keeps its words readable.");
   const columns = [...STATES, "Busy / Invalid"];
-  const row = (name, cells, w = 200) => {
+  const row = (name, cells, w = 216) => {
     const r = frame(s, { name: name.trim() || "Head", layout: "h", gap: "space/3" });
     text(r, name, "small/semibold", "color/text", { w: 140 });
     cells.forEach((c) => c(frame(r, { name: "Cell", w, sizingH: "fixed", layout: "h" })));
   };
-  const head = (w, list = columns) => row(" ", list.map((c) => (cell) => text(cell, c, "caption/semibold", "color/muted")), w);
+  const head = (w = 216, list = columns) => row(" ", list.map((c) => (cell) => text(cell, c, "caption/semibold", "color/muted")), w);
   const states = (name, set, props, busy, o) => row(name, [...STATES.map((i) => (cell) => instance(cell, C[set], { ...props, Interaction: i }, o)),
     ...(busy ? [(cell) => instance(cell, C[set], { ...props, Interaction: "Busy", Label: busy })] : [])]);
-  head(200);
+  head();
   states("Primary button", "Button", { Kind: "Primary", Label: "Add statement" }, "Saving…");
   states("Secondary button", "Button", { Kind: "Secondary", Label: "Continue with Google" }, "Waiting for Google…");
   states("Icon button", "Icon button", { Icon: "refresh" });
   states("Segment", "Segment", { State: "Idle", Size: "Tab", Label: "Holdings" });
-  states("Segment, chosen", "Segment", { State: "Selected", Size: "Tab", Label: "Performance" });
+  states("Segment, chosen", "Segment", { State: "Selected", Size: "Tab", Label: "Performance" }, null, { width: 112 });
   states("Sort control", "Sort control", { Value: "Default" });
   states("Legend name", "Line key", { Mark: "Line", Label: "Global Equity" });
   states("Sidebar item", "Nav item", { Item: "Expenses", Place: "Sidebar", Current: "No", Label: "Expenses" });
@@ -112,12 +122,12 @@ export function statesPage() {
     (i ? instance(cell, C["Search field"], { Interaction: i, Placeholder: "Name or ISIN" }, { width: 200 }) : text(cell, "-", "small/regular", "color/muted"))));
   states("Disclosure row", "Disclosure row", { Label: "Chart details" }, null, { width: 200 });
   for (const [name, way] of [["Demos, closed", "Down"], ["Demos, open", "Up"]])
-    states(name, "Disclosure row", { Chevron: way, Label: "Explore demo portfolios" }, null, { width: 200 });
+    states(name, "Disclosure row", { Chevron: way, Label: "Explore demo portfolios" }, null, { width: 216 });
   for (const [name, chosen] of [["Demo choice", false], ["Demo, chosen", true]])
     row(name, STATES.map((state) => (cell) => demoChoice(cell, "A completely different set", { chosen, state, width: 144 })));
-  const card = { Name: "Global Equity", ISIN: "XSDEMOEQ0008", Value: "28.952,39€", Return: "+50,40%", Gain: "+9.702,39€", "Net invested": "19.250,00€", Share: "34,37%" };
+  const fund = { Name: "Global Equity", ISIN: "XSDEMOEQ0008", Value: "28.952,39€", Return: "+50,40%", Gain: "+9.702,39€", "Net invested": "19.250,00€", Share: "34,37%" };
   head(296, STATES);
-  row("Fund card", STATES.map((i) => (cell) => instance(cell, C["Fund card"], { Result: "Gain", Interaction: i, ...card })), 296);
+  row("Fund card", STATES.map((i) => (cell) => instance(cell, C["Fund card"], { Result: "Gain", Interaction: i, ...fund })), 296);
   add("node.set", { ids: [ref(s)], width: 1900 });
   return [s];
 }

@@ -15,6 +15,8 @@ From the repository root:
 
 The build needs the FigCraft command line and Python 3. It replaces the file: if the file was changed in FigCraft since the last build, that copy is kept in `build/edited/`. `node design/drift.mjs` prints more about the comparison with the app.
 
+Experiments do not belong in this folder: keep them outside the repository until they are part of the source.
+
 `build/` is ignored by git and is never published. Everything in it can be made again from here, except the copies in `edited/`.
 
 ### Live pictures
@@ -47,4 +49,4 @@ Each proposal stands beside a picture of the app. They are read from `build/live
 
 ## Open
 
-- Whether the 1px groove shows at 1x, 2x and 3x needs a browser.
+- Whether the soft gradients show bands needs a browser, on real screens.

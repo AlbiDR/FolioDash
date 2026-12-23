@@ -11,7 +11,7 @@ export const eur = D.eur;
 
 export function screen(device, x, body) {
   const phone = device === "Phone";
-  const f = frame(null, { name: device, x, y: 0, w: phone ? 390 : 1185, layout: "v", gap: "space/0", fill: "color/background" });
+  const f = frame(null, { name: device, x, y: 0, w: phone ? 390 : 1185, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"] });
   const page = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   body(page, phone);
   return f;
@@ -22,7 +22,7 @@ export const group = (p, name, gap = "space/1") => frame(p, { name, layout: "v",
 export const h = (p, s, style = "lead/semibold") => text(p, s, style, "color/text", { name: "Heading", fill: true });
 export const para = (p, s, color = "color/muted") => text(p, s, "small/regular", color, { fill: true });
 export const hint = (p, s) => text(p, s, "caption/regular", "color/muted", { fill: true });
-export const divider = (p) => rect(p, { name: "Divider", fill: "edge/card", w: 100, h: 1, sizingH: "fill" });
+export const divider = (p) => rect(p, { name: "Divider", fill: "edge/divider", w: 100, h: 1, sizingH: "fill" });
 
 /** Buttons in a row on desktop, stacked full width on a phone. */
 export function actions(p, phone, list) {
@@ -37,8 +37,9 @@ export function button(p, phone, label, kind = "Secondary", width = 200, more = 
   if (long) fix(b, { name: "Label" }, { textAutoResize: "height", sizingH: "fill", textAlign: "center" });
   return b;
 }
-export function link(p, label, kind = "Action") {
-  return instance(frame(p, { name: "Link", layout: "h" }), C.Link, { Kind: kind, Label: label });
+/** A quiet link whose words line up with the text around it: its 44px press area hangs outside the line, 8px each side. */
+export function link(p, label, kind = "Action", h = 44) {
+  return instance(frame(p, { name: "Link", layout: "h", h }), C.Link, { Kind: kind, Label: label }, { absolute: true, x: -8, y: (h - 44) / 2 });
 }
 export const disclosure = (p, label) => instance(p, C["Disclosure row"], { Label: label, Chevron: "Down" }, full);
 export const status = (p, kind, label) => instance(p, C.Status, { Kind: kind, Label: label });

@@ -34,9 +34,9 @@ export const appOnly = {
   },
   tokens: {
     "--fund-9 to --fund-15, --series-0, --series-1, --series-3 to --series-7": "Chart colors the sample portfolio does not reach.",
-    "--color-border, --color-grid": "Hairlines and chart rules. The design uses edge/card and the groove; which dividers keep the hairline is not settled.",
+    "--color-border, --color-grid": "Hairlines and chart rules. The design has one divider, edge/divider.",
     "--surface-low, --surface-high, --primary-container, --on-primary-container": "Fills with no use in the design so far.",
-    "--glass, --glass-edge, --glass-shadow, --glass-blur, --depth-float": "The floating bars keep glass (glass/fill, 28px blur); the edge and shadow take the card's look, and popup panels are drawn solid.",
+    "--glass, --glass-edge, --glass-shadow, --glass-blur, --depth-float": "The floating bars keep glass (glass/fill, 28px blur); they have a depth of their own (depth/bar), and popup panels are drawn solid.",
     "--control-raised-high-top, --control-raised-high-bottom": "The theme switch's thumb; the design uses the plain raised look.",
     "--color-caution, --color-caution-mark, --color-error": "Amber dots and the error color. The design draws invalid fields with color/loss.",
     "--color-inspect-edge, --color-card-edge-lift, --shadow-inspect, --shadow-card, --shadow-card-lift, --depth-flat": "Hover and inspection looks of cards and charts, and the flat tier.",

@@ -1,34 +1,27 @@
 // How a control looks in each interaction state. Every control takes its states from here and nowhere else.
 // Follows the app's contract (docs/design/interaction-coverage.md, ui/control-feedback.css): tint on hover and press,
-// a 2px accent ring for focus, 50% when disabled (a primary button turns gray instead), 80% and an edge in the label's color when busy.
+// a 2px accent ring outside the edge for focus, 50% and no depth when disabled (a primary button turns gray instead), 80% and an edge in the label's color when busy.
 import { add, ref, frame, V } from "../file/lib.mjs";
 import * as T from "./tokens.mjs";
 
 export const STATES = ["Rest", "Hover", "Pressed", "Focus", "Disabled"];
-const ring = (color = "color/accent") => ({ stroke: color, strokeWidth: T.stroke.focus });
+const ring = { depth: "focus", clip: true }; // outside the edge, so it never covers a word or moves one
+const edge = (stroke) => ({ stroke, strokeWidth: T.stroke.control });
+// [rest, hover, press] of a filled control
+const answer = (s, fill, depth, lifted) => ({
+  gradient: s === "Hover" ? [`${fill}/hover-top`, `${fill}/hover-bottom`] : s === "Pressed" ? [`${fill}/press-top`, `${fill}/press-bottom`] : [`${fill}/top`, fill === "primary" ? "color/accent" : `${fill}/bottom`],
+  ...(s === "Focus" ? ring : s === "Disabled" ? {} : { depth: s === "Hover" ? lifted : s === "Pressed" ? "well" : depth }),
+});
 
 const LOOKS = {
-  // rows, cards and chosen thumbs: same behavior as a raised control, with the lighter edge
-  surface: (s) => ({ ...LOOKS.raised(s), ...(s === "Focus" || s === "Busy" ? {} : { stroke: "edge/raised" }) }),
-  raised: (s) => ({
-    gradient: s === "Hover" ? ["control/hover-top", "control/hover-bottom"] : s === "Pressed" ? ["control/press-top", "control/press-bottom"] : ["control/top", "control/bottom"],
-    depth: s === "Hover" ? "lift" : s === "Pressed" ? "well" : "control",
-    ...(s === "Focus" ? ring() : s === "Busy" ? { stroke: "color/text", strokeWidth: 1 } : { stroke: "edge/control", strokeWidth: T.stroke.control }),
-  }),
-  primary: (s) => ({
-    gradient: s === "Hover" ? ["primary/hover-top", "primary/hover-bottom"] : s === "Pressed" ? ["primary/press-top", "primary/press-bottom"] : ["primary/top", "color/accent"],
-    depth: s === "Hover" ? "lift" : s === "Pressed" ? "well" : "control",
-    // an accent ring would vanish into the accent fill, so focus on the primary button uses the label color
-    ...(s === "Focus" ? ring("color/on-accent") : s === "Busy" ? { stroke: "color/on-accent", strokeWidth: 1 } : { stroke: "edge/primary", strokeWidth: T.stroke.control }),
-  }),
-  flat: (s) => ({
-    ...(s === "Hover" ? { fill: "state/hover" } : s === "Pressed" ? { fill: "state/press", depth: "well" } : {}),
-    ...(s === "Focus" ? ring() : {}),
-  }),
-  well: (s) => ({
-    fill: "well/fill", depth: s === "Focus" ? "halo" : "well",
-    stroke: s === "Focus" ? "color/accent" : s === "Invalid" ? "color/loss" : s === "Hover" ? "edge/control" : "edge/well", strokeWidth: T.stroke.control,
-  }),
+  // rows, cards and chosen thumbs: traced, resting on air
+  surface: (s) => ({ ...answer(s, "control", "row", "float"), ...edge(s === "Busy" ? "color/text" : "edge/raised") }),
+  // small buttons: cut, with a crisp lower edge
+  raised: (s) => ({ ...answer(s, "control", "control", "lift"), ...edge(s === "Busy" ? "color/text" : "edge/control") }),
+  primary: (s) => ({ ...answer(s, "primary", "primary", "primary-lift"), ...edge(s === "Busy" ? "color/on-accent" : "edge/primary") }),
+  flat: (s) => (s === "Hover" ? { fill: "state/hover" } : s === "Pressed" ? { fill: "state/press", depth: "well" } : s === "Focus" ? { stroke: "color/accent", strokeWidth: T.stroke.focus } : {}), // nothing to stand outside of: the ring is the edge
+  // the one thing with a full outline, so it reads as somewhere to type
+  field: (s) => ({ fill: "field/fill", ...(s === "Focus" ? ring : s === "Disabled" ? {} : { depth: "field" }), ...edge(s === "Invalid" ? "color/loss" : s === "Hover" ? "edge/field-hover" : "edge/field") }),
 };
 
 /** A frame for one control in one state. */

@@ -12,7 +12,7 @@ const PLACES = [
   ["This device", "A local copy helps FolioDash open quickly and can be rebuilt from your Google Sheet."],
   ["On a shared device", "Anyone using this unlocked browser can see your data. Use Forget this device when you finish."],
 ];
-const groove = (p) => rect(p, { name: "Divider", fill: "edge/card", w: 100, h: 1, sizingH: "fill" });
+const divider = (p) => rect(p, { name: "Divider", fill: "edge/divider", w: 100, h: 1, sizingH: "fill" });
 
 function notice(p) {
   const note = instance(p, C.Notice, { Layout: "Message" }, full);
@@ -33,7 +33,7 @@ function places(parent, phone) {
   const cols = frame(box, { name: "Places", layout: phone ? "v" : "h", gap: phone ? "space/3" : "space/4", cross: "min" });
   for (const [name, body] of PLACES) {
     const f = frame(cols, { name, layout: "v", gap: "space/1", sizingH: "fill" });
-    groove(f);
+    divider(f);
     const label = frame(f, { name: "Label", layout: "h", pad: ["space/2", "space/0", "space/0", "space/0"] });
     text(label, name, "small/semibold", "color/muted");
     text(f, body, "small/regular", "color/text", { fill: true });
@@ -43,7 +43,7 @@ const build = (p) => text(p, "FolioDash build: 3bd393c-dirty · built 2026-12-22
 const checkpoints = (p, o) => instance(p, C["Disclosure row"], { Label: "View checkpoints" }, o);
 
 export function phone(x) {
-  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", fill: "color/background" });
+  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"] });
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   notice(body);
   text(body, INTRO, "small/regular", "color/muted", { name: "Intro", fill: true });
@@ -57,7 +57,7 @@ export function phone(x) {
 }
 
 export function desktop(x) {
-  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", pad: "space/3", cross: "min", fill: "color/background" });
+  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", pad: "space/3", cross: "min", gradient: ["page/top", "page/bottom"] });
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   notice(main);
   text(main, INTRO, "small/regular", "color/muted", { name: "Intro", fill: true });

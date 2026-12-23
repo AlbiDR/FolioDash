@@ -23,7 +23,7 @@ function connected(body, phone) {
     text(headRow, "Date", "caption/semibold", "color/muted", { w: 120 });
     text(headRow, "Note", "caption/semibold", "color/muted", { fill: true });
     text(headRow, "Value", "caption/semibold", "color/muted", { w: 112, align: "right" });
-    text(headRow, " ", "caption/semibold", "color/muted", { w: 80 });
+    text(headRow, " ", "caption/semibold", "color/muted", { w: 72 });
   }
   for (const [date, value] of ROWS) {
     P.divider(t);
@@ -38,7 +38,7 @@ function connected(body, phone) {
       text(row, "Mock note", "small/regular", "color/text", { fill: true });
       text(row, value, "small/regular", "color/text", { w: 112, align: "right" });
     }
-    instance(row, C.Link, { Kind: "Action", Label: "Remove" });
+    instance(row, C.Link, { Kind: "Action", Label: "Remove" }, { sizingH: "fixed", width: 72 });
   }
   P.disclosure(list, "About checkpoints");
 }

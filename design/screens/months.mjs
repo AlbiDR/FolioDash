@@ -1,7 +1,7 @@
 // Month by month. Wording and figures are the live capture's and the running app's.
 import { readFileSync } from "node:fs";
 import { frame, text, rect, icon, instance } from "../file/lib.mjs";
-import { C } from "../parts/components.mjs";
+import { C, deepCard, stratum, deepHead, ledger } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
 import { rowMarks, rankedFigures, RANKED_ROWS } from "../../src/interfaces/web/features/overview/model/row-marks.ts"; // read only
 import { sheet, fixes } from "./sections.mjs";
@@ -36,17 +36,14 @@ function picker(parent, wide) {
   if (!wide) text(pick, "Month 60 of 60", "caption/regular", "color/muted");
 }
 
-function statement(parent, box, pad) {
-  const c = frame(parent, { name: "Statement card", layout: "v", gap: "space/0", pad, radius: "shape/lg", stroke: "edge/hero", depth: "hero", gradient: ["hero/top", "color/hero"], ...box });
-  const head = frame(c, { name: "Title", layout: "h", gap: "space/1", cross: "baseline" });
-  text(head, "Statement", "body/semibold", "color/on-hero");
-  text(head, "· 15 Dec 2026", "caption/regular", "color/hero-muted", { name: "Meta" });
-  text(frame(c, { name: "Figure", layout: "h", pad: ["space/2", "space/0"] }), "84.236,17€", "display/semibold", "color/on-hero", { name: "Figure" });
-  [["Plain", "Net invested", "64.140,52€", " "], ["Total", "Total gain", "+20.095,65€", "+31,33%"], ["Change", "Month on month", "+1.786,33€", "+2,17%"],
-    ["Change", "Year to date", "+12.764,56€", "+18,21%"], ["Change", "Year on year", "+12.764,56€", "+18,21%"]]
-    .forEach(([k, l, a, p]) => instance(c, C["Stat row"], { Emphasis: k, Label: l, Amount: a, Percent: p }, full));
-  rect(c, { name: "Divider", fill: "edge/hero", w: 100, h: 1, sizingH: "fill" });
-  const how = frame(c, { name: "Compared with", layout: "h", main: "spaceBetween", cross: "center", pad: ["space/2-5", "space/0", "space/0", "space/0"] });
+function statement(parent, wide, box) {
+  const c = deepCard(parent, "Statement card", box);
+  deepHead(stratum(c, 0, wide), wide, "Statement", "15 Dec 2026", "84.236,17€");
+  ledger(stratum(c, 1, wide), wide, [["Plain", "Net invested", "64.140,52€"]]);
+  ledger(stratum(c, 2, wide), wide, [["Total", "Total gain", "+20.095,65€", "+31,33%"]]);
+  ledger(stratum(c, 3, wide, { pad: "space/1" }), wide, [["Change", "Month on month", "+1.786,33€", "+2,17%"],
+    ["Change", "Year to date", "+12.764,56€", "+18,21%"], ["Change", "Year on year", "+12.764,56€", "+18,21%"]]);
+  const how = frame(stratum(c, 4, wide), { name: "Compared with", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 64 : 56 });
   text(how, "Compared with which statements", "small/semibold", "color/on-hero");
   icon(how, "chevron", "size/icon-small", "color/hero-muted");
 }
@@ -56,10 +53,10 @@ function funds(parent, { pad, inner, columns, box }) {
   const head = frame(s, { name: "Head", layout: "v", gap: "space/1" });
   text(head, "Funds", "lead/semibold", "color/text", { name: "Heading" });
   text(head, "8 held · 2 closed", "small/regular", "color/muted");
-  const width = (inner - (columns - 1) * 8) / columns;
-  const grid = frame(s, { name: "Fund grid", layout: "v", gap: "space/2" });
+  const width = (inner - (columns - 1) * 12) / columns;
+  const grid = frame(s, { name: "Fund grid", layout: "v", gap: "space/2-5" });
   for (let r = 0; r < D.model.funds.length; r += columns) {
-    const row = frame(grid, { name: "Fund row", layout: "h", gap: "space/2", cross: "min" });
+    const row = frame(grid, { name: "Fund row", layout: "h", gap: "space/2-5", cross: "min" });
     for (const f of D.model.funds.slice(r, r + columns)) {
       const l = f.latest, shut = f.status === "closed";
       const i = instance(row, C["Fund card"], { Result: l.gain >= 0 ? "Gain" : "Loss", Name: f.name, ISIN: (shut ? "Closed · " : "") + f.isin, Value: D.eur(l.value),
@@ -119,11 +116,11 @@ function compare(parent, layout) {
 }
 
 export function phone(x) {
-  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", fill: "color/background" });
+  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"] });
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   notice(body, "Stacked");
   picker(body, false);
-  statement(body, full, "space/3");
+  statement(body, false, full);
   funds(body, { pad: "space/3", inner: 324, columns: 1 });
   compare(body, "Narrow");
   const legal = frame(body, { name: "Legal", layout: "h", main: "center" });
@@ -132,12 +129,12 @@ export function phone(x) {
 }
 
 export function desktop(x) {
-  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", pad: "space/3", cross: "min", fill: "color/background" });
+  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", pad: "space/3", cross: "min", gradient: ["page/top", "page/bottom"] });
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   notice(main, "Row");
   picker(main, true);
-  const hero = frame(main, { name: "Hero", layout: "h", gap: "space/4", cross: "min" });
-  statement(hero, { sizingH: "fixed", w: 360 }, "space/4");
+  const hero = frame(main, { name: "Statement and funds", layout: "h", gap: "space/4", cross: "min" });
+  statement(hero, true, { sizingH: "fixed", w: 360 });
   funds(hero, { pad: "space/4", inner: 719, columns: 2, box: { sizingH: "fixed", w: 769 } });
   compare(main, "Wide");
   return f;

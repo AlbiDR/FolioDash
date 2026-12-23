@@ -6,7 +6,7 @@ import * as P from "./parts.mjs";
 
 const INTRO = "Saves a whole history file to your connected spreadsheet, one statement at a time, in order. Each statement is checked with the same rules as a single import, and each save is read back. It can be repeated safely: it resumes after what the spreadsheet already holds.";
 const state = (inner, disabled) => (body, phone) => {
-  openHead(body, "Import an existing FolioDash JSON history file");
+  openHead(body, "Import an existing FolioDash JSON history file", phone);
   const s = P.sheet(body, "Import history", phone);
   P.h(s, "Import history");
   P.para(s, INTRO);

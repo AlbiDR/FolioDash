@@ -1,7 +1,7 @@
 // One fund (Global Equity). Wording and figures are the live capture's; history rows come from the same demo model.
 import { readFileSync } from "node:fs";
 import { frame, text, rect, icon, instance, barEnds } from "../file/lib.mjs";
-import { C } from "../parts/components.mjs";
+import { C, deepCard, stratum, deepHead, ledger } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
 import { sheet, fixes, performanceChart } from "./sections.mjs";
 import { popup } from "./popups.mjs";
@@ -14,26 +14,22 @@ const HISTORY = [["15 Dec 2026", "28.952,39€"], ["13 Dec 2026", "28.869,01€"
   ["03 Dec 2026", "28.494,66€"], ["01 Dec 2026", "28.432,39€"], ["15 Nov 2026", "28.141,97€"], ["13 Nov 2026", "28.134,31€"], ["11 Nov 2026", "28.132,14€"], ["09 Nov 2026", "28.135,09€"]];
 const NET = "19.250,00€";
 
-function value(parent, box, o = {}) {
-  const c = frame(parent, { name: "Fund value card", layout: "v", gap: "space/0", pad: "space/3", radius: "shape/lg", stroke: "edge/hero", depth: "hero", gradient: ["hero/top", "color/hero"], ...o, ...box });
-  const head = frame(c, { name: "Title", layout: "h", gap: "space/1", cross: "baseline" });
-  text(head, "Fund value", "body/semibold", "color/on-hero");
-  text(head, "· 15 Dec 2026", "caption/regular", "color/hero-muted", { name: "Meta" });
-  const isin = frame(c, { name: "ISIN line", layout: "h", gap: "space/1", cross: "center", pad: ["space/1", "space/0", "space/0", "space/0"] });
+function value(parent, wide, box) {
+  const c = deepCard(parent, "Fund value card", box);
+  const { head } = deepHead(stratum(c, 0, wide), wide, "Fund value", "15 Dec 2026", "28.952,39€");
+  const isin = frame(head, { name: "ISIN line", layout: "h", gap: "space/1", cross: "center" });
   text(isin, "XSDEMOEQ0008", "caption/regular", "color/hero-muted");
   icon(isin, "copy", "size/icon-small", "color/hero-muted");
-  text(frame(c, { name: "Figure", layout: "h", pad: ["space/2", "space/0"] }), "28.952,39€", "display/semibold", "color/on-hero", { name: "Figure" });
-  [["Plain", "Net invested", NET, " "], ["Total", "Gain", "+9.702,39€", "+50,40%"], ["Change", "Month on month", "+520,00€", "+1,83%"]]
-    .forEach(([k, l, a, p]) => instance(c, C["Stat row"], { Emphasis: k, Label: l, Amount: a, Percent: p }, full));
-  const rule = () => rect(c, { name: "Divider", fill: "edge/hero", w: 100, h: 1, sizingH: "fill" });
-  rule();
-  const share = frame(c, { name: "Share", layout: "h", main: "spaceBetween", cross: "center", pad: ["space/2-5", "space/0"] });
+  ledger(stratum(c, 1, wide), wide, [["Plain", "Net invested", NET]]);
+  ledger(stratum(c, 2, wide), wide, [["Total", "Gain", "+9.702,39€", "+50,40%"]]);
+  const more = stratum(c, 3, wide, { pad: "space/1" });
+  ledger(more, wide, [["Change", "Month on month", "+520,00€", "+1,83%"]]);
+  const share = frame(more, { name: "Share", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 44 : 40 });
   text(share, "Share of portfolio", "small/regular", "color/hero-muted");
   const worth = frame(share, { name: "Share value", layout: "h", gap: "space/1", sizingH: "hug", cross: "center" });
-  rect(worth, { name: "Swatch", fill: "fund/1", w: 8, h: 8 });
+  rect(worth, { name: "Swatch", fill: "fund/1", w: 8, h: 8, radius: "shape/full" });
   text(worth, "34,37%", "small/semibold", "color/on-hero");
-  rule();
-  const how = frame(c, { name: "How it's measured", layout: "h", main: "spaceBetween", cross: "center", pad: ["space/2-5", "space/0", "space/0", "space/0"] });
+  const how = frame(stratum(c, 4, wide), { name: "How it's measured", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 64 : 56 });
   text(how, "How it's measured", "small/semibold", "color/on-hero");
   icon(how, "chevron", "size/icon-small", "color/hero-muted");
   return c;
@@ -78,10 +74,10 @@ function notice(p, layout) {
 }
 
 export function phone(x) {
-  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", fill: "color/background" });
+  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"] });
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   notice(body, "Stacked");
-  value(body, full);
+  value(body, false, full);
   performance(body, "phone", { width: 358, pad: "space/3", height: 200 });
   price(body, "phone", { width: 358, pad: "space/3", height: 200 });
   history(body, true);
@@ -91,11 +87,11 @@ export function phone(x) {
 }
 
 export function desktop(x) {
-  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", pad: "space/3", cross: "min", fill: "color/background" });
+  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", pad: "space/3", cross: "min", gradient: ["page/top", "page/bottom"] });
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   notice(main, "Row");
   const hero = frame(main, { name: "Hero", layout: "h", gap: "space/4", cross: "min" });
-  value(hero, { sizingH: "fixed", w: 360 }, { pad: "space/4" });
+  value(hero, true, { sizingH: "fixed", w: 360 });
   price(hero, "desktop", { width: 769, pad: "space/4", height: 290, box: { sizingH: "fixed", w: 769 } });
   performance(main, "desktop", { width: 1153, pad: "space/4", height: 310 });
   history(main, false);

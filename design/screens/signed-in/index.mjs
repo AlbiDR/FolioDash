@@ -1,5 +1,5 @@
 // Every signed-in state, and where the build puts them: under the signed-out views of the same page.
-import { text } from "../../file/lib.mjs";
+import { text, later } from "../../file/lib.mjs";
 import { screen } from "./parts.mjs";
 import { states as yourData } from "./your-data.mjs";
 import { states as importing } from "./import.mjs";
@@ -18,11 +18,11 @@ export const drawSignedIn = (page) => all.filter((s) => s.page === page).map((s)
 }));
 
 /** Sets the states out from `top` down, phone and desktop beside each other. */
-export function placeSignedIn({ FILE, exec, get, on, id, made, top, x }) {
+export function placeSignedIn({ get, on, id, made, top, x }) {
   let y = top + 240;
   for (const m of made) {
     const set = (ref, more) => ({ command: "node.set", params: { ids: [id(ref)], ...more } });
-    exec(FILE, [on, set(m.title, { x: x[0], y: y - 48 }), set(m.phone, { x: x[0], y, name: "Phone · " + m.name }), set(m.desktop, { x: x[1], y, name: "Desktop · " + m.name })]);
+    later(on, set(m.title, { x: x[0], y: y - 48 }), set(m.phone, { x: x[0], y, name: "Phone · " + m.name }), set(m.desktop, { x: x[1], y, name: "Desktop · " + m.name }));
     const [p, d] = get(on, [id(m.phone), id(m.desktop)]);
     y += Math.max(p.height, d.height) + 160;
   }

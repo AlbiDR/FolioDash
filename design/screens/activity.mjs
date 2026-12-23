@@ -55,7 +55,7 @@ function list(parent, width, phone, box) {
 }
 
 export function phone(x) {
-  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", fill: "color/background" });
+  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"] });
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   const note = instance(body, C.Notice, { Layout: "Stacked" }, full);
   fix(note, { name: "Message", type: "TEXT" }, { characters: "Sample expense history. Continue with Google to see your own recorded days." });
@@ -69,14 +69,14 @@ export function phone(x) {
 }
 
 export function desktop(x) {
-  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", gap: "space/4", pad: "space/3", cross: "min", fill: "color/background" });
+  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", gap: "space/4", pad: "space/3", cross: "min", gradient: ["page/top", "page/bottom"] });
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   const note = instance(main, C.Notice, { Layout: "Row" }, full);
   fix(note, { name: "Message", type: "TEXT" }, { characters: "Sample expense history. Continue with Google to see your own recorded days." });
   text(main, INTRO, "small/regular", "color/muted", { name: "Intro", fill: true });
   filters(main, 1153, false);
   const cols = frame(main, { name: "Columns", layout: "h", gap: "space/4", cross: "min" });
-  instance(cols, C["View card"], {}, { width: 360 }); // the dark card sits left, as on every screen
+  instance(cols, C["View card"], { Layout: "Desktop" }, { width: 360 }); // the deep card sits left, as on every screen
   list(cols, 769, false, { sizingH: "fixed", w: 769 });
   return f;
 }

@@ -2,7 +2,7 @@
 import { add, ref, frame, text, rect, line, icon, instance, brandMark } from "../file/lib.mjs";
 import { control, STATES } from "../system/states.mjs";
 import { held, latest, totalGain, current, previous, eur, pct } from "../system/data.mjs";
-import { C, each, single, set, prop, raised, well, card, glass, centered, ITEMS } from "./kit.mjs";
+import { C, each, single, set, prop, well, floating, glass, centered, ITEMS, deepCard, stratum, deepHead, ledger } from "./kit.mjs";
 import { expenseParts, activityParts, importParts, fundParts, monthParts, trailParts, factParts, popupParts } from "./page-parts.mjs";
 
 export * from "./kit.mjs";
@@ -64,7 +64,7 @@ export function components() {
     items.forEach((l, i) => instance(t, C.Segment, { State: i === chosen ? "Selected" : "Idle", Size: segSize, Label: l }, { sizingH: "fill", sizingV: "fill" }));
     return single(name, t);
   };
-  track("Section tabs", ["Performance", "Holdings", "Trends"], 0, "Tab", 328);
+  track("Section tabs", ["Performance", "Holdings", "Trends"], 0, "Tab", 384); // wide enough that the longest name has the room the others have
   const range = track("Range", ["1M", "3M", "6M", "YTD", "1Y", "3Y", "All"], 6, "Small", 264);
   add("node.set", { ids: [ref(range)], height: 44 });
   // the point step is a setting, not a second range: a small button that opens its three choices
@@ -88,7 +88,7 @@ export function components() {
   })), 4);
   prop("Label", optionLabels);
   set("Step menu", ["Daily", "Weekly", "Monthly"].map((value) => {
-    const f = frame(null, { name: "Value=" + value, w: 168, layout: "v", gap: "space/0", pad: "space/1", ...card, depth: "lift" });
+    const f = frame(null, { name: "Value=" + value, w: 168, layout: "v", gap: "space/0", pad: "space/1", ...floating });
     text(frame(f, { name: "Head", layout: "h", pad: ["space/2", "space/2-5", "space/1", "space/2-5"] }), "One point per", "caption/regular", "color/muted", { name: "Heading" });
     for (const label of ["Daily", "Weekly", "Monthly"]) instance(f, C["Step option"], { Chosen: label === value ? "Yes" : "No", Interaction: "Rest", Label: label }, { sizingH: "fill" });
     return f;
@@ -96,7 +96,7 @@ export function components() {
 
   const theme = frame(null, { name: "Theme switch", h: 40, sizingH: "hug", layout: "h", pad: "space/1", radius: "shape/md", ...well });
   icon(frame(theme, { name: "Light option", w: 32, h: 32, ...centered }), "sun", "size/icon-small", "color/muted");
-  instance(theme, C.Segment, { State: "Selected", Size: "Tab", Label: "Auto" }, { width: 40 });
+  instance(theme, C.Segment, { State: "Selected", Size: "Small", Label: "Auto" }, { width: 40, height: 32 });
   single("Theme switch", theme);
 
   // Disclosure row, sort control, search field
@@ -111,27 +111,26 @@ export function components() {
   prop("Label", drl);
 
   set("Sort control", STATES.map((state) => {
-    const f = control(null, "raised", state, { name: "Interaction=" + state, h: 36, sizingH: "hug", layout: "h", gap: "space/2", pad: ["space/0", "space/2-5", "space/0", "space/3"], radius: "shape/md" });
-    text(f, "Sort", "caption/regular", "color/muted");
-    spv.push(text(f, "Default", "caption/semibold", "color/text", { name: "Value" }));
+    const f = control(null, "raised", state, { name: "Interaction=" + state, h: 36, sizingH: "hug", layout: "h", gap: "space/1", pad: ["space/0", "space/2", "space/0", "space/2-5"], radius: "shape/md" }); // the Step picker's twin
+    text(f, "Sort", "small/regular", "color/muted");
+    spv.push(text(f, "Default", "small/semibold", "color/text", { name: "Value" }));
     icon(f, "chevron-down", "size/icon-small", "color/muted");
     return f;
   }));
   prop("Value", spv);
 
   set("Search field", [...STATES.filter((s) => s !== "Pressed"), "Invalid"].map((state) => {
-    const f = control(null, "well", state, { name: "Interaction=" + state, w: 296, h: 48, layout: "h", pad: ["space/0", "space/3"], radius: "shape/md" });
+    const f = control(null, "field", state, { name: "Interaction=" + state, w: 296, h: 48, layout: "h", pad: ["space/0", "space/3"], radius: "shape/md" });
     sft.push(text(f, "Name or ISIN", "small/regular", "color/muted", { name: "Placeholder" }));
     return f;
   }), 5);
   prop("Placeholder", sft);
 
-  // Sample notice: informs, so flat and dashed
+  // Sample notice: informs, so it is flat
   const messages = [], noticeButtons = [];
   set("Notice", ["Stacked", "Row", "Message"].map((layout) => {
     const stacked = layout === "Stacked", bare = layout === "Message"; // Message: the screen itself holds the button
     const f = frame(null, { name: "Layout=" + layout, w: stacked ? 328 : 900, layout: stacked ? "v" : "h", gap: "space/2-5", pad: "space/3", radius: "shape/lg", fill: "color/surface-2", stroke: "edge/notice" });
-    add("node.set", { ids: [ref(f)], dashes: [6, 4] });
     const m = frame(f, { name: "Message", layout: "h", gap: "space/2", cross: "min" });
     icon(m, "info", "size/icon-small", "color/muted");
     messages.push(text(m, "Sample portfolio. Continue with Google to see your own statements.", "small/regular", "color/muted", { name: "Message", fill: true }));
@@ -144,7 +143,6 @@ export function components() {
   set("Stat row", ["Plain", "Change", "Total"].map((kind) => {
     const total = kind === "Total", plain = kind === "Plain";
     const f = frame(null, { name: "Emphasis=" + kind, w: 312, h: total ? 48 : 40, layout: "h", gap: "space/2" });
-    add("node.set", { ids: [ref(f)], stroke: { $var: "edge/hero" }, strokeTopWeight: plain ? 0 : 1, strokeRightWeight: 0, strokeBottomWeight: 0, strokeLeftWeight: 0 });
     stats.label.push(text(f, total ? "Total gain" : plain ? "Net invested" : "Month so far", total ? "body/semibold" : "small/regular", total ? "color/on-hero" : "color/hero-muted", { name: "Label", fill: true }));
     stats.amount.push(text(f, total ? "+20.095,65€" : plain ? "64.140,52€" : "+1.786,33€", total ? "body/semibold" : plain ? "small/semibold" : "small/regular", plain ? "color/on-hero" : "color/hero-gain", { name: "Amount", align: "right", w: 104 }));
     stats.percent.push(text(f, plain ? " " : total ? "+31,33%" : "+2,17%", total ? "body/semibold" : "small/regular", "color/hero-gain", { name: "Percent", align: "right", w: 76 }));
@@ -152,24 +150,25 @@ export function components() {
   }));
   prop("Label", stats.label); prop("Amount", stats.amount); prop("Percent", stats.percent);
 
-  const vc = frame(null, { name: "Value card", w: 328, layout: "v", gap: "space/0", pad: "space/3", radius: "shape/lg", stroke: "edge/hero", depth: "hero", gradient: ["hero/top", "color/hero"] });
-  const head = frame(vc, { name: "Title", layout: "h", gap: "space/1", cross: "baseline" });
-  text(head, "Portfolio value", "body/semibold", "color/on-hero");
-  const meta = text(head, "· 15 Dec 2026 · 8 funds", "caption/regular", "color/hero-muted", { name: "Meta" });
-  const figure = text(frame(vc, { name: "Figure", layout: "h", pad: ["space/2", "space/0"] }), eur(latest.value), "display/semibold", "color/on-hero", { name: "Figure" });
-  [["Plain", "Net invested", eur(latest.invested), " "], ["Total", "Total gain", eur(totalGain.amount, true), pct(totalGain.percent)],
-    ["Change", "Month so far", eur(current.gain, true), pct(current.percent)], ["Change", "Last month", eur(previous.gain, true), pct(previous.percent)]]
-    .forEach(([k, l, a, p]) => instance(vc, C["Stat row"], { Emphasis: k, Label: l, Amount: a, Percent: p }, { sizingH: "fill" }));
-  const cta = frame(vc, { name: "Action", layout: "h", pad: ["space/3", "space/0", "space/0", "space/0"] });
-  instance(cta, C.Button, { Kind: "Primary", Label: "Add statement" }, { sizingH: "fill" });
-  single("Value card", vc); prop("Figure", [figure]); prop("Meta", [meta]);
+  const vc = { figure: [], meta: [] };
+  set("Value card", ["Phone", "Desktop"].map((layout) => {
+    const wide = layout === "Desktop", f = deepCard(null, "Layout=" + layout, { w: wide ? 360 : 358 });
+    const { line: meta, figure } = deepHead(stratum(f, 0, wide), wide, "Portfolio value", "15 Dec 2026 · 8 funds", eur(latest.value));
+    vc.meta.push(meta); vc.figure.push(figure);
+    ledger(stratum(f, 1, wide), wide, [["Plain", "Net invested", eur(latest.invested)]]);
+    ledger(stratum(f, 2, wide), wide, [["Total", "Total gain", eur(totalGain.amount, true), pct(totalGain.percent)]]);
+    ledger(stratum(f, 3, wide, { pad: "space/1" }), wide, [["Change", "Month so far", eur(current.gain, true), pct(current.percent)], ["Change", "Last month", eur(previous.gain, true), pct(previous.percent)]]);
+    instance(stratum(f, 4, wide, { pad: wide ? "space/4" : "space/3" }), C.Button, { Kind: "Primary", Label: "Add statement" }, { sizingH: "fill" });
+    return f;
+  }), 2);
+  prop("Figure", vc.figure); prop("Meta", vc.meta);
 
   // Fund card: tappable, so raised
   const fields = ["Name", "ISIN", "Value", "Return", "Gain", "Net invested", "Share"];
   const slot = Object.fromEntries(fields.map((n) => [n, []]));
   set("Fund card", each(["Gain", "Loss"]).map(([result, state]) => {
     const c = result === "Gain" ? "color/gain" : "color/loss";
-    const f = control(null, "surface", state, { name: `Result=${result}, Interaction=${state}`, w: 296, layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md" });
+    const f = control(null, "surface", state, { name: `Result=${result}, Interaction=${state}`, w: 296, layout: "v", gap: "space/2-5", pad: "space/3", radius: "shape/md" });
     const top = frame(f, { name: "Head", layout: "h", main: "spaceBetween", cross: "min" });
     const l = frame(top, { name: "Identity", layout: "v", sizingH: "hug", gap: "space/1" });
     const r = frame(top, { name: "Worth", layout: "v", sizingH: "hug", gap: "space/1", cross: "max" });
@@ -177,16 +176,14 @@ export function components() {
     slot.ISIN.push(text(l, "XSDEMOEQ0008", "caption/regular", "color/muted", { name: "ISIN" }));
     slot.Value.push(text(r, "28.952,39€", "body/semibold", "color/text", { name: "Value" }));
     slot.Return.push(text(r, result === "Gain" ? "+50,40%" : "−13,66%", "small/semibold", c, { name: "Return" }));
-    const groove = frame(f, { name: "Groove", layout: "v" });
-    rect(groove, { fill: "groove/base", w: 272, h: 1, sizingH: "fill" });
-    rect(groove, { fill: "groove/light", w: 272, h: 1, sizingH: "fill" });
-    const bottom = frame(f, { name: "Figures", layout: "h", gap: "space/1", main: "spaceBetween" });
+    rect(f, { name: "Divider", fill: "edge/divider", w: 262, h: 1, sizingH: "fill" });
+    const bottom = frame(f, { name: "Figures", layout: "h", gap: "space/1" }); // the two amounts share the width, so a longer one has room
     for (const [label, key, color] of [["Gain", "Gain", c], ["Net invested", "Net invested", "color/text"], ["Share", "Share", "color/text"]]) {
-      const g = frame(bottom, { name: label, layout: "v", gap: "space/1", sizingH: "fixed", w: { Gain: 84, "Net invested": 84, Share: 68 }[label] });
+      const g = frame(bottom, { name: label, layout: "v", gap: "space/1", ...(label === "Share" ? { sizingH: "fixed", w: 68 } : {}) });
       text(g, label, "caption/regular", "color/muted");
       if (label === "Share") {
         const s = frame(g, { name: "Share line", layout: "h", gap: "space/1", sizingH: "hug" });
-        rect(s, { name: "Swatch", fill: "fund/1", w: 8, h: 8 });
+        rect(s, { name: "Swatch", fill: "fund/1", w: 8, h: 8, radius: "shape/full" });
         slot[key].push(text(s, "34,37%", "small/semibold", color, { name: "Share value" }));
       } else slot[key].push(text(g, label === "Gain" ? (result === "Gain" ? "+9.702,39€" : "−1.065,19€") : "19.250,00€", "small/semibold", color, { name: label + " value" }));
     }
@@ -245,8 +242,8 @@ export function components() {
   const bars = ["Portfolio", "Expenses", "Activity", "Import", "Your data"];
   set("Sidebar", bars.map((current) => {
     const sb = frame(null, { name: "Current=" + current, w: 208, h: 900, layout: "v", gap: "space/1", pad: "space/3", ...glass });
-    const brand = frame(sb, { name: "Brand", layout: "h", gap: "space/2", pad: ["space/1", "space/1", "space/4", "space/1"] });
-    brandMark(brand, 28);
+    const brand = frame(sb, { name: "Brand", layout: "h", gap: "space/2-5", pad: ["space/0", "space/1", "space/4", "space/1"] });
+    brandMark(brand);
     text(brand, "FolioDash", "lead/semibold", "color/text");
     ITEMS.slice(0, 4).forEach(([l, i]) => nav(sb, l, i, l === current, false));
     const spacer = frame(sb, { name: "Spacer", layout: "h", h: 420 });
@@ -259,7 +256,7 @@ export function components() {
 
   // Phone dock: a floating sheet, inset from the screen edges by the page padding. 16 outer, 4 gap, 12 chip.
   set("Tab bar", bars.map((current) => {
-    const tb = frame(null, { name: "Current=" + current, w: 358, layout: "h", gap: "space/0", pad: "space/1", ...glass, depth: "lift" });
+    const tb = frame(null, { name: "Current=" + current, w: 358, layout: "h", gap: "space/0", pad: "space/1", ...glass, depth: "float" });
     ITEMS.forEach(([l, i]) => nav(tb, l, i, l === current, true));
     return tb;
   }), 1);

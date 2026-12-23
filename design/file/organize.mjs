@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { run as create, frame, text, add, ref } from "./lib.mjs";
 import { GROUPS } from "../parts/catalog.mjs";
+import { card } from "../parts/kit.mjs";
 import { screens } from "./inventory.mjs";
 import { components, icons, marks, everyControl } from "../map/mapping.mjs";
 
@@ -11,7 +12,7 @@ export const pageGroups = (boards) => ({ "Read first": ["Start here", "Index", "
 const ABOUT = { "Start here": "What this file is, and every page", Index: "Every component, with its counterpart in the app", Guides: "How to use the file, the design language, the rules",
   Foundations: "Color, type, space, radius and depth", Icons: "Every icon and mark, drawn once", Components: "Every reusable part", States: "Every control in every state", Sidebar: "Desktop navigation", Navbar: "Phone navigation", Header: "The bar over every screen" };
 
-const sheet = (name, w, x = 0) => frame(null, { name, x, y: 0, w, layout: "v", gap: "space/3", pad: "space/4", fill: "color/surface", stroke: "edge/card", radius: "shape/lg", depth: "card" });
+const sheet = (name, w, x = 0) => frame(null, { name, x, y: 0, w, layout: "v", gap: "space/3", pad: "space/4", ...card });
 const links = []; // [text layer, "page:Name" | reference]
 const linked = (parent, words, to, o) => { const t = text(parent, words, "small/semibold", "color/accent", { name: "Link: " + words, ...o }); links.push([t, to]); return t; };
 

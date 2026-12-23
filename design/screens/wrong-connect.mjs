@@ -1,5 +1,5 @@
 // Sign-in, reconnect, the header's status, and hidden amounts.
-import { add, ref, frame, instance, text } from "../file/lib.mjs";
+import { add, ref, V, frame, instance, text } from "../file/lib.mjs";
 import { C } from "../parts/components.mjs";
 import { message, card, button, link, words, hint, heading, field, full, fix } from "./wrong-kit.mjs";
 
@@ -106,12 +106,13 @@ export const hidden = [
     fix(v, { type: "TEXT", text: "+" }, { textAlign: "right" });
   }], ["Fund cards", (p) => {
     instance(p, C["Fund card"], { Result: "Gain", Name: "Global Equity", ISIN: "XSDEMOEQ0008", Value: M, Return: "+50,40%", Gain: UP, "Net invested": M, Share: "34,37%" }, full);
-    instance(p, C["Fund card"], { Result: "Loss", Name: "Clean Energy", ISIN: "XSDEMOCE0004", Value: M, Return: "−13,66%", Gain: DOWN, "Net invested": M, Share: "7,98%" }, full);
+    const second = instance(p, C["Fund card"], { Result: "Loss", Name: "Emerging Markets", ISIN: "XSDEMOEM0002", Value: M, Return: "−13,66%", Gain: DOWN, "Net invested": M, Share: "8,00%" }, full);
+    fix(second, { name: "Swatch" }, { fill: V("fund/2") });
   }]],
   [["Table and record", (p, c) => {
     const s = card(c, p, "Recorded values");
     instance(s, C["Table row"], { Kind: "Head", First: "Statement", Second: "Value", Third: "Net invested" }, full);
-    for (const d of ["15 December 2026", "17 November 2026"]) instance(s, C["Table row"], { Kind: "Row", First: d, Second: M, Third: M }, full);
+    for (const d of ["15 Dec 2026", "15 Nov 2026"]) instance(s, C["Table row"], { Kind: "Row", First: d, Second: M, Third: M }, full);
     instance(s, C["Record card"], { Date: "26 January 2022", Note: "January 2022 close", "First label": "Portfolio value", "First value": M, "Second label": "Net invested", "Second value": M }, full);
   }], ["Fields hide what you type: press to show", (p, c) => {
     const s = card(c, p, "Record a checkpoint");

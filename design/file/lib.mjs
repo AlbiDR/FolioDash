@@ -30,13 +30,18 @@ function about(group, key) {
   };
 }
 const SCOPE = { space: ["GAP"], shape: ["CORNER_RADIUS"], size: ["WIDTH_HEIGHT"], stroke: ["STROKE_FLOAT"] };
-const colorScope = (n) => (/^edge\//.test(n) ? ["STROKE_COLOR"] : /^shadow\/|^state\/halo/.test(n) ? ["EFFECT_COLOR"] : undefined);
+const colorScope = (n) => (/^edge\//.test(n) ? ["STROKE_COLOR"] : /^(shadow|light)\//.test(n) ? ["EFFECT_COLOR"] : undefined);
 const note = (name, more) => add("variable.update", { variable: name, ...more });
 
 /** Every top-to-bottom fill is a style, named after its top color: "control/hover-top" gives "surface/control-hover". */
 const BOTTOM = { "primary/top": "color/accent", "hero/top": "color/hero" };
 const surface = (top) => "surface/" + top.replace(/[-/]top$/, "").replace("/", "-");
-const effects = (key) => T.depth[key].map(([kind, x, y, radius, c]) => ({ type: kind === "drop" ? "dropShadow" : "innerShadow", offset: [x, y], radius, color: hex(c) }));
+// more than two stops, so a long run of color stays even: [variable, place], and the direction when it is not straight down
+const RUN = {
+  "hero/top": { stops: ["hero/top", 1, 2, 3, 4, 5, 6, 7, "color/hero"].map((v, i) => [typeof v === "number" ? "hero/step-" + v : v, i / 8]), from: [0.42, 0], to: [0.58, 1] },
+  "area/top": { stops: [["area/top", 0], ["area/mid-1", 0.35], ["area/mid-2", 0.7], ["area/bottom", 1]] },
+};
+const effects = (key) => T.depth[key].map(([kind, x, y, radius, c, spread]) => ({ type: kind === "drop" ? "dropShadow" : "innerShadow", offset: [x, y], radius, ...(spread ? { spread } : {}), color: hex(c) }));
 const GLASS = 28; // the one blur, for the floating bars
 
 export function foundations() {
@@ -59,7 +64,7 @@ export function foundations() {
     note(name, { description: `The app's own value. ${says ?? ""}`.trim(), codeSyntax: { WEB: `var(${css})` } });
   }
   for (const [name, [fontSize, weight]] of Object.entries(T.type)) {
-    const t = run("node.create", { type: "text", text: name, props: { fontFamily: "Inter", fontWeight: weight, fontSize, lineHeight: "130%", features: { tnum: true } } });
+    const t = run("node.create", { type: "text", text: name, props: { fontFamily: "Inter", fontWeight: weight, fontSize, ...(fontSize >= 40 ? { lineHeight: "115%", letterSpacing: "-2%" } : { lineHeight: "130%" }), features: { tnum: true } } });
     add("style.create", { type: "text", name, from: ref(t), description: `${MAP.type?.[name]?.app ?? ""}. ${about("type", name).description ?? ""}`.trim() });
     add("edit.delete", { ids: [ref(t)] });
   }
@@ -67,14 +72,14 @@ export function foundations() {
     add("style.create", { type: "effect", name: "depth/" + key, value: effects(key), description: about("depth", key).description });
     layers.forEach((l, i) => add("style.bind", { style: "depth/" + key, field: `effects/${i}/color`, variable: l[4] }));
   }
-  for (const [key, name, bars] of [["card", "glass", "The header and sidebar"], ["lift", "glass-lift", "The phone's bottom bar"]]) {
+  for (const [key, name, bars] of [["bar", "glass", "The header and sidebar"], ["float", "glass-float", "The phone's bottom bar"]]) {
     add("style.create", { type: "effect", name: "depth/" + name, value: [...effects(key), { type: "backgroundBlur", radius: GLASS }], description: `${bars}: depth/${key} over a 28px blur (--glass-blur). Used with glass/fill.` });
     T.depth[key].forEach((l, i) => add("style.bind", { style: "depth/" + name, field: `effects/${i}/color`, variable: l[4] }));
   }
   for (const top of Object.keys(T.color).filter((n) => /[-/]top$/.test(n))) {
-    const pair = [top, BOTTOM[top] ?? top.replace(/top$/, "bottom")];
-    add("style.create", { type: "paint", name: surface(top), value: [{ type: "linearGradient", stops: pair.map(hex), from: [0.5, 0], to: [0.5, 1] }], description: `Top to bottom: ${pair.join(" to ")}.` });
-    pair.forEach((v, i) => add("style.bind", { style: surface(top), field: `fills/0/stops/${i}/color`, variable: v }));
+    const last = BOTTOM[top] ?? top.replace(/top$/, "bottom"), { stops = [[top, 0], [last, 1]], from = [0.5, 0], to = [0.5, 1] } = RUN[top] ?? {};
+    add("style.create", { type: "paint", name: surface(top), value: [{ type: "linearGradient", stops: stops.map(([v, at]) => [at, hex(v)]), from, to }], description: `Top to bottom: ${top} to ${last}.` });
+    stops.forEach(([v], i) => add("style.bind", { style: surface(top), field: `fills/0/stops/${i}/color`, variable: v }));
   }
 }
 
@@ -83,7 +88,7 @@ export function foundations() {
  * | fill stroke (color names) strokeWidth | radius (shape name) | depth (token name) | gradient [top, bottom] | clip
  */
 export function frame(parent, o = {}) {
-  const props = { clip: false, fill: o.fill ? V(o.fill) : "none" };
+  const props = { clip: o.clip ?? false, fill: o.fill ? V(o.fill) : "none" };
   if (o.fill) need(T.color, o.fill, "color");
   if (o.layout) {
     props.layout = o.layout === "v" ? "vertical" : "horizontal";
@@ -120,7 +125,7 @@ export function decorate(id, o) {
   }
   if (o.depth) {
     need(T.depth, o.depth, "depth");
-    const frosted = { card: "glass", lift: "glass-lift" }[o.depth];
+    const frosted = { bar: "glass", float: "glass-float" }[o.depth];
     if (o.blur && (o.blur !== GLASS || !frosted)) throw new Error(`no glass style for a ${o.blur}px blur on depth/${o.depth}`);
     add("style.apply", { ids: [ref(id)], style: "depth/" + (o.blur ? frosted : o.depth) });
   }
@@ -139,6 +144,8 @@ export function text(parent, chars, style, color, o = {}) {
   if (o.w !== undefined || o.fill) set.textAutoResize = "height";
   if (o.fill) set.sizingH = "fill";
   if (o.underline) set.textDecoration = "underline";
+  // figures are tabular, so columns line up; in names and dates that would set a hyphen as wide as a digit
+  set.features = { tnum: !/[a-z]|\d-\d/i.test(chars) };
   if (Object.keys(set).length) add("node.set", { ids: [ref(id)], ...set });
   return id;
 }
@@ -201,7 +208,7 @@ export function drawMasters() {
     MASTER["mark/" + name] = drawings["Mark/" + name] = box;
   }
   const [x, y] = cell("Brand mark");
-  const brand = brandArt(null, 28);
+  const brand = brandArt(null, 36);
   add("node.set", { ids: [ref(brand)], x, y });
   add("component.create", { ids: [ref(brand)] });
   MASTER.brand = drawings["Brand mark"] = brand;
@@ -232,7 +239,7 @@ export const mark = (parent, name) => place(parent, "mark/" + name, "Mark/" + na
 
 export const brandMark = (parent) => place(parent, "brand", "Brand mark");
 
-/** The app's own brand mark (brand-mark.tsx), unchanged, at the given size. */
+/** The app's icon at the given size: the letters of brand-mark.tsx on the full icon's tile. */
 function brandArt(parent, size) {
   const box = frame(parent, { name: "Brand mark", w: size, h: size });
   const k = size / 512;
@@ -257,9 +264,17 @@ function brandArt(parent, size) {
   };
   const grad = (stops, from, to) => Object.assign(stops, { from, to });
   layer("Tile", place(BRAND.tile, 1), grad([[0, "brand/tile-1"], [0.5, "brand/tile-2"], [1, "brand/tile-3"]], [0.15, 0], [0.55, 1]));
-  layer("Gloss", place(BRAND.tile, 1), [[0, "brand/gloss-1"], [0.5, "brand/gloss-2"]]);
+  const art = (name, d, stops, { from = [0.5, 0], to = [0.5, 1], round } = {}) => {
+    const id = run("node.create", { type: "vector", parent: ref(box), name, x: 0, y: 0, path: place(d, 1), props: { stroke: "none", fill: stops[0][1] } });
+    add("node.set", { ids: [ref(id)], fills: [{ type: round ? "radialGradient" : "linearGradient", stops, from, to, ...(round ? { width: [from[0], from[1] + to[0] - from[0]] } : {}) }] });
+  };
+  art("Gaps", BRAND.tile, [[0, BRAND.gaps], [1, BRAND.gaps]]);
+  BRAND.panels.forEach(([d, a, b], i) => art("Panel " + (i + 1), d, [[0, a], [1, b]]));
+  art("Light", BRAND.tile, BRAND.light, { from: [0.22, 0.04], to: [1.07, 0.04], round: true });
+  art("Shade", BRAND.tile, BRAND.shade, { from: [0.5, 0.42], to: [1.28, 0.42], round: true });
+  art("Sheen", BRAND.sheen[0], [[0, BRAND.sheen[1]], [1, BRAND.sheen[2]]]);
   const at = (d, lift = 0) => place(d, 0.82, 59.2, 54.608 + lift * 0.82);
-  for (const [n, d] of [["F shadow", BRAND.f], ["D shadow", BRAND.d]]) layer(n, at(d, 10), [[0, "brand/shadow"]], { opacity: 0.3 });
+  for (const [n, d] of [["F shadow", BRAND.f], ["D shadow", BRAND.d]]) layer(n, at(d, 10), [[0, "brand/shadow"]], { opacity: 0.4 });
   const letter = [[0, "brand/letter-1"], [0.6, "brand/letter-2"], [1, "brand/letter-3"]];
   layer("F", at(BRAND.f), grad([...letter], [0.5, 0], [0.5, 1]));
   layer("D", at(BRAND.d), grad([...letter], [0.5, -0.28], [0.5, 1]));
@@ -274,12 +289,23 @@ export function instance(parent, set, props = {}, o = {}) {
   return i;
 }
 
-export function exec(file, list, { fresh = false, save = true } = {}) {
+const waiting = [];
+/** A change whose answer nobody needs: it travels with the next exec, because every run reads and writes the whole file. */
+export const later = (...list) => waiting.push(...list);
+/** Puts a picture on a page, locked and named; gives back its id and height. */
+export function picture(file, on, path, name, x, y) {
+  const it = { $ref: "picture" };
+  return exec(file, [on, { command: "command.batch", params: { commands: [{ command: "file.import", params: { path, x, y }, as: "picture" },
+    { command: "node.set", params: { ids: [it], x, y, name, locked: true } }, { command: "node.get", params: { id: it, fields: ["id", "height"] } }] } }])[1].result[2];
+}
+export function exec(file, asked, { fresh = false, save = true } = {}) {
+  const before = waiting.splice(0), list = [...before, ...asked];
+  save ||= before.length > 0;
   const script = file + ".commands.json";
   writeFileSync(script, JSON.stringify(list));
   const args = ["run", ...(fresh ? [] : ["--in", file]), script, ...(save ? ["--out", file, ...(fresh ? [] : ["--in-place"])] : [])];
   try {
-    return execFileSync("figcraft-cli", args, { encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter((l) => l.startsWith("{")).map(JSON.parse);
+    return execFileSync("figcraft-cli", args, { encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l)).slice(before.length);
   } catch (e) {
     throw new Error(String(e.stderr).slice(0, 900));
   }
