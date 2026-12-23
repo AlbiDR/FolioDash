@@ -168,7 +168,8 @@ export async function portfolioJourney({
     "(()=>{const tip=document.querySelector('.chart-inspection-tooltip');const slider=document.activeElement;return !!tip&&slider.value==='0'&&[...tip.querySelectorAll('strong')].every(value=>slider.getAttribute('aria-valuetext').includes(value.textContent))})()",
     "keyboard scrubbing shares exact Performance values with the tooltip",
   );
-  // The tooltip and the readout keep one size at every observation, so nothing shifts as the selection moves.
+  // The tooltip and the readout keep one size at every observation, so nothing shifts as the selection moves. Heights
+  // are compared in Chrome's own layout steps of 1/64 px: a reported height can differ by less from float arithmetic.
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Home", code: "Home" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Home", code: "Home" });
   const observations = Number(await evaluate("document.querySelector('.portfolio-trend input[type=range]').max"));
@@ -177,7 +178,7 @@ export async function portfolioJourney({
     sizes.add(
       String(
         await evaluate(
-          "(()=>{const tip=document.querySelector('.chart-inspection-tooltip');const readout=document.querySelector('.portfolio-trend .chart-readout');return tip&&readout?tip.getBoundingClientRect().height+'/'+readout.getBoundingClientRect().height:'missing'})()",
+          "(()=>{const tip=document.querySelector('.chart-inspection-tooltip');const readout=document.querySelector('.portfolio-trend .chart-readout');const steps=(node)=>Math.round(node.getBoundingClientRect().height*64)/64;return tip&&readout?steps(tip)+'/'+steps(readout):'missing'})()",
         ),
       ),
     );
