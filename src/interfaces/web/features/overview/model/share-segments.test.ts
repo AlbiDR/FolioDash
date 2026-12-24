@@ -10,10 +10,11 @@ describe("shareSegments", () => {
     expect(segments.reduce((sum, segment) => sum + segment.share, 0)).toBeCloseTo(1, 10);
   });
 
-  it("gives each fund the colour slot Holdings' order gives it", () => {
+  it("gives each held fund a color of its own, and never a gray", () => {
     const segments = shareSegments(demoPortfolio("typical").funds);
-    expect(new Set(segments.map((segment) => segment.slot)).size).toBe(segments.length);
-    expect(segments[0]?.slot).toBe(1);
+    expect(new Set(segments.map(({ color }) => JSON.stringify(color))).size).toBe(segments.length);
+    expect(segments.every(({ color }) => color?.kind === "held")).toBe(true);
+    expect(segments[0]?.color).toEqual({ kind: "held", slot: 1 });
   });
 
   it("is empty when nothing is held", () => {

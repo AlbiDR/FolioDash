@@ -189,7 +189,7 @@ export const components = {
     code: ["features/overview/cards/value-ledger.tsx", "features/overview/styles/summary.css"],
     variants: { Emphasis: ["Plain", "Change", "Total", "Part", "Note"] }, states: [],
     status: "change", change: "Fixed column widths; the hairlines go, because the band behind a row divides it; Total gain goes from 18 to 16px.",
-    notes: ["Keep the app's shared columns (subgrid): amounts and percentages line up whatever their length. The drawn 104 and 76px are not enough for every amount.", "The dot before Share of portfolio has a 1px light ring on the deep card, because several fund colors sink into the blue.", "Part: Open Gain and Closed Gain, set in under Gain when a held fund was sold and bought again; an amount only, no percentage.", "Note: words over both figure columns, for a month with no close."],
+    notes: ["Keep the app's shared columns (subgrid): amounts and percentages line up whatever their length. The drawn 104 and 76px are not enough for every amount.", "The dot before Share of portfolio has a 1px light ring on the deep card, because several fund colors sink into the blue. A sold fund's gray dot has none: its two grays are tuned to that card.", "Part: Open Gain and Closed Gain, set in under Gain when a held fund was sold and bought again; an amount only, no percentage.", "Note: words over both figure columns, for a month with no close."],
   },
   "Fund card": {
     app: "HoldingsList's .holding",
@@ -291,7 +291,7 @@ export const components = {
     code: ["features/overview/fund-legend.tsx", "features/overview/styles/fund-legend.css"],
     variants: {}, states: [],
     status: "change", change: "The value goes from 16 to 14px and the key lines from 16 to 14px long.",
-    notes: ["As many columns as fit, 16px apart; a long name takes a second line, and the figures stay in line in every column.", "Funds that are not highlighted dim with the chart.", "At 360px wide the rows, share bar and figure grids flex: nothing on a phone may keep the drawing's fixed 390px widths."],
+    notes: ["As many columns as fit, 16px apart; a long name takes a second line, and the figures stay in line in every column.", "Funds that are not highlighted dim with the chart.", "Held funds only. A sold fund's gray line says its name beside the point when it is pointed at or tapped, as every line of the chart does.", "At 360px wide the rows, share bar and figure grids flex: nothing on a phone may keep the drawing's fixed 390px widths."],
   },
   "Table row": {
     app: "a row of ChartValuesTable, of HistoryTable, and of the Checkpoints list",

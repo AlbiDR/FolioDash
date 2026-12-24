@@ -1,6 +1,7 @@
 // Synthetic demo portfolio (the app's demo model) and its formatting. No figure is typed by hand
 // except the few that the live page shows and the model does not hold.
 import { readFileSync } from "node:fs";
+import { fundColors } from "../../src/interfaces/web/features/overview/model/fund-colors.ts";
 export const model = JSON.parse(readFileSync(new URL("../data/model.json", import.meta.url), "utf8"));
 /** The comparison tables of Month by month: the last seven statements. The capture predates the app's true minus sign. */
 export const months = JSON.parse(readFileSync(new URL("../data/months.json", import.meta.url), "utf8").replace(/"-(?=\d)/g, '"\u2212'));
@@ -11,7 +12,13 @@ export const hide = (cents = 0) => (cents > 0 ? "+" : cents < 0 ? "−" : "") + 
 export const pct = (f, sign = true) => (sign && f > 0 ? "+" : "") + fmt(f * 100) + "%";
 
 export const held = model.funds.filter((f) => f.status !== "closed");
-export const fundColor = (f) => { const i = held.findIndex((h) => h.isin === f.isin); return i < 0 ? "color/muted" : `fund/${i + 1}`; };
+/** The app's own rule. The sample has two sold funds, so each has one end of the grays; a shade between them is mixed by the browser and has no variable. */
+export function fundColor(f) {
+  const color = fundColors(model.funds).get(f.isin);
+  if (color.kind === "held") return `fund/${color.slot}`;
+  if (color.shade !== 0 && color.shade !== 1) throw new Error(`${f.name}: no variable holds a gray between the two ends`);
+  return color.shade === 0 ? "fund/sold-strong" : "fund/sold-soft";
+}
 export const fundsInOrder = ["Global Equity", "Emerging Markets", "Euro Bonds", "Clean Energy", "Global Small Caps", "Short-Term Bonds", "Gold", "AI and Robotics", "Tech Growth", "Listed Property"]
   .map((name) => model.funds.find((f) => f.name === name));
 export const latest = model.totals.at(-1);

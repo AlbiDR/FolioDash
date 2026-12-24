@@ -45,13 +45,13 @@ describe("dashboardFor", () => {
     expect(dashboard.totalSeries.map((entry) => entry.id)).toEqual(["value", "invested"]);
     expect(dashboard.fundSeries).toHaveLength(model.funds.length * 2);
     expect(dashboard.fundSeries.filter((entry) => entry.muted === true)).toHaveLength(model.funds.length);
-    // A fund keeps one colour: its value line and its dotted net invested line share the slot Holdings' order gives it.
-    const slots = new Map(
-      dashboard.fundSeries.filter((entry) => entry.muted !== true).map((entry) => [entry.id, entry.fundSlot]),
+    // A fund has one color: its value line and its dotted net invested line share the one fund-colors.ts gives it.
+    const colors = new Map(
+      dashboard.fundSeries.filter((entry) => entry.muted !== true).map((entry) => [entry.id, entry.fundColor]),
     );
-    expect(new Set(slots.values()).size).toBe(model.funds.length);
+    expect(new Set([...colors.values()].map((color) => JSON.stringify(color))).size).toBe(model.funds.length);
     for (const entry of dashboard.fundSeries.filter((item) => item.muted === true)) {
-      expect(entry.fundSlot).toBe(slots.get(entry.id.replace("-invested", "")));
+      expect(entry.fundColor).toEqual(colors.get(entry.id.replace("-invested", "")));
     }
     // Bars are monthly, one per month closed; the hero trend has a point for every statement.
     expect(dashboard.bars).toHaveLength(model.months.length);

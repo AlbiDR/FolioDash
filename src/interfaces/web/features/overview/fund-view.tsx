@@ -18,7 +18,7 @@ import { type EuroCents, centsToEuros } from "../../../../core/values/money";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { HistoryTable } from "./history-table";
 import { FundValueCard } from "./cards/fund-value-card";
-import { fundColourSlots } from "./model/fund-colours";
+import { fundColors } from "./model/fund-colors";
 import { type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./model/chart/chart-points";
 import { usePointStep } from "./use-point-step";
 import { RowLink } from "../../shared/controls/row-link";
@@ -187,7 +187,7 @@ export function FundView(props: {
       : new Map();
   const lastIndex = fund.values.findLastIndex((value) => value !== null);
   const lastDate = lastIndex < 0 ? undefined : dates[lastIndex];
-  const slot = fundColourSlots(props.model.funds).get(fund.isin) ?? 1;
+  const color = fundColors(props.model.funds).get(fund.isin);
   const rows = dates
     .map((date, index) => ({ date, value: fund.values[index] ?? null, netInvested: fund.netInvested[index] ?? null }))
     .filter((row) => row.value !== null)
@@ -201,7 +201,7 @@ export function FundView(props: {
 
   return (
     <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard fund-page">
-      <FundValueCard fund={fund} lastDate={lastDate} slot={slot} />
+      <FundValueCard fund={fund} lastDate={lastDate} color={color} />
       <div class="cell-12 portfolio-trend">
         <LineChart
           id="fund-chart"

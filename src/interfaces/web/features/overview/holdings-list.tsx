@@ -3,6 +3,7 @@ import { shownIsin } from "../../../../core/values/isin";
 import type { OverviewFund } from "./model/overview-model";
 import { Icon } from "../../shared/ui/icons";
 import { Amount } from "../../presentation/privacy/privacy";
+import { type FundColor, fundClass, fundStyle } from "../../presentation/fund-color";
 import { Percent, Signed } from "./parts";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 import { MissingValue } from "../../presentation/missing-value";
@@ -14,8 +15,8 @@ import { MissingValue } from "../../presentation/missing-value";
  */
 export function HoldingsList(props: {
   readonly funds: readonly OverviewFund[];
-  /** Each fund's colour slot by ISIN, from Holdings' default order, for the Share key. */
-  readonly slots: ReadonlyMap<string, number>;
+  /** Each fund's color by ISIN (model/fund-colors.ts), for the Share key. */
+  readonly colors: ReadonlyMap<string, FundColor>;
   /** Funds that were not listed before this render: only they fade in, so a search never re-fades the rows that stay. */
   readonly fresh: ReadonlySet<string>;
   /** Funds that have just left the list: they stay while they fade out. */
@@ -30,10 +31,13 @@ export function HoldingsList(props: {
       {props.funds.map((fund, index) => (
         <li
           key={fund.isin}
-          class={`fund-${String(props.slots.get(fund.isin) ?? 1)}${props.still === true ? "" : ` ${chartArrivalClass("rise")}`}${
+          class={`${fundClass(props.colors.get(fund.isin))}${props.still === true ? "" : ` ${chartArrivalClass("rise")}`}${
             props.leaving.has(fund.isin) ? " row-leaving" : props.fresh.has(fund.isin) ? " holding-new" : ""
           }`}
-          style={props.still === true ? undefined : chartArrivalOrder(index)}
+          style={{
+            ...fundStyle(props.colors.get(fund.isin)),
+            ...(props.still === true ? {} : chartArrivalOrder(index)),
+          }}
           inert={props.leaving.has(fund.isin)}
           aria-hidden={props.leaving.has(fund.isin) ? true : undefined}
           onPointerEnter={(event) => {
@@ -84,7 +88,7 @@ export function HoldingsList(props: {
                   <MissingValue spoken="None, closed" />
                 ) : (
                   <span class="holding-share">
-                    <span class={`holding-key fund-${String(props.slots.get(fund.isin) ?? 1)}`} aria-hidden="true" />
+                    <span class="holding-key" aria-hidden="true" />
                     <Percent ratio={fund.latest?.share ?? null} />
                   </span>
                 )}

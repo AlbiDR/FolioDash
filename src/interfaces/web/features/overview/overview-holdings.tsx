@@ -15,7 +15,7 @@ import {
 } from "./model/holdings-sort";
 import { HistoryTable } from "./history-table";
 import { HoldingsShareBar } from "./holdings-share-bar";
-import { fundColourSlots } from "./model/fund-colours";
+import { fundColors } from "./model/fund-colors";
 import { shareSegments } from "./model/share-segments";
 import { RowLink } from "../../shared/controls/row-link";
 import { LiveStatus } from "../../shared/controls/live-status";
@@ -146,13 +146,7 @@ export function HoldingsCard(props: {
       {funds.length > 0 && listedFunds.length === 0 && (
         <p class="empty-note search-empty">No funds match. Try another name or ISIN.</p>
       )}
-      <HoldingsList
-        funds={listed}
-        slots={fundColourSlots(funds)}
-        fresh={fresh}
-        leaving={leaving}
-        onPoint={setPointed}
-      />
+      <HoldingsList funds={listed} colors={fundColors(funds)} fresh={fresh} leaving={leaving} onPoint={setPointed} />
       {funds.length === 0 && <p class="empty-note">No funds are held.</p>}
       {listedFunds.length > 0 && (
         <div class="more recent-fund-history">

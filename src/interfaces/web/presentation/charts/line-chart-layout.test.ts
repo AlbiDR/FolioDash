@@ -45,13 +45,13 @@ describe("statement rings", () => {
 
 describe("series colour class", () => {
   it("follows the position of an ordinary series and repeats after eight", () => {
-    expect(seriesClass(1, { slot: null, fundSlot: null, dashed: false })).toBe("series-1");
-    expect(seriesClass(9, { slot: null, fundSlot: null, dashed: true })).toBe("series-1 dashed");
+    expect(seriesClass(1, { slot: null, fundColor: null, dashed: false })).toBe("series-1");
+    expect(seriesClass(9, { slot: null, fundColor: null, dashed: true })).toBe("series-1 dashed");
   });
 
   it("takes a fund's own colour whatever the series' position", () => {
-    expect(seriesClass(0, { slot: 5, fundSlot: 12, dashed: false })).toBe("fund-12");
-    expect(seriesClass(7, { slot: null, fundSlot: 12, dashed: false })).toBe("fund-12");
+    expect(seriesClass(0, { slot: 5, fundColor: { kind: "held", slot: 12 }, dashed: false })).toBe("fund-12");
+    expect(seriesClass(7, { slot: null, fundColor: { kind: "held", slot: 12 }, dashed: false })).toBe("fund-12");
   });
 });
 

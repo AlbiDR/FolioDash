@@ -44,7 +44,9 @@ export function value(parent, wide, box, fund = SHOWN, copy = "rest") {
   const share = frame(more, { name: "Share", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 44 : 40 });
   text(share, "Share of portfolio", "small/regular", "color/hero-muted");
   const worth = frame(share, { name: "Share value", layout: "h", gap: "space/1", sizingH: "hug", cross: "center" });
-  rect(worth, { name: "Swatch", fill: fund.swatch, w: 10, h: 10, radius: "shape/full", stroke: "color/on-hero" }); // a light ring, because several fund colors sink into the blue
+  // a held fund's dot has a light ring, because several fund colors sink into the blue; a sold fund's gray is tuned to the card and stays quieter without one
+  const gray = fund.swatch.startsWith("fund/sold-");
+  rect(worth, { name: "Swatch", fill: gray ? `${fund.swatch}-deep` : fund.swatch, w: 10, h: 10, radius: "shape/full", ...(gray ? {} : { stroke: "color/on-hero" }) });
   text(worth, fund.share, "small/semibold", "color/on-hero");
   const says = COPY[copy][1];
   if (says) text(frame(more, { name: "Copy answer", layout: "h", pad: ["space/0", "space/0", "space/2", "space/0"] }), typeof says === "string" ? says : says(fund.isin), "small/regular", "color/hero-muted", { name: "Words", fill: true });

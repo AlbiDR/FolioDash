@@ -7,7 +7,7 @@ import type { ChartSeries } from "../../../presentation/charts/line-chart-geomet
 import { estimatedGaps, type EstimatedGapPath } from "../../../presentation/charts/estimate/estimated-gap";
 import { type ChartRange, rangeFromDate, rangeStart } from "./chart/chart-range";
 import { type Granularity, type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./chart/chart-points";
-import { fundColourSlots } from "./fund-colours";
+import { fundColors } from "./fund-colors";
 import { memoizeLast } from "../../../shared/ui/memo";
 import type { CheckpointMarker } from "../../../../../core/portfolio/checkpoints";
 
@@ -84,7 +84,7 @@ export function computeDashboard(
   granularity?: Granularity,
 ): Dashboard {
   const { dates, funds, totals, months } = model;
-  const colours = fundColourSlots(funds);
+  const colors = fundColors(funds);
   const start = rangeStart(dates, range);
   // The statements that stand for a point: each one, or the last of every week or month inside the range.
   const indexes =
@@ -153,12 +153,12 @@ export function computeDashboard(
         return extra === null ? [] : [extra];
       })(),
     ],
-    // Each fund's money invested is drawn beneath its value, in the same colour, dotted and faded.
+    // Each fund's money invested is drawn beneath its value, in the same color, dotted and faded.
     fundSeries: [
       ...funds.map((fund) => ({
         id: `${fund.isin}-invested`,
         label: `${fund.name}: net invested`,
-        fundSlot: colours.get(fund.isin) ?? 1,
+        fundColor: colors.get(fund.isin),
         muted: true,
         points: indexes.map((index) => ({
           time: timeAt(index),
@@ -168,7 +168,7 @@ export function computeDashboard(
       ...funds.map((fund) => ({
         id: fund.isin,
         label: fund.name,
-        fundSlot: colours.get(fund.isin) ?? 1,
+        fundColor: colors.get(fund.isin),
         // A sold fund is drawn at zero until it is bought again (OverviewFund.plotted).
         points: indexes.map((index) => ({
           time: timeAt(index),

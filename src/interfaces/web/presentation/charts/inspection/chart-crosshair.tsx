@@ -43,6 +43,7 @@ export function ChartCrosshair(props: {
 /** One series' dot and halo on the observation being read. Moves to the next observation by gliding, never by being redrawn elsewhere. */
 export function InspectionDot(props: {
   readonly className: string;
+  readonly style?: Readonly<Record<string, string>>;
   readonly highlighted: boolean;
   readonly point: { readonly x: number; readonly y: number } | undefined;
 }): JSX.Element | null {
@@ -50,7 +51,7 @@ export function InspectionDot(props: {
   useGlide(group, () => (props.point === undefined ? null : { x: props.point.x, y: props.point.y }));
   if (props.point === undefined) return null;
   return (
-    <g ref={group} class={props.className} data-highlighted={props.highlighted}>
+    <g ref={group} class={props.className} style={props.style} data-highlighted={props.highlighted}>
       <circle class="chart-inspection-halo" cx={props.point.x} cy={props.point.y} r={8} />
       <circle class="chart-inspection-dot" cx={props.point.x} cy={props.point.y} r={4.5} />
     </g>

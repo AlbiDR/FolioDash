@@ -5,6 +5,7 @@ import { formatDateBrief, type IsoDate } from "../../../../../core/values/iso-da
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import { Icon } from "../../../shared/ui/icons";
 import type { OverviewFund } from "../model/overview-model";
+import { type FundColor, fundClass, fundStyle } from "../../../presentation/fund-color";
 import { Percent, Signed } from "../parts";
 import { ChangeFigures, FactRow, LedgerRow, ValueCard } from "./value-ledger";
 import { LiveStatus } from "../../../shared/controls/live-status";
@@ -22,10 +23,10 @@ export function FundValueCard(props: {
   readonly fund: OverviewFund;
   /** The latest statement that holds this fund. */
   readonly lastDate: IsoDate | undefined;
-  /** The fund's colour slot, as Holdings and the charts use it. */
-  readonly slot: number;
+  /** The fund's color, as Holdings and the charts use it. */
+  readonly color: FundColor | undefined;
 }): JSX.Element {
-  const { fund, lastDate, slot } = props;
+  const { fund, lastDate, color } = props;
   const latest = fund.latest;
   const [copyFeedback, setCopyFeedback] = useState<{
     isin: string;
@@ -115,7 +116,7 @@ export function FundValueCard(props: {
           </LedgerRow>
           <FactRow label="Share of portfolio">
             <>
-              <span class={`holding-key fund-${String(slot)}`} aria-hidden="true" />
+              <span class={`holding-key ${fundClass(color)}`} style={fundStyle(color)} aria-hidden="true" />
               <Percent ratio={latest?.share ?? null} />
             </>
           </FactRow>

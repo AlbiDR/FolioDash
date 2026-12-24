@@ -47,6 +47,19 @@
   white-space: nowrap;
 }
 
+/* A card that names one line of many (a fund): the whole name, over its value. */
+.chart-inspection-tooltip[data-stacked] .chart-inspection-value {
+  display: grid;
+}
+
+.chart-inspection-tooltip[data-stacked] .chart-inspection-value > span {
+  white-space: normal;
+}
+
+.chart-inspection-tooltip[data-stacked] .chart-inspection-value > strong {
+  text-align: start;
+}
+
 /* A row's place where it has no value: kept so nothing around it moves, and never seen or read. */
 .chart-inspection-value.reserved {
   visibility: hidden;

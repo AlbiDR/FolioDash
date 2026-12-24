@@ -104,10 +104,10 @@ function fundChart(parent, w, h, { highlight, hidden } = {}) {
   const { x, y } = axes(chart, w, h, 0, 31000, [0, 5000, 10000, 15000, 20000, 25000, 30000], (v) => (hidden ? MASK : v ? v / 1000 + "k" : "0"));
   // while a fund is sold both its lines run along zero, until it is bought again (the app's `plotted`); no line goes under it
   const points = (values) => MONTHLY.map((i) => (values[i] == null ? null : [x(D.model.dates[i]), y(Math.max(0, values[i]) / 100)]));
-  const shut = (f) => f.status === "closed", funds = D.model.funds; // as in the app, what was put in lies under what it is worth
+  const funds = D.model.funds; // as in the app, what was put in lies under what it is worth
   const back = (f) => highlight && highlight !== f.name; // one line stands out, and the others step back
-  for (const f of funds) line(chart, f.name + " net invested", steps(points(f.plotted.netInvested)), D.fundColor(f), 1, { dashes: [1, 3], opacity: highlight ? 0.25 : shut(f) ? 0.5 : 1 });
-  for (const f of funds) line(chart, f.name, curve(points(f.plotted.values)), D.fundColor(f), highlight === f.name ? 2.5 : 1.25, { opacity: back(f) ? 0.25 : shut(f) ? 0.6 : 1 });
+  for (const f of funds) line(chart, f.name + " net invested", steps(points(f.plotted.netInvested)), D.fundColor(f), 1, { dashes: [1, 3], opacity: highlight ? 0.25 : 1 });
+  for (const f of funds) line(chart, f.name, curve(points(f.plotted.values)), D.fundColor(f), highlight === f.name ? 2.5 : 1.25, { opacity: back(f) ? 0.25 : 1 });
   for (const f of D.held) rect(chart, { name: f.name + " latest", ellipse: true, fill: D.fundColor(f), x: x(D.model.dates.at(-1)) - 3.5, y: y(f.latest.value / 100) - 3.5, w: 7, h: 7, stroke: "color/surface", strokeWidth: 1.5, opacity: back(f) ? 0.25 : 1 });
 }
 // A column of the change chart: flat on the zero line so both signs share one crisp origin, squircled at the value end.

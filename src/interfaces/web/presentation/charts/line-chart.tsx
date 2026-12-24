@@ -29,6 +29,7 @@ import { NO_HOLDING } from "./inspection/observation-name";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
+import { nearestLine } from "./inspection/nearest-line";
 import { type ObservationName, spokenName } from "./inspection/observation-name";
 import { ChartDateControl } from "./chart-date-control";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
@@ -105,8 +106,11 @@ export interface LineChartProps {
   /**
    * Draws a values card beside the observation being read and marks it on every line. The card says what was read, the
    * date pill when, and the readout above keeps the latest observation, so each fact is shown once.
+   *
+   * `"line"`, for a chart of many lines: the card and the mark belong to one line, the one pointed at or tapped, so any
+   * line says its name. While dates are explored from the keyboard it is the highlighted line.
    */
-  readonly inspectionTooltip?: boolean;
+  readonly inspectionTooltip?: boolean | "line";
   /** What the active point stands for (a week's statements and range), spoken by the date control. `show` masks amounts. */
   readonly bucketNote?: (time: number, show: (value: number) => string) => string | null;
   /** Where a page key moves the active point from `time`; the chart snaps it to the nearest point in that direction. */
@@ -194,9 +198,15 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const along = useFilledGeometry(geometry, props.estimatedIntervals, props.estimateObservations, estimateMode, times);
   const xByTime = positionsByTime(geometry.series);
   // A filled line reads the day under the pointer; otherwise the reading lands on the nearest recorded point.
+  const namesOneLine = props.inspectionTooltip === "line";
+  const [pointedLine, setPointedLine] = useState<string | null>(null);
   const scrub = usePlotScrub<number>({
     width: layout.width,
-    pick: (x, timeStamp) => along.timeAt(x, timeStamp) ?? nearestTime(xByTime, x),
+    pick: (x, timeStamp, y) => {
+      const time = along.timeAt(x, timeStamp) ?? nearestTime(xByTime, x);
+      if (namesOneLine) setPointedLine(time === null ? null : nearestLine(geometry.series, times, time, { x, y }));
+      return time;
+    },
     onLeave: () => {
       along.release();
     },
@@ -237,7 +247,11 @@ export function LineChart(props: LineChartProps): JSX.Element {
       ? estimatedInspection(visibleSeries, props.estimateObservations, props.estimatedIntervals, geometry, activeTime)
       : visibleSeries;
   const inspection = activeX !== undefined && (selectedTime !== null || hoveredTime !== null);
-  const showTooltip = props.inspectionTooltip === true && inspection;
+  // On a chart of many lines the card and the mark are of one line: the one pointed at, or the highlighted one while the
+  // keyboard explores the dates. They are absent where that line has no value.
+  const readLine = visibleSeries.find((entry) => entry.id === (hoveredTime === null ? highlight : pointedLine));
+  const lineRead = readLine?.points.some((point) => point.time === activeTime) === true ? readLine.id : undefined;
+  const showTooltip = inspection && (namesOneLine ? lineRead !== undefined : props.inspectionTooltip === true);
   // The date pill follows the inspected observation, and stays while the date control has keyboard focus.
   const pill =
     activeX !== undefined && activeTime !== undefined && (inspection || dateFocused)
@@ -261,7 +275,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const name = activeTime === undefined ? null : nameOf(activeTime);
   // Each fact is shown once while reading: the values card says what, the date pill says when (the readout names no
   // date). Where the chart has a card, the readout above keeps the latest observation instead of repeating its values.
-  const readoutTime = props.inspectionTooltip === true ? lastTime : activeTime;
+  const readoutTime = (props.inspectionTooltip ?? false) === false ? activeTime : lastTime;
   // Where observations have kinds, every popup keeps the kind's line, so moving between kinds never resizes them.
   const reserveKind = props.nameObservation !== undefined || line.offered;
   const date = {
@@ -308,6 +322,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
       tabIndex={-1}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || (selectedTime === null && hoveredTime === null && highlight === null)) return;
+        // In the panel of the chart's lines, Escape closes the panel and keeps the line just highlighted there.
+        if (event.target instanceof Element && event.target.closest("dialog") !== null) return;
         event.preventDefault();
         resetInspection();
       }}
@@ -386,7 +402,12 @@ export function LineChart(props: LineChartProps): JSX.Element {
             </g>
           </g>
           {showTooltip && !idleNow && (
-            <ChartInspectionDots series={inspectionSeries} time={activeTime} highlight={highlight} />
+            <ChartInspectionDots
+              series={inspectionSeries}
+              time={activeTime}
+              highlight={highlight}
+              only={namesOneLine ? lineRead : undefined}
+            />
           )}
         </svg>
         {pill !== null && (
@@ -411,6 +432,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
             time={activeTime}
             anchor={activeX / layout.width}
             show={show}
+            only={namesOneLine ? lineRead : undefined}
           />
         )}
         <ChartDateControl

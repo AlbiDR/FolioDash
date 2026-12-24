@@ -17,7 +17,7 @@ For anyone, person or AI, who turns this design into code or adds to it.
 - Use an existing component before drawing a new one.
 - Colors, spaces, radii, edges and type come from variables; depth and gradients from styles; icons from the Icons page. Nothing is drawn by hand twice.
 - One deep card per screen, and one filled blue action.
-- Fund colors are never green or red, or close to them.
+- Fund colors are never green or red, or close to them. Only a held fund has one; a sold fund is gray. `D.fundColor` asks the app's own rule.
 - A new component needs a group, a name and an entry in the mapping in the same step. The check refuses it otherwise.
 
 ## Names

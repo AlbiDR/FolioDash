@@ -7,6 +7,8 @@
   --hero-gain: var(--color-hero-gain);
   --hero-loss: var(--color-hero-loss);
   --hero-rule: color-mix(in srgb, var(--color-hero-muted) 40%, transparent);
+  --fund-sold-strong: var(--hero-fund-sold-strong);
+  --fund-sold-soft: var(--hero-fund-sold-soft);
   display: flex;
   flex-direction: column;
   /* The same inset as every card, so a hero's text starts on the line the cards beside and below it use. */

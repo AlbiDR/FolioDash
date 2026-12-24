@@ -4,7 +4,8 @@ import { useColumnCount } from "../../shared/motion/column-count";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
 import { Amount } from "../../presentation/privacy/privacy";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
-import { fundColourSlots } from "./model/fund-colours";
+import { fundClass, fundStyle } from "../../presentation/fund-color";
+import { fundColors } from "./model/fund-colors";
 import type { OverviewFund } from "./model/overview-model";
 
 /**
@@ -19,7 +20,7 @@ export function FundLegend(props: {
   /** The line highlighted in the chart (a fund's ISIN, or its net-invested companion), if any. */
   readonly highlight: string | null;
 }): JSX.Element | null {
-  const slots = fundColourSlots(props.funds);
+  const colors = fundColors(props.funds);
   const held = props.funds.filter((fund) => fund.status === "active" && fund.latest !== null);
   // The card's width decides the columns. When it changes them (the sidebar sliding, a resize) the funds glide to their
   // new places. The legend's height is not eased here: the chart beside it shares the card's spare height with the legend
@@ -39,8 +40,8 @@ export function FundLegend(props: {
       {held.map((fund, index) => (
         <li
           key={fund.isin}
-          class={`fund-${String(slots.get(fund.isin) ?? 1)} ${chartArrivalClass("rise")}`}
-          style={chartArrivalOrder(index)}
+          class={`${fundClass(colors.get(fund.isin))} ${chartArrivalClass("rise")}`}
+          style={{ ...fundStyle(colors.get(fund.isin)), ...chartArrivalOrder(index) }}
           data-dim={props.highlight !== null && props.highlight !== fund.isin ? "" : undefined}
         >
           <span class="fund-legend-name">{fund.name}</span>

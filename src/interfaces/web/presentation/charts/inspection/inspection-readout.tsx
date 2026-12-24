@@ -12,6 +12,8 @@ export interface ReadoutItem {
   readonly mark?: ComponentChildren;
   /** Extra classes for the item, for example the series colour. */
   readonly className?: string;
+  /** What goes with those classes, for example a sold fund's shade. */
+  readonly style?: Readonly<Record<string, string>>;
   readonly highlighted?: boolean;
   readonly value: number | null;
   readonly text: string;
@@ -51,6 +53,7 @@ export function InspectionReadout(props: {
           key={item.key}
           data-highlighted={item.highlighted === true}
           class={`chart-readout-item${item.className === undefined ? "" : ` ${item.className}`}`}
+          style={item.style}
         >
           <span class="chart-readout-label">
             {item.mark}

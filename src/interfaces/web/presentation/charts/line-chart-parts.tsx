@@ -9,6 +9,7 @@ import { NOT_KNOWN } from "./inspection/observation-name";
 import { clipRect } from "./motion/camera-flight";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
+import { fundStyle } from "../fund-color";
 import { SeriesSwatch } from "./chart-legend";
 import { isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
@@ -48,6 +49,7 @@ export function ChartReadout(props: {
         label: entry.label,
         mark: <SeriesSwatch markers={false} />,
         className: seriesClass(index, entry),
+        style: fundStyle(entry.fundColor),
         highlighted: highlight === entry.id,
         value: point?.value ?? null,
         text: point === undefined ? "-" : show(point.value),
@@ -89,6 +91,7 @@ export function ChartSeriesLayer(props: {
           <g
             key={entry.id}
             class={`chart-series ${seriesClass(index, entry)}${entry.muted ? " muted" : ""}${ringed ? " ringed" : ""}${props.highlight !== null && props.highlight !== entry.id ? " unfocused" : ""}`}
+            style={fundStyle(entry.fundColor)}
             data-series={entry.id}
           >
             <SeriesShapes
@@ -201,15 +204,18 @@ export function ChartInspectionDots(props: {
   readonly series: readonly PlottedSeries[];
   readonly time: number | undefined;
   readonly highlight: string | null;
+  /** Mark this line alone, on a chart whose card names one line. */
+  readonly only?: string | undefined;
 }): JSX.Element {
   return (
     <g class="chart-inspection-dots" aria-hidden="true">
       {props.series.map((entry, index) =>
-        entry.muted || entry.markers ? null : (
+        entry.muted || entry.markers || (props.only !== undefined && props.only !== entry.id) ? null : (
           <InspectionDot
             key={entry.id}
             className={seriesClass(index, entry)}
-            highlighted={props.highlight === null || props.highlight === entry.id}
+            style={fundStyle(entry.fundColor)}
+            highlighted={props.only !== undefined || props.highlight === null || props.highlight === entry.id}
             point={entry.points.find(({ time }) => time === props.time)}
           />
         ),
@@ -223,9 +229,11 @@ export function ChartInspectionTooltip(props: {
   readonly time: number;
   readonly anchor: number;
   readonly show: (value: number) => string;
+  /** Read this line alone: its name on a line of its own, never shortened, over its value. */
+  readonly only?: string | undefined;
 }): JSX.Element {
   const rows = props.series.flatMap((entry) => {
-    if (entry.muted) return [];
+    if (entry.muted || (props.only !== undefined && props.only !== entry.id)) return [];
     const point = entry.points.find(({ time }) => time === props.time);
     // A checkpoint's row is kept where it has no value, drawn invisible, so the tooltip never changes size.
     return [
@@ -237,7 +245,7 @@ export function ChartInspectionTooltip(props: {
       },
     ];
   });
-  return <InspectionTooltip anchor={props.anchor} rows={rows} />;
+  return <InspectionTooltip anchor={props.anchor} rows={rows} stacked={props.only !== undefined} />;
 }
 
 /** The plot's rectangle, padded above and to the right for the marks on its edge, that the series are clipped to while the camera moves. */

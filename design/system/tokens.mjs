@@ -51,6 +51,13 @@ export const color = {
   // the app's brand mark: a fixed asset, the same in both themes. The tile's panels are drawing data in brand.mjs.
   ...Object.fromEntries(Object.entries({ "tile-1": "#5fa0ff", "tile-2": "#2c5ff2", "tile-3": "#0c32c0", "letter-1": "#ffffff", "letter-2": "#f1f6ff", "letter-3": "#cfdcff", "arc-1": "#ffe49a", "arc-2": "#ffbe3d", "arc-3": "#ff9a0f", shadow: "#0a2a9c" }).map(([k, v]) => ["brand/" + k, [v, v]])),
 
+  // sold funds are gray, in shades between these two (the app's fund-colors.ts decides which)
+  "fund/sold-strong": ["#8d919a", "#63676e"],
+  "fund/sold-soft": ["#a9adb6", "#4d5158"],
+  // the same two on the deep card, which is dark in both themes
+  "fund/sold-strong-deep": ["#83868f", "#9ea2aa"],
+  "fund/sold-soft-deep": ["#656970", "#82868e"],
+
   // edges: traced around sheets and rows, full around anything you type in
   "edge/card": ["#3b476314", "#ffffff0f"],
   "edge/divider": ["#3b47631f", "#ffffff14"],

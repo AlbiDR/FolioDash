@@ -120,6 +120,14 @@
   --glass-shadow: var(--depth-float);
   --glass-blur: blur(28px) saturate(190%);
 
+  /* Sold funds: the two ends their grays are mixed between (.fund-sold in charts.css). Both keep 2:1 on a card and are
+     no stronger than a held fund usually is. */
+  --fund-sold-strong: light-dark(#797d86, #7c8089);
+  --fund-sold-soft: light-dark(#a5a9b2, #51555d);
+  /* The same two on the deep card, which is dark in both themes, so there the strong end is the lighter one. */
+  --hero-fund-sold-strong: light-dark(#83868f, #9ea2aa);
+  --hero-fund-sold-soft: light-dark(#656970, #82868e);
+
   --series-0: light-dark(#285bd4, #6ea0ff);
   --series-1: light-dark(#00a884, #3ddc97);
   --series-2: light-dark(#ff8a00, #ffb340);
@@ -129,7 +137,7 @@
   --series-6: light-dark(#4a56e2, #8590ff);
   --series-7: light-dark(#a2845e, #ac8e68);
 
-  /* Fund colours: one slot per fund across every screen, by its place in Holdings' default order (see
+  /* Held funds' colors, the same on every screen; which fund has which is worked out in fund-colors.ts (see
      docs/design/portfolio-mobile-redesign.md, "Colour"). Base, pale, then deep tiers of five hues; never the
      accent blue, gain green or loss red. Separate from the series colours above. Light values are provisional. */
   --fund-1: light-dark(#a74b9f, #e07bd6); /* Magenta */
@@ -293,6 +301,10 @@
     --glass-edge: CanvasText;
     --glass-shadow: none;
     --depth-float: none;
+    --fund-sold-strong: CanvasText;
+    --fund-sold-soft: CanvasText;
+    --hero-fund-sold-strong: CanvasText;
+    --hero-fund-sold-soft: CanvasText;
     --series-0: CanvasText;
     --series-1: CanvasText;
     --series-2: CanvasText;

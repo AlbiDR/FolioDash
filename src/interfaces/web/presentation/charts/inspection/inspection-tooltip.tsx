@@ -32,6 +32,8 @@ export function InspectionTooltip(props: {
   /** Position along the plot, 0 to 1. The card sits on whichever side has more room. */
   readonly anchor: number;
   readonly rows: readonly InspectionRow[];
+  /** Each label on a line of its own over its value, for a card that names one line of many: a name is never cut. */
+  readonly stacked?: boolean;
 }): JSX.Element {
   const tip = useRef<HTMLDivElement>(null);
   // The card changes side once the point is well past the middle, and back only once it is well before it, so a pointer
@@ -61,6 +63,7 @@ export function InspectionTooltip(props: {
       class="chart-inspection-tooltip"
       aria-hidden="true"
       data-side={side.current}
+      data-stacked={props.stacked === true ? "" : undefined}
       style={{ "--chart-inspection-anchor": `${String(props.anchor * 100)}%` }}
     >
       {props.rows.map((row) => (
