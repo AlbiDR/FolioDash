@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX } from "preact";
 import { Amount } from "../../../presentation/privacy/privacy";
 import type { EuroCents } from "../../../../../core/values/money";
 import { Percent, Signed } from "../parts";
+import { Card } from "../../../shared/controls/cards/card";
 
 /**
  * The ledger under a value card's figure (portfolio-mobile-redesign.md, Portfolio value card): every amount starts on
@@ -68,7 +69,7 @@ export function ValueCard(props: {
   readonly children?: ComponentChildren;
 }): JSX.Element {
   return (
-    <div class={`card hero value-card ${props.class}`}>
+    <Card class={`hero value-card ${props.class}`}>
       {props.lead}
       <h2 id={props.headingId} class="value-card-title">
         {props.title}
@@ -92,6 +93,6 @@ export function ValueCard(props: {
         {props.rows}
       </dl>
       {props.children}
-    </div>
+    </Card>
   );
 }

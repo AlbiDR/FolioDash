@@ -25,6 +25,7 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import { ScreenIntro } from "../../presentation/screen-intro";
 import { RowLink } from "../../shared/controls/row-link";
 import { Notice } from "../../shared/controls/notice";
+import { Card } from "../../shared/controls/cards/card";
 
 /**
  * The dashboard: every widget reads from one model and one time range, and
@@ -54,7 +55,7 @@ export function OverviewView(props: {
   if (dates.length === 0 || latestTotal === undefined || lastDate === undefined) {
     return (
       <section aria-labelledby="overview-heading" class="screen">
-        <div class="card empty-portfolio">
+        <Card class="empty-portfolio">
           <h2 id="overview-heading" class="empty-title">
             Your portfolio starts with one statement
           </h2>
@@ -67,7 +68,7 @@ export function OverviewView(props: {
           </a>
           <p class="hint">Your figures appear here after your first confirmed import.</p>
           <RowLink href="#checkpoints">Record a value-only checkpoint instead</RowLink>
-        </div>
+        </Card>
       </section>
     );
   }

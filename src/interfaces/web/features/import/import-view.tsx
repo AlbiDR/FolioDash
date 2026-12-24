@@ -31,6 +31,7 @@ import { LiveStatus } from "../../shared/controls/live-status";
 import { OpenRow } from "../../shared/controls/open-row";
 import { ScreenIntro } from "../../presentation/screen-intro";
 import { Button } from "../../shared/controls/actions/button";
+import { Card } from "../../shared/controls/cards/card";
 
 type Phase =
   | { readonly name: "idle" }
@@ -265,7 +266,7 @@ export function ImportView(props: {
           }}
         />
       )}
-      <div class="card import-workspace" data-history={props.historyMode ? "true" : undefined}>
+      <Card class="import-workspace" data-history={props.historyMode ? "true" : undefined}>
         <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
           {!props.historyMode && (
             <Button
@@ -436,7 +437,7 @@ export function ImportView(props: {
               <span>Add earlier history</span>
             </OpenRow>
           ))}
-      </div>
+      </Card>
       {props.save === undefined && <RecordedSummary ledger={props.ledger} />}
       {props.save !== undefined && !props.historyMode && replacing === null && (
         <SavedStatements
