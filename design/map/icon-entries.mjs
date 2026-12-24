@@ -13,7 +13,7 @@ export const icons = {
   "notice-info": [SOLID, "same"], "notice-success": [SOLID, "same"], "notice-warning": [SOLID, "same"], "notice-error": [SOLID, "same"],
   "busy": [SOLID.replace("--notice-icon", "[data-busy]"), "same"],
   "search": [null, "new", "For a search that finds nothing."], "checkpoint": [null, "new", "The diamond of the checkpoint mark on a level line, inside the axes of Portfolio, for an empty list of checkpoints; the 8px diamond in charts and lists stays."],
-  "notice-unknown": [null, "new", "A question mark, for a save whose outcome is not known; the app shows it with the error look."], "calendar": [null, "new", "The date field gets its own glyph; the app shows the browser's."],
+  "notice-unknown": [null, "new", "A question mark, for a save whose outcome is not known, in the text color; the app shows the error's exclamation mark or the warning's triangle."], "calendar": [null, "new", "The date field gets its own glyph; the app shows the browser's."],
 };
 /** The drawings the app holds, as [sizes], written into it by app-icons.mjs. An empty place shows the 24 at 40. */
 export const inApp = {
@@ -35,12 +35,11 @@ export const marks = {
 export const appOnly = {
   components: {
     "ConfirmAction": "The question before a destructive action; drawn from Message and Button, not made into a component.",
-    "CheckSaveButton, SaveOutcome, SaveProgress": "Unknown and failed saves, and progress. Never replace an unknown outcome with a plain retry.",
-    "RevealGate, MissingValue": "Actions that need amounts shown, and a missing figure read out in words.",
-    "ResetView": "Puts a chart or a list back to its default.",
-    "Disclosure, InlineDisclosure": "Sections that unfold in place. The design draws them open, by hand.",
+    "CheckSaveButton, SaveOutcome": "Unknown and failed saves; drawn from Message and Button. Never replace an unknown outcome with a plain retry.",
+    "RevealGate, MissingValue": "Actions that need amounts shown, drawn as a Button with the words Show amounts, and a missing figure read out in words.",
+    "Disclosure, InlineDisclosure": "Sections that unfold in place: a Disclosure row, Down or Up, with what it holds drawn under it.",
     "DeferredView, LiveStatus": "Loading, failed loading, and spoken status lines.",
-    "Chart tooltip, date pill, crosshair, chosen month": "What a chart shows while it is read.",
+    "Crosshair, chosen month": "What a chart shows while it is read, drawn inside the charts; the values and the date are components.",
     "LineChart, MonthlyBars, DetailDialog's panel, ScreenIntro": "Drawn inside the screens, but not made into components of the design.",
   },
   tokens: {

@@ -37,12 +37,13 @@ export function guide(p, phone) {
   para(part("By hand"), "The statement date, then each fund's name and value in euros. Add the ISIN, the fund's 12-character code on your bank statement, if it has one. A fund without one is recognised by its name, so write it the same way each time.");
 }
 /** The two ways to add a statement, signed out and signed in. */
-export function ways(parent, phone) {
+export function ways(parent, phone, choose = "Choose Excel files") {
   const row = frame(parent, { name: "Ways in", layout: phone ? "v" : "h", gap: "space/3", cross: "min" });
   // each way states its own words: a text property's default is shared by both variants
   const way = (name, body) => instance(row, C["Import choice"], { Way: name === "By hand" ? name : "Bank file", Title: name, Body: body }, full);
   const bank = way("From a bank file", "The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet.");
   const hand = way("By hand", "Type each fund's new value. Leave a fund empty when nothing changed.");
+  if (choose !== "Choose Excel files") fix(bank, { name: "Label", type: "TEXT" }, { characters: choose }); // a replacement is one file
   if (!phone) for (const c of [bank, hand]) fix(c, { type: "INSTANCE" }, { sizingH: "fixed", width: 200 });
   if (!phone) for (const c of [bank, hand]) add("node.set", { ids: [ref(c)], sizingV: "fixed", height: 160 }), fix(c, { name: "Body" }, { sizingV: "fill" }); // one height, buttons level
 }
@@ -52,21 +53,20 @@ function workspace(parent, phone) {
   openHead(s, "How it works and what you need");
   guide(s, phone);
 }
-/** The app's file box. A chosen file is named in the text color; while a save runs, the app dims the button and the name. */
+/** The app's file box. A chosen file is named in the text color; while a save runs, the button and the name are dimmed. */
 export function fileField(parent, phone, chosen, busy = false) {
-  const f = instance(parent, C["File field"], {}, phone ? full : { width: 420 });
-  const dim = busy ? { opacity: 0.5 } : {}; // as every disabled control
-  if (chosen) fix(f, { name: "File name" }, { characters: chosen, fill: { $var: "color/text" }, ...dim });
-  if (busy) fix(f, { name: "Button", type: "INSTANCE" }, dim);
+  const f = instance(parent, C["File field"], { Chosen: chosen ? "Yes" : "No", Interaction: busy ? "Disabled" : "Rest" }, phone ? full : { width: 420 });
+  if (chosen) fix(f, { name: "File name" }, { characters: chosen });
 }
 export const JSON_ROW = "Import an existing FolioDash JSON history file";
-/** The JSON history section, open: the same card signed out and signed in. Gives back the card, for what follows the file. */
-export function history(parent, phone, chosen, busy) {
+/** The JSON history section, open: the same card signed out and signed in. Gives back the card, for what follows the file. above(card): a notice over the file field. */
+export function history(parent, phone, chosen, busy, above) {
   const h = sheet(parent, "History file", { pad: phone ? "space/3" : "space/4" });
   openHead(h, JSON_ROW, phone);
   const about = frame(h, { name: "About", layout: "v", gap: "space/2" });
   text(about, "Import history", "body/semibold", "color/text", { name: "Heading" });
   text(about, HISTORY, "small/regular", "color/muted", { fill: true });
+  above?.(h);
   const field = frame(h, { name: "Field", layout: "v", gap: "space/1" });
   text(field, "History file (.json)", "small/semibold", "color/text");
   fileField(field, phone, chosen, busy);

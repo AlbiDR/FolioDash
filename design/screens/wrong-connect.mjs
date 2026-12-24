@@ -1,7 +1,10 @@
 // Sign-in, reconnect, the header's status, and hidden amounts.
 import { add, ref, V, frame, instance, text } from "../file/lib.mjs";
 import { C } from "../parts/components.mjs";
+import * as D from "../system/data.mjs";
+import { fundCard } from "./sections.mjs";
 import * as P from "./signed-in/parts.mjs";
+import { kept } from "./states/checkpoint-states.mjs";
 import { message, card, button, link, linkWords, words, hint, heading, field, full, fix } from "./wrong-kit.mjs";
 
 const IMPORT = "Sample import.";
@@ -27,6 +30,15 @@ function connection(c, p, status, action, o = {}) {
   link(s, "Use a different Google account");
 }
 const DATA = "Your\u00a0data", START = `${IMPORT} Start your own on ${DATA}.`; // a space that never breaks, so the link stays on one line
+
+/**
+ * The two notices Portfolio can open with. Each ends in a link: to Your data, and to Import. The second appears once the
+ * latest statement is more than 35 days old (features/overview/model/attention.ts); today is 22 December on the Portfolio boards.
+ */
+export function portfolioAttention(c, p) {
+  message(c, p, "Unknown", { body: "A history change needs checking before you save another statement.", link: "Check it" });
+  message(c, p, "Warning", { body: "Your latest statement is 41 days old (11 November 2026). Add the next one to keep these figures current.", link: "Add statement" });
+}
 
 export const signIn = [
   [["Sample notice", (p, c) => sample(c, p, IMPORT + " Continue with Google to save the files you review here.", { actions: [GOOGLE] })],
@@ -65,10 +77,7 @@ export const signIn = [
     message(c, p, "Error", { title: "Your Google Sheet needs attention", body: "Your Google Sheet's records failed their checks, so they were not used. This device still has your saved copy. Nothing was changed." });
     message(c, p, "Warning", { body: "Your Google Sheet needs attention.", link: "See what to do" });
     message(c, p, "Warning", { body: "Google is missing checkpoints already saved on this device. Your copy was kept. Review the workbook before saving another checkpoint." });
-  }], ["Portfolio attention", (p, c) => {
-    message(c, p, "Unknown", { body: "A history change needs checking before you save another statement.", link: "Check it" });
-    message(c, p, "Warning", { body: "Your latest statement is 41 days old (11 November 2026). Add the next one to keep these figures current.", link: "Add statement" });
-  }]],
+  }], ["Portfolio attention", (p, c) => portfolioAttention(c, p)]],
   [["Sheet health, every answer", (p, c) => {
     const s = card(c, p, "Sheet health");
     words(s, "Sheet health", "small/regular", "color/muted");
@@ -119,7 +128,7 @@ export const header = [
 ];
 
 const M = "••••€";
-const UP = "+" + M, DOWN = "−" + M;
+const UP = "+" + M;
 function table(parent, ...rows) { // the first row names the columns
   const t = frame(parent, { name: "Table", layout: "v", gap: "space/0" });
   rows.forEach(([First, Second, Third], i) => instance(t, C["Table row"], { Kind: i ? "Row" : "Head", First, Second, Third }, full));
@@ -131,10 +140,8 @@ export const hidden = [
     const v = instance(p, C["Value card"], { Figure: M }, full);
     masked(v, [["64.140", M], ["+20.095", UP], ["+1.786", UP], ["+193", UP]]);
     fix(v, { type: "TEXT", text: "+" }, { textAlign: "right" });
-  }], ["Fund cards", (p) => {
-    instance(p, C["Fund card"], { Result: "Gain", Name: "Global Equity", ISIN: "XSDEMOEQ0008", Value: M, Return: "+50,40%", Gain: UP, "Net invested": M, Share: "34,37%" }, full);
-    const second = instance(p, C["Fund card"], { Result: "Loss", Name: "Emerging Markets", ISIN: "XSDEMOEM0002", Value: M, Return: "−13,66%", Gain: DOWN, "Net invested": M, Share: "8,00%" }, full);
-    fix(second, { name: "Swatch" }, { fill: V("fund/2") });
+  }], ["Fund cards", (p, c) => {
+    for (const name of ["Global Equity", "Emerging Markets"]) fundCard(p, D.model.funds.find((f) => f.name === name), { width: c.width, hidden: true });
   }]],
   [["Table and record", (p, c) => {
     const s = card(c, p, "Recorded values");
@@ -144,20 +151,5 @@ export const hidden = [
     field(card(c, p, "Record a checkpoint"), "Text field", "Masked", "Total value (EUR)", "••••");
     field(card(c, p, "Money in and out"), "Text field", "Masked", "Total money received from the sale (EUR)", "••••", "Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received.");
   }]],
-  [["Copied text leaves amounts out", (p, c) => {
-    const s = card(c, p, "Kept from another workbook");
-    heading(s, "Kept from another workbook");
-    words(s, "These checkpoints belong to a workbook that is not the one connected now. They are kept on this device, read only. They are not restored into a new workbook. Amounts are hidden, so the text below and the copy leave them out.", "small/regular", "color/muted");
-    const list = frame(s, { name: "Checkpoints", layout: "v", gap: "space/0" });
-    for (const date of ["18 Aug 2026", "22 Jul 2025"]) { // the note goes under the date in a card this narrow
-      const row = frame(list, { name: "Checkpoint", layout: "h", gap: "space/3", pad: ["space/2", "space/0"], cross: "center" });
-      const name = frame(row, { name: "Words", layout: "v", gap: "space/0" });
-      words(name, date, "small/semibold");
-      words(name, "Sample", "small/regular", "color/muted");
-      text(row, M, "small/regular", "color/text", { name: "Value" });
-      P.divider(list);
-    }
-    button(c, s, "Copy as text");
-    field(s, "Text area", "Filled", "The same list as text", "2026-08-18  hidden  Sample\n2025-07-22  hidden  Sample"); // as the app copies it
-  }], ["A save waiting, amounts hidden", (p, c) => message(c, p, "Unknown", { body: "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.", extra: "Save of 18 November 2026, " + M, actions: [["Check outcome", { kind: "Accent" }]] })]],
+  [["Copied text leaves amounts out", (p, c) => kept(c, p, { hidden: true })], ["A save waiting, amounts hidden", (p, c) => message(c, p, "Unknown", { body: "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.", extra: "Save of 18 November 2026, " + M, actions: [["Check outcome", { kind: "Accent" }]] })]],
 ];

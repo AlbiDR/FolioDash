@@ -1,7 +1,9 @@
 // Things that went wrong before or around a save, and questions asked before something is undone.
-import { add, ref, instance } from "../file/lib.mjs";
+import { instance } from "../file/lib.mjs";
 import { C } from "../parts/components.mjs";
-import { message, card, button, answers, words, strongWords, hint, heading, consent, radio, field, full } from "./wrong-kit.mjs";
+import { kept } from "./states/checkpoint-states.mjs";
+import { PREVIOUS, TITLE, restore } from "./states/your-data-states.mjs";
+import { message, card, button, answers, words, strongWords, hint, heading, consent, consentCard, radio, field, full } from "./wrong-kit.mjs";
 
 const NOTHING_LOCKED = "Finish the import or return to statement selection before leaving. Your reviewed answers are still here.";
 const UPDATE = "A new version of FolioDash is ready.";
@@ -16,10 +18,9 @@ export const errors = [
    ["Read in a different form", (p, c) => message(c, p, "Result", { title: "Read in a different form", body: "The file was not in the bank's exact form. Each reading below was checked against the other numbers in the file, and nothing was guessed.", issues: [["L8, L9", "the risk figure cannot be read and is ignored"], ["", "the file has no grand total line"]] })]],
   [["Manual entry: what to correct", (p, c) => message(c, p, "Error", { title: "Check your entries", issues: [["", "Fund 2: enter a valid ISIN, including its check digit, or leave it empty."], ["", "Fund 3: enter a non-negative value in Italian notation, for example 10.000,00. Blank is not zero."]] })],
    ["Manual entry: a price that jumps", (p, c) => message(c, p, "Warning", { title: "Check the number of shares", issues: [["", "Global Equity: one share moves from 16,47€ to 164,65€. Check the number of shares."]] })]],
-  [["Fields: wrong date, wrong amount", (p, c) => {
+  [["Fields: a wrong date", (p, c) => {
     const s = card(c, p, "Record a checkpoint");
     field(s, "Date field", "Invalid", "Date", "02/01/2027", "Choose 22 December 2026 or earlier.");
-    field(s, "Text field", "Invalid", "Total value (EUR)", "12,345.67", "Enter the total value as a positive amount in Italian notation, for example 12.345,67.");
   }], ["Fields: the other states", (p, c) => {
     const s = card(c, p, "Record a checkpoint");
     field(s, "Date field", "Filled", "Date", "18/11/2026");
@@ -49,30 +50,13 @@ export const errors = [
   [["Expense backup refused", (p, c) => {
     message(c, p, "Info", { body: "Choose an expense backup smaller than 2 MB." });
     message(c, p, "Info", { body: "This backup failed its format, history or checksum checks. Nothing was changed." });
-  }], ["Copying checkpoints refused", (p, c) => {
-    const s = card(c, p, "Kept from another workbook");
-    heading(s, "Kept from another workbook");
-    button(c, s, "Copy as text");
-    hint(s, "Copying was not allowed. Select the text below instead.");
-    field(s, "Text area", "Filled", "The same list as text", "2026-08-18  78136.86  Sample\n2025-07-22  72924.42  Sample"); // as the app copies it
-  }]],
+  }], ["Copying checkpoints refused", (p, c) => kept(c, p, { copied: "Copying was not allowed. Select the text below instead." })]],
 ];
 
 // a question that takes its button's place
 const forget = (c, p) => message(c, p, "Warning", { title: "Forget this device?", body: "This removes the saved copy, Google access and the remembered account from this device and signs you out. Your Google Sheet is not touched, and you can continue with Google again any time.", actions: [["Yes, forget this device", { kind: "Accent" }], ["Keep it", { state: "Focus" }]] });
-function consentCard(c, p, { title, subtitle, body, to, sentence, label, on = "No", state = "Rest", hintText }) {
-  const s = card(c, p, title);
-  heading(s, title);
-  if (subtitle) words(s, subtitle, "small/regular", "color/muted");
-  const b = words(s, body);
-  if (to) add("node.set", { ids: [ref(b)], start: body.indexOf(to), end: body.indexOf(to) + to.length, textDecoration: "underline" }); // a link; a color here would paint the whole sentence
-  consent(s, sentence, on, state === "Busy" ? "Disabled" : "Rest");
-  if (hintText) hint(s, hintText);
-  button(c, s, label, { kind: "Accent", state });
-}
 const REPLACE = "I understand that this replaces the current portfolio history.";
-const PREVIOUS = "Restore the portfolio and bank statements from before the most recent earlier-history insertion. Changes made since then will no longer appear in the current portfolio. Work expenses are not changed.";
-const prev = (c, p, on, state) => consentCard(c, p, { title: "Restore the previous history", body: PREVIOUS, sentence: REPLACE, label: state === "Busy" ? "Restoring…" : "Restore previous history", on, state });
+const prev = (c, p, on, state) => consentCard(c, p, { title: TITLE, body: PREVIOUS, sentence: REPLACE, label: state === "Busy" ? "Restoring…" : "Restore previous history", on, state });
 
 export const confirms = [
   [["Forget this device: the button", (p, c) => { const s = card(c, p, "Where your data lives"); button(c, s, "Forget this device"); }],
@@ -85,10 +69,14 @@ export const confirms = [
   }], ["Removed, with a way back", (p, c) => message(c, p, "Info", { body: "Checkpoint removed.", actions: [["Undo"]] })]],
   [["Give up an unconfirmed expense save", (p, c) => message(c, p, "Warning", { title: "Discard the earlier save?", body: "Google is checked first, and the save is discarded only if Google does not hold it. Its amounts come back to the form so you can save them again.", actions: [["Discard and keep amounts", { kind: "Accent" }], ["Keep waiting", { state: "Focus" }]] })],
    ["While Google is checked", (p, c) => message(c, p, "Warning", { title: "Discard the earlier save?", body: "Google is checked first, and the save is discarded only if Google does not hold it. Its amounts come back to the form so you can save them again.", actions: [["Checking Google…", { kind: "Accent", state: "Busy" }], ["Keep waiting", { state: "Disabled" }]] })]],
+  [["Delete a statement: running", (p, c) => message(c, p, "Warning", { title: "Delete the statement of 15 December 2026?", body: "Your figures go back to the statement before it. You can put it back afterwards.", actions: [["Deleting…", { kind: "Accent", state: "Busy" }], ["Keep it", { state: "Disabled" }]] })],
+   ["Delete the only statement: asked", (p, c) => message(c, p, "Warning", { title: "Delete the statement of 15 December 2026?", body: "Your portfolio will be empty until you add another statement. You can put it back afterwards.", actions: [["Yes, delete it", { kind: "Accent" }], ["Keep it", { state: "Focus" }]] })]],
+  [["Put a deleted statement back: asked", (p, c) => message(c, p, "Warning", { title: "Put back the statement of 15 December 2026?", actions: [["Yes, put it back", { kind: "Accent" }], ["Leave it", { state: "Focus" }]] })],
+   ["Put a statement back: running", (p, c) => message(c, p, "Warning", { title: "Put back the statement of 15 December 2026?", actions: [["Putting it back…", { kind: "Accent", state: "Busy" }], ["Leave it", { state: "Disabled" }]] })]],
   [["Consent: locked until ticked", (p, c) => prev(c, p, "No", "Disabled")],
    ["Consent: ticked", (p, c) => prev(c, p, "Yes", "Rest")]],
   [["Consent: running", (p, c) => prev(c, p, "Yes", "Busy")],
-   ["Restore from this device", (p, c) => consentCard(c, p, { title: "Restore your Google Sheet", subtitle: "Your sheet is empty. This device still has 12 statements.", to: "Checkpoints screen", body: "Restoring writes the copy on this device back into your empty Google Sheet, then reads it back and checks it. The portfolio copy holds figures but not original bank statements, so those statements need to be imported again. This device has no saved expense correction history to restore. Downloaded expense backups are restored separately below. Checkpoints are not restored into a replacement workbook: this device keeps them, read only, on the Checkpoints screen.", sentence: "Yes, restore my Google Sheet from this device", label: "Restore from this device", state: "Disabled" })]],
+   ["Restore from this device", (p, c) => restore(c, p, { empty: true, expenses: false })]],
   [["Restore an expense backup", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", consent: ["Restore this history into my empty expense store"], hintText: "Tick the confirmation above to enable restore once Google is checked.", actions: [["Restore expense history", { kind: "Accent", state: "Disabled" }]] })],
    ["Backup into a store that has history", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", extra: "Your expense store already contains saved history. Restore will refuse to overwrite it. Existing entries can be corrected in Expenses." })]],
   [["Radio choices: the money question", (p, c) => {

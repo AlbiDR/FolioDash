@@ -1,0 +1,46 @@
+// One fund: sold, bought again, its ISIN, and what its charts show while nothing is held. The fund card, the charts and
+// the figures are the Fund page's own; Clean Energy and Tech Growth are the demo funds with such a history.
+import { readFileSync } from "node:fs";
+import * as D from "../../system/data.mjs";
+import { value, chart, para } from "../fund.mjs";
+import { sheet } from "../sections.mjs";
+import { words, full } from "../wrong-kit.mjs";
+
+// Geometry and words of the running app: lines, marks, and what each reading says at a date.
+export const DATA = JSON.parse(readFileSync(new URL("../../data/chart-readings.json", import.meta.url), "utf8"));
+export const on = (c) => DATA[c.phone ? "phone" : "desktop"];
+/** A reading's rows, with amounts masked when `hidden`. */
+export const read = (c, name, o = {}) => { const r = on(c).readings[name]; return { ...r, ...o, rows: r.rows.map(([a, b]) => [a, o.hidden && b.endsWith("€") ? D.hide() : b]) }; };
+export const size = (c) => ({ width: c.width, pad: c.phone ? "space/3" : "space/4", height: c.phone ? 200 : 300 });
+
+const named = (name) => D.model.funds.find((f) => f.name === name);
+/** A fund's own card, from the demo. hidden masks the amounts and leaves the percentages. */
+export function facts(f, date, { hidden = false, isin = f.isin } = {}) {
+  const l = f.latest, closed = f.status === "closed", split = !closed && l.closedGain !== 0;
+  const amount = (cents, sign) => (hidden ? D.hide(sign ? cents : 0) : D.eur(cents, sign)), part = (r) => (r == null ? "-" : D.pct(r));
+  return { date, isin, value: amount(l.value), net: amount(l.netInvested), gain: [closed ? "Gain · closed" : "Gain", amount(l.gain, true), part(l.gainPercent)],
+    ...(split ? { parts: [["Open Gain", amount(l.openGain, true)], ["Closed Gain", amount(l.closedGain, true)]] } : {}),
+    month: [amount(l.monthlyGain, true), part(l.monthlyGainPercent)], share: D.pct(l.share, false), swatch: D.fundColor(f) };
+}
+const deep = (name, date, o, copy) => (p, c) => value(p, !c.phone, full, facts(named(name), date, o), copy);
+const DEC = "15 Dec 2026";
+
+export const CLEAN = [["Fund value", "8.559,83€"], ["Net invested", "6.223,95€", true]], CLEAN_PRICE = [["Price per share", "66,4666€"]];
+const TECH = [["Fund value", "0,00€"], ["Net invested", "0,00€", true]], TECH_PRICE = [["Price per share", "12,7238€"]];
+/** One of the charts at rest, or being read at a date (its name in chart-readings.json). */
+export const line = (name, figures, key, { reading, hidden, focus } = {}) => (p, c) => chart(p, name, figures, on(c).charts[key], { ...size(c), hidden, ...(reading ? { reading: read(c, reading, { hidden, focus }), pinned: true } : {}) });
+
+export const fundStates = [
+  [["Sold and bought again: Gain in its two parts", deep("Clean Energy", DEC)], ["Its How it's measured", (p, c) => {
+    const s = sheet(p, "Fund value: how it's measured", { pad: size(c).pad, gap: "space/2-5" });
+    words(s, "Fund value: how it's measured", "lead/semibold");
+    para(s, "Net invested is cash in minus cash out. Gain % is measured against it.");
+    para(s, "Closed Gain is the result your last full sale fixed. Open Gain is what the fund has earned since you bought it again. Together they make Gain.");
+  }]],
+  [["Sold: the gain is closed, and there is no percentage", deep("Tech Growth", "25 May 2022")], ["Known by its name alone: no ISIN line", deep("Gold", DEC, { isin: null })]],
+  [["ISIN copied", deep("Clean Energy", DEC, {}, "copied")], ["ISIN being copied", deep("Clean Energy", DEC, {}, "copying")]],
+  [["ISIN not copied", deep("Clean Energy", DEC, {}, "failed")]],
+  [["Sold in May 2024, bought again in June 2025: both lines at zero", line("Performance", CLEAN, "clean")], ["Reading a date while it was sold", line("Performance", CLEAN, "clean", { reading: "cleanIdle" })]],
+  [["Price per share: a gap while it was sold", line("Price per share", CLEAN_PRICE, "cleanPrice")], ["Reading a date in the gap", line("Price per share", CLEAN_PRICE, "cleanPrice", { reading: "priceIdle" })]],
+  [["A fund that is sold: the charts end at the sale", line("Performance", TECH, "tech")], ["Its price per share", line("Price per share", TECH_PRICE, "techPrice")]],
+];

@@ -1,0 +1,125 @@
+// Your data: what is asked, running and answered on the connected page. Words are features/account/*, features/expenses/
+// expense-data-tools.tsx and presentation/save-text.ts, word for word.
+import { add, ref, frame, instance } from "../../file/lib.mjs";
+import { C } from "../../parts/components.mjs";
+import { message, card, button, words, hint, heading, consentCard, fix, full } from "../wrong-kit.mjs";
+
+export const TITLE = "Restore the previous history";
+export const PREVIOUS = "Restore the portfolio and bank statements from before the most recent earlier-history insertion. Changes made since then will no longer appear in the current portfolio. Work expenses are not changed.";
+function waiting(c, p, busy) {
+  const s = card(c, p, TITLE);
+  heading(s, TITLE);
+  words(s, PREVIOUS);
+  words(s, "A previous history change needs checking before another portfolio save.");
+  button(c, s, busy ? "Checking…" : "Check what happened", { state: busy ? "Busy" : "Rest" });
+}
+
+const SHEET = "Restore your Google Sheet";
+/** Restoring the device's copy, into a new sheet or, when `empty`, back into the one that lost its rows. */
+export const restore = (c, p, { empty = false, expenses = true, on, state = "Disabled" } = {}) => consentCard(c, p, { title: SHEET, to: "Checkpoints screen", on, state,
+  subtitle: `${empty ? "Your sheet is empty." : "Your sheet cannot be opened."} This device still has 12 statements.`,
+  body: `Restoring writes the copy on this device ${empty ? "back into your empty Google Sheet" : "into a new Google Sheet"}, then reads it back and checks it. The portfolio copy holds figures but not original bank statements, so those statements need to be imported again. `
+    + (expenses ? "The saved expense correction history on this device is also recovered into a replacement workbook; existing expense records are preserved." : "This device has no saved expense correction history to restore. Downloaded expense backups are restored separately below.")
+    + " Checkpoints are not restored into a replacement workbook: this device keeps them, read only, on the Checkpoints screen.",
+  sentence: "Yes, restore my Google Sheet from this device", label: state === "Busy" ? "Restoring and checking…" : "Restore from this device" });
+
+const FILE = "foliodash-work-expenses.json";
+const COUNTS = "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.";
+/** The opened row, its file field, then whatever the chosen file brought. */
+function backup(c, p, { file, field = "Rest", after = () => {} } = {}) {
+  const s = card(c, p, "Restore an expense backup");
+  instance(s, C["Disclosure row"], { Label: "Restore an expense backup", Chevron: "Up" }, full);
+  words(s, "Choose a FolioDash expense backup to check it first. Selecting a file does not write to Google. Restore requires your confirmation and preserves portfolio data.");
+  const f = frame(s, { name: "Expense backup", layout: "v", gap: "space/1" });
+  words(f, "Expense backup (JSON)", "small/semibold");
+  const pick = instance(f, C["File field"], { Chosen: file ? "Yes" : "No", Interaction: field }, full);
+  if (file) fix(pick, { name: "File name", type: "TEXT" }, { characters: file });
+  after(s);
+}
+const original = (c, s) => button(c, s, "Check original recovery or save");
+const SENTENCE = "Restore this history into my empty expense store", TICK = "Tick the confirmation above to enable restore once Google is checked.";
+const counted = (c, s, on, check, label, state, o = {}) => message(c, s, "Result", { body: COUNTS, consent: [SENTENCE, on, check], actions: [[label, { kind: "Accent", state }]], ...o });
+const stay = "Your selected backup stays here.";
+
+const VERIFIED = "Replayed 12 of 12 months exactly from attached bank statements.";
+const NO_SOURCE = (n) => `${n} months have no attached bank statement. This can happen with manual entry, older entries or a device-copy restoration. Those months cannot be replayed from a bank document; the saved records still pass validation.`;
+const REBUILT = "The portfolio summary, 12 bank tabs and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.";
+
+export const yourData = [
+  [["A previous history change needs checking", (p, c) => waiting(c, p)],
+   ["While it is checked", (p, c) => waiting(c, p, true)]],
+  [["After the check: every answer", (p, c) => {
+    message(c, p, "Success", { title: "History change confirmed", body: "Saved to your spreadsheet and checked." });
+    message(c, p, "Error", { title: "History not restored", body: "Your spreadsheet shows this was not restored. You can safely try again." });
+    message(c, p, "Unknown", { title: "Restored, but not reloaded", body: "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing." });
+  }], ["The check could not run", (p, c) => message(c, p, "Unknown", { title: "The result is not known yet", body: "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly." })]],
+  [["Restoring into a new Google Sheet, with an expense history", (p, c) => restore(c, p)],
+   ["The same, ticked, with no expense history on this device", (p, c) => restore(c, p, { expenses: false, on: "Yes", state: "Rest" })]],
+  [["Restoring, running", (p, c) => restore(c, p, { on: "Yes", state: "Busy" })],
+   ["What the restore answered", (p, c) => {
+    message(c, p, "Success", { title: "Your spreadsheet was restored", body: "Everything saved on this device was written back, then read back and checked. Your checkpoints were not restored. They stay on this device, read only, on the Checkpoints screen." });
+    message(c, p, "Error", { title: "Could not restore", body: "The spreadsheet could not be restored. Nothing on this device was changed." });
+  }]],
+  [["Expense backup, opened", (p, c) => backup(c, p)],
+   ["A backup chosen and checked", (p, c) => {
+    backup(c, p, { file: FILE, after: (s) => counted(c, s, "No", "Rest", "Restore expense history", "Disabled", { hintText: TICK }) });
+    message(c, p, "Info", { body: "Backup checked. Review its coverage before confirming." });
+  }]],
+  [["Restoring the backup", (p, c) => {
+    backup(c, p, { file: FILE, field: "Disabled", after: (s) => {
+      counted(c, s, "Yes", "Disabled", "Restoring…", "Busy");
+      words(s, "Restoring your expense records and checking the result…"); // a plain line in the app, not a notice
+    } });
+  }], ["A result nobody knows: check it first", (p, c) => {
+    backup(c, p, { file: FILE, field: "Disabled", after: (s) => {
+      // the tick is spent once the attempt ends, whatever came of it
+      counted(c, s, "No", "Disabled", "Restore expense history", "Disabled", { hintText: TICK, extra: "Check the original operation below before starting another restore." });
+      original(c, s);
+    } });
+    message(c, p, "Info", { body: "This may or may not have been restored. Check what happened before trying again. Keep the backup until then." });
+  }]],
+  [["An earlier save is waiting, with no backup chosen", (p, c) => backup(c, p, { field: "Disabled", after: (s) => original(c, s) })],
+   ["Expense records not checked yet", (p, c) => {
+    message(c, p, "Warning", { body: "Check your expense records against Google before restoring. " + stay, actions: [["Check expense records"]] });
+    message(c, p, "Warning", { body: "Connect to Google and check your expense records before restoring. " + stay, actions: [["Connect and check expense records"]] });
+  }]],
+  [["What the expense tools answer", (p, c) => {
+    for (const s of ["Expense backup downloaded. It includes the complete saved correction history.", "Expense history restored and checked. Your portfolio records were preserved.", "The original operation is confirmed and your expense records are checked.",
+      "Google and your expense records are checked. Your chosen backup and confirmation are still here.", "The backup could not be read. Nothing was changed."]) message(c, p, "Info", { body: s });
+  }], ["Check my history: the good answers, and a check that could not run", (p, c) => {
+    message(c, p, "Success", { title: "Your whole history can be rebuilt", body: VERIFIED });
+    message(c, p, "Success", { title: "What can be checked, matches", body: "Replayed 10 of 12 months exactly from attached bank statements. " + NO_SOURCE(2) });
+    message(c, p, "Success", { title: "Saved records are valid", body: NO_SOURCE(12) });
+    message(c, p, "Error", { title: "Could not check", body: "Google could not be reached, so nothing was checked." });
+  }]],
+  [["Check my history and Organize, running", (p, c) => {
+    const v = card(c, p, "Verify your history");
+    heading(v, "Verify your history");
+    button(c, v, "Checking your history…", { state: "Busy" });
+    const o = card(c, p, "Organize your spreadsheet");
+    heading(o, "Organize your spreadsheet");
+    button(c, o, "Organizing your spreadsheet…", { state: "Busy" });
+  }], ["Organize: both answers", (p, c) => {
+    message(c, p, "Success", { title: "Spreadsheet organized", body: REBUILT + " 2 verified duplicate tabs were consolidated." });
+    message(c, p, "Error", { title: "Organized; some tabs need review", body: REBUILT + " 3 unrecognised tabs were preserved for review." });
+  }]],
+  [["What organizing changes, opened", (p, c) => {
+    const s = card(c, p, "Organize your spreadsheet");
+    instance(s, C["Disclosure row"], { Label: "What organizing changes", Chevron: "Up" }, full);
+    hint(s, "Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited tabs are preserved for review. Financial records and exact imported sources are kept.");
+  }], ["How staying connected works, opened", (p, c) => {
+    const s = card(c, p, "Where your data lives");
+    instance(s, C["Disclosure row"], { Label: "How staying connected works", Chevron: "Up" }, full);
+    const about = "FolioDash stays connected on this device until you choose Forget this device. Google's access lasts an hour, so it is renewed quietly on your next tap, using the account it remembers; if Google still has your session, nothing needs choosing. Changes are checked when you return, reconnect to the internet and every minute while visible. Finish or discard an edited draft before automatic checks resume. ", policy = "Privacy policy";
+    // the link ends the paragraph, so it is a run of the same text in the Legal link's look
+    add("text.style", { id: ref(hint(s, about + policy)), start: about.length, end: about.length + policy.length, textDecoration: "underline" });
+  }]],
+  [["Unfinished rows in the sheet", (p, c) => {
+    const s = card(c, p, "Your connection");
+    heading(s, "Your connection");
+    for (const [Term, Meaning] of [["Statements saved", "12"], ["Sheet health", "Healthy: every record passed its checks"], ["Unfinished rows ignored", "2"]]) instance(s, C.Definition, { Term, Meaning }, full);
+  }], ["A failed action offers the way back in", (p, c) => {
+    message(c, p, "Error", { title: "Could not reach your Google Sheet", body: "The browser could not reach Google. Check your connection and try again. Your saved copy was not changed." });
+    button(c, p, "Reconnect with Google");
+  }]],
+];

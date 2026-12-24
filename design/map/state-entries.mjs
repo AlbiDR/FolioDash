@@ -4,9 +4,8 @@ export const stateComponents = {
     app: "Notice, with IssueList inside; SaveOutcome chooses its tone for a save",
     code: ["shared/controls/notice.tsx", "presentation/save-outcome.tsx", "app/styles/content-and-notices.css"],
     variants: { Tone: ["Info", "Busy", "Success", "Warning", "Error", "Unknown", "Result"] }, states: [],
-    status: "change", change: "Adds an Unknown tone so an unconfirmed save never looks like a failed one; the app uses the error tone for both.",
-    notes: ["Which messages are announced, and how, stays as Notice and LiveStatus do it today.", "Never replace an unknown outcome with a plain retry."],
-    unknown: "Whether the owner wants the Unknown tone. It is a proposal.",
+    status: "change", change: "Adds an Unknown tone, so an unconfirmed save looks neither failed nor like a warning: a quiet card with the sheet's own surface, a gray outline, the question mark and title in the text color, and the blue button as its only color.",
+    notes: ["Today the app has no such tone. SaveOutcome shows an unknown save or restore with the error tone, red with an exclamation mark, exactly like a failed one, and Your data does the same with a restore that was not reloaded. Portfolio's unchecked history change, the waiting expense save and the waiting checkpoint take the amber warning tone; the answer beside the expense save button is plain text.", "Which messages are announced, and how, stays as Notice and LiveStatus do it today: an unknown save is still an alert.", "Never replace an unknown outcome with a plain retry."],
   },
   "Issue item": {
     app: "one row of IssueList", code: ["shared/controls/issue-list.tsx"], variants: {}, states: [],

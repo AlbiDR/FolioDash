@@ -32,16 +32,21 @@ function euros(parent, label, state, value) {
   const box = kit.field(f, "Text field", state, label, value);
   fix(box, { name: "Label", type: "TEXT" }, { visible: false }); // said on the line above
 }
-/** The one form and the one list. In the sample everything is switched off, as in the app. */
-export function form(parent, phone, { signedIn = false, day }) {
-  const s = sheet(parent, "Record a checkpoint", { pad: phone ? "space/3" : "space/4", box: phone ? {} : { sizingH: "fixed", w: 470 } });
+/**
+ * The one form and the one list. In the sample everything is switched off, as in the app. off: the fields and the button are locked.
+ * above(s), below(s): what stands between the words and the fields, and under the button.
+ */
+export function form(parent, phone, { signedIn = false, day, off = !signedIn, value, invalid, note = " ", above, below, box = phone ? {} : { sizingH: "fixed", w: 470 } }) {
+  const s = sheet(parent, "Record a checkpoint", { pad: phone ? "space/3" : "space/4", box });
   head(s, "Record a checkpoint", FORM);
+  above?.(s);
   const pair = frame(s, { name: "Date and value", layout: "h", gap: "space/2", cross: "min" });
-  const date = P.dateField(pair, "Date", day, undefined, signedIn ? "Filled" : "Disabled");
-  if (!signedIn) fix(date, { name: "Icon/calendar" }, { visible: false }); // nothing to open
-  euros(pair, "Total value", signedIn ? "Rest" : "Disabled", "12.345,67");
-  kit.field(s, "Text field", signedIn ? "Rest" : "Disabled", "Note (optional)", " ");
-  instance(s, C.Button, { Kind: "Accent", Interaction: signedIn ? "Rest" : "Disabled", Label: "Save checkpoint" }, { ...full, height: 48 });
+  const date = P.dateField(pair, "Date", day, undefined, off ? "Disabled" : "Filled");
+  if (off) fix(date, { name: "Icon/calendar" }, { visible: false }); // nothing to open
+  euros(pair, "Total value", off ? "Disabled" : invalid ? "Invalid" : value ? "Filled" : "Rest", value ?? "12.345,67");
+  kit.field(s, "Text field", off ? "Disabled" : note === " " ? "Rest" : "Filled", "Note (optional)", note);
+  instance(s, C.Button, { Kind: "Accent", Interaction: off ? "Disabled" : "Rest", Label: "Save checkpoint" }, { ...full, height: 48 });
+  below?.(s);
 }
 const REMOVE = 56; // the word's own width: its press area hangs 8 outside on each side
 export function list(parent, phone, { signedIn = false } = {}) {

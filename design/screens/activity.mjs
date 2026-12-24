@@ -8,7 +8,7 @@ const full = { sizingH: "fill" };
 const INTRO = "Browse every recorded day, with its totals and what is still missing.";
 const CATEGORY_NAMES = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"];
 const d = (date, lunch, total, o = {}) => ({ date, total, detail: "3 amounts of 5 recorded", amounts: ["2,40€", lunch, "2,40€", "-", "-"], result: "Complete", ...o });
-const WEEKS = [
+export const WEEKS = [
   ["Week of Mon 16 Nov", "2 days", [d("Tue 17 Nov", "7,00€", "11,80€"), d("Mon 16 Nov", "7,25€", "12,05€")]],
   ["Week of Mon 9 Nov", "4 days", [d("Fri 13 Nov", "0,00€", "0,00€", { amounts: ["0,00€", "0,00€", "0,00€", "-", "-"] }),
     d("Thu 12 Nov", "7,75€", "24,55€", { detail: "4 amounts of 5 recorded", amounts: ["2,40€", "7,75€", "2,40€", "12,00€", "-"] }),
@@ -38,17 +38,20 @@ function filters(parent, width, phone) {
   instance(f, C["Status tabs"], {}, { ...o, height: 48 });
 }
 
-function list(parent, width, phone, box) {
+const MASK = "••••€";
+/** The recorded days. `weeks` in the order the sort gives them; `hidden` masks every amount and leaves a dash a dash. */
+export function list(parent, width, phone, box, { weeks = WEEKS, hidden = false } = {}) {
+  const shown = (amount) => (hidden && amount !== "-" ? MASK : amount);
   const s = sheet(parent, "Recorded days", { pad: phone ? "space/3" : "space/4", gap: "space/0", box });
   const head = frame(s, { name: "Head", layout: "v", gap: "space/1", pad: ["space/0", "space/0", "space/2", "space/0"] });
   text(head, "Recorded days", "lead/semibold", "color/text", { name: "Heading" });
   text(head, "13 days shown", "caption/regular", "color/muted");
   if (!phone) instance(s, C["Column head"], {}, full);
-  for (const [week, count, rows] of WEEKS) {
+  for (const [week, count, rows] of weeks) {
     instance(s, C["Week head"], { Week: week, Count: count }, full);
     for (const r of rows) {
-      const props = { Layout: phone ? "Stacked" : "Wide", Result: r.result, Date: r.date, Detail: r.detail, Total: r.total };
-      if (!phone) CATEGORY_NAMES.forEach((n, i) => (props[n] = r.amounts[i]));
+      const props = { Layout: phone ? "Stacked" : "Wide", Result: r.result, Date: r.date, Detail: r.detail, Total: shown(r.total) };
+      if (!phone) CATEGORY_NAMES.forEach((n, i) => (props[n] = shown(r.amounts[i])));
       const i = instance(s, C["Activity row"], props, full);
       if (phone) continue;
       // as live: the five columns already say how many amounts there are, so only a missing one keeps its line

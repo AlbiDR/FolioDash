@@ -7,8 +7,9 @@ import { states as excel } from "./excel.mjs";
 import { states as backfill } from "./backfill.mjs";
 import { states as history } from "./history.mjs";
 import { states as checkpoints } from "./checkpoints.mjs";
+import { states as expenses } from "./expenses.mjs";
 
-export const all = [...yourData, ...importing, ...excel, ...backfill, ...history, ...checkpoints];
+export const all = [...yourData, ...importing, ...excel, ...backfill, ...history, ...checkpoints, ...expenses];
 
 export const drawSignedIn = (page) => all.filter((s) => s.page === page).map((s) => ({
   titles: ["", ""].map(() => text(null, `Signed in · ${s.title} · mock values`, "lead/semibold", "color/text")), // over the phone and over the desktop

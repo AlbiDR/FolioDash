@@ -1,9 +1,10 @@
 // One fund (Global Equity). Wording and figures are the live capture's; history rows come from the same demo model.
 import { readFileSync } from "node:fs";
-import { frame, text, rect, icon, instance } from "../file/lib.mjs";
-import { C, deepCard, stratum, deepHead, ledger } from "../parts/components.mjs";
+import { add, ref, V, frame, text, rect, icon, instance } from "../file/lib.mjs";
+import { C, well, deepCard, stratum, deepHead, ledger } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
-import { sheet, fixes, performanceChart, KEY_DASHES } from "./sections.mjs";
+import { sheet, fixes, quiet, performanceChart, KEY_DASHES } from "./sections.mjs";
+import { reset } from "./states/chart-reading.mjs";
 import { popup, chartDetails } from "./popups.mjs";
 import * as W from "./popup-text.mjs";
 
@@ -17,40 +18,68 @@ const STATEMENTS = D.model.dates.map((date, i) => [`${date.slice(8)} ${SHORT[dat
 const HISTORY = STATEMENTS.slice(0, 12), EARLIER = STATEMENTS.slice(12, 34);
 const NET = "19.250,00€";
 
-function value(parent, wide, box) {
+const SHOWN = { date: "15 Dec 2026", isin: "XSDEMOEQ0008", value: "28.952,39€", net: NET, gain: ["Gain", "+9.702,39€", "+50,40%"], month: ["+520,00€", "+1,83%"], share: "34,37%", swatch: "fund/1" };
+// what the ISIN's button shows, and the words above How it's measured while the copy waits or when it fails: there they push no figure
+const COPY = { rest: ["copy"], copying: ["copy", "Copying ISIN…"], copied: ["check"], failed: ["copy", (isin) => `Could not copy. The ISIN is ${isin}.`] };
+/** One fund's deep card. fund.parts: Open Gain and Closed Gain, when it was sold and bought again. No isin: the fund is known by its name alone. */
+export function value(parent, wide, box, fund = SHOWN, copy = "rest") {
   const c = deepCard(parent, "Fund value card", box);
-  const { head } = deepHead(stratum(c, 0, wide), wide, "Fund value", "15 Dec 2026", "28.952,39€");
-  const isin = frame(head, { name: "ISIN line", layout: "h", gap: "space/1", cross: "center" });
-  text(isin, "XSDEMOEQ0008", "caption/regular", "color/hero-muted");
-  icon(isin, "copy", "size/icon-small", "color/hero-muted");
-  ledger(stratum(c, 1, wide), wide, [["Plain", "Net invested", NET]]);
-  ledger(stratum(c, 2, wide), wide, [["Total", "Gain", "+9.702,39€", "+50,40%"]]);
+  const { head } = deepHead(stratum(c, 0, wide), wide, "Fund value", fund.date, fund.value);
+  if (fund.isin) {
+    const [mark] = COPY[copy];
+    const isin = frame(head, { name: "ISIN line", layout: "h", gap: "space/1", cross: "center" });
+    text(isin, fund.isin, "caption/regular", "color/hero-muted");
+    icon(isin, mark, "size/icon-small", copy === "copied" ? "color/hero-gain" : "color/hero-muted");
+    if (copy === "copying") add("node.set", { ids: [ref(isin)], opacity: 0.5 }); // disabled while it works
+  }
+  // a falling figure is red; one that did not move, or cannot be known, is neither
+  const rows = (s, list) => ledger(s, wide, list).forEach((row, i) => list[i].slice(2).forEach((figure, n) => {
+    const color = figure.startsWith("−") ? "color/hero-loss" : figure.startsWith("+") ? null : "color/on-hero";
+    if (color && list[i][0] !== "Plain") fix(row, { name: n ? "Percent" : "Amount" }, { fill: V(color) });
+  }));
+  rows(stratum(c, 1, wide), [["Plain", "Net invested", fund.net]]);
+  rows(stratum(c, 2, wide, fund.parts ? { pad: "space/1" } : {}), [["Total", ...fund.gain], ...(fund.parts ?? []).map((part) => ["Part", ...part])]);
   const more = stratum(c, 3, wide, { pad: "space/1" });
-  ledger(more, wide, [["Change", "Month on month", "+520,00€", "+1,83%"]]);
+  rows(more, [["Change", "Month on month", ...fund.month]]);
   const share = frame(more, { name: "Share", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 44 : 40 });
   text(share, "Share of portfolio", "small/regular", "color/hero-muted");
   const worth = frame(share, { name: "Share value", layout: "h", gap: "space/1", sizingH: "hug", cross: "center" });
-  rect(worth, { name: "Swatch", fill: "fund/1", w: 8, h: 8, radius: "shape/full" });
-  text(worth, "34,37%", "small/semibold", "color/on-hero");
+  rect(worth, { name: "Swatch", fill: fund.swatch, w: 10, h: 10, radius: "shape/full", stroke: "color/on-hero" }); // a light ring, because several fund colors sink into the blue
+  text(worth, fund.share, "small/semibold", "color/on-hero");
+  const says = COPY[copy][1];
+  if (says) text(frame(more, { name: "Copy answer", layout: "h", pad: ["space/0", "space/0", "space/2", "space/0"] }), typeof says === "string" ? says : says(fund.isin), "small/regular", "color/hero-muted", { name: "Words", fill: true });
   const how = frame(stratum(c, 4, wide), { name: "How it's measured", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 64 : 56 });
   text(how, "How it's measured", "small/semibold", "color/on-hero");
   icon(how, "chevron", "size/icon-small", "color/hero-muted");
   return c;
 }
 
-function chart(parent, name, figures, live, { width, pad, height, box }) {
+// The Range track with only the ranges the history can fill. Each keeps the width it has among all seven.
+export function shortRange(parent, ranges) {
+  const track = frame(parent, { name: "Range", layout: "h", h: 44, sizingH: "hug", gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
+  ranges.forEach((label, i) => instance(track, C.Segment, { State: i === ranges.length - 1 ? "Selected" : "Idle", Size: "Small", Label: label }, { width: 44, sizingV: "fill" }));
+}
+/**
+ * A card with one line chart. figures: [series, amount, dashed]. reading: a date being read; pinned shows the reset
+ * button. hidden masks the axis (the figures are the caller's). ranges: the ones a short history can fill, when not all seven.
+ */
+export function chart(parent, name, figures, live, { width, pad, height, box, reading, pinned, hidden, step = true, ranges }) {
   const s = sheet(parent, name, { pad, box });
   const inner = width - (pad === "space/4" ? 50 : 34);
   const head = frame(s, { name: "Head", layout: "h", main: "spaceBetween", cross: "center" });
   text(head, name, "lead/semibold", "color/text", { name: "Heading" });
-  instance(head, C["Step picker"], { Open: "No", Interaction: "Rest", Label: "Monthly" });
+  const tools = pinned ? frame(head, { name: "Tools", layout: "h", gap: "space/2", sizingH: "hug" }) : head;
+  if (pinned) reset(tools);
+  if (step) instance(tools, C["Step picker"], { Open: "No", Interaction: "Rest", Label: "Monthly" });
   const row = frame(s, { name: "Figures", layout: "h", gap: "space/0" });
   for (const [series, amount, dashed] of figures) {
     const f = instance(row, C["Series figure"], { Series: series, Amount: amount });
     if (dashed) { fix(f, { name: "Key line" }, { stroke: { $var: "color/muted" }, dashes: KEY_DASHES }); fix(f, { name: "Amount" }, { fill: { $var: "color/muted" } }); }
+    else if (amount.includes("•")) quiet(f, "Amount");
   }
-  instance(s, C.Range, {}, inner < 400 ? { sizingH: "fill" } : { width: 320 });
-  performanceChart(s, inner, height, live);
+  if (ranges) shortRange(s, ranges);
+  else instance(s, C.Range, {}, inner < 400 ? { sizingH: "fill" } : { width: 320 });
+  performanceChart(s, inner, height, live, { reading, hidden });
   instance(s, C["Disclosure row"], { Label: "Chart details" }, full);
 }
 const performance = (p, layout, o) => chart(p, "Performance", [["Fund value", "28.952,39€"], ["Net invested", NET, true]], LIVE[layout][0], o);
@@ -108,7 +137,7 @@ const VALUES = [["12.204,08€", "11.000,00€"], ["12.451,37€", "11.000,00€
   ["13.202,08€", "12.000,00€"], ["13.054,53€", "12.000,00€"], ["12.456,12€", "12.500,00€"]];
 const PRICES = ["11,1871€", "11,4138€", "11,2806€", "11,3591€", "11,8361€", "11,6771€", "11,2863€", "11,2122€", "11,0869€", "10,1658€"];
 
-const para = (p, s) => text(p, s, "small/regular", "color/muted", { fill: true });
+export const para = (p, s) => text(p, s, "small/regular", "color/muted", { fill: true });
 // the help and the table's sentence are the ones every line chart has
 const details = (intro, columns, legend, values) => (b, phone) => chartDetails(b, phone, { ...W.performance, intro, rows: DATES.map((date, i) => [...date, ...values[i]]) }, columns, legend);
 

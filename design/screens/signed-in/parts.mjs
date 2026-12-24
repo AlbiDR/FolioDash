@@ -25,6 +25,9 @@ export const para = (p, s, color = "color/muted") => text(p, s, "small/regular",
 export const hint = (p, s) => text(p, s, "caption/regular", "color/muted", { fill: true });
 export const divider = (p) => rect(p, { name: "Divider", fill: "edge/divider", w: 100, h: 1, sizingH: "fill" });
 
+/** Two cards beside each other on desktop. */
+export const columns = (p, name) => frame(p, { name, layout: "h", gap: "space/4", cross: "min" });
+
 /** Buttons in a row on desktop, stacked full width on a phone. */
 export function actions(p, phone, list) {
   const row = frame(p, { name: "Actions", layout: phone ? "v" : "h", gap: "space/2", cross: phone ? "min" : "center" });
@@ -80,8 +83,8 @@ export const check = (p, label, on) => kit.consent(p, label, on ? "Yes" : "No");
 export function trail(p, step) { return instance(p, C["Step trail"], { Step: step }); }
 
 /* ---------- the shared parts from the states work (parts-states.mjs) ---------- */
-export function message(p, tone, { title, body = [], consent, actions: list = [] } = {}, phone) {
-  return kit.message({ phone }, p, tone[0].toUpperCase() + tone.slice(1), { title, body: body.length ? body.join("\n\n") : undefined, consent,
+export function message(p, tone, { title, body = [], facts, consent, hintText, actions: list = [] } = {}, phone) {
+  return kit.message({ phone }, p, tone[0].toUpperCase() + tone.slice(1), { title, body: body.length ? body.join("\n\n") : undefined, facts, consent, hintText,
     actions: list.map(([label, kind = "Secondary", , more = {}]) => [label, { kind, state: more.Interaction ?? "Rest" }]) });
 }
 export function radios(p, phone, choices, chosen) {

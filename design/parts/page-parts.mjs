@@ -1,21 +1,31 @@
 // Components first drawn for one page: Expenses, Activity, Import, Fund, Month by month, Your data and the popups.
-import { add, ref, frame, text, rect, line, icon, instance, mark as statusMark } from "../file/lib.mjs";
+import { add, ref, frame, text, rect, line, icon, instance, mark as statusMark, swapIcon, decorate } from "../file/lib.mjs";
 import { control, STATES } from "../system/states.mjs";
 import { current, months } from "../system/data.mjs";
 import { C, each, single, set, prop, box, centered, deepCard, stratum, deepHead } from "./kit.mjs";
+import { chosenControl } from "./expense-states.mjs";
 
 export function expenseParts(track) {
   track("Expense tabs", ["Year", "Categories", "Record"], 0, "Tab", 296);
   track("Data tabs", ["Verify", "Organize", "Storage"], 0, "Tab", 296);
 
-  const al = [];
-  set("Amount field", STATES.filter((s) => s !== "Pressed").concat("Invalid").map((state) => {
-    const f = control(null, "field", state, { name: "Interaction=" + state, w: 148, h: 76, layout: "v", main: "spaceBetween", gap: "space/2", pad: ["space/2", "space/2-5"], radius: "shape/md" }); // the € sits on the floor, so a row of fields lines up whatever the labels do
-    al.push(text(f, "Outbound commute", "caption/semibold", "color/muted", { name: "Label", fill: true }));
-    text(f, "€", "small/regular", "color/muted", { name: "Unit", align: "right", fill: true });
+  // the whole box is the field. Hidden: the mask in the amount's place, and a press shows the amounts again
+  const al = [], av = [], ae = [];
+  const AMOUNT = STATES.filter((s) => s !== "Pressed").concat("Invalid");
+  set("Amount field", [["Empty", AMOUNT], ["Typed", AMOUNT], ["Hidden", AMOUNT.slice(0, 4)]].flatMap(([content, states]) => states.map((state) => {
+    const wrong = content === "Typed" && state === "Invalid"; // only the wrong box grows, for its words; label and amount keep the height of the fields beside it
+    const f = control(null, "field", state, { name: `Content=${content}, Interaction=${state}`, w: 148, ...(wrong ? {} : { h: 76 }), layout: "v", main: "spaceBetween", gap: "space/2", pad: ["space/2", "space/2-5"], radius: "shape/md" }); // the € sits on the floor, so a row of fields lines up whatever the labels do
+    const held = wrong ? frame(f, { name: "Resting height", h: 60, layout: "v", main: "spaceBetween", gap: "space/2" }) : f;
+    al.push(text(held, "Outbound commute", "caption/semibold", "color/muted", { name: "Label", fill: true }));
+    if (content === "Empty") { text(f, "€", "small/regular", "color/muted", { name: "Unit", align: "right", fill: true }); return f; }
+    const figure = frame(held, { name: "Figure", layout: "h", gap: "space/1" });
+    const amount = text(figure, content === "Typed" ? "2,40" : "••••", "small/regular", "color/text", { name: "Amount", fill: true });
+    if (content === "Typed") av.push(amount);
+    text(figure, "€", "small/regular", "color/muted", { name: "Unit" });
+    if (wrong) ae.push(text(f, "Use a non-negative amount, for example 12,50.", "caption/regular", "color/loss", { name: "Error", fill: true }));
     return f;
-  }), 5);
-  prop("Label", al);
+  })), 5);
+  prop("Label", al); prop("Amount", av); prop("Error", ae);
 
   const sv = [];
   set("Select field", STATES.filter((s) => s !== "Pressed").map((state) => { // a field takes the focus instead of sinking
@@ -46,10 +56,11 @@ export function expenseParts(track) {
   }), 5);
   prop("Label", stl);
 
-  // one saved day, tappable: the week list on desktop and every record list
+  // one saved day, tappable: the week list on desktop and every record list. The day open in the editor is tinted and flat
+  const day = (open, state, o) => (open === "Yes" ? chosenControl(state, o) : control(null, "surface", state, o));
   const dd = [], da = [];
-  set("Day row", STATES.map((state) => {
-    const f = control(null, "surface", state, { name: "Interaction=" + state, w: 296, layout: "h", gap: "space/2", pad: ["space/2", "space/3"], cross: "center", radius: "shape/md" });
+  set("Day row", each(["No", "Yes"]).map(([open, state]) => {
+    const f = day(open, state, { name: `Open=${open}, Interaction=${state}`, w: 296, layout: "h", gap: "space/2", pad: ["space/2", "space/3"], cross: "center", radius: "shape/md" });
     const l = frame(f, { name: "Day", layout: "v", gap: "space/1", sizingH: "fill" });
     dd.push(text(l, "17 November 2026", "small/semibold", "color/text", { name: "Date" }));
     instance(l, C.Status, { Kind: "Recorded", Label: "Recorded" });
@@ -59,15 +70,17 @@ export function expenseParts(track) {
   }));
   prop("Date", dd); prop("Amount", da);
 
+  // on a phone the word is dropped, so the mark says it
   const tn = [], tm = [], ta = [];
-  set("Day tile", STATES.map((state) => {
-    const f = control(null, "surface", state, { name: "Interaction=" + state, w: 56, layout: "v", cross: "center", gap: "space/1", pad: ["space/2", "space/0"], radius: "shape/md" });
+  const MARK = { Recorded: "status-done", "Not entered": "status-open", "Needs review": "status-review", "Not checked": "status-idle" };
+  set("Day tile", ["No", "Yes"].flatMap((open) => each(Object.keys(MARK)).map(([kind, state]) => {
+    const f = day(open, state, { name: `Open=${open}, Status=${kind}, Interaction=${state}`, w: 56, layout: "v", cross: "center", gap: "space/1", pad: ["space/2", "space/0"], radius: "shape/md" });
     tn.push(text(f, "Mon", "caption/regular", "color/muted", { name: "Weekday" }));
     tm.push(text(f, "16", "lead/semibold", "color/text", { name: "Day" }));
-    rect(f, { name: "Dot", ellipse: true, w: 8, h: 8, fill: "color/gain" });
+    statusMark(f, MARK[kind]);
     ta.push(text(f, "12,05€", "caption/regular", "color/muted", { name: "Amount" }));
     return f;
-  }));
+  })));
   prop("Weekday", tn); prop("Day", tm); prop("Amount", ta);
 
   const at = [];
@@ -154,9 +167,11 @@ export function activityParts(track) {
   CATEGORY_NAMES.forEach((n, i) => prop(n, amounts[i]));
 
   // what the filters leave, on the screen's one deep card
-  set("View card", ["Phone", "Desktop"].map((layout) => {
-    const wide = layout === "Desktop", f = deepCard(null, "Layout=" + layout, { w: wide ? 360 : 358 });
-    deepHead(stratum(f, 0, wide, { main: "min", gap: "space/3" }), wide, "In this view", "Recorded total", "174,20€");
+  const views = ["Known", "Not fully known"].flatMap((total) => ["Phone", "Desktop"].map((layout) => [layout, total]));
+  set("View card", views.map(([layout, total]) => {
+    const wide = layout === "Desktop", known = total === "Known", f = deepCard(null, `Layout=${layout}, Total=${total}`, { w: wide ? 360 : 358 });
+    const { figure } = deepHead(stratum(f, 0, wide, { main: "min", gap: "space/3" }), wide, "In this view", "Recorded total", known ? "174,20€" : total);
+    if (!known) add("style.apply", { ids: [ref(figure)], style: "display/semibold" }); // the words are wider than any amount
     const pair = (into, label, value) => {
       const r = frame(into, { name: label, layout: "h", main: "spaceBetween", cross: "baseline" });
       text(r, label, "small/regular", "color/hero-muted");
@@ -167,7 +182,7 @@ export function activityParts(track) {
     text(days, "Partial days add only the amounts they have. Nothing is filled in.", "caption/regular", "color/hero-muted", { fill: true });
     const kinds = stratum(f, 2, wide, { pad: "space/3", gap: "space/2" });
     text(kinds, "Categories", "small/semibold", "color/on-hero");
-    ["28,80€", "107,00€", "26,40€", "12,00€", "0,00€"].forEach((a, i) => pair(kinds, CATEGORY_NAMES[i], a));
+    ["28,80€", known ? "107,00€" : "-", "26,40€", "12,00€", "0,00€"].forEach((a, i) => pair(kinds, CATEGORY_NAMES[i], a));
     return f;
   }), 2);
 }
@@ -185,12 +200,28 @@ export function importParts() {
   }), 1);
   prop("Title", titles); prop("Body", bodies);
 
-  const file = frame(null, { name: "File field", w: 358, h: 56, layout: "h", gap: "space/3", pad: "space/2", cross: "center", radius: "shape/lg", fill: "color/surface", stroke: "edge/card" });
-  // concentric with its box: 16 outside, 8 of room, 8 inside
-  const pick = instance(file, C.Button, { Kind: "Secondary", Label: "Choose file" }, { width: 120, height: 40, cornerRadius: 8 });
-  add("variable.bind", { ids: [ref(pick)], field: "cornerRadius", variable: "shape/sm" });
-  text(file, "No file chosen", "small/regular", "color/muted", { name: "File name", fill: true });
-  single("File field", file);
+  set("File field", each(["No", "Yes"], ["Rest", "Focus", "Disabled"]).map(([chosen, state]) => {
+    const off = state === "Disabled";
+    const file = frame(null, { name: `Chosen=${chosen}, Interaction=${state}`, w: 358, h: 56, layout: "h", gap: "space/3", pad: "space/2", cross: "center", radius: "shape/lg", fill: "color/surface", stroke: "edge/card", ...(state === "Focus" ? { depth: "focus", clip: true } : {}) });
+    // concentric with its box: 16 outside, 8 of room, 8 inside
+    const pick = instance(file, C.Button, { Kind: "Secondary", Interaction: off ? "Disabled" : "Rest", Label: "Choose file" }, { width: 120, height: 40, cornerRadius: 8 });
+    add("variable.bind", { ids: [ref(pick)], field: "cornerRadius", variable: "shape/sm" });
+    const name = text(file, chosen === "Yes" ? "history.json" : "No file chosen", "small/regular", chosen === "Yes" ? "color/text" : "color/muted", { name: "File name", fill: true });
+    if (off) add("node.set", { ids: [ref(name)], opacity: 0.5 }); // the box stays; what is in it fades, as in the app
+    return file;
+  }), 3);
+
+  // one saved statement and its two changes
+  const dates = [], counts = [];
+  const row = frame(null, { name: "Statement row", w: 326, layout: "v", gap: "space/0" });
+  rect(row, { name: "Divider", fill: "edge/divider", w: 326, h: 1, sizingH: "fill" });
+  const body = frame(row, { name: "Body", layout: "h", gap: "space/2", pad: ["space/1", "space/0"], cross: "center" });
+  const words = frame(body, { name: "Words", layout: "v", gap: "space/1" });
+  dates.push(text(words, "15 December 2026", "small/semibold", "color/text", { name: "Date", fill: true }));
+  counts.push(text(words, "3 funds", "caption/regular", "color/muted", { name: "Funds", fill: true }));
+  instance(body, C.Link, { Kind: "Action", Label: "Replace" });
+  swapIcon(instance(body, C["Icon button"], { Icon: "close" }), "close", "trash", "size/icon");
+  single("Statement row", row); prop("Date", dates); prop("Funds", counts);
 }
 // Fund: a row that says what it opens in two lines
 export function fundParts() {
@@ -236,11 +267,11 @@ export function monthParts() {
     const r = frame(f, { name: "Cells", layout: "h", gap: "space/0", h, cross: "center" });
     const first = frame(r, { name: "Row label", layout: "h", w: labelWidth, h, cross: "center", pad: ["space/0", "space/2", "space/0", "space/0"] });
     (slots.Label ??= []).push(text(first, head ? "Portfolio" : name, head ? "caption/semibold" : "small/semibold", head ? "color/muted" : "color/text", { name: "Label", fill: true }));
-    const kindOf = frame(r, { name: "Measure", layout: "v", w: measure, h, gap: "space/0", main: "center" });
+    const kindOf = frame(r, { name: "Measure", layout: "v", w: measure, h, gap: pair ? "space/1" : "space/0", main: "center" });
     (slots.M1 ??= []).push(text(kindOf, head ? "Measure" : "Currency", head ? "caption/semibold" : "caption/regular", "color/muted", { name: "M1", fill: true }));
     if (pair) (slots.M2 ??= []).push(text(kindOf, "Percentage", "caption/regular", "color/muted", { name: "M2", fill: true }));
     for (let i = WIDE - cells + 1; i <= WIDE; i++) {
-      const col = frame(r, { name: "Column " + i, layout: "v", w: cell, h, gap: "space/0", main: "center", cross: "max", pad: ["space/0", head ? "space/2" : "space/1"], ...(i === WIDE ? { fill: "column/chosen" } : {}) });
+      const col = frame(r, { name: "Column " + i, layout: "v", w: cell, h, gap: pair ? "space/1" : "space/0", main: "center", cross: "max", pad: ["space/0", head ? "space/2" : "space/1"], ...(i === WIDE ? { fill: "column/chosen" } : {}) });
       if (head) {
         const top = frame(col, { name: "Heading", layout: "h", gap: "space/1", main: "max", cross: "center" });
         if (i === WIDE) rect(top, { name: "Ring", fill: "color/surface", stroke: "color/accent", strokeWidth: 2, w: 8, h: 8, radius: "shape/full" });
@@ -300,11 +331,17 @@ export function popupParts() {
 
   // a selectable legend name, so raised
   const keyLabels = [];
-  set("Line key", each(["Line", "Diamond"]).map(([mark, state]) => {
-    const key = control(null, "raised", state, { name: `Mark=${mark}, Interaction=${state}`, h: 36, sizingH: "hug", layout: "h", gap: "space/2", pad: ["space/0", "space/2-5"], radius: "shape/md" });
+  set("Line key", each([["Line", "No"], ["Diamond", "No"], ["Line", "Yes"], ["Diamond", "Yes"]]).map(([[mark, chosen], state]) => {
+    // the chosen key's line is highlighted on the chart: sunken and tinted like the chosen option of a menu, with an accent edge
+    const on = chosen === "Yes";
+    const key = control(null, "raised", state, { name: `Mark=${mark}, Chosen=${chosen}, Interaction=${state}`, h: 36, sizingH: "hug", layout: "h", gap: "space/2", pad: ["space/0", "space/2-5"], radius: "shape/md" });
     if (mark === "Line") line(key, "Key line", "M0 0 L14 0", "color/accent", 2);
     else statusMark(key, "checkpoint");
-    keyLabels.push(text(key, mark === "Line" ? "Portfolio value" : "Checkpoint value", "caption/regular", "color/text", { name: "Label" }));
+    if (on) {
+      add("node.set", { ids: [ref(key)], fill: { $var: "column/chosen" }, stroke: { $var: "color/accent" } });
+      if (state !== "Focus" && state !== "Disabled") decorate(key, { depth: "well" }); // a raised edge would show through the tint
+    }
+    keyLabels.push(text(key, mark === "Line" ? "Portfolio value" : "Checkpoint value", on ? "caption/semibold" : "caption/regular", on ? "color/accent" : "color/text", { name: "Label" }));
     return key;
   }));
   prop("Label", keyLabels);
@@ -312,13 +349,20 @@ export function popupParts() {
   // table rows inform, so flat with a divider
   const cells = { First: [], Second: [], Third: [] };
   const notes = [];
-  set("Table row", ["Head", "Row", "Noted"].map((kind) => {
+  set("Table row", ["Head", "Row", "Noted", "Unconfirmed"].map((kind) => {
     const h = kind === "Head", style = h ? "caption/semibold" : "small/regular", color = h ? "color/muted" : "color/text";
     const f = frame(null, { name: "Kind=" + kind, w: 328, layout: "v", gap: "space/0" });
     const r = frame(f, { name: "Cells", layout: "h", gap: "space/3", pad: ["space/2", "space/0"] });
     const first = frame(r, { name: "First column", layout: "v", gap: "space/0" });
     cells.First.push(text(first, h ? "Statement" : "15 December 2026", h ? style : "small/semibold", color, { name: "First", fill: true }));
     if (kind === "Noted") notes.push(text(first, "Statement", "caption/regular", "color/muted", { name: "Note", fill: true }));
+    if (kind === "Unconfirmed") { // no figures of its own: the sentence says what was sent, over a dashed line
+      cells.Second.push(text(r, "Save of 18 November 2026, 84.000,00€", style, "color/muted", { name: "Second", fill: true }));
+      add("node.set", { ids: [ref(first)], sizingH: "fixed", width: 104 });
+      add("node.set", { ids: [ref(r)], crossAlign: "min" });
+      line(frame(f, { name: "Divider", w: 328, h: 1, sizingH: "fill", clip: true }), "Dashes", "M0 0.5 L1200 0.5", "edge/divider", 1, { dashes: [4, 4], strokeCap: "none" });
+      return f;
+    }
     cells.Second.push(text(r, h ? "Value" : "28.952,39€", style, color, { name: "Second", align: "right", w: 84 }));
     cells.Third.push(text(r, h ? "Net invested" : "19.250,00€", style, color, { name: "Third", align: "right", w: 84 }));
     rect(f, { name: "Divider", fill: "edge/divider", w: 328, h: 1, sizingH: "fill" });

@@ -46,10 +46,11 @@ export function deepHead(s, wide, name, meta, figure) {
   return { head, title, line, figure: text(s, figure, wide ? "display-wide/semibold" : "display/semibold", "color/on-hero", { name: "Figure" }) };
 }
 /** Rows of figures in a stratum. */
-export const ledger = (s, wide, rows) => rows.forEach(([kind, label, amount, percent = " "]) => {
+export const ledger = (s, wide, rows) => rows.map(([kind, label, amount, percent = " "]) => {
   const i = run("instance.create", { component: ref(C["Stat row"]), parent: ref(s) });
   add("instance.setProperties", { ids: [ref(i)], properties: { Emphasis: kind, Label: label, Amount: amount, Percent: percent } });
-  add("node.set", { ids: [ref(i)], sizingH: "fill", height: { Plain: wide ? 52 : 44, Total: wide ? 64 : 56, Change: wide ? 44 : 40 }[kind] });
+  add("node.set", { ids: [ref(i)], sizingH: "fill", height: { Plain: wide ? 52 : 44, Total: wide ? 64 : 56, Change: wide ? 44 : 40, Part: 32, Note: wide ? 44 : 40 }[kind] });
+  return i;
 });
 const BAR = { height: 10, gap: 2, pointed: 15 };
 /** One piece of the share bar. Only the bar's own ends are round; the taller piece keeps the same corners. */
@@ -61,14 +62,14 @@ export function barPieces() {
     return f;
   })), 3);
 }
-/** The one share bar: [name, color, share] for each piece. It is always full, so it stands on the sheet with no trough. */
-export function shareBar(parent, name, pieces, width) {
+/** The one share bar: [name, color, share] for each piece; pointed: the name of the one under the pointer. It is always full, so it stands on the sheet with no trough. */
+export function shareBar(parent, name, pieces, width, pointed) {
   const bar = frame(parent, { name, w: width, h: BAR.height }), last = pieces.length - 1;
   const whole = pieces.reduce((a, [, , share]) => a + share, 0), room = width - BAR.gap * last;
   let x = 0;
   pieces.forEach(([label, color, share], i) => {
     const w = (room * share) / whole;
-    instance(bar, C["Share bar piece"], { Place: !last ? "Only" : i === 0 ? "First" : i === last ? "Last" : "Middle" }, { name: label, x: +x.toFixed(2), y: 0, width: +w.toFixed(2), fill: V(color) });
+    instance(bar, C["Share bar piece"], { Place: !last ? "Only" : i === 0 ? "First" : i === last ? "Last" : "Middle", State: !pointed ? "Rest" : pointed === label ? "Pointed" : "Dimmed" }, { name: label, x: +x.toFixed(2), y: pointed === label ? (BAR.height - BAR.pointed) / 2 : 0, width: +w.toFixed(2), fill: V(color) });
     x += w + BAR.gap;
   });
   return bar;
@@ -76,3 +77,8 @@ export function shareBar(parent, name, pieces, width) {
 export const centered = { layout: "h", main: "center" };
 
 export const ITEMS = [["Portfolio", "portfolio"], ["Expenses", "expenses"], ["Activity", "activity"], ["Import", "download"], ["Your data", "link"]];
+/** A layer that is there only when asked for: a yes or no property of the part, off unless `on`. */
+export const optional = (name, layers, on = false) => {
+  add("component.addProperty", { id: ref(layers[0]), name, type: "boolean", default: on });
+  layers.slice(1).forEach((l) => add("component.bindProperty", { layer: ref(l), property: name, field: "visible" }));
+};

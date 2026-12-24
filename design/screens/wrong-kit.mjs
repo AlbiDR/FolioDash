@@ -8,7 +8,7 @@ export const full = { sizingH: "fill" };
 const WIDE = 240; // a button on desktop keeps its own width
 
 // A part put into a message's slot.
-function into(message, component, props, look) {
+export function into(message, component, props, look) {
   const i = run("instance.slotInsert", { id: ref(message), slot: "More", component: ref(component) });
   if (props) add("instance.setProperties", { ids: [ref(i)], properties: props });
   if (look) add("node.set", { ids: [ref(i)], ...look });
@@ -16,10 +16,10 @@ function into(message, component, props, look) {
 }
 
 // a label too long for one line wraps and the button grows, never spilling over its edge
-const LONG = 35, WIDEST = 28;
+const LONG = (c) => (c.width < 358 ? 29 : 35), WIDEST = 28; // in a card on a phone there is less room
 const size = (c, label) => ({ ...(c.phone ? full : label.length > WIDEST ? { sizingH: "hug" } : { width: WIDE }), height: 48 }); // one height, so buttons that stand together match
 function wrapLong(c, i, label) {
-  if (label.length <= LONG || !c.phone) return i;
+  if (label.length <= LONG(c) || !c.phone) return i;
   add("node.set", { ids: [ref(i)], sizingV: "fixed", height: 64 });
   fix(i, { name: "Label", type: "TEXT" }, { sizingH: "fill", textAutoResize: "height", textAlign: "center" });
   return i;
@@ -50,23 +50,25 @@ export const strongWords = (t, sentence, s) => add("node.set", { ids: [ref(t)], 
 
 /**
  * The app's Notice: tone, title, words, then what can be done. Title and extra are hidden when there are none.
- * issues: [cells, text] pairs. actions: [label, options]. consent: [sentence, "Yes"|"No", state].
+ * issues: [cells, text] pairs. facts: [label, value] pairs. actions: [label, options]. consent: [sentence, "Yes"|"No", state].
  * link: where the sentence sends the person, on a line of its own instead of buttons.
  */
-export function message(c, parent, tone, { title, body, extra, issues = [], consent, hintText, link: to, actions = [] }) {
+export function message(c, parent, tone, { title, body, extra, issues = [], facts = [], consent, hintText, link: to, actions = [], fill }) {
   const m = instance(parent, C.Message, { Tone: tone, Title: title ?? " ", Body: body ?? " ", Extra: extra ?? " " }, full);
   for (const [name, value] of [["Title", title], ["Body", body], ["Extra", extra]]) if (value === undefined) fix(m, { name, type: "TEXT" }, { visible: false });
   for (const [cells, t] of issues) {
     const i = into(m, C["Issue item"], { Cells: cells || " ", Text: t }, full);
     if (!cells) fix(i, { name: "Cells" }, { visible: false });
   }
+  for (const [Label, Value] of facts) into(m, C.Fact, { Layout: "Row", Label, Value }, full);
+  fill?.((component, props, look = full) => into(m, component, props, look)); // rows of figures or disclosures, above the answers
   if (consent) into(m, C["Consent check"], { Sentence: consent[0], Checked: consent[1] ?? "No", Interaction: consent[2] ?? "Rest" }, full);
   if (hintText) {
     const t = into(m, C["Empty note"], { Icon: "None", Words: hintText }, full);
     fix(t, { name: "Words" }, { textAlign: "left" });
     add("node.set", { ids: [ref(t)], padding: [0, 0, 0, 0] });
   }
-  if (!c.phone && actions.length > 1) { // side by side on desktop, as in the app: the part itself stacks what is put in it
+  if (!c.phone && actions.length > 1 && !(c.width < 560)) { // side by side where two fit, as in the app: the part itself stacks what is put in it
     const row = frame(parent, { name: "Actions", layout: "h", gap: "space/2" });
     for (const [label, o = {}] of actions) button(c, row, label, o);
     add("node.reparent", { ids: [ref(row)], parent: { $ref: run("node.find", { root: ref(m), name: "More" }), field: "ids/0" } });
@@ -76,12 +78,23 @@ export function message(c, parent, tone, { title, body, extra, issues = [], cons
     fix(into(m, C.Link, { Kind: "Action", Label: to }, hanging(18)), { name: "Label", type: "TEXT" }, inText);
     fix(m, { name: "More" }, { sizingV: "fixed", height: 18 }); // one line of text
   }
-  if (!issues.length && !consent && !hintText && !to && !actions.length) fix(m, { name: "More" }, { visible: false }); // no place is kept for what is not there
+  if (!issues.length && !facts.length && !consent && !hintText && !to && !actions.length) fix(m, { name: "More" }, { visible: false }); // no place is kept for what is not there
   return m;
 }
 
 export const card = (c, parent, name) => sheet(parent, name, { pad: c.phone ? "space/3" : "space/4", gap: "space/2-5" });
 export const consent = (parent, sentence, on = "No", state = "Rest") => instance(parent, C["Consent check"], { Sentence: sentence, Checked: on, Interaction: state }, full);
+/** A card whose button waits for a tick, as the app's ConsentAction. to: the words of the body that are a link. */
+export function consentCard(c, p, { title, subtitle, body, to, sentence, label, on = "No", state = "Rest", hintText }) {
+  const s = card(c, p, title);
+  heading(s, title);
+  if (subtitle) words(s, subtitle, "small/regular", "color/muted");
+  const b = words(s, body);
+  if (to) add("node.set", { ids: [ref(b)], start: body.indexOf(to), end: body.indexOf(to) + to.length, textDecoration: "underline" }); // a link; a color here would paint the whole sentence
+  consent(s, sentence, on, state === "Busy" ? "Disabled" : "Rest");
+  if (hintText) hint(s, hintText);
+  button(c, s, label, { kind: "Accent", state });
+}
 export const radio = (parent, label, on = "No", state = "Rest") => instance(parent, C["Radio choice"], { Label: label, Chosen: on, Interaction: state }, full);
 export const none = (parent, s, icon = "None") => instance(parent, C["Empty note"], { Icon: icon, Words: s }, full);
 export function field(parent, set, state, label, value, note) {
@@ -98,23 +111,28 @@ export function progress(c, parent, done, total, width) {
 
 /**
  * A board: rows of states. Phone stacks them; desktop puts a row's states side by side.
- * A state is [caption, draw(box, context)]. The caption is a note to the reader, not app wording.
+ * A state is [caption, draw(box, context), width]. The caption is a note to the reader, not app wording; the width is for
+ * desktop only, for a card that has its own there.
  */
 export function board(device, x, name, rows) {
   const phone = device === "phone";
   const f = frame(null, { name: phone ? "Phone" : "Desktop", x, y: 0, w: phone ? 390 : 1185, layout: "v", gap: "space/4", pad: "space/3", gradient: ["page/top", "page/bottom"] });
   const state = (parent, [caption, draw, width]) => {
-    const box = frame(parent, { name: "State: " + caption, layout: "v", gap: "space/2", ...(width ? { w: width, sizingH: "fixed" } : {}) });
+    const box = frame(parent, { name: "State: " + caption, layout: "v", gap: "space/2", ...(phone ? {} : { w: width, sizingH: "fixed" }) });
     words(box, caption, "caption/semibold", "color/muted", { name: "Caption" });
-    draw(box, { phone, width: phone ? 358 : 564 });
+    draw(box, { phone, width: phone ? 358 : width });
   };
   for (const row of rows) {
     if (phone) row.forEach((s) => state(f, s));
     else {
       const line = frame(f, { name: "Row", layout: "h", gap: "space/4", cross: "min" });
       // a row with one state still keeps the column width, so every desktop state is measured alike
-      (row.length === 1 ? [[...row[0], 564]] : row.map((s) => [...s, 564])).forEach((s) => state(line, s));
+      row.forEach(([caption, draw, own = 564]) => state(line, [caption, draw, own]));
     }
   }
   return f;
 }
+
+/** A page whose desktop has other rows than its phone. On desktop a row of one state may ask for `WHOLE`, the page's full width. */
+export const WHOLE = 1153;
+export const pageOf = (name, phone, desktop) => ({ name, draw: () => [board("phone", 0, name, phone), board("desktop", 470, name, desktop)] });

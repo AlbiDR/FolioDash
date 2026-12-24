@@ -18,32 +18,34 @@ function notice(p, layout) {
   fix(note, { name: "Message", type: "TEXT" }, { characters: MESSAGE });
 }
 
-function picker(parent, wide) {
+const LATEST = { date: "15 Dec 2026", at: "Month 60 of 60", steps: ["Rest", "Disabled", "Disabled"] };
+export function picker(parent, wide, now = LATEST) {
   const s = sheet(parent, "View one statement", { pad: wide ? "space/4" : "space/3" });
   const host = wide ? frame(s, { name: "Picker", layout: "h", gap: "space/4", cross: "min" }) : s;
   const words = frame(host, { name: "Words", layout: "v", gap: "space/2", ...(wide ? { sizingH: "fixed", w: 360 } : {}) });
   text(words, "View one statement", "lead/semibold", "color/text", { name: "Heading" });
   text(words, HELP, "small/regular", "color/muted", { fill: true });
-  if (wide) text(words, "Month 60 of 60", "caption/regular", "color/muted");
+  if (wide) text(words, now.at, "caption/regular", "color/muted");
   const pick = frame(host, { name: "Choose", layout: "v", gap: "space/2-5", ...(wide ? { sizingH: "fixed", w: 500 } : {}) });
   text(pick, "Statement date", "small/semibold", "color/text");
-  instance(pick, C["Statement field"], {}, full);
+  instance(pick, C["Statement field"], { Value: now.date }, full);
   const steps = frame(pick, { name: "Steps", layout: "h", gap: "space/2" });
   const width = wide ? (500 - 16) / 3 : (324 - 16) / 3;
-  for (const [way, state] of [["Previous", "Rest"], ["Next", "Disabled"], ["Latest", "Disabled"]]) instance(steps, C["Step button"], { Way: way, Interaction: state }, { width });
-  if (!wide) text(pick, "Month 60 of 60", "caption/regular", "color/muted");
+  ["Previous", "Next", "Latest"].forEach((way, i) => instance(steps, C["Step button"], { Way: way, Interaction: now.steps[i] }, { width }));
+  if (!wide) text(pick, now.at, "caption/regular", "color/muted");
 }
 
-function statement(parent, wide, box) {
+const NEWEST = { date: "15 Dec 2026", value: "84.236,17€", invested: "64.140,52€", gain: ["+20.095,65€", "+31,33%"], month: ["+1.786,33€", "+2,17%"], year: ["+12.764,56€", "+18,21%"], before: ["+12.764,56€", "+18,21%"] };
+export function statement(parent, wide, box, now = NEWEST) {
   const c = deepCard(parent, "Statement card", box);
-  deepHead(stratum(c, 0, wide), wide, "Statement", "15 Dec 2026", "84.236,17€");
-  ledger(stratum(c, 1, wide), wide, [["Plain", "Net invested", "64.140,52€"]]);
-  ledger(stratum(c, 2, wide), wide, [["Total", "Total gain", "+20.095,65€", "+31,33%"]]);
-  ledger(stratum(c, 3, wide, { pad: "space/1" }), wide, [["Change", "Month on month", "+1.786,33€", "+2,17%"],
-    ["Change", "Year to date", "+12.764,56€", "+18,21%"], ["Change", "Year on year", "+12.764,56€", "+18,21%"]]);
+  deepHead(stratum(c, 0, wide), wide, "Statement", now.date, now.value);
+  ledger(stratum(c, 1, wide), wide, [["Plain", "Net invested", now.invested]]);
+  ledger(stratum(c, 2, wide), wide, [["Total", "Total gain", ...now.gain]]);
+  ledger(stratum(c, 3, wide, { pad: "space/1" }), wide, [["Change", "Month on month", ...now.month], ["Change", "Year to date", ...now.year], ["Change", "Year on year", ...now.before]]);
   const how = frame(stratum(c, 4, wide), { name: "Compared with", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 64 : 56 });
   text(how, "Compared with which statements", "small/semibold", "color/on-hero");
   icon(how, "chevron", "size/icon-small", "color/hero-muted");
+  return c;
 }
 
 function funds(parent, { pad, inner, columns, box }) {
@@ -75,8 +77,10 @@ function marksFor(name) {
   return { amount: of(key, "amount"), percent: of(percent, "percent") };
 }
 const tone = (s) => (s.startsWith("+") ? "color/gain" : s.startsWith("\u2212") ? "color/loss" : "color/text");
-function table(parent, layout, label, rows, { colored = false, quietSecond = false } = {}) {
+/** `heads` and `first` say which seven months stand in the columns; the last of them is the chosen one. */
+export function table(parent, layout, label, rows, { colored = false, quietSecond = false, heads = T.heads, first = D.model.months.length - 7, hidden = false } = {}) {
   const from = layout === "Wide" ? 0 : 6;
+  const period = (i) => D.model.months[first + i]?.period.slice(0, 4);
   const t = frame(parent, { name: label + " table", layout: "v", gap: "space/0" });
   const make = (kind, name, a, b) => {
     const props = { Layout: layout, Kind: kind, Label: name };
@@ -86,18 +90,23 @@ function table(parent, layout, label, rows, { colored = false, quietSecond = fal
     a.slice(from).forEach((v, i) => (props["A" + (from + i + 1)] = v));
     b?.slice(from).forEach((v, i) => (props["B" + (from + i + 1)] = v));
     const r = instance(t, C["Month row"], props);
+    for (let i = from; i < 7; i++) if (i > 0 && period(i - 1) !== period(i)) // a new year starts with a rule
+      fix(r, { name: "Column " + (i + 1) }, { stroke: V("edge/control"), strokeTopWeight: 0, strokeRightWeight: 0, strokeBottomWeight: 0, strokeLeftWeight: 2, strokeAlign: "inside" });
     for (let i = from; i < 7 && kind !== "Head"; i++) {
       if (colored && kind === "Pair") { fix(r, { name: "A" + (i + 1), type: "TEXT" }, { fill: V(tone(a[i])) }); if (b) fix(r, { name: "B" + (i + 1), type: "TEXT" }, { fill: V(tone(b[i])) }); }
       if (quietSecond) fix(r, { name: "B" + (i + 1), type: "TEXT" }, { fill: V("color/muted") });
       const marked = !funds && kind === "Pair" && marksFor(name);
-      if (marked) for (const [key, set] of [["A", marked.amount], ["B", marked.percent]]) {
-        const month = D.model.months.length - 7 + i;
-        if (set.best.has(month)) fix(r, { name: "Pill " + key + (i + 1) }, { fill: V("mark/best") });
+      if (marked) for (const [key, set] of [...(hidden ? [] : [["A", marked.amount]]), ["B", marked.percent]]) { // hidden amounts keep no mark
+        const month = first + i;
+        if (set.best.has(month)) { // on the fill the figure takes the text color, as the sample in "How the marks work" does: gain on it is under 4.5:1
+          fix(r, { name: "Pill " + key + (i + 1) }, { fill: V("mark/best") });
+          fix(r, { name: key + (i + 1), type: "TEXT" }, { fill: V("color/text") });
+        }
         if (set.worst.has(month)) fix(r, { name: "Pill " + key + (i + 1) }, { stroke: V("mark/worst"), strokeWeight: 1, strokeAlign: "inside" });
       }
     }
   };
-  make("Head", label, T.heads);
+  make("Head", label, heads);
   for (const [name, a, b] of rows) make(b ? "Pair" : "Value", name, a, b);
 }
 

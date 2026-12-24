@@ -243,6 +243,15 @@ export function icon(parent, name, sizeName, color, { selected = false } = {}) {
   return i;
 }
 
+/** Another icon in a control that has one, such as an Icon button: the button and its states stay the library's. */
+export function swapIcon(parent, from, to, sizeName) {
+  const own = ALIAS[to] ?? to, size = sizeKey(need(T.size, sizeName, "size"));
+  need(ICONS, own, "icon");
+  const found = { $ref: run("node.find", { root: ref(parent), name: "Icon/" + from, type: "INSTANCE" }), field: "ids" };
+  add("instance.swap", { ids: found, component: ref(need(MASTER, `icon/${own}/${size}/No`, "master")) });
+  add("node.set", { ids: found, name: "Icon/" + to });
+}
+
 /** An 8px status mark: the shape says the kind as well as the color does. */
 export const mark = (parent, name) => place(parent, "mark/" + name, "Mark/" + name.replace("status-", "")); // no "status" in the name: screens find the Status instance by it
 

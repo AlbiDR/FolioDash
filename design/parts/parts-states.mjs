@@ -3,15 +3,16 @@ import { add, ref, frame, text, rect, icon, instance, decorate } from "../file/l
 import { C, set, single, prop, raised, box as tickBox } from "./components.mjs";
 import { control, STATES } from "../system/states.mjs";
 
-// The app's Notice tones (shared/controls/notice.tsx), plus Unknown: a proposal, so that a save nobody can answer for
-// never looks like a save that failed. Color, fill, icon shape and words all differ.
+// The app's Notice tones (shared/controls/notice.tsx), plus Unknown (owner, 2026-12-24): a save nobody can answer for yet
+// looks neither failed nor like a warning. A quiet card: the sheet's own surface, a gray outline, a question mark, and no
+// color but its blue button's.
 export const TONES = {
   Info: { icon: "info", mark: "color/muted", fill: "color/surface-2", stroke: "edge/notice" },
   Busy: { icon: "busy", mark: "color/accent", fill: "color/surface-2", stroke: "edge/notice" },
   Success: { icon: "notice-success", mark: "color/gain", fill: "color/surface", stroke: "color/gain" },
   Warning: { icon: "notice-warning", mark: "color/warning", fill: "color/surface", stroke: "color/warning" },
   Error: { icon: "notice-error", mark: "color/loss", fill: "color/surface", stroke: "color/loss", title: "color/loss" },
-  Unknown: { icon: "notice-unknown", mark: "color/warning", fill: "warning/fill", stroke: "color/warning", title: "color/warning" },
+  Unknown: { icon: "notice-unknown", mark: "color/text", gradient: ["sheet/top", "sheet/bottom"], stroke: "color/muted" },
   Result: { icon: "activity", mark: "color/accent", fill: "color/surface", stroke: "edge/card" },
 };
 
@@ -29,7 +30,7 @@ const FIELDS = {
 export function stateParts() {
   const titles = [], bodies = [], extras = [];
   set("Message", Object.entries(TONES).map(([tone, t]) => {
-    const f = frame(null, { name: "Tone=" + tone, w: 328, layout: "h", gap: "space/2-5", cross: "min", pad: "space/3", radius: "shape/lg", fill: t.fill, stroke: t.stroke });
+    const f = frame(null, { name: "Tone=" + tone, w: 328, layout: "h", gap: "space/2-5", cross: "min", pad: "space/3", radius: "shape/lg", fill: t.fill, gradient: t.gradient, stroke: t.stroke });
     icon(f, t.icon, "size/icon", t.mark);
     const words = frame(f, { name: "Words", layout: "v", gap: "space/2", sizingH: "fill" });
     titles.push(text(words, "What happened", "body/semibold", t.title ?? "color/text", { name: "Title", fill: true }));
@@ -97,20 +98,6 @@ export function stateParts() {
   const tip = frame(null, { name: "Tooltip", layout: "h", sizingH: "hug", pad: ["space/1", "space/2"], radius: "shape/sm", fill: "hero/top", stroke: "edge/hero", depth: "float" });
   const tw = text(tip, "Get the latest version", "caption/regular", "color/on-hero", { name: "Words" });
   single("Tooltip", tip); prop("Words", [tw]);
-
-  const chips = [];
-  set("Status chip", STATES.filter((s) => s !== "Disabled").map((state) => {
-    const f = control(null, "surface", state, { name: "Interaction=" + state, h: 36, sizingH: "hug", layout: "h", gap: "space/2", pad: ["space/0", "space/2-5"], radius: "shape/md" });
-    rect(f, { name: "Dot", ellipse: true, w: 8, h: 8, fill: "color/warning" });
-    chips.push(text(f, "Reconnect with Google", "small/regular", "color/muted", { name: "Label" }));
-    return f;
-  }), 4);
-  prop("Label", chips);
-
-  const up = frame(null, { name: "Update chip", layout: "h", sizingH: "hug", h: 36, gap: "space/1", pad: ["space/0", "space/2-5"], radius: "shape/md", stroke: "edge/raised", fill: "color/surface" });
-  text(up, "Updated to", "small/regular", "color/muted");
-  const rev = text(up, "3bd393c", "small/semibold", "color/text", { name: "Revision" });
-  single("Update chip", up); prop("Revision", [rev]);
 
   set("Update button", [["Rest", "refresh"], ["Ready", "refresh"], ["Checking", "refresh"], ["Current", "check"], ["Failed", "alert"], ["Locked", "refresh"]].map(([state, glyph]) => {
     const ready = state === "Ready"; // a waiting version asks to be pressed: accent fill, and lifted

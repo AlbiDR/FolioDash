@@ -17,24 +17,26 @@ export function day(p, phone, label, value, help) {
   const f = P.dateField(p, label, value, help);
   if (!phone) add("node.set", { ids: [ref(f)], sizingH: "fixed", width: 320 });
 }
-export function figure(p) {
+export function figure(p, total = TOTAL) {
   const f = P.group(p, "Portfolio value figure");
   text(f, "Portfolio value", "small/semibold", "color/muted");
-  text(f, TOTAL, "figure/semibold", "color/text");
+  text(f, total, "figure/semibold", "color/text");
   P.hint(f, "3 funds found");
 }
-export function found(p) {
+export function found(p, funds = FUNDS, total = TOTAL) {
   openHead(p, "Funds found");
   P.hint(p, "3 funds, each with its market value.");
   const t = frame(p, { name: "Funds found", layout: "v", gap: "space/0" });
   instance(t, C["Table row"], { Kind: "Head", First: "Fund", Second: " ", Third: "Market value" }, P.full);
-  for (const f of FUNDS) instance(t, C["Table row"], { Kind: "Noted", First: f.name, Note: f.isin, Second: " ", Third: f.value }, P.full);
+  for (const f of funds) instance(t, C["Table row"], { Kind: "Noted", First: f.name, Note: f.isin, Second: " ", Third: f.value }, P.full);
   P.disclosure(p, "Categories in the file");
-  P.hint(p, `Grand total ${TOTAL}; why it can differ from the portfolio value.`);
+  P.hint(p, `Grand total ${total}; why it can differ from the portfolio value.`);
 }
 
-/** One fund's card: the names and value on top, then its one question. `fresh` on a fund: the last statement did not have it. */
-export function fundCard(p, f, { state = "Still held", before = true, amounts, opening } = {}, phone) {
+/**
+ * One fund's card: the names and value on top, then its one question. ask(foot) draws a question of its own, wrong is the card's one message.
+ * fresh on a fund: the last statement did not have it. */
+export function fundCard(p, f, { state = "Still held", before = true, amounts, opening, ask, wrong } = {}, phone) {
   const c = frame(p, { name: "Fund question · " + f.name, layout: "v", gap: "space/0", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
   const top = frame(c, { name: "Top", layout: "h", gap: "space/2", main: "spaceBetween", pad: "space/2-5", cross: "min", fill: "color/surface-2", radius: "shape/md" });
   const id = P.group(top, "Identity");
@@ -43,11 +45,13 @@ export function fundCard(p, f, { state = "Still held", before = true, amounts, o
   const worth = frame(top, { name: "Worth", layout: "v", sizingH: "hug", gap: "space/1", cross: "max" });
   text(worth, f.value, "body/semibold", "color/text");
   if (state) text(worth, state, "caption/regular", "color/muted");
+  if (!before && !amounts && !opening && !ask && !f.fresh) return;
   const foot = frame(c, { name: "Question", layout: "v", gap: "space/2", pad: "space/2-5" });
   if (before) {
     const net = P.fact(foot, "Net invested before", f.net);
-    if (!amounts && !f.fresh) P.fix(net, { name: "Divider" }, { visible: false }); // nothing follows it
+    if (!amounts && !f.fresh && !ask) P.fix(net, { name: "Divider" }, { visible: false }); // nothing follows it
   }
+  ask?.(foot, phone);
   if (opening) P.field(foot, "Net invested on this date (EUR)", opening, { help: undefined });
   if (amounts) {
     const pair = frame(foot, { name: "Money movements", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
@@ -60,9 +64,10 @@ export function fundCard(p, f, { state = "Still held", before = true, amounts, o
     P.hint(added, "Total invested in this new fund during the period, including money switched in from another fund. Enter 0 if none.");
     P.field(foot, "Short name (optional)", " ");
   }
+  if (wrong) text(foot, wrong, "small/regular", "color/loss", { name: "Error", fill: true });
 }
 
-function summary(p, phone, date, rows) {
+export function summary(p, phone, date, rows) {
   const s = P.group(p, "What will be recorded", "space/2");
   P.h(s, `What will be recorded for ${date}`, "body/semibold");
   for (const [f, action, inn, out, net] of rows) {
@@ -76,16 +81,17 @@ function summary(p, phone, date, rows) {
 }
 
 const RAIL = 336; // room for its longest button, "Keep these answers and continue"
-function rail(p, phone, o) {
+export function rail(p, phone, o) {
   const r = P.sheet(p, "Ready rail", true, { box: phone ? {} : { sizingH: "fixed", w: RAIL } });
   P.h(r, o.head, "body/semibold");
   P.hint(r, o.date);
-  if (o.share !== undefined) P.progress(r, phone ? 290 : RAIL - 34, o.share); // the rail without its padding and edges
+  if (o.share !== undefined) P.progress(r, o.bar ?? (phone ? 290 : RAIL - 34), o.share); // the rail without its padding and edges
   text(r, o.status, "small/semibold", "color/text", { fill: true });
   const facts = P.group(r, "Facts", "space/0");
   P.fact(facts, "Net invested before", o.before);
   const after = P.fact(facts, "Net invested after", o.after ?? "Pending");
   if (!o.after) P.fix(after, { name: "Value" }, { fill: { $var: "color/muted" } });
+  if (o.outlook) P.hint(r, o.outlook);
   if (o.button) instance(r, C.Button, { Kind: "Accent", Label: o.button }, { ...P.full, height: 48 });
   P.hint(r, o.foot);
 }
@@ -134,6 +140,7 @@ export function questions(parent, phone, o) {
     before: first ? "-" : o.total ?? "32.250,00€",
     after: asking ? undefined : first ? o.total ?? "32.250,00€" : mode === "answered" ? o.totalAfter ?? "32.500,00€" : o.total ?? "32.250,00€",
     button: mode === "quick" ? undefined : review ? "Keep these answers and continue" : "Confirm and record",
+    outlook: o.outlook,
     foot: review ? "Nothing is saved until you review the complete history and confirm." : "Saves to your connected Google Sheet.",
   });
 }

@@ -6,16 +6,30 @@ export const model = JSON.parse(readFileSync(new URL("../data/model.json", impor
 export const months = JSON.parse(readFileSync(new URL("../data/months.json", import.meta.url), "utf8").replace(/"-(?=\d)/g, '"\u2212'));
 const fmt = (v) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace("-", "−");
 export const eur = (cents, sign = false) => (sign && cents > 0 ? "+" : "") + fmt(cents / 100) + "€";
+/** An amount while amounts are hidden: its sign stays. */
+export const hide = (cents = 0) => (cents > 0 ? "+" : cents < 0 ? "−" : "") + "••••€";
 export const pct = (f, sign = true) => (sign && f > 0 ? "+" : "") + fmt(f * 100) + "%";
 
 export const held = model.funds.filter((f) => f.status !== "closed");
-export const fundColor = (f) => (held.includes(f) ? `fund/${held.indexOf(f) + 1}` : "color/muted");
+export const fundColor = (f) => { const i = held.findIndex((h) => h.isin === f.isin); return i < 0 ? "color/muted" : `fund/${i + 1}`; };
 export const fundsInOrder = ["Global Equity", "Emerging Markets", "Euro Bonds", "Clean Energy", "Global Small Caps", "Short-Term Bonds", "Gold", "AI and Robotics", "Tech Growth", "Listed Property"]
   .map((name) => model.funds.find((f) => f.name === name));
 export const latest = model.totals.at(-1);
 export const current = model.headline.current;
 export const previous = model.headline.previous;
 export const totalGain = model.kpis.find((k) => k.label === "Current gain");
-export const movers = [...model.funds].sort((a, b) => b.latest.monthlyGain - a.latest.monthlyGain).slice(0, 5);
-export const otherMovers = current.gain - movers.reduce((a, f) => a + f.latest.monthlyGain, 0);
+/** The portfolio as it stood on a statement date: its totals, its gain, the funds it held and, on a month's close, the month. */
+export const at = (date) => {
+  const i = model.dates.indexOf(date), { value, invested } = model.totals[i];
+  return { value, invested, gain: { amount: value - invested, percent: (value - invested) / invested }, funds: model.funds.filter((f) => f.values[i] > 0).length, month: model.months.find((m) => m.date === date) };
+};
+/** A month by fund, as the app picks it (month-change.ts): the five biggest moves up or down, then the rest in one row. isin is null for that row; percent is null for it and for a fund not held the whole month. size is the bar's share of its side, never under 6%. */
+export const moves = (month) => {
+  const name = (isin) => model.funds.find((f) => f.isin === isin).name;
+  const all = month.funds.filter((f) => f.monthlyGain !== null).map((f) => ({ isin: f.isin, name: name(f.isin), gain: f.monthlyGain, percent: f.monthlyGainPercent })).sort((a, b) => Math.abs(b.gain) - Math.abs(a.gain));
+  const rest = all.slice(5), rows = all.slice(0, 5);
+  if (rest.length) rows.push({ isin: null, name: `${rest.length} others`, gain: rest.reduce((a, f) => a + f.gain, 0), percent: null });
+  const most = Math.max(...rows.map((r) => Math.abs(r.gain)));
+  return rows.map((r) => ({ ...r, size: Math.max(0.06, Math.abs(r.gain) / most) }));
+};
 export const demos = ["Typical, funds added and closed", "One fund", "Twelve funds", "A completely different set", "Three years of history", "A statement every week", "No statements yet"];

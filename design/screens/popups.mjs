@@ -76,7 +76,10 @@ function history(body, phone) {
     for (let i = D.model.dates.length - 3; i < D.model.dates.length; i++)
       instance(table, C["Table row"], { Kind: "Row", First: `${+D.model.dates[i].slice(8)} December ${D.model.dates[i].slice(0, 4)}`, Second: D.eur(f.values[i]), Third: D.eur(f.netInvested[i]) }, { sizingH: "fill" });
   }
+  compareAll(body);
 }
+/** The last row of Recent fund history: it leads to Month by month. */
+export const compareAll = (body) => instance(body, C["Disclosure row"], { Label: "Compare all statements" }, { sizingH: "fill" });
 
 const lineOrder = ["Global Equity", "Tech Growth", "Emerging Markets", "Euro Bonds", "Clean Energy", "Global Small Caps", "Listed Property", "Short-Term Bonds", "Gold", "AI and Robotics"];
 function chartLines(body) {

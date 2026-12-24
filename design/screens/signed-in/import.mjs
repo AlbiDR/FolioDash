@@ -1,48 +1,50 @@
 // Add a statement with a spreadsheet connected (import-view.tsx, saved-statements.tsx, manual/*). Mock values.
-import { add, run, ref, frame, text, instance, decorate, drawings } from "../../file/lib.mjs";
+import { frame, text, instance, decorate } from "../../file/lib.mjs";
 import { C } from "../../parts/components.mjs";
 import { ways, JSON_ROW } from "../import.mjs";
 import * as P from "./parts.mjs";
 import { questions, figure, found, day, FUNDS } from "./review.mjs";
 
-/** An icon button for an icon its set has no variant for. */
-function iconButton(p, icon, name) {
-  const b = instance(p, C["Icon button"], { Icon: "close" }, { name });
-  const inside = { $ref: run("node.find", { root: ref(b), type: "INSTANCE" }), field: "ids/0" };
-  add("instance.swap", { ids: [inside], component: ref(drawings["Icon/" + icon]) });
-  add("node.set", { ids: [inside], name: "Icon/" + icon });
-}
 /** A quiet link at the right end of a line: its words end on the edge, as P.link's start on it. */
 function linkAtEnd(p, label) {
   decorate(instance(p, C.Link, { Kind: "Action", Label: label }), { pad: ["space/0", "space/0", "space/0", "space/2"] });
 }
-/** One saved statement, with its two changes (statement-row.tsx). */
-function statementRow(p, date) {
-  P.divider(p);
-  const r = frame(p, { name: "Statement · " + date, layout: "h", gap: "space/2", pad: ["space/1", "space/0"] });
-  const what = P.group(r, "Statement");
-  text(what, date, "small/semibold", "color/text", { name: "Date" });
-  text(what, "3 funds", "caption/regular", "color/muted", { name: "Funds" });
-  instance(r, C.Link, { Kind: "Action", Label: "Replace" });
-  iconButton(r, "trash", "Delete the statement of " + date);
-}
-function saved(body, phone, newest) {
-  const s = P.sheet(body, "Saved statements", phone, { gap: "space/2" }), count = newest ? 249 : 248;
+const SAVED = ["17", "15", "13", "11", "9", "7", "5", "3"].map((d) => `${d} December 2026`);
+/** What replaces a row, or stands after the list, while a saved statement is being deleted or put back. */
+const ask = (p, phone, title, body, yes, no, hintText) => P.message(p, "warning", { title, body, hintText, actions: [[yes, "Accent"], [no, "Secondary", , { Interaction: "Focus" }]] }, phone);
+/**
+ * The saved statements, newest first, six at a time. first: the newest one's date. asking: [date, words, outlook] of the
+ * one whose delete button was pressed. after(box): what stands under the list once a statement was changed.
+ */
+function saved(body, phone, { first = "15 December 2026", count = 248, asking, after } = {}) {
+  const s = P.sheet(body, "Saved statements", phone, { gap: "space/2" });
   P.h(s, "Saved statements");
   P.hint(s, `${count} statements in your spreadsheet, newest first.`);
-  const list = P.group(s, "List", "space/0");
-  for (const d of [...(newest ? [17] : []), 15, 13, 11, 9, 7, 5].slice(0, 6)) statementRow(list, `${d} December 2026`);
+  const list = P.group(s, "List", "space/0"), at = SAVED.indexOf(first);
+  for (const date of SAVED.slice(at, at + 6)) {
+    if (date !== asking?.[0]) { instance(list, C["Statement row"], { Date: date, Funds: "3 funds" }, P.full); continue; }
+    P.divider(list);
+    ask(frame(list, { name: "Question", layout: "v", gap: "space/0", pad: ["space/2", "space/0"] }), phone, `Delete the statement of ${date}?`, [asking[1]], "Yes, delete it", "Keep it", asking[2]);
+  }
+  after?.(s);
   P.link(s, `Show all ${count}`);
   instance(s, C["Disclosure row"], { Label: "Month by month" }, P.full);
 }
+/** The line that says what was changed, with its way back, or the question that takes the button's place. */
+const takenBack = (phone, words, asked) => (s) => {
+  const row = frame(s, { name: "Taken back", layout: phone ? "v" : "h", gap: "space/2", cross: phone ? "min" : "center" });
+  P.para(row, words, "color/text");
+  if (asked) ask(phone ? row : frame(row, { name: "Question", layout: "v", w: 448, sizingH: "fixed" }), phone, ...asked);
+  else P.button(row, phone, "Put it back");
+};
 const json = (body, phone) => P.disclosure(body, JSON_ROW, phone);
 /** What stays on the page before and after a statement is saved: the ways in, the saved statements, the JSON file. */
-function entry(body, phone, newest) {
+function entry(body, phone, list) {
   const w = P.sheet(body, "Add a statement", phone);
   ways(w, phone);
   P.disclosure(w, "How it works and what you need");
   instance(w, C["Disclosure row"], { Label: "Add earlier history" }, P.full);
-  saved(body, phone, newest);
+  saved(body, phone, list);
   json(body, phone);
 }
 export function start(body, phone) {
@@ -54,12 +56,12 @@ export function head(body, step, newest = "15 December 2026") {
   P.para(body, `Latest statement: ${newest}.`);
   P.trail(body, step);
 }
-function reviewTop(s, phone) {
+function reviewTop(s, phone, date = ["17/12/2026", "17 December 2026, from the file name."], funds, total) {
   P.h(s, "Read from your file");
   P.para(s, "Check the date, then answer the one question below.");
-  day(s, phone, "Statement date", "17/12/2026", "17 December 2026, from the file name.");
-  figure(s);
-  found(s);
+  day(s, phone, "Statement date", ...date);
+  figure(s, total);
+  found(s, funds, total);
 }
 const review = (mode) => (body, phone) => {
   head(body, "Money");
@@ -71,7 +73,7 @@ function savedNotice(body, phone) {
   P.para(body, "Latest statement: 17 December 2026.");
   P.trail(body, "Done");
   P.message(body, "success", { body: ["Statement for 17 December 2026 saved to your spreadsheet and checked."], actions: [["Add another", "Accent"], ["Back to Portfolio"]] }, phone);
-  entry(body, phone, true);
+  entry(body, phone, { first: "17 December 2026", count: 249 });
 }
 
 function manualFund(p, phone, f, value) {
@@ -126,6 +128,37 @@ function manualReview(body, phone) {
   questions(s, phone, { mode: "asking", funds: [...FUNDS.map((x, i) => ({ ...x, value: values[i] })), ADDED] });
 }
 
+/* ---------- a saved statement deleted, put back or replaced (saved/*.tsx) ---------- */
+const changing = (list) => (body, phone) => {
+  P.para(body, `Latest statement: ${list(phone).first ?? "15 December 2026"}.`);
+  entry(body, phone, list(phone));
+};
+const deleteNewest = changing(() => ({ asking: ["15 December 2026", "Your figures go back to the statement before it. You can put it back afterwards."] }));
+const deleteOlder = changing(() => ({ asking: ["9 December 2026", "3 later statements are recalculated. Money recorded in this one is counted in the next, and you can put it back afterwards.", "Net invested on 15 December 2026 stays 32.250,00€."] }));
+const deleted = changing((phone) => ({ first: "13 December 2026", count: 247, after: takenBack(phone, "The statement of 15 December 2026 was deleted.") }));
+const putBack = changing((phone) => ({ after: takenBack(phone, "The statement of 9 December 2026 was replaced.",
+  ["Put back the statement of 9 December 2026?", ["It takes the place of the statement saved instead of it."], "Yes, put it back", "Leave it"]) }));
+
+// the statement of 9 December was saved with a wrong value for Gold; the bank's file has the right one
+const RIGHT = ["28.708,85€", "10.230,31€", "4.530,03€"].map((value, i) => ({ ...FUNDS[i], value })), RIGHT_TOTAL = "43.469,19€";
+const replacing = (body, phone) => P.message(body, "warning", { title: "Replacing the statement of 9 December 2026",
+  body: ["Add the right one below. Nothing changes until you save it. The statements after it are recalculated. Saved now:"],
+  facts: RIGHT.map((f) => [f.name, f.name === "Gold" ? "4.350,03€" : f.value]), actions: [["Keep it as it is"]] }, phone);
+function replaceStart(body, phone) {
+  replacing(body, phone);
+  const w = P.sheet(body, "Add a statement", phone);
+  ways(w, phone, "Choose an Excel file");
+  P.disclosure(w, "How it works and what you need");
+  json(body, phone);
+}
+function replaceReview(body, phone) {
+  P.trail(body, "Money");
+  replacing(body, phone);
+  const s = P.sheet(body, "Review", phone);
+  reviewTop(s, phone, ["09/12/2026", "9 December 2026, from the file name."], RIGHT, RIGHT_TOTAL);
+  questions(s, phone, { mode: "answered", date: "9 December 2026", since: "7 December 2026", funds: RIGHT, outlook: "Net invested on 15 December 2026 changes from 32.250,00€ to 32.500,00€." });
+}
+
 export const states = [
   { page: "Import", title: "Connected, start", draw: start },
   { page: "Import", title: "Review, routine day", draw: review("quick") },
@@ -133,4 +166,10 @@ export const states = [
   { page: "Import", title: "Saved", draw: savedNotice },
   { page: "Import", title: "Manual entry", draw: manual },
   { page: "Import", title: "Manual entry, check before saving", draw: manualReview },
+  { page: "Import", title: "Saved statements, delete the newest", draw: deleteNewest },
+  { page: "Import", title: "Saved statements, delete an older one", draw: deleteOlder },
+  { page: "Import", title: "Saved statements, deleted", draw: deleted },
+  { page: "Import", title: "Saved statements, put one back", draw: putBack },
+  { page: "Import", title: "Replace a statement, start", draw: replaceStart },
+  { page: "Import", title: "Replace a statement, review", draw: replaceReview },
 ];

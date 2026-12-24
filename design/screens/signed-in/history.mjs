@@ -21,5 +21,5 @@ function done(s) {
   P.para(s, "Done: 12 months saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds.", "color/text");
 }
 
-export const states = [["ready", ready], ["saving", saving], ["done", done]]
-  .map(([title, inner]) => ({ page: "Import history", title: "History file, " + title, draw: state(inner) }));
+export const states = [["ready", ready], ["saving", saving, true], ["done", done]]
+  .map(([title, inner, locked]) => ({ page: "Import history", title: "History file, " + title, draw: state(inner, locked) }));
