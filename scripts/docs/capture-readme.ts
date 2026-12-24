@@ -3,10 +3,11 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { readFiles, treeDigest, writeCaptureReceipt } from "../artifacts/pages.ts";
+import { MAX_MARGIN, readFiles, treeDigest, writeCaptureReceipt } from "../artifacts/pages.ts";
 import { type LocalBrowser, withLocalBrowser } from "../lib/local-browser.ts";
 import { CAPTURED, type CapturedView, type RouteName } from "./readme-views.ts";
 import { WAIT } from "../lib/audit-timing.ts";
+import { pageScript } from "../lib/page-script.ts";
 import { TIME_DRIVEN_MOTION } from "../lib/demo-page.ts";
 
 // Every README image is drawn without the page background, so the cards sit on GitHub's own light or dark canvas.
@@ -15,13 +16,15 @@ const CLEAR_CSS =
   "html,body{background:transparent!important}body::before{display:none!important}:root{--glass:var(--color-surface)!important;--glass-edge:transparent!important;--glass-blur:none!important}.topbar,.main-nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.more{display:none!important}";
 // A desktop picture shows the cards only. The bars only hide: removing them would reflow the page.
 const DESKTOP_CSS = ".topbar,.main-nav{visibility:hidden!important}";
-// The full-screen phone crop has no extra shadow margin, so the hero's wide outer shadow is omitted: on Linux it paints
-// the entire narrow gutter and removes the transparent canvas the README requires. The hero takes its shadow from the
-// shared hero tier (--depth-hero, shared/tokens.css), so that is the value to switch off.
-const MOBILE_CSS = ".hero{--depth-hero:0 0 transparent!important}";
+// The full-screen phone crop has no extra shadow margin, so a card shadow wider than the gutter beside it is omitted: on
+// Linux it paints the entire narrow gutter and removes the transparent canvas the README requires.
+const PHONE_GUTTER = 16;
 const DEFAULT_INCLUDE = ".notice,#main-content > *";
+/** The least room around the cards of a desktop picture. A shadow that reaches farther gets the room it needs. */
+const MIN_ROOM = 36;
 const APP = resolve("dist/web");
 const OUTPUT = resolve("dist/readme");
+const shadowsScript = await pageScript(new URL("./card-shadows.ts", import.meta.url), "__shadows");
 
 async function capture(
   browser: LocalBrowser,
@@ -35,12 +38,14 @@ async function capture(
   const width = mobile ? 390 : 1440;
   let height = mobile ? 844 : 1120;
   await call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 2, mobile });
-  await call("Emulation.setEmulatedMedia", {
-    features: [
-      { name: "prefers-color-scheme", value: theme },
-      { name: "prefers-reduced-motion", value: "reduce" },
-    ],
-  });
+  const show = (scheme: "light" | "dark"): Promise<unknown> =>
+    call("Emulation.setEmulatedMedia", {
+      features: [
+        { name: "prefers-color-scheme", value: scheme },
+        { name: "prefers-reduced-motion", value: "reduce" },
+      ],
+    });
+  await show(theme);
   await call("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
   const url = `${ORIGIN}/?demo=typical&readme=${encodeURIComponent(file)}${view.hash}`;
   await call("Page.navigate", { url });
@@ -105,18 +110,21 @@ async function capture(
   await evaluate("window.scrollTo(0,0)");
   let clip: Record<string, number> | undefined;
   // Applied after the safety checks above, which read the page's visible text.
-  const cssText = `${CLEAR_CSS}${mobile ? MOBILE_CSS : DESKTOP_CSS}${view.crop?.hide === undefined ? "" : `${view.crop.hide}{display:none!important}`}${view.crop?.style ?? ""}`;
+  const cssText = `${CLEAR_CSS}${mobile ? "" : DESKTOP_CSS}${view.crop?.hide === undefined ? "" : `${view.crop.hide}{display:none!important}`}${view.crop?.style ?? ""}`;
   await evaluateWith((css: string) => {
     const style = document.createElement("style");
     style.textContent = css;
     document.head.append(style);
   }, cssText);
+  await evaluate(shadowsScript);
+  if (mobile) await evaluate(`__shadows.dropWideShadows("#main-content", ${String(PHONE_GUTTER)})`);
   await delay(WAIT.move);
   if (!mobile) {
+    const include = view.crop?.include ?? DEFAULT_INCLUDE;
     // Only the named elements (and what they sit in) stay visible, so a neighbour cannot leak into the margin around the crop.
     // Hidden elements keep their space: nothing reflows.
     await evaluate(`((include)=>{const roots=[...document.querySelectorAll(include)];const keep=new Set();for(const root of roots)for(let el=root;el;el=el.parentElement)keep.add(el);
-      const walk=el=>{if(roots.some(root=>root.contains(el)))return;if(!keep.has(el)){el.style.visibility='hidden';return}for(const child of el.children)walk(child)};walk(document.body)})(${JSON.stringify(view.crop?.include ?? DEFAULT_INCLUDE)})`);
+      const walk=el=>{if(roots.some(root=>root.contains(el)))return;if(!keep.has(el)){el.style.visibility='hidden';return}for(const child of el.children)walk(child)};walk(document.body)})(${JSON.stringify(include)})`);
     // The crop follows what is painted (text, backgrounds, borders, inputs, graphics) inside the named elements, not their boxes, so a
     // wide empty wrapper cannot stretch the picture. Anything clipped by a scrolling ancestor is cut to what is visible.
     // A closed disclosure can expose descendant layout boxes to the DOM without painting them.
@@ -130,13 +138,27 @@ async function capture(
         if(el instanceof HTMLDetailsElement&&!el.open){const summary=el.querySelector(':scope > summary');if(summary)visit(summary);return}
         for(const child of el.childNodes){if(child.nodeType===3&&child.textContent.trim()!==''){const range=document.createRange();range.selectNodeContents(child);for(const q of range.getClientRects())if(q.width>0&&q.height>0)add(q,child)}else if(child.nodeType===1)visit(child)}};
       document.querySelectorAll(include).forEach(visit);
-      return rects.length===0?null:{left:Math.min(...rects.map(r=>r.left)),top:Math.min(...rects.map(r=>r.top)),right:Math.max(...rects.map(r=>r.right)),bottom:Math.max(...rects.map(r=>r.bottom))}})(${JSON.stringify(view.crop?.include ?? DEFAULT_INCLUDE)})`);
+      return rects.length===0?null:{left:Math.min(...rects.map(r=>r.left)),top:Math.min(...rects.map(r=>r.top)),right:Math.max(...rects.map(r=>r.right)),bottom:Math.max(...rects.map(r=>r.bottom))}})(${JSON.stringify(include)})`);
     if (typeof box !== "object" || box === null) throw new Error("Unexpected screenshot framing.");
     const { left, top, right, bottom } = box as Record<string, number>;
     if (![left, top, right, bottom].every((value) => Number.isFinite(value)) || (bottom ?? 0) - (top ?? 0) < 300)
       throw new Error("Unexpected screenshot framing.");
-    // Room for the cards' shadows, so they are not cut off at the edge of the picture.
-    const margin = 36;
+    // Room for the cards' shadows, so they are not cut off at the edge of the picture. Both themes are read, because the
+    // light and the dark picture must be framed alike and their shadows differ.
+    let farthest = 0;
+    for (const scheme of ["light", "dark"] as const) {
+      await show(scheme);
+      await delay(WAIT.move);
+      farthest = Math.max(farthest, Number(await evaluate(`__shadows.farthestShadow(${JSON.stringify(include)})`)));
+    }
+    await show(theme);
+    await delay(WAIT.move);
+    // The framing check refuses a margin over MAX_MARGIN of the picture, so a short picture stops just inside that.
+    const share = MAX_MARGIN - 0.005;
+    const most = Math.floor((((bottom ?? 0) - (top ?? 0)) * share) / (1 - 2 * share));
+    const margin = Math.max(MIN_ROOM, Math.min(farthest, most));
+    if (farthest > margin)
+      console.log(`${file}: a shadow reaches ${String(farthest)}px and the picture has room for ${String(margin)}px.`);
     height = Math.ceil((bottom ?? 0) - (top ?? 0)) + 2 * margin;
     if (height > 2000)
       throw new Error(

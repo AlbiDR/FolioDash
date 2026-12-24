@@ -1,11 +1,18 @@
 // Accessibility audit: axe-core run in the real renderer, on every screen of the signed-out synthetic demo, at a
 // desktop and a phone width, in the light and the dark scheme. There is no record of exceptions: any violation fails.
+// axe cannot tell the contrast of words over a gradient or over surfaces it cannot follow, and reports them apart from
+// its failures. Those words are measured here against the worst color behind them (contrast/measure-words.ts), and a
+// word that cannot be measured fails too, so nothing is left out in silence. Measuring no word of the value card, which
+// stands on a gradient, is a failure as well (contrast/value-card.ts).
 // Automated rules find about a third of real accessibility problems; a pass is not a conformance claim.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import process from "node:process";
 import { withLocalBrowser } from "../lib/local-browser.ts";
+import { pageScript } from "../lib/page-script.ts";
+import type { WordReport } from "./contrast/measure-words.ts";
+import { valueCardFault } from "./contrast/value-card.ts";
 import { createSteps } from "./interactions/browser-steps.ts";
 
 const ROUTES = [
@@ -39,7 +46,13 @@ const WEEK_ROW_COUNT = `document.querySelectorAll(".expense-week-list button").l
 function selectWeekRow(index: number): string {
   return `(()=>{const b=document.querySelectorAll(".expense-week-list button")[${String(Math.trunc(index))}];if(!b||b.disabled)return false;if(b.getAttribute("aria-pressed")!=="true")b.click();return b.getAttribute("aria-pressed")==="true"})()`;
 }
+const wordsScript = await pageScript(new URL("./contrast/measure-words.ts", import.meta.url), "__contrast");
 let screens = 0;
+let measuredWords = 0;
+let valueCardWords = 0;
+let closest: { readonly margin: number; readonly note: string } | null = null;
+/** Every pair of colors measured, once, with a word that shows it: the margins a change of look has to work with. */
+const pairs = new Map<string, { ratio: number; needed: number; example: string }>();
 const found = new Map<string, { help: string; impact: string; nodes: number; elements: string[] }>();
 
 await withLocalBrowser(
@@ -90,6 +103,38 @@ await withLocalBrowser(
                 elements: violation.nodes.map((node) => `${node.target.map(String).join(" ")}: ${node.summary}`),
               });
             }
+            const { words, valueCards } = (await evaluate(
+              `${wordsScript};__contrast.measureUndecidedWords()`,
+            )) as WordReport;
+            measuredWords += words.length;
+            valueCardWords += valueCards.measured;
+            const unmeasured = valueCardFault(route, valueCards);
+            if (unmeasured !== null)
+              found.set(`value-card-not-measured ${screen} ${scheme}`, {
+                help: "The words on the value card must be measured, or a pass says nothing about them",
+                impact: "serious",
+                nodes: valueCards.cards,
+                elements: [unmeasured],
+              });
+            const tooLow: string[] = [];
+            for (const { target, text, reason, needed, ratio, note } of words) {
+              const example = `${target} "${text}" (${reason})`;
+              if (ratio === null) tooLow.push(`${example}: cannot be measured, ${note}`);
+              else if (ratio < needed)
+                tooLow.push(`${example}: contrast ${ratio.toFixed(2)}, ${note}, ${String(needed)} needed`);
+              if (ratio === null) continue;
+              if (closest === null || ratio / needed < closest.margin)
+                closest = { margin: ratio / needed, note: `${ratio.toFixed(2)} of ${String(needed)}, ${note}` };
+              if (!pairs.has(`${scheme} ${note}`))
+                pairs.set(`${scheme} ${note}`, { ratio: Number(ratio.toFixed(2)), needed, example });
+            }
+            if (tooLow.length > 0)
+              found.set(`contrast-axe-cannot-tell ${screen} ${scheme}`, {
+                help: "Words must reach their contrast against the worst color behind them",
+                impact: "serious",
+                nodes: tooLow.length,
+                elements: tooLow,
+              });
           }
         }
       }
@@ -106,7 +151,16 @@ writeFileSync(
     {
       screens,
       violations: Object.fromEntries(found),
-      limits: ["Synthetic local Chromium only", "Automated rules only"],
+      measuredWords,
+      valueCardWords,
+      measuredPairs: Object.fromEntries([...pairs].sort(([, a], [, b]) => a.ratio / a.needed - b.ratio / b.needed)),
+      limits: [
+        "Synthetic local Chromium only",
+        "Automated rules only",
+        "Shapes a chart draws under its own words are not read; only the surfaces of elements are",
+        "A ::before or ::after is read behind the words of its own element, not where it reaches past it",
+        "Words at rest only: no hover, press or focus",
+      ],
     },
     null,
     2,
@@ -122,4 +176,6 @@ if (found.size > 0) {
   console.error(`Accessibility audit failed: ${String(found.size)} violations.\n${detail.join("\n")}`);
   process.exit(1);
 }
-console.log(`Accessibility audit passed: ${String(screens)} screens, no violation.`);
+console.log(
+  `Accessibility audit passed: ${String(screens)} screens, no violation. ${String(measuredWords)} words axe could not judge were measured, ${String(valueCardWords)} of them on the value card; the closest has ${(closest as { note: string } | null)?.note ?? "none"}.`,
+);

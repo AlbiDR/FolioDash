@@ -153,6 +153,7 @@ scripts/
 ├── artifacts/
 ├── audit/
 │   ├── browsers/
+│   ├── contrast/
 │   ├── dependencies/
 │   ├── history/
 │   ├── interactions/

@@ -29,7 +29,7 @@ export interface Layout {
 }
 
 const MIN_MARGIN = 0.01;
-const MAX_MARGIN = 0.12;
+export const MAX_MARGIN = 0.12;
 const MIN_BALANCE = 0.4;
 
 /** What is wrong with the framing of a desktop picture, in words; empty when it is framed well. A phone shot is a whole screen, so it is exempt. */

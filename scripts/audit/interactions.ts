@@ -15,7 +15,8 @@ import { expensesImportJourney } from "./interactions/expenses-import-journey.ts
 import { historyJourney } from "./interactions/history-journey.ts";
 import { phoneJourney } from "./interactions/phone-journey.ts";
 import { earlierHistoryJourney } from "./interactions/earlier-history-journey.ts";
-import { counters, problems, report } from "./interactions/state.ts";
+import { repairedRings } from "./interactions/ring-policy.ts";
+import { counters, metRings, problems, recordedRings, report } from "./interactions/state.ts";
 import { surveyStates } from "./interactions/survey.ts";
 
 // The whole audit is these parts in this order, so a journey cannot exist outside a part. CI gives each part its own
@@ -56,12 +57,18 @@ await withLocalBrowser(
   Number(process.env["FOLIODASH_AUDIT_PORT"] ?? 4197),
 );
 
-const { assertions, controlSamples } = counters;
+const ran = part === undefined ? Object.keys(parts) : [part];
+for (const { what, theme } of repairedRings(recordedRings, metRings, ran))
+  problems.push(
+    `The focus ring of ${what} is no longer too faint in the ${theme} theme, or no longer found: take it out of config/focus-ring-record.json.`,
+  );
+
+const { assertions, controlSamples, ringSamples } = counters;
 writeFileSync(
   resolve(output, reportName),
-  `${JSON.stringify({ assertions, controlSamples, states: report, problems, limits: ["Synthetic local Chromium only", "Pseudo-state sampling proves CSS response; actual range keys/clicks are tested separately", "Real Google, physical devices, other engines and screen readers not verified", "The fine-pointer card lift is asserted only where the renderer reports a fine pointer; elsewhere the absence of a lift is asserted"] }, null, 2)}\n`,
+  `${JSON.stringify({ assertions, controlSamples, ringSamples, states: report, problems, limits: ["Synthetic local Chromium only", "Pseudo-state sampling proves CSS response; actual range keys/clicks are tested separately", "Real Google, physical devices, other engines and screen readers not verified", "The fine-pointer card lift is asserted only where the renderer reports a fine pointer; elsewhere the absence of a lift is asserted"] }, null, 2)}\n`,
 );
 if (problems.length) throw new Error(`Interaction audit failed:\n${problems.join("\n")}`);
 console.log(
-  `Interaction audit ${part === undefined ? "passed" : `part ${part} passed`}: ${String(assertions)} journey assertions and ${String(controlSamples)} control samples across ${String(report.length)} rendered states. Report: dist/interaction-audit/${reportName}`,
+  `Interaction audit ${part === undefined ? "passed" : `part ${part} passed`}: ${String(assertions)} journey assertions and ${String(controlSamples)} control samples, with ${String(ringSamples)} focus rings measured, across ${String(report.length)} rendered states. Report: dist/interaction-audit/${reportName}`,
 );

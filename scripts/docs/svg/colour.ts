@@ -1,4 +1,5 @@
 // Part of the page-to-SVG converter (see export-page.ts). Bundled into one script for the page by capture-svg.ts.
+import { splitTop } from "../../lib/css-gradient.ts";
 import { num } from "./context.ts";
 
 /** Colours are written as rgb()/rgba(), which every SVG editor reads. */
@@ -47,23 +48,6 @@ export function makeColour(note: (key: string) => void): {
     }
     colours.set(css, result);
     return result;
-  };
-
-  // ---- splitting CSS lists at top-level commas or spaces, so rgba(1, 2, 3) stays whole.
-  const splitTop = (text: string, separator: string): string[] => {
-    const parts: string[] = [];
-    let depth = 0;
-    let current = "";
-    for (const char of text) {
-      if (char === "(") depth++;
-      if (char === ")") depth--;
-      if (depth === 0 && (separator === " " ? char === " " : char === separator)) {
-        if (current.trim() !== "") parts.push(current.trim());
-        current = "";
-      } else current += char;
-    }
-    if (current.trim() !== "") parts.push(current.trim());
-    return parts;
   };
 
   return { colour, splitTop };

@@ -1,0 +1,195 @@
+{
+  "machine": {
+    "chip": "Apple M3 Pro",
+    "system": "darwin 27.4.0",
+    "engines": {
+      "Chrome": "159.0.8154.113",
+      "Safari engine": "27.2"
+    }
+  },
+  "revision": "0da7fff7be965ebc6ed5cfd6726c287fdee6e73d",
+  "date": "2026-12-24",
+  "rounds": 3,
+  "rows": {
+    "Chrome, dark, activity, open": {
+      "work": 482,
+      "spread": 11,
+      "late": 0
+    },
+    "Chrome, dark, activity, press": {
+      "work": 290,
+      "spread": 4,
+      "late": 0
+    },
+    "Chrome, dark, activity, scroll": {
+      "work": 661,
+      "spread": 6,
+      "late": 0
+    },
+    "Chrome, dark, months, open": {
+      "work": 863,
+      "spread": 6,
+      "late": 1
+    },
+    "Chrome, dark, months, press": {
+      "work": 450,
+      "spread": 8,
+      "late": 0
+    },
+    "Chrome, dark, months, scroll": {
+      "work": 755,
+      "spread": 12,
+      "late": 0
+    },
+    "Chrome, dark, overview, open": {
+      "work": 1247,
+      "spread": 10,
+      "late": 1
+    },
+    "Chrome, dark, overview, press": {
+      "work": 799,
+      "spread": 4,
+      "late": 0
+    },
+    "Chrome, dark, overview, scroll": {
+      "work": 937,
+      "spread": 1,
+      "late": 0
+    },
+    "Chrome, light, activity, open": {
+      "work": 483,
+      "spread": 8,
+      "late": 0
+    },
+    "Chrome, light, activity, press": {
+      "work": 294,
+      "spread": 1,
+      "late": 0
+    },
+    "Chrome, light, activity, scroll": {
+      "work": 673,
+      "spread": 3,
+      "late": 0
+    },
+    "Chrome, light, months, open": {
+      "work": 884,
+      "spread": 4,
+      "late": 1
+    },
+    "Chrome, light, months, press": {
+      "work": 453,
+      "spread": 1,
+      "late": 0
+    },
+    "Chrome, light, months, scroll": {
+      "work": 757,
+      "spread": 42,
+      "late": 0
+    },
+    "Chrome, light, overview, open": {
+      "work": 1269,
+      "spread": 146,
+      "late": 1
+    },
+    "Chrome, light, overview, press": {
+      "work": 803,
+      "spread": 132,
+      "late": 0
+    },
+    "Chrome, light, overview, scroll": {
+      "work": 941,
+      "spread": 24,
+      "late": 0
+    },
+    "Safari engine, dark, activity, open": {
+      "work": 888,
+      "spread": 10,
+      "late": 0
+    },
+    "Safari engine, dark, activity, press": {
+      "work": 243,
+      "spread": 3,
+      "late": 0
+    },
+    "Safari engine, dark, activity, scroll": {
+      "work": 1627,
+      "spread": 6,
+      "late": 0
+    },
+    "Safari engine, dark, months, open": {
+      "work": 1329,
+      "spread": 8,
+      "late": 1
+    },
+    "Safari engine, dark, months, press": {
+      "work": 608,
+      "spread": 1,
+      "late": 0
+    },
+    "Safari engine, dark, months, scroll": {
+      "work": 13580,
+      "spread": 40,
+      "late": 0
+    },
+    "Safari engine, dark, overview, open": {
+      "work": 1687,
+      "spread": 7,
+      "late": 2
+    },
+    "Safari engine, dark, overview, press": {
+      "work": 692,
+      "spread": 3,
+      "late": 0
+    },
+    "Safari engine, dark, overview, scroll": {
+      "work": 6653,
+      "spread": 59,
+      "late": 0
+    },
+    "Safari engine, light, activity, open": {
+      "work": 1478,
+      "spread": 4,
+      "late": 0
+    },
+    "Safari engine, light, activity, press": {
+      "work": 351,
+      "spread": 2,
+      "late": 0
+    },
+    "Safari engine, light, activity, scroll": {
+      "work": 2408,
+      "spread": 7,
+      "late": 0
+    },
+    "Safari engine, light, months, open": {
+      "work": 2195,
+      "spread": 25,
+      "late": 3
+    },
+    "Safari engine, light, months, press": {
+      "work": 816,
+      "spread": 11,
+      "late": 0
+    },
+    "Safari engine, light, months, scroll": {
+      "work": 26354,
+      "spread": 105,
+      "late": 3
+    },
+    "Safari engine, light, overview, open": {
+      "work": 2739,
+      "spread": 54,
+      "late": 6
+    },
+    "Safari engine, light, overview, press": {
+      "work": 1054,
+      "spread": 10,
+      "late": 0
+    },
+    "Safari engine, light, overview, scroll": {
+      "work": 18810,
+      "spread": 44,
+      "late": 0
+    }
+  }
+}

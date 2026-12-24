@@ -20,17 +20,18 @@ import { serveStaticSite } from "../../lib/static-site.ts";
 import { type BrowserType, type Page, chromium, firefox, webkit } from "playwright";
 import {
   CONTROLS,
-  FOCUS,
   FRAMES,
   MEASURE,
   MOTION,
   WIDEST,
   selectorScript,
   type ControlReport,
-  type FocusReport,
   type Measurement,
   type SelectorReport,
 } from "./page-overflow-probes.ts";
+import type { FocusReport } from "./focus-ring.ts";
+import { MIN_RING_CONTRAST } from "../contrast/painted-colors.ts";
+import { pageScript } from "../../lib/page-script.ts";
 import { WAIT } from "../../lib/audit-timing.ts";
 import { pick, shardFrom } from "../../lib/shard.ts";
 import { SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
@@ -80,6 +81,8 @@ const ENGINES: readonly {
   { name: "Firefox", type: firefox, launch: {} },
   { name: "Safari engine", type: webkit, launch: {} },
 ];
+
+const focusScript = await pageScript(new URL("./focus-ring.ts", import.meta.url), "__focusRing");
 
 const site = await serveStaticSite(ROOT);
 const { origin } = site;
@@ -171,13 +174,23 @@ async function checkGroup(page: Page, route: string, selector: string, group: nu
     );
     expectThat(report.pastCard <= 0.5, `the selector reaches ${report.pastCard.toFixed(1)}px past its card`, here);
   }
-  // Keyboard focus: an arrow key moves it to the next tab, and its ring must be drawn and not cut off.
+  // Keyboard focus: an arrow key moves it to the next tab, and its ring must be drawn and not cut off. The tab the
+  // last click left chosen, with the pointer away from it, shows what a chosen tab draws without a ring.
+  await page.evaluate(focusScript);
+  const chosen = `document.querySelectorAll(${JSON.stringify(selector)})[${String(group)}].querySelector("button[aria-pressed=true]")`;
+  const atRest = await page.evaluate<string[]>(`__focusRing.edgesAtRest(${chosen})`);
   await buttons.nth(0).click();
   await page.keyboard.press("ArrowRight");
   await delay(WAIT.move);
-  const focus = await page.evaluate<FocusReport | null>(FOCUS);
   const here = `${where}, ${route}, keyboard focus`;
-  expectThat(focus !== null && focus.drawn, "the focused period tab shows no focus ring", here);
+  // The ring arrives on a transition, and halfway through it its color is still faint.
+  await settleMotion(page, here);
+  const focus = await page.evaluate<FocusReport | null>(`__focusRing.focusRing(${JSON.stringify(atRest)})`);
+  expectThat(
+    focus !== null && focus.contrast >= MIN_RING_CONTRAST,
+    `the focused period tab shows no focus ring (contrast ${(focus?.contrast ?? 0).toFixed(2)}, ${String(MIN_RING_CONTRAST)} needed)`,
+    here,
+  );
   expectThat(focus !== null && !focus.cut, "the focus ring of a period tab is cut off by its container", here);
   await buttons.nth(0).click();
 }

@@ -198,28 +198,6 @@ export const selectorScript = (selector: string, which = 0): string => `(() => {
   };
 })()`;
 
-/** The tab that has keyboard focus: its ring is drawn, and no container that clips cuts it off. */
-export const FOCUS = `(() => {
-  const element = document.activeElement;
-  if (element === null || element.tagName !== "BUTTON") return null;
-  const style = getComputedStyle(element);
-  const box = element.getBoundingClientRect();
-  const ring = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0 ? parseFloat(style.outlineWidth) + Math.max(parseFloat(style.outlineOffset), 0) : 0;
-  const shadow = style.boxShadow !== "none";
-  const reach = Math.max(ring, shadow ? 6 : 0);
-  let region = null;
-  for (let parent = element.parentElement; parent !== null && parent !== document.body; parent = parent.parentElement) {
-    const x = getComputedStyle(parent).overflowX;
-    const y = getComputedStyle(parent).overflowY;
-    if ([x, y].some((value) => value === "auto" || value === "scroll" || value === "hidden" || value === "clip")) { region = parent; break; }
-  }
-  const view = region === null ? { left: 0, top: -1e9, right: window.innerWidth, bottom: 1e9 } : region.getBoundingClientRect();
-  return {
-    drawn: ring > 0 || shadow,
-    cut: box.left - reach < view.left - 0.5 || box.right + reach > view.right + 0.5 || box.top - reach < view.top - 0.5 || box.bottom + reach > view.bottom + 0.5,
-  };
-})()`;
-
 export interface SelectorReport {
   readonly width: number;
   readonly smallest: number;
@@ -231,11 +209,6 @@ export interface SelectorReport {
   readonly underlineHeightDrift: number;
   readonly pastCard: number;
   readonly chosen: number;
-}
-
-export interface FocusReport {
-  readonly drawn: boolean;
-  readonly cut: boolean;
 }
 
 /**

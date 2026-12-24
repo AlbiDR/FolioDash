@@ -1,10 +1,14 @@
 // Part of the page-to-SVG converter (see export-page.ts). Bundled into one script for the page by capture-svg.ts.
+import { mixedColor, placeStops, readGradient, type CssGradient } from "../../lib/css-gradient.ts";
 import { num, type Context } from "./context.ts";
 
 interface Stop {
   readonly colour: string | null;
-  readonly offset: number | null;
+  readonly offset: number;
 }
+
+/** SVG mixes two stops in sRGB. A gradient mixed another way is drawn as this many short sRGB steps between two stops. */
+const STEPS = 12;
 
 /** CSS gradients as SVG gradients, in the page's own coordinates: linear, and radial with an ellipse or circle at a point. */
 export function makeGradients(
@@ -14,35 +18,36 @@ export function makeGradients(
 ) {
   const { defs, note, next } = ctx;
 
-  const stopsOf = (args: readonly string[]): Stop[] =>
-    args.map((entry) => {
-      const parts = splitTop(entry, " ");
-      const last = parts[parts.length - 1] ?? "";
-      const hasPosition = parts.length > 1 && /^-?[\d.]+%$/.test(last);
-      return {
-        colour: colour(hasPosition ? parts.slice(0, -1).join(" ") : entry),
-        offset: hasPosition ? Number.parseFloat(last) / 100 : null,
-      };
+  const stopsOf = ({ space, stops }: CssGradient, length: number): Stop[] => {
+    const places = placeStops(stops, length);
+    return stops.flatMap((stop, index) => {
+      const own = { colour: colour(stop.color), offset: places[index] ?? 0 };
+      const following = stops[index + 1];
+      if (space === "srgb" || following === undefined) return [own];
+      const room = (places[index + 1] ?? own.offset) - own.offset;
+      const between = Array.from({ length: STEPS - 1 }, (_, step) => (step + 1) / STEPS).map((share) => ({
+        colour: colour(mixedColor(space, stop.color, following.color, share)),
+        offset: own.offset + room * share,
+      }));
+      return [own, ...between];
     });
+  };
   /** A transparent stop is a colour for a gradient, so it is spelled out rather than skipped. */
   const stopMarkup = (stops: readonly Stop[]): string =>
     stops
-      .map((stop, index) => {
-        const offset = stop.offset ?? index / (stops.length - 1);
-        const value = stop.colour ?? "rgba(0,0,0,0)";
+      .map(({ colour: painted, offset }) => {
+        const value = painted ?? "rgba(0,0,0,0)";
         const opacity = /^rgba\(([^)]*)\)$/.exec(value)?.[1]?.split(",")[3];
         const solid = value.replace(/^rgba\(([^,]*),([^,]*),([^,]*),[^)]*\)$/, "rgb($1,$2,$3)");
         return `<stop offset="${num(offset)}" stop-color="${solid}"${opacity === undefined ? "" : ` stop-opacity="${opacity}"`}/>`;
       })
       .join("");
 
-  const linear = (argsText: string, x: number, y: number, w: number, h: number): string | null => {
-    const args = splitTop(argsText, ",");
+  const linear = (read: CssGradient, x: number, y: number, w: number, h: number): string | null => {
     let angle = 180;
-    const first = args[0] ?? "";
+    const first = read.shape;
     if (/^-?[\d.]+deg$/.test(first)) {
       angle = Number.parseFloat(first);
-      args.shift();
     } else if (first.startsWith("to ")) {
       const table: Record<string, number> = {
         top: 0,
@@ -59,14 +64,13 @@ export function makeGradients(
         "left top": 315,
       };
       angle = table[first.slice(3)] ?? 180;
-      args.shift();
     }
-    const stops = stopsOf(args);
-    if (stops.length < 2) return null;
+    if (read.stops.length < 2) return null;
     const radians = (angle * Math.PI) / 180;
     const dx = Math.sin(radians);
     const dy = -Math.cos(radians);
     const length = Math.abs(w * dx) + Math.abs(h * dy);
+    const stops = stopsOf(read, length);
     const cx = x + w / 2;
     const cy = y + h / 2;
     const id = `g${String(next())}`;
@@ -84,13 +88,12 @@ export function makeGradients(
   };
 
   /** `radial-gradient([circle|ellipse] [farthest-corner] [at x y], stops)`: the other sizes are reported, not guessed. */
-  const radial = (argsText: string, x: number, y: number, w: number, h: number): string | null => {
-    const args = splitTop(argsText, ",");
+  const radial = (read: CssGradient, x: number, y: number, w: number, h: number): string | null => {
     let circle = false;
     let cx = x + w / 2;
     let cy = y + h / 2;
-    if (/^(circle|ellipse|closest|farthest|at )/.test(args[0] ?? "")) {
-      const words = splitTop(args.shift() ?? "", " ");
+    if (read.shape !== "") {
+      const words = splitTop(read.shape, " ");
       if (
         words.some(
           (word) => /^(closest|farthest-side)/.test(word) || (/^[\d.]+px$/.test(word) && !words.includes("at")),
@@ -104,12 +107,12 @@ export function makeGradients(
         cy = y + position(words[at + 2] ?? "center", h);
       }
     }
-    const stops = stopsOf(args);
-    if (stops.length < 2) return null;
+    if (read.stops.length < 2) return null;
     const farX = Math.max(cx - x, x + w - cx);
     const farY = Math.max(cy - y, y + h - cy);
     const rx = circle ? Math.hypot(farX, farY) : farX * Math.SQRT2;
     const ry = circle ? Math.hypot(farX, farY) : farY * Math.SQRT2;
+    const stops = stopsOf(read, rx);
     const id = `g${String(next())}`;
     defs.push(
       `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${num(cx)} ${num(cy)}) scale(${num(rx)} ${num(ry)})">${stopMarkup(stops)}</radialGradient>`,
@@ -119,10 +122,10 @@ export function makeGradients(
 
   /** The paint for one CSS background layer, or null when it is a kind this does not draw. */
   const gradient = (image: string, x: number, y: number, w: number, h: number): string | null => {
-    const match = /^(linear|radial)-gradient\((.*)\)$/s.exec(image);
-    if (match?.[2] === undefined) return null;
-    const painted = match[1] === "linear" ? linear(match[2], x, y, w, h) : radial(match[2], x, y, w, h);
-    if (painted === null) note(`${match[1] ?? ""} gradient not drawn`);
+    const read = readGradient(image);
+    if (read === null || read.repeating || read.kind === "conic") return null;
+    const painted = read.kind === "linear" ? linear(read, x, y, w, h) : radial(read, x, y, w, h);
+    if (painted === null) note(`${read.kind} gradient not drawn`);
     return painted;
   };
 
