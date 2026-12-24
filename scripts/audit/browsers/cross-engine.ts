@@ -21,6 +21,7 @@ import {
   webkit,
 } from "playwright";
 import { WAIT } from "../../lib/audit-timing.ts";
+import { atRest, sawArrival, WATCH_ARRIVAL } from "./arrival-probe.ts";
 import { themeChangeOnNotice } from "./theme-change-probe.ts";
 import { HOLDINGS_FIT } from "./holdings-fit-probe.ts";
 import { inspectShareBar } from "./holdings-share-probe.ts";
@@ -177,11 +178,8 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
   });
   try {
     // Cold open: it draws, it fits the screen, and where motion is on the engine really animates it. A page that is
-    // still loading on a slow machine may start its arrival late, so the page itself watches every frame for an
-    // animation instead of this script sampling one instant.
-    await page.addInitScript(`window.__sawAnimation = false;
-      const watch = () => { if (document.getAnimations().some(a => a.timeline instanceof DocumentTimeline)) window.__sawAnimation = true; else requestAnimationFrame(watch); };
-      requestAnimationFrame(watch);
+    // still loading on a slow machine may start its arrival late, so the page itself notes it (arrival-probe.ts).
+    await page.addInitScript(`${WATCH_ARRIVAL}
       const readFirstInset = () => {
         const nav = document.querySelector('.page-nav');
         const header = document.querySelector('.topbar');
@@ -201,13 +199,12 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     // The section navigation may arrive after the fixed wait on a loaded runner; its first frame is what is judged.
     await page.waitForFunction("window.__firstInsetClearsHeader !== undefined", null, { timeout: 30_000 });
     await settle();
-    const sawAnimation = (await page.evaluate("window.__sawAnimation")) === true;
     expectThat(
       (await page.evaluate("!!document.querySelector('.hero .hero-value')")) === true,
       "the Portfolio did not draw",
       where,
     );
-    if (!reduced) expectThat(sawAnimation, "nothing animated while the Portfolio arrived", where);
+    if (!reduced) expectThat(await sawArrival(page), "nothing animated while the Portfolio arrived", where);
     expectThat(
       (await page.evaluate("window.__firstInsetClearsHeader")) === true,
       "the section navigation used a late inset during its first frame",
@@ -268,6 +265,8 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     // Holdings search with many funds: rows that no longer match leave (fading where motion is on), then are gone.
     await open(page, `${origin}/?demo=many#overview`);
     await settle();
+    // The bar is judged by its position, so the card has to have landed first.
+    expectThat(await atRest(page, ".holdings-nav-share"), "the many-funds Portfolio never came to rest", where);
     const shareBarProblems = await page.evaluate(inspectShareBar);
     expectThat(shareBarProblems.length === 0, `Holdings share bar: ${shareBarProblems.join("; ")}`, where);
     const search = page.locator("#fund-search");

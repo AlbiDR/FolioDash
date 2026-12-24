@@ -53,6 +53,8 @@ export const WAIT = {
   firstLoad: 1200,
   /** Everything on a page in another engine has stopped moving. */
   still: 1300,
+  /** The longest a busy runner may take to start or finish a page's arrival; a page that is ready ends the wait at once. */
+  slowStart: 15_000,
 } as const;
 
 /** The longest a screen visit waits for its arrival motion to end, the fixed wait this check replaced. */
