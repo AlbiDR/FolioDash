@@ -10,7 +10,7 @@
 //             propose + why: a new token name, and why no existing one fits; mockupOnly: nothing to implement
 //             current, new: [light, dark] for colors, #rrggbbaa with alpha; pixels for sizes; [size, weight] for type
 // components  app: the component or class it becomes; code: its files; variants and states: as drawn here
-//             undrawn: what the app has and the design does not show; screens: where the design uses it
+//             undrawn: what the app has and the design does not show. Where the design uses one is read from the built file
 //             notes: what a picture cannot show (motion, focus order, reduced motion, hidden amounts, responsive behavior)
 import { variables } from "./variables.mjs";
 import { components } from "./component-entries.mjs";
@@ -58,7 +58,7 @@ export async function problems() {
     const e = components[key], name = `component "${key}"`;
     if (!e) { bad.push(`${name}: no entry in mapping.mjs`); continue; }
     judge(name, e);
-    for (const field of ["app", "code", "variants", "states", "screens"]) if (e[field] === undefined) bad.push(`${name}: \`${field}\` is missing ("unknown" is allowed)`);
+    for (const field of ["app", "code", "variants", "states"]) if (e[field] === undefined) bad.push(`${name}: \`${field}\` is missing ("unknown" is allowed)`);
     const { Interaction = [], ...axes } = drawn[id] ?? {};
     if (!eq(e.variants, axes)) bad.push(`${name}: variants are ${JSON.stringify(axes)}, its entry ${JSON.stringify(e.variants)}`);
     if (!eq(e.states, Interaction)) bad.push(`${name}: states are ${JSON.stringify(Interaction)}, its entry ${JSON.stringify(e.states)}`);

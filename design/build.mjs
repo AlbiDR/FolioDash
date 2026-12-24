@@ -1,11 +1,11 @@
 // npm run build:design  ->  build/foliodash.figcraft and a picture of each page. The file is rebuilt from nothing every time.
-import { rmSync, existsSync, readdirSync, renameSync } from "node:fs";
+import { rmSync, existsSync, readFileSync, renameSync } from "node:fs";
 import { execFile, execFileSync } from "node:child_process";
 import { promisify } from "node:util";
-import { DESIGN as FINAL, LIVE, out, tool } from "./paths.mjs";
+import { DESIGN as FINAL, LIVE, REPO, out, tool } from "./paths.mjs";
 import { add, ref, commands, foundations, drawMasters, exec, later, picture, text, instance } from "./file/lib.mjs";
-import { documentParts } from "./file/document.mjs";
-import { indexPage, guidesPage, orderPages, sectionPages, linkIndex, writeIndex } from "./file/organize.mjs";
+import { documentParts, withPages } from "./file/document.mjs";
+import { indexPage, guidesPage, orderPages, sectionPages, linkIndex, writeIndex, usage, fillUses } from "./file/organize.mjs";
 import { keepHandEdits, stamp } from "./file/hand-edits.mjs";
 import { components, C, columns } from "./parts/components.mjs";
 import { stateParts } from "./parts/parts-states.mjs";
@@ -28,7 +28,16 @@ import { drawSignedIn, placeSignedIn } from "./screens/signed-in/index.mjs";
 
 // built aside, and swapped in only when whole: the app may have FINAL open, and parts stay piled up until the last step
 const FILE = out("foliodash.building.figcraft");
-if (!existsSync(LIVE)) throw new Error(`no live pictures in ${LIVE}: see "Live pictures" in design/README.md`);
+if (!existsSync(LIVE + "/live.json")) throw new Error(`no live pictures in ${LIVE}: run npm run capture:live`);
+const LIVE_SET = JSON.parse(readFileSync(LIVE + "/live.json", "utf8"));
+if (LIVE_SET.app !== execFileSync("git", ["rev-parse", "HEAD:src"], { cwd: REPO, encoding: "utf8" }).trim()) console.log("The app has changed since the live pictures were taken. npm run capture:live takes them again.");
+const livePath = (screen, file) => `${screen.toLowerCase().replaceAll(" ", "-")}/${file}.png`;
+const popupFile = (device, title) => `${device}-light-popup-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-+$/, "")}`; // as capture-live.ts names them
+/** Places one live picture and gives back its height, or 0 when there is none. */
+function livePicture(on, screen, file, name, x, y) {
+  const path = livePath(screen, file), size = LIVE_SET.pictures[path];
+  return size ? picture(on, `${LIVE}/${path}`, "Live today, " + name, x, y, size) : 0;
+}
 
 const made = []; // [page name, frame refs]
 add("page.rename", { id: 1, name: "Start here" });
@@ -78,12 +87,14 @@ for (const sc of screens) {
       const props = { Back: back ? "Yes" : "No", Title };
       return { live, phone: instance(null, C["Top bar"], { Place: "Phone", ...props }), desktop: instance(null, C["Top bar"], props) };
     });
-    header = { bars, heads: ["Live today", "Proposal", "Live today", "Proposal", "Live today, dark"].map(head) };
+    header = { bars, heads: ["Live today", "Proposal", "Live today", "Proposal", "Live today, dark", "Live today, dark"].map(head) };
   }
   if (draw) {
     const popups = draw.popups?.() ?? [];
     const head = (s) => text(null, s, "lead/semibold", "color/text");
-    pairs[sc.page] = { popups, heads: ["Live today", "Proposal", "Live today", "Proposal", "Live today, dark"].map(head), titles: popups.map((p) => head(p.title)) };
+    pairs[sc.page] = { popups, heads: ["Live today", "Proposal", "Live today", "Proposal", "Live today, dark", "Live today, dark"].map(head), titles: popups.map((p) => head(p.title)),
+      columns: popups.map((p) => ["phone", "desktop"].flatMap((device) => [LIVE_SET.pictures[livePath(sc.live, popupFile(device, p.title))] ? "Live today" : null, "Proposal"])
+        .map((s) => s && text(null, s, "small/semibold", "color/muted", { name: "Column: " + s }))) };
   }
   if (draw) designed[sc.page] = designs;
   signedIn[sc.page] = drawSignedIn(sc.page);
@@ -120,14 +131,9 @@ for (const [screen, design] of Object.entries(designed)) {
 for (const [screen, design] of Object.entries(designed)) exec(FILE, [onPage(screen), { command: "node.set", params: { ids: [id(design[0])], name: "Phone" } }, { command: "node.set", params: { ids: [id(design[1])], name: "Desktop" } }]);
 
 // A drawn screen is judged against the live one, so every proposal has its live view immediately to its left.
-function sideBySide(on, sc, [phoneRef, desktopRef, sheetRef], { popups, heads, titles }) {
-  const slug = sc.live.toLowerCase().replaceAll(" ", "-"), views = out("live-views/" + slug);
-  split(sc, views, 224, 1185, { HEADER: "cut" });
+function sideBySide(on, sc, [phoneRef, desktopRef, sheetRef], { popups, heads, titles, columns }) {
   const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
-  const live = (file, name, x, y) => {
-    if (!existsSync(`${views}/${file}.svg`)) return 0; // the capture has no view of this popup
-    return picture(FILE, on, `${views}/${file}.svg`, "Live today, " + name, x, y).height;
-  };
+  const live = (file, name, x, y) => livePicture(on, sc.live, file, name, x, y);
   const size = (nodeId) => get(on, [nodeId])[0].height;
   const X = [0, 430, 950, 2430]; // desktop columns are the content alone; the sidebar and header have their own pages // live phone, proposal phone, live desktop, proposal desktop
   X.forEach((x, i) => place(id(heads[i]), x, -48));
@@ -136,46 +142,35 @@ function sideBySide(on, sc, [phoneRef, desktopRef, sheetRef], { popups, heads, t
   place(id(phoneRef), X[1], 0);
   place(id(desktopRef), X[3], 0);
   popups.forEach((p, i) => {
-    y += 160;
-    place(id(titles[i]), 0, y - 48);
-    const key = p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-+$/, ""); // the capture's own group ids
-    const tall = Math.max(live("phone-light-popup-" + key, "phone popup", X[0], y), live("desktop-light-popup-" + key, "desktop popup", X[2], y), size(id(p.phone)), size(id(p.desktop)));
+    y += 200;
+    place(id(titles[i]), 0, y - 72);
+    columns[i].forEach((c, n) => c && place(id(c), X[n], y - 32));
+    const tall = Math.max(live(popupFile("phone", p.title), "phone popup", X[0], y), live(popupFile("desktop", p.title), "desktop popup", X[2], y), size(id(p.phone)), size(id(p.desktop)));
     place(id(p.phone), X[1], y);
     place(id(p.desktop), X[3], y);
     y += tall;
   });
   y += 240;
-  place(id(heads[4]), 0, y - 48);
+  place(id(heads[4]), X[0], y - 48);
+  place(id(heads[5]), X[2], y - 48);
   return y + Math.max(live("phone-dark", "phone, dark", X[0], y), live("desktop-dark", "desktop, dark", X[2], y));
 }
 
-function split(sc, views, x, w, env = {}) {
-  const slug = sc.live.toLowerCase().replaceAll(" ", "-");
-  execFileSync("python3", [tool("split.py"), `${LIVE}/${sc.live}/${slug}-live.svg`, views, String(x), String(w)], { env: { ...process.env, ...env } });
-}
 function sidebarPage(on, sc, sheetRef) {
-  const views = out("live-views/sidebar");
-  split(sc, views, 0, 224);
   const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
-  const live = (file, name, x) => {
-    return picture(FILE, on, `${views}/${file}.svg`, "Live today, " + name, x, 0).height;
-  };
-  const height = live("desktop-light", "sidebar", 0);
+  const height = livePicture(on, sc.live, "desktop-light-navigation", "sidebar", 0, 0);
   sidebar.states.forEach((s, i) => place(id(s), 280 + i * 240 + 16, 16, { height: height - 32 }));
-  live("desktop-dark", "sidebar, dark", 1560);
+  livePicture(on, sc.live, "desktop-dark-navigation", "sidebar, dark", 1560, 0);
   [0, 296, 1560].forEach((x, i) => place(id(sidebar.heads[i]), x, -48));
   place(id(sheetRef), -440, 0);
 }
 
 // the phone's bottom navigation, the counterpart of the sidebar
 function navbarPage(on, sc, sheetRef) {
-  const views = out("live-views/navbar");
-  split(sc, views, 0, 390, { ONLY_BAR: "1" });
   const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
-  const live = (file, name, x) => picture(FILE, on, `${views}/${file}.svg`, "Live today, " + name, x, 0);
-  live("phone-light", "navbar", 0);
+  livePicture(on, sc.live, "phone-light-navigation", "navbar", 0, 0);
   navbar.states.forEach((s, i) => place(id(s), 486, i * 72, { width: 358 })); // 16 in from each side of a 390 phone
-  live("phone-dark", "navbar, dark", 940);
+  livePicture(on, sc.live, "phone-dark-navigation", "navbar, dark", 940, 0);
   [0, 470, 940].forEach((x, i) => place(id(navbar.heads[i]), x, -48));
   place(id(sheetRef), -440, 0);
 }
@@ -183,13 +178,8 @@ function navbarPage(on, sc, sheetRef) {
 // the header, like the two bars, is drawn once here and left off every screen
 function headerPage(on, sheetRef) {
   const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
-  const views = header.bars.map(({ live }) => {
-    const slug = live.toLowerCase().replaceAll(" ", "-"), dir = out("live-views/header/" + slug);
-    split({ live }, dir, 224, 1185, { HEADER: "only" });
-    return dir;
-  });
-  const live = (i, file, name, x, y) => picture(FILE, on, `${views[i]}/${file}.svg`, `Live today, ${header.bars[i].live} ${name}`, x, y);
-  const X = [0, 430, 950, 2430], ROW = 120; // the same columns as the screen pages
+  const live = (i, file, name, x, y) => livePicture(on, header.bars[i].live, file + "-header", `${header.bars[i].live} ${name}`, x, y);
+  const X = [0, 430, 950, 2175], ROW = 120; // 40 between a live bar and its proposal
   X.forEach((x, i) => place(id(header.heads[i]), x, -48));
   header.bars.forEach((bar, i) => {
     const y = i * ROW; // each proposal is centered on the live header beside it
@@ -200,6 +190,7 @@ function headerPage(on, sheetRef) {
   });
   const dark = header.bars.length * ROW + 120;
   place(id(header.heads[4]), 0, dark - 48);
+  place(id(header.heads[5]), X[2], dark - 48);
   header.bars.forEach((_, i) => {
     live(i, "phone-dark", "header, phone, dark", X[0], dark + i * ROW);
     live(i, "desktop-dark", "header, desktop, dark", X[2], dark + i * ROW);
@@ -222,15 +213,6 @@ for (const [name, refs] of made) {
   const boxes = get(on, refs.map(id));
   let x = 0;
   exec(FILE, [on, ...boxes.map((b) => { const c = { command: "node.set", params: { ids: [b.id], x, y: 0 } }; x += b.width + 80; return c; })]);
-  if (!sc) continue;
-  const dir = `${LIVE}/${sc.live}`;
-  const slug = readdirSync(dir).find((f) => f.endsWith("-live.svg"));
-  const popups = existsSync(`${dir}/popups`) ? readdirSync(`${dir}/popups`).filter((f) => f.endsWith(".svg")).map((f) => `popups/${f}`) : [];
-  let y = 0;
-  for (const file of [slug, ...popups]) {
-    const label = file === slug ? "Live today" : "Live today, " + file.split("--")[1].replace(".svg", "").replaceAll("-", " ");
-    y += picture(FILE, on, `${dir}/${file}`, label, x, y).height + 80;
-  }
 }
 
 layoutComponents({ FILE, exec, get, on: onPage("Components"), id, captions, C, columns });
@@ -239,12 +221,16 @@ const sheets = pages();
 exec(FILE, (sheets.pages ?? sheets).filter((p) => !p.name.startsWith("-")).map((p) => ({ command: "page.setBackground", params: { id: p.id, color: { $var: "canvas/page" } } })));
 execFileSync("figcraft-cli", ["convert", FILE, out("layout.json")]);
 execFileSync("python3", [tool("layout-check.py"), out("layout.json")], { stdio: "inherit" });
+const used = usage(JSON.parse(readFileSync(out("layout.json"), "utf8")), boards);
 rmSync(out("layout.json"));
+fillUses({ FILE, exec, id, on: onPage("Index"), used });
+exec(FILE, withPages(used).map(({ layer, description }) => ({ command: "node.set", params: { ids: [id(layer)], description } })));
 orderPages({ FILE, exec, pages, boards });
 linkIndex({ FILE, exec, id, home: sectionPages({ FILE, exec, pages, boards }) });
 exec(FILE, [onPage("Start here")]);
-writeIndex({ FILE, exec, out, boards });
+writeIndex({ FILE, exec, out, boards, used });
 rmSync(FILE + ".commands.json", { force: true });
+exec(FILE, [{ command: "file.rename", params: { name: "foliodash" } }]); // else the app shows the name it was built under
 keepHandEdits(FINAL);
 renameSync(FILE, FINAL);
 stamp(FINAL);

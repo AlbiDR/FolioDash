@@ -4,7 +4,7 @@ import { C } from "../parts/components.mjs";
 import * as S from "./sections.mjs";
 
 const page = (o) => {
-  return frame(null, { ...o, gradient: ["page/top", "page/bottom"] }); // no pinned mode: the page's Theme switch decides
+  return frame(null, { ...o, gradient: ["page/top", "page/bottom"], clip: true }); // a card's shadow ends at the screen's edge; no pinned mode: the page's Theme switch decides
 };
 
 export function phone(x) {

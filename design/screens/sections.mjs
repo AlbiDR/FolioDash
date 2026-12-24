@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { C, card, shareBar } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
 import { space } from "../system/tokens.mjs";
+import { monotoneSegments } from "../../src/interfaces/web/presentation/charts/estimate/monotone.ts"; // read only
 
 export const fixes = []; // per-instance colors and widths, applied after the instances exist
 const fix = (of, find, set) => fixes.push({ of, find, set });
@@ -19,8 +20,16 @@ export function tabs(parent, phone) { instance(phone ? parent : centered(parent,
 
 // ---------- charts ----------
 const day = (s) => Date.parse(s + "T00:00:00Z") / 864e5;
-const d0 = day(D.model.dates[0]), d1 = day(D.model.dates.at(-1));
-const path = (points) => { let out = "", pen = false; for (const p of points) { if (!p) { pen = false; continue; } out += `${pen ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)} `; pen = true; } return out.trim(); };
+// one point a month, its last statement, as the app plots a range of years
+const MONTHLY = D.model.dates.flatMap((date, i, all) => (all[i + 1]?.slice(0, 7) === date.slice(0, 7) ? [] : [i]));
+const d0 = day(D.model.dates[MONTHLY[0]]), d1 = day(D.model.dates.at(-1));
+const at = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+/** The stretches of a line without a gap; a point is [x, y], or null where the fund was not held. */
+const stretches = (points) => points.reduce((all, p) => { if (p) all.at(-1).push(p); else all.push([]); return all; }, [[]]).filter((run) => run.length > 1);
+/** A value: the app's own curve through every point, never beyond the two it joins. */
+const curve = (points) => stretches(points).map((run) => `M${at(...run[0])}` + monotoneSegments(run.map(([x, y]) => ({ x, y }))).map(({ c1, c2, to }) => ` C${at(c1.x, c1.y)} ${at(c2.x, c2.y)} ${at(to.x, to.y)}`).join("")).join(" ");
+/** Money put in: it holds until the next statement. */
+const steps = (points) => stretches(points).map((run) => `M${at(...run[0])}` + run.slice(1).map(([x, y], i) => ` L${at(x, run[i][1])} L${at(x, y)}`).join("")).join(" ");
 const AXIS = 36, BASE = 22;
 // hairline guides, far lighter than the data; the lowest one is the baseline
 const guide = (chart, y, width, base) => line(chart, "Grid", `M0 ${y + 0.5} L${width} ${y + 0.5}`, "color/muted", 1, { opacity: base ? 0.4 : 0.13 });
@@ -88,16 +97,12 @@ function fundChart(parent, w, h) {
   const chart = frame(parent, { name: "Fund chart", w, h });
   hatch(chart, 0, w - AXIS, 8, h - BASE);
   const { x, y } = axes(chart, w, h, 0, 31000, [0, 5000, 10000, 15000, 20000, 25000, 30000], (v) => (v ? v / 1000 + "k" : "0"));
-  for (const f of D.model.funds) {
-    const shut = f.status === "closed";
-    const draw = (values) => path(values.map((v, i) => (v == null ? null : [x(D.model.dates[i]), y(v / 100)])));
-    const invested = draw(f.netInvested.map((v, i) => (f.values[i] == null ? null : v)));
-    if (invested) line(chart, f.name + " net invested", invested, D.fundColor(f), 1, { dashes: [1, 3], opacity: shut ? 0.5 : 1 });
-    const worth = draw(f.values);
-    if (worth) line(chart, f.name, worth, D.fundColor(f), 1.25, { opacity: shut ? 0.6 : 1 });
-    const end = f.values.findLastIndex((v) => v != null);
-    if (!shut && end >= 0) rect(chart, { name: f.name + " latest", ellipse: true, fill: D.fundColor(f), x: x(D.model.dates[end]) - 3.5, y: y(f.values[end] / 100) - 3.5, w: 7, h: 7, stroke: "color/surface", strokeWidth: 1.5 });
-  }
+  // while a fund is sold both its lines run along zero, until it is bought again (the app's `plotted`); no line goes under it
+  const points = (values) => MONTHLY.map((i) => (values[i] == null ? null : [x(D.model.dates[i]), y(Math.max(0, values[i]) / 100)]));
+  const shut = (f) => f.status === "closed", funds = D.model.funds; // as in the app, what was put in lies under what it is worth
+  for (const f of funds) line(chart, f.name + " net invested", steps(points(f.plotted.netInvested)), D.fundColor(f), 1, { dashes: [1, 3], opacity: shut(f) ? 0.5 : 1 });
+  for (const f of funds) line(chart, f.name, curve(points(f.plotted.values)), D.fundColor(f), 1.25, { opacity: shut(f) ? 0.6 : 1 });
+  for (const f of D.held) rect(chart, { name: f.name + " latest", ellipse: true, fill: D.fundColor(f), x: x(D.model.dates.at(-1)) - 3.5, y: y(f.latest.value / 100) - 3.5, w: 7, h: 7, stroke: "color/surface", strokeWidth: 1.5 });
 }
 // A column of the change chart: flat on the zero line so both signs share one crisp origin, squircled at the value end.
 // The tip is exactly the value; only the corners are eased, over half the width, or half the height on a tiny bar.
@@ -137,6 +142,7 @@ function changeChart(parent, w, h) {
 }
 
 // ---------- sections ----------
+export const KEY_DASHES = [3, 5]; // the key's round ends lengthen every dash, so with the chart line's own 5 and 3 it looked solid
 export function performance(parent, { width, pad, chartHeight, box, menu = false }) {
   const s = sheet(parent, "Performance", { pad, box });
   const inner = width - (pad === "space/4" ? 50 : 34); // the sheet’s 1px edge takes room too
@@ -146,7 +152,7 @@ export function performance(parent, { width, pad, chartHeight, box, menu = false
   const figures = frame(s, { name: "Figures", layout: "h", gap: "space/0" });
   instance(figures, C["Series figure"], { Series: "Portfolio value", Amount: D.eur(D.latest.value) });
   const net = instance(figures, C["Series figure"], { Series: "Net invested", Amount: D.eur(D.latest.invested) });
-  fix(net, { name: "Key line" }, { stroke: V("color/muted"), dashes: [5, 3] });
+  fix(net, { name: "Key line" }, { stroke: V("color/muted"), dashes: KEY_DASHES });
   fix(net, { name: "Amount" }, { fill: V("color/muted") });
   instance(s, C.Range, {}, inner < 400 ? { sizingH: "fill" } : { width: 320 });
   performanceChart(s, inner, chartHeight, LIVE[pad === "space/3" ? "phone" : "desktop"][0]);
@@ -171,7 +177,7 @@ export function holdings(parent, { width, pad, columns }) {
   text(find, "Find a fund", "small/semibold", "color/text");
   const line_ = frame(find, { name: "Search line", layout: "h", gap: "space/3" });
   instance(line_, C["Search field"], { Placeholder: "Name or ISIN" }, { sizingH: "fill" });
-  instance(line_, C.Link, { Kind: "Action", Label: "Clear search" });
+  instance(line_, C.Link, { Kind: "Action", Interaction: "Disabled", Label: "Clear search" }); // nothing to clear yet
   const gap = space["space/2-5"], width1 = (inner - (columns - 1) * gap) / columns;
   const grid = frame(s, { name: "Fund grid", layout: "v", gap: "space/2-5" });
   for (let r = 0; r < D.fundsInOrder.length; r += columns) {
@@ -200,10 +206,11 @@ export function monthlyChange(parent, { width, pad, box }) {
   const rows = [...D.movers.map((f) => [f.name, f.latest.monthlyGain, D.pct(f.latest.monthlyGainPercent)]), ["5 others", D.otherMovers, " "]];
   const biggest = D.movers[0].latest.monthlyGain, side = Math.floor((inner - 4 - 8) / 2);
   for (const [name, gain, p] of rows) {
-    const i = instance(s, C["Mover row"], { Name: name, Amount: D.eur(gain, true), Percent: p }, { sizingH: "fill" });
+    const rest = p === " ", i = instance(s, C["Mover row"], { Name: name, Amount: D.eur(gain, true), Percent: p }, { sizingH: "fill" });
     fix(i, { name: "Loss side" }, { width: side });
     fix(i, { name: "Gain side" }, { width: side });
     fix(i, { name: "Fill" }, { width: Math.round((side * gain) / biggest) });
+    if (rest) for (const name of ["Percent", "Icon/chevron"]) fix(i, { name }, { visible: false }); // a sum opens nothing, and its amount stands at the edge
   }
   changeChart(s, inner, 150);
   disclosure(s, "Chart details");
@@ -237,24 +244,28 @@ export function monthlyReturns(parent, { width, pad, columns }) {
     const head = frame(block, { name: "Year", layout: "h", main: "spaceBetween" });
     text(head, index === 0 ? "Year to date" : String(year.year), "small/semibold", "color/text");
     text(head, D.pct(year.percent), "small/semibold", year.percent < 0 ? "color/loss" : "color/gain");
+    const returnOf = (i) => D.model.months.find((x) => x.period.startsWith(`${year.year}-${String(i + 1).padStart(2, "0")}`))?.monthlyGainPercent ?? null;
     for (let r = 0; r < 12; r += columns) {
+      const shown = Array.from({ length: columns }, (_, k) => r + k), halfOf = (i) => shown.filter((o) => (o < 6) === (i < 6));
+      const cells = shown.filter((i) => halfOf(i).some((o) => returnOf(o) !== null)); // half a year without a return is left out
+      if (!cells.length) continue;
+      const running = index === 0 && cells.includes(11), tall = running && cell < 60; // "Dec so far" takes two lines in a narrow cell
       const row = frame(block, { name: "Months", layout: "h", gap: "space/1", cross: "min" });
-      MONTHS.slice(r, r + columns).forEach((name, k) => {
-        const m = D.model.months.find((x) => x.period.startsWith(`${year.year}-${String(r + k + 1).padStart(2, "0")}`));
-        const p = m?.monthlyGainPercent ?? null, now = index === 0 && r + k === 11;
-        const i = instance(row, C["Month cell"], { Tone: tone(p), Month: name, Change: p == null ? "-" : D.pct(p) }, { width: cell, sizingV: "fixed", height: 44 });
+      cells.forEach((month) => {
+        const p = returnOf(month), now = index === 0 && month === 11;
+        const i = instance(row, C["Month cell"], { Tone: tone(p), Month: now ? MONTHS[month] + " so far" : MONTHS[month], Change: p == null ? "-" : D.pct(p) }, { width: cell, sizingV: "fixed", height: tall ? 56 : 44 });
+        if (tall) { add("node.set", { ids: [ref(i)], mainAlign: "center", gap: space["space/1"] }); bind(i, "gap", "space/1"); } // the short names keep their distance to the figure
         // the month still in progress: a dashed edge, the file's "not closed" line; the tone keeps its strength
         if (now) fix(i, null, { stroke: V("color/text"), strokeWeight: 1.5, strokeAlign: "center", dashes: [4, 3] });
       });
     }
   });
-  const key = frame(s, { name: "Scale", layout: "h", gap: "space/1", cross: "min" });
-  [["loss-4", "−3%"], ["loss-3", "−1,5%"], ["loss-2", "−0,5%"], ["loss-1", "0"], ["gain-1", "+0,5%"], ["gain-2", "+1,5%"], ["gain-3", "+3%"], ["gain-4", " "]].forEach(([t, l], i) => {
-    // eight labels do not fit side by side on a phone, so every other one drops a line
-    const step = frame(key, { name: t, layout: "v", sizingH: "fixed", w: (inner - 28) / 8, gap: inner < 400 && i % 2 ? "space/4" : "space/1", cross: "max" });
-    rect(step, { fill: "heat/" + t, w: (inner - 28) / 8, h: 8, radius: "shape/sm" });
-    text(step, l, "caption/regular", "color/muted");
-  });
+  // Four losses, a clear gap at zero, four gains. A label stands under the edge between two steps, 0 under the gap.
+  const ZERO = 24, piece = (inner - ZERO - 6 * 4) / 8, key = frame(s, { name: "Scale", sizingH: "fill", w: inner, h: 28 });
+  const left = (i) => i * (piece + 4) + (i > 3 ? ZERO - 4 : 0);
+  ["loss-4", "loss-3", "loss-2", "loss-1", "gain-1", "gain-2", "gain-3", "gain-4"].forEach((t, i) => rect(key, { name: t, fill: "heat/" + t, x: +left(i).toFixed(2), y: 0, w: +piece.toFixed(2), h: 8, radius: "shape/sm" }));
+  const labels = [["−3%", left(1) - 2], ["−1,5%", left(2) - 2], ["−0,5%", left(3) - 2], ["0", left(4) - ZERO / 2], ["+0,5%", left(5) - 2], ["+1,5%", left(6) - 2], ["+3%", left(7) - 2]];
+  for (const [label, x] of labels) if (inner >= 400 || !label.includes("1,5")) text(key, label, "caption/regular", "color/muted", { x: Math.round(x) - 24, y: 12, w: 48, align: "center" }); // a phone has room for every other one
   disclosure(s, "How it’s measured");
 }
 

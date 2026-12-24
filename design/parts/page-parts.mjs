@@ -6,6 +6,7 @@ import { C, each, single, set, prop, box, centered, deepCard, stratum, deepHead 
 
 export function expenseParts(track) {
   track("Expense tabs", ["Year", "Categories", "Record"], 0, "Tab", 296);
+  track("Data tabs", ["Verify", "Organize", "Storage"], 0, "Tab", 296);
 
   const al = [];
   set("Amount field", STATES.filter((s) => s !== "Pressed").concat("Invalid").map((state) => {
@@ -17,12 +18,12 @@ export function expenseParts(track) {
   prop("Label", al);
 
   const sv = [];
-  set("Select field", STATES.map((state) => {
+  set("Select field", STATES.filter((s) => s !== "Pressed").map((state) => { // a field takes the focus instead of sinking
     const f = control(null, "field", state, { name: "Interaction=" + state, w: 240, h: 48, layout: "h", main: "spaceBetween", gap: "space/2", pad: ["space/0", "space/3"], radius: "shape/md" });
     sv.push(text(f, "All months in 2026", "small/regular", "color/text", { name: "Value" }));
     icon(f, "chevron-down", "size/icon-small", "color/muted");
     return f;
-  }));
+  }), 4);
   prop("Value", sv);
 
   const cl = [];
@@ -175,9 +176,10 @@ export function importParts() {
   const titles = [], bodies = [];
   set("Import choice", ["Bank file", "By hand"].map((way) => {
     const bank = way === "Bank file";
-    const f = frame(null, { name: "Way=" + way, w: 326, layout: "v", gap: "space/2", pad: "space/3", radius: "shape/md", stroke: "edge/card", fill: "color/surface-2" });
-    titles.push(text(f, bank ? "From a bank file" : "By hand", "body/semibold", "color/text", { name: "Title" }));
-    bodies.push(text(f, bank ? "The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet." : "Type each fund's new value. Leave a fund empty when nothing changed.", "small/regular", "color/muted", { name: "Body", fill: true }));
+    const f = frame(null, { name: "Way=" + way, w: 326, layout: "v", gap: "space/3", pad: "space/3", radius: "shape/md", stroke: "edge/card", fill: "color/surface-2" });
+    const words = frame(f, { name: "Words", layout: "v", gap: "space/2" });
+    titles.push(text(words, bank ? "From a bank file" : "By hand", "body/semibold", "color/text", { name: "Title" }));
+    bodies.push(text(words, bank ? "The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet." : "Type each fund's new value. Leave a fund empty when nothing changed.", "small/regular", "color/muted", { name: "Body", fill: true }));
     instance(f, C.Button, { Kind: bank ? "Accent" : "Secondary", Label: bank ? "Choose Excel files" : "Enter values" }, { sizingH: "fill", height: 48 });
     return f;
   }), 1);
@@ -207,13 +209,13 @@ export function fundParts() {
 const WIDE = 7, NARROW = 1; // a phone shows the newest statement whole, beside the two pinned columns
 export function monthParts() {
   const value = [];
-  set("Statement field", STATES.map((state) => {
+  set("Statement field", STATES.filter((s) => s !== "Pressed").map((state) => {
     const f = control(null, "field", state, { name: "Interaction=" + state, w: 326, h: 48, layout: "h", gap: "space/2", pad: ["space/0", "space/3"], cross: "center", radius: "shape/md" });
     rect(f, { name: "Ring", fill: "color/surface", stroke: "color/accent", strokeWidth: 2, w: 8, h: 8, radius: "shape/full" });
     value.push(text(f, "15 Dec 2026", "small/regular", "color/text", { name: "Value", fill: true }));
     icon(f, "chevron-down", "size/icon-small", "color/muted");
     return f;
-  }));
+  }), 4);
   prop("Value", value);
 
   set("Step button", each(["Previous", "Next", "Latest"]).map(([way, state]) => {
@@ -229,7 +231,7 @@ export function monthParts() {
   const variants = ["Wide", "Narrow"].flatMap((layout) => ["Head", "Value", "Pair"].map((kind) => {
     const wide = layout === "Wide", cells = wide ? WIDE : NARROW, head = kind === "Head", pair = kind === "Pair";
     const [name, amounts, percents] = months.portfolio[pair ? 1 : 0]; // two rows of the page's own table
-    const labelWidth = wide ? 144 : 112, measure = wide ? 98 : 92, cell = wide ? 123 : 120, h = pair ? 56 : head ? 32 : 40;
+    const labelWidth = wide ? 144 : 112, measure = wide ? 98 : 92, cell = wide ? 123 : 120, h = pair ? (wide ? 56 : 72) : head ? 32 : wide ? 40 : 56;
     const f = frame(null, { name: `Layout=${layout}, Kind=${kind}`, w: labelWidth + measure + cells * cell, layout: "v", gap: "space/0" });
     const r = frame(f, { name: "Cells", layout: "h", gap: "space/0", h, cross: "center" });
     const first = frame(r, { name: "Row label", layout: "h", w: labelWidth, h, cross: "center", pad: ["space/0", "space/2", "space/0", "space/0"] });
@@ -256,7 +258,7 @@ export function monthParts() {
     rect(f, { name: "Divider", fill: "edge/divider", w: labelWidth + measure + cells * cell, h: 1, sizingH: "fill" });
     return f;
   }));
-  set("Month row", variants, 3);
+  set("Month row", variants, 1);
   Object.entries(slots).forEach(([n, l]) => prop(n, l));
 }
 // where a longer import stands: it informs, so it stays flat
@@ -281,7 +283,7 @@ export function factParts() {
     const f = frame(null, { name: "Layout=" + layout, w: 296, layout: "v", gap: "space/0" });
     const body = frame(f, { name: "Body", layout: row ? "h" : "v", gap: row ? "space/3" : "space/1", pad: ["space/2", "space/0"], cross: "min" });
     labels.push(text(body, "Statements saved", "small/regular", "color/muted", row ? { name: "Label", fill: true } : { name: "Label" }));
-    values.push(text(body, "248", "small/semibold", "color/text", { name: "Value", ...(row ? { align: "right", w: 120 } : { fill: true }) }));
+    values.push(text(body, "248", "small/semibold", "color/text", { name: "Value", ...(row ? { align: "right" } : { fill: true }) }));
     if (row) rect(f, { name: "Divider", fill: "edge/divider", w: 296, h: 1, sizingH: "fill" });
     return f;
   }), 1);
@@ -321,7 +323,7 @@ export function popupParts() {
     cells.Third.push(text(r, h ? "Net invested" : "19.250,00€", style, color, { name: "Third", align: "right", w: 84 }));
     rect(f, { name: "Divider", fill: "edge/divider", w: 328, h: 1, sizingH: "fill" });
     return f;
-  }));
+  }), 1);
   Object.entries(cells).forEach(([n, l]) => prop(n, l));
   add("component.addProperty", { id: ref(notes[0]), name: "Note", type: "text" });
 

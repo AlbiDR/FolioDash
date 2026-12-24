@@ -1,31 +1,54 @@
 // The FolioDash icon set. Original drawings for this project; no third-party paths.
-// Two masters per icon: 20 (stroke 1.75) and 16 (stroke 1.5), each drawn on its own grid, never scaled from the other.
-// An icon is a list of named parts so that each can later move on its own. A part is:
-//   { id, d, paint: "stroke" | "fill" | "plate", pivot: [x, y] }
-// "plate" is the soft fill shown only in the selected state (same geometry at rest, at zero opacity).
+//
+// The idea comes from the brand mark: heavy bars with their ends cut square. Bars are one eighth of the icon's size, and
+// two pieces that are meant to be apart stand at least half a bar apart. A shape that is closed in life is closed here:
+// a gap in a clock's ring or beside a lens reads as damage.
+//   A line drawing is something you can do or go to. A solid drawing states something: where you are, or what happened.
+//
+// Each size is drawn on its own grid, never scaled from another: 16 (bar 2) beside words, 20 (bar 2.5) in controls and
+// notices, 24 (bar 3) for navigation. An empty place shows the 24 enlarged to 40 (bar 5). LARGE lists the icons that
+// have both.
+// An icon is a list of named parts so that each can move on its own. A part is:
+//   { id, d, paint: "stroke" | "fill" | "plate", pivot: [x, y], rule?, opacity?, only? }
+// "plate" is drawn only in the solid drawing; `only: "rest"` marks a part the solid drawing leaves out, because the
+// plate has it cut through instead. Everything else is the same in both, so the change can be animated.
 
-export const STROKE = { 20: 1.75, 16: 1.5 };
-export const PLATE_OPACITY = { Light: 0.28, Dark: 0.38 };
+export const STROKE = { 40: 5, 24: 3, 20: 2.5, 16: 2 };
+export const PLATE_OPACITY = { Light: 1, Dark: 1 };
+export const CAP = "butt"; // ends are cut square; corners are eased by a round join
 
 const n = (v) => +v.toFixed(2);
 export const circle = (cx, cy, r) => `M${n(cx - r)} ${cy} A${r} ${r} 0 1 1 ${n(cx + r)} ${cy} A${r} ${r} 0 1 1 ${n(cx - r)} ${cy} Z`;
 export const rr = (x, y, w, h, r) =>
-  `M${n(x + r)} ${y} H${n(x + w - r)} A${r} ${r} 0 0 1 ${n(x + w)} ${n(y + r)} V${n(y + h - r)} A${r} ${r} 0 0 1 ${n(x + w - r)} ${n(y + h)} H${n(x + r)} A${r} ${r} 0 0 1 ${x} ${n(y + h - r)} V${n(y + r)} A${r} ${r} 0 0 1 ${n(x + r)} ${y} Z`;
+  `M${n(x + r)} ${n(y)} H${n(x + w - r)} A${r} ${r} 0 0 1 ${n(x + w)} ${n(y + r)} V${n(y + h - r)} A${r} ${r} 0 0 1 ${n(x + w - r)} ${n(y + h)} H${n(x + r)} A${r} ${r} 0 0 1 ${n(x)} ${n(y + h - r)} V${n(y + r)} A${r} ${r} 0 0 1 ${n(x + r)} ${n(y)} Z`;
 
 const S = (id, d, pivot) => ({ id, d, paint: "stroke", pivot });
 const F = (id, d, pivot) => ({ id, d, paint: "fill", pivot });
-const P = (id, d, pivot) => ({ id, d, paint: "plate", pivot });
+const P = (id, d, pivot) => ({ id, d, paint: "plate", pivot, rule: "evenOdd" });
+const atRest = (part) => ({ ...part, only: "rest" });
+/** A bar or a cut: its corners are eased by a sixth of its thickness, as in the brand mark. */
+const slab = (x, y, w, h) => rr(x, y, w, h, n(Math.min(w, h) / 6));
+/** A square standing on its corner, `h` from its middle to a corner before the corners are eased. */
+function gem(x, y, h, r) {
+  const k = r * Math.SQRT1_2, at = (a, b) => `${n(a)} ${n(b)}`, turn = (a, b) => `A${r} ${r} 0 0 1 ${at(a, b)}`;
+  return `M${at(x - k, y - h + k)} ${turn(x + k, y - h + k)} L${at(x + h - k, y - k)} ${turn(x + h - k, y + k)} L${at(x + k, y + h - k)} ${turn(x - k, y + h - k)} L${at(x - h + k, y + k)} ${turn(x - h + k, y - k)} Z`;
+}
+const poly = (...points) => "M" + points.map((p) => p.join(" ")).join(" L") + " Z";
+const polar = (c, r, deg) => [n(c + r * Math.cos((deg * Math.PI) / 180)), n(c + r * Math.sin((deg * Math.PI) / 180))];
+const arc = (c, r, from, to) => `M${polar(c, r, from).join(" ")} A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${polar(c, r, to).join(" ")}`;
 
 // ---- lids and slash of the eye, shared by eye and eye-off so the pair keeps one point structure ----
 const EYE = {
-  20: { lids: [[[2, 10], [3.8, 6.4], [6.6, 4.75], [10, 4.75]], [[10, 4.75], [13.4, 4.75], [16.2, 6.4], [18, 10]], [[18, 10], [16.2, 13.6], [13.4, 15.25], [10, 15.25]], [[10, 15.25], [6.6, 15.25], [3.8, 13.6], [2, 10]]], pupil: [10, 10, 2.6], slash: [3.5, 3.5, 16.5, 16.5], gap: 1.9 },
-  16: { lids: [[[1.5, 8], [3, 5.1], [5.25, 3.75], [8, 3.75]], [[8, 3.75], [10.75, 3.75], [13, 5.1], [14.5, 8]], [[14.5, 8], [13, 10.9], [10.75, 12.25], [8, 12.25]], [[8, 12.25], [5.25, 12.25], [3, 10.9], [1.5, 8]]], pupil: [8, 8, 2.1], slash: [2.75, 2.75, 13.25, 13.25], gap: 1.6 },
+  20: { lids: [[[2.25, 10], [4, 6.5], [6.75, 4.75], [10, 4.75]], [[10, 4.75], [13.25, 4.75], [16, 6.5], [17.75, 10]], [[17.75, 10], [16, 13.5], [13.25, 15.25], [10, 15.25]], [[10, 15.25], [6.75, 15.25], [4, 13.5], [2.25, 10]]], pupil: [10, 10, 2.5], slash: [3, 3, 17, 17], gap: 3.35 },
+  16: { lids: [[[1.75, 8], [3, 5.25], [5.25, 3.75], [8, 3.75]], [[8, 3.75], [10.75, 3.75], [13, 5.25], [14.25, 8]], [[14.25, 8], [13, 10.75], [10.75, 12.25], [8, 12.25]], [[8, 12.25], [5.25, 12.25], [3, 10.75], [1.75, 8]]], pupil: [8, 8, 2], slash: [2.25, 2.25, 13.75, 13.75], gap: 2.65 },
 };
 const cubic = (c) => `C${c[1].join(" ")} ${c[2].join(" ")} ${c[3].join(" ")}`;
 export const lidsPath = (s) => `M${EYE[s].lids[0][0].join(" ")} ${EYE[s].lids.map(cubic).join(" ")} Z`;
 
-// The struck eye clears a channel beside the slash, on both sides. The SVG does this with a mask (lids keep their
-// points, so they can morph); the design file has no mask here, so it takes the same cut as split curves.
+// The struck eye touches the slash once on each side: at the upper end the lid above the slash runs into it and the one
+// below stands clear, at the lower end the other way round. So it is one piece, and the same upside down.
+// The SVG does this with a mask (lids keep their points, so they can morph); the design file has no mask here, so it takes
+// the same cut as split curves.
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 function split(c, t) {
   const a = lerp(c[0], c[1], t), b = lerp(c[1], c[2], t), d = lerp(c[2], c[3], t), e = lerp(a, b, t), f = lerp(b, d, t), g = lerp(e, f, t);
@@ -33,7 +56,8 @@ function split(c, t) {
 }
 const slice = (c, t0, t1) => { const head = t1 < 1 ? split(c, t1)[0] : c; return t0 > 0 ? split(head, t0 / t1)[1] : head; };
 function cutCurves(curves, keep) {
-  let out = "", pen = false;
+  const paths = []; // each is one unbroken stretch of the lids
+  let pen = false;
   for (const c of curves) {
     const runs = [];
     let start = null;
@@ -46,183 +70,263 @@ function cutCurves(curves, keep) {
     for (const [a, b] of runs) {
       if (b - a < 0.02) continue;
       const s = slice(c, a, b).map((p) => p.map(n));
-      out += (pen && a === 0 ? "" : ` M${s[0].join(" ")}`) + ` ${cubic(s)}`;
+      if (pen && a === 0) paths[paths.length - 1] += ` ${cubic(s)}`;
+      else paths.push(`M${s[0].join(" ")} ${cubic(s)}`);
       pen = b === 1;
     }
     if (!runs.length || runs.at(-1)[1] < 1) pen = false;
   }
-  return out.trim();
+  const [x, y] = curves[0][0]; // the lids start at a corner: join the last stretch to the first there, or it shows a notch
+  if (pen && paths.length > 1 && paths[0].startsWith(`M${x} ${y} `)) paths[0] = paths.pop() + paths[0].slice(`M${x} ${y}`.length);
+  return paths.join(" ");
 }
-const fromSlash = (s, side) => ([x, y]) => {
-  const d = (x - y) / Math.SQRT2; // the slash runs on x = y
-  return side === undefined ? Math.abs(d) > EYE[s].gap : side * d > EYE[s].gap;
+const fromSlash = (s) => ([x, y]) => { // the slash runs on x = y; `side` is how far the point lies on the side that has the gap at its end of the slash
+  const side = ((x - y) / Math.SQRT2) * (x + y < s ? -1 : 1);
+  return side < 0.02 || side > EYE[s].gap;
 };
-// ---- sun and moon: one disc, one bite, eight rays (the app's theme morph keeps working) ----
-export const THEME = { 20: { c: 10, disc: 3.5, rays: [5.75, 7.75], moon: 7, bite: [14.25, 5.75, 6] }, 16: { c: 8, disc: 2.75, rays: [4.5, 6.25], moon: 5.75, bite: [11.5, 4.5, 4.9] } };
-const rays = (s) => Array.from({ length: 8 }, (_, i) => {
-  const { c, rays: [a, b] } = THEME[s], t = (i * Math.PI) / 4, at = (r) => `${n(c + r * Math.cos(t))} ${n(c + r * Math.sin(t))}`;
-  return S("ray-" + i, `M${at(a)} L${at(b)}`, [c, c]);
-});
-function crescent(s) {
-  const { c, moon: R, bite: [bx, by, r] } = THEME[s];
-  const dx = bx - c, dy = by - c, d = Math.hypot(dx, dy), a = (R * R - r * r + d * d) / (2 * d), h = Math.sqrt(R * R - a * a);
-  const mx = c + (a * dx) / d, my = c + (a * dy) / d;
-  const p1 = [n(mx + (h * dy) / d), n(my - (h * dx) / d)], p2 = [n(mx - (h * dy) / d), n(my + (h * dx) / d)];
-  // long way round the disc from the upper point to the right-hand one, then back along the bite
-  return `M${p1.join(" ")} A${R} ${R} 0 1 0 ${p2.join(" ")} A${r} ${r} 0 0 1 ${p1.join(" ")} Z`;
+
+// ---- sun, Auto and moon: one disc, one bite, ten rays, so each can turn into the others ----
+// The rays are the only thin and round pieces in the set: square ones read as too chunky. Each is one solid shape: round
+// at its outer end, slightly wider at its inner end, which is cut along the circle of the sun and has softened corners, so
+// that on Auto the eye completes the sun that is not drawn. Auto is the moon inside those rays, off center toward the
+// lower left, with the six rays of its open side.
+// `rays` is their reach from the middle; `ray` their width inside, their width outside and the radius of the soft corners;
+// `tip` rounds the two tips of the moon.
+export const THEME = {
+  20: { c: 10, disc: 4, rays: [5.2, 8.95], ray: [2.1, 1.575, 0.3], moon: 8, bite: [14.75, 5.25, 6.5], tip: 0.3, auto: { c: [9, 11], disc: 5.25, rays: [6.4, 9.65] } },
+  16: { c: 8, disc: 3.2, rays: [4.2, 7.1], ray: [1.68, 1.26, 0.24], moon: 6.5, bite: [12, 4, 5.25], tip: 0.24, auto: { c: [7.2, 8.8], disc: 4.2, rays: [5.15, 7.7] } },
+  24: { c: 12, disc: 4.8, rays: [6.25, 10.7], ray: [2.52, 1.89, 0.36], moon: 9.6, bite: [17.7, 6.3, 7.8], tip: 0.36, auto: { c: [10.8, 13.2], disc: 6.3, rays: [7.7, 11.6] } },
+};
+/** Ten rays, 36 degrees apart. Auto keeps the six it lists, each turned 9 degrees on from its place in the sun. */
+export const RAY = { count: 10, step: 36, auto: [6, 7, 8, 9, 0, 1], turn: 9 };
+function ray(i, [cx, cy], [a, b], [inner, outer, soft], turn = 0) {
+  const g = ((i * RAY.step + turn) * Math.PI) / 180, at = ([x, y]) => `${+(cx + x * Math.cos(g) - y * Math.sin(g)).toFixed(3)} ${+(cy + x * Math.sin(g) + y * Math.cos(g)).toFixed(3)}`;
+  // drawn pointing right, from the middle: the side runs from the corner of the inner end and touches the round tip
+  const tip = outer / 2, end = b - tip, corner = [Math.sqrt(a * a - (inner * inner) / 4), inner / 2], [vx, vy] = [end - corner[0], -corner[1]];
+  const slope = Math.atan2(vy, vx) + Math.asin(tip / Math.hypot(vx, vy)), u = [Math.cos(slope), Math.sin(slope)], out = [-u[1], u[0]];
+  // the soft corner is a circle that touches the side from within and the sun's circle from outside
+  const h = corner[0] * out[0] + corner[1] * out[1] - soft, q = Math.sqrt((a + soft) ** 2 - h * h), mid = [q * u[0] + h * out[0], q * u[1] + h * out[1]];
+  const foot = mid.map((v) => (v * a) / (a + soft)), side = [mid[0] + soft * out[0], mid[1] + soft * out[1]], top = [end + tip * out[0], tip * out[1]];
+  const other = ([x, y]) => [x, -y], r = +tip.toFixed(3);
+  return F("ray-" + i, `M${at(foot)} A${a} ${a} 0 0 0 ${at(other(foot))} A${soft} ${soft} 0 0 1 ${at(other(side))} L${at(other(top))} A${r} ${r} 0 0 1 ${at(top)} L${at(side)} A${soft} ${soft} 0 0 1 ${at(foot)} Z`, [cx, cy]);
 }
+/** The moon: a disc (c, R) with a round bite (b, r) out of it. Each of its two tips is an arc of radius f that touches both circles from inside. */
+function moon([cx, cy], R, [bx, by], r, f) {
+  const n3 = (v) => +v.toFixed(3), d = Math.hypot(bx - cx, by - cy), p = R - f, q = r + f, x = (p * p - q * q + d * d) / (2 * d), y = Math.sqrt(p * p - x * x), e = [(bx - cx) / d, (by - cy) / d];
+  const tip = (side) => { const m = [cx + x * e[0] - side * y * e[1], cy + x * e[1] + side * y * e[0]], to = (o, k) => `${n3(o[0] + (m[0] - o[0]) * k)} ${n3(o[1] + (m[1] - o[1]) * k)}`; return { out: to([cx, cy], R / p), bite: to([bx, by], r / q) }; };
+  const right = tip(1), up = tip(-1);
+  // from the right-hand tip the long way round the disc, over the upper tip, and back along the bite
+  return `M${right.out} A${R} ${R} 0 1 1 ${up.out} A${f} ${f} 0 0 1 ${up.bite} A${n3(r)} ${n3(r)} 0 0 0 ${right.bite} A${f} ${f} 0 0 1 ${right.out} Z`;
+}
+const sun = (s) => { const { c, disc, rays, ray: w } = THEME[s]; return [F("disc", circle(c, c, disc), [c, c]), ...Array.from({ length: RAY.count }, (_, i) => ray(i, [c, c], rays, w))]; };
+const auto = (s) => {
+  const { ray: w, tip, auto: { c: [cx, cy], disc: R, rays } } = THEME[s], off = 0.76 * R * Math.SQRT1_2; // the bite opens to the upper right
+  return [F("disc", moon([cx, cy], R, [cx + off, cy - off], 0.82 * R, tip), [cx, cy]), ...RAY.auto.map((i) => ray(i, [cx, cy], rays, w, RAY.turn))];
+};
+const dark = (s) => { const { c, moon: R, bite: [bx, by, r], tip } = THEME[s]; return [F("disc", moon([c, c], R, [bx, by], r, tip), [c, c])]; };
 
 const chevron = (pts) => [S("chevron", pts[0], pts[1])];
+const master = (s20, s16, s24) => ({ 20: s20, 16: s16, ...(s24 ? { 24: s24 } : {}) });
 
-const master = (s20, s16) => ({ 20: s20, 16: s16 });
+// ---- the five places, and what each is made of at one size ----
+const portfolio = (bar, axis, trend, foot) => {
+  const line = "M" + trend.map((p) => p.join(" ")).join(" L"), a = trend[0];
+  // the area drops straight down from the outer corners of the trend's two square ends
+  const corner = ([p, q], at, side) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [n(at[0] + (side * bar * (p[1] - q[1])) / l / 2), n(at[1] + (side * bar * (q[0] - p[0])) / l / 2)]; };
+  const left = corner(trend, a, -1), right = corner(trend.slice(-2), trend.at(-1), 1);
+  return [P("area", `${poly(left, ...trend.slice(1), right, [right[0], foot], [left[0], foot])}`, [a[0], foot]), S("axis", axis, [axis.match(/[\d.]+/)[0] * 1, foot]), S("trend", line, a)];
+};
+// a sheet torn along its foot: the outer edge, the inner edge one bar in, and two written lines
+function receipt(bar, [x0, x1, top, foot, tooth, r], marks, holes) {
+  const c = (x0 + x1) / 2, q = (x1 - x0) / 4, k = tooth / q, up = bar * Math.hypot(1, k), i0 = x0 + bar, i1 = x1 - bar, ri = Math.max(r - bar, 0.5);
+  const outer = `M${x0 + r} ${top} H${x1 - r} A${r} ${r} 0 0 1 ${x1} ${top + r} V${foot} L${x1 - q} ${foot - tooth} L${c} ${foot} L${x0 + q} ${foot - tooth} L${x0} ${foot} V${top + r} A${r} ${r} 0 0 1 ${x0 + r} ${top} Z`;
+  // the plate covers the whole sheet, edge included: two fills that only touch show a hairline in Safari
+  const inner = `M${i0 + ri} ${top + bar} H${i1 - ri} A${ri} ${ri} 0 0 1 ${i1} ${top + bar + ri} V${n(foot - k * bar - up)} L${x1 - q} ${n(foot - tooth - up)} L${c} ${n(foot - up)} L${x0 + q} ${n(foot - tooth - up)} L${i0} ${n(foot - k * bar - up)} V${top + bar + ri} A${ri} ${ri} 0 0 1 ${i0 + ri} ${top + bar} Z`;
+  return [
+    P("plate", [outer, ...holes.map((h) => slab(...h))].join(" "), [c, c]), { ...F("paper", `${outer} ${inner}`, [c, top]), rule: "evenOdd" },
+    ...marks.map((m, i) => atRest(F("line-" + (i + 1), slab(...m), [m[0], m[1] + m[3] / 2]))),
+  ];
+}
+// rows: [y centers], [node x, row x, right end], bar, thickness when solid, node width when solid
+// Every line part has a solid twin with the same corners in the same order, so a row can thicken in place.
+const log = (ys, [x0, x1, x2], bar, thick, node) => ys.flatMap((y, i) => {
+  const k = i + 1, at = [[n(x0 + bar / 2), y], [x1, y]], gap = x0 + node + bar / 2;
+  return [
+    P("node-solid-" + k, slab(x0, y - thick / 2, node, thick), at[0]), P("row-solid-" + k, slab(gap, y - thick / 2, x2 - gap, thick), at[1]),
+    atRest(F("node-" + k, slab(x0, y - bar / 2, bar, bar), at[0])), atRest(F("row-" + k, slab(x1, y - bar / 2, x2 - x1, bar), at[1])),
+  ];
+});
+// a page with its corner cut and a plus on it: something you bring in. Solid, the plus is cut out of the page.
+function page(bar, [x0, x1, y0, y1, r, fold], [cx, cy, arm]) {
+  const h = bar / 2, o = r + h, k = n(h * (Math.SQRT2 - 1)); // the outer edge of the drawn outline, corner by corner
+  const sheet = (e, q, cut) => `M${n(x1 - cut)} ${y0 - e} H${x0 + r} A${q} ${q} 0 0 0 ${x0 - e} ${y0 + r} V${y1 - r} A${q} ${q} 0 0 0 ${x0 + r} ${y1 + e} H${x1 - r} A${q} ${q} 0 0 0 ${x1 + e} ${y1 - r} V${n(y0 + cut)} Z`;
+  const cut = `M${cx - h} ${cy - arm} H${cx + h} V${cy - h} H${cx + arm} V${cy + h} H${cx + h} V${cy + arm} H${cx - h} V${cy + h} H${cx - arm} V${cy - h} H${cx - h} Z`;
+  return [P("plate", `${sheet(h, o, fold - k)} ${cut}`, [cx, cy]), S("page", sheet(0, r, fold), [cx, cy]), atRest(S("plus", `M${cx} ${cy - arm} V${cy + arm} M${cx - arm} ${cy} H${cx + arm}`, [cx, cy]))];
+}
+// two halves of a link and the bar that joins them, drawn level and turned 45 degrees
+function link(c, far, r, open, half, bar, clear) {
+  const turn = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => { const [u, v] = [x - c, y - c]; return `${n(c + (u + v) * Math.SQRT1_2)} ${n(c + (v - u) * Math.SQRT1_2)}`; });
+  const side = (s) => { const X = (x) => c + s * x, sweep = s < 0 ? 0 : 1; return `M${X(open)},${c - r} L${X(far - r)},${c - r} A${r} ${r} 0 0 ${sweep} ${X(far - r)},${c + r} L${X(open)},${c + r}`; };
+  const w = half + clear, h = bar / 2 + clear, cut = (s) => `M${c + s * open},${c - h} L${c + s * w},${c - h} L${c + s * w},${c + h} L${c + s * open},${c + h} Z`;
+  return [P("plate", turn(`${side(-1)} Z ${cut(-1)} ${side(1)} Z ${cut(1)}`), [c, c]), S("link-a", turn(side(1)), [c, c]), S("link-b", turn(side(-1)), [c, c]), S("bar", turn(`M${c - half},${c} L${c + half},${c}`), [c, c])];
+}
+
 export const ICONS = {
-  // ---- navigation: outline at rest, the same drawing plus a plate when selected ----
+  // ---- navigation: a line drawing, struck solid where you are ----
   portfolio: master(
-    [P("area", "M6.5 13 L9.5 9.75 L12 11.75 L16.75 6.25 V14 H6.5 Z", [6.5, 14]), S("axis", "M3 3.5 V15 A2 2 0 0 0 5 17 H17", [3, 17]), S("trend", "M6.5 13 L9.5 9.75 L12 11.75 L16.75 6.25", [6.5, 13])],
-    [P("area", "M5.5 10 L7.75 7.5 L9.75 9 L13.25 5 V11 H5.5 Z", [5.5, 11]), S("axis", "M2.5 2.5 V12 A1.5 1.5 0 0 0 4 13.5 H13.75", [2.5, 13.5]), S("trend", "M5.5 10 L7.75 7.5 L9.75 9 L13.25 5", [5.5, 10])],
+    portfolio(2.5, "M2.75 1.5 V15.25 A2 2 0 0 0 4.75 17.25 H18.5", [[7, 12.5], [10.75, 8.25], [13.5, 11], [17.75, 5.75]], 14.75),
+    portfolio(2, "M2 1 V12.5 A1.5 1.5 0 0 0 3.5 14 H15", [[5.5, 9.75], [8.5, 6.5], [10.75, 8.75], [14.25, 4.5]], 12),
+    portfolio(3, "M3.5 2 V18 A2.5 2.5 0 0 0 6 20.5 H22", [[8.5, 14.75], [13, 9.75], [16.25, 13], [21.25, 7]], 17.5),
   ),
-  expenses: (() => {
-    const big = "M5.75 2.75 H14.25 A1.75 1.75 0 0 1 16 4.5 V17.25 L13 15.75 L10 17.25 L7 15.75 L4 17.25 V4.5 A1.75 1.75 0 0 1 5.75 2.75 Z";
-    const small = "M4.5 2 H11.5 A1.5 1.5 0 0 1 13 3.5 V14 L10.5 12.75 L8 14 L5.5 12.75 L3 14 V3.5 A1.5 1.5 0 0 1 4.5 2 Z";
-    return master(
-      [P("plate", big, [10, 10]), S("paper", big, [10, 2.75]), S("line-1", "M7.25 7 H12.75", [7.25, 7]), S("line-2", "M7.25 10.75 H10.25", [7.25, 10.75])],
-      [P("plate", small, [8, 8]), S("paper", small, [8, 2]), S("line-1", "M5.75 5.5 H10.25", [5.75, 5.5]), S("line-2", "M5.75 8.5 H8.25", [5.75, 8.5])],
-    );
-  })(),
-  activity: master(
-    [P("rail", rr(2, 2.5, 4, 15, 2), [4, 10]), ...[5.25, 10, 14.75].flatMap((y, i) => [F("node-" + (i + 1), circle(4, y, 1.15), [4, y]), S("row-" + (i + 1), `M8.75 ${y} H17`, [8.75, y])])],
-    [P("rail", rr(1.25, 1.75, 3.5, 12.5, 1.75), [3, 8]), ...[4, 8, 12].flatMap((y, i) => [F("node-" + (i + 1), circle(3, y, 1), [3, y]), S("row-" + (i + 1), `M7 ${y} H13.75`, [7, y])])],
+  expenses: master(
+    receipt(2.5, [3, 17, 1.5, 18.5, 2.5, 2.5], [[7, 6, 6, 1.75], [7, 9.5, 3.5, 1.75]], [[6.5, 5.75, 7, 2], [6.5, 9.5, 4, 2]]),
+    receipt(2, [2, 14, 1, 15, 2, 2], [[5.5, 4.5, 5, 1.5], [5.5, 7.5, 3, 1.5]], [[5, 4.5, 6, 1.75], [5, 7.75, 3.5, 1.75]]),
+    receipt(3, [3.5, 20.5, 2, 22, 3, 3], [[8.5, 7, 7, 2], [8.5, 11, 4, 2]], [[7.75, 6.75, 8.5, 2.5], [7.75, 11.25, 4.75, 2.5]]),
   ),
-  import: (() => {
-    const tray = "M3 12.5 V14.75 A2.25 2.25 0 0 0 5.25 17 H14.75 A2.25 2.25 0 0 0 17 14.75 V12.5";
-    const trayS = "M2.5 10 V11.75 A1.75 1.75 0 0 0 4.25 13.5 H11.75 A1.75 1.75 0 0 0 13.5 11.75 V10";
-    return master(
-      [P("plate", tray + " Z", [10, 17]), S("shaft", "M10 3 V12", [10, 3]), S("head", "M6.5 8.5 L10 12 L13.5 8.5", [10, 12]), S("tray", tray, [10, 17])],
-      [P("plate", trayS + " Z", [8, 13.5]), S("shaft", "M8 2.25 V9.5", [8, 2.25]), S("head", "M5 6.75 L8 9.75 L11 6.75", [8, 9.75]), S("tray", trayS, [8, 13.5])],
-    );
-  })(),
-  connection: (() => {
-    const a = "M8.5 11.5 A3.54 3.54 0 0 0 13.5 11.5 L16 9 A3.54 3.54 0 0 0 11 4 L9.9 5.1";
-    const b = "M11.5 8.5 A3.54 3.54 0 0 0 6.5 8.5 L4 11 A3.54 3.54 0 0 0 9 16 L10.1 14.9";
-    const as = "M6.75 9.25 A2.83 2.83 0 0 0 10.75 9.25 L12.75 7.25 A2.83 2.83 0 0 0 8.75 3.25 L7.85 4.15";
-    const bs = "M9.25 6.75 A2.83 2.83 0 0 0 5.25 6.75 L3.25 8.75 A2.83 2.83 0 0 0 7.25 12.75 L8.15 11.85";
-    return master(
-      [P("plate", `${a} Z ${b} Z`, [10, 10]), S("link-a", a, [10, 10]), S("link-b", b, [10, 10])],
-      [P("plate", `${as} Z ${bs} Z`, [8, 8]), S("link-a", as, [8, 8]), S("link-b", bs, [8, 8])],
-    );
-  })(),
+  activity: master(log([3.75, 10, 16.25], [1.5, 7, 18.5], 2.5, 4.5, 4.5), log([3, 8, 13], [1, 5.5, 15], 2, 4, 4), log([4.5, 12, 19.5], [2, 8.5, 22], 3, 5, 5)),
+  import: master(
+    page(2.5, [3.75, 16.25, 2.75, 17.25, 2, 5], [10, 10.75, 3.25]),
+    page(2, [3, 13, 2, 14, 1.5, 4], [8, 8.5, 2.75]),
+    page(3, [5, 19, 3.5, 20.5, 2.5, 5.5], [12, 13, 4]),
+  ),
+  connection: master(link(10, 8.25, 4, 1, 3.25, 2.5, 1), link(8, 6.75, 3.25, 0.75, 2.5, 2, 0.75), link(12, 9.75, 4.75, 1, 3.75, 3, 1.25)),
 
   // ---- toolbar ----
   sidebar: master(
-    [P("column", "M5.75 3.5 H7.75 V16.5 H5.75 A3 3 0 0 1 2.75 13.5 V6.5 A3 3 0 0 1 5.75 3.5 Z", [2.75, 10]), S("outline", rr(2.75, 3.5, 14.5, 13, 3), [10, 10]), S("divider", "M7.75 3.5 V16.5", [7.75, 10]), S("chevron", "M13.5 7.5 L11 10 L13.5 12.5", [12.25, 10])],
-    [P("column", "M4.5 2.75 H6.25 V13.25 H4.5 A2.5 2.5 0 0 1 2 10.75 V5.25 A2.5 2.5 0 0 1 4.5 2.75 Z", [2, 8]), S("outline", rr(2, 2.75, 12, 10.5, 2.5), [8, 8]), S("divider", "M6.25 2.75 V13.25", [6.25, 8]), S("chevron", "M11 6 L9 8 L11 10", [10, 8])],
+    [S("outline", rr(2.75, 2.75, 14.5, 14.5, 2), [10, 10]), F("column", "M4.75 2.5 H6.5 V17.5 H4.75 A2 2 0 0 1 2.75 15.5 V4.5 A2 2 0 0 1 4.75 2.5 Z", [2.75, 10]), S("chevron", "M13.6 6.15 L9.75 10 L13.6 13.85", [11.75, 10])],
+    [S("outline", rr(2, 2, 12, 12, 1.5), [8, 8]), F("column", "M3.5 2 H5 V14 H3.5 A1.5 1.5 0 0 1 2 12.5 V3.5 A1.5 1.5 0 0 1 3.5 2 Z", [2, 8]), S("chevron", "M11 4.75 L7.75 8 L11 11.25", [9.5, 8])],
   ),
   "sidebar-closed": master(
-    [S("outline", rr(2.75, 3.5, 14.5, 13, 3), [10, 10]), S("divider", "M6 3.5 V16.5", [6, 10]), S("chevron", "M11 7.5 L13.5 10 L11 12.5", [12.25, 10])],
-    [S("outline", rr(2, 2.75, 12, 10.5, 2.5), [8, 8]), S("divider", "M5 2.75 V13.25", [5, 8]), S("chevron", "M9 6 L11 8 L9 10", [10, 8])],
+    [S("outline", rr(2.75, 2.75, 14.5, 14.5, 2), [10, 10]), F("column", "M4.75 2.5 H5.25 V17.5 H4.75 A2 2 0 0 1 2.75 15.5 V4.5 A2 2 0 0 1 4.75 2.5 Z", [2.75, 10]), S("chevron", "M8.1 6.15 L11.95 10 L8.1 13.85", [10, 10])],
+    [S("outline", rr(2, 2, 12, 12, 1.5), [8, 8]), F("column", "M3.5 2 H4 V14 H3.5 A1.5 1.5 0 0 1 2 12.5 V3.5 A1.5 1.5 0 0 1 3.5 2 Z", [2, 8]), S("chevron", "M6.5 4.75 L9.75 8 L6.5 11.25", [8, 8])],
   ),
   refresh: master(
-    [S("arc-top", "M3.5 10 A6.5 6.5 0 0 1 14.6 5.4 L16.25 7.05", [10, 10]), S("head-top", "M16.5 3.5 V7.3 H12.7", [16.5, 7.3]), S("arc-bottom", "M16.5 10 A6.5 6.5 0 0 1 5.4 14.6 L3.75 12.95", [10, 10]), S("head-bottom", "M3.5 16.5 V12.7 H7.3", [3.5, 12.7])],
-    [S("arc-top", "M2.75 8 A5.25 5.25 0 0 1 11.7 4.3 L13 5.6", [8, 8]), S("head-top", "M13.25 2.75 V5.85 H10.15", [13.25, 5.85]), S("arc-bottom", "M13.25 8 A5.25 5.25 0 0 1 4.3 11.7 L3 10.4", [8, 8]), S("head-bottom", "M2.75 13.25 V10.15 H5.85", [2.75, 10.15])],
+    [S("arc-top", arc(10, 6.75, 190, 325), [10, 10]), F("head-top", poly([18, 1.75], [18, 8.5], [11.25, 8.5]), [15.75, 6.25]), S("arc-bottom", arc(10, 6.75, 10, 145), [10, 10]), F("head-bottom", poly([2, 18.25], [2, 11.5], [8.75, 11.5]), [4.25, 13.75])],
+    [S("arc-top", arc(8, 5.5, 190, 325), [8, 8]), F("head-top", poly([14.5, 1.25], [14.5, 6.75], [9, 6.75]), [12.75, 5]), S("arc-bottom", arc(8, 5.5, 10, 145), [8, 8]), F("head-bottom", poly([1.5, 14.75], [1.5, 9.25], [7, 9.25]), [3.25, 11])],
   ),
   reset: master(
-    [S("arc", "M3.75 10 A6.25 6.25 0 1 0 5.6 5.55 L3.75 7.4", [10, 10]), S("head", "M3.5 3.5 V7.65 H7.65", [3.5, 7.65])],
-    [S("arc", "M3 8 A5 5 0 1 0 4.45 4.45 L3 5.9", [8, 8]), S("head", "M2.75 2.75 V6.15 H6.15", [2.75, 6.15])],
+    [S("arc", arc(10, 7, -140, 170), [10, 10]), F("head", poly([1.75, 1.75], [1.75, 8.5], [8.5, 8.5]), [4, 6.25])],
+    [S("arc", arc(8, 5.75, -140, 170), [8, 8]), F("head", poly([1.25, 1.25], [1.25, 6.75], [6.75, 6.75]), [3, 5])],
   ),
   eye: master(
-    [S("lids", lidsPath(20), [10, 10]), F("pupil", circle(10, 10, 2.6), [10, 10])],
-    [S("lids", lidsPath(16), [8, 8]), F("pupil", circle(8, 8, 2.1), [8, 8])],
+    [S("lids", lidsPath(20), [10, 10]), F("pupil", circle(...EYE[20].pupil), [10, 10])],
+    [S("lids", lidsPath(16), [8, 8]), F("pupil", circle(...EYE[16].pupil), [8, 8])],
   ),
   "eye-off": master(
-    [S("lids", cutCurves(EYE[20].lids, fromSlash(20)), [10, 10]), S("slash", "M3.5 3.5 L16.5 16.5", [3.5, 3.5])],
-    [S("lids", cutCurves(EYE[16].lids, fromSlash(16)), [8, 8]), S("slash", "M2.75 2.75 L13.25 13.25", [2.75, 2.75])],
+    [S("lids", cutCurves(EYE[20].lids, fromSlash(20)), [10, 10]), S("slash", "M3 3 L17 17", [3, 3])],
+    [S("lids", cutCurves(EYE[16].lids, fromSlash(16)), [8, 8]), S("slash", "M2.25 2.25 L13.75 13.75", [2.25, 2.25])],
   ),
-  sun: master(
-    [F("disc", circle(10, 10, 3.5), [10, 10]), ...rays(20)],
-    [F("disc", circle(8, 8, 2.75), [8, 8]), ...rays(16)],
-  ),
-  moon: master([F("disc", crescent(20), [10, 10])], [F("disc", crescent(16), [8, 8])]),
-  back: master(chevron(["M12.25 4.75 L7 10 L12.25 15.25", [10, 10]]), chevron(["M10 3.75 L5.75 8 L10 12.25", [8, 8]])),
-  chevron: master(chevron(["M7.75 4.75 L13 10 L7.75 15.25", [10, 10]]), chevron(["M6 3.75 L10.25 8 L6 12.25", [8, 8]])),
-  "chevron-down": master(chevron(["M4.75 7.75 L10 13 L15.25 7.75", [10, 10]]), chevron(["M3.75 6 L8 10.25 L12.25 6", [8, 8]])),
-  "chevron-up": master(chevron(["M4.75 12.25 L10 7 L15.25 12.25", [10, 10]]), chevron(["M3.75 10 L8 5.75 L12.25 10", [8, 8]])),
+  sun: master(sun(20), sun(16), sun(24)),
+  "theme-auto": master(auto(20), auto(16), auto(24)), // beside the word Auto, and alone where the header has no room for the word
+  moon: master(dark(20), dark(16), dark(24)),
+  back: master(chevron(["M12.75 4 L6.75 10 L12.75 16", [10, 10]]), chevron(["M10.25 3.25 L5.5 8 L10.25 12.75", [8, 8]])),
+  chevron: master(chevron(["M7.25 4 L13.25 10 L7.25 16", [10, 10]]), chevron(["M5.75 3.25 L10.5 8 L5.75 12.75", [8, 8]])),
+  "chevron-down": master(chevron(["M4 7.25 L10 13.25 L16 7.25", [10, 10]]), chevron(["M3.25 5.75 L8 10.5 L12.75 5.75", [8, 8]])),
+  "chevron-up": master(chevron(["M4 12.75 L10 6.75 L16 12.75", [10, 10]]), chevron(["M3.25 10.25 L8 5.5 L12.75 10.25", [8, 8]])),
   close: master(
-    [S("stroke-a", "M5.25 5.25 L14.75 14.75", [10, 10]), S("stroke-b", "M14.75 5.25 L5.25 14.75", [10, 10])],
-    [S("stroke-a", "M4.25 4.25 L11.75 11.75", [8, 8]), S("stroke-b", "M11.75 4.25 L4.25 11.75", [8, 8])],
+    [S("stroke-a", "M4 4 L16 16", [10, 10]), S("stroke-b", "M16 4 L4 16", [10, 10])],
+    [S("stroke-a", "M3.25 3.25 L12.75 12.75", [8, 8]), S("stroke-b", "M12.75 3.25 L3.25 12.75", [8, 8])],
   ),
-  check: master([S("tick", "M4 10.5 L8.25 14.75 L16 6", [8.25, 14.75])], [S("tick", "M3 8.5 L6.5 12 L13 4.75", [6.5, 12])]),
+  check: master([S("tick", "M2.75 10 L7.75 15 L17.25 4.75", [7.75, 15])], [S("tick", "M2.25 8 L6.25 12 L13.75 3.75", [6.25, 12])]),
   copy: master(
-    [S("sheet-front", rr(7, 7, 10, 10, 2.5), [12, 12]), S("sheet-back", "M4.5 13 A1.5 1.5 0 0 1 3 11.5 V5 A2 2 0 0 1 5 3 H11.5 A1.5 1.5 0 0 1 13 4.5", [8, 8])],
-    [S("sheet-front", rr(5.75, 5.75, 8, 8, 2), [9.75, 9.75]), S("sheet-back", "M3.25 10.25 A1 1 0 0 1 2.25 9.25 V4 A1.75 1.75 0 0 1 4 2.25 H9.25 A1 1 0 0 1 10.25 3.25", [6, 6])],
+    [S("sheet-front", rr(6.75, 6.75, 10.5, 10.5, 1.75), [12, 12]), S("sheet-back", "M2.75 13 V4.75 A2 2 0 0 1 4.75 2.75 H13", [8, 8])],
+    [S("sheet-front", rr(6, 6, 8, 8, 1.25), [10, 10]), S("sheet-back", "M2 10.5 V3.5 A1.5 1.5 0 0 1 3.5 2 H10.5", [6, 6])],
   ),
   history: master(
-    [S("face", circle(10, 10, 7.25), [10, 10]), S("hands", "M10 6 V10 L12.75 11.75", [10, 10])],
-    [S("face", circle(8, 8, 6), [8, 8]), S("hands", "M8 4.75 V8 L10.25 9.5", [8, 8])],
+    [S("face", circle(10, 10, 7.25), [10, 10]), S("hands", "M10 5.5 V10 L13 12.5", [10, 10])],
+    [S("face", circle(8, 8, 6), [8, 8]), S("hands", "M8 4.5 V8 L10.25 10", [8, 8])],
   ),
   alert: (() => {
-    const oct = (s, c, r) => { const k = r * 0.4142, q = s; const P = (x, y) => `${n(c + x)} ${n(c + y)}`;
-      return `M${P(-k + q, -r)} L${P(k - q, -r)} Q${P(k, -r)} ${P(k + q * 0.7, -r + q * 0.7)} L${P(r - q * 0.7, -k - q * 0.7)} Q${P(r, -k)} ${P(r, -k + q)} L${P(r, k - q)} Q${P(r, k)} ${P(r - q * 0.7, k + q * 0.7)} L${P(k + q * 0.7, r - q * 0.7)} Q${P(k, r)} ${P(k - q, r)} L${P(-k + q, r)} Q${P(-k, r)} ${P(-k - q * 0.7, r - q * 0.7)} L${P(-r + q * 0.7, k + q * 0.7)} Q${P(-r, k)} ${P(-r, k - q)} L${P(-r, -k + q)} Q${P(-r, -k)} ${P(-r + q * 0.7, -k - q * 0.7)} L${P(-k - q * 0.7, -r + q * 0.7)} Q${P(-k, -r)} ${P(-k + q, -r)} Z`; };
+    const oct = (c, r) => poly(...Array.from({ length: 8 }, (_, i) => polar(c, r / Math.cos(Math.PI / 8), 22.5 + i * 45)));
     return master(
-      [S("shield", oct(1.4, 10, 7.5), [10, 10]), S("bar", "M10 6.5 V10.5", [10, 6.5]), F("dot", circle(10, 13.5, 1.15), [10, 13.5])],
-      [S("shield", oct(1.1, 8, 6.25), [8, 8]), S("bar", "M8 5 V8.5", [8, 5]), F("dot", circle(8, 11, 1), [8, 11])],
+      [S("shield", oct(10, 7.25), [10, 10]), S("bar", "M10 5.75 V10.5", [10, 5.75]), F("dot", slab(8.75, 12, 2.5, 2.25), [10, 13.25])],
+      [S("shield", oct(8, 6), [8, 8]), S("bar", "M8 4.5 V8.5", [8, 4.5]), F("dot", slab(7, 9.75, 2, 1.75), [8, 10.75])],
     );
   })(),
 };
 
 // ---- notices: solid, because they state something; the mark is cut out of the body so one color is enough ----
-const dotHole = (cx, cy, r) => `M${n(cx - r)} ${cy} A${r} ${r} 0 1 0 ${n(cx + r)} ${cy} A${r} ${r} 0 1 0 ${n(cx - r)} ${cy} Z`;
-const pill = (x, y, w, h) => { const r = w / 2; return `M${n(x)} ${n(y + r)} V${n(y + h - r)} A${r} ${r} 0 0 0 ${n(x + w)} ${n(y + h - r)} V${n(y + r)} A${r} ${r} 0 0 0 ${n(x)} ${n(y + r)} Z`; };
-const tickHole = "M5.6 10.55 L8.6 13.55 Q9.2 14.1 9.8 13.55 L14.5 8.85 Q15 8.2 14.4 7.6 Q13.8 7.05 13.2 7.6 L9.2 11.6 L6.9 9.3 Q6.3 8.75 5.65 9.3 Q5.05 9.9 5.6 10.55 Z";
-const tri = "M8.45 3.4 Q10 1.1 11.55 3.4 L18.3 15.1 Q19.4 17.5 16.8 17.5 H3.2 Q0.6 17.5 1.7 15.1 Z";
-const OCT = "M7.2 2 H12.8 Q13.5 2 14 2.5 L17.5 6 Q18 6.5 18 7.2 V12.8 Q18 13.5 17.5 14 L14 17.5 Q13.5 18 12.8 18 H7.2 Q6.5 18 6 17.5 L2.5 14 Q2 13.5 2 12.8 V7.2 Q2 6.5 2.5 6 L6 2.5 Q6.5 2 7.2 2 Z";
-const solid = (body, ...holes) => {
-  // 16 is the 20 drawing redrawn at 0.8: a solid shape keeps its weight, so it needs no separate hinting here
-  const d = [body, ...holes].join(" ");
-  const small = d.replace(/([A-Z])([^A-Z]*)/g, (_, c, rest) => {
-    const v = rest.match(/-?\d*\.?\d+/g) || [];
-    return c + v.map((x, i) => (c === "A" && [2, 3, 4].includes(i % 7) ? x : n(x * 0.8))).join(" ") + " ";
-  }).trim();
-  return master([{ ...F("body", d, [10, 10]), rule: "evenOdd" }], [{ ...F("body", small, [8, 8]), rule: "evenOdd" }]);
-};
+/** The outline of a bent bar, for cutting a tick out of a body. */
+function bent([a, b, c], w) {
+  const unit = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
+  const u = unit(a, b), v = unit(b, c), h = w / 2, off = (p, d, s) => [n(p[0] - d[1] * h * s), n(p[1] + d[0] * h * s)];
+  const mid = (s) => { const m = [-(u[1] + v[1]), u[0] + v[0]], l = Math.hypot(...m), k = h / ((-u[1] * m[0] + u[0] * m[1]) / l); return [n(b[0] + (m[0] / l) * k * s), n(b[1] + (m[1] / l) * k * s)]; };
+  return poly(off(a, u, 1), mid(1), off(c, v, 1), off(c, v, -1), mid(-1), off(a, u, -1));
+}
+const solid = (...sizes) => master(...sizes.map(([c, ...paths]) => [{ ...F("body", paths.join(" "), [c, c]), rule: "evenOdd" }]));
+const octagon = (c, r) => { const q = r * 0.13, p = Array.from({ length: 8 }, (_, i) => polar(c, r / Math.cos(Math.PI / 8), 22.5 + i * 45)); // corners eased
+  return p.map((at, i) => { const [a, b] = [p[(i + 7) % 8], p[(i + 1) % 8]].map((o) => { const l = Math.hypot(o[0] - at[0], o[1] - at[1]); return [n(at[0] + ((o[0] - at[0]) / l) * q), n(at[1] + ((o[1] - at[1]) / l) * q)]; }); return `${i ? "L" : "M"}${a.join(" ")} Q${at.join(" ")} ${b.join(" ")}`; }).join(" ") + " Z"; };
+const query = (c, y, R, r, stem, foot) => { const h = stem / 2, meet = n(y + Math.sqrt(R * R - h * h)); // a hook of one thickness, then its stem
+  return `M${c - R} ${y} A${R} ${R} 0 1 1 ${n(c + h)} ${meet} V${foot} H${n(c - h)} V${n(y + r)} H${c} A${r} ${r} 0 1 0 ${c - r} ${y} Z`; };
 Object.assign(ICONS, {
-  "notice-info": solid(circle(10, 10, 8), dotHole(10, 6.3, 1.25), pill(8.9, 8.6, 2.2, 6)),
-  "notice-success": solid(circle(10, 10, 8), tickHole),
-  "notice-warning": solid(tri, pill(8.9, 6.4, 2.2, 6), dotHole(10, 14.6, 1.2)),
-  "notice-error": solid(OCT, pill(8.9, 5.2, 2.2, 6.4), dotHole(10, 14, 1.25)),
+  "notice-info": solid([10, circle(10, 10, 8.5), slab(8.75, 4.75, 2.5, 2.5), slab(8.75, 8.75, 2.5, 6.5)], [8, circle(8, 8, 7), slab(7, 3.75, 2, 2), slab(7, 7, 2, 5.25)]),
+  "notice-success": solid([10, circle(10, 10, 8.5), bent([[5.75, 10], [8.75, 13], [14.25, 7.25]], 2.5)], [8, circle(8, 8, 7), bent([[4.5, 8], [7, 10.5], [11.5, 5.75]], 2)]),
+  "notice-warning": solid(
+    [10, "M8.1 2.6 A2.2 2.2 0 0 1 11.9 2.6 L18.75 14.7 A2.2 2.2 0 0 1 16.85 18 H3.15 A2.2 2.2 0 0 1 1.25 14.7 Z", slab(8.75, 6.25, 2.5, 5.25), slab(8.75, 13, 2.5, 2.5)],
+    [8, "M6.45 2 A1.8 1.8 0 0 1 9.55 2 L15.15 11.8 A1.8 1.8 0 0 1 13.6 14.5 H2.4 A1.8 1.8 0 0 1 0.85 11.8 Z", slab(7, 5, 2, 4), slab(7, 10.25, 2, 2)]),
+  "notice-error": solid([10, octagon(10, 8.5), slab(8.75, 4.75, 2.5, 6.25), slab(8.75, 12.75, 2.5, 2.5)], [8, octagon(8, 7), slab(7, 3.75, 2, 5), slab(7, 10.25, 2, 2)]),
   // an outcome nobody can answer for yet: a question mark cut out of the same round body as information
-  "notice-unknown": solid(circle(10, 10, 8), "M7.2 8 C7.2 6.3 8.4 5 10 5 C11.7 5 12.9 6.2 12.9 7.7 C12.9 8.9 12.2 9.5 11.6 10 C11.1 10.4 11 10.6 11 11 C11 11.6 10.6 12 10 12 C9.4 12 9 11.6 9 11 C9 9.9 9.6 9.3 10.2 8.8 C10.7 8.4 10.9 8.2 10.9 7.7 C10.9 7.2 10.5 6.9 10 6.9 C9.5 6.9 9.2 7.4 9.1 8 C9 8.6 8.6 9 8.1 9 C7.5 9 7.2 8.6 7.2 8 Z", dotHole(10, 14.2, 1.2)),
+  "notice-unknown": solid([10, circle(10, 10, 8.5), query(10, 7.75, 3.75, 1.65, 2.1, 12), slab(8.95, 13.35, 2.1, 2.1)], [8, circle(8, 8, 7), query(8, 6.1, 3.1, 1.35, 1.75, 9.6), slab(7.12, 10.6, 1.75, 1.75)]),
+  // a solid head, and one day standing clear on the page
   calendar: master(
-    [S("outline", rr(3.25, 4.25, 13.5, 12.5, 3), [10, 10]), S("rule", "M3.25 8.5 H16.75", [10, 8.5]), S("rings", "M7 2.75 V5.75 M13 2.75 V5.75", [10, 4.25])],
-    [S("outline", rr(2.5, 3.25, 11, 10.25, 2.5), [8, 8]), S("rule", "M2.5 6.75 H13.5", [8, 6.75]), S("rings", "M5.5 2 V4.5 M10.5 2 V4.5", [8, 3.25])],
+    [S("outline", rr(2.75, 4.25, 14.5, 13, 2), [10, 10.75]), F("rule", slab(2.75, 4.25, 14.5, 4), [10, 6.25]), S("rings", "M6.25 1.5 V5 M13.75 1.5 V5", [10, 4.25]), F("day", slab(10.5, 10.5, 3.5, 3.5), [12.25, 12.25])],
+    [S("outline", rr(2, 3.5, 12, 10.5, 1.5), [8, 8.75]), F("rule", slab(2, 3.5, 12, 3), [8, 5]), S("rings", "M5 1 V4 M11 1 V4", [8, 3.5]), F("day", slab(8.5, 8.5, 2.5, 2.5), [9.75, 9.75])],
+    [S("outline", rr(3.5, 5.5, 17, 15, 2.5), [12, 13]), F("rule", slab(3.5, 5.5, 17, 4.5), [12, 7.5]), S("rings", "M7.5 2 V6 M16.5 2 V6", [12, 5]), F("day", slab(12.5, 12.5, 4, 4), [14.5, 14.5])],
   ),
   busy: master(
-    [{ ...S("track", circle(10, 10, 7), [10, 10]), opacity: 0.25 }, S("arc", "M10 3 A7 7 0 0 1 17 10", [10, 10])],
-    [{ ...S("track", circle(8, 8, 5.75), [8, 8]), opacity: 0.25 }, S("arc", "M8 2.25 A5.75 5.75 0 0 1 13.75 8", [8, 8])],
+    [{ ...S("track", circle(10, 10, 7.25), [10, 10]), opacity: 0.3 }, S("arc", arc(10, 7.25, -90, 0), [10, 10])],
+    [{ ...S("track", circle(8, 8, 6), [8, 8]), opacity: 0.3 }, S("arc", arc(8, 6, -90, 0), [8, 8])],
+  ),
+  // ---- added: in the app without a drawing here, and what the empty places need ----
+  trash: master(
+    [S("lid", "M1.75 5 H18.25", [10, 5]), F("handle", slab(6.25, 1.5, 7.5, 3), [10, 4]), S("can", "M4.25 7.5 V15.25 A2 2 0 0 0 6.25 17.25 H13.75 A2 2 0 0 0 15.75 15.25 V7.5", [10, 12.5]), F("slats", `${slab(7.25, 8, 1.75, 5.75)} ${slab(11, 8, 1.75, 5.75)}`, [10, 11])],
+    [S("lid", "M1.25 4 H14.75", [8, 4]), F("handle", slab(5, 1, 6, 2.5), [8, 3]), S("can", "M3.25 6 V12.5 A1.5 1.5 0 0 0 4.75 14 H11.25 A1.5 1.5 0 0 0 12.75 12.5 V6", [8, 10]), F("slats", `${slab(5.75, 6.5, 1.5, 4.5)} ${slab(8.75, 6.5, 1.5, 4.5)}`, [8, 8.75])],
+  ),
+  search: master(
+    [S("lens", circle(8.25, 8.25, 5.5), [8.25, 8.25]), S("handle", "M12.1 12.1 L18 18", [12.1, 12.1])],
+    [S("lens", circle(6.5, 6.5, 4.5), [6.5, 6.5]), S("handle", "M9.7 9.7 L14.5 14.5", [9.7, 9.7])],
+    [S("lens", circle(9.75, 9.75, 6.5), [9.75, 9.75]), S("handle", "M14.35 14.35 L21.5 21.5", [14.35, 14.35])],
+  ),
+  // a value somebody put there: the diamond of the checkpoint mark, set on a level line. The axis is the portfolio's own,
+  // and the line has the four points of its trend, so the trend can pull level and the diamond land on it.
+  checkpoint: master(
+    [S("axis", "M2.75 1.5 V15.25 A2 2 0 0 0 4.75 17.25 H18.5", [2.75, 17.25]), S("value-line", "M5.75 8 L10.5 8 L13.5 8 L18.5 8", [12.25, 8]), F("diamond", gem(12.25, 8, 5.25, 0.75), [12.25, 8])],
+    [S("axis", "M2 1 V12.5 A1.5 1.5 0 0 0 3.5 14 H15", [2, 14]), S("value-line", "M4.5 6.5 L8.25 6.5 L10.75 6.5 L15 6.5", [9.75, 6.5]), F("diamond", gem(9.75, 6.5, 4.25, 0.6), [9.75, 6.5])],
+    [S("axis", "M3.5 2 V18 A2.5 2.5 0 0 0 6 20.5 H22", [3.5, 20.5]), S("value-line", "M7 9.5 L12.75 9.5 L16.25 9.5 L22 9.5", [14.5, 9.5]), F("diamond", gem(14.5, 9.5, 6.25, 0.9), [14.5, 9.5])],
   ),
 });
 
 // ---- status marks: 8px, shape as well as color (the words beside them still carry the meaning) ----
+/** A round hole: the circle drawn the other way round, so it is cut out whatever the fill rule. */
+const hole = (c, r) => `M${c - r} ${c} A${r} ${r} 0 1 0 ${c + r} ${c} A${r} ${r} 0 1 0 ${c - r} ${c} Z`;
 export const MARKS = {
-  "status-done": { color: "color/gain", d: circle(4, 4, 3.5) },
-  "status-review": { color: "color/warning", d: "M3.15 0.75 Q4 -0.65 4.85 0.75 L8.05 6.1 Q8.9 7.6 7.2 7.6 H0.8 Q-0.9 7.6 -0.05 6.1 Z" },
-  "status-open": { color: "color/muted", d: circle(4, 4, 2.75), hollow: 1.5 },
-  "status-new": { color: "color/accent", d: circle(4, 4, 3.5) },
-  "status-idle": { color: "color/muted", d: circle(4, 4, 3.5) },
-  "statement-ring": { color: "color/accent", d: circle(4, 4, 3), hollow: 2 },
-  checkpoint: { color: "color/checkpoint", d: "M3.3 0.7 Q4 0 4.7 0.7 L7.3 3.3 Q8 4 7.3 4.7 L4.7 7.3 Q4 8 3.3 7.3 L0.7 4.7 Q0 4 0.7 3.3 Z" },
+  "status-done": { color: "color/gain", d: bent([[0.75, 4], [3.1, 6.35], [7.4, 1.6]], 2) },
+  "status-review": { color: "color/warning", d: "M3.13 0.75 A1 1 0 0 1 4.87 0.75 L7.87 6 A1 1 0 0 1 7 7.5 H1 A1 1 0 0 1 0.13 6 Z" },
+  "status-open": { color: "color/muted", d: circle(4, 4, 3), hollow: 2 },
+  "status-new": { color: "color/accent", d: circle(4, 4, 4) },
+  "status-idle": { color: "color/muted", d: circle(4, 4, 2) }, // a list's bullet; never a bar, which reads as a minus beside an amount
+  "statement-ring": { color: "color/accent", d: `${circle(4, 4, 4)} ${hole(4, 2.75)} ${circle(4, 4, 1.25)}` }, // the one chosen; thin, so its gap stays clear at 8 real pixels
+  checkpoint: { color: "color/checkpoint", d: "M3.29 0.71 A1 1 0 0 1 4.71 0.71 L7.29 3.29 A1 1 0 0 1 7.29 4.71 L4.71 7.29 A1 1 0 0 1 3.29 7.29 L0.71 4.71 A1 1 0 0 1 0.71 3.29 Z" },
 };
 
-export const NAV = ["portfolio", "expenses", "activity", "import", "connection"];
-export const sizeKey = (px) => (px <= 16 ? 16 : 20);
+// ---- the enlarged drawing for empty places ----
+const enlarge = (d, k) => d.replace(/([A-Z])([^A-Z]*)/g, (_, c, rest) => c + (rest.match(/-?\d*\.?\d+/g) ?? []).map((v, i) => (c === "A" && [2, 3, 4].includes(i % 7) ? v : n(v * k))).join(" ") + " ").trim();
+for (const art of Object.values(ICONS)) if (art[24]) art[40] = art[24].map((p) => ({ ...p, d: enlarge(p.d, 40 / 24), pivot: p.pivot.map((v) => n((v * 40) / 24)) }));
 
-/** One icon as standalone SVG markup, in currentColor. `selected` shows the plate. */
+export const NAV = ["portfolio", "expenses", "activity", "import", "connection"];
+export const LARGE = Object.keys(ICONS).filter((name) => ICONS[name][24]);
+export const sizeKey = (px) => (px <= 16 ? 16 : px < 24 ? 20 : px < 40 ? 24 : 40);
+/** Whether a part belongs to the drawing: the line one, or the solid one when `selected`. */
+export const shown = (part, selected) => (selected ? part.only !== "rest" : part.paint !== "plate");
+
+/** One icon as standalone SVG markup, in currentColor. `selected` gives the solid drawing. */
 export function svg(name, size = 20, { selected = false, plate = PLATE_OPACITY.Light, px = size } = {}) {
-  const key = sizeKey(size);
-  const body = ICONS[name][key].filter((p) => p.paint !== "plate" || selected).map((p) => {
-    const common = `data-part="${p.id}" d="${p.d}"`;
-    if (p.paint === "plate") return `<path ${common} fill="currentColor" opacity="${plate}"/>`;
-    if (p.paint === "fill") return `<path ${common} fill="currentColor"${p.rule ? ' fill-rule="evenodd"' : ""}/>`;
-    return `<path ${common} fill="none" stroke="currentColor" stroke-width="${STROKE[key]}" stroke-linecap="round" stroke-linejoin="round"${p.opacity ? ` opacity="${p.opacity}"` : ""}/>`;
+  const key = ICONS[name][sizeKey(size)] ? sizeKey(size) : 20;
+  const body = ICONS[name][key].filter((p) => shown(p, selected)).map((p) => {
+    const common = `data-part="${p.id}" d="${p.d}"`, rule = p.rule ? ' fill-rule="evenodd"' : "";
+    if (p.paint === "plate") return `<path ${common} fill="currentColor"${rule}${plate < 1 ? ` opacity="${plate}"` : ""}/>`;
+    if (p.paint === "fill") return `<path ${common} fill="currentColor"${rule}/>`;
+    return `<path ${common} fill="none" stroke="currentColor" stroke-width="${STROKE[key]}" stroke-linecap="${CAP}" stroke-linejoin="round"${p.opacity ? ` opacity="${p.opacity}"` : ""}/>`;
   }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${key} ${key}">${body}</svg>`;
 }

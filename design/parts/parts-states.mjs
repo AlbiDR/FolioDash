@@ -15,16 +15,27 @@ export const TONES = {
   Result: { icon: "activity", mark: "color/accent", fill: "color/surface", stroke: "edge/card" },
 };
 
+/** What an empty place would hold, shown as a line drawing above its sentence. */
+export const EMPTY = { None: null, Portfolio: "portfolio", Expenses: "expenses", Activity: "activity", Statements: "calendar", Search: "search", Checkpoints: "checkpoint" };
+// the app's own words, so that the parts read as they will be used
+const NOTHING = { None: "Nothing needs attention in this view.", Portfolio: "No funds are held.", Expenses: "Your expense record has not been checked yet.", Activity: "No recorded day matches. Clear the search or choose All.",
+  Statements: "No statements have been imported yet.", Search: "No funds match. Try another name or ISIN.", Checkpoints: "No checkpoints yet." };
+const FIELDS = {
+  "Text field": { label: "Shares held", value: "12,5", note: "The number of shares, for example 12,5", wrong: "0", why: "The number of shares must be above zero, in Italian notation, for example 12,5." },
+  "Text area": { label: "The same list as text", value: "2026-08-18  78136.86  Sample\n2025-07-22  72924.42  Sample", note: " " },
+  "Date field": { label: "Date", value: "18/11/2026", note: "The day these values are from. It is today unless you change it.", wrong: "02/01/2027", why: "Choose 22 December 2026 or earlier." },
+};
+
 export function stateParts() {
   const titles = [], bodies = [], extras = [];
   set("Message", Object.entries(TONES).map(([tone, t]) => {
     const f = frame(null, { name: "Tone=" + tone, w: 328, layout: "h", gap: "space/2-5", cross: "min", pad: "space/3", radius: "shape/lg", fill: t.fill, stroke: t.stroke });
     icon(f, t.icon, "size/icon", t.mark);
     const words = frame(f, { name: "Words", layout: "v", gap: "space/2", sizingH: "fill" });
-    titles.push(text(words, "Title", "body/semibold", t.title ?? "color/text", { name: "Title", fill: true }));
-    bodies.push(text(words, "What happened.", "small/regular", "color/text", { name: "Body", fill: true }));
-    extras.push(text(words, "What to do.", "small/semibold", "color/text", { name: "Extra", fill: true }));
-    const more = frame(words, { name: "More", layout: "v", gap: "space/2", sizingH: "fill" });
+    titles.push(text(words, "What happened", "body/semibold", t.title ?? "color/text", { name: "Title", fill: true }));
+    bodies.push(text(words, "What it means for your data, in a sentence or two.", "small/regular", "color/text", { name: "Body", fill: true }));
+    extras.push(text(words, "What to do next.", "small/semibold", "color/text", { name: "Extra", fill: true }));
+    const more = frame(words, { name: "More", layout: "v", gap: "space/2-5", sizingH: "fill" });
     add("component.create", { ids: [ref(f)] });
     add("component.makeSlot", { id: ref(more) });
     return f;
@@ -61,15 +72,15 @@ export function stateParts() {
   prop("Label", radios);
 
   const fieldSet = (name, variants, height, extraIcon) => {
-    const labels = [], values = [], notes = [];
+    const labels = [], values = [], notes = [], says = FIELDS[name];
     set(name, variants.map((state) => {
       const f = frame(null, { name: "State=" + state, w: 296, layout: "v", gap: "space/1" });
-      labels.push(text(f, "Label", "small/semibold", "color/text", { name: "Label" }));
+      labels.push(text(f, says.label, "small/semibold", "color/text", { name: "Label" }));
       const look = state === "Masked" ? "Rest" : state === "Filled" ? "Rest" : state;
       const box = control(f, "field", look, { name: "Box", sizingH: "fill", h: height, layout: "h", cross: height > 48 ? "min" : "center", gap: "space/2", pad: height > 48 ? "space/3" : ["space/0", "space/3"], radius: "shape/md" });
-      values.push(text(box, "Value", "small/regular", state === "Rest" || state === "Disabled" ? "color/muted" : "color/text", { name: "Value", fill: true }));
+      values.push(text(box, { Rest: " ", Masked: "••••", Invalid: says.wrong ?? says.value }[state] ?? says.value, "small/regular", state === "Rest" || state === "Disabled" ? "color/muted" : "color/text", { name: "Value", fill: true }));
       if (extraIcon) icon(box, extraIcon, "size/icon-small", "color/muted");
-      notes.push(text(f, state === "Invalid" ? "What is wrong." : "A hint.", "caption/regular", state === "Invalid" ? "color/loss" : "color/muted", { name: "Note", fill: true }));
+      notes.push(text(f, state === "Invalid" ? says.why : says.note, "caption/regular", state === "Invalid" ? "color/loss" : "color/muted", { name: "Note", fill: true }));
       return f;
     }), variants.length);
     prop("Label", labels); prop("Value", values); prop("Note", notes);
@@ -116,8 +127,13 @@ export function stateParts() {
     return f;
   }));
 
-  const none = frame(null, { name: "Empty note", w: 328, layout: "v", pad: ["space/4", "space/3"], cross: "center" });
-  const nw = text(none, "No checkpoints yet.", "small/regular", "color/muted", { name: "Words", align: "center", fill: true });
-  single("Empty note", none); prop("Words", [nw]);
+  const empties = [];
+  set("Empty note", Object.entries(EMPTY).map(([kind, glyph]) => {
+    const f = frame(null, { name: "Icon=" + kind, w: 328, layout: "v", gap: "space/2-5", pad: ["space/4", "space/3"], cross: "center" });
+    if (glyph) icon(f, glyph, "size/icon-empty", "color/muted");
+    empties.push(text(f, NOTHING[kind], "small/regular", "color/muted", { name: "Words", align: "center", fill: true }));
+    return f;
+  }), 7);
+  prop("Words", empties);
 }
 export { raised, instance };

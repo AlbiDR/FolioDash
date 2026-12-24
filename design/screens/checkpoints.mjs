@@ -1,13 +1,16 @@
 // Checkpoints. Wording and figures are the live capture's.
-import { frame, text, instance } from "../file/lib.mjs";
+import { V, frame, text, instance } from "../file/lib.mjs";
 import { C } from "../parts/components.mjs";
 import { sheet, fixes } from "./sections.mjs";
 import { popup } from "./popups.mjs";
+import * as kit from "./wrong-kit.mjs";
+import * as P from "./signed-in/parts.mjs";
 
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const full = { sizingH: "fill" };
 const MESSAGE = "Sample checkpoint log. Continue with Google to record your own checkpoints.";
 const FORM = "The total value of your funds on a day between two statements. It is value only: it includes any money you paid in or took out, and it never changes a statement or a gain.";
+const TODAY = "18/11/2026"; // the sample's day
 const LIST = "Newest first. On the Performance chart a day shows its latest checkpoint; every one is listed here.";
 const ROWS = [["18 Aug 2026", "78.136,86€"], ["22 Jul 2025", "72.924,42€"], ["1 Aug 2024", "61.658,24€"], ["18 Jun 2023", "55.792,43€"], ["29 Jul 2022", "31.354,37€"]];
 
@@ -18,35 +21,50 @@ function notice(p, layout) {
 function head(parent, title, words) {
   const h = frame(parent, { name: "Head", layout: "v", gap: "space/1" });
   text(h, title, "lead/semibold", "color/text", { name: "Heading" });
-  text(h, words, "small/regular", "color/muted", { fill: true });
+  fix(text(h, words, "small/regular", "color/muted", { fill: true }), undefined, { wrapStyle: "pretty" }); // as the app: no word alone on the last line
 }
-function field(parent, label, value, box) {
-  const f = frame(parent, { name: label, layout: "v", gap: "space/2", ...box });
-  text(f, label, "small/semibold", "color/text", { name: "Label" });
-  const well = instance(f, C["Search field"], { Placeholder: value }, full);
-  return well;
+/** An amount field's label: the name, then the currency in regular gray. */
+function euros(parent, label, state, value) {
+  const f = frame(parent, { name: label, layout: "v", gap: "space/1" });
+  const line = frame(f, { name: "Label line", layout: "h", gap: "space/1" });
+  text(line, label, "small/semibold", "color/text", { name: "Label" });
+  text(line, "(EUR)", "small/regular", "color/muted", { name: "Currency" });
+  const box = kit.field(f, "Text field", state, label, value);
+  fix(box, { name: "Label", type: "TEXT" }, { visible: false }); // said on the line above
 }
-function form(parent, phone, box) {
-  const s = sheet(parent, "Record a checkpoint", { pad: phone ? "space/3" : "space/4", box });
+/** The one form and the one list. In the sample everything is switched off, as in the app. */
+export function form(parent, phone, { signedIn = false, day }) {
+  const s = sheet(parent, "Record a checkpoint", { pad: phone ? "space/3" : "space/4", box: phone ? {} : { sizingH: "fixed", w: 470 } });
   head(s, "Record a checkpoint", FORM);
-  const inner = phone ? 324 : 420;
   const pair = frame(s, { name: "Date and value", layout: "h", gap: "space/2", cross: "min" });
-  const half = { sizingH: "fixed", w: (inner - 8) / 2 };
-  fix(field(pair, "Date", "2026-11-18", half), { name: "Placeholder" }, { fill: { $var: "color/text" } });
-  field(pair, "Total value (EUR)", "12.345,67", half);
-  field(s, "Note (optional)", " ", full);
-  instance(s, C.Button, { Kind: "Accent", Interaction: "Disabled", Label: "Save checkpoint" }, full);
+  const date = P.dateField(pair, "Date", day, undefined, signedIn ? "Filled" : "Disabled");
+  if (!signedIn) fix(date, { name: "Icon/calendar" }, { visible: false }); // nothing to open
+  euros(pair, "Total value", signedIn ? "Rest" : "Disabled", "12.345,67");
+  kit.field(s, "Text field", signedIn ? "Rest" : "Disabled", "Note (optional)", " ");
+  instance(s, C.Button, { Kind: "Accent", Interaction: signedIn ? "Rest" : "Disabled", Label: "Save checkpoint" }, { ...full, height: 48 });
 }
-function list(parent, phone, box) {
-  const s = sheet(parent, "Your checkpoints", { pad: phone ? "space/3" : "space/4", box });
+const REMOVE = 56; // the word's own width: its press area hangs 8 outside on each side
+export function list(parent, phone, { signedIn = false } = {}) {
+  const s = sheet(parent, "Your checkpoints", { pad: phone ? "space/3" : "space/4", box: phone ? {} : { sizingH: "fixed", w: 659 } });
   head(s, "Your checkpoints", LIST);
   const t = frame(s, { name: "Table", layout: "v", gap: "space/0" });
-  const made = [];
-  const make = (props) => made.push(instance(t, C["Table row"], props, full));
-  if (!phone) make({ Kind: "Head", First: "Date", Second: "Note", Third: "Value" });
-  for (const [date, value] of ROWS) make(phone ? { Kind: "Noted", First: date, Note: "Sample", Second: " ", Third: value } : { Kind: "Row", First: date, Second: "Sample", Third: value });
-  // as live: the date column is narrow and the note starts right after it
-  if (!phone) for (const row of made) { fix(row, { name: "First column" }, { sizingH: "fixed", width: 120 }); fix(row, { name: "Second" }, { textAlign: "left", sizingH: "fill" }); }
+  const line = (name, props) => {
+    const r = frame(t, { name, layout: "h", gap: "space/3" });
+    const cells = instance(r, C["Table row"], props, full);
+    fix(cells, { name: "Divider" }, { visible: false }); // the rule below runs under Remove too
+    if (phone) fix(cells, { name: "Second" }, { visible: false }); // the note stands under the date
+    else { // as live: the date column is narrow and the note starts right after it
+      fix(cells, { name: "First column" }, { sizingH: "fixed", width: 120 });
+      fix(cells, { name: "Second" }, { textAlign: "left", sizingH: "fill", fill: V("color/muted") });
+    }
+    const end = frame(r, { name: "Action", w: REMOVE, h: name === "Head" ? 32 : 44 });
+    P.divider(t);
+    return end;
+  };
+  if (!phone) line("Head", { Kind: "Head", First: "Date", Second: "Note", Third: "Value" });
+  for (const [date, value] of ROWS)
+    instance(line("Checkpoint", phone ? { Kind: "Noted", First: date, Note: "Sample", Second: " ", Third: value } : { Kind: "Row", First: date, Second: "Sample", Third: value }),
+      C.Link, { Kind: "Action", Interaction: signedIn ? "Rest" : "Disabled", Label: "Remove" }, { x: -8, y: 0 });
   instance(s, C["Disclosure row"], { Label: "About checkpoints" }, full);
 }
 
@@ -54,7 +72,7 @@ export function phone(x) {
   const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"] });
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   notice(body, "Stacked");
-  form(body, true);
+  form(body, true, { day: TODAY });
   list(body, true);
   const legal = frame(body, { name: "Legal", layout: "h", main: "center" });
   instance(legal, C.Link, { Kind: "Legal", Label: "Privacy policy" });
@@ -65,8 +83,8 @@ export function desktop(x) {
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   notice(main, "Row");
   const cols = frame(main, { name: "Columns", layout: "h", gap: "space/4", cross: "min" });
-  form(cols, false, { sizingH: "fixed", w: 470 });
-  list(cols, false, { sizingH: "fixed", w: 659 });
+  form(cols, false, { day: TODAY });
+  list(cols, false);
   return f;
 }
 export function popups() {

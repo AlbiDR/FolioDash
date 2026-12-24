@@ -21,7 +21,7 @@ Experiments do not belong in this folder: keep them outside the repository until
 
 ### Live pictures
 
-Each proposal stands beside a picture of the app. They are read from `build/live/`, one folder per screen, such as `build/live/Portfolio/portfolio-live.svg`. `npm run capture:svg -- all pair pair --style=live` makes them, in `dist/screens/`.
+Each proposal stands beside a photograph of the app. `npm run capture:live` takes them on the demo portfolio and writes them to `build/live/`, one folder per screen. Take them again after the app changes: the build says when they are older than the app.
 
 ## One source for each thing
 

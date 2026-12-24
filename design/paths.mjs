@@ -7,6 +7,6 @@ export const REPO = here("..");
 export const tool = (name) => here("./tools/" + name);
 export const out = (name) => here("./build/" + name);
 export const DESIGN = out("foliodash.figcraft");
-/** One folder per screen, holding <screen>-live.svg from `npm run capture:svg -- all pair pair --style=live`. */
+/** Photographs of the app from `npm run capture:live`: one folder per screen, and live.json with their sizes. */
 export const LIVE = out("live");
 export const EDITED = out("edited/");

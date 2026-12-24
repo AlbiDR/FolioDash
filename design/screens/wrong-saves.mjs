@@ -1,7 +1,6 @@
 // Saves: known failures, unknown outcomes, and long runs. Sentences are presentation/save-text.ts, word for word.
-import { frame, instance, text } from "../file/lib.mjs";
-import { C } from "../parts/components.mjs";
-import { message, card, button, words, hint, heading, progress, board } from "./wrong-kit.mjs";
+import { divider } from "./signed-in/parts.mjs";
+import { message, card, words, heading, progress } from "./wrong-kit.mjs";
 
 const NOT_KNOWN = "The result is not known yet";
 const LOST = "This may or may not have been saved. Check what happened before trying again.";
@@ -31,8 +30,11 @@ function run(c, p, done, line) {
   words(s, line);
   progress(c, s, done, 8, c.phone ? 324 : 514);
 }
-const statements = (s, saved) => ["31 May 2026", "30 June 2026", "31 July 2026"].forEach((d, i) =>
-  hint(s, `${i + saved}. ${d}: 8 funds, ${["78.136,86€", "80.412,05€", "81.950,30€"][i]}. ${i === 0 ? "Saved to your spreadsheet and checked." : "Not yet confirmed saved."}`));
+// three of the run's month ends, the last saved one first; the totals are the sample portfolio's in those months
+const statements = (s, saved) => [["30 April 2026", "74.287,89€"], ["31 May 2026", "76.532,62€"], ["30 June 2026", "77.972,76€"]].forEach(([date, total], i) => {
+  divider(s);
+  words(s, `${i + saved}. ${date}: 8 funds, ${total}. ${i === 0 ? "Saved to your spreadsheet and checked." : "Not yet confirmed saved."}`);
+});
 const PAUSED = "Paused after 4 statements were saved";
 
 export const longSaves = [
@@ -42,7 +44,7 @@ export const longSaves = [
    ["Paused, unknown outcome", (p, c) => message(c, p, "Unknown", { title: PAUSED, body: "Statement dated 30 September 2026: " + LOST + " Nothing after it was attempted.", extra: DO_NOT, actions: [CHECK] })]],
   [["History file: done", (p, c) => message(c, p, "Success", { body: "Done: 8 months saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds." })],
    ["History file: the run itself failed", (p, c) => message(c, p, "Error", { title: "This cannot be imported", body: "Something went wrong. Nothing more was sent. Reload, connect again, and choose the file again to resume." })]],
-  [["Excel files: saving one by one", (p, c) => {
+  [["Excel files: saving one by one (3 of the 12 shown)", (p, c) => {
     const s = card(c, p, "Saving");
     words(s, "12 statements reviewed. 4 saved and checked. Each statement is saved separately; if saving stops, earlier confirmed statements remain saved.");
     statements(s, 4);

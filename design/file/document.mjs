@@ -10,9 +10,13 @@ const STATUS = { same: "Same as the app today", change: "Changes in the app", ne
 const list = (title, items) => (items?.length ? `${title}\n${[].concat(items).map((n) => "- " + n).join("\n")}` : "");
 const files = (e) => (Array.isArray(e.code) ? e.code.filter(exists) : []);
 
-function describe(id, e, screens) {
-  add("node.set", { ids: [ref(id)], description: [`${STATUS[e.status]}. ${e.change ?? ""}`.trim(), `In the app: ${e.app ?? "nothing yet"}.`, screens?.length ? `Used on: ${screens.join(", ")}.` : "",
-    list("Behavior", e.notes), list("Not drawn yet", e.undrawn), e.unknown ? `Open: ${e.unknown}` : ""].filter(Boolean).join("\n\n"), ...(files(e).length ? { docsUrl: LINK + files(e)[0] } : {}) });
+const record = (e, pages) => [`${STATUS[e.status]}. ${e.change ?? ""}`.trim(), `In the app: ${e.app ?? "nothing yet"}.`, pages?.length ? `Used on: ${pages.join(", ")}.` : "",
+  list("Behavior", e.notes), list("Not drawn yet", e.undrawn), e.unknown ? `Open: ${e.unknown}` : ""].filter(Boolean).join("\n\n");
+/** The same record once the file is built and it is known which pages use what: { component: [pages] }. */
+export const withPages = (used) => Object.entries(C).filter(([name]) => used[name]?.length).map(([name, layer]) => ({ layer, description: record(components[name], used[name]) }));
+
+function describe(id, e) {
+  add("node.set", { ids: [ref(id)], description: record(e), ...(files(e).length ? { docsUrl: LINK + files(e)[0] } : {}) });
   for (const file of files(e)) add("devResource.add", { id: ref(id), url: LINK + file, name: file.split("/").at(-1) });
 }
 function connect(id, name, file, notes) {
@@ -25,7 +29,7 @@ export function documentParts() {
   for (const [name, id] of Object.entries(C)) {
     const e = components[name];
     if (!e) continue; // check.mjs reports it
-    describe(id, e, e.screens);
+    describe(id, e);
     const code = componentOf(e);
     if (code) connect(id, code.name, code.file, "Preact. The design's properties are not the component's props: read the source.");
     note(id, "Behavior", e.notes); note(id, "Not drawn yet", e.undrawn); note(id, "Open question", e.unknown);

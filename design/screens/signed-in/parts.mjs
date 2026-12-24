@@ -14,6 +14,7 @@ export function screen(device, x, body) {
   const f = frame(null, { name: device, x, y: 0, w: phone ? 390 : 1185, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"] });
   const page = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   body(page, phone);
+  if (phone) instance(frame(page, { name: "Legal", layout: "h", main: "center" }), C.Link, { Kind: "Legal", Label: "Privacy policy" });
   return f;
 }
 
@@ -32,8 +33,8 @@ export function actions(p, phone, list) {
 }
 /** A button whose long label wraps on a phone, as the app's buttons do. */
 export function button(p, phone, label, kind = "Secondary", width = 200, more = {}) {
-  const long = phone && label.length > 30;
-  const b = instance(p, C.Button, { Kind: kind, Label: label, ...more }, phone ? { ...full, height: long ? 64 : 48 } : { width });
+  const long = phone && label.length > 35;
+  const b = instance(p, C.Button, { Kind: kind, Label: label, ...more }, phone ? { ...full, height: long ? 64 : 48 } : { width, height: 48 });
   if (long) fix(b, { name: "Label" }, { textAutoResize: "height", sizingH: "fill", textAlign: "center" });
   return b;
 }
@@ -41,14 +42,18 @@ export function button(p, phone, label, kind = "Secondary", width = 200, more = 
 export function link(p, label, kind = "Action", h = 44) {
   return instance(frame(p, { name: "Link", layout: "h", h }), C.Link, { Kind: kind, Label: label }, { absolute: true, x: -8, y: (h - 44) / 2 });
 }
-export const disclosure = (p, label) => instance(p, C["Disclosure row"], { Label: label, Chevron: "Down" }, full);
+export function disclosure(p, label, phone = false) {
+  const wraps = phone && label.length > 36, row = instance(p, C["Disclosure row"], { Label: label, Chevron: "Down" }, wraps ? { ...full, height: 64 } : full);
+  if (wraps) fix(row, { name: "Label" }, { textAutoResize: "height" });
+  return row;
+}
 export const status = (p, kind, label) => instance(p, C.Status, { Kind: kind, Label: label });
 /** A status sentence that wraps: the Status component hugs one line. */
 export function statusLine(p, color, words) {
   const row = frame(p, { name: "Status line", layout: "h", gap: "space/2", cross: "min" });
-  const dot = frame(row, { name: "Dot box", w: 8, h: 16, layout: "h", cross: "center" });
+  const dot = frame(row, { name: "Dot box", w: 8, h: 18, layout: "h", cross: "center" });
   mark(dot, { "color/gain": "status-done", "color/warning": "status-review" }[color] ?? "status-idle");
-  text(row, words, "small/regular", "color/text", { name: "Status", fill: true });
+  text(row, words, "small/regular", "color/muted", { name: "Status", fill: true });
 }
 export const fact = (p, label, value, layout = "Row", o = full) => instance(p, C.Fact, { Layout: layout, Label: label, Value: value }, o);
 /** Facts side by side on desktop (label over value), ruled rows on a phone. */
@@ -69,6 +74,8 @@ export function field(p, label, value, { muted = false, help, box = {} } = {}) {
   if (help) hint(f, help);
   return f;
 }
+/** The app's one date field, on every screen that asks for a day. */
+export const dateField = (p, label, value, help, state = "Filled") => kit.field(p, "Date field", state, label, value, help);
 export const check = (p, label, on) => kit.consent(p, label, on ? "Yes" : "No");
 export function trail(p, step) { return instance(p, C["Step trail"], { Step: step }); }
 

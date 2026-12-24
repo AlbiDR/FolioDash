@@ -114,7 +114,7 @@ function compare(parent, layout) {
 }
 
 export function phone(x) {
-  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"] });
+  const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"], clip: true });
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   notice(body, "Stacked");
   picker(body, false);
@@ -127,7 +127,7 @@ export function phone(x) {
 }
 
 export function desktop(x) {
-  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", pad: "space/3", cross: "min", gradient: ["page/top", "page/bottom"] });
+  const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", pad: "space/3", cross: "min", gradient: ["page/top", "page/bottom"], clip: true });
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   notice(main, "Row");
   picker(main, true);
@@ -140,9 +140,20 @@ export function desktop(x) {
 
 export function popups() {
   const para = (p, s) => text(p, s, "small/regular", "color/muted", { fill: true });
+  // the first line names the two marks and wears them, so it is set word by word and ends where its screen makes it end
+  const marks = (b, phone) => {
+    const words = frame(b, { name: "Words", layout: "v", gap: "space/0" }), first = frame(words, { name: "First line", layout: "h", gap: "space/1" });
+    const mark = (s, look) => text(frame(first, { name: "Pill " + s, layout: "h", sizingH: "hug", pad: ["space/0", "space/1"], radius: "shape/sm", ...look }), s, "small/regular", "color/text");
+    const [middle, rest] = phone ? ["the lowest,", "for growth from the previous month and the previous year. Amounts and "] : ["the lowest, for growth from the previous month and the previous year. Amounts and", ""];
+    mark("Filled", { fill: "mark/best" });
+    text(first, "marks the best month,", "small/regular", "color/muted");
+    mark("outlined", { stroke: "mark/worst" });
+    text(first, middle, "small/regular", "color/muted");
+    para(words, rest + "percentages are ranked separately; the month in progress is not ranked. Amount marks appear only while amounts are shown.");
+  };
   const list = [
     ["Compared with which statements", (b) => para(b, "Compared with the statements dated 1 December 2026 (month on month), 1 January 2026 (year to date), 1 January 2026 (year on year).")],
-    ["How the marks work", (b) => para(b, "Filled marks the best month, outlined the lowest, for growth from the previous month and the previous year. Amounts and percentages are ranked separately; the month in progress is not ranked. Amount marks appear only while amounts are shown.")],
+    ["How the marks work", marks],
   ];
   return list.map(([title, fill]) => ({ title, phone: popup(null, "Phone", title, fill, { tall: false }), desktop: popup(null, "Desktop", title, fill, { tall: false }) }));
 }

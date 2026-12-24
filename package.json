@@ -46,6 +46,7 @@
     "capture:popups": "node scripts/docs/capture-popups.ts",
     "capture:states": "node scripts/docs/capture-states.ts",
     "capture:svg": "node scripts/docs/capture-svg.ts",
+    "capture:live": "node scripts/docs/capture-live.ts",
     "capture:readme": "node scripts/docs/capture-readme.ts",
     "docs:readme": "node scripts/docs/render-readme-gallery.ts",
     "build:design": "node design/build.mjs",

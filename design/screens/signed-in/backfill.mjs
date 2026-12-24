@@ -1,9 +1,8 @@
 // Add earlier history (backfill-*.tsx). Mock values: one month before the first saved statement.
-import { add, ref, frame, text, instance } from "../../file/lib.mjs";
-import { C } from "../../parts/components.mjs";
+import { frame, text } from "../../file/lib.mjs";
+import { fileField } from "../import.mjs";
 import * as P from "./parts.mjs";
-import { head } from "./import.mjs";
-import { questions, FUNDS } from "./review.mjs";
+import { questions, day, FUNDS } from "./review.mjs";
 
 const stage = (step, inner) => (body, phone) => {
   P.h(body, "Add earlier history");
@@ -21,10 +20,9 @@ function method(s, phone, chosen) {
 // the months before the first saved one have their own values and net invested
 const EARLY = ["18.420,00€", "8.910,00€", "4.180,00€"].map((value, i) => ({ ...FUNDS[i], value, net: ["18.000,00€", "9.000,00€", "4.000,00€"][i] }));
 const FIRST = ["19.640,00€", "8.705,00€", "4.230,00€"].map((value, i) => ({ ...EARLY[i], value }));
-const half = (phone) => (phone ? {} : { sizingH: "fixed", w: 320 });
 function valuesManual(s, phone) {
   method(s, phone, 0);
-  P.field(s, "Valuation date", "15 December 2021", { box: half(phone) });
+  day(s, phone, "Valuation date", "15/12/2021");
   const row = frame(s, { name: "Funds", layout: phone ? "v" : "h", gap: "space/3", cross: "min" });
   [["Global Equity", "XSDEMOEQ0008", "18.420,00"], ["Euro Bonds", "XSDEMOBD0006", "8.910,00"], ["Gold", "XSDEMOGD0001", "4.180,00"]].forEach(([name, isin, value], i) => {
     const c = frame(row, { name: "Fund " + (i + 1), layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
@@ -40,10 +38,9 @@ function valuesFile(s, phone) {
   method(s, phone, 1);
   const f = P.group(s, "Bank statement (.xlsx)");
   text(f, "Bank statement (.xlsx)", "small/semibold", "color/text");
-  const file = instance(f, C["File field"], {}, phone ? P.full : { width: 420 });
-  P.fix(file, { name: "File name" }, { characters: "demo-december-2021.xlsx" });
+  fileField(f, phone, "demo-2021-12.xlsx");
   P.hint(f, "Statement ready: Il Mio Patrimonio");
-  P.field(s, "Valuation date", "15 December 2021", { box: half(phone) });
+  day(s, phone, "Valuation date", "15/12/2021");
   P.actions(s, phone, [["Review this month", "Accent"]]);
 }
 function opening(s, phone) {
@@ -70,7 +67,9 @@ function preview(s, phone) {
     // the app scrolls this table sideways on a phone; drawn as one block per month
     P.divider(s);
     text(s, month, "small/semibold", "color/text", { fill: true });
-    COLS.forEach((c, i) => P.fact(s, c, v[i]));
+    const facts = P.group(s, "Changes in " + month, "space/0");
+    const rows = COLS.map((c, i) => P.fact(facts, c, v[i]));
+    P.fix(rows.at(-1), { name: "Divider" }, { visible: false }); // the next month brings its own
   } else {
     const t = P.group(s, "Changes by month", "space/0");
     for (const [i, r] of [["Month", ...COLS], ...CHANGES].entries()) {

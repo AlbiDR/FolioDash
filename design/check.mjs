@@ -3,7 +3,7 @@
 //   1. mapping   every variable, component, icon and mark has a true entry in mapping.mjs
 //   2. app       what the map says about the app still holds (drift.mjs)
 //   3. tokens    every size, space, radius, color, depth and gradient in the built file comes from a variable or style
-//   4. order     every component is described and linked, icons are instances, names are real, pages are in sections
+//   4. order     every component is described and linked, icons are instances, names are real, pages are in sections that do not overlap
 import { execFileSync } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { DESIGN } from "./paths.mjs";
@@ -55,6 +55,11 @@ const visit = (ids, page) => { for (const id of ids) { const n = all[id]; if (!n
 for (const p of pages) visit(p.children ?? [], p.name);
 if (looked < 5000) order.push(`only ${looked} layers were read: the file format has changed and this check cannot be trusted`);
 for (const p of pages) for (const id of p.children ?? []) if (all[id].type !== "section") order.push(`${p.name}: "${all[id].name}" is in no section`);
+// a section has a background, so two that overlap hide each other's content
+for (const p of pages) {
+  const boxes = (p.children ?? []).map((id) => all[id]).filter((n) => n.type === "section").map((n) => ({ name: n.name, x: n.transform[4], y: n.transform[5], w: n.width, h: n.height }));
+  boxes.forEach((a, i) => { for (const b of boxes.slice(i + 1)) if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5) order.push(`${p.name}: "${a.name}" and "${b.name}" overlap`); });
+}
 
 const ask = file + ".ask.json";
 writeFileSync(ask, JSON.stringify([{ command: "component.map" }, { command: "codeConnect.list" }]));

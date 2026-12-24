@@ -19,4 +19,5 @@
 **Color.** Blue is for action and for the current choice. Green and red are for gain and loss only, so no fund is ever green, red or close to them. Orange is for checkpoints and warnings.
 
 **Type.** Inter 400 and 600, sizes 12 to 44. Figures are tabular; names are not. **Space.** 4, 8, 12, 16, 24, 40. **Radius.** 8, 12, 16, full; 3 and 5 for the pieces of the share bar only.
+
 Names follow the app's `src/interfaces/web/shared/tokens.css`.

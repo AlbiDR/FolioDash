@@ -1,6 +1,6 @@
 // The statement review and its questions (import-review.tsx, import-statement.tsx, cash-*.tsx). Mock values:
 // three demo funds, with a statement dated 17 December 2026 that does not exist in the demo model.
-import { frame, text, instance } from "../../file/lib.mjs";
+import { add, ref, frame, text, instance } from "../../file/lib.mjs";
 import { C } from "../../parts/components.mjs";
 import { openHead } from "../import.mjs";
 import * as P from "./parts.mjs";
@@ -12,6 +12,11 @@ export const FUNDS = [
 ];
 export const TOTAL = "43.948,00€";
 
+/** The app's date field; on desktop no wider than a date needs. */
+export function day(p, phone, label, value, help) {
+  const f = P.dateField(p, label, value, help);
+  if (!phone) add("node.set", { ids: [ref(f)], sizingH: "fixed", width: 320 });
+}
 export function figure(p) {
   const f = P.group(p, "Portfolio value figure");
   text(f, "Portfolio value", "small/semibold", "color/muted");
@@ -28,7 +33,7 @@ export function found(p) {
   P.hint(p, `Grand total ${TOTAL}; why it can differ from the portfolio value.`);
 }
 
-/** One fund's card: the names and value on top, then its one question. */
+/** One fund's card: the names and value on top, then its one question. `fresh` on a fund: the last statement did not have it. */
 export function fundCard(p, f, { state = "Still held", before = true, amounts, opening } = {}, phone) {
   const c = frame(p, { name: "Fund question · " + f.name, layout: "v", gap: "space/0", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
   const top = frame(c, { name: "Top", layout: "h", gap: "space/2", main: "spaceBetween", pad: "space/2-5", cross: "min", fill: "color/surface-2", radius: "shape/md" });
@@ -38,15 +43,22 @@ export function fundCard(p, f, { state = "Still held", before = true, amounts, o
   const worth = frame(top, { name: "Worth", layout: "v", sizingH: "hug", gap: "space/1", cross: "max" });
   text(worth, f.value, "body/semibold", "color/text");
   if (state) text(worth, state, "caption/regular", "color/muted");
-  if (!before && !amounts && !opening) return;
   const foot = frame(c, { name: "Question", layout: "v", gap: "space/2", pad: "space/2-5" });
-  if (before) P.fact(foot, "Net invested before", f.net);
+  if (before) {
+    const net = P.fact(foot, "Net invested before", f.net);
+    if (!amounts && !f.fresh) P.fix(net, { name: "Divider" }, { visible: false }); // nothing follows it
+  }
   if (opening) P.field(foot, "Net invested on this date (EUR)", opening, { help: undefined });
   if (amounts) {
     const pair = frame(foot, { name: "Money movements", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
     ["Money added to this fund (EUR)", "Money received from this fund (EUR)"].forEach((l, i) =>
       P.field(pair, l, amounts[i] || "0,00", { muted: !amounts[i], help: amounts[i] ? undefined : "Left empty counts as 0,00." }));
-    P.link(foot, "No money moved for this fund");
+    P.button(foot, phone, "No money moved for this fund", "Secondary", 260);
+  }
+  if (f.fresh) {
+    const added = P.field(foot, "Money added to this fund (EUR)", "0,00", { muted: true, help: "Left empty counts as 0,00." });
+    P.hint(added, "Total invested in this new fund during the period, including money switched in from another fund. Enter 0 if none.");
+    P.field(foot, "Short name (optional)", " ");
   }
 }
 
@@ -63,21 +75,23 @@ function summary(p, phone, date, rows) {
   P.hint(s, "Check the money added and received for each fund, including both sides of any switch. Percentages that depend on when cash moved are estimates.");
 }
 
+const RAIL = 336; // room for its longest button, "Keep these answers and continue"
 function rail(p, phone, o) {
-  const r = P.sheet(p, "Ready rail", true, { box: phone ? {} : { sizingH: "fixed", w: 320 } });
+  const r = P.sheet(p, "Ready rail", true, { box: phone ? {} : { sizingH: "fixed", w: RAIL } });
   P.h(r, o.head, "body/semibold");
   P.hint(r, o.date);
-  if (o.share !== undefined) P.progress(r, 286, o.share);
-  P.para(r, o.status, "color/text");
+  if (o.share !== undefined) P.progress(r, phone ? 290 : RAIL - 34, o.share); // the rail without its padding and edges
+  text(r, o.status, "small/semibold", "color/text", { fill: true });
   const facts = P.group(r, "Facts", "space/0");
   P.fact(facts, "Net invested before", o.before);
-  P.fact(facts, "Net invested after", o.after);
+  const after = P.fact(facts, "Net invested after", o.after ?? "Pending");
+  if (!o.after) P.fix(after, { name: "Value" }, { fill: { $var: "color/muted" } });
   if (o.button) instance(r, C.Button, { Kind: "Accent", Label: o.button }, { ...P.full, height: 48 });
   P.hint(r, o.foot);
 }
 
 /**
- * mode: "quick" (the one-press routine day), "answered" (money moved), "opening" (first statement).
+ * mode: "quick" (the one-press routine day), "asking" (nothing answered yet), "answered" (money moved), "opening" (first statement).
  * review: true inside a longer import, where nothing is saved yet.
  */
 export function questions(parent, phone, o) {
@@ -90,30 +104,35 @@ export function questions(parent, phone, o) {
     ? `For each fund, enter money paid in minus money received as of ${date}. This is separate from market value.`
     : `Since ${since}, count money paid in or received. Exclude price changes.`);
   if (mode === "quick") {
-    P.para(main, `Did money go in or out since ${since}?`, "color/text");
+    text(main, `Did money go in or out since ${since}?`, "small/semibold", "color/text", { fill: true });
     P.actions(main, phone, [["No money moved, save", "Accent", 220], ["Yes, money went in or out", "Secondary", 240]]);
     P.hint(main, "Same funds as your last statement, so there is nothing else to answer.");
   }
-  if (mode === "answered") {
+  if (mode === "answered" || mode === "asking") {
     text(main, "Did money go in or out?", "small/semibold", "color/text", { fill: true });
-    P.radios(main, phone, ["Yes, money went in or out", "No money moved"], 0);
-    openHead(main, "What counts as money in or out");
+    P.radios(main, phone, ["Yes, money went in or out", "No money moved"], mode === "asking" ? -1 : 0);
+    (mode === "asking" ? P.disclosure : openHead)(main, "What counts as money in or out");
     P.hint(main, "Extra investments, partial sales, distributions, switches.");
+  }
+  if (mode === "answered") {
     P.hint(main, "Include extra investments, partial sales, cash distributions and switches. New funds and full sales are reviewed separately below. For a switch, record money received from the old fund and money added to the new one.");
     P.hint(main, "Money added is contributions and money switched into a fund. Money received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit. Enter 0 where there was none.");
   }
   const opening = o.openings ?? ["19.250,00", "9.000,00", "4.000,00"], amounts = [["500,00", ""], ["", "250,00"], ["", ""]];
-  funds.forEach((f, i) => fundCard(main, f, mode === "opening" ? { state: null, before: false, opening: opening[i] } : { amounts: mode === "answered" ? amounts[i] : undefined }, phone));
+  funds.forEach((f, i) => fundCard(main, f, mode === "opening" ? { state: null, before: false, opening: opening[i] } : { state: f.fresh ? "New fund" : "Still held", amounts: mode === "answered" ? amounts[i] : undefined }, phone));
   const money = [["500,00€", "0,00€"], ["0,00€", "250,00€"], ["0,00€", "0,00€"]];
   const after = o.after ?? ["19.750,00€", "8.750,00€", "4.000,00€"];
+  const first = mode === "opening", asking = mode === "asking";
   if (mode === "answered") summary(main, phone, date, funds.map((f, i) => [f, "Still held", ...money[i], after[i]]));
-  const first = mode === "opening";
+  if (first) summary(main, phone, date, funds.map((f, i) => [f, "Starting balance", "0,00€", "0,00€", opening[i] + "€"]));
+  // an empty amount counts as 0,00, so a new fund is answered from the start
+  const answered = asking ? funds.filter((f) => f.fresh).length : funds.length;
   rail(cols, phone, {
     head: review ? "Ready to continue?" : "Ready to save?", date,
-    share: mode === "quick" ? undefined : 1,
-    status: mode === "quick" ? "Same funds as your last statement. Nothing else to answer." : "Every fund is answered. Ready to continue.",
+    share: mode === "quick" ? undefined : answered / funds.length,
+    status: mode === "quick" ? "Same funds as your last statement. Nothing else to answer." : asking ? `${answered} of ${funds.length} funds answered.` : "Every fund is answered. Ready to continue.",
     before: first ? "-" : o.total ?? "32.250,00€",
-    after: first ? o.total ?? "32.250,00€" : mode === "answered" ? o.totalAfter ?? "32.500,00€" : o.total ?? "32.250,00€",
+    after: asking ? undefined : first ? o.total ?? "32.250,00€" : mode === "answered" ? o.totalAfter ?? "32.500,00€" : o.total ?? "32.250,00€",
     button: mode === "quick" ? undefined : review ? "Keep these answers and continue" : "Confirm and record",
     foot: review ? "Nothing is saved until you review the complete history and confirm." : "Saves to your connected Google Sheet.",
   });

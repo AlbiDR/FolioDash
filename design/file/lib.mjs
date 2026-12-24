@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import * as T from "../system/tokens.mjs";
-import { ICONS, MARKS, STROKE, PLATE_OPACITY, sizeKey } from "../system/icons.mjs";
+import { ICONS, MARKS, STROKE, PLATE_OPACITY, sizeKey, shown } from "../system/icons.mjs";
 import { BRAND } from "../system/brand.mjs";
 import { variables as MAP } from "../map/mapping.mjs";
 import { motion } from "../app.mjs";
@@ -50,6 +50,11 @@ export function foundations() {
     add("variable.create", { collection: "Theme", name, type: "color", values: { Light: light, Dark: dark } });
     const scopes = colorScope(name);
     note(name, { ...(scopes ? { scopes } : {}), ...about("color", name) });
+  }
+  // for a layer that only one theme shows, such as the sun and the moon of the Theme switch
+  for (const [name, light] of [["shown/light", true], ["shown/dark", false]]) {
+    add("variable.create", { collection: "Theme", name, type: "boolean", values: { Light: light, Dark: !light } });
+    note(name, { description: "Shows a layer in one theme only. Nothing to build: the app draws the icon of the current theme." });
   }
   add("variable.createCollection", { name: "Size", modes: ["Value"] });
   for (const group of ["space", "shape", "size", "stroke"]) for (const [key, value] of Object.entries(T[group])) {
@@ -174,7 +179,7 @@ export function line(parent, name, d, color, weight, o = {}) {
 const ALIAS = { panel: "sidebar", download: "import", link: "connection", "chevron-left": "back", info: "notice-info" };
 function paint(parent, part, key, color) {
   const at = { type: "vector", parent: ref(parent), name: part.id, x: 0, y: 0, path: part.d };
-  if (part.paint === "stroke") return line(parent, part.id, part.d, color, STROKE[key], part.opacity ? { opacity: part.opacity } : {});
+  if (part.paint === "stroke") return line(parent, part.id, part.d, color, STROKE[key], { strokeCap: "none", ...(part.opacity ? { opacity: part.opacity } : {}) }); // ends cut square
   need(T.color, color, "color");
   const id = run("node.create", { ...at, props: { fill: V(color), stroke: "none", ...(part.paint === "plate" ? { opacity: PLATE_OPACITY.Light } : {}) } });
   if (part.rule) add("vector.fillRule", { ids: [ref(id)], rule: part.rule });
@@ -186,16 +191,17 @@ export const drawings = {}; // name -> set or component, for the pages and the i
 
 /** Draws every master on the current page. Each part is its own layer, so it can move on its own later. */
 export function drawMasters() {
-  const COLS = 6, CELL = [288, 128];
+  const COLS = 5, CELL = [368, 128];
   let n = 0;
   const cell = (name) => { const at = [(n % COLS) * CELL[0], Math.floor(n / COLS) * CELL[1]]; n++; text(null, name, "caption/regular", "color/muted", { x: at[0], y: at[1], name }); return [at[0], at[1] + 24]; };
   for (const [name, art] of Object.entries(ICONS)) {
     const plated = Object.values(art).some((parts) => parts.some((p) => p.paint === "plate")), ids = [], [x, y] = cell("Icon/" + name);
     let dx = 16;
-    for (const size of [20, 16]) for (const chosen of plated ? ["No", "Yes"] : ["No"]) {
-      const box = frame(null, { name: `Size=${size}` + (plated ? `, Chosen=${chosen}` : ""), w: size, h: size, x: x + dx, y: y + 16 });
-      dx += 40;
-      for (const part of art[size]) if (part.paint !== "plate" || chosen === "Yes") paint(box, part, size, "color/text");
+    const sizes = Object.keys(art).map(Number).sort((a, b) => b - a);
+    for (const size of sizes) for (const chosen of plated ? ["No", "Yes"] : ["No"]) {
+      const box = frame(null, { name: `Size=${size}` + (plated ? `, Chosen=${chosen}` : ""), w: size, h: size, x: x + dx, y: y + 16 + (sizes[0] - size) / 2 });
+      dx += size + 16;
+      for (const part of art[size]) if (shown(part, chosen === "Yes")) paint(box, part, size, "color/text");
       add("component.create", { ids: [ref(box)] });
       MASTER[`icon/${name}/${size}/${chosen}`] = box; ids.push(box);
     }
@@ -223,11 +229,12 @@ function place(parent, key, name) {
   return i;
 }
 
-/** An icon in its own color. `selected` adds the navigation plate. */
+/** An icon in its own color. `selected` gives the solid drawing: where you are, or the main action. */
 export function icon(parent, name, sizeName, color, { selected = false } = {}) {
   const own = ALIAS[name] ?? name, size = sizeKey(need(T.size, sizeName, "size"));
+  if (!need(ICONS, own, "icon")[size]) throw new Error(`Icon/${own} has no ${size}px drawing`);
   need(T.color, color, "color");
-  const parts = need(ICONS, own, "icon")[size].filter((p) => p.paint !== "plate" || selected);
+  const parts = need(ICONS, own, "icon")[size].filter((p) => shown(p, selected));
   const i = place(parent, `icon/${own}/${size}/${selected && parts.some((p) => p.paint === "plate") ? "Yes" : "No"}`, "Icon/" + name);
   if (color === "color/text") return i;
   const layers = run("node.find", { root: ref(i), type: "VECTOR" });
@@ -295,11 +302,12 @@ export function instance(parent, set, props = {}, o = {}) {
 const waiting = [];
 /** A change whose answer nobody needs: it travels with the next exec, because every run reads and writes the whole file. */
 export const later = (...list) => waiting.push(...list);
-/** Puts a picture on a page, locked and named; gives back its id and height. */
-export function picture(file, on, path, name, x, y) {
+/** Puts a photograph of the app on a page at its own size, locked and named; gives back its height. */
+export function picture(on, path, name, x, y, { width, height }) {
   const it = { $ref: "picture" };
-  return exec(file, [on, { command: "command.batch", params: { commands: [{ command: "file.import", params: { path, x, y }, as: "picture" },
-    { command: "node.set", params: { ids: [it], x, y, name, locked: true } }, { command: "node.get", params: { id: it, fields: ["id", "height"] } }] } }])[1].result[2];
+  later(on, { command: "command.batch", params: { commands: [{ command: "image.place", params: { path, name, x, y, width, height }, as: "picture" },
+    { command: "node.set", params: { ids: [it], locked: true } }] } });
+  return height;
 }
 export function exec(file, asked, { fresh = false, save = true } = {}) {
   const before = waiting.splice(0), list = [...before, ...asked];

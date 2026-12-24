@@ -1,11 +1,10 @@
 // The Excel history steps (excel-history-view.tsx, excel-dates-step.tsx, excel-confirm-stage.tsx). Mock values.
-import { frame, text, instance } from "../../file/lib.mjs";
-import { C } from "../../parts/components.mjs";
+import { frame, text } from "../../file/lib.mjs";
 import * as P from "./parts.mjs";
 import { head } from "./import.mjs";
 import { questions, TOTAL } from "./review.mjs";
 
-const SHEETS = [["17-12-2026", "17 December 2026", TOTAL], ["19-12-2026", "19 December 2026", "44.102,60€"]];
+const SHEETS = [["17-12-2026", "17 December 2026", TOTAL], ["19-12-2026", "19 December 2026", "44.102,60€"]]; // the sheet's name, its date, its total
 const step = (title, trail, inner, newest) => (body, phone) => {
   head(body, trail, newest);
   const s = P.sheet(body, title, phone);
@@ -19,16 +18,16 @@ function dates(s, phone) {
   P.hint(s, "For a workbook with several statements, a full date in each sheet name is proposed (YYYY-MM-DD or DD-MM-YYYY). Otherwise enter it below. The workbook's creation date is never applied to all its sheets.");
   P.actions(s, phone, [["Exclude statements on or before the latest saved date", "Secondary", 420]]);
   const row = frame(s, { name: "Statements", layout: phone ? "v" : "h", gap: "space/3", cross: "min" });
-  for (const [sheetName, date, total] of SHEETS) {
+  for (const [sheetName, , total] of SHEETS) {
     const c = frame(row, { name: sheetName, layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
     text(c, `demo-history.xlsx / ${sheetName}`, "small/semibold", "color/text", { fill: true });
     P.check(c, "Include this statement", true);
-    P.field(c, "Statement date", date);
+    P.dateField(c, "Statement date", sheetName.replaceAll("-", "/"));
     P.para(c, `3 funds. Funds subtotal: ${total}.`, "color/text");
   }
   // the app says nothing extra while the selection is valid
   P.hint(s, "2 of 2 statements selected.");
-  P.actions(s, phone, [["Review selected statements in date order", "Accent", 340]]);
+  P.actions(s, phone, [["Review selected statements in date order", "Accent", 368]]);
 }
 function review(s, phone) {
   P.para(s, "demo-history.xlsx / 17-12-2026. Statement date: 2026-12-17. 0 reviewed; nothing saved yet.", "color/text");

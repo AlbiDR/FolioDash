@@ -20,7 +20,7 @@ export function start(boards) {
     "The sidebar, the phone bottom bar and the header each have their own page. The screens and their live pictures leave all three out.",
     "Light and Dark: click empty canvas, then Design → Variable modes → Theme. Each screen exists once.",
     "Phone and Desktop are separate frames because their layouts differ. Both use the same components.",
-    "Each proposal has the live app to its left, row by row. Live pictures do not follow the Theme switch: the dark ones are at the bottom of the page.",
+    "Each proposal has the live app to its left, row by row. Live pictures are photographs and do not follow the Theme switch: the dark ones are at the bottom of the page, or at the far right on Sidebar and Navbar.",
     "The file is built from source. The next build replaces edits made here and keeps a copy in the edited folder.",
   ]) line_(s, l, "body/regular", "color/text");
   contents(s, boards);
@@ -78,13 +78,13 @@ export function foundationsPage() {
   const rules = sheet("Tonal Stratamorphism", 960);
   heading(rules, "Six heights, one light");
   line_(rules, "Each layer up is one step lighter, in light and in dark. The light comes from above: raised tops catch it, sunken tops hold the shade. One deep card per screen runs from ink to blue.");
-  const heights = frame(rules, { name: "Heights", layout: "h", gap: "space/3", cross: "min", pad: "space/4", radius: "shape/lg", gradient: ["page/top", "page/bottom"], stroke: "edge/divider" });
+  const heights = frame(rules, { name: "Heights", layout: "h", main: "spaceBetween", cross: "min", pad: "space/4", radius: "shape/lg", gradient: ["page/top", "page/bottom"], stroke: "edge/divider" });
   const row = { gradient: ["control/top", "control/bottom"], stroke: "edge/raised", depth: "row", radius: "shape/md" };
   for (const [label, use, o] of [["Sunken", "Holds a value or a choice", { ...well, radius: "shape/md" }], ["Page", "The ground", { gradient: ["page/top", "page/bottom"], stroke: "edge/divider", radius: "shape/md" }],
     ["Sheet", "Groups what belongs together", card], ["Row", "Opens something", row], ["Button", "Does something", { ...raised, radius: "shape/md" }], ["Deep", "The one thing to read first", null]]) {
     const c = frame(heights, { name: label, w: 128, sizingH: "fixed", layout: "v", gap: "space/2" });
     if (o) frame(c, { name: "Sample", w: 128, h: 80, layout: "h", ...o });
-    else { const d = deepCard(c, "Sample", { w: 128, h: 80 }); for (let i = 0; i < 5; i++) frame(stratum(d, i, false, i ? {} : { pad: "space/0" }), { name: "Room", layout: "h", h: i ? 12 : 1 }); }
+    else { const d = deepCard(c, "Sample", { w: 128, h: 80 }); for (let i = 0; i < 5; i++) frame(stratum(d, i, false, i ? {} : { pad: "space/0" }), { name: "Room", layout: "h", h: i ? 11 : 1 }); }
     text(c, label, "small/semibold", "color/text");
     text(c, use, "caption/regular", "color/muted", { fill: true });
   }
@@ -95,7 +95,7 @@ export function foundationsPage() {
 export function statesPage() {
   const s = sheet("Control states", 1500);
   heading(s, "Control states");
-  line_(s, "Hover and press tint as the app does. Press also sinks the control; the 3% shrink is motion and is not drawn. Focus is a 2px ring just outside the edge, or in its place where there is none. Disabled is half strength. Busy keeps its words readable.");
+  line_(s, "Hover and press tint as the app does. Press also sinks the control; the 3% shrink is motion and is not drawn. Focus is a 2px ring just outside the edge, or in its place where there is none. Disabled is half strength; a blue button turns gray instead. Busy keeps its words readable.");
   const columns = [...STATES, "Busy / Invalid"];
   const row = (name, cells, w = 216) => {
     const r = frame(s, { name: name.trim() || "Head", layout: "h", gap: "space/3" });
@@ -112,12 +112,12 @@ export function statesPage() {
   states("Segment", "Segment", { State: "Idle", Size: "Tab", Label: "Holdings" });
   states("Segment, chosen", "Segment", { State: "Selected", Size: "Tab", Label: "Performance" }, null, { width: 112 });
   states("Sort control", "Sort control", { Value: "Default" });
-  states("Legend name", "Line key", { Mark: "Line", Label: "Global Equity" });
+  states("Line key", "Line key", { Mark: "Line", Label: "Portfolio value" });
   states("Sidebar item", "Nav item", { Item: "Expenses", Place: "Sidebar", Current: "No", Label: "Expenses" });
   states("Sidebar, current", "Nav item", { Item: "Portfolio", Place: "Sidebar", Current: "Yes", Label: "Portfolio" });
   states("Tab item", "Nav item", { Item: "Expenses", Place: "Tab", Current: "No", Label: "Expenses" });
   states("Link", "Link", { Kind: "Demo", Label: "One fund" });
-  states("Quiet action", "Link", { Kind: "Action", Label: "Clear search" });
+  states("Link, action", "Link", { Kind: "Action", Label: "Clear search" });
   row("Search field", ["Rest", "Hover", null, "Focus", "Disabled", "Invalid"].map((i) => (cell) =>
     (i ? instance(cell, C["Search field"], { Interaction: i, Placeholder: "Name or ISIN" }, { width: 200 }) : text(cell, "-", "small/regular", "color/muted"))));
   states("Disclosure row", "Disclosure row", { Label: "Chart details" }, null, { width: 200 });
@@ -126,8 +126,8 @@ export function statesPage() {
   for (const [name, chosen] of [["Demo choice", false], ["Demo, chosen", true]])
     row(name, STATES.map((state) => (cell) => demoChoice(cell, "A completely different set", { chosen, state, width: 144 })));
   const fund = { Name: "Global Equity", ISIN: "XSDEMOEQ0008", Value: "28.952,39€", Return: "+50,40%", Gain: "+9.702,39€", "Net invested": "19.250,00€", Share: "34,37%" };
-  head(296, STATES);
-  row("Fund card", STATES.map((i) => (cell) => instance(cell, C["Fund card"], { Result: "Gain", Interaction: i, ...fund })), 296);
+  head(324, STATES);
+  row("Fund card", STATES.map((i) => (cell) => instance(cell, C["Fund card"], { Result: "Gain", Interaction: i, ...fund })), 324);
   add("node.set", { ids: [ref(s)], width: 1900 });
   return [s];
 }

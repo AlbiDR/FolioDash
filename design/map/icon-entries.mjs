@@ -1,23 +1,25 @@
-// The icon set (icons.mjs): shared/ui/icons.tsx draws one 24-grid drawing at any size; the design draws each icon twice,
-// for 20 and 16. [app name or place, status, what changes]
-const REDRAWN = "Redrawn on its own 20 and 16 grids.", PLATE = "Redrawn on its own 20 and 16 grids, with a soft fill when it is the current page.";
+// The icon set (icons.mjs): shared/ui/icons.tsx draws one 24-grid drawing at any size; the design draws each icon for
+// 20 and 16, and the places and empty notes for 24 and 40 as well. [app name or place, status, what changes]
+const REDRAWN = "Heavier: bars an eighth of the size, with square ends, drawn for 16 and 20.", PLATE = "Heavier: bars an eighth of the size, with square ends, drawn for 16, 20 and 24; a solid drawing when it is the current page.";
 const SOLID = "app/styles/content-and-notices.css (--notice-icon)", TAG = "app/styles/status-tags.css";
 export const icons = {
-  "portfolio": ["overview", "change", PLATE], "expenses": ["expenses", "change", PLATE], "activity": ["activity", "change", PLATE], "import": ["import", "change", PLATE], "connection": ["connection", "change", PLATE],
+  "portfolio": ["overview", "change", PLATE], "expenses": ["expenses", "change", PLATE], "activity": ["activity", "change", PLATE], "import": ["import", "change", PLATE + " A page with a plus; an arrow into a tray was read as a download."], "connection": ["connection", "change", PLATE],
   "sidebar": ["sidebar", "change", REDRAWN], "sidebar-closed": [null, "new", "The hidden sidebar gets its own drawing; the app uses one icon for both."],
-  "refresh": ["refresh", "change", REDRAWN + " The app's motion moves four parts in pairs; keep parts it can move."], "reset": ["reset", "change", REDRAWN],
-  "eye": ["eye", "change", REDRAWN], "eye-off": ["eye-off", "change", REDRAWN],
-  "sun": ["app/toolbar/theme-switch.tsx", "change", REDRAWN + " It must still turn into the moon."], "moon": ["app/toolbar/theme-switch.tsx", "change", REDRAWN],
+  "refresh": ["refresh", "change", REDRAWN + " The app's motion moves four parts in pairs; keep parts it can move. The two heads are solid now, so they grow in instead of being drawn on."], "reset": ["reset", "change", REDRAWN + " Its head is solid now, so it grows in instead of being drawn on."],
+  "eye": ["eye", "change", REDRAWN], "eye-off": ["eye-off", "change", REDRAWN + " The lid touches the slash once on each side."],
+  "sun": ["app/toolbar/theme-switch.tsx", "change", "Ten thin rays instead of eight, round outside, slightly wider inside and cut along the sun's circle, drawn for 16, 20 and 24. It must still turn into the moon."], "moon": ["app/toolbar/theme-switch.tsx", "change", "Its two tips are softly rounded; drawn for 16, 20 and 24."],
+  "theme-auto": [null, "new", "The moon inside the rays of the sun, with the six rays of its open side. It stands beside the word Auto, and alone where the header is under 23rem wide; the app has only the word."],
   "back": ["back", "change", REDRAWN], "chevron": ["chevron", "change", REDRAWN],
   "chevron-down": ["chevron, turned by CSS", "change", "A drawing of its own; the app turns one chevron, which also lets it animate."], "chevron-up": ["chevron, turned by CSS", "change", "As chevron-down."],
   "close": ["close", "change", REDRAWN], "check": ["check", "change", REDRAWN], "copy": ["copy", "change", REDRAWN], "history": ["history", "change", REDRAWN], "alert": ["alert", "change", REDRAWN + " An eight-sided shield instead of a circle."],
   "notice-info": [SOLID, "change", REDRAWN], "notice-success": [SOLID, "change", REDRAWN], "notice-warning": [SOLID, "change", REDRAWN], "notice-error": [SOLID, "change", "An eight-sided shape instead of a circle."],
+  "trash": ["trash", "change", REDRAWN], "search": [null, "new", "For a search that finds nothing."], "checkpoint": [null, "new", "The diamond of the checkpoint mark on a level line, inside the axes of Portfolio, for an empty list of checkpoints; the 8px diamond in charts and lists stays."],
   "notice-unknown": [null, "new", "A question mark, for a save whose outcome is not known; the app shows it with the error look."], "calendar": [null, "new", "The date field gets its own glyph; the app shows the browser's."],
   "busy": [SOLID.replace("--notice-icon", "[data-busy]"), "change", "Drawn as an icon; the app spins a border, which stops under reduced motion."],
 };
 export const marks = {
-  "status-done": [TAG, "change", "7px instead of 8px."], "status-review": [TAG, "change", "A triangle instead of a dot."], "status-open": [TAG, "change", "7px across instead of 8px."], "status-new": [TAG, "change", "7px instead of 8px."], "status-idle": [TAG, "change", "7px instead of 8px."],
-  "statement-ring": ["features/overview/styles/first-run-and-months.css (.statement-ring)", "same"], "checkpoint": ["presentation/charts/chart-legend.tsx (SeriesSwatch)", "change", "Rounded corners on the diamond."],
+  "status-done": [TAG, "change", "A check instead of a dot."], "status-review": [TAG, "change", "A triangle instead of a dot."], "status-open": [TAG, "change", "A ring of 2px."], "status-new": [TAG, "same"], "status-idle": [TAG, "change", "A dot of 4px instead of 8px."],
+  "statement-ring": ["features/overview/styles/first-run-and-months.css (.statement-ring)", "change", "A dot in the ring, so it differs from Not entered by shape as well as color."], "checkpoint": ["presentation/charts/chart-legend.tsx (SeriesSwatch)", "change", "Rounded corners on the diamond."],
 };
 
 // In the app, and with no counterpart above. Nothing here is a decision to remove it.

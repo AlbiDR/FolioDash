@@ -1,8 +1,9 @@
 // Work expenses. Wording and figures are the live screen's sample tracker, word for word.
-import { add, ref, V, frame, text, rect, instance } from "../file/lib.mjs";
+import { V, frame, text, rect, instance } from "../file/lib.mjs";
 import { C, shareBar } from "../parts/components.mjs";
 import { sheet, fixes } from "./sections.mjs";
 import { popup } from "./popups.mjs";
+import { dateField } from "./signed-in/parts.mjs";
 
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const kind = (of, Kind, Label = Kind) => fixes.push({ of, find: { name: "Status" }, props: { Kind, Label } });
@@ -10,6 +11,7 @@ const full = { sizingH: "fill" };
 const centered = (p, name) => frame(p, { name, layout: "h", main: "center" });
 const title = (p, s) => text(p, s, "lead/semibold", "color/text", { name: "Heading" });
 const note = (p, s, o = {}) => text(p, s, "caption/regular", "color/muted", { fill: true, ...o });
+const whole = (t) => fix(t, undefined, { wrapStyle: "pretty" }); // as the app: no word alone on the last line
 const divider = (p) => rect(p, { name: "Divider", fill: "edge/divider", w: 100, h: 1, sizingH: "fill" });
 const row = (p, name, o = {}) => frame(p, { name, layout: "h", gap: "space/2", cross: "min", ...o });
 const status = (p, kind, label = kind) => instance(p, C.Status, { Kind: kind, Label: label });
@@ -47,8 +49,8 @@ function entry(parent, width, phone, box) {
   status(head, "Not entered");
   const nav = row(s, "Day picker");
   const step = ["Previous", "Today", "Next"], bw = phone ? (inner - 16) / 3 : 96;
-  step.forEach((l) => instance(nav, C.Button, { Kind: "Secondary", Label: l }, { width: bw, height: phone ? 48 : 40 }));
-  instance(phone ? s : nav, C["Select field"], { Value: "2026-11-18" }, phone ? full : { sizingH: "fill", height: 40 });
+  step.forEach((l) => instance(nav, C.Button, { Kind: "Secondary", Label: l }, { width: bw, height: 48 }));
+  fix(dateField(phone ? s : nav, "Jump to date", "18/11/2026"), { name: "Label", type: "TEXT" }, { visible: false }); // the app speaks this label and does not show it
   const amounts = (name, list) => {
     const r = row(s, name);
     list.forEach((l) => instance(r, C["Amount field"], { Label: l }, { width: (inner - (list.length - 1) * 8) / list.length, sizingV: "fixed", height: phone && list.length === 3 ? 76 : 64 }));
@@ -61,11 +63,16 @@ function entry(parent, width, phone, box) {
   amounts("Optional", ["Dinner", "Other expenses"]);
   note(s, "Amounts in euros, like 12,50. Enter 0 when nothing was paid; blanks stay blank.");
   divider(s);
-  const act = frame(s, { name: "Actions", layout: phone ? "v" : "h", gap: "space/2", ...(phone ? {} : { main: "max" }) });
+  const act = frame(s, { name: "Actions", layout: phone ? "v" : "h", gap: "space/2" });
+  const total = frame(act, { name: "Day total", layout: "v", gap: "space/1" });
+  text(total, "Recorded so far", "small/semibold", "color/muted");
+  const sum = row(total, "Sum", { cross: "baseline", ...(phone ? { main: "spaceBetween" } : {}) });
+  text(sum, "-", "title/semibold", "color/text");
+  text(sum, "0 of 3 daily costs", "caption/regular", "color/muted");
   instance(act, C.Button, { Kind: "Secondary", Label: "No costs today" }, phone ? { ...full, height: 48 } : { width: 180, height: 48 });
-  const save = instance(act, C.Button, { Kind: "Primary", Interaction: "Disabled", Label: "Save partial day" }, phone ? full : { width: 220 });
-  fix(save, { name: "Icon/download" }, { visible: false });
-  note(s, "Nothing is saved until you choose Save.");
+  instance(act, C.Button, { Kind: "Accent", Interaction: "Disabled", Label: "Save partial day" }, phone ? full : { width: 220 });
+  // as live: beside a taller week, the spare height goes above and below this line
+  note(phone ? s : frame(s, { name: "Save note", layout: "v", sizingV: "fill", main: "center" }), "Nothing is saved until you choose Save.");
 }
 
 function week(parent, width, phone, box) {
@@ -74,10 +81,9 @@ function week(parent, width, phone, box) {
   const head = row(s, "Head");
   const words = frame(head, { name: "Words", layout: "v", gap: "space/1" });
   title(words, "Your week");
-  if (!phone) note(words, "16 November 2026 to 20 November 2026");
+  fix(note(words, "16 November 2026 to 20 November 2026"), undefined, { wrapStyle: "balance" }); // breaks between the dates, not inside one
   instance(head, C["Icon button"], { Icon: "chevron-left" });
   instance(head, C["Icon button"], { Icon: "chevron" });
-  if (phone) note(s, "16 November 2026 to 20 November 2026");
   if (phone) {
     const strip = row(s, "Days", { gap: "space/1" });
     for (const [d, amount, st] of WEEK) {
@@ -114,7 +120,7 @@ function averages(parent, width, phone, box) {
     const top = frame(a, { name: "Figure", layout: phone ? "h" : "v", gap: "space/1", ...(phone ? { main: "spaceBetween", cross: "baseline" } : {}) });
     text(top, label, "small/semibold", "color/muted");
     text(top, value, "title/semibold", "color/text");
-    note(a, why);
+    whole(note(a, why));
   }
   divider(s);
   const ch = row(s, "Categories head", { main: "spaceBetween", cross: "baseline" });
@@ -192,12 +198,12 @@ const SUMMARY = ["Daily averages use complete days: either dinner or other expen
 
 export function popups() {
   const list = [
-    ["Your record: 2026", (body, phone, inner) => days(body, RECORD, inner, phone ? 1 : 2)],
+    ["Your record: 2026", (body, phone, inner) => days(body, RECORD, inner, phone ? 1 : 2), { top: { Phone: "space/2" } }],
     ["How the expense summaries work", (body) => {
       const view = frame(body, { name: "View", layout: "v", sizingH: "hug", gap: "space/1" });
       text(view, "Weekly and monthly view", "small/semibold", "color/text");
       instance(view, C["Select field"], {  Value: "Actual completed periods" });
-      SUMMARY.forEach((p) => text(body, p, "small/regular", "color/muted", { fill: true }));
+      SUMMARY.forEach((p) => whole(text(body, p, "small/regular", "color/muted", { fill: true })));
     }, { tall: false }],
   ];
   return list.map(([title, fill, o]) => ({ title, phone: popup(null, "Phone", title, fill, o), desktop: popup(null, "Desktop", title, fill, title.startsWith("Your record") ? { tall: false } : o) }));

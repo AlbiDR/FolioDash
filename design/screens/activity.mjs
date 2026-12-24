@@ -49,7 +49,11 @@ function list(parent, width, phone, box) {
     for (const r of rows) {
       const props = { Layout: phone ? "Stacked" : "Wide", Result: r.result, Date: r.date, Detail: r.detail, Total: r.total };
       if (!phone) CATEGORY_NAMES.forEach((n, i) => (props[n] = r.amounts[i]));
-      instance(s, C["Activity row"], props, full);
+      const i = instance(s, C["Activity row"], props, full);
+      if (phone) continue;
+      // as live: the five columns already say how many amounts there are, so only a missing one keeps its line
+      if (r.result === "Complete") fix(i, { name: "Detail" }, { visible: false });
+      fixes.push({ of: i, set: { crossAlign: "center" } });
     }
   }
 }

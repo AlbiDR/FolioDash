@@ -41,7 +41,7 @@ Paths are inside `src/interfaces/web/`. The import law is [CleanStack](../archit
 
 ### One drawing, one component
 
-Each component of the [design file](../../design/README.md) becomes one component in code, and its entry in `design/map/component-entries.mjs` names it and its files. A new pair uses the same words in both: a design component called Fund card would be `FundCard` in `fund-card.tsx` (`STD-1`). Where one drawing stands for several components, or several drawings for one, the entry says so and why.
+Each component of the [design file](../../design/README.md) becomes one component in code, and its entry in `design/map/` (`component-entries.mjs`, or `state-entries.mjs` for what goes wrong, waits or is empty) names it and its files. A new pair uses the same words in both: a design component called Fund card would be `FundCard` in `fund-card.tsx` (`STD-1`). Where one drawing stands for several components, or several drawings for one, the entry says so and why.
 
 ### What is checked
 

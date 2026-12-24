@@ -1,7 +1,8 @@
 // Your data, signed out. Wording is the live capture's, word for word.
-import { add, ref, frame, text, rect, instance } from "../file/lib.mjs";
+import { V, frame, text, instance } from "../file/lib.mjs";
 import { C } from "../parts/components.mjs";
 import { sheet, fixes } from "./sections.mjs";
+import * as P from "./signed-in/parts.mjs";
 
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const full = { sizingH: "fill" };
@@ -12,7 +13,13 @@ const PLACES = [
   ["This device", "A local copy helps FolioDash open quickly and can be rebuilt from your Google Sheet."],
   ["On a shared device", "Anyone using this unlocked browser can see your data. Use Forget this device when you finish."],
 ];
-const divider = (p) => rect(p, { name: "Divider", fill: "edge/divider", w: 100, h: 1, sizingH: "fill" });
+/** What the screen is for. As in the app, no word stands alone on the last line. */
+export const intro = (p) => fix(text(p, INTRO, "small/regular", "color/muted", { name: "Intro", fill: true }), undefined, { wrapStyle: "pretty" });
+/** The connection's state: gray words after a filled dot, signed out and signed in alike. */
+export function statusLine(p, color, words) {
+  P.statusLine(p, color, words);
+  fix(p, { name: "Status", type: "TEXT" }, { fill: V("color/muted"), wrapStyle: "balance" });
+}
 
 function notice(p) {
   const note = instance(p, C.Notice, { Layout: "Message" }, full);
@@ -23,33 +30,34 @@ function connection(parent, phone) {
   const line = frame(s, { name: "Row", layout: phone ? "v" : "h", gap: "space/3", cross: phone ? "min" : "center" });
   const words = frame(line, { name: "Words", layout: "v", gap: "space/2", sizingH: "fill" });
   text(words, "Your connection", "lead/semibold", "color/text", { name: "Heading" });
-  instance(words, C.Status, { Kind: "Not entered", Label: "Not set up yet." });
+  statusLine(words, "color/muted", "Not set up yet.");
   text(words, "Connect Google to create a private spreadsheet in your Drive. You control who can share it.", "small/regular", "color/text", { fill: true });
   instance(line, C.Button, { Kind: "Accent", Label: "Continue with Google" }, phone ? { ...full, height: 48 } : { width: 220, height: 48 });
 }
-function places(parent, phone) {
+export function places(parent, phone) {
   const box = frame(parent, { name: "Where your data lives", layout: "v", gap: "space/3" });
   text(box, "Where your data lives", "lead/semibold", "color/text", { name: "Heading" });
   const cols = frame(box, { name: "Places", layout: phone ? "v" : "h", gap: phone ? "space/3" : "space/4", cross: "min" });
   for (const [name, body] of PLACES) {
     const f = frame(cols, { name, layout: "v", gap: "space/1", sizingH: "fill" });
-    divider(f);
+    P.divider(f);
     const label = frame(f, { name: "Label", layout: "h", pad: ["space/2", "space/0", "space/0", "space/0"] });
     text(label, name, "small/semibold", "color/muted");
     text(f, body, "small/regular", "color/text", { fill: true });
   }
+  return box;
 }
-const build = (p) => text(p, "FolioDash build: 3bd393c-dirty · built 2026-12-22 15:13 UTC", "caption/regular", "color/muted", { name: "Build", fill: true });
-const checkpoints = (p, o) => instance(p, C["Disclosure row"], { Label: "View checkpoints" }, o);
+export const build = (p) => text(p, "FolioDash build: 3bd393c · built 2026-12-22 15:13 UTC", "caption/regular", "color/muted", { name: "Build", fill: true });
+export const checkpoints = (p) => instance(p, C["Disclosure row"], { Label: "View checkpoints" }, full);
 
 export function phone(x) {
   const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"] });
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   notice(body);
-  text(body, INTRO, "small/regular", "color/muted", { name: "Intro", fill: true });
+  intro(body);
   connection(body, true);
   places(body, true);
-  checkpoints(body, full);
+  checkpoints(body);
   build(body);
   const legal = frame(body, { name: "Legal", layout: "h", main: "center" });
   instance(legal, C.Link, { Kind: "Legal", Label: "Privacy policy" });
@@ -60,10 +68,10 @@ export function desktop(x) {
   const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", pad: "space/3", cross: "min", gradient: ["page/top", "page/bottom"] });
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   notice(main);
-  text(main, INTRO, "small/regular", "color/muted", { name: "Intro", fill: true });
+  intro(main);
   connection(main, false);
   places(main, false);
-  checkpoints(main, full);
+  checkpoints(main);
   build(main);
   return f;
 }

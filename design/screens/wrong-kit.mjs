@@ -1,5 +1,5 @@
 // What the boards of failures, waits and empty places are made of. Shared parts come from parts-states.mjs and components.mjs.
-import { add, ref, run, frame, text, instance } from "../file/lib.mjs";
+import { add, ref, run, V, frame, text, instance } from "../file/lib.mjs";
 import { C } from "../parts/components.mjs";
 import { sheet, fixes } from "./sections.mjs";
 
@@ -16,8 +16,8 @@ function into(message, component, props, look) {
 }
 
 // a label too long for one line wraps and the button grows, never spilling over its edge
-const LONG = 28;
-const width = (c, label) => (c.phone ? full : { width: label.length > LONG ? 400 : WIDE });
+const LONG = 35, WIDEST = 28;
+const size = (c, label) => ({ ...(c.phone ? full : label.length > WIDEST ? { sizingH: "hug" } : { width: WIDE }), height: 48 }); // one height, so buttons that stand together match
 function wrapLong(c, i, label) {
   if (label.length <= LONG || !c.phone) return i;
   add("node.set", { ids: [ref(i)], sizingV: "fixed", height: 64 });
@@ -25,18 +25,35 @@ function wrapLong(c, i, label) {
   return i;
 }
 export function button(c, parent, label, { kind = "Secondary", state = "Rest" } = {}) {
-  return wrapLong(c, instance(parent, C.Button, { Kind: kind, Interaction: state, Label: label }, width(c, label)), label);
+  return wrapLong(c, instance(parent, C.Button, { Kind: kind, Interaction: state, Label: label }, size(c, label)), label);
 }
-export const link = (parent, label, kind = "Action") => instance(parent, C.Link, { Kind: kind, Label: label });
+/** Answers that belong together: under each other on a phone; side by side on desktop, two in a row, as the app wraps them. */
+export function answers(c, parent, list) {
+  const row = () => (c.phone ? parent : frame(parent, { name: "Actions", layout: "h", gap: "space/2" }));
+  let place;
+  list.forEach(([label, o], i) => { if (i % 2 === 0) place = row(); button(c, place, label, o); });
+}
+/** A link whose words line up with the text around it: its 44px press area hangs outside the line, 8px each side. */
+const hanging = (h) => ({ absolute: true, x: -8, y: (h - 44) / 2 });
+export const link = (parent, label, kind = "Action", h = 44) => instance(frame(parent, { name: "Link", layout: "h", h }), C.Link, { Kind: kind, Label: label }, hanging(h));
 export const words = (parent, s, style = "small/regular", color = "color/text", o = {}) => text(parent, s, style, color, { fill: true, ...o });
 export const hint = (parent, s) => words(parent, s, "caption/regular", "color/muted");
 export const heading = (parent, s) => words(parent, s, "lead/semibold");
 
+/** A link inside a message, as the app draws it: the color of the text, heavier and underlined. */
+const inText = { fill: V("color/text"), fontWeight: 600, textDecoration: "underline" };
+const part = (sentence, s) => ({ start: sentence.indexOf(s), end: sentence.indexOf(s) + s.length });
+/** The same for words in the middle of a message's sentence. */
+export const linkWords = (m, sentence, s) => fix(m, { name: "Body", type: "TEXT" }, { ...part(sentence, s), fontWeight: 600, textDecoration: "underline" });
+/** The words a sentence sets apart, where the app has them in bold. Only for text outside a component: a copy loses it when its first word is bold. */
+export const strongWords = (t, sentence, s) => add("node.set", { ids: [ref(t)], ...part(sentence, s), fontWeight: 600 });
+
 /**
  * The app's Notice: tone, title, words, then what can be done. Title and extra are hidden when there are none.
  * issues: [cells, text] pairs. actions: [label, options]. consent: [sentence, "Yes"|"No", state].
+ * link: where the sentence sends the person, on a line of its own instead of buttons.
  */
-export function message(c, parent, tone, { title, body, extra, issues = [], consent, hintText, actions = [] }) {
+export function message(c, parent, tone, { title, body, extra, issues = [], consent, hintText, link: to, actions = [] }) {
   const m = instance(parent, C.Message, { Tone: tone, Title: title ?? " ", Body: body ?? " ", Extra: extra ?? " " }, full);
   for (const [name, value] of [["Title", title], ["Body", body], ["Extra", extra]]) if (value === undefined) fix(m, { name, type: "TEXT" }, { visible: false });
   for (const [cells, t] of issues) {
@@ -45,19 +62,28 @@ export function message(c, parent, tone, { title, body, extra, issues = [], cons
   }
   if (consent) into(m, C["Consent check"], { Sentence: consent[0], Checked: consent[1] ?? "No", Interaction: consent[2] ?? "Rest" }, full);
   if (hintText) {
-    const t = into(m, C["Empty note"], { Words: hintText }, full);
+    const t = into(m, C["Empty note"], { Icon: "None", Words: hintText }, full);
     fix(t, { name: "Words" }, { textAlign: "left" });
     add("node.set", { ids: [ref(t)], padding: [0, 0, 0, 0] });
   }
-  for (const [label, o = {}] of actions)
-    wrapLong(c, into(m, C.Button, { Kind: o.kind ?? "Secondary", Interaction: o.state ?? "Rest", Label: label }, width(c, label)), label);
+  if (!c.phone && actions.length > 1) { // side by side on desktop, as in the app: the part itself stacks what is put in it
+    const row = frame(parent, { name: "Actions", layout: "h", gap: "space/2" });
+    for (const [label, o = {}] of actions) button(c, row, label, o);
+    add("node.reparent", { ids: [ref(row)], parent: { $ref: run("node.find", { root: ref(m), name: "More" }), field: "ids/0" } });
+  } else for (const [label, o = {}] of actions)
+    wrapLong(c, into(m, C.Button, { Kind: o.kind ?? "Secondary", Interaction: o.state ?? "Rest", Label: label }, size(c, label)), label);
+  if (to) {
+    fix(into(m, C.Link, { Kind: "Action", Label: to }, hanging(18)), { name: "Label", type: "TEXT" }, inText);
+    fix(m, { name: "More" }, { sizingV: "fixed", height: 18 }); // one line of text
+  }
+  if (!issues.length && !consent && !hintText && !to && !actions.length) fix(m, { name: "More" }, { visible: false }); // no place is kept for what is not there
   return m;
 }
 
 export const card = (c, parent, name) => sheet(parent, name, { pad: c.phone ? "space/3" : "space/4", gap: "space/2-5" });
 export const consent = (parent, sentence, on = "No", state = "Rest") => instance(parent, C["Consent check"], { Sentence: sentence, Checked: on, Interaction: state }, full);
 export const radio = (parent, label, on = "No", state = "Rest") => instance(parent, C["Radio choice"], { Label: label, Chosen: on, Interaction: state }, full);
-export const none = (parent, s) => instance(parent, C["Empty note"], { Words: s }, full);
+export const none = (parent, s, icon = "None") => instance(parent, C["Empty note"], { Icon: icon, Words: s }, full);
 export function field(parent, set, state, label, value, note) {
   const f = instance(parent, C[set], { State: state, Label: label, Value: value, Note: note ?? " " }, full);
   if (note === undefined) fix(f, { name: "Note", type: "TEXT" }, { visible: false });

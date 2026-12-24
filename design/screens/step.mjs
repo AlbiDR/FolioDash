@@ -3,7 +3,7 @@ import { frame } from "../file/lib.mjs";
 import * as S from "./sections.mjs";
 
 const view = (name, x, width, pad, chartHeight) => {
-  const f = frame(null, { name, x, y: 0, w: width + 24, layout: "v", pad: "space/3", gradient: ["page/top", "page/bottom"] });
+  const f = frame(null, { name, x, y: 0, w: width + 32, layout: "v", pad: "space/3", gradient: ["page/top", "page/bottom"], clip: true });
   S.performance(f, { width, pad, chartHeight, box: { sizingH: "fixed", w: width }, menu: true });
   return f;
 };

@@ -29,7 +29,7 @@ export function phone(x) {
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   notice(body, "Stacked");
   choose(body, true);
-  instance(history(body), C["File field"], {}, full);
+  history(body, true);
   const legal = frame(body, { name: "Legal", layout: "h", main: "center" });
   instance(legal, C.Link, { Kind: "Legal", Label: "Privacy policy" });
   return f;
@@ -40,6 +40,6 @@ export function desktop(x) {
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   notice(main, "Row");
   choose(main, false);
-  instance(history(main, { pad: "space/4" }), C["File field"], {}, { width: 420 });
+  history(main, false);
   return f;
 }
