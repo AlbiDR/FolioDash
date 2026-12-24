@@ -243,9 +243,10 @@ export const ICONS = {
     [S("stroke-a", "M3.25 3.25 L12.75 12.75", [8, 8]), S("stroke-b", "M12.75 3.25 L3.25 12.75", [8, 8])],
   ),
   check: master([S("tick", "M2.75 10 L7.75 15 L17.25 4.75", [7.75, 15])], [S("tick", "M2.25 8 L6.25 12 L13.75 3.75", [6.25, 12])]),
+  // the back sheet turns its last two corners before it stops, so the eye closes it behind the front one
   copy: master(
-    [S("sheet-front", rr(6.75, 6.75, 10.5, 10.5, 1.75), [12, 12]), S("sheet-back", "M2.75 13 V4.75 A2 2 0 0 1 4.75 2.75 H13", [8, 8])],
-    [S("sheet-front", rr(6, 6, 8, 8, 1.25), [10, 10]), S("sheet-back", "M2 10.5 V3.5 A1.5 1.5 0 0 1 3.5 2 H10.5", [6, 6])],
+    [S("sheet-front", rr(7.75, 7.75, 9.5, 9.5, 1.75), [12.5, 12.5]), S("sheet-back", "M5.25 12.5 H4.75 A2 2 0 0 1 2.75 10.5 V4.75 A2 2 0 0 1 4.75 2.75 H10.5 A2 2 0 0 1 12.5 4.75 V5.25", [7.625, 7.625])],
+    [S("sheet-front", rr(6, 6, 8, 8, 1.25), [10, 10]), S("sheet-back", "M4 10 H3.5 A1.5 1.5 0 0 1 2 8.5 V3.5 A1.5 1.5 0 0 1 3.5 2 H8.5 A1.5 1.5 0 0 1 10 3.5 V4", [6, 6])],
   ),
   history: master(
     [S("face", circle(10, 10, 7.25), [10, 10]), S("hands", "M10 5.5 V10 L13 12.5", [10, 10])],

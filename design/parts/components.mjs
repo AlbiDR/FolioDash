@@ -200,17 +200,18 @@ export function components() {
   }));
   fields.forEach((n) => prop(n, slot[n]));
 
-  // Month cell: eight strengths of the same two hues, plus empty
+  // Month cell: eight strengths of the same two hues, the same eight drained of color for the month in progress, plus empty
   const months = { m: [], v: [] };
   // each strength with a change that has it: under 0,5%, 1,5%, 3%, and from 3%
   const shown = { empty: "-", "loss-1": "−0,3%", "loss-2": "−1,1%", "loss-3": "−2,2%", "loss-4": "−4,0%", "gain-1": "+0,3%", "gain-2": "+1,1%", "gain-3": "+2,2%", "gain-4": "+4,0%" };
+  for (const tone of Object.keys(shown).slice(1)) shown[tone + "-open"] = shown[tone];
   const tones = Object.keys(shown);
   set("Month cell", tones.map((tone) => {
     const f = frame(null, { name: "Tone=" + tone, w: 45, h: 44, layout: "v", cross: "center", main: "spaceBetween", pad: ["space/1", "space/0"], radius: "shape/sm",
       ...(tone === "empty" ? { fill: "color/surface", stroke: "edge/card" } : { fill: "heat/" + tone }) });
     months.m.push(text(f, "Jan", "caption/regular", "color/text", { name: "Month", align: "center", fill: true }));
     months.v.push(text(f, shown[tone], "caption/semibold", "color/text", { name: "Change" }));
-    add("node.set", { ids: [ref(f)], strokesIncluded: false }); // an edge (empty, month in progress) never moves the words
+    add("node.set", { ids: [ref(f)], strokesIncluded: false }); // an edge never moves the words
     return f;
   }), 9);
   prop("Month", months.m); prop("Change", months.v);

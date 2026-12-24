@@ -249,22 +249,18 @@ export function monthlyReturns(parent, { width, pad, columns }) {
       const shown = Array.from({ length: columns }, (_, k) => r + k), halfOf = (i) => shown.filter((o) => (o < 6) === (i < 6));
       const cells = shown.filter((i) => halfOf(i).some((o) => returnOf(o) !== null)); // half a year without a return is left out
       if (!cells.length) continue;
-      const running = index === 0 && cells.includes(11), tall = running && cell < 60; // "Dec so far" takes two lines in a narrow cell
       const row = frame(block, { name: "Months", layout: "h", gap: "space/1", cross: "min" });
       cells.forEach((month) => {
-        const p = returnOf(month), now = index === 0 && month === 11;
-        const i = instance(row, C["Month cell"], { Tone: tone(p), Month: now ? MONTHS[month] + " so far" : MONTHS[month], Change: p == null ? "-" : D.pct(p) }, { width: cell, sizingV: "fixed", height: tall ? 56 : 44 });
-        if (tall) { add("node.set", { ids: [ref(i)], mainAlign: "center", gap: space["space/1"] }); bind(i, "gap", "space/1"); } // the short names keep their distance to the figure
-        // the month still in progress: a dashed edge, the file's "not closed" line; the tone keeps its strength
-        if (now) fix(i, null, { stroke: V("color/text"), strokeWeight: 1.5, strokeAlign: "center", dashes: [4, 3] });
+        const p = returnOf(month), now = index === 0 && month === 11; // the month in progress is named like the others: only its color is drained
+        instance(row, C["Month cell"], { Tone: tone(p) + (now ? "-open" : ""), Month: MONTHS[month], Change: p == null ? "-" : D.pct(p) }, { width: cell, sizingV: "fixed", height: 44 });
       });
     }
   });
-  // Four losses, a clear gap at zero, four gains. A label stands under the edge between two steps, 0 under the gap.
-  const ZERO = 24, piece = (inner - ZERO - 6 * 4) / 8, key = frame(s, { name: "Scale", sizingH: "fill", w: inner, h: 28 });
-  const left = (i) => i * (piece + 4) + (i > 3 ? ZERO - 4 : 0);
-  ["loss-4", "loss-3", "loss-2", "loss-1", "gain-1", "gain-2", "gain-3", "gain-4"].forEach((t, i) => rect(key, { name: t, fill: "heat/" + t, x: +left(i).toFixed(2), y: 0, w: +piece.toFixed(2), h: 8, radius: "shape/sm" }));
-  const labels = [["−3%", left(1) - 2], ["−1,5%", left(2) - 2], ["−0,5%", left(3) - 2], ["0", left(4) - ZERO / 2], ["+0,5%", left(5) - 2], ["+1,5%", left(6) - 2], ["+3%", left(7) - 2]];
+  // Four losses, zero, four gains: nine equal pills. Zero is an empty pill with an edge that shows at this size. A label stands under the
+  // edge between two steps, and 0 under the middle of its own pill.
+  const piece = (inner - 8 * 4) / 9, key = frame(s, { name: "Scale", sizingH: "fill", w: inner, h: 28 }), left = (i) => i * (piece + 4);
+  ["loss-4", "loss-3", "loss-2", "loss-1", "zero", "gain-1", "gain-2", "gain-3", "gain-4"].forEach((t, i) => rect(key, { name: t, ...(t === "zero" ? { fill: "color/surface-2", stroke: "edge/control" } : { fill: "heat/" + t }), x: +left(i).toFixed(2), y: 0, w: +piece.toFixed(2), h: 8, radius: "shape/sm" }));
+  const labels = [["−3%", left(1) - 2], ["−1,5%", left(2) - 2], ["−0,5%", left(3) - 2], ["0", left(4) + piece / 2], ["+0,5%", left(6) - 2], ["+1,5%", left(7) - 2], ["+3%", left(8) - 2]];
   for (const [label, x] of labels) if (inner >= 400 || !label.includes("1,5")) text(key, label, "caption/regular", "color/muted", { x: Math.round(x) - 24, y: 12, w: 48, align: "center" }); // a phone has room for every other one
   disclosure(s, "How it’s measured");
 }

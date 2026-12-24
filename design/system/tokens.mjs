@@ -120,7 +120,12 @@ export const color = {
 };
 // Monthly returns: gain and loss laid over surface-2 at the app's own four strengths (features/overview/styles/returns.css).
 const over = (base, top, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(base.slice(i, i + 2), 16) * (1 - t) + parseInt(top.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
-for (const sign of ["loss", "gain"]) [0.12, 0.22, 0.32, 0.44].forEach((t, i) => { color[`heat/${sign}-${i + 1}`] = [0, 1].map((m) => over(color["color/surface-2"][m], color["color/" + sign][m], t)); });
+// The month still in progress has the same step with 60% of its color taken out: as light as before, so it is not read as a smaller move.
+const drained = (hex, t) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), gray = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return "#" + c.map((x) => Math.round(x * (1 - t) + gray * t).toString(16).padStart(2, "0")).join(""); };
+for (const sign of ["loss", "gain"]) [0.12, 0.22, 0.32, 0.44].forEach((t, i) => {
+  const step = (color[`heat/${sign}-${i + 1}`] = [0, 1].map((m) => over(color["color/surface-2"][m], color["color/" + sign][m], t)));
+  color[`heat/${sign}-${i + 1}-open`] = step.map((hex) => drained(hex, 0.6));
+});
 
 export const space = { "space/0": 0, "space/1": 4, "space/2": 8, "space/2-5": 12, "space/3": 16, "space/4": 24, "space/5": 40 };
 export const shape = { "shape/xs": 3, "shape/bar": 5, "shape/sm": 8, "shape/md": 12, "shape/lg": 16, "shape/full": 999 };

@@ -301,10 +301,10 @@ export const components = {
   "Month cell": {
     app: "Cell in ReturnsCard",
     code: ["features/overview/returns-card.tsx", "features/overview/model/returns-grid.ts", "features/overview/styles/returns.css"],
-    variants: { Tone: ["empty", "loss-1", "loss-2", "loss-3", "loss-4", "gain-1", "gain-2", "gain-3", "gain-4"] }, states: [],
-    status: "change", change: "New shades, 44px instead of 48px high, and an empty month's name in full color.",
-    notes: ["The steps are the app's: 0,5%, 1,5% and 3%.", "Six across on a phone, twelve on a wide card.", "The sign and the number carry the meaning; color repeats it."],
-    undrawn: ["The month in progress as a variant: the Portfolio screen adds its dashed edge by hand"],
+    variants: { Tone: ["empty", "loss-1", "loss-2", "loss-3", "loss-4", "gain-1", "gain-2", "gain-3", "gain-4", "loss-1-open", "loss-2-open", "loss-3-open", "loss-4-open", "gain-1-open", "gain-2-open", "gain-3-open", "gain-4-open"] }, states: [],
+    status: "change", change: "New shades, 44px instead of 48px high, an empty month's name in full color, and the month in progress has its plain name and a drained color instead of \"so far\" and a dashed edge.",
+    notes: ["The steps are the app's: 0,5%, 1,5% and 3%.", "Six across on a phone, twelve on a wide card.", "The sign and the number carry the meaning; color repeats it.", "In progress keeps its step and its lightness, so it is not read as a smaller move.", "In code the month in progress keeps a spoken label: December, in progress. Color alone does not say it."],
+    undrawn: [],
   },
   "Status": {
     app: "StatusTag, .activity-tag and .account-status",
