@@ -442,6 +442,7 @@ The app draws the icon set of the design (`design/system/icons.mjs`). The design
 - **A cut that is written.** The solid Expenses icon cuts its short line out of the plate, so on a tap a cover over the cut (`line-2-cover`, made by `build:icons` from the plate itself) draws back, and the line is written out as in the line drawing. At rest the cover is not drawn.
 - **States by shape.** The four notices differ by outline (circle, circle with a check, triangle, octagon), and the marks before a status word by shape as well as color.
 - **The moon.** The morph moves a disc and a bite, whose tips are sharp. When it ends, the drawn moon with its soft tips takes the disc's place.
+- **The theme switch and the bottom bar.** Auto has its own icon, the moon inside the sun's rays, with its word beside it from a bar 23rem wide (a phone of 400px and wider) and alone in a narrower one; its spoken name is always Auto. Each half keeps its 48px target, the half with the word is 74px, and the thumb changes its width as it glides. The phone's bottom bar is 60px, which is `--mobile-nav-height`.
 
 The sidebar's closed icon is a pose of the open one; its two numbers are written from the closed drawing into `icon-shapes.css`. Reference considered: the Astryx `IconButton` entry in the [reference register](astryx-reference.md), a specific label and an icon at 3:1 contrast, which the controls keep. No library icon was taken, because the owner chose these drawings.
 

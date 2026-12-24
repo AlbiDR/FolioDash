@@ -37,6 +37,11 @@
     white-space: nowrap;
   }
 
+  /* An item is 52px high, so the bar with its own padding is --mobile-nav-height, which the pages' ends are measured from. */
+  .main-nav .nav-link {
+    min-height: calc(var(--mobile-nav-height) - 2 * var(--space-1));
+  }
+
   /* At very large text four labels cannot share a phone's width. Like a tab bar, the labels stop growing
    * rather than breaking inside the word; the icons and 48px targets are unchanged. */
   .main-nav {

@@ -373,10 +373,13 @@
   }
 }
 
-/* The theme control (app/toolbar/theme-switch.tsx): the thumb glides to the half in use, and the whole control lifts
+/* The theme control (app/toolbar/theme-switch.tsx): the thumb glides to the half in use and takes its width, and the whole control lifts
  * under focus like the toolbar's other controls. Its halves do not lift on their own, so the thumb stays under them. */
 .theme-thumb {
-  transition: translate var(--time-state) var(--ease-settle);
+  /* style-allow layout-motion: the halves differ in width, and scaling the thumb would distort its rounded corners */
+  transition:
+    translate var(--time-state) var(--ease-settle),
+    width var(--time-state) var(--ease-settle);
 }
 .theme-split {
   transition: translate var(--duration-feedback) var(--ease-smooth);

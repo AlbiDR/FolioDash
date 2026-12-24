@@ -8,8 +8,8 @@
  * with the Web Animations API, and the new theme spreading from the pressed half as a circle through a view transition.
  * Departures, recorded in docs/design/ui-system.md: Preact instead of React; FolioDash tokens for colour, shape and
  * every duration and easing instead of Tailwind classes and literal milliseconds; two halves, as the owner chose: the
- * icon flips between light and dark, and Auto follows the device; the thumb's place is set in CSS from the halves'
- * equal widths instead of measured; the theme lives in the color-scheme meta tag (shared/tokens.css) instead of a
+ * icon flips between light and dark, and Auto follows the device; the thumb's place and width are set in CSS from
+ * the halves' own widths instead of measured; the theme lives in the color-scheme meta tag (shared/tokens.css) instead of a
  * `dark` class; named view-transition elements are unnamed during the reveal so the toolbar and sidebar are revealed
  * with the page; no reveal while a page transition runs; ten rays instead of eight, and the sun and moon of the design's
  * icon set. The moon at rest is that set's own drawing, whose soft tips a bitten disc cannot have: it takes the disc's
@@ -22,6 +22,7 @@ import { planMorph, revealFrom, snapshot } from "./theme-morph";
 import "./theme-switch.css";
 import { Button } from "../../shared/controls/actions/button";
 import { DRAWINGS, ECLIPSE } from "../../shared/ui/drawings/icon-drawings";
+import { Icon } from "../../shared/ui/icons";
 
 const RAYS = Object.entries(DRAWINGS.sun[20]).filter(([name]) => name.startsWith("ray-"));
 const { middle, bite } = ECLIPSE;
@@ -35,7 +36,8 @@ export function nextChoice(half: "flip" | "auto", choice: ThemeChoice, shown: Dr
 
 /**
  * The theme control in the toolbar, one track with two halves. The icon shows the theme drawn now and switches to the
- * other one; Auto, a toggle, follows the device's theme and moves to it at once.
+ * other one; Auto, a toggle, follows the device's theme and moves to it at once. A narrow bar has room for Auto's icon
+ * alone; its spoken name stays Auto.
  */
 export function ThemeSwitch(props: {
   readonly choice: ThemeChoice;
@@ -92,13 +94,15 @@ export function ThemeSwitch(props: {
       </Button>
       <Button
         class="theme-half theme-auto"
+        aria-label="Auto"
         aria-pressed={auto}
         title={auto ? `Following this device: ${props.system}` : `Follow this device (${props.system})`}
         onClick={(event) => {
           press("auto", event.currentTarget);
         }}
       >
-        Auto
+        <Icon name="theme-auto" size={20} />
+        <span class="theme-word">Auto</span>
       </Button>
     </div>
   );

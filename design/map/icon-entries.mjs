@@ -7,7 +7,7 @@ export const icons = {
   "sidebar": ["sidebar", "same"], "sidebar-closed": ["sidebar, moved by CSS", "same"], // the closed drawing is a pose of the open one, with its numbers in drawings/icon-shapes.css
   "refresh": ["refresh", "same"], "reset": ["reset", "same"], "eye": ["eye", "same"], "eye-off": ["eye-off", "same"],
   "sun": [SWITCH, "same"], "moon": [SWITCH, "same"],
-  "theme-auto": [null, "new", "The moon inside the rays of the sun, with the six rays of its open side. It stands beside the word Auto, and alone where the header is under 23rem wide; the app has only the word."],
+  "theme-auto": ["theme-auto", "same"],
   "back": ["back", "same"], "chevron": ["chevron", "same"], "chevron-down": ["chevron, turned by CSS", "same"], "chevron-up": ["chevron, turned by CSS", "same"],
   "close": ["close", "same"], "check": ["check", "same"], "copy": ["copy", "same"], "history": ["history", "same"], "alert": ["alert", "same"], "trash": ["trash", "same"],
   "notice-info": [SOLID, "same"], "notice-success": [SOLID, "same"], "notice-warning": [SOLID, "same"], "notice-error": [SOLID, "same"],
@@ -18,7 +18,7 @@ export const icons = {
 /** The drawings the app holds, as [sizes], written into it by app-icons.mjs. An empty place shows the 24 at 40. */
 export const inApp = {
   "portfolio": [24], "expenses": [24], "activity": [24], "import": [20, 24], "connection": [24],
-  "sidebar": [20], "refresh": [20], "reset": [20], "eye": [20], "eye-off": [20], "sun": [20], "moon": [20], "back": [16, 20], "chevron": [16, 20],
+  "sidebar": [20], "refresh": [20], "reset": [20], "eye": [20], "eye-off": [20], "sun": [20], "moon": [20], "theme-auto": [20], "back": [16, 20], "chevron": [16, 20],
   "close": [20], "check": [16, 20], "copy": [16], "history": [16], "alert": [20], "trash": [20],
 };
 /** The same for what its stylesheets cut out as a mask: `--shape-<icon>-<size>` and `--shape-mark-<mark>`. */

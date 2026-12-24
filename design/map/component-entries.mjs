@@ -116,7 +116,7 @@ export const components = {
     code: ["app/toolbar/theme-switch.tsx", "app/toolbar/theme-control.tsx", "app/toolbar/theme-switch.css"],
     variants: { Words: ["Yes", "No"] }, states: [],
     status: "change", change: "The raised group becomes a sunken track with a raised thumb. Auto gets an icon, with its word beside it wherever there is room.",
-    notes: ["The sun turns into a moon in dark, the thumb glides, and the new theme spreads as a circle; all of it is skipped under reduced motion.", "Phones 400 wide and up, tablets and desktop show the icon and the word; a narrower phone, with a header under 23rem, shows the icon alone. The spoken name stays Auto.", "In the app both halves are equally wide today. With the word they are not, so the thumb changes its width as it glides.", "Two halves of 32 cannot each keep a 48px wide target; the press area on a narrow phone is still open."],
+    notes: ["The sun turns into a moon in dark, the thumb glides, and the new theme spreads as a circle; all of it is skipped under reduced motion.", "Phones 400 wide and up, tablets and desktop show the icon and the word; a narrower phone, with a header under 23rem, shows the icon alone. The spoken name stays Auto.", "The halves differ in width while the word shows, so the thumb changes its width as it glides.", "The app draws each half 48px wide, so both keep their target; the 32px halves drawn here for a narrow phone do not."],
     undrawn: ["The thumb on the light or dark half"],
   },
   "Search field": {
