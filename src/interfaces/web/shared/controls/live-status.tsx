@@ -24,7 +24,7 @@ export function useSpoken(element: RefObject<Element | null>, urgency: Urgency |
   });
 }
 
-type Tag = "p" | "div" | "span" | "section" | "h2";
+type Tag = "p" | "div" | "span" | "section" | "h2" | "h3";
 
 /**
  * A line or box whose words a screen reader hears when they change: a status, a count, a result or an error. It is
