@@ -4,6 +4,7 @@ import type { OverviewFund, OverviewMonth } from "../model/overview-model";
 import { fundColourSlots } from "../model/fund-colours";
 import { HoldingsList } from "../holdings-list";
 import { useHoldingsMotion } from "../use-holdings-motion";
+import { Card } from "../../../shared/controls/cards/card";
 
 const unpointed = (): void => undefined;
 
@@ -35,14 +36,19 @@ export function MonthFunds(props: {
     holdingsSort: null,
   });
   return (
-    <section ref={card} class="card portfolio-holdings month-funds-card" aria-labelledby="month-funds-heading">
-      <h2 id="month-funds-heading" class="card-title">
-        Funds
-      </h2>
-      <p class="card-subtitle">
-        {open} held{held.length > open ? ` · ${String(held.length - open)} closed` : ""}
-      </p>
+    <Card
+      as="section"
+      ref={card}
+      class="portfolio-holdings month-funds-card"
+      title="Funds"
+      titleId="month-funds-heading"
+      subtitle={
+        <>
+          {open} held{held.length > open ? ` · ${String(held.length - open)} closed` : ""}
+        </>
+      }
+    >
       <HoldingsList funds={listed} slots={slots} fresh={fresh} leaving={leaving} onPoint={unpointed} still />
-    </section>
+    </Card>
   );
 }

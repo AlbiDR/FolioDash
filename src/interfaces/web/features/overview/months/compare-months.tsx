@@ -8,6 +8,7 @@ import { columnClass } from "../model/month-columns";
 import { MarksLegend, cellMark, growthMarks } from "./months-marks";
 import { ColumnSelection } from "./column-selection";
 import { StatementHeading } from "./months-parts";
+import { Card } from "../../../shared/controls/cards/card";
 
 /**
  * Compare all months: the portfolio's growth table and the funds' value table in one card, their columns shared so they
@@ -71,14 +72,13 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
       if (Math.abs(target.scrollLeft - position) >= 1) target.scrollLeft = position;
     };
   return (
-    <section class="card month-matrices" aria-labelledby="month-comparison-heading">
-      <h2 id="month-comparison-heading" class="card-title">
-        Compare all months
-      </h2>
-      <p class="card-subtitle">
-        Scroll inside either table: they move together and open on the newest statement. The statement chosen in the
-        picker is tinted.
-      </p>
+    <Card
+      as="section"
+      class="month-matrices"
+      title="Compare all months"
+      titleId="month-comparison-heading"
+      subtitle="Scroll inside either table: they move together and open on the newest statement. The statement chosen in the picker is tinted."
+    >
       <div class="matrix-block">
         <div
           ref={totalsScroll}
@@ -218,6 +218,6 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
       <CardDialog summary="How the marks work">
         <MarksLegend latestInProgress={latestInProgress} />
       </CardDialog>
-    </section>
+    </Card>
   );
 }

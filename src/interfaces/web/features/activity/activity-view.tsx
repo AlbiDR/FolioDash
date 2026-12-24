@@ -27,6 +27,7 @@ import "./styles/activity.css";
 import { countOf } from "../../presentation/count-text";
 import { useArrivingKeys } from "../../shared/motion/arriving-rows";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { Card } from "../../shared/controls/cards/card";
 
 export interface ActivityViewProps {
   readonly days: readonly ExpenseDay[];
@@ -93,7 +94,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
   return (
     <section class="dash activity-dashboard" aria-label="Recorded activity">
       <ScreenIntro>Browse every recorded day, with its totals and what is still missing.</ScreenIntro>
-      <section class="card cell-12 activity-tools" aria-label="Find recorded days">
+      <Card as="section" class="cell-12 activity-tools" aria-label="Find recorded days">
         <div class="activity-controls">
           <Field label="Search" class="activity-field activity-search">
             {(control) => (
@@ -144,12 +145,9 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
             />
           </div>
         </div>
-      </section>
+      </Card>
 
-      <aside class="card cell-4 activity-totals" aria-labelledby="activity-totals-title">
-        <h2 id="activity-totals-title" class="card-title">
-          In this view
-        </h2>
+      <Card as="aside" class="cell-4 activity-totals" title="In this view" titleId="activity-totals-title">
         <dl class="activity-figures">
           <div class="activity-lead">
             <dt>Recorded total</dt>
@@ -188,13 +186,16 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
             </div>
           ))}
         </dl>
-      </aside>
+      </Card>
 
-      <section ref={list} class="card cell-8 activity-list" aria-labelledby="activity-list-title">
-        <h2 id="activity-list-title" class="card-title">
-          Recorded days
-        </h2>
-        <p class="card-subtitle">{countOf(rows.length, "day")} shown</p>
+      <Card
+        as="section"
+        ref={list}
+        class="cell-8 activity-list"
+        title="Recorded days"
+        titleId="activity-list-title"
+        subtitle={<>{countOf(rows.length, "day")} shown</>}
+      >
         {weeks.length > 0 && (
           <div class="activity-columns" aria-hidden="true">
             <span />
@@ -234,7 +235,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
             </section>
           ))
         )}
-      </section>
+      </Card>
     </section>
   );
 }

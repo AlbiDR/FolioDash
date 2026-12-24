@@ -10,6 +10,7 @@ import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/
 import { toneClass, toneOf } from "../../presentation/tone";
 import { RETURN_THRESHOLDS, type ReturnsCell, type ReturnsYear } from "./model/returns-grid";
 import { MissingValue } from "../../presentation/missing-value";
+import { Card } from "../../shared/controls/cards/card";
 
 const signed = (percent: number): string => formatPercent(percent, { signed: true });
 
@@ -98,10 +99,7 @@ export function ReturnsCard(props: { readonly years: readonly ReturnsYear[] }): 
   useHeightGlide(years, String(columns));
   useRowGlide(years, ".returns-year-head, .returns-half", String(columns));
   return (
-    <div class="card cell-12 returns-card">
-      <h3 id="returns-heading" class="card-title">
-        Monthly returns
-      </h3>
+    <Card class="cell-12 returns-card" title="Monthly returns" titleId="returns-heading" level={3}>
       <div class="returns-years" ref={years}>
         {props.years.map((year, index) => (
           <Year key={year.year} year={year} order={index} />
@@ -114,6 +112,6 @@ export function ReturnsCard(props: { readonly years: readonly ReturnsYear[] }): 
           that records it, so when it moved during a month, its percentage is an estimate.
         </p>
       </CardDialog>
-    </div>
+    </Card>
   );
 }

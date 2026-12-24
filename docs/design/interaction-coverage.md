@@ -153,7 +153,7 @@ One row is a source template; a fund-link template can render many controls. All
 | f2f9d1d08fc2-1 | [account-connection-card.tsx:117](../../src/interfaces/web/features/account/account-connection-card.tsx#L117) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
 | 26af7df33020-1 | [account-maintenance.tsx:142](../../src/interfaces/web/features/account/account-maintenance.tsx#L142) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:82](../../src/interfaces/web/features/account/demo-notice.tsx#L82) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
-| 00b91cabc489-1 | [activity-view.tsx:100](../../src/interfaces/web/features/activity/activity-view.tsx#L100) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 00b91cabc489-1 | [activity-view.tsx:101](../../src/interfaces/web/features/activity/activity-view.tsx#L101) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | b166a9b4429b-1 | [checkpoints-preserved.tsx:109](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L109) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
 | 25e2e744a114-1 | [checkpoints-preserved.tsx:133](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L133) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
 | 54e859508ef8-1 | [checkpoints-view.tsx:190](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L190) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
@@ -219,7 +219,7 @@ One row is a source template; a fund-link template can render many controls. All
 | ab89f7db67ea-1 | [manual-entry.tsx:374](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L374) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
 | 1ff564f29aa8-1 | [manual-entry.tsx:388](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L388) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
 | 9a84acb9000d-1 | [replacing-notice.tsx:25](../../src/interfaces/web/features/import/saved/replacing-notice.tsx#L25) | button / action | Keep it as it is | SOURCE CLASSIFIED; STATES OPEN |
-| 84a8359e7c30-1 | [saved-statements.tsx:46](../../src/interfaces/web/features/import/saved/saved-statements.tsx#L46) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 84a8359e7c30-1 | [saved-statements.tsx:47](../../src/interfaces/web/features/import/saved/saved-statements.tsx#L47) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5d94404bd5d2-1 | [statement-row.tsx:47](../../src/interfaces/web/features/import/saved/statement-row.tsx#L47) | button / action | {'Replace the statement of ${date}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 88cb559cba19-1 | [fund-value-card.tsx:73](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L73) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 4e29a3f987b9-1 | [portfolio-value-card.tsx:72](../../src/interfaces/web/features/overview/cards/portfolio-value-card.tsx#L72) | a / action | Add statement | SOURCE CLASSIFIED; STATES OPEN |
@@ -229,12 +229,12 @@ One row is a source template; a fund-link template can render many controls. All
 | a053c70a3fdd-1 | [compare-months.tsx:83](../../src/interfaces/web/features/overview/months/compare-months.tsx#L83) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
 | 91910843e17a-1 | [compare-months.tsx:166](../../src/interfaces/web/features/overview/months/compare-months.tsx#L166) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
 | 264e690a0f7d-1 | [months-view.tsx:30](../../src/interfaces/web/features/overview/months/months-view.tsx#L30) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
-| facb6ee7957a-1 | [statement-picker.tsx:55](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L55) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
-| e2720943741c-1 | [statement-picker.tsx:59](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L59) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
-| aff131f65119-1 | [statement-picker.tsx:63](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L63) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
-| 67f64a81561c-1 | [overview-holdings.tsx:81](../../src/interfaces/web/features/overview/overview-holdings.tsx#L81) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN |
-| ebf6ed5fe131-1 | [overview-holdings.tsx:121](../../src/interfaces/web/features/overview/overview-holdings.tsx#L121) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 6d3488fd7e9e-1 | [overview-holdings.tsx:138](../../src/interfaces/web/features/overview/overview-holdings.tsx#L138) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
+| facb6ee7957a-1 | [statement-picker.tsx:56](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L56) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
+| e2720943741c-1 | [statement-picker.tsx:60](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L60) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
+| aff131f65119-1 | [statement-picker.tsx:64](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L64) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
+| 67f64a81561c-1 | [overview-holdings.tsx:79](../../src/interfaces/web/features/overview/overview-holdings.tsx#L79) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN |
+| ebf6ed5fe131-1 | [overview-holdings.tsx:119](../../src/interfaces/web/features/overview/overview-holdings.tsx#L119) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 6d3488fd7e9e-1 | [overview-holdings.tsx:136](../../src/interfaces/web/features/overview/overview-holdings.tsx#L136) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
 | 4c27cd5734fc-1 | [overview-view.tsx:65](../../src/interfaces/web/features/overview/overview-view.tsx#L65) | a / action | Add your first statement | SOURCE CLASSIFIED; STATES OPEN |
 | 3a1966c1235b-1 | [overview-view.tsx:119](../../src/interfaces/web/features/overview/overview-view.tsx#L119) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d154df309c09-1 | [amount-field.tsx:85](../../src/interfaces/web/presentation/amount-field.tsx#L85) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

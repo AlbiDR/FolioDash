@@ -6,6 +6,7 @@ import { Icon } from "../../../shared/ui/icons";
 import { statementName } from "./months-parts";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { Button } from "../../../shared/controls/actions/button";
+import { Card } from "../../../shared/controls/cards/card";
 
 /**
  * "View one statement" (portfolio-mobile-redesign.md, Month by month): a date picker, Previous, Next and Latest, and
@@ -27,13 +28,13 @@ export function StatementPicker(props: {
     if (target !== undefined) props.onSelect(target);
   };
   return (
-    <section class="card mobile-months statement-picker" aria-labelledby="statement-picker-heading">
-      <h2 id="statement-picker-heading" class="card-title">
-        View one statement
-      </h2>
-      <p class="card-subtitle">
-        Each month is shown by its last statement. The column of the month you choose is tinted in the table below.
-      </p>
+    <Card
+      as="section"
+      class="mobile-months statement-picker"
+      title="View one statement"
+      titleId="statement-picker-heading"
+      subtitle="Each month is shown by its last statement. The column of the month you choose is tinted in the table below."
+    >
       <SelectField
         label="Statement date"
         class="statement-field"
@@ -67,6 +68,6 @@ export function StatementPicker(props: {
       <LiveStatus class="statement-position" quietAtFirst>
         Month {index + 1} of {dates.length}
       </LiveStatus>
-    </section>
+    </Card>
   );
 }

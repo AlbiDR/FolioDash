@@ -8,6 +8,7 @@ import type { dashboardFor } from "./model/dashboard-data";
 import { monthChange } from "./model/month-change/month-change";
 import type { OverviewModel } from "./model/overview-model";
 import { MonthByFund, MonthChangeHeader } from "./month-change-rows";
+import { Card } from "../../shared/controls/cards/card";
 
 /** A short axis label with its sign, for example `+2k`; zero is left bare by the chart. */
 const signedAxisLabel = (value: number): string => `${value > 0 ? "+" : ""}${euroAxisLabel(value)}`;
@@ -28,10 +29,7 @@ export function MonthlyChangeCard(props: {
   const lastMonth = props.model.months.at(-1)?.date ?? null;
   const pending = props.model.headline.inProgress && props.bars.some((bar) => bar.key === lastMonth) ? lastMonth : null;
   return (
-    <div class="card cell-6 monthly-card">
-      <h3 id="monthly-change-title" class="card-title" tabIndex={-1}>
-        Monthly change in gain
-      </h3>
+    <Card class="cell-6 monthly-card" title="Monthly change in gain" titleId="monthly-change-title" level={3} focusable>
       <MonthlyBars
         id="monthly-bars"
         title="Change in gain"
@@ -56,6 +54,6 @@ export function MonthlyChangeCard(props: {
         }
         fillHeight
       />
-    </div>
+    </Card>
   );
 }

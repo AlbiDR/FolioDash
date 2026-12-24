@@ -13,6 +13,7 @@ import { RowLink } from "../../../shared/controls/row-link";
 import { StatementRow } from "./statement-row";
 import { useStatementChange } from "./use-statement-change";
 import { Button } from "../../../shared/controls/actions/button";
+import { Card } from "../../../shared/controls/cards/card";
 
 /** How many of the newest statements the list shows until all are asked for. */
 const SHOWN = 6;
@@ -54,11 +55,13 @@ export function SavedStatements(props: {
     </Button>
   );
   return (
-    <section class="card saved-statements" aria-labelledby="saved-statements-heading">
-      <h2 id="saved-statements-heading" class="card-title">
-        Saved statements
-      </h2>
-      <p class="card-subtitle">{countOf(snapshots.length, "statement")} in your spreadsheet, newest first.</p>
+    <Card
+      as="section"
+      class="saved-statements"
+      title="Saved statements"
+      titleId="saved-statements-heading"
+      subtitle={<>{countOf(snapshots.length, "statement")} in your spreadsheet, newest first.</>}
+    >
       {actions === undefined ? (
         <ul class="saved-statements-list">
           {shown.map((snapshot) => (
@@ -73,7 +76,7 @@ export function SavedStatements(props: {
       )}
       {more}
       {snapshots.length > 0 && <RowLink href="#months">Month by month</RowLink>}
-    </section>
+    </Card>
   );
 }
 

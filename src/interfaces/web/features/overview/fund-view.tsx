@@ -22,6 +22,7 @@ import { fundColourSlots } from "./model/fund-colours";
 import { type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./model/chart/chart-points";
 import { usePointStep } from "./use-point-step";
 import { RowLink } from "../../shared/controls/row-link";
+import { Card } from "../../shared/controls/cards/card";
 
 /** One stretch of consecutive statements drawn while nothing is held, with the Closed Gain the sale left. */
 export interface IdleSpan {
@@ -69,13 +70,10 @@ export function FundView(props: {
   if (fund === undefined) {
     return (
       <section class="screen" aria-labelledby="fund-heading">
-        <div class="card">
-          <h2 id="fund-heading" class="card-title">
-            Fund not found
-          </h2>
+        <Card title="Fund not found" titleId="fund-heading">
           <p>No fund with that identifier is in your history.</p>
           <RowLink href="#overview">See the funds you hold</RowLink>
-        </div>
+        </Card>
       </section>
     );
   }
@@ -256,16 +254,20 @@ export function FundView(props: {
           emptyMessage="No saved bank statement lists this fund's units yet, so there is no price to plot."
         />
       </div>
-      <section class="card cell-12 fund-history" aria-labelledby="fund-history-heading">
-        <h2 id="fund-history-heading" class="card-title">
-          Statement history
-        </h2>
-        <p class="card-subtitle">
-          {rows.length > recent.length
-            ? `${String(recent.length)} of ${String(rows.length)} statements`
-            : countOf(rows.length, "statement")}
-          {" · newest first"}
-        </p>
+      <Card
+        as="section"
+        class="cell-12 fund-history"
+        title="Statement history"
+        titleId="fund-history-heading"
+        subtitle={
+          <>
+            {rows.length > recent.length
+              ? `${String(recent.length)} of ${String(rows.length)} statements`
+              : countOf(rows.length, "statement")}
+            {" · newest first"}
+          </>
+        }
+      >
         {rows.length === 0 ? (
           <p class="empty-note">This fund has no statements yet.</p>
         ) : (
@@ -298,7 +300,7 @@ export function FundView(props: {
           </>
         )}
         <RowLink href="#months">Compare all statements month by month</RowLink>
-      </section>
+      </Card>
     </section>
   );
 }

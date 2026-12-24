@@ -4,6 +4,7 @@ import { formatDateBrief, type IsoDate } from "../../../../core/values/iso-date"
 import type { OverviewKpi } from "./model/overview-model";
 import { RowLink } from "../../shared/controls/row-link";
 import { countOf } from "../../presentation/count-text";
+import { Card } from "../../shared/controls/cards/card";
 
 /** The meaning of every figure, in plain words. The exact definitions stay one click further down. */
 const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] = [
@@ -58,8 +59,7 @@ export function AboutDataCard(props: {
 }): JSX.Element {
   const first = props.dates[0];
   return (
-    <div class="card cell-12 about-data">
-      <h3 class="card-title">About this data</h3>
+    <Card class="cell-12 about-data" title="About this data" level={3}>
       <p class="about-context">
         {countOf(props.dates.length, "statement")}
         {props.monthCount === 0 ? "" : ` over ${countOf(props.monthCount, "month")}`}
@@ -92,6 +92,6 @@ export function AboutDataCard(props: {
           month it closes. Past month uses actual statement dates. A dash means the figure cannot be calculated.
         </p>
       </CardDialog>
-    </div>
+    </Card>
   );
 }

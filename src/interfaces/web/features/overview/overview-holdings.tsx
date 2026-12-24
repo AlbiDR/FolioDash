@@ -20,6 +20,7 @@ import { shareSegments } from "./model/share-segments";
 import { RowLink } from "../../shared/controls/row-link";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
+import { Card } from "../../shared/controls/cards/card";
 
 /** A search box is only worth its space once a list is long enough to need one. */
 const SEARCH_FROM = 7;
@@ -57,10 +58,7 @@ export function HoldingsCard(props: {
   const [historyOpened, setHistoryOpened] = useState(false);
   const { fresh, funds: listed, leaving } = useHoldingsMotion(card, { funds, listedFunds, query, holdingsSort });
   return (
-    <div class="card cell-12 portfolio-holdings" ref={card}>
-      <h3 id="holdings-heading" class="card-title" tabIndex={-1}>
-        Holdings
-      </h3>
+    <Card class="cell-12 portfolio-holdings" ref={card} title="Holdings" titleId="holdings-heading" level={3} focusable>
       <div class="holdings-context">
         <p class="holdings-count">
           {held.length} held<span class="holdings-closed"> · {funds.length - held.length} closed</span>
@@ -182,6 +180,6 @@ export function HoldingsCard(props: {
           </CardDialog>
         </div>
       )}
-    </div>
+    </Card>
   );
 }
