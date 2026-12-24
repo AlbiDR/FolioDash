@@ -24,12 +24,81 @@ export function attributeText(element: Opening, name: string, source: ParsedSour
   return undefined;
 }
 
+/** Stands for text that is only known when the app runs. Beside a word it joins it, so `card-${kind}` is no `card-`. */
+const UNKNOWN = "\u0000";
+
+/** The parts an expression sets one after another: a template's, those of `+`, and an array's under `.join`. */
+function joinedParts(node: Node): (Node | string)[] | undefined {
+  if (is(node, "TemplateLiteral"))
+    return node.quasis.flatMap((part, index) => [part.value.cooked ?? "", ...node.expressions.slice(index, index + 1)]);
+  if (is(node, "BinaryExpression") && node.operator === "+") return [node.left, node.right];
+  if (!is(node, "CallExpression") || !is(node.callee, "MemberExpression")) return undefined;
+  const { object, property } = node.callee;
+  if (!is(property, "Identifier") || property.name !== "join") return undefined;
+  // What a filter keeps is not known, so everything it is given counts.
+  const filter = unwrap(object);
+  const list = is(filter, "CallExpression") && is(filter.callee, "MemberExpression") ? filter.callee : undefined;
+  const filtered = list !== undefined && is(list.property, "Identifier") && list.property.name === "filter";
+  const array = filtered ? unwrap(list.object) : filter;
+  if (!is(array, "ArrayExpression")) return undefined;
+  const separator = node.arguments[0] === undefined ? "," : (stringValue(node.arguments[0]) ?? UNKNOWN);
+  return array.elements.flatMap((element, index) => [index === 0 ? "" : separator, element ?? ""]);
+}
+
+/**
+ * Reads the text a class is given from left to right, and collects every whole word that is written out, on every
+ * branch. `ends` holds what may stand unfinished before this part; what may stand unfinished after it is returned.
+ */
+function readWords(part: Node | string, ends: readonly string[], words: Set<string>): readonly string[] {
+  const text = typeof part === "string" ? part : stringValue(unwrap(part));
+  if (typeof part === "string" || text !== undefined) {
+    const next = ends.map((end) => {
+      const pieces = `${end}${text ?? ""}`.split(/\s+/u);
+      for (const word of pieces.slice(0, -1)) words.add(word);
+      return pieces.at(-1) ?? "";
+    });
+    return [...new Set(next)];
+  }
+  const inner = unwrap(part);
+  const branches = is(inner, "ConditionalExpression")
+    ? [inner.consequent, inner.alternate]
+    : is(inner, "LogicalExpression")
+      ? [inner.left, inner.right]
+      : undefined;
+  if (branches !== undefined) return [...new Set(branches.flatMap((branch) => readWords(branch, ends, words)))];
+  const parts = joinedParts(inner);
+  if (parts === undefined) return ends.map((end) => `${end}${UNKNOWN}`);
+  let open = ends;
+  for (const next of parts) open = readWords(next, open, words);
+  return open;
+}
+
+/** The class names an element is given, as far as they are written in its `class` or `className`. */
+export function classWords(element: Opening, source: ParsedSource): string[] {
+  const words = new Set<string>();
+  for (const attribute of element.attributes) {
+    if (!is(attribute, "JSXAttribute") || !["class", "className"].includes(source.textOf(attribute.name))) continue;
+    const value = is(attribute.value, "JSXExpressionContainer") ? attribute.value.expression : attribute.value;
+    if (value === null || is(value, "JSXEmptyExpression")) continue;
+    for (const end of readWords(value, [""], words)) words.add(end);
+  }
+  return [...words].filter((word) => word !== "" && !word.includes(UNKNOWN));
+}
+
 /** A self-closing element: `<Icon />`, as opposed to one with children and a closing tag. */
 const isSelfClosing = (node: Node): node is Element => is(node, "JSXElement") && node.closingElement === null;
 
 /** Whether an element is a button: the shared one, its icon form, or the bare element it is made of. */
 export function isButton(tag: string): boolean {
   return tag === "button" || tag === "Button" || tag === "IconButton";
+}
+
+/** The classes a card, its look and the parts of its header are drawn by. */
+const CARD_CLASSES = new Set(["card", "card-plain", "card-title", "card-subtitle", "card-head"]);
+
+/** Whether an element is given a card's class by hand, whole (`card`), not a word that only starts like one (`card-label`). */
+export function namesCard(element: Opening, source: ParsedSource): boolean {
+  return classWords(element, source).some((word) => CARD_CLASSES.has(word));
 }
 
 /** What an element holds, without the blank text that only lays out the source. */
@@ -139,7 +208,7 @@ export function hiddenDisabledButton(element: Opening, ancestors: readonly Node[
 
 /** Whether a class attribute names the value card itself (`value-card`), not one of its parts (`value-card-title`). */
 export function namesValueCard(element: Opening, source: ParsedSource): boolean {
-  return (attributeText(element, "class", source) ?? "").split(/\s+/u).includes("value-card");
+  return classWords(element, source).includes("value-card");
 }
 
 /** Whether a field element takes Field's attributes: it spreads `control`, as Field's render function hands it. */

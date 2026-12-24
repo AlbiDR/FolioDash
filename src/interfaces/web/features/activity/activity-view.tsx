@@ -174,6 +174,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
             </dd>
           </div>
         </dl>
+        {/* shared-allow card-by-hand: a note on the figures above it, in the size and color of the words under a title */}
         <p class="card-subtitle">Partial days add only the amounts they have. Nothing is filled in.</p>
         <h3 class="activity-subhead">Categories</h3>
         <dl class="activity-figures">

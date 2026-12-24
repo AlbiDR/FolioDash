@@ -26,6 +26,7 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
       titleId="account-connection-heading"
       titleRef={connectionHeading}
     >
+      {/* shared-allow card-by-hand: the connection's state, a dot and words in its tone, where a card has plain words */}
       <p class="card-subtitle account-status" data-tone={tone}>
         {signedOut
           ? "Not set up yet."

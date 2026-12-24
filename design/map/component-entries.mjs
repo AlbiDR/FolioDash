@@ -181,8 +181,8 @@ export const components = {
 
   // Cards
   "Value card": {
-    app: "PortfolioValueCard on ValueCard; FundValueCard and StatementCard are the same card",
-    code: ["features/overview/cards/portfolio-value-card.tsx", "features/overview/cards/value-ledger.tsx", "features/overview/cards/fund-value-card.tsx", "features/overview/months/statement-card.tsx", "features/overview/styles/summary.css"],
+    app: "PortfolioValueCard on ValueCard, which is built on Card; FundValueCard and StatementCard are the same card",
+    code: ["features/overview/cards/portfolio-value-card.tsx", "features/overview/cards/value-ledger.tsx", "shared/controls/cards/card.tsx", "features/overview/cards/fund-value-card.tsx", "features/overview/months/statement-card.tsx", "features/overview/styles/summary.css"],
     variants: { Layout: ["Phone", "Desktop"] }, states: [],
     status: "change", change: "The black card runs from ink to blue in strata, one band per group of figures; the date gets a line of its own; Add statement becomes the filled blue button instead of an outlined one.",
     notes: ["The card answers to its own width: two columns when it has a row to itself, then smaller gaps, a smaller figure, and labels above figures. Figures are never cut or wrapped.", "Beside the chart it stretches, and its rows share the spare height.", "Figures count to their value; the exact text is always readable. No counting under reduced motion.", "Forced colors give the card a border.", "The dark card takes its own height and sits first on the left on desktop; its figure is the same size as on every screen."],
@@ -227,16 +227,16 @@ export const components = {
     notes: ["Keep dl, dt and dd: they tie each term to its meaning. As many columns as fit."],
   },
   "Total card": {
-    app: ".expense-annual in ExpenseYearSection, with RowLink for Recorded days",
-    code: ["features/expenses/expense-year-section.tsx", "features/expenses/styles/week-and-year.css", "features/expenses/styles/ledger.css"],
+    app: "the Card .expense-annual in ExpenseYearSection, with RowLink for Recorded days",
+    code: ["features/expenses/expense-year-section.tsx", "shared/controls/cards/card.tsx", "features/expenses/styles/week-and-year.css", "features/expenses/styles/ledger.css"],
     variants: { Layout: ["Phone", "Desktop"] }, states: [],
     status: "change", change: "Gains the strata, and the total goes from regular to semibold.",
     notes: ["It is already the dark card. Beside the averages it stretches and the total sits in the middle.", "Recorded days is a link; the design draws it without states."],
     undrawn: ["Hidden amounts", "The year strip shown when there are several years"],
   },
   "View card": {
-    app: ".activity-totals in ActivityView",
-    code: ["features/activity/activity-view.tsx", "features/activity/styles/activity.css"],
+    app: "the Card .activity-totals in ActivityView",
+    code: ["features/activity/activity-view.tsx", "shared/controls/cards/card.tsx", "features/activity/styles/activity.css"],
     variants: { Layout: ["Phone", "Desktop"] }, states: [],
     status: "change", change: "A white card becomes the screen's deep one, and the total goes from 22px regular to 40px semibold, 44px on desktop.",
     notes: ["It comes before the list in reading order, so a phone shows it first; on a wide screen it stands to the right.", "Counts animate when a filter changes; not under reduced motion."],

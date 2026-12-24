@@ -212,13 +212,86 @@ describe("shared component contract", () => {
           '<Field label="ISIN">{(control) => <input {...control} />}</Field>;\n<div class="card hero value-card cell-4" />;',
         ),
       ),
-    ).toEqual(["isin-field-by-hand", "value-card-by-hand"]);
+    ).toEqual(["isin-field-by-hand", "card-by-hand", "value-card-by-hand"]);
     expect(
       check(
         "features/x/view.tsx",
         '<h2 class="value-card-title" />;\n<Field label="Fund name">{(control) => <input {...control} />}</Field>;',
       ),
     ).toEqual([]);
+  });
+
+  it("refuses a card or a part of its header written by hand, however its class is written", () => {
+    const refused = [
+      '<div class="card cell-12" />;',
+      '<section class={"wide card"} />;',
+      "<div class={`card hero ${kind}`} />;",
+      '<div class={open ? "card" : "panel"} />;',
+      '<div class={`panel ${open ? "card" : ""}`} />;',
+      '<div class={open && "card-plain"} />;',
+      '<div className="card cell-12" />;',
+      '<div class={"card " + size} />;',
+      '<div class={size + " card-title"} />;',
+      '<div class={"ca" + (open ? "rd" : "ndle")} />;',
+      '<div class={`card${open ? " open" : ""}`} />;',
+      '<div class={["card", size].join(" ")} />;',
+      '<div className={["wide", open && "card-plain"].filter(Boolean).join(" ")} />;',
+      '<h2 class="card-title" />;',
+      '<LiveStatus as="h2" class="card-title wide" />;',
+      '<p class="card-subtitle" />;',
+      '<div class="card-head" />;',
+      '<Card class="card" />;',
+    ];
+    const problems = check("features/x/view.tsx", refused.join("\n"));
+    expect(rules(problems)).toEqual(refused.map(() => "card-by-hand"));
+    expect(problems[0]).toContain("Use Card (shared/controls/cards/card.tsx)");
+  });
+
+  it("accepts a class that only holds the word card, a comment about one, and the card's own files", () => {
+    expect(
+      check(
+        "features/x/view.tsx",
+        [
+          '<div class="card-dialog card-disclosure card-label" />;',
+          '<div class="fund-card-top value-card-title" />;',
+          "<div class={`card-${kind} fund-${kind}card ${name}`} />;",
+          '<div class={"card" + size} />;',
+          '<div class={"fund-" + "card"} />;',
+          '<div class={["card", size].join("-")} />;',
+          '<div class={["card", size].join(separator)} />;',
+          '<div class={sizes.join(" ")} />;',
+          "<div class={sizes.map((size) => `card-${size}`).join()} />;",
+          "<div class />;",
+          "<div class={/* card */} />;",
+          '<Card class="cell-12" title="Funds" subtitle="card" />;',
+          '// A comment on <div class="card">.',
+        ].join("\n"),
+      ),
+    ).toEqual([]);
+    for (const name of ["card", "card-header"])
+      expect(check(`shared/controls/cards/${name}.tsx`, '<div class="card"><h2 class="card-title" /></div>;')).toEqual(
+        [],
+      );
+    expect(rules(check("shared/controls/row-link.tsx", '<div class="card" />;'))).toEqual(["card-by-hand"]);
+  });
+
+  it("holds the shared card to the rules of the element it draws, a value card's class in a template among them", () => {
+    expect(rules(check("features/x/view.tsx", '<Card class="hero value-card" />;'))).toEqual(["value-card-by-hand"]);
+    expect(rules(check("features/x/view.tsx", "<Card class={`hero value-card ${kind}`} />;"))).toEqual([
+      "value-card-by-hand",
+    ]);
+    expect(rules(check("features/x/view.tsx", '<Card {...{ role: "status" }} aria-live="polite" />;'))).toEqual([
+      "live-region-by-hand",
+    ]);
+    expect(check("features/overview/cards/value-ledger.tsx", "<Card class={`hero value-card ${kind}`} />;")).toEqual(
+      [],
+    );
+  });
+
+  it("accepts a card's class with a reason, until the code it excuses is gone", () => {
+    const reason = "{/* shared-allow card-by-hand: a synthetic reason */}";
+    expect(check("features/x/view.tsx", `<div>\n${reason}\n<p class="card-subtitle" />\n</div>;`)).toEqual([]);
+    expect(rules(check("features/x/view.tsx", `<div>\n${reason}\n<p />\n</div>;`))).toEqual(["unused-waiver"]);
   });
 
   it("refuses a dash written in markup, but not one handed to a chart as data", () => {

@@ -20,6 +20,7 @@ import {
   isButton,
   isOpeningRow,
   isText,
+  namesCard,
   namesLevel,
   namesTone,
   namesValueCard,
@@ -136,6 +137,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
     use: "Use Button (shared/controls/actions/button.tsx) with its level, IconButton for an icon alone, or the component for the kind of action: PendingButton, ConfirmAction, ConsentAction or OpenRow.",
     allowed: ["shared/controls/actions/button.tsx"],
   },
+  "card-by-hand": {
+    use: "Use Card (shared/controls/cards/card.tsx) with its title, words, state and controls, or CardHeader where there is no card.",
+    allowed: ["shared/controls/cards/card.tsx", "shared/controls/cards/card-header.tsx"],
+  },
   "today-by-hand": {
     use: "Use todayOnDevice (presentation/date-field.tsx) for today's date, or Date.now() for a moment in time.",
     allowed: ["presentation/date-field.tsx"],
@@ -176,14 +181,15 @@ export function findings(file: SharedFile): Finding[] {
     if (writesDash(node, ancestors)) add("missing-value-by-hand", node);
     if (is(node, "JSXOpeningElement")) {
       const tag = source.textOf(node.name);
-      // The shared button passes every attribute to its element, so it answers to the same rules as an element.
-      const intrinsic = /^[a-z]/.test(tag) || isButton(tag);
+      // The shared button and card pass every attribute to their element, so they answer to the same rules as an element.
+      const intrinsic = /^[a-z]/.test(tag) || isButton(tag) || tag === "Card";
       const role = intrinsic ? attributeText(node, "role", source) : undefined;
       const live = node.attributes.some(
         (attribute) => is(attribute, "JSXAttribute") && source.textOf(attribute.name) === "aria-live",
       );
       if (tag === "details") add("details-by-hand", node);
       if (tag === "button" || namesLevel(node, source)) add("button-by-hand", node);
+      if (namesCard(node, source)) add("card-by-hand", node);
       if (hiddenDisabledButton(node, ancestors.slice(0, -1), source)) add("reveal-gate-by-hand", node);
       if ((tag === "ul" || tag === "ol") && insideNotice(ancestors, source)) add("issue-list-by-hand", node);
       if (tag === "Field" && attributeText(node, "label", source) === "ISIN") add("isin-field-by-hand", node);

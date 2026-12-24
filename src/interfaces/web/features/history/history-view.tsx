@@ -24,6 +24,7 @@ import { saveText } from "../../presentation/save-text";
 import { useSaveCheck } from "../../presentation/use-save-check";
 import { Notice } from "../../shared/controls/notice";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { CardHeader } from "../../shared/controls/cards/card-header";
 
 /**
  * Where focus goes once the button that led on is gone. Saving, its end and its interruption are one step in one place,
@@ -222,9 +223,7 @@ export function HistoryView(props: {
   const { save } = props;
   return (
     <section aria-labelledby="history-heading" class="import">
-      <h2 id="history-heading" class="card-title">
-        Import history
-      </h2>
+      <CardHeader title="Import history" titleId="history-heading" />
       <p>
         Saves a whole history file to your connected spreadsheet, one statement at a time, in order. Each statement is
         checked with the same rules as a single import, and each save is read back. It can be repeated safely: it

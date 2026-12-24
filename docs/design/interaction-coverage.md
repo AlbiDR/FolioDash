@@ -148,9 +148,9 @@ One row is a source template; a fund-link template can render many controls. All
 | af0657227827-1 | [update-now-button.tsx:59](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L59) | button / action | Get the latest version | SOURCE CLASSIFIED; STATES OPEN |
 | 2709a8c1c450-1 | [account-client-id.tsx:26](../../src/interfaces/web/features/account/account-client-id.tsx#L26) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | cbb22959b574-1 | [account-client-id.tsx:40](../../src/interfaces/web/features/account/account-client-id.tsx#L40) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
-| df3eb53bfc8e-1 | [account-connection-card.tsx:66](../../src/interfaces/web/features/account/account-connection-card.tsx#L66) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
-| 5920720f5cd5-1 | [account-connection-card.tsx:109](../../src/interfaces/web/features/account/account-connection-card.tsx#L109) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
-| f2f9d1d08fc2-1 | [account-connection-card.tsx:117](../../src/interfaces/web/features/account/account-connection-card.tsx#L117) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
+| df3eb53bfc8e-1 | [account-connection-card.tsx:67](../../src/interfaces/web/features/account/account-connection-card.tsx#L67) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
+| 5920720f5cd5-1 | [account-connection-card.tsx:110](../../src/interfaces/web/features/account/account-connection-card.tsx#L110) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
+| f2f9d1d08fc2-1 | [account-connection-card.tsx:118](../../src/interfaces/web/features/account/account-connection-card.tsx#L118) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
 | 26af7df33020-1 | [account-maintenance.tsx:151](../../src/interfaces/web/features/account/account-maintenance.tsx#L151) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:82](../../src/interfaces/web/features/account/demo-notice.tsx#L82) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
 | 00b91cabc489-1 | [activity-view.tsx:101](../../src/interfaces/web/features/activity/activity-view.tsx#L101) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -311,7 +311,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 387ee8e5dee8-1 | [use-focus-after-render.test.tsx:30](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L30) | button / action | Next step | SOURCE CLASSIFIED; STATES OPEN |
 | b2d00cd8d0db-1 | [use-focus-after-render.test.tsx:40](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L40) | input / field | New field | SOURCE CLASSIFIED; STATES OPEN |
 | 2251096d2cd7-1 | [use-focus-after-render.test.tsx:87](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L87) | button / action | Check | SOURCE CLASSIFIED; STATES OPEN |
-| 6ae258943159-1 | [deferred-view.tsx:20](../../src/interfaces/web/shared/ui/deferred-view.tsx#L20) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN |
+| 6ae258943159-1 | [deferred-view.tsx:21](../../src/interfaces/web/shared/ui/deferred-view.tsx#L21) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN |
 | 0a6ec2709915-1 | [page-nav.tsx:58](../../src/interfaces/web/shared/ui/page-nav.tsx#L58) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
 | d9750b4b2a80-1 | [range-selector.tsx:143](../../src/interfaces/web/shared/ui/range-selector.tsx#L143) | button / period-option | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 
