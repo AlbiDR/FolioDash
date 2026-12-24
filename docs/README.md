@@ -22,7 +22,7 @@ How the interface looks, moves and is organised.
 
 | Document                                               | Covers                                                                                                                           |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| [Shared components](design/components.md)              | Every shared component, generated from the code: what it is, what it replaces, what it is built from, and when to make a new one |
+| [Shared components](design/components.md)              | Every shared component, generated from the code, and the rule that each piece exists once: who owns what, when to make a new one |
 | [UI system](design/ui-system.md)                       | Screen structure, type roles, shape and button rules, shared parts, container and hover policy, per-screen rules                 |
 | [Interaction coverage](design/interaction-coverage.md) | The feedback contract for every control, the source inventory and the state-by-state coverage                                    |
 | [Motion layer](design/motion-layer.md)                 | Shared motion primitives, stylesheet owners and the proof a motion change needs                                                  |

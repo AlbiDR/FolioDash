@@ -43,7 +43,7 @@ Each proposal stands beside a picture of the app. They are read from `build/live
 
 ## Adding something
 
-1. Reuse a component, or add one in `parts/` with a group in `parts/catalog.mjs` and an entry in `map/component-entries.mjs`.
+1. Reuse a component or give it a variant: each piece is drawn once here and built once in code ([the rule](../docs/design/components.md#one-piece-one-component)). Otherwise add one in `parts/` with a group in `parts/catalog.mjs` and an entry in `map/component-entries.mjs`.
 2. Draw the screen in `screens/` and list it in `file/inventory.mjs`.
 3. Build, then check.
 

@@ -5,6 +5,7 @@ For anyone, person or AI, who turns this design into code or adds to it.
 ## Building the app
 
 - Start from the component's description and its linked source file. Extend that code; do not write a second version of it.
+- One component here is one shared component in code, and screens only put them together. The full rule is in docs/design/components.md, One piece, one component.
 - Use the token's code name, shown on every variable. Never copy a raw color or size.
 - A status of "change" means the app has another value today. "New" means the app does not have it yet, and the name is a proposal.
 - Take behavior from the annotations: motion, focus, reduced motion and hidden amounts are not visible in a picture.

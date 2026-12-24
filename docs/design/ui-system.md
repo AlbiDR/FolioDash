@@ -472,7 +472,7 @@ Also checked:
 ## Rules for the next change
 
 1. Pick a type role and a shape; do not add a size or a radius.
-2. Reach for an existing part before writing one: key and value list, disclosure group, notice, banner, table or `.facts` list, `fieldset`.
+2. Every piece exists once and a screen only composes them ([One piece, one component](components.md#one-piece-one-component)). Reach for an existing part before writing one: key and value list, disclosure group, notice, banner, table or `.facts` list, `fieldset`.
 3. A static element gets no hover, except a card's fine-pointer lift, which is its one container feedback. A card is never a button.
 4. Put the action of a notice on its own row.
 5. Do not use `!important` to win an order fight; fix the specificity or the order.

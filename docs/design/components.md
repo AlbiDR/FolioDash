@@ -2,9 +2,61 @@
 
 Every shared building block of the interface, on one page: what it is, what it replaces and what it is built from. Look here before writing any field, button, message, status, chart, sentence, hook or motion. If one fits, use it; if it almost fits, extend it rather than writing a second one.
 
-The tables below are generated from the code. Each building block describes itself where it is written, so this page cannot drift from it: change a description in its source file, then run `npm run docs:components`. `npm run verify:docs` fails while this page is out of date, and while a file in `shared/controls/`, `shared/hooks/` or directly in `presentation/` has no entry.
+The tables under [Catalogue](#catalogue) are generated from the code. Each building block describes itself where it is written, so the catalogue cannot drift from it: change a description in its source file, then run `npm run docs:components`. `npm run verify:docs` fails while this page is out of date, and while a file in `shared/controls/`, `shared/hooks/` or directly in `presentation/` has no entry.
 
 Why each one looks and behaves as it does is recorded in the [UI system](ui-system.md), and its search across the approved libraries in the [Astryx reference](astryx-reference.md). Motion has its own rules in the [motion layer](motion-layer.md).
+
+## One piece, one component
+
+Owner direction, 2026-12-24: the interface is properly compartmentalized, and everything in it becomes a reusable shared component in the code. This section is the home of that rule; other documents link here.
+
+**The rule.** Every visible piece (a control, card, row, header, chart part, status, message or layout block) exists once, as a component in code. A screen chooses the pieces, puts them in order and fills them with its words and figures. It has no look of its own.
+
+### The compartments
+
+Paths are inside `src/interfaces/web/`. The import law is [CleanStack](../architecture/cleanstack.md) section 4.1 (`ARC-9`, `ARC-11`, `ARC-13`); the last column only repeats what it means for the interface.
+
+| Compartment         | Owns                                                                                              | Lives in                                                                                       | May import                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Tokens              | Color, type, space, radius, depth and motion values                                               | `shared/tokens.css`                                                                            | Nothing                                                         |
+| States              | Hover, press, focus, busy, arrival and every other motion                                         | `shared/ui/control-feedback.css`, `shared/ui/motion/`, `presentation/charts/chart-arrival.css` | Tokens                                                          |
+| Looks               | How a component is drawn: fill, edge, radius, padding, type role                                  | Beside the component, as `presentation/charts/` does; most older looks are in `app/styles/`    | Tokens                                                          |
+| Shared components   | One piece each: its elements, its states, its accessibility                                       | `shared/` when it knows nothing of money, funds or privacy, otherwise `presentation/`          | `shared/`; from `presentation/` also core and applications      |
+| Feature composition | Which pieces a screen shows, their order, words, figures and workflow, and the space between them | `features/<name>/`                                                                             | Shared components, core and applications; never another feature |
+| Frame               | The top bar, the navigation, routes and wiring                                                    | `app/`                                                                                         | Everything above                                                |
+
+### Used twice, or almost the same
+
+- **Needed again in the same feature:** one component in that feature's folder, used in both places, as `ValueCard` is.
+- **Needed by a second feature:** move it down to `presentation/` or `shared/` first, then use it. A feature cannot import another feature.
+- **Almost the same:** add a named variant to the component, as `FilePicker` has `look` and `RowLink` has `tone`. Do not copy it, and do not restyle it from a feature's stylesheet.
+- **Same look, different behavior:** share the look and keep the components apart, as the design map says for `CardDialog`, `CardDisclosure` and `RowLink`.
+
+### What may stay in a feature
+
+- The composition: data, workflow, wording, and the grid and gaps that place the pieces.
+- A part with one use and none of the risks listed under [When to make a new one](#when-to-make-a-new-one). It is still a component with its own name and file, and it still takes its look from shared pieces and tokens.
+
+"Everything" covers such a part too: it is written so that another screen could use it unchanged, and it moves to `presentation/` or `shared/` the moment a second feature needs it. It does not move earlier, because a shared folder full of parts with one use hides the ones to reach for (`PRN-1`).
+
+### One drawing, one component
+
+Each component of the [design file](../../design/README.md) becomes one component in code, and its entry in `design/map/component-entries.mjs` names it and its files. A new pair uses the same words in both: a design component called Fund card would be `FundCard` in `fund-card.tsx` (`STD-1`). Where one drawing stands for several components, or several drawings for one, the entry says so and why.
+
+### What is checked
+
+| Part of the rule                                                                                                              | Today                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Script imports follow the compartments, and no feature imports another                                                        | `npm run verify:repository`                                                                                                                              |
+| The patterns listed under [Guardrails](#guardrails) are not written by hand                                                   | `npm run verify:shared`                                                                                                                                  |
+| Colors and motion values come from tokens, and motion is written only where States live                                       | `npm run verify:style`                                                                                                                                   |
+| Every file directly in `shared/controls/`, `shared/hooks/` or `presentation/` is in the catalogue                             | `npm run verify:docs`                                                                                                                                    |
+| Every design component has an entry, its variants and states match the drawing, and the files it names exist                  | `npm run verify:design`                                                                                                                                  |
+| A feature's stylesheet only places pieces and draws no look                                                                   | **Not yet enforced.** Stylesheets are not checked for what they draw, for whose classes they restyle, or for who imports them; belongs in `verify:style` |
+| A button, card, row or header is not written by hand in a feature                                                             | **Not yet enforced** beyond the Guardrails; each needs its component first, then a rule in `verify:shared`                                               |
+| A piece is not built twice                                                                                                    | **Not yet enforced**, review only                                                                                                                        |
+| An entry names a component that exists, one for one, with the same name                                                       | **Not yet enforced.** `node design/drift.mjs` prints how many entries name one, and fails on none; belongs in `verify:design`                            |
+| Files in subfolders of `shared/controls/` and `presentation/`, and in `shared/ui/` and `shared/motion/`, are in the catalogue | **Not yet enforced**; they are listed when they carry `@catalogue`; belongs in `verify:docs`                                                             |
 
 ## When to make a new one
 
