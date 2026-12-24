@@ -199,9 +199,7 @@ html:has(.page-nav) {
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-semibold);
 }
-.notice a,
-.review-problem a,
-.review-adjustments a {
+:is(.notice, .review-problem, .review-adjustments) a:where(:not(.link-button)) {
   color: inherit;
   font-weight: var(--weight-semibold);
   text-underline-offset: 0.2em;

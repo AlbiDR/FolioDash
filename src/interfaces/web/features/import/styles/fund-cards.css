@@ -33,7 +33,11 @@
   line-height: var(--leading-title);
   overflow-wrap: anywhere;
 }
-.fund-card-meta,
+.fund-card-meta {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+}
 .fund-card-headline {
   display: grid;
   justify-items: end;

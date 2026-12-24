@@ -19,7 +19,7 @@ export const components = {
     code: ["shared/controls/actions/button.tsx", "shared/controls/pending-button.tsx", "app/styles/forms-and-buttons.css", "app/styles/content-and-notices.css", "features/overview/styles/summary.css"],
     variants: { Kind: ["Primary", "Accent", "Secondary"] }, states: [...RFPD, "Busy"],
     status: "merge", change: "Five looks become two: a blue primary and a raised neutral secondary, both 12px squircles instead of pills.",
-    notes: ["Accent is Primary without the icon: one look in code, with an optional icon.", "PendingButton keeps the width of its longest label while busy, stays readable, and says it is busy (aria-busy).", "The secondary is drawn 40px high; the app's buttons are 48px.", "A disabled primary turns gray (surface-2 fill, card edge, muted label) instead of fading; a busy one stays solid."],
+    notes: ["Accent is Primary without the icon: one look in code, with an optional icon.", "PendingButton keeps the width of its longest label while busy, stays readable, and says it is busy (aria-busy).", "The secondary is drawn 40px high; the app's buttons are 48px.", "A disabled primary turns gray (surface-2 fill, card edge, muted label) instead of fading; a busy one stays solid.", "Back to Portfolio after a save is a link, not a button: it takes the secondary's look from `a.link-button` in forms-and-buttons.css."],
     undrawn: ["The confirm and consent buttons (ConfirmAction, ConsentAction)", "Show amounts in place of a locked action (RevealGate)"],
   },
   "Icon button": {

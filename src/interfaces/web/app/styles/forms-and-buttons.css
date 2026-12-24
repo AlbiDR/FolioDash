@@ -414,11 +414,11 @@ fieldset.choice input[type="radio"] {
 /* ---------- Buttons ----------
  * One shape, a pill, and three levels of emphasis. The label names the action; the level says how much it matters.
  *   .primary   filled: the one main action of a group
- *   (default)  tonal: any other action
+ *   (default)  tonal: any other action, also a link drawn as a button (.link-button)
  *   .quiet     text only: a minor, reversible action
  * Components with their own look (the dock, segmented controls, chips, icon buttons) set their own surface;
  * these defaults have no specificity, so they only fill in what a component leaves out. */
-:where(button) {
+:where(button, a.link-button:not(.primary)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;

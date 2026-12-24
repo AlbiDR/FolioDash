@@ -41,8 +41,10 @@ summary::-webkit-details-marker {
 details[open]:not([data-closing]) > summary::before {
   transform: rotate(45deg);
 }
-/* 28: Only actual reading/saving work gets a spinner, never a simulated percentage. */
-.status[data-busy="true"] > p::before {
+/* 28: Only actual reading/saving work gets a spinner, never a simulated percentage. Words inside ShowWhen are there only
+ * for the work, so they keep their mark while they leave: without it they would jump to the left as they fade. */
+.status[data-busy="true"] > p::before,
+.status > .presence > .presence-content > p::before {
   content: "";
   display: inline-block;
   width: 0.85rem;

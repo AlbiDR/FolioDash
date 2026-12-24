@@ -243,7 +243,7 @@ export function ImportView(props: {
                 >
                   Add another
                 </Button>
-                <a class="button" href="#overview">
+                <a class="link-button" href="#overview">
                   Back to Portfolio
                 </a>
               </div>
