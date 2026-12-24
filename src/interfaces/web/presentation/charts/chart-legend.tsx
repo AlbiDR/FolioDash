@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
+import { CHECKPOINT_MARK } from "../../shared/ui/drawings/icon-drawings";
 import type { PlottedSeries } from "./line-chart-geometry";
 import { seriesClass } from "./line-chart-layout";
 import { Button } from "../../shared/controls/actions/button";
@@ -7,12 +8,8 @@ import { Button } from "../../shared/controls/actions/button";
 /** The key to a series: a short line, or a diamond for a checkpoint series. Shared by the legend and the readout. */
 export function SeriesSwatch(props: { readonly markers: boolean }): JSX.Element {
   return (
-    <svg class="chart-swatch" viewBox="0 0 32 8" aria-hidden="true">
-      {props.markers ? (
-        <rect class="checkpoint-swatch" x="12" y="0" width="8" height="8" transform="rotate(45 16 4)" />
-      ) : (
-        <line x1="0" x2="32" y1="4" y2="4" />
-      )}
+    <svg class="chart-swatch" viewBox={props.markers ? "-8 0 24 8" : "0 0 32 8"} aria-hidden="true">
+      {props.markers ? <path class="checkpoint-swatch" d={CHECKPOINT_MARK} /> : <line x1="0" x2="32" y1="4" y2="4" />}
     </svg>
   );
 }

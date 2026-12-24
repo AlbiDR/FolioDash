@@ -126,7 +126,7 @@ export function DetailDialog(props: {
         <header class="detail-dialog-header">
           <h2 id={props.id === undefined ? undefined : `${props.id}-title`}>{props.title}</h2>
           <IconButton class="detail-dialog-close" label="Close" onClick={requestClose}>
-            <Icon name="close" size={18} />
+            <Icon name="close" size={20} />
           </IconButton>
         </header>
         <div class={props.class === undefined ? "detail-dialog-body" : `detail-dialog-body ${props.class}`}>

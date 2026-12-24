@@ -74,7 +74,7 @@ export function ResetView(props: {
         props.onReset();
       }}
     >
-      <Icon name="reset" size={18} />
+      <Icon name="reset" size={20} />
     </IconButton>
   );
 }

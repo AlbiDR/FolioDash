@@ -15,13 +15,10 @@ const TOKENS: Record<string, string> = {
 
 afterEach(() => vi.unstubAllGlobals());
 
-function part(kind?: string, index?: number) {
+function part(name?: string) {
   const running = { cancel: vi.fn() };
   return {
-    dataset: {
-      ...(kind === undefined ? {} : { part: kind }),
-      ...(index === undefined ? {} : { index: String(index) }),
-    },
+    dataset: name === undefined ? {} : { part: name },
     running,
     getAnimations: () => [running],
     animate: vi.fn(),
@@ -79,7 +76,7 @@ const button = {
 
 it("retracts the rays one after another into the moon and brings them back after the bite on the way to the sun", () => {
   page();
-  const ray = part("ray", 3) as unknown as Element;
+  const ray = part("ray-3") as unknown as Element;
   expect(timing(ray, true)).toEqual({ delay: 60, duration: 200, easing: "ease-settle" });
   expect(timing(ray, false)).toEqual({ delay: 222, duration: 200, easing: "ease-settle" });
   expect(timing(part("bite") as unknown as Element, true)).toEqual({ delay: 60, duration: 400, easing: "ease-glide" });
@@ -87,6 +84,15 @@ it("retracts the rays one after another into the moon and brings them back after
   expect(timing(part("disc") as unknown as Element, true)).toEqual({ delay: 45, duration: 400, easing: "ease-settle" });
   expect(timing(part("disc") as unknown as Element, false).delay).toBe(0);
   expect(timing(part() as unknown as Element, true)).toEqual({ duration: 200, easing: "ease-settle" });
+});
+
+it("shows the drawn moon only once the bitten disc has arrived, and the disc again as soon as the sun returns", () => {
+  page();
+  for (const name of ["moon", "eclipse"]) {
+    const still = part(name) as unknown as Element;
+    expect(timing(still, true)).toEqual({ delay: 460, duration: 0 });
+    expect(timing(still, false)).toEqual({ delay: 0, duration: 0 });
+  }
 });
 
 it("starts each part from its drawn pose, stopping a morph under way, and stays still with reduced motion", () => {

@@ -1,8 +1,8 @@
 /* The theme control (theme-switch.tsx): one track, two halves of equal width, and a raised thumb behind the half in
  * use, the icon for a chosen theme and Auto when it follows the device. The icon is a sun in light and a moon in dark:
- * the parts' poses are set here, and the morph between them is played from script on the motion tokens. The thumb's
- * glide and the group's lift belong to the motion layer (shared/ui/motion/state-controls.css), and the circle reveal's
- * page picture to shared/ui/motion/arrival.css. */
+ * the parts' poses are set here, their shapes come from the design's icon set, and the morph between them is played from
+ * script on the motion tokens. The thumb's glide and the group's lift belong to the motion layer
+ * (shared/ui/motion/state-controls.css), and the circle reveal's page picture to shared/ui/motion/arrival.css. */
 .theme-split {
   /* Each half is a full 48px target, as the toolbar's icon buttons are. */
   --theme-half: var(--touch-target);
@@ -54,16 +54,24 @@
 }
 .theme-flip :is(.theme-disc, .theme-ray) {
   transform-box: view-box;
-  transform-origin: 12px 12px;
+  transform-origin: 10px 10px;
 }
 .theme-flip .theme-bite {
-  translate: 10px -10px;
+  translate: 9px -9px;
+}
+/* The moon as it is drawn, with its two soft tips. It stands in for the bitten disc, which only the morph shows. */
+.theme-flip .theme-moon,
+.theme-split[data-shows="dark"] .theme-eclipse {
+  opacity: 0;
+}
+.theme-split[data-shows="dark"] .theme-moon {
+  opacity: 1;
 }
 .theme-split[data-shows="dark"] .theme-bite {
   translate: 0 0;
 }
 .theme-split[data-shows="dark"] .theme-disc {
-  scale: 1.8;
+  scale: 2;
 }
 .theme-split[data-shows="dark"] .theme-ray {
   scale: 0.5;

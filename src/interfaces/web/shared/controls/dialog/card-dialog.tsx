@@ -37,7 +37,6 @@ export function CardDialog(props: {
   return (
     <div class="card-dialog" ref={row}>
       <OpenRow
-        size={18}
         controls={id}
         onClick={() => {
           props.onOpening?.();

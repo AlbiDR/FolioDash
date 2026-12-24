@@ -426,7 +426,6 @@ export function ImportView(props: {
           ) : (
             <OpenRow
               class="earlier-row"
-              size={18}
               disabled={saveLocked || batchLocked || phase.name === "reading"}
               controls="earlier-entry-panel"
               onClick={() => {

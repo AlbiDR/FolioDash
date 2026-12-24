@@ -113,7 +113,7 @@
   color: var(--color-muted);
   overflow-wrap: anywhere;
 }
-/* The status is a dot and a word, the same signature as the week on Expenses, not a badge on every row. */
+/* The status is a mark and a word, the same signature as the week on Expenses, not a badge on every row. */
 .activity-tag {
   display: inline-flex;
   align-items: center;
@@ -127,16 +127,17 @@
   flex: none;
   inline-size: 0.5rem;
   block-size: 0.5rem;
-  border-radius: var(--shape-full);
   background: currentColor;
 }
 .activity-tag.is-complete::before {
+  mask: var(--shape-mark-status-done) center / contain no-repeat;
   background: var(--color-gain);
 }
 .activity-tag.is-partial {
   color: var(--color-notice-text);
 }
 .activity-tag.is-partial::before {
+  mask: var(--shape-mark-status-review) center / contain no-repeat;
   background: var(--color-caution);
 }
 .activity-empty {

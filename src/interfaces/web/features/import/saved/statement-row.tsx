@@ -28,7 +28,7 @@ export function StatementRow(props: {
         class="saved-statements-row"
         asking={props.asking}
         onAsk={props.onAsk}
-        label={<Icon name="trash" size={18} />}
+        label={<Icon name="trash" size={20} />}
         name={`Delete the statement of ${date}`}
         question={`Delete the statement of ${date}?`}
         confirmLabel="Yes, delete it"

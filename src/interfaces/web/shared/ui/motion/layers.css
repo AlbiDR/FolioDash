@@ -39,7 +39,7 @@ summary::-webkit-details-marker {
   display: none;
 }
 details[open]:not([data-closing]) > summary::before {
-  transform: rotate(45deg);
+  transform: rotate(90deg);
 }
 /* 28: Only actual reading/saving work gets a spinner, never a simulated percentage. Words inside ShowWhen are there only
  * for the work, so they keep their mark while they leave: without it they would jump to the left as they fade. */
@@ -47,13 +47,12 @@ details[open]:not([data-closing]) > summary::before {
 .status > .presence > .presence-content > p::before {
   content: "";
   display: inline-block;
-  width: 0.85rem;
-  height: 0.85rem;
+  width: 1rem;
+  height: 1rem;
   margin-right: var(--space-2);
-  border: 2px solid var(--color-accent-soft);
-  border-top-color: var(--color-accent);
-  border-radius: 50%;
-  vertical-align: -0.1rem;
+  background: var(--color-accent);
+  mask: var(--shape-busy-16) center / contain no-repeat;
+  vertical-align: -0.05rem;
   animation: busy-turn var(--duration-busy) linear 5;
 }
 @keyframes busy-turn {
@@ -114,7 +113,13 @@ details[open]:not([data-closing]) > summary::before {
   .review-problem::before,
   .review-adjustments::before,
   .expense-review::before,
-  .expense-conflict::before {
+  .expense-conflict::before,
+  .row-link-warning::before,
+  .status-tag[data-tone]::before,
+  .statement-ring,
+  .matrix thead th.matrix-selected::before,
+  .status[data-busy="true"] > p::before,
+  summary::before {
     background: CanvasText;
   }
 }

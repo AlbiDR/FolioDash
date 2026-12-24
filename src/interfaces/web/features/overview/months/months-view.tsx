@@ -29,7 +29,7 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
         <Card class="empty-portfolio">
           <p>No statements have been imported yet.</p>
           <a class="primary link-button" href="#import">
-            Add your first statement <Icon name="chevron" size={18} />
+            Add your first statement <Icon name="chevron" size={16} />
           </a>
         </Card>
       ) : (

@@ -4,6 +4,7 @@ import { type ComponentProps, createRef, render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import { cdp, server } from "vitest/browser";
 import "../../tokens.css";
+import "../../ui/drawings/icon-shapes.css";
 import "../../../app/styles/content-and-notices.css";
 import "../../ui/motion/layers.css";
 import "../../ui/motion/state-charts.css";
@@ -45,7 +46,7 @@ it("gives each tone its own look and its own announcement", () => {
   // The icon's shape differs, so a tone never rests on colour alone. A result looks like information.
   const icons = new Map(drawn.map(({ tone, icon }) => [tone, icon]));
   expect(new Set(icons.values()).size).toBe(5);
-  expect(icons.get("busy")).toBe("none");
+  expect([...icons.values()]).not.toContain("none");
   expect(icons.get("result")).toBe(icons.get("info"));
 });
 

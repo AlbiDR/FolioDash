@@ -70,7 +70,7 @@ export function PortfolioValueCard(props: {
       rows={months}
     >
       <a class="hero-action value-card-action" href="#import">
-        <Icon name="import" size={20} /> Add statement
+        <Icon name="import" size={20} current /> Add statement
       </a>
     </ValueCard>
   );

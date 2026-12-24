@@ -82,9 +82,8 @@
   display: inline-block;
   inline-size: 0.5rem;
   block-size: 0.5rem;
-  box-sizing: border-box;
-  border: 2px solid var(--color-accent);
-  border-radius: 50%;
+  background: var(--color-accent);
+  mask: var(--shape-mark-statement-ring) center / contain no-repeat;
 }
 .matrix thead th.matrix-selected::before {
   content: "";

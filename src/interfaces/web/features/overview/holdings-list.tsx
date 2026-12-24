@@ -89,7 +89,7 @@ export function HoldingsList(props: {
                   </span>
                 )}
               </span>
-              <Icon name="chevron" size={18} />
+              <Icon name="chevron" size={16} />
             </span>
           </a>
         </li>

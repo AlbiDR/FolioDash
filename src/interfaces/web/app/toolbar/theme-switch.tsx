@@ -4,14 +4,16 @@
  * The joined track and its gliding thumb follow BoardUI's segmented control (https://boardui.com, MIT License,
  * registry item segmented-control): a tinted track, the chosen half on a raised surface that slides between halves.
  *
- * Kept: the sun and moon icon built from a bitten disc and eight rays, each part animated from its old computed pose
+ * Kept: the sun and moon icon built from a bitten disc and its rays, each part animated from its old computed pose
  * with the Web Animations API, and the new theme spreading from the pressed half as a circle through a view transition.
  * Departures, recorded in docs/design/ui-system.md: Preact instead of React; FolioDash tokens for colour, shape and
  * every duration and easing instead of Tailwind classes and literal milliseconds; two halves, as the owner chose: the
  * icon flips between light and dark, and Auto follows the device; the thumb's place is set in CSS from the halves'
  * equal widths instead of measured; the theme lives in the color-scheme meta tag (shared/tokens.css) instead of a
  * `dark` class; named view-transition elements are unnamed during the reveal so the toolbar and sidebar are revealed
- * with the page; no reveal while a page transition runs.
+ * with the page; no reveal while a page transition runs; ten rays instead of eight, and the sun and moon of the design's
+ * icon set. The moon at rest is that set's own drawing, whose soft tips a bitten disc cannot have: it takes the disc's
+ * place when the morph has ended.
  */
 import type { JSX } from "preact";
 import { useId, useRef } from "preact/hooks";
@@ -19,16 +21,10 @@ import { type DrawnTheme, type ThemeChoice, otherTheme, resolvedTheme } from "..
 import { planMorph, revealFrom, snapshot } from "./theme-morph";
 import "./theme-switch.css";
 import { Button } from "../../shared/controls/actions/button";
+import { DRAWINGS, ECLIPSE } from "../../shared/ui/drawings/icon-drawings";
 
-const RAYS = Array.from({ length: 8 }, (_, index) => {
-  const deg = index * 45;
-  const rad = (deg * Math.PI) / 180;
-  const at = (r: number) => ({
-    x: Number((12 + r * Math.cos(rad)).toFixed(2)),
-    y: Number((12 + r * Math.sin(rad)).toFixed(2)),
-  });
-  return { deg, from: at(7.5), to: at(10) };
-});
+const RAYS = Object.entries(DRAWINGS.sun[20]).filter(([name]) => name.startsWith("ray-"));
+const { middle, bite } = ECLIPSE;
 
 /** What each half of the control chooses: the icon the opposite theme, Auto the device's theme or, when on, off again. */
 export function nextChoice(half: "flip" | "auto", choice: ThemeChoice, shown: DrawnTheme): ThemeChoice {
@@ -80,28 +76,18 @@ export function ThemeSwitch(props: {
           press("flip", event.currentTarget);
         }}
       >
-        <svg ref={icon} aria-hidden="true" fill="none" width={20} height={20} viewBox="0 0 24 24">
+        <svg ref={icon} aria-hidden="true" fill="currentColor" width={20} height={20} viewBox="0 0 20 20">
           <mask id={mask}>
-            <rect fill="white" height="32" width="32" x="-4" y="-4" />
-            <circle class="theme-bite" cx="17" cy="7" data-part="bite" fill="black" r="7.5" />
+            <rect fill="white" height="28" width="28" x="-4" y="-4" />
+            <circle class="theme-bite" cx={bite.x} cy={bite.y} data-part="bite" fill="black" r={bite.r} />
           </mask>
-          <g mask={`url(#${mask})`}>
-            <circle class="theme-disc" cx="12" cy="12" data-part="disc" fill="currentColor" r="4.75" />
+          <g class="theme-eclipse" data-part="eclipse" mask={`url(#${mask})`}>
+            <circle class="theme-disc" cx={middle} cy={middle} data-part="disc" r={ECLIPSE.disc} />
           </g>
-          <g stroke="currentColor" stroke-linecap="round" stroke-width="2">
-            {RAYS.map((ray, index) => (
-              <line
-                key={ray.deg}
-                class="theme-ray"
-                data-index={index}
-                data-part="ray"
-                x1={ray.from.x}
-                x2={ray.to.x}
-                y1={ray.from.y}
-                y2={ray.to.y}
-              />
-            ))}
-          </g>
+          <path class="theme-moon" data-part="moon" d={DRAWINGS.moon[20].disc.d} />
+          {RAYS.map(([name, ray]) => (
+            <path key={name} class="theme-ray" data-part={name} d={ray.d} />
+          ))}
         </svg>
       </Button>
       <Button

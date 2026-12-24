@@ -360,9 +360,7 @@ a.month-fund:active {
   transition: color var(--duration-feedback) var(--ease-state);
 }
 .status-tag::before {
-  transition:
-    background-color var(--duration-feedback) var(--ease-state),
-    box-shadow var(--duration-feedback) var(--ease-state);
+  transition: background-color var(--duration-feedback) var(--ease-state);
 }
 @media (prefers-reduced-motion: reduce) {
   .status-tag,

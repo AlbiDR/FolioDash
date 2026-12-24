@@ -340,8 +340,8 @@
   }
 }
 
-/* The connection's state is a dot and a word: quiet when idle, green when the last Google check completed, amber when
- * the person needs to act. The dot sits on the first line of a sentence that wraps. */
+/* The connection's state is a mark and a word: a small quiet dot when idle, a green check when the last Google check
+ * completed, an amber triangle when the person needs to act. The mark sits on the first line of a sentence that wraps. */
 .account-status {
   display: flex;
   align-items: baseline;
@@ -352,13 +352,15 @@
   flex: none;
   inline-size: 0.5rem;
   block-size: 0.5rem;
-  border-radius: var(--shape-full);
   background: var(--color-muted);
+  mask: var(--mark, var(--shape-mark-status-idle)) center / contain no-repeat;
 }
 .account-status[data-tone="ok"]::before {
+  --mark: var(--shape-mark-status-done);
   background: var(--color-gain);
 }
 .account-status[data-tone="attention"]::before {
+  --mark: var(--shape-mark-status-review);
   background: var(--color-caution);
 }
 

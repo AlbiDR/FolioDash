@@ -16,7 +16,7 @@ export function RowLink(props: {
   /** A short figure or state beside the chevron, in secondary text. */
   readonly detail?: ComponentChildren;
   readonly class?: string;
-  /** A row that leads to something waiting on the person is tinted in the warning tone, with a dot before its label. */
+  /** A row that leads to something waiting on the person is tinted in the warning tone, with the review mark before its label. */
   readonly tone?: "warning";
   readonly onClick?: (event: MouseEvent) => void;
 }): JSX.Element {
@@ -30,7 +30,7 @@ export function RowLink(props: {
     >
       <span>{props.children}</span>
       {props.detail !== undefined && <span class="row-link-detail">{props.detail}</span>}
-      <Icon name="chevron" size={18} />
+      <Icon name="chevron" size={16} />
     </a>
   );
 }

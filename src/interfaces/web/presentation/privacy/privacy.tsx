@@ -3,8 +3,8 @@ import { type ComponentChildren, type JSX, createContext } from "preact";
 import { useContext, useEffect, useState } from "preact/hooks";
 import { type EuroCents, toEuroCents, ZERO_CENTS } from "../../../../core/values/money";
 import { AnimatedFigure } from "../animated-figure";
-import { Icon } from "../../shared/ui/icons";
 import { MASK, amountText, readPrivacyChoice, writePrivacyChoice } from "./privacy-choice";
+import { PrivacyEye, useEyeMotion } from "./privacy-eye";
 import { NO_AMOUNT } from "../missing-value";
 import { Button } from "../../shared/controls/actions/button";
 
@@ -115,24 +115,18 @@ export function PrivacyToggle(props: {
   readonly hidden: boolean;
   readonly onChange: (hidden: boolean) => void;
 }): JSX.Element {
-  // The pointer that toggled the eye is still over it, so its hover motion waits until the pointer leaves and returns;
-  // otherwise a blink or a peek would play over the eye opening or being struck through.
-  const [settling, setSettling] = useState(false);
+  const { icon, ...glance } = useEyeMotion(props.hidden);
   return (
     <Button
       class="privacy-toggle"
       aria-pressed={props.hidden}
-      data-settling={settling ? "true" : undefined}
       onClick={() => {
-        setSettling(true);
         props.onChange(!props.hidden);
       }}
-      onPointerLeave={() => {
-        setSettling(false);
-      }}
+      {...glance}
     >
-      <span key={props.hidden ? "hidden" : "shown"} class="privacy-icon">
-        <Icon name={props.hidden ? "eye-off" : "eye"} size={18} />
+      <span ref={icon} class="privacy-icon">
+        <PrivacyEye />
       </span>
       <span class="toggle-label">{props.hidden ? "Amounts hidden" : "Amounts shown"}</span>
       <span class="visually-hidden">. Press to {props.hidden ? "show" : "hide"} amounts.</span>

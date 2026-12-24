@@ -310,8 +310,8 @@ export const components = {
     app: "StatusTag, .activity-tag and .account-status",
     code: ["shared/controls/status-tag.tsx", "app/styles/status-tags.css", "features/activity/styles/activity.css", "app/styles/review-and-your-data.css"],
     variants: { Kind: ["Recorded", "Not entered", "Needs review", "Note", "New"] }, states: [],
-    status: "merge", change: "Two hand-made tags join StatusTag, the words go from 14 to 12px, and needs review is a triangle instead of a dot.",
-    notes: ["StatusTag's tones match: done, open, review, quiet.", "The dot's color eases when the state changes; not under reduced motion.", "On Your data the dot sits on the first line of a sentence that wraps."],
+    status: "merge", change: "Two hand-made tags join StatusTag, and the words go from 14 to 12px.",
+    notes: ["StatusTag's tones match: done, open, review, quiet.", "The mark (a check, a triangle, a ring or a dot) changes its shape at once and eases its color when the state changes; under reduced motion both are at once.", "On Your data the mark sits on the first line of a sentence that wraps."],
     
   },
   "Column head": {
@@ -429,7 +429,7 @@ export const components = {
     app: ".nav-link in AppNav",
     code: ["app/app-chrome.tsx", "app/styles/shell.css", "shared/ui/motion/arrival.css"],
     variants: { Item: PLACES, Place: ["Sidebar", "Tab"], Current: ["No", "Yes"] }, states: RFPD,
-    status: "change", change: "The current page is a raised thumb instead of a pale blue one; in the sidebar text goes from 16 to 14px and rows from 48 to 40px. Navigation icons are 20px in both places.",
+    status: "change", change: "The current page is a raised thumb instead of a pale blue one; in the sidebar text goes from 16 to 14px and rows from 48 to 40px.",
     notes: ["The thumb slides to the new page; it jumps under reduced motion.", "aria-current=\"page\" marks the current one.", "While a save is running, leaving is locked and asks first."],
   },
   ...stateComponents,

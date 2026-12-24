@@ -20,8 +20,6 @@ export function OpenRow(props: {
   readonly pressed?: boolean;
   /** The id of the part this row opens, when that part is on the same screen. */
   readonly controls?: string;
-  /** The chevron's size: 16 in a dense list, 18 in a card's own row. */
-  readonly size?: 16 | 18;
 }): JSX.Element {
   return (
     <Button
@@ -32,7 +30,7 @@ export function OpenRow(props: {
       onClick={props.onClick}
     >
       {props.children}
-      <Icon name="chevron" size={props.size ?? 16} />
+      <Icon name="chevron" size={16} />
     </Button>
   );
 }

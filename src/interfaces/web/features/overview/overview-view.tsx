@@ -64,7 +64,7 @@ export function OverviewView(props: {
             money movements before anything is saved.
           </p>
           <a class="primary link-button" href="#import">
-            Add your first statement <Icon name="chevron" size={18} />
+            Add your first statement <Icon name="chevron" size={16} />
           </a>
           <p class="hint">Your figures appear here after your first confirmed import.</p>
           <RowLink href="#checkpoints">Record a value-only checkpoint instead</RowLink>

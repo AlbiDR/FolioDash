@@ -46,9 +46,13 @@ function token(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-/** The draft's choreography on the motion tokens: rays retract one after another, and wait for the bite on the way back. */
+/**
+ * The draft's choreography on the motion tokens: rays retract one after another, and wait for the bite on the way back.
+ * The bitten disc is the moving picture: the drawn moon takes its place only when both have arrived, and leaves it at once
+ * on the way back. A change without a duration holds the old pose through its delay.
+ */
 export function timing(part: Element, toDark: boolean): KeyframeAnimationOptions {
-  const { part: kind, index = "0" } = (part as SVGElement).dataset;
+  const [kind, index = "0"] = ((part as SVGElement).dataset["part"] ?? "").split("-");
   const step = motionMilliseconds(token("--time-stagger"));
   const i = Number(index);
   switch (kind) {
@@ -70,6 +74,9 @@ export function timing(part: Element, toDark: boolean): KeyframeAnimationOptions
         duration: motionMilliseconds(token("--time-layer")),
         easing: token("--ease-settle"),
       };
+    case "moon":
+    case "eclipse":
+      return { delay: toDark ? step + motionMilliseconds(token("--time-layer")) : 0, duration: 0 };
     default:
       return {
         duration: motionMilliseconds(token("--time-emphasis")),

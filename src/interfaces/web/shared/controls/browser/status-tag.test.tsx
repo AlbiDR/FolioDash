@@ -2,6 +2,7 @@ import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import { settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../tokens.css";
+import "../../ui/drawings/icon-shapes.css";
 import "../../../app/styles/status-tags.css";
 import { StatusTag, type StatusTone } from "../status-tag";
 
@@ -12,9 +13,9 @@ afterEach(() => {
 });
 
 const TONES: readonly StatusTone[] = ["quiet", "done", "review", "open", "new"];
-const dot = (tag: Element): CSSStyleDeclaration => getComputedStyle(tag, "::before");
+const mark = (tag: Element): CSSStyleDeclaration => getComputedStyle(tag, "::before");
 
-it("gives every tone its own dot, and says the state in words too", async () => {
+it("gives every tone a mark of its own shape, and says the state in words too", async () => {
   render(
     <>
       {TONES.map((tone) => (
@@ -27,11 +28,13 @@ it("gives every tone its own dot, and says the state in words too", async () => 
   );
   await settle();
   const tags = [...host.querySelectorAll(".status-tag")];
-  const looks = tags.map((tag) => `${dot(tag).backgroundColor} ${dot(tag).boxShadow}`);
-  expect(new Set(looks).size).toBe(TONES.length);
+  // The shape alone tells the tones apart, so none is told by its color only.
+  const shapes = tags.map((tag) => mark(tag).maskImage);
+  expect(new Set(shapes).size).toBe(TONES.length);
+  for (const shape of shapes) expect(shape).toContain("url(");
   expect(tags.map((tag) => tag.textContent)).toEqual(TONES);
   // Nothing there yet is a ring, not a filled dot.
-  expect(dot(tags[3] as Element).boxShadow).toContain("inset");
+  expect(shapes[TONES.indexOf("open")]).toContain("stroke");
 });
 
 it("keeps a screen's own class for its layout, and is quiet unless told otherwise", async () => {

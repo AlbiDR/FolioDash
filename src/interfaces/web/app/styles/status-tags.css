@@ -1,5 +1,7 @@
-/* The status tag: a word with a dot that says its tone (shared/controls/status-tag.tsx). The word carries the meaning; the
- * dot and colour only repeat it. Its motion is in shared/ui/motion/state-content.css. */
+/* The status tag: a word with a mark that says its tone (shared/controls/status-tag.tsx). The word carries the meaning; the
+ * mark repeats it by shape as well as color: a check, a triangle, an open ring, a full dot, or a small dot that only
+ * informs. The shapes come from the design (shared/ui/drawings/icon-shapes.css). Its motion is in
+ * shared/ui/motion/state-content.css. */
 .status-tag {
   display: inline-flex;
   align-items: center;
@@ -15,25 +17,27 @@
   flex: none;
   inline-size: 0.5rem;
   block-size: 0.5rem;
-  border-radius: var(--shape-full);
   background: var(--color-muted);
+  mask: var(--mark, var(--shape-mark-status-idle)) center / contain no-repeat;
 }
 .status-tag[data-tone="done"]::before {
+  --mark: var(--shape-mark-status-done);
   background: var(--color-gain);
 }
 .status-tag[data-tone="review"] {
   color: var(--color-notice-text);
 }
 .status-tag[data-tone="review"]::before {
+  --mark: var(--shape-mark-status-review);
   background: var(--color-caution);
 }
 .status-tag[data-tone="open"]::before {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--color-muted);
+  --mark: var(--shape-mark-status-open);
 }
 .status-tag[data-tone="new"] {
   color: var(--color-accent);
 }
 .status-tag[data-tone="new"]::before {
+  --mark: var(--shape-mark-status-new);
   background: var(--color-accent);
 }

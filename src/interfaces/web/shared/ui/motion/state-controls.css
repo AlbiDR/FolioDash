@@ -95,12 +95,12 @@ summary {
 summary::before {
   content: "";
   display: inline-block;
-  width: 0.45rem;
-  height: 0.45rem;
-  margin: 0 0.65rem 0 0.1rem;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg);
+  width: 1rem;
+  height: 1rem;
+  margin: 0 0.4375rem 0 -0.1125rem;
+  vertical-align: -0.2125rem;
+  background: currentColor;
+  mask: var(--shape-chevron-16) center / contain no-repeat;
   transition: transform var(--duration-short) var(--ease-smooth);
 }
 /* Functional additions 38-42 live in MonthsView, LineChart, FundView and OverviewView. */
@@ -218,10 +218,10 @@ details.card-disclosure > summary {
 }
 details.card-disclosure > summary::before {
   flex: none;
-  margin: 0 0.25rem 0 0;
+  margin: 0;
   color: var(--color-muted);
-  transform: rotate(45deg);
+  transform: rotate(90deg);
 }
 details.card-disclosure[open]:not([data-closing]) > summary::before {
-  transform: rotate(225deg);
+  transform: rotate(270deg);
 }

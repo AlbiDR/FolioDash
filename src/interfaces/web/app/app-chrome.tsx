@@ -164,7 +164,7 @@ export function AppNav(props: {
         {NAV.map((entry) => (
           <li key={entry.id}>
             <a class="nav-link" href={entry.href} aria-current={current === entry.id ? "page" : undefined}>
-              <Icon name={entry.icon} />
+              <Icon name={entry.icon} size={24} current={current === entry.id} />
               {entry.label}
             </a>
           </li>

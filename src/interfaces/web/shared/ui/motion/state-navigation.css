@@ -20,7 +20,7 @@
 .nav-link:active > svg {
   transform: translateY(1px);
 }
-/* 09: Privacy icon swap; amounts themselves are replaced immediately. The eye opens or is struck through (state-icons.css). */
+/* 09: Privacy icon swap; amounts themselves are replaced immediately. The eye is struck through or opens again (state-icons.css). */
 .privacy-icon {
   display: inline-flex;
 }
@@ -219,7 +219,7 @@
  * turns them further. Asking the server, they wind back first, then whip round and round, fast through the middle of
  * each turn and easing at its ends, so the turning has a pulse rather than a mechanical spin. The answer lands: a tick
  * pops past its size while it draws itself, a mark when no update came shakes no. When the answer has been kept long
- * enough, the arrows spin back in from half a turn, drawing in pair by pair. A waiting new version pops its accent dot
+ * enough, the arrows spin back in from half a turn, each arc drawn and its head grown, pair by pair. A waiting new version pops its accent dot
  * in and sends two rings out from it. Reduced motion keeps everything still and shows each state at once. */
 @media (prefers-reduced-motion: no-preference) {
   .update-now svg {
@@ -243,8 +243,10 @@
   .update-now[data-state="current"] svg {
     animation: update-pop var(--time-arrival) var(--ease-settle);
   }
-  .update-now[data-state="current"] .icon-part {
-    stroke-dasharray: 1;
+  .update-now [data-part-line] {
+    stroke-dasharray: 1 3;
+  }
+  .update-now[data-state="current"] [data-part-line] {
     animation: update-tick var(--time-layer) var(--ease-settle) var(--time-stagger) backwards;
   }
   .update-now:is([data-state="offline"], [data-state="failed"], [data-state="unavailable"]) svg {
@@ -253,11 +255,13 @@
   .update-now[data-returning="true"] svg {
     animation: update-return var(--time-arrival) var(--ease-settle);
   }
-  .update-now[data-returning="true"] .icon-part {
-    stroke-dasharray: 1;
+  .update-now[data-returning="true"] [data-part-line] {
     animation: update-tick var(--time-layer) var(--ease-settle) backwards;
   }
-  .update-now[data-returning="true"] .icon-part:nth-child(n + 3) {
+  .update-now[data-returning="true"] [data-part^="head"] {
+    animation: update-head var(--time-layer) var(--ease-settle) backwards;
+  }
+  .update-now[data-returning="true"] :is([data-part-line="arc-bottom"], [data-part="head-bottom"]) {
     animation-delay: calc(var(--time-stagger) * 2);
   }
   .update-now[data-ready="true"]::before {
@@ -302,9 +306,16 @@
     scale: 1;
   }
 }
+/* A little more than the line's own length hides the square end it is drawn with. */
 @keyframes update-tick {
   from {
-    stroke-dashoffset: 1;
+    stroke-dashoffset: 1.2;
+  }
+}
+/* The arrowheads are solid, so they grow in while their arcs are drawn. */
+@keyframes update-head {
+  from {
+    scale: 0;
   }
 }
 @keyframes update-shake {

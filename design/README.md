@@ -11,7 +11,8 @@ From the repository root:
 
     npm run build:design    # writes the file, a picture of each page and the index into design/build/
     npm run audit:design    # checks the built file; every line must end "ok"
-    npm run verify:design   # only the map against the app; part of npm run verify, and needs no FigCraft
+    npm run verify:design   # only the map and the icons against the app; part of npm run verify, and needs no FigCraft
+    npm run build:icons     # writes the icons the app shows into the app, after a drawing changed
 
 The build needs the FigCraft command line and Python 3. It replaces the file: if the file was changed in FigCraft since the last build, that copy is kept in `build/edited/`. `node design/drift.mjs` prints more about the comparison with the app.
 
@@ -29,7 +30,7 @@ Each proposal stands beside a photograph of the app. `npm run capture:live` take
 | --------------------------------------- | --------------------------------------------- | ------------------------------------------------------------- |
 | Colors, spaces, radii, type, depth      | `system/tokens.mjs`                           | variables and styles                                          |
 | Motion                                  | the app's own `tokens.css`, read by `app.mjs` | the Motion variables                                          |
-| Icons and marks                         | `system/{icons,soft,brand}.mjs`               | the Icons page; instances everywhere else                     |
+| Icons and marks                         | `system/{icons,soft,brand}.mjs`               | the Icons page; the app, through `app-icons.mjs`              |
 | How a control looks in each state       | `system/states.mjs`                           | variants, with hover and press                                |
 | Demo figures                            | `system/data.mjs`, `data/`                    | text                                                          |
 | Components                              | `parts/`                                      | the Components page                                           |

@@ -1,15 +1,17 @@
 // npm run audit:design: is the design whole, and does it still agree with the app? Run it after every build.
-// npm run verify:design (--source) stops after 1 and 2, which need neither FigCraft nor a built file, so CI runs them.
+// npm run verify:design (--source) stops after 1 to 3, which need neither FigCraft nor a built file, so CI runs them.
 //   1. mapping   every variable, component, icon and mark has a true entry in mapping.mjs
 //   2. app       what the map says about the app still holds (drift.mjs)
-//   3. tokens    every size, space, radius, color, depth and gradient in the built file comes from a variable or style
-//   4. order     every component is described and linked, icons are instances, names are real, pages are in sections that do not overlap
+//   3. icons     the drawings the app holds are the ones of the icon set (app-icons.mjs writes them)
+//   4. tokens    every size, space, radius, color, depth and gradient in the built file comes from a variable or style
+//   5. order     every component is described and linked, icons are instances, names are real, pages are in sections that do not overlap
 import { execFileSync } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { DESIGN } from "./paths.mjs";
 import * as T from "./system/tokens.mjs";
 import { problems } from "./map/mapping.mjs";
 import { drift } from "./drift.mjs";
+import { iconProblems } from "./app-icons.mjs";
 
 const say = (what, list) => {
   console.log(what + ":", list.length ? `${list.length} to fix\n  ${list.slice(0, 80).join("\n  ")}${list.length > 80 ? `\n  and ${list.length - 80} more` : ""}` : "ok");
@@ -17,6 +19,7 @@ const say = (what, list) => {
 };
 say("mapping", await problems());
 say("app", drift().bad);
+say("icons", await iconProblems());
 if (process.argv.includes("--source")) {
   if (process.exitCode) console.log("The app and design/map/ disagree: change the entry in design/map/ to say what is true now, in the same commit.");
   process.exit();

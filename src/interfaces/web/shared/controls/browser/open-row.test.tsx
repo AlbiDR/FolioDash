@@ -45,7 +45,6 @@ it("says which item is open, and a disabled row opens nothing", () => {
     <OpenRow
       pressed
       disabled
-      size={18}
       onClick={() => {
         opened += 1;
       }}
@@ -55,7 +54,7 @@ it("says which item is open, and a disabled row opens nothing", () => {
     host,
   );
   expect(row().getAttribute("aria-pressed")).toBe("true");
-  expect(row().lastElementChild?.getAttribute("width")).toBe("18");
+  expect(row().lastElementChild?.getAttribute("width")).toBe("16");
   row().click();
   expect(opened).toBe(0);
 });

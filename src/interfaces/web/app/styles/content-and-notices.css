@@ -113,22 +113,26 @@ html:has(.page-nav) {
 .notice,
 .review-adjustments {
   --tone: var(--color-muted);
-  --notice-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v2h-2V7Zm0 4h2v6h-2v-6Z'/%3E%3C/svg%3E");
+  --notice-icon: var(--shape-notice-info-20);
+  --notice-icon-small: var(--shape-notice-info-16);
 }
 .notice-success {
   --tone: var(--color-gain);
-  --notice-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM7.2 12.4l1.4-1.4 1.8 1.8 5-5 1.4 1.4-6.4 6.4-3.2-3.2Z'/%3E%3C/svg%3E");
+  --notice-icon: var(--shape-notice-success-20);
+  --notice-icon-small: var(--shape-notice-success-16);
 }
 .notice-warning,
 .expense-review,
 .expense-conflict {
   --tone: var(--color-notice-text);
   --tint: var(--color-caution);
-  --notice-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M12 2.5 22.5 20.5h-21L12 2.5Zm-1 6.5v5h2V9h-2Zm0 6.5v2h2v-2h-2Z'/%3E%3C/svg%3E");
+  --notice-icon: var(--shape-notice-warning-20);
+  --notice-icon-small: var(--shape-notice-warning-16);
 }
 .review-problem {
   --tone: var(--color-error);
-  --notice-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v6h-2V7Zm0 8h2v2h-2v-2Z'/%3E%3C/svg%3E");
+  --notice-icon: var(--shape-notice-error-20);
+  --notice-icon-small: var(--shape-notice-error-16);
 }
 .notice,
 .review-problem,
@@ -159,14 +163,11 @@ html:has(.page-nav) {
   -webkit-mask: var(--notice-icon) center / contain no-repeat;
   mask: var(--notice-icon) center / contain no-repeat;
 }
-/* Work in progress swaps the icon for a spinner that stops under reduced motion. */
-.notice[data-busy="true"]::before {
-  background: none;
-  -webkit-mask: none;
-  mask: none;
-  border: 2px solid color-mix(in srgb, var(--tone) 25%, transparent);
-  border-top-color: var(--tone);
-  border-radius: 50%;
+/* Work in progress swaps the icon for a ring with one lit quarter, which turns (layers.css) and stands still under
+ * reduced motion. */
+.notice[data-busy="true"] {
+  --notice-icon: var(--shape-busy-20);
+  --notice-icon-small: var(--shape-busy-16);
 }
 .notice h3,
 .notice h4,
@@ -302,6 +303,7 @@ html:has(.page-nav) {
   text-underline-offset: 0.2rem;
 }
 .notice.banner::before {
+  --notice-icon: var(--notice-icon-small);
   position-anchor: --banner-text;
   top: calc(anchor(top) + 0.125rem);
   width: 1rem;
@@ -382,7 +384,7 @@ html:has(.page-nav) {
 .row-link-detail + svg {
   margin-inline-start: calc(-1 * var(--space-2));
 }
-/* The warning row: a tinted squircle in the notice family's warning tint, its dot and label in the warning text. */
+/* The warning row: a tinted squircle in the notice family's warning tint, its mark and label in the warning text. */
 .row-link-warning {
   justify-content: flex-start;
   padding-inline: var(--space-3) var(--space-2);
@@ -396,8 +398,8 @@ html:has(.page-nav) {
   inline-size: 0.5rem;
   block-size: 0.5rem;
   margin-inline-end: calc(var(--space-2) - var(--space-3));
-  border-radius: var(--shape-full);
   background: var(--color-caution);
+  mask: var(--shape-mark-status-review) center / contain no-repeat;
 }
 .row-link-warning > svg {
   margin-inline-start: auto;

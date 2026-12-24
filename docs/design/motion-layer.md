@@ -155,7 +155,7 @@ An owner recording is the evidence; read it before guessing.
 The owner requested six animations from the listed libraries. This pass adapts the observable treatments to the existing Preact and CSS stack; it does not copy library source or add a dependency. The references considered were Transitions.dev's panel reveal, icon swap, notification badge, text states swap and success check, and Bklit UI's area-chart loading sweep. Bencho's FAQ accordion was also considered for the disclosure. The existing Astryx side-nav and checkout wizard patterns remain the structure; these treatments do not change their layout. FolioDash retains immediate privacy masking and exact chart geometry (UXC-5), reduced-motion behavior (UXC-13), and the existing motion owners (STD-5 and STD-6).
 
 - Native disclosures animate their content box where supported; elsewhere their content fades and settles into place.
-- The privacy icon scales and turns into its new state; financial values are masked immediately.
+- The privacy icon moves into its new state (since 2026-12-24 a slash strikes the eye through, [UI system](ui-system.md#icons-2026-12-24)); financial values are masked immediately.
 - A changed source status dot expands into place once, and its label settles from below as a separate text-state transition.
 - Success notices enter as a single bounded gesture; their live-region message is present immediately.
 - The chart's existing left-to-right reveal now fades in as it uncovers the original data geometry.

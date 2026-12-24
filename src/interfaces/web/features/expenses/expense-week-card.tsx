@@ -60,7 +60,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
               if (date !== null) setWeek(date);
             }}
           >
-            <Icon name="back" size={18} />
+            <Icon name="back" size={20} />
           </IconButton>
           <IconButton
             bare
@@ -70,7 +70,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
               if (date !== null) setWeek(date);
             }}
           >
-            <Icon name="chevron" size={18} />
+            <Icon name="chevron" size={20} />
           </IconButton>
         </div>
       }
