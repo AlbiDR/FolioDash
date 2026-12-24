@@ -98,13 +98,13 @@
   "overview:enter": {
     "kinds": 14,
     "elements": 133,
-    "settle": 0,
+    "settle": 793,
     "loops": 0
   },
   "overview:open": {
     "kinds": 14,
     "elements": 132,
-    "settle": 0,
+    "settle": 1165,
     "loops": 0
   }
 }
