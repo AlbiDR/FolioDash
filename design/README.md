@@ -29,7 +29,7 @@ Each proposal stands beside a photograph of the app. `npm run capture:live` take
 | --------------------------------------- | --------------------------------------------- | ------------------------------------------------------------- |
 | Colors, spaces, radii, type, depth      | `system/tokens.mjs`                           | variables and styles                                          |
 | Motion                                  | the app's own `tokens.css`, read by `app.mjs` | the Motion variables                                          |
-| Icons and marks                         | `system/icons.mjs`, `system/brand.mjs`        | the Icons page; instances everywhere else                     |
+| Icons and marks                         | `system/{icons,soft,brand}.mjs`               | the Icons page; instances everywhere else                     |
 | How a control looks in each state       | `system/states.mjs`                           | variants, with hover and press                                |
 | Demo figures                            | `system/data.mjs`, `data/`                    | text                                                          |
 | Components                              | `parts/`                                      | the Components page                                           |

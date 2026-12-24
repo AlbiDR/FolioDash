@@ -179,9 +179,8 @@ export function line(parent, name, d, color, weight, o = {}) {
 const ALIAS = { panel: "sidebar", download: "import", link: "connection", "chevron-left": "back", info: "notice-info" };
 function paint(parent, part, key, color) {
   const at = { type: "vector", parent: ref(parent), name: part.id, x: 0, y: 0, path: part.d };
-  if (part.paint === "stroke") return line(parent, part.id, part.d, color, STROKE[key], { strokeCap: "none", ...(part.opacity ? { opacity: part.opacity } : {}) }); // ends cut square
   need(T.color, color, "color");
-  const id = run("node.create", { ...at, props: { fill: V(color), stroke: "none", ...(part.paint === "plate" ? { opacity: PLATE_OPACITY.Light } : {}) } });
+  const id = run("node.create", { ...at, props: { fill: V(color), stroke: "none", ...(part.paint === "plate" ? { opacity: PLATE_OPACITY.Light } : part.opacity ? { opacity: part.opacity } : {}) } });
   if (part.rule) add("vector.fillRule", { ids: [ref(id)], rule: part.rule });
   return id;
 }

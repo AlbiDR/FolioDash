@@ -1,8 +1,8 @@
 // The FolioDash icon set. Original drawings for this project; no third-party paths.
 //
-// The idea comes from the brand mark: heavy bars with their ends cut square. Bars are one eighth of the icon's size, and
-// two pieces that are meant to be apart stand at least half a bar apart. A shape that is closed in life is closed here:
-// a gap in a clock's ring or beside a lens reads as damage.
+// The idea comes from the brand mark: heavy bars with their ends cut square and the tip of every corner taken off. Bars are
+// one eighth of the icon's size, and two pieces that are meant to be apart stand at least half a bar apart. A shape that is
+// closed in life is closed here: a gap in a clock's ring or beside a lens reads as damage.
 //   A line drawing is something you can do or go to. A solid drawing states something: where you are, or what happened.
 //
 // Each size is drawn on its own grid, never scaled from another: 16 (bar 2) beside words, 20 (bar 2.5) in controls and
@@ -12,10 +12,14 @@
 //   { id, d, paint: "stroke" | "fill" | "plate", pivot: [x, y], rule?, opacity?, only? }
 // "plate" is drawn only in the solid drawing; `only: "rest"` marks a part the solid drawing leaves out, because the
 // plate has it cut through instead. Everything else is the same in both, so the change can be animated.
+// The drawings below are written with hard corners. At the end of this file every part goes through soft.mjs: a "stroke"
+// becomes the shape it covers, which leaves only "fill" and "plate", and `line` keeps the line it was drawn with, for motion.
+
+import { softLine, softShape } from "./soft.mjs";
 
 export const STROKE = { 40: 5, 24: 3, 20: 2.5, 16: 2 };
 export const PLATE_OPACITY = { Light: 1, Dark: 1 };
-export const CAP = "butt"; // ends are cut square; corners are eased by a round join
+const SOFT = 6; // a corner is eased by a sixth of the bar, as in the brand mark
 
 const n = (v) => +v.toFixed(2);
 export const circle = (cx, cy, r) => `M${n(cx - r)} ${cy} A${r} ${r} 0 1 1 ${n(cx + r)} ${cy} A${r} ${r} 0 1 1 ${n(cx - r)} ${cy} Z`;
@@ -27,7 +31,7 @@ const F = (id, d, pivot) => ({ id, d, paint: "fill", pivot });
 const P = (id, d, pivot) => ({ id, d, paint: "plate", pivot, rule: "evenOdd" });
 const atRest = (part) => ({ ...part, only: "rest" });
 /** A bar or a cut: its corners are eased by a sixth of its thickness, as in the brand mark. */
-const slab = (x, y, w, h) => rr(x, y, w, h, n(Math.min(w, h) / 6));
+const slab = (x, y, w, h) => rr(x, y, w, h, n(Math.min(w, h) / SOFT));
 /** A square standing on its corner, `h` from its middle to a corner before the corners are eased. */
 function gem(x, y, h, r) {
   const k = r * Math.SQRT1_2, at = (a, b) => `${n(a)} ${n(b)}`, turn = (a, b) => `A${r} ${r} 0 0 1 ${at(a, b)}`;
@@ -129,12 +133,23 @@ const chevron = (pts) => [S("chevron", pts[0], pts[1])];
 const master = (s20, s16, s24) => ({ 20: s20, 16: s16, ...(s24 ? { 24: s24 } : {}) });
 
 // ---- the five places, and what each is made of at one size ----
-const portfolio = (bar, axis, trend, foot) => {
-  const line = "M" + trend.map((p) => p.join(" ")).join(" L"), a = trend[0];
-  // the area drops straight down from the outer corners of the trend's two square ends
-  const corner = ([p, q], at, side) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [n(at[0] + (side * bar * (p[1] - q[1])) / l / 2), n(at[1] + (side * bar * (q[0] - p[0])) / l / 2)]; };
-  const left = corner(trend, a, -1), right = corner(trend.slice(-2), trend.at(-1), 1);
-  return [P("area", `${poly(left, ...trend.slice(1), right, [right[0], foot], [left[0], foot])}`, [a[0], foot]), S("axis", axis, [axis.match(/[\d.]+/)[0] * 1, foot]), S("trend", line, a)];
+const portfolio = (bar, axis, drawn, foot) => {
+  // Where the soft tip of a square end reaches: a circle that touches the end and the side of the line. The area drops
+  // straight down from there. On the left it leaves the upper side of the line, on the right the end itself, so its own soft
+  // corner is the same circle.
+  const tip = ([p, q], at, side) => {
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1]), [ux, uy] = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], back = (bar / SOFT) * (Math.abs(ux) + Math.abs(uy) - 1);
+    return [at[0] - (side * bar * uy) / 2 - side * back, at[1] + (side * bar * ux) / 2 + back * (side > 0 ? ux / uy : uy / ux)];
+  };
+  const ends = (t) => [tip(t, t[0], -1), tip(t.slice(-2), t.at(-1), 1)];
+  // beside the upright axis stands the same space as above the level one, and the last tip stops where that axis does;
+  // spreading the points tilts the ends a little, so it is done until both tips stand where they belong
+  const at = axis.match(/[\d.]+/g).map(Number), space = at.at(-2) - bar / 2 - foot, from = at[0] + bar / 2 + space, to = at.at(-1);
+  let trend = drawn;
+  for (let i = 0; i < 6; i++) { const [[l], [r]] = ends(trend); trend = trend.map(([x, y]) => [from + ((x - l) * (to - from)) / (r - l), y]); }
+  trend = trend.map((p) => p.map((v) => +v.toFixed(3)));
+  const line = "M" + trend.map((p) => p.join(" ")).join(" L"), a = trend[0], [l, r] = ends(trend).map(([, y]) => +y.toFixed(3));
+  return [P("area", poly([from, l], [from + bar, n(l + (bar * (trend[1][1] - a[1])) / (trend[1][0] - a[0]))], ...trend.slice(1), [to, r], [to, foot], [from, foot]), [a[0], foot]), S("axis", axis, [at[0], foot]), S("trend", line, a)];
 };
 // a sheet torn along its foot: the outer edge, the inner edge one bar in, and two written lines
 function receipt(bar, [x0, x1, top, foot, tooth, r], marks, holes) {
@@ -309,9 +324,15 @@ export const MARKS = {
   checkpoint: { color: "color/checkpoint", d: "M3.29 0.71 A1 1 0 0 1 4.71 0.71 L7.29 3.29 A1 1 0 0 1 7.29 4.71 L4.71 7.29 A1 1 0 0 1 3.29 7.29 L0.71 4.71 A1 1 0 0 1 0.71 3.29 Z" },
 };
 
+// ---- the finish: no hard corner is left, in any icon ----
+const finish = (bar) => ({ paint, d, ...part }) =>
+  paint === "stroke" ? { ...part, paint: "fill", d: softLine(d, bar, bar / SOFT), line: { d, width: bar } } : { ...part, paint, d: softShape(d, bar / SOFT) };
+for (const art of Object.values(ICONS)) for (const size of Object.keys(art)) art[size] = art[size].map(finish(STROKE[size]));
+for (const mark of Object.values(MARKS)) mark.d = softShape(mark.d, STROKE[16] / SOFT);
+
 // ---- the enlarged drawing for empty places ----
 const enlarge = (d, k) => d.replace(/([A-Z])([^A-Z]*)/g, (_, c, rest) => c + (rest.match(/-?\d*\.?\d+/g) ?? []).map((v, i) => (c === "A" && [2, 3, 4].includes(i % 7) ? v : n(v * k))).join(" ") + " ").trim();
-for (const art of Object.values(ICONS)) if (art[24]) art[40] = art[24].map((p) => ({ ...p, d: enlarge(p.d, 40 / 24), pivot: p.pivot.map((v) => n((v * 40) / 24)) }));
+for (const art of Object.values(ICONS)) if (art[24]) art[40] = art[24].map((p) => ({ ...p, d: enlarge(p.d, 40 / 24), ...(p.line && { line: { d: enlarge(p.line.d, 40 / 24), width: STROKE[40] } }), pivot: p.pivot.map((v) => n((v * 40) / 24)) }));
 
 export const NAV = ["portfolio", "expenses", "activity", "import", "connection"];
 export const LARGE = Object.keys(ICONS).filter((name) => ICONS[name][24]);
@@ -325,8 +346,7 @@ export function svg(name, size = 20, { selected = false, plate = PLATE_OPACITY.L
   const body = ICONS[name][key].filter((p) => shown(p, selected)).map((p) => {
     const common = `data-part="${p.id}" d="${p.d}"`, rule = p.rule ? ' fill-rule="evenodd"' : "";
     if (p.paint === "plate") return `<path ${common} fill="currentColor"${rule}${plate < 1 ? ` opacity="${plate}"` : ""}/>`;
-    if (p.paint === "fill") return `<path ${common} fill="currentColor"${rule}/>`;
-    return `<path ${common} fill="none" stroke="currentColor" stroke-width="${STROKE[key]}" stroke-linecap="${CAP}" stroke-linejoin="round"${p.opacity ? ` opacity="${p.opacity}"` : ""}/>`;
+    return `<path ${common} fill="currentColor"${rule}${p.opacity ? ` opacity="${p.opacity}"` : ""}/>`;
   }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${key} ${key}">${body}</svg>`;
 }

@@ -1,6 +1,6 @@
 // The icon set (icons.mjs): shared/ui/icons.tsx draws one 24-grid drawing at any size; the design draws each icon for
 // 20 and 16, and the places and empty notes for 24 and 40 as well. [app name or place, status, what changes]
-const REDRAWN = "Heavier: bars an eighth of the size, with square ends, drawn for 16 and 20.", PLATE = "Heavier: bars an eighth of the size, with square ends, drawn for 16, 20 and 24; a solid drawing when it is the current page.";
+const REDRAWN = "Heavier: bars an eighth of the size, with square ends and soft corners, drawn for 16 and 20.", PLATE = "Heavier: bars an eighth of the size, with square ends and soft corners, drawn for 16, 20 and 24; a solid drawing when it is the current page.";
 const SOLID = "app/styles/content-and-notices.css (--notice-icon)", TAG = "app/styles/status-tags.css";
 export const icons = {
   "portfolio": ["overview", "change", PLATE], "expenses": ["expenses", "change", PLATE], "activity": ["activity", "change", PLATE], "import": ["import", "change", PLATE + " A page with a plus; an arrow into a tray was read as a download."], "connection": ["connection", "change", PLATE],
