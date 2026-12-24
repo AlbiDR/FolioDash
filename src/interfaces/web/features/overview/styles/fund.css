@@ -39,7 +39,11 @@
 }
 
 /* The statement history reads in two columns where the card has room for them, so a date and its figures stay close
- * together; narrower, the two halves are one list and the second half's heading is not repeated. */
+ * together; narrower, the two halves are one list: the first half's last row keeps its line, and the second half's
+ * heading takes no height and shows nothing. It stays in the table, because a table's first row sets its columns: that
+ * keeps both halves' columns under each other, and the figures of the second half still have their names when read out.
+ * Each cell draws its own line there: WebKit draws a line that two rows share twice, so it came out darker than the one
+ * between the halves. */
 .fund-history {
   container: fund-history / inline-size;
 }
@@ -48,12 +52,18 @@
   grid-template-columns: minmax(0, 1fr);
 }
 @container fund-history (max-width: 47.499rem) {
-  .statement-continued thead {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
+  .statement-columns .statement-table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .statement-table.statement-continued thead th {
+    padding-block: 0;
+    border: 0;
+    line-height: 0;
     clip-path: inset(50%);
+  }
+  .statement-columns > :not(:last-child) .statement-table tbody tr:last-child :is(th, td) {
+    border-bottom: 1px solid var(--color-border);
   }
 }
 @container fund-history (min-width: 47.5rem) {
