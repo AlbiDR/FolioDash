@@ -11,7 +11,7 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
   const { actions, busy, focusAfterRender, setMessage, signedOut } = x;
   const [asking, setAsking] = useState(false);
   return (
-    <section class="account-section" aria-labelledby="account-device-heading">
+    <section class="card-plain" aria-labelledby="account-device-heading">
       <h2 id="account-device-heading" class="card-title" tabIndex={-1}>
         Where your data lives
       </h2>

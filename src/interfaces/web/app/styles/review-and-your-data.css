@@ -282,7 +282,7 @@
 }
 
 .account .card,
-.account-section {
+.card-plain {
   display: grid;
   gap: var(--space-2-5);
   align-content: start;
@@ -315,7 +315,7 @@
   display: none;
 }
 .account-summary > p,
-.account-section > p {
+.card-plain > p {
   max-width: 65ch;
 }
 /* The connection's few lines break evenly, rather than leaving a word or two under a full line. */
@@ -369,8 +369,8 @@
 
 /* Settings rows: on a wide screen the label and its explanation sit on the left and the one action on the right, so an action is a control, not a bar across the page. A phone keeps the stacked, full-width action. */
 @media (min-width: 47.501rem) {
-  .account-section > button,
-  .account-section > .confirm-action > .confirm-rest {
+  .card-plain > button,
+  .card-plain > .confirm-action > .confirm-rest {
     justify-self: start;
   }
   .account-health,

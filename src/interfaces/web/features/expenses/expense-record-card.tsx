@@ -39,7 +39,7 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
   } = x;
   return (
     <article class="card expense-record" id="expense-record" aria-labelledby="expense-record-heading">
-      <div class="expense-card-heading">
+      <div class="card-head">
         <h2 id="expense-record-heading" class="card-title" tabIndex={-1}>
           Your record
         </h2>

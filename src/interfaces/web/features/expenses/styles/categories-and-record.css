@@ -91,7 +91,7 @@
 .expense-record {
   scroll-margin-top: var(--space-3);
 }
-.expense-record .expense-card-heading {
+.expense-record .card-head {
   align-items: center;
 }
 .expense-record-filters,

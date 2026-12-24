@@ -94,7 +94,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
             </RowLink>
           </article>
           <section class="card expense-averages" aria-labelledby="expense-averages-heading">
-            <div class="expense-card-heading">
+            <div class="card-head">
               <h3 id="expense-averages-heading" class="card-title">
                 Your averages
               </h3>

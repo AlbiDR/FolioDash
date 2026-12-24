@@ -18,7 +18,7 @@ export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): J
       {!signedOut &&
         state.workbook !== null &&
         (state.recoveryTarget != null || pendingChange !== null || historyRestoreMessage !== null) && (
-          <section class="account-section" aria-labelledby="account-recover-history-heading">
+          <section class="card-plain" aria-labelledby="account-recover-history-heading">
             <h2 id="account-recover-history-heading" class="card-title">
               Restore the previous history
             </h2>
@@ -62,7 +62,7 @@ export function AccountHealth(p: { readonly shared: AccountShared }): JSX.Elemen
   return (
     <>
       {!signedOut && state.workbook !== null && (
-        <section class="account-section account-health" aria-labelledby="account-health-heading">
+        <section class="card-plain account-health" aria-labelledby="account-health-heading">
           <h2 id="account-health-heading" class="card-title" tabIndex={-1}>
             Verify your history
           </h2>
@@ -90,7 +90,7 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
   return (
     <>
       {!signedOut && state.workbook !== null && (
-        <section class="account-section account-maintenance" aria-labelledby="account-maintenance-heading">
+        <section class="card-plain account-maintenance" aria-labelledby="account-maintenance-heading">
           <h2 id="account-maintenance-heading" class="card-title" tabIndex={-1}>
             Organize your spreadsheet
           </h2>

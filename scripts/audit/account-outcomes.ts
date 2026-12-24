@@ -42,7 +42,7 @@ const assertions = await runSyntheticJourney({
     await evaluate("document.getElementById('root').style.gridColumn='2'");
     await delay(WAIT.layout);
     await check(
-      "(()=>{const cards=[...document.querySelectorAll('.account-section > .facts > div')].map(e=>e.getBoundingClientRect());return cards.length===3&&cards.every(r=>Math.abs(r.top-cards[0].top)<1&&Math.abs(r.height-cards[0].height)<1)&&cards[0].right<=cards[1].left&&cards[1].right<=cards[2].left})()",
+      "(()=>{const cards=[...document.querySelectorAll('.card-plain > .facts > div')].map(e=>e.getBoundingClientRect());return cards.length===3&&cards.every(r=>Math.abs(r.top-cards[0].top)<1&&Math.abs(r.height-cards[0].height)<1)&&cards[0].right<=cards[1].left&&cards[1].right<=cards[2].left})()",
       "storage facts align in one row on a wide screen",
     );
     try {
@@ -59,7 +59,7 @@ const assertions = await runSyntheticJourney({
       });
     }
     await check(
-      "(()=>{const forget=[...document.querySelectorAll('.account-section > .confirm-action > .confirm-rest > button')].find(button=>button.textContent.trim()==='Forget this device');return !!forget&&forget.getBoundingClientRect().width<forget.closest('.account-section').getBoundingClientRect().width*0.45})()",
+      "(()=>{const forget=[...document.querySelectorAll('.card-plain > .confirm-action > .confirm-rest > button')].find(button=>button.textContent.trim()==='Forget this device');return !!forget&&forget.getBoundingClientRect().width<forget.closest('.card-plain').getBoundingClientRect().width*0.45})()",
       "Forget this device is a compact control, not a bar",
     );
     await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });

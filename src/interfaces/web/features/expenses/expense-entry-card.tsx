@@ -57,7 +57,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
   } = x;
   return (
     <article class="card expense-entry" ref={editorElement} aria-labelledby="expense-entry-heading" data-dirty={dirty}>
-      <div class="expense-card-heading">
+      <div class="card-head">
         <div>
           <p class="eyebrow">Record a day</p>
           <LiveStatus

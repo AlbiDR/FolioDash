@@ -37,7 +37,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
   } = x;
   return (
     <article class="card expense-week" aria-labelledby="expense-week-heading">
-      <div class="expense-card-heading">
+      <div class="card-head">
         <div>
           <h2 id="expense-week-heading" class="card-title" tabIndex={-1}>
             Your week

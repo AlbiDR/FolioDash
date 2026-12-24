@@ -125,7 +125,7 @@ export function ExpenseDataTools(props: {
   }
   return (
     <section class="account screen" aria-labelledby="expense-data-heading">
-      <div class="account-section">
+      <div class="card-plain">
         <h2 id="expense-data-heading" class="card-title">
           Your work expense history
         </h2>

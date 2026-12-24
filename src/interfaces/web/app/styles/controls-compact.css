@@ -13,15 +13,7 @@
  */
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
   /* 36px: at least 12px of clear space. */
-  .shell
-    :is(
-      button.primary,
-      a.primary,
-      .hero-action,
-      .expense-card-heading > button,
-      .expense-review-link,
-      .details > button
-    ) {
+  .shell :is(button.primary, a.primary, .hero-action, .expense-review-link, .details > button) {
     --hit-extend: calc((var(--touch-target) - var(--control-compact)) / 2);
     min-height: var(--control-compact);
   }
@@ -72,7 +64,6 @@
       button.primary,
       a.primary,
       .hero-action,
-      .expense-card-heading > button,
       .expense-review-link,
       .details > button,
       .month-actions button,
@@ -91,7 +82,6 @@
       button.primary,
       a.primary,
       .hero-action,
-      .expense-card-heading > button,
       .expense-review-link,
       .details > button,
       .month-actions button,
