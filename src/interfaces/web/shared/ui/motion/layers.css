@@ -155,7 +155,8 @@ details[open]:not([data-closing]) > summary::before {
   height: var(--space-2);
   margin-top: var(--space-2);
   border-radius: var(--shape-full);
-  background: var(--color-surface-2);
+  background: var(--well-fill);
+  box-shadow: var(--depth-well);
   overflow: hidden;
 }
 .history-progress::before {

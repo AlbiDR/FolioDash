@@ -5,8 +5,11 @@
   align-content: start;
   /* A part carried to its new place (layout-glide.ts) starts a few hundred pixels to the side and a chart's grid reaches
    * past its plot: neither may widen the page. Safari scales a page to fit what overflows it, which changes the width
-   * the glide watches and starts another carry. Clipped, not hidden: no scroll container, so sticky parts keep working. */
+   * the glide watches and starts another carry. Clipped, not hidden: no scroll container, so sticky parts keep working.
+   * The clip stands one page inset outside the content, so it cuts no card's shadow at the content's edge. */
   overflow-x: clip;
+  margin-inline: calc(-1 * var(--page-inset));
+  padding-inline: var(--page-inset);
 }
 #main-content > * {
   min-width: 0;
@@ -28,7 +31,6 @@
   position: sticky;
   top: var(--section-nav-top);
   z-index: 9;
-  container: section-bar / scroll-state;
 }
 html:has(.page-nav) {
   --section-nav-top: calc(var(--header-clearance, 0px) + var(--space-2));
@@ -57,7 +59,7 @@ html:has(.page-nav) {
   padding: 0 var(--space-3);
   color: var(--color-muted);
   background: transparent;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--edge-raised);
   border-radius: var(--shape-md);
   font: inherit;
   font-size: var(--text-small);
@@ -78,8 +80,9 @@ html:has(.page-nav) {
 }
 
 /* A phone: the header scrolls away like a large title, so the bar pins at the top, below the status bar of an installed
- * app, across the page's full width, on the page background so content passes under it. Where the browser can tell, a hairline appears under the bar while it
- * is pinned. Kept here rather than in phone.css, which loads before this sheet. */
+ * app, across the page's full width. While it is pinned (data-pinned, page-nav.tsx) it takes the page's color, so content
+ * passes under it, and a hairline; in its place in the page it paints nothing, so it cuts no shadow of the card above it.
+ * Kept here rather than in phone.css, which loads before this sheet. */
 @media (max-width: 47.5rem) {
   .page-nav {
     margin-inline: calc(-1 * max(var(--page-inset), env(safe-area-inset-left)));
@@ -89,15 +92,14 @@ html:has(.page-nav) {
     padding: var(--section-bar-inset) max(var(--page-inset), env(safe-area-inset-right)) var(--section-bar-inset)
       max(var(--page-inset), env(safe-area-inset-left));
     border-radius: 0;
-    background: var(--color-background);
+    background: transparent;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: inset 0 -1px 0 transparent;
   }
-  @container section-bar scroll-state(stuck: top) {
-    .page-nav-jumps {
-      box-shadow: inset 0 -1px 0 var(--color-border);
-    }
+  .page-nav[data-pinned="true"] > .page-nav-jumps {
+    background: var(--page-top);
+    box-shadow: inset 0 -1px 0 var(--edge-divider);
   }
   html:has(.page-nav) {
     --section-nav-top: env(safe-area-inset-top, 0px);
@@ -147,6 +149,10 @@ html:has(.page-nav) {
   color: var(--color-text);
   font-size: var(--text-body);
   line-height: var(--leading-body);
+}
+/* Information takes the soft trace of a sheet; a warning, a success and an error keep an edge in their own tone. */
+.notice:not(.notice-success, .notice-warning) {
+  box-shadow: inset 0 0 0 1px var(--edge-divider);
 }
 .notice::before,
 .review-problem::before,
@@ -218,6 +224,7 @@ html:has(.page-nav) {
   border-radius: var(--shape-full);
   background: var(--color-accent);
   color: var(--color-on-accent);
+  --focus-ink: var(--color-on-accent); /* a ring in the accent would vanish on the accent */
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-title);
@@ -318,9 +325,8 @@ html:has(.page-nav) {
   margin: 0;
   padding-inline: var(--space-3);
   border-radius: var(--shape-md);
-  background: linear-gradient(var(--control-raised-top), var(--control-raised-bottom));
-  box-shadow: inset 0 0 0 1px var(--control-raised-edge);
   color: var(--color-text);
+  --focus-ink: initial; /* neutral, so its ring is the page's blue */
 }
 :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):disabled,
 :is(.notice, .review-problem, .review-adjustments) .confirm-action button:disabled {
@@ -344,12 +350,6 @@ html:has(.page-nav) {
   :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):not(:disabled):hover,
   :is(.notice, .review-problem, .review-adjustments) .confirm-action button:not(:disabled):hover {
     background: color-mix(in srgb, var(--color-accent) 86%, var(--color-text));
-  }
-  .notice.banner > button:not(.primary):not(:disabled):hover {
-    background: linear-gradient(
-      color-mix(in srgb, var(--color-text) 8%, var(--control-raised-top)),
-      color-mix(in srgb, var(--color-text) 8%, var(--control-raised-bottom))
-    );
   }
   /* Neutral like the selection: a chip under a pointer takes the text colour on a light tint, never the accent. */
   .page-nav .page-nav-item:not([aria-current]):hover {
@@ -407,7 +407,7 @@ html:has(.page-nav) {
 }
 @media (hover: hover) and (pointer: fine) {
   .row-link:hover {
-    color: var(--color-accent);
+    color: var(--hover-ink, var(--color-accent));
   }
   .row-link-warning:hover {
     background: color-mix(in srgb, var(--color-caution) 20%, var(--color-surface));

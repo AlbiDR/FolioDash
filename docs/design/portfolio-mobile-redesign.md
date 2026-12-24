@@ -109,29 +109,29 @@ From top to bottom:
   - **Light theme:** the same hues at fixed lightness (base 0.56, pale 0.63, deep 0.45), chroma reduced to stay in gamut. Provisional until the light theme is designed.
   - **Contrast:** every slot keeps at least 3:1 against its card in both themes (non-text contrast).
   - **Which fund has which color** (owner, 2026-12-24; this replaces the place in Holdings' default order, where selling one fund changed the color of others): only a held fund has a color. It takes the first free slot at the statement it first appears on and keeps it while it is held. A sale frees the slot for the next new fund, already on the same statement. A fund bought again gets its old color back when that is free, otherwise the first free one. It is worked out from the statement history alone (`fund-colors.ts`), so nothing is stored and every screen agrees. With more than 15 held funds the slot used least is shared, and Chart lines tells funds apart.
-  - **Sold funds are gray**, in shades spread evenly between two fixed ends (`--fund-sold-strong`, `--fund-sold-soft`), as many as there are sold funds. The first fund ever sold has the strong end, and funds sold one after the other get shades at least a third of the way apart. A new sale may shift the older grays a little. The soft end keeps at least 2:1 on a card in both themes, and the strong end is no stronger than a held fund usually is. The deep card, dark in both themes, has its own pair (`--hero-fund-sold-strong`, `--hero-fund-sold-soft`).
+  - **Sold funds are gray**, in shades spread evenly between two fixed ends (`--fund-sold-strong`, `--fund-sold-soft`), as many as there are sold funds. The first fund ever sold has the strong end, and funds sold one after the other get shades at least a third of the way apart. A new sale may shift the older grays a little. The soft end keeps at least 2:1 on a card in both themes, and the strong end is quieter than every held fund. The deep card, dark in both themes, has its own pair (`--hero-fund-sold-strong`, `--hero-fund-sold-soft`).
   - **Tokens:** fund colours are their own tokens, separate from the chart series tokens, so the Performance line keeps the accent and Expenses categories are unaffected. Forced-colours mode keeps today's fallback.
   - [The palette, measured and drawn on both themes](images/portfolio-fund-palette.png).
 
   | Slot | Name         | Dark      | Light     |
   | ---- | ------------ | --------- | --------- |
-  | 1    | Magenta      | `#e07bd6` | `#a74b9f` |
-  | 2    | Cyan         | `#4ec9dc` | `#008393` |
-  | 3    | Orange       | `#f5b24a` | `#9c6901` |
-  | 4    | Purple       | `#a78bfa` | `#7a5fc3` |
-  | 5    | Yellow       | `#e8d45e` | `#857501` |
-  | 6    | Pale magenta | `#edb9e6` | `#b16eaa` |
-  | 7    | Pale cyan    | `#b3e7f0` | `#4a96a3` |
-  | 8    | Pale orange  | `#ffe3bd` | `#ac803f` |
-  | 9    | Pale purple  | `#c9bef7` | `#8d7bc6` |
-  | 10   | Pale yellow  | `#f2eab4` | `#978a3f` |
-  | 11   | Deep magenta | `#aa58a2` | `#83297d` |
-  | 12   | Deep cyan    | `#349aaa` | `#03616c` |
-  | 13   | Deep orange  | `#bf8933` | `#734c02` |
-  | 14   | Deep purple  | `#7c65be` | `#5c3e9f` |
-  | 15   | Deep yellow  | `#b7a747` | `#625603` |
+  | 1    | Magenta      | `#c557bd` | `#d05fc5` |
+  | 2    | Cyan         | `#27b0c3` | `#098da5` |
+  | 3    | Ochre        | `#bf982b` | `#99750e` |
+  | 4    | Indigo       | `#725bc9` | `#573aa8` |
+  | 5    | Brown        | `#a76002` | `#7c4900` |
+  | 6    | Plum         | `#974c92` | `#90389b` |
+  | 7    | Sky          | `#398dd3` | `#3794e6` |
+  | 8    | Violet       | `#ad7dfe` | `#8c5bd7` |
+  | 9    | Deep teal    | `#b6e4ee` | `#0a3942` |
+  | 10   | Deep purple  | `#c8aefa` | `#43017a` |
+  | 11   | Deep brown   | `#feb580` | `#502600` |
+  | 12   | Mauve        | `#9b7b90` | `#806175` |
+  | 13   | Slate teal   | `#8fbec5` | `#265259` |
+  | 14   | Sand         | `#f3d5b9` | `#a58970` |
+  | 15   | Olive        | `#797654` | `#474423` |
 
-  The closest pairs are pale orange and pale yellow, and deep orange and deep yellow; they only meet in portfolios of ten funds or more.
+  Slots 1 to 8 are the approved design's (`design/system/tokens.mjs`), 9 to 15 were chosen by the same rule. They replace the five hue anchors and three tiers above, whose yellows and golds came too close to each other; the picture still shows the earlier set.
 
   Rejected: blue for a fund (it clashed with the accent), mint for a fund (it clashed with gains), and turning the accent white to keep a blue fund.
 

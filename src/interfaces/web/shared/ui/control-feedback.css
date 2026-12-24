@@ -15,8 +15,10 @@
     [role="option"]
   ):not(svg *) {
   --interaction-family: action;
-  --tint-hover: color-mix(in srgb, var(--color-text) 6%, transparent);
-  --tint-press: color-mix(in srgb, var(--color-text) 10%, transparent);
+  --tint-ink: var(--hover-ink, var(--color-text)); /* on the deep card its light ink: dark on dark would not show */
+  --tint-hover: color-mix(in srgb, var(--tint-ink) 6%, transparent);
+  --tint-press: color-mix(in srgb, var(--tint-ink) 10%, transparent);
+  --ring: transparent; /* the focus ring's color: every state below draws it first, so a pointer or a press keeps it */
   transition:
     color var(--duration-short) var(--ease-smooth),
     background-color var(--duration-short) var(--ease-smooth),
@@ -28,6 +30,47 @@
     translate var(--duration-feedback) var(--ease-smooth),
     transform var(--duration-short) var(--ease-smooth);
   -webkit-tap-highlight-color: transparent;
+}
+/* Raised controls: the primary action, and the neutral buttons listed here. One fill and one list of shadow layers for each
+ * state (tokens.css), so a pointer lifts them, a press sinks them and neither takes their color or their height away.
+ * The first layer is the focus ring's place, empty at rest, so the ring eases in over the same depth. The rules below read
+ * the --control-* names; a control without them is flat and answers with a tint alone. */
+.shell
+  :is(
+    .topbar .icon-button,
+    .topbar .privacy-toggle:not([aria-pressed="true"]),
+    .reset-view,
+    .notice.banner > button:not(.primary),
+    .month-actions > button,
+    .checkpoint-actions > button,
+    .expenses-dashboard
+      button:not(
+        .primary,
+        .quiet,
+        .page-nav-item,
+        .open-row,
+        .detail-dialog-close,
+        :is(.expense-week-list, .expense-record-list, .expense-year-strip) *
+      )
+  ) {
+  --control-rest: var(--raised-rest);
+  --control-lift: var(--raised-lift);
+  --control-press: var(--raised-press);
+  background: var(--raised-fill);
+  color: var(--color-text);
+  box-shadow:
+    inset 0 0 0 2px var(--ring),
+    var(--control-rest);
+}
+.shell .primary {
+  --focus-ink: var(--color-on-accent); /* a ring in the accent would vanish on the accent */
+  --control-rest: var(--primary-rest);
+  --control-lift: var(--primary-lift);
+  --control-press: var(--primary-press);
+  background: var(--primary-fill) var(--color-accent);
+  box-shadow:
+    inset 0 0 0 2px var(--ring),
+    var(--control-rest);
 }
 .shell
   :is(
@@ -42,8 +85,35 @@
     [role="menuitem"],
     [role="option"]
   ):not(svg *):not(:disabled, [aria-disabled="true"]):focus-visible {
-  box-shadow: inset 0 0 0 2px var(--color-accent);
+  --ring: var(--focus-ink, var(--color-accent));
+  box-shadow:
+    inset 0 0 0 2px var(--ring),
+    var(--control-rest, 0 0 transparent);
 }
+@media (hover: hover) and (pointer: fine) {
+  .shell
+    :is(
+      button,
+      a[href],
+      summary,
+      [role="button"],
+      [role="tab"],
+      [role="switch"],
+      [role="checkbox"],
+      [role="radio"],
+      [role="menuitem"],
+      [role="option"]
+    ):not(svg *):not(:disabled, [aria-disabled="true"]):hover {
+    box-shadow:
+      inset 0 0 0 2px var(--ring),
+      var(--control-lift, inset 0 0 0 999px var(--tint-hover));
+  }
+  /* Inline links cannot translate: their animated underline provides the same visible response. */
+  .shell a[href]:not(svg *):hover {
+    text-decoration-color: currentColor;
+  }
+}
+/* After hover, because a mouse that presses is still over the control. */
 .shell
   :is(
     button,
@@ -60,28 +130,9 @@
   scale: var(--motion-control-press);
   translate: 0 0;
   filter: brightness(var(--motion-control-brightness));
-  box-shadow: inset 0 0 0 999px var(--tint-press);
-}
-@media (hover: hover) and (pointer: fine) {
-  .shell
-    :is(
-      button,
-      a[href],
-      summary,
-      [role="button"],
-      [role="tab"],
-      [role="switch"],
-      [role="checkbox"],
-      [role="radio"],
-      [role="menuitem"],
-      [role="option"]
-    ):not(svg *):not(:disabled, [aria-disabled="true"]):hover {
-    box-shadow: inset 0 0 0 999px var(--tint-hover);
-  }
-  /* Inline links cannot translate: their animated underline provides the same visible response. */
-  .shell a[href]:not(svg *):hover {
-    text-decoration-color: currentColor;
-  }
+  box-shadow:
+    inset 0 0 0 2px var(--ring),
+    var(--control-press, inset 0 0 0 999px var(--tint-press));
 }
 
 /* Rows that lead somewhere or open something (a card's disclosure, a group of disclosure rows, a row link) are not
@@ -113,8 +164,8 @@
     :disabled,
     [aria-disabled="true"]
   ):focus-visible {
-  background: color-mix(in srgb, var(--color-text) 5%, transparent);
-  box-shadow: inset 0 0 0 2px var(--color-accent);
+  background: color-mix(in srgb, var(--tint-ink) 5%, transparent);
+  box-shadow: inset 0 0 0 2px var(--focus-ink, var(--color-accent));
 }
 @media (hover: hover) and (pointer: fine) {
   .shell
@@ -122,7 +173,7 @@
       :disabled,
       [aria-disabled="true"]
     ):hover {
-    background: color-mix(in srgb, var(--color-text) 5%, transparent);
+    background: color-mix(in srgb, var(--tint-ink) 5%, transparent);
   }
 }
 .shell
@@ -130,7 +181,7 @@
     :disabled,
     [aria-disabled="true"]
   ):active {
-  background: color-mix(in srgb, var(--color-text) 9%, transparent);
+  background: color-mix(in srgb, var(--tint-ink) 9%, transparent);
 }
 
 .shell :is(input, select, textarea) {
@@ -143,19 +194,32 @@
     scale var(--duration-press) var(--ease-standard),
     translate var(--duration-short) var(--ease-smooth);
 }
-.shell :is(input, select, textarea):not(:disabled):focus-visible {
+/* A date field in Safari's engine keeps the focus on its day, month or year and is not :focus-visible itself. */
+.shell :is(input, select, textarea):not(:disabled):is(:focus-visible, [type="date"]:focus) {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  box-shadow: var(--depth-field-focus);
 }
 .shell input[aria-invalid="true"] {
   border-color: var(--color-error);
 }
 .shell :is(input, select, textarea)[aria-invalid="true"]:not(:disabled):focus-visible {
   border-color: var(--color-error);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error) 16%, transparent);
+  box-shadow: var(--depth-field-wrong);
 }
+/* The browser draws these two itself, and Safari's engine then draws no shadow around them, so their ring is an outline.
+ * It grows from no width: at rest nothing is drawn, not even in forced colors. */
 .shell input:is([type="checkbox"], [type="radio"]) {
   --interaction-family: choice;
+  outline: 0 solid var(--focus-ink, var(--color-accent));
+  outline-offset: 2px;
+  transition:
+    outline-width var(--duration-short) var(--ease-smooth),
+    opacity var(--duration-short) var(--ease-smooth),
+    scale var(--duration-press) var(--ease-standard);
+}
+.shell input:is([type="checkbox"], [type="radio"]):not(:disabled):focus-visible {
+  outline: 2px solid var(--focus-ink, var(--color-accent));
+  box-shadow: none;
 }
 .shell input:is([type="checkbox"], [type="radio"]):not(:disabled):active {
   scale: var(--motion-control-press);
@@ -164,9 +228,9 @@
   --interaction-family: slider;
 }
 @media (hover: hover) and (pointer: fine) {
-  /* A field answers the pointer with a firmer edge, never a halo: the halo is kept for focus, so the two never look alike. */
+  /* A field answers the pointer with a firmer edge, never a ring: the ring is kept for focus, so the two never look alike. */
   .shell :is(input, select, textarea):not(:disabled, :focus-visible, [aria-invalid="true"]):hover {
-    border-color: color-mix(in srgb, var(--color-text) 32%, var(--color-border));
+    border-color: var(--edge-field-hover);
   }
   .shell input:is([type="checkbox"], [type="radio"]):not(:disabled):hover {
     scale: var(--motion-choice-hover);
@@ -231,7 +295,7 @@
   transition: box-shadow var(--duration-short) var(--ease-smooth);
 }
 .shell :is(.chart-values-scroll, .table-scroll):focus-visible {
-  box-shadow: inset 0 0 0 2px var(--color-accent);
+  box-shadow: inset 0 0 0 2px var(--focus-ink, var(--color-accent));
 }
 /* Pointing at a chart or a scrolling table draws the same quiet neutral edge a field shows on hover: enough to say it can
  * be read or scrolled, with no blue and no lift (the card around it already lifts). */
@@ -278,7 +342,7 @@
  * ring, which would otherwise frame this one from outside and spill past the track, and forced colours draw that
  * outline where they drop the shadow. */
 .shell :is(.range-tabs, .segmented).range-selector > button:not(:disabled):focus-visible {
-  box-shadow: inset 0 0 0 2px var(--color-accent);
+  box-shadow: inset 0 0 0 2px var(--focus-ink, var(--color-accent));
   outline: 2px solid transparent;
   outline-offset: -2px;
 }

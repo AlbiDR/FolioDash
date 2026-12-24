@@ -165,7 +165,7 @@ p {
 }
 .facts.prose > div {
   padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--edge-divider);
 }
 .facts.prose dd {
   font-weight: var(--weight-regular);
@@ -184,7 +184,7 @@ p {
   gap: var(--space-1) var(--space-3);
   min-height: var(--touch-target);
   padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--edge-divider);
 }
 
 .facts.stacked > div:last-child {
@@ -213,10 +213,10 @@ p {
 /* A group of disclosure rows: plain rows between hairlines, never boxes. The description sits under the title. */
 .more {
   display: grid;
-  border-block: 1px solid var(--color-border);
+  border-block: 1px solid var(--edge-divider);
 }
 .more > details + details {
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--edge-divider);
 }
 /* The label leads and the chevron closes the row at the right, as on a card's disclosure and on a link row, so every
  * row that opens or goes somewhere ends the same way. A description sits under the label. */
@@ -255,7 +255,7 @@ p {
   padding: var(--space-3) 0;
   margin: 0;
   list-style: none;
-  border-block: 1px solid var(--color-border);
+  border-block: 1px solid var(--edge-divider);
 }
 .journey-steps li {
   display: grid;
@@ -315,7 +315,7 @@ p {
   display: grid;
   gap: var(--space-2);
   align-content: start;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--edge-divider);
   padding-top: var(--space-4);
 }
 .card-plain > .card-title,

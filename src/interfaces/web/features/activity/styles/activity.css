@@ -41,10 +41,11 @@
   min-width: 0;
   max-width: 100%;
   padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--edge-field);
   border-radius: var(--shape-md);
   color: var(--color-text);
-  background: var(--color-surface-2);
+  background: var(--field-fill);
+  box-shadow: var(--depth-field);
   font: inherit;
   font-size: var(--text-body);
 }
@@ -86,7 +87,7 @@
   align-items: baseline;
   gap: var(--space-2);
   padding-block: var(--space-2);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--edge-divider);
   color: var(--color-text);
 }
 .activity-week-head small {
@@ -103,7 +104,7 @@
   align-items: center;
   gap: var(--space-3);
   padding-block: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--edge-divider);
 }
 .activity-row-main {
   display: grid;
@@ -169,7 +170,7 @@
   justify-content: stretch;
   gap: var(--space-1);
   padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--edge-divider);
 }
 .activity-lead dd {
   font-size: var(--text-title);

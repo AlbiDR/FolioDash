@@ -90,10 +90,11 @@ export const ChartBackdrop = memo(function ChartBackdrop(props: {
   );
 });
 
-/** Where the fill under a line is visible: strongest at the line, gone just above the baseline. */
+/** Where the fill under a line is visible: strongest at the line, gone at the baseline, in steps that leave no visible edge. */
 const AREA_FADE: readonly (readonly [number, number])[] = [
   [0, 0.3],
-  [0.92, 0],
+  [0.35, 0.16],
+  [0.7, 0.06],
   [1, 0],
 ];
 

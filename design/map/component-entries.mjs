@@ -17,16 +17,16 @@ export const components = {
   // Actions
   "Button": {
     app: "Button (level primary, quiet or none), .hero-action and the banner button; PendingButton when the action takes time",
-    code: ["shared/controls/actions/button.tsx", "shared/controls/pending-button.tsx", "app/styles/forms-and-buttons.css", "app/styles/content-and-notices.css", "features/overview/styles/summary.css"],
+    code: ["shared/controls/actions/button.tsx", "shared/controls/pending-button.tsx", "app/styles/forms-and-buttons.css", "shared/ui/control-feedback.css", "app/styles/content-and-notices.css", "features/overview/styles/summary.css"],
     variants: { Kind: ["Primary", "Accent", "Secondary"] }, states: [...RFPD, "Busy"],
-    status: "merge", change: "Five looks become two: a blue primary and a raised neutral secondary, both 12px squircles instead of pills.",
+    status: "merge", change: "Five looks become two: a blue primary and a raised neutral secondary, both 12px squircles instead of pills. The colors and depth of both are in place since stage 1 of the new look; the shape and the tonal buttons are not.",
     notes: ["Accent is Primary without the icon: one look in code, with an optional icon.", "PendingButton keeps the width of its longest label while busy, stays readable, and says it is busy (aria-busy).", "The secondary is drawn 40px high; the app's buttons are 48px.", "A disabled primary turns gray (surface-2 fill, card edge, muted label) instead of fading; a busy one stays solid.", "ConfirmAction, ConsentAction and RevealGate are this Button too: the two answers of a question, the button a tick unlocks (the Confirmations board), and Show amounts in place of a locked action (Day entry).", "Back to Portfolio after a save is a link, not a button: it takes the secondary's look from `a.link-button` in forms-and-buttons.css."],
   },
   "Icon button": {
     app: "IconButton, used by UpdateNowButton, SidebarToggle, ResetView, the panel's close button and the week arrows of Expenses",
     code: ["shared/controls/actions/icon-button.tsx", "app/styles/page-chrome.css", "app/toolbar/update-now-button.tsx", "app/toolbar/sidebar-state.tsx", "shared/controls/actions/reset-view.tsx", "shared/controls/dialog/detail-dialog.tsx", "features/expenses/expense-week-card.tsx"],
     variants: { Icon: ["refresh", "eye", "panel", "close", "chevron-left", "chevron", "eye-off", "sidebar-closed", "reset"] }, states: RFPD,
-    status: "change", change: "The top bar's raised squircle becomes the look everywhere; the close button is a flat circle today and the week arrows are outlined pills.",
+    status: "change", change: "The top bar's raised squircle becomes the look everywhere; the close button is a flat circle today and the week arrows are raised pills.",
     notes: ["The refresh arrows wind up, turn while checking and land on a tick; under reduced motion only the result shows.", "The sidebar button says aria-expanded and changes its name; each icon button needs a spoken name.", "What the refresh button answers is drawn as Update button.", "ResetView is there only while a chart is off its default.", "A panel's close button gets focus back to the row that opened it."],
   },
   "Link": {
@@ -121,7 +121,7 @@ export const components = {
     app: "Field with <input type=\"search\">, on Holdings and Activity",
     code: ["shared/controls/field.tsx", "features/overview/overview-holdings.tsx", "features/activity/activity-view.tsx", "app/styles/forms-and-buttons.css", "features/activity/styles/activity.css"],
     variants: {}, states: FIELD,
-    status: "change", change: "A bordered box becomes an outlined one with the shared focus ring.",
+    status: "change", change: "In place since stage 1 of the new look, except the drawn sizes and the gap between the outline and the focus ring.",
     notes: ["Text stays 16px in the field, or iOS zooms the page; the design draws 14px.", "On Holdings it appears only with seven funds or more; Escape clears it, and Clear search is disabled while it is empty.", "With amounts hidden, Activity's hint stops offering a search by amount.", "Activity styles its own copy of the field; use the one Field look."],
   },
   "Expense tabs": {
@@ -377,7 +377,7 @@ export const components = {
     app: "Button with the class .month-step, and the Latest button, in StatementPicker",
     code: ["shared/controls/actions/button.tsx", "features/overview/months/statement-picker.tsx", "features/overview/styles/first-run-and-months.css"],
     variants: { Way: ["Previous", "Next", "Latest"] }, states: RFPD,
-    status: "change", change: "Flat gray pills become the raised secondary button.",
+    status: "change", change: "The pills are raised since stage 1 of the new look; they become the secondary button's 12px squircle.",
     notes: ["In code it is the secondary Button with an arrow.", "The arrow leans its way on hover; not under reduced motion.", "Previous and Next are disabled at the ends. The open statement is announced when it changes."],
   },
   "Month row": {

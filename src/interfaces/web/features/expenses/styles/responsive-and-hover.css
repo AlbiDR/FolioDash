@@ -151,7 +151,7 @@
   }
   .expense-average-grid > * + * {
     border-top: 0;
-    border-left: 1px solid var(--color-border);
+    border-left: 1px solid var(--edge-divider);
     padding-left: var(--space-3);
   }
   .expense-metric {
@@ -164,25 +164,16 @@
   }
 }
 
-/* Hover only where a pointer can hover; on touch it would stick after a tap and look selected. Rows and buttons only. */
-@media (hover: hover) and (pointer: fine) {
-  .expense-note button:hover:not(:disabled),
-  .expense-review button:not(.primary):hover:not(:disabled),
-  .expense-conflict button:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-text) 6%, transparent);
-  }
-}
-
 /* Incremental entry keeps the running total and commit action together and within reach. */
 .expense-save-dock {
   position: relative;
   z-index: 2;
   margin-top: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--edge-raised);
   border-radius: var(--shape-md);
   background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--depth-float);
 }
 .expense-save-dock .expense-day-total {
   margin-top: 0;
@@ -205,13 +196,6 @@
 .expense-field {
   padding: 0 var(--space-2);
   border-radius: var(--shape-md);
-}
-.expense-field[data-filled="true"] {
-  /* Tinted toward the text colour, so a filled field is a step lighter than the card in dark mode and a step greyer in light. */
-  background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
-}
-.expense-field:focus-within {
-  background: var(--surface-high);
 }
 
 /* Each amount is one box with its label inside, top left, and the amount under it with the euro sign at the right edge
@@ -236,8 +220,15 @@
   gap: 2px;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--shape-md);
-  box-shadow: inset 0 0 0 1px var(--color-border);
+  background: var(--field-fill);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-field),
+    var(--depth-field);
   cursor: text;
+}
+/* A box with an amount in it is a step off the empty ones, toward the sheet it lies in. */
+.expense-entry .expense-field[data-filled="true"] {
+  background: var(--color-surface-2);
 }
 .expense-entry .expense-field > label {
   color: var(--color-muted);
@@ -289,17 +280,23 @@
   box-shadow: inset 0 -1px 0 0 var(--color-error);
 }
 .expense-entry .expense-field:focus-within {
+  background: color-mix(in srgb, var(--color-accent) 7%, var(--field-fill));
   box-shadow:
     inset 0 0 0 1px var(--color-accent),
-    0 0 0 3px var(--color-accent-soft);
+    var(--depth-field-focus);
 }
 /* An invalid box stays in the error tone while it has focus: the ring and the label say what is wrong, not that the
  * box is selected. */
-.expense-entry .expense-field[data-invalid="true"],
+.expense-entry .expense-field[data-invalid="true"] {
+  box-shadow:
+    inset 0 0 0 1px var(--color-error),
+    0 0 0 3px color-mix(in srgb, var(--color-error) 14%, transparent),
+    inset 0 2px 4px transparent;
+}
 .expense-entry .expense-field[data-invalid="true"]:focus-within {
   box-shadow:
     inset 0 0 0 1px var(--color-error),
-    0 0 0 3px color-mix(in srgb, var(--color-error) 14%, transparent);
+    var(--depth-field-wrong);
 }
 .expense-entry .expense-field[data-invalid="true"]:focus-within > label {
   color: var(--color-error);
@@ -309,7 +306,9 @@
     box-shadow: inset 0 -1px 0 0 color-mix(in srgb, var(--color-text) 24%, transparent);
   }
   .expense-entry .expense-field:not(:focus-within, [data-invalid="true"]):has(input:not(:disabled)):hover {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 24%, var(--color-border));
+    box-shadow:
+      inset 0 0 0 1px var(--edge-field-hover),
+      var(--depth-field);
   }
 }
 
@@ -367,7 +366,7 @@
     min-height: 4.5rem;
     padding: var(--space-2) var(--space-1);
     border-radius: var(--shape-md);
-    box-shadow: inset 0 0 0 1px var(--color-border);
+    box-shadow: inset 0 0 0 1px var(--edge-raised);
     text-align: center;
   }
   .expense-week-list button[aria-pressed="true"] {

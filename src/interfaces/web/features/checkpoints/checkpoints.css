@@ -32,7 +32,7 @@
 .checkpoint-form > .field > input {
   max-width: none;
 }
-/* The note and Save take the whole width; Save is the neutral tonal button, as the other screens' secondary actions. */
+/* The note and Save take the whole width; Save is the neutral raised button, as the other screens' secondary actions. */
 .checkpoint-form > .field:nth-of-type(3),
 .checkpoint-actions {
   grid-column: 1 / -1;
@@ -42,13 +42,7 @@
   gap: var(--space-2);
 }
 .checkpoint-actions > button {
-  background: var(--surface-low);
   color: var(--color-text);
-}
-@media (hover: hover) and (pointer: fine) {
-  .checkpoint-actions > button:not(:disabled):hover {
-    background: color-mix(in srgb, var(--color-text) 6%, var(--surface-low));
-  }
 }
 /* A narrow card stacks the date and the value too. */
 @container checkpoints (max-width: 17rem) {
@@ -103,7 +97,7 @@
   gap: 0 var(--space-3);
   align-items: center;
   padding-block: var(--space-2);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--edge-divider);
 }
 .checkpoint-date {
   grid-column: 1;
@@ -171,7 +165,7 @@
     display: grid;
     margin-top: var(--space-3);
     padding-block: var(--space-1);
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--edge-divider);
     color: var(--color-muted);
   }
   .checkpoint-head > :nth-child(3) {

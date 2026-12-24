@@ -92,7 +92,7 @@ select {
   inset-inline: 0;
   bottom: 0;
   height: 1px;
-  background: var(--color-border);
+  background: var(--edge-divider);
 }
 .range-tabs > button[aria-pressed="true"] {
   color: var(--color-accent);
@@ -236,7 +236,7 @@ select {
 }
 
 .bars-zero {
-  stroke: var(--color-border);
+  stroke: var(--edge-divider);
   stroke-width: 1;
 }
 

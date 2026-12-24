@@ -27,7 +27,7 @@
 /* The value axis: faint steps, a solid zero line, signed short labels on the right, and a dashed divider before the
  * month that is still in progress. */
 .bars-guide {
-  stroke: var(--color-border);
+  stroke: var(--edge-divider);
   stroke-width: 1;
   stroke-dasharray: 2 4;
 }

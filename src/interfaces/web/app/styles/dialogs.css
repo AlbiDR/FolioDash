@@ -3,7 +3,7 @@
  * the chevron on the right edge, here pointing toward what opens. Its feedback is OpenRow's (state-content.css). */
 .card-dialog {
   margin-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--edge-divider);
 }
 .card-dialog > button.open-row {
   --row-bleed: var(--space-2);
@@ -56,6 +56,9 @@
 /* The detail panel (DetailDialog, shared/controls/dialog/detail-dialog.tsx): a card-like surface above a tinted page.
  * Plain tint, no blur, as in Astryx: a blur across the whole screen is costly to repaint on a phone. */
 dialog.detail-dialog {
+  /* A panel opened from the deep card is a sheet: its rings and its words under a pointer are the accent again. */
+  --focus-ink: initial;
+  --hover-ink: initial;
   --dialog-docked: 0;
   --dialog-exit: var(--time-exit);
   --dialog-gutter: var(--space-5);
@@ -67,7 +70,7 @@ dialog.detail-dialog {
   padding: 0;
   overflow: hidden;
   color: var(--color-text);
-  background: var(--color-surface);
+  background: linear-gradient(var(--sheet-top), var(--sheet-bottom)) var(--color-surface);
   border: 0;
   border-radius: var(--shape-lg);
   box-shadow: var(--depth-float);
@@ -99,7 +102,7 @@ dialog.detail-dialog:not([open]) {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--card-padding);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--edge-divider);
 }
 .detail-dialog-header > h2 {
   margin: 0;

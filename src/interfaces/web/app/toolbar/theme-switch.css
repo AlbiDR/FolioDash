@@ -24,7 +24,7 @@
   border-radius: var(--shape-full);
   /* The dark surface is darker than the glass bar, so there the thumb is lifted by a tint of the text colour instead. */
   background: light-dark(var(--color-surface), color-mix(in srgb, var(--color-text) 16%, var(--color-surface)));
-  box-shadow: var(--shadow-handle);
+  box-shadow: var(--depth-row);
   pointer-events: none;
 }
 .theme-split[data-auto="true"] .theme-thumb {

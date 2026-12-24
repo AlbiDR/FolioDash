@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { prefersReducedMotion } from "../motion/reduced-motion";
 import { Button } from "../controls/actions/button";
+import { useMediaQuery } from "./use-media-query";
 
 /**
  * The section bar: one centred row of chips on every screen that has sections (portfolio-mobile-redesign.md, Section
@@ -23,7 +24,29 @@ export function PageNav(props: {
 }): JSX.Element {
   const [current, setCurrent] = useState(props.items[0]?.id ?? "");
   const ids = props.items.map((item) => item.id).join(" ");
+  const phone = useMediaQuery("(max-width: 47.5rem)");
+  const [pinned, setPinned] = useState(false);
+  const bar = useRef<HTMLElement>(null);
   const jumping = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const nav = bar.current;
+    if (nav === null || !phone) return undefined;
+    // The bar is pinned while its upper edge rests on the line it sticks to: with the window's edge taken to be one pixel
+    // below that line, a pinned bar is always cut by it. It is told of coming on screen as well, so a jump that lands
+    // with the bar already pinned is not missed. A style query for this exists, but not in Safari.
+    const line = (Number.parseFloat(getComputedStyle(nav).top) || 0) + 1;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry !== undefined) setPinned(entry.boundingClientRect.top < line);
+      },
+      { rootMargin: `${String(-line)}px 0px 0px 0px`, threshold: [0, 1] },
+    );
+    observer.observe(nav);
+    return () => {
+      observer.disconnect();
+      setPinned(false);
+    };
+  }, [phone]);
   useEffect(() => {
     // A section is the card or section around its heading, or the disclosure itself when the target is one; the one
     // crossing the middle of the viewport is on screen.
@@ -51,7 +74,7 @@ export function PageNav(props: {
     // The items are compared by their ids: a new array with the same sections observes the same elements.
   }, [ids]);
   return (
-    <nav class="page-nav" aria-label="Sections">
+    <nav class="page-nav" aria-label="Sections" ref={bar} data-pinned={pinned}>
       <ul class="page-nav-jumps glass-surface">
         {props.items.map((item) => (
           <li key={item.id}>

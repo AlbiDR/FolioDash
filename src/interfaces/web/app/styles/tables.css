@@ -71,7 +71,7 @@ table {
 .holdings-table th,
 .holdings-table td {
   padding: 0.7rem var(--space-2);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--edge-divider);
   text-align: right;
   white-space: nowrap;
 }
@@ -157,7 +157,7 @@ table {
 
 .matrix th,
 .matrix td {
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--edge-divider);
   padding: var(--space-1) var(--space-2);
   white-space: nowrap;
 }
@@ -253,7 +253,7 @@ table {
   color: var(--color-muted);
 }
 .matrix .matrix-year-start {
-  box-shadow: inset 2px 0 0 var(--color-border);
+  box-shadow: inset 2px 0 0 var(--edge-divider);
 }
 /* The chosen statement's column is tinted by one element behind the table, so the tint can glide to the next column
  * (months/column-selection.tsx). Its own cells stay transparent. */
@@ -288,7 +288,9 @@ table {
 }
 .matrix td.matrix-best .matrix-figure::before,
 .matrix-key-best::before {
-  background: color-mix(in srgb, var(--color-gain) 28%, transparent);
+  /* As strong as it can be while a gain or a loss on it keeps 4.5:1, and opaque, so the chosen month's column tint under it
+   * takes nothing from that. */
+  background: color-mix(in srgb, var(--color-gain) 16%, var(--color-surface));
 }
 .matrix td.matrix-worst .matrix-figure::before,
 .matrix-key-worst::before {
@@ -325,7 +327,7 @@ table {
 
 .matrix tr.matrix-first > th,
 .matrix tr.matrix-first > td {
-  border-top: 2px solid var(--color-border);
+  border-top: 2px solid var(--edge-divider);
 }
 
 .isin {

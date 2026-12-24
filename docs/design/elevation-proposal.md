@@ -27,6 +27,8 @@ Astryx and the approved component libraries were not searched for an elevation p
 
 ## Proposal
 
+> Superseded on 2026-12-24 by the approved design: `shared/tokens.css` holds the depth of each tier, and [UI system](ui-system.md), "Colors and depth of the approved design", says how it is used. `--depth-flat` and `--shadow-tint` below no longer exist. The text is kept as the record of the proposal.
+
 ### Tiers
 
 | Tier                   | Surfaces                                                                    | Change                                                                              |

@@ -1,7 +1,7 @@
 .chart {
   margin: 0;
   padding: var(--card-padding);
-  background: var(--color-surface);
+  background: linear-gradient(var(--sheet-top), var(--sheet-bottom)) var(--color-surface);
   border-radius: var(--shape-lg);
   box-shadow: var(--card-depth);
 }
@@ -69,7 +69,7 @@
 }
 
 .chart-grid line {
-  stroke: var(--color-grid);
+  stroke: var(--edge-divider);
   stroke-width: 1;
   stroke-opacity: 0.55;
 }

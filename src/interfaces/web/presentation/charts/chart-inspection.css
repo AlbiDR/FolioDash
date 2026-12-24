@@ -46,7 +46,7 @@
 .chart-values {
   min-width: 0;
   padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--edge-divider);
 }
 .chart-tools {
   display: grid;
@@ -82,7 +82,7 @@
   max-block-size: 30rem;
   margin-top: var(--space-3);
   overflow: auto;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--edge-raised);
   border-radius: var(--shape-xs);
   overscroll-behavior-inline: contain;
   scrollbar-color: var(--color-muted) transparent;
@@ -113,7 +113,7 @@
 }
 .chart-table th,
 .chart-table td {
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--edge-divider);
   padding: var(--space-1) var(--space-2);
   text-align: right;
   white-space: nowrap;
@@ -248,7 +248,7 @@
     gap: var(--space-1) var(--space-3);
     padding: var(--space-2);
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--edge-raised);
     border-radius: var(--shape-xs);
   }
   .chart-values-scroll tbody th {

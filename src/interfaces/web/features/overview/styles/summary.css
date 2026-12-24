@@ -6,7 +6,10 @@
 .hero {
   --hero-gain: var(--color-hero-gain);
   --hero-loss: var(--color-hero-loss);
-  --hero-rule: color-mix(in srgb, var(--color-hero-muted) 40%, transparent);
+  --hero-rule: var(--hero-band-lit);
+  /* The page's blue would drown in the card's: on the deep card a focus ring and a word under a pointer take its light ink. */
+  --focus-ink: var(--color-on-hero);
+  --hover-ink: var(--color-on-hero);
   --fund-sold-strong: var(--hero-fund-sold-strong);
   --fund-sold-soft: var(--hero-fund-sold-soft);
   display: flex;
@@ -14,7 +17,7 @@
   /* The same inset as every card, so a hero's text starts on the line the cards beside and below it use. */
   padding: var(--card-padding);
   border-radius: var(--shape-lg);
-  background: var(--color-hero);
+  background: linear-gradient(173deg in oklch, var(--hero-top), 55%, var(--color-hero)) var(--color-hero);
   color: var(--color-on-hero);
   box-shadow: var(--depth-hero);
 }

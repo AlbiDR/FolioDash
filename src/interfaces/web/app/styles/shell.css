@@ -16,13 +16,26 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--color-background);
+  /* The color under the page's gradient, which the phone's own bars copy (app/platform/system-theme.ts). */
+  background: var(--page-top);
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: var(--text-body);
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   font-optical-sizing: auto;
+}
+
+/* The page runs from light to deep on a layer the size of the screen that stays while the page scrolls. As tall as the
+ * page, the gradient was painted again from top to bottom each time a list opened. */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  block-size: 100lvh;
+  background: linear-gradient(var(--page-top), var(--page-bottom));
+  pointer-events: none;
 }
 
 h1,
@@ -38,21 +51,30 @@ a:where(:not(.link-button)) {
   color: var(--color-accent);
 }
 
+/* What an empty field shows as an example: the muted text color, not the browser's own gray, which is one gray for both
+ * themes and too weak in dark. */
+::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
 /* Route changes focus the landmark for orientation; interactive descendants retain their outlines. */
 #main-content:focus {
   outline: none;
 }
 
 a:focus-visible {
-  outline: 3px solid var(--color-accent);
+  outline: 3px solid var(--focus-ink, var(--color-accent));
   outline-offset: 2px;
 }
-/* These draw their own ring (control-feedback.css: an inner accent ring, or an accent border with a soft halo), so the
- * outline stays transparent: it shows only where the ring cannot, as in forced-colours mode. */
+/* These draw their own ring (control-feedback.css: an inner ring, or a field's ring around its border), and a
+ * link that is drawn as a button or a row does too, so the outline stays transparent: it shows only where the ring cannot,
+ * as in forced-colors mode. */
 summary:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+a[class]:not(.privacy-link):focus-visible {
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
@@ -229,7 +251,7 @@ select:focus-visible {
   .nav-list > li:last-child {
     margin-top: auto;
     padding-top: var(--space-group);
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid var(--edge-divider);
   }
 
   /* State by weight: rest 400, a pointer 500, the current page 600. Nothing sits to the right of a label, so a heavier

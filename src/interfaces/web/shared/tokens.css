@@ -25,50 +25,87 @@
    * script there is no mark and the system decides. */
   color-scheme: light dark;
 
-  /* Surfaces, lightest to most elevated tone (Material's surface container roles). */
-  --color-background: light-dark(#eeeeef, #0e0e10);
-  --color-hero: light-dark(#1b1c1f, #2a2c31);
+  /* Six heights in one blue family, each layer up a step lighter in both themes: sunken, page, sheet, row, button and the
+   * deep card (design/guides/2-language.md). The page and a sheet run very softly from top to bottom; the page's run is a
+   * layer the size of the screen (shell.css), never as tall as the page. */
+  --color-background: light-dark(#e6e9f0, #0a0d13);
+  --page-top: light-dark(#eceef3, #0e1017);
+  --page-bottom: light-dark(#e0e4ec, #07090e);
+  /* The deep card runs from ink to blue. Two ends are enough: mixed in OKLCH with its middle a little below the half, the
+   * run stays within 0.02 of the nine steps the design draws (summary.css). */
+  --hero-top: light-dark(#131935, #1a2247);
+  --color-hero: light-dark(#16327f, #274daa);
   --color-on-hero: #f6f6f7;
-  --color-hero-muted: #b7bac1;
-  --color-hero-gain: #8ce0ba;
-  /* A loss on the summary card, as pale as its gain: 6.47:1 on the dark card, 7.9:1 on the light theme's. */
-  --color-hero-loss: #ff8fa6;
-  --color-hero-sheen: color-mix(in srgb, var(--color-on-hero) 8%, transparent);
-  --color-hero-edge: color-mix(in srgb, var(--color-on-hero) 22%, transparent);
+  --color-hero-muted: light-dark(#b9c4de, #c0cbe6);
+  --color-hero-gain: #8ff0c4;
+  /* A loss on the deep card, as pale as its gain. Paler in dark, where the card ends in a lighter blue: at least 4.5:1 on
+   * that lightest end in both themes. */
+  --color-hero-loss: light-dark(#ff8fa6, #ffb5c5);
+  --color-hero-edge: light-dark(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.12));
+  /* The lit line on top of each row of the deep card. */
+  --hero-band-lit: light-dark(rgba(187, 209, 255, 0.13), rgba(196, 216, 255, 0.15));
   --card-padding: clamp(1rem, 1.7vw, 1.5rem);
-  --shadow-card:
-    0 1px 2px light-dark(rgba(20, 20, 24, 0.04), transparent), 0 6px 26px light-dark(transparent, rgba(0, 0, 0, 0.12));
-  /* Depth tiers (UI system amendment 4, card tier amended 2026-12-19). A surface takes exactly one: flat has no edge, card
-   * has one 1px edge and, in light, a layered shadow (none in dark), hero has a shadow and no edge. The card edge measures 1.75:1 against the card and 1.51:1 against the
-   * page here, and 1.54:1 and 1.72:1 in dark. */
-  --edge-card: light-dark(rgba(16, 19, 28, 0.25), rgba(255, 255, 255, 0.14));
-  --depth-flat: none;
+  /* Edges. A sheet, a row and a thumb are traced: a faint edge, a lit top and a soft shadow carry their boundary together.
+   * A field alone has a full outline, over 3:1 on a sheet, so it reads as somewhere to type. */
+  --edge-card: light-dark(rgba(59, 71, 99, 0.08), rgba(255, 255, 255, 0.06));
+  --edge-divider: light-dark(rgba(59, 71, 99, 0.12), rgba(255, 255, 255, 0.08));
+  --edge-raised: light-dark(rgba(59, 71, 99, 0.1), rgba(255, 255, 255, 0.07));
+  --edge-well: light-dark(rgba(59, 71, 99, 0.12), rgba(255, 255, 255, 0.12));
+  --edge-field: light-dark(#7f8696, #737a8a);
+  --edge-field-hover: light-dark(#525a69, #a6adbb);
+
+  /* One light from above: a raised top catches it, a sunken top holds the shade. Soft shadows are for light only: on the
+   * dark page they change nothing a person can see and still cost drawing time, so there their layers are transparent and
+   * depth is the step in tone, the traced edge and the lit top. The lit top is one crisp line: with 1px
+   * of blur on it, scrolling Activity cost Safari's engine two fifths more work (audit:phone-speed). */
+  --light-sheet: light-dark(#ffffff, rgba(255, 255, 255, 0.1));
+  --light-row: light-dark(#ffffff, rgba(255, 255, 255, 0.14));
+  --light-control: light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.25));
+  --shadow-contact: light-dark(rgba(44, 57, 90, 0.12), transparent);
+  --shadow-near: light-dark(rgba(41, 57, 95, 0.07), transparent);
+  --shadow-far: light-dark(rgba(41, 57, 95, 0.1), transparent);
+  --shadow-sheet: light-dark(rgba(41, 57, 95, 0.16), transparent);
+  --shadow-bar: light-dark(rgba(41, 57, 95, 0.06), transparent);
+  --shadow-deep: light-dark(rgba(25, 53, 120, 0.36), transparent);
+  --shadow-inset: light-dark(rgba(46, 58, 85, 0.18), rgba(0, 0, 0, 0.55));
+  /* The crisp line under a button: its boundary, over 3:1 on a light sheet. */
+  --shadow-cut: light-dark(#818ba1, rgba(0, 0, 0, 0.65));
+
+  /* Depth: what a surface does decides which one it takes. The same number of layers in both themes, so a theme change
+   * interpolates layer to layer; the card and its hover shadow match layer for layer too.
+   * A card has one crisp and one soft shadow, not the three the design draws: Safari's engine blurs every one of them again
+   * for each strip that scrolls in, and three made a phone's Portfolio slower than it was. The soft one is pulled in under
+   * the card, so it falls below and hardly to the sides. */
   --depth-card:
-    inset 0 0 0 1px var(--edge-card), 0 1px 2px light-dark(rgb(var(--shadow-tint) / 0.18), transparent),
-    0 4px 12px -2px light-dark(rgb(var(--shadow-tint) / 0.17), transparent),
-    0 16px 32px -4px light-dark(rgb(var(--shadow-tint) / 0.18), transparent), 0 14px 36px transparent;
-  --card-depth: var(--depth-card); /* what a card or a chart takes unless a surface names another tier */
-  /* Elevation prototype (docs/design/elevation-proposal.md): the raised tiers are a stack of contact, body and ambient
-   * layers in light, from one neutral tint, with opacity falling as blur grows. Dark keeps its single deep shadow, so a
-   * theme change and a hover interpolate layer to layer. */
-  --shadow-tint: 16 19 28;
-  --depth-hero:
-    0 1px 2px light-dark(rgb(var(--shadow-tint) / 0.12), transparent),
-    0 8px 16px -4px light-dark(rgb(var(--shadow-tint) / 0.14), transparent),
-    0 24px 48px -12px light-dark(rgb(var(--shadow-tint) / 0.16), transparent),
-    0 14px 36px -10px light-dark(transparent, rgba(0, 0, 0, 0.7));
-  --depth-float:
-    0 1px 2px light-dark(rgb(var(--shadow-tint) / 0.1), transparent),
-    0 8px 16px -4px light-dark(rgb(var(--shadow-tint) / 0.08), transparent),
-    0 16px 32px -8px light-dark(rgb(var(--shadow-tint) / 0.1), transparent),
-    0 10px 40px light-dark(transparent, rgba(0, 0, 0, 0.5));
-  /* The card's hover shadow. Same layer count and order as --depth-card, so the hover interpolates layer to layer. */
+    inset 0 0 0 1px var(--edge-card), inset 0 1px 0 var(--light-sheet), 0 1px 3px var(--shadow-contact),
+    0 12px 24px -6px var(--shadow-sheet);
   --shadow-card-lift:
-    0 1px 3px light-dark(rgb(var(--shadow-tint) / 0.2), transparent),
-    0 8px 16px -2px light-dark(rgb(var(--shadow-tint) / 0.2), transparent),
-    0 20px 40px -4px light-dark(rgb(var(--shadow-tint) / 0.22), transparent),
-    0 14px 36px light-dark(transparent, rgba(0, 0, 0, 0.34));
-  --shadow-handle: 0 1px 3px rgba(0, 0, 0, 0.18);
+    inset 0 1px 0 var(--light-sheet), 0 2px 5px var(--shadow-contact), 0 18px 32px -6px var(--shadow-sheet);
+  --card-depth: var(--depth-card); /* what a card or a chart takes unless a surface names another tier */
+  --depth-row: 0 1px 2px var(--shadow-contact), 0 5px 12px var(--shadow-near), inset 0 1px 0 var(--light-row);
+  --depth-float: 0 4px 8px var(--shadow-contact), 0 12px 24px var(--shadow-far), inset 0 1px 0 var(--light-row);
+  --depth-hero:
+    0 2px 4px var(--shadow-contact), 0 14px 28px -6px var(--shadow-deep),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.2));
+  /* A small button: a crisp lower edge, a soft shadow and a lit top; under a pointer the same layers, farther away, and
+   * pressed the same layers with nothing under them and the shade at the top. */
+  --shadow-handle:
+    0 1px 0 var(--shadow-cut), 0 2px 3px var(--shadow-contact), 0 5px 10px var(--shadow-near),
+    inset 0 1px 0 var(--light-control);
+  --shadow-handle-lift:
+    0 1px 0 var(--shadow-cut), 0 5px 10px var(--shadow-contact), 0 12px 24px var(--shadow-far),
+    inset 0 1px 0 var(--light-control);
+  --shadow-handle-press:
+    0 0 0 var(--shadow-cut), 0 1px 1px transparent, 0 1px 2px transparent, inset 0 2px 3px var(--shadow-inset);
+  /* Sunken: what holds the current choice, and what holds something you type. */
+  --depth-well: inset 0 2px 5px var(--shadow-inset), inset 0 1px 1px var(--shadow-inset);
+  /* A field keeps a place for its focus ring as the first layer, so the ring eases in and the shade under it stays. */
+  --depth-field: 0 0 0 2px transparent, inset 0 2px 4px light-dark(rgba(44, 57, 90, 0.1), rgba(0, 0, 0, 0.35));
+  --depth-field-focus:
+    0 0 0 2px var(--color-accent), inset 0 2px 4px light-dark(rgba(44, 57, 90, 0.1), rgba(0, 0, 0, 0.35));
+  --depth-field-wrong:
+    0 0 0 2px var(--color-error), inset 0 2px 4px light-dark(rgba(44, 57, 90, 0.1), rgba(0, 0, 0, 0.35));
+
   /* The segmented control (shared/ui/range-selector.tsx): a flat track, and a raised surface on the chosen segment that is
    * lighter than the track in both themes, with a hairline edge so it holds its shape on either. */
   --segment-track: var(--color-surface-2);
@@ -77,60 +114,85 @@
     0 1px 2px light-dark(rgba(16, 19, 28, 0.12), rgba(0, 0, 0, 0.45)),
     inset 0 0 0 1px light-dark(rgba(16, 19, 28, 0.05), rgba(255, 255, 255, 0.09));
   --segment-hover: color-mix(in srgb, var(--color-text) 4.5%, transparent);
-  --color-surface: light-dark(#ffffff, #1a1b1e);
-  --surface-low: light-dark(#f7f7f8, #141416);
-  --color-surface-2: light-dark(#f1f1f2, #232428);
-  --surface-high: light-dark(#e6e6e8, #2d2e33);
-  --color-text: light-dark(#1b1c1f, #f1f1f3);
-  --color-muted: light-dark(#5d6066, #a3a6ad);
-  --color-border: light-dark(rgba(16, 19, 28, 0.1), rgba(255, 255, 255, 0.1));
+  --color-surface: light-dark(#f6f7fa, #181c23);
+  --sheet-top: light-dark(#f9fafc, #1b1f28);
+  --sheet-bottom: light-dark(#f3f5f9, #161921);
+  --color-surface-2: light-dark(#f1f3f8, #12151c);
+  --surface-high: light-dark(#dfe3ec, #313742);
+  --well-fill: light-dark(#e2e6ef, #05070c);
+  --field-fill: light-dark(#ffffff, #07090e);
+  --color-text: light-dark(#141924, #f2f4f8);
+  --color-muted: light-dark(#525a69, #a6adbb);
   /* The tint over the page behind a detail panel (Astryx's overlay colour). */
-  --color-overlay: light-dark(rgba(1, 18, 40, 0.4), rgba(17, 17, 18, 0.6));
-  --color-grid: light-dark(rgba(16, 19, 28, 0.1), rgba(255, 255, 255, 0.1));
-  --color-inspect-edge: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+  --color-overlay: light-dark(rgba(26, 33, 54, 0.44), rgba(0, 0, 0, 0.65));
+  --color-inspect-edge: color-mix(in srgb, var(--color-accent) 45%, var(--edge-divider));
   --color-card-edge-lift: color-mix(in srgb, var(--color-accent) 35%, var(--edge-card));
   --shadow-inspect: inset 0 0 0 1px var(--color-inspect-edge), 0 6px 18px var(--color-accent-soft);
 
   /* Dynamic accent: a primary, its tonal container, and a quiet secondary and tertiary. */
-  --color-accent: light-dark(#285bd4, #6ea0ff);
-  --color-accent-soft: light-dark(rgba(40, 91, 212, 0.09), rgba(110, 160, 255, 0.16));
+  --color-accent: light-dark(#2456cf, #7aa6ff);
+  --color-accent-soft: light-dark(rgba(36, 86, 207, 0.09), rgba(122, 166, 255, 0.16));
   --color-on-accent: light-dark(#ffffff, #00143d);
-  --primary-container: light-dark(#e9e9eb, #26282d);
-  --on-primary-container: light-dark(#1b1c1f, #f1f1f3);
-  /* A raised control on the top bar (approved on the Expenses redesign mockup, 2026-12-15): one neutral shifting a step in
-   * tone from top to bottom, never a hue, with a hairline edge; the raised step is the theme control's thumb. */
-  --control-raised-top: light-dark(#ffffff, #2f3137);
-  --control-raised-bottom: light-dark(#f3f3f4, #24262b);
-  --control-raised-edge: light-dark(rgba(27, 28, 31, 0.1), #34363c);
-  --control-raised-high-top: light-dark(#ffffff, #4c4d54);
-  --control-raised-high-bottom: light-dark(#ffffff, #3d3e44);
+  --primary-container: light-dark(#e2e6ef, #282d37);
+  --on-primary-container: var(--color-text);
+  /* A raised control (shared/ui/control-feedback.css says which): one neutral shifting a step in tone from top to bottom,
+   * with a soft trace. Its three states are one list of layers in one order (tint, edge, then the handle's), so each eases
+   * into the next: under a pointer the control rises and turns a step lighter, pressed it sinks and turns darker. */
+  --control-raised-top: light-dark(#ffffff, #313742);
+  --control-raised-bottom: light-dark(#fbfcfe, #282d37);
+  --control-raised-edge: light-dark(rgba(59, 71, 99, 0.18), rgba(255, 255, 255, 0.09));
+  --control-raised-edge-hover: light-dark(rgba(59, 71, 99, 0.3), rgba(255, 255, 255, 0.18));
+  --raised-fill: linear-gradient(var(--control-raised-top), var(--control-raised-bottom));
+  --raised-rest: inset 0 0 0 999px transparent, inset 0 0 0 1px var(--control-raised-edge), var(--shadow-handle);
+  --raised-lift:
+    inset 0 0 0 999px light-dark(rgba(36, 86, 207, 0.03), rgba(242, 244, 248, 0.05)),
+    inset 0 0 0 1px var(--control-raised-edge-hover), var(--shadow-handle-lift);
+  --raised-press:
+    inset 0 0 0 999px light-dark(rgba(59, 71, 99, 0.13), rgba(5, 7, 12, 0.6)),
+    inset 0 0 0 1px var(--control-raised-edge), var(--shadow-handle-press);
+  /* The one blue action, raised the same way. */
+  --primary-raised-top: light-dark(#346aec, #96bbfe);
+  --primary-raised-edge: light-dark(rgba(26, 72, 188, 0.5), rgba(255, 255, 255, 0.18));
+  --shadow-cut-primary: light-dark(#15338a, rgba(0, 0, 0, 0.65));
+  --primary-fill: linear-gradient(var(--primary-raised-top), var(--color-accent));
+  --primary-rest:
+    inset 0 0 0 999px transparent, inset 0 0 0 1px var(--primary-raised-edge), 0 1px 0 var(--shadow-cut-primary),
+    0 1px 2px var(--shadow-contact), 0 5px 12px -2px var(--shadow-deep), inset 0 1px 0 var(--light-control);
+  --primary-lift:
+    inset 0 0 0 999px light-dark(rgba(0, 20, 61, 0.1), rgba(255, 255, 255, 0.2)),
+    inset 0 0 0 1px var(--primary-raised-edge), 0 1px 0 var(--shadow-cut-primary), 0 3px 6px var(--shadow-contact),
+    0 10px 20px -2px var(--shadow-deep), inset 0 1px 0 var(--light-control);
+  --primary-press:
+    inset 0 0 0 999px light-dark(rgba(0, 20, 61, 0.26), rgba(0, 20, 61, 0.2)),
+    inset 0 0 0 1px var(--primary-raised-edge), 0 0 0 var(--shadow-cut-primary), 0 1px 1px transparent,
+    0 1px 2px transparent, inset 0 2px 3px var(--shadow-inset);
 
   --color-gain: light-dark(#0b6e48, #3ddc97);
-  --color-loss: light-dark(#bd2548, #ff6b8a);
+  --color-loss: light-dark(#b8213f, #ff8098);
   --color-caution: #ff9500;
   /* A small caution mark on the light toolbar needs a deeper amber to reach 3:1 (WCAG 1.4.11). */
   --color-caution-mark: light-dark(#c46a00, #ff9500);
-  --color-error: light-dark(#c62850, #ff6b8a);
+  --color-error: var(--color-loss);
   --color-notice: light-dark(rgba(255, 149, 0, 0.14), rgba(255, 159, 10, 0.18));
-  --color-notice-text: light-dark(#8a4b00, #ffc65a);
+  --color-notice-text: light-dark(#8a5200, #ffbe5c);
 
   /* Glass: only for bars and floating controls. */
-  --glass: light-dark(rgba(255, 255, 255, 0.62), rgba(30, 31, 34, 0.55));
-  --glass-edge: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.14));
-  --glass-shadow: var(--depth-float);
+  --glass: light-dark(rgba(247, 248, 251, 0.88), rgba(25, 29, 37, 0.88));
+  --glass-edge: var(--edge-card);
+  --glass-shadow: 0 1px 3px var(--shadow-contact), 0 6px 14px var(--shadow-bar), inset 0 1px 0 var(--light-sheet);
   --glass-blur: blur(28px) saturate(190%);
 
   /* Sold funds: the two ends their grays are mixed between (.fund-sold in charts.css). Both keep 2:1 on a card and are
-     no stronger than a held fund usually is. */
-  --fund-sold-strong: light-dark(#797d86, #7c8089);
-  --fund-sold-soft: light-dark(#a5a9b2, #51555d);
+     quieter than every held fund. */
+  --fund-sold-strong: light-dark(#8d919a, #63676e);
+  --fund-sold-soft: light-dark(#a9adb6, #4d5158);
   /* The same two on the deep card, which is dark in both themes, so there the strong end is the lighter one. */
   --hero-fund-sold-strong: light-dark(#83868f, #9ea2aa);
   --hero-fund-sold-soft: light-dark(#656970, #82868e);
 
-  --series-0: light-dark(#285bd4, #6ea0ff);
+  --series-0: var(--color-accent);
   --series-1: light-dark(#00a884, #3ddc97);
-  --series-2: light-dark(#ff8a00, #ffb340);
+  --series-2: light-dark(#c47500, #ffb340);
   --series-3: light-dark(#8e5cff, #b69cff);
   --series-4: light-dark(#ff3d71, #ff6b8a);
   --series-5: light-dark(#00a7c4, #4fd8e8);
@@ -138,23 +200,23 @@
   --series-7: light-dark(#a2845e, #ac8e68);
 
   /* Held funds' colors, the same on every screen; which fund has which is worked out in fund-colors.ts (see
-     docs/design/portfolio-mobile-redesign.md, "Colour"). Base, pale, then deep tiers of five hues; never the
-     accent blue, gain green or loss red. Separate from the series colours above. Light values are provisional. */
-  --fund-1: light-dark(#a74b9f, #e07bd6); /* Magenta */
-  --fund-2: light-dark(#008393, #4ec9dc); /* Cyan */
-  --fund-3: light-dark(#9c6901, #f5b24a); /* Orange */
-  --fund-4: light-dark(#7a5fc3, #a78bfa); /* Purple */
-  --fund-5: light-dark(#857501, #e8d45e); /* Yellow */
-  --fund-6: light-dark(#b16eaa, #edb9e6); /* Pale magenta */
-  --fund-7: light-dark(#4a96a3, #b3e7f0); /* Pale cyan */
-  --fund-8: light-dark(#ac803f, #ffe3bd); /* Pale orange */
-  --fund-9: light-dark(#8d7bc6, #c9bef7); /* Pale purple */
-  --fund-10: light-dark(#978a3f, #f2eab4); /* Pale yellow */
-  --fund-11: light-dark(#83297d, #aa58a2); /* Deep magenta */
-  --fund-12: light-dark(#03616c, #349aaa); /* Deep cyan */
-  --fund-13: light-dark(#734c02, #bf8933); /* Deep orange */
-  --fund-14: light-dark(#5c3e9f, #7c65be); /* Deep purple */
-  --fund-15: light-dark(#625603, #b7a747); /* Deep yellow */
+     docs/design/portfolio-mobile-redesign.md, "Colour"). None is green or red, or a hue close to them: those two mean gain
+     and loss. Separate from the series colours above. 1 to 8 are the design's; 9 to 15 follow the same rule. */
+  --fund-1: light-dark(#d05fc5, #c557bd); /* Magenta */
+  --fund-2: light-dark(#098da5, #27b0c3); /* Cyan */
+  --fund-3: light-dark(#99750e, #bf982b); /* Ochre */
+  --fund-4: light-dark(#573aa8, #725bc9); /* Indigo */
+  --fund-5: light-dark(#7c4900, #a76002); /* Brown */
+  --fund-6: light-dark(#90389b, #974c92); /* Plum */
+  --fund-7: light-dark(#3794e6, #398dd3); /* Sky */
+  --fund-8: light-dark(#8c5bd7, #ad7dfe); /* Violet */
+  --fund-9: light-dark(#0a3942, #b6e4ee); /* Deep teal */
+  --fund-10: light-dark(#43017a, #c8aefa); /* Deep purple */
+  --fund-11: light-dark(#502600, #feb580); /* Deep brown */
+  --fund-12: light-dark(#806175, #9b7b90); /* Mauve */
+  --fund-13: light-dark(#265259, #8fbec5); /* Slate teal */
+  --fund-14: light-dark(#a58970, #f3d5b9); /* Sand */
+  --fund-15: light-dark(#474423, #797654); /* Olive */
 
   /* Shapes: concentric steps, so an inner radius is its container's radius minus the padding. */
   --shape-xs: 8px;
@@ -301,6 +363,17 @@
     --glass-edge: CanvasText;
     --glass-shadow: none;
     --depth-float: none;
+    /* These colors keep the person's own; a gradient is a picture to them and would stay, so its ends are theirs too. */
+    --page-top: Canvas;
+    --page-bottom: Canvas;
+    --sheet-top: Canvas;
+    --sheet-bottom: Canvas;
+    --hero-top: Canvas;
+    --color-hero: Canvas;
+    --control-raised-top: ButtonFace;
+    --control-raised-bottom: ButtonFace;
+    --primary-raised-top: ButtonFace;
+    --primary-fill: none;
     --fund-sold-strong: CanvasText;
     --fund-sold-soft: CanvasText;
     --hero-fund-sold-strong: CanvasText;

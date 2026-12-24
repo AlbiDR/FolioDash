@@ -53,12 +53,12 @@
   border: 1px dashed transparent;
 }
 .manual-fund[data-same="true"] {
-  border-color: var(--color-border);
-  background: var(--surface-low);
+  border-color: var(--edge-raised);
+  background: var(--color-surface-2);
 }
 .manual-fund input::placeholder {
   color: var(--color-muted);
-  opacity: 0.7;
+  opacity: 0.85;
 }
 /* The optional shares and cost sit under a card row; its note keeps a clear gap above the first box. */
 .manual-fund-advanced > .hint {
@@ -102,8 +102,8 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   padding: var(--space-3);
-  background: var(--surface-low);
-  box-shadow: inset 0 0 0 1px var(--color-border);
+  background: var(--color-surface-2);
+  box-shadow: inset 0 0 0 1px var(--edge-raised);
   border-radius: var(--shape-md);
   font-variant-numeric: tabular-nums;
 }
@@ -127,9 +127,10 @@
   padding: var(--space-2) var(--space-3);
   font: inherit;
   color: var(--color-text);
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
+  background: var(--field-fill);
+  border: 1px solid var(--edge-field);
   border-radius: var(--shape-md);
+  box-shadow: var(--depth-field);
 }
 
 .field input:focus-visible,
@@ -201,7 +202,7 @@
   padding: var(--space-3);
   border-radius: var(--shape-lg);
   background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-border);
+  box-shadow: inset 0 0 0 1px var(--edge-raised);
 }
 .questions-rail > h4 {
   margin: 0;
@@ -268,7 +269,7 @@
     gap: var(--space-2);
     padding: var(--space-4);
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--edge-raised);
     border-radius: var(--shape-lg);
     box-shadow: none;
   }
@@ -358,7 +359,7 @@ fieldset label {
   padding: var(--space-3);
   border-radius: var(--shape-lg);
   background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-border);
+  box-shadow: inset 0 0 0 1px var(--edge-raised);
 }
 .statement-figure p {
   margin: 0;

@@ -275,7 +275,7 @@ svg[data-icon] > [data-part] {
     translate: 0 var(--motion-lift);
     box-shadow:
       inset 0 0 0 1px var(--control-raised-edge),
-      var(--depth-float);
+      var(--shadow-handle-lift);
   }
   button.icon-button.reset-view[data-active="true"]:hover:not(:active) > svg {
     rotate: -60deg;
