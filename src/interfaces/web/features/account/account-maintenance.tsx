@@ -8,6 +8,7 @@ import { PendingButton } from "../../shared/controls/pending-button";
 import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { Card } from "../../shared/controls/cards/card";
 
 export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
@@ -18,10 +19,12 @@ export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): J
       {!signedOut &&
         state.workbook !== null &&
         (state.recoveryTarget != null || pendingChange !== null || historyRestoreMessage !== null) && (
-          <section class="card-plain" aria-labelledby="account-recover-history-heading">
-            <h2 id="account-recover-history-heading" class="card-title">
-              Restore the previous history
-            </h2>
+          <Card
+            as="section"
+            look="plain"
+            title="Restore the previous history"
+            titleId="account-recover-history-heading"
+          >
             <p>
               Restore the portfolio and bank statements from before the most recent earlier-history insertion. Changes
               made since then will no longer appear in the current portfolio. Work expenses are not changed.
@@ -50,7 +53,7 @@ export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): J
               </>
             )}
             <Result message={historyRestoreMessage} />
-          </section>
+          </Card>
         )}
     </>
   );
@@ -62,14 +65,15 @@ export function AccountHealth(p: { readonly shared: AccountShared }): JSX.Elemen
   return (
     <>
       {!signedOut && state.workbook !== null && (
-        <section class="card-plain account-health" aria-labelledby="account-health-heading">
-          <h2 id="account-health-heading" class="card-title" tabIndex={-1}>
-            Verify your history
-          </h2>
-          <p class="card-subtitle">
-            Check saved records and compare attached bank statements with your figures. Manual entries have no statement
-            to compare. Your data stays unchanged.
-          </p>
+        <Card
+          as="section"
+          look="plain"
+          class="account-health"
+          title="Verify your history"
+          titleId="account-health-heading"
+          focusable
+          subtitle="Check saved records and compare attached bank statements with your figures. Manual entries have no statement to compare. Your data stays unchanged."
+        >
           <PendingButton
             busy={pending === "verify"}
             label="Check my history"
@@ -78,7 +82,7 @@ export function AccountHealth(p: { readonly shared: AccountShared }): JSX.Elemen
             onClick={() => void verify()}
           />
           <Result message={checkMessage} />
-        </section>
+        </Card>
       )}
     </>
   );
@@ -90,11 +94,15 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
   return (
     <>
       {!signedOut && state.workbook !== null && (
-        <section class="card-plain account-maintenance" aria-labelledby="account-maintenance-heading">
-          <h2 id="account-maintenance-heading" class="card-title" tabIndex={-1}>
-            Organize your spreadsheet
-          </h2>
-          <p class="card-subtitle">Your spreadsheet is maintained automatically. Rebuild its views here when needed.</p>
+        <Card
+          as="section"
+          look="plain"
+          class="account-maintenance"
+          title="Organize your spreadsheet"
+          titleId="account-maintenance-heading"
+          focusable
+          subtitle="Your spreadsheet is maintained automatically. Rebuild its views here when needed."
+        >
           {state.organization !== undefined && <LiveStatus class="hint">{state.organization.message}</LiveStatus>}
           {state.workbookTabs !== undefined && <p class="hint">{describeTabCount(state.workbookTabs)}</p>}
           <Disclosure summary="What organizing changes">
@@ -112,7 +120,7 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
             onClick={() => void tidy()}
           />
           <Result message={tidyMessage} />
-        </section>
+        </Card>
       )}
     </>
   );
@@ -121,15 +129,16 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
 export function AccountRestore(p: { readonly shared: AccountShared }): JSX.Element {
   const { props, x } = p.shared;
   const { state, busy, restore, statements, canRestore } = x;
+  const subtitle = (
+    <>
+      {state.sheet === "missing" ? "Your sheet cannot be opened." : "Your sheet is empty."} This device still has{" "}
+      {countOf(statements, "statement")}.
+    </>
+  );
   return (
     <>
       {canRestore && (
-        <div class="card">
-          <h3 class="card-title">Restore your Google Sheet</h3>
-          <p class="card-subtitle">
-            {state.sheet === "missing" ? "Your sheet cannot be opened." : "Your sheet is empty."} This device still has{" "}
-            {countOf(statements, "statement")}.
-          </p>
+        <Card title="Restore your Google Sheet" level={3} subtitle={subtitle}>
           <p>
             Restoring writes the copy on this device{" "}
             {state.sheet === "missing" ? "into a new Google Sheet" : "back into your empty Google Sheet"}, then reads it
@@ -150,7 +159,7 @@ export function AccountRestore(p: { readonly shared: AccountShared }): JSX.Eleme
             disabled={busy}
             onConfirm={restore}
           />
-        </div>
+        </Card>
       )}
     </>
   );

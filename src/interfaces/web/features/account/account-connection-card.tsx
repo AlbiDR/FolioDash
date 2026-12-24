@@ -7,20 +7,42 @@ import { Result } from "./account-result";
 import type { AccountShared } from "./use-account-controller";
 import { MissingValue } from "../../presentation/missing-value";
 import { Button } from "../../shared/controls/actions/button";
+import { Card } from "../../shared/controls/cards/card";
 
 export function AccountConnectionCard(p: { readonly shared: AccountShared }): JSX.Element {
   const { props, x } = p.shared;
   const { state, actions, pending, busy, connectionHeading, message, run, signedOut, statements } = x;
+  const tone = signedOut
+    ? "idle"
+    : state.connection === "reconnect" || state.connection === "offline"
+      ? "attention"
+      : state.connection !== "renewing" && state.connection !== "waiting" && state.mode === "online"
+        ? "ok"
+        : "idle";
   return (
-    <div class="card account-summary">
-      <h2 id="account-connection-heading" ref={connectionHeading} class="card-title" tabIndex={-1}>
-        Your connection
-      </h2>
+    <Card
+      class="account-summary"
+      title="Your connection"
+      titleId="account-connection-heading"
+      titleRef={connectionHeading}
+    >
+      <p class="card-subtitle account-status" data-tone={tone}>
+        {signedOut
+          ? "Not set up yet."
+          : state.connection === "renewing"
+            ? "Renewing Google access with the account FolioDash remembers…"
+            : state.connection === "waiting"
+              ? "Showing your saved copy. Your next tap renews Google access quietly, then checks for changes."
+              : state.connection === "reconnect"
+                ? "Google access could not be renewed quietly. Reconnect to check your latest history."
+                : state.connection === "offline"
+                  ? "Google could not be reached. Showing your saved copy; automatic checks resume when available."
+                  : state.mode === "online"
+                    ? "Your last Google check completed. Changes are checked automatically while the app is open."
+                    : "Showing your saved copy while FolioDash checks Google for changes."}
+      </p>
       {signedOut ? (
         <>
-          <p class="card-subtitle account-status" data-tone="idle">
-            Not set up yet.
-          </p>
           <p>Connect Google to create a private spreadsheet in your Drive. You control who can share it.</p>
           {!props.clientConfigured && <p class="hint">Add a Google client ID under Advanced to connect.</p>}
           <PendingButton
@@ -34,28 +56,6 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
         </>
       ) : (
         <>
-          <p
-            class="card-subtitle account-status"
-            data-tone={
-              state.connection === "reconnect" || state.connection === "offline"
-                ? "attention"
-                : state.connection !== "renewing" && state.connection !== "waiting" && state.mode === "online"
-                  ? "ok"
-                  : "idle"
-            }
-          >
-            {state.connection === "renewing"
-              ? "Renewing Google access with the account FolioDash remembers…"
-              : state.connection === "waiting"
-                ? "Showing your saved copy. Your next tap renews Google access quietly, then checks for changes."
-                : state.connection === "reconnect"
-                  ? "Google access could not be renewed quietly. Reconnect to check your latest history."
-                  : state.connection === "offline"
-                    ? "Google could not be reached. Showing your saved copy; automatic checks resume when available."
-                    : state.mode === "online"
-                      ? "Your last Google check completed. Changes are checked automatically while the app is open."
-                      : "Showing your saved copy while FolioDash checks Google for changes."}
-          </p>
           <dl class="facts stacked">
             <div>
               <dt>Your Google Sheet</dt>
@@ -122,6 +122,6 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
           Use a different Google account
         </Button>
       )}
-    </div>
+    </Card>
   );
 }

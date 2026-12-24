@@ -11,6 +11,7 @@ import { saveText } from "../../presentation/save-text";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
+import { Card } from "../../shared/controls/cards/card";
 
 export function ExpenseDataTools(props: {
   readonly days: number;
@@ -125,14 +126,12 @@ export function ExpenseDataTools(props: {
   }
   return (
     <section class="account screen" aria-labelledby="expense-data-heading">
-      <div class="card-plain">
-        <h2 id="expense-data-heading" class="card-title">
-          Your work expense history
-        </h2>
-        <p class="card-subtitle">
-          A separate checked record in the same Google Sheet. Portfolio figures and expense history keep their own
-          recovery coverage.
-        </p>
+      <Card
+        look="plain"
+        title="Your work expense history"
+        titleId="expense-data-heading"
+        subtitle="A separate checked record in the same Google Sheet. Portfolio figures and expense history keep their own recovery coverage."
+      >
         <dl class="facts stacked">
           <div>
             <dt>Recorded days</dt>
@@ -242,7 +241,7 @@ export function ExpenseDataTools(props: {
             </Notice>
           </ShowWhen>
         </LiveStatus>
-      </div>
+      </Card>
     </section>
   );
 }

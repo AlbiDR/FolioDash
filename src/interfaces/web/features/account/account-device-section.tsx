@@ -5,16 +5,14 @@ import { Disclosure } from "../../shared/controls/disclosure";
 import { RowLink } from "../../shared/controls/row-link";
 import { PrivacyLink } from "../../shared/controls/privacy-link";
 import { ConfirmAction } from "../../shared/controls/confirm-action";
+import { Card } from "../../shared/controls/cards/card";
 
 export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
   const { actions, busy, focusAfterRender, setMessage, signedOut } = x;
   const [asking, setAsking] = useState(false);
   return (
-    <section class="card-plain" aria-labelledby="account-device-heading">
-      <h2 id="account-device-heading" class="card-title" tabIndex={-1}>
-        Where your data lives
-      </h2>
+    <Card as="section" look="plain" title="Where your data lives" titleId="account-device-heading" focusable>
       <dl class="facts prose">
         <div>
           <dt>Google Sheet</dt>
@@ -64,6 +62,6 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
           </p>
         </Disclosure>
       )}
-    </section>
+    </Card>
   );
 }
