@@ -7,6 +7,7 @@ import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
 import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
+import { Card } from "../../shared/controls/cards/card";
 
 /** Newest date first; checkpoints on one date keep the order they were recorded in, latest first. */
 export function listed(active: readonly Checkpoint[]): readonly Checkpoint[] {
@@ -64,17 +65,22 @@ export function PreservedList(props: {
   const hidden = usePrivacy();
   const text = props.text(hidden);
   return (
-    <section class="card checkpoint-preserved" aria-labelledby={`preserved-${props.workbookId}`}>
-      <h3 id={`preserved-${props.workbookId}`} class="card-title">
-        Kept from another workbook
-      </h3>
-      <p class="card-subtitle">
-        These checkpoints belong to a workbook that is not the one connected now. They are kept on this device, read
-        only. They are not restored into a new workbook.
-        {props.pending.length > 0 ? ` ${saveText.unresolved.checkpointElsewhere}` : ""}
-        {props.unreadable ? ` ${saveText.unresolved.checkpointUnreadable}` : ""}
-        {hidden ? " Amounts are hidden, so the text below and the copy leave them out." : ""}
-      </p>
+    <Card
+      as="section"
+      class="checkpoint-preserved"
+      title="Kept from another workbook"
+      titleId={`preserved-${props.workbookId}`}
+      level={3}
+      subtitle={
+        <>
+          These checkpoints belong to a workbook that is not the one connected now. They are kept on this device, read
+          only. They are not restored into a new workbook.
+          {props.pending.length > 0 ? ` ${saveText.unresolved.checkpointElsewhere}` : ""}
+          {props.unreadable ? ` ${saveText.unresolved.checkpointUnreadable}` : ""}
+          {hidden ? " Amounts are hidden, so the text below and the copy leave them out." : ""}
+        </>
+      }
+    >
       {props.pending.length > 0 && (
         <ul class="checkpoint-list checkpoint-unconfirmed" aria-label="Unconfirmed saves">
           {props.pending.map((command) => (
@@ -139,6 +145,6 @@ export function PreservedList(props: {
           />
         )}
       </Field>
-    </section>
+    </Card>
   );
 }

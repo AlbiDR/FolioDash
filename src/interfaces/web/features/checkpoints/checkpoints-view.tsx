@@ -20,6 +20,7 @@ import "./checkpoints.css";
 import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
+import { Card } from "../../shared/controls/cards/card";
 
 /** The slice of the checkpoint session this screen needs. The app supplies it; nothing here talks to Google. */
 export interface CheckpointScreenState {
@@ -167,12 +168,10 @@ export function CheckpointsView(props: {
   return (
     <section class="screen checkpoints-frame" aria-label="Checkpoints">
       <div class="checkpoints">
-        <div class="card">
-          <h2 class="card-title">Record a checkpoint</h2>
-          <p class="card-subtitle">
-            The total value of your funds on a day between two statements. It is value only: it includes any money you
-            paid in or took out, and it never changes a statement or a gain.
-          </p>
+        <Card
+          title="Record a checkpoint"
+          subtitle="The total value of your funds on a day between two statements. It is value only: it includes any money you paid in or took out, and it never changes a statement or a gain."
+        >
           <ShowWhen value={!signedOut && !state.ready && state.message === ""}>
             <Notice tone="info">
               <p>Checking your checkpoints.</p>
@@ -250,15 +249,13 @@ export function CheckpointsView(props: {
               <p>{problem}</p>
             </Notice>
           </ShowWhen>
-        </div>
+        </Card>
 
-        <div class="card">
-          <h2 class="card-title" tabIndex={-1} ref={listHeading}>
-            Your checkpoints
-          </h2>
-          <p class="card-subtitle">
-            Newest first. On the Performance chart a day shows its latest checkpoint; every one is listed here.
-          </p>
+        <Card
+          title="Your checkpoints"
+          titleRef={listHeading}
+          subtitle="Newest first. On the Performance chart a day shows its latest checkpoint; every one is listed here."
+        >
           {shown.length === 0 ? (
             <p class="empty-note">No checkpoints yet.</p>
           ) : (
@@ -321,7 +318,7 @@ export function CheckpointsView(props: {
               this device until you choose Forget this device.
             </p>
           </CardDialog>
-        </div>
+        </Card>
 
         {state.preserved.map((entry) => (
           <PreservedList
