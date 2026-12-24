@@ -10,7 +10,8 @@ import { resolve } from "node:path";
 import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
 import { type LocalBrowser, withLocalBrowser } from "../lib/local-browser.ts";
-import { type Ceilings, type Choreography, choreographyProblems, loweredCeilings } from "./choreography-policy.ts";
+import { MEASURE, type Measured } from "./choreography-measure.ts";
+import { type Ceilings, choreographyProblems, loweredCeilings } from "./choreography-policy.ts";
 import { DEMO_START, MOTION_SETTLED, SCREEN_HEADINGS, screenArrived } from "../lib/demo-page.ts";
 import { WAIT } from "../lib/audit-timing.ts";
 
@@ -23,31 +24,6 @@ const ONLY = process.env["CHOREOGRAPHY_ONLY"]?.split(",") ?? [];
 const ROUTES = ["overview", "fund", ...Object.keys(SCREEN_HEADINGS).filter((route) => route !== "overview")].filter(
   (route) => ONLY.length === 0 || ONLY.includes(route),
 );
-
-type Measured = Choreography & { readonly names: readonly string[]; readonly countUps: number };
-
-// Every visible animation the arrival started, frozen at its first frame. A count-up runs on its own clock with no target; it is
-// found through the attribute it sets while counting and reported apart, because it starts only for figures in view.
-const MEASURE = `(() => {
-  const names = new Set(); const targets = new Set(); const items = []; let settle = 0; let loops = 0;
-  for (const animation of document.getAnimations()) {
-    const t = animation.effect?.target;
-    // Motion nobody can see, such as a heading inside a closed disclosure, is not part of the arrival; counting it would
-    // also make the measure depend on when lazily loaded content happens to mount.
-    if (t && !t.checkVisibility()) continue;
-    // The outgoing page's exit runs in the view transition's pseudo-elements. It is not part of the arrival (see the header),
-    // yet on a slow runner the previous navigation's transition can still be running when the arrival is measured.
-    if (String(animation.effect?.pseudoElement ?? '').startsWith('::view-transition')) continue;
-    items.push((animation.animationName ?? animation.transitionProperty ?? 'script') + '@' + (t ? t.tagName.toLowerCase() + '.' + String(t.getAttribute('class') ?? '').split(' ').slice(0, 2).join('.') : '?') + (animation.effect?.pseudoElement ?? ''));
-    names.add(animation instanceof CSSAnimation ? animation.animationName
-      : animation instanceof CSSTransition ? 'transition ' + animation.transitionProperty : 'script');
-    if (animation.effect?.target) targets.add(animation.effect.target);
-    const end = animation.effect?.getComputedTiming().endTime ?? 0;
-    if (end === Infinity) loops++; else settle = Math.max(settle, Number(end));
-  }
-  const countUps = document.querySelectorAll('[data-counting]').length;
-  return { kinds: names.size, elements: targets.size, settle: Math.round(settle), loops, countUps, names: [...names].sort(), items: items.sort() };
-})()`;
 
 // Each case loads its own address: navigating to an address that differs only in its fragment is a same-document hash
 // change, not a page load, so a shared address would measure an in-app entry and call it a cold open.

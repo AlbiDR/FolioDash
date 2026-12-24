@@ -43,6 +43,29 @@ describe("malformed ceilings", () => {
   });
 });
 
+describe("unreadable measurements", () => {
+  const ceilings = { "overview:open": arrival(14, 132, 1165), "months:open": arrival(5, 13, 670) };
+  const misread = (settle: unknown) => ({
+    "overview:open": { kinds: 14, elements: 132, settle, loops: 0 } as unknown as ReturnType<typeof arrival>,
+    "months:open": arrival(5, 13, 600),
+  });
+  it.each([null, undefined, Number.NaN, Infinity, "1165"])("fails a time of %s instead of passing it", (settle) => {
+    expect(choreographyProblems(misread(settle), ceilings)).toEqual([
+      `choreography-unreadable overview:open: settle is ${String(settle)}`,
+    ]);
+  });
+  it("fails a new case whose time cannot be read, and never records it", () => {
+    expect(choreographyProblems(misread(null), { "months:open": arrival(5, 13, 670) })).toEqual([
+      "choreography-unreadable overview:open: settle is null",
+      "choreography-unrecorded overview:open",
+    ]);
+    expect(loweredCeilings(misread(null), {})).toEqual({});
+  });
+  it("records nothing at all, so an unreadable time never becomes a ceiling of 0", () => {
+    expect(loweredCeilings(misread(null), ceilings)).toEqual(ceilings);
+  });
+});
+
 describe("loweredCeilings", () => {
   it("lowers each measure independently and never raises one", () => {
     const ceilings = { "overview:open": arrival(34, 60, 1400, 1) };

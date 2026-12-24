@@ -277,6 +277,21 @@ The maintainer approved a new entrance for the Portfolio performance line, from 
 
 No other screen's ceiling changes. This is a rise by maintainer decision, made as a hand edit of `config/motion-baseline.json` in its own commit, as the working notes require; the entrance itself follows in the next commit, so the audit stays within its ceilings at every commit.
 
+### Correction: the Portfolio's arrival time was not checked, 2026-12-24
+
+The Holdings share bar moves with the scroll position, so its animations end at a percentage and not at a time. The choreography audit read that end as a number, got no number, and passed: a time that cannot be read is never above a ceiling. `--record` then took the lower of "no time" and the old ceiling and wrote 0 ms for both Portfolio cases on 2026-12-19. From then on, and probably since the share bar arrived on 2026-12-11, a slow Portfolio could not fail. No other screen has a scroll-driven animation, so no other ceiling was affected.
+
+- Scroll-driven animations are left out of the time. They still count as kinds of motion and as moving elements.
+- A measure that is missing or not a finite number now fails as `choreography-unreadable`, and nothing is recorded while one exists.
+- What the audit reads from the page has its own module, `scripts/audit/choreography-measure.ts`, tested in `tests/scripts/audit/choreography-measure.test.ts`.
+
+| Case             | Last ceiling before the fault | Recorded by the fault | Measured now | Kinds, elements, loops |
+| ---------------- | ----------------------------- | --------------------- | ------------ | ---------------------- |
+| `overview:enter` | 793 ms                        | 0 ms                  | 793 ms       | unchanged              |
+| `overview:open`  | 1,165 ms                      | 0 ms                  | 1,165 ms     | unchanged              |
+
+The two ceilings return to the values they had before the fault. This is not a rise: the Portfolio arrives as fast as it did then.
+
 ## Implementation brief for phases 2 to 6
 
 Written 2026-11-26 from what phases 0 and 1 found, so the remaining phases can be carried out without rediscovering it. Paths are under `src/interfaces/web/` unless named otherwise.
