@@ -58,6 +58,8 @@ export function facts(p, phone, list) {
   return box;
 }
 
+/** The app's words under every ISIN field. */
+export const ISIN_HELP = "Optional: the fund's 12-character code, if it has one";
 /** A labeled field with a value in it, on the library's well. */
 export function field(p, label, value, { muted = false, help, box = {} } = {}) {
   const f = frame(p, { name: label, layout: "v", gap: "space/1", ...box });

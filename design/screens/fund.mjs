@@ -1,6 +1,6 @@
 // One fund (Global Equity). Wording and figures are the live capture's; history rows come from the same demo model.
 import { readFileSync } from "node:fs";
-import { frame, text, rect, icon, instance, barEnds } from "../file/lib.mjs";
+import { frame, text, rect, icon, instance } from "../file/lib.mjs";
 import { C, deepCard, stratum, deepHead, ledger } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
 import { sheet, fixes, performanceChart } from "./sections.mjs";

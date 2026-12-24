@@ -12,10 +12,10 @@ export const errors = [
    ["The file has problems", (p, c) => message(c, p, "Warning", { body: "The file was checked. It has problems, described below." })]],
   [["The file cannot be read", (p, c) => message(c, p, "Error", { title: "This file cannot be read", body: "The file could not be read.", extra: "Choose the file exactly as the bank exported it." })],
    ["No holdings sheet", (p, c) => message(c, p, "Error", { title: "No holdings sheet found", body: "None of the sheets in this file match the supported Fideuram holdings layout. Choose the file exactly as the bank exported it." })]],
-  [["A sheet that cannot be imported, with its cells", (p, c) => message(c, p, "Error", { title: "This sheet cannot be imported", issues: [["M5", "Numbers do not add up: No reading of quantity, price and exchange rate matches the market value."], ["E7", "Duplicate ISIN: This ISIN appears more than once."]], hintText: "If you changed this file by hand, export it again from the bank and choose the new file." })],
+  [["A sheet that cannot be imported, with its cells", (p, c) => message(c, p, "Error", { title: "This sheet cannot be imported", issues: [["M5", "Numbers do not add up: No reading of quantity, price and exchange rate matches the market value."], ["E7", "Duplicate ISIN: This fund appears more than once: the same ISIN, or the same name without an ISIN."]], hintText: "If you changed this file by hand, export it again from the bank and choose the new file." })],
    ["Read in a different form", (p, c) => message(c, p, "Result", { title: "Read in a different form", body: "The file was not in the bank's exact form. Each reading below was checked against the other numbers in the file, and nothing was guessed.", issues: [["L8, L9", "the risk figure cannot be read and is ignored"], ["", "the file has no grand total line"]] })]],
-  [["Manual entry: what to correct", (p, c) => message(c, p, "Error", { title: "Check your entries", issues: [["", "Fund 2: enter a valid ISIN, including its check digit."], ["", "Fund 3: enter a non-negative value in Italian notation, for example 10.000,00. Blank is not zero."]] })],
-   ["Manual entry: a price that jumps", (p, c) => message(c, p, "Warning", { title: "Check the number of shares", issues: [["", "Global Equity: one share moves from 12,40€ to 124,00€. Check the number of shares."]] })]],
+  [["Manual entry: what to correct", (p, c) => message(c, p, "Error", { title: "Check your entries", issues: [["", "Fund 2: enter a valid ISIN, including its check digit, or leave it empty."], ["", "Fund 3: enter a non-negative value in Italian notation, for example 10.000,00. Blank is not zero."]] })],
+   ["Manual entry: a price that jumps", (p, c) => message(c, p, "Warning", { title: "Check the number of shares", issues: [["", "Global Equity: one share moves from 16,47€ to 164,65€. Check the number of shares."]] })]],
   [["Fields: wrong date, wrong amount", (p, c) => {
     const s = card(c, p, "Record a checkpoint");
     field(s, "Date field", "Invalid", "Date", "02/01/2027", "Choose 22 December 2026 or earlier.");
@@ -34,7 +34,7 @@ export const errors = [
     button(c, s, "Save client ID");
   }], ["Spreadsheet checks", (p, c) => {
     message(c, p, "Error", { title: "Something does not match", body: "Replayed 10 of 12 months exactly from attached bank statements. Saved figures differ from the source on March 2026, April 2026." });
-    message(c, p, "Error", { title: "Organization not confirmed", body: "Google is busy or unavailable. Try again shortly." });
+    message(c, p, "Error", { title: "Organization not confirmed", body: "Google could not be reached, so nothing was changed." });
     message(c, p, "Error", { title: "Something went wrong", body: "The result could not be confirmed. Check your spreadsheet and connection before trying again." });
   }]],
   [["Leaving a locked review", (p, c) => message(c, p, "Warning", { body: NOTHING_LOCKED })],

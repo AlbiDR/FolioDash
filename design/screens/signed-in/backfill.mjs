@@ -30,7 +30,7 @@ function valuesManual(s, phone) {
     const c = frame(row, { name: "Fund " + (i + 1), layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
     text(c, `Fund ${i + 1}`, "body/semibold", "color/text", { fill: true });
     P.field(c, "Fund name", name);
-    P.field(c, "ISIN", isin, { help: "The fund's 12-character code" });
+    P.field(c, "ISIN", isin, { help: P.ISIN_HELP });
     P.field(c, "Value (EUR)", value);
     P.link(c, "Remove fund");
   });
@@ -60,7 +60,7 @@ function boundary(s, phone) {
   P.para(s, "Now review what happened between the earlier statement and 15 January 2022.", "color/text");
   questions(s, phone, { mode: "answered", date: "15 January 2022", since: "15 December 2021", review: true, funds: FIRST, after: ["18.500,00€", "8.750,00€", "4.000,00€"], total: "31.000,00€", totalAfter: "31.250,00€" });
 }
-const CHANGES = [["15 January 2022", "30.500,00€", "31.250,00€", "+2.110,40€", "+1.360,40€"], ["26 January 2022", "33.550,00€", "34.300,00€", "+3.628,43€", "+2.878,43€"]];
+const CHANGES = [["15 January 2022", "30.500,00€", "31.250,00€", "+2.075,00€", "+1.325,00€"], ["26 January 2022", "33.550,00€", "34.300,00€", "+3.628,43€", "+2.878,43€"]];
 const COLS = ["Net invested before", "Net invested after", "Gain before", "Gain after"];
 function preview(s, phone) {
   P.link(s, "Back to movements");

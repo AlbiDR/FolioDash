@@ -52,9 +52,10 @@ export const signIn = [
    ["Reconnect needed", (p, c) => connection(c, p, "Google access could not be renewed quietly. Reconnect to check your latest history.", "Reconnect with Google", { attention: true })]],
   [["Google unreachable", (p, c) => connection(c, p, "Google could not be reached. Showing your saved copy; automatic checks resume when available.", "Sync now", { attention: true, checked: "2 days ago" })],
    ["Renewing, and syncing", (p, c) => connection(c, p, "Renewing Google access with the account FolioDash remembers…", "Syncing…", { state: "Busy" })]],
-  [["Sheet needs attention", (p, c) => {
-    message(c, p, "Warning", { title: "Your Google Sheet needs attention", body: "Google is missing checkpoints already saved on this device. Your copy was kept. Review the workbook before saving another checkpoint." });
+  [["Sheet needs attention, or is missing checkpoints", (p, c) => {
+    message(c, p, "Error", { title: "Your Google Sheet needs attention", body: "Your Google Sheet's records failed their checks, so they were not used. This device still has your saved copy. Nothing was changed." });
     attention(c, p, "Your Google Sheet needs attention. See what to do");
+    message(c, p, "Warning", { body: "Google is missing checkpoints already saved on this device. Your copy was kept. Review the workbook before saving another checkpoint." });
   }], ["Portfolio attention", (p, c) => {
     message(c, p, "Unknown", { body: "A history change needs checking before you save another statement.", actions: [["Check it"]] });
     attention(c, p, "Your latest statement is 41 days old (11 November 2026). Add the next one to keep these figures current. Add statement");
@@ -115,9 +116,8 @@ export const hidden = [
     for (const d of ["15 Dec 2026", "15 Nov 2026"]) instance(s, C["Table row"], { Kind: "Row", First: d, Second: M, Third: M }, full);
     instance(s, C["Record card"], { Date: "26 January 2022", Note: "January 2022 close", "First label": "Portfolio value", "First value": M, "Second label": "Net invested", "Second value": M }, full);
   }], ["Fields hide what you type: press to show", (p, c) => {
-    const s = card(c, p, "Record a checkpoint");
-    field(s, "Text field", "Masked", "Total value (EUR)", "••••");
-    field(s, "Text field", "Masked", "Money received (EUR)", "••••", "Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received.");
+    field(card(c, p, "Record a checkpoint"), "Text field", "Masked", "Total value (EUR)", "••••");
+    field(card(c, p, "Money in and out"), "Text field", "Masked", "Total money received from the sale (EUR)", "••••", "Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received.");
   }]],
   [["Copied text leaves amounts out", (p, c) => {
     const s = card(c, p, "Kept from another workbook");

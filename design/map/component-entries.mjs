@@ -189,7 +189,7 @@ export const components = {
     variants: { Emphasis: ["Plain", "Change", "Total"] }, states: [], screens: ["Portfolio", "Fund", "Month by month"],
     status: "change", change: "Fixed column widths; the hairlines go, because the band behind a row divides it; Total gain goes from 18 to 16px.",
     notes: ["Keep the app's shared columns (subgrid): amounts and percentages line up whatever their length. The drawn 104 and 76px are not enough for every amount."],
-    undrawn: ["Open gain and Closed gain under Gain"],
+    undrawn: ["Open Gain and Closed Gain under Gain"],
   },
   "Fund card": {
     app: "HoldingsList's .holding",
@@ -262,6 +262,14 @@ export const components = {
     status: "change", change: "Net invested becomes as large as the value and is told apart by gray; the label loses its semibold.",
     notes: ["Drawn for the eye only (aria-hidden): the figures are also in the values table.", "On a phone the app shows the value at 16px and net invested at 18px; the design shows 22px for both."],
     undrawn: ["Hidden amounts"],
+  },
+  "Share bar piece": {
+    app: "one part of ShareBar, which HoldingsShareBar and the Expenses categories fill",
+    code: ["presentation/charts/share-bar.tsx", "presentation/charts/bars.css", "presentation/charts/chart-arrival.css", "shared/ui/motion/state-charts.css", "features/overview/holdings-share-bar.tsx", "features/overview/styles/holdings-rows.css", "features/expenses/expense-year-section.tsx", "features/expenses/styles/categories-and-record.css"],
+    variants: { Place: ["First", "Middle", "Last", "Only"], State: ["Rest", "Pointed", "Dimmed"] }, states: [], screens: ["Portfolio", "Expenses"],
+    status: "change", change: "Holdings goes from 8 to 10px high, as Expenses already is, and its docked copy with it; the corners between the pieces go from 2 to 3px, and the outer ends are truly round. The pointed and dimmed pieces are new on Expenses, where pointing at a category in the key does it; the app has them on Holdings only.",
+    notes: ["The bar has no trough, fill or edge around it: it is always full, so it stands on the sheet by itself, as wide as the sheet's content. Only a bar that can stay part empty gets a trough.", "The pieces are 2px apart and share the width left over by their shares, so they are placed by the figures, not by a layout.", "The round ends need a real 5px (--shape-bar). With --shape-full beside small corners the browser shrinks all four, and the inner corners of the first and last piece come out square, as they do today.", "The piece of the fund or category pointed at or focused grows to one and a half times its height, from its middle, and the others step back to 35%; the bar's own height never changes. The app grows it with `scale`, which stretches its corners a little too; the drawing keeps them at 5 and 3px, and either is fine.", "It is a picture of the figures beside it, so it stays hidden from screen readers.", "On arrival the pieces of Holdings grow one after another from their left edge, while the Expenses bar is uncovered from the left as one element, to keep that page's arrival short; nothing moves under reduced motion."],
+    undrawn: ["The bar docked under the section tabs while Holdings scrolls past", "Hidden amounts on Expenses: one plain gray piece, so the shares do not show"],
   },
   "Mover row": {
     app: ".month-fund in MonthByFund, with Diverging",

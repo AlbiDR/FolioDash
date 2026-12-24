@@ -1,5 +1,4 @@
 // Month by month. Wording and figures are the live capture's and the running app's.
-import { readFileSync } from "node:fs";
 import { frame, text, rect, icon, instance } from "../file/lib.mjs";
 import { C, deepCard, stratum, deepHead, ledger } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
@@ -7,8 +6,7 @@ import { rowMarks, rankedFigures, RANKED_ROWS } from "../../src/interfaces/web/f
 import { sheet, fixes } from "./sections.mjs";
 import { popup } from "./popups.mjs";
 
-// the capture predates the app's true minus sign
-const T = JSON.parse(readFileSync(new URL("../data/months.json", import.meta.url), "utf8").replace(/"-(?=\d)/g, '"\u2212'));
+const T = D.months;
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const V = (name) => ({ $var: name });
 const full = { sizingH: "fill" };

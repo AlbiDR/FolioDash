@@ -24,11 +24,12 @@ export const statementSave = [
    ["Kept in this tab only", (p, c) => message(c, p, "Warning", { body: "Statement for 15 December 2026 saved in this browser tab only.", extra: "Not connected to Google yet: kept in this browser tab only, and lost when it reloads." })]],
 ];
 
+// the file holds 12 months and the spreadsheet the first 4, so 8 are left to save; after 4 of them, 30 September is next
 function run(c, p, done, line) {
   const s = card(c, p, "Import history");
   heading(s, "Import history");
   words(s, line);
-  progress(c, s, done, 12, c.phone ? 324 : 514);
+  progress(c, s, done, 8, c.phone ? 324 : 514);
 }
 const statements = (s, saved) => ["31 May 2026", "30 June 2026", "31 July 2026"].forEach((d, i) =>
   hint(s, `${i + saved}. ${d}: 8 funds, ${["78.136,86€", "80.412,05€", "81.950,30€"][i]}. ${i === 0 ? "Saved to your spreadsheet and checked." : "Not yet confirmed saved."}`));
@@ -36,10 +37,10 @@ const PAUSED = "Paused after 4 statements were saved";
 
 export const longSaves = [
   [["History file: attaching bank statements", (p, c) => message(c, p, "Busy", { body: "Checking which bank statements are stored, and attaching the missing ones… Keep this page open." })],
-   ["History file: saving", (p, c) => run(c, p, 4, "Saving… 4 of 12 saved. Keep this page open.")]],
-  [["Paused, known failure", (p, c) => message(c, p, "Error", { title: PAUSED, body: "Statement dated 30 June 2026: Your spreadsheet did not accept this, so nothing from this statement was saved. Nothing after it was attempted.", extra: "Choose the file again to resume from what your spreadsheet holds." })],
-   ["Paused, unknown outcome", (p, c) => message(c, p, "Unknown", { title: PAUSED, body: "Statement dated 30 June 2026: " + LOST + " Nothing after it was attempted.", extra: DO_NOT, actions: [CHECK] })]],
-  [["History file: done", (p, c) => message(c, p, "Success", { body: "Done: 12 months saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds." })],
+   ["History file: saving", (p, c) => run(c, p, 4, "Saving… 4 of 8 saved. Keep this page open.")]],
+  [["Paused, known failure", (p, c) => message(c, p, "Error", { title: PAUSED, body: "Statement dated 30 September 2026: Your spreadsheet did not accept this, so nothing from this statement was saved. Nothing after it was attempted.", extra: "Choose the file again to resume from what your spreadsheet holds." })],
+   ["Paused, unknown outcome", (p, c) => message(c, p, "Unknown", { title: PAUSED, body: "Statement dated 30 September 2026: " + LOST + " Nothing after it was attempted.", extra: DO_NOT, actions: [CHECK] })]],
+  [["History file: done", (p, c) => message(c, p, "Success", { body: "Done: 8 months saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds." })],
    ["History file: the run itself failed", (p, c) => message(c, p, "Error", { title: "This cannot be imported", body: "Something went wrong. Nothing more was sent. Reload, connect again, and choose the file again to resume." })]],
   [["Excel files: saving one by one", (p, c) => {
     const s = card(c, p, "Saving");

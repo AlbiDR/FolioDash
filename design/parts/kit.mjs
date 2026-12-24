@@ -1,5 +1,5 @@
 // What every component is registered and dressed with: the list of made parts, and the shared looks.
-import { add, ref, run, frame, text, V } from "../file/lib.mjs";
+import { add, ref, run, frame, text, instance, V } from "../file/lib.mjs";
 import { control, STATES } from "../system/states.mjs";
 
 export const C = {};
@@ -51,6 +51,28 @@ export const ledger = (s, wide, rows) => rows.forEach(([kind, label, amount, per
   add("instance.setProperties", { ids: [ref(i)], properties: { Emphasis: kind, Label: label, Amount: amount, Percent: percent } });
   add("node.set", { ids: [ref(i)], sizingH: "fill", height: { Plain: wide ? 52 : 44, Total: wide ? 64 : 56, Change: wide ? 44 : 40 }[kind] });
 });
+const BAR = { height: 10, gap: 2, pointed: 15 };
+/** One piece of the share bar. Only the bar's own ends are round; the taller piece keeps the same corners. */
+export function barPieces() {
+  const PLACES = [["First", 1, 0], ["Middle", 0, 0], ["Last", 0, 1], ["Only", 1, 1]], corner = (end) => (end ? "shape/bar" : "shape/xs");
+  set("Share bar piece", PLACES.flatMap(([place, l, r]) => ["Rest", "Pointed", "Dimmed"].map((state) => {
+    const f = frame(null, { name: `Place=${place}, State=${state}`, w: 96, h: state === "Pointed" ? BAR.pointed : BAR.height, fill: "fund/1", radius: [corner(l), corner(r), corner(r), corner(l)] });
+    if (state === "Dimmed") add("node.set", { ids: [ref(f)], opacity: 0.35 });
+    return f;
+  })), 3);
+}
+/** The one share bar: [name, color, share] for each piece. It is always full, so it stands on the sheet with no trough. */
+export function shareBar(parent, name, pieces, width) {
+  const bar = frame(parent, { name, w: width, h: BAR.height }), last = pieces.length - 1;
+  const whole = pieces.reduce((a, [, , share]) => a + share, 0), room = width - BAR.gap * last;
+  let x = 0;
+  pieces.forEach(([label, color, share], i) => {
+    const w = (room * share) / whole;
+    instance(bar, C["Share bar piece"], { Place: !last ? "Only" : i === 0 ? "First" : i === last ? "Last" : "Middle" }, { name: label, x: +x.toFixed(2), y: 0, width: +w.toFixed(2), fill: V(color) });
+    x += w + BAR.gap;
+  });
+  return bar;
+}
 export const centered = { layout: "h", main: "center" };
 
 export const ITEMS = [["Portfolio", "portfolio"], ["Expenses", "expenses"], ["Activity", "activity"], ["Import", "download"], ["Your data", "link"]];

@@ -1,7 +1,7 @@
 // The Portfolio page's sections. Phone and desktop call the same functions; only widths and arrangement differ.
-import { add, run, ref, frame, text, rect, line, instance, decorate, barEnds, V, hex, bind } from "../file/lib.mjs";
+import { add, run, ref, frame, text, rect, line, instance, decorate, V, hex, bind } from "../file/lib.mjs";
 import { readFileSync } from "node:fs";
-import { C, card } from "../parts/components.mjs";
+import { C, card, shareBar } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
 import { space } from "../system/tokens.mjs";
 
@@ -166,9 +166,7 @@ export function holdings(parent, { width, pad, columns }) {
   title(frame(count, { name: "Heading line", layout: "h", h: 36, sizingH: "hug" }), "Holdings"); // as tall as the button it shares a line with
   text(count, `${D.held.length} held · ${D.model.funds.length - D.held.length} closed`, "small/regular", "color/muted");
   instance(head, C["Sort control"], { Value: "Default" });
-  const bar = frame(s, { name: "Share bar", layout: "h", h: 16, gap: "space/0", pad: "space/1", radius: "shape/full", fill: "well/fill", stroke: "edge/well" });
-  const total = D.held.reduce((a, f) => a + f.latest.value, 0);
-  barEnds(D.held.map((f) => rect(bar, { name: f.name, fill: D.fundColor(f), w: +(((inner - 10) * f.latest.value) / total).toFixed(2), h: 6, stroke: "well/fill" })));
+  shareBar(s, "Share bar", D.held.map((f) => [f.name, D.fundColor(f), f.latest.value]), inner);
   const find = frame(s, { name: "Find", layout: "v", gap: "space/2" });
   text(find, "Find a fund", "small/semibold", "color/text");
   const line_ = frame(find, { name: "Search line", layout: "h", gap: "space/3" });

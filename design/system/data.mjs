@@ -2,6 +2,8 @@
 // except the few that the live page shows and the model does not hold.
 import { readFileSync } from "node:fs";
 export const model = JSON.parse(readFileSync(new URL("../data/model.json", import.meta.url), "utf8"));
+/** The comparison tables of Month by month: the last seven statements. The capture predates the app's true minus sign. */
+export const months = JSON.parse(readFileSync(new URL("../data/months.json", import.meta.url), "utf8").replace(/"-(?=\d)/g, '"\u2212'));
 const fmt = (v) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace("-", "−");
 export const eur = (cents, sign = false) => (sign && cents > 0 ? "+" : "") + fmt(cents / 100) + "€";
 export const pct = (f, sign = true) => (sign && f > 0 ? "+" : "") + fmt(f * 100) + "%";

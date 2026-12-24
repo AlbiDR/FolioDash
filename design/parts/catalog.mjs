@@ -6,7 +6,7 @@ export const GROUPS = {
   "Actions": ["Button", "Icon button", "Link", "Sort control", "Disclosure row", "Line key", "Attention row"],
   "Choices and fields": ["Segment", "Section tabs", "Range", "Step picker", "Step menu", "Step option", "Theme switch", "Search field", "Expense tabs", "Status tabs", "Privacy button", "Amount field", "Select field", "Checkbox"],
   "Cards": ["Value card", "Stat row", "Fund card", "Notice", "Record card", "Definition", "Total card", "View card", "Day row", "Day tile"],
-  "Data": ["Series figure", "Mover row", "Fund legend", "Table row", "Month cell", "Status", "Column head", "Week head", "Activity row", "Import choice", "File field", "Detail row", "Statement field", "Step button", "Month row", "Step trail", "Fact"],
+  "Data": ["Series figure", "Share bar piece", "Mover row", "Fund legend", "Table row", "Month cell", "Status", "Column head", "Week head", "Activity row", "Import choice", "File field", "Detail row", "Statement field", "Step button", "Month row", "Step trail", "Fact"],
   "Navigation and frames": ["Top bar", "Popup header", "Tab bar", "Sidebar", "Nav item"],
   "Messages, answers and states": ["Message", "Issue item", "Consent check", "Radio choice", "Text field", "Text area", "Date field", "Save progress", "Tooltip", "Status chip", "Update chip", "Update button", "Privacy hidden", "Empty note"],
 };

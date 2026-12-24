@@ -1,7 +1,7 @@
 // Components first drawn for one page: Expenses, Activity, Import, Fund, Month by month, Your data and the popups.
 import { add, ref, frame, text, rect, line, icon, instance, mark as statusMark } from "../file/lib.mjs";
 import { control, STATES } from "../system/states.mjs";
-import { current } from "../system/data.mjs";
+import { current, months } from "../system/data.mjs";
 import { C, each, single, set, prop, box, centered, deepCard, stratum, deepHead } from "./kit.mjs";
 
 export function expenseParts(track) {
@@ -127,23 +127,24 @@ export function activityParts(track) {
   single("Week head", wk); prop("Week", [wl]); prop("Count", [wc]);
 
   const days = [], details = [], totals = [], amounts = CATEGORY_NAMES.map(() => []);
+  const DAY = { Complete: ["Tue 17 Nov", "3 amounts of 5 recorded", "11,80€", ["2,40€", "7,00€", "2,40€", "-", "-"]], Partial: ["Tue 10 Nov", "Missing inbound commute", "10,90€", ["2,40€", "8,50€", "-", "-", "-"]] };
   set("Activity row", ["Wide", "Stacked"].flatMap((layout) => ["Complete", "Partial"].map((result) => {
-    const wide = layout === "Wide";
+    const wide = layout === "Wide", [date, detail, total, costs] = DAY[result];
     const f = frame(null, { name: `Layout=${layout}, Result=${result}`, w: wide ? 742 : 294, layout: wide ? "h" : "v", gap: wide ? "space/2" : "space/1", pad: ["space/2-5", "space/0"], cross: "min" });
     ruled(f);
     const line1 = wide ? f : frame(f, { name: "First line", layout: "h", gap: "space/2", main: "spaceBetween", cross: "baseline" });
     if (wide) {
       const who = frame(f, { name: "Day", layout: "v", gap: "space/1", sizingH: "fill" });
-      days.push(text(who, "Tue 17 Nov", "small/semibold", "color/text", { name: "Date" }));
-      details.push(text(who, "3 amounts of 5 recorded", "caption/regular", "color/muted", { name: "Detail", fill: true }));
-      CATEGORY_NAMES.forEach((n, i) => amounts[i].push(cell(f, "2,40€", 68, "small/regular", "color/muted", n)));
+      days.push(text(who, date, "small/semibold", "color/text", { name: "Date" }));
+      details.push(text(who, detail, "caption/regular", "color/muted", { name: "Detail", fill: true }));
+      CATEGORY_NAMES.forEach((n, i) => amounts[i].push(cell(f, costs[i], 68, "small/regular", "color/muted", n)));
       badge(f, result, 88);
-      totals.push(cell(f, "11,80€", 72, "small/semibold", "color/text", "Total"));
+      totals.push(cell(f, total, 72, "small/semibold", "color/text", "Total"));
     } else {
-      days.push(text(line1, "Tue 17 Nov", "small/semibold", "color/text", { name: "Date" }));
-      totals.push(text(line1, "11,80€", "body/semibold", "color/text", { name: "Total" }));
+      days.push(text(line1, date, "small/semibold", "color/text", { name: "Date" }));
+      totals.push(text(line1, total, "body/semibold", "color/text", { name: "Total" }));
       const line2 = frame(f, { name: "Second line", layout: "h", gap: "space/2", main: "spaceBetween", cross: "center" });
-      details.push(text(line2, "3 amounts of 5 recorded", "caption/regular", "color/muted", { name: "Detail", fill: true }));
+      details.push(text(line2, detail, "caption/regular", "color/muted", { name: "Detail", fill: true }));
       badge(line2, result);
     }
     return f;
@@ -227,11 +228,12 @@ export function monthParts() {
   const slots = {};
   const variants = ["Wide", "Narrow"].flatMap((layout) => ["Head", "Value", "Pair"].map((kind) => {
     const wide = layout === "Wide", cells = wide ? WIDE : NARROW, head = kind === "Head", pair = kind === "Pair";
+    const [name, amounts, percents] = months.portfolio[pair ? 1 : 0]; // two rows of the page's own table
     const labelWidth = wide ? 144 : 112, measure = wide ? 98 : 92, cell = wide ? 123 : 120, h = pair ? 56 : head ? 32 : 40;
     const f = frame(null, { name: `Layout=${layout}, Kind=${kind}`, w: labelWidth + measure + cells * cell, layout: "v", gap: "space/0" });
     const r = frame(f, { name: "Cells", layout: "h", gap: "space/0", h, cross: "center" });
     const first = frame(r, { name: "Row label", layout: "h", w: labelWidth, h, cross: "center", pad: ["space/0", "space/2", "space/0", "space/0"] });
-    (slots.Label ??= []).push(text(first, head ? "Portfolio" : "Total portfolio value", head ? "caption/semibold" : "small/semibold", head ? "color/muted" : "color/text", { name: "Label", fill: true }));
+    (slots.Label ??= []).push(text(first, head ? "Portfolio" : name, head ? "caption/semibold" : "small/semibold", head ? "color/muted" : "color/text", { name: "Label", fill: true }));
     const kindOf = frame(r, { name: "Measure", layout: "v", w: measure, h, gap: "space/0", main: "center" });
     (slots.M1 ??= []).push(text(kindOf, head ? "Measure" : "Currency", head ? "caption/semibold" : "caption/regular", "color/muted", { name: "M1", fill: true }));
     if (pair) (slots.M2 ??= []).push(text(kindOf, "Percentage", "caption/regular", "color/muted", { name: "M2", fill: true }));
@@ -240,15 +242,15 @@ export function monthParts() {
       if (head) {
         const top = frame(col, { name: "Heading", layout: "h", gap: "space/1", main: "max", cross: "center" });
         if (i === WIDE) rect(top, { name: "Ring", fill: "color/surface", stroke: "color/accent", strokeWidth: 2, w: 8, h: 8, radius: "shape/full" });
-        (slots["A" + i] ??= []).push(text(top, "Dec 26", "caption/semibold", "color/muted", { name: "A" + i, align: "right" }));
+        (slots["A" + i] ??= []).push(text(top, months.heads[i - 1], "caption/semibold", "color/muted", { name: "A" + i, align: "right" }));
       } else {
         // each figure sits in its own pill, so the best month can be filled and the lowest outlined
         const figure = (key, chars, style) => {
           const pill = frame(col, { name: "Pill " + key, layout: "h", sizingH: "hug", pad: ["space/0", "space/1"], radius: "shape/sm" });
           (slots[key] ??= []).push(text(pill, chars, style, "color/text", { name: key }));
         };
-        figure("A" + i, "84.236,17€", kind === "Value" ? "small/semibold" : "small/regular");
-        if (pair) figure("B" + i, "+31,33%", "small/regular");
+        figure("A" + i, amounts[i - 1], kind === "Value" ? "small/semibold" : "small/regular");
+        if (pair) figure("B" + i, percents[i - 1], "small/regular");
       }
     }
     rect(f, { name: "Divider", fill: "edge/divider", w: labelWidth + measure + cells * cell, h: 1, sizingH: "fill" });

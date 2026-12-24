@@ -85,7 +85,7 @@ export function foundations() {
 
 /**
  * Common options: name x y w h | layout "v"|"h" | gap pad (space names) | main cross | grow growH ("fill"|"hug"|"fixed")
- * | fill stroke (color names) strokeWidth | radius (shape name) | depth (token name) | gradient [top, bottom] | clip
+ * | fill stroke (color names) strokeWidth | radius (a shape name, or four) | depth (token name) | gradient [top, bottom] | clip
  */
 export function frame(parent, o = {}) {
   const props = { clip: o.clip ?? false, fill: o.fill ? V(o.fill) : "none" };
@@ -113,7 +113,10 @@ export function decorate(id, o) {
     add("node.set", { ids: [ref(id)], padding: [t, r, b, l].map((s) => need(T.space, s, "space")) });
     ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].forEach((f, i) => bind(id, f, [t, r, b, l][i]));
   }
-  if (o.radius) { add("node.set", { ids: [ref(id)], cornerRadius: need(T.shape, o.radius, "shape") }); bind(id, "cornerRadius", o.radius); }
+  if (Array.isArray(o.radius)) { // one per corner, clockwise from the top left
+    add("node.set", { ids: [ref(id)], cornerRadius: o.radius.map((r) => need(T.shape, r, "shape")) });
+    ["topLeftRadius", "topRightRadius", "bottomRightRadius", "bottomLeftRadius"].forEach((f, i) => bind(id, f, o.radius[i]));
+  } else if (o.radius) { add("node.set", { ids: [ref(id)], cornerRadius: need(T.shape, o.radius, "shape") }); bind(id, "cornerRadius", o.radius); }
   if (o.stroke) { need(T.color, o.stroke, "color"); add("node.set", { ids: [ref(id)], stroke: V(o.stroke), strokeWeight: o.strokeWidth ?? T.stroke.hairline, strokeAlign: "inside" });
     const own = Object.keys(T.stroke).find((k) => T.stroke[k] === (o.strokeWidth ?? T.stroke.hairline));
     if (own) bind(id, "strokeWeight", "stroke/" + own);
@@ -311,9 +314,3 @@ export function exec(file, asked, { fresh = false, save = true } = {}) {
   }
 }
 
-/** Round only the outer ends of a bar's first and last piece, concentric with its track. */
-export function barEnds(pieces) {
-  const [first, last] = [pieces[0], pieces.at(-1)];
-  add("node.set", { ids: [ref(first)], cornerRadius: [T.shape["shape/xs"], 0, 0, T.shape["shape/xs"]] });
-  add("node.set", { ids: [ref(last)], cornerRadius: [0, T.shape["shape/xs"], T.shape["shape/xs"], 0] });
-}

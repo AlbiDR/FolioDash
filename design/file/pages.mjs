@@ -69,7 +69,7 @@ export function foundationsPage() {
     rect(row, { fill: "color/accent", w: v, h: 12 });
   }
   heading(sizes, "Radius");
-  const corners = frame(sizes, { name: "Radius", layout: "h", gap: "space/3", cross: "min" });
+  const corners = frame(sizes, { name: "Radius", layout: "h", gap: "space/2-5", cross: "min" });
   for (const [n, v] of Object.entries(T.shape)) {
     const c = frame(corners, { name: n, w: 88, sizingH: "fixed", layout: "v", gap: "space/2" });
     rect(c, { name: "Sample", fill: "well/fill", stroke: "edge/field", w: 88, h: 48, radius: n });

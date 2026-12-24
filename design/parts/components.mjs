@@ -2,7 +2,7 @@
 import { add, ref, frame, text, rect, line, icon, instance, brandMark } from "../file/lib.mjs";
 import { control, STATES } from "../system/states.mjs";
 import { held, latest, totalGain, current, previous, eur, pct } from "../system/data.mjs";
-import { C, each, single, set, prop, well, floating, glass, centered, ITEMS, deepCard, stratum, deepHead, ledger } from "./kit.mjs";
+import { C, each, single, set, prop, well, floating, glass, centered, ITEMS, deepCard, stratum, deepHead, ledger, barPieces } from "./kit.mjs";
 import { expenseParts, activityParts, importParts, fundParts, monthParts, trailParts, factParts, popupParts } from "./page-parts.mjs";
 
 export * from "./kit.mjs";
@@ -167,15 +167,15 @@ export function components() {
   const fields = ["Name", "ISIN", "Value", "Return", "Gain", "Net invested", "Share"];
   const slot = Object.fromEntries(fields.map((n) => [n, []]));
   set("Fund card", each(["Gain", "Loss"]).map(([result, state]) => {
-    const c = result === "Gain" ? "color/gain" : "color/loss";
+    const gain = result === "Gain", c = gain ? "color/gain" : "color/loss"; // two real funds of the sample, each with all of its own figures
     const f = control(null, "surface", state, { name: `Result=${result}, Interaction=${state}`, w: 296, layout: "v", gap: "space/2-5", pad: "space/3", radius: "shape/md" });
     const top = frame(f, { name: "Head", layout: "h", main: "spaceBetween", cross: "min" });
     const l = frame(top, { name: "Identity", layout: "v", sizingH: "hug", gap: "space/1" });
     const r = frame(top, { name: "Worth", layout: "v", sizingH: "hug", gap: "space/1", cross: "max" });
-    slot.Name.push(text(l, "Global Equity", "body/semibold", "color/text", { name: "Name" }));
-    slot.ISIN.push(text(l, "XSDEMOEQ0008", "caption/regular", "color/muted", { name: "ISIN" }));
-    slot.Value.push(text(r, "28.952,39€", "body/semibold", "color/text", { name: "Value" }));
-    slot.Return.push(text(r, result === "Gain" ? "+50,40%" : "−13,66%", "small/semibold", c, { name: "Return" }));
+    slot.Name.push(text(l, gain ? "Global Equity" : "Emerging Markets", "body/semibold", "color/text", { name: "Name" }));
+    slot.ISIN.push(text(l, gain ? "XSDEMOEQ0008" : "XSDEMOEM0002", "caption/regular", "color/muted", { name: "ISIN" }));
+    slot.Value.push(text(r, gain ? "28.952,39€" : "6.734,81€", "body/semibold", "color/text", { name: "Value" }));
+    slot.Return.push(text(r, gain ? "+50,40%" : "−13,66%", "small/semibold", c, { name: "Return" }));
     rect(f, { name: "Divider", fill: "edge/divider", w: 262, h: 1, sizingH: "fill" });
     const bottom = frame(f, { name: "Figures", layout: "h", gap: "space/1" }); // the two amounts share the width, so a longer one has room
     for (const [label, key, color] of [["Gain", "Gain", c], ["Net invested", "Net invested", "color/text"], ["Share", "Share", "color/text"]]) {
@@ -183,9 +183,9 @@ export function components() {
       text(g, label, "caption/regular", "color/muted");
       if (label === "Share") {
         const s = frame(g, { name: "Share line", layout: "h", gap: "space/1", sizingH: "hug" });
-        rect(s, { name: "Swatch", fill: "fund/1", w: 8, h: 8, radius: "shape/full" });
-        slot[key].push(text(s, "34,37%", "small/semibold", color, { name: "Share value" }));
-      } else slot[key].push(text(g, label === "Gain" ? (result === "Gain" ? "+9.702,39€" : "−1.065,19€") : "19.250,00€", "small/semibold", color, { name: label + " value" }));
+        rect(s, { name: "Swatch", fill: gain ? "fund/1" : "fund/2", w: 8, h: 8, radius: "shape/full" });
+        slot[key].push(text(s, gain ? "34,37%" : "8,00%", "small/semibold", color, { name: "Share value" }));
+      } else slot[key].push(text(g, label === "Gain" ? (gain ? "+9.702,39€" : "−1.065,19€") : gain ? "19.250,00€" : "7.800,00€", "small/semibold", color, { name: label + " value" }));
     }
     icon(bottom, "chevron", "size/icon-small", "color/muted");
     return f;
@@ -204,6 +204,8 @@ export function components() {
     return f;
   }), 9);
   prop("Month", months.m); prop("Change", months.v);
+
+  barPieces();
 
   // Mover row (monthly change, by fund)
   const mr = frame(null, { name: "Mover row", w: 296, layout: "v", gap: "space/2" });

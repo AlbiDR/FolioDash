@@ -1,6 +1,6 @@
 // Work expenses. Wording and figures are the live screen's sample tracker, word for word.
-import { add, ref, V, frame, text, rect, instance, barEnds } from "../file/lib.mjs";
-import { C } from "../parts/components.mjs";
+import { add, ref, V, frame, text, rect, instance } from "../file/lib.mjs";
+import { C, shareBar } from "../parts/components.mjs";
 import { sheet, fixes } from "./sections.mjs";
 import { popup } from "./popups.mjs";
 
@@ -120,8 +120,7 @@ function averages(parent, width, phone, box) {
   const ch = row(s, "Categories head", { main: "spaceBetween", cross: "baseline" });
   text(ch, "Categories", "small/semibold", "color/text");
   text(ch, "174,20€", "caption/regular", "color/muted");
-  const bar = frame(s, { name: "Category bar", layout: "h", h: 16, gap: "space/0", pad: "space/1", radius: "shape/full", fill: "well/fill", stroke: "edge/well" });
-  barEnds(CATEGORIES.filter((c) => c[3]).map(([name, , , v]) => rect(bar, { name, fill: "category/" + name.toLowerCase(), w: +(((inner - 10) * v) / 174.2).toFixed(2), h: 6, stroke: "well/fill" })));
+  shareBar(s, "Category bar", CATEGORIES.filter((c) => c[3]).map(([name, , , v]) => [name, "category/" + name.toLowerCase(), v]), inner);
   const keys = frame(s, { name: "Category key", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
   for (const [name, amount, share] of CATEGORIES) {
     const k = frame(keys, { name, layout: phone ? "h" : "v", gap: "space/2", ...(phone ? {} : { sizingH: "fixed", w: (inner - 32) / 5 }) });

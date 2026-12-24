@@ -35,9 +35,9 @@ export function start(body, phone) {
   saved(body, phone);
   json(body);
 }
-/** The head of a step once something is chosen: context line and where the import stands. */
-export function head(body, step) {
-  P.para(body, "Latest statement: 15 December 2026.");
+/** The head of a step once something is chosen: the newest statement saved so far, and where the import stands. */
+export function head(body, step, newest = "15 December 2026") {
+  P.para(body, `Latest statement: ${newest}.`);
   P.trail(body, step);
 }
 function reviewTop(s, phone) {
@@ -79,7 +79,7 @@ function newFund(p) {
   const c = frame(p, { name: "New fund", layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
   text(c, "New fund 4", "body/semibold", "color/text", { fill: true });
   P.field(c, "Fund name", "Clean Energy");
-  P.field(c, "ISIN", "XSDEMOCE0004", { help: "The fund's 12-character code" });
+  P.field(c, "ISIN", "XSDEMOCE0004", { help: P.ISIN_HELP });
   P.field(c, "Current value (EUR)", "1.000,00", { help: "Comma for decimals. Enter 0 explicitly for a zero value." });
   P.disclosure(c, "Advanced (optional)");
   P.link(c, "Remove fund");

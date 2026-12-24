@@ -6,8 +6,8 @@ import { head } from "./import.mjs";
 import { questions, TOTAL } from "./review.mjs";
 
 const SHEETS = [["17-12-2026", "17 December 2026", TOTAL], ["19-12-2026", "19 December 2026", "44.102,60€"]];
-const step = (title, trail, inner) => (body, phone) => {
-  head(body, trail);
+const step = (title, trail, inner, newest) => (body, phone) => {
+  head(body, trail, newest);
   const s = P.sheet(body, title, phone);
   P.h(s, title);
   inner(s, phone);
@@ -63,6 +63,6 @@ export const states = [
   { page: "Import", title: "Excel, check your statements", draw: step("Check your statements", "Money", dates) },
   { page: "Import", title: "Excel, review statement 1 of 2", draw: step("Review statement 1 of 2", "Money", review) },
   { page: "Import", title: "Excel, confirm", draw: step("Review and save your history", "Money", confirm) },
-  { page: "Import", title: "Excel, saving", draw: step("Review and save your history", "Saving", saving) },
-  { page: "Import", title: "Excel, done", draw: step("Your history is ready", "Done", done) },
+  { page: "Import", title: "Excel, saving", draw: step("Review and save your history", "Saving", saving, SHEETS[0][1]) },
+  { page: "Import", title: "Excel, done", draw: step("Your history is ready", "Done", done, SHEETS[1][1]) },
 ];

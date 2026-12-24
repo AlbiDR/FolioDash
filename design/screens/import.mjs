@@ -34,7 +34,7 @@ export function guide(p, phone) {
   });
   para(steps, "Nothing is saved before you confirm.");
   para(part("The bank file"), "The holdings file exactly as Fideuram exports it (.xlsx, with a sheet named Il Mio Patrimonio). Do not rearrange its columns. You can choose several files at once, or one workbook with a statement on each sheet. Files from other banks, .xls, .csv and PDF are not read: enter those values by hand.");
-  para(part("By hand"), "The statement date, then each fund's name, value in euros and ISIN. The ISIN is the fund's 12-character code; it is on your bank statement.");
+  para(part("By hand"), "The statement date, then each fund's name and value in euros. Add the ISIN, the fund's 12-character code on your bank statement, if it has one. A fund without one is recognised by its name, so write it the same way each time.");
 }
 function workspace(parent, phone) {
   const s = sheet(parent, "Add a statement", { pad: phone ? "space/3" : "space/4" });

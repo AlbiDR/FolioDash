@@ -30,7 +30,7 @@ export const appOnly = {
     "Disclosure, InlineDisclosure": "Sections that unfold in place. The design draws them open, by hand.",
     "DeferredView, LiveStatus": "Loading, failed loading, and spoken status lines.",
     "Chart tooltip, date pill, crosshair, chosen month": "What a chart shows while it is read.",
-    "ShareBar, LineChart, MonthlyBars, DetailDialog's panel, ScreenIntro": "Drawn inside the screens, but not made into components of the design.",
+    "LineChart, MonthlyBars, DetailDialog's panel, ScreenIntro": "Drawn inside the screens, but not made into components of the design.",
   },
   tokens: {
     "--fund-9 to --fund-15, --series-0, --series-1, --series-3 to --series-7": "Chart colors the sample portfolio does not reach.",
