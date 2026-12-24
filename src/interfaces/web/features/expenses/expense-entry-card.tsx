@@ -1,7 +1,6 @@
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { DateField } from "../../presentation/date-field";
-import { LiveStatus } from "../../shared/controls/live-status";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong, formatWeekdayDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { EXPENSE_LABELS, isWorkday } from "../../../../core/expenses/work-expenses";
@@ -15,6 +14,7 @@ import { Notice } from "../../shared/controls/notice";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
 import { RevealGate } from "../../presentation/privacy/reveal-gate";
 import { Button } from "../../shared/controls/actions/button";
+import { Card } from "../../shared/controls/cards/card";
 
 export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -56,21 +56,19 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
     showForm,
   } = x;
   return (
-    <article class="card expense-entry" ref={editorElement} aria-labelledby="expense-entry-heading" data-dirty={dirty}>
-      <div class="card-head">
-        <div>
-          <p class="eyebrow">Record a day</p>
-          <LiveStatus
-            as="h2"
-            id="expense-entry-heading"
-            class="card-title expense-date"
-            key={editor.date}
-            quietAtFirst={!moved.current}
-            tabIndex={-1}
-          >
-            {formatWeekdayDateLong(editor.date)}
-          </LiveStatus>
-        </div>
+    <Card
+      as="article"
+      ref={editorElement}
+      class="expense-entry"
+      data-dirty={dirty}
+      eyebrow="Record a day"
+      title={formatWeekdayDateLong(editor.date)}
+      titleId="expense-entry-heading"
+      titleClass="expense-date"
+      focusable
+      spoken="title"
+      quietAtFirst={!moved.current}
+      state={
         <StatusTag
           class="expense-state"
           tone={
@@ -89,7 +87,8 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
                 ? labelFor(selectedKind)
                 : "Not checked"}
         </StatusTag>
-      </div>
+      }
+    >
       <div class="expense-date-controls" role="group" aria-label="Choose a workday">
         <Button
           aria-label={stepName("Previous", previousDay)}
@@ -316,6 +315,6 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
           ))}
         </InlineDisclosure>
       )}
-    </article>
+    </Card>
   );
 }

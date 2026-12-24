@@ -14,8 +14,8 @@ import { countOf } from "../../presentation/count-text";
 import { RowLink } from "../../shared/controls/row-link";
 import { OpenRow } from "../../shared/controls/open-row";
 import { MissingValue } from "../../presentation/missing-value";
-import { LiveStatus } from "../../shared/controls/live-status";
 import { IconButton } from "../../shared/controls/actions/icon-button";
+import { Card } from "../../shared/controls/cards/card";
 
 export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -36,18 +36,21 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
     openDay,
   } = x;
   return (
-    <article class="card expense-week" aria-labelledby="expense-week-heading">
-      <div class="card-head">
-        <div>
-          <h2 id="expense-week-heading" class="card-title" tabIndex={-1}>
-            Your week
-          </h2>
-          {/* Said when the week changes, so the arrows are not silent to a screen reader. */}
-          <LiveStatus class="card-subtitle" quietAtFirst>
-            {dates[0] === undefined ? "" : formatDateLong(dates[0])} to{" "}
-            {dates[4] === undefined ? "" : formatDateLong(dates[4])}
-          </LiveStatus>
-        </div>
+    <Card
+      as="article"
+      class="expense-week"
+      title="Your week"
+      titleId="expense-week-heading"
+      focusable
+      // Said when the week changes, so the arrows are not silent to a screen reader.
+      spoken="subtitle"
+      subtitle={
+        <>
+          {dates[0] === undefined ? "" : formatDateLong(dates[0])} to{" "}
+          {dates[4] === undefined ? "" : formatDateLong(dates[4])}
+        </>
+      }
+      controls={
         <div class="expense-week-controls">
           <IconButton
             bare
@@ -70,7 +73,8 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
             <Icon name="chevron" size={18} />
           </IconButton>
         </div>
-      </div>
+      }
+    >
       <ul class="expense-week-list">
         {dates.map((date) => {
           const day = props.days.find((entry) => entry.date === date);
@@ -134,6 +138,6 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
           Needs attention: {countOf(report.partialDays + conflicts.length, "day", "days")}
         </RowLink>
       )}
-    </article>
+    </Card>
   );
 }

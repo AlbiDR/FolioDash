@@ -21,6 +21,7 @@ import { usePanelClose } from "../../shared/controls/dialog/panel-close";
 import { usePanelRows } from "../../shared/controls/dialog/panel-rows";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { Button } from "../../shared/controls/actions/button";
+import { Card } from "../../shared/controls/cards/card";
 
 export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -38,12 +39,16 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
     chooseVersion,
   } = x;
   return (
-    <article class="card expense-record" id="expense-record" aria-labelledby="expense-record-heading">
-      <div class="card-head">
-        <h2 id="expense-record-heading" class="card-title" tabIndex={-1}>
-          Your record
-        </h2>
-      </div>
+    <Card
+      as="article"
+      id="expense-record"
+      class="expense-record"
+      title="Your record"
+      titleId="expense-record-heading"
+      focusable
+      // No state, but the row stays: without it the title's focus ring would be as wide as the card.
+      state={null}
+    >
       <div class="expense-record-filters">
         <SelectField label="Month" value={month} onChange={setMonth}>
           <option value="">All months in {year}</option>
@@ -123,7 +128,7 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
           <DayList days={matchingDays} shared={p.shared} inPanel />
         </CardDialog>
       )}
-    </article>
+    </Card>
   );
 }
 

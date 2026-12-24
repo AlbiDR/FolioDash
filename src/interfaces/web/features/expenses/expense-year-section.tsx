@@ -16,6 +16,7 @@ import { RowLink } from "../../shared/controls/row-link";
 import { SelectField } from "../../shared/controls/select-field";
 import { ShareBar } from "../../presentation/charts/share-bar";
 import { Button } from "../../shared/controls/actions/button";
+import { Card } from "../../shared/controls/cards/card";
 
 export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { x } = p.shared;
@@ -55,7 +56,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
           )}
         </div>
         <div class="expense-year-grid">
-          <article class="card expense-annual" aria-label={`Annual total in ${String(year)}`}>
+          <Card as="article" class="expense-annual" aria-label={`Annual total in ${String(year)}`}>
             <div class="expense-annual-actual">
               <span class="card-label">Total yearly</span>
               <p class="expense-metric-value">
@@ -92,17 +93,20 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
             >
               Recorded days
             </RowLink>
-          </article>
-          <section class="card expense-averages" aria-labelledby="expense-averages-heading">
-            <div class="card-head">
-              <h3 id="expense-averages-heading" class="card-title">
-                Your averages
-              </h3>
+          </Card>
+          <Card
+            as="section"
+            class="expense-averages"
+            title="Your averages"
+            titleId="expense-averages-heading"
+            level={3}
+            state={
               <StatusTag class="expense-state">
                 {policy === "completed-periods" ? "Completed periods" : "Typical periods · estimate"}
               </StatusTag>
-            </div>
-            <p class="card-subtitle">Saved entries only, for {year}. Your draft is not included.</p>
+            }
+            subtitle={<>Saved entries only, for {year}. Your draft is not included.</>}
+          >
             <div class="expense-average-grid">
               {[
                 {
@@ -225,7 +229,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 <p>Tracked history begins {formatDateLong(report.startDate)}. Earlier dates have no coverage.</p>
               )}
             </CardDialog>
-          </section>
+          </Card>
         </div>
       </section>
     </>
