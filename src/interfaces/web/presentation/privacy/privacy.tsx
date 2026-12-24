@@ -6,6 +6,7 @@ import { AnimatedFigure } from "../animated-figure";
 import { Icon } from "../../shared/ui/icons";
 import { MASK, amountText, readPrivacyChoice, writePrivacyChoice } from "./privacy-choice";
 import { NO_AMOUNT } from "../missing-value";
+import { Button } from "../../shared/controls/actions/button";
 
 const PrivacyContext = createContext(true);
 const RevealContext = createContext<() => void>(() => undefined);
@@ -118,8 +119,7 @@ export function PrivacyToggle(props: {
   // otherwise a blink or a peek would play over the eye opening or being struck through.
   const [settling, setSettling] = useState(false);
   return (
-    <button
-      type="button"
+    <Button
       class="privacy-toggle"
       aria-pressed={props.hidden}
       data-settling={settling ? "true" : undefined}
@@ -136,7 +136,7 @@ export function PrivacyToggle(props: {
       </span>
       <span class="toggle-label">{props.hidden ? "Amounts hidden" : "Amounts shown"}</span>
       <span class="visually-hidden">. Press to {props.hidden ? "show" : "hide"} amounts.</span>
-    </button>
+    </Button>
   );
 }
 

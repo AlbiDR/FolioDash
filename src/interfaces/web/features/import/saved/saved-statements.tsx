@@ -12,6 +12,7 @@ import { LiveStatus } from "../../../shared/controls/live-status";
 import { RowLink } from "../../../shared/controls/row-link";
 import { StatementRow } from "./statement-row";
 import { useStatementChange } from "./use-statement-change";
+import { Button } from "../../../shared/controls/actions/button";
 
 /** How many of the newest statements the list shows until all are asked for. */
 const SHOWN = 6;
@@ -42,16 +43,15 @@ export function SavedStatements(props: {
   if (snapshots.length === 0 && (actions?.takenBack ?? null) === null) return null;
   const shown = (all ? [...snapshots] : snapshots.slice(-SHOWN)).reverse();
   const more = snapshots.length > SHOWN && (
-    <button
-      type="button"
-      class="quiet-action"
+    <Button
+      level="quiet"
       aria-expanded={all}
       onClick={() => {
         setAll(!all);
       }}
     >
       {all ? "Show the newest only" : `Show all ${String(snapshots.length)}`}
-    </button>
+    </Button>
   );
   return (
     <section class="card saved-statements" aria-labelledby="saved-statements-heading">

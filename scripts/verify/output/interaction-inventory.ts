@@ -26,6 +26,12 @@ interface Site {
   readonly textParts: readonly string[];
 }
 
+/** The shared buttons, each counted where it is used as the element it draws, so every action stays in the inventory. */
+const DRAWN_AS: ReadonlyMap<string, string> = new Map([
+  ["Button", "button"],
+  ["IconButton", "button"],
+]);
+
 /** Every element of a TSX file, with its own text pieces. */
 function jsxSites(file: string, text: string): Site[] {
   const source = parseSource(file, text);
@@ -33,8 +39,9 @@ function jsxSites(file: string, text: string): Site[] {
   walk(source.program, (node, ancestors) => {
     if (!is(node, "JSXElement")) return;
     const { openingElement } = node;
+    const name = source.textOf(openingElement.name);
     sites.push({
-      tag: source.textOf(openingElement.name),
+      tag: DRAWN_AS.get(name) ?? name,
       attributes: new Map(
         openingElement.attributes.flatMap((attribute) =>
           is(attribute, "JSXAttribute")
@@ -50,7 +57,7 @@ function jsxSites(file: string, text: string): Site[] {
       signature: source.textOf(node),
       line: source.lineAt(openingElement.start),
       insideSvg:
-        source.textOf(openingElement.name) === "svg" ||
+        name === "svg" ||
         ancestors.some(
           (ancestor) => is(ancestor, "JSXElement") && source.textOf(ancestor.openingElement.name) === "svg",
         ),
@@ -120,6 +127,7 @@ export function discoverInteractions(sources: readonly InteractionSource[]): Int
       occurrences.set(hash, occurrence);
       const label =
         attr("aria-label") ||
+        attr("label") ||
         site.textParts.join(" ") ||
         attr("id") ||
         attr("class") ||

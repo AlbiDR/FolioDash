@@ -5,6 +5,7 @@ import type { IsoDate } from "../../../../../core/values/iso-date";
 import { Icon } from "../../../shared/ui/icons";
 import { statementName } from "./months-parts";
 import { LiveStatus } from "../../../shared/controls/live-status";
+import { Button } from "../../../shared/controls/actions/button";
 
 /**
  * "View one statement" (portfolio-mobile-redesign.md, Month by month): a date picker, Previous, Next and Latest, and
@@ -51,17 +52,17 @@ export function StatementPicker(props: {
           .reverse()}
       </SelectField>
       <div class="month-actions" role="group" aria-label="Browse statement months">
-        <button type="button" class="month-step previous" disabled={index <= 0} onClick={select(index - 1)}>
+        <Button class="month-step previous" disabled={index <= 0} onClick={select(index - 1)}>
           <Icon name="back" size={16} />
           Previous
-        </button>
-        <button type="button" class="month-step next" disabled={index >= last} onClick={select(index + 1)}>
+        </Button>
+        <Button class="month-step next" disabled={index >= last} onClick={select(index + 1)}>
           Next
           <Icon name="chevron" size={16} />
-        </button>
-        <button type="button" disabled={index >= last} onClick={select(last)}>
+        </Button>
+        <Button disabled={index >= last} onClick={select(last)}>
           Latest
-        </button>
+        </Button>
       </div>
       <LiveStatus class="statement-position" quietAtFirst>
         Month {index + 1} of {dates.length}

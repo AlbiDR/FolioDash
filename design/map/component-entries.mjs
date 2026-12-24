@@ -15,24 +15,24 @@ export const everyControl = [
 export const components = {
   // Actions
   "Button": {
-    app: ".primary, the plain button, .quiet, .hero-action and the banner button; PendingButton when the action takes time",
-    code: ["shared/controls/pending-button.tsx", "app/styles/forms-and-buttons.css", "app/styles/content-and-notices.css", "features/overview/styles/summary.css"],
+    app: "Button (level primary, quiet or none), .hero-action and the banner button; PendingButton when the action takes time",
+    code: ["shared/controls/actions/button.tsx", "shared/controls/pending-button.tsx", "app/styles/forms-and-buttons.css", "app/styles/content-and-notices.css", "features/overview/styles/summary.css"],
     variants: { Kind: ["Primary", "Accent", "Secondary"] }, states: [...RFPD, "Busy"], screens: PAGES,
     status: "merge", change: "Five looks become two: a blue primary and a raised neutral secondary, both 12px squircles instead of pills.",
     notes: ["Accent is Primary without the icon: one look in code, with an optional icon.", "PendingButton keeps the width of its longest label while busy, stays readable, and says it is busy (aria-busy).", "The secondary is drawn 40px high; the app's buttons are 48px.", "A disabled primary turns gray (surface-2 fill, card edge, muted label) instead of fading; a busy one stays solid."],
     undrawn: ["The confirm and consent buttons (ConfirmAction, ConsentAction)", "Show amounts in place of a locked action (RevealGate)"],
   },
   "Icon button": {
-    app: ".icon-button (a class; there is no shared component), used by UpdateNowButton, SidebarToggle, ResetView and the panel's close button; .expense-week-controls button",
-    code: ["app/styles/page-chrome.css", "app/toolbar/update-now-button.tsx", "app/toolbar/sidebar-state.tsx", "shared/controls/actions/reset-view.tsx", "shared/controls/dialog/detail-dialog.tsx", "features/expenses/expense-week-card.tsx"],
+    app: "IconButton, used by UpdateNowButton, SidebarToggle, ResetView, the panel's close button and the week arrows of Expenses",
+    code: ["shared/controls/actions/icon-button.tsx", "app/styles/page-chrome.css", "app/toolbar/update-now-button.tsx", "app/toolbar/sidebar-state.tsx", "shared/controls/actions/reset-view.tsx", "shared/controls/dialog/detail-dialog.tsx", "features/expenses/expense-week-card.tsx"],
     variants: { Icon: ["refresh", "eye", "panel", "close", "chevron-left", "chevron", "eye-off", "sidebar-closed", "reset"] }, states: RFPD, screens: PAGES,
     status: "change", change: "The top bar's raised squircle becomes the look everywhere; the close button is a flat circle today and the week arrows are outlined pills.",
     notes: ["The refresh arrows wind up, turn while checking and land on a tick; under reduced motion only the result shows.", "The sidebar button says aria-expanded and changes its name; each icon button needs a spoken name.", "A panel's close button gets focus back to the row that opened it."],
     undrawn: ["Refresh: checking, up to date, failed, new version ready", "ResetView, which appears only while a view is off its default"],
   },
   "Link": {
-    app: "PrivacyLink (Legal), .quiet-action (Action)",
-    code: ["shared/controls/privacy-link.tsx", "app/styles/shell.css", "app/styles/forms-and-buttons.css", "features/overview/overview-holdings.tsx"],
+    app: "PrivacyLink (Legal), Button with level quiet (Action)",
+    code: ["shared/controls/privacy-link.tsx", "shared/controls/actions/button.tsx", "app/styles/shell.css", "app/styles/forms-and-buttons.css", "features/overview/overview-holdings.tsx"],
     variants: { Kind: ["Action", "Demo", "Legal"] }, states: RFPD, screens: [...PAGES, "Every screen"],
     status: "merge", change: "Two separate looks share one shape, height and set of states; Clear search loses its pill.",
     notes: ["Clear search is a button, not a link: keep the element, share the look.", "The design no longer draws the Demo kind: the demo picker uses Segment. It can go unless another screen needs it."],
@@ -352,8 +352,8 @@ export const components = {
     notes: ["In code it is Select field with a mark. The same ring heads the chosen column below."],
   },
   "Step button": {
-    app: ".month-step and the Latest button in StatementPicker",
-    code: ["features/overview/months/statement-picker.tsx", "features/overview/styles/first-run-and-months.css"],
+    app: "Button with the class .month-step, and the Latest button, in StatementPicker",
+    code: ["shared/controls/actions/button.tsx", "features/overview/months/statement-picker.tsx", "features/overview/styles/first-run-and-months.css"],
     variants: { Way: ["Previous", "Next", "Latest"] }, states: RFPD, screens: ["Month by month"],
     status: "change", change: "Flat gray pills become the raised secondary button.",
     notes: ["In code it is the secondary Button with an arrow.", "The arrow leans its way on hover; not under reduced motion.", "Previous and Next are disabled at the ends. The open statement is announced when it changes."],

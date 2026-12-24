@@ -11,6 +11,7 @@ import { SaveOutcome } from "../../presentation/save-outcome";
 import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { IssueList } from "../../shared/controls/issue-list";
+import { Button } from "../../shared/controls/actions/button";
 
 /** From the final confirmation to the end: the saves in progress, a pause with its way on, or the finished history. */
 export function ExcelConfirmStage(props: {
@@ -26,14 +27,13 @@ export function ExcelConfirmStage(props: {
   const { stage, statements, saved, save, saveRemaining, failure, checking, check } = props;
   const pausedTitle = saveText.excelImport.stoppedAfter(saved);
   const resume = save !== undefined && (
-    <button
-      type="button"
+    <Button
       onClick={() => {
         void saveRemaining(save);
       }}
     >
       Resume remaining statements
-    </button>
+    </Button>
   );
   return (
     <>
@@ -58,15 +58,14 @@ export function ExcelConfirmStage(props: {
               <p>Connect to Google before saving. No history has been saved.</p>
             </Notice>
           ) : (
-            <button
-              type="button"
-              class="primary"
+            <Button
+              level="primary"
               onClick={() => {
                 void saveRemaining(save);
               }}
             >
               Confirm and save {statements.length} statements
-            </button>
+            </Button>
           )}
         </>
       )}

@@ -7,6 +7,7 @@ import { Icon } from "../../ui/icons";
 import { createDialogController, type DialogController } from "./dialog-controller";
 import { PanelClose } from "./panel-close";
 import { PanelSettled } from "./panel-rows";
+import { IconButton } from "../actions/icon-button";
 
 /**
  * A panel above the page for detail that would otherwise stretch a card and the cards beside it.
@@ -124,9 +125,9 @@ export function DetailDialog(props: {
       <div class="detail-dialog-panel">
         <header class="detail-dialog-header">
           <h2 id={props.id === undefined ? undefined : `${props.id}-title`}>{props.title}</h2>
-          <button class="icon-button detail-dialog-close" type="button" aria-label="Close" onClick={requestClose}>
+          <IconButton class="detail-dialog-close" label="Close" onClick={requestClose}>
             <Icon name="close" size={18} />
-          </button>
+          </IconButton>
         </header>
         <div class={props.class === undefined ? "detail-dialog-body" : `detail-dialog-body ${props.class}`}>
           <PanelClose.Provider value={closePanel}>

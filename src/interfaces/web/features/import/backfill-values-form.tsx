@@ -9,6 +9,7 @@ import type { DraftRow } from "./backfill-types";
 import { type ManualRow, wrongParts } from "./manual/manual-statement";
 import { FundDraftFields } from "./manual/fund-draft-fields";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { Button } from "../../shared/controls/actions/button";
 
 const METHODS = [
   ["manual", "Enter manually"],
@@ -94,8 +95,7 @@ export function BackfillValuesForm(props: {
                 update(row.id, "amount", value);
               }}
             />
-            <button
-              type="button"
+            <Button
               aria-label={`Remove ${row.name.trim() || `fund ${String(index + 1)}`} from this draft`}
               onClick={() => {
                 const next = rows[index + 1] ?? rows[index - 1];
@@ -104,13 +104,12 @@ export function BackfillValuesForm(props: {
               }}
             >
               Remove fund
-            </button>
+            </Button>
           </fieldset>
         ))}
       {mode === "manual" && (
-        <button
+        <Button
           id="backfill-add-fund"
-          type="button"
           onClick={() => {
             const id = Math.max(0, ...rows.map((row) => row.id)) + 1;
             focusAfterRender(`backfill-name-${String(id)}`);
@@ -118,11 +117,11 @@ export function BackfillValuesForm(props: {
           }}
         >
           Add another fund
-        </button>
+        </Button>
       )}
-      <button type="submit" class="primary" disabled={reading}>
+      <Button type="submit" level="primary" disabled={reading}>
         Review this month
-      </button>
+      </Button>
     </form>
   );
 }

@@ -49,6 +49,7 @@ import {
   titleOf,
 } from "./app-model";
 import { Notice } from "../shared/controls/notice";
+import { Button } from "../shared/controls/actions/button";
 
 export function App(): JSX.Element {
   const page = useRef<HTMLElement>(null);
@@ -295,8 +296,7 @@ export function App(): JSX.Element {
                   action={
                     lock === "draft" &&
                     leaveTo !== null && (
-                      <button
-                        type="button"
+                      <Button
                         onClick={() => {
                           leaving.current = true;
                           setLeaveNotice("");
@@ -304,7 +304,7 @@ export function App(): JSX.Element {
                         }}
                       >
                         Leave without saving
-                      </button>
+                      </Button>
                     )
                   }
                 >

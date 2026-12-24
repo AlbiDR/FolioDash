@@ -6,6 +6,7 @@
 // control draws the point step as a row of dots (the "dots" look): one control, one keyboard and state contract.
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { Button } from "../controls/actions/button";
 
 interface IndicatorBox {
   readonly left: number;
@@ -139,9 +140,8 @@ export function RangeSelector<Id extends string>(props: {
       }}
     >
       {props.options.map((option) => (
-        <button
+        <Button
           key={option.id}
-          type="button"
           aria-pressed={option.id === props.value}
           tabIndex={option.id === props.value ? 0 : -1}
           onClick={() => {
@@ -161,7 +161,7 @@ export function RangeSelector<Id extends string>(props: {
               {option.label}
             </span>
           )}
-        </button>
+        </Button>
       ))}
       <span
         class="tab-underline"

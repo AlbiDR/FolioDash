@@ -7,6 +7,7 @@ import { Amount } from "../../presentation/privacy/privacy";
 import type { Stage } from "./backfill-types";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
 import { MissingValue } from "../../presentation/missing-value";
+import { Button } from "../../shared/controls/actions/button";
 
 const ACTION_LABEL: Readonly<Record<HoldingAction, string>> = {
   Start: "Starting balance",
@@ -29,14 +30,13 @@ export function BackfillPreview(props: {
   const { priorMetrics, candidateMetrics, early, candidate, setStage, save } = props;
   return (
     <section class="summary">
-      <button
-        type="button"
+      <Button
         onClick={() => {
           setStage("boundary");
         }}
       >
         Back to movements
-      </button>
+      </Button>
       <h4>Review changes before saving</h4>
       <p>Saved fund values stay the same. Net invested and gains may change when the earlier movements are included.</p>
       <div class="table-scroll" role="region" tabIndex={0} aria-label="Changes by month">
@@ -134,15 +134,14 @@ export function BackfillPreview(props: {
         This update changes the spreadsheet's record format. Update FolioDash on your other devices before using them
         again; older versions may report a spreadsheet problem and cannot safely work with the new history.
       </p>
-      <button
-        type="button"
-        class="primary"
+      <Button
+        level="primary"
         onClick={() => {
           void save();
         }}
       >
         Confirm and save earlier statement
-      </button>
+      </Button>
     </section>
   );
 }

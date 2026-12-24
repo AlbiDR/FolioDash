@@ -22,7 +22,7 @@ function Screen(props: { readonly onUse: () => void }): preact.JSX.Element {
         setHidden(false);
       }}
     >
-      <RevealGate revealClass="primary">
+      <RevealGate level="primary">
         {(gated) => (
           <button {...gated} id="use" class="primary" type="button" disabled={hidden} onClick={props.onUse}>
             Use these amounts

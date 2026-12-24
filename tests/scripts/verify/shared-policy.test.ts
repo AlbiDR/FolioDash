@@ -129,13 +129,50 @@ describe("shared component contract", () => {
       rules(
         check(
           "features/x/rows.tsx",
-          '<button type="button"><span>Add earlier history</span>\n<Icon name="chevron" size={18} />\n</button>;',
+          '<Button><span>Add earlier history</span>\n<Icon name="chevron" size={18} />\n</Button>;',
         ),
       ),
     ).toEqual(["open-row-by-hand"]);
+    expect(check("features/x/step.tsx", '<Button>Next<Icon name="chevron" size={16} /></Button>;')).toEqual([]);
+  });
+
+  it("refuses a button written by hand outside the shared button, and accepts the shared ones", () => {
+    const [problem] = check("features/x/view.tsx", '<button type="button">Go</button>;');
+    expect(problem).toMatch(/^button-by-hand .*Use Button/u);
+    expect(rules(check("shared/controls/open-row.tsx", "<button>Go</button>;"))).toEqual(["button-by-hand"]);
+    expect(check("features/x/view.tsx", '<Button level="primary">Go</Button>;\n<IconButton label="Close" />;')).toEqual(
+      [],
+    );
+    expect(check("shared/controls/actions/button.tsx", "<button {...attributes} />;")).toEqual([]);
+  });
+
+  it("refuses a shared button whose level is written as a class, or that holds only an icon", () => {
     expect(
-      check("features/x/step.tsx", '<button type="button">Next<Icon name="chevron" size={16} /></button>;'),
+      rules(
+        check(
+          "features/x/view.tsx",
+          '<Button class="primary">Save</Button>;\n<PendingButton class="quiet-action wide" />;\n<Button aria-label="Close">\n<Icon name="close" />\n</Button>;',
+        ),
+      ),
+    ).toEqual(["button-by-hand", "button-by-hand", "button-by-hand"]);
+    expect(
+      check(
+        "features/x/view.tsx",
+        '<Button class="primary-day"><Icon name="back" />Previous</Button>;\n<IconButton label="Close"><Icon name="close" /></IconButton>;\n<Button />;',
+      ),
     ).toEqual([]);
+  });
+
+  it("holds the shared button to the rules of the element it draws", () => {
+    expect(
+      rules(check("features/x/list.tsx", '<Button><span>January</span><Icon name="chevron" size={16} /></Button>;')),
+    ).toEqual(["open-row-by-hand"]);
+    expect(rules(check("features/x/view.tsx", "<Button disabled={hidden || busy}>Use</Button>;"))).toEqual([
+      "reveal-gate-by-hand",
+    ]);
+    expect(rules(check("features/x/view.tsx", '<Button aria-live="polite">Saved</Button>;'))).toEqual([
+      "live-region-by-hand",
+    ]);
   });
 
   it("refuses a disclosure written by hand outside the disclosure files", () => {
@@ -203,14 +240,14 @@ describe("shared component contract", () => {
       rules(
         check(
           "features/x/view.tsx",
-          "<button disabled={busy || hidden}>Use</button>;\n<PendingButton disabled={hidden} />;",
+          "<Button disabled={busy || hidden}>Use</Button>;\n<PendingButton disabled={hidden} />;",
         ),
       ),
     ).toEqual(["reveal-gate-by-hand", "reveal-gate-by-hand"]);
     expect(
       check(
         "features/x/view.tsx",
-        "<RevealGate>{(gated) => <button {...gated} disabled={hidden || busy}>Use</button>}</RevealGate>;\n<button disabled={!hidden}>Show</button>;",
+        "<RevealGate>{(gated) => <Button {...gated} disabled={hidden || busy}>Use</Button>}</RevealGate>;\n<Button disabled={!hidden}>Show</Button>;",
       ),
     ).toEqual([]);
   });

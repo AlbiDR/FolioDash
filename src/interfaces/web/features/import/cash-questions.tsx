@@ -30,6 +30,7 @@ import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { IssueList } from "../../shared/controls/issue-list";
+import { Button } from "../../shared/controls/actions/button";
 
 const MONEY_MOVED_CHOICES = [
   ["yes", "Yes, money went in or out"],
@@ -262,16 +263,16 @@ export function CashQuestions(props: {
               Did money go in or out since {formatDateLong(latest.date)}?
             </p>
             <PendingButton
-              class="primary"
+              level="primary"
               busy={saving.name === "saving"}
               label="No money moved, save"
               busyLabel={savingLabel}
               onClick={recordNothingMoved}
               disabled={locked || stale || blocked}
             />
-            <button type="button" class="quiet-action" onClick={chooseMoneyMoved} disabled={locked}>
+            <Button level="quiet" onClick={chooseMoneyMoved} disabled={locked}>
               Yes, money went in or out
-            </button>
+            </Button>
             <p class="hint">Same funds as your last statement, so there is nothing else to answer.</p>
           </div>
         )}
@@ -391,7 +392,7 @@ export function CashQuestions(props: {
         )}
         {!quickOffered && (
           <PendingButton
-            class="primary"
+            level="primary"
             busy={saving.name === "saving"}
             label={props.onReview === undefined ? "Confirm and record" : "Keep these answers and continue"}
             busyLabel={savingLabel}

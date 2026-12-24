@@ -3,6 +3,7 @@ import type { StatementSource } from "../../../../applications/ledger/ledger-ser
 import type { ReviewStatement } from "../../../../applications/import/import-model";
 import type { CashReviewDraft } from "./cash-answers";
 import type { DraftRow, Stage } from "./backfill-types";
+import { Button } from "../../shared/controls/actions/button";
 
 /** Between steps: add another earlier month, or go on to the connection with the saved history. */
 export function BackfillMore(props: {
@@ -17,8 +18,7 @@ export function BackfillMore(props: {
     <section>
       <h4>Earlier month reviewed</h4>
       <p>Add any other earlier months in date order, or review the connection to your saved history.</p>
-      <button
-        type="button"
+      <Button
         onClick={() => {
           setRows([{ id: 1, name: "", isin: "", amount: "" }]);
           setDate("");
@@ -28,16 +28,15 @@ export function BackfillMore(props: {
         }}
       >
         Add another earlier month
-      </button>
-      <button
-        type="button"
-        class="primary"
+      </Button>
+      <Button
+        level="primary"
         onClick={() => {
           setStage("boundary");
         }}
       >
         Review movements to first saved month
-      </button>
+      </Button>
     </section>
   );
 }

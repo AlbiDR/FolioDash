@@ -17,6 +17,7 @@ import "./styles/categories-and-record.css";
 import "./styles/responsive-and-hover.css";
 import "./styles/ledger.css";
 import { saveText } from "../../presentation/save-text";
+import { Button } from "../../shared/controls/actions/button";
 
 /** All amounts and eligibility come from the canonical expense model. This view owns only drafts and inspection. */
 export function ExpensesView(props: ExpensesViewProps): JSX.Element {
@@ -32,9 +33,9 @@ export function ExpensesView(props: ExpensesViewProps): JSX.Element {
           tone="info"
           action={
             props.onRefresh !== undefined && (
-              <button type="button" disabled={busy} onClick={() => void props.onRefresh?.()}>
+              <Button disabled={busy} onClick={() => void props.onRefresh?.()}>
                 Check records
-              </button>
+              </Button>
             )
           }
         >

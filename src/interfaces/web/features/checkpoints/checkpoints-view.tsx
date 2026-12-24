@@ -19,6 +19,7 @@ import { Notice } from "../../shared/controls/notice";
 import "./checkpoints.css";
 import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { Button } from "../../shared/controls/actions/button";
 
 /** The slice of the checkpoint session this screen needs. The app supplies it; nothing here talks to Google. */
 export interface CheckpointScreenState {
@@ -186,9 +187,9 @@ export function CheckpointsView(props: {
             <Notice
               tone="warning"
               action={
-                <button type="button" disabled={busy} onClick={() => void check()}>
+                <Button disabled={busy} onClick={() => void check()}>
                   Check outcome
-                </button>
+                </Button>
               }
             >
               <p>{saveText.unresolved.checkpoint}</p>
@@ -238,9 +239,9 @@ export function CheckpointsView(props: {
               )}
             </Field>
             <div class="checkpoint-actions">
-              <button type="submit" disabled={blocked}>
+              <Button type="submit" disabled={blocked}>
                 Save checkpoint
-              </button>
+              </Button>
             </div>
           </form>
           <LiveStatus class="checkpoint-feedback">{outcome}</LiveStatus>
@@ -281,7 +282,7 @@ export function CheckpointsView(props: {
                     <ConfirmAction
                       look="plain"
                       class="checkpoint-ask"
-                      buttonClass="quiet-action"
+                      level="quiet"
                       asking={confirming === entry.id}
                       onAsk={(asking) => {
                         setConfirming((current) => (asking ? entry.id : current === entry.id ? null : current));
@@ -306,9 +307,9 @@ export function CheckpointsView(props: {
               tone="info"
               class="checkpoint-undo"
               action={
-                <button type="button" class="quiet-action" disabled={blocked} onClick={() => void restore()}>
+                <Button level="quiet" disabled={blocked} onClick={() => void restore()}>
                   Undo
-                </button>
+                </Button>
               }
             >
               <p>{saveText.checkpoint.removedNotice}</p>

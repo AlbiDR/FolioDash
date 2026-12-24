@@ -1,5 +1,6 @@
 import type { ComponentChildren, JSX } from "preact";
 import { Icon } from "../ui/icons";
+import { Button } from "./actions/button";
 
 /**
  * The one row that opens something in place: a whole-width button holding the screen's own parts (a date, a state, a
@@ -23,8 +24,7 @@ export function OpenRow(props: {
   readonly size?: 16 | 18;
 }): JSX.Element {
   return (
-    <button
-      type="button"
+    <Button
       class={props.class === undefined ? "open-row" : `open-row ${props.class}`}
       disabled={props.disabled}
       aria-pressed={props.pressed}
@@ -33,6 +33,6 @@ export function OpenRow(props: {
     >
       {props.children}
       <Icon name="chevron" size={props.size ?? 16} />
-    </button>
+    </Button>
   );
 }

@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { usePendingAction } from "../hooks/use-pending-action";
 import { ShowWhen } from "../ui/show-when";
 import { CheckField } from "./check-field";
+import type { ButtonLevel } from "./actions/button";
 import { PendingButton } from "./pending-button";
 
 /**
@@ -28,7 +29,8 @@ export function ConsentAction(props: {
   readonly blocked?: boolean;
   /** Says how to unlock the button, until it is ticked. */
   readonly hint?: ComponentChildren;
-  readonly buttonClass?: string;
+  /** How much the button matters, as in Button. */
+  readonly level?: ButtonLevel;
 }): JSX.Element {
   const { subject, disabled } = props;
   const { busy, run } = usePendingAction();
@@ -78,7 +80,7 @@ export function ConsentAction(props: {
       </CheckField>
       <ShowWhen value={!consented && props.hint}>{(hint) => <p class="hint">{hint}</p>}</ShowWhen>
       <PendingButton
-        class={props.buttonClass}
+        level={props.level}
         busy={busy}
         label={props.label}
         busyLabel={props.busyLabel}

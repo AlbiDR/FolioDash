@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../motion/animate";
 import { Icon } from "../../ui/icons";
+import { IconButton } from "./icon-button";
 
 /** The reset: the arrow whips round twice the way it points, on top of the lean it already has, and settles. */
 const SPIN: Keyframe[] = [{ rotate: "0deg" }, { rotate: "-720deg" }];
@@ -49,10 +50,9 @@ export function ResetView(props: {
 }): JSX.Element {
   const [motion] = useState(() => createMotion());
   return (
-    <button
-      type="button"
-      class={props.class === undefined ? "icon-button reset-view" : `icon-button reset-view ${props.class}`}
-      aria-label={props.label}
+    <IconButton
+      class={props.class === undefined ? "reset-view" : `reset-view ${props.class}`}
+      label={props.label}
       title={props.active ? props.label : undefined}
       disabled={!props.active}
       aria-hidden={props.active ? undefined : "true"}
@@ -75,6 +75,6 @@ export function ResetView(props: {
       }}
     >
       <Icon name="reset" size={18} />
-    </button>
+    </IconButton>
   );
 }

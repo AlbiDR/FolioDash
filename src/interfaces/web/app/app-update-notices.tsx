@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { Banner } from "../shared/controls/banner";
 import { ShowWhen } from "../shared/ui/show-when";
+import { Button } from "../shared/controls/actions/button";
 
 /**
  * A newer version waiting while a review is open. It is the one update notice with a banner, because it has to say why
@@ -17,14 +18,7 @@ export function AppUpdateNotices(props: {
   return (
     <ShowWhen value={blocked && applyUpdate !== null}>
       <>
-        <Banner
-          kind="app-update"
-          action={
-            <button type="button" disabled>
-              Reload to update
-            </button>
-          }
-        >
+        <Banner kind="app-update" action={<Button disabled>Reload to update</Button>}>
           A new version of FolioDash is ready.
           {importLocked && <> Finish the import or return to statement selection before updating.</>}
           {expenseLocked && <> Save or discard the expense draft, or check its uncertain save, before updating.</>}

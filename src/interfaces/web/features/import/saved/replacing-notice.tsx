@@ -3,6 +3,7 @@ import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { Notice } from "../../../shared/controls/notice";
+import { Button } from "../../../shared/controls/actions/button";
 
 /** Says which statement the one being added will replace, with the saved values beside it to compare against. */
 export function ReplacingNotice(props: {
@@ -21,9 +22,9 @@ export function ReplacingNotice(props: {
       title={`Replacing the statement of ${formatDateLong(saved.date)}`}
       level={3}
       action={
-        <button type="button" disabled={props.disabled} onClick={props.onCancel}>
+        <Button disabled={props.disabled} onClick={props.onCancel}>
           Keep it as it is
-        </button>
+        </Button>
       }
     >
       <p>

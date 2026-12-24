@@ -20,6 +20,7 @@ import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { usePanelClose } from "../../shared/controls/dialog/panel-close";
 import { usePanelRows } from "../../shared/controls/dialog/panel-rows";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
+import { Button } from "../../shared/controls/actions/button";
 
 export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -87,16 +88,15 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
                 </dl>
                 <RevealGate disabled={locked}>
                   {(gated) => (
-                    <button
+                    <Button
                       {...gated}
-                      type="button"
                       disabled={hidden || locked}
                       onClick={() => {
                         chooseVersion(conflict, version.amounts);
                       }}
                     >
                       Review this version
-                    </button>
+                    </Button>
                   )}
                 </RevealGate>
               </InlineDisclosure>

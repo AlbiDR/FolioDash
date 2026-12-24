@@ -18,6 +18,7 @@ import { useId, useRef } from "preact/hooks";
 import { type DrawnTheme, type ThemeChoice, otherTheme, resolvedTheme } from "../platform/system-theme";
 import { planMorph, revealFrom, snapshot } from "./theme-morph";
 import "./theme-switch.css";
+import { Button } from "../../shared/controls/actions/button";
 
 const RAYS = Array.from({ length: 8 }, (_, index) => {
   const deg = index * 45;
@@ -71,8 +72,7 @@ export function ThemeSwitch(props: {
   return (
     <div class="theme-split" role="group" aria-label="Theme" data-auto={auto} data-shows={props.shown}>
       <span class="theme-thumb" aria-hidden="true" />
-      <button
-        type="button"
+      <Button
         class="theme-half theme-flip"
         aria-label={`Theme: ${props.shown}. Switch to ${other}`}
         title={`Switch to ${other}`}
@@ -103,9 +103,8 @@ export function ThemeSwitch(props: {
             ))}
           </g>
         </svg>
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
         class="theme-half theme-auto"
         aria-pressed={auto}
         title={auto ? `Following this device: ${props.system}` : `Follow this device (${props.system})`}
@@ -114,7 +113,7 @@ export function ThemeSwitch(props: {
         }}
       >
         Auto
-      </button>
+      </Button>
     </div>
   );
 }

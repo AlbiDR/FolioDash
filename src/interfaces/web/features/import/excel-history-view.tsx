@@ -26,6 +26,7 @@ import { LiveStatus } from "../../shared/controls/live-status";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
 import { IssueList } from "../../shared/controls/issue-list";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
+import { Button } from "../../shared/controls/actions/button";
 
 export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
@@ -278,20 +279,17 @@ export function ExcelHistoryView(props: {
         />
       )}
       {((stage === "questions" && reviewIndex > 0) || stage === "confirm") && (
-        <button type="button" onClick={previous}>
-          Previous statement (keep answers)
-        </button>
+        <Button onClick={previous}>Previous statement (keep answers)</Button>
       )}
       {stage !== "dates" && stage !== "saving" && !uncertain && (
-        <button
-          type="button"
+        <Button
           onClick={() => {
             setStage("dates");
             setMessage(saveText.excelImport.returnedToSelection);
           }}
         >
           {stage === "done" ? "Import more statements" : "Return to statement selection (reset answers)"}
-        </button>
+        </Button>
       )}
     </section>
   );

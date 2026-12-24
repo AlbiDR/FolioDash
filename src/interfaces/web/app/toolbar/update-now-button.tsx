@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../../shared/ui/icons";
 import { UPDATE_LIMITS, type UpdateCheck, checkForUpdateNow } from "../platform/service-worker";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { IconButton } from "../../shared/controls/actions/icon-button";
 
 const UPDATE_WORDS: Readonly<Record<UpdateCheck, string>> = {
   updating: "Loading the latest version…",
@@ -55,9 +56,9 @@ export function UpdateNowButton(props: { readonly locked: boolean; readonly read
   const busy = state === "checking" || state === "updating";
   return (
     <>
-      <button
-        type="button"
-        class="icon-button update-now"
+      <IconButton
+        label="Get the latest version"
+        class="update-now"
         title={props.locked ? "Finish or cancel the review first" : words}
         disabled={props.locked || busy}
         aria-busy={busy}
@@ -74,8 +75,7 @@ export function UpdateNowButton(props: { readonly locked: boolean; readonly read
       >
         {/* The answer is shown on the button too, for as long as it is kept: a tick, or a mark when no update came. */}
         <Icon key={state} name={state === "current" ? "check" : FAILED.has(state) ? "alert" : "refresh"} size={20} />
-        <span class="visually-hidden">Get the latest version</span>
-      </button>
+      </IconButton>
       <LiveStatus as="span" hidden>
         {state === "idle" ? "" : words}
       </LiveStatus>

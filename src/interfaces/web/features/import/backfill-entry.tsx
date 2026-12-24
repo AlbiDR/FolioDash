@@ -32,6 +32,7 @@ import { saveText } from "../../presentation/save-text";
 import { useSaveCheck } from "../../presentation/use-save-check";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { Button } from "../../shared/controls/actions/button";
 
 /** Guided review of an earlier manual statement and the former opening month. */
 /** Steps whose answers exist only on this screen; a save in progress is held by `onLock` instead. */
@@ -286,14 +287,13 @@ export function BackfillEntry(props: {
         )}
         {stage === "opening" && chosen !== null && selectedStatement !== undefined && (
           <>
-            <button
-              type="button"
+            <Button
               onClick={() => {
                 setStage("values");
               }}
             >
               Back to values
-            </button>
+            </Button>
             <CashQuestions
               statement={selectedStatement}
               date={chosen}
@@ -321,14 +321,13 @@ export function BackfillEntry(props: {
         )}
         {stage === "boundary" && first !== undefined && boundaryStatement !== null && (
           <>
-            <button
-              type="button"
+            <Button
               onClick={() => {
                 setStage("more");
               }}
             >
               Back to earlier months
-            </button>
+            </Button>
             <p>Now review what happened between the earlier statement and {formatDateLong(first.date)}.</p>
             <CashQuestions
               statement={boundaryStatement}
@@ -361,8 +360,7 @@ export function BackfillEntry(props: {
           </>
         )}
         {stage === "restart" && (
-          <button
-            type="button"
+          <Button
             onClick={() => {
               setOriginal(props.ledger);
               setOriginalWorkbookId(props.workbookId);
@@ -379,7 +377,7 @@ export function BackfillEntry(props: {
             }}
           >
             Start a new review
-          </button>
+          </Button>
         )}
         <ShowWhen value={stage === "done"}>
           <BackfillDone savedRevision={savedRevision} undone={undone} restoring={writing} recover={recover} />

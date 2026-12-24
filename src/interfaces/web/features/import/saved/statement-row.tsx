@@ -6,6 +6,7 @@ import { countOf } from "../../../presentation/count-text";
 import { ConfirmAction } from "../../../shared/controls/confirm-action";
 import { Icon } from "../../../shared/ui/icons";
 import { ChangeOutlook } from "./change-outlook";
+import { Button } from "../../../shared/controls/actions/button";
 
 /** A saved statement with its two changes: replace it, or delete it after being told what that does. */
 export function StatementRow(props: {
@@ -43,15 +44,14 @@ export function StatementRow(props: {
               {date}
               <span class="saved-statements-funds">{countOf(Object.keys(snapshot.holdings).length, "fund")}</span>
             </span>
-            <button
-              type="button"
-              class="quiet-action"
+            <Button
+              level="quiet"
               disabled={props.disabled}
               aria-label={`Replace the statement of ${date}`}
               onClick={props.onReplace}
             >
               Replace
-            </button>
+            </Button>
           </>
         }
       >

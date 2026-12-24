@@ -12,6 +12,7 @@ import { Amount } from "../../presentation/privacy/privacy";
 import { type Answer, amount } from "./cash-answers";
 import "./styles/fund-cards.css";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { Button } from "../../shared/controls/actions/button";
 
 const SOLD_CHOICES = [
   ["yes", "Yes, fully sold"],
@@ -209,8 +210,7 @@ export function FundQuestion(props: {
               }}
             />
           </div>
-          <button
-            type="button"
+          <Button
             class="link-button"
             disabled={locked || (amount(answer.moneyIn) === 0 && amount(answer.moneyOut) === 0)}
             onClick={() => {
@@ -218,7 +218,7 @@ export function FundQuestion(props: {
             }}
           >
             No money moved for this fund
-          </button>
+          </Button>
         </div>
       </Presence>
       <ShowWhen value={attempted && error}>

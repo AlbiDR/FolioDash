@@ -19,6 +19,7 @@ import { fundColourSlots } from "./model/fund-colours";
 import { shareSegments } from "./model/share-segments";
 import { RowLink } from "../../shared/controls/row-link";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { Button } from "../../shared/controls/actions/button";
 
 /** A search box is only worth its space once a list is long enough to need one. */
 const SEARCH_FROM = 7;
@@ -134,9 +135,9 @@ export function HoldingsCard(props: {
                   }
                 }}
               />
-              <button class="quiet-action" type="button" disabled={fundQuery === ""} onClick={clearSearch}>
+              <Button level="quiet" disabled={fundQuery === ""} onClick={clearSearch}>
                 Clear search
-              </button>
+              </Button>
             </div>
           )}
         </Field>

@@ -23,6 +23,7 @@ import { advanceElapsed } from "../shared/motion/frame-clock";
 import { Disclosure } from "../shared/controls/disclosure";
 import { PrivacyLink } from "../shared/controls/privacy-link";
 import { Notice } from "../shared/controls/notice";
+import { Button } from "../shared/controls/actions/button";
 
 interface NavBounds {
   readonly top: number;
@@ -231,8 +232,7 @@ export function AppTopbar(props: {
       {source !== null &&
         (data.connection === "waiting" || data.connection === "reconnect" ? (
           // Always one tap away, on every screen, and its own click is the gesture Google's window needs.
-          <button
-            type="button"
+          <Button
             class="status-chip"
             title="Sync with Google now"
             aria-label={source.label}
@@ -241,7 +241,7 @@ export function AppTopbar(props: {
             }}
           >
             <SourceLabel source={source} />
-          </button>
+          </Button>
         ) : (
           <a class="status-chip" href="#connection" title="Where your data lives" aria-label={source.label}>
             <SourceLabel source={source} />

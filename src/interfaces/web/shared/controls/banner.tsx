@@ -18,7 +18,7 @@ export function Banner(props: {
   readonly children: ComponentChildren;
   /** A problem to show under the sentence, such as a failed connection. */
   readonly problem?: ComponentChildren;
-  /** The one action: a `<button>`. */
+  /** The one action: a `Button`. */
   readonly action?: ComponentChildren;
   /** A caption-size link after the action (the privacy policy). */
   readonly after?: ComponentChildren;

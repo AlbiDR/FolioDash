@@ -15,6 +15,7 @@ import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { RowLink } from "../../shared/controls/row-link";
 import { SelectField } from "../../shared/controls/select-field";
 import { ShareBar } from "../../presentation/charts/share-bar";
+import { Button } from "../../shared/controls/actions/button";
 
 export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { x } = p.shared;
@@ -35,8 +36,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 const yearReport = expenseReport(p.shared.props.days, value, p.shared.props.today, policy);
                 return (
                   <li key={value}>
-                    <button
-                      type="button"
+                    <Button
                       aria-pressed={value === year}
                       onClick={() => {
                         setYear(value);
@@ -47,7 +47,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                       <span class="expense-year-strip-total">
                         <ExpenseAmount compact cents={yearReport.totalYearly} />
                       </span>
-                    </button>
+                    </Button>
                   </li>
                 );
               })}

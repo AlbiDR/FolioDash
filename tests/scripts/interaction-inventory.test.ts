@@ -27,6 +27,15 @@ describe("interaction discovery", () => {
       "scroll-region",
     ]);
   });
+  it("counts the shared buttons where they are used, under the name a person hears", () => {
+    const found = discoverInteractions([
+      { file: "view.tsx", text: '<p><Button onClick={go}>Save day</Button><IconButton label="Previous week" /></p>' },
+    ]);
+    expect(found.map(({ element, family, label }) => [element, family, label])).toEqual([
+      ["button", "action", "Save day"],
+      ["button", "action", "Previous week"],
+    ]);
+  });
   it("flags newly introduced custom click targets instead of silently treating them as covered", () => {
     expect(discoverInteractions([{ file: "new.tsx", text: "<div onClick={go}>Go</div>" }])[0]?.family).toBe(
       "unclassified",

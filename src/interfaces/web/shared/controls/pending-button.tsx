@@ -1,5 +1,6 @@
 import type { ComponentChildren, ComponentProps, JSX } from "preact";
 import { ChangeCue } from "../ui/change-cue";
+import { Button } from "./actions/button";
 
 /**
  * One button for an action that takes time. At rest it shows its label; while the action runs it shows its busy label,
@@ -18,7 +19,7 @@ export function PendingButton({
   icon,
   disabled,
   ...attributes
-}: Omit<ComponentProps<"button">, "aria-busy" | "children" | "disabled"> & {
+}: Omit<ComponentProps<typeof Button>, "aria-busy" | "children" | "disabled"> & {
   /** This button's own action is running. Another action running is a reason for `disabled`. */
   readonly busy: boolean;
   readonly label: string;
@@ -29,7 +30,7 @@ export function PendingButton({
   readonly disabled?: boolean;
 }): JSX.Element {
   return (
-    <button type="button" {...attributes} disabled={busy || disabled === true} aria-busy={busy}>
+    <Button {...attributes} disabled={busy || disabled === true} aria-busy={busy}>
       <span class="pending-label">
         <ChangeCue value={busy}>
           {icon}
@@ -39,6 +40,6 @@ export function PendingButton({
           {icon}
         </span>
       </span>
-    </button>
+    </Button>
   );
 }

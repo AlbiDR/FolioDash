@@ -6,6 +6,7 @@ import { SHEET_TEXT } from "./account-text";
 import { Result } from "./account-result";
 import type { AccountShared } from "./use-account-controller";
 import { MissingValue } from "../../presentation/missing-value";
+import { Button } from "../../shared/controls/actions/button";
 
 export function AccountConnectionCard(p: { readonly shared: AccountShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -23,7 +24,7 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
           <p>Connect Google to create a private spreadsheet in your Drive. You control who can share it.</p>
           {!props.clientConfigured && <p class="hint">Add a Google client ID under Advanced to connect.</p>}
           <PendingButton
-            class="primary"
+            level="primary"
             busy={pending === "connect"}
             label="Continue with Google"
             busyLabel="Waiting for Google…"
@@ -90,7 +91,7 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
             )}
           </dl>
           <PendingButton
-            class="primary"
+            level="primary"
             busy={pending === "sync"}
             icon={<Icon name="history" size={16} />}
             label={state.connection === "reconnect" ? "Reconnect with Google" : "Sync now"}
@@ -105,23 +106,21 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
 
       <Result message={message} />
       {message !== null && !message.good && state.connection !== "reconnect" && (
-        <button
-          type="button"
+        <Button
           disabled={busy || !props.clientConfigured}
           onClick={() => void run(() => actions.reconnect(), "connect")}
         >
           Reconnect with Google
-        </button>
+        </Button>
       )}
       {!signedOut && (
-        <button
-          type="button"
+        <Button
           class="link-button"
           disabled={busy || !props.clientConfigured}
           onClick={() => void run(() => actions.reconnect({ differentAccount: true }), "connect")}
         >
           Use a different Google account
-        </button>
+        </Button>
       )}
     </div>
   );

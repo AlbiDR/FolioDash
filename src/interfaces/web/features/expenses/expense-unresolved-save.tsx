@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { ConfirmAction } from "../../shared/controls/confirm-action";
+import { Button } from "../../shared/controls/actions/button";
 
 /**
  * The actions for a save whose outcome is unknown, wherever it is shown: check the original save, or, once the person
@@ -14,9 +15,9 @@ export function ExpenseUnresolvedSave(props: {
 }): JSX.Element {
   const [asking, setAsking] = useState(false);
   const check = (
-    <button type="button" disabled={props.busy} onClick={props.onCheck}>
+    <Button disabled={props.busy} onClick={props.onCheck}>
       {props.checkLabel}
-    </button>
+    </Button>
   );
   if (props.onDiscard === undefined) return check;
   return (

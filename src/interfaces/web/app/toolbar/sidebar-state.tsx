@@ -4,6 +4,7 @@ import { slideSidebar } from "../../shared/motion/sidebar-slide";
 import { Icon } from "../../shared/ui/icons";
 import { readSidebarCollapsed, writeSidebarCollapsed } from "../../shared/ui/storage/sidebar-choice";
 import { browserPrivacyStorage } from "../app-model";
+import { IconButton } from "../../shared/controls/actions/icon-button";
 
 interface SidebarState {
   /** Whether the person chose to hide the sidebar. */
@@ -72,15 +73,14 @@ export function SidebarShell(props: {
 export function SidebarToggle(): JSX.Element {
   const { collapsed, toggle } = useSidebar();
   return (
-    <button
-      type="button"
-      class="icon-button sidebar-toggle"
+    <IconButton
+      label={collapsed ? "Show sidebar" : "Hide sidebar"}
+      class="sidebar-toggle"
       aria-controls="main-nav"
       aria-expanded={!collapsed}
       onClick={toggle}
     >
       <Icon name="sidebar" size={20} />
-      <span class="visually-hidden">{collapsed ? "Show sidebar" : "Hide sidebar"}</span>
-    </button>
+    </IconButton>
   );
 }

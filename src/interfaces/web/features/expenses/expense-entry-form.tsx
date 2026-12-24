@@ -15,6 +15,7 @@ import { PendingButton } from "../../shared/controls/pending-button";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { EMPTY_EXPENSE_DRAFT, type ExpenseDraft } from "./expense-draft";
 import { RevealGate } from "../../presentation/privacy/reveal-gate";
+import { Button } from "../../shared/controls/actions/button";
 
 export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -115,8 +116,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
         <div class="expense-entry-actions">
           {filled === 0 && (
             // shared-allow reveal-gate-by-hand: it sits beside the save slot, whose "Show amounts to edit" shows the amounts for both
-            <button
-              type="button"
+            <Button
               disabled={hidden || entryDisabled}
               onClick={() => {
                 setEditor((current) => ({
@@ -128,11 +128,12 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
               }}
             >
               {editor.date === props.today ? "No costs today" : "No costs this day"}
-            </button>
+            </Button>
           )}
           <RevealGate
             class="expense-save-slot"
-            revealClass="primary expense-reveal"
+            level="primary"
+            revealClass="expense-reveal"
             label="Show amounts to edit"
             disabled={busy || waiting}
             onReveal={() => {
@@ -143,7 +144,8 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
             {(gated) => (
               <PendingButton
                 {...gated}
-                class="primary expense-save-button"
+                level="primary"
+                class="expense-save-button"
                 busy={busy}
                 label={
                   editor.resolving

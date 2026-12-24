@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { describeBuild } from "../platform/update-notice";
+import { Button } from "../../shared/controls/actions/button";
 
 /**
  * Which version just arrived, as a quiet chip beside the refresh button. Its text is the revision; the build time is its
@@ -11,13 +12,12 @@ import { describeBuild } from "../platform/update-notice";
 export function UpdateChip(props: { readonly build: string; readonly onDismiss: () => void }): JSX.Element {
   const { revision, builtAt } = describeBuild(props.build);
   return (
-    <button
-      type="button"
+    <Button
       class="status-chip update-chip"
       title={builtAt === null ? "Dismiss" : `Built ${builtAt}. Press to dismiss.`}
       onClick={props.onDismiss}
     >
       Updated to <strong>{revision}</strong>
-    </button>
+    </Button>
   );
 }

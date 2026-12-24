@@ -144,7 +144,7 @@ export function AccountRestore(p: { readonly shared: AccountShared }): JSX.Eleme
           <ConsentAction
             subject={[state.workbook?.id, state.sheet, state.ledger.revision, props.expenseCommands].join(" ")}
             sentence="Yes, restore my Google Sheet from this device"
-            buttonClass="primary"
+            level="primary"
             label="Restore from this device"
             busyLabel="Restoring and checking…"
             disabled={busy}

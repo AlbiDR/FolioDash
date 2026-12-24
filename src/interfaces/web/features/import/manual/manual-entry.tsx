@@ -31,6 +31,7 @@ import { useFocusAfterRender } from "../../../shared/hooks/use-focus-after-rende
 import { Notice } from "../../../shared/controls/notice";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { IssueList } from "../../../shared/controls/issue-list";
+import { Button } from "../../../shared/controls/actions/button";
 
 interface EntryRow extends ManualRow {
   readonly id: string;
@@ -280,8 +281,7 @@ export function ManualEntry(props: {
                       {row.amount.trim() === "" ? "Unchanged" : "New value"}
                     </StatusTag>
                   )}
-                  <button
-                    type="button"
+                  <Button
                     class="link-button"
                     aria-label={
                       row.known
@@ -297,7 +297,7 @@ export function ManualEntry(props: {
                     }}
                   >
                     {row.known ? "Sold completely" : "Remove fund"}
-                  </button>
+                  </Button>
                 </div>
               </fieldset>
             );
@@ -308,9 +308,8 @@ export function ManualEntry(props: {
             <Notice
               tone="info"
               action={
-                <button
+                <Button
                   id="undo-removed-fund"
-                  type="button"
                   onClick={() => {
                     focusAfterRender(`${gone.row.id}-${gone.row.known ? "value" : "name"}`);
                     setRestoredId(gone.row.id);
@@ -319,7 +318,7 @@ export function ManualEntry(props: {
                   }}
                 >
                   Undo removal
-                </button>
+                </Button>
               }
             >
               {gone.row.name || "Fund"}
@@ -329,8 +328,7 @@ export function ManualEntry(props: {
             </Notice>
           )}
         </ShowWhen>
-        <button
-          type="button"
+        <Button
           onClick={() => {
             const row = blank();
             focusAfterRender(`${row.id}-name`);
@@ -338,7 +336,7 @@ export function ManualEntry(props: {
           }}
         >
           Add a new fund
-        </button>
+        </Button>
         {rows.length === 0 && (
           <CheckField checked={emptyConfirmed} onCheck={setEmptyConfirmed}>
             I hold no funds on this date. Review closures and full proceeds next.
@@ -373,9 +371,9 @@ export function ManualEntry(props: {
         <p class="hint">
           Nothing is saved until you confirm. Switching entry methods keeps this draft; reloading discards it.
         </p>
-        <button class="primary" type="submit">
+        <Button level="primary" type="submit">
           Continue
-        </button>
+        </Button>
       </form>
       {review !== null && (
         <div hidden={editing} class="review">
@@ -387,9 +385,8 @@ export function ManualEntry(props: {
             <Amount cents={review.statement.fundsSubtotal} />
             {review.carried.length > 0 && ` / ${countOf(review.carried.length, "fund")} at the last value`}
           </p>
-          <button
-            type="button"
-            class="quiet-action"
+          <Button
+            level="quiet"
             disabled={saveLocked}
             onClick={() => {
               focusAfterRender("manual-date");
@@ -397,7 +394,7 @@ export function ManualEntry(props: {
             }}
           >
             Back to values
-          </button>
+          </Button>
           {review.jumps.length > 0 && (
             <Notice tone="warning" level={4} title="Check the number of shares">
               <IssueList items={review.jumps} />

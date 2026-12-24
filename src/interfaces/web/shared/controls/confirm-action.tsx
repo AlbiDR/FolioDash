@@ -4,6 +4,7 @@ import { usePendingAction } from "../hooks/use-pending-action";
 import { ShowWhen } from "../ui/show-when";
 import { Notice } from "./notice";
 import { PendingButton } from "./pending-button";
+import { Button, type ButtonLevel } from "./actions/button";
 
 /** The second press of a double click lands where the first one was, on an answer that has only just appeared. */
 const STRAY_PRESS_MS = 500;
@@ -44,7 +45,8 @@ export function ConfirmAction(props: {
   /** What stands before the button, and makes way for the question with it. */
   readonly beside?: ComponentChildren;
   readonly class?: string;
-  readonly buttonClass?: string;
+  /** How much the button matters, as in Button. */
+  readonly level?: ButtonLevel;
 }): JSX.Element {
   const { asking, onAsk, label, name, question, confirmLabel, disabled } = props;
   const id = useId();
@@ -96,8 +98,7 @@ export function ConfirmAction(props: {
         disabled={disabled || props.confirmDisabled === true}
         onClick={(event) => void confirm(event)}
       />
-      <button
-        type="button"
+      <Button
         ref={keep}
         class="confirm-keep"
         disabled={busy}
@@ -106,7 +107,7 @@ export function ConfirmAction(props: {
         }}
       >
         {props.keepLabel}
-      </button>
+      </Button>
     </>
   );
   return (
@@ -117,10 +118,9 @@ export function ConfirmAction(props: {
     >
       <div class="confirm-rest" inert={asking}>
         {props.beside}
-        <button
-          type="button"
+        <Button
           ref={button}
-          class={props.buttonClass}
+          level={props.level}
           disabled={disabled}
           aria-label={name}
           onClick={() => {
@@ -128,7 +128,7 @@ export function ConfirmAction(props: {
           }}
         >
           {label}
-        </button>
+        </Button>
       </div>
       <ShowWhen value={asking}>
         <div

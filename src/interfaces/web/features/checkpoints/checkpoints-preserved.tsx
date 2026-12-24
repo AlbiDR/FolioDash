@@ -6,6 +6,7 @@ import { formatDateBrief, formatDateLong } from "../../../../core/values/iso-dat
 import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
 import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { Button } from "../../shared/controls/actions/button";
 
 /** Newest date first; checkpoints on one date keep the order they were recorded in, latest first. */
 export function listed(active: readonly Checkpoint[]): readonly Checkpoint[] {
@@ -105,8 +106,7 @@ export function PreservedList(props: {
         </>
       )}
       <div class="checkpoint-actions">
-        <button
-          type="button"
+        <Button
           disabled={text === ""}
           onClick={() => {
             const clipboard = (navigator as { readonly clipboard?: Clipboard }).clipboard;
@@ -125,7 +125,7 @@ export function PreservedList(props: {
           }}
         >
           Copy as text
-        </button>
+        </Button>
         <LiveStatus as="span">{copied}</LiveStatus>
       </div>
       <Field label="The same list as text">

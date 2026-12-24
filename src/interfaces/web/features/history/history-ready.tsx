@@ -4,6 +4,7 @@ import { formatDateLong } from "../../../../core/values/iso-date";
 import type { Phase } from "./history-phase";
 import { countOf } from "../../presentation/count-text";
 import { Notice } from "../../shared/controls/notice";
+import { Button } from "../../shared/controls/actions/button";
 
 /** What a chosen history file holds and what saving it will do. Starting is offered only when a save is possible. */
 export function HistoryReady(props: {
@@ -23,11 +24,11 @@ export function HistoryReady(props: {
       action={
         !nothingToDo &&
         props.onStart !== undefined && (
-          <button type="button" class="primary" onClick={props.onStart}>
+          <Button level="primary" onClick={props.onStart}>
             {phase.toSave.length > 0
               ? `Save ${countOf(phase.toSave.length, "new month")} and attach bank statements`
               : "Check and attach bank statements"}
-          </button>
+          </Button>
         )
       }
     >

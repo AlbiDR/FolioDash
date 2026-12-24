@@ -14,6 +14,7 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import { Notice } from "../../shared/controls/notice";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { IssueList } from "../../shared/controls/issue-list";
+import { Button } from "../../shared/controls/actions/button";
 
 /** The first step: pick the statements to include and check each date, before anything is reviewed. */
 export function ExcelDatesStep(props: {
@@ -55,8 +56,7 @@ export function ExcelDatesStep(props: {
         </Notice>
       </ShowWhen>
       {props.ledger.snapshots.at(-1) !== undefined && (
-        <button
-          type="button"
+        <Button
           onClick={() => {
             const latest = props.ledger.snapshots.at(-1)?.date;
             setEntries((current) =>
@@ -72,7 +72,7 @@ export function ExcelDatesStep(props: {
           {props.cadence === "valuation-date"
             ? "Exclude statements on or before the latest saved date"
             : "Exclude statements from months already recorded or earlier"}
-        </button>
+        </Button>
       )}
       {entries.map((entry) => (
         <fieldset key={entry.id}>
@@ -125,9 +125,9 @@ export function ExcelDatesStep(props: {
       <LiveStatus class="hint" quietAtFirst>
         {entries.filter((entry) => entry.selected).length} of {entries.length} statements selected.
       </LiveStatus>
-      <button type="button" class="primary" disabled={!plan.ok || props.review.problems.length > 0} onClick={begin}>
+      <Button level="primary" disabled={!plan.ok || props.review.problems.length > 0} onClick={begin}>
         Review selected statements in date order
-      </button>
+      </Button>
     </>
   );
 }

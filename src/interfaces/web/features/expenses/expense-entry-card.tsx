@@ -14,6 +14,7 @@ import type { ExpenseShared } from "./use-expense-editor";
 import { Notice } from "../../shared/controls/notice";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
 import { RevealGate } from "../../presentation/privacy/reveal-gate";
+import { Button } from "../../shared/controls/actions/button";
 
 export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -90,8 +91,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
         </StatusTag>
       </div>
       <div class="expense-date-controls" role="group" aria-label="Choose a workday">
-        <button
-          type="button"
+        <Button
           aria-label={stepName("Previous", previousDay)}
           disabled={busy || waiting}
           onClick={() => {
@@ -99,18 +99,16 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
           }}
         >
           Previous
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           disabled={busy || waiting}
           onClick={() => {
             openDay(props.today);
           }}
         >
           Today
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           aria-label={stepName("Next", nextDay)}
           disabled={busy || waiting}
           onClick={() => {
@@ -118,7 +116,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
           }}
         >
           Next
-        </button>
+        </Button>
         <DateField
           id="expense-jump"
           class="expense-jump"
@@ -140,8 +138,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
           action={
             <div class="expense-note-actions">
               {previousWorkday !== null && (
-                <button
-                  type="button"
+                <Button
                   aria-label={`Previous workday, ${workdayLabel(previousWorkday)}`}
                   disabled={busy || waiting}
                   onClick={() => {
@@ -150,11 +147,10 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
                 >
                   <Icon name="back" size={16} />
                   {workdayLabel(previousWorkday)}
-                </button>
+                </Button>
               )}
               {nextWorkday !== null && (
-                <button
-                  type="button"
+                <Button
                   aria-label={`Next workday, ${workdayLabel(nextWorkday)}`}
                   disabled={busy || waiting}
                   onClick={() => {
@@ -163,7 +159,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
                 >
                   {workdayLabel(nextWorkday)}
                   <Icon name="chevron" size={16} />
-                </button>
+                </Button>
               )}
             </div>
           }
@@ -181,9 +177,9 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
       </ShowWhen>
       <ShowWhen value={showForm && dirty}>
         <div class="expense-entry-actions expense-secondary-actions">
-          <button type="button" disabled={busy || waiting} onClick={discard}>
+          <Button disabled={busy || waiting} onClick={discard}>
             Discard draft
-          </button>
+          </Button>
         </div>
       </ShowWhen>
       <ShowWhen value={reviewing}>
@@ -218,21 +214,14 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
               )}
             </dl>
             <div class="expense-entry-actions">
-              <RevealGate revealClass="primary" disabled={busy}>
+              <RevealGate level="primary" disabled={busy}>
                 {(gated) => (
-                  <button
-                    {...gated}
-                    class="primary"
-                    type="button"
-                    disabled={hidden || busy}
-                    onClick={() => void save(true)}
-                  >
+                  <Button {...gated} level="primary" disabled={hidden || busy} onClick={() => void save(true)}>
                     Confirm correction
-                  </button>
+                  </Button>
                 )}
               </RevealGate>
-              <button
-                type="button"
+              <Button
                 disabled={busy}
                 onClick={() => {
                   setReviewing(false);
@@ -242,7 +231,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
                 }}
               >
                 Keep editing
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -253,20 +242,17 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
             <h3>Your changes are still here</h3>
             <p>Save this day or discard its draft before opening {formatDateLong(destination)}.</p>
             <div class="expense-entry-actions">
-              <button
-                type="button"
+              <Button
                 onClick={() => {
                   setDestination(null);
                 }}
               >
                 Keep editing
-              </button>
-              <button type="button" disabled={cannotSave} onClick={() => void save()}>
+              </Button>
+              <Button disabled={cannotSave} onClick={() => void save()}>
                 Save this day
-              </button>
-              <button type="button" onClick={discard}>
-                Discard and open day
-              </button>
+              </Button>
+              <Button onClick={discard}>Discard and open day</Button>
             </div>
           </div>
         )}
@@ -315,16 +301,15 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
               </dl>
               <RevealGate disabled={locked}>
                 {(gated) => (
-                  <button
+                  <Button
                     {...gated}
-                    type="button"
                     disabled={hidden || locked || !props.ready || selectedConflict !== undefined}
                     onClick={() => {
                       recoverVersion(command);
                     }}
                   >
                     Use these amounts
-                  </button>
+                  </Button>
                 )}
               </RevealGate>
             </InlineDisclosure>

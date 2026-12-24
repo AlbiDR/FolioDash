@@ -10,6 +10,7 @@ import { Notice } from "../../shared/controls/notice";
 import { saveText } from "../../presentation/save-text";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { Button } from "../../shared/controls/actions/button";
 
 export function ExpenseDataTools(props: {
   readonly days: number;
@@ -154,15 +155,14 @@ export function ExpenseDataTools(props: {
           <Notice
             tone="warning"
             action={
-              <button
-                type="button"
+              <Button
                 disabled={busy}
                 onClick={() => {
                   void sync();
                 }}
               >
                 {props.connected ? "Check expense records" : "Connect and check expense records"}
-              </button>
+              </Button>
             }
           >
             <p>
@@ -173,9 +173,9 @@ export function ExpenseDataTools(props: {
             </p>
           </Notice>
         </ShowWhen>
-        <button type="button" disabled={props.commands === 0 || busy} onClick={download}>
+        <Button disabled={props.commands === 0 || busy} onClick={download}>
           Download expense backup
-        </button>
+        </Button>
         <Disclosure summary="Restore an expense backup">
           <p>
             Choose a FolioDash expense backup to check it first. Selecting a file does not write to Google. Restore
@@ -197,7 +197,7 @@ export function ExpenseDataTools(props: {
                     subject={preview.text}
                     sentence="Restore this history into my empty expense store"
                     hint="Tick the confirmation above to enable restore once Google is checked."
-                    buttonClass="primary"
+                    level="primary"
                     label="Restore expense history"
                     busyLabel="Restoring…"
                     disabled={busy || uncertain}
@@ -221,9 +221,9 @@ export function ExpenseDataTools(props: {
             </Notice>
           )}
           {(uncertain || props.pending) && (
-            <button type="button" disabled={busy} onClick={() => void recover(true)}>
+            <Button disabled={busy} onClick={() => void recover(true)}>
               Check original recovery or save
-            </button>
+            </Button>
           )}
         </Disclosure>
         <LiveStatus as="div">

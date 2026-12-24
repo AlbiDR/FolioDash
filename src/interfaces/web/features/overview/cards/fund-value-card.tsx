@@ -8,6 +8,7 @@ import type { OverviewFund } from "../model/overview-model";
 import { Percent, Signed } from "../parts";
 import { ChangeFigures, FactRow, LedgerRow, ValueCard } from "./value-ledger";
 import { LiveStatus } from "../../../shared/controls/live-status";
+import { Button } from "../../../shared/controls/actions/button";
 
 /**
  * The Fund value card on a fund's own page (portfolio-mobile-redesign.md, A fund's page): the same card as the
@@ -69,9 +70,8 @@ export function FundValueCard(props: {
           <>
             {/* The whole ISIN is the Copy control (owner, 2026-12-20); a screen reader hears the ISIN, then the action. */}
             <span class="visually-hidden">ISIN {isin}</span>
-            <button
+            <Button
               class="value-card-copy"
-              type="button"
               aria-label={label}
               title={label}
               disabled={copying}
@@ -83,7 +83,7 @@ export function FundValueCard(props: {
                 {isin}
               </span>
               <Icon name={copied ? "check" : "copy"} size={16} />
-            </button>
+            </Button>
           </>
         )
       }

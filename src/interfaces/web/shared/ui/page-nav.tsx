@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { prefersReducedMotion } from "../motion/reduced-motion";
+import { Button } from "../controls/actions/button";
 
 /**
  * The section bar: one centred row of chips on every screen that has sections (portfolio-mobile-redesign.md, Section
@@ -54,8 +55,7 @@ export function PageNav(props: {
       <ul class="page-nav-jumps glass-surface">
         {props.items.map((item) => (
           <li key={item.id}>
-            <button
-              type="button"
+            <Button
               class="page-nav-item"
               aria-current={item.id === current ? "location" : undefined}
               onClick={() => {
@@ -78,7 +78,7 @@ export function PageNav(props: {
               }}
             >
               {item.label}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

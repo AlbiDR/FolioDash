@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { usePrivacy, useReveal } from "./privacy";
+import { Button, type ButtonLevel } from "../../shared/controls/actions/button";
 
 /** What the gated action takes, so it leaves the keyboard and screen readers while the way to show amounts stands in. */
 export interface GatedAction {
@@ -23,7 +24,9 @@ export function RevealGate(props: {
   readonly children: (gated: GatedAction) => JSX.Element;
   /** The words of the stand-in, such as "Show amounts to edit". */
   readonly label?: string;
-  /** Its classes, so it looks like the action it stands in for. */
+  /** The level of the action it stands in for, so it looks the same. */
+  readonly level?: ButtonLevel;
+  /** Classes of its own. */
   readonly revealClass?: string;
   readonly class?: string;
   /** The stand-in cannot be pressed either, such as while a save runs. */
@@ -38,8 +41,8 @@ export function RevealGate(props: {
   return (
     <span ref={slot} class={["reveal-gate", props.class].filter(Boolean).join(" ")} data-private={hidden}>
       {props.children({ "aria-hidden": hidden, tabIndex: hidden ? -1 : 0 })}
-      <button
-        type="button"
+      <Button
+        level={props.level}
         class={["reveal-gate-show", props.revealClass].filter(Boolean).join(" ")}
         aria-hidden={!hidden}
         tabIndex={hidden ? 0 : -1}
@@ -54,7 +57,7 @@ export function RevealGate(props: {
         }}
       >
         {props.label ?? "Show amounts"}
-      </button>
+      </Button>
     </span>
   );
 }

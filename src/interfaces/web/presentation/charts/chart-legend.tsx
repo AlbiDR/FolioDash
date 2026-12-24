@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import type { PlottedSeries } from "./line-chart-geometry";
 import { seriesClass } from "./line-chart-layout";
+import { Button } from "../../shared/controls/actions/button";
 
 /** The key to a series: a short line, or a diamond for a checkpoint series. Shared by the legend and the readout. */
 export function SeriesSwatch(props: { readonly markers: boolean }): JSX.Element {
@@ -26,8 +27,7 @@ export function ChartLegend(props: {
       {props.series.map((entry, index) =>
         entry.muted ? null : (
           <li key={entry.id} class={`chart-legend-item ${seriesClass(index, entry)}`}>
-            <button
-              type="button"
+            <Button
               class="chart-legend-button"
               aria-pressed={props.highlight === entry.id}
               aria-label={`Highlight ${entry.label}`}
@@ -37,7 +37,7 @@ export function ChartLegend(props: {
             >
               <SeriesSwatch markers={entry.markers} />
               {entry.label}
-            </button>
+            </Button>
           </li>
         ),
       )}

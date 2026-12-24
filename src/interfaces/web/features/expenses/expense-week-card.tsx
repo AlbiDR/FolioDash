@@ -15,6 +15,7 @@ import { RowLink } from "../../shared/controls/row-link";
 import { OpenRow } from "../../shared/controls/open-row";
 import { MissingValue } from "../../presentation/missing-value";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { IconButton } from "../../shared/controls/actions/icon-button";
 
 export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -48,26 +49,26 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
           </LiveStatus>
         </div>
         <div class="expense-week-controls">
-          <button
-            type="button"
-            aria-label="Previous week"
+          <IconButton
+            bare
+            label="Previous week"
             onClick={() => {
               const date = shiftDate(week, -7);
               if (date !== null) setWeek(date);
             }}
           >
             <Icon name="back" size={18} />
-          </button>
-          <button
-            type="button"
-            aria-label="Next week"
+          </IconButton>
+          <IconButton
+            bare
+            label="Next week"
             onClick={() => {
               const date = shiftDate(week, 7);
               if (date !== null) setWeek(date);
             }}
           >
             <Icon name="chevron" size={18} />
-          </button>
+          </IconButton>
         </div>
       </div>
       <ul class="expense-week-list">

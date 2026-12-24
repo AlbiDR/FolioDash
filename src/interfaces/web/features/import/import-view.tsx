@@ -30,6 +30,7 @@ import { ImportGuide } from "./import-guide";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { OpenRow } from "../../shared/controls/open-row";
 import { ScreenIntro } from "../../presentation/screen-intro";
+import { Button } from "../../shared/controls/actions/button";
 
 type Phase =
   | { readonly name: "idle" }
@@ -234,15 +235,14 @@ export function ImportView(props: {
             class="import-saved"
             action={
               <div class="import-saved-actions">
-                <button
-                  type="button"
-                  class="primary"
+                <Button
+                  level="primary"
                   onClick={() => {
                     setRecorded(null);
                   }}
                 >
                   Add another
-                </button>
+                </Button>
                 <a class="button" href="#overview">
                   Back to Portfolio
                 </a>
@@ -268,9 +268,9 @@ export function ImportView(props: {
       <div class="card import-workspace" data-history={props.historyMode ? "true" : undefined}>
         <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
           {!props.historyMode && (
-            <button
-              type="button"
-              class="quiet-action method-switch"
+            <Button
+              level="quiet"
+              class="method-switch"
               disabled={saveLocked || batchLocked}
               aria-controls="file-entry-panel"
               onClick={() => {
@@ -278,7 +278,7 @@ export function ImportView(props: {
               }}
             >
               Use an Excel file instead
-            </button>
+            </Button>
           )}
           {manualStarted && (
             <ManualEntry
@@ -336,8 +336,7 @@ export function ImportView(props: {
                   <strong>By hand</strong>
                   <span>Type each fund's new value. Leave a fund empty when nothing changed.</span>
                 </p>
-                <button
-                  type="button"
+                <Button
                   class="method-switch"
                   disabled={saveLocked || batchLocked || phase.name === "reading"}
                   aria-controls="manual-entry-panel"
@@ -347,7 +346,7 @@ export function ImportView(props: {
                   }}
                 >
                   Enter values
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -413,16 +412,16 @@ export function ImportView(props: {
         {earlierAvailable &&
           !props.historyMode &&
           (method === "earlier" ? (
-            <button
-              type="button"
-              class="quiet-action earlier-back"
+            <Button
+              level="quiet"
+              class="earlier-back"
               disabled={saveLocked || batchLocked}
               onClick={() => {
                 setMethod("file");
               }}
             >
               Back to adding a statement
-            </button>
+            </Button>
           ) : (
             <OpenRow
               class="earlier-row"
