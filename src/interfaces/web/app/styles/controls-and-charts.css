@@ -126,9 +126,10 @@ fieldset p .amount,
   overflow-wrap: anywhere;
 }
 
+/* The dots stand at half the height of the capitals, in every engine: beside spaced letters Chrome left them lower. */
 .masked {
-  letter-spacing: 0.12em;
   color: var(--color-muted);
+  font-feature-settings: "case";
   user-select: none;
 }
 /* RevealGate: the action and the button that shows amounts share one cell, so the row keeps its size and the swap is
