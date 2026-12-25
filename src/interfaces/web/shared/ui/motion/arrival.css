@@ -34,11 +34,12 @@
     transform: none;
   }
 }
+/* The year's total on Expenses arrives with its card alone: that screen's arrival is at its ceiling. */
 #main-content
   :is(
     .card-title,
     .card-subtitle:not(:where(.import-context)),
-    .hero-value,
+    .hero-value:not(:where(.expense-annual *)),
     .hero-gain,
     .chart-title,
     .chart-subtitle,

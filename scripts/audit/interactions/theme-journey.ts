@@ -53,4 +53,6 @@ export async function themeJourney({ call, evaluate, check, visit, waitFor }: Jo
   await press(eye);
   await press(await middle(".theme-auto"));
   await until(`${OVER} && localStorage.getItem('foliodash.theme.v1')===null`, "the theme to follow the device again");
+  // Off the control, or the survey after this one would find it already answering a pointer.
+  await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
 }

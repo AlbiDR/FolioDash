@@ -333,6 +333,11 @@
   --interaction-family: chart-inspection;
   transition: box-shadow var(--duration-short) var(--ease-smooth);
 }
+/* The app's own ring: without it the browser draws one in the color the person chose for the Mac. */
+.shell .chart-svg:focus-visible {
+  outline: 2px solid var(--focus-ink, var(--color-accent));
+  outline-offset: 2px;
+}
 .shell :is(.chart-values-scroll, .table-scroll) {
   --interaction-family: scroll-region;
   transition: box-shadow var(--duration-short) var(--ease-smooth);
