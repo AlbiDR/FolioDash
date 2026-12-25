@@ -73,6 +73,10 @@
   align-items: center;
   flex-wrap: wrap;
 }
+/* The band that leads to the record is drawn at 16, like the name of a main row on a deep card. */
+.expense-annual .expense-recorded-days {
+  font-size: var(--text-body);
+}
 /* "Estimate" is a plain word after the name, not a state with a mark. */
 .expense-projection .status-tag::before {
   display: none;
@@ -89,20 +93,17 @@
   flex: 1 1 auto;
   align-content: center;
 }
-.expense-averages > :last-child,
-.expense-annual > :last-child {
+.expense-averages > :last-child {
   margin-top: auto;
 }
 /* "auto" replaces the disclosure's own gap, so with no spare height it would touch what is above it; the element above
  * keeps that gap instead. */
-.expense-averages > :nth-last-child(2),
-.expense-annual > :nth-last-child(2) {
+.expense-averages > :nth-last-child(2) {
   margin-bottom: var(--space-3);
 }
 .expense-metric-value {
   font-size: var(--text-title);
   font-weight: var(--weight-semibold);
-  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-title);
 }
