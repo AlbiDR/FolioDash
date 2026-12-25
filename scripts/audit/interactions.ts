@@ -68,7 +68,7 @@ for (const { what, theme } of repairedRings(recordedRings, metRings, ran))
 const { assertions, controlSamples, ringSamples } = counters;
 writeFileSync(
   resolve(output, reportName),
-  `${JSON.stringify({ assertions, controlSamples, ringSamples, states: report, problems, limits: ["Synthetic local Chromium only", "Pseudo-state sampling proves CSS response; actual range keys/clicks are tested separately", "Real Google, physical devices, other engines and screen readers not verified", "The fine-pointer card lift is asserted only where the renderer reports a fine pointer; elsewhere the absence of a lift is asserted"] }, null, 2)}\n`,
+  `${JSON.stringify({ assertions, controlSamples, ringSamples, states: report, problems, limits: ["Synthetic local Chromium only", "Pseudo-state sampling proves CSS response; actual range keys/clicks are tested separately", "Real Google, physical devices, other engines and screen readers not verified"] }, null, 2)}\n`,
 );
 if (problems.length) throw new Error(`Interaction audit failed:\n${problems.join("\n")}`);
 console.log(

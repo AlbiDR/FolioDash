@@ -28,7 +28,6 @@
   /* Six heights in one blue family, each layer up a step lighter in both themes: sunken, page, sheet, row, button and the
    * deep card (design/guides/2-language.md). The page and a sheet run very softly from top to bottom; the page's run is a
    * layer the size of the screen (shell.css), never as tall as the page. */
-  --color-background: light-dark(#e6e9f0, #0a0d13);
   --page-top: light-dark(#eceef3, #0e1017);
   --page-bottom: light-dark(#e0e4ec, #07090e);
   /* The deep card runs from ink to blue. Two ends are enough: mixed in OKLCH with its middle a little below the half, the
@@ -77,15 +76,13 @@
   --shadow-cut: light-dark(#818ba1, rgba(0, 0, 0, 0.65));
 
   /* Depth: what a surface does decides which one it takes. The same number of layers in both themes, so a theme change
-   * interpolates layer to layer; the card and its hover shadow match layer for layer too.
+   * interpolates layer to layer.
    * A card has one crisp and one soft shadow, not the three the design draws: Safari's engine blurs every one of them again
    * for each strip that scrolls in, and three made a phone's Portfolio slower than it was. The soft one is pulled in under
    * the card, so it falls below and hardly to the sides. */
   --depth-card:
     inset 0 0 0 1px var(--edge-card), inset 0 1px 0 var(--light-sheet), 0 1px 3px var(--shadow-contact),
     0 12px 24px -6px var(--shadow-sheet);
-  --shadow-card-lift:
-    inset 0 1px 0 var(--light-sheet), 0 2px 5px var(--shadow-contact), 0 18px 32px -6px var(--shadow-sheet);
   --card-depth: var(--depth-card); /* what a card or a chart takes unless a surface names another tier */
   --depth-row: 0 1px 2px var(--shadow-contact), 0 5px 12px var(--shadow-near), inset 0 1px 0 var(--light-row);
   --depth-float: 0 4px 8px var(--shadow-contact), 0 12px 24px var(--shadow-far), inset 0 1px 0 var(--light-row);
@@ -128,16 +125,12 @@
   --color-muted: light-dark(#525a69, #a6adbb);
   /* The tint over the page behind a detail panel (Astryx's overlay colour). */
   --color-overlay: light-dark(rgba(26, 33, 54, 0.44), rgba(0, 0, 0, 0.65));
-  --color-inspect-edge: color-mix(in srgb, var(--color-accent) 45%, var(--edge-divider));
-  --color-card-edge-lift: color-mix(in srgb, var(--color-accent) 35%, var(--edge-card));
-  --shadow-inspect: inset 0 0 0 1px var(--color-inspect-edge), 0 6px 18px var(--color-accent-soft);
 
   /* Dynamic accent: a primary, its tonal container, and a quiet secondary and tertiary. */
   --color-accent: light-dark(#2456cf, #7aa6ff);
   --color-accent-soft: light-dark(rgba(36, 86, 207, 0.09), rgba(122, 166, 255, 0.16));
   --color-on-accent: light-dark(#ffffff, #00143d);
   --primary-container: light-dark(#e2e6ef, #282d37);
-  --on-primary-container: var(--color-text);
   /* A raised control (shared/ui/control-feedback.css says which): one neutral shifting a step in tone from top to bottom,
    * with a soft trace. Its three states are one list of layers in one order (tint, edge, then the handle's), so each eases
    * into the next: under a pointer the control rises and turns a step lighter, pressed it sinks and turns darker. */
@@ -185,6 +178,15 @@
 
   --color-gain: light-dark(#0b6e48, #3ddc97);
   --color-loss: light-dark(#b8213f, #ff8098);
+  /* Four steps each, on the cells of Monthly returns: a stronger color is a larger move. */
+  --heat-loss-1: light-dark(#eadae2, #2e222b);
+  --heat-loss-2: light-dark(#e4c5cf, #462d37);
+  --heat-loss-3: light-dark(#dfb0bd, #5e3744);
+  --heat-loss-4: light-dark(#d897a7, #7a4453);
+  --heat-gain-1: light-dark(#d5e3e3, #172d2b);
+  --heat-gain-2: light-dark(#bed6d1, #1b4137);
+  --heat-gain-3: light-dark(#a7c8c0, #205543);
+  --heat-gain-4: light-dark(#8cb8ab, #256d52);
   --color-caution: #ff9500;
   /* A small caution mark on the light toolbar needs a deeper amber to reach 3:1 (WCAG 1.4.11). */
   --color-caution-mark: light-dark(#c46a00, #ff9500);
@@ -206,14 +208,10 @@
   --hero-fund-sold-strong: light-dark(#83868f, #9ea2aa);
   --hero-fund-sold-soft: light-dark(#656970, #82868e);
 
+  /* Lines that are not one fund: a value, what it is compared with, and the checkpoints. */
   --series-0: var(--color-accent);
   --series-1: light-dark(#00a884, #3ddc97);
   --series-2: light-dark(#c47500, #ffb340);
-  --series-3: light-dark(#8e5cff, #b69cff);
-  --series-4: light-dark(#ff3d71, #ff6b8a);
-  --series-5: light-dark(#00a7c4, #4fd8e8);
-  --series-6: light-dark(#4a56e2, #8590ff);
-  --series-7: light-dark(#a2845e, #ac8e68);
 
   /* Held funds' colors, the same on every screen; which fund has which is worked out in fund-colors.ts (see
      docs/design/portfolio-mobile-redesign.md, "Colour"). None is green or red, or a hue close to them: those two mean gain
@@ -271,7 +269,6 @@
   --time-veil-show: 520ms; /* and its exact figure again */
   --time-veil-wave: 60ms; /* how much later the amounts farthest down the screen answer */
   --time-reveal: 800ms; /* the new theme spreading from the theme control as a circle, on --ease-morph */
-  --time-hover: var(--time-state); /* the one duration for a pointer entering or leaving a control */
   --time-exit: calc(var(--time-layer) * 0.65); /* a layer leaving: about 65 percent of the time it took to arrive */
   --time-stagger: 55ms; /* the step between arrivals in reading order */
   --time-shake: 280ms; /* a wrong field's one shake, in four legs (shared/motion/shake.ts) */
@@ -331,7 +328,6 @@
   --motion-nudge: 2px;
   /* How far text blurs as one word gives way to another (the title morph, Transitions' text swap soft). */
   --text-swap-blur: 2px;
-  --motion-lift: -2px;
   --motion-shake: 6px; /* how far a wrong field swings, and how far back on its last leg */
   --motion-shake-return: 4px;
   --motion-press: 0.98;
@@ -382,15 +378,13 @@
   --space-4: 1.5rem;
   --space-5: 2.5rem;
   /* Tiers: the distance chosen by what is being separated, not by a number. */
-  --space-local: var(--space-2); /* between the parts of one thing: a label and its value */
   --space-group: var(--space-3); /* between the things of one group */
   --space-section: var(--space-5); /* between sections */
-  --section-gap: var(--space-section);
   --page-inset: clamp(1rem, 2.4vw, 2rem);
   --gap: clamp(0.875rem, 1.3vw, 1.25rem);
   --touch-target: 3rem;
-  /* The compact desktop tier (app/styles/controls-compact.css): 36px of control where the space around it is 12px or more,
-   * 40px where it is 8px or more. The hit box stays --touch-target square either way. */
+  /* Two heights below a finger's target: 36px for a chip of the top bar, 40px for its buttons and for the compact desktop
+   * tier (app/styles/controls-compact.css). The hit box stays --touch-target high either way. */
   --control-compact: 2.25rem;
   --control-crowded: 2.5rem;
   --icon-empty: 2.5rem; /* the drawing over the sentence of an empty place */
@@ -449,11 +443,6 @@
     --series-0: CanvasText;
     --series-1: CanvasText;
     --series-2: CanvasText;
-    --series-3: CanvasText;
-    --series-4: CanvasText;
-    --series-5: CanvasText;
-    --series-6: CanvasText;
-    --series-7: CanvasText;
     --fund-1: CanvasText;
     --fund-2: CanvasText;
     --fund-3: CanvasText;
@@ -481,7 +470,6 @@
     --motion-icon-press: 1;
     --motion-dot-grow: 1;
     --motion-nudge: 0px;
-    --motion-lift: 0px;
     --motion-shake: 0px;
     --motion-shake-return: 0px;
   }

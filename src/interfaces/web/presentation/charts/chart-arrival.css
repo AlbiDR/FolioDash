@@ -18,7 +18,6 @@
   transition: opacity var(--duration-short) var(--ease-smooth);
 }
 
-.plot-arrive,
 .plot-sweep {
   animation-duration: var(--duration-arrival);
   animation-timing-function: var(--ease-arrival);
@@ -57,10 +56,6 @@
   animation-fill-mode: backwards;
   transform-box: fill-box;
   transform-origin: center;
-}
-.plot-arrive {
-  animation-name: plot-rise;
-  transform-origin: 0 var(--plot-arrival-origin);
 }
 /* A value line is revealed from left to right: the same marks, uncovered, never resized. */
 .plot-sweep {
@@ -142,8 +137,7 @@
 }
 
 /* Chart growth on a page entered from inside the app takes the quicker arrival too (FD-029, decision 2). */
-#main-content[data-arrival="entered"]
-  :is(.plot-arrive, .plot-sweep, .motion-bar-rise, .motion-share-segment, .motion-fund-rise) {
+#main-content[data-arrival="entered"] :is(.plot-sweep, .motion-bar-rise, .motion-share-segment, .motion-fund-rise) {
   animation-duration: var(--duration-medium);
 }
 

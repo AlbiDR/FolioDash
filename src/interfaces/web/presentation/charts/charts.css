@@ -1,9 +1,6 @@
+/* The figure stands on the card's own surface (app/styles/page-chrome.css). */
 .chart {
   margin: 0;
-  padding: var(--card-padding);
-  background: linear-gradient(var(--sheet-top), var(--sheet-bottom)) var(--color-surface);
-  border-radius: var(--shape-lg);
-  box-shadow: var(--card-depth);
 }
 /* A chart with nothing to plot keeps a small plot's place, so its title does not stand over a line of words. */
 .chart-empty-box {
@@ -185,7 +182,8 @@
   stroke-width: 1;
 }
 
-/* One line style for every series; colour alone separates funds, since they are one measure. */
+/* One line style for every series; color alone separates funds, since they are one measure. A line that is not one fund has
+ * one of three (line-chart-layout.ts). */
 .series-0 {
   --series-color: var(--series-0);
 }
@@ -194,21 +192,6 @@
 }
 .series-2 {
   --series-color: var(--series-2);
-}
-.series-3 {
-  --series-color: var(--series-3);
-}
-.series-4 {
-  --series-color: var(--series-4);
-}
-.series-5 {
-  --series-color: var(--series-5);
-}
-.series-6 {
-  --series-color: var(--series-6);
-}
-.series-7 {
-  --series-color: var(--series-7);
 }
 
 /* A series that is one fund takes that fund's own color (features/overview/model/fund-colors.ts), the same on every card. */

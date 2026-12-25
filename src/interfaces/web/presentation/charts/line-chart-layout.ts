@@ -12,8 +12,8 @@ export const FILL_MAX_HEIGHT = 600;
  * card the plot cannot fill ends at its content instead of holding an empty band (sizing/use-chart-size.ts). */
 export const FILL_MAX_RATIO = 0.75;
 // Series share one line style and differ only by colour: they are the same measure from different sources.
-// The palette repeats after this many series.
-const STYLE_COUNT = 8;
+// Lines that are not one fund: a value, what it is compared with, and the checkpoints (.series-0 to .series-2, charts.css).
+const STYLE_COUNT = 3;
 
 function styleClass(index: number, slot: number | null, fundColor: FundColor | null): string {
   return fundColor === null ? `series-${String((slot ?? index) % STYLE_COUNT)}` : fundClass(fundColor);

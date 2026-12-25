@@ -88,26 +88,33 @@
 .returns-cell[data-pending]:not([data-tone="none"]) {
   filter: saturate(0.4);
 }
-/* Four steps each: a stronger colour is a larger move. */
-.returns-cell[data-tone="gain"],
-.returns-key-swatches > [data-tone="gain"] {
-  background: color-mix(in srgb, var(--color-gain) calc(var(--band-mix) * 1%), var(--color-surface-2));
+/* Four steps each: a stronger color is a larger move. */
+:is(.returns-cell, .returns-key-swatches > li):is([data-tone="gain"], [data-tone="loss"]) {
+  background: var(--heat);
 }
-.returns-cell[data-tone="loss"],
-.returns-key-swatches > [data-tone="loss"] {
-  background: color-mix(in srgb, var(--color-loss) calc(var(--band-mix) * 1%), var(--color-surface-2));
+[data-tone="loss"][data-band="1"] {
+  --heat: var(--heat-loss-1);
 }
-[data-band="1"] {
-  --band-mix: 12;
+[data-tone="loss"][data-band="2"] {
+  --heat: var(--heat-loss-2);
 }
-[data-band="2"] {
-  --band-mix: 22;
+[data-tone="loss"][data-band="3"] {
+  --heat: var(--heat-loss-3);
 }
-[data-band="3"] {
-  --band-mix: 32;
+[data-tone="loss"][data-band="4"] {
+  --heat: var(--heat-loss-4);
 }
-[data-band="4"] {
-  --band-mix: 44;
+[data-tone="gain"][data-band="1"] {
+  --heat: var(--heat-gain-1);
+}
+[data-tone="gain"][data-band="2"] {
+  --heat: var(--heat-gain-2);
+}
+[data-tone="gain"][data-band="3"] {
+  --heat: var(--heat-gain-3);
+}
+[data-tone="gain"][data-band="4"] {
+  --heat: var(--heat-gain-4);
 }
 /* The key: nine equal steps from the largest loss to the largest gain, zero an empty one of its own, with each label under
  * the edge between two steps. */

@@ -182,7 +182,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await delay(WAIT.frame);
   await check(
     "window.auditCard.matches(':hover')&&getComputedStyle(window.auditCard).translate==='none'",
-    "reduced motion keeps card hover edge without lifting it",
+    "reduced motion leaves a hovered card where it is",
   );
   await evaluate("window.auditOption.click()");
   await delay(WAIT.frame);
@@ -215,26 +215,41 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "privacy changes immediately cancel a running plot cue",
   );
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
-  const hoverCard = (await evaluate(
-    // The richer summary can put this card below the first viewport. Inspect it where a real pointer can reach it.
-    "(()=>{window.auditCard.scrollIntoView({block:'center',behavior:'instant'});const r=window.auditCard.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()",
-  )) as { x: number; y: number };
-  await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: hoverCard.x, y: hoverCard.y });
-  // Hover feedback is restricted to fine pointers. Some renderers, including the Linux headless Chrome in CI, report no fine
-  // pointer, and no CDP emulation can change that. So a hovered card must lift where a fine pointer exists and must not lift
-  // where it does not. The lift is a 220ms transition, so a lift is awaited rather than sampled after a fixed delay.
-  const finePointer = (await evaluate("matchMedia('(hover: hover) and (pointer: fine)').matches")) === true;
-  await waitFor(
-    async () =>
-      (await evaluate(
-        finePointer
-          ? "window.auditCard.matches(':hover')&&getComputedStyle(window.auditCard).translate==='0px -2px'&&getComputedStyle(window.auditCard).boxShadow.includes('inset')"
-          : "window.auditCard.matches(':hover')&&getComputedStyle(window.auditCard).translate==='none'",
-      )) === true,
-    finePointer
-      ? "fine-pointer card hover lifts the card and brightens its edge"
-      : "a renderer without a fine pointer leaves a hovered card unlifted",
-  );
+  // A card cannot be pressed, so nothing about its surface may answer a pointer, on any kind of pointer. The look is taken
+  // before the pointer arrives and compared once a transition of the shared lift's length would have ended. The holdings
+  // come last, so the page stays where the next check expects it.
+  const cardLook =
+    "(()=>{const s=getComputedStyle(window.auditCard);return [s.translate,s.transform,s.scale,s.boxShadow,s.backgroundColor,s.backgroundImage,s.borderColor,s.outlineStyle].join('|')})()";
+  for (const [name, selector] of [
+    ["the deep card", ".hero"],
+    ["a chart", ".chart"],
+    ["a card", ".portfolio-holdings"],
+  ] as const) {
+    await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 0, y: 0 });
+    const middle = (await evaluate(
+      // The richer summary can put a card below the first viewport. Inspect it where a real pointer can reach it.
+      `(()=>{window.auditCard=document.querySelector('${selector}');window.auditCard.scrollIntoView({block:'center',behavior:'instant'});const r=window.auditCard.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`,
+    )) as { x: number; y: number };
+    await waitFor(
+      async () =>
+        (await evaluate(
+          "!window.auditCard.matches(':hover')&&window.auditCard.getAnimations().every(a=>a.playState!=='running')",
+        )) === true,
+      `${name} has arrived and is at rest`,
+    );
+    await delay(WAIT.indicatorLeave);
+    const atRest = await evaluate(cardLook);
+    await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: middle.x, y: middle.y });
+    await waitFor(
+      async () => (await evaluate("window.auditCard.matches(':hover')")) === true,
+      `the pointer rests on ${name}`,
+    );
+    await delay(WAIT.indicatorLeave);
+    await check(
+      `window.auditCard.matches(':hover')&&(${cardLook})===${JSON.stringify(atRest)}`,
+      `${name} under a pointer keeps the look it has at rest`,
+    );
+  }
   await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 0, y: 0 });
   await delay(WAIT.indicatorLeave);
   // A route change moves the current page out before the next screen mounts, and the next page arrives afterwards.

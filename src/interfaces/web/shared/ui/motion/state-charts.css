@@ -40,8 +40,7 @@
   opacity: 0;
 }
 /* Cards, charts and stat blocks are containers, not controls: they get no press or focus feedback of their own,
- * and the links and buttons inside them carry it. On fine pointers a card lifts on hover; that rule lives in
- * refinement.css (2026-11-19).
+ * and the links and buttons inside them carry it.
  */
 @media (prefers-reduced-motion: reduce) {
   .chart-date-control input::-webkit-slider-thumb {

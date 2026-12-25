@@ -72,7 +72,7 @@
     transform: translateX(calc(var(--step-direction) * var(--motion-nudge)));
   }
 }
-/* Static data rows and cards do not react to the pointer: only what can be pressed suggests that it can. */
+/* Static data rows, cards and charts do not react to the pointer: only what can be pressed suggests that it can. */
 .matrix tbody tr {
   transition: background-color var(--duration-short) var(--ease-smooth);
 }
@@ -80,8 +80,7 @@
   background-color: var(--tint-hover);
 }
 /* Motion refinement: 4 arrivals, 17 transitions, 15 microtransitions and 5 interactions.
- * Inventory and verification: docs/operations/interactions.md. No delayed actions. Period changes morph chart lines, and
- * cards lift on fine-pointer hover (2026-11-19).
+ * Inventory and verification: docs/operations/interactions.md. No delayed actions. Period changes morph chart lines.
  */
 /* Single-pass feedback for the shell and workflow states. Page sections arrive in page-chrome.css. */
 @keyframes state-arrive {
@@ -101,28 +100,6 @@
   transition:
     background-color var(--duration-medium) var(--ease-smooth),
     border-color var(--duration-feedback) var(--ease-smooth);
-}
-@media (hover: hover) and (pointer: fine) {
-  /* Cards answer a fine pointer with a small lift and a brighter edge. Their content stays where it is inside the card,
- * and keyboard focus is never delayed. Reduced motion keeps the edge and drops the lift. */
-  :is(.card, figure.chart) {
-    transition:
-      translate var(--duration-feedback) var(--ease-smooth),
-      box-shadow var(--duration-feedback) var(--ease-smooth),
-      background-color var(--duration-medium) var(--ease-smooth),
-      border-color var(--duration-feedback) var(--ease-smooth);
-  }
-  :is(.card, figure.chart):hover {
-    translate: 0 var(--motion-lift);
-    box-shadow:
-      inset 0 0 0 1px var(--color-card-edge-lift),
-      var(--shadow-card-lift);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  :is(.card, figure.chart):hover {
-    translate: none;
-  }
 }
 .hero {
   transition: background-color var(--duration-medium) var(--ease-smooth);
@@ -144,9 +121,6 @@
   }
   .month-step:active > svg {
     scale: var(--motion-icon-press);
-  }
-  .account a:active {
-    translate: var(--motion-nudge) 0;
   }
 }
 
@@ -190,24 +164,10 @@
   box-shadow: none;
 }
 
-/* A By fund row on the Monthly change card opens its fund: there is no chevron, so the row shows it is tappable by its
- * surface on hover, a faint press, and a ring on keyboard focus. */
-.month-fund {
-  transition:
-    background-color var(--duration-feedback) var(--ease-smooth),
-    scale var(--duration-feedback) var(--ease-smooth);
-}
-a.month-fund:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-a.month-fund:active {
-  scale: var(--motion-press);
-}
-@media (hover: hover) and (pointer: fine) {
-  a.month-fund:hover {
-    background: var(--color-surface-2);
-  }
+/* A By fund row on the Monthly change card opens its fund. It answers as every flat control does (control-feedback.css),
+ * except that a press never shrinks it: the length of its bar is a figure. */
+.shell .month-fund-list a.month-fund[href]:active {
+  scale: none;
 }
 /* Status tags: a new tone eases in, so a day turning settled or needing review is seen to change. */
 .status-tag {
