@@ -4,7 +4,7 @@ import { Field } from "../../shared/controls/field";
 import { SelectField } from "../../shared/controls/select-field";
 import { useMemo, useRef, useState } from "preact/hooks";
 import { EXPENSE_LABELS, type ExpenseDay } from "../../../../core/expenses/work-expenses";
-import { AnimatedFigure, formatFigureCount } from "../../presentation/animated-figure";
+import { AnimatedFigure } from "../../presentation/animated-figure";
 import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
 import { RangeSelector } from "../../shared/ui/range-selector";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
@@ -163,18 +163,10 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
         <Stratum step={1} holds="text">
           <FactList>
             <FactRow label="Complete days">
-              <AnimatedFigure
-                value={totals.completeDays}
-                text={formatFigureCount(totals.completeDays)}
-                format={formatFigureCount}
-              />
+              <AnimatedFigure text={String(totals.completeDays)} />
             </FactRow>
             <FactRow label="Partial days">
-              <AnimatedFigure
-                value={totals.partialDays}
-                text={formatFigureCount(totals.partialDays)}
-                format={formatFigureCount}
-              />
+              <AnimatedFigure text={String(totals.partialDays)} />
             </FactRow>
           </FactList>
           <p class="hint">Partial days add only the amounts they have. Nothing is filled in.</p>

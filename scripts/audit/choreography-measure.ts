@@ -3,10 +3,9 @@
 import { TIME_DRIVEN_MOTION } from "../lib/demo-page.ts";
 import type { Choreography } from "./choreography-policy.ts";
 
-export type Measured = Choreography & { readonly names: readonly string[]; readonly countUps: number };
+export type Measured = Choreography & { readonly names: readonly string[] };
 
-// Every visible animation the arrival started, frozen at its first frame. A count-up runs on its own clock with no target; it is
-// found through the attribute it sets while counting and reported apart, because it starts only for figures in view.
+// Every visible animation the arrival started, frozen at its first frame.
 export const MEASURE = `(() => {
   const names = new Set(); const targets = new Set(); const items = []; let settle = 0; let loops = 0;
   const timed = new Set(${TIME_DRIVEN_MOTION});
@@ -28,6 +27,5 @@ export const MEASURE = `(() => {
     const end = animation.effect?.getComputedTiming().endTime;
     if (end === Infinity) loops++; else settle = Math.max(settle, typeof end === 'number' ? end : NaN);
   }
-  const countUps = document.querySelectorAll('[data-counting]').length;
-  return { kinds: names.size, elements: targets.size, settle: Math.round(settle), loops, countUps, names: [...names].sort(), items: items.sort() };
+  return { kinds: names.size, elements: targets.size, settle: Math.round(settle), loops, names: [...names].sort(), items: items.sort() };
 })()`;

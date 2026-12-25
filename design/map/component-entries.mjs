@@ -10,7 +10,7 @@ export const everyControl = [
   "Feedback comes from shared/ui/control-feedback.css: hover only where a pointer can hover, a tint on press plus a 3% shrink, and nothing moves under reduced motion.",
   "The hit box is at least 48px (--touch-target) whatever size is drawn; the design draws many controls at 28 to 40px.",
   "Focus is a 2px ring just outside the edge, with a transparent outline that forced colors can draw.",
-  "Hiding amounts is immediate, with no fade, and a hidden amount keeps its room (Amount in presentation/privacy/privacy.tsx).",
+  "Hiding amounts is immediate: from the press on no digit can be read, and the figure becomes a line and then four dots (Veil, presentation/privacy/veil/). A hidden amount keeps its room (Amount in presentation/privacy/privacy.tsx).",
 ];
 
 export const components = {
@@ -150,7 +150,7 @@ export const components = {
     code: ["presentation/privacy/privacy.tsx", "app/styles/page-chrome.css"],
     variants: {}, states: RFPD,
     status: "change", change: "Takes the stronger edge and soft depth; its width goes from 188 to 176px.",
-    notes: ["Hiding is immediate: no fade, no count-down of figures.", "The width is fixed for the longer of its two labels, so nothing shifts. Check that 176px still holds it.", "On a phone it is the eye icon alone (Icon button in the Top bar).", "While amounts are hidden the app tints the button in the accent, at every width; the design keeps it neutral, and the crossed-out eye says it (Privacy hidden, and on a phone the Icon button)."],
+    notes: ["Hiding is immediate: no digit can be read from the press on. Each amount becomes a line and then its dots, and a second press turns it round.", "The width is fixed for the longer of its two labels, so nothing shifts. Check that 176px still holds it.", "On a phone it is the eye icon alone (Icon button in the Top bar).", "While amounts are hidden the app tints the button in the accent, at every width; the design keeps it neutral, and the crossed-out eye says it (Privacy hidden, and on a phone the Icon button)."],
   },
   "Amount field": {
     app: "AmountField with currency=\"sign\"",

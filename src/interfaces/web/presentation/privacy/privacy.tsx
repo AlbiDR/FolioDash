@@ -1,7 +1,7 @@
 import type { DeviceStorage } from "../../shared/ui/storage/device-storage";
 import { type ComponentChildren, type JSX, createContext } from "preact";
 import { useContext, useEffect, useState } from "preact/hooks";
-import { type EuroCents, toEuroCents, ZERO_CENTS } from "../../../../core/values/money";
+import type { EuroCents } from "../../../../core/values/money";
 import { AnimatedFigure } from "../animated-figure";
 import { MASK, amountText, readPrivacyChoice, writePrivacyChoice } from "./privacy-choice";
 import { PrivacyEye, useEyeMotion } from "./privacy-eye";
@@ -70,7 +70,8 @@ export function useMaskedAmountInput(reveal?: () => void): (value: string) => {
  * An amount that follows the privacy choice. Shown and hidden occupy the same
  * fixed width (set in CSS, never taken from the figure), so switching does not
  * move anything, and the width does not reveal how large the number is. A hidden
- * amount is announced as hidden, not read out.
+ * amount is announced as hidden, not read out. Its text is the mask in the frame of the press; the way there is drawn
+ * over it (veil/veil.ts) and shows nothing of the amount.
  *
  * @catalogue Amounts and privacy
  * @instead printing a formatted amount directly
@@ -81,28 +82,15 @@ export function Amount(props: {
   readonly empty?: string;
 }): JSX.Element {
   const hidden = usePrivacy();
-  const kind = props.signed === true ? "amount signed" : "amount";
   const signed = props.signed === true;
-  const masked = hidden && props.cents !== null;
   return (
     <AnimatedFigure
-      class={`${kind}${props.cents === null ? " empty" : masked ? " masked" : ""}`}
-      value={hidden ? null : props.cents}
+      class={`${signed ? "amount signed" : "amount"}${props.cents === null ? " empty" : ""}`}
       text={props.cents === null ? (props.empty ?? "-") : amountText(props.cents, hidden, signed)}
-      format={signed ? formatSignedFrame : formatFrame}
-      masked={masked}
       // A word given for an empty amount ("Blank") is read as it is; the dash is named instead.
       {...(props.cents === null && props.empty === undefined ? { missing: NO_AMOUNT } : {})}
     />
   );
-}
-
-function formatFrame(value: number): string {
-  return amountText(toEuroCents(Math.round(value)) ?? ZERO_CENTS, false);
-}
-
-function formatSignedFrame(value: number): string {
-  return amountText(toEuroCents(Math.round(value)) ?? ZERO_CENTS, false, true);
 }
 
 /**

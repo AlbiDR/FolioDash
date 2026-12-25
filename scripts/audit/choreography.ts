@@ -1,8 +1,7 @@
 // How each screen arrives in the actual production renderer, with synthetic data in a fresh Chrome profile, held under
 // recorded ceilings that may only fall (docs/design/polished-by-default.md, phase 1). The document's animation clock is
 // frozen before each arrival, so every CSS and Web Animations motion the arrival starts is still present to be
-// counted, whatever the runner's speed. Not counted: count-ups (reported, not held), whose number depends on which
-// figures are in view; the sidebar's selection, which moves on its own frame loop; and the outgoing page's exit, which
+// counted, whatever the runner's speed. Not counted: the sidebar's selection, which moves on its own frame loop; and the outgoing page's exit, which
 // a timer cancels while the clock is frozen. `npm run audit:choreography -- --record` lowers the ceilings in
 // config/motion-baseline.json to the measurement, and still fails if any arrival rose.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

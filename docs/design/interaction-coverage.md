@@ -245,7 +245,7 @@ One row is a source template; a fund-link template can render many controls. All
 | ecafafbbc15c-1 | [inspection-details.tsx:40](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L40) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | 44a80c4eead8-1 | [monthly-bars.tsx:252](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L252) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
 | 18ccc0fbaa61-1 | [date-field.tsx:62](../../src/interfaces/web/presentation/date-field.tsx#L62) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 75537dc861e3-1 | [privacy.tsx:120](../../src/interfaces/web/presentation/privacy/privacy.tsx#L120) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
+| 75537dc861e3-1 | [privacy.tsx:108](../../src/interfaces/web/presentation/privacy/privacy.tsx#L108) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | 81f61a6f7c4f-1 | [reveal-gate.tsx:44](../../src/interfaces/web/presentation/privacy/reveal-gate.tsx#L44) | button / action | {["reveal-gate-show", props.revealClass].filter(Boolean).join(" ")} | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:136](../../src/interfaces/web/public/privacy/index.html#L136) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
 | 0c4e99920444-1 | [index.html:186](../../src/interfaces/web/public/privacy/index.html#L186) | a / action | Google's privacy policy | SOURCE CLASSIFIED; STATES OPEN |

@@ -64,15 +64,9 @@ export function Percent(props: {
         .join(" ")}
     >
       <AnimatedFigure
-        value={props.ratio}
         text={formatPercent(props.ratio, { signed })}
-        format={signed ? formatSignedPercent : formatPercent}
-        missing={NO_PERCENTAGE}
+        {...(props.ratio === null ? { missing: NO_PERCENTAGE } : {})}
       />
     </span>
   );
-}
-
-function formatSignedPercent(value: number): string {
-  return formatPercent(value, { signed: true });
 }

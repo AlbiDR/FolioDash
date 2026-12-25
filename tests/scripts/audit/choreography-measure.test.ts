@@ -40,7 +40,7 @@ const measure = (...animations: readonly CSSAnimation[]): Measured =>
   JSON.parse(
     JSON.stringify(
       runInNewContext(MEASURE, {
-        document: { getAnimations: () => animations, querySelectorAll: () => [] },
+        document: { getAnimations: () => animations },
         CSSAnimation,
         CSSTransition,
         DocumentTimeline,

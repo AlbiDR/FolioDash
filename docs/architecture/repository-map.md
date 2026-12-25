@@ -106,6 +106,8 @@ src/
         │   │   ├── plot/
         │   │   └── sizing/
         │   └── privacy/
+        │       └── veil/
+        │           └── browser/
         ├── public/
         │   ├── fonts/
         │   ├── icons/

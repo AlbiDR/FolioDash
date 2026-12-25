@@ -63,5 +63,5 @@ export function screenArrived(
 /** Scroll-driven effects have a settled frame at every scroll position. Only time-driven effects have to finish. */
 export const TIME_DRIVEN_MOTION = "document.getAnimations().filter(a => a.timeline instanceof DocumentTimeline)";
 
-/** True once every finite time-driven animation has finished and no figure is still counting. */
-export const MOTION_SETTLED = `${TIME_DRIVEN_MOTION}.every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity) && !document.querySelector('[data-counting]')`;
+/** True once every finite time-driven animation has finished. */
+export const MOTION_SETTLED = `${TIME_DRIVEN_MOTION}.every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity)`;

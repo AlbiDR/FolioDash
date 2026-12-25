@@ -1,0 +1,63 @@
+/* Veil: what is drawn over an amount while it is hidden or shown (veil.ts). The amount keeps its own words and its room,
+ * and only its paint is held back. Everything here is drawn from attributes, never as text, so the page's text says
+ * what is true from the frame of the press. The element is `veil-ink`, which no rule for the words around it reaches. */
+@property --veil-fill {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.animated-figure[data-veiled] {
+  display: inline-block;
+  position: relative;
+  white-space: nowrap;
+  -webkit-text-fill-color: transparent;
+}
+.veil {
+  position: absolute;
+  inset-block-start: 0;
+  white-space: pre;
+  pointer-events: none;
+  -webkit-text-fill-color: currentcolor;
+}
+.veil[data-from="left"],
+.veil[data-from="left"] > .veil-run {
+  left: 0;
+}
+.veil[data-from="right"],
+.veil[data-from="right"] > .veil-run {
+  right: 0;
+}
+.veil veil-ink {
+  display: inline-block;
+  /* A sign stands alone here, so the raised form it has beside a figure is asked for by name. */
+  font-feature-settings: "tnum", "case";
+}
+.veil veil-ink[data-c]::before {
+  content: attr(data-c);
+}
+.veil > .veil-run {
+  position: absolute;
+  inset-block-start: 0;
+}
+.veil .veil-digit {
+  position: relative;
+  -webkit-text-stroke-width: var(--veil-fill);
+  stroke-linejoin: round;
+}
+.veil .veil-room {
+  visibility: hidden;
+}
+.veil > svg {
+  width: 1em;
+  height: 1em;
+  margin: -1em -1em 0 0;
+  overflow: visible;
+  vertical-align: baseline;
+}
+/* The measuring text of a style: never seen, never read out, and gone in the same task. */
+.veil-probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  font-feature-settings: "tnum";
+}

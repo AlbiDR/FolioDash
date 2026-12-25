@@ -4,7 +4,7 @@ import { AnimatedFigure } from "../../animated-figure";
 import { ChartDay } from "./chart-day";
 import type { Tone } from "../../tone";
 
-/** One value in the readout, already masked by the caller; `value` drives the figure's count and is null while hidden. */
+/** One value in the readout, already masked by the caller. */
 export interface ReadoutItem {
   readonly key: string;
   readonly label: string;
@@ -60,11 +60,7 @@ export function InspectionReadout(props: {
             {item.label}
           </span>
           <span class={`chart-readout-value${item.tone == null ? "" : ` ${item.tone}`}`}>
-            <AnimatedFigure
-              value={props.hidden ? null : item.value}
-              text={item.text}
-              format={item.format ?? props.formatValue}
-            />
+            <AnimatedFigure text={item.text} />
             {item.note == null ? "" : ` (${item.note})`}
           </span>
         </span>

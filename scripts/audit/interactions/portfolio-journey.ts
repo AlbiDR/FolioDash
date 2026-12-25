@@ -143,7 +143,6 @@ export async function portfolioJourney({
         dots.every((dot,i)=>dot.cx.baseVal.value===guide && dot.cy.baseVal.value===marks[i].cy.baseVal.value) &&
         plot.querySelectorAll('.chart-inspection-halo').length===2 &&
         exact.every(value=>tooltip.textContent.includes(value)) &&
-        !readout.querySelector('[data-counting]') &&
         !!pill && !tooltip.textContent.includes(pill.textContent) &&
         latest===${restFigures} && !readout.querySelector('.chart-readout-date') &&
         tip.left>=bounds.left-1 && tip.right<=bounds.right+1;
