@@ -50,19 +50,23 @@ async function checkReloads({ call, evaluate, origin, waitFor }: LocalBrowser): 
         let firstFrame;
         let shellFrame;
         let initial;
-        let sawCounter = false;
+        const headlines = new Set();
         const reveal = {first: undefined, intermediate: false, final: undefined, settledAfter: undefined};
         let paintedFallback = false;
         let windowClosed = false;
         function layoutBox(element) {
           const box = element.getBoundingClientRect();
-          let top = box.top + window.scrollY;
-          // Subtract the compositor's entrance translation without rounding each offset parent.
+          let top = box.top;
+          // Take off the compositor's entrance, its movement and its scale, without rounding each offset parent.
           for (let node = element; node; node = node.parentElement) {
-            const transform = getComputedStyle(node).transform;
-            if (transform !== 'none') top -= new DOMMatrixReadOnly(transform).m42;
+            const { transform, transformOrigin } = getComputedStyle(node);
+            if (transform === 'none') continue;
+            const { m22: scale, m42: shift } = new DOMMatrixReadOnly(transform);
+            const painted = node.getBoundingClientRect().top;
+            const laidOut = painted - shift - parseFloat(transformOrigin.split(' ')[1]) * (1 - scale);
+            top = laidOut + (top - painted) / scale;
           }
-          return [top, element.clientWidth, element.clientHeight];
+          return [top + window.scrollY, element.clientWidth, element.clientHeight];
         }
         // The hero's own finite entrance, pending or running. A busy runner can start it late, so its end state is read
         // once it has finished rather than at a fixed time.
@@ -87,7 +91,7 @@ async function checkReloads({ call, evaluate, origin, waitFor }: LocalBrowser): 
             }
             reveal.settledAfter = firstFrame === undefined ? undefined : Math.round(time - firstFrame);
             window.reloadEvidence = {
-              firstFrame, shellFrame, shifts, changes, sawCounter, reveal, paintedFallback,
+              firstFrame, shellFrame, shifts, changes, headlines: [...headlines], reveal, paintedFallback,
               type: performance.getEntriesByType('navigation')[0]?.type,
               plot: document.querySelector('.chart-svg')?.getAttribute('viewBox'),
             };
@@ -99,7 +103,8 @@ async function checkReloads({ call, evaluate, origin, waitFor }: LocalBrowser): 
           const panels = [...document.querySelectorAll(${JSON.stringify(selector)})];
           if (panels.length && shellFrame !== undefined) {
             firstFrame ??= time;
-            sawCounter ||= !!document.querySelector('.hero-value [data-counting]');
+            const headline = document.querySelector('.hero-value')?.textContent;
+            if (headline) headlines.add(headline);
             const geometry = panels.map(layoutBox);
             initial ??= geometry;
             // The renderer rounds fractional compositor translations. Compare the unanimated slots within half a CSS pixel.
@@ -143,7 +148,7 @@ async function checkReloads({ call, evaluate, origin, waitFor }: LocalBrowser): 
           shellFrame?: number;
           shifts: unknown[];
           changes: unknown[];
-          sawCounter: boolean;
+          headlines: readonly string[];
           reveal: {
             first?: number;
             intermediate: boolean;
@@ -162,7 +167,7 @@ async function checkReloads({ call, evaluate, origin, waitFor }: LocalBrowser): 
         assert.deepEqual(evidence.shifts, [], `${label}: zero layout shifts`);
         assert.deepEqual(evidence.changes, [], `${label}: stable flow geometry from the first frame`);
         if (route === "overview") {
-          assert.ok(evidence.sawCounter, `${label}: headline counted during sampling`);
+          assert.equal(evidence.headlines.length, 1, `${label}: the headline is exact in every frame`);
           assert.ok((evidence.reveal.first ?? 1) <= 0.1, `${label}: no opaque first-frame flash`);
           assert.ok(evidence.reveal.intermediate, `${label}: entrance samples include a mid-fade frame`);
           assert.equal(evidence.reveal.final, 1, `${label}: entrance finishes fully visible`);

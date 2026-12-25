@@ -17,45 +17,26 @@
 }
 #main-content > :is(.dash, .screen, .account, .import) > *,
 #main-content > .route-frame > .import > * {
-  animation: rise var(--duration-arrival) var(--ease-arrival) backwards;
+  animation: rise var(--time-arrival) var(--ease-body) backwards;
   animation-delay: var(--section-arrival-delay);
 }
+/* Settle: a region comes up to its place and its size and stays there. It can be read a third of the way in. While it
+ * waits it has its full size, because its charts and controls measure themselves then; nobody sees it yet. */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(var(--motion-rise));
+    transform: translateY(var(--motion-rise)) scale(1);
   }
-  78% {
+  1% {
+    transform: translateY(var(--motion-rise)) scale(0.97);
+  }
+  30% {
     opacity: 1;
-    transform: translateY(var(--motion-arrival-rebound));
   }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-/* The large figure arrives on its own in a value card; in any other deep card it comes with its section. */
-#main-content
-  :is(
-    .card-title,
-    .card-subtitle:not(:where(.import-context)),
-    .hero-value:where(.value-card *),
-    .hero-gain,
-    .chart-title,
-    .chart-subtitle,
-    .account-lead,
-    .import-heading
-  ) {
-  animation: text-arrive var(--duration-arrival) var(--ease-arrival) backwards;
-  animation-delay: calc(var(--section-arrival-delay) + var(--motion-stagger));
-}
-#main-content :is(.card-subtitle, .chart-subtitle, .hero-gain) {
-  animation-delay: calc(var(--section-arrival-delay) + 2 * var(--motion-stagger));
 }
 .page-title-arrival {
   animation: text-arrive var(--duration-medium) var(--ease-smooth) backwards;
 }
-/* Text fades in a step after its region; the region's rise is the only movement, so text never moves twice. */
 @keyframes text-arrive {
   from {
     opacity: 0;
@@ -144,18 +125,10 @@
   --section-arrival-delay: calc(var(--motion-stagger) * min(var(--arrival-index, 0), 3) / 2);
   animation-duration: var(--duration-medium);
 }
-#main-content[data-arrival="entered"]
-  :is(
-    .card-title,
-    .card-subtitle,
-    .hero-value:where(.value-card *),
-    .hero-gain,
-    .chart-title,
-    .chart-subtitle,
-    .account-lead,
-    .import-heading
-  ) {
-  animation-duration: var(--duration-medium);
+/* What lies below the first three regions, after the period buttons and the introduction, is simply there. */
+#main-content[data-arrival="entered"] > :is(.dash, .screen, .account, .import) > :nth-child(n + 6),
+#main-content[data-arrival="entered"] > .route-frame > .import > :nth-child(n + 6) {
+  animation: none;
 }
 
 /* Changing pages (FD-029, decision 3). The sidebar and toolbar carry their own view-transition names, so they hold still

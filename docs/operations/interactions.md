@@ -224,11 +224,11 @@ The production synthetic audit `npm run audit:portfolio-polish` inspects the act
 
 ### Text, figures and chart arrivals
 
-Staggered text, count-up figures and graphs growing from zero follow the same external-dashboard reference on open and route entry. This supersedes the immediate visual figure and chart first paint of FD-028. Section headings and supporting text settle separately. The canonical figure text keeps its layout and accessible value throughout. Only the visible count changes, starting from zero and ending on the exact formatted figure. Offscreen figures, missing values and reduced-motion settings show their exact presentation immediately. Privacy masking removes transient amount text immediately.
+Graphs grow from zero on open, after the external-dashboard reference. Figures do not: since 2026-12-25 every amount is exact in its first frame and the text of a region arrives with the region ([Amounts and the first open](../design/motion-layer.md#amounts-and-the-first-open-2026-12-25)). Hiding an amount takes it out of the page's text in the task of the press, and what is drawn on the way to its mask holds no digit of it.
 
 Vertical marks grow from the zero line when the axis includes zero and from the closest visible edge on auto-scaled charts. Horizontal bars grow out from their origin and the allocation ring expands from its centre. The underlying series, gaps, axes and final geometry still use the canonical renderer (UXC-5, UXC-7, UXC-12). Period changes retain their morphs. The [Astryx Portfolio Dashboard reference](../design/astryx-reference.md) supplies the grouping; the timing and sequence adapt the observed external-dashboard behaviour to those groups.
 
-FD-029 ([Polished by default](../design/polished-by-default.md#phase-4-record-2026-11-26)) amends this: figures count and charts grow in full on a cold open only; a page entered from inside the app arrives as one quicker gesture, and text fades without a second rise. A figure that changes while it is shown is cued, never counted ([phase 7](../design/polished-by-default.md#phase-7-record-2026-11-26)).
+FD-029 ([Polished by default](../design/polished-by-default.md#phase-4-record-2026-11-26)) amends this: charts grow in full on a cold open only, and a page entered from inside the app arrives as one quicker gesture. A figure that changes while it is shown is cued, never counted ([phase 7](../design/polished-by-default.md#phase-7-record-2026-11-26)).
 
 ### Stable reload and coordinated arrival
 

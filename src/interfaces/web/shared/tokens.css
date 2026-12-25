@@ -340,7 +340,6 @@
   --motion-rise: 18px;
   --motion-unfold-rise: -12px; /* what a row holds comes down into its place from here */
   --motion-text-rise: 8px;
-  --motion-arrival-rebound: -1px;
   --motion-update-opacity: 0.65;
 
   --font-body:
