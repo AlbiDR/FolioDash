@@ -370,9 +370,10 @@
     filter: brightness(var(--motion-mark-brightness));
   }
 }
+/* A chart answers a pointer or a finger with the reading itself: the line, its dots, the values and the date. No frame is
+ * drawn around it. */
 .shell .chart-svg {
   --interaction-family: chart-inspection;
-  transition: box-shadow var(--duration-short) var(--ease-smooth);
 }
 /* The app's own ring: without it the browser draws one in the color the person chose for the Mac. */
 .shell .chart-svg:focus-visible {
@@ -386,16 +387,12 @@
 .shell :is(.chart-values-scroll, .table-scroll):focus-visible {
   box-shadow: inset 0 0 0 2px var(--focus-ink, var(--color-accent));
 }
-/* Pointing at a chart or a scrolling table draws the same quiet neutral edge a field shows on hover: enough to say it can
- * be read or scrolled, with no blue and no lift. */
+/* Pointing at a scrolling table draws the same quiet neutral edge a field shows on hover: enough to say it can be
+ * scrolled, with no blue and no lift. */
 @media (hover: hover) and (pointer: fine) {
-  .shell :is(.chart-svg, .chart-values-scroll, .table-scroll):hover:not(:focus-visible) {
+  .shell :is(.chart-values-scroll, .table-scroll):hover:not(:focus-visible) {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 20%, transparent);
   }
-}
-/* A touch has no hover, so pressing a chart shows the same edge while the finger is on it. */
-.shell .chart-svg:active {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 20%, transparent);
 }
 
 /* An option in a track (shared/motion/flow/choice-thumb.css). The thumb says what is chosen; an option that is not chosen

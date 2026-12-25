@@ -41,6 +41,27 @@ export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
       host: control.host === null ? null : read(control.host),
     }));
   };
+  /**
+   * Whether a chart answers: a pointer in the middle of its plot, or a finger where there is no hover, must bring up a
+   * reading beside it, and leaving must take the reading away. A chart draws no edge, so its own style says nothing.
+   */
+  const readsAPoint = async (id: string, hover: boolean): Promise<boolean> => {
+    const reading = `!!document.querySelector('[${MARK}="${id}"]').closest('.chart-plot,.bars,figure')?.querySelector('.chart-guide,.chart-inspection-tooltip,.date-pill')`;
+    const point = (types: readonly string[]): string =>
+      `(()=>{const n=document.querySelector('[${MARK}="${id}"]');const r=n.getBoundingClientRect();for(const type of ${JSON.stringify(types)})n.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,isPrimary:true,button:type==='pointermove'?-1:0,pointerType:${hover ? "'mouse'" : "'touch'"},clientX:r.left+r.width/2,clientY:r.top+r.height/2}))})()`;
+    if ((await evaluate(reading)) === true) return false;
+    await evaluate(point(hover ? ["pointermove"] : ["pointerdown", "pointermove"]));
+    const shown = await waitFor(async () => (await evaluate(reading)) === true, "chart reading").then(
+      () => true,
+      () => false,
+    );
+    await evaluate(point(hover ? ["pointerleave"] : ["pointercancel"]));
+    const gone = await waitFor(async () => (await evaluate(reading)) === false, "chart reading leaving").then(
+      () => true,
+      () => false,
+    );
+    return shown && gone;
+  };
   const survey = async (state: string): Promise<void> => {
     const previousProblems = problems.length;
     // Owner journeys intentionally focus the active period and Undo. CSS state sampling must
@@ -97,12 +118,10 @@ export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
           `${state}: ${control.family} ${control.label}: release did not settle back to its original state`,
         );
       const seen = inspection.find((entry) => entry.id === control.id);
-      if (
-        !animates(
-          control,
-          control.family === "chart-inspection" && !hover ? pressed.find((entry) => entry.id === control.id) : seen,
-        )
-      )
+      if (control.family === "chart-inspection") {
+        if (!(await readsAPoint(control.id, hover)))
+          problems.push(`${state}: ${control.family} ${control.label}: no reading answers a pointer or a finger`);
+      } else if (!animates(control, seen))
         problems.push(
           `${state}: ${control.family} ${control.label}: missing animated ${hover ? "hover" : "focus"} feedback`,
         );
