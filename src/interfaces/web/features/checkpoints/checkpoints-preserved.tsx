@@ -9,6 +9,7 @@ import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
 import { EmptyNote } from "../../shared/ui/empty-note";
+import { TurningIcon } from "../../shared/ui/drawings/turning-icon";
 
 /** Newest date first; checkpoints on one date keep the order they were recorded in, latest first. */
 export function listed(active: readonly Checkpoint[]): readonly Checkpoint[] {
@@ -75,10 +76,12 @@ export function PreservedList(props: {
   readonly unreadable: boolean;
   readonly text: (masked: boolean) => string;
 }): JSX.Element {
-  const [copied, setCopied] = useState("");
+  const [answer, setAnswer] = useState({ words: "", copied: "" });
   // The text view and the copy follow the privacy toggle: with amounts hidden they leave the amounts out.
   const hidden = usePrivacy();
   const text = props.text(hidden);
+  // The tick stands for the text that was copied: another one, such as with its amounts, has not been.
+  const copied = answer.copied !== "" && answer.copied === text;
   return (
     <Card
       as="section"
@@ -128,22 +131,23 @@ export function PreservedList(props: {
           onClick={() => {
             const clipboard = (navigator as { readonly clipboard?: Clipboard }).clipboard;
             if (clipboard === undefined) {
-              setCopied("Copying is not available here. Select the text below instead.");
+              setAnswer({ words: "Copying is not available here. Select the text below instead.", copied: "" });
               return;
             }
             void clipboard.writeText(text).then(
               () => {
-                setCopied("Copied.");
+                setAnswer({ words: "Copied.", copied: text });
               },
               () => {
-                setCopied("Copying was not allowed. Select the text below instead.");
+                setAnswer({ words: "Copying was not allowed. Select the text below instead.", copied: "" });
               },
             );
           }}
         >
+          <TurningIcon size={16} icons={["copy", "check"]} shown={copied ? "check" : "copy"} />
           Copy as text
         </Button>
-        <LiveStatus as="span">{copied}</LiveStatus>
+        <LiveStatus as="span">{answer.words}</LiveStatus>
       </div>
       <Field label="The same list as text">
         {(control) => (
