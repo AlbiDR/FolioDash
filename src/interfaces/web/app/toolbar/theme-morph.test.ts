@@ -173,7 +173,8 @@ it("spreads the new theme as a circle from the button to the farthest corner, th
     return `path(evenodd, "M-9999 -9999H19999V19999H-9999ZM${String(380 - radius)} 30${arc(2 * radius)}${arc(-2 * radius)}Z")`;
   };
   expect(root.animate).toHaveBeenCalledWith(
-    { clipPath: [hole(20), hole(far)] },
+    // The stacking order keeps the circle off Chromium's compositor, which can jump to the end of a growing path.
+    { clipPath: [hole(20), hole(far)], zIndex: [0, 1] },
     { duration: 800, easing: "ease-morph", fill: "both", pseudoElement: "::view-transition-old(root)" },
   );
   finish();
