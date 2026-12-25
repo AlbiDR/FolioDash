@@ -61,9 +61,12 @@ export function useFocusVisibility(
           nav !== null && getComputedStyle(nav).position === "fixed"
             ? nav.getBoundingClientRect().top - inset
             : window.innerHeight - inset;
-        if (bounds.height > 0 && (bounds.top < upper || bounds.bottom > lower)) {
-          target.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
-        }
+        if (bounds.height === 0) return;
+        // The frame of a new step can be taller than the window. Its middle in the middle hid its start, so it is only
+        // brought in when its start is out of view, and then by its start.
+        const tall = bounds.height > lower - upper;
+        if (bounds.top < upper || (tall ? bounds.top : bounds.bottom) > lower)
+          target.scrollIntoView({ block: tall ? "start" : "center", inline: "nearest", behavior: "instant" });
       });
     };
     const observer = new ResizeObserver(measure);
