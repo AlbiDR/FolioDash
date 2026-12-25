@@ -226,7 +226,8 @@
   --fund-15: light-dark(#474423, #797654); /* Olive */
 
   /* Shapes: concentric steps, so an inner radius is its container's radius minus the padding. */
-  --shape-xs: 8px;
+  --shape-xs: 3px; /* between the pieces of a share bar */
+  --shape-bar: 5px; /* its own two ends: half its 10px. --shape-full beside a small corner makes the browser shrink all four */
   --shape-sm: 8px;
   --shape-md: 12px;
   --shape-lg: 16px;
