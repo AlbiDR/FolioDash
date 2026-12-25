@@ -14,6 +14,7 @@
 @container checkpoints (min-width: 62rem) {
   .checkpoints {
     grid-template-columns: 5fr 7fr;
+    column-gap: var(--space-4);
   }
   .checkpoints > .checkpoint-preserved {
     grid-column: 1 / -1;
@@ -23,7 +24,7 @@
 .checkpoint-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-3) var(--space-2);
 }
 .checkpoint-form > .field {
   margin-bottom: 0;
@@ -31,7 +32,7 @@
 .checkpoint-form > .field > input {
   max-width: none;
 }
-/* The note and Save take the whole width; Save is the neutral raised button, as the other screens' secondary actions. */
+/* The note and Save take the whole width; Save is the screen's one blue action. */
 .checkpoint-form > .field:nth-of-type(3),
 .checkpoint-actions {
   grid-column: 1 / -1;
@@ -39,6 +40,9 @@
 .checkpoint-actions {
   display: grid;
   gap: var(--space-2);
+}
+.checkpoint-actions > .primary {
+  justify-self: stretch;
 }
 /* A narrow card stacks the date and the value too. */
 @container checkpoints (max-width: 17rem) {
@@ -53,6 +57,7 @@
 @container checkpoint-card (min-width: 48rem) {
   .checkpoint-form {
     grid-template-columns: minmax(10rem, 13rem) minmax(10rem, 13rem) minmax(12rem, 1fr) auto;
+    column-gap: var(--space-3);
     align-items: end;
   }
   .checkpoint-form > .field:nth-of-type(3) {
@@ -63,8 +68,9 @@
   }
 }
 .checkpoint-feedback {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-3) 0 0;
   color: var(--color-muted);
+  font-size: var(--text-small);
 }
 /* With nothing to say the status line takes no space, so the card ends at its padding under the fields. It stays in
  * the page, so its live region still announces a save the moment one is reported. */

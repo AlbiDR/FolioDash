@@ -240,7 +240,7 @@ export function CheckpointsView(props: {
               )}
             </Field>
             <div class="checkpoint-actions">
-              <Button type="submit" disabled={blocked}>
+              <Button type="submit" level="primary" disabled={blocked}>
                 Save checkpoint
               </Button>
             </div>

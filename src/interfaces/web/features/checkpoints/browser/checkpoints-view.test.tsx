@@ -208,6 +208,15 @@ it("puts the form and the list side by side from one top, with the form ending a
   expect(card.bottom - save.bottom).toBeLessThan(32);
 });
 
+it("draws Save as the blue action, as wide as the form", () => {
+  show(358);
+  const save = host.querySelector(".checkpoint-actions button") as HTMLElement;
+  expect(save.classList.contains("primary")).toBe(true);
+  const form = (host.querySelector(".checkpoint-form") as HTMLElement).getBoundingClientRect();
+  expect(save.getBoundingClientRect().width).toBeCloseTo(form.width, 0);
+  expect(save.getBoundingClientRect().height).toBeCloseTo(48, 0);
+});
+
 /** The form with a save the test answers, and the value already typed. */
 async function showForm(onAdd: () => Promise<CheckpointAction>): Promise<void> {
   render(

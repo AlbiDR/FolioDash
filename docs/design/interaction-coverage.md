@@ -160,7 +160,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 25e2e744a114-1 | [checkpoints-preserved.tsx:140](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L140) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
 | ba8d3bcc832a-1 | [checkpoints-view.tsx:191](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L191) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
 | faa2e18d2593-1 | [checkpoints-view.tsx:229](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L229) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 503805a6f7c1-1 | [checkpoints-view.tsx:243](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L243) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
+| 4d949a683bb7-1 | [checkpoints-view.tsx:243](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L243) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
 | 9d22beddf2f2-1 | [checkpoints-view.tsx:309](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L309) | button / action | Undo | SOURCE CLASSIFIED; STATES OPEN |
 | 4936bb755018-1 | [expense-data-tools.tsx:161](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L161) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4bb57375429c-1 | [expense-data-tools.tsx:179](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L179) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
