@@ -217,12 +217,13 @@ details[open]:not([data-closing]) > summary::before {
   /* A whole section changing size, so the morph role: soft at both ends over the page time. On the state curve most of a
    * tall panel moved in its first frames and it read as a jump. The content box contains its children's margins: a
    * clipped box does not, so the first child's top margin stood outside it and the section jumped by that margin as
-   * it began to open and again after it closed. */
+   * it began to open and again after it closed. It clips only the way it grows: a focus ring stands 4px outside its field,
+   * and a field that fills the section lost both sides of its ring. */
   details::details-content {
     display: flow-root;
     block-size: 0;
     opacity: 0;
-    overflow: clip;
+    overflow-block: clip;
     /* style-allow layout-motion: a native disclosure opens and closes by animating its content box to and from its auto height, which no transform can do without distorting the text */
     transition:
       block-size var(--time-page) var(--ease-morph),
