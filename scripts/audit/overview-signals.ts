@@ -66,8 +66,8 @@ const assertions = await runSyntheticJourney({
 
     // Notices use the shared warning notice, so they are spoken politely through the shared regions.
     await check(
-      "[...document.querySelectorAll('.attention .notice')].every(n=>n.classList.contains('notice-warning')&&n.dataset.spoken==='polite')",
-      "attention items use the shared warning notice",
+      "(()=>{const here=[...document.querySelectorAll('.attention .notice')].filter(n=>n.closest('[data-present=\"false\"]')===null);return here.length===1&&here[0].classList.contains('notice-warning')&&here[0].dataset.spoken==='polite'})()",
+      "the reminder uses the shared warning notice once the unknown outcome is on its way out",
     );
 
     // Three calendar years of recorded history show three year blocks, newest first, each in rows of six months, and
