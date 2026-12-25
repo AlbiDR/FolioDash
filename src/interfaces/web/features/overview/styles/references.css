@@ -46,10 +46,14 @@
 .glossary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-3) var(--space-4);
-  margin: var(--space-2) 0 0;
+  gap: var(--space-2-5) var(--space-3);
+  margin: 0;
+}
+.dashboard-glossary > .glossary:first-child {
+  margin-top: var(--space-3);
 }
 .glossary dt {
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
 }
 .glossary dd {
@@ -59,12 +63,12 @@
   line-height: var(--leading-body);
 }
 .glossary-subheading {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: var(--text-body);
+  margin: var(--space-4) 0 var(--space-2-5);
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
 }
 .dashboard-glossary > .hint {
-  margin-top: var(--space-3);
+  margin-top: var(--space-4);
 }
 /* The seven sample portfolios stand in one sunken track. Side by side they need 66rem, each as wide as its words plus an
  * equal share of the rest; narrower, the first takes a line of its own and the other six pair up. */

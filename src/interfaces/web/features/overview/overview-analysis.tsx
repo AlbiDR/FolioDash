@@ -37,7 +37,7 @@ export function AnalysisSection(props: {
             matchHeight={FUND_CHART_CARD_HEIGHT}
             updateKey={props.range}
             title="Value of each fund"
-            description="One solid line per fund showing its value over time, and a faint dotted line in the same colour for the money invested in it. A fund that was not held leaves a gap."
+            description="One solid line per fund showing its value over time, and a faint dotted line in the same color for the money invested in it. A fund that was not held leaves a gap."
             series={props.fundSeries}
             zeroFloor
             inspectionTooltip="line"

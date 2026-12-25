@@ -88,7 +88,7 @@ export function AboutDataCard(props: {
           ))}
         </dl>
         <p class="hint">
-          Monthly reporting uses month closes: a month’s close is its last statement, and an early export counts as the
+          Monthly reporting uses month closes: a month's close is its last statement, and an early export counts as the
           month it closes. Past month uses actual statement dates. A dash means the figure cannot be calculated.
         </p>
       </CardDialog>

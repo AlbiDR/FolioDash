@@ -217,7 +217,7 @@ export const components = {
     app: "a dt and dd pair in dl.glossary (no shared component)",
     code: ["features/overview/about-data-card.tsx", "features/overview/styles/references.css"],
     variants: {}, states: [],
-    status: "change", change: "The term goes from 16 to 14px.",
+    status: "same",
     notes: ["Keep dl, dt and dd: they tie each term to its meaning. As many columns as fit."],
   },
   "Year chip": {
