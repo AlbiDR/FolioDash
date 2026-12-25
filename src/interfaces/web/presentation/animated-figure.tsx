@@ -52,7 +52,7 @@ export function AnimatedFigure(props: AnimatedFigureProps): JSX.Element {
   return (
     <span
       ref={element}
-      class={`animated-figure ${props.class ?? ""}${masked ? " masked" : ""}`}
+      class={`animated-figure ${props.class ?? ""}${masked ? " masked" : ""}${missing === undefined ? "" : " missing-value"}`}
       role={masked || missing !== undefined ? "img" : undefined}
       aria-label={masked ? "Amount hidden" : missing}
     >

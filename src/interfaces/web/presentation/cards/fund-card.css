@@ -71,6 +71,10 @@
   font-weight: var(--weight-regular);
   line-height: var(--leading-title);
 }
+/* A dash is no figure: it is as quiet as a label. */
+.holding .missing-value {
+  color: var(--color-muted);
+}
 /* Gain, Net invested and Share, with the chevron at the right end. The two amounts share the width and each is at least as
  * wide as its figure, so the labels line up across cards and an amount never breaks (maintainer report, 2026-12-13). */
 .holding-detail {
@@ -132,7 +136,7 @@
  * and is never clipped. */
 @container holding-box (max-width: 18.25rem) {
   .holding-detail {
-    grid-template-columns: repeat(2, minmax(min-content, 1fr)) max-content;
+    grid-template-columns: repeat(2, minmax(min-content, 1fr)) minmax(4.25rem, max-content);
   }
   .holding-detail > svg {
     display: none;
