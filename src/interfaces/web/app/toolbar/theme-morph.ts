@@ -27,6 +27,9 @@ export function dropsBackdropInTransitions(): boolean {
   return /AppleWebKit/.test(agent) && !/Chrome\/|Chromium|Edg\//.test(agent);
 }
 
+/** Set on a half pressed under a pointer: its icon keeps the pose the pointer gave it (shared/ui/motion/state-navigation.css). */
+const HELD = "data-held";
+
 export type Snapshot = Map<Element, Keyframe>;
 
 /** Each part's drawn pose now, including a morph still under way, which then stops so the next one starts from here. */
@@ -76,7 +79,10 @@ export function timing(part: Element, toDark: boolean): KeyframeAnimationOptions
       };
     case "moon":
     case "eclipse":
-      return { delay: toDark ? step + motionMilliseconds(token("--time-layer")) : 0, duration: 0 };
+      return {
+        delay: toDark ? step + motionMilliseconds(token("--time-layer")) : 0,
+        duration: 0,
+      };
     default:
       return {
         duration: motionMilliseconds(token("--time-emphasis")),
@@ -92,7 +98,11 @@ export function timing(part: Element, toDark: boolean): KeyframeAnimationOptions
  */
 export function planMorph(from: Snapshot, toDark: boolean): () => void {
   if (prefersReducedMotion()) return () => undefined;
-  const plays = [...from].map(([part, frame]) => ({ part, frame, options: timing(part, toDark) }));
+  const plays = [...from].map(([part, frame]) => ({
+    part,
+    frame,
+    options: timing(part, toDark),
+  }));
   return () => {
     for (const { part, frame, options } of plays) part.animate([frame, {}], { ...options, fill: "backwards" });
   };
@@ -113,6 +123,22 @@ export function inViewTransition(): boolean {
 }
 
 let revealing = false;
+
+/**
+ * The page is a picture while the new theme spreads, so a pointer rests on nothing and the icon under it would drop its
+ * pose and take it again afterwards. It is held until the reveal has ended and the pointer moves: only then does the
+ * browser know again what is under it. Returns the way to let go.
+ */
+function holdPose(button: HTMLElement): () => void {
+  if (!button.matches(":hover")) return () => undefined;
+  button.setAttribute(HELD, "");
+  return () => {
+    const release = (): void => {
+      button.removeAttribute(HELD);
+    };
+    window.addEventListener("pointermove", release, { once: true });
+  };
+}
 
 /**
  * Spreads the new theme from the button as a circle; without view transitions, or with reduced motion, it switches at
@@ -136,6 +162,7 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
   root.setAttribute(REVEALING, "");
   if (dropsBackdropInTransitions()) root.setAttribute(BLURLESS, "");
   revealing = true;
+  const letGo = holdPose(button);
   let transition: ViewTransition;
   try {
     transition = document.startViewTransition(() => {
@@ -147,6 +174,7 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
     root.removeAttribute(QUIET);
     root.removeAttribute(BLURLESS);
     revealing = false;
+    letGo();
     apply();
     return;
   }
@@ -173,5 +201,6 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
       root.removeAttribute(QUIET);
       root.removeAttribute(BLURLESS);
       revealing = false;
+      letGo();
     });
 }

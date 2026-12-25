@@ -152,8 +152,8 @@ svg[data-icon] > [data-part] {
  * back. One registered value the button's state sets, --eye-shut, places all of it, and the component moves that value from
  * where it is drawn, so a press midway turns round there. The slash keeps to the last nine tenths of the way: on the way
  * back it is gone while the value still settles, and only the pupil is left to open. Where it rests is the state, so it
- * holds under reduced motion too. Under a pointer the open eye blinks, and the slash of the struck one eases back as if to
- * peek, closing the gap behind it. The amounts themselves change at once. */
+ * holds under reduced motion too. Under a pointer the open eye blinks, and the slash of the struck one draws back until the
+ * eye peeks out, then strikes again; either one leans and grows for as long as the pointer stays (state-navigation.css). The amounts themselves change at once. */
 .privacy-icon {
   --eye-shut: 0;
   --eye-lid: 1;

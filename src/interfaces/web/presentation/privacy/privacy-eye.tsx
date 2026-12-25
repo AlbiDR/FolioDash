@@ -13,8 +13,8 @@ interface Pose {
 }
 
 const rest = (hidden: boolean): Pose => ({ shut: hidden ? 1 : 0, lid: 1 });
-/** Halfway through a glance: the open eye has blinked, the slash of the struck one has eased back as if to peek. */
-const glimpse = (hidden: boolean): Pose => (hidden ? { shut: 0.45, lid: 1 } : { shut: 0, lid: 0.1 });
+/** Halfway through a glance: the open eye has blinked, the struck one peeks: its slash is nearly gone and its pupil open. */
+const glimpse = (hidden: boolean): Pose => (hidden ? { shut: 0.25, lid: 1 } : { shut: 0, lid: 0.1 });
 const frame = (pose: Pose): Keyframe => ({ "--eye-shut": String(pose.shut), "--eye-lid": String(pose.lid) });
 
 function drawn(icon: HTMLElement): Pose {
@@ -29,8 +29,9 @@ const motion = createMotion();
 
 /**
  * The movement of the privacy eye, one at a time and always from where the eye is drawn: into the other state when the
- * amounts are hidden or shown, a glance when a pointer comes to the resting eye, and back when it leaves inside one. The
- * pointer that pressed starts no glance until it has left and returned. The poses themselves are motion/state-icons.css.
+ * amounts are hidden or shown, a glance when a pointer comes, and back when it leaves inside one. A pointer that returns
+ * while the eye is still on its way back starts the next glance from there. The pointer that pressed starts no glance
+ * until it has left and returned. The poses themselves are motion/state-icons.css.
  */
 export function useEyeMotion(hidden: boolean): {
   readonly icon: RefObject<HTMLSpanElement | null>;
@@ -39,32 +40,42 @@ export function useEyeMotion(hidden: boolean): {
 } {
   const icon = useRef<HTMLSpanElement>(null);
   const was = useRef(hidden);
-  const playing = useRef<{ readonly animation: Animation | null; readonly glance: boolean } | null>(null);
+  const playing = useRef<{ readonly animation: Animation | null; readonly kind: "change" | "glance" | "back" } | null>(
+    null,
+  );
   const moving = (): boolean => playing.current?.animation?.playState === "running";
-  const settle = (element: HTMLElement, from: Pose): void => {
+  const settle = (element: HTMLElement, from: Pose, kind: "change" | "back"): void => {
     const timing = timingFrom(getComputedStyle(element), "--time-layer", "--ease-settle");
     playing.current = {
       animation: motion.play(element, [frame(from), frame(rest(hidden))], timing),
-      glance: false,
+      kind,
     };
   };
   useLayoutEffect(() => {
     if (was.current === hidden || icon.current === null) return;
     was.current = hidden;
-    settle(icon.current, moving() ? drawn(icon.current) : rest(!hidden));
+    settle(icon.current, moving() ? drawn(icon.current) : rest(!hidden), "change");
   }, [hidden]);
   return {
     icon,
     onPointerEnter: (event) => {
-      if (icon.current === null || event.pointerType === "touch" || moving()) return;
+      if (icon.current === null || event.pointerType === "touch") return;
+      if (moving() && playing.current?.kind !== "back") return;
       const { duration, easing } = timingFrom(getComputedStyle(icon.current), "--time-layer", "--ease-glide");
       const still = frame(rest(hidden));
-      const frames = [{ ...still, easing }, { ...frame(glimpse(hidden)), easing, offset: 0.45 }, still];
-      playing.current = { animation: motion.play(icon.current, frames, { duration, easing: "linear" }), glance: true };
+      const frames = [
+        { ...frame(drawn(icon.current)), easing },
+        { ...frame(glimpse(hidden)), easing, offset: 0.45 },
+        still,
+      ];
+      playing.current = {
+        animation: motion.play(icon.current, frames, { duration, easing: "linear" }),
+        kind: "glance",
+      };
     },
     onPointerLeave: () => {
-      if (icon.current !== null && moving() && playing.current?.glance === true)
-        settle(icon.current, drawn(icon.current));
+      if (icon.current !== null && moving() && playing.current?.kind === "glance")
+        settle(icon.current, drawn(icon.current), "back");
     },
   };
 }

@@ -167,7 +167,8 @@
       translate: 28px -28px;
     }
     .privacy-toggle:hover .privacy-icon {
-      scale: var(--motion-choice-hover);
+      rotate: -8deg;
+      scale: 1.1;
     }
   }
 }
@@ -346,5 +347,46 @@
     box-shadow:
       0 0 0 2px var(--color-surface),
       0 0 0 10px transparent;
+  }
+}
+
+/* The icons of the theme control (app/toolbar/theme-switch.tsx) answer a pointer and keyboard focus as the arrows of the
+ * update button and the eye beside them do. The sun and the moon turn half the way from one ray to the next and grow. They
+ * share one pose, and theme-morph.ts holds it (data-held) while a press spreads the new theme, so one changes into the other
+ * under the pointer without a jolt. In Auto's icon the sun's rays turn one way and the moon rocks the other. A press
+ * squashes the icon. The thumb under them moves in shared/motion/flow/. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-half > svg,
+  .theme-auto > svg > [data-part] {
+    transition:
+      rotate var(--duration-feedback) var(--ease-smooth),
+      scale var(--duration-feedback) var(--ease-smooth);
+  }
+  .theme-half:focus-visible > svg {
+    scale: 1.1;
+  }
+  .theme-flip:focus-visible > svg,
+  .theme-auto:focus-visible > svg > [data-part="disc"] {
+    rotate: -18deg;
+  }
+  .theme-auto:focus-visible > svg > [data-part^="ray"] {
+    rotate: 18deg;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .theme-half:is(:hover, [data-held]) > svg {
+    scale: 1.1;
+  }
+  .theme-flip:is(:hover, [data-held]) > svg,
+  .theme-auto:is(:hover, [data-held]) > svg > [data-part="disc"] {
+    rotate: -18deg;
+  }
+  .theme-auto:is(:hover, [data-held]) > svg > [data-part^="ray"] {
+    rotate: 18deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-half:active > svg {
+    scale: var(--motion-icon-press);
   }
 }

@@ -71,6 +71,7 @@ function page(options: { reduced?: boolean; transitions?: boolean; inside?: bool
 }
 
 const button = {
+  matches: () => false,
   getBoundingClientRect: () => ({ left: 360, top: 10, width: 40, height: 40 }),
 } as unknown as HTMLElement;
 
@@ -157,6 +158,29 @@ it("spreads the new theme as a circle from the button to the farthest corner, th
   await new Promise((settled) => setTimeout(settled, 0));
   expect(root.removeAttribute).toHaveBeenCalledWith("data-theme-reveal");
   expect(root.removeAttribute).toHaveBeenCalledWith("data-theme-quiet");
+});
+
+it("holds the pressed icon's pose while the new theme spreads, until the pointer moves again", async () => {
+  const { finish } = page();
+  const pointer = new EventTarget();
+  vi.stubGlobal("window", Object.assign(pointer, window));
+  const held = new Set<string>();
+  const pressed = {
+    getBoundingClientRect: () => button.getBoundingClientRect(),
+    matches: (selector: string) => selector === ":hover",
+    setAttribute: (name: string) => held.add(name),
+    removeAttribute: (name: string) => held.delete(name),
+  } as unknown as HTMLElement;
+  revealFrom(pressed, () => {
+    expect([...held]).toEqual(["data-held"]);
+  });
+  // A page that is drawn as a picture reports no pointer, so a movement counts only after the reveal.
+  pointer.dispatchEvent(new Event("pointermove"));
+  finish();
+  await new Promise((settled) => setTimeout(settled, 0));
+  expect([...held]).toEqual(["data-held"]);
+  pointer.dispatchEvent(new Event("pointermove"));
+  expect([...held]).toEqual([]);
 });
 
 it("gives the glass a solid tint for the reveal in WebKit only, which draws no backdrop blur in a view transition", async () => {
