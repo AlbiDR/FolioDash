@@ -107,6 +107,26 @@ it("stands the value and Remove on one line beside the date and its note where t
   expect(Math.abs(word.getBoundingClientRect().right - row.getBoundingClientRect().right)).toBeLessThan(1);
 });
 
+it("stands a date without a note level with its value on a phone", () => {
+  show(360);
+  const row = [...host.querySelectorAll<HTMLLIElement>(".checkpoint-list > li")].find(
+    (entry) => entry.querySelector(".checkpoint-note") === null,
+  ) as HTMLLIElement;
+  const date = box(row, ".checkpoint-date");
+  const value = box(row, ".checkpoint-value .amount");
+  expect(Math.abs((date.top + date.bottom) / 2 - (value.top + value.bottom) / 2)).toBeLessThan(1);
+});
+
+it("stands the value under the date on the narrowest phone, so the year is not cut", () => {
+  // The page's width on a 320px phone, then on a 360px one.
+  show(288);
+  const field = (index: number): DOMRect =>
+    (host.querySelectorAll(".checkpoint-form > .field")[index] as HTMLElement).getBoundingClientRect();
+  expect(field(1).top).toBeGreaterThanOrEqual(field(0).bottom);
+  show(328);
+  expect(field(1).top).toBeCloseTo(field(0).top, 0);
+});
+
 it("stands Remove under the value where the three do not fit on one line", () => {
   // The room a row has on a 320px phone, inside the page's edge and the card's.
   const row = show(256);
@@ -189,7 +209,7 @@ it("asks about one checkpoint at a time, and after a removal puts the focus on t
     />,
     host,
   );
-  const [first, second] = [...host.querySelectorAll<HTMLElement>(".checkpoint-list > li")];
+  const [first, second] = [...host.querySelectorAll<HTMLLIElement>(".checkpoint-list > li")];
   const open = (row: HTMLElement | undefined): Element | null | undefined =>
     row?.querySelector(".presence:not([inert]) .confirm-question");
   first?.querySelector<HTMLButtonElement>(".quiet-action")?.click();
