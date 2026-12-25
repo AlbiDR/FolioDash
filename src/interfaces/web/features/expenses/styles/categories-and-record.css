@@ -81,8 +81,11 @@
 .expense-categories .hint {
   margin: 0;
 }
+.expense-averages > .card-subtitle {
+  font-size: var(--text-caption);
+}
 .expense-definitions p {
-  margin-top: var(--space-3);
+  margin-top: var(--space-2-5);
   font-size: var(--text-small);
   color: var(--color-muted);
   line-height: var(--leading-body);
@@ -90,36 +93,45 @@
 /* The choice is as wide as its longest option. */
 .expense-policy {
   justify-items: start;
-  margin: var(--space-3) 0 0;
+  margin: 0;
 }
 .expense-record {
   scroll-margin-top: var(--space-3);
 }
-.expense-record .card-head {
-  align-items: center;
+/* The title takes the focus from the year's Recorded days row, and its ring goes round the words, not the card's width. */
+.expense-record > .card-title {
+  inline-size: fit-content;
 }
+/* The month and the tick box share a row, both as high as the field. On a phone the month is as wide as the rows under it. */
 .expense-record-filters {
-  display: flex;
-  align-items: end;
-  gap: var(--space-2) var(--space-3);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 .expense-record-filters > .field {
-  flex: 1 1 12rem;
-  max-width: 18rem;
   margin: 0;
 }
-/* On a phone the month choice is as wide as the record rows under it. */
-@media (max-width: 47.999rem) {
-  .expense-record-filters > .field,
-  .expense-record-filters .select-box {
-    max-width: none;
+.expense-record-filters .select-box {
+  max-width: none;
+}
+@media (min-width: 48rem) {
+  .expense-record-filters {
+    grid-template-columns: 17.5rem max-content;
+    align-items: end;
+  }
+  .expense-record-filters > .check {
+    min-height: var(--touch-target);
   }
 }
 /* In the panel of all days the list stands clear of the panel's heading. */
 .detail-dialog-body.expense-record-all {
-  padding-top: var(--space-4);
+  padding-top: var(--space-3);
+}
+@media (max-width: 47.999rem) {
+  .detail-dialog-body.expense-record-all {
+    padding-top: var(--space-2);
+  }
 }
 /* How many days the card shows, under the row that opens them all. */
 .expense-record > .hint {

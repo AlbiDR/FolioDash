@@ -64,16 +64,9 @@
 @container expense-averages (min-width: 36rem) {
   .expense-average-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
-  }
-  .expense-average-grid > * + * {
-    border-top: 0;
-    border-left: 1px solid var(--edge-divider);
-    padding-left: var(--space-3);
   }
   .expense-metric {
     grid-template-columns: minmax(0, 1fr);
-    padding-block: var(--space-1);
   }
   .expense-metric .expense-metric-value {
     grid-column: 1;

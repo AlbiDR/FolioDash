@@ -42,8 +42,6 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
       title="Your record"
       titleId="expense-record-heading"
       focusable
-      // No state, but the row stays: without it the title's focus ring would be as wide as the card.
-      state={null}
     >
       <div class="expense-record-filters">
         <SelectField label="Month" value={month} onChange={setMonth}>

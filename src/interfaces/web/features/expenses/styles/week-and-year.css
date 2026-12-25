@@ -3,13 +3,9 @@
   display: flex;
   gap: var(--space-2);
 }
-.expense-week-controls button {
-  padding-inline: var(--space-2);
-}
 .expense-week .card-subtitle {
-  margin-bottom: var(--space-2);
-  font-size: var(--text-small);
-  line-height: var(--leading-body);
+  font-size: var(--text-caption);
+  text-wrap: balance;
 }
 /* Beside Record a day the card is as tall as the form: the five days share the spare height equally (day-rows.css) and the
  * total stays at the bottom, so the card holds no empty band. */
@@ -51,8 +47,7 @@
 .expense-section-heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--space-2) var(--space-3);
 }
 .expense-section-heading h2:focus {
@@ -105,16 +100,15 @@
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-title);
 }
+/* The three averages stand 16px apart with no line between them: the gap and the bold figures tell them apart. */
 .expense-average-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
   margin-top: var(--space-2);
 }
 .expense-average-grid > * {
   min-width: 0;
-}
-.expense-average-grid > * + * {
-  border-top: 1px solid var(--edge-divider);
 }
 .expense-metric {
   display: grid;
@@ -122,7 +116,6 @@
   align-content: start;
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
-  padding-block: var(--space-3);
 }
 .expense-metric .card-label {
   grid-column: 1;
@@ -136,15 +129,9 @@
   margin: 0;
   line-height: var(--leading-body);
 }
-.expense-metric:first-child {
-  padding-top: var(--space-1);
-}
-.expense-metric:last-child {
-  padding-bottom: 0;
-}
 
-/* The years the record covers, as one strip of chips beside the year's heading: the year, then what it came to. Choosing
- * one switches the year section and the record below it. The chosen year is a selected range, so it takes the accent. */
+/* The years the record covers (expense-year-strip.tsx), as raised chips after the year's heading. Choosing one switches the
+ * year section and the record below it. The chosen year is a selected range, so it lies flat in the accent's tint. */
 .expense-year-strip {
   display: flex;
   flex-wrap: wrap;
@@ -153,24 +140,62 @@
   padding: 0;
   list-style: none;
 }
-.expense-year-section .expense-year-strip button {
+.shell button.expense-year-chip {
+  --control-rest: var(--raised-rest);
+  --control-lift: var(--raised-lift);
+  --control-press: var(--raised-press);
+  --ring-inside: transparent;
+  position: relative;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2);
   min-height: var(--control-crowded);
-  padding: var(--space-2) var(--space-3);
+  padding: 0 var(--space-3);
   border-radius: var(--shape-md);
-  box-shadow: inset 0 0 0 1px var(--edge-raised);
+  outline: 0 solid var(--focus-ink, var(--color-accent));
+  background: var(--raised-fill);
+  box-shadow:
+    inset 0 0 0 2px var(--ring),
+    var(--control-rest);
+  font-size: var(--text-small);
 }
-.expense-year-section .expense-year-strip button[aria-pressed="true"] {
+.shell button.expense-year-chip:focus-visible {
+  outline: 2px solid var(--focus-ink, var(--color-accent));
+  outline-offset: 2px;
+}
+/* Drawn 40px high, pressed 48px high: rows of chips stand 8px apart, so their press areas meet and never overlap. */
+.expense-year-chip::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--control-crowded) - var(--touch-target)) / 2) 0;
+}
+/* Flat, with the accent as its edge, like the day in the editor. Only a pointer raises it. */
+.shell button.expense-year-chip[aria-pressed="true"] {
+  --chip-edge: inset 0 0 0 1px var(--color-accent);
+  --control-rest:
+    inset 0 0 0 999px transparent, var(--chip-edge), 0 1px 2px transparent, 0 5px 12px transparent,
+    inset 0 1px 0 transparent;
+  --control-lift: inset 0 0 0 999px transparent, var(--chip-edge), var(--depth-float);
+  --control-press:
+    inset 0 0 0 999px var(--surface-tint-press), var(--chip-edge), 0 0 1px transparent, 0 0 2px transparent,
+    inset 0 2px 5px var(--shadow-inset);
   background: var(--color-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
-.expense-year-strip-year {
+@media (forced-colors: active) {
+  button.expense-year-chip[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+.expense-year-chip-year {
   font-weight: var(--weight-semibold);
 }
-.expense-year-strip-total {
+.expense-year-chip-total {
   color: var(--color-muted);
-  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
+}
+/* On a phone the heading has its line to itself and the chips start the next one. */
+@media (max-width: 47.5rem) {
+  .expense-section-heading > h2 {
+    flex-basis: 100%;
+  }
 }

@@ -4,12 +4,12 @@ import { formatDateLong } from "../../../../core/values/iso-date";
 import { expenseReport } from "../../../../core/expenses/work-expenses";
 import { ExpenseCategories } from "./expense-categories";
 import { ExpenseAmount } from "./expense-format";
+import { ExpenseYearStrip } from "./expense-year-strip";
 import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { RowLink } from "../../shared/controls/row-link";
 import { SelectField } from "../../shared/controls/select-field";
-import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
 import { Stratum } from "../../shared/controls/cards/stratum";
 
@@ -26,28 +26,15 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
             Year {year}
           </h2>
           {years.length > 1 && (
-            <ul class="expense-year-strip" aria-label="Reporting year">
-              {years.map((value) => {
-                const yearReport = expenseReport(p.shared.props.days, value, p.shared.props.today, policy);
-                return (
-                  <li key={value}>
-                    <Button
-                      level="bare"
-                      aria-pressed={value === year}
-                      onClick={() => {
-                        setYear(value);
-                        setMonth("");
-                      }}
-                    >
-                      <span class="expense-year-strip-year">{value}</span>
-                      <span class="expense-year-strip-total">
-                        <ExpenseAmount compact cents={yearReport.totalYearly} />
-                      </span>
-                    </Button>
-                  </li>
-                );
-              })}
-            </ul>
+            <ExpenseYearStrip
+              years={years}
+              year={year}
+              totalOf={(value) => expenseReport(p.shared.props.days, value, p.shared.props.today, policy).totalYearly}
+              onChoose={(value) => {
+                setYear(value);
+                setMonth("");
+              }}
+            />
           )}
         </div>
         <div class="expense-year-grid">

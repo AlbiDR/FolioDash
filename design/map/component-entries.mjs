@@ -221,10 +221,10 @@ export const components = {
     notes: ["Keep dl, dt and dd: they tie each term to its meaning. As many columns as fit."],
   },
   "Year chip": {
-    app: "one year of .expense-year-strip in ExpenseYearSection",
-    code: ["features/expenses/expense-year-section.tsx", "features/expenses/styles/week-and-year.css"],
+    app: "one year of ExpenseYearStrip, .expense-year-chip",
+    code: ["features/expenses/expense-year-strip.tsx", "features/expenses/styles/week-and-year.css"],
     variants: { Chosen: ["No", "Yes"] }, states: RFPD,
-    status: "change", change: "The outlined chip becomes a raised one; the chosen year stays tinted with an accent edge.",
+    status: "same",
     notes: ["Shown only when there are two or more years, newest first.", "The chosen year has aria-pressed. Choosing a year clears the month filter.", "The total keeps a fixed width, so hiding it moves nothing."],
   },
   "Total card": {
