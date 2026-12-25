@@ -64,7 +64,13 @@ export function ColumnSelection(props: {
       observer.disconnect();
     };
   }, [props.region, props.choice]);
-  useGlide(tint, (node) => (node instanceof HTMLElement ? { x: node.offsetLeft, y: node.offsetTop } : null));
+  // A step to another month is quiet: the tint has settled by the time the figures have changed.
+  useGlide(
+    tint,
+    (node) => (node instanceof HTMLElement ? { x: node.offsetLeft, y: node.offsetTop } : null),
+    undefined,
+    "--duration-feedback",
+  );
   if (box === null) return null;
   return (
     <span
