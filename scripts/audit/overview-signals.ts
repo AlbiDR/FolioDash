@@ -62,7 +62,7 @@ const assertions = await runSyntheticJourney({
       "an unconfirmed change is listed before the reminder",
     );
     await evaluate("window.syntheticOverview.setPending(false)");
-    await settle();
+    await waitFor(async () => (await evaluate(`${notices}.length===1`)) === true, "the settled change leaving");
 
     // Notices use the shared warning notice, so they are spoken politely through the shared regions.
     await check(
