@@ -47,13 +47,23 @@ export function entranceFrames(docked: boolean, travel: { readonly x: number; re
   ];
 }
 
-/** The panel's exit: a centred panel shrinks back toward its row as it fades; a sheet drops below the bottom edge. */
-export function exitFrames(docked: boolean, travel: { readonly x: number; readonly y: number }): Keyframe[] {
-  if (docked) return [{ transform: "none" }, { transform: "translateY(100%)" }];
-  return [
-    { opacity: 1, transform: "none" },
-    { opacity: 0, transform: at(travel, 0.7, 0.5) },
-  ];
+/** Where the panel is drawn now, which is not its place while its entrance still runs. */
+export interface Pose {
+  readonly transform: string;
+  readonly opacity: string;
+}
+
+/**
+ * The panel's exit from where it is drawn: a centred panel shrinks back toward its row as it fades; a sheet drops below
+ * the bottom edge. Closed midway through its entrance it turns round there, instead of jumping to full size first.
+ */
+export function exitFrames(
+  docked: boolean,
+  travel: { readonly x: number; readonly y: number },
+  from: Pose,
+): Keyframe[] {
+  if (docked) return [{ transform: from.transform }, { transform: "translateY(100%)" }];
+  return [{ ...from }, { opacity: 0, transform: at(travel, 0.7, 0.5) }];
 }
 
 /** The control that opened the panel: the entrance starts from it and focus returns to it. */
@@ -79,6 +89,8 @@ export interface DialogSettings {
   readonly docked: () => boolean;
   /** Where the open panel sits on screen, measured once it is open. */
   readonly box: () => Box;
+  /** How the panel is drawn at this moment, also in the middle of a motion. */
+  readonly pose: () => Pose;
   /** Called once the entrance has finished, or at once when there is none: the panel stands still from here on. */
   readonly onSettled: () => void;
   /** Called once the panel has finished closing, by any means. */
@@ -137,7 +149,7 @@ export function createDialogController(panel: DialogPanel & Element, settings: D
       if (!panel.open || closing) return;
       closing = true;
       panel.dataset.closing = "";
-      const animation = settings.motion.play(panel, exitFrames(docked, travel), {
+      const animation = settings.motion.play(panel, exitFrames(docked, travel, settings.pose()), {
         ...settings.timing("--dialog-exit", "--ease-state"),
         fill: "forwards",
       });

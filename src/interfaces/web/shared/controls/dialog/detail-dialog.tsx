@@ -64,6 +64,10 @@ export function DetailDialog(props: {
       timing: (duration, easing) => timingFrom(getComputedStyle(dialog), duration, easing),
       docked: () => getComputedStyle(dialog).getPropertyValue("--dialog-docked").trim() === "1",
       box: () => dialog.getBoundingClientRect(),
+      pose: () => {
+        const { transform, opacity } = getComputedStyle(dialog);
+        return { transform, opacity };
+      },
       onSettled: () => {
         // The heading and content rise in a little after the panel itself (layers.css): the rest of a long list waits
         // until they too stand still, so its one long frame falls where nothing moves.
