@@ -327,9 +327,10 @@ h3.expense-group-title {
 .expense-save-feedback .notice {
   margin-top: var(--space-2);
 }
-/* Whether the day is saved, right under the panel whose button saves it. */
+/* Whether the day is saved: the card's last line, after the way out of a draft. Beside a taller week it stands in the
+ * middle of the height to spare. */
 .expense-saved-state {
-  margin-block-start: calc(-1 * var(--space-1));
+  margin-block: auto;
   font-size: var(--text-caption);
 }
 .expense-version-count {
