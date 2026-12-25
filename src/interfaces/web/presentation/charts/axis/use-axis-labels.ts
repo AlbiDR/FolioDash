@@ -80,7 +80,14 @@ function sameWidths(left: Readonly<Record<string, number>>, right: Readonly<Reco
  * remembered: during a resize the set of labels changes with nearly every width, and measuring each new set laid the
  * page out on every frame. Only a text never seen before is measured, every label of the set in one pass.
  */
-export function useAxisLabels(labels: readonly AxisLabel[], left: number, right: number, enabled = true) {
+export function useAxisLabels(
+  labels: readonly AxisLabel[],
+  left: number,
+  right: number,
+  enabled = true,
+  /** The clear space between two labels, in the drawing's units; the size of their font when not given. */
+  clearance?: number,
+) {
   const group = useRef<SVGGElement>(null);
   const [measurement, setMeasurement] = useState<{
     widths: Readonly<Record<string, number>>;
@@ -140,6 +147,6 @@ export function useAxisLabels(labels: readonly AxisLabel[], left: number, right:
   }, [signature, enabled]);
   return {
     group,
-    labels: positionAxisLabels(labels, measurement.widths, left, right, measurement.gap),
+    labels: positionAxisLabels(labels, measurement.widths, left, right, clearance ?? measurement.gap),
   };
 }

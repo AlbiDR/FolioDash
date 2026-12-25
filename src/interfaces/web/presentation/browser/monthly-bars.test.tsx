@@ -4,6 +4,7 @@ import { TOUCH_LINGER_MS } from "../charts/inspection/use-plot-scrub";
 import { MonthlyBars, type Bar } from "../charts/monthly-bars";
 import "../../shared/tokens.css";
 import "../../app/styles/controls-and-charts.css";
+import "../charts/charts.css";
 import "../charts/bars.css";
 
 const host = document.createElement("div");
@@ -110,4 +111,40 @@ it("shows the month a finger reads for a moment after it lifts, and lets go at o
   expect(readDate()).toBeNull();
   expect(readoutDate()).toBe("1 April 2026");
   expect(card()).toBeNull();
+});
+
+/** Checks the months a card on a phone 390 wide names under `count` closed months and the one in progress, from month `first` of 2025. */
+async function expectNamed(count: number, first: number, named: readonly string[]): Promise<void> {
+  const words = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const months: Bar[] = Array.from({ length: count + 1 }, (_, index) => {
+    const at = 2025 * 12 + first + index;
+    const label = `${words[at % 12] ?? ""} ${String(Math.floor(at / 12) - 2000)}`;
+    return { key: label, label, month: at, name: { date: label, kind: "close" }, value: 100 };
+  });
+  host.style.width = "326px";
+  render(
+    <MonthlyBars
+      id="t"
+      title="Change in gain"
+      description="Synthetic change in gain by month"
+      bars={months}
+      pendingKey={months.at(-1)?.key ?? ""}
+      formatValue={(value) => `${String(value)} EUR`}
+      formatAxisValue={(value) => `+${String(value)}`}
+    />,
+    host,
+  );
+  // The labels are placed once their glyphs are measured in the page's own font.
+  await expect
+    .poll(() =>
+      [...host.querySelectorAll('.chart-time-axis text[visibility="visible"]')].map((label) => label.textContent),
+    )
+    .toEqual(named);
+  host.style.width = "360px";
+}
+
+it("names the same months on a phone as before its labels grew to a readable size", async () => {
+  await expectNamed(5, 0, ["Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25"]);
+  await expectNamed(17, -1, ["Jan 25", "Apr 25", "Jul 25", "Oct 25", "Jan 26", "Apr 26"]);
+  await expectNamed(28, 0, ["Jan 25", "Jul 25", "Jan 26", "Jul 26", "Apr 27"]);
 });

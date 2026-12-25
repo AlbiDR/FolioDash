@@ -53,6 +53,8 @@ const RATIO = 168 / 360;
 const PAD = { top: 10, bottom: 24, left: 0 } as const;
 /** Between the plot and the longest value label. */
 const LABEL_GAP = 5;
+/** Between two month labels. Closer than on a line chart, so a phone names the months it named when they were smaller. */
+const MONTH_GAP = 8;
 /** The clear space the unfinished month stands apart by, with its divider in the middle. */
 const PENDING_GAP = 10;
 /** A month's bar over its band, and the widest a bar gets on a short history. */
@@ -183,6 +185,7 @@ export function MonthlyBars(props: {
     PAD.left,
     plotRight,
     present.length > 0,
+    MONTH_GAP,
   );
 
   // The bars as drawn now, so a change of period can move the months that stay and fade in the ones that appear.
