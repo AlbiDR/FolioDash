@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 import { toneOf } from "../../presentation/tone";
 import type { MonthChange, MonthChangeRow } from "./model/month-change/month-change";
-import { Percent, Signed } from "./parts";
+import { Percent, Signed } from "../../presentation/signed-figures";
 
 /**
  * The card's header (portfolio-mobile-redesign.md, Monthly change in gain): a grey label naming the month, then the

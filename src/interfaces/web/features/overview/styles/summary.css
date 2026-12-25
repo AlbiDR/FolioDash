@@ -2,338 +2,62 @@
  * Reading order is DOM order. Wide screens only place the same blocks side by side. Every size is a role from
  * tokens.css; nothing here invents one. A card holds one group; rows inside it are rows, never cards. */
 
-/* ---------- The summary: one headline figure, then the rest of the story ---------- */
-.hero {
-  --hero-gain: var(--color-hero-gain);
-  --hero-loss: var(--color-hero-loss);
-  --hero-rule: var(--hero-band-lit);
-  /* The page's blue would drown in the card's: on the deep card a focus ring and a word under a pointer take its light ink. */
-  --focus-ink: var(--color-on-hero);
-  --hover-ink: var(--color-on-hero);
-  --fund-sold-strong: var(--hero-fund-sold-strong);
-  --fund-sold-soft: var(--hero-fund-sold-soft);
-  display: flex;
-  flex-direction: column;
-  /* The same inset as every card, so a hero's text starts on the line the cards beside and below it use. */
-  padding: var(--card-padding);
-  border-radius: var(--shape-lg);
-  background: linear-gradient(173deg in oklch, var(--hero-top), 55%, var(--color-hero)) var(--color-hero);
-  color: var(--color-on-hero);
-  box-shadow: var(--depth-hero);
-}
-
-.hero .gain {
-  color: var(--hero-gain);
-}
-.hero .loss {
-  color: var(--hero-loss);
-}
-/* A card's opening row (CardDialog) on the dark card: its ink, chevron and tints are mixed from the card's colours,
- * not the page's, which on the light theme are near black. */
-.hero .card-dialog > button.open-row {
-  --color-text: var(--color-on-hero);
-  --color-muted: var(--color-hero-muted);
-}
-.hero .masked {
-  color: inherit;
-}
-.hero .pill {
-  background: color-mix(in srgb, var(--color-on-hero) 14%, transparent);
-  color: inherit;
-}
-.hero .pill.gain {
-  background: transparent;
-  color: var(--hero-gain);
-}
-.hero .pill.loss {
-  background: transparent;
-  color: var(--hero-loss);
-}
-
-/* The date or identity on the left, the one action that belongs to this summary on the right. */
-.hero-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
-  margin-bottom: var(--space-2);
-}
-.hero-context {
-  min-width: 0;
-  margin: 0;
-  color: var(--color-hero-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  overflow-wrap: anywhere;
-}
-.hero-label {
-  margin: 0;
-  color: var(--color-hero-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-}
-.hero-value {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-display);
-  font-weight: var(--weight-semibold);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.hero-caption {
-  margin: var(--space-1) 0 0;
-  color: var(--color-hero-muted);
-  font-size: var(--text-small);
-  line-height: var(--leading-body);
-}
-.hero-sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-title);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-.hero .facts {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--hero-rule);
-}
-.hero .facts dt {
-  color: var(--color-hero-muted);
-}
-.copy-feedback {
-  margin: 0;
-  color: var(--color-hero-muted);
-  font-size: var(--text-small);
-}
-.hero .copy-feedback:not(:empty) {
-  margin-bottom: var(--space-2);
-}
-
-/* ---------- Value card: the Portfolio value and Fund value cards (portfolio-mobile-redesign.md) ----------
- * The title line carries the latest statement's date and the number of funds held. Under the value, a ledger: every
- * amount starts on one shared edge and every percentage on a second one, both towards the right, so the widest
- * percentage ends at the card's inner margin. Net invested sits close under the value, quiet; Total gain is the strongest
- * row after the value, with its amount and percentage at one size; a strong rule closes it, and a fainter one parts the
- * two month rows. */
+/* ---------- Value card: the Portfolio value, Fund value and Statement cards (portfolio-mobile-redesign.md) ----------
+ * The deep card (shared/controls/cards/deep-card.css) with the ledger in it (presentation/cards/value-ledger.css). Beside
+ * the Performance card it can be taller than its content: the ledger takes the spare height and its rows share it, so the
+ * card reads as designed at any height. */
 .value-card {
-  --ledger-strong-rule: color-mix(in srgb, var(--color-on-hero) 32%, transparent);
   /* The card answers to its own width, not the window's, so it behaves the same in a sidebar slide, a window resize and
    * a breakpoint (portfolio-mobile-redesign.md, Motion). */
   container: value-card / inline-size;
 }
 /* Where the dashboard gives the card a whole row (below 70rem of dashboard width it sits above the Performance card
  * instead of beside it) the card must not leave half of itself empty: its content becomes two columns, the title, the
- * value and the action on the left and the ledger on the right, and the ledger keeps a comfortable reading width. A
- * narrower card is one column that uses its whole width, so no width in between leaves a void. */
+ * value and the action on the left and the ledger on the right, and the ledger keeps a comfortable reading width. Bands
+ * cannot run across two columns, so there the card is its gradient alone and a lit line parts the groups. */
 @container portfolio-dashboard (min-width: 45rem) and (max-width: 69.999rem) {
   .portfolio-dashboard > .value-card {
     display: grid;
     /* The value column never goes below what the largest figure needs, so the value never wraps. */
-    grid-template-columns: minmax(20rem, 1fr) minmax(20rem, 28rem);
-    /* Title, identity (a fund's ISIN, absent on the Portfolio card, where its row is empty), value, action. */
-    grid-template-rows: auto auto auto 1fr;
-    column-gap: var(--space-5);
-    align-items: start;
+    grid-template-columns: minmax(20rem, 1fr) minmax(20rem, 30rem);
+    grid-template-rows: auto 1fr;
   }
-  .portfolio-dashboard > .value-card > :is(.value-card-title, .value-card-identity, .hero-value, .value-card-action) {
+  .portfolio-dashboard > .value-card > .stratum {
     grid-column: 1;
+    background: none;
   }
-  .portfolio-dashboard > .value-card > .value-card-title {
-    grid-row: 1;
+  .portfolio-dashboard > .value-card > .stratum-control {
+    align-self: end;
+    border-top: 0;
   }
-  .portfolio-dashboard > .value-card > .value-card-identity {
-    grid-row: 2;
-  }
-  .portfolio-dashboard > .value-card > .hero-value {
-    grid-row: 3;
-  }
-  .portfolio-dashboard > .value-card > .value-card-action {
-    grid-row: 4;
+  .portfolio-dashboard > .value-card > .stratum-control > .value-card-action {
+    max-inline-size: 24rem;
   }
   .portfolio-dashboard > .value-card > .value-ledger {
     grid-column: 2;
-    grid-row: 1 / span 4;
-    margin-top: 0;
+    grid-row: 1 / span 2;
+    padding-block: var(--space-3);
   }
-  .portfolio-dashboard > .value-card > .value-card-action {
-    align-self: end;
-    max-inline-size: 24rem;
+  .portfolio-dashboard > .value-card .ledger-band {
+    margin-inline: var(--card-padding);
+    padding-inline: 0;
+    background: none;
   }
-  /* A Fund value card's foot closes the whole card, under both columns: its rule runs the card's width and the ISIN and
-   * "How it's measured" share one line (owner, 2026-12-20). */
-  .portfolio-dashboard > .value-card > .value-card-foot {
+  .portfolio-dashboard > .value-card .ledger-band:first-child {
+    border-top: 0;
+  }
+  /* The row that closes the card runs under both columns. */
+  .portfolio-dashboard > .value-card > .stratum-row {
     grid-column: 1 / -1;
-    grid-row: 5;
   }
 }
 .value-card-title {
   margin: 0;
-  font-size: var(--text-lead);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-title);
 }
-.value-card-context {
-  color: var(--color-hero-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-regular);
-}
-.value-card .hero-value {
-  margin-top: var(--space-2);
-}
-/* The card shares a row with the Performance card, so it can be taller than its content. Its ledger takes the spare
- * height and its rows share it, centred in their rules, and the action stays at the foot: the card reads as designed
- * at any height, and a row added later is simply one more to share it. */
-.value-card > .value-ledger {
-  flex: 1 1 auto;
-}
-.value-ledger {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content max-content;
-  column-gap: var(--space-2-5);
-  margin: var(--space-1) 0 0;
-  font-variant-numeric: tabular-nums;
-}
-/* Each row takes the ledger's three tracks, so its amount and percentage line up with every other row's. */
-.value-ledger-row {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: baseline;
-  align-content: center;
-}
-.value-ledger :is(dt, dd) {
-  margin: 0;
-}
-/* A label wraps only where its row cannot hold it, at a narrow width or beside very large figures. */
-.value-ledger dt {
-  min-width: 0;
-  color: var(--color-hero-muted);
-  font-size: var(--text-small);
-  overflow-wrap: anywhere;
-}
-/* Amounts end on one shared edge, so their last digits stand in one column whether or not a row has a percentage. */
-.value-ledger-amount {
-  grid-column: 2;
-  font-size: var(--text-body);
-  text-align: end;
-}
-.value-ledger-percent {
-  grid-column: 3;
-  font-size: var(--text-body);
-}
-.value-ledger-note {
-  grid-column: 2 / -1;
-  color: var(--color-hero-muted);
-  font-size: var(--text-small);
-}
-.value-ledger-gain {
-  padding: var(--space-4) 0 var(--space-3);
-  border-bottom: 1px solid var(--ledger-strong-rule);
-}
-.value-ledger-gain dt {
-  color: var(--color-on-hero);
-  font-size: var(--text-body);
-}
-.value-ledger-gain :is(.value-ledger-amount, .value-ledger-percent) {
-  font-size: var(--text-lead);
-  font-weight: var(--weight-semibold);
-}
-.value-ledger-invested,
-.value-ledger-month,
-.value-ledger-fact {
-  padding: var(--space-3) 0;
-}
-/* Open Gain and Closed Gain are the two parts of the Gain above them (owner, 2026-12-21). They sit tight beneath it and
- * under one rule, which moves from below Gain to below the last part, so the three read as one figure. */
-.value-ledger-part {
-  padding: var(--space-1) 0;
-}
-.value-ledger-part dt {
-  padding-inline-start: var(--space-3);
-}
-.value-ledger-gain:has(+ .value-ledger-part) {
-  padding-block-end: var(--space-1);
-  border-bottom: 0;
-}
-.value-ledger-part:not(:has(+ .value-ledger-part)) {
-  padding-block-end: var(--space-3);
-  border-bottom: 1px solid var(--ledger-strong-rule);
-}
-/* Every row sits in its own ruled band, so a card taller than its rows shares the spare height between four equal
- * bands instead of leaving Net invested floating above an unruled gap. */
-.value-ledger-month + :is(.value-ledger-month, .value-ledger-fact),
-.value-ledger-fact + .value-ledger-fact,
-.value-ledger-invested + .value-ledger-gain {
-  border-top: 1px solid var(--hero-rule);
-}
-/* A fact (a share with its colour key, an identifier) takes the room of the amount and the percentage together, and
- * ends where every percentage ends, at the card's right edge, so no row floats mid-card (owner, 2026-12-20). */
-.value-ledger-fact-figure {
-  grid-column: 2 / -1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  justify-self: end;
-  font-size: var(--text-body);
-}
-/* The compression ladder, by the card's content width. Each step is a different layout, not a scale: type keeps its
- * roles and money is never clipped, cut or broken over two lines. Roomy is the base. Tight (a card under about 350px):
- * the gaps close so the percentage reaches the card's edge, and the display value steps down to the figure role, the
- * widest figure that still fits whole. Compact (under about 330px): a row's label moves above its figures. Extreme
- * (under about 230px): a percentage sits under its amount and the gain figures take the body size. The thresholds are
- * measured on the demo's widest figures, not copied from the drawing. */
-@container value-card (max-width: 20rem) {
-  .value-ledger {
-    column-gap: var(--space-2);
-  }
-}
-/* A 375px phone's card (311px of content) keeps the display value; the widest demo figure needs 305px. */
-@container value-card (max-width: 19.25rem) {
+/* A 375px phone's card keeps the display size; a narrower one steps down to the widest size that still fits whole. */
+@container value-card (max-width: 21.25rem) {
   .value-card .hero-value {
     font-size: var(--text-figure);
-    letter-spacing: -0.02em;
-  }
-}
-@container value-card (max-width: 18.5rem) {
-  .value-ledger {
-    grid-template-columns: max-content max-content;
-    justify-content: space-between;
-  }
-  .value-ledger :is(dt, .value-ledger-note, .value-ledger-fact-figure) {
-    grid-column: 1 / -1;
-  }
-  /* Under its label, a fact starts where every amount starts. */
-  .value-ledger-fact-figure {
-    justify-self: start;
-  }
-  .value-ledger-amount {
-    grid-column: 1;
-    text-align: start;
-  }
-  .value-ledger-percent {
-    grid-column: 2;
-    justify-self: end;
-  }
-  .value-ledger-row {
-    row-gap: var(--space-1);
-  }
-}
-@container value-card (max-width: 12rem) {
-  .value-ledger {
-    grid-template-columns: max-content;
-  }
-  .value-ledger-percent {
-    grid-column: 1;
-    justify-self: start;
-  }
-  .value-ledger-gain :is(.value-ledger-amount, .value-ledger-percent) {
-    font-size: var(--text-body);
   }
 }
 /* A figure that still cannot fit scrolls inside the card; it is never clipped or broken. */
@@ -349,35 +73,24 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
-/* The foot of a Fund value card: its one collapsible row, under a rule across the card (owner, 2026-12-20). The ISIN is
- * a ledger fact above it, so the foot never has to share its line. */
-.value-card-foot {
-  margin-top: var(--space-3);
-  border-top: 1px solid var(--hero-rule);
-}
 /* What the card is of, a fund's ISIN: small and quiet under the title, since it names the fund and measures nothing.
  * The whole ISIN with its icon is the Copy control, which keeps its touch target without pushing the value down, and
  * its text starts on the title's edge. */
 .value-card-identity {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
   margin: var(--space-1) 0 0;
   color: var(--color-hero-muted);
-  font-size: var(--text-small);
+  font-size: var(--text-caption);
+  line-height: var(--leading-title);
 }
 .value-card-identity > .value-card-copy {
-  gap: var(--space-2);
+  gap: var(--space-1);
   min-inline-size: 0;
   margin-block: calc((var(--touch-target) - 1lh) / -2);
   margin-inline-start: calc(-1 * var(--space-2));
   padding-inline: var(--space-2);
   font: inherit;
-}
-/* Its "How it's measured" row opens a panel above the page (CardDialog) and reads as every card's last row, Chart details
- * included: the label at the left, the chevron at the right, the whole row the control. */
-.value-card-foot > .card-dialog {
-  margin-top: 0;
 }
 .value-card-copy {
   flex: none;
@@ -390,13 +103,22 @@
     color: var(--color-on-hero);
   }
 }
+.copy-feedback {
+  margin: 0;
+  color: var(--color-hero-muted);
+  font-size: var(--text-small);
+}
+.copy-feedback:not(:empty) {
+  padding: var(--space-3) var(--card-padding) 0;
+}
+.copy-feedback:has(> .visually-hidden:only-child) {
+  padding: 0;
+}
 /* The one action that belongs to the summary, the width of the card at its foot. */
 .value-card .value-card-action {
   justify-content: center;
   gap: var(--space-2);
   width: 100%;
-  margin-top: var(--space-3);
-  border-color: var(--color-hero-edge);
   border-radius: var(--shape-md);
   font-size: var(--text-body);
 }

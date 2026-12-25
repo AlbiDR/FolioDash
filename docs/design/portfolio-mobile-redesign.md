@@ -146,13 +146,13 @@ From top to bottom:
 
 - **Surfaces:** these keep the original app's look. Use the existing surface tokens; the mock values are approximations of them.
 
-  | Surface                   | Treatment                                                                | Mock value                   |
-  | ------------------------- | ------------------------------------------------------------------------ | ---------------------------- |
-  | Page                      | Darkest                                                                  | `#0e0e10`                    |
-  | Header and tab bar panels | Their own panel colour, with a hairline border and rounded outer corners | `#16171b`                    |
-  | Ordinary cards            | Card colour with a hairline border, large radius                         | `#1a1b1f`, border `#393a3e`  |
-  | Portfolio value card      | A lighter surface step with no border, no sheen and no shade             | `#2b2c31`                    |
-  | Holdings fund containers  | A hairline outline; only the top part is tinted                          | `#212226`, outline `#2c2d33` |
+  | Surface                   | Treatment                                                                    | Mock value                   |
+  | ------------------------- | ---------------------------------------------------------------------------- | ---------------------------- |
+  | Page                      | Darkest                                                                      | `#0e0e10`                    |
+  | Header and tab bar panels | Their own panel colour, with a hairline border and rounded outer corners     | `#16171b`                    |
+  | Ordinary cards            | Card colour with a hairline border, large radius                             | `#1a1b1f`, border `#393a3e`  |
+  | Portfolio value card      | The deep card, from ink to blue in both themes, in strata (since 2026-12-25) | `#131935` to `#16327f`       |
+  | Holdings fund containers  | A raised card with a hairline between its two parts (since 2026-12-25)       | `#212226`, outline `#2c2d33` |
 
 ## Number formatting
 
@@ -486,7 +486,7 @@ The maintainer commissioned this pass (an "unslop" audit, which found only light
   - Buttons and chips share one control radius, with nested radii inside them (the Auto segment is smaller).
   - No full pills.
   - Button borders are quiet hairlines.
-- **Portfolio value card:** a lighter surface step only, with no radial sheen and no top shade.
+- **Portfolio value card:** a lighter surface step only, with no radial sheen and no top shade. (Superseded 2026-12-25: it is the deep card, `shared/controls/cards/deep-card.css`.)
 - **Line charts:** the pass removed the statement rings and kept only end dots. The maintainer reversed that; the rings are back.
 - **Direction:**
   - Character: exact, calm, discreet.
@@ -604,7 +604,7 @@ Planned 2026-12-13 for the Portfolio sub-screens. It adds no new motion system: 
 Built 2026-12-13, after the fund page:
 
 - **Compression ladder, value cards.** `.value-card` is a size container (`value-card`), so the Portfolio value and Fund value cards answer to their own width. Measured on the demo's widest figures, the rungs differ a little from the drawing: roomy; tight below about 350px of card (the gaps close, the percentage reaches the edge); the display value steps down to the figure role below about 340px, which keeps the 375px phone's card at its display value; compact below about 330px (a row's label moves above its figures); extreme below about 230px (a percentage sits under its amount). Money is never clipped or broken over two lines at any width from 400 to 200px; a figure that still cannot fit scrolls inside the card. Pure CSS has no hysteresis, but nothing animates the change, so a window held on a threshold cannot flicker.
-- **Compression ladder, Holdings box.** `.holdings-list > li` is a size container (`holding-box`): three facts in a row, two facts with Share under them below 18rem, a list (label left, figure right) below 13rem. Checked at 343, 300, 280, 240, 200 and 170px.
+- **Compression ladder, Holdings box.** `.holdings-list > li` is a size container (`holding-box`): three facts in a row, three without the chevron below 18.25rem, two facts with Share under them below 17rem, a list (label left, figure right) below 13rem. Checked at 343, 300, 280, 240, 200 and 170px.
 - **Box to card morph.** Opening a fund from a Holdings box carries the box's top surface and its value figure into the Fund value card and its value (`app/fund-continuity.ts`, `arrival.css`), with the title as before; the rest cross-fades. Measured in Chromium on the built app: the surface group grows from 351px to the card's width and the value from 89px over `--duration-medium`. A fund opened without a box (a link, the sidebar) names nothing and plays the page's own arrival. Reduced motion uses neither.
 - **Not built yet.** The statement picker's own motion, the quiet text button as a shared variant, and frame measurements in WebKit.
 
@@ -613,7 +613,7 @@ Built 2026-12-13, after the fund page:
 Built 2026-12-13 from the mockups (`02 MoM`), in `features/overview/months/`:
 
 - **Order and layout.** The picker (`statement-picker.tsx`), the chosen statement as a value card (`statement-card.tsx`), its funds as Holdings boxes (`month-funds.tsx`), then Compare all months (`compare-months.tsx`): one column on a phone. Where the page is 62rem wide the picker is a bar across the top (heading over the statement's column, field and steps over the funds'), the statement stands beside its funds and shares their height, and Compare all months takes a full-width row of its own (its scrolling tables show twice the months they did beside a card, updated 2026-12-19). The page is a size container (`months`), so a sidebar slide never leaves it between layouts.
-- **Shared parts.** The statement is the Portfolio value card's parts: `value-card`, `value-ledger`, the compression ladder and the hero surface. Titled "Statement" with its short date; rows Net invested, Total gain, Month on month, Year to date, Year on year, each with amount and percentage; "Compared with which statements" is one collapsed card row. Funds are the Portfolio's `HoldingsList`, with the Portfolio's colour keys and ladder; a fund not held at that statement is left out, and the subtitle counts held and closed funds apart.
+- **Shared parts.** The statement is the Portfolio value card's parts: `value-card`, `value-ledger`, the compression ladder and the deep card. Titled "Statement" with its short date; rows Net invested, Total gain, Month on month, Year to date, Year on year, each with amount and percentage; "Compared with which statements" is one collapsed card row. Funds are the Portfolio's `HoldingsList`, with the Portfolio's colour keys and ladder; a fund not held at that statement is left out, and the subtitle counts held and closed funds apart.
 - **Figures.** Each box's figures are the fund's at that statement, from the same core metrics as the Portfolio's (`OverviewMonthFund.point`, built in `overview-from-ledger.ts`); nothing in the view calculates.
 - **Compare all months.** The Portfolio and Fund tables share one card and scroll together; the chosen statement is tinted and ringed above its column, and the picker carries the same ring. "How the marks work" is a collapsed card row; the footnote stays. Previous, Next and Latest are neutral tonal buttons with a hover state; blue is only the selection.
 - **Naming.** "Gain since invested" became "Total gain"; the compared-with sentence and the funds follow the owner's decisions of 2026-12-13.
@@ -626,7 +626,7 @@ Two fixes found on the fund page while building it: the chart read its estimate 
 
 Built 2026-12-13 from the mockups, on the Portfolio's own parts:
 
-- **The card.** `cards/fund-value-card.tsx` (Fund value) and `cards/portfolio-value-card.tsx` (Portfolio value) share one ledger, `cards/value-ledger.tsx`, and the `.value-card` and `.value-ledger` styles, so the two cards read as one at every width. A fund's card adds a fact row for the share (with the fund's colour key from Holdings) and one for the ISIN, a Copy ISIN button and the one collapsible row "How it's measured".
+- **The card.** `cards/fund-value-card.tsx` (Fund value) and `cards/portfolio-value-card.tsx` (Portfolio value) share one card, `cards/value-card.tsx`, on the shared deep card, and one ledger, `presentation/cards/value-ledger.tsx`, so the two cards read as one at every width. A fund's card adds a fact row for the share (with the fund's colour key from Holdings) and one for the ISIN, a Copy ISIN button and the one collapsible row "How it's measured".
 - **The page.** The card sits beside Performance and ends level with it, in the Portfolio's own layout (`.portfolio-dashboard`, `.portfolio-trend`); the statement history follows. The old figures strip is gone.
 - **Performance.** The same chart as Portfolio's with its rings, inspection tooltip, filled height and legend "Fund value" and "Net invested". The D W M point step is one shared hook, `use-point-step.ts`, used by both pages, so the step chosen on one holds on the other. It is offered only where a month holds several statements. Until one is chosen, each range has its own: Daily for 1M and 3M, Weekly for 6M, YTD and 1Y, Monthly for 3Y and All (owner, 2026-12-20: Weekly had left 1M a handful of points).
 - **Price per share (FD-034, 2026-12-20).** On a wide page it sits beside the Fund value card and Performance takes the whole row below them; stacked, the order is the card, Performance, then the price, so the money chart comes first (owner, 2026-12-20). It is the same shared `LineChart` with its own range tabs and D W M step, both bound to the one shared range, so changing either chart changes both: one line, the euro price of one share. The price is the statement's euro value over the units its saved bank statement lists, read on load and never stored, so a dollar fund is already in euros. A statement typed by hand lists no units and leaves a gap; gaps are never filled. The price is not a personal amount, so the chart sets `revealsNoAmount` and stays readable when amounts are hidden; units are not shown. Its motion is the page's own: the cards rise in the order of their rows on screen (fund.css sets the arrival order for the wide layout), and the line, rings and range change use the chart's shared choreography, so no new motion was added.

@@ -1,0 +1,150 @@
+/* A fund as a raised card (fund-card.tsx): the surface of a row, lifted off the sheet it lies on, with a hairline between
+ * its two halves. The card carries the hover, the press and the focus ring; the link inside fills it. How it moves is in
+ * shared/ui/motion/state-content.css. */
+.fund-card {
+  /* The link fills the card, so one made taller by a neighbour's extra line answers from top to bottom. */
+  display: grid;
+  border: 1px solid var(--edge-raised);
+  border-radius: var(--shape-md);
+  background: var(--raised-fill) border-box;
+  box-shadow: var(--fund-card-rest);
+  /* The card answers to its own width (portfolio-mobile-redesign.md, Motion): its facts compress in the ladder below. */
+  container: holding-box / inline-size;
+  /* The layers of a raised surface (tokens.css) without their drawn edge, because this one is a real border: it has to be
+   * there when the person's own colors replace every shadow. One order in the three states, so each eases into the next. */
+  --fund-card-rest: inset 0 0 0 999px transparent, var(--depth-row);
+  --fund-card-lift: inset 0 0 0 999px var(--surface-tint-lift), var(--depth-float);
+  --fund-card-press:
+    inset 0 0 0 999px var(--surface-tint-press), 0 0 1px transparent, 0 0 2px transparent,
+    inset 0 2px 5px var(--shadow-inset);
+}
+.holding {
+  display: grid;
+  /* The head takes any height the row adds, so the facts stay at the bottom edge, level across the row. */
+  grid-template-rows: 1fr auto;
+  gap: var(--space-2-5);
+  padding: calc(var(--space-3) - 1px);
+  color: inherit;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.holding .amount {
+  min-width: 0;
+  max-width: 100%;
+  text-align: inherit;
+}
+/* The names on the left, the value over the return on the right. */
+.holding-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--space-3);
+}
+.holding-id,
+.holding-headline {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.holding-headline {
+  justify-items: end;
+}
+.holding-name,
+.holding-value {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+.holding-name {
+  overflow-wrap: anywhere;
+}
+.holding-return {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+.holding-meta {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-title);
+}
+/* Gain, Net invested and Share, with the chevron at the right end. The two amounts share the width and each is at least as
+ * wide as its figure, so the labels line up across cards and an amount never breaks (maintainer report, 2026-12-13). */
+.holding-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(min-content, 1fr)) minmax(4.25rem, max-content) 1rem;
+  align-items: center;
+  column-gap: var(--space-1);
+  padding-top: var(--space-2-5);
+  border-top: 1px solid var(--edge-divider);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+.holding-detail > svg {
+  color: var(--color-muted);
+}
+.holding-fact {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.holding-detail .amount {
+  min-width: max-content;
+  max-width: none;
+  white-space: nowrap;
+}
+.holding-label {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+}
+.holding-share {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+/* A small round key in the fund's color, as wherever a fund is named. */
+.holding-key {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  background: var(--series-color);
+  border-radius: var(--shape-full);
+}
+/* On the deep card several fund colors sink into the blue, so a held fund's mark has a light ring there. A sold fund's gray
+ * is tuned to that card (deep-card.css) and stays quieter without one. */
+.hero .holding-key:not(.fund-sold) {
+  box-shadow: 0 0 0 1px var(--color-on-hero);
+}
+
+/* The compression ladder, by the card's own width: the chevron goes first, since the whole card is the link; then two
+ * facts with Share under them, then a list with the label on the left and the figure on the right. Money keeps its size
+ * and is never clipped. */
+@container holding-box (max-width: 18.25rem) {
+  .holding-detail {
+    grid-template-columns: repeat(2, minmax(min-content, 1fr)) max-content;
+  }
+  .holding-detail > svg {
+    display: none;
+  }
+}
+@container holding-box (max-width: 17rem) {
+  .holding-detail {
+    grid-template-columns: repeat(2, minmax(min-content, 1fr));
+    row-gap: var(--space-2);
+  }
+}
+@container holding-box (max-width: 13rem) {
+  .holding-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .holding-detail > .holding-fact {
+    grid: auto / minmax(0, 1fr) max-content;
+    align-items: baseline;
+  }
+}

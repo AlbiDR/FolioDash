@@ -27,8 +27,12 @@ import "./styles/activity.css";
 import { countOf } from "../../presentation/count-text";
 import { useArrivingKeys } from "../../shared/motion/arriving-rows";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { ListGroup, ListRow } from "../../shared/controls/rows/list-row";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { Card } from "../../shared/controls/cards/card";
+import { CardHeader } from "../../shared/controls/cards/card-header";
+import { Stratum } from "../../shared/controls/cards/stratum";
+import { FactList, FactRow } from "../../presentation/cards/value-ledger";
 
 export interface ActivityViewProps {
   readonly days: readonly ExpenseDay[];
@@ -148,46 +152,43 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
         </div>
       </Card>
 
-      <Card as="aside" class="cell-4 activity-totals" title="In this view" titleId="activity-totals-title">
-        <dl class="activity-figures">
-          <div class="activity-lead">
-            <dt>Recorded total</dt>
-            <dd>{totals.total === null ? "Not fully known" : <Amount cents={totals.total} />}</dd>
-          </div>
-          <div>
-            <dt>Complete days</dt>
-            <dd>
+      <Card as="aside" look="deep" class="cell-4 activity-totals" aria-label="In this view">
+        <Stratum step={0}>
+          <CardHeader title="In this view" titleClass="hero-name" />
+          <dl class="activity-lead">
+            <dt class="hero-line">Recorded total</dt>
+            <dd class="hero-value">{totals.total === null ? "Not fully known" : <Amount cents={totals.total} />}</dd>
+          </dl>
+        </Stratum>
+        <Stratum step={1} holds="text">
+          <FactList>
+            <FactRow label="Complete days">
               <AnimatedFigure
                 value={totals.completeDays}
                 text={formatFigureCount(totals.completeDays)}
                 format={formatFigureCount}
               />
-            </dd>
-          </div>
-          <div>
-            <dt>Partial days</dt>
-            <dd>
+            </FactRow>
+            <FactRow label="Partial days">
               <AnimatedFigure
                 value={totals.partialDays}
                 text={formatFigureCount(totals.partialDays)}
                 format={formatFigureCount}
               />
-            </dd>
-          </div>
-        </dl>
-        {/* shared-allow card-by-hand: a note on the figures above it, in the size and color of the words under a title */}
-        <p class="card-subtitle">Partial days add only the amounts they have. Nothing is filled in.</p>
-        <h3 class="activity-subhead">Categories</h3>
-        <dl class="activity-figures">
-          {EXPENSE_LABELS.map((label, index) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>
+            </FactRow>
+          </FactList>
+          <p class="hint">Partial days add only the amounts they have. Nothing is filled in.</p>
+        </Stratum>
+        <Stratum step={2} holds="text">
+          <h3 class="activity-subhead">Categories</h3>
+          <FactList>
+            {EXPENSE_LABELS.map((label, index) => (
+              <FactRow key={label} label={label}>
                 <Amount cents={totals.categoryTotals[index] ?? null} />
-              </dd>
-            </div>
-          ))}
-        </dl>
+              </FactRow>
+            ))}
+          </FactList>
+        </Stratum>
       </Card>
 
       <Card
@@ -214,27 +215,27 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
           <LiveStatus class="activity-empty">No recorded day matches. Clear the search or choose All.</LiveStatus>
         ) : (
           weeks.map((week) => (
-            <section class="activity-week" key={week.start} aria-label={`Week of ${activityDayLabel(week.start)}`}>
-              <header class="activity-week-head">
-                <b>Week of {activityDayLabel(week.start)}</b>
-                <small>{countOf(week.rows.length, "day")}</small>
-              </header>
-              <ul class="activity-rows">
-                {week.rows.map((row) => (
-                  <li class={fresh.has(row.day.date) ? "activity-row row-new" : "activity-row"} key={row.day.date}>
-                    <span class="activity-row-main">
-                      <b>{activityDayLabel(row.day.date)}</b>
-                      <small>{detailOf(row)}</small>
-                    </span>
-                    <CategoryCells row={row} />
+            <ListGroup
+              key={week.start}
+              title={`Week of ${activityDayLabel(week.start)}`}
+              note={countOf(week.rows.length, "day")}
+            >
+              {week.rows.map((row) => (
+                <ListRow
+                  key={row.day.date}
+                  class={fresh.has(row.day.date) ? "activity-row row-new" : "activity-row"}
+                  title={activityDayLabel(row.day.date)}
+                  detail={detailOf(row)}
+                  columns={<CategoryCells row={row} />}
+                  state={
                     <StatusTag tone={row.complete ? "done" : "review"}>
                       {row.complete ? "Complete" : "Partial"}
                     </StatusTag>
-                    <Amount cents={row.total} />
-                  </li>
-                ))}
-              </ul>
-            </section>
+                  }
+                  figure={<Amount cents={row.total} />}
+                />
+              ))}
+            </ListGroup>
           ))
         )}
       </Card>

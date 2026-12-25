@@ -223,7 +223,7 @@
   :root:not([data-theme-reveal]) .fund-page > .value-card {
     view-transition-name: fund-surface;
   }
-  :root:not([data-theme-reveal]) .fund-page > .value-card > .hero-value {
+  :root:not([data-theme-reveal]) .fund-page > .value-card .hero-value {
     view-transition-name: fund-value;
   }
 }

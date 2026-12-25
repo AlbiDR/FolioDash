@@ -58,6 +58,8 @@
   }
   .months > .month-summary {
     grid-area: statement;
+    /* Its own height: beside a long list of funds its rows would drift far apart. */
+    align-self: start;
   }
   .months > .month-funds-card {
     grid-area: funds;
@@ -115,12 +117,6 @@
   gap: var(--space-1);
   padding-inline: var(--space-2);
   white-space: nowrap;
-}
-/* The statement card shares the Portfolio value card's surface. */
-.months > .month-summary {
-  position: relative;
-  display: flex;
-  flex-direction: column;
 }
 /* The funds card holds the Portfolio's boxes, so it takes the Holdings card's container and gaps. */
 .month-funds-card > .card-subtitle {
@@ -211,12 +207,6 @@
   .portfolio-dashboard > .hero,
   .portfolio-dashboard > .portfolio-trend {
     grid-column: 1 / -1;
-  }
-}
-
-@media (forced-colors: active) {
-  .hero {
-    border: 1px solid CanvasText;
   }
 }
 

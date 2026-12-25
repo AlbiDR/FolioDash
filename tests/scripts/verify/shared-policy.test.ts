@@ -283,9 +283,7 @@ describe("shared component contract", () => {
     expect(rules(check("features/x/view.tsx", '<Card {...{ role: "status" }} aria-live="polite" />;'))).toEqual([
       "live-region-by-hand",
     ]);
-    expect(check("features/overview/cards/value-ledger.tsx", "<Card class={`hero value-card ${kind}`} />;")).toEqual(
-      [],
-    );
+    expect(check("features/overview/cards/value-card.tsx", "<Card class={`hero value-card ${kind}`} />;")).toEqual([]);
   });
 
   it("accepts a card's class with a reason, until the code it excuses is gone", () => {

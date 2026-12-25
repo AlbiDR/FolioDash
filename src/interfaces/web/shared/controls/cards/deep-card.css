@@ -131,13 +131,11 @@
 }
 .stratum-row > .card-dialog {
   margin-top: 0;
-  border-top: 0;
 }
 .stratum-row > .card-dialog > button.open-row,
 .shell .hero > .stratum-row > .row-link:not(.row-link-warning) {
   --color-text: var(--color-on-hero);
   --color-muted: var(--color-hero-muted);
-  --row-bleed: 0;
   width: 100%;
   min-height: 3.5rem;
   margin: 0;

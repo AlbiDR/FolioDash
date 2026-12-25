@@ -1,11 +1,17 @@
 import type { JSX } from "preact";
-import type { EuroCents } from "../../../../core/values/money";
-import { formatPercent } from "../../../../core/values/percent";
-import { AnimatedFigure } from "../../presentation/animated-figure";
-import { Amount } from "../../presentation/privacy/privacy";
-import { toneClass } from "../../presentation/tone";
-import { NO_PERCENTAGE } from "../../presentation/missing-value";
+import type { EuroCents } from "../../../core/values/money";
+import { formatPercent } from "../../../core/values/percent";
+import { AnimatedFigure } from "./animated-figure";
+import { Amount } from "./privacy/privacy";
+import { toneClass } from "./tone";
+import { NO_PERCENTAGE } from "./missing-value";
 
+/**
+ * An amount with its sign, in the color of a gain or a loss.
+ *
+ * @catalogue Amounts and privacy
+ * @instead an Amount in a hand-colored element
+ */
 export function Signed(props: { readonly cents: EuroCents | null }): JSX.Element {
   return (
     <span class={toneClass(props.cents)}>
@@ -18,6 +24,9 @@ export function Signed(props: { readonly cents: EuroCents | null }): JSX.Element
  * A signed amount with its percentage, always on one line: the pair keeps one form at every width, and its column
  * makes room for it instead of letting the percentage drop under the amount. Without a percentage to show, the
  * amount stands alone unless `missingRatio` asks for the dash.
+ *
+ * @catalogue Amounts and privacy
+ * @instead Signed and Percent side by side
  */
 export function SignedPair(props: {
   readonly cents: EuroCents | null;
@@ -37,6 +46,9 @@ export function SignedPair(props: {
 /**
  * A percentage, as plain text or in a rounded `chip`. Percentages reveal no amount, so privacy mode leaves them visible.
  * A missing plain percentage is marked empty; a chip keeps its shape either way.
+ *
+ * @catalogue Amounts and privacy
+ * @instead formatPercent in a colored element
  */
 export function Percent(props: {
   readonly ratio: number | null;

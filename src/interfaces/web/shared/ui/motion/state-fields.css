@@ -154,11 +154,15 @@ button:active > .choice-word {
   }
 }
 
-/* The Holdings sort is a light text control: the words ease to full strength on hover and dip on press. */
+/* The Holdings sort is a raised button drawn under a native select, so it answers as the buttons do. */
 .holdings-sort-face {
   transition:
-    color var(--duration-feedback) var(--ease-smooth),
-    opacity var(--duration-feedback) var(--ease-smooth);
+    box-shadow var(--sink-time, var(--duration-short)) var(--ease-smooth),
+    scale var(--sink-time, var(--time-release)) var(--ease-smooth);
+}
+.holdings-sort:has(> select:active) > .holdings-sort-face {
+  --sink-time: var(--time-press);
+  scale: var(--motion-control-press);
 }
 /* A select's chevron comes to full strength with its box, is dimmed with it, and turns over while the system's list is
  * open: not while the select is merely focused, which it still is after a choice. */

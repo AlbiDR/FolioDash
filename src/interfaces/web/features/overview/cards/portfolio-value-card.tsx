@@ -4,7 +4,9 @@ import type { EuroCents } from "../../../../../core/values/money";
 import { countOf } from "../../../presentation/count-text";
 import { Icon } from "../../../shared/ui/icons";
 import type { HeadlineChange, OverviewHeadline, OverviewKpi } from "../model/overview-model";
-import { ChangeFigures, LedgerRow, ValueCard } from "./value-ledger";
+import { ChangeFigures, LedgerRow } from "../../../presentation/cards/value-ledger";
+import { Stratum } from "../../../shared/controls/cards/stratum";
+import { ValueCard } from "./value-card";
 import { ButtonLink } from "../../../shared/controls/actions/button-link";
 
 /** A month's name, for example `November`, from any day in it. */
@@ -46,8 +48,9 @@ function monthRows(headline: OverviewHeadline, lastDate: IsoDate): JSX.Element[]
 }
 
 /**
- * The Portfolio value card (the total of all funds; a fund's own page has its Fund value card): the date and number of funds on the title line, the value, then a ledger of what it is made of
- * and how it moved, and the one action that belongs to it. Every figure comes from the overview model; nothing here
+ * The Portfolio value card (the total of all funds; a fund's own page has its Fund value card): the date and number of
+ * funds under the title, the value, then a ledger of what it is made of and how it moved, and the one action that belongs
+ * to it. Every figure comes from the overview model; nothing here
  * calculates. The value still excludes account cash, as before.
  */
 export function PortfolioValueCard(props: {
@@ -68,11 +71,13 @@ export function PortfolioValueCard(props: {
       value={props.value}
       invested={props.invested}
       gain={{ label: "Total gain", cents: props.gain?.amount ?? null, ratio: props.gain?.percent ?? null }}
-      rows={months}
+      rows={months.length > 0 ? months : undefined}
     >
-      <ButtonLink level="primary" class="value-card-action" href="#import">
-        <Icon name="import" size={20} current /> Add statement
-      </ButtonLink>
+      <Stratum step={4} holds="control">
+        <ButtonLink level="primary" class="value-card-action" href="#import">
+          <Icon name="import" size={20} current /> Add statement
+        </ButtonLink>
+      </Stratum>
     </ValueCard>
   );
 }

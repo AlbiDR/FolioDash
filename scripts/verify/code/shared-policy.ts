@@ -122,8 +122,8 @@ export const RULES: Readonly<Record<string, Rule>> = {
     allowed: ["features/import/manual/fund-draft-fields.tsx"],
   },
   "value-card-by-hand": {
-    use: "Use ValueCard (features/overview/cards/value-ledger.tsx), so every value card has the same title line, value and ledger.",
-    allowed: ["features/overview/cards/value-ledger.tsx"],
+    use: "Use ValueCard (features/overview/cards/value-card.tsx), so every value card has the same title line, value and ledger.",
+    allowed: ["features/overview/cards/value-card.tsx"],
   },
   "missing-value-by-hand": {
     use: "Pass null to Amount or Percent, or use MissingValue (presentation/missing-value.tsx), so a missing value is named for a screen reader and never read as a minus sign.",

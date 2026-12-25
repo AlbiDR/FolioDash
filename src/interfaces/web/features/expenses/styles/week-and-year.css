@@ -70,44 +70,15 @@ label.expense-year {
   display: grid;
   gap: var(--space-3);
 }
-.expense-annual {
-  display: flex;
-  flex-direction: column;
-}
-.expense-annual {
-  /* Focus and a word under a pointer on the deep card, as on .hero. */
-  --focus-ink: var(--color-on-hero);
-  --hover-ink: var(--color-on-hero);
-  background: linear-gradient(173deg in oklch, var(--hero-top), 55%, var(--color-hero)) var(--color-hero);
-  color: var(--color-on-hero);
-  box-shadow: var(--depth-hero);
-}
-.expense-annual .card-label,
-.expense-annual .card-subtitle,
-.expense-annual .hint,
-.expense-annual .masked {
-  color: var(--color-hero-muted);
-}
-/* Beside the taller averages card, the year's total takes the spare height and sits in its middle, so the card holds
- * no empty band above its last row (the same rule as the week's days). */
-.expense-annual-actual {
-  display: grid;
+/* Beside the taller averages card the head band takes the spare height: the name stays on the line of that card's title
+ * and the total sits at the foot of the band, on the figures below it. */
+.expense-annual > .stratum:first-child {
   flex: 1 1 auto;
-  align-content: center;
-  gap: var(--space-1);
-  padding-bottom: var(--space-3);
-}
-.expense-annual .expense-metric-value {
-  font-size: var(--text-figure);
-}
-.expense-annual .expense-total {
-  font-size: var(--text-title);
+  justify-content: space-between;
 }
 .expense-projection {
   display: grid;
   gap: var(--space-1);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--hero-band-lit);
 }
 .expense-projection .card-label {
   display: flex;
@@ -127,14 +98,12 @@ label.expense-year {
   flex: 1 1 auto;
   align-content: center;
 }
-.expense-averages > :last-child,
-.expense-annual > :last-child {
+.expense-averages > :last-child {
   margin-top: auto;
 }
 /* "auto" replaces the disclosure's own gap, so with no spare height it would touch what is above it; the element above
  * keeps that gap instead. */
-.expense-averages > :nth-last-child(2),
-.expense-annual > :nth-last-child(2) {
+.expense-averages > :nth-last-child(2) {
   margin-bottom: var(--space-3);
 }
 .expense-metric-value {
@@ -212,13 +181,4 @@ label.expense-year {
   color: var(--color-muted);
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
-}
-
-/* The total card ends on the row that leads to the record, level with the averages card's own last row. */
-.expense-annual .expense-recorded-days {
-  padding-top: var(--space-3);
-}
-/* A step lighter than the card's other quiet text, because the row under a pointer is lighter too. */
-.expense-annual .expense-recorded-days :is(.row-link-detail, svg) {
-  color: color-mix(in srgb, var(--color-on-hero) 20%, var(--color-hero-muted));
 }

@@ -20,7 +20,6 @@ import { AboutDataCard } from "./about-data-card";
 import { PortfolioValueCard } from "./cards/portfolio-value-card";
 import { HoldingsCard } from "./overview-holdings";
 import "./portfolio-feedback.css";
-import "./styles/portfolio-polish.css";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { ScreenIntro } from "../../presentation/screen-intro";
 import { RowLink } from "../../shared/controls/row-link";

@@ -6,8 +6,10 @@ import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import { Icon } from "../../../shared/ui/icons";
 import type { OverviewFund } from "../model/overview-model";
 import { type FundColor, fundClass, fundStyle } from "../../../presentation/fund-color";
-import { Percent, Signed } from "../parts";
-import { ChangeFigures, FactRow, LedgerRow, ValueCard } from "./value-ledger";
+import { Percent, Signed } from "../../../presentation/signed-figures";
+import { ChangeFigures, FactRow, LedgerRow } from "../../../presentation/cards/value-ledger";
+import { Stratum } from "../../../shared/controls/cards/stratum";
+import { ValueCard } from "./value-card";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { Button } from "../../../shared/controls/actions/button";
 
@@ -15,8 +17,8 @@ import { Button } from "../../../shared/controls/actions/button";
  * The Fund value card on a fund's own page (portfolio-mobile-redesign.md, A fund's page): the same card as the
  * Portfolio value card, built on the same ledger, for one fund. Under the value it keeps Net invested, Gain, the month
  * on month change and the fund's share of the portfolio. Its ISIN names the fund rather than measuring it, so it is a
- * small line under the title with Copy beside it (owner, 2026-12-20), and under a rule across the card sits the one
- * collapsible row that explains how the figures are measured. Every figure comes from the overview model;
+ * small line under the title with Copy beside it (owner, 2026-12-20), and the last band is the one row that opens how
+ * the figures are measured. Every figure comes from the overview model;
  * nothing here calculates.
  */
 export function FundValueCard(props: {
@@ -96,22 +98,24 @@ export function FundValueCard(props: {
         cents: latest?.gain ?? null,
         ratio: latest?.gainPercent ?? null,
       }}
+      gainParts={
+        splitGain && (
+          <>
+            <LedgerRow label="Open Gain" kind="part">
+              <dd class="value-ledger-amount">
+                <Signed cents={latest.openGain} />
+              </dd>
+            </LedgerRow>
+            <LedgerRow label="Closed Gain" kind="part">
+              <dd class="value-ledger-amount">
+                <Signed cents={latest.closedGain} />
+              </dd>
+            </LedgerRow>
+          </>
+        )
+      }
       rows={
         <>
-          {splitGain && (
-            <>
-              <LedgerRow label="Open Gain" kind="part">
-                <dd class="value-ledger-amount">
-                  <Signed cents={latest.openGain} />
-                </dd>
-              </LedgerRow>
-              <LedgerRow label="Closed Gain" kind="part">
-                <dd class="value-ledger-amount">
-                  <Signed cents={latest.closedGain} />
-                </dd>
-              </LedgerRow>
-            </>
-          )}
           <LedgerRow label="Month on month" kind="month">
             <ChangeFigures cents={latest?.monthlyGain ?? null} ratio={latest?.monthlyGainPercent ?? null} />
           </LedgerRow>
@@ -124,16 +128,16 @@ export function FundValueCard(props: {
         </>
       }
     >
-      <LiveStatus class="copy-feedback">
-        {copying
-          ? "Copying ISIN…"
-          : copyFeedback?.isin === fund.isin && (
-              <span key={copyFeedback.message} class={copyFeedback.ok ? "visually-hidden" : "copy-result"}>
-                {copyFeedback.message}
-              </span>
-            )}
-      </LiveStatus>
-      <div class="value-card-foot">
+      <Stratum step={4} holds="row">
+        <LiveStatus class="copy-feedback">
+          {copying
+            ? "Copying ISIN…"
+            : copyFeedback?.isin === fund.isin && (
+                <span key={copyFeedback.message} class={copyFeedback.ok ? "visually-hidden" : "copy-result"}>
+                  {copyFeedback.message}
+                </span>
+              )}
+        </LiveStatus>
         <CardDialog class="value-card-method" summary="How it's measured" title="Fund value: how it's measured">
           <p>Net invested is cash in minus cash out. Gain % is measured against it.</p>
           {splitGain && (
@@ -143,7 +147,7 @@ export function FundValueCard(props: {
             </p>
           )}
         </CardDialog>
-      </div>
+      </Stratum>
     </ValueCard>
   );
 }

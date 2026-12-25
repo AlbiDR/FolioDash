@@ -40,14 +40,14 @@ export async function assertPortfolioLayout(
   // Performance card, spans a row in two columns, or is one column, and its value is never broken across two lines.
   const hero = await evaluate(`(() => {
     const card = document.querySelector('.portfolio-dashboard > .value-card');
-    const style = getComputedStyle(card);
-    const box = card.getBoundingClientRect();
-    const inner = box.right - parseFloat(style.paddingRight);
-    const ledger = card.querySelector('.value-ledger').getBoundingClientRect();
+    // The bands hold the padding, not the card, so the last figure of a row is what has to reach the inner edge.
+    const figure = card.querySelector('.value-ledger-month .value-ledger-percent');
+    const inner = card.getBoundingClientRect().right - parseFloat(getComputedStyle(figure.closest('.stratum')).paddingRight);
+    const figures = figure.getBoundingClientRect();
     const value = card.querySelector('.hero-value');
     const lines = Math.round(value.getBoundingClientRect().height / parseFloat(getComputedStyle(value).lineHeight));
     if (lines !== 1) return "the value wraps onto " + lines + " lines";
-    if (Math.abs(ledger.right - inner) > 1) return "the ledger leaves " + Math.round(inner - ledger.right) + "px empty on the right";
+    if (Math.abs(figures.right - inner) > 1) return "the ledger leaves " + Math.round(inner - figures.right) + "px empty on the right";
     if (value.scrollWidth > value.clientWidth + 1) return "the value overflows its column";
     return "ok";
   })()`);

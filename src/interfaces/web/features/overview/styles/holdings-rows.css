@@ -1,17 +1,28 @@
-/* ---------- Holdings: a row per fund ---------- */
+/* ---------- Holdings: a card per fund ---------- */
 .portfolio-holdings {
   container: holdings / inline-size;
   align-self: start;
 }
 .fund-search {
-  margin: var(--space-2) 0;
+  margin: var(--space-2) 0 var(--space-3);
   gap: var(--space-1);
 }
 .fund-search > .hint {
   line-height: var(--leading-body);
 }
-/* One rounded container per fund with equal gaps and no dividers between funds, in as many columns as the card's
- * width holds: one on a phone, more on a wide screen. The boxes are the phone's, whatever the width. */
+/* On the narrowest phone the sort button keeps its place beside the title. */
+.portfolio-holdings > .card-head > div:first-child {
+  flex-basis: 7.5rem;
+}
+/* The title stands on the line of the sort button beside it, and the counts close under it. */
+.portfolio-holdings > .card-head .card-title {
+  line-height: 2.25rem;
+}
+.portfolio-holdings > .card-head .card-subtitle {
+  margin-bottom: var(--space-1);
+}
+/* The fund cards (presentation/cards/fund-card.tsx), in as many columns as the card's width holds: one on a phone, more on a
+ * wide screen. */
 .holdings-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
@@ -20,58 +31,40 @@
   padding: 0;
   list-style: none;
 }
-.holdings-list > li {
-  border: 1px solid var(--edge-raised);
-  border-radius: var(--shape-lg);
-  overflow: clip;
-  /* The link fills the box, so a card in a row made taller by a neighbour's extra line is coloured top to bottom. */
-  display: grid;
-  /* The box answers to its own width (portfolio-mobile-redesign.md, Motion): its facts compress in the ladder below. */
-  container: holding-box / inline-size;
-}
-/* The header's context line: the counts on the left, the sort as a light text control on the right. */
-.holdings-context {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-}
-.holdings-count {
-  margin: 0;
-  color: var(--color-text);
-  font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
-}
-.holdings-closed {
-  color: var(--color-muted);
-}
-/* Sorting: one list at every width. The words are drawn and the native picker sits over them, invisible, so a tap
- * opens the system's own list. */
+/* Sorting: one list at every width. The words are drawn as a raised button and the native picker sits over them,
+ * invisible, so a tap opens the system's own list. */
 .holdings-sort {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: var(--touch-target);
 }
 .holdings-sort-face {
+  --sort-shadow: var(--raised-rest);
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  min-height: 2.25rem;
+  padding-inline: var(--space-2-5) var(--space-2);
   color: var(--color-muted);
   font-size: var(--text-small);
+  white-space: nowrap;
+  background: var(--raised-fill);
+  border-radius: var(--shape-md);
+  box-shadow: var(--sort-shadow);
 }
 .holdings-sort-field {
   color: var(--color-text);
+  font-weight: var(--weight-semibold);
 }
 .holdings-sort-face > svg {
   rotate: 90deg;
 }
 .holdings-sort > select {
   position: absolute;
-  inset: 0;
+  /* The finger's target is taller than the button that is drawn. */
+  inset: calc((2.25rem - var(--touch-target)) / 2) 0;
   inline-size: 100%;
-  block-size: 100%;
+  block-size: var(--touch-target);
   opacity: 0;
   /* Never drawn, but iOS zooms the page into a field whose text is under 16px. */
   font-size: var(--text-body);
@@ -79,15 +72,14 @@
 .holdings-sort:has(> select:focus-visible) > .holdings-sort-face {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-  border-radius: var(--shape-sm);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .holdings-sort:hover > .holdings-sort-face {
-    color: var(--color-text);
+    --sort-shadow: var(--raised-lift);
   }
 }
 .holdings-sort:has(> select:active) > .holdings-sort-face {
-  opacity: 0.7;
+  --sort-shadow: var(--raised-press);
 }
 /* The Holdings share bar (the shared share bar, presentation/charts/share-bar.tsx): one segment per held fund. */
 .holdings-share {
@@ -138,146 +130,6 @@
 }
 .holdings-nav-share > span {
   position: relative;
-}
-.holding {
-  display: grid;
-  /* The tinted top takes any height the row adds, so the details stay at the bottom edge, level across the row. */
-  grid-template-rows: 1fr auto;
-  color: inherit;
-  text-decoration: none;
-}
-/* The top part is tinted: the fund's names on the left, its value over its gain percentage on the right. */
-.holding-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: var(--space-3);
-  padding: var(--space-2-5);
-  background: var(--color-surface-2);
-}
-.holding-id {
-  display: grid;
-  min-width: 0;
-}
-/* The nickname and the value are the only semibold text in a fund. */
-.holding-name {
-  font-size: var(--text-body);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-title);
-  overflow-wrap: anywhere;
-}
-.holding-headline {
-  display: grid;
-  justify-items: end;
-  gap: var(--space-1);
-  font-variant-numeric: tabular-nums;
-}
-.holding-value {
-  font-size: var(--text-body);
-  font-weight: var(--weight-semibold);
-}
-/* A figure pair: the percentage is smaller and lighter than the euro amount it belongs to. */
-.holding-headline > :not(.holding-value) {
-  font-size: var(--text-small);
-  font-weight: var(--weight-regular);
-}
-/* The lower part is unfilled: Gain, Net invested and Share, with the chevron at the right end of the row. */
-/* Each fact is at least as wide as its figure and otherwise a third, so the labels line up across cards; an amount
- * never breaks, so its euro sign never stands alone on a line (maintainer report, 2026-12-13). */
-.holding-detail {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(min-content, 1fr)) 1.125rem;
-  align-items: center;
-  column-gap: var(--space-2);
-  padding: var(--space-2-5);
-  font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
-}
-.holding-detail > svg {
-  color: var(--color-muted);
-}
-.holding-fact {
-  display: grid;
-  align-content: start;
-  min-width: 0;
-}
-.holding-detail .amount {
-  min-width: max-content;
-  max-width: none;
-  white-space: nowrap;
-  overflow-wrap: normal;
-}
-/* On the narrowest phones (a 320px screen) the gaps give way and the chevron goes, so the three figures still fit
- * whole; the whole container is the link and still answers hover and press. */
-@container holdings (max-width: 20rem) {
-  .holding-detail {
-    grid-template-columns: repeat(3, minmax(min-content, 1fr));
-    column-gap: var(--space-1);
-    padding-inline: var(--space-2);
-  }
-  .holding-detail > svg {
-    display: none;
-  }
-}
-/* The compression ladder of a fund box, by its own width: three facts in a row, then two with Share under them, then a
- * list with the label on the left and the figure on the right. Money keeps its size and is never clipped. */
-@container holding-box (max-width: 18rem) {
-  .holding-detail {
-    grid-template-columns: repeat(2, minmax(min-content, 1fr)) 1.125rem;
-    row-gap: var(--space-2);
-  }
-  .holding-detail > .holding-fact:nth-of-type(3) {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .holding-detail > svg {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-  }
-}
-@container holding-box (max-width: 13rem) {
-  .holding-detail {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .holding-detail > .holding-fact:nth-of-type(n) {
-    grid: auto / minmax(0, 1fr) max-content;
-    grid-column: 1;
-    grid-row: auto;
-    align-items: baseline;
-  }
-  .holding-detail > svg {
-    display: none;
-  }
-}
-.holding-label {
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-}
-/* A small square key in the fund's colour: square, so it does not read as a status light. */
-.holding-share {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-.holding-key {
-  flex: none;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  background: var(--series-color);
-  border-radius: 2px;
-}
-/* On the deep card several fund colors sink into the blue, so a held fund's mark has a light ring there. A sold fund's gray
- * is tuned to that card (summary.css) and stays quieter without one. */
-.hero .holding-key:not(.fund-sold) {
-  box-shadow: 0 0 0 1px var(--color-on-hero);
-}
-/* The identifier lines sit close under the name, as in the mockup. */
-.holding-meta {
-  display: block;
-  line-height: var(--leading-tight);
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-regular);
 }
 .recent-fund-history-group {
   margin-block: var(--space-3);

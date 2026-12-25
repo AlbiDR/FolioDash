@@ -1,0 +1,160 @@
+/* The rows of figures on the deep card (value-ledger.tsx). The ledger owns three columns and as many rows as its bands
+ * hold; every band and every row takes them over, so figures line up through the whole card and a card made taller by its
+ * neighbour shares the spare height between all the rows alike. */
+.value-ledger {
+  --row-plain: 2.75rem;
+  --row-total: 3.5rem;
+  --row-change: 2.5rem;
+  --row-part: 2rem;
+  display: grid;
+  flex: 1 1 auto;
+  /* The percentages keep a column of their own even where no row has one, so the amounts stand where they always do. */
+  grid-template-columns: minmax(0, 1fr) max-content minmax(calc(4.75rem + var(--card-padding)), max-content);
+  column-gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 47.501rem) {
+  .value-ledger {
+    --row-plain: 3.25rem;
+    --row-total: 4rem;
+    --row-change: 2.75rem;
+  }
+}
+.ledger-band {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template: subgrid / subgrid;
+}
+.ledger-band:has(> :nth-child(2)) {
+  grid-row: span 2;
+}
+.ledger-band:has(> :nth-child(3)) {
+  grid-row: span 3;
+}
+.ledger-band:has(> :nth-child(4)) {
+  grid-row: span 4;
+}
+.ledger-band:has(> :nth-child(5)) {
+  grid-row: span 5;
+}
+.ledger-band-roomy {
+  padding-block: var(--space-1);
+}
+.value-ledger-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  align-content: center;
+  min-height: var(--row-change);
+}
+.value-ledger :is(dt, dd) {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--leading-title);
+}
+/* A label wraps only where its row cannot hold it, at a narrow width or beside very large figures. */
+.value-ledger dt {
+  min-width: 0;
+  color: var(--color-hero-muted);
+  overflow-wrap: anywhere;
+}
+.value-ledger-amount {
+  grid-column: 2;
+  text-align: end;
+}
+.value-ledger-percent {
+  grid-column: 3;
+  text-align: end;
+}
+.value-ledger-note {
+  grid-column: 2 / -1;
+  color: var(--color-hero-muted);
+  text-align: end;
+}
+.value-ledger-invested {
+  min-height: var(--row-plain);
+}
+.value-ledger-invested .value-ledger-amount {
+  font-weight: var(--weight-semibold);
+}
+.value-ledger-gain {
+  min-height: var(--row-total);
+}
+.value-ledger-gain > :is(dt, dd) {
+  color: var(--color-on-hero);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+/* Open Gain and Closed Gain are the two parts of the Gain above them (owner, 2026-12-21), set in under it in its band. */
+.value-ledger-part {
+  min-height: var(--row-part);
+}
+.value-ledger-part dt {
+  padding-inline-start: var(--space-3);
+}
+/* A fact (a share with its color key, a count) takes the room of the amount and the percentage together, and ends where
+ * every percentage ends. */
+.value-ledger-fact-figure {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+
+/* Facts close together inside a band: no height of their own, a small gap instead. */
+.fact-list {
+  --row-change: 0;
+  flex: none;
+  row-gap: var(--space-2);
+  margin: 0;
+}
+
+/* The compression ladder, by the card's own width. Each step is a different layout, not a scale: type keeps its roles and
+ * money is never clipped, cut or broken over two lines. Tight: the percentages give up their spare width. Compact: a
+ * row's label moves above its figures. Extreme: a percentage sits under its amount. The thresholds are measured on the
+ * demo's widest figures. */
+@container value-card (max-width: 22rem) {
+  .value-ledger {
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+  }
+}
+@container value-card (max-width: 20.5rem) {
+  .value-ledger {
+    grid-template-columns: max-content max-content;
+    justify-content: space-between;
+  }
+  .value-ledger :is(dt, .value-ledger-note, .value-ledger-fact-figure) {
+    grid-column: 1 / -1;
+  }
+  /* Under its label, a fact starts where every amount starts. */
+  .value-ledger-fact-figure {
+    justify-self: start;
+  }
+  .value-ledger-amount,
+  .value-ledger-note {
+    text-align: start;
+  }
+  .value-ledger-amount {
+    grid-column: 1;
+  }
+  .value-ledger-percent {
+    grid-column: 2;
+  }
+  .value-ledger-row {
+    row-gap: var(--space-1);
+    padding-block: var(--space-2);
+  }
+}
+@container value-card (max-width: 14rem) {
+  .value-ledger {
+    grid-template-columns: max-content;
+    justify-content: start;
+  }
+  .value-ledger-percent {
+    grid-column: 1;
+    text-align: start;
+  }
+}

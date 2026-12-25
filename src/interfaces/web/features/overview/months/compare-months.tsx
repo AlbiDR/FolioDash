@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from "preact/hooks";
 import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import type { OverviewModel } from "../model/overview-model";
-import { Percent, Signed } from "../parts";
+import { Percent, Signed } from "../../../presentation/signed-figures";
 import { columnClass } from "../model/month-columns";
 import { MarksLegend, cellMark, growthMarks } from "./months-marks";
 import { ColumnSelection } from "./column-selection";

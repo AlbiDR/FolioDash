@@ -8,7 +8,7 @@ function Probe() {
   return (
     <ul>
       {["one", "two"].map((isin) => (
-        <li key={isin}>
+        <li key={isin} class="fund-card">
           <a href={`#fund/${isin}`} class="holding" id={isin}>
             <span class="holding-top">
               <span class="holding-name">Name</span>

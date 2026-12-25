@@ -1,6 +1,6 @@
 /* The ledger treatment of the Expenses screen (docs/design/ui-system.md, "Ledger treatment of Expenses").
  * The graphite palette itself lives in the shared tokens. This screen adds ruled rows with a status dot, quiet
- * controls at the control radius, the shared weights, and one rich moment: the yearly total. */
+ * controls at the control radius and the shared weights. */
 /* The years are chips of their own look; every other button is the shared one. */
 .expenses-dashboard .expense-year-strip button {
   box-shadow: inset 0 0 0 1px var(--edge-raised);
@@ -17,24 +17,6 @@
   letter-spacing: 0;
   text-transform: none;
 }
-/* On the ink card the status keeps the card's own muted ink. */
-.expense-annual .status-tag {
-  color: var(--color-hero-muted);
-}
-.expense-annual .status-tag::before {
-  background: var(--color-hero-muted);
-}
-
-/* The yearly total is the one rich moment: an ink card with the figure set large. */
-.expense-annual .expense-metric-value {
-  font-size: var(--text-display);
-  font-weight: var(--weight-regular);
-  letter-spacing: -0.04em;
-}
-.expense-projection .expense-total {
-  font-weight: var(--weight-regular);
-}
-
 /* Category colours by role (categoryToneClass in expense-format.tsx), set as the series colour so the shared share bar
  * and the legend dots both read it. The daily essentials are steps of the accent; the optional work costs are neutral
  * steps, as the form groups them. A category keeps its colour in every year. */

@@ -142,21 +142,19 @@ button.open-row > svg,
 
 /* ---------- On the deep card ---------- */
 
-/* A row there is one of the card's own bands: flat, with a tint for an answer and its ring inside the card's edge. */
-.shell :is(.hero, .expense-annual) :is(button.open-row, a.row-link) {
+/* A row there is one of the card's own bands (deep-card.css has its size): flat, with a tint for an answer and its ring
+ * inside the card's edge. */
+.shell .hero :is(button.open-row, a.row-link) {
   --control-rest: initial;
   --control-lift: initial;
   --control-press: initial;
   --control-sink: 1;
   --ring-inside: initial;
-  --row-inset: var(--space-2);
-  width: calc(100% + 2 * var(--row-inset));
-  margin-inline: calc(-1 * var(--row-inset));
   background: none;
   box-shadow: none;
   color: inherit;
 }
-.shell :is(.hero, .expense-annual) :is(button.open-row, a.row-link):focus-visible {
+.shell .hero :is(button.open-row, a.row-link):focus-visible {
   outline-color: transparent;
 }
 

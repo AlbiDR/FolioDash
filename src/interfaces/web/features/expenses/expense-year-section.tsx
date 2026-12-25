@@ -11,6 +11,7 @@ import { RowLink } from "../../shared/controls/row-link";
 import { SelectField } from "../../shared/controls/select-field";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
+import { Stratum } from "../../shared/controls/cards/stratum";
 
 export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { x } = p.shared;
@@ -50,20 +51,22 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
           )}
         </div>
         <div class="expense-year-grid">
-          <Card as="article" class="expense-annual" aria-label={`Annual total in ${String(year)}`}>
-            <div class="expense-annual-actual">
-              <span class="card-label">Total yearly</span>
-              <p class="expense-metric-value">
-                <ExpenseAmount cents={reportReady ? report.totalYearly : null} />
-              </p>
-              <p class="hint">
-                All recorded amounts in this year.
-                {report.partialDays > 0
-                  ? ` Includes known amounts from ${countOf(report.partialDays, "incomplete day")}.`
-                  : ""}
-              </p>
-            </div>
-            <div class="expense-projection">
+          <Card as="article" look="deep" class="expense-annual" aria-label={`Annual total in ${String(year)}`}>
+            <Stratum step={0}>
+              <span class="hero-name">Total yearly</span>
+              <div>
+                <p class="hero-value">
+                  <ExpenseAmount cents={reportReady ? report.totalYearly : null} />
+                </p>
+                <p class="hint">
+                  All recorded amounts in this year.
+                  {report.partialDays > 0
+                    ? ` Includes known amounts from ${countOf(report.partialDays, "incomplete day")}.`
+                    : ""}
+                </p>
+              </div>
+            </Stratum>
+            <Stratum step={1} holds="text" class="expense-projection">
               <span class="card-label">
                 Yearly projection <StatusTag class="expense-state">Estimate</StatusTag>
               </span>
@@ -71,22 +74,24 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 <ExpenseAmount cents={reportReady ? report.yearlyProjection : null} />
               </p>
               <p class="hint">Daily average × {report.weekdaysInYear} weekdays. Holidays and leave are not deducted.</p>
-            </div>
-            <RowLink
-              href="#expense-record"
-              class="expense-recorded-days"
-              detail={
-                report.partialDays > 0
-                  ? `${String(recordedDays)} · ${String(report.partialDays)} incomplete`
-                  : String(recordedDays)
-              }
-              onClick={(event) => {
-                event.preventDefault();
-                document.getElementById("expense-record")?.scrollIntoView({ behavior: "auto", block: "start" });
-              }}
-            >
-              Recorded days
-            </RowLink>
+            </Stratum>
+            <Stratum step={2} holds="row">
+              <RowLink
+                href="#expense-record"
+                class="expense-recorded-days"
+                detail={
+                  report.partialDays > 0
+                    ? `${String(recordedDays)} · ${String(report.partialDays)} incomplete`
+                    : String(recordedDays)
+                }
+                onClick={(event) => {
+                  event.preventDefault();
+                  document.getElementById("expense-record")?.scrollIntoView({ behavior: "auto", block: "start" });
+                }}
+              >
+                Recorded days
+              </RowLink>
+            </Stratum>
           </Card>
           <Card
             as="section"

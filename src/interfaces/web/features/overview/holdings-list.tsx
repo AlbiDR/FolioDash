@@ -1,17 +1,12 @@
 import type { JSX } from "preact";
-import { shownIsin } from "../../../../core/values/isin";
 import type { OverviewFund } from "./model/overview-model";
-import { Icon } from "../../shared/ui/icons";
-import { Amount } from "../../presentation/privacy/privacy";
-import { type FundColor, fundClass, fundStyle } from "../../presentation/fund-color";
-import { Percent, Signed } from "./parts";
+import type { FundColor } from "../../presentation/fund-color";
+import { FundCard } from "../../presentation/cards/fund-card";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
-import { MissingValue } from "../../presentation/missing-value";
 
 /**
- * The phone's holdings: one rounded container per fund (portfolio-mobile-redesign.md, Holdings). A tinted top part
- * names the fund and gives its value over its gain percentage; the lower part reads Gain, Net invested and Share, with
- * the chevron at the right end. The figures and the keyed fund identity are the desktop table's.
+ * The funds as raised cards (FundCard), in as many columns as the card they lie on holds. It says which of them arrive,
+ * stay or leave, and which one is pointed at; the cards draw themselves.
  */
 export function HoldingsList(props: {
   readonly funds: readonly OverviewFund[];
@@ -23,21 +18,23 @@ export function HoldingsList(props: {
   readonly leaving: ReadonlySet<string>;
   /** Told which fund is pointed at or focused (null when none), so the share bar can set it apart. */
   readonly onPoint: (isin: string | null) => void;
-  /** The boxes arrive with their card instead of each rising in turn: a card holding many keeps its arrival to one motion. */
+  /** The cards arrive with the one they lie on instead of each rising in turn: a card holding many keeps its arrival to one motion. */
   readonly still?: boolean;
 }): JSX.Element {
   return (
     <ul class="holdings-list">
       {props.funds.map((fund, index) => (
-        <li
+        <FundCard
           key={fund.isin}
-          class={`${fundClass(props.colors.get(fund.isin))}${props.still === true ? "" : ` ${chartArrivalClass("rise")}`}${
-            props.leaving.has(fund.isin) ? " row-leaving" : props.fresh.has(fund.isin) ? " holding-new" : ""
-          }`}
-          style={{
-            ...fundStyle(props.colors.get(fund.isin)),
-            ...(props.still === true ? {} : chartArrivalOrder(index)),
-          }}
+          fund={fund}
+          color={props.colors.get(fund.isin)}
+          class={[
+            props.still === true ? "" : chartArrivalClass("rise"),
+            props.leaving.has(fund.isin) ? "row-leaving" : props.fresh.has(fund.isin) ? "holding-new" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          style={props.still === true ? undefined : chartArrivalOrder(index)}
           inert={props.leaving.has(fund.isin)}
           aria-hidden={props.leaving.has(fund.isin) ? true : undefined}
           onPointerEnter={(event) => {
@@ -52,51 +49,7 @@ export function HoldingsList(props: {
           onFocusOut={() => {
             props.onPoint(null);
           }}
-        >
-          <a href={`#fund/${fund.isin}`} class="holding">
-            <span class="holding-top">
-              <span class="holding-id">
-                <span class="holding-name">{fund.name}</span>
-                {fund.fullName !== fund.name && <span class="holding-meta">{fund.fullName}</span>}
-                <span class="holding-meta holding-isin">
-                  {[fund.status === "closed" ? "Closed" : null, shownIsin(fund.isin)].filter(Boolean).join(" · ")}
-                </span>
-              </span>
-              <span class="holding-headline">
-                <span class="holding-value">
-                  <span class="visually-hidden">Value </span>
-                  <Amount cents={fund.latest?.value ?? null} />
-                </span>
-                <span>
-                  <span class="visually-hidden">Gain percent </span>
-                  <Percent ratio={fund.latest?.gainPercent ?? null} signed />
-                </span>
-              </span>
-            </span>
-            <span class="holding-detail">
-              <span class="holding-fact">
-                <span class="holding-label">Gain</span>
-                <Signed cents={fund.latest?.gain ?? null} />
-              </span>
-              <span class="holding-fact">
-                <span class="holding-label">Net invested</span>
-                <Amount cents={fund.latest?.netInvested ?? null} />
-              </span>
-              <span class="holding-fact">
-                <span class="holding-label">Share</span>
-                {fund.status === "closed" ? (
-                  <MissingValue spoken="None, closed" />
-                ) : (
-                  <span class="holding-share">
-                    <span class="holding-key" aria-hidden="true" />
-                    <Percent ratio={fund.latest?.share ?? null} />
-                  </span>
-                )}
-              </span>
-              <Icon name="chevron" size={16} />
-            </span>
-          </a>
-        </li>
+        />
       ))}
     </ul>
   );

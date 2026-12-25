@@ -2,7 +2,9 @@ import type { JSX } from "preact";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
 import type { EuroCents } from "../../../../../core/values/money";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
-import { ChangeFigures, LedgerRow, ValueCard } from "../cards/value-ledger";
+import { ChangeFigures, LedgerRow } from "../../../presentation/cards/value-ledger";
+import { Stratum } from "../../../shared/controls/cards/stratum";
+import { ValueCard } from "../cards/value-card";
 import type { OverviewMonth } from "../model/overview-model";
 import { comparisonNote, statementName } from "./months-parts";
 
@@ -45,9 +47,11 @@ export function StatementCard(props: {
       }
     >
       {note !== null && (
-        <CardDialog summary="Compared with which statements">
-          <p>{note}</p>
-        </CardDialog>
+        <Stratum step={4} holds="row">
+          <CardDialog summary="Compared with which statements">
+            <p>{note}</p>
+          </CardDialog>
+        </Stratum>
       )}
     </ValueCard>
   );

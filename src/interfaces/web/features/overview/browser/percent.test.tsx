@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import "../../../shared/tokens.css";
-import { Percent } from "../parts";
+import { Percent } from "../../../presentation/signed-figures";
 
 const host = document.createElement("div");
 document.body.append(host);

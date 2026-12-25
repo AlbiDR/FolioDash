@@ -25,6 +25,45 @@ import { Card } from "../../shared/controls/cards/card";
 /** A search box is only worth its space once a list is long enough to need one. */
 const SEARCH_FROM = 7;
 
+/** The one sort of the list: a raised button that names the order, under the system's own picker. */
+function SortControl(props: {
+  readonly sort: HoldingsSort | null;
+  readonly onSort: (sort: HoldingsSort | null) => void;
+}): JSX.Element {
+  const { sort } = props;
+  return (
+    <div class="holdings-sort">
+      <label class="visually-hidden" for="holdings-sort">
+        Sort holdings
+      </label>
+      <span class="holdings-sort-face" aria-hidden="true">
+        Sort <span class="holdings-sort-field">{sort === null ? "Default" : SORT_LABELS[sort.key]}</span>
+        <Icon name="chevron" size={16} />
+      </span>
+      {/* shared-allow field-control: the one sort dressed as a button (Sort Default), not a field box; kept apart until a second use shows its shape */}
+      <select
+        id="holdings-sort"
+        value={sort === null ? "" : `${sort.key}:${sort.direction}`}
+        onChange={(event) => {
+          const [key, direction] = event.currentTarget.value.split(":");
+          props.onSort(
+            key === undefined || key === ""
+              ? null
+              : { key: key as HoldingsSortKey, direction: direction === "asc" ? "asc" : "desc" },
+          );
+        }}
+      >
+        <option value="">{describeSort(null)}</option>
+        {SORT_CHOICES.map((choice) => (
+          <option key={`${choice.key}:${choice.direction}`} value={`${choice.key}:${choice.direction}`}>
+            {describeSort(choice)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 export function HoldingsCard(props: {
   readonly funds: readonly OverviewFund[];
   readonly dates: OverviewModel["dates"];
@@ -58,46 +97,20 @@ export function HoldingsCard(props: {
   const [historyOpened, setHistoryOpened] = useState(false);
   const { fresh, funds: listed, leaving } = useHoldingsMotion(card, { funds, listedFunds, query, holdingsSort });
   return (
-    <Card class="cell-12 portfolio-holdings" ref={card} title="Holdings" titleId="holdings-heading" level={3} focusable>
-      <div class="holdings-context">
-        <p class="holdings-count">
-          {held.length} held<span class="holdings-closed"> · {funds.length - held.length} closed</span>
-        </p>
-        {funds.length > 1 && (
-          <div class="holdings-sort">
-            <label class="visually-hidden" for="holdings-sort">
-              Sort holdings
-            </label>
-            <span class="holdings-sort-face" aria-hidden="true">
-              Sort{" "}
-              <span class="holdings-sort-field">
-                {holdingsSort === null ? "Default" : SORT_LABELS[holdingsSort.key]}
-              </span>
-              <Icon name="chevron" size={16} />
-            </span>
-            {/* shared-allow field-control: the one sort dressed as a short label (Sort Default), not a field box; kept apart until a second use shows its shape */}
-            <select
-              id="holdings-sort"
-              value={holdingsSort === null ? "" : `${holdingsSort.key}:${holdingsSort.direction}`}
-              onChange={(event) => {
-                const [key, direction] = event.currentTarget.value.split(":");
-                setHoldingsSort(
-                  key === undefined || key === ""
-                    ? null
-                    : { key: key as HoldingsSortKey, direction: direction === "asc" ? "asc" : "desc" },
-                );
-              }}
-            >
-              <option value="">{describeSort(null)}</option>
-              {SORT_CHOICES.map((sort) => (
-                <option key={`${sort.key}:${sort.direction}`} value={`${sort.key}:${sort.direction}`}>
-                  {describeSort(sort)}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-      </div>
+    <Card
+      class="cell-12 portfolio-holdings"
+      ref={card}
+      title="Holdings"
+      titleId="holdings-heading"
+      level={3}
+      focusable
+      subtitle={
+        <>
+          {held.length} held · {funds.length - held.length} closed
+        </>
+      }
+      controls={funds.length > 1 && <SortControl sort={holdingsSort} onSort={setHoldingsSort} />}
+    >
       <HoldingsShareBar segments={shareSegments(funds)} pointed={pointed} />
       {funds.length >= SEARCH_FROM && (
         <Field

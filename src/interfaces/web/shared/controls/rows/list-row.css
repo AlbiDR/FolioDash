@@ -1,0 +1,56 @@
+/* The flat rows of a list that is only read, and the head of a group of them (list-row.tsx). One hairline on top of each
+ * row: the first one closes the group's head, and nothing is drawn under the last. */
+.list-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-2-5);
+  border-top: 1px solid var(--edge-card);
+  line-height: var(--leading-title);
+}
+/* The words take both lines of a narrow row, so the figure stands on the line of the name and the state on the next. */
+.list-row-words {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  align-items: baseline;
+  row-gap: var(--space-1);
+  min-width: 0;
+}
+.list-row-title {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+.list-row-detail {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  overflow-wrap: anywhere;
+}
+.list-row-figure {
+  grid-area: 1 / 2;
+  justify-self: end;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.list-row-figure > .amount {
+  min-width: 0;
+}
+.list-row-state {
+  display: flex; /* as high as the state itself */
+  grid-area: 2 / 2;
+  justify-self: end;
+}
+.list-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-3) var(--space-2);
+}

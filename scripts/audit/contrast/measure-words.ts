@@ -26,7 +26,8 @@ export interface WordReport {
   readonly valueCards: ValueCards;
 }
 
-const VALUE_CARD = ".value-card";
+/** Every deep card: the value cards, and the totals of Expenses and Activity on the same surface. */
+const DEEP_CARD = ".hero";
 /** axe cannot tell the contrast of any word on a card with a picture behind it, so those words must be measured here. */
 const hasPicture = (card: Element): boolean =>
   [null, "::before", "::after"].some((part) => getComputedStyle(card, part).backgroundImage !== "none");
@@ -121,7 +122,7 @@ export async function measureUndecidedWords(): Promise<WordReport> {
         text: (element?.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40),
         reason: data.messageKey ?? "unknown",
         needed: Number.parseFloat(data.expectedContrastRatio ?? "4.5"),
-        onValueCard: element !== undefined && element.closest(VALUE_CARD) !== null,
+        onValueCard: element !== undefined && element.closest(DEEP_CARD) !== null,
       };
       try {
         if (element === undefined) throw new Error("axe gave no element");
@@ -130,9 +131,9 @@ export async function measureUndecidedWords(): Promise<WordReport> {
         return { ...about, ratio: null, note: error instanceof Error ? error.message : String(error) };
       }
     });
-    const cards = [...document.querySelectorAll(VALUE_CARD)].filter((card) => card.getClientRects().length > 0);
+    const cards = [...document.querySelectorAll(DEEP_CARD)].filter((card) => card.getClientRects().length > 0);
     const onCard = (nodes: readonly { readonly element?: unknown }[]): number =>
-      nodes.filter(({ element }) => element instanceof Element && element.closest(VALUE_CARD) !== null).length;
+      nodes.filter(({ element }) => element instanceof Element && element.closest(DEEP_CARD) !== null).length;
     return {
       words,
       valueCards: {
