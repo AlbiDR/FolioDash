@@ -115,10 +115,12 @@ a[class]:not(.privacy-link):focus-visible {
 .main-nav {
   --nav-radius: var(--shape-md);
   --glass-shadow: var(--depth-float);
+  /* The page's margin, which grows with large text; there the bar keeps its width for the five labels instead. */
+  --nav-inset: min(var(--page-inset), 5vw);
   position: fixed;
   z-index: 20;
-  left: max(var(--page-inset), env(safe-area-inset-left));
-  right: max(var(--page-inset), env(safe-area-inset-right));
+  left: max(var(--nav-inset), env(safe-area-inset-left));
+  right: max(var(--nav-inset), env(safe-area-inset-right));
   bottom: var(--mobile-nav-rest);
   padding: var(--space-1);
   border-radius: var(--shape-xl);
@@ -153,7 +155,7 @@ a[class]:not(.privacy-link):focus-visible {
 }
 
 /* A tab bar's label stays on one line and is never broken inside a word. It is as large as five labels can be side by side:
- * 12px on a phone 340px wide or wider, 11px at 320px, and no larger there when the person asks for large text. */
+ * 12px on a phone 340px wide or wider, 11px at 320px, with large text too. */
 .nav-link {
   --control-press: inset 0 0 0 999px var(--tint-press), var(--depth-well);
   display: flex;

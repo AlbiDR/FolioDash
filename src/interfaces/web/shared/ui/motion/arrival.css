@@ -34,12 +34,12 @@
     transform: none;
   }
 }
-/* The year's total on Expenses arrives with its card alone: that screen's arrival is at its ceiling. */
+/* The large figure arrives on its own in a value card; in any other deep card it comes with its section. */
 #main-content
   :is(
     .card-title,
     .card-subtitle:not(:where(.import-context)),
-    .hero-value:not(:where(.expense-annual *)),
+    .hero-value:where(.value-card *),
     .hero-gain,
     .chart-title,
     .chart-subtitle,
@@ -148,7 +148,7 @@
   :is(
     .card-title,
     .card-subtitle,
-    .hero-value,
+    .hero-value:where(.value-card *),
     .hero-gain,
     .chart-title,
     .chart-subtitle,

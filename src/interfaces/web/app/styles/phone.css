@@ -53,8 +53,10 @@
       min-height: var(--control-crowded);
       align-content: center;
     }
+    /* With large text they may need two rows, rather than push the page sideways. */
     .topbar-controls {
-      flex-basis: 100%;
+      flex: 1 1 100%;
+      flex-wrap: wrap;
       justify-content: flex-end;
     }
   }
