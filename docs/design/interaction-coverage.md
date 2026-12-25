@@ -287,8 +287,8 @@ One row is a source template; a fund-link template can render many controls. All
 | c3f4c9abf07e-1 | [check-field.tsx:22](../../src/interfaces/web/shared/controls/check-field.tsx#L22) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | bbccf67eb98f-1 | [confirm-action.tsx:102](../../src/interfaces/web/shared/controls/confirm-action.tsx#L102) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | ba3f0624a886-1 | [confirm-action.tsx:121](../../src/interfaces/web/shared/controls/confirm-action.tsx#L121) | button / action | {name} | SOURCE CLASSIFIED; STATES OPEN |
-| a107707ac736-1 | [detail-dialog.tsx:105](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L105) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
-| 097b54cbc6b3-1 | [detail-dialog.tsx:128](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L128) | button / action | Close | SOURCE CLASSIFIED; STATES OPEN |
+| a107707ac736-1 | [detail-dialog.tsx:109](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L109) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
+| 097b54cbc6b3-1 | [detail-dialog.tsx:132](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L132) | button / action | Close | SOURCE CLASSIFIED; STATES OPEN |
 | ffac69554b8c-1 | [disclosure.tsx:15](../../src/interfaces/web/shared/controls/disclosure.tsx#L15) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5a9bd1fe2722-1 | [file-picker.tsx:51](../../src/interfaces/web/shared/controls/file-picker.tsx#L51) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6ea431cce38b-1 | [open-row.tsx:25](../../src/interfaces/web/shared/controls/open-row.tsx#L25) | button / action | {props.class === undefined ? "open-row" : 'open-row ${props.class}'} | SOURCE CLASSIFIED; STATES OPEN |
