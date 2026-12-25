@@ -93,17 +93,34 @@
   font: inherit;
 }
 .value-card-copy {
+  position: relative;
+  isolation: isolate;
   flex: none;
   background: transparent;
   color: var(--color-hero-muted);
+}
+/* The tint under a pointer holds the word and its icon. The area to press is taller and reaches over the date above and the
+ * value below, so tinting all of it laid a gray box over their figures. */
+.value-card-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: calc((100% - 1lh) / 2 - var(--space-1));
+  inset-inline: 0;
+  border-radius: var(--shape-sm);
+  background: color-mix(in srgb, var(--color-on-hero) 14%, transparent);
+  opacity: 0;
 }
 .value-card-copy[data-copied="true"] > svg {
   color: var(--color-hero-gain);
 }
 @media (hover: hover) and (pointer: fine) {
   .value-card-copy:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-on-hero) 14%, transparent);
+    background: transparent;
     color: var(--color-on-hero);
+  }
+  .value-card-copy:hover:not(:disabled)::before {
+    opacity: 1;
   }
 }
 .copy-feedback {

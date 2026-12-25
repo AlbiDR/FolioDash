@@ -61,6 +61,10 @@ summary {
   user-select: all;
   overflow-wrap: anywhere;
 }
+/* The tint behind the word comes and goes like every other tint under a pointer. */
+.value-card-copy::before {
+  transition: opacity var(--duration-short) var(--ease-smooth);
+}
 /* The global reduced-motion reset is in control-feedback.css. */
 /* Shared label cue for changes within the current page. */
 @keyframes motion-label {
