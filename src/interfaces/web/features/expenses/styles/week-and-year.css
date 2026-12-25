@@ -58,14 +58,6 @@
 .expense-section-heading h2:focus {
   outline: none;
 }
-label.expense-year {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.expense-year select {
-  min-width: 6rem;
-}
 .expense-year-grid {
   display: grid;
   gap: var(--space-3);

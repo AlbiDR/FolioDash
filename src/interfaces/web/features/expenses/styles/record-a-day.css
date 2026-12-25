@@ -1,34 +1,35 @@
-/* ---------- Record a day ---------- */
+/* ---------- Record a day ----------
+ * One gap spaces every part of the card. A part that comes or goes takes its share of the gap with it (presence.tsx). */
 .expense-entry {
   container: expense-editor / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-self: stretch;
   scroll-margin-top: var(--space-3);
 }
-/* Side by side, Record a day and Your week are one height: whichever is taller sets it, so neither leaves a ragged
- * edge. Stacked, each is its own row and this changes nothing. */
-.expense-entry,
-.expense-week {
-  align-self: stretch;
+.expense-entry > .presence > .presence-content {
+  display: grid;
+  gap: var(--space-3);
 }
-/* A day with nothing to record (a weekend) shows its note in place of the form. Where the card is taller than that, the
- * note sits in the middle of the spare height, so the card holds no empty band under it. */
-.expense-entry {
-  display: flex;
-  flex-direction: column;
+/* The card's name and the day's state share a line; the date stands under both, as wide as the card. */
+.expense-entry > .card-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
 }
-.expense-entry > .presence[data-present="true"]:has(.expense-note) {
-  flex: 1 1 auto;
+.expense-entry > .card-head > div {
+  display: contents;
 }
-.expense-entry > .presence:has(.expense-note) > .presence-content {
-  display: flex;
-  flex-direction: column;
+.expense-entry > .card-head .eyebrow {
+  margin: 0;
 }
-.expense-entry .expense-note {
-  margin-block: auto;
+.expense-entry > .card-head > .expense-state {
+  grid-area: 1 / 2;
 }
 .expense-entry .expense-date {
-  font-size: var(--text-title);
-  line-height: 1.25;
-  letter-spacing: -0.025em;
+  grid-column: 1 / -1;
   text-wrap: balance;
 }
 .expense-date:focus {
@@ -40,26 +41,18 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
 }
 .expense-date-controls > button {
-  white-space: nowrap;
   padding-inline: var(--space-2);
-}
-.expense-jump {
-  grid-column: 1 / -1;
+  white-space: nowrap;
 }
 /* A field keeps a gap under it in a form; among the day's controls the row's own gap spaces it. */
 .field.expense-jump {
+  grid-column: 1 / -1;
   margin: 0;
 }
 .expense-jump input {
   width: 100%;
-}
-.expense-note,
-.expense-review,
-.expense-conflict {
-  margin-bottom: var(--space-3);
 }
 .expense-note > p + .expense-note-actions {
   margin-top: var(--space-2);
@@ -74,9 +67,6 @@
   gap: var(--space-1);
   padding-inline: var(--space-2);
   white-space: nowrap;
-}
-.expense-review {
-  margin-top: var(--space-3);
 }
 /* What a correction changes, as facts: the cost, then its amounts, each on its own hairline. */
 .expense-review dl,
@@ -104,78 +94,157 @@
   margin-block: var(--space-2);
 }
 
-/* Fields are labelled rows: the name on the left, the amount on the right with its euro sign inside the input.
- * While the card is wide enough, each name sits above its input instead. */
+/* The form: two groups of amounts, each under its name, then how to type them. */
+.expense-form,
+.expense-optional-fields {
+  display: grid;
+  gap: var(--space-3);
+}
 h3.expense-group-title {
-  margin-block: var(--space-4) var(--space-2);
+  margin: 0;
   color: var(--color-muted);
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
+  line-height: var(--leading-title);
 }
-.expense-form > .expense-group-title:first-child {
-  margin-top: 0;
-}
-/* A group title with its one rule on the same line, the rule right-aligned as a caption (Expenses mockup). */
 .expense-group-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 var(--space-3);
+  display: grid;
+  gap: var(--space-1);
 }
-.expense-group-head > .hint {
-  margin: 0 0 var(--space-2);
+.expense-entry .expense-form .hint {
+  margin: 0;
   font-size: var(--text-caption);
 }
+
+/* Each amount is one box with its label inside, top left, and the amount under it with the euro sign at the right edge. The
+ * three daily costs stand side by side and the two optional ones in a pair at every width, so the whole day reads at once.
+ * The box, not the input, carries the edge, the fill and the focus ring. The row does not stretch its boxes: an error makes
+ * its own box taller and never the ones beside it. */
 .expense-fields {
   display: grid;
   gap: var(--space-2);
+  align-items: start;
 }
-.expense-field {
+.expense-required-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.expense-optional-fields .expense-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.expense-entry .expense-field {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(7rem, 9.5rem);
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+  /* 20px for the label and 20px for the amount make a box of 64px; an error is a third row under them. */
+  grid-template-rows: minmax(1.25rem, auto) 1.25rem;
+  gap: var(--space-2);
+  align-items: start;
   margin: 0;
+  padding: var(--space-2) var(--space-2-5);
+  border-radius: var(--shape-md);
+  background: var(--field-fill);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-field),
+    var(--depth-field);
+  cursor: text;
 }
-.expense-field > label {
-  display: block;
-  font-size: var(--text-body);
-  line-height: var(--leading-title);
+.expense-entry .expense-field > label {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  line-height: 1rem;
+  overflow-wrap: normal;
+  word-break: normal;
 }
-.expenses-dashboard .amount-box > input {
+/* Where the longer of the three daily labels wrap, each keeps room for two lines, so the boxes and their amounts line up. */
+@container expense-editor (max-width: 32rem) {
+  .expense-entry .expense-required-fields .expense-field > label {
+    min-block-size: 2lh;
+  }
+}
+/* The whole box is the input's target: a press on its padding, its edge or the euro sign focuses the amount, as the
+ * text cursor over the box promises. The label's own layer covers the box under the input. */
+.expense-entry .expense-field > label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.expense-entry .expense-field > .amount-box {
+  z-index: 1;
+}
+.expenses-dashboard .expense-entry .amount-box > input {
   width: 100%;
-  padding-right: 2.25rem;
-  text-align: right;
-  font-size: var(--text-lead);
+  min-height: 1.25rem;
+  padding: 0 1.25rem 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  line-height: 1.25rem;
   font-variant-numeric: tabular-nums;
+  text-align: left;
 }
-.expense-field[data-invalid="true"] > .amount-box > input {
-  border-color: var(--color-error);
-}
-.expense-field[data-invalid="true"] > label {
-  grid-column: 1 / -1;
+.expense-entry .amount-unit {
+  right: 0;
   font-size: var(--text-small);
-  line-height: var(--leading-body);
 }
-.expense-optional-fields {
-  margin-top: var(--space-2);
+.expense-entry .expense-field .field-error {
+  margin: 0;
+  font-size: var(--text-caption);
 }
-.expense-form > .hint {
-  margin-top: var(--space-4);
+/* The box is the field and carries every state, so the amount inside draws none of its own. */
+.expense-entry .expense-field > .amount-box > input:is(:focus, :focus-visible, :hover) {
+  outline: none;
+  box-shadow: none;
+}
+.expense-entry .expense-field:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--edge-field),
+    var(--depth-field-focus);
+}
+/* An invalid box stays in the error tone while it has focus: the ring and the label say what is wrong, not that the
+ * box is selected. */
+.expense-entry .expense-field[data-invalid="true"] {
+  box-shadow:
+    inset 0 0 0 1px var(--color-error),
+    var(--depth-field);
+}
+.expense-entry .expense-field[data-invalid="true"]:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--color-error),
+    var(--depth-field-wrong);
+}
+.expense-entry .expense-field[data-invalid="true"]:focus-within > label {
+  color: var(--color-error);
+}
+@media (hover: hover) and (pointer: fine) {
+  .expense-entry .expense-field:not(:focus-within, [data-invalid="true"]):has(input:not(:disabled)):hover {
+    box-shadow:
+      inset 0 0 0 1px var(--edge-field-hover),
+      var(--depth-field);
+  }
 }
 
-/* The total sits above how complete the day is; the one primary action follows on its own row. */
+/* ---------- The save panel ----------
+ * A floating sheet that keeps the running total and the one action that saves it together and within reach: the name of the
+ * total and its state, the total and how complete the day is, the buttons, then what a save answered. */
+.expense-save-dock {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--edge-raised);
+  border-radius: var(--shape-md);
+  background: linear-gradient(var(--sheet-top), var(--sheet-bottom));
+  box-shadow: var(--depth-float);
+}
 .expense-day-total {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: "label chip" "value progress";
-  align-items: end;
-  gap: var(--space-1) var(--space-3);
-  margin-top: var(--space-4);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--edge-divider);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
 }
 .expense-day-total > div:first-child {
   display: contents;
@@ -186,7 +255,6 @@ h3.expense-group-title {
 .expense-total {
   font-size: var(--text-title);
   font-weight: var(--weight-semibold);
-  letter-spacing: -0.03em;
   line-height: var(--leading-title);
   font-variant-numeric: tabular-nums;
 }
@@ -199,9 +267,8 @@ h3.expense-group-title {
 }
 .expense-entry-completeness > span:first-child {
   grid-area: progress;
-  max-width: 13rem;
   color: var(--color-muted);
-  font-size: var(--text-small);
+  font-size: var(--text-caption);
   text-align: right;
 }
 .expense-entry-completeness > .expense-state {
@@ -216,25 +283,24 @@ h3.expense-group-title {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-3);
 }
 .expense-entry-actions > button {
-  flex: 1 1 8rem;
+  flex: 1 1 10rem;
 }
+.expense-secondary-actions {
+  justify-content: end;
+}
+/* The slot is never narrower than its longer label (Save or Show amounts to edit), so showing or hiding amounts moves
+ * nothing, and on a narrow phone the row breaks instead of clipping the label. */
 .expense-save-slot {
-  flex: 1 1 8rem;
   display: grid;
-  min-width: 0;
+  flex: 1 1 10rem;
+  min-width: max-content;
 }
 .expense-save-dock .expense-entry-actions > button,
 .expense-save-dock .expense-save-slot > button {
   padding-inline: var(--space-2);
   white-space: nowrap;
-}
-/* In the dock the slot is never narrower than its longer label (Save or Show amounts to edit), so on a narrow phone the
- * row wraps No costs onto its own line instead of clipping the label. */
-.expense-save-dock .expense-save-slot {
-  min-width: max-content;
 }
 .expense-save-dock .expense-save-slot > button {
   grid-area: 1 / 1;
@@ -246,28 +312,21 @@ h3.expense-group-title {
   pointer-events: none;
 }
 .expense-save-feedback {
+  color: var(--color-muted);
   font-size: var(--text-small);
   line-height: var(--leading-body);
-  color: var(--color-muted);
 }
-.expense-save-feedback > p {
-  padding-top: var(--space-2);
-}
-/* In the dock the result of a save spans the whole row, under the button that caused it. */
-.expense-save-dock > .expense-save-feedback {
-  grid-column: 1 / -1;
-}
-.expense-save-dock > .expense-save-feedback:not(:has(> :not(:empty))) {
+/* With nothing to say it takes no row, so no gap stands under the buttons or at the card's foot. */
+.expense-save-feedback:not(:has(> :not(:empty))) {
   display: none;
-}
-.expense-save-feedback > p:empty {
-  padding: 0;
 }
 .expense-save-feedback .notice {
   margin-top: var(--space-2);
 }
-.expense-previous {
-  margin-top: var(--space-2);
+/* Whether the day is saved, right under the panel whose button saves it. */
+.expense-saved-state {
+  margin-block-start: calc(-1 * var(--space-2));
+  color: var(--color-text);
 }
 .expense-version-count {
   margin-left: var(--space-2);
@@ -291,4 +350,77 @@ h3.expense-group-title {
 }
 .expense-old-version dd {
   margin: 0;
+}
+
+/* Density follows the card, including zoom and the optional sidebar. */
+@container expense-editor (max-width: 20rem) {
+  .expense-day-total {
+    grid-template-areas: "label chip" "value value" "progress progress";
+  }
+  .expense-entry-completeness > span:first-child {
+    text-align: left;
+  }
+}
+@container expense-editor (min-width: 36rem) {
+  .expense-date-controls {
+    grid-template-columns: repeat(3, 6rem) minmax(9rem, 1fr);
+  }
+  .field.expense-jump {
+    grid-column: auto;
+  }
+  .expense-note-actions > button {
+    flex: 0 1 auto;
+    padding-inline: var(--space-4);
+  }
+  /* A group's name and its one rule on one line. */
+  .expense-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  /* The panel is one row: the total on the left, the quiet button and the blue one on the right, both as wide as each
+   * other, so the one that can be pressed is never the smaller. */
+  .expense-save-dock {
+    grid-template-columns: minmax(10rem, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+  /* The label, how complete the day is and its state chip flow on one line and wrap as words; the total is the
+   * line under them. */
+  .expense-save-dock .expense-day-total {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+  }
+  .expense-save-dock .expense-day-total .expense-total {
+    flex: 1 0 100%;
+    order: 4;
+  }
+  .expense-save-dock .expense-entry-completeness > span:first-child {
+    text-align: left;
+  }
+  .expense-save-dock .expense-entry-completeness > .expense-state {
+    white-space: nowrap;
+  }
+  .expense-save-dock .expense-entry-actions {
+    flex-wrap: nowrap;
+  }
+  .expense-save-dock .expense-entry-actions > button,
+  .expense-save-dock .expense-save-slot {
+    flex: none;
+    width: 12rem;
+    min-width: max-content;
+  }
+  .expense-save-dock .expense-entry-actions > button,
+  .expense-save-dock .expense-save-slot > button {
+    padding-inline: var(--space-3);
+  }
+  /* What a save answered spans the panel, under the button that caused it. */
+  .expense-save-dock > .expense-save-feedback {
+    grid-column: 1 / -1;
+  }
+  .expense-secondary-actions > button {
+    flex: 0 0 10rem;
+  }
 }

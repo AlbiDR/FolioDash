@@ -56,6 +56,11 @@ it("draws the three daily boxes at one height, whether or not a label wraps", ()
   }
 });
 
+it("draws a box 64px high, and 76px where the labels take two lines", () => {
+  expect(heights(700)).toEqual([64, 64, 64]);
+  expect(heights(330)).toEqual([76, 76, 76]);
+});
+
 it("makes only the box with the error taller", () => {
   const [first, second, third] = heights(330);
   const [one, two, three] = heights(330, "Use a non-negative amount, for example 12,50.");

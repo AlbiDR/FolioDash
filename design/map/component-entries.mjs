@@ -154,7 +154,7 @@ export const components = {
   },
   "Amount field": {
     app: "AmountField with currency=\"sign\"",
-    code: ["presentation/amount-field.tsx", "features/expenses/expense-entry-form.tsx", "features/expenses/styles/responsive-and-hover.css"],
+    code: ["presentation/amount-field.tsx", "features/expenses/expense-entry-form.tsx", "features/expenses/styles/record-a-day.css"],
     variants: { Content: ["Empty", "Typed", "Hidden"] }, states: FIELD,
     status: "same",
     notes: ["The whole box is the target and the box, not the input, draws the focus ring.", "While amounts are hidden the typed amount is masked and a press reveals it.", "A wrong amount shakes once and says why under the figure; no shake under reduced motion.", "An error makes only its own box taller; its label and amount stay level with the boxes beside it.", "Hidden draws the mask in every field, filled or not."],
@@ -236,10 +236,10 @@ export const components = {
   },
   "Save panel": {
     app: ".expense-save-dock in ExpenseEntryForm, with ExpenseSaveStatus",
-    code: ["features/expenses/expense-entry-form.tsx", "features/expenses/expense-save-status.tsx", "features/expenses/styles/responsive-and-hover.css"],
+    code: ["features/expenses/expense-entry-form.tsx", "features/expenses/expense-save-status.tsx", "features/expenses/styles/record-a-day.css", "features/expenses/styles/responsive-and-hover.css"],
     variants: { Layout: ["Phone", "Desktop"] }, states: [],
-    status: "change", change: "The bordered dock becomes a floating sheet, and the total goes from 18 to 22px.",
-    notes: ["Phone: it rests 8px above the bottom bar from the first screen, and the form moves under it. Wider: it rests 8px above the edge only while a draft is open; otherwise it keeps its place under the form.", "The Desktop layout starts where the card is 36rem wide; a narrower card takes the Phone one.", "Label is Day total once the day is complete, else Recorded so far. The total is a dash when nothing is typed or an amount cannot be read.", "The quiet button is there only while nothing is typed. Beside each other the two share the row equally on a phone; a label too long for its half takes a row of its own.", "Words is a live region: what a save answered is said beside the button that caused it.", "Its buttons, and Discard draft under it, are 48px high; the app's are 40px."],
+    status: "same",
+    notes: ["Phone: it rests 8px above the bottom bar from the first screen, and the form moves under it. Wider: it rests 8px above the edge only while a draft is open; otherwise it keeps its place under the form.", "The Desktop layout starts where the card is 36rem wide; a narrower card takes the Phone one.", "Label is Day total once the day is complete, else Recorded so far. The total is a dash when nothing is typed or an amount cannot be read.", "The quiet button is there only while nothing is typed. Beside each other the two share the row equally on a phone; a label too long for its half takes a row of its own.", "Words is a live region: what a save answered is said beside the button that caused it.", "Its buttons, and Discard draft under it, are 48px high. On a wide card the two buttons are both 192px wide, so the one that can be pressed is never the smaller; the drawing has 160 and 220."],
   },
   "View card": {
     app: "the deep Card .activity-totals in ActivityView, with a FactList in each band",

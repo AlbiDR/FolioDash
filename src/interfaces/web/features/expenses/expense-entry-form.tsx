@@ -104,13 +104,12 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
                 {countOf(missingRequired, "daily cost needs", "daily costs need")} review
               </StatusTag>
             )}
-            <StatusTag
-              class="expense-state expense-zero-slot"
-              tone="done"
-              hidden={hidden || !entryStatus.complete || total !== 0}
-            >
-              Zero-cost day
-            </StatusTag>
+            {/* Every complete day keeps its room, so an empty place tells nothing about a hidden total. */}
+            {entryStatus.complete && (
+              <StatusTag class="expense-state expense-zero-slot" tone="done" hidden={hidden || total !== 0}>
+                Zero-cost day
+              </StatusTag>
+            )}
           </div>
         </div>
         <div class="expense-entry-actions">

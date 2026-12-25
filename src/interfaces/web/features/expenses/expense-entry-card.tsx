@@ -71,12 +71,15 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
       state={
         <StatusTag
           class="expense-state"
+          // A draft is not a warning: amber stays with a day that needs the person.
           tone={
-            entryStatus.partial
+            selectedConflict !== undefined && !editor.resolving
               ? "review"
-              : !props.ready || dirty
-                ? "quiet"
-                : dayTone(selectedKind, selectedConflict !== undefined && !editor.resolving)
+              : dirty
+                ? "new"
+                : props.ready
+                  ? dayTone(selectedKind, entryStatus.partial)
+                  : "quiet"
           }
         >
           {selectedConflict !== undefined && !editor.resolving
@@ -174,6 +177,19 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
       <ShowWhen value={showForm}>
         <ExpenseEntryForm shared={p.shared} />
       </ShowWhen>
+      {showForm && feedback === "" && (
+        <div class="expense-save-feedback expense-saved-state">
+          <p key={String(dirty)}>
+            {dirty
+              ? "Your changes are not saved yet."
+              : editor.revision !== null
+                ? demo
+                  ? "Demo entry. Changes affect this preview only."
+                  : "This entry is saved."
+                : "Nothing is saved until you choose Save."}
+          </p>
+        </div>
+      )}
       <ShowWhen value={showForm && dirty}>
         <div class="expense-entry-actions expense-secondary-actions">
           <Button disabled={busy || waiting} onClick={discard}>
@@ -257,19 +273,6 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
         )}
       </ShowWhen>
       {!showForm && <ExpenseSaveStatus shared={p.shared} />}
-      {showForm && feedback === "" && (
-        <div class="expense-save-feedback">
-          <p key={String(dirty)}>
-            {dirty
-              ? "Your changes are not saved yet."
-              : editor.revision !== null
-                ? demo
-                  ? "Demo entry. Changes affect this preview only."
-                  : "This entry is saved."
-                : "Nothing is saved until you choose Save."}
-          </p>
-        </div>
-      )}
       {earlierVersions.length > 0 && (
         <InlineDisclosure
           class="expense-previous"

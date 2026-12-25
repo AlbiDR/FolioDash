@@ -85,9 +85,6 @@
 .eyebrow {
   color: var(--color-muted);
   font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .topbar-controls {

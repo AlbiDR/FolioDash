@@ -19,15 +19,21 @@
     min-height: var(--control-crowded);
   }
 
-  /* Beside a primary button both are one height, the primary's. */
-  .shell :is(.primary ~ .secondary, .secondary:has(~ .primary, ~ .reveal-gate > .primary)) {
+  /* Beside a primary button both are one height, the primary's. So are the day's buttons, which stand beside a field, and
+   * Discard draft, under the panel whose buttons are that high. */
+  .shell
+    :is(
+      .primary ~ .secondary,
+      .secondary:has(~ .primary, ~ .reveal-gate > .primary),
+      :is(.expense-date-controls, .expense-secondary-actions) > .secondary
+    ) {
     --hit-extend: 0px;
     min-height: var(--touch-target);
   }
 
   /* Beside a 48px field a control is stretched to the field's height; centered, it keeps its own height and the row does
    * not change, and its hit box fills the row. */
-  .shell :is(.expense-date-controls > button, .fund-search-controls > .quiet-action) {
+  .shell .fund-search-controls > .quiet-action {
     align-self: center;
   }
 

@@ -12,11 +12,6 @@
 }
 
 /* Labels and status read as text, not as badges. The state is a dot and a word. */
-.expenses-dashboard .eyebrow {
-  font-weight: var(--weight-regular);
-  letter-spacing: 0;
-  text-transform: none;
-}
 /* Category colours by role (categoryToneClass in expense-format.tsx), set as the series colour so the shared share bar
  * and the legend dots both read it. The daily essentials are steps of the accent; the optional work costs are neutral
  * steps, as the form groups them. A category keeps its colour in every year. */
