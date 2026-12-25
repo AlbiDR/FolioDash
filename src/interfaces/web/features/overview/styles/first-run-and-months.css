@@ -111,6 +111,8 @@
 }
 .month-actions {
   display: grid;
+  /* As wide as the field above it, which ends at 28rem on a wide page (.field select). */
+  max-inline-size: 28rem;
   /* Equal where there is room; on a 320px phone a column is never narrower than its words, so Previous keeps its own
    * padding instead of running into the pill's edge. */
   grid-template-columns: repeat(3, minmax(max-content, 1fr));
