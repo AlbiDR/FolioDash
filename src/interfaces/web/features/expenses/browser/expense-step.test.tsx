@@ -22,11 +22,11 @@ const DAYS = [
   { date: date("2026-11-03"), amounts: amounts(7), revision: "a" },
   { date: date("2026-11-04"), amounts: amounts(9.5), revision: "b" },
 ];
-function open(hidden = false): void {
+function open(hidden = false, days = DAYS): void {
   render(
     <PrivacyProvider hidden={hidden}>
       <ExpensesView
-        days={DAYS}
+        days={days}
         today={date("2026-11-04")}
         mode="online"
         ready
@@ -128,4 +128,37 @@ it("the marker of the chosen day flows from the one to the other and hands over 
   await ended();
   expect(list.querySelector(".passing-marker")).toBeNull();
   expect(rows[1]?.getAttribute("aria-pressed")).toBe("true");
+});
+
+it("the marker of the year flows from one chip to the next, and the chips have the last word", async () => {
+  const years = ["2024-11-05", "2025-11-05"].map((day) => ({ date: date(day), amounts: amounts(7), revision: day }));
+  open(false, [...years, ...DAYS]);
+  const chips = [...host.querySelectorAll<HTMLElement>(".expense-year-chip")];
+  const [now, , oldest] = chips;
+  if (now === undefined || oldest === undefined) throw new Error("No years");
+  oldest.click();
+  await Promise.resolve();
+  expect(oldest.ariaPressed).toBe("true");
+  const marker = find(".expense-year-strip > .passing-marker");
+  hold(0);
+  expect(marker.getBoundingClientRect().left).toBeCloseTo(now.getBoundingClientRect().left, 0);
+  for (const animation of document.getAnimations()) animation.play();
+  await ended();
+  expect(host.querySelector(".passing-marker")).toBeNull();
+});
+
+it("the button for a day without costs leaves in its room, and typing goes on", async () => {
+  open();
+  find(".day-row").click();
+  await ended();
+  const room = find(".expense-no-costs-room");
+  const lunch = lunchField();
+  lunch.focus();
+  lunch.value = "7";
+  lunch.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  await drawn();
+  expect(room.isConnected).toBe(true);
+  expect(room.inert).toBe(true);
+  expect(document.activeElement).toBe(lunch);
+  while (room.isConnected) await drawn();
 });

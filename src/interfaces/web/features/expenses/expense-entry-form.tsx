@@ -1,5 +1,4 @@
 import type { JSX } from "preact";
-import { useRef } from "preact/hooks";
 import { StatusTag } from "../../shared/controls/status-tag";
 import {
   EXPENSE_LABELS,
@@ -17,7 +16,7 @@ import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { EMPTY_EXPENSE_DRAFT, type ExpenseDraft } from "./expense-draft";
 import { RevealGate } from "../../presentation/privacy/reveal-gate";
 import { Button } from "../../shared/controls/actions/button";
-import { useHeightGlide } from "../../shared/motion/height-glide";
+import { ShowWhen } from "../../shared/ui/show-when";
 
 export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -41,9 +40,6 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
     setEditor,
     entryDisabled,
   } = x;
-  // On a phone the button for a day without costs has a row of its own over Save.
-  const actions = useRef<HTMLDivElement>(null);
-  useHeightGlide(actions, String(filled === 0));
   function renderField(index: 0 | 1 | 2 | 3 | 4): JSX.Element {
     return (
       <AmountField
@@ -116,9 +112,9 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
             )}
           </div>
         </div>
-        <div ref={actions} class="expense-entry-actions">
-          {filled === 0 && (
-            // shared-allow reveal-gate-by-hand: it sits beside the save slot, whose "Show amounts to edit" shows the amounts for both
+        <div class="expense-entry-actions">
+          <ShowWhen class="expense-no-costs-room" value={filled === 0}>
+            {/* shared-allow reveal-gate-by-hand: it sits beside the save slot, whose "Show amounts to edit" shows the amounts for both */}
             <Button
               class="expense-no-costs"
               disabled={hidden || entryDisabled}
@@ -133,7 +129,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
             >
               {editor.date === props.today ? "No costs today" : "No costs this day"}
             </Button>
-          )}
+          </ShowWhen>
           <RevealGate
             class="expense-save-slot"
             level="primary"

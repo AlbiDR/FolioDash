@@ -295,11 +295,44 @@ h3.expense-group-title {
 .expense-entry-actions > button {
   flex: 1 1 10rem;
 }
-/* While its row for a day without costs comes or goes, Save stays at the foot of the panel and the row is cut above it. */
+/* The button for a day without costs stands over Save, or beside it where there is room. It brings its own distance, so it
+ * comes and goes without moving Save (its motion: screens.css). */
 .expense-save-dock > .expense-entry-actions {
   margin-top: var(--space-2);
-  align-content: end;
-  overflow-clip-margin: var(--space-2);
+  flex-flow: column nowrap;
+  gap: 0;
+}
+.expense-save-dock .expense-entry-actions > .expense-save-slot {
+  flex: none;
+}
+.expense-no-costs {
+  width: 100%;
+  margin-block-end: var(--space-2);
+}
+@container expense-editor (min-width: 23rem) {
+  .expense-save-dock > .expense-entry-actions {
+    flex-direction: row;
+  }
+  /* Both buttons are as wide as each other: the room also holds the distance between them. */
+  .expense-save-dock .expense-entry-actions > .expense-no-costs-room {
+    flex: 1 1 var(--space-2);
+    min-width: 0;
+  }
+  .expense-save-dock .expense-entry-actions > .expense-no-costs-room[data-present="false"] {
+    flex: 0 1 0;
+  }
+  .expense-save-dock .expense-entry-actions > .expense-save-slot {
+    flex: 1 1 0;
+  }
+  /* As high as Save. */
+  .expense-no-costs-room > .presence-content {
+    display: grid;
+  }
+  .expense-no-costs {
+    width: calc(100% - var(--space-2));
+    min-width: max-content;
+    margin-block-end: 0;
+  }
 }
 .expense-secondary-actions {
   justify-content: end;
@@ -311,7 +344,7 @@ h3.expense-group-title {
   flex: 1 1 10rem;
   min-width: max-content;
 }
-.expense-save-dock .expense-entry-actions > button,
+.expense-save-dock .expense-no-costs,
 .expense-save-dock .expense-save-slot > button {
   padding-inline: var(--space-2);
   white-space: nowrap;
@@ -402,6 +435,11 @@ h3.expense-group-title {
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-2);
   }
+  /* While the button for a day without costs leaves, the words already stand as in the width they get: all of the panel
+   * but Save. Otherwise a note would wrap under them and come back up on the way. */
+  .expense-save-dock:has(.expense-no-costs-room[data-present="false"]) .expense-day-total {
+    min-width: calc(100cqi - 12rem - 4 * var(--space-3));
+  }
   .expense-save-dock .expense-day-total .expense-total {
     flex: 1 0 100%;
     order: 4;
@@ -414,15 +452,24 @@ h3.expense-group-title {
   }
   .expense-save-dock > .expense-entry-actions {
     margin-top: 0;
-    flex-wrap: nowrap;
   }
-  .expense-save-dock .expense-entry-actions > button,
-  .expense-save-dock .expense-save-slot {
+  .expense-save-dock .expense-entry-actions > .expense-save-slot {
     flex: none;
     width: 12rem;
     min-width: max-content;
   }
-  .expense-save-dock .expense-entry-actions > button,
+  .expense-save-dock .expense-entry-actions > .expense-no-costs-room {
+    flex: none;
+    width: calc(12rem + var(--space-2));
+  }
+  .expense-save-dock .expense-entry-actions > .expense-no-costs-room[data-present="false"] {
+    flex: none;
+    width: 0;
+  }
+  .expense-save-dock .expense-no-costs {
+    width: 12rem;
+  }
+  .expense-save-dock .expense-no-costs,
   .expense-save-dock .expense-save-slot > button {
     padding-inline: var(--space-3);
   }

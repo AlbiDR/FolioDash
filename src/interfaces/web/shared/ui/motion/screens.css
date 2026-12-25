@@ -27,6 +27,32 @@
     border-color var(--duration-feedback) var(--ease-smooth),
     min-height var(--time-notice) var(--ease-morph);
 }
+/* Beside Save, the button for a day without costs unfolds to the side: its room opens and closes at Save's edge, which cuts
+ * the button, and its height never changes. It stays solid, because words of the total may stand under it. Over Save it is a row like any other (layers.css). */
+@container expense-editor (min-width: 23rem) {
+  .presence.expense-no-costs-room {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    /* style-allow layout-motion: the room is what opens, and the total beside it gives it that room */
+    transition:
+      width var(--time-notice) var(--ease-morph),
+      flex-grow var(--time-notice) var(--ease-morph),
+      flex-basis var(--time-notice) var(--ease-morph);
+  }
+  .presence.expense-no-costs-room:is([data-present="false"], [data-settled="false"]) {
+    overflow: visible;
+    clip-path: inset(calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-2)));
+  }
+  @starting-style {
+    .expense-save-dock .expense-entry-actions > .presence.expense-no-costs-room[data-initial="false"] {
+      flex-grow: 0;
+      flex-basis: 0;
+      width: 0;
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+  }
+}
 /* The marker of the chosen day or year takes over from its row, and gives back, in one frame (passing-marker.ts). */
 .shell [data-handing] :is(button.day-row, button.expense-year-chip) {
   transition: none;
