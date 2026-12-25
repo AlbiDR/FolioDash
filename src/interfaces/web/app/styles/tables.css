@@ -233,7 +233,10 @@ table {
   width: var(--matrix-label);
   min-width: var(--matrix-label);
   max-width: var(--matrix-label);
+  /* The measure beside it brings its own room, so "Total portfolio value" keeps one line where the column is wide. */
+  padding-inline-end: 0;
   white-space: normal;
+  text-wrap: balance;
   background: var(--color-surface);
 }
 .matrix .matrix-measure {
@@ -245,7 +248,7 @@ table {
   min-width: 7.75rem;
 }
 
-/* A soft edge on the last pinned column, drawn only while the table is scrolled sideways, so it reads as sitting above the
+/* The edge of the last pinned column, one fine line and the soft shade of every raised part, drawn only while the table is scrolled sideways, so it reads as sitting above the
  * columns that pass beneath it. It is CSS only: a sticky cell can be queried for being stuck. Where that is not
  * supported, or at rest, there is no edge, and nothing moves or animates either way. */
 @supports (container-type: scroll-state) {
@@ -259,7 +262,7 @@ table {
     inset-inline-end: calc(-1 * var(--space-2));
     inline-size: var(--space-2);
     pointer-events: none;
-    background: linear-gradient(to right, color-mix(in srgb, var(--color-text) 12%, transparent), transparent);
+    background: linear-gradient(to right, var(--edge-divider) 1px, var(--shadow-near) 1px, transparent);
     opacity: 0;
   }
   @container scroll-state(stuck: left) {
