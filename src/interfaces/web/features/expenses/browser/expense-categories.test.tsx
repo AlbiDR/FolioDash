@@ -1,0 +1,65 @@
+import { render } from "preact";
+import { act } from "preact/test-utils";
+import { afterEach, expect, it } from "vitest";
+import { expenseReport, parseExpenseDay } from "../../../../../core/expenses/work-expenses";
+import { parseIsoDate } from "../../../../../core/values/iso-date";
+import { PrivacyProvider } from "../../../presentation/privacy/privacy";
+import { ExpenseCategories } from "../expense-categories";
+import "../../../shared/tokens.css";
+import "../../../presentation/charts/bars.css";
+
+const host = document.createElement("div");
+host.style.width = "360px";
+document.body.append(host);
+afterEach(() => {
+  render(null, host);
+});
+
+/** One synthetic day: nothing was spent on the way home, so that category has no piece. */
+const day = parseExpenseDay({ date: "2026-03-02", amounts: [200, 600, 0, 200, null], revision: "r1" });
+const today = parseIsoDate("2026-03-10");
+if (day === null || today === null) throw new Error("The synthetic day is not valid");
+const report = expenseReport([day], 2026, today);
+
+function draw(hidden: boolean): void {
+  void act(() => {
+    render(
+      <PrivacyProvider hidden={hidden}>
+        <ExpenseCategories report={report} ready hidden={hidden} />
+      </PrivacyProvider>,
+      host,
+    );
+  });
+}
+function pointAt(row: number): void {
+  void act(() => {
+    host
+      .querySelectorAll(".expense-category-legend li")
+      .item(row)
+      .dispatchEvent(new PointerEvent("pointerenter", { bubbles: false }));
+  });
+}
+const bar = () => host.querySelector<HTMLElement>(".share-bar");
+const standing = () => [...(bar()?.children ?? [])].map((piece) => piece.hasAttribute("data-active"));
+
+it("makes the piece of the category pointed at stand out, and lets go when the pointer leaves", () => {
+  draw(false);
+  expect(standing()).toStrictEqual([false, false, false]);
+  pointAt(1);
+  expect(bar()?.hasAttribute("data-pointing")).toBe(true);
+  expect(standing()).toStrictEqual([false, true, false]);
+  void act(() => {
+    host.querySelector(".expense-category-legend")?.dispatchEvent(new PointerEvent("pointerleave"));
+  });
+  expect(bar()?.hasAttribute("data-pointing")).toBe(false);
+});
+
+it("dims nothing for a category without a piece, or while amounts are hidden", () => {
+  draw(false);
+  pointAt(2);
+  expect(bar()?.hasAttribute("data-pointing")).toBe(false);
+  draw(true);
+  pointAt(1);
+  expect(bar()?.children.length).toBe(1);
+  expect(bar()?.hasAttribute("data-pointing")).toBe(false);
+});

@@ -24,14 +24,16 @@
 }
 .expense-categories-total {
   color: var(--color-muted);
-  font-size: var(--text-small);
+  font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
-.expense-share {
-  block-size: 0.625rem;
-}
+/* Hidden amounts: one plain piece, so no share shows, paler than the grays of Dinner and Other. */
 .expense-share > .expense-category-masked {
-  --series-color: var(--color-surface-2);
+  --series-color: color-mix(in srgb, var(--color-muted) 50%, transparent);
+}
+/* The figures end on the bar's own right edge. */
+.expense-categories-total .expense-money {
+  text-align: end;
 }
 .expense-category-legend {
   display: grid;
@@ -43,9 +45,9 @@
 }
 .expense-category-legend li {
   display: grid;
-  gap: 2px;
+  gap: var(--space-2);
   min-width: 0;
-  font-size: var(--text-small);
+  font-size: var(--text-caption);
 }
 .expense-category-name {
   display: grid;
@@ -53,6 +55,10 @@
   align-items: start;
   gap: var(--space-2);
   color: var(--color-muted);
+}
+.expense-category-figure .amount {
+  min-width: 0;
+  font-size: var(--text-small);
 }
 .expense-category-dot {
   margin-top: calc((1lh - 0.5rem) / 2);
@@ -63,10 +69,8 @@
 }
 .expense-category-figure {
   display: flex;
-  padding-inline-start: calc(0.5rem + var(--space-2));
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1);
+  flex-direction: column;
+  gap: var(--space-2);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }

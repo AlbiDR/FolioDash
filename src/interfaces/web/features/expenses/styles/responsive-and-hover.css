@@ -135,12 +135,14 @@
     gap: var(--space-3);
   }
   .expense-category-figure {
-    flex-wrap: nowrap;
-    gap: var(--space-3);
-    padding-inline-start: 0;
+    flex-direction: row;
+    align-items: baseline;
+  }
+  .expense-category-figure .expense-money {
+    text-align: end;
   }
   .expense-category-share {
-    min-inline-size: 3.5rem;
+    min-inline-size: 3rem;
     text-align: end;
   }
 }

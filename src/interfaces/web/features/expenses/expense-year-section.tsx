@@ -1,20 +1,14 @@
 import type { JSX } from "preact";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong } from "../../../../core/values/iso-date";
-import {
-  EXPENSE_LABELS,
-  EXPENSE_SHORT_LABELS,
-  expenseCategoryShares,
-  expenseReport,
-} from "../../../../core/expenses/work-expenses";
-import { formatPercent } from "../../../../core/values/percent";
-import { ExpenseAmount, categoryToneClass } from "./expense-format";
+import { expenseReport } from "../../../../core/expenses/work-expenses";
+import { ExpenseCategories } from "./expense-categories";
+import { ExpenseAmount } from "./expense-format";
 import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { RowLink } from "../../shared/controls/row-link";
 import { SelectField } from "../../shared/controls/select-field";
-import { ShareBar } from "../../presentation/charts/share-bar";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
 
@@ -23,7 +17,6 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
   const { hidden, year, setYear, policy, setPolicy, setMonth, report, yearConflicts, reportReady, years } = x;
   const categoriesReady = reportReady && report.totalYearly !== null;
   const recordedDays = report.completeDays + report.partialDays;
-  const shares = expenseCategoryShares(report.totalYearly, report.categoryTotals);
   return (
     <>
       <section class="expense-year-section" aria-labelledby="expense-year-heading">
@@ -150,50 +143,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 </div>
               ))}
             </div>
-            <div class="expense-categories" id="expense-breakdown" tabIndex={-1}>
-              <div class="expense-categories-head">
-                <h4 class="card-label">Categories</h4>
-                <span class="expense-categories-total">
-                  <ExpenseAmount compact cents={categoriesReady ? report.totalYearly : null} />
-                </span>
-              </div>
-              {categoriesReady && (
-                <ShareBar
-                  class="expense-share"
-                  arrival="whole"
-                  segments={
-                    hidden
-                      ? [{ key: "hidden", share: 1, class: "expense-category-masked" }]
-                      : EXPENSE_LABELS.map((label, index) => ({
-                          key: label,
-                          share: report.categoryTotals[index] ?? 0,
-                          class: categoryToneClass(index),
-                        })).filter((segment) => segment.share > 0)
-                  }
-                />
-              )}
-              <ul class="expense-category-legend">
-                {EXPENSE_LABELS.map((label, index) => {
-                  const amount = report.categoryTotals[index] ?? null;
-                  const share = shares[index] ?? null;
-                  return (
-                    <li key={label}>
-                      <span class="expense-category-name">
-                        <span class={`expense-category-dot ${categoryToneClass(index)}`} aria-hidden="true" />
-                        <span aria-hidden="true">{EXPENSE_SHORT_LABELS[index]}</span>
-                        <span class="visually-hidden">{label}</span>
-                      </span>
-                      <span class="expense-category-figure">
-                        <ExpenseAmount compact cents={categoriesReady ? amount : null} />
-                        {categoriesReady && !hidden && share !== null && (
-                          <span class="expense-category-share">{formatPercent(share, { whole: true })}</span>
-                        )}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <ExpenseCategories report={report} ready={categoriesReady} hidden={hidden} />
             <CardDialog
               class="expense-definitions"
               summary="How these summaries work"
