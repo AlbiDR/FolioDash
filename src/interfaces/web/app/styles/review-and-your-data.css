@@ -62,9 +62,13 @@
 .import-choice-text {
   max-width: 65ch;
 }
-/* The state's few words break evenly, rather than leaving a word or two under a full line. */
+/* The state's few words take one line where there is room, as drawn, and break evenly where there is not. */
 .account-summary > .card-subtitle {
+  max-width: none;
   text-wrap: balance;
+}
+.account-summary > .facts a {
+  font-weight: var(--weight-regular);
 }
 .account-summary > .primary {
   min-width: 12.5rem;

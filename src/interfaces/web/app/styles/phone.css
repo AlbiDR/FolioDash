@@ -111,7 +111,7 @@
   }
   .import .primary,
   .account .primary,
-  .account .card > button {
+  .account .card > button:not(.quiet-action) {
     justify-self: stretch;
     width: 100%;
   }
