@@ -229,7 +229,13 @@ export const CONTROLS = `(() => {
     });
   const clips = (value) => value === "auto" || value === "scroll" || value === "hidden" || value === "clip";
   // The bottom bar floats over the page, so a control under it now is no overlap as long as scrolling to the end of the page
-  // brings it out above the bar.
+  // brings it out above the bar. What is pinned to the window itself does not scroll clear, so it always counts.
+  const pinned = (element) => {
+    for (let node = element; node !== null; node = node.parentElement) {
+      if (["fixed", "sticky"].includes(getComputedStyle(node).position)) return true;
+    }
+    return false;
+  };
   const bar = document.querySelector(".main-nav");
   const floats = bar !== null && getComputedStyle(bar).position === "fixed" && window.innerWidth < 1024;
   const root = document.documentElement;
@@ -237,7 +243,7 @@ export const CONTROLS = `(() => {
   const clears = (a, b) => {
     if (!floats || bar.contains(a.element) === bar.contains(b.element)) return false;
     const under = bar.contains(a.element) ? b : a;
-    return under.rect.y + under.rect.h - left <= bar.getBoundingClientRect().top;
+    return !pinned(under.element) && under.rect.y + under.rect.h - left <= bar.getBoundingClientRect().top;
   };
   const boxes = targets.map((element) => {
     const box = element.getBoundingClientRect();
