@@ -21,7 +21,7 @@ const LOOKS = {
   primary: (s) => ({ ...answer(s, "primary", "primary", "primary-lift"), ...edge(s === "Busy" ? "color/on-primary" : "edge/primary") }),
   flat: (s) => (s === "Hover" ? { fill: "state/hover" } : s === "Pressed" ? { fill: "state/press", depth: "well" } : s === "Focus" ? { stroke: "color/accent", strokeWidth: T.stroke.focus } : {}), // nothing to stand outside of: the ring is the edge
   // the one thing with a full outline, so it reads as somewhere to type
-  field: (s) => ({ fill: "field/fill", ...(s === "Focus" ? ring : s === "Disabled" ? {} : { depth: "field" }), ...edge(s === "Invalid" ? "color/loss" : s === "Hover" ? "edge/field-hover" : "edge/field") }),
+  field: (s) => ({ ...(s === "Disabled" ? {} : { fill: s === "Focus" ? "field/fill-focus" : "field/fill" }), ...(s === "Focus" ? ring : s === "Disabled" ? {} : { depth: "field" }), ...edge(s === "Invalid" ? "color/loss" : s === "Hover" ? "edge/field-hover" : "edge/field") }),
 };
 
 /** A frame for one control in one state. */

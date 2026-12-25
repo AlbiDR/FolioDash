@@ -55,7 +55,7 @@
   --edge-notice: light-dark(rgba(59, 71, 99, 0.12), rgba(255, 255, 255, 0.09));
   --edge-raised: light-dark(rgba(59, 71, 99, 0.1), rgba(255, 255, 255, 0.07));
   --edge-well: light-dark(rgba(59, 71, 99, 0.12), rgba(255, 255, 255, 0.12));
-  --edge-field: light-dark(#7f8696, #737a8a);
+  --edge-field: light-dark(#747b8b, #737a8a);
   --edge-field-hover: light-dark(#525a69, #a6adbb);
 
   /* One light from above: a raised top catches it, a sunken top holds the shade. Soft shadows are for light only: on the
@@ -120,7 +120,9 @@
   --color-surface-2: light-dark(#f1f3f8, #12151c);
   --surface-high: light-dark(#dfe3ec, #313742);
   --well-fill: light-dark(#e2e6ef, #05070c);
-  --field-fill: light-dark(#ffffff, #07090e);
+  /* A field lies one step below its sheet and turns white while you type in it, so white means press, or type here now. */
+  --field-fill: light-dark(#eceef3, #07090e);
+  --field-fill-focus: light-dark(#ffffff, #07090e);
   --color-text: light-dark(#141924, #f2f4f8);
   --color-muted: light-dark(#525a69, #a6adbb);
   /* The tint over the page behind a detail panel (Astryx's overlay colour). */

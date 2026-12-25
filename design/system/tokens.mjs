@@ -65,7 +65,7 @@ export const color = {
   "edge/control": ["#3b47632e", "#ffffff17"], // a small button's boundary is this and the cut under it (shadow/cut)
   "edge/raised": ["#3b47631a", "#ffffff12"],
   "edge/well": ["#3b47631f", "#ffffff1f"],
-  "edge/field": ["#7f8696", "#737a8a"], // over 3:1 on a sheet
+  "edge/field": ["#747b8b", "#737a8a"], // over 3:1 on a sheet
   "edge/field-hover": ["#525a69", "#a6adbb"],
   "edge/primary": ["#1a48bc80", "#ffffff2e"],
   "edge/notice": ["#3b47631f", "#ffffff17"],
@@ -87,7 +87,8 @@ export const color = {
   "state/hover": ["#1419240f", "#f2f4f80f"],
   "state/press": ["#1419241a", "#f2f4f81a"],
   "well/fill": ["#e2e6ef", "#05070c"],
-  "field/fill": ["#ffffff", "#07090e"],
+  "field/fill": ["#eceef3", "#07090e"],
+  "field/fill-focus": ["#ffffff", "#07090e"],
   "column/chosen": ["#2456cf17", "#7aa6ff29"],
 
   // one light from above: raised tops catch it, sunken tops hold the shade

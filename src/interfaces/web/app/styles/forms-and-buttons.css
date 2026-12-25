@@ -175,6 +175,14 @@
 .field textarea {
   min-height: 6rem;
 }
+.field :is(input, select, textarea):focus {
+  background: var(--field-fill-focus);
+}
+/* What cannot be typed in is no well: it lies flat on the sheet. */
+.field :is(input, select, textarea):disabled {
+  background: transparent;
+  box-shadow: none;
+}
 
 /* What is typed is small beside its small label, as drawn. On touch it stays 16px: an iPhone and an iPad zoom the page into a
  * field with smaller text. */
