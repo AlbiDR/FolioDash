@@ -1,12 +1,15 @@
 import type { ComponentProps, JSX, RefObject } from "preact";
 import { CardHeader, type CardHeaderProps } from "./card-header";
+import "./deep-card.css";
 
 /** How a card is drawn. Left out, it is the ordinary card. */
 export type CardLook =
   /** No surface: a block with a hairline above it. */
-  "plain";
+  | "plain"
+  /** The one deep card of a screen, from ink to blue. It holds strata (stratum.tsx) and has no padding of its own. */
+  | "deep";
 
-const LOOK_CLASS: Readonly<Record<CardLook, string>> = { plain: "card-plain" };
+const LOOK_CLASS: Readonly<Record<CardLook, string>> = { plain: "card-plain", deep: "card hero" };
 
 type NoHeader = { readonly [Name in keyof CardHeaderProps]?: undefined };
 type NoLabel = { readonly "aria-label"?: undefined };

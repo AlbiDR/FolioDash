@@ -1,0 +1,171 @@
+/* The deep card (Card with look="deep"): the one dark surface of a screen, from ink to blue. It is a stack of strata
+ * (stratum.tsx), each as wide as the card, so the card itself has no padding. Its class is `hero`, like its tokens. */
+.hero {
+  --hero-gain: var(--color-hero-gain);
+  --hero-loss: var(--color-hero-loss);
+  /* The page's blue would drown in the card's: on the deep card a focus ring and a word under a pointer take its light ink. */
+  --focus-ink: var(--color-on-hero);
+  --hover-ink: var(--color-on-hero);
+  --fund-sold-strong: var(--hero-fund-sold-strong);
+  --fund-sold-soft: var(--hero-fund-sold-soft);
+  --hero-depth: inset 0 0 0 1px var(--color-hero-edge), var(--depth-hero);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: linear-gradient(173deg in oklch, var(--hero-top), 55%, var(--color-hero)) var(--color-hero);
+  color: var(--color-on-hero);
+  box-shadow: var(--hero-depth);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card.hero:hover {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--color-hero-edge) 65%, var(--color-on-hero)),
+      var(--depth-hero);
+  }
+}
+.hero .gain {
+  color: var(--hero-gain);
+}
+.hero .loss {
+  color: var(--hero-loss);
+}
+.hero .masked {
+  color: inherit;
+}
+.card.hero :is(.hint, .card-subtitle, .card-label, .status-tag) {
+  color: var(--color-hero-muted);
+}
+.card.hero .hint {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--leading-title);
+}
+.card.hero .status-tag::before {
+  background: var(--color-hero-muted);
+}
+
+/* ---------- Strata ---------- */
+.stratum {
+  margin: 0;
+  padding-inline: var(--card-padding);
+}
+/* The head: the name, a quiet line under it, then the figure. */
+.stratum[data-step="0"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--card-padding) var(--space-3);
+}
+.stratum:not([data-step="0"]) {
+  border-top: 1px solid var(--hero-band-lit);
+}
+.stratum[data-step="1"] {
+  background: var(--hero-band-1);
+}
+.stratum[data-step="2"] {
+  background: var(--hero-band-2);
+}
+.stratum[data-step="3"] {
+  background: var(--hero-band-3);
+}
+.stratum[data-step="4"] {
+  background: var(--hero-band-4);
+}
+/* The last band fills the card's round corners instead of the card cutting it, so nothing that stands out is clipped. */
+.hero > .stratum:last-child,
+.hero > :last-child > .stratum:last-child {
+  border-end-start-radius: var(--shape-lg);
+  border-end-end-radius: var(--shape-lg);
+}
+.stratum-text {
+  padding-block: var(--space-3);
+}
+.stratum-control {
+  padding-block: var(--card-padding);
+}
+
+/* The name of the card and the quiet words under it. Beside a sheet the name stands on the line of that sheet's title,
+ * whose button is 36px high. */
+.hero-name {
+  display: block;
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+.hero-line {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-hero-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-title);
+}
+@media (min-width: 47.501rem) {
+  .hero-name {
+    line-height: 2.25rem;
+  }
+  .hero-line {
+    margin-top: 0;
+  }
+}
+/* The one large figure of the screen. */
+.hero-value {
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: var(--weight-semibold);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+/* On this card an amount takes the width of its own digits: the ledger's columns line figures up. */
+.hero .amount {
+  min-width: 0;
+  max-width: 100%;
+  text-align: inherit;
+}
+
+/* A band that is one row (CardDialog, RowLink): the row fills the band, so its tint, its ring and its press are the
+ * band's. */
+.stratum-row {
+  padding-inline: 0;
+}
+.stratum-row > .card-dialog {
+  margin-top: 0;
+  border-top: 0;
+}
+.stratum-row > .card-dialog > button.open-row,
+.shell .hero > .stratum-row > .row-link:not(.row-link-warning) {
+  --color-text: var(--color-on-hero);
+  --color-muted: var(--color-hero-muted);
+  --row-bleed: 0;
+  width: 100%;
+  min-height: 3.5rem;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--card-padding);
+  border-radius: 0;
+}
+.stratum-row:last-child > .card-dialog > button.open-row,
+.shell .hero > .stratum-row:last-child > .row-link:not(.row-link-warning) {
+  border-end-start-radius: var(--shape-lg);
+  border-end-end-radius: var(--shape-lg);
+}
+@media (min-width: 47.501rem) {
+  .stratum-row > .card-dialog > button.open-row,
+  .shell .hero > .stratum-row > .row-link:not(.row-link-warning) {
+    min-height: 4rem;
+  }
+}
+
+.stratum-row > .card-dialog > button.open-row {
+  font-size: var(--text-small);
+}
+.stratum-row .row-link-detail {
+  font-size: var(--text-caption);
+}
+
+@media (forced-colors: active) {
+  .hero {
+    border: 1px solid CanvasText;
+  }
+}

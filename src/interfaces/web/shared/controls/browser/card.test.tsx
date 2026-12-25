@@ -4,6 +4,7 @@ import { createRef, render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import { Card } from "../cards/card";
 import { CardHeader } from "../cards/card-header";
+import { Stratum } from "../cards/stratum";
 
 const host = document.createElement("div");
 document.body.append(host);
@@ -66,6 +67,34 @@ it("sets controls beside the title and its words, and keeps an empty row for no 
 it("draws the plain look without the card's surface class", () => {
   render(<Card look="plain" class="account-health" title="Verify" />, host);
   expect(root().className).toBe("card-plain account-health");
+});
+
+it("draws the deep look as a card without padding, whose bands bring their own", () => {
+  render(
+    <Card look="deep" as="section" aria-label="Synthetic total">
+      <Stratum step={0} class="head">
+        Total
+      </Stratum>
+      <Stratum step={2} as="dl" holds="text">
+        <dt>Days</dt>
+      </Stratum>
+      <Stratum step={4} holds="row">
+        Open
+      </Stratum>
+    </Card>,
+    host,
+  );
+  expect(root().className).toBe("card hero");
+  expect([...root().children].map((band) => [band.localName, band.className, band.getAttribute("data-step")])).toEqual([
+    ["div", "stratum head", "0"],
+    ["dl", "stratum stratum-text", "2"],
+    ["div", "stratum stratum-row", "4"],
+  ]);
+  expect(getComputedStyle(root()).padding).toBe("0px");
+  // The last band is as round as the card, which therefore cuts nothing that stands out.
+  const last = getComputedStyle(root().lastElementChild as Element);
+  expect(last.borderEndEndRadius).toBe(getComputedStyle(root()).borderEndEndRadius);
+  expect(getComputedStyle(root()).overflow).toBe("visible");
 });
 
 it("names a landmark by its title or by its label, and leaves a plain box unnamed", () => {
