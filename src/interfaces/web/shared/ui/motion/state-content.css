@@ -14,16 +14,17 @@
   }
 }
 /* 36: Changed statement month receives a brief border confirmation, not a number tween. The cue is its own keyed
- * element, so the card and its figures stay mounted while the month changes. */
+ * element, so the card and its figures stay mounted while the month changes. It is light on the deep card, where the
+ * accent hardly shows, and fades to nothing, so what stays is the card's own edge. */
 .month-confirm-cue {
   animation: month-confirm var(--duration-feedback) var(--ease-smooth);
 }
 @keyframes month-confirm {
   from {
-    box-shadow: inset 0 0 0 2px var(--color-accent);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-on-hero) 40%, transparent);
   }
   to {
-    box-shadow: inset 0 0 0 1px var(--edge-raised);
+    box-shadow: inset 0 0 0 1px transparent;
   }
 }
 /* 65: Funds newly listed (a search returned them, or the closed block opened) fade in; rows that stay are not re-faded. */
