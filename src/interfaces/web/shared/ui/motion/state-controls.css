@@ -23,10 +23,13 @@ summary {
 .journey-steps li {
   transition: color var(--duration-short) var(--ease-smooth);
 }
-/* The bar beside the questions follows the number answered; it never runs ahead of it. */
-.rail-progress::-webkit-progress-value {
-  /* style-allow layout-motion: the fill grows to the answered count; scaling would distort its rounded end */
-  transition: inline-size var(--time-flow) var(--ease-morph);
+/* The bar beside the questions follows the number answered; it never runs ahead of it. The rule that stills everything
+ * under reduced motion cannot reach a part the browser draws, so the bar asks for itself. */
+@media (prefers-reduced-motion: no-preference) {
+  .rail-progress::-webkit-progress-value {
+    /* style-allow layout-motion: the fill grows to the answered count; scaling would distort its rounded end */
+    transition: inline-size var(--time-flow) var(--ease-morph);
+  }
 }
 /* 20: Newly mounted fund cards enter without moving existing cards. */
 .manual-fund {
