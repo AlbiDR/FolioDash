@@ -1,5 +1,5 @@
-/* The activity list uses FolioDash's shared cards, segmented control, field shape and amounts; this file only composes them.
- * DOM order is the reading order: filters, recorded days, then the totals for the same rows. */
+/* The activity list uses FolioDash's shared cards, range selector, field shape and amounts; this file only composes them.
+ * DOM order is the reading order: filters, the totals, then the recorded days they add up. */
 .dash.activity-dashboard {
   row-gap: var(--space-3);
   align-items: start;
@@ -12,10 +12,12 @@
   display: grid;
   gap: var(--space-3);
 }
+/* Search takes the room the others leave: month and sort 220px each, and the status as wide as its three words need. On a
+ * phone each has a row of its own. */
 .activity-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2-5);
   align-items: end;
 }
 .activity-field {
@@ -23,10 +25,10 @@
   gap: var(--space-1);
   margin: 0;
   min-width: 0;
-  flex: 1 1 11rem;
+  flex: 1 1 13.75rem;
 }
 .activity-search {
-  flex: 2 1 16rem;
+  flex: 999 1 16rem;
 }
 .activity-field input {
   max-width: 100%;
@@ -38,20 +40,16 @@
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
 }
-.activity-field.activity-status {
-  flex: 0 0 auto;
-  /* The row sits its fields on the bottom edge; the tabs are shorter than a field, so this one starts at the top and
-   * its Status label stays on the same line as the other labels. */
-  align-self: start;
+/* The track is as high as the fields beside it. */
+.activity-status .range-selector {
+  --option-height: 2.5rem;
+  min-width: 100%;
 }
-/* Beside the other fields the status track is as high as they are. */
 @media (min-width: 40.001rem) {
-  .activity-status .range-selector {
-    --option-height: 2.5rem;
-    min-width: 18rem;
+  .activity-field.activity-status {
+    flex: 0 0 18.5rem;
   }
 }
-/* On a phone the status filter takes a row of its own and its options share the card's width. */
 @media (max-width: 40rem) {
   .activity-field.activity-status {
     flex: 1 1 100%;
@@ -60,6 +58,7 @@
 
 .activity-list > .card-subtitle {
   margin-bottom: var(--space-1);
+  font-size: var(--text-caption);
 }
 .activity-empty {
   color: var(--color-muted);
