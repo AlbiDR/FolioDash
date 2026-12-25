@@ -315,10 +315,12 @@ export function ManualEntry(props: {
                 </Button>
               }
             >
-              {gone.row.name || "Fund"}
-              {gone.row.known
-                ? " marked as no longer held in this draft. You will review the sale and proceeds before saving. Saved history is unchanged."
-                : " removed from this draft. Nothing has been saved."}
+              <p>
+                {gone.row.name || "Fund"}
+                {gone.row.known
+                  ? " marked as no longer held in this draft. You will review the sale and proceeds before saving. Saved history is unchanged."
+                  : " removed from this draft. Nothing has been saved."}
+              </p>
             </Notice>
           )}
         </ShowWhen>
