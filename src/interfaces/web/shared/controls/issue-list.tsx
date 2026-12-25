@@ -42,8 +42,10 @@ export function IssueList(props: {
                 <span class="visually-hidden">: </span>
               </span>
             )}
-            {issue.title !== undefined && <strong>{issue.title}: </strong>}
-            {issue.message}
+            <span>
+              {issue.title !== undefined && <strong>{issue.title}: </strong>}
+              {issue.message}
+            </span>
           </li>
         );
       })}

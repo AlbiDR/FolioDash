@@ -61,8 +61,10 @@ function show(
   );
 }
 const HEAD = ["review-problem (alert)", "h4: Synthetic title", `p: ${WORDS}`];
+/** An outcome nobody can answer for yet is a quiet card, never an error. */
+const UNSURE = ["notice notice-unknown (alert)", ...HEAD.slice(1)];
 /** The notice of a save whose result is not known, up to its button. */
-const UNKNOWN = [...HEAD, "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing."];
+const UNKNOWN = [...UNSURE, "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing."];
 /** Not to repeat the save: a save that arrived says so in its own words, until there is no check to press. */
 const repeats = (answer: Answer, connected: boolean): string[] =>
   !connected
@@ -113,7 +115,9 @@ describe("what an answer may offer", () => {
   it.each(EVERY)("%s", (_name, answer, offered) => {
     show(told(answer));
     expect(notices(host)).toEqual(
-      offered === null ? [] : [[...HEAD, ...(offered === CHECK ? repeats(answer, true) : []), `button: ${offered}`]],
+      offered === null
+        ? []
+        : [[...(offered === CHECK ? [...UNSURE, ...repeats(answer, true)] : HEAD), `button: ${offered}`]],
     );
     expect(host.childElementCount).toBe(offered === null ? 0 : 1);
   });
@@ -129,7 +133,7 @@ describe("what an answer may offer", () => {
 
   it.each(UNCERTAIN)("with no spreadsheet to ask the words stay, without a button, after %s", (_name, answer) => {
     show(told(answer, { next: SMUGGLED }), null);
-    expect(notices(host)).toEqual([[...HEAD, ...repeats(answer, false)]]);
+    expect(notices(host)).toEqual([[...UNSURE, ...repeats(answer, false)]]);
     expect(host.querySelector("button")).toBeNull();
   });
 
@@ -214,9 +218,9 @@ describe("coming, staying and going", () => {
 
   it("keeps the notice while a check runs, and its button says so and cannot be pressed", () => {
     show(told(RECORD_RESULTS.unknown));
-    const notice = host.querySelector(".review-problem");
+    const notice = host.querySelector(".notice-unknown");
     show(told(RECORD_RESULTS.unknown), { onCheck, checking: true });
-    expect(host.querySelector(".review-problem")).toBe(notice);
+    expect(host.querySelector(".notice-unknown")).toBe(notice);
     expect(notices(host)).toEqual([[...UNKNOWN, "button: Checking the save… (disabled)"]]);
     expect(host.querySelector("button")?.getAttribute("aria-busy")).toBe("true");
     host.querySelector("button")?.click();

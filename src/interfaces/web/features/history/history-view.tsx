@@ -285,7 +285,9 @@ export function HistoryView(props: {
                 words: (
                   <>
                     <p>{saveText.historyFile.stopped(formatDateLong(phase.statement.date), phase.failure)}</p>
-                    {!uncertain && <p>Choose the file again to resume from what your spreadsheet holds.</p>}
+                    {!uncertain && (
+                      <p class="notice-next">Choose the file again to resume from what your spreadsheet holds.</p>
+                    )}
                   </>
                 ),
               }
@@ -314,7 +316,7 @@ export function HistoryView(props: {
                 words: (
                   <>
                     <p>{saveText.attachment.text(phase.failure)}</p>
-                    {!uncertain && <p>Choose the file again to try again.</p>}
+                    {!uncertain && <p class="notice-next">Choose the file again to try again.</p>}
                   </>
                 ),
               }

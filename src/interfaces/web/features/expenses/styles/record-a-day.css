@@ -78,27 +78,27 @@
 .expense-review {
   margin-top: var(--space-3);
 }
-.expense-review h3,
-.expense-conflict h3 {
-  margin-bottom: var(--space-2);
-  font-size: var(--text-body);
-}
+/* What a correction changes, as facts: the cost, then its amounts, each on its own hairline. */
 .expense-review dl,
 .expense-conflict dl {
-  margin-block: var(--space-3);
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-2-5);
 }
 .expense-review dl > div,
 .expense-conflict dl > div {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
   flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--edge-divider);
 }
-.expense-review dd,
-.expense-conflict dd {
+:is(.expense-review, .expense-conflict) dt {
+  color: var(--color-muted);
+}
+:is(.expense-review, .expense-conflict) dd {
   margin: 0;
+  font-weight: var(--weight-semibold);
 }
 .expense-conflict details {
   margin-block: var(--space-2);
@@ -263,8 +263,7 @@ h3.expense-group-title {
 .expense-save-feedback > p:empty {
   padding: 0;
 }
-.expense-save-feedback > button,
-.expense-save-feedback .confirm-rest > button {
+.expense-save-feedback > .notice {
   margin-top: var(--space-2);
 }
 .expense-previous {

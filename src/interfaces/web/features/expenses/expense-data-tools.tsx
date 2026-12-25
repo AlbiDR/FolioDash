@@ -216,7 +216,7 @@ export function ExpenseDataTools(props: {
                   entries can be corrected in Expenses.
                 </p>
               )}
-              {(props.pending || uncertain) && <p class="hint">{saveText.expenseRestore.doNotRepeat}</p>}
+              {(props.pending || uncertain) && <p class="notice-next">{saveText.expenseRestore.doNotRepeat}</p>}
             </Notice>
           )}
           {(uncertain || props.pending) && (

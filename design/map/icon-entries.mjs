@@ -13,7 +13,7 @@ export const icons = {
   "notice-info": [SOLID, "same"], "notice-success": [SOLID, "same"], "notice-warning": [SOLID, "same"], "notice-error": [SOLID, "same"],
   "busy": [SOLID.replace("--notice-icon", "[data-busy]"), "same"],
   "search": [null, "new", "For a search that finds nothing."], "checkpoint": [null, "new", "The diamond of the checkpoint mark on a level line, inside the axes of Portfolio, for an empty list of checkpoints; the 8px diamond in charts and lists stays."],
-  "notice-unknown": [null, "new", "A question mark, for a save whose outcome is not known, in the text color; the app shows the error's exclamation mark or the warning's triangle."], "calendar": [null, "new", "The date field gets its own glyph; the app shows the browser's."],
+  "notice-unknown": [SOLID, "same"], "calendar": [null, "new", "The date field gets its own glyph; the app shows the browser's."],
 };
 /** The drawings the app holds, as [sizes], written into it by app-icons.mjs. An empty place shows the 24 at 40. */
 export const inApp = {
@@ -23,7 +23,7 @@ export const inApp = {
 };
 /** The same for what its stylesheets cut out as a mask: `--shape-<icon>-<size>` and `--shape-mark-<mark>`. */
 export const shapesInApp = {
-  icons: { "chevron": [16], "check": [16], "notice-info": [16, 20], "notice-success": [16, 20], "notice-warning": [16, 20], "notice-error": [16, 20], "busy": [16, 20] },
+  icons: { "chevron": [16], "check": [16], "notice-info": [16, 20], "notice-success": [20], "notice-warning": [20], "notice-error": [20], "notice-unknown": [20], "activity": [20], "busy": [16, 20] },
   marks: ["status-done", "status-review", "status-open", "status-new", "status-idle", "statement-ring"],
 };
 export const marks = {

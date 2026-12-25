@@ -45,7 +45,8 @@ export function ExpensesView(props: ExpensesViewProps): JSX.Element {
       </ShowWhen>
       <ShowWhen value={props.pending === true && pending === null} class="cell-12">
         <Notice
-          tone="warning"
+          tone="unknown"
+          role="status"
           action={
             <ExpenseUnresolvedSave
               busy={busy}

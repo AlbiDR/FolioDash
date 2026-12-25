@@ -233,8 +233,7 @@ export function ImportView(props: {
       <ShowWhen value={recorded}>
         {(savedDate) => (
           <Notice
-            tone="success"
-            class="import-saved"
+            tone={props.save === undefined ? "warning" : "success"}
             action={
               <div class="import-saved-actions">
                 <Button
@@ -383,7 +382,7 @@ export function ImportView(props: {
               {phase.review.status === "unreadable-file" ? (
                 <Notice tone="error" title="This file cannot be read">
                   <p>{phase.review.message}</p>
-                  <p>Choose the file exactly as the bank exported it.</p>
+                  <p class="notice-next">Choose the file exactly as the bank exported it.</p>
                 </Notice>
               ) : (
                 <Review

@@ -63,7 +63,7 @@ export const variables = {
     "edge/field": { app: "--edge-field", current: ["#7f8696","#737a8a"], new: ["#7f8696","#737a8a"], status: "same" },
     "edge/field-hover": { app: "--edge-field-hover", current: ["#525a69","#a6adbb"], new: ["#525a69","#a6adbb"], status: "same" },
     "edge/primary": { app: "--primary-raised-edge", current: ["#1a48bc80","#ffffff2e"], new: ["#1a48bc80","#ffffff2e"], status: "same" },
-    "edge/notice": { app: null, where: "app/styles/content-and-notices.css (.notice, --edge-divider)", current: ["#3b47631f","#ffffff14"], new: ["#3b47631f","#ffffff17"], status: "change", change: "In dark a hair stronger than a divider, which it uses now.", note: "Warning, success and error notices keep the edge in their own tone." },
+    "edge/notice": { app: "--edge-notice", current: ["#3b47631f","#ffffff17"], new: ["#3b47631f","#ffffff17"], status: "same", note: "Warning, success and error notices keep the edge in their own tone." },
     "edge/hero": { app: "--color-hero-edge", current: ["#ffffff1a","#ffffff1f"], new: ["#ffffff1a","#ffffff1f"], status: "same", note: "The line between two strata is band/lit." },
     "control/top": { app: "--control-raised-top", current: ["#ffffff","#313742"], new: ["#ffffff","#313742"], status: "same", note: "The raised controls are listed in shared/ui/control-feedback.css. The design raises every secondary button; the quiet and tonal ones of Import and Your data follow with their screens." },
     "control/bottom": { app: "--control-raised-bottom", current: ["#fbfcfe","#282d37"], new: ["#fbfcfe","#282d37"], status: "same" },

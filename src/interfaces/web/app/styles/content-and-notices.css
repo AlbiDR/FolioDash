@@ -62,34 +62,51 @@ html:has(.page-nav) {
 }
 
 /* ---------- Notices: one family ----------
- * Every banner, result, warning and confirmation shares one anatomy: a tinted panel inside its own shape, a leading
- * icon whose shape (not only its colour) names the tone, text in the normal text colour, and actions drawn as the
+ * Every message, result, warning and confirmation shares one anatomy: a panel with a drawn edge, a leading icon whose
+ * shape (not only its color) names the tone, a title and small text in the normal text color, and actions drawn as the
  * app's own buttons. `Notice` (shared/controls/notice.tsx) writes these classes; a screen names a tone, not a class.
- * .notice is information, .review-adjustments is a neutral result, .review-problem is an error, and .notice-success
- * and .notice-warning change the tone of a .notice. */
+ * .notice is information and work in progress: a quiet fill and a hair of an edge. .notice-success, .notice-warning and
+ * .review-problem (an error) stand on the card's own surface with a solid edge in their tone. .review-adjustments is a
+ * neutral result. .notice-unknown is an outcome nobody can answer for yet: a quiet sheet with a gray outline and a
+ * question mark in the text color, so it reads neither as a failure nor as a success. */
 .notice,
 .review-adjustments {
   --tone: var(--color-muted);
+  --notice-fill: var(--color-surface-2);
+  --notice-edge: var(--edge-notice);
   --notice-icon: var(--shape-notice-info-20);
   --notice-icon-small: var(--shape-notice-info-16);
+}
+.review-adjustments {
+  --tone: var(--color-accent);
+  --notice-fill: var(--color-surface);
+  --notice-edge: var(--edge-card);
+  --notice-icon: var(--shape-activity-20);
 }
 .notice-success {
   --tone: var(--color-gain);
   --notice-icon: var(--shape-notice-success-20);
-  --notice-icon-small: var(--shape-notice-success-16);
 }
 .notice-warning,
 .expense-review,
 .expense-conflict {
   --tone: var(--color-notice-text);
-  --tint: var(--color-caution);
   --notice-icon: var(--shape-notice-warning-20);
-  --notice-icon-small: var(--shape-notice-warning-16);
 }
 .review-problem {
-  --tone: var(--color-error);
+  --tone: var(--color-loss);
+  --notice-title: var(--color-loss);
   --notice-icon: var(--shape-notice-error-20);
-  --notice-icon-small: var(--shape-notice-error-16);
+}
+.notice-unknown {
+  --tone: var(--color-text);
+  --notice-fill: linear-gradient(var(--sheet-top), var(--sheet-bottom));
+  --notice-edge: var(--color-muted);
+  --notice-icon: var(--shape-notice-unknown-20);
+}
+:is(.notice-success, .notice-warning, .review-problem, .expense-review, .expense-conflict) {
+  --notice-fill: var(--color-surface);
+  --notice-edge: var(--tone);
 }
 .notice,
 .review-problem,
@@ -97,17 +114,14 @@ html:has(.page-nav) {
 .expense-review,
 .expense-conflict {
   position: relative;
-  padding: var(--space-3) var(--space-3) var(--space-3) calc(var(--space-3) + 1.75rem);
-  border-radius: var(--shape-md);
-  background: color-mix(in srgb, var(--tint, var(--tone)) 10%, var(--color-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 32%, transparent);
+  padding: var(--space-3);
+  padding-inline-start: calc(var(--space-3) + 1.25rem + var(--space-2-5));
+  border-radius: var(--shape-lg);
+  background: var(--notice-fill);
+  box-shadow: inset 0 0 0 1px var(--notice-edge);
   color: var(--color-text);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-/* Information takes the soft trace of a sheet; a warning, a success and an error keep an edge in their own tone. */
-.notice:not(.notice-success, .notice-warning) {
-  box-shadow: inset 0 0 0 1px var(--edge-divider);
+  font-size: var(--text-small);
+  line-height: var(--leading-title);
 }
 .notice::before,
 .review-problem::before,
@@ -117,7 +131,7 @@ html:has(.page-nav) {
   content: "";
   position: absolute;
   left: var(--space-3);
-  top: calc(var(--space-3) + 0.125rem);
+  top: var(--space-3);
   width: 1.25rem;
   height: 1.25rem;
   background: var(--tone);
@@ -127,50 +141,99 @@ html:has(.page-nav) {
 /* Work in progress swaps the icon for a ring with one lit quarter, which turns (layers.css) and stands still under
  * reduced motion. */
 .notice[data-busy="true"] {
+  --tone: var(--color-accent);
   --notice-icon: var(--shape-busy-20);
   --notice-icon-small: var(--shape-busy-16);
 }
-.notice h3,
-.notice h4,
-.review-problem h3,
-.review-problem h4,
-.review-adjustments h3,
-.review-adjustments h4,
-.expense-review h3,
-.expense-conflict h3 {
-  margin: 0 0 var(--space-1);
-  color: var(--color-text);
+:is(.notice, .review-problem, .review-adjustments, .expense-review, .expense-conflict) > :is(h2, h3, h4) {
+  margin: 0;
+  color: var(--notice-title, var(--color-text));
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
-  line-height: 1.35;
+  line-height: var(--leading-title);
 }
-.notice p + p,
-.review-problem p + p,
-.review-adjustments p + p {
+:is(.notice, .review-problem, .review-adjustments, .expense-review, .expense-conflict) > * + * {
   margin-top: var(--space-2);
 }
-.notice ul,
-.review-problem ul,
-.review-adjustments ul {
-  margin: var(--space-2) 0 0;
-  padding-left: var(--space-3);
+.issue-list + p {
+  margin-top: var(--space-2-5);
 }
-/* IssueList: the cells come first, set apart from the words in figures of one width, so a column of them lines up. */
+:is(.notice, .review-problem, .review-adjustments) > .hint {
+  font-size: inherit;
+  line-height: inherit;
+}
+/* What to do next, as the last line of the words. */
+.notice-next {
+  font-weight: var(--weight-semibold);
+}
+/* IssueList: the cells stand in a column of their own before the words, in figures of one width, so a column of them
+ * lines up. A list without a marker stays a list for a screen reader because its marker is an empty text, not `none`. */
+:where(.issue-list) {
+  display: grid;
+  gap: var(--space-2-5);
+  margin: 0;
+  padding: 0;
+  list-style-type: "";
+}
+.issue-list > li:has(> .issue-cells) {
+  display: grid;
+  grid-template-columns: fit-content(6rem) minmax(0, 1fr);
+  column-gap: var(--space-2);
+}
+.issue-list strong {
+  font-weight: inherit;
+}
 .issue-list .issue-cells {
-  margin-right: var(--space-1);
+  min-inline-size: 2.5rem;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-semibold);
+  line-height: calc(var(--text-small) * var(--leading-title));
 }
 :is(.notice, .review-problem, .review-adjustments) a:where(:not(.primary, .secondary)) {
   color: inherit;
   font-weight: var(--weight-semibold);
   text-underline-offset: 0.2em;
 }
-/* An action sits on its own row under the text, so the icon always lines up with the first line and the sentence
- * around the action is never split. */
-:is(.notice, .review-problem, .review-adjustments) > button,
-:is(.notice, .review-problem, .review-adjustments) .confirm-action button {
-  margin: var(--space-2) var(--space-2) 0 0;
+/* The actions stand under the words, so the icon always lines up with the first line and the sentence around an action
+ * is never split. On a phone each takes the whole row; where two fit they stand side by side, never narrower than 15rem.
+ * Several actions share a row of their own: a question's two answers, or what a screen offers after a save. */
+:is(.notice:not(.banner), .review-problem, .review-adjustments) > button {
+  inline-size: 100%;
+  min-block-size: 3rem;
+}
+:is(.notice, .review-problem, .review-adjustments) > button + button {
+  margin-top: var(--space-2-5);
+}
+:is(.notice, .expense-review) :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2-5);
+}
+:is(.notice, .expense-review)
+  :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions)
+  > :is(button, a) {
+  flex: 1 0 100%;
+}
+@media (min-width: 47.501rem) {
+  :is(.notice:not(.banner), .review-problem, .review-adjustments) > button {
+    inline-size: auto;
+    min-inline-size: min(15rem, 100%);
+    margin-inline-end: var(--space-2);
+  }
+  :is(.notice, .review-problem, .review-adjustments) > button + button {
+    margin-top: var(--space-2);
+  }
+  :is(.notice, .expense-review) :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions) {
+    gap: var(--space-2);
+  }
+  :is(.notice, .expense-review)
+    :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions)
+    > :is(button, a) {
+    flex: 0 1 auto;
+    min-inline-size: min(15rem, 100%);
+  }
 }
 /* ---------- A button that asks before it acts ----------
  * `ConfirmAction` (shared/controls/confirm-action.tsx). The button and its question share one cell, so the room glides
@@ -195,36 +258,28 @@ html:has(.page-nav) {
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
-.notice .confirm-answers {
-  gap: 0;
-  margin-top: 0;
-}
-.notice .confirm-question > p {
-  margin-top: var(--space-2);
-}
-/* ---------- Banners: one slim row ----------
- * The banners above a page (the sample notice and the update notices, all drawn by shared/controls/banner.tsx) are the
- * notice family in one slim row: the sentence in secondary small text with its link in the text colour, then the one
- * action as a quiet squircle button, raised like the top bar's controls (no accent, so blue stays on selection and on
- * the page's own primary action), then the privacy link as a caption. When the row is too narrow the action drops under the
- * sentence. The icon follows the sentence's first line, not the banner's top edge, because a one-row banner centres the
- * sentence against the taller button; anchor-scope keeps each banner's icon on its own sentence when two are shown. */
+/* ---------- The banner: one slim row ----------
+ * The sample notice above a page (shared/controls/banner.tsx) is the notice family in one slim row: the sentence in
+ * secondary text with its link in the text color, then the one action as a raised neutral button (no accent, so blue
+ * stays on selection and on the page's own primary action), then the privacy link as a caption. When the row is too
+ * narrow the action drops under the sentence. The icon follows the sentence's first line, not the banner's top edge,
+ * because a one-row banner centers the sentence against the taller button; anchor-scope keeps the icon on its own
+ * sentence. */
 .notice.banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-2) calc(var(--space-3) + 1.5rem);
-  background: var(--color-surface);
+  gap: var(--space-2-5);
+  padding-inline-start: calc(var(--space-3) + 1rem + var(--space-2));
   color: var(--color-muted);
-  font-size: var(--text-small);
-  line-height: var(--leading-body);
   anchor-scope: --banner-text;
+}
+.notice.banner > * {
+  margin-block: 0;
 }
 .banner > .banner-text {
   flex: 1 1 16rem;
   min-width: 0;
-  margin: 0;
   anchor-name: --banner-text;
 }
 .banner > .banner-text a {
@@ -241,18 +296,13 @@ html:has(.page-nav) {
 }
 .banner > .field-error {
   flex-basis: 100%;
-  margin: 0;
 }
 .notice.banner > button {
   flex: none;
-  margin: 0;
+  min-inline-size: 12.5rem;
 }
 /* On a phone the action is a row of its own under the sentence, from the icon's edge to the banner's. */
 @media (max-width: 47.5rem) {
-  .notice.banner {
-    padding: var(--space-3) var(--space-3) var(--space-3) calc(var(--space-3) + 1.5rem);
-    row-gap: var(--space-2);
-  }
   .notice.banner > button {
     flex: 1 0 calc(100% + 1.5rem);
     margin-inline-start: -1.5rem;

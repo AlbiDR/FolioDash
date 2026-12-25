@@ -28,17 +28,20 @@ afterEach(() => {
 });
 
 const ERROR = "review-problem (alert)";
+/** A result nobody can answer for yet is a quiet card, never an error. */
+const UNSURE = "notice notice-unknown (alert)";
 const CHECK = "button: Check what happened";
 const RESUME = "button: Resume remaining statements";
 const PAUSED = [ERROR, "h4: Paused at the first statement"];
+const PAUSED_UNSURE = [UNSURE, "h4: Paused at the first statement"];
 const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing.";
 const CONNECT_FIRST = "p: Do not try again yet. Connect your spreadsheet first, then look in your history for this.";
 const NOT_RELOADED = [
-  ...PAUSED,
+  ...PAUSED_UNSURE,
   "p: This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
   CHECK,
 ];
-const UNKNOWN = [...PAUSED, "p: Synthetic lost answer.", DO_NOT_REPEAT, CHECK];
+const UNKNOWN = [...PAUSED_UNSURE, "p: Synthetic lost answer.", DO_NOT_REPEAT, CHECK];
 const told = (words: string): string[] => ["notice (status)", `p: ${words}`];
 
 const LEDGER = oneMonth();
@@ -128,7 +131,7 @@ describe("after a save", () => {
       .poll(now)
       .toEqual([
         [
-          ...PAUSED,
+          ...PAUSED_UNSURE,
           "p: This may or may not have been saved. Check what happened before trying again.",
           DO_NOT_REPEAT,
           CHECK,
@@ -136,7 +139,7 @@ describe("after a save", () => {
       ]);
   });
   it.each([
-    ["unknown", [...PAUSED, "p: Synthetic lost answer.", CONNECT_FIRST]],
+    ["unknown", [...PAUSED_UNSURE, "p: Synthetic lost answer.", CONNECT_FIRST]],
     ["saved-not-reloaded", [...NOT_RELOADED.slice(0, -1), CONNECT_FIRST]],
     ["not-saved", [...PAUSED, "p: Synthetic refusal."]],
   ] as const)("%s, with no spreadsheet connected any more", async (status, notice) => {

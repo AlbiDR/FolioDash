@@ -31,6 +31,7 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import { saveText } from "../../presentation/save-text";
 import { useSaveCheck } from "../../presentation/use-save-check";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
+import { Notice } from "../../shared/controls/notice";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
 
@@ -354,10 +355,12 @@ export function BackfillEntry(props: {
         )}
         {stage === "saving" && <LiveStatus>Checking your spreadsheet…</LiveStatus>}
         {stage === "unknown" && (
-          <>
-            <p>{saveText.doNotRepeat(true)}</p>
-            <CheckSaveButton onCheck={checkChange} />
-          </>
+          <Notice tone="unknown" role="static" action={<CheckSaveButton onCheck={checkChange} />}>
+            <LiveStatus id="backfill-problem" urgent>
+              {problem}
+            </LiveStatus>
+            <p class="notice-next">{saveText.doNotRepeat(true)}</p>
+          </Notice>
         )}
         {stage === "restart" && (
           <Button
@@ -382,7 +385,7 @@ export function BackfillEntry(props: {
         <ShowWhen value={stage === "done"}>
           <BackfillDone savedRevision={savedRevision} undone={undone} restoring={writing} recover={recover} />
         </ShowWhen>
-        <ShowWhen value={problem}>
+        <ShowWhen value={stage !== "unknown" && problem}>
           {(problem) => (
             <LiveStatus id="backfill-problem" class="field-error" urgent>
               {problem}

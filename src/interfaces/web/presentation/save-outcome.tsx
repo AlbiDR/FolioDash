@@ -30,8 +30,8 @@ export interface SaveToExplain<T extends Answer> {
 
 /**
  * What a screen shows when a save to the person's spreadsheet did not simply succeed. An uncertain answer offers the
- * check and never anything else; a settled one offers the screen's next step and never the check; `recorded` shows
- * nothing.
+ * check and never anything else, in the quiet card of an unknown outcome; a settled one offers the screen's next step
+ * and never the check, as an error; `recorded` shows nothing.
  *
  * It only shows. The screen sends, checks, and keeps its own stage and lock.
  *
@@ -51,7 +51,7 @@ export function SaveOutcome<T extends Answer>(props: {
     <ShowWhen value={outcome?.answer.status === "recorded" ? null : outcome}>
       {({ answer, title, words, next }: SaveToExplain<T>) => (
         <Notice
-          tone="error"
+          tone={isUncertainSave(answer) ? "unknown" : "error"}
           level={level}
           title={title}
           action={
@@ -64,7 +64,7 @@ export function SaveOutcome<T extends Answer>(props: {
           {words}
           {/* A save that arrived already says not to repeat it, so it only needs the way to a check it cannot press. */}
           {isUncertainSave(answer) && (answer.status !== "saved-not-reloaded" || check === undefined) && (
-            <p>{saveText.doNotRepeat(check !== undefined)}</p>
+            <p class="notice-next">{saveText.doNotRepeat(check !== undefined)}</p>
           )}
         </Notice>
       )}

@@ -53,6 +53,7 @@
    * A field alone has a full outline, over 3:1 on a sheet, so it reads as somewhere to type. */
   --edge-card: light-dark(rgba(59, 71, 99, 0.08), rgba(255, 255, 255, 0.06));
   --edge-divider: light-dark(rgba(59, 71, 99, 0.12), rgba(255, 255, 255, 0.08));
+  --edge-notice: light-dark(rgba(59, 71, 99, 0.12), rgba(255, 255, 255, 0.09));
   --edge-raised: light-dark(rgba(59, 71, 99, 0.1), rgba(255, 255, 255, 0.07));
   --edge-well: light-dark(rgba(59, 71, 99, 0.12), rgba(255, 255, 255, 0.12));
   --edge-field: light-dark(#7f8696, #737a8a);

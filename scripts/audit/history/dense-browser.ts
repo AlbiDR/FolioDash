@@ -96,7 +96,9 @@ try {
         while (!(await visible("All selected statements are saved"))) {
           if (await visible("Paused a"))
             throw new Error(
-              (await evaluate("document.querySelector('.review-problem[data-spoken=urgent]')?.innerText")) as string,
+              (await evaluate(
+                "document.querySelector(':is(.review-problem, .notice-unknown)[data-spoken=urgent]')?.innerText",
+              )) as string,
             );
           if (Date.now() >= deadline) throw new Error(`Timed out waiting for statements after ${String(offset)}.`);
           await delay(WAIT.importPoll);

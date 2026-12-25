@@ -30,10 +30,17 @@ const entrances = (element: Element): string[] =>
   element.getAnimations().flatMap((item) => (item instanceof CSSAnimation ? [item.animationName] : []));
 
 it("gives each tone its own look and its own announcement", () => {
-  const drawn = (["info", "busy", "success", "warning", "error", "result"] as const).map((tone: Tone) => {
-    render(<Notice tone={tone}>Synthetic</Notice>, host);
+  const drawn = (["info", "busy", "success", "warning", "error", "unknown", "result"] as const).map((tone: Tone) => {
+    render(
+      <Notice key={tone} tone={tone}>
+        Synthetic
+      </Notice>,
+      host,
+    );
     const icon = getComputedStyle(root(), "::before");
-    return { tone, role: root().dataset["spoken"], busy: root().dataset["busy"], icon: icon.maskImage };
+    const { boxShadow: edge } = getComputedStyle(root());
+    const mark = icon.backgroundColor;
+    return { tone, role: root().dataset["spoken"], busy: root().dataset["busy"], icon: icon.maskImage, mark, edge };
   });
   expect(drawn.map(({ tone, role, busy }) => [tone, role, busy])).toEqual([
     ["info", "polite", undefined],
@@ -41,13 +48,19 @@ it("gives each tone its own look and its own announcement", () => {
     ["success", "polite", undefined],
     ["warning", "polite", undefined],
     ["error", "urgent", undefined],
+    ["unknown", "urgent", undefined],
     ["result", "polite", undefined],
   ]);
-  // The icon's shape differs, so a tone never rests on colour alone. A result looks like information.
+  // The icon's shape differs, so a tone never rests on color alone.
   const icons = new Map(drawn.map(({ tone, icon }) => [tone, icon]));
-  expect(new Set(icons.values()).size).toBe(5);
+  expect(new Set(icons.values()).size).toBe(7);
   expect([...icons.values()]).not.toContain("none");
-  expect(icons.get("result")).toBe(icons.get("info"));
+  // An unknown outcome shares neither its mark's color nor its edge with a failure, a success or a warning.
+  const unknown = drawn.find(({ tone }) => tone === "unknown");
+  for (const other of drawn.filter(({ tone }) => ["error", "success", "warning"].includes(tone))) {
+    expect(other.mark, other.tone).not.toBe(unknown?.mark);
+    expect(other.edge, other.tone).not.toBe(unknown?.edge);
+  }
 });
 
 it("is announced otherwise only where the screen says so", () => {

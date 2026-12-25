@@ -33,6 +33,11 @@
   min-width: 0;
 }
 
+/* Each step takes the focus when it opens; its frame follows the message that fills a step. */
+.backfill-phase {
+  border-radius: var(--shape-lg);
+}
+
 .manual-funds {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 }

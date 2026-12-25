@@ -42,19 +42,6 @@
     grid-row: 1;
   }
 }
-/* After a save the notice says what to do next, instead of telling the person to scroll. */
-.import-saved {
-  display: grid;
-  gap: var(--space-3);
-}
-.import-saved > p {
-  margin: 0;
-}
-.import-saved-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
 /* The routine day is one decision, at the top of the card: the answer that saves comes first and is the largest. */
 /* The question over its two answers side by side, the usual one first, then the one line that says why nothing else is asked. */
 .quick-decision {

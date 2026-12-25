@@ -2,9 +2,8 @@ import type { ComponentChildren, JSX } from "preact";
 import { Notice } from "./notice";
 
 /**
- * The one banner above a page: the sample notice and both update notices draw through it, so they share one anatomy and
- * one look. It is a `Notice` laid out as one slim row: the sentence in secondary text with its link in the text colour,
- * then the one action as a quiet squircle button, then an optional caption link. When the row is too narrow the action
+ * The one banner above a page: the sample notice. It is a `Notice` laid out as one slim row: the sentence in secondary
+ * text with its link in the text color, then the one action as a raised neutral button, then an optional caption link. When the row is too narrow the action
  * drops under the sentence; nothing is clipped. The caller keeps its own button so its handler, state and accessible
  * name stay where they are decided.
  *
@@ -12,7 +11,7 @@ import { Notice } from "./notice";
  * @instead a message above the page styled by hand
  */
 export function Banner(props: {
-  /** The notice's own class (`demo-notice`, `app-update`), kept for the screens and audits that find it. */
+  /** The notice's own class (`demo-notice`), kept for the screens and audits that find it. */
   readonly kind: string;
   /** The sentence. */
   readonly children: ComponentChildren;

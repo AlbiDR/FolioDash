@@ -184,9 +184,10 @@ export function CheckpointsView(props: {
           </ShowWhen>
           <ShowWhen value={state.pending}>
             <Notice
-              tone="warning"
+              tone="unknown"
+              role="status"
               action={
-                <Button disabled={busy} onClick={() => void check()}>
+                <Button level="primary" disabled={busy} onClick={() => void check()}>
                   Check outcome
                 </Button>
               }
@@ -304,7 +305,7 @@ export function CheckpointsView(props: {
               tone="info"
               class="checkpoint-undo"
               action={
-                <Button level="quiet" disabled={blocked} onClick={() => void restore()}>
+                <Button disabled={blocked} onClick={() => void restore()}>
                   Undo
                 </Button>
               }

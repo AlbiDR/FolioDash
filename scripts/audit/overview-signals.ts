@@ -50,6 +50,11 @@ const assertions = await runSyntheticJourney({
       `(()=>{const items=${notices};const link=document.querySelector('.attention .notice a');return items.length===1&&items[0].startsWith('A history change needs checking')&&link.getAttribute('href')==='#connection'})()`,
       "an unconfirmed history change is raised on its own",
     );
+    // Nobody can say yet whether that change arrived, so it is the quiet card and never a warning.
+    await check(
+      "document.querySelector('.attention .notice').classList.contains('notice-unknown')&&document.querySelector('.attention .notice').dataset.spoken==='polite'",
+      "an unconfirmed history change is drawn as an unknown outcome",
+    );
     await evaluate("window.syntheticOverview.setToday('2027-08-01')");
     await settle();
     await check(

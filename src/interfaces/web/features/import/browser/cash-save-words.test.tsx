@@ -29,10 +29,12 @@ afterEach(() => {
 
 const CHECK = "button: Check what happened";
 const ERROR = "review-problem (alert)";
+/** A result nobody can answer for yet is a quiet card, never an error. */
+const UNSURE = "notice notice-unknown (alert)";
 const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing.";
 const CONNECT_FIRST = "p: Do not try again yet. Connect your spreadsheet first, then look in your history for this.";
 const NOT_RELOADED = [
-  ERROR,
+  UNSURE,
   "h4: Saved, but not reloaded",
   "p: This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
   CHECK,
@@ -67,7 +69,7 @@ const now = (): string[][] => notices(host);
 const AFTER_SAVE: Readonly<Record<RecordResult["status"], string[][]>> = {
   recorded: [],
   "saved-not-reloaded": [NOT_RELOADED],
-  unknown: [[ERROR, "h4: The result is not known yet", "p: Synthetic lost answer.", DO_NOT_REPEAT, CHECK]],
+  unknown: [[UNSURE, "h4: The result is not known yet", "p: Synthetic lost answer.", DO_NOT_REPEAT, CHECK]],
   "not-saved": [[ERROR, "h4: Not saved", "p: Synthetic refusal."]],
   stale: [
     [
@@ -99,7 +101,7 @@ describe("after a save", () => {
       .poll(now)
       .toEqual([
         [
-          ERROR,
+          UNSURE,
           "h4: The result is not known yet",
           "p: This may or may not have been saved. Check what happened before trying again.",
           DO_NOT_REPEAT,
@@ -117,7 +119,7 @@ describe("after a save", () => {
 const AFTER_CHECK: Readonly<Record<CheckResult["status"], string[][]>> = {
   recorded: [],
   "saved-not-reloaded": [NOT_RELOADED],
-  "cannot-tell": [[ERROR, "h4: The result is not known yet", "p: Synthetic unreadable answer.", DO_NOT_REPEAT, CHECK]],
+  "cannot-tell": [[UNSURE, "h4: The result is not known yet", "p: Synthetic unreadable answer.", DO_NOT_REPEAT, CHECK]],
   "not-recorded": [[ERROR, "h4: Not saved", "p: Your spreadsheet shows this was not saved. You can safely try again."]],
 };
 
@@ -135,7 +137,7 @@ describe("after checking an unknown save", () => {
 // The one deliberate difference from the notice this screen used to draw: an unknown save showed nothing at all once no
 // spreadsheet was connected, while every control stayed locked.
 describe("an unknown save, with no spreadsheet connected any more", () => {
-  const WORDS = [ERROR, "h4: The result is not known yet", "p: Synthetic lost answer."];
+  const WORDS = [UNSURE, "h4: The result is not known yet", "p: Synthetic lost answer."];
   it("still says so, stays locked, offers nothing, and can be checked once the spreadsheet is back", async () => {
     const { connect } = await saveWith(
       () => RECORD_RESULTS.unknown,

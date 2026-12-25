@@ -9,6 +9,7 @@ const TONE_CLASS = {
   success: "notice notice-success",
   warning: "notice notice-warning",
   error: "review-problem",
+  unknown: "notice notice-unknown",
   result: "review-adjustments",
 } as const;
 
@@ -25,11 +26,12 @@ const TONE_CLASS = {
 export function Notice(props: {
   /**
    * `info` is something to know, `busy` is work in progress, `result` is what a check or a file produced, before anyone
-   * can call it a success.
+   * can call it a success. `unknown` is an outcome nobody can answer for yet, such as a save whose answer never came: a
+   * quiet card with a question mark, which looks neither failed nor saved.
    */
   readonly tone: keyof typeof TONE_CLASS;
   /**
-   * How it is announced. By default an error interrupts (`alert`) and the rest waits its turn (`status`). `static` is
+   * How it is announced. By default an error and an unknown outcome interrupt (`alert`) and the rest waits its turn (`status`). `static` is
    * for text that is simply part of the page, or that already sits inside a live status. `region` is a static notice
    * that is a landmark named by its title. Announced words go through the shared regions (see `LiveStatus`), so a
    * notice that arrives with its words is still heard; its buttons are not read.
@@ -51,7 +53,7 @@ export function Notice(props: {
   readonly class?: string;
 }): JSX.Element {
   const titleId = useId();
-  const { tone, title, role = tone === "error" ? "alert" : "status" } = props;
+  const { tone, title, role = tone === "error" || tone === "unknown" ? "alert" : "status" } = props;
   const Root = role === "region" ? "section" : "div";
   const Title = props.level === 4 ? "h4" : "h3";
   const root = useRef<HTMLElement>(null);

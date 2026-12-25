@@ -39,7 +39,7 @@ export function Issues(props: { readonly issues: readonly ReviewIssue[] }): JSX.
           cells: issue.cell === null ? [] : [issue.cell],
         }))}
       />
-      <p>If you changed this file by hand, export it again from the bank and choose the new file.</p>
+      <p class="hint">If you changed this file by hand, export it again from the bank and choose the new file.</p>
     </Notice>
   );
 }

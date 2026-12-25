@@ -15,7 +15,7 @@ export function ExpenseUnresolvedSave(props: {
 }): JSX.Element {
   const [asking, setAsking] = useState(false);
   const check = (
-    <Button disabled={props.busy} onClick={props.onCheck}>
+    <Button level="primary" disabled={props.busy} onClick={props.onCheck}>
       {props.checkLabel}
     </Button>
   );

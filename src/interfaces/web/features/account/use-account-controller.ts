@@ -107,6 +107,7 @@ export function useAccountController(props: AccountViewProps) {
           setUncertainRecovery({ commandId: id, workbookId: workbook.id });
           setHistoryRestoreMessage({
             good: false,
+            uncertain: true,
             title: saveText.previousHistory.title[result.status],
             body: saveText.previousHistory.text(result),
           });
@@ -120,6 +121,7 @@ export function useAccountController(props: AccountViewProps) {
         setUncertainRecovery({ commandId: id, workbookId: workbook.id });
         setHistoryRestoreMessage({
           good: false,
+          uncertain: true,
           title: saveText.previousHistory.title.unknown,
           body: saveText.previousHistory.lost,
         });
@@ -133,6 +135,7 @@ export function useAccountController(props: AccountViewProps) {
       if (result.status === "recorded" || result.status === "not-recorded") setUncertainRecovery(null);
       setHistoryRestoreMessage({
         good: result.status === "recorded",
+        uncertain: isUncertainSave(result),
         title: saveText.previousHistory.checkedTitle[result.status],
         body: saveText.previousHistory.checked(result),
       });

@@ -74,6 +74,8 @@ async function runWith(
 const now = (): string[][] => notices(host);
 
 const ERROR = "review-problem (alert)";
+/** A result nobody can answer for yet is a quiet card, never an error. */
+const UNKNOWN = "notice notice-unknown (alert)";
 const CHECK = "button: Check what happened";
 const CHECKING = "button: Checking the save… (disabled)";
 const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing.";
@@ -83,17 +85,17 @@ const DISCONNECTED = [
   "p: Connect to your spreadsheet on the Your data screen first. Nothing can be saved until then.",
 ];
 
-const stopped = (words: string, ...rest: string[]): string[][] => [
+const stopped = (look: string, words: string, ...rest: string[]): string[][] => [
   [
-    ERROR,
+    look,
     "h3: Paused at the first statement",
     `p: Statement dated 31 January 2026: ${words} Nothing after it was attempted.`,
     ...rest,
   ],
 ];
 const RESUME = "p: Choose the file again to resume from what your spreadsheet holds.";
-const attachment = (title: string, words: string, ...rest: string[]): string[][] => [
-  [ERROR, `h3: ${title}`, `p: ${words}`, ...rest],
+const attachment = (look: string, title: string, words: string, ...rest: string[]): string[][] => [
+  [look, `h3: ${title}`, `p: ${words}`, ...rest],
 ];
 const NOT_ATTACHED = "The bank statements were not attached";
 const NOT_KNOWN = "The result is not known yet";
@@ -122,26 +124,32 @@ type Pinned<T extends { readonly status: string }> = Readonly<Record<T["status"]
 const AFTER_WRITE: Readonly<Record<"save" | "attach", Pinned<RecordResult>>> = {
   save: {
     recorded: [],
-    unknown: stopped(WORDS.unknown, DO_NOT_REPEAT, CHECK),
-    "saved-not-reloaded": stopped(WORDS["saved-not-reloaded"], CHECK),
-    "not-saved": stopped(WORDS["not-saved"], RESUME),
-    stale: stopped(WORDS.stale, RESUME),
-    rejected: stopped(WORDS.rejected, RESUME),
-    damaged: stopped(WORDS.damaged, RESUME),
+    unknown: stopped(UNKNOWN, WORDS.unknown, DO_NOT_REPEAT, CHECK),
+    "saved-not-reloaded": stopped(UNKNOWN, WORDS["saved-not-reloaded"], CHECK),
+    "not-saved": stopped(ERROR, WORDS["not-saved"], RESUME),
+    stale: stopped(ERROR, WORDS.stale, RESUME),
+    rejected: stopped(ERROR, WORDS.rejected, RESUME),
+    damaged: stopped(ERROR, WORDS.damaged, RESUME),
   },
   attach: {
     recorded: [],
-    unknown: attachment(NOT_KNOWN, ATTACH_WORDS.unknown, DO_NOT_REPEAT, CHECK),
-    "saved-not-reloaded": attachment(NOT_RELOADED, ATTACH_WORDS["saved-not-reloaded"], CHECK),
-    "not-saved": attachment(NOT_ATTACHED, ATTACH_WORDS["not-saved"], AGAIN),
-    stale: attachment(NOT_ATTACHED, ATTACH_WORDS.stale, AGAIN),
-    rejected: attachment(NOT_ATTACHED, ATTACH_WORDS.rejected, AGAIN),
-    damaged: attachment(NOT_ATTACHED, ATTACH_WORDS.damaged, AGAIN),
+    unknown: attachment(UNKNOWN, NOT_KNOWN, ATTACH_WORDS.unknown, DO_NOT_REPEAT, CHECK),
+    "saved-not-reloaded": attachment(UNKNOWN, NOT_RELOADED, ATTACH_WORDS["saved-not-reloaded"], CHECK),
+    "not-saved": attachment(ERROR, NOT_ATTACHED, ATTACH_WORDS["not-saved"], AGAIN),
+    stale: attachment(ERROR, NOT_ATTACHED, ATTACH_WORDS.stale, AGAIN),
+    rejected: attachment(ERROR, NOT_ATTACHED, ATTACH_WORDS.rejected, AGAIN),
+    damaged: attachment(ERROR, NOT_ATTACHED, ATTACH_WORDS.damaged, AGAIN),
   },
 };
 const LOST = {
-  save: stopped("This may or may not have been saved. Check what happened before trying again.", DO_NOT_REPEAT, CHECK),
+  save: stopped(
+    UNKNOWN,
+    "This may or may not have been saved. Check what happened before trying again.",
+    DO_NOT_REPEAT,
+    CHECK,
+  ),
   attach: attachment(
+    UNKNOWN,
     NOT_KNOWN,
     "This may or may not have been saved. Check what happened before trying again.",
     DO_NOT_REPEAT,
@@ -150,10 +158,10 @@ const LOST = {
 };
 /** With no spreadsheet to ask, neither invites another try: the save may have arrived, and the file field stays locked. */
 const CUT_OFF = {
-  save: (status: "unknown" | "saved-not-reloaded") => [DISCONNECTED, ...stopped(WORDS[status], CONNECT_FIRST)],
+  save: (status: "unknown" | "saved-not-reloaded") => [DISCONNECTED, ...stopped(UNKNOWN, WORDS[status], CONNECT_FIRST)],
   attach: (status: "unknown" | "saved-not-reloaded") => [
     DISCONNECTED,
-    ...attachment(status === "unknown" ? NOT_KNOWN : NOT_RELOADED, ATTACH_WORDS[status], CONNECT_FIRST),
+    ...attachment(UNKNOWN, status === "unknown" ? NOT_KNOWN : NOT_RELOADED, ATTACH_WORDS[status], CONNECT_FIRST),
   ],
 };
 const NOT_RECORDED = {

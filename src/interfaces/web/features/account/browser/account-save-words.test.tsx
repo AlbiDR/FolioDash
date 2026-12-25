@@ -67,14 +67,18 @@ const now = (): string[][] =>
   notices(host.querySelector('[aria-labelledby="account-recover-history-heading"]') ?? document.createElement("div"));
 
 const error = (title: string, words: string): string[][] => [["review-problem (alert)", `h3: ${title}`, `p: ${words}`]];
+/** A result nobody can answer for yet is a quiet card, never an error. */
+const unknown = (title: string, words: string): string[][] => [
+  ["notice notice-unknown (alert)", `h3: ${title}`, `p: ${words}`],
+];
 const success = (title: string, words: string): string[][] => [
   ["notice notice-success (status)", `h3: ${title}`, `p: ${words}`],
 ];
-const NOT_CONFIRMED = error(
+const NOT_CONFIRMED = unknown(
   "The result is not known yet",
   "This may or may not have been restored. Check what happened before trying again.",
 );
-const NOT_RELOADED = error(
+const NOT_RELOADED = unknown(
   "Restored, but not reloaded",
   "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing.",
 );
@@ -100,7 +104,7 @@ const AFTER_UNDO: Readonly<Record<RecordResult["status"], string[][]>> = {
 const AFTER_CHECK: Readonly<Record<CheckResult["status"], string[][]>> = {
   recorded: success("History change confirmed", "Saved to your spreadsheet and checked."),
   "saved-not-reloaded": NOT_RELOADED,
-  "cannot-tell": error("The result is not known yet", "Synthetic unreadable answer."),
+  "cannot-tell": unknown("The result is not known yet", "Synthetic unreadable answer."),
   "not-recorded": error(
     "History not restored",
     "Your spreadsheet shows this was not restored. You can safely try again.",

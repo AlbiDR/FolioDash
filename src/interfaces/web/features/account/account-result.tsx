@@ -7,7 +7,10 @@ export function Result(props: { readonly message: Message | null }): JSX.Element
   return (
     <ShowWhen value={props.message}>
       {(message) => (
-        <Notice tone={message.good ? "success" : "error"} title={message.title}>
+        <Notice
+          tone={message.good ? "success" : message.uncertain === true ? "unknown" : "error"}
+          title={message.title}
+        >
           <p>{message.body}</p>
         </Notice>
       )}

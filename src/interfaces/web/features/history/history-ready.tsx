@@ -44,7 +44,7 @@ export function HistoryReady(props: {
           not reproduce its month is refused.
         </p>
       )}
-      {nothingToDo && <p>Nothing to do: the spreadsheet already holds this whole history.</p>}
+      {nothingToDo && <p class="notice-next">Nothing to do: the spreadsheet already holds this whole history.</p>}
     </Notice>
   );
 }

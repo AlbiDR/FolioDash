@@ -72,9 +72,9 @@ const problem = (): string | undefined => host.querySelector("#backfill-problem"
 /** The last words of the screen: while a save is uncertain, they are everything the stage shows. */
 const stage = (): string[] => partsOf(field(host, ".backfill-phase"));
 const held = (words: string): string[] => [
+  `p (alert): ${words}`,
   "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing.",
   `button: ${CHECK}`,
-  `p (alert): ${words}`,
 ];
 
 const UNCERTAIN = ["unknown", "saved-not-reloaded"] as const;

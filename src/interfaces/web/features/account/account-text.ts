@@ -6,6 +6,7 @@ import type {
   TidyOutcome,
   VerifyOutcome,
 } from "../../../../applications/session/session-model";
+import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { formatDateLong, formatMonthYear } from "../../../../core/values/iso-date";
 import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
@@ -13,6 +14,8 @@ import { signInFailed } from "../../presentation/google-text";
 
 export interface Message {
   readonly good: boolean;
+  /** Nobody can say yet what the action did: it is shown as an unknown outcome, never as a failure or a success. */
+  readonly uncertain?: boolean;
   readonly title: string;
   readonly body: string;
 }
@@ -23,6 +26,7 @@ export interface Message {
  */
 export const UNCONFIRMED: Message = {
   good: false,
+  uncertain: true,
   title: "Something went wrong",
   body: saveText.deviceRestore.lost,
 };
@@ -95,6 +99,7 @@ export function describeRestore(outcome: RestoreOutcome): Message {
   if (outcome.status === "sign-in-failed") return notSignedIn(outcome.reason);
   return {
     good: outcome.status === "restored" || outcome.status === "not-needed",
+    ...(isUncertainSave(outcome) ? { uncertain: true } : {}),
     title: saveText.deviceRestore.title[outcome.status],
     body: saveText.deviceRestore.text(outcome),
   };

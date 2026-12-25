@@ -4,12 +4,12 @@ export const stateComponents = {
     app: "Notice, with IssueList inside; SaveOutcome chooses its tone for a save",
     code: ["shared/controls/notice.tsx", "presentation/save-outcome.tsx", "app/styles/content-and-notices.css"],
     variants: { Tone: ["Info", "Busy", "Success", "Warning", "Error", "Unknown", "Result"] }, states: [],
-    status: "change", change: "Adds an Unknown tone, so an unconfirmed save looks neither failed nor like a warning: a quiet card with the sheet's own surface, a gray outline, the question mark and title in the text color, and the blue button as its only color.",
-    notes: ["Today the app has no such tone. SaveOutcome shows an unknown save or restore with the error tone, red with an exclamation mark, exactly like a failed one, and Your data does the same with a restore that was not reloaded. Portfolio's unchecked history change, the waiting expense save and the waiting checkpoint take the amber warning tone; the answer beside the expense save button is plain text.", "Which messages are announced, and how, stays as Notice and LiveStatus do it today: an unknown save is still an alert.", "Never replace an unknown outcome with a plain retry."],
+    status: "same",
+    notes: ["Unknown is an outcome nobody can answer for yet, so it looks neither failed nor saved: a quiet card with the sheet's own surface, a gray outline, the question mark and title in the text color, and the blue button as its only color. SaveOutcome chooses it for every answer isUncertainSave holds back; the waiting expense save, the waiting checkpoint, Portfolio's unchecked history change, an unknown restore in Your data and an earlier statement whose save is not known use it too.", "Which messages are announced, and how, is decided by Notice and LiveStatus, not by the look: an unknown save is still an alert.", "The question whether an unknown expense save never arrived stays inside its card in the app; the design draws it as a warning of its own.", "Never replace an unknown outcome with a plain retry."],
   },
   "Issue item": {
     app: "one row of IssueList", code: ["shared/controls/issue-list.tsx"], variants: {}, states: [],
-    status: "change", change: "The cell reference gets its own column.", notes: ["IssueList reads \"Cell\" or \"Cells\" aloud before the reference."],
+    status: "same", notes: ["IssueList reads \"Cell\" or \"Cells\" aloud before the reference."],
   },
   "Consent check": {
     app: "CheckField as ConsentAction and the import reviews use it", code: ["shared/controls/consent-action.tsx", "shared/controls/check-field.tsx"],

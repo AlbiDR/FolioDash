@@ -328,11 +328,7 @@ export function CashQuestions(props: {
         {result !== null && !result.ok && (
           <LiveStatus as="div" class="review-problem" urgent tabIndex={-1}>
             <h4>This cannot be recorded yet</h4>
-            <ul>
-              {result.issues.map((issue) => (
-                <li key={`${issue.code}-${issue.isin ?? ""}-${issue.message}`}>{issue.message}</li>
-              ))}
-            </ul>
+            <IssueList items={result.issues.map((issue) => issue.message)} />
           </LiveStatus>
         )}
 

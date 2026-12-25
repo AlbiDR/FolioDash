@@ -40,6 +40,7 @@ describe("describeRestore", () => {
   it("keeps an uncertain restore distinct from a failure", () => {
     expect(describeRestore({ status: "unknown", message: "Check the workbook before trying again." })).toEqual({
       good: false,
+      uncertain: true,
       title: "The result is not known yet",
       body: "Check the workbook before trying again.",
     });

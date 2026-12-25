@@ -203,8 +203,8 @@ export const components = {
     app: "Banner on Notice, through DemoNotice",
     code: ["shared/controls/banner.tsx", "shared/controls/notice.tsx", "features/account/demo-notice.tsx", "app/styles/content-and-notices.css"],
     variants: { Layout: ["Stacked", "Row", "Message"] }, states: [],
-    status: "change", change: "A quieter fill and a softer edge.",
-    notes: ["Stacked and Row are one component that wraps when it runs out of width.", "It arrives and leaves with its height, and leaves at once under reduced motion.", "Status and error notices speak to a screen reader; this one does not.", "Flat means it only informs: the sample notice. Success, warning and error notices take a solid edge in their tone.", "Every other tone, and the sample notice while it waits or after a failed sign-in, is drawn as Message."],
+    status: "same",
+    notes: ["Stacked and Row are one component that wraps when it runs out of width.", "It arrives and leaves with its height, and leaves at once under reduced motion.", "Status and error notices speak to a screen reader; this one does not.", "Flat means it only informs: the sample notice. Success, warning and error notices take a solid edge in their tone.", "Every other tone is drawn as Message. So is the sample notice while it waits or after a failed sign-in, where the app keeps its row, so the button pressed stays under the finger."],
   },
   "Record card": {
     app: "a row of ChartValuesTable on a phone",

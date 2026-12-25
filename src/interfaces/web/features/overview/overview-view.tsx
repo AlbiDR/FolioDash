@@ -115,7 +115,7 @@ export function OverviewView(props: {
       <ShowWhen value={attention} class="portfolio-attention cell-12">
         <section class="attention" aria-label="Needs attention">
           {attention.map((item) => (
-            <Notice key={item.id} tone="warning">
+            <Notice key={item.id} tone={item.id === "pending-change" ? "unknown" : "warning"} role="status">
               <p>
                 {item.message} <a href={item.href}>{item.action}</a>
               </p>
