@@ -189,7 +189,11 @@ const assertions = await runSyntheticJourney({
       "window.syntheticExpenses.commands()===5 && !window.syntheticExpenses.pending()",
       "resolution is one new revision and earlier versions remain",
     );
-    await check("!document.querySelector('.expense-conflict')", "the conflict card clears once resolved");
+    // The notice folds away in 300ms, so it is waited for, not read in the frame of the answer.
+    await waitFor(
+      async () => (await evaluate("!document.querySelector('.expense-conflict')")) === true,
+      "the conflict card clears once resolved",
+    );
   },
 });
 console.log(`Synthetic rendered expense recovery passed: ${String(assertions)} assertions.`);

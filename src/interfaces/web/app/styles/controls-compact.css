@@ -12,21 +12,16 @@
  * Selectors carry .shell to beat the component rules whatever order the stylesheets load in.
  */
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
-  /* 40px with 8px or more of clear space around it: every secondary button and quiet action, whose groups stand 8px apart. */
-  .shell :is(.secondary, .quiet-action):not(.import-choice *) {
+  /* 40px with 8px or more of clear space around it: every secondary button and quiet action, whose groups stand 8px apart.
+   * The day's buttons, which stand beside a field, and Discard draft, under the panel of 48px buttons, stay 48px. */
+  .shell :is(.secondary, .quiet-action):not(.import-choice *, .expense-date-controls *, .expense-secondary-actions *) {
     --hit-extend: calc((var(--touch-target) - var(--control-crowded)) / 2);
     position: relative;
     min-height: var(--control-crowded);
   }
 
-  /* Beside a primary button both are one height, the primary's. So are the day's buttons, which stand beside a field, and
-   * Discard draft, under the panel whose buttons are that high. */
-  .shell
-    :is(
-      .primary ~ .secondary,
-      .secondary:has(~ .primary, ~ .reveal-gate > .primary),
-      :is(.expense-date-controls, .expense-secondary-actions) > .secondary
-    ) {
+  /* Beside a primary button both are one height, the primary's. */
+  .shell :is(.primary ~ .secondary, .secondary:has(~ .primary, ~ .reveal-gate > .primary)) {
     --hit-extend: 0px;
     min-height: var(--touch-target);
   }
@@ -37,7 +32,12 @@
     align-self: center;
   }
 
-  .shell :is(.secondary, .quiet-action):not(.import-choice *)::after {
+  .shell
+    :is(.secondary, .quiet-action):not(
+      .import-choice *,
+      .expense-date-controls *,
+      .expense-secondary-actions *
+    )::after {
     content: "";
     position: absolute;
     inset: calc(-1 * var(--hit-extend));

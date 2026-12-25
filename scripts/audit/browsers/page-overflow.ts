@@ -150,8 +150,8 @@ async function checkGroup(page: Page, route: string, selector: string, group: nu
     );
     expectThat(report.drift <= 0.5, `the thumb is ${report.drift.toFixed(2)}px off the chosen option`, here);
     expectThat(report.height >= 47.5, `an option's hit box is ${report.height.toFixed(1)}px high, under 48px`, here);
-    // A period's track is 44px; a status track is as high as the fields beside it and 40px in a row of its own on a phone.
-    const height = period ? 44 : report.width <= 640 ? 40 : 48;
+    // A period's track is 44px; a status track is as high as the fields it stands with, beside them or under them.
+    const height = period ? 44 : 48;
     expectThat(
       Math.abs(report.group - height) <= 0.5,
       `the track is ${report.group.toFixed(1)}px high at ${String(report.width)}px, not ${String(height)}px`,

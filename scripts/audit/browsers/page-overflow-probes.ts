@@ -228,6 +228,17 @@ export const CONTROLS = `(() => {
       return box.width > 0 && box.height > 0 && !element.closest("svg") && getComputedStyle(element).visibility !== "hidden" && !element.matches(".skip-link,a.stretched") && getComputedStyle(element).pointerEvents !== "none" && !closedBeneath(element);
     });
   const clips = (value) => value === "auto" || value === "scroll" || value === "hidden" || value === "clip";
+  // The bottom bar floats over the page, so a control under it now is no overlap as long as scrolling to the end of the page
+  // brings it out above the bar.
+  const bar = document.querySelector(".main-nav");
+  const floats = bar !== null && getComputedStyle(bar).position === "fixed" && window.innerWidth < 1024;
+  const root = document.documentElement;
+  const left = root.scrollHeight - window.innerHeight - window.scrollY;
+  const clears = (a, b) => {
+    if (!floats || bar.contains(a.element) === bar.contains(b.element)) return false;
+    const under = bar.contains(a.element) ? b : a;
+    return under.rect.y + under.rect.h - left <= bar.getBoundingClientRect().top;
+  };
   const boxes = targets.map((element) => {
     const box = element.getBoundingClientRect();
     const after = getComputedStyle(element, "::after");
@@ -270,6 +281,7 @@ export const CONTROLS = `(() => {
     const view = region === null ? { left: 0, top: -1e9, right: document.documentElement.clientWidth, bottom: 1e9 } : region.getBoundingClientRect();
     if (item.rect.x < view.left - 0.5 || item.rect.x + item.rect.w > view.right + 0.5 || item.rect.y < view.top - 0.5 || item.rect.y + item.rect.h > view.bottom + 0.5) found.clipped.push(item.name);
     for (const other of boxes) {
+      if (clears(item, other)) continue;
       if (other === item || item.element.contains(other.element) || other.element.contains(item.element)) continue;
       const across = Math.min(item.rect.x + item.rect.w, other.rect.x + other.rect.w) - Math.max(item.rect.x, other.rect.x);
       const down = Math.min(item.rect.y + item.rect.h, other.rect.y + other.rect.h) - Math.max(item.rect.y, other.rect.y);
