@@ -55,6 +55,23 @@ describe("the two edges of a thumb", () => {
     expect(sampleEdges([start, end], [0, 100], [0, 700], 8).at(-1)).toEqual([0, 100]);
   });
 
+  it.each([
+    ["onward", [600, 700]],
+    ["back", [0, 100]],
+  ] as const)("keeps the speed of both edges when a third choice is pressed %s", (_, third) => {
+    const paths = edgePaths(still([200, 300]), [400, 500], false, TIMES);
+    // Early the front edge moves, late the back edge, and between the two both do.
+    for (const time of [40, 90, 130, 160, 220, 300]) {
+      const midway: [EdgeState, EdgeState] = [paths[0].at(time), paths[1].at(time)];
+      edgePaths(midway, third, true, TIMES).forEach((path, edge) => {
+        const [place, speed] = midway[edge] ?? [NaN, NaN];
+        expect(path.at(0)[0]).toBeCloseTo(place, 6);
+        // Slower than this an edge counts as standing still.
+        expect(Math.abs(path.at(0)[1] - speed)).toBeLessThan(0.02);
+      });
+    }
+  });
+
   it("takes less time for a short way", () => {
     const time = (goal: Edges): number => edgePaths(still([0, 40]), goal, false, TIMES)[0].time;
     expect(time([40, 80])).toBeLessThan(time([300, 340]));

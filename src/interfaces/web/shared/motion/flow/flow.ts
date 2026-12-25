@@ -117,6 +117,9 @@ export function createFlow(parts: FlowParts, landed: () => void, motion: Motion 
         easing: "linear",
         fill: "backwards" as const,
       };
+      // A new animation shows its first keyframe on the next frame. After a turn that is the place already drawn, so the thumb
+      // would stand for a frame at full speed: a turn goes on from the moment its place was read.
+      const turned = live?.clock.timeline?.currentTime ?? null;
       stop();
       rest(goal);
       const clock = motion.play(
@@ -124,7 +127,11 @@ export function createFlow(parts: FlowParts, landed: () => void, motion: Motion 
         steps.map((edges) => ({ ...thumbAt(edges), boxShadow: depthOf(edges, own) })),
         timing,
       );
-      if (words !== null) motion.play(words, steps.map(wordsAt), timing);
+      const wordsClock = words === null ? null : motion.play(words, steps.map(wordsAt), timing);
+      if (turned !== null) {
+        if (clock !== null) clock.startTime = turned;
+        if (wordsClock !== null) wordsClock.startTime = turned;
+      }
       if (clock === null) {
         landed();
         return;

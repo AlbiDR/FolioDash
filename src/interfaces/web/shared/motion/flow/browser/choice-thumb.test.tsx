@@ -129,6 +129,46 @@ it("turns round midway from where it is drawn, without a jump", () => {
   }
 });
 
+/** Every frame of a movement that is turned to `then` after `after` milliseconds, as the page draws it: nothing is paused
+ * or set. The press falls between two frames, as a person's does. */
+async function turned(then: string, after: number): Promise<{ readonly frames: number[][]; readonly press: number }> {
+  const frames: number[][] = [];
+  const start = Number(document.timeline.currentTime);
+  let press = 0;
+  while (moving().length > 0) {
+    await frame();
+    const time = Number(document.timeline.currentTime) - start;
+    if (time === frames.at(-1)?.[0]) continue;
+    frames.push([time, ...box(thumb())]);
+    if (press > 0 || frames.length < 2 || time < after) continue;
+    press = frames.length;
+    await new Promise((resolve) => {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = resolve;
+      channel.port2.postMessage(null);
+    });
+    show(then);
+  }
+  return { frames, press };
+}
+
+it.each([60, 120, 180])("does not stand still for a frame when it is pressed again after %i ms", async (after) => {
+  host.style.width = "700px";
+  show("1M");
+  await frame();
+  show("6M");
+  const { frames, press } = await turned("All", after);
+  const speed = (index: number): number => {
+    const [now = [], before = []] = [frames[index], frames[index - 1]];
+    const way = [1, 2].reduce((sum, edge) => sum + Math.abs((now[edge] ?? NaN) - (before[edge] ?? NaN)), 0);
+    return way / ((now[0] ?? NaN) - (before[0] ?? NaN));
+  };
+  expect(press).toBeGreaterThan(1);
+  expect(speed(press - 1)).toBeGreaterThan(0.1);
+  expect(speed(press)).toBeGreaterThan(0.1);
+  expect(off("All")).toBeLessThan(0.05);
+});
+
 it("gives the accent to the word it leaves and the word it goes to, and to none between", async () => {
   show("1M");
   show("YTD");
