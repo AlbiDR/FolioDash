@@ -30,8 +30,9 @@ export function PageNav(props: {
     const nav = bar.current;
     if (nav === null) return undefined;
     // The bar is pinned while its upper edge rests on the line it sticks to: with the window's edge taken to be one pixel
-    // below that line, a pinned bar is always cut by it. It is told of coming on screen as well, so a jump that lands
-    // with the bar already pinned is not missed. A style query for this exists, but not in Safari.
+    // below that line, a pinned bar is always cut by it. The lower edge is taken away, so a bar further down counts as
+    // whole: one cut by the bottom of a phone when the page opens would otherwise jump to being cut by the line, which is
+    // no news to an observer. A style query for this exists, but not in Safari.
     let line = Number.NaN;
     let observer: IntersectionObserver | null = null;
     const watchLine = (): void => {
@@ -43,7 +44,7 @@ export function PageNav(props: {
         ([entry]) => {
           if (entry !== undefined) setPinned(entry.boundingClientRect.top < next);
         },
-        { rootMargin: `${String(-next)}px 0px 0px 0px`, threshold: [0, 1] },
+        { rootMargin: `${String(-next)}px 0px 1000000px 0px`, threshold: [0, 1] },
       );
       observer.observe(nav);
     };
