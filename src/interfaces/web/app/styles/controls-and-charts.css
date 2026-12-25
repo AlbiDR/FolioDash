@@ -1,34 +1,5 @@
 /* ---------- Controls ---------- */
 
-.segmented {
-  display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: var(--segment-gap, 2px);
-  padding: var(--segment-pad, 3px);
-  background: var(--segment-track);
-  border-radius: var(--shape-full);
-}
-
-.segmented button {
-  min-width: var(--touch-target);
-  height: 1.9rem;
-  padding: 0 var(--space-2-5);
-  font: inherit;
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-muted);
-  background: transparent;
-  border: 0;
-  border-radius: var(--shape-full);
-  cursor: pointer;
-}
-
-.segmented button:active {
-  scale: var(--motion-control-press);
-}
-
 /* Every select draws its own box, so it has one look in every browser. Left to itself, Safari draws a small box of its
  * own and ignores the height, padding and radius of a field. The list that opens stays the system's. */
 select {
@@ -209,12 +180,6 @@ select {
   .chart-controls :is(.range-tabs, .range-dots) > button {
     font-size: var(--text-caption);
   }
-}
-
-.segmented button[aria-pressed="true"] {
-  background: var(--segment-thumb);
-  color: var(--color-text);
-  box-shadow: var(--segment-thumb-shadow);
 }
 
 .dot {

@@ -1,15 +1,5 @@
-/* State, field family: fields, choices, segmented controls and file drop.
+/* State, field family: fields, choices, range tabs and file drop.
  * Role owner under docs/design/polished-by-default.md; rules keep their original relative order. */
-.segmented button {
-  transition:
-    background var(--duration-short) var(--ease-smooth),
-    color var(--duration-short) var(--ease-smooth),
-    transform var(--duration-short) var(--ease-smooth);
-}
-.segmented.range-selector[dir="rtl"]::before,
-[dir="rtl"] .segmented.range-selector:not([dir="ltr"])::before {
-  transform: translateX(calc(-1 * var(--segment-index) * (100% + 2px)));
-}
 /* 54: File-picker feedback. The browser's control lies unseen over the box, so the box answers for it. */
 .file-box {
   transition:
@@ -80,30 +70,9 @@
     color-mix(in srgb, currentcolor 14%, transparent)
   );
 }
-/* The Import entry method's selection surface: an equal-width ::before pill that its view places with --segment-index
- * and --segment-count (import-view.tsx). The range tabs (RangeSelector) draw a measured underline instead, below. */
 .range-selector {
   position: relative;
   isolation: isolate;
-}
-.segmented.range-selector::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: var(--segment-pad, 3px);
-  bottom: var(--segment-pad, 3px);
-  inset-inline-start: var(--segment-pad, 3px);
-  width: calc(
-    (100% - 2 * var(--segment-pad, 3px) - (var(--segment-count) - 1) * var(--segment-gap, 2px)) / var(--segment-count)
-  );
-  border-radius: inherit;
-  background: var(--segment-thumb);
-  box-shadow: var(--segment-thumb-shadow);
-  transform: translateX(calc(var(--segment-index) * (100% + var(--segment-gap, 2px))));
-  /* style-allow layout-motion: the selection pill is sized from the segment count, so it animates its width when the options change; scaling would distort its rounded ends */
-  transition:
-    transform var(--duration-feedback) var(--ease-smooth),
-    width var(--duration-short) var(--ease-smooth);
 }
 /* Range tabs (RangeSelector, docs/design/portfolio-mobile-redesign.md, Performance): plain text tabs along a thin line.
  * The chosen tab is accent and semibold with a short accent underline, measured from its label and sliding to it, after
@@ -255,9 +224,6 @@ input[type="radio"]:checked {
   .field input::placeholder {
     transition: none !important;
   }
-}
-.segmented {
-  transition: background-color var(--duration-medium) var(--ease-smooth);
 }
 @media (prefers-reduced-motion: no-preference) {
   .quiet-action > svg,

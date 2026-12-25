@@ -53,7 +53,6 @@
 @media (forced-colors: active) {
   /* This final rule wins over every motion rule, including layers imported earlier. */
   .nav-link[aria-current="page"],
-  .segmented button[aria-pressed="true"],
   .journey-steps li[aria-current="step"] > span {
     outline: 2px solid Highlight;
     outline-offset: -2px;
