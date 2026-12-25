@@ -3,29 +3,31 @@
 .returns-card {
   container: returns / inline-size;
 }
+.returns-card > .card-title {
+  margin-bottom: var(--space-3);
+}
 .returns-years {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 .returns-year {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 .returns-year-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-bottom: var(--space-1);
 }
 .returns-year-title {
   margin: 0;
   color: var(--color-text);
-  font-size: var(--text-body);
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
 }
 .returns-year-total {
-  font-size: var(--text-body);
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
@@ -48,47 +50,36 @@
   padding: 0;
   list-style: none;
 }
+/* A month: its name at the top and its return at the bottom of a cell as tall as a finger's target. */
 .returns-cell {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-block-size: 3rem;
-  padding: var(--space-1);
-  border-radius: var(--shape-xs);
+  justify-content: space-between;
+  min-block-size: 2.75rem;
+  padding: var(--space-1) 0;
+  border-radius: var(--shape-sm);
   background: var(--color-surface-2);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-.returns-cell-name {
-  color: var(--color-muted);
+  color: var(--color-text);
   font-size: var(--text-caption);
-  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-title);
+  text-align: center;
+  text-wrap: balance;
 }
 .returns-cell-value {
-  font-size: var(--text-caption);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
-/* On a coloured cell the name takes the text colour: the muted one fails contrast on the stronger steps. */
-.returns-cell:is([data-tone="gain"], [data-tone="loss"]) .returns-cell-name {
-  color: var(--color-text);
-}
-/* A month with no return is dimmed: its name and a dash. */
+/* A month with no return is an empty cell: the sheet's own color inside an edge, its name and a dash. */
 .returns-cell[data-tone="none"] {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--edge-raised);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--edge-card);
 }
-.returns-cell[data-tone="none"] .returns-cell-value {
-  color: var(--color-muted);
-  font-weight: var(--weight-regular);
-}
-/* The month still in progress has a dashed outline. */
-.returns-cell[data-pending] {
-  box-shadow: inset 0 0 0 1px var(--color-muted);
-  outline: 1px dashed var(--color-muted);
-  outline-offset: -3px;
+/* The month still in progress keeps its step and loses 60% of its color, not its lightness, so it is not read as a smaller
+ * move. Its name says it in words. */
+.returns-cell[data-pending]:not([data-tone="none"]) {
+  filter: saturate(0.4);
 }
 /* Four steps each: a stronger colour is a larger move. */
 .returns-cell[data-tone="gain"],
@@ -111,40 +102,45 @@
 [data-band="4"] {
   --band-mix: 44;
 }
-/* The key: eight swatches, a wider gap at zero, the labels on the edges between them. */
+/* The key: nine equal steps from the largest loss to the largest gain, zero an empty one of its own, with each label under
+ * the edge between two steps. */
 .returns-key {
   display: grid;
   gap: var(--space-1);
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
 }
 .returns-key-swatches,
 .returns-key-labels {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) var(--space-4) repeat(4, minmax(0, 1fr));
-  gap: 0;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .returns-key-swatches > li {
-  block-size: 0.75rem;
+  block-size: 0.5rem;
   border-radius: var(--shape-full);
-  margin-inline: 1px;
+}
+.returns-key-swatches > [data-tone="none"] {
+  background: var(--color-surface-2);
+  box-shadow: inset 0 0 0 1px var(--control-raised-edge);
 }
 .returns-key-labels > li {
   color: var(--color-muted);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
-  justify-self: end;
-  transform: translateX(50%);
+  line-height: var(--leading-title);
+  justify-self: start;
+  /* From the start of its step to the middle of the gap before it. */
+  translate: calc(-50% - var(--space-1) / 2) 0;
   white-space: nowrap;
 }
 .returns-key-labels > li[data-zero] {
   justify-self: center;
-  transform: none;
+  translate: none;
 }
-/* Each swatch is about 36px wide on a phone, narrower than two neighbouring labels, so the outer steps are named and
- * the 1,5% steps between are left to the swatches. */
+/* A step is about 32px wide on a phone, narrower than two neighboring labels, so the 1,5% steps go without theirs. */
 @media (max-width: 30rem) {
   .returns-key-labels > li:is(:nth-child(2), :nth-child(6)) {
     visibility: hidden;

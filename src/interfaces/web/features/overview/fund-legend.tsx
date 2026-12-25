@@ -36,7 +36,7 @@ export function FundLegend(props: {
   useRowGlide(list, ":scope > li", columnsKey);
   if (held.length === 0) return null;
   return (
-    <ul class="fund-legend" ref={list} data-spread-rows="grid" data-spread-cap="1.6">
+    <ul class="fund-legend" ref={list} data-spread-rows="grid" data-spread-cap="1.15">
       {held.map((fund, index) => (
         <li
           key={fund.isin}
@@ -46,15 +46,15 @@ export function FundLegend(props: {
         >
           <span class="fund-legend-name">{fund.name}</span>
           <span class="fund-legend-invested">
-            <svg class="fund-legend-key dotted" viewBox="0 0 16 4" aria-hidden="true">
-              <line x1="1" x2="15" y1="2" y2="2" />
+            <svg class="fund-legend-key dotted" viewBox="0 0 14 4" aria-hidden="true">
+              <line x1="0" x2="14" y1="2" y2="2" />
             </svg>
             <span class="visually-hidden">Net invested </span>
             <Amount cents={fund.latest?.netInvested ?? null} />
           </span>
           <span class="fund-legend-value">
-            <svg class="fund-legend-key" viewBox="0 0 16 4" aria-hidden="true">
-              <line x1="1" x2="15" y1="2" y2="2" />
+            <svg class="fund-legend-key" viewBox="0 0 14 4" aria-hidden="true">
+              <line x1="0" x2="14" y1="2" y2="2" />
             </svg>
             <span class="visually-hidden">Value </span>
             <Amount cents={fund.latest?.value ?? null} />

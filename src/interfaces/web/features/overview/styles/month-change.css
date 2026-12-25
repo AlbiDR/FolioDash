@@ -1,5 +1,8 @@
 /* The Monthly change in gain card (portfolio-mobile-redesign.md): the chosen month's figures, the funds it came from with
  * diverging bars, then the bars of every month. Motion and interaction states are in shared/ui/motion/. */
+.monthly-card > .card-title {
+  margin-bottom: var(--space-3);
+}
 .month-change-header {
   margin-bottom: var(--space-3);
 }
@@ -7,6 +10,7 @@
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-small);
+  line-height: var(--leading-title);
 }
 /* The only large figure in the card, with its percentage beside it, smaller. */
 .month-change-total {
@@ -23,7 +27,8 @@
   line-height: var(--leading-title);
 }
 .month-change-percent {
-  font-size: var(--text-lead);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
 }
 .month-by-fund {
   margin-bottom: var(--space-3);
@@ -50,14 +55,15 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   column-gap: var(--space-2);
-  row-gap: var(--space-1);
+  row-gap: var(--space-2);
   min-height: var(--touch-target);
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-2);
   /* The padding is the row's hover room: the same margin takes it back, so the fund names stand on the card's text edge. */
-  margin-inline: calc(-1 * var(--space-1));
+  margin-inline: calc(-1 * var(--space-2));
   border-radius: var(--shape-sm);
   color: inherit;
   font-size: var(--text-small);
+  line-height: var(--leading-title);
   text-decoration: none;
 }
 .month-fund-name {
@@ -72,7 +78,10 @@
 .month-fund-figures > :first-child {
   font-weight: var(--weight-semibold);
 }
+/* One width, so the amounts end on one line down the rows. */
 .month-fund-percent {
+  min-inline-size: 3rem;
+  text-align: end;
   color: var(--color-muted);
   font-size: var(--text-caption);
 }
@@ -80,7 +89,7 @@
 .month-fund-percent .loss {
   color: inherit;
 }
-/* The diverging bar: a small rounded pill at zero, slightly taller than the track and lined up from row to row, a lane
+/* The diverging bar: a small rounded pill at zero, twice as tall as the track and lined up from row to row, a lane
  * either side, a gain growing right and a loss growing left, each starting just clear of the pill. */
 .diverge {
   grid-column: 1 / -1;
@@ -88,12 +97,12 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   column-gap: var(--space-1);
-  block-size: 0.5rem;
+  block-size: 0.75rem;
 }
 .diverge-lane {
   display: flex;
   align-items: center;
-  block-size: 0.25rem;
+  block-size: 0.375rem;
   /* The empty track: the bar exists on both sides of zero and the colour fills part of it, so a small move still reads. */
   background: var(--well-fill);
   border-radius: var(--shape-full);
@@ -103,10 +112,9 @@
 }
 .diverge-pill {
   inline-size: 0.25rem;
-  block-size: 0.5rem;
+  block-size: 0.75rem;
   background: var(--color-muted);
   border-radius: var(--shape-full);
-  opacity: 0.6;
 }
 .diverge-bar {
   display: block;

@@ -56,26 +56,24 @@ function Year(props: { readonly year: ReturnsYear; readonly order: number }): JS
   );
 }
 
-/** Eight swatches, losses on the left and gains on the right with a wider gap at zero, under the grid. */
+/** The steps of the key, from the strongest loss to the strongest gain, zero in the middle. */
+const KEY_STEPS = [-4, -3, -2, -1, 0, 1, 2, 3, 4] as const;
+
+/** Nine equal steps under the grid, with each threshold's label under the edge between the two steps it parts. */
 function ColourKey(): JSX.Element {
-  const steps = [4, 3, 2, 1, 1, 2, 3, 4];
   return (
     <div class="returns-key" aria-hidden="true">
       <ul class="returns-key-swatches">
-        {steps.map((band, index) => (
-          <li
-            key={index}
-            data-tone={index < 4 ? "loss" : "gain"}
-            data-band={band}
-            style={{ gridColumn: String(index < 4 ? index + 1 : index + 2) }}
-          />
+        {KEY_STEPS.map((step) => (
+          <li key={step} data-tone={toneOf(step) ?? "none"} data-band={Math.abs(step)} />
         ))}
       </ul>
       <ul class="returns-key-labels">
         {KEY_LABELS.map((label, index) => (
           <li
             key={label}
-            style={{ gridColumn: String(index < 3 ? index + 1 : index + 2) }}
+            // The step the label's edge starts: zero stands on its own step, between the first loss and the first gain.
+            style={{ gridColumn: String(index < 3 ? index + 2 : index === 3 ? 5 : index + 3) }}
             data-zero={index === 3 ? "" : undefined}
           >
             {label}

@@ -68,7 +68,7 @@ const assertions = await runSyntheticJourney({
     // Three calendar years of recorded history show three year blocks, newest first, each in rows of six months, and
     // the colour key under them.
     await check(
-      "(()=>{const years=[...document.querySelectorAll('.returns-card .returns-year')];return years.length===3&&years.every(y=>y.querySelector('.returns-year-title')&&[...y.querySelectorAll('.returns-half')].every(h=>h.children.length===6))&&document.querySelectorAll('.returns-key-swatches li').length===8&&!document.querySelector('.returns-table')})()",
+      "(()=>{const years=[...document.querySelectorAll('.returns-card .returns-year')];return years.length===3&&years.every(y=>y.querySelector('.returns-year-title')&&[...y.querySelectorAll('.returns-half')].every(h=>h.children.length===6))&&document.querySelectorAll('.returns-key-swatches li').length===9&&!document.querySelector('.returns-table')})()",
       "three years of history make three year blocks of six-month rows with a colour key",
     );
     await waitFor(
