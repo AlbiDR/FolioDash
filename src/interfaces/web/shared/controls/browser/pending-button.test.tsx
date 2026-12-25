@@ -70,6 +70,47 @@ it("runs its action once, however often it is pressed while busy", async () => {
   expect(action).toHaveBeenCalledTimes(1);
 });
 
+describe("the focus while an action runs", () => {
+  // The browser drops the focus of a button that is disabled when it next draws the page.
+  const drawn = (): Promise<void> => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 20)));
+
+  it("comes back to the button at the end, for a person at the keyboard with its ring", async () => {
+    show(false);
+    await userEvent.keyboard("{Tab}");
+    button().focus();
+    show(true);
+    await drawn();
+    show(false);
+    expect(document.activeElement).toBe(button());
+    expect(button().matches(":focus-visible")).toBe(true);
+  });
+
+  it("stays where the person went meanwhile, and never comes to a button that did not have it", async () => {
+    const field = document.createElement("input");
+    document.body.append(field);
+    show(false);
+    button().focus();
+    show(true);
+    field.focus();
+    show(false);
+    expect(document.activeElement).toBe(field);
+    field.remove();
+    show(true);
+    await drawn();
+    show(false);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("does not come back to a button that still cannot be pressed", async () => {
+    show(false);
+    button().focus();
+    show(true);
+    await drawn();
+    show(false, { disabled: true });
+    expect(document.activeElement).not.toBe(button());
+  });
+});
+
 it("is the same width at rest and busy, whichever label is longer", () => {
   for (const [label, busyLabel] of [
     ["Save", "Saving the statement…"],
