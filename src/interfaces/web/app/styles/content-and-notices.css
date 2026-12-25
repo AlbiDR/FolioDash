@@ -86,6 +86,12 @@ html:has(.page-nav) {
     --section-nav-top: env(safe-area-inset-top, 0px);
   }
 }
+/* On the narrowest phones the longest name would touch both edges of its thumb, so the names are one step smaller. */
+@media (max-width: 23rem) {
+  .page-nav .page-nav-track {
+    --option-text: var(--text-caption);
+  }
+}
 
 /* ---------- Notices: one family ----------
  * Every message, result, warning and confirmation shares one anatomy: a panel with a drawn edge, a leading icon whose
