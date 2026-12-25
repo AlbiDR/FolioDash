@@ -55,7 +55,6 @@
 .chart-readout-value {
   font-size: var(--text-title);
   font-weight: var(--weight-semibold);
-  letter-spacing: -0.02em;
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
 }
