@@ -88,14 +88,14 @@
   container: activity-list / inline-size;
 }
 /* The totals come first in reading order, so a narrow screen shows what the view adds up to before its days. A wide
- * screen keeps the days on the left and the totals beside them. */
+ * screen puts them on the left and the days beside them, as Portfolio and Expenses do. */
 @media (min-width: 73.76rem) {
-  .activity-list {
-    grid-column: 1 / span 8;
+  .activity-totals {
+    grid-column: 1 / span 4;
     grid-row: 3;
   }
-  .activity-totals {
-    grid-column: 9 / span 4;
+  .activity-list {
+    grid-column: 5 / span 8;
     grid-row: 3;
   }
 }
