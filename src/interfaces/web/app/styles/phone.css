@@ -8,11 +8,6 @@
     padding-top: max(var(--page-inset), calc(env(safe-area-inset-top) + var(--space-1)));
     padding-left: max(var(--page-inset), env(safe-area-inset-left));
     padding-right: max(var(--page-inset), env(safe-area-inset-right));
-    gap: var(--space-3);
-  }
-
-  .dash {
-    gap: var(--gap);
   }
 
   /* The bar floats like a sheet inside the page's margin: one row on every screen, 48px high, with the back button where the

@@ -2,7 +2,6 @@
  * whole width, in the order of the page. */
 .dash.expenses-dashboard {
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3) var(--space-4);
 }
 .dash.expenses-dashboard > * {
   grid-column: 1 / -1;

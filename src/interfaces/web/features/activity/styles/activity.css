@@ -1,7 +1,6 @@
 /* The activity list uses FolioDash's shared cards, range selector, field shape and amounts; this file only composes them.
  * DOM order is the reading order: filters, the totals, then the recorded days they add up. */
 .dash.activity-dashboard {
-  row-gap: var(--space-3);
   align-items: start;
 }
 .activity-dashboard > * {
@@ -91,9 +90,6 @@
 /* The totals come first in reading order, so a narrow screen shows what the view adds up to before its days. A wide
  * screen keeps the days on the left and the totals beside them. */
 @media (min-width: 73.76rem) {
-  .dash.activity-dashboard {
-    column-gap: var(--space-4);
-  }
   .activity-list {
     grid-column: 1 / span 8;
     grid-row: 3;
