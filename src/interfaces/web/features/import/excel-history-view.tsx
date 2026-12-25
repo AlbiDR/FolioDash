@@ -3,7 +3,7 @@ import { todayOnDevice } from "../../presentation/date-field";
 import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import {
   planExcelHistory,
   type ExcelHistoryEntry,
@@ -64,7 +64,8 @@ export function ExcelHistoryView(props: {
   const plan = planExcelHistory(entries, props.ledger, cadence, todayOnDevice());
   const locked = stage !== "dates" && stage !== "done";
 
-  useEffect(() => {
+  // Before the new step is drawn: told after, the sheet showed it at full size for one frame and then went back to glide.
+  useLayoutEffect(() => {
     props.onPlace?.({ step: STEP[stage], stage: `${stage} ${String(reviewIndex)}` });
   }, [stage, reviewIndex, props.onPlace]);
   useLeaveGuard(locked, props.onLock);

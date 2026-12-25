@@ -1,6 +1,6 @@
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import type { JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useLayoutEffect, useState } from "preact/hooks";
 import type {
   ImportPreparer,
   RecordRequest,
@@ -104,7 +104,8 @@ export function BackfillEntry(props: {
         (fileStatement !== null || rows.some((row) => `${row.name}${row.isin}${row.amount}`.trim() !== ""))),
     props.onUnsaved,
   );
-  useEffect(() => {
+  // Before the new step is drawn: told after, the sheet showed it at full size for one frame and then went back to glide.
+  useLayoutEffect(() => {
     props.onPlace?.({ step: STEP[stage], stage });
   }, [stage, props.onPlace]);
   const manual = prepareManualStatement(rows);
