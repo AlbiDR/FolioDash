@@ -7,10 +7,11 @@ import "./choice-thumb.css";
 const hundredth = (value: number): number => Math.round(value * 100) / 100;
 
 /** The two edges of every option, inside the track's own edge, to a fraction of a pixel. A scale an ancestor has while it
- * arrives is taken out. */
+ * arrives is taken out. The track's own width comes from its style, because `offsetWidth` is a whole number: at a width
+ * between two pixels it would read as a scale and move the last option by up to half a pixel. */
 function optionEdges(track: HTMLElement, options: readonly Element[]): Edges[] {
   const frame = track.getBoundingClientRect();
-  const scale = frame.width / track.offsetWidth || 1;
+  const scale = frame.width / Number.parseFloat(getComputedStyle(track).width) || 1;
   return options.map((option) => {
     const box = option.getBoundingClientRect();
     const place = (x: number): number => hundredth((x - frame.left) / scale - track.clientLeft);

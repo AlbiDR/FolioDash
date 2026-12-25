@@ -10,6 +10,8 @@
   --option-text: var(--text-small);
   position: relative;
   isolation: isolate;
+  /* Said here although the whole app has it: optionEdges reads the track's width as the width it is drawn at. */
+  box-sizing: border-box;
   padding: var(--thumb-rim);
   border-radius: var(--shape-md);
   background: var(--well-fill);

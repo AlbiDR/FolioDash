@@ -15,6 +15,8 @@ afterEach(() => {
   render(null, host);
   host.replaceChildren();
   host.removeAttribute("dir");
+  host.style.cssText = "width: 340px";
+  document.documentElement.removeAttribute("dir");
   document.documentElement.style.fontSize = "";
 });
 
@@ -174,4 +176,21 @@ it("ends on the choice when an option is added while it moves", async () => {
   await rest();
   await frame();
   expect(off("All")).toBeLessThan(0.5);
+});
+
+// Half a pixel is what an error of the scale adds up to at the end of the track, so these allow a tenth of that.
+it.each([
+  ["a track a fraction of a pixel wide", { width: "333.4px" }, ""],
+  ["a track that rounds up", { width: "333.6px" }, ""],
+  ["a scale of an ancestor", { width: "333.4px", transform: "scale(0.96)" }, ""],
+  ["a larger text", { width: "max-content" }, "110%"],
+])("lies exactly over every option with %s", (_, style, fontSize) => {
+  Object.assign(host.style, style);
+  document.documentElement.style.fontSize = fontSize;
+  const worst = NAMES.map((name) => {
+    render(null, host);
+    show(name);
+    return off(name);
+  });
+  expect(Math.max(...worst)).toBeLessThan(0.05);
 });
