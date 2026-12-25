@@ -34,8 +34,9 @@ export async function holdingsJourney({
   await openDetails();
   await survey("Portfolio / twelve funds / search and disclosures");
   // The boxes are the only list, at every width: one per fund, held funds first, then the closed ones.
+  // The panel of recent statements, opened above, holds tables of its own.
   await check(
-    "(()=>{const boxes=[...document.querySelectorAll('.holdings-list > li')];const closed=boxes.map(box=>box.textContent.includes('Closed \\u00b7'));const firstClosed=closed.indexOf(true);return boxes.length>=10&&firstClosed>0&&closed.slice(firstClosed).every(Boolean)&&!document.querySelector('.portfolio-holdings table')})()",
+    "(()=>{const boxes=[...document.querySelectorAll('.holdings-list > li')];const closed=boxes.map(box=>box.textContent.includes('Closed \\u00b7'));const firstClosed=closed.indexOf(true);return boxes.length>=10&&firstClosed>0&&closed.slice(firstClosed).every(Boolean)&&!document.querySelector('.portfolio-holdings table:not(.card-dialog table)')})()",
     "twelve funds: one box each, held funds first and closed funds after, and no table",
   );
   // Boxes a search removes stay while they fade, then leave: watch for the marker, then check none remain and the list shrank.
