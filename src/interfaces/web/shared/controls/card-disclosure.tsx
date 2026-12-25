@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from "preact";
-import { unfolding } from "./disclosure";
+import { UnfoldHead, unfolding } from "./disclosure";
 
 /**
  * The collapsible row at the end of every card.
@@ -55,7 +55,7 @@ export function CardDisclosure(props: {
             },
           })}
     >
-      <summary>{props.summary}</summary>
+      <UnfoldHead>{props.summary}</UnfoldHead>
       {props.children}
     </details>
   );

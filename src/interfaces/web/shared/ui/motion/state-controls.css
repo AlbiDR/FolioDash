@@ -61,8 +61,8 @@ summary {
 /* 27: Its chevron's two bars turn through a flat line to the other side (app/styles/rows.css), and turn round from where
  * they are when the row is pressed again. */
 @media (prefers-reduced-motion: no-preference) {
-  .unfold-row > summary::before,
-  .unfold-row > summary::after {
+  .unfold-chevron::before,
+  .unfold-chevron::after {
     transition: transform var(--time-layer) var(--ease-morph);
   }
 }

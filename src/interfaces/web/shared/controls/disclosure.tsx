@@ -4,6 +4,22 @@ import type { ComponentChildren } from "preact";
 export const unfolding = (own: string | undefined): string => (own === undefined ? "unfold-row" : `unfold-row ${own}`);
 
 /**
+ * What is pressed on a row that grows: its label and the chevron, two bars that turn through a flat line to the other
+ * side while the row opens (app/styles/rows.css). The two disclosures here and CardDisclosure are built on it.
+ *
+ * @catalogue Layout and navigation
+ * @instead a `<summary>` with a chevron of its own
+ */
+export function UnfoldHead(props: { readonly children: ComponentChildren }) {
+  return (
+    <summary>
+      {props.children}
+      <span class="unfold-chevron" aria-hidden="true" />
+    </summary>
+  );
+}
+
+/**
  * The secondary "more" disclosure: a native `<details>` whose summary may carry a one-line description. It is the same
  * raised row as a card's (app/styles/rows.css), and the row itself grows around its content.
  *
@@ -23,10 +39,10 @@ export function Disclosure(props: {
   return (
     <div class="more" inert={props.inert}>
       <details class={unfolding(props.class)} open={props.open}>
-        <summary>
+        <UnfoldHead>
           {props.summary}
           {props.description === undefined ? null : <span class="disclosure-description">{props.description}</span>}
-        </summary>
+        </UnfoldHead>
         {props.children}
       </details>
     </div>
@@ -48,7 +64,7 @@ export function InlineDisclosure(props: {
 }) {
   return (
     <details class={unfolding(props.class)}>
-      <summary>{props.summary}</summary>
+      <UnfoldHead>{props.summary}</UnfoldHead>
       {props.children}
     </details>
   );

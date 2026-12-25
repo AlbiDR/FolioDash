@@ -70,8 +70,15 @@ button.open-row > svg,
 }
 /* Its chevron is two bars with one bend between them: opening turns each about its own middle, so the bend passes through
  * a flat line to the other side. At rest they lie on the lines of the 16px chevron of the icon set. */
-.unfold-row > summary::before,
-.unfold-row > summary::after {
+.unfold-chevron {
+  position: absolute;
+  inset-block-start: calc(50% - 0.5rem);
+  inset-inline-end: var(--row-inset);
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.unfold-chevron::before,
+.unfold-chevron::after {
   --bar: 7.72px;
   content: "";
   position: absolute;
@@ -81,18 +88,18 @@ button.open-row > svg,
   border-radius: 0.4px;
   background: var(--color-muted);
 }
-.unfold-row > summary::before {
-  inset-inline-end: calc(var(--row-inset) + 6.16px);
+.unfold-chevron::before {
+  inset-inline-end: 6.16px;
   transform: rotate(45deg);
 }
-.unfold-row > summary::after {
-  inset-inline-end: calc(var(--row-inset) + 2.12px);
+.unfold-chevron::after {
+  inset-inline-end: 2.12px;
   transform: rotate(-45deg);
 }
-.unfold-row[open]:not([data-closing]) > summary::before {
+.unfold-row[open]:not([data-closing]) > summary > .unfold-chevron::before {
   transform: translateY(-1px) rotate(-45deg);
 }
-.unfold-row[open]:not([data-closing]) > summary::after {
+.unfold-row[open]:not([data-closing]) > summary > .unfold-chevron::after {
   transform: translateY(-1px) rotate(45deg);
 }
 /* The content stands on the label's edge. The inset belongs to the content box, not to the row: the box clips what it has
@@ -164,8 +171,8 @@ button.open-row > svg,
   .row-link {
     border: 1px solid ButtonBorder;
   }
-  .unfold-row > summary::before,
-  .unfold-row > summary::after {
+  .unfold-chevron::before,
+  .unfold-chevron::after {
     background: CanvasText;
   }
 }

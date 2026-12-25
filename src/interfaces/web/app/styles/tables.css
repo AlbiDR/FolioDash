@@ -40,6 +40,9 @@ table {
 }
 .data-table {
   width: 100%;
+  /* Each line belongs to one cell. Collapsed, a line between two rows is painted for both and comes out darker. */
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
@@ -47,7 +50,7 @@ table {
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--edge-divider);
   text-align: end;
-  vertical-align: top;
+  vertical-align: middle;
 }
 .data-table :is(th, td):not(:first-child) {
   padding-inline-start: var(--space-3);
