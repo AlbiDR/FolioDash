@@ -22,42 +22,45 @@ export function HoldingsList(props: {
   /** The cards arrive with the one they lie on instead of each rising in turn: a card holding many keeps its arrival to one motion. */
   readonly still?: boolean;
 }): JSX.Element {
-  // Only the funds the card opened with rise in turn. One that leaves only fades, and one a search brings back only fades
-  // in: it never waits for its turn in an arrival that is long over.
-  const opened = useRef<Set<string> | null>(null);
-  opened.current ??= new Set(props.still === true ? [] : props.funds.map((fund) => fund.isin));
-  const rising = opened.current;
-  for (const isin of [...props.leaving, ...props.fresh]) rising.delete(isin);
+  // Only the funds the card opened with rise, each in the turn it had then: a new order never sends one back to wait. One
+  // that leaves only fades, and one a search brings back only fades in.
+  const opened = useRef<Map<string, number> | null>(null);
+  opened.current ??= new Map(props.still === true ? [] : props.funds.map((fund, turn) => [fund.isin, turn]));
+  const turns = opened.current;
+  for (const isin of [...props.leaving, ...props.fresh]) turns.delete(isin);
   return (
     <ul class="holdings-list">
-      {props.funds.map((fund, index) => (
-        <FundCard
-          key={fund.isin}
-          fund={fund}
-          color={props.colors.get(fund.isin)}
-          class={[
-            rising.has(fund.isin) ? chartArrivalClass("rise") : "",
-            props.leaving.has(fund.isin) ? "row-leaving" : props.fresh.has(fund.isin) ? "holding-new" : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          style={rising.has(fund.isin) ? chartArrivalOrder(index) : undefined}
-          inert={props.leaving.has(fund.isin)}
-          aria-hidden={props.leaving.has(fund.isin) ? true : undefined}
-          onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") props.onPoint(fund.isin);
-          }}
-          onPointerLeave={() => {
-            props.onPoint(null);
-          }}
-          onFocusIn={() => {
-            props.onPoint(fund.isin);
-          }}
-          onFocusOut={() => {
-            props.onPoint(null);
-          }}
-        />
-      ))}
+      {props.funds.map((fund) => {
+        const turn = turns.get(fund.isin);
+        return (
+          <FundCard
+            key={fund.isin}
+            fund={fund}
+            color={props.colors.get(fund.isin)}
+            class={[
+              turn !== undefined ? chartArrivalClass("rise") : "",
+              props.leaving.has(fund.isin) ? "row-leaving" : props.fresh.has(fund.isin) ? "holding-new" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            style={turn === undefined ? undefined : chartArrivalOrder(turn)}
+            inert={props.leaving.has(fund.isin)}
+            aria-hidden={props.leaving.has(fund.isin) ? true : undefined}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") props.onPoint(fund.isin);
+            }}
+            onPointerLeave={() => {
+              props.onPoint(null);
+            }}
+            onFocusIn={() => {
+              props.onPoint(fund.isin);
+            }}
+            onFocusOut={() => {
+              props.onPoint(null);
+            }}
+          />
+        );
+      })}
     </ul>
   );
 }

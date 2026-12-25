@@ -45,3 +45,11 @@ it("lets only the funds the card opened with rise in turn, never one a search to
   show(["B", "A"]);
   expect(rising()).toEqual([false, true]);
 });
+
+it("keeps each fund's turn when the order changes, so no box goes back to wait", () => {
+  const turn = (box: number) =>
+    host.querySelectorAll<HTMLElement>(".holdings-list > li")[box]?.style.getPropertyValue("--motion-index");
+  show(["A", "B"]);
+  show(["B", "A"]);
+  expect([turn(0), turn(1)]).toEqual(["1", "0"]);
+});
