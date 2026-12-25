@@ -206,9 +206,11 @@
   }
 }
 
-/* During the theme control's circle reveal (app/toolbar/theme-morph.ts) the whole page is one picture: the sidebar and
+/* During the theme control's circle reveal (app/toolbar/theme-morph.ts) the old theme is one picture: the sidebar and
  * toolbar are not named (above), so they are not drawn above it in the new theme at once, and the page's own exit and
- * entry are not played. Only those three elements change for it, so starting the reveal restyles nothing else. The new
+ * entry are not played. The new theme is the page itself, seen through a growing hole in that picture: from the change on
+ * the page has no name, so the browser takes no picture of it, and the old one takes no pointer. A press during the reveal
+ * is therefore the browser's own press on what lies there, never one a script sends again. Only those three elements change for it, so starting the reveal restyles nothing else. The new
  * theme is applied with every transition held off, in the same style change as the colours themselves: the page's
  * colour, background, border and shadow transitions would otherwise all start under the reveal, keeping the main
  * thread busy and drawing the new picture through their old colours. */
@@ -224,8 +226,13 @@
 :root[data-theme-blurless] {
   --glass: color-mix(in srgb, var(--color-surface) 92%, transparent);
 }
-:root[data-theme-reveal]::view-transition-old(root),
-:root[data-theme-reveal]::view-transition-new(root) {
+:root[data-theme-reveal="live"] {
+  view-transition-name: none;
+}
+:root[data-theme-reveal]::view-transition {
+  pointer-events: none;
+}
+:root[data-theme-reveal]::view-transition-old(root) {
   animation: none;
   mix-blend-mode: normal;
 }

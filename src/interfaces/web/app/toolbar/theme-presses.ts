@@ -1,7 +1,12 @@
 /*
- * Presses while the new theme spreads (theme-morph.ts). The page is then one picture, and Chromium and WebKit both hand
- * every pointer press to the root element. So the press is read here, by where it lands: on the button that started the
- * reveal it turns the light round, and anywhere else it ends the reveal at once and goes on to what it was meant for.
+ * Presses while the new theme spreads (theme-morph.ts). The page under the old theme's picture is live, so every press is
+ * the browser's own, on the control it was made on: nothing here finds out what a press was meant for, and nothing sends
+ * one again. A press sent by a script goes round what the browser protects: a press taken back by sliding off, a control
+ * that is off, and the windows only a person's own press may open (sign-in, a file chooser).
+ *
+ * Only in the first frames, while the browser takes its picture of the old theme, does a pointer meet the root element and
+ * no control. Such a press is lost and the person presses again. The one exception is the button that started the reveal,
+ * which is listening already: a press that begins and ends on it turns the light round.
  */
 
 /** A reveal under way, as far as a press needs to know it. */
@@ -11,11 +16,11 @@ export interface PressedReveal {
   readonly running: () => boolean;
   readonly turn: () => void;
   readonly end: () => void;
-  /** Settles once the page itself is back under the pointer. */
+  /** Settles once the picture has gone. */
   readonly over: Promise<unknown>;
 }
 
-/** True where a press belongs to the button: its box and the hit box laid over it (docs/operations/web-quality.md). */
+/** True where a press lies on the button: its box and the hit box laid over it (docs/operations/web-quality.md). */
 function covers(button: HTMLElement, press: MouseEvent): boolean {
   const box = button.getBoundingClientRect();
   const hit = getComputedStyle(button, "::after");
@@ -28,59 +33,31 @@ function covers(button: HTMLElement, press: MouseEvent): boolean {
   );
 }
 
-/** Gives a press that landed on the picture to what lies there on the page. */
-function passOn(press: MouseEvent): void {
-  const meant = document.elementFromPoint(press.clientX, press.clientY);
-  if (meant === null) return;
-  const field = meant.closest<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea");
-  field?.focus();
-  meant.dispatchEvent(new MouseEvent("click", press));
-  if (field?.matches("select, [type='date']") !== true || !("showPicker" in field)) return;
-  try {
-    field.showPicker();
-  } catch {
-    // The browser wants a press of its own for this list; the field has the focus and the next press opens it.
-  }
-}
-
-/** Listens for as long as the reveal runs, and until a press that ended it has arrived. */
-export function hearPresses(reveal: PressedReveal): void {
-  const { button, running, turn, end, over } = reveal;
+/**
+ * Listens for as long as the reveal runs. A press on the button that started it turns the light round and starts no second
+ * change. Any other press, from a pointer, a finger or the keyboard, ends the reveal and goes on its own way.
+ */
+export function hearPresses({ button, running, turn, end, over }: PressedReveal): void {
   const ears = new AbortController();
   const options = { capture: true, signal: ears.signal };
-  const picture = document.documentElement;
-  /** A pointer went down on the picture and its click has not come yet. */
-  let pressed = false;
-  const release = (): void => {
-    pressed = false;
-    if (!running()) ears.abort();
-  };
+  /** The last press began on the button, though the browser gave it to the root. */
+  let begun = false;
+  const onPicture = (event: MouseEvent): boolean => event.target === document.documentElement && covers(button, event);
   const down = (event: PointerEvent): void => {
-    pressed = running() && event.target === picture;
-    if (!running()) ears.abort();
-    else if (pressed ? !covers(button, event) : !button.contains(event.target as Node)) end();
+    begun = onPicture(event);
+    if (!begun && !button.contains(event.target as Node)) end();
   };
   const click = (event: MouseEvent): void => {
-    if (event.target !== picture) {
-      // From the keyboard, or a tap the browser aimed again after the picture had gone.
-      if (running() && button.contains(event.target as Node)) {
-        event.preventDefault();
-        event.stopPropagation();
-        turn();
-      } else end();
-    } else if (running() && covers(button, event)) turn();
-    else if (pressed) {
-      end();
-      void over.then(() => {
-        passOn(event);
-      });
+    if (!button.contains(event.target as Node) && !(begun && onPicture(event))) end();
+    else if (running()) {
+      event.preventDefault();
+      event.stopPropagation();
+      turn();
     }
-    release();
   };
   window.addEventListener("pointerdown", down, options);
   window.addEventListener("click", click, options);
-  window.addEventListener("pointercancel", release, options);
   void over.then(() => {
-    if (!pressed) ears.abort();
+    ears.abort();
   });
 }

@@ -22,7 +22,7 @@ import {
 } from "playwright";
 import { WAIT } from "../../lib/audit-timing.ts";
 import { atRest, sawArrival, WATCH_ARRIVAL } from "./arrival-probe.ts";
-import { themeChangeOnNotice } from "./theme-change-probe.ts";
+import { pressesDuringThemeChange, themeChangeOnNotice } from "./theme-change-probe.ts";
 import { HOLDINGS_FIT } from "./holdings-fit-probe.ts";
 import { inspectShareBar } from "./holdings-share-probe.ts";
 import { SMALL_TOUCH_TARGETS } from "./touch-target-probe.ts";
@@ -344,6 +344,9 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         `a theme change moved the sample notice (${String(themed.moved)} frames) or started on it: ${themed.started.join(", ")}`,
         where,
       );
+    const lost = await pressesDuringThemeChange(page, profile.phone);
+    if (lost === null) notes.push(`${where}: the theme control or the amounts button was not shown`);
+    else expectThat(lost.length === 0, `presses during a theme change: ${lost.join("; ")}`, where);
     const jump = page.locator(".page-nav button").first();
     if ((await jump.count()) > 0 && (await jump.isVisible())) {
       await jump.click();

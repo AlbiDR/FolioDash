@@ -1,14 +1,14 @@
-// Theme journey: the new theme spreads from the control as one picture, so every press goes to the root element. A second
-// press on the control sends it back from where it is, and a press anywhere else ends it and still reaches what it was
-// meant for (app/toolbar/theme-presses.ts, docs/design/ui-system.md, Daylight). The presses are real pointer input, because
-// a scripted click() lands on the control itself and never meets the picture.
+// Theme journey: the new theme spreads from the control through a growing hole in the old theme's picture. A second press on
+// the control sends it back from where it is, and a press anywhere else ends it and is the page's own
+// (app/toolbar/theme-presses.ts, docs/design/ui-system.md, Theme reveal). The presses are real pointer input, because a
+// scripted click() lands on the control itself and would not notice a picture that takes the pointer.
 import type { JourneyContext } from "./browser-steps.ts";
 
 const LABEL = "document.querySelector('.theme-flip').getAttribute('aria-label')";
 const DRAWN = "getComputedStyle(document.documentElement).colorScheme";
 /** The circle, once it has moved and while it still has a way to go. */
 const MIDWAY =
-  "document.getAnimations().some(a=>a.effect?.pseudoElement==='::view-transition-new(root)'&&Number(a.currentTime)>150&&Number(a.currentTime)<700)";
+  "document.getAnimations().some(a=>a.effect?.pseudoElement==='::view-transition-old(root)'&&a.effect.getKeyframes()[0].clipPath&&Number(a.currentTime)>150&&Number(a.currentTime)<700)";
 const OVER = "!document.documentElement.matches(':active-view-transition,[data-theme-quiet]')";
 
 export async function themeJourney({ call, evaluate, check, visit, waitFor }: JourneyContext): Promise<void> {

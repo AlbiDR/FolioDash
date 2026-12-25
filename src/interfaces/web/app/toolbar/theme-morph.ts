@@ -12,6 +12,8 @@ import { hearPresses } from "./theme-presses";
 
 const ANIMATED = ["opacity", "scale", "translate"] as const;
 const REVEALING = "data-theme-reveal";
+/** Its value from the change of theme on: the page is no longer taken as a picture and answers presses (arrival.css). */
+const LIVE = "live";
 /** Set with the new theme, in the same style change: no colour transition is started under the reveal. */
 const QUIET = "data-theme-quiet";
 /**
@@ -146,19 +148,19 @@ function afterDrawing(run: () => void): void {
 }
 
 /**
- * The page is a picture while the new theme spreads, so a pointer rests on nothing and the icon under it would drop its
- * pose and take it again afterwards. It is held until the reveal has ended and the pointer moves: only then does the
- * browser know again what is under it. Returns the way to let go.
+ * While the browser takes its picture of the old theme a pointer rests on the root and on no control, so the icon under it
+ * would drop its pose and take it again a frame later. It is held until the pointer moves over the page itself: from then
+ * on the browser knows again what is under it.
  */
-function holdPose(button: HTMLElement): () => void {
-  if (!button.matches(":hover")) return () => undefined;
+function holdPose(button: HTMLElement): void {
+  if (!button.matches(":hover")) return;
   button.setAttribute(HELD, "");
-  return () => {
-    const release = (): void => {
-      button.removeAttribute(HELD);
-    };
-    window.addEventListener("pointermove", release, { once: true });
+  const release = (event: Event): void => {
+    if (event.target === document.documentElement) return;
+    button.removeAttribute(HELD);
+    window.removeEventListener("pointermove", release);
   };
+  window.addEventListener("pointermove", release);
 }
 
 /** The icon follows the light: each part goes from its drawn pose to the one of the theme the control then says. */
@@ -169,41 +171,47 @@ function turnIcon(button: HTMLElement, change: () => void): void {
   morph(poses, control?.dataset["shows"] === "dark");
 }
 
-/** The circle from the button to the farthest corner. Its first frame is the button itself, so it shows where it comes from. */
-function circleFrom(button: HTMLElement): [string, string] {
+/**
+ * The hole in the old picture, from the button to the farthest corner. Its first frame is the button itself, so it shows
+ * where it comes from. Two arcs make the circle; the outer edge lies well outside the screen.
+ */
+function holeFrom(button: HTMLElement): [string, string] {
   const box = button.getBoundingClientRect();
   const x = box.left + box.width / 2;
   const y = box.top + box.height / 2;
   const far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
   const near = Math.min(box.width, box.height) / 2;
-  return [near, far].map((radius) => `circle(${String(radius)}px at ${String(x)}px ${String(y)}px)`) as [
-    string,
-    string,
-  ];
+  const arc = (radius: number, across: number): string =>
+    `a${String(radius)} ${String(radius)} 0 1 0 ${String(across)} 0`;
+  return [near, far].map(
+    (radius) =>
+      `path(evenodd, "M-9999 -9999H19999V19999H-9999ZM${String(x - radius)} ${String(y)}${arc(radius, 2 * radius)}${arc(radius, -2 * radius)}Z")`,
+  ) as [string, string];
 }
 
 /**
  * Spreads the new theme from the button as a circle; without view transitions, or with reduced motion, it switches at
- * once. Everything is read before the change: inside it only `apply` runs, with the page's colour transitions held
- * off, and the circle is drawn by the compositor where the browser can (Chromium; elsewhere on an idle main thread).
+ * once. Everything is read before the change: inside it only `apply` runs, with the page's colour transitions held off.
  *
- * A press on the button while it spreads sends the circle back from where it is, and once more sends it on. A press
- * anywhere else ends it at once and is passed on (theme-presses.ts). The page keeps the new theme under the picture until
- * the circle has gone all the way back; only then does it take the old one again.
+ * Only the old theme is a picture. The new one is the page itself, seen through a growing hole in that picture, and the
+ * picture takes no pointer, so every press is the browser's own press on the control under it. A press on the button
+ * sends the circle back from where it is, and once more sends it on; a press anywhere else ends it at once
+ * (theme-presses.ts). The page keeps the new theme under the picture until the circle has gone all the way back; only then
+ * does it take the old one again.
  */
 export function revealFrom(button: HTMLElement, apply: () => void): void {
   if (typeof document.startViewTransition !== "function" || prefersReducedMotion() || revealing || inViewTransition()) {
     apply();
     return;
   }
-  const circle = circleFrom(button);
+  const hole = holeFrom(button);
   const timing = { duration: motionMilliseconds(token("--time-reveal")), easing: token("--ease-morph") };
   const root = document.documentElement;
   root.setAttribute(REVEALING, "");
   if (dropsBackdropInTransitions()) root.setAttribute(BLURLESS, "");
   revealing = true;
   owner = undefined;
-  const letGo = holdPose(button);
+  holdPose(button);
   let running = true;
   let back = false;
   let spread: Animation | undefined;
@@ -228,6 +236,7 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
   try {
     transition = document.startViewTransition(() => {
       root.setAttribute(QUIET, "");
+      root.setAttribute(REVEALING, LIVE);
       flushSync(apply);
       if (early) turn();
     });
@@ -236,7 +245,6 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
     root.removeAttribute(QUIET);
     root.removeAttribute(BLURLESS);
     revealing = false;
-    letGo();
     apply();
     return;
   }
@@ -261,8 +269,8 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
         return;
       }
       spread = root.animate(
-        { clipPath: circle },
-        { ...timing, fill: "both", pseudoElement: "::view-transition-new(root)" },
+        { clipPath: hole },
+        { ...timing, fill: "both", pseudoElement: "::view-transition-old(root)" },
       );
       // The picture stays until it is known which theme does, so the page is never drawn in the one it is leaving.
       hold = root.animate([{ opacity: 1 }, { opacity: 1 }], {
@@ -284,7 +292,6 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
       root.removeAttribute(REVEALING);
       root.removeAttribute(BLURLESS);
       revealing = false;
-      letGo();
       const loud = (): void => {
         if (!revealing) root.removeAttribute(QUIET);
       };
