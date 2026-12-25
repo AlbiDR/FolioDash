@@ -16,6 +16,22 @@ import { InlineDisclosure } from "../../shared/controls/disclosure";
 import { RevealGate } from "../../presentation/privacy/reveal-gate";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
+import { useStepCamera } from "../../shared/motion/step/step-camera";
+
+/** What another day changes: the date and its state, the amounts in the fields, and what the save panel says of them. */
+const DAY_PARTS = [
+  ".expense-date",
+  ".card-head > .expense-state",
+  ".expense-jump input",
+  ".expense-field input",
+  ".expense-day-total .card-label",
+  ".expense-day-total .expense-total",
+  ".expense-entry-completeness > span:first-child",
+  ".expense-entry-completeness > .expense-state",
+  ".expense-no-costs",
+  ".expense-save-button .pending-label > span:first-child",
+  ".expense-saved-state p",
+];
 
 export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -56,6 +72,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
     nextWorkday,
     showForm,
   } = x;
+  useStepCamera(editorElement, editor.date, DAY_PARTS, hidden);
   return (
     <Card
       as="article"

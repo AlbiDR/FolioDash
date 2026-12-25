@@ -1,0 +1,276 @@
+import type { RefObject } from "preact";
+import { useLayoutEffect, useState } from "preact/hooks";
+import { createMotion, timingFrom } from "../animate";
+import { onReducedMotionChange, prefersReducedMotion } from "../reduced-motion";
+import "./step-camera.css";
+import { arrivalFrames, departureFrames, type Drawn, planStep, stepDirection } from "./step-plan";
+
+/** One part as it was drawn before the step, with the copy of it that leaves. */
+interface Left extends Drawn {
+  readonly says: string;
+  readonly copy: HTMLElement;
+  readonly parent: HTMLElement;
+  /** The box it is placed in. */
+  readonly host: HTMLElement;
+  /** Its place in that box and its size, without the movement it had. */
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+const saysOf = (part: HTMLElement): string => (part instanceof HTMLInputElement ? part.value : part.textContent.trim());
+
+const isPicker = (part: HTMLElement): boolean => part instanceof HTMLInputElement && part.type === "date";
+
+function drawnOf(part: Element): Drawn {
+  const style = getComputedStyle(part);
+  const x = Number.parseFloat(style.translate);
+  return { x: Number.isFinite(x) ? x : 0, opacity: Number.parseFloat(style.opacity) };
+}
+
+/** What a part may have from its place among its siblings, which a copy at another place would lose. */
+const LOOK = [
+  "font",
+  "font-variant-numeric",
+  "letter-spacing",
+  "color",
+  "text-align",
+  "white-space",
+  "padding",
+] as const;
+
+/** The box a part is placed in. An element that has no box of its own cannot hold a copy in place. */
+function hostOf(part: HTMLElement): HTMLElement {
+  let host = part.parentElement ?? part;
+  while (host.parentElement !== null && getComputedStyle(host).display === "contents") host = host.parentElement;
+  return host;
+}
+
+/** A picture of a part: nothing in it has a name, takes the focus or can be read as text. */
+function pictureOf(part: HTMLElement): HTMLElement {
+  const copy = part.cloneNode(true) as HTMLElement;
+  for (const extra of copy.querySelectorAll(".visually-hidden, .veil")) extra.remove();
+  for (const element of [copy, ...copy.querySelectorAll<HTMLElement>("*")])
+    for (const { name } of [...element.attributes])
+      if (/^(id|name|for|role|tabindex|aria-.*|data-spoken|data-veiled)$/.test(name)) element.removeAttribute(name);
+  const texts = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+  const words: Text[] = [];
+  while (texts.nextNode()) words.push(texts.currentNode as Text);
+  for (const text of words) {
+    if (text.data.trim() === "") continue;
+    const ink = document.createElement("step-ink");
+    ink.dataset["c"] = text.data;
+    text.replaceWith(ink);
+  }
+  if (copy instanceof HTMLInputElement) copy.value = (part as HTMLInputElement).value;
+  const style = getComputedStyle(part);
+  for (const property of LOOK) copy.style.setProperty(property, style.getPropertyValue(property));
+  copy.classList.add("step-copy");
+  copy.ariaHidden = "true";
+  copy.inert = true;
+  return copy;
+}
+
+/** Every part on the surface by its selector and its number there, so a part is found again when its element is new. */
+function partsOf(surface: HTMLElement, selectors: readonly string[]): Map<string, HTMLElement> {
+  const parts = new Map<string, HTMLElement>();
+  for (const selector of selectors) {
+    let number = 0;
+    for (const part of surface.querySelectorAll<HTMLElement>(selector))
+      if (part.closest(".step-copy") === null) parts.set(`${selector} ${String(number++)}`, part);
+  }
+  return parts;
+}
+
+function leftOf(part: HTMLElement): Left | null {
+  const parent = part.parentElement;
+  const says = saysOf(part);
+  if (parent === null || says === "") return null;
+  const box = part.getBoundingClientRect();
+  if (box.width === 0) return null;
+  const drawn = drawnOf(part);
+  const host = hostOf(part);
+  const from = host.getBoundingClientRect();
+  return {
+    ...drawn,
+    says,
+    copy: pictureOf(part),
+    parent,
+    host,
+    left: box.left - drawn.x - from.left,
+    top: box.top - from.top,
+    width: box.width,
+    height: box.height,
+  };
+}
+
+function createStepCamera(selectors: readonly string[]) {
+  const motion = createMotion();
+  const copies = new Map<HTMLElement, { readonly key: string; readonly says: string; readonly host: HTMLElement }>();
+  let step = 0;
+
+  const drop = (copy: HTMLElement): void => {
+    motion.stop(copy);
+    copy.remove();
+    const host = copies.get(copy)?.host;
+    copies.delete(copy);
+    if (host !== undefined && ![...copies.values()].some((other) => other.host === host))
+      delete host.dataset["stepHost"];
+  };
+  const stop = (surface: HTMLElement | null): void => {
+    step += 1;
+    for (const copy of [...copies.keys()]) drop(copy);
+    if (surface === null) return;
+    for (const part of partsOf(surface, selectors).values()) motion.stop(part);
+    delete surface.dataset["stepping"];
+  };
+
+  return {
+    stop,
+    /** A person who types sees what they type, not where it came from. */
+    settle(part: EventTarget | null): void {
+      if (part instanceof Element) motion.stop(part);
+    },
+    look(surface: HTMLElement): Map<string, Left> {
+      const seen = new Map<string, Left>();
+      for (const [key, part] of partsOf(surface, selectors)) {
+        const left = leftOf(part);
+        if (left !== null) seen.set(key, left);
+      }
+      return seen;
+    },
+    move(surface: HTMLElement, before: ReadonlyMap<string, Left>, direction: 1 | -1): void {
+      const style = getComputedStyle(surface);
+      const timing = timingFrom(style, "--duration-feedback", "--ease-smooth");
+      const way = direction * Number.parseFloat(style.getPropertyValue("--motion-rise"));
+      const now = partsOf(surface, selectors);
+      const plan = planStep(
+        before,
+        new Map(
+          [...now].map(([key, part]) => [
+            key,
+            {
+              says: saysOf(part),
+              picker: isPicker(part),
+              typing: part === document.activeElement,
+              inArrival: part.closest('.presence[data-settled="false"]') !== null,
+            },
+          ]),
+        ),
+        [...copies].map(([copy, { key, says }]) => ({ key, says, copy })),
+      );
+      // A browser draws the words of its date picker itself: they come up in their box.
+      for (const key of plan.pickers) {
+        const part = now.get(key);
+        if (part !== undefined) motion.play(part, [{ color: "transparent" }, {}], timing);
+      }
+      const arrivals: [HTMLElement, Drawn][] = [];
+      for (const { key, back } of plan.arrivals) {
+        const part = now.get(key);
+        if (part === undefined) continue;
+        arrivals.push([part, back === null ? { x: way, opacity: 0 } : drawnOf(back)]);
+        if (back !== null) drop(back);
+      }
+      const departures: Left[] = [];
+      for (const key of plan.departures) {
+        const left = before.get(key);
+        if (left === undefined || !left.parent.isConnected) continue;
+        departures.push(left);
+        copies.set(left.copy, { key, says: left.says, host: left.host });
+      }
+      if (arrivals.length === 0 && departures.length === 0) return;
+
+      // Written, read, then written again, each for all of them, so the page is laid out twice and not once per part.
+      for (const { copy, parent, host, width, height } of departures) {
+        host.dataset["stepHost"] = "";
+        copy.style.width = `${String(width)}px`;
+        copy.style.height = `${String(height)}px`;
+        parent.append(copy);
+      }
+      const offsets = departures.map(({ copy, host, left, top }) => {
+        const at = copy.getBoundingClientRect();
+        const from = host.getBoundingClientRect();
+        return [from.left + left - at.left, from.top + top - at.top] as const;
+      });
+      departures.forEach(({ copy }, index) => {
+        const [left, top] = offsets[index] ?? [0, 0];
+        copy.style.left = `${String(left)}px`;
+        copy.style.top = `${String(top)}px`;
+      });
+
+      const mine = ++step;
+      surface.dataset["stepping"] = "";
+      const running: Promise<unknown>[] = [];
+      for (const [part, from] of arrivals) {
+        const animation = motion.play(part, arrivalFrames(from), timing);
+        if (animation !== null) running.push(animation.finished.catch(() => undefined));
+      }
+      for (const { copy, x, opacity } of departures) {
+        const animation = motion.play(copy, departureFrames({ x, opacity }, way), { ...timing, fill: "forwards" });
+        const gone = (): void => {
+          drop(copy);
+        };
+        if (animation === null) gone();
+        else running.push(animation.finished.then(gone, () => undefined));
+      }
+      void Promise.all(running).then(() => {
+        if (step === mine) delete surface.dataset["stepping"];
+      });
+    },
+  };
+}
+
+/**
+ * Moves what a step through time changes on a surface: the words and figures at `selectors` that say something else at the
+ * new `at` come in a short way from the side of the step (later from the right, earlier from the left), and a picture of
+ * the old ones goes out on the other side, both on one clock. What says the same stays where it is. The new words and
+ * figures are there in the frame of the press, exact and never counted, and only their drawing travels. Another step
+ * midway goes on from where everything is drawn, and a step back brings back what was leaving.
+ *
+ * `hidden` is the privacy choice: a change of it ends the movement in the same task, so no copy of an amount outlives it.
+ * Typing into a part ends that part's movement. Nothing moves on arrival or under reduced motion.
+ *
+ * @catalogue Motion
+ * @instead a week, day or month whose figures swap in one frame
+ */
+export function useStepCamera(
+  surface: RefObject<HTMLElement | null>,
+  at: string,
+  selectors: readonly string[],
+  hidden: boolean,
+): void {
+  const [state] = useState(() => ({
+    camera: createStepCamera(selectors),
+    at,
+    hidden,
+    before: null as Map<string, Left> | null,
+  }));
+  // Read while rendering: the page still shows what the step leaves, and once this render is in place it is gone.
+  if (state.at !== at && state.hidden === hidden && surface.current !== null && !prefersReducedMotion())
+    state.before = state.camera.look(surface.current);
+  useLayoutEffect(() => {
+    if (state.hidden !== hidden) state.camera.stop(surface.current);
+    const { before } = state;
+    if (before !== null && state.hidden === hidden && surface.current !== null)
+      state.camera.move(surface.current, before, stepDirection(state.at, at));
+    state.before = null;
+    state.at = at;
+    state.hidden = hidden;
+  }, [at, hidden]);
+  useLayoutEffect(() => {
+    const node = surface.current;
+    const typed = (event: Event): void => {
+      state.camera.settle(event.target);
+    };
+    node?.addEventListener("input", typed);
+    const stopListening = onReducedMotionChange((reduced) => {
+      if (reduced) state.camera.stop(surface.current);
+    });
+    return () => {
+      node?.removeEventListener("input", typed);
+      stopListening();
+      state.camera.stop(null);
+    };
+  }, []);
+}

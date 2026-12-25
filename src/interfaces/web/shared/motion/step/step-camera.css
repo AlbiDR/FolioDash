@@ -1,0 +1,17 @@
+/* The copy of what a step leaves (step-camera.ts). Its words are drawn from an attribute, so what is read, searched and
+ * copied is only what is there now. */
+.step-copy {
+  position: absolute;
+  inset: 0 auto auto 0;
+  box-sizing: border-box;
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+}
+step-ink::before {
+  content: attr(data-c);
+}
+/* A copy moves with the box it is in, whatever the page does on the way. */
+[data-step-host] {
+  position: relative;
+}

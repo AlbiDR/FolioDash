@@ -5,9 +5,11 @@ import { createMotion, type Motion, timingFrom } from "../motion/animate";
 /**
  * A short cue when a value shown in place changes, so it never simply swaps (docs/design/polished-by-default.md,
  * phase 6): the element fades up from the update opacity over the state duration. Nothing plays on the first render,
- * under reduced motion, or without the Web Animations API, and the value itself is never delayed.
+ * under reduced motion, or without the Web Animations API, and the value itself is never delayed. On a surface that a step
+ * is moving (shared/motion/step/step-camera.ts) the value comes in with the step and needs no cue of its own.
  */
 export function playChangeCue(element: Element, motion: Motion): void {
+  if (element.closest("[data-stepping]") !== null) return;
   const style = getComputedStyle(element);
   const from = Number.parseFloat(style.getPropertyValue("--motion-update-opacity"));
   motion.play(

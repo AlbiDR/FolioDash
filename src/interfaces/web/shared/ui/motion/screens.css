@@ -2,7 +2,7 @@
  * Role owner under docs/design/polished-by-default.md; moved here in phase 3, move 4, in the original order. */
 
 /* From features/expenses/styles/categories-and-record.css. */
-@keyframes expense-date-cue {
+@keyframes expense-feedback-cue {
   from {
     opacity: var(--motion-reveal-opacity);
     transform: translateX(var(--motion-nudge));
@@ -12,10 +12,6 @@
     transform: none;
   }
 }
-.expense-date {
-  animation: expense-date-cue var(--duration-feedback) var(--ease-smooth);
-}
-
 /* From features/expenses/styles/responsive-and-hover.css. */
 .expense-entry .expense-state {
   transition:
@@ -23,11 +19,24 @@
     color var(--duration-short) var(--ease-smooth),
     translate var(--duration-short) var(--ease-smooth);
 }
+/* The card takes or gives up the height of the week while its form comes or goes by Presence, on the same time and curve. */
+.card.expense-entry {
+  /* style-allow layout-motion: the height is what changes, and what stands below the card moves with it */
+  transition:
+    background-color var(--duration-medium) var(--ease-smooth),
+    border-color var(--duration-feedback) var(--ease-smooth),
+    min-height var(--time-notice) var(--ease-morph);
+}
+/* The marker of the chosen day takes over from its row, and gives back, in one frame (passing-marker.ts). */
+.shell .expense-week-list[data-handing] button.day-row {
+  transition: none;
+}
 .expense-save-feedback > p:not(:empty) {
-  animation: expense-date-cue var(--duration-feedback) var(--ease-smooth);
+  animation: expense-feedback-cue var(--duration-feedback) var(--ease-smooth);
 }
 @media (prefers-reduced-motion: reduce) {
   .expense-field,
+  .card.expense-entry,
   .expense-entry .expense-state {
     transition-duration: 0s;
   }

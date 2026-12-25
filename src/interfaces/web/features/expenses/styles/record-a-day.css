@@ -300,6 +300,11 @@ h3.expense-group-title {
 .expense-entry-actions > button {
   flex: 1 1 10rem;
 }
+/* While its row for a day without costs comes or goes, Save stays at the foot of the panel and the row is cut above it. */
+.expense-save-dock > .expense-entry-actions {
+  align-content: end;
+  overflow-clip-margin: var(--space-2);
+}
 .expense-secondary-actions {
   justify-content: end;
 }

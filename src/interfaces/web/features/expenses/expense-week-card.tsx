@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import {
   expenseDayKind,
@@ -15,10 +16,23 @@ import { RowLink } from "../../shared/controls/row-link";
 import { MissingValue } from "../../presentation/missing-value";
 import { IconButton } from "../../shared/controls/actions/icon-button";
 import { Card } from "../../shared/controls/cards/card";
+import { useStepCamera } from "../../shared/motion/step/step-camera";
+import { usePassingMarker } from "../../shared/motion/flow/passing-marker";
+
+/** What another week changes. A day's place in the week and its weekday are the same in every week, so they stand still. */
+const WEEK_PARTS = [
+  ".card-subtitle",
+  ".day-row-number",
+  ".day-row-state",
+  ".day-row-amount",
+  ".expense-week-footer .expense-total",
+  ".expense-week-footer .hint",
+];
 
 export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
   const {
+    hidden,
     editor,
     week,
     setWeek,
@@ -34,8 +48,13 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
     weekPartial,
     openDay,
   } = x;
+  const card = useRef<HTMLElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  useStepCamera(card, dates[0] ?? "", WEEK_PARTS, hidden);
+  usePassingMarker(list, dates, editor.date);
   return (
     <Card
+      ref={card}
       as="article"
       class="expense-week"
       title="Your week"
@@ -72,13 +91,14 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
         </div>
       }
     >
-      <ul class="expense-week-list">
-        {dates.map((date) => {
+      <ul ref={list} class="expense-week-list">
+        {dates.map((date, place) => {
           const day = props.days.find((entry) => entry.date === date);
           const kind = expenseDayKind(day, date, props.today, report.startDate);
           const conflict = conflicts.some((entry) => entry.date === date);
           return (
-            <li key={date}>
+            // Keyed by its place: another week is the same five rows with other days in them.
+            <li key={place}>
               <DayRow
                 date={<ShortDate date={date} />}
                 tone={props.ready ? dayTone(kind, conflict) : "quiet"}
