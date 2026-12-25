@@ -52,6 +52,8 @@
 /* Everything on it stands one gap apart. */
 .import-workspace {
   display: grid;
+  /* While the sheet glides to a lower step its spare height stays at the foot, instead of pushing its parts apart. */
+  align-content: start;
   gap: var(--space-3);
   min-width: 0;
 }
