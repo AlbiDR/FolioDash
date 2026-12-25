@@ -415,7 +415,7 @@ export const components = {
     app: "the header of DetailDialog",
     code: ["shared/controls/dialog/detail-dialog.tsx", "app/styles/dialogs.css"],
     variants: {}, states: [],
-    status: "change", change: "The title goes from 22 to 18px, padding from 24 to 16px, and the close button is raised.",
+    status: "same",
     notes: ["A native dialog: focus moves in, Escape closes, and focus returns to the row that opened it.", "On desktop the panel grows out of the row that opened it, on a phone it springs up from the bottom; under reduced motion it simply appears.", "The header stays while the body scrolls. The panel itself is drawn in screens/popups.mjs, not as a component."],
   },
   "Tab bar": {
