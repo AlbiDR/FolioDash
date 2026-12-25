@@ -266,3 +266,53 @@ it("stands still when its options are only named anew", () => {
   expect(thumb().hasAttribute("data-moving")).toBe(false);
   expect(lit()).toEqual(["3M"]);
 });
+
+it("leaves no movement behind when it is taken away midway", async () => {
+  show("1M");
+  await frame();
+  show("All");
+  await frame();
+  const running = [...moving(), ...find(".choice-words").getAnimations()];
+  expect(running).toHaveLength(2);
+  render(null, host);
+  expect(running.map((animation) => animation.playState)).toEqual(["idle", "idle"]);
+  expect(document.getAnimations()).toHaveLength(0);
+});
+
+/** At rest on a choice: nothing moves, and the thumb, its words and the accent are there. */
+function expectRest(name: string): void {
+  expect([...moving(), ...find(".choice-words").getAnimations()]).toHaveLength(0);
+  expect(thumb().hasAttribute("data-moving")).toBe(false);
+  expect(thumb().checkVisibility() && find(".choice-words").checkVisibility()).toBe(true);
+  expect(off(name)).toBeLessThan(0.05);
+  expect(find(".choice-words").style.clipPath).toContain(` ${thumb().style.left} round`);
+  expect(lit()).toEqual([name]);
+}
+
+it("is on the choice when it is shown again after a choice made while it was hidden", async () => {
+  show("1M");
+  await frame();
+  show("All");
+  await frame();
+  host.style.display = "none";
+  show("3M");
+  await frame();
+  await frame();
+  expect(document.getAnimations()).toHaveLength(0);
+  host.style.display = "";
+  await frame();
+  await frame();
+  expectRest("3M");
+});
+
+it("arrives without a way when a choice follows none", async () => {
+  show("1M");
+  await frame();
+  show("All");
+  await frame();
+  show("none");
+  expect(document.getAnimations()).toHaveLength(0);
+  expect(thumb().hasAttribute("data-moving")).toBe(false);
+  show("3M");
+  expectRest("3M");
+});

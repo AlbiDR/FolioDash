@@ -65,10 +65,14 @@ export function ChoiceThumb(props: {
     const goal = all[chosen.current];
     return goal === undefined ? null : { goal, all };
   };
-  /** With nothing to lie over, because no option is chosen or the track is not drawn, neither the thumb nor its words show. */
+  /** With nothing to lie over, because no option is chosen or the track is not drawn, neither the thumb nor its words show, and
+   * the next place is an arrival. */
   const hide = (nothing: boolean): void => {
     for (const part of [thumb.current, words.current]) if (part !== null) part.hidden = nothing;
-    if (nothing) settle();
+    if (!nothing) return;
+    flow.current?.stop();
+    aim.current = null;
+    settle();
   };
   /**
    * Only two words have the accent: the one the thumb leaves, until its edge has passed it, and the one it goes to, from
@@ -129,6 +133,7 @@ export function ChoiceThumb(props: {
     return () => {
       resize.disconnect();
       direction.disconnect();
+      flow.current?.stop();
     };
   }, []);
 

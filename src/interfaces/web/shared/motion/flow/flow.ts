@@ -22,12 +22,14 @@ interface Live {
 }
 
 export interface Flow {
-  /** Where both edges are drawn now, or null before the first place. */
+  /** Where both edges are drawn now, or null while the thumb has no place. */
   drawn(): Edges | null;
   /** Puts the thumb there at once: on arrival, after a resize, for a remembered choice. */
   put(edges: Edges): void;
   /** Lets the thumb flow there. `own` is the length of the longest option, `walls` the outer edges of the first and last. */
   to(edges: Edges, own: number, walls: Edges): void;
+  /** Ends the movement and forgets the place: the thumb is taken away, or nothing is chosen. The next place is an arrival. */
+  stop(): void;
 }
 
 /**
@@ -62,7 +64,7 @@ export function createFlow(parts: FlowParts, landed: () => void, motion: Motion 
     Object.assign(thumb.style, thumbAt(edges));
     if (words !== null) Object.assign(words.style, wordsAt(edges));
   };
-  const stop = (): void => {
+  const end = (): void => {
     live = null;
     motion.stop(thumb);
     if (words !== null) motion.stop(words);
@@ -87,7 +89,7 @@ export function createFlow(parts: FlowParts, landed: () => void, motion: Motion 
     return [edge(0), edge(1)];
   };
   const put = (edges: Edges): void => {
-    stop();
+    end();
     rest(edges);
     landed();
   };
@@ -120,7 +122,7 @@ export function createFlow(parts: FlowParts, landed: () => void, motion: Motion 
       // A new animation shows its first keyframe on the next frame. After a turn that is the place already drawn, so the thumb
       // would stand for a frame at full speed: a turn goes on from the moment its place was read.
       const turned = live?.clock.timeline?.currentTime ?? null;
-      stop();
+      end();
       rest(goal);
       const clock = motion.play(
         thumb,
@@ -146,6 +148,10 @@ export function createFlow(parts: FlowParts, landed: () => void, motion: Motion 
         },
         () => undefined,
       );
+    },
+    stop() {
+      end();
+      place = null;
     },
   };
 }
