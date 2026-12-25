@@ -166,9 +166,9 @@ Two movements of the motion language, Veil and Settle. An amount is exact in eve
 
 **Settle** (`shared/ui/motion/arrival.css`, `first-open.css`) is how a screen arrives. A region comes up 18px and from 97% to its own size on `--ease-body`, a spring that arrives without a bounce, and it can be read a third of the way in. It keeps its full size while it waits, because its charts and controls measure themselves then: a region that waited at 97% made the height glide of the cards start on every open. The text of a region arrives with it. On a page entered from inside the app only its introduction, its period buttons and its first three regions move.
 
-On a first open of the Portfolio the deep card stands with its headline figure, then opens downward one stratum after another, and each fund card lifts out of its sheet. The card is cut with `clip-path`, so nothing is laid out again, and its shadow comes out in the last fifth, because it would otherwise appear in one frame. The whole arrival stays inside the recorded ceiling of 1165 ms.
+On a first open of the Portfolio the deep card stands with its head (the name, the line under it and the figure), then opens downward one stratum after another, half a step apart, and each fund card lifts out of its sheet. The card is cut with `clip-path` at the lower edge of its head, whose height is written from the tokens it is made of (`--strata-head`), so nothing is laid out again, and its shadow comes out in the last fifth, because it would otherwise appear in one frame. A button of the card reached by keyboard lifts the cut at once. The whole arrival ends at 1110 ms, inside the recorded ceiling of 1165 ms.
 
-`npm run audit:portfolio-polish` holds both: the headline is exact in the first frame, the strata open in order, and from the press on no digit of an amount is left in the text or in what is drawn, also when it is pressed while the page arrives and while the amounts stand up again.
+`npm run audit:portfolio-polish` holds both: the headline is exact in the first frame, the card opens from the edge of its head, the strata follow in order and everything ends within 1110 ms, and from the press on no digit of an amount is left in the text or in what is drawn, also when it is pressed while the page arrives and while the amounts stand up again.
 
 ## How to diagnose a motion defect
 

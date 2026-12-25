@@ -1,36 +1,64 @@
-/* The first open of the Portfolio, once: the deep card stands with its headline figure, then opens downward one stratum
- * after another, and each fund card lifts out of its sheet. Every figure is exact from the first frame. A page entered
+/* The first open of the Portfolio, once: the deep card stands with its head, then opens downward one stratum after
+ * another, and each fund card lifts out of its sheet. Every figure is exact from the first frame. A page entered
  * from inside the app has none of this (arrival.css). */
 @media (prefers-reduced-motion: no-preference) {
   #main-content:not([data-arrival="entered"]) > .portfolio-dashboard:not(.fund-page) {
     --strata-delay: calc(4 * var(--motion-stagger));
+    /* The height of the card's head (deep-card.css): its inset, the name and the line under it, the figure, its room. */
+    --strata-words: calc((var(--text-lead) + var(--text-small)) * var(--leading-title) + var(--space-1));
+    --strata-figure: var(--text-display);
+    --strata-head: calc(
+      var(--card-padding) + var(--strata-words) + var(--space-2) + 1.15 * var(--strata-figure) + var(--space-3)
+    );
+    @media (min-width: 47.501rem) {
+      --strata-words: calc(2.25rem + var(--text-small) * var(--leading-title));
+    }
+    /* The card's figure is a step smaller there (summary.css). */
+    @media (max-width: 23.25rem) {
+      --strata-figure: var(--text-figure);
+    }
 
     & > .hero {
       animation:
         rise var(--time-arrival) var(--ease-body) var(--section-arrival-delay) backwards,
         strata-open var(--time-strata) var(--ease-body) var(--strata-delay) backwards;
     }
-    /* The strata come down with the edge that uncovers them, each a step after the one above. */
-    & > .hero > .hero-gain,
-    & > .hero > .hero-gain ~ * {
-      animation: stratum-slide var(--time-arrival) var(--ease-body) var(--strata-delay) backwards;
+    /* The strata come down with the edge that uncovers them, each half a step after the one above. The first stands where
+     * it belongs, so none of it lies over the head while the card is still closed. */
+    & > .hero > .hero-gain > .stratum,
+    & > .hero > .hero-gain ~ .stratum {
+      animation: stratum-slide var(--time-arrival) var(--ease-body)
+        calc(var(--strata-delay) + var(--stratum) * var(--motion-stagger) / 2) backwards;
     }
-    & > .hero > .hero-gain ~ * {
-      animation-delay: calc(var(--strata-delay) + var(--motion-stagger));
+    & > .hero > .hero-gain > :nth-child(1) {
+      --stratum: 0;
+      --stratum-shift: 0px;
+    }
+    & > .hero > .hero-gain > :nth-child(2) {
+      --stratum: 1;
+    }
+    & > .hero > .hero-gain > :nth-child(3) {
+      --stratum: 2;
+    }
+    & > .hero > .hero-gain ~ .stratum {
+      --stratum: 3;
+    }
+    /* A control reached by keyboard is not under the card's edge. */
+    & > .hero:focus-within {
+      clip-path: none !important;
     }
     .holdings-list > .motion-fund-rise {
       --motion-rise: 12px;
       animation: rise var(--time-arrival) var(--ease-body)
-        calc((6 + min(var(--motion-index, 0), 5)) * var(--motion-stagger)) backwards;
+        calc((6 + min(var(--motion-index, 0), 4)) * var(--motion-stagger)) backwards;
     }
   }
 }
-/* The card is cut to its head and its round corners, then opens to its own edge. The head is the card's inset, which
- * grows with the window, and 7.5rem of words and figure. The shadow, which lies outside the edge, comes out last: cut
- * away until then, it would appear in one frame. */
+/* The card is cut to its head and its round corners, then opens to its own edge. Its shadow, which lies outside the edge,
+ * comes out last: cut away until then, it would appear in one frame. */
 @keyframes strata-open {
   from {
-    clip-path: inset(0 0 max(0px, 100% - var(--card-padding) - 7.5rem) 0 round var(--shape-lg));
+    clip-path: inset(0 0 max(0px, 100% - var(--strata-head)) 0 round var(--shape-lg));
   }
   80% {
     clip-path: inset(0 0 0 0 round var(--shape-lg));
@@ -41,6 +69,6 @@
 }
 @keyframes stratum-slide {
   from {
-    transform: translateY(-12px);
+    transform: translateY(var(--stratum-shift, -12px));
   }
 }

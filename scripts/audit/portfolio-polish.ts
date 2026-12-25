@@ -104,29 +104,45 @@ await withLocalBrowser(async (browser) => {
       return { from, middle, end };
     };
     const hero = document.querySelector('.portfolio-dashboard > .hero');
-    const slide = (selector) => animationFor(hero.querySelector(selector), 'stratum-slide')?.effect.getTiming().delay;
-    const head = hero.querySelector('.hero-value').getBoundingClientRect().bottom - hero.getBoundingClientRect().top;
+    const strata = [...hero.querySelectorAll('.stratum')];
+    const endOf = (animation) => animation === undefined ? null : animation.effect.getComputedTiming().endTime;
+    // Heights before the arrival's scale: what the cut is written in.
+    const head = strata[0].offsetHeight;
     const open = /100% - ([\\d.]+)px/.exec(getComputedStyle(hero).clipPath)?.[1];
     const cards = [...document.querySelectorAll('.holdings-list > li')].map(card => animationFor(card, 'rise'));
     return {
       opening: { open: open === undefined ? null : Number(open), head,
-        ledger: slide('.hero-gain'), action: slide('.hero-gain ~ *'),
-        cards: cards.map(card => card?.effect.getTiming().delay ?? null) },
+        bands: strata.slice(1).map(band => animationFor(band, 'stratum-slide')?.effect.getTiming().delay ?? null),
+        cards: cards.map(card => card?.effect.getTiming().delay ?? null),
+        ends: [animationFor(hero, 'strata-open'), ...strata.slice(1).map(band => animationFor(band, 'stratum-slide')), ...cards].map(endOf) },
       line: read('.portfolio-trend .plot-sweep', 'plot-sweep', 'clipPath'),
       bars: read('.bars .bar.motion-bar-rise', 'plot-rise'),
       segments: read('.holdings-share-source > span', 'bar-grow'),
     };
   })()`)) as {
-    opening: { open: number | null; head: number; ledger?: number; action?: number; cards: (number | null)[] };
+    opening: {
+      open: number | null;
+      head: number;
+      bands: (number | null)[];
+      cards: (number | null)[];
+      ends: (number | null)[];
+    };
   } & Record<"line" | "bars" | "segments", { from: string; middle: string; end: string } | null>;
-  const { open, head, ledger, action, cards } = details.opening;
+  const { open, head, bands, cards, ends } = details.opening;
   assert.ok(
-    open !== null && open >= head,
-    `the deep card opens from its headline, which is whole from the first frame (open to ${String(open)}px, headline ends at ${String(head)}px)`,
+    open !== null && Math.abs(open - head) <= 2,
+    `the deep card opens from the lower edge of its head, which is whole from the first frame (${String(open)} of ${String(head)})`,
   );
-  assert.ok(ledger !== undefined && action !== undefined && action > ledger, "its strata follow one after another");
   assert.ok(
-    cards.length > 2 && cards.every((delay, index) => delay !== null && delay >= (cards[index - 1] ?? ledger)),
+    bands.length === 4 && bands.every((delay, index) => delay !== null && delay > (bands[index - 1] ?? 0)),
+    "its strata follow one after another",
+  );
+  assert.ok(
+    ends.every((end) => end !== null && end <= 1110),
+    `the first open ends within 1110 ms (${ends.join(", ")})`,
+  );
+  assert.ok(
+    cards.length > 2 && cards.every((delay, index) => delay !== null && delay >= (cards[index - 1] ?? bands[0] ?? 0)),
     "each fund card then lifts out of its sheet in order",
   );
   const sweep = details.line;
