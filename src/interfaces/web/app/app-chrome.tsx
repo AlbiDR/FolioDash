@@ -335,8 +335,8 @@ export function DemoPicker(props: { variant: ReturnType<typeof demoVariantFrom> 
   return (
     <Disclosure summary="Explore demo portfolios" class="demo-picker">
       <nav aria-label="Demonstration portfolios">
+        <p class="demo-label">Demo portfolios:</p>
         <ul class="demo-nav">
-          <li class="demo-label">Demo portfolios:</li>
           {DEMO_VARIANTS.map((entry) => (
             <li key={entry.id}>
               <a href={`?demo=${entry.id}#overview`} aria-current={entry.id === variant ? "page" : undefined}>

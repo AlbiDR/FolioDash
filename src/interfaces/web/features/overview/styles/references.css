@@ -66,12 +66,23 @@
 .dashboard-glossary > .hint {
   margin-top: var(--space-3);
 }
+/* The seven sample portfolios stand in one sunken track. Side by side they need 66rem, each as wide as its words plus an
+ * equal share of the rest; narrower, the first takes a line of its own and the other six pair up. */
+.demo-picker > nav {
+  container: demo-picker / inline-size;
+}
+.demo-label {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+}
 .demo-nav {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-1);
-  margin: var(--space-1) 0 var(--space-2);
-  padding: 4px;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1);
   border-radius: var(--shape-md);
   background: var(--well-fill);
   box-shadow:
@@ -80,14 +91,28 @@
   list-style: none;
   font-size: var(--text-small);
 }
+.demo-nav > li:first-child {
+  grid-column: 1 / -1;
+}
 .demo-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  padding-inline: var(--space-2);
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-1);
   border-radius: var(--shape-sm);
   color: var(--color-muted);
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
+  text-wrap: balance;
+}
+/* The finger's target reaches into the gap above and below: 48px, and none overlaps its neighbor. */
+.demo-nav a::after {
+  content: "";
+  position: absolute;
+  inset: calc((2.75rem - var(--touch-target)) / 2) 0;
 }
 /* The portfolio shown stands raised in the track, as a chosen option does. Every one of these links loads the page anew, so
  * nothing travels from one to the other. */
@@ -97,9 +122,16 @@
   color: var(--color-accent);
   font-weight: var(--weight-semibold);
 }
-.demo-label {
-  padding: var(--space-1) var(--space-1) 0;
-  flex-basis: 100%;
-  color: var(--color-muted);
-  font-weight: var(--weight-semibold);
+@container demo-picker (min-width: 66rem) {
+  .demo-nav {
+    display: flex;
+  }
+  .demo-nav > li {
+    flex: 1 0 auto;
+  }
+}
+@media (forced-colors: active) {
+  .demo-nav a[aria-current="page"] {
+    outline: 1px solid CanvasText;
+  }
 }
