@@ -208,11 +208,12 @@ export interface SelectorReport {
 /**
  * The compact desktop control tier (app/styles/controls-compact.css, docs/operations/web-quality.md). A compact control is
  * drawn 40px high and carries a hit box, an ::after laid over it. From 1024px: every hit box is at least 48 by 48,
- * the control is no taller than 40px (48px beside a primary), a button that waits unseen and unpressable is left out, the hit box is centred on it, no hit box overlaps another control's box, and no
+ * the control is no taller than 40px (48px beside a primary, and a primary itself), a button that waits unseen and unpressable is left out, the hit box is centred on it, no hit box overlaps another control's box, and no
  * hit box is cut by an ancestor that clips or reaches past the window. Below 1024px a button has no hit box and is the usual 48px.
- * The parts web-quality.md names as smaller at every width (the options in a track, the icon buttons and the amounts button)
- * carry a hit box at every width, are not counted as compact, and are held to the same rules at every width. Nor is a sidebar
- * item counted: it is on every wide screen, so counting it would let a screen's own compact controls go missing unseen.
+ * The parts web-quality.md names as smaller at every width (the options in a track, the icon buttons, the amounts button and
+ * the chips of the top bar) carry a hit box at every width, are not counted as compact, and are held to the same rules at
+ * every width. Nor is a sidebar item counted: it is on every wide screen, so counting it would let a screen's own compact
+ * controls go missing unseen.
  */
 export const CONTROLS = `(() => {
   // The content of a closed disclosure is not on screen, though some engines still give it a box.
@@ -259,7 +260,7 @@ export const CONTROLS = `(() => {
   const found = { width: window.innerWidth, compact: 0, small: [], tall: [], offCentre: [], overlaps: [], clipped: [], rows: [] };
   for (const item of boxes) {
     if (!item.hit) continue;
-    if (!item.element.matches(".choice-track button,.icon-button,.privacy-toggle,.nav-link")) found.compact += 1;
+    if (!item.element.matches(".choice-track button,.icon-button,.privacy-toggle,.nav-link,.status-chip")) found.compact += 1;
     // On a phone a chart's seven periods share the card's width, down to 24px, and on the narrowest ones a step beside the
     // chart's title is 40px wide (web-quality.md).
     const shares = (size, below) => window.innerWidth < below && item.element.matches("[data-size=" + size + "] > button");
@@ -267,7 +268,7 @@ export const CONTROLS = `(() => {
     if (item.rect.w < floor || item.rect.h < 47.5) found.small.push(item.name + " " + Math.round(item.rect.w) + "x" + Math.round(item.rect.h));
     // Beside the primary, which keeps its 48px, the secondary answer is as tall as it (controls-compact.css).
     const besidePrimary = item.element.parentElement?.querySelector(":scope > .primary, :scope > .reveal-gate > .primary") != null;
-    if (item.box.height > 40.5 && !besidePrimary) found.tall.push(item.name + " " + Math.round(item.box.height) + "px");
+    if (item.box.height > (besidePrimary ? 48.5 : 40.5)) found.tall.push(item.name + " " + Math.round(item.box.height) + "px");
     // Beside a taller field in the same row, a compact control shares its vertical centre.
     for (const sibling of item.element.parentElement === null ? [] : [...item.element.parentElement.children]) {
       if (sibling === item.element) continue;
