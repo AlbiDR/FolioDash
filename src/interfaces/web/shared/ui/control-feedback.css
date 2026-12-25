@@ -213,15 +213,16 @@
 }
 .shell :is(label.check, label.radio) {
   --tint-ink: var(--hover-ink, var(--color-text));
+  outline: 0 solid var(--focus-ink, var(--color-accent));
   transition:
     background-color var(--duration-short) var(--ease-smooth),
     box-shadow var(--duration-short) var(--ease-smooth),
     opacity var(--duration-short) var(--ease-smooth),
+    outline-width var(--duration-short) var(--ease-smooth),
     scale var(--time-release) var(--ease-smooth);
 }
 .shell :is(label.check, label.radio):has(> input:focus-visible) {
-  outline: 2px solid var(--focus-ink, var(--color-accent));
-  outline-offset: 0;
+  outline-width: 2px;
 }
 .shell :is(label.check, label.radio):has(> input:not(:disabled)):active {
   background-color: color-mix(in srgb, var(--tint-ink) 10%, transparent);
