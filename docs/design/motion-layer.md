@@ -236,4 +236,15 @@ Four movements of the new look, each with its own times in `shared/tokens.css`. 
 - **Chevron to cross.** The close button of a panel starts as the chevron of the row that opened it. Its two bars run on past their corner until they cross (`--time-turn`), and turn back while the panel leaves. The chevron does not yet travel from the row to the button.
 - **The marker of the page** (`app/nav-marker.ts`), in the phone's bar and in the sidebar. Its two edges follow the paths every choice thumb follows (`shared/motion/flow/edge-paths.ts`): the front edge sets off at once, the back edge holds the page you leave, then lets go. It has its own times, `--time-place`, `--time-place-front` and `--time-place-hold`, so it lands with the page. It counts drawn frames (`frame-clock.ts`), because a page change can hold back drawing. The marker is moved by its insets and no longer clipped, so its corners and its shadow stay whole.
 
+## Lists and page changes, 2026-12-25
+
+Every approved movement was recorded frame by frame in Chrome and Playwright's WebKit at 390 and 1440. What it taught:
+
+- **A row's place is where it stands, never where its arrival draws it.** The row glide reads what moves a row, a `transform` or a `translate`, after it has read the row's box: Chromium gives a row just drawn no arrival in its style until the page is laid out. Read before, the first sort or search moved every fund 12px down in one frame.
+- **An arrival is played once.** A new order takes keyed elements out of the page and puts them back, and Safari starts the animation of an element put back again. A fund's card gives up its arrival class as soon as it has risen.
+- **What leaves stays until it has faded, and only then does something take its place.** Activity's days leave as funds do: they fade, then the rows, the names of the weeks and the height of their card move on one time. The note of an empty search waits for the last card.
+- **A glide has a longest way.** Past one and a half windows Activity's list is simply there.
+- **The page that is left lies above the one that arrives while it fades.** The picture of the new page has the page's own ground, so below it the fade is never seen and the change shows an empty page.
+- **Sample after the paint.** A size observer answers after the animation-frame callbacks and before the paint, so a place read in the callback can be one nobody sees. Read it in a message sent from the callback.
+
 No new library search was made for these. The pass of 2026-12-05 above had named Transitions.dev's icon swap and success check, and the idea of one place for both icons is kept from it. The parts turn and never fade across, because the motion language of the new look asks for that. No library source was copied.

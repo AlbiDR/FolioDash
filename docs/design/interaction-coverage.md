@@ -155,7 +155,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 6b1ff99a7dd8-1 | [account-connection-card.tsx:119](../../src/interfaces/web/features/account/account-connection-card.tsx#L119) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
 | 26af7df33020-1 | [account-maintenance.tsx:144](../../src/interfaces/web/features/account/account-maintenance.tsx#L144) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:82](../../src/interfaces/web/features/account/demo-notice.tsx#L82) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
-| 00b91cabc489-1 | [activity-view.tsx:107](../../src/interfaces/web/features/activity/activity-view.tsx#L107) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 00b91cabc489-1 | [activity-view.tsx:117](../../src/interfaces/web/features/activity/activity-view.tsx#L117) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | b166a9b4429b-1 | [checkpoints-preserved.tsx:126](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L126) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
 | 25e2e744a114-1 | [checkpoints-preserved.tsx:150](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L150) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
 | ba8d3bcc832a-1 | [checkpoints-view.tsx:190](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L190) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
@@ -311,7 +311,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 2251096d2cd7-1 | [use-focus-after-render.test.tsx:87](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L87) | button / action | Check | SOURCE CLASSIFIED; STATES OPEN |
 | 29710a521e11-1 | [use-focus-visibility.test.tsx:23](../../src/interfaces/web/shared/ui/browser/use-focus-visibility.test.tsx#L23) | button / action | First | SOURCE CLASSIFIED; STATES OPEN |
 | 6ae258943159-1 | [deferred-view.tsx:21](../../src/interfaces/web/shared/ui/deferred-view.tsx#L21) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN |
-| b1aa523594f7-1 | [page-nav.tsx:97](../../src/interfaces/web/shared/ui/page-nav.tsx#L97) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
+| 3837263aaab6-1 | [page-nav.tsx:97](../../src/interfaces/web/shared/ui/page-nav.tsx#L97) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
 | 9167446765a2-1 | [range-selector.tsx:51](../../src/interfaces/web/shared/ui/range-selector.tsx#L51) | button / period-option | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 
 <!-- interaction-inventory:end -->
