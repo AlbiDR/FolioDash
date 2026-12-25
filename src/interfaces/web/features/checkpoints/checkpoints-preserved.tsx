@@ -31,6 +31,20 @@ export function CheckpointHead(): JSX.Element {
   );
 }
 
+/** What one row says, in the order of the column names: its date, its value, and its note when it has one. */
+export function CheckpointCells(props: { readonly entry: Checkpoint }): JSX.Element {
+  const { entry } = props;
+  return (
+    <>
+      <span class="checkpoint-date">{formatDateBrief(entry.date)}</span>
+      <span class="checkpoint-value">
+        <Amount cents={entry.cents} />
+      </span>
+      {entry.note !== "" && <span class="checkpoint-note">{entry.note}</span>}
+    </>
+  );
+}
+
 /** What a never-confirmed save was, in words, so the person can tell whether to expect it. */
 export function PendingDescription(props: {
   readonly command: CheckpointCommand;
@@ -102,11 +116,7 @@ export function PreservedList(props: {
           <ul class="checkpoint-list">
             {listed(props.active).map((entry) => (
               <li key={entry.id}>
-                <span class="checkpoint-date">{formatDateBrief(entry.date)}</span>
-                <span class="checkpoint-value">
-                  <Amount cents={entry.cents} />
-                </span>
-                {entry.note !== "" && <span class="checkpoint-note">{entry.note}</span>}
+                <CheckpointCells entry={entry} />
               </li>
             ))}
           </ul>

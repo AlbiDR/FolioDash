@@ -107,6 +107,19 @@ it("stands the value and Remove on one line beside the date and its note where t
   expect(Math.abs(word.getBoundingClientRect().right - row.getBoundingClientRect().right)).toBeLessThan(1);
 });
 
+it("stands Remove under the value where the three do not fit on one line", () => {
+  const row = show(300);
+  const date = box(row, ".checkpoint-date");
+  const value = box(row, ".checkpoint-value .amount");
+  const button = box(row, ".quiet-action");
+  expect(value.left).toBeGreaterThan(date.left);
+  expect(value.top).toBeLessThan(date.bottom);
+  expect(button.top).toBeGreaterThanOrEqual(value.bottom - 0.5);
+  const word = document.createRange();
+  word.selectNodeContents(row.querySelector(".quiet-action") as HTMLElement);
+  expect(Math.abs(word.getBoundingClientRect().right - value.right)).toBeLessThan(1);
+});
+
 it("lists short dates and keeps the device note behind one row that opens a panel", async () => {
   show(900);
   const dates = [...host.querySelectorAll(".checkpoint-date")].map((date) => date.textContent);

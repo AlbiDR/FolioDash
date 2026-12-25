@@ -5,16 +5,15 @@ import { useRef, useState } from "preact/hooks";
 import type { CheckpointSaveOutcome } from "../../../../applications/session/checkpoint-model";
 import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/checkpoints";
 import { MAX_NOTE_LENGTH, isSafeNote } from "../../../../core/portfolio/checkpoints";
-import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
+import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { type EuroCents, parseItalianAmount } from "../../../../core/values/money";
 import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
-import { Amount } from "../../presentation/privacy/privacy";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { ConfirmAction } from "../../shared/controls/confirm-action";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { ShowWhen } from "../../shared/ui/show-when";
-import { CheckpointHead, PendingDescription, PreservedList, listed } from "./checkpoints-preserved";
+import { CheckpointCells, CheckpointHead, PendingDescription, PreservedList, listed } from "./checkpoints-preserved";
 import { Notice } from "../../shared/controls/notice";
 import "./checkpoints.css";
 import { saveText } from "../../presentation/save-text";
@@ -273,11 +272,7 @@ export function CheckpointsView(props: {
                     inert={leaving}
                     aria-hidden={leaving ? true : undefined}
                   >
-                    <span class="checkpoint-date">{formatDateBrief(entry.date)}</span>
-                    <span class="checkpoint-value">
-                      <Amount cents={entry.cents} />
-                    </span>
-                    {entry.note !== "" && <span class="checkpoint-note">{entry.note}</span>}
+                    <CheckpointCells entry={entry} />
                     <ConfirmAction
                       look="plain"
                       class="checkpoint-ask"

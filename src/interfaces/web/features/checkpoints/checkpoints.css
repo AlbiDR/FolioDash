@@ -153,6 +153,18 @@
     color: var(--color-text);
   }
 }
+/* Where a date, a value and Remove do not fit on one line (a 320px phone, or large text), Remove stands under the value. */
+@container checkpoint-list-card (max-width: 17.999rem) {
+  .checkpoint-list > li:has(> .checkpoint-ask) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .checkpoint-list > li:has(> .checkpoint-ask) > .checkpoint-value {
+    grid-area: 1 / 2;
+  }
+  .checkpoint-ask > .confirm-rest {
+    grid-area: 2 / 2;
+  }
+}
 /* A message brings its own distance to the content it stands beside, so the room comes and goes with it: above the form
  * from the form, elsewhere from what comes before it. */
 .checkpoints .presence-content > .notice {
