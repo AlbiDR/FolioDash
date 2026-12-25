@@ -230,6 +230,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  /* Its answers are raised buttons, so they stand clear of the line under the row. */
+  padding-bottom: var(--space-2-5);
 }
 .checkpoint-ask .confirm-answers {
   margin-top: 0;
