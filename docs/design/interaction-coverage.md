@@ -176,12 +176,12 @@ One row is a source template; a fund-link template can render many controls. All
 | a1100b4cd924-1 | [expense-entry-card.tsx:278](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L278) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
 | af5c94762a7b-1 | [expense-entry-card.tsx:285](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L285) | button / action | Save this day | SOURCE CLASSIFIED; STATES OPEN |
 | 8d1549d64a48-1 | [expense-entry-card.tsx:288](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L288) | button / action | Discard and open day | SOURCE CLASSIFIED; STATES OPEN |
-| 521a1cc5ccdb-1 | [expense-entry-form.tsx:122](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L122) | button / action | expense-no-costs | SOURCE CLASSIFIED; STATES OPEN |
+| 521a1cc5ccdb-1 | [expense-entry-form.tsx:118](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L118) | button / action | expense-no-costs | SOURCE CLASSIFIED; STATES OPEN |
 | 17cda0867c29-1 | [expense-unresolved-save.tsx:18](../../src/interfaces/web/features/expenses/expense-unresolved-save.tsx#L18) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 50abf2b3b4a8-1 | [expense-version.tsx:40](../../src/interfaces/web/features/expenses/expense-version.tsx#L40) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| a4496c546d9b-1 | [expense-week-card.tsx:73](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L73) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
-| f4dd44931f36-1 | [expense-week-card.tsx:82](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L82) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
-| ab52556dd92f-1 | [expense-year-strip.tsx:19](../../src/interfaces/web/features/expenses/expense-year-strip.tsx#L19) | button / action | expense-year-chip | SOURCE CLASSIFIED; STATES OPEN |
+| a4496c546d9b-1 | [expense-week-card.tsx:74](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L74) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
+| f4dd44931f36-1 | [expense-week-card.tsx:83](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L83) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
+| ab52556dd92f-1 | [expense-year-strip.tsx:23](../../src/interfaces/web/features/expenses/expense-year-strip.tsx#L23) | button / action | expense-year-chip | SOURCE CLASSIFIED; STATES OPEN |
 | fa5d7e80ce48-1 | [expenses-view.tsx:36](../../src/interfaces/web/features/expenses/expenses-view.tsx#L36) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |
 | aadd6990a057-1 | [history-ready.tsx:27](../../src/interfaces/web/features/history/history-ready.tsx#L27) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1dedf7041eb5-1 | [backfill-entry.tsx:310](../../src/interfaces/web/features/import/backfill-entry.tsx#L310) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
