@@ -38,7 +38,7 @@ export const stateComponents = {
   },
   "Save progress": {
     app: "SaveProgress", code: ["shared/controls/save-progress.tsx"], variants: {}, states: [],
-    status: "change", change: "An inset track with an accent fill.", notes: ["The fill moves as statements are confirmed; respect reduced motion."],
+    status: "same", notes: ["An inset track: the well's fill, edge and depth, with an accent fill.", "The fill moves as statements are confirmed; respect reduced motion."],
   },
   "Tooltip": {
     app: "the native title attribute", code: ["app/toolbar/update-now-button.tsx", "app/toolbar/update-chip.tsx"], variants: {}, states: [],

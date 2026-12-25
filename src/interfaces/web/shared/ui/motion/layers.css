@@ -146,8 +146,19 @@ summary::-webkit-details-marker {
   margin-top: var(--space-2);
   border-radius: var(--shape-full);
   background: var(--well-fill);
-  box-shadow: var(--depth-well);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-well),
+    var(--depth-well);
   overflow: hidden;
+}
+/* The system's own colors take both fills away, so there the track has an outline and the fill keeps its blue. */
+@media (forced-colors: active) {
+  .history-progress {
+    border: 1px solid;
+  }
+  .history-progress::before {
+    forced-color-adjust: none;
+  }
 }
 .history-progress::before {
   content: "";
@@ -257,9 +268,6 @@ summary::-webkit-details-marker {
 }
 @media (prefers-reduced-motion: no-preference) {
   .status-chip .status-dot {
-    transition: scale var(--duration-short) var(--ease-smooth);
-  }
-  .history-progress {
     transition: scale var(--duration-short) var(--ease-smooth);
   }
   .status-chip:focus-visible .status-dot {
