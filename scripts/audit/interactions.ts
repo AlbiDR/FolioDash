@@ -8,6 +8,7 @@ import { portfolioJourney } from "./interactions/portfolio-journey.ts";
 import { resizeJourney } from "./interactions/resize-journey.ts";
 import { routeChangeJourney } from "./interactions/route-change-journey.ts";
 import { layoutJourney } from "./interactions/layout-journey.ts";
+import { themeJourney } from "./interactions/theme-journey.ts";
 import { rangeSelectorJourney } from "./interactions/range-selector-journey.ts";
 import { disclosuresJourney } from "./interactions/disclosures-journey.ts";
 import { holdingsJourney } from "./interactions/holdings-journey.ts";
@@ -27,6 +28,7 @@ const parts = {
     resizeJourney,
     routeChangeJourney,
     layoutJourney,
+    themeJourney,
     portfolioJourney,
     rangeSelectorJourney,
     disclosuresJourney,

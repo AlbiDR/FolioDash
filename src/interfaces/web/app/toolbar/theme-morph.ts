@@ -6,9 +6,9 @@
  * of the new theme. Departures from the draft are listed in theme-switch.tsx and docs/design/ui-system.md.
  */
 import { flushSync } from "preact/compat";
-import { skipBy } from "../../shared/motion/animate";
 import { prefersReducedMotion } from "../../shared/motion/reduced-motion";
 import { motionMilliseconds } from "../../shared/ui/motion-timing";
+import { hearPresses } from "./theme-presses";
 
 const ANIMATED = ["opacity", "scale", "translate"] as const;
 const REVEALING = "data-theme-reveal";
@@ -122,7 +122,28 @@ export function inViewTransition(): boolean {
   }
 }
 
+/** What the owner of the theme does when a second press turns the light round on its way (theme-control.tsx). */
+export interface ThemeTurn {
+  /** The control and what is kept say the theme the light now goes to: back to the one before, or on again. */
+  readonly turn: (back: boolean) => void;
+  /** Draws the page in the theme the control says. Called when the light has gone back, under the picture. */
+  readonly paint: () => void;
+}
+
 let revealing = false;
+let owner: ThemeTurn | undefined;
+
+/** Called with the change of theme, inside it. Without a reveal there is nothing to turn, and it does nothing. */
+export function offerTurn(turn: ThemeTurn): void {
+  if (revealing) owner = turn;
+}
+
+/** Runs once the page has been drawn with what is set now. */
+function afterDrawing(run: () => void): void {
+  requestAnimationFrame(() => {
+    setTimeout(run, 0);
+  });
+}
 
 /**
  * The page is a picture while the new theme spreads, so a pointer rests on nothing and the icon under it would drop its
@@ -140,34 +161,75 @@ function holdPose(button: HTMLElement): () => void {
   };
 }
 
+/** The icon follows the light: each part goes from its drawn pose to the one of the theme the control then says. */
+function turnIcon(button: HTMLElement, change: () => void): void {
+  const control = button.closest<HTMLElement>("[data-shows]");
+  const poses = snapshot([...(control?.querySelectorAll("[data-part]") ?? [])]);
+  flushSync(change);
+  morph(poses, control?.dataset["shows"] === "dark");
+}
+
+/** The circle from the button to the farthest corner. Its first frame is the button itself, so it shows where it comes from. */
+function circleFrom(button: HTMLElement): [string, string] {
+  const box = button.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  const near = Math.min(box.width, box.height) / 2;
+  return [near, far].map((radius) => `circle(${String(radius)}px at ${String(x)}px ${String(y)}px)`) as [
+    string,
+    string,
+  ];
+}
+
 /**
  * Spreads the new theme from the button as a circle; without view transitions, or with reduced motion, it switches at
  * once. Everything is read before the change: inside it only `apply` runs, with the page's colour transitions held
  * off, and the circle is drawn by the compositor where the browser can (Chromium; elsewhere on an idle main thread).
+ *
+ * A press on the button while it spreads sends the circle back from where it is, and once more sends it on. A press
+ * anywhere else ends it at once and is passed on (theme-presses.ts). The page keeps the new theme under the picture until
+ * the circle has gone all the way back; only then does it take the old one again.
  */
 export function revealFrom(button: HTMLElement, apply: () => void): void {
   if (typeof document.startViewTransition !== "function" || prefersReducedMotion() || revealing || inViewTransition()) {
     apply();
     return;
   }
-  const box = button.getBoundingClientRect();
-  const x = box.left + box.width / 2;
-  const y = box.top + box.height / 2;
-  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-  // It grows out of the button itself, so the first frame already shows where it comes from.
-  const start = Math.min(box.width, box.height) / 2;
-  const duration = motionMilliseconds(token("--time-reveal"));
-  const easing = token("--ease-morph");
+  const circle = circleFrom(button);
+  const timing = { duration: motionMilliseconds(token("--time-reveal")), easing: token("--ease-morph") };
   const root = document.documentElement;
   root.setAttribute(REVEALING, "");
   if (dropsBackdropInTransitions()) root.setAttribute(BLURLESS, "");
   revealing = true;
+  owner = undefined;
   const letGo = holdPose(button);
+  let running = true;
+  let back = false;
+  let spread: Animation | undefined;
+  let hold: Animation | undefined;
+  /** Pressed again before the browser had even made the change: it is turned round as soon as there is something to turn. */
+  let early = false;
+  const turn = (): void => {
+    if (owner === undefined) {
+      early = !early;
+      return;
+    }
+    back = !back;
+    turnIcon(button, () => owner?.turn(back));
+    clearTimeout(deadline);
+    deadline = setTimeout(end, 2 * timing.duration);
+    if (spread === undefined) return;
+    // A circle that has not moved yet has no way back, and turned round it would start from its far end.
+    if (Number(spread.currentTime ?? 0) > 0) spread.reverse();
+    else end();
+  };
   let transition: ViewTransition;
   try {
     transition = document.startViewTransition(() => {
       root.setAttribute(QUIET, "");
       flushSync(apply);
+      if (early) turn();
     });
   } catch {
     root.removeAttribute(REVEALING);
@@ -178,29 +240,57 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
     apply();
     return;
   }
-  skipBy(transition, duration);
+  const stop = (): void => {
+    if (!running) return;
+    running = false;
+    if (back) owner?.paint();
+  };
+  const end = (): void => {
+    if (!running) return;
+    stop();
+    transition.skipTransition();
+  };
+  // By the wall clock, because a page that draws no frame never finishes an animation and would keep its old picture.
+  let deadline = setTimeout(end, 2 * timing.duration);
   transition.ready
     .then(() => {
-      root.animate(
-        {
-          clipPath: [
-            `circle(${String(start)}px at ${String(x)}px ${String(y)}px)`,
-            `circle(${String(radius)}px at ${String(x)}px ${String(y)}px)`,
-          ],
-        },
-        { duration, easing, pseudoElement: "::view-transition-new(root)" },
+      if (!running) return;
+      if (back) {
+        // Turned round before the first frame: there is no circle yet to send back.
+        end();
+        return;
+      }
+      spread = root.animate(
+        { clipPath: circle },
+        { ...timing, fill: "both", pseudoElement: "::view-transition-new(root)" },
       );
+      // The picture stays until it is known which theme does, so the page is never drawn in the one it is leaving.
+      hold = root.animate([{ opacity: 1 }, { opacity: 1 }], {
+        duration: 1e7,
+        pseudoElement: "::view-transition-old(root)",
+      });
+      spread.onfinish = end;
     })
     .catch(() => {
       // Skipped, for example by a page change starting its own transition; the theme is already applied.
     });
-  transition.finished
+  const over = transition.finished
     .catch(() => undefined)
-    .finally(() => {
+    .then(() => {
+      clearTimeout(deadline);
+      stop();
+      spread?.cancel();
+      hold?.cancel();
       root.removeAttribute(REVEALING);
-      root.removeAttribute(QUIET);
       root.removeAttribute(BLURLESS);
       revealing = false;
       letGo();
+      const loud = (): void => {
+        if (!revealing) root.removeAttribute(QUIET);
+      };
+      // The old theme has only just come back: its colours are drawn once before any transition may run on them.
+      if (back) afterDrawing(loud);
+      else loud();
     });
+  hearPresses({ button, running: () => running, turn, end, over });
 }

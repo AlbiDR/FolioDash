@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { inViewTransition, morph, planMorph, revealFrom, snapshot, timing } from "./theme-morph";
+import { inViewTransition, morph, offerTurn, planMorph, revealFrom, snapshot, timing } from "./theme-morph";
 
 const TOKENS: Record<string, string> = {
   "--time-stagger": "60ms",
@@ -26,6 +26,12 @@ function part(name?: string) {
 }
 
 function page(options: { reduced?: boolean; transitions?: boolean; inside?: boolean | "unsupported" } = {}) {
+  const spread = {
+    currentTime: 0 as number | null,
+    reverse: vi.fn(),
+    cancel: vi.fn(),
+    onfinish: null as null | (() => void),
+  };
   const root = {
     matches: () => {
       if (options.inside === "unsupported") throw new SyntaxError("unknown pseudo-class");
@@ -33,7 +39,7 @@ function page(options: { reduced?: boolean; transitions?: boolean; inside?: bool
     },
     setAttribute: vi.fn(),
     removeAttribute: vi.fn(),
-    animate: vi.fn(),
+    animate: vi.fn(() => spread),
   };
   let finish = (): void => undefined;
   const transition = {
@@ -51,17 +57,23 @@ function page(options: { reduced?: boolean; transitions?: boolean; inside?: bool
     documentElement: root,
     ...(options.transitions === false ? {} : { startViewTransition }),
   });
-  vi.stubGlobal("window", {
-    innerWidth: 400,
-    innerHeight: 300,
-    matchMedia: () => ({ matches: options.reduced === true }),
-  });
+  const listeners = new EventTarget();
+  vi.stubGlobal(
+    "window",
+    Object.assign(listeners, {
+      innerWidth: 400,
+      innerHeight: 300,
+      matchMedia: () => ({ matches: options.reduced === true }),
+    }),
+  );
+  vi.stubGlobal("requestAnimationFrame", (run: () => void) => setTimeout(run, 0));
   vi.stubGlobal("matchMedia", () => ({ matches: options.reduced === true }));
   vi.stubGlobal("getComputedStyle", (element: unknown) => ({
     getPropertyValue: (name: string) => (element === root ? (TOKENS[name] ?? "") : `${name}-now`),
   }));
   return {
     root,
+    spread,
     startViewTransition,
     skip: transition.skipTransition,
     finish: () => {
@@ -72,7 +84,9 @@ function page(options: { reduced?: boolean; transitions?: boolean; inside?: bool
 
 const button = {
   matches: () => false,
-  getBoundingClientRect: () => ({ left: 360, top: 10, width: 40, height: 40 }),
+  contains: () => false,
+  closest: () => null,
+  getBoundingClientRect: () => ({ left: 360, top: 10, right: 400, bottom: 50, width: 40, height: 40 }),
 } as unknown as HTMLElement;
 
 it("retracts the rays one after another into the moon and brings them back after the bite on the way to the sun", () => {
@@ -152,7 +166,7 @@ it("spreads the new theme as a circle from the button to the farthest corner, th
   const radius = Math.hypot(380, 270);
   expect(root.animate).toHaveBeenCalledWith(
     { clipPath: ["circle(20px at 380px 30px)", `circle(${String(radius)}px at 380px 30px)`] },
-    { duration: 800, easing: "ease-morph", pseudoElement: "::view-transition-new(root)" },
+    { duration: 800, easing: "ease-morph", fill: "both", pseudoElement: "::view-transition-new(root)" },
   );
   finish();
   await new Promise((settled) => setTimeout(settled, 0));
@@ -162,8 +176,7 @@ it("spreads the new theme as a circle from the button to the farthest corner, th
 
 it("holds the pressed icon's pose while the new theme spreads, until the pointer moves again", async () => {
   const { finish } = page();
-  const pointer = new EventTarget();
-  vi.stubGlobal("window", Object.assign(pointer, window));
+  const pointer = window;
   const held = new Set<string>();
   const pressed = {
     getBoundingClientRect: () => button.getBoundingClientRect(),
@@ -244,4 +257,104 @@ it("reads the icon's poses and timings before the theme changes, so playing the 
   const still = part("disc");
   planMorph(snapshot([still as unknown as Element]), false)();
   expect(still.animate).not.toHaveBeenCalled();
+});
+
+/** A press as the browser reports it while the page is a picture: the root element is its target, wherever it lands. */
+function press(type: string, x: number, y: number, target: unknown): Event {
+  const event = Object.assign(new Event(type, { cancelable: true }), { clientX: x, clientY: y });
+  Object.defineProperty(event, "target", { value: target });
+  return event;
+}
+const settled = () => new Promise((done) => setTimeout(done, 5));
+
+it("goes back on a second press from where it is, says so at once, and draws the old theme only when it has arrived", async () => {
+  const { root, spread, skip, finish } = page();
+  const owner = { turn: vi.fn(), paint: vi.fn() };
+  revealFrom(button, () => {
+    offerTurn(owner);
+  });
+  await settled();
+  spread.currentTime = 400;
+  window.dispatchEvent(press("pointerdown", 380, 30, root));
+  window.dispatchEvent(press("click", 380, 30, root));
+  expect(owner.turn).toHaveBeenCalledExactlyOnceWith(true);
+  expect(spread.reverse).toHaveBeenCalledOnce();
+  expect(owner.paint).not.toHaveBeenCalled();
+  expect(skip).not.toHaveBeenCalled();
+  spread.onfinish?.();
+  expect(owner.paint).toHaveBeenCalledOnce();
+  expect(skip).toHaveBeenCalledOnce();
+  finish();
+  await settled();
+  expect(owner.paint).toHaveBeenCalledOnce();
+  expect(spread.cancel).toHaveBeenCalled();
+  expect(root.removeAttribute).toHaveBeenCalledWith("data-theme-quiet");
+});
+
+it("goes on again on a third press, and then keeps the new theme", async () => {
+  const { root, spread, finish } = page();
+  const owner = { turn: vi.fn(), paint: vi.fn() };
+  revealFrom(button, () => {
+    offerTurn(owner);
+  });
+  await settled();
+  spread.currentTime = 400;
+  window.dispatchEvent(press("click", 380, 30, root));
+  window.dispatchEvent(press("click", 380, 30, root));
+  expect(owner.turn.mock.calls).toEqual([[true], [false]]);
+  spread.onfinish?.();
+  finish();
+  await settled();
+  expect(owner.paint).not.toHaveBeenCalled();
+});
+
+it("ends at once when it is turned round before the circle has moved, instead of starting from the far end", async () => {
+  const { root, spread, skip, finish } = page();
+  const owner = { turn: vi.fn(), paint: vi.fn() };
+  revealFrom(button, () => {
+    offerTurn(owner);
+  });
+  await settled();
+  window.dispatchEvent(press("click", 380, 30, root));
+  expect(spread.reverse).not.toHaveBeenCalled();
+  expect(skip).toHaveBeenCalledOnce();
+  expect(owner.paint).toHaveBeenCalledOnce();
+  finish();
+  await settled();
+});
+
+it("ends at once on a press anywhere else, and passes it on once the page is back", async () => {
+  const { root, skip, finish } = page();
+  const meant = Object.assign(new EventTarget(), { closest: () => null });
+  const reached = vi.fn();
+  meant.addEventListener("click", reached);
+  vi.stubGlobal("MouseEvent", Event);
+  Object.assign(document, { elementFromPoint: () => meant });
+  revealFrom(button, vi.fn());
+  await settled();
+  window.dispatchEvent(press("pointerdown", 40, 200, root));
+  expect(skip).toHaveBeenCalledOnce();
+  window.dispatchEvent(press("click", 40, 200, root));
+  expect(reached).not.toHaveBeenCalled();
+  finish();
+  await settled();
+  expect(reached).toHaveBeenCalledOnce();
+  // The reveal is over: the next press is the page's own.
+  window.dispatchEvent(press("click", 40, 200, root));
+  await settled();
+  expect(reached).toHaveBeenCalledOnce();
+});
+
+it("draws the theme the control says when a page change cuts the way back short", async () => {
+  const { root, spread, finish } = page();
+  const owner = { turn: vi.fn(), paint: vi.fn() };
+  revealFrom(button, () => {
+    offerTurn(owner);
+  });
+  await settled();
+  spread.currentTime = 400;
+  window.dispatchEvent(press("click", 380, 30, root));
+  finish();
+  await settled();
+  expect(owner.paint).toHaveBeenCalledOnce();
 });
