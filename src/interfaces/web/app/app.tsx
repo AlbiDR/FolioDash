@@ -12,7 +12,7 @@ import { useFundTitleContinuity } from "./fund-continuity";
 import { DeferredView } from "../shared/ui/deferred-view";
 import { useMediaQuery } from "../shared/ui/use-media-query";
 import { useFocusVisibility } from "../shared/ui/use-focus-visibility";
-import { useDisclosureClose } from "../shared/ui/use-disclosure-close";
+import { useUnfold } from "../shared/ui/use-unfold";
 import { watchGoogleFreshness } from "../../../adapters/browser/connection/google-freshness";
 import { armGestureRenewal } from "../../../adapters/browser/connection/gesture-renewal";
 import { prepareGoogleIdentity } from "../../../adapters/browser/connection/google-identity";
@@ -58,7 +58,7 @@ export function App(): JSX.Element {
   const header = useRef<HTMLElement>(null);
   const navigation = useRef<HTMLElement>(null);
   useFocusVisibility(header, navigation);
-  useDisclosureClose();
+  useUnfold();
   const [route, setRoute] = useState<Route>(routeFrom(window.location.hash));
   const [navigationEntry, setNavigationEntry] = useState(() => navEntryOf(route));
   const [statementLocked, setStatementLocked] = useState(false);

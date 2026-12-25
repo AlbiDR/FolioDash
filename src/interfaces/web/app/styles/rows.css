@@ -64,6 +64,9 @@ button.open-row > svg,
   border-radius: var(--shape-md);
   background: none;
   list-style: none;
+  /* A second press on the way turns the row round; without this it also selected the label. */
+  user-select: none;
+  -webkit-user-select: none;
 }
 /* Its chevron is two bars with one bend between them: opening turns each about its own middle, so the bend passes through
  * a flat line to the other side. At rest they lie on the lines of the 16px chevron of the icon set. */

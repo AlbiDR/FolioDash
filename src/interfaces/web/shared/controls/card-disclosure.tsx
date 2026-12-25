@@ -10,13 +10,12 @@ import { unfolding } from "./disclosure";
  *
  * Every such row is this component, so they share one look, one motion and one way of closing. It stays a native
  * `<details>`: the content keeps native find-in-page, focus and accessibility semantics and needs no open state of its
- * own. Its content box opens and closes on the morph role and contains its children's margins (layers.css), and a
- * click on an open summary lets the content shrink before the disclosure closes (use-disclosure-close.ts).
+ * own. A press opens and closes it on one timeline that a second press turns round (use-unfold.ts).
  *
  * Library search, 2026-12-13 (component-sources.md): Astryx Collapsible (a button and region whose closed content is
  * `display: none`, with no height motion of its own) and the Transitions accordion (a button over a `grid-template-rows`
  * 0fr to 1fr transition, 250 ms on the settle curve) were considered. Neither is ported: both replace the native
- * disclosure with a button and script state, and FolioDash's disclosures already animate both ways natively.
+ * disclosure with a button and script state, and FolioDash's rows keep the native one and move its own height.
  *
  * @catalogue Layout and navigation
  * @instead a card's own show-more row

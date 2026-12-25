@@ -325,7 +325,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         summary.evaluate((element) => (element.parentElement as HTMLDetailsElement).open);
       const was = await opened();
       await summary.click();
-      // A close stays open while its height shrinks (use-disclosure-close.ts, about half a second), so wait for the
+      // A close stays open while its height shrinks (use-unfold.ts, about a third of a second), so wait for the
       // change rather than a fixed step a slow runner can outlast. One that never opens or closes still fails.
       const deadline = Date.now() + WAIT.still;
       while ((await opened()) === was && Date.now() < deadline) await delay(50);

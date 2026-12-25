@@ -250,7 +250,8 @@
   --time-state: 180ms; /* hover, focus, colour and selection changes */
   --time-emphasis: 220ms; /* a change that settles with emphasis, such as a confirmed selection */
   --time-layer: 380ms; /* layers and morphs: notices, disclosures, the sidebar and chart geometry */
-  --time-page: 450ms; /* moving from one page to another */
+  --time-page: 450ms; /* moving from one page to another, and a row that opens */
+  --time-unfold-back: 340ms; /* a row going shut */
   --time-arrival: 560ms; /* a region arriving */
   --time-reveal: 800ms; /* the new theme spreading from the theme control as a circle, on --ease-morph */
   --time-hover: var(--time-state); /* the one duration for a pointer entering or leaving a control */
@@ -293,6 +294,7 @@
   --motion-mark-press-opacity: 0.65;
   --motion-reveal-opacity: 0.85;
   --motion-rise: 18px;
+  --motion-unfold-rise: -12px; /* what a row holds comes down into its place from here */
   --motion-text-rise: 8px;
   --motion-arrival-rebound: -1px;
   --motion-update-opacity: 0.65;
