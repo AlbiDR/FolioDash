@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import process from "node:process";
 import { MOTION_OWNER_RECORD, motionOwnerProblems } from "./motion-owners.ts";
-import { styleViolations, TOKEN_FILES, tokenDrift } from "./style-policy.ts";
+import { scriptViolations, styleViolations, TOKEN_FILES, tokenDrift } from "./style-policy.ts";
 import { trackedFiles } from "../../lib/tracked-files.ts";
 
 const tracked = trackedFiles().filter((file) => file.startsWith("src/"));
@@ -26,7 +26,12 @@ const pageStyles = tracked
   }));
 
 const tokenFile = stylesheets.find((file) => file.path === TOKEN_FILES[0]);
+// A size or a place that a script animates is held to the same rule as one in a stylesheet.
+const scripts = tracked
+  .filter((file) => /\.tsx?$/.test(file))
+  .map((path) => ({ path, text: readFileSync(path, "utf8") }));
 const breaches = [
+  ...scriptViolations(scripts),
   ...styleViolations([...stylesheets, ...pageStyles]),
   ...(tokenFile === undefined ? [] : tokenDrift(pageStyles, tokenFile)),
 ];
@@ -47,5 +52,5 @@ if (unowned.length > 0) {
 }
 if (breaches.length > 0 || unowned.length > 0) process.exit(1);
 console.log(
-  `Style check passed: ${String(stylesheets.length)} stylesheets, no breach of UXC-12; every motion stylesheet and page style has one owner.`,
+  `Style check passed: ${String(stylesheets.length)} stylesheets and ${String(scripts.length)} scripts, no breach of UXC-12; every motion stylesheet and page style has one owner.`,
 );

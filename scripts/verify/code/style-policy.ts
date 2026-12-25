@@ -11,9 +11,10 @@ export interface StyleFile {
 export const TOKEN_FILES: readonly string[] = ["src/interfaces/web/shared/tokens.css"];
 
 const MOTION_PROPERTY = /^(?:transition|animation)(?:-duration|-delay|-timing-function)?$/;
-// Zero is the reduced-motion value and `linear` is a constant rotation: neither is a design choice to tokenise.
+// Zero is the reduced-motion value and `linear` is a constant rotation: neither is a design choice to tokenise. A drawn
+// curve, `linear(…)`, is one, so it lives in the token file like any other easing.
 const MOTION_LITERAL =
-  /(?<![\w.-])(?:(?:\d*\.?\d*[1-9]\d*m?s|ease(?:-in|-out|-in-out)?)(?![\w-])|cubic-bezier\(|steps\()/;
+  /(?<![\w.-])(?:(?:\d*\.?\d*[1-9]\d*m?s|ease(?:-in|-out|-in-out)?)(?![\w-])|cubic-bezier\(|linear\(|steps\()/;
 const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 // A vendor-prefixed property applies like its standard name, so the rules read it by that name.
 const VENDOR_PREFIX = /^-(?:webkit|moz|ms|o)-/;
@@ -149,6 +150,60 @@ export function styleViolations(files: readonly StyleFile[]): string[] {
       unused();
     }
     unused();
+  }
+  return violations.sort();
+}
+
+/** A script that starts motion: it builds keyframes, plays them on an element, or asks the shared engine to. */
+const ANIMATES = /\.animate\(|\bKeyframe\b|\bcreateMotion\(|\bnew KeyframeEffect\(/;
+const SCRIPT_WAIVER = /\/(?:\*|\/)\s*style-allow\s+([a-z-]+)\s*:([^\n]*)/g;
+// A keyframe's property with a written value: `height: "12px"`, `left: `${…}px``. A plain number is a measurement.
+const SCRIPT_PROPERTY = /(?<![\w.$])([a-z][A-Za-z]*)\s*:\s*(?=["'`])/g;
+// An element's own `style` places it and moves nothing.
+const INLINE_STYLE = /style=\{\{[\s\S]*?\}\}/g;
+const kebab = (name: string): string => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
+/** Where the expression that starts at `from` ends: at the first comma or semicolon outside its own brackets. */
+function expressionEnd(text: string, from: number): number {
+  let depth = 0;
+  for (let at = from; at < text.length; at += 1) {
+    const character = text.charAt(at);
+    if ("([{".includes(character)) depth += 1;
+    else if (")]}".includes(character)) depth -= 1;
+    if (depth < 0 || (depth === 0 && ",;".includes(character))) return at;
+  }
+  return text.length;
+}
+
+/**
+ * The same rule for a size or a place that a script animates: `layout-motion` for a keyframe with a layout property in a
+ * script that starts motion. The waiver is the one the stylesheets use, written directly above the expression it covers,
+ * on one line, and it is held to the same rules: known, reasoned and used.
+ */
+export function scriptViolations(files: readonly StyleFile[]): string[] {
+  const violations: string[] = [];
+  for (const { path, text: source } of files) {
+    const text = source.replace(INLINE_STYLE, "");
+    if (!/\.tsx?$/.test(path) || /\.test\.tsx?$/.test(path) || !ANIMATES.test(text)) continue;
+    const waivers = [...text.matchAll(SCRIPT_WAIVER)].map((match) => {
+      const start = match.index + match[0].length;
+      return { rule: match[1] ?? "", reason: match[2] ?? "", start, end: expressionEnd(text, start), used: false };
+    });
+    for (const match of text.matchAll(SCRIPT_PROPERTY)) {
+      const name = kebab(match[1] ?? "");
+      if (!LAYOUT_PROPERTY.test(name)) continue;
+      const waiver = waivers.find((one) => one.start <= match.index && match.index < one.end);
+      if (waiver === undefined) {
+        const value = text.slice(match.index + match[0].length).split("\n", 1)[0] ?? "";
+        violations.push(`layout-motion ${path} ${name}: ${value.trim().slice(0, 90)}`);
+      } else waiver.used = true;
+    }
+    for (const { rule, reason, used } of waivers) {
+      if (!WAIVABLE.has(rule)) violations.push(`unknown-waiver ${path} ${rule}`);
+      else if (reason.replace("*/", "").trim().length < MIN_REASON_LENGTH) {
+        violations.push(`waiver-without-reason ${path} ${rule}`);
+      } else if (!used) violations.push(`unused-waiver ${path} ${rule}`);
+    }
   }
   return violations.sort();
 }

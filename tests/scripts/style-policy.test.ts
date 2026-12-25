@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TOKEN_FILES, styleViolations, tokenDrift } from "../../scripts/verify/code/style-policy";
+import { TOKEN_FILES, scriptViolations, styleViolations, tokenDrift } from "../../scripts/verify/code/style-policy";
 
 const sheet = (text: string, path = "src/interfaces/web/app/styles/example.css") => [{ path, text }];
 const rules = (text: string, path?: string): string[] =>
@@ -19,6 +19,7 @@ describe("motion values", () => {
     ".a { animation: fade 1s; }",
     ".a { transition-timing-function: cubic-bezier(0.2, 0, 0, 1); }",
     ".a { transition: opacity var(--duration-short) ease-in-out; }",
+    ".a { transition: opacity var(--duration-short) linear(0, 0.4 30%, 1); }",
   ])("reports a literal in %s", (css) => {
     expect(rules(css)).toEqual(["motion-literal"]);
   });
@@ -184,6 +185,42 @@ describe("standalone pages", () => {
     const pages = [{ path: page, text: ":root { --time-press: 120ms; --time-state: 180ms; --accent: #285bd4; }" }];
     expect(tokenDrift(pages, tokens)).toEqual([
       `token-drift ${page} --time-press: 120ms differs from ${TOKEN_FILES[0] ?? ""} (100ms)`,
+    ]);
+  });
+});
+
+describe("sizes and places a script animates", () => {
+  const script = (text: string, path = "src/interfaces/web/shared/motion/example.ts") =>
+    scriptViolations([{ path, text }]).map((violation) => violation.split(" ")[0] ?? "");
+  const frames = "[{ left: `${a}px`, right: far(b) }, { left: `${c}px`, right: far(d) }]";
+
+  it("reports a layout property with a written value in a script that starts motion", () => {
+    expect(script(`node.animate(${frames}, timing);`)).toEqual(["layout-motion", "layout-motion"]);
+    expect(script('const frames: Keyframe[] = [{ paddingLeft: "4px" }];')).toEqual(["layout-motion"]);
+  });
+  it("leaves transform and opacity, measurements, inline styles, tests and scripts without motion alone", () => {
+    expect(script('node.animate([{ opacity: 0, translate: "4px 0" }], timing);')).toEqual([]);
+    expect(script("node.animate(frames(rect), timing); const box = { left: rect.left, width: 12 };")).toEqual([]);
+    expect(script("const motion = createMotion(); return <i style={{ left: `${at}%` }} />;")).toEqual([]);
+    expect(script(`node.animate(${frames}, timing);`, "src/example.test.ts")).toEqual([]);
+    expect(script("const place = { left: `${a}px` };")).toEqual([]);
+  });
+  it("accepts one reasoned waiver above the expression it covers, and nothing after it", () => {
+    const waiver = "// style-allow layout-motion: the empty thumb changes its own size";
+    expect(script(`node.animate(\n${waiver}\n${frames}, timing);`)).toEqual([]);
+    expect(script(`node.animate(\n${waiver}\n${frames}, timing);\nother.animate([{ width: "1px" }], timing);`)).toEqual(
+      ["layout-motion"],
+    );
+  });
+  it("reports a waiver that is unknown, has no reason, or covers nothing", () => {
+    expect(script("node.animate(\n// style-allow raw-color: a reason that is long\n[], timing);")).toEqual([
+      "unknown-waiver",
+    ]);
+    expect(script(`node.animate(\n// style-allow layout-motion: short\n[{ width: "1px" }], timing);`)).toEqual([
+      "waiver-without-reason",
+    ]);
+    expect(script("node.animate(\n// style-allow layout-motion: a reason that is long\n[], timing);")).toEqual([
+      "unused-waiver",
     ]);
   });
 });

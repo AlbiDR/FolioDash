@@ -82,6 +82,7 @@ export function useHeightGlide(box: RefObject<HTMLElement | null>, changeKey: st
     const from = Math.abs(drawn - height) >= 1 ? drawn : previous;
     const animation = state.motion.play(
       node,
+      // style-allow layout-motion: the box's own height is the change, and nothing cheaper moves what is below it
       [
         { height: `${String(from)}px`, overflow: "clip" },
         { height: `${String(height)}px`, overflow: "clip" },

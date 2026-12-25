@@ -103,6 +103,7 @@ function moveHeight(details: HTMLDetailsElement, summary: Element, opening: bool
   const to = opening ? details.getBoundingClientRect().height : closedHeight(details);
   const timing = timingFrom(getComputedStyle(details), "--time-page", "--ease-morph");
   const motion = details.animate(
+    // style-allow layout-motion: one element's own height, where the native transition to an automatic height is missing
     [
       { height: `${String(from)}px`, overflow: "clip" },
       { height: `${String(to)}px`, overflow: "clip" },
