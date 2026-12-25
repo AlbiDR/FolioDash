@@ -218,3 +218,11 @@ it("draws no thumb and no word in the accent while nothing is chosen", () => {
   expect(lit()).toEqual(["3M"]);
   expect(off("3M")).toBeLessThan(0.05);
 });
+
+it("stands still when its options are only named anew", () => {
+  show("3M");
+  show("3M", ["1D", "3M", "6D", "YTD", "All"]);
+  expect(moving()).toHaveLength(0);
+  expect(thumb().hasAttribute("data-moving")).toBe(false);
+  expect(lit()).toEqual(["3M"]);
+});

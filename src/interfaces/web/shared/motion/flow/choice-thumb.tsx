@@ -97,7 +97,8 @@ export function ChoiceThumb(props: {
     if (now === null) return;
     aim.current = now.goal;
     const from = flow.current.drawn();
-    if (from === null) {
+    // Also when the options only have new words: there is no way to go, and a flow would keep the thumb from answering.
+    if (from === null || same(from, now.goal)) {
       flow.current.put(now.goal);
       return;
     }
