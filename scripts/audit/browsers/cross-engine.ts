@@ -22,6 +22,7 @@ import {
 } from "playwright";
 import { WAIT } from "../../lib/audit-timing.ts";
 import { atRest, sawArrival, WATCH_ARRIVAL } from "./arrival-probe.ts";
+import { hideWhileFundOpens } from "./page-change-probe.ts";
 import { pressesDuringThemeChange, themeChangeOnNotice } from "./theme-change-probe.ts";
 import { HOLDINGS_FIT } from "./holdings-fit-probe.ts";
 import { inspectShareBar } from "./holdings-share-probe.ts";
@@ -357,6 +358,10 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         where,
       );
     }
+    // Hiding the amounts while a fund opens takes the pictures of the page change away with them.
+    const told = await hideWhileFundOpens(page);
+    if (told === null) notes.push(`${where}: no fund to open or no amounts button`);
+    else expectThat(told.length === 0, `hiding amounts while a fund opens: ${told.join("; ")}`, where);
     mkdirSync(OUT, { recursive: true });
     await page.screenshot({ path: join(videos, "end.png"), fullPage: false });
     expectThat(errors.length === 0, `script or console errors: ${errors.slice(0, 3).join(" | ")}`, where);
