@@ -79,7 +79,7 @@
   transition: none;
 }
 
-/* Use the source edge for movement and the surface reveal. Visibility and the parked bar do not depend on a timeline. */
+/* Use the source edge for movement. Visibility and the parked bar do not depend on a timeline. */
 [data-holdings-native-morph] {
   --holdings-share-range: exit-crossing calc(-1 * var(--holdings-share-travel)) exit-crossing 0px;
   timeline-scope: --holdings-share-entry;
@@ -94,17 +94,18 @@
     animation-timeline: --holdings-share-entry;
     animation-range: var(--holdings-share-range);
   }
-  [data-holdings-native-morph] .holdings-nav-share::before {
-    animation: holdings-share-show auto linear both;
+  /* The surface under the section tabs makes room over the bar's last 24px, and closes with it at the end of Holdings. Once
+   * the bar is docked the surface no longer waits for this. */
+  [data-holdings-native-morph] .page-nav[data-share="arriving"]::before {
+    --bar-share: 1;
+    animation: bar-makes-room auto linear both;
     animation-timeline: --holdings-share-entry;
     animation-range: exit-crossing -24px exit-crossing 0px;
   }
-  @keyframes holdings-share-show {
+  @keyframes bar-makes-room {
     from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
+      /* style-allow layout-motion: the lower edge of one empty layer; a scale would stretch its round corners */
+      inset-block-end: calc(-1 * var(--bar-rim));
     }
   }
   @keyframes holdings-share-dock {

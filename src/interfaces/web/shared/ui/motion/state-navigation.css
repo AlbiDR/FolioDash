@@ -57,6 +57,10 @@
 .demo-nav a:active {
   background-color: var(--color-accent-soft);
 }
+/* The surface of the pinned section bar comes and goes under tabs that stay still. */
+.page-nav::before {
+  transition: opacity var(--duration-short) var(--ease-smooth);
+}
 /* M1-M15: small reversible details, with the same curve on entry and release. */
 .sidebar-toggle > svg {
   transition:

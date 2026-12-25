@@ -12,7 +12,8 @@ function layoutTop(element: HTMLElement): number {
   return top;
 }
 
-/** One scroll position chooses the visible drawing. The view timeline supplies its movement and the surface reveal. */
+/** One scroll position chooses the visible drawing. The view timeline supplies its movement. The
+ * navigation is told where the copy is too (`data-share`, `--holdings-share-opacity`), because its surface makes room for it. */
 export function connectHoldingsShareMotion(
   source: HTMLDivElement,
   dock: HTMLDivElement,
@@ -40,9 +41,12 @@ export function connectHoldingsShareMotion(
       docked = pin;
       dock.toggleAttribute("data-docked", pin);
     }
+    const place = pin ? "docked" : "arriving";
+    if (!show) navigation.removeAttribute("data-share");
+    else if (navigation.getAttribute("data-share") !== place) navigation.setAttribute("data-share", place);
     if (alpha !== opacity) {
       opacity = alpha;
-      dock.style.setProperty("--holdings-share-opacity", String(alpha));
+      navigation.style.setProperty("--holdings-share-opacity", String(alpha));
     }
   };
   // Layout is read only when it changes. A scroll within the pinned interval needs no DOM writes either.

@@ -309,7 +309,7 @@ One row is a source template; a fund-link template can render many controls. All
 | b2d00cd8d0db-1 | [use-focus-after-render.test.tsx:40](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L40) | input / field | New field | SOURCE CLASSIFIED; STATES OPEN |
 | 2251096d2cd7-1 | [use-focus-after-render.test.tsx:87](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L87) | button / action | Check | SOURCE CLASSIFIED; STATES OPEN |
 | 6ae258943159-1 | [deferred-view.tsx:21](../../src/interfaces/web/shared/ui/deferred-view.tsx#L21) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN |
-| b1aa523594f7-1 | [page-nav.tsx:82](../../src/interfaces/web/shared/ui/page-nav.tsx#L82) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
+| b1aa523594f7-1 | [page-nav.tsx:95](../../src/interfaces/web/shared/ui/page-nav.tsx#L95) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
 | 9167446765a2-1 | [range-selector.tsx:51](../../src/interfaces/web/shared/ui/range-selector.tsx#L51) | button / period-option | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 
 <!-- interaction-inventory:end -->

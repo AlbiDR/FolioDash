@@ -78,7 +78,7 @@ export const components = {
     code: ["shared/ui/page-nav.tsx", "app/styles/content-and-notices.css", "features/overview/overview-view.tsx"],
     variants: { Chosen: ["Performance", "Holdings", "Trends"] }, states: [],
     status: "same",
-    notes: ["The bar stays pinned while the page scrolls and follows the section on screen.", "A press scrolls smoothly (a jump under reduced motion) and moves focus to the section's heading.", "On Portfolio the holdings share bar docks under it while Holdings scrolls past, so Holdings is the chosen tab then.", "On a phone it is a flush band at the top once pinned.", "Each tab has a 48px hit box around its 32px drawing."],
+    notes: ["The bar stays pinned while the page scrolls and follows the section on screen.", "A press scrolls smoothly (a jump under reduced motion) and moves focus to the section's heading.", "On Portfolio the holdings share bar docks under it while Holdings scrolls past, so Holdings is the chosen tab then.", "Pinned on a wide window it stands on a glass panel 564px wide, 8px around the track and with 16px corners; the panel grows by the share bar's room while that docks, and closes again when it leaves.", "On a phone it is a flush band at the top once pinned, with the share bar inside the band. The drawing shows a floating bar there, which waits for the owner.", "Each tab has a 48px hit box around its 32px drawing."],
     // drawn on the Portfolio states board: pinned on the frosted glass of the floating bars, with the share bar docked
   },
   "Range": {

@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { prefersReducedMotion } from "../motion/reduced-motion";
 import { Button } from "../controls/actions/button";
 import { ChoiceThumb } from "../motion/flow/choice-thumb";
-import { useMediaQuery } from "./use-media-query";
 
 /**
  * The section bar: the sections of a screen as options in one track, on every screen that has them. Each option scrolls to its section's heading and moves focus there without changing the route, so the address
@@ -24,29 +23,43 @@ export function PageNav(props: {
 }): JSX.Element {
   const [current, setCurrent] = useState(props.items[0]?.id ?? "");
   const ids = props.items.map((item) => item.id).join(" ");
-  const phone = useMediaQuery("(max-width: 47.5rem)");
   const [pinned, setPinned] = useState(false);
   const bar = useRef<HTMLElement>(null);
   const jumping = useRef<(() => void) | null>(null);
   useEffect(() => {
     const nav = bar.current;
-    if (nav === null || !phone) return undefined;
+    if (nav === null) return undefined;
     // The bar is pinned while its upper edge rests on the line it sticks to: with the window's edge taken to be one pixel
     // below that line, a pinned bar is always cut by it. It is told of coming on screen as well, so a jump that lands
     // with the bar already pinned is not missed. A style query for this exists, but not in Safari.
-    const line = (Number.parseFloat(getComputedStyle(nav).top) || 0) + 1;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry !== undefined) setPinned(entry.boundingClientRect.top < line);
-      },
-      { rootMargin: `${String(-line)}px 0px 0px 0px`, threshold: [0, 1] },
-    );
-    observer.observe(nav);
-    return () => {
-      observer.disconnect();
-      setPinned(false);
+    let line = Number.NaN;
+    let observer: IntersectionObserver | null = null;
+    const watchLine = (): void => {
+      const next = (Number.parseFloat(getComputedStyle(nav).top) || 0) + 1;
+      if (next === line) return;
+      line = next;
+      observer?.disconnect();
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry !== undefined) setPinned(entry.boundingClientRect.top < next);
+        },
+        { rootMargin: `${String(-next)}px 0px 0px 0px`, threshold: [0, 1] },
+      );
+      observer.observe(nav);
     };
-  }, [phone]);
+    // The line lies under the floating header, whose clearance is written on the root (use-focus-visibility.ts), and
+    // changes with the page's layout.
+    const layout = new ResizeObserver(watchLine);
+    layout.observe(nav);
+    const clearance = new MutationObserver(watchLine);
+    clearance.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+    watchLine();
+    return () => {
+      layout.disconnect();
+      clearance.disconnect();
+      observer?.disconnect();
+    };
+  }, []);
   useEffect(() => {
     // A section is the card or section around its heading, or the disclosure itself when the target is one; the one
     // crossing the middle of the viewport is on screen.

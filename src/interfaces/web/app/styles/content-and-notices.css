@@ -17,22 +17,44 @@
 
 /* ---------- The section bar (PageNav) ----------
  * The sections of a screen as options in one sunken track (shared/motion/flow/choice-thumb.css) on every screen that has
- * them: Portfolio, Expenses and Your data. The bar stays pinned under the header while its screen scrolls: under the
- * floating header here, and on a phone in a flush band at the top once the header has scrolled away. The page's scroll
- * padding keeps a section it jumps to clear of it. */
+ * them: Portfolio, Expenses and Your data. The bar stays pinned while its screen scrolls. In its place in the page it
+ * paints nothing, so it cuts no shadow of the card above it. Pinned (data-pinned, page-nav.tsx), it stands on a surface of
+ * its own, drawn as a layer under the tabs so they never move when it comes: a panel of the floating glass
+ * (.glass-surface, shell.css), 8px around the track, under the floating header. The page's scroll padding keeps a section it
+ * jumps to clear of it. */
 .dash > .page-nav {
   grid-column: 1 / -1;
 }
 .page-nav {
+  /* 1 while a second row stands docked under the tabs (Holdings' share bar), and what its room adds to the surface. */
+  --bar-share: 0;
+  --bar-share-room: calc(var(--space-2) + 0.625rem);
+  /* How far the surface reaches past the bar: the bar is 48px high, as its hit boxes are, around a track of 40px. */
+  --bar-rim: var(--space-1);
   position: sticky;
   top: var(--section-nav-top);
   z-index: 9;
-  /* The bar is 48px high, as its hit boxes are, around a track of 40px. */
   padding-block: calc((var(--touch-target) - 2.5rem) / 2);
 }
+.page-nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: calc(-1 * var(--bar-rim)) calc(-1 * (var(--bar-rim) + var(--bar-share-room) * var(--bar-share)));
+  inset-inline: 0;
+  inline-size: min(100%, 35.25rem);
+  margin-inline: auto;
+  border-radius: var(--shape-lg);
+  opacity: 0;
+  pointer-events: none;
+}
+.page-nav[data-pinned="true"]::before {
+  opacity: 1;
+  pointer-events: auto;
+}
 html:has(.page-nav) {
-  --section-nav-top: calc(var(--header-clearance, 0px) + var(--space-2));
-  scroll-padding-top: calc(var(--section-nav-top) + var(--touch-target) + var(--space-3));
+  --section-nav-top: calc(var(--header-clearance, 0px) + var(--space-2) + var(--space-1));
+  scroll-padding-top: calc(var(--section-nav-top) + var(--touch-target) + var(--space-4));
 }
 .page-nav-track {
   width: min(24rem, 100%);
@@ -40,17 +62,21 @@ html:has(.page-nav) {
 }
 
 /* A phone: the track is as wide as the page's cards. The header scrolls away like a large title, so the bar pins at the
- * top, below the status bar of an installed app, across the page's full width. While it is pinned (data-pinned,
- * page-nav.tsx) it takes the page's color, so content passes under it, and a hairline; in its place in the page it paints
- * nothing, so it cuts no shadow of the card above it. Kept here rather than in phone.css, which loads before this sheet. */
+ * top, below the status bar of an installed app, as a flush band across the page's full width: the page's color, so
+ * content passes under it, and a hairline. Kept here rather than in phone.css, which loads before this sheet. */
 @media (max-width: 47.5rem) {
   .page-nav {
-    margin-inline: calc(-1 * max(var(--page-inset), env(safe-area-inset-left)));
-    padding-inline: max(var(--page-inset), env(safe-area-inset-left)) max(var(--page-inset), env(safe-area-inset-right));
-    box-shadow: inset 0 -1px 0 transparent;
+    --bar-rim: 0px;
+    --bar-share-room: calc(var(--space-1) + var(--space-2) + 0.625rem);
   }
-  .page-nav[data-pinned="true"] {
+  .page-nav::before {
+    inset-inline: calc(-1 * max(var(--page-inset), env(safe-area-inset-left)))
+      calc(-1 * max(var(--page-inset), env(safe-area-inset-right)));
+    inline-size: auto;
+    border-radius: 0;
     background: var(--page-top);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow: inset 0 -1px 0 var(--edge-divider);
   }
   .page-nav-track {

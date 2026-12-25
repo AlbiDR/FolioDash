@@ -36,6 +36,13 @@ export async function inspectShareBar(): Promise<string[]> {
     CSS.supports(
       "(animation-timeline: --holdings-share-entry) and (animation-range: exit-crossing -120px exit-crossing 0px) and (timeline-scope: --holdings-share-entry)",
     );
+  /** How far the surface under the tabs has made room for the docked bar: 0 for the tabs alone, 1 with the bar and 8px in it. */
+  const roomForBar = dockBox.bottom - nav.getBoundingClientRect().bottom + 8;
+  const surfaceRoom = (): number => {
+    const surface = getComputedStyle(nav, "::before");
+    const alone = -parseFloat(surface.top);
+    return Math.round((100 * (-parseFloat(surface.bottom) - alone)) / (roomForBar - alone)) / 100;
+  };
   const nextFrame = (): Promise<number> =>
     new Promise((resolve) => {
       requestAnimationFrame(resolve);
@@ -48,7 +55,7 @@ export async function inspectShareBar(): Promise<string[]> {
     return {
       original: Number(getComputedStyle(source).opacity),
       compact: Number(getComputedStyle(dock).opacity),
-      surface: Number(getComputedStyle(bar, "::before").opacity),
+      surface: surfaceRoom(),
       source: source.getBoundingClientRect(),
       bar: bar.getBoundingClientRect(),
       nativeTravel: bar
@@ -84,7 +91,7 @@ export async function inspectShareBar(): Promise<string[]> {
         "the width stays between its endpoints",
       );
       const almostThere = await jump(edge - 12);
-      check(almostThere.surface > 0 && almostThere.surface < 1, "the moving container fades before docking");
+      check(almostThere.surface > 0 && almostThere.surface < 1, "the surface makes room before the bar docks");
       const leaving = await jump(departure - 16);
       check(leaving.compact > 0 && leaving.compact < 1, "the bar fades at the end of Holdings");
     }
@@ -103,7 +110,7 @@ export async function inspectShareBar(): Promise<string[]> {
       const stale = document.createElement("style");
       stale.textContent = `
         :is(.holdings-share-source, .holdings-nav-share-wrap, .holdings-nav-share),
-        .holdings-nav-share::before { animation-name: none !important }
+        .page-nav::before { animation-name: none !important }
         .holdings-nav-share { transform: translate(48px, 60px) }
       `;
       document.head.append(stale);

@@ -94,7 +94,8 @@ a[class]:not(.privacy-link):focus-visible {
 
 /* What floats over the page: the navigation, the top bar and the section bar. One recipe for the tint, the blur, the
  * shadow tier and the edge, so a change to how they float is a change here. Each keeps its own shape and position. */
-.glass-surface {
+.glass-surface,
+.page-nav::before {
   background: var(--glass);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);

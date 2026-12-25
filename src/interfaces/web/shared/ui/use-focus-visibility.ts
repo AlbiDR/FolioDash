@@ -18,12 +18,14 @@ export function useFocusVisibility(
       const element = header.current;
       return element !== null && getComputedStyle(element).position === "sticky" ? element : null;
     };
-    // The section bar (PageNav) pins under the header while its screen scrolls; focus is kept clear of it while pinned.
+    // The section bar (PageNav) pins under the header while its screen scrolls; focus is kept clear of it while pinned, and
+    // of its surface, which reaches past it and further still while a second row stands docked under the tabs.
     const pinnedSectionBar = (): number => {
       const bar = document.querySelector(".page-nav");
       if (bar === null) return 0;
       const bounds = bar.getBoundingClientRect();
-      return bounds.top <= parseFloat(getComputedStyle(bar).top) + 1 ? bounds.bottom : 0;
+      const reach = -parseFloat(getComputedStyle(bar, "::before").bottom) || 0;
+      return bounds.top <= parseFloat(getComputedStyle(bar).top) + 1 ? bounds.bottom + reach : 0;
     };
     // A write of the value already there still invalidates the style of the whole document, and this runs on every frame of
     // a window resize.
