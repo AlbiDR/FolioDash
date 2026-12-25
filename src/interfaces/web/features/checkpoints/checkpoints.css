@@ -44,8 +44,8 @@
 .checkpoint-actions > .primary {
   justify-self: stretch;
 }
-/* A narrow card stacks the date and the value too. */
-@container checkpoints (max-width: 17rem) {
+/* A narrow card stacks the date and the value too: beside each other on a 320px phone the year of the date was cut. */
+@container checkpoints (max-width: 19.999rem) {
   .checkpoint-form {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -160,6 +160,10 @@
   }
   .checkpoint-list > li:has(> .checkpoint-ask) > .checkpoint-value {
     grid-area: 1 / 2;
+    align-self: baseline;
+  }
+  .checkpoint-list > li:has(> .checkpoint-ask) > .checkpoint-date {
+    align-self: baseline;
   }
   .checkpoint-ask > .confirm-rest {
     grid-area: 2 / 2;
