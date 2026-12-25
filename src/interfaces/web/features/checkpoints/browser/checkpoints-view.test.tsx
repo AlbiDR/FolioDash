@@ -108,7 +108,8 @@ it("stands the value and Remove on one line beside the date and its note where t
 });
 
 it("stands Remove under the value where the three do not fit on one line", () => {
-  const row = show(300);
+  // The room a row has on a 320px phone, inside the page's edge and the card's.
+  const row = show(256);
   const date = box(row, ".checkpoint-date");
   const value = box(row, ".checkpoint-value .amount");
   const button = box(row, ".quiet-action");

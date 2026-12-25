@@ -7,6 +7,7 @@ import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { FundValueCard } from "../cards/fund-value-card";
 import type { OverviewFund } from "../model/overview-model";
 import "../../../shared/tokens.css";
+import "../../../app/styles/shell.css";
 import "../styles/summary.css";
 
 const host = document.createElement("div");

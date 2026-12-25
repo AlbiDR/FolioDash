@@ -1,7 +1,7 @@
 // First, as in the app: it changes how the page is rendered.
 import "preact/compat";
 import { render } from "preact";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, beforeAll, expect, it } from "vitest";
 import { settle } from "../../../../../tests/fixtures/saves/screen";
 import { MonthsView } from "../../features/overview/months/months-view";
 import { PrivacyProvider } from "../../presentation/privacy/privacy";
@@ -20,6 +20,10 @@ import { overviewFromLedger } from "../session/overview-from-ledger";
 // Where the parts of Month by month stand, with the app's own styles on the sample portfolio.
 const host = document.createElement("div");
 document.body.append(host);
+// Measured in the body font once it has loaded: a swap halfway changes the width of the pinned columns.
+beforeAll(async () => {
+  await Promise.all([400, 600].map((weight) => document.fonts.load(`${String(weight)} 16px Inter`)));
+});
 afterEach(() => {
   render(null, host);
   host.replaceChildren();
@@ -105,7 +109,9 @@ it("keeps the name and the measure in place while the months scroll", async () =
   region.dispatchEvent(new Event("wheel"));
   region.scrollLeft -= 200;
   await settle();
-  expect(month() - from).toBeCloseTo(200, 0);
+  // The scroll comes to rest on a whole month, the one nearest to where it was let go.
+  const width = boxOf('[aria-label="Fund history by month"] tbody td').width;
+  expect(month() - from).toBeCloseTo(Math.round(200 / width) * width, 0);
   expect(pinned.map((cell) => cell.getBoundingClientRect().left)).toEqual(before);
 });
 
