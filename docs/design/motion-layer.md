@@ -96,6 +96,18 @@ The original seventeen stylesheets carry transitions, animations or keyframes. T
 
 Since 2026-11-26 `npm run verify:style` keeps this table complete (`scripts/verify/code/motion-owners.ts`). A stylesheet under the web interface, or a page's own `<style>` block, that declares a transition or an animation (vendor-prefixed or not), defines keyframes or entry styles, or redefines a motion token fails the check until it has exactly one row here with an owner. A row whose stylesheet is gone or no longer moves fails too. The token file needs a row only if motion other than its token definitions is written into it.
 
+## Unfold for notices (2026-12-25)
+
+A message comes out from under what caused it, and the page makes room for it. `Presence` (`shared/ui/presence.tsx`, with its rules in `shared/ui/motion/layers.css`) is the one owner of that height.
+
+- The room opens and closes in 300 ms (`--time-notice`) on `--ease-morph`, by real layout, so whatever stands below moves with it on every frame.
+- A notice is one solid piece. It never fades or grows: it stands on the lower edge of its room, comes across the gap to the part above it and is cut at that part's edge, so it reads as slipping out from under it. Plain words have no surface to slide, so they fade while their room opens.
+- Going back takes the same way. Interrupted midway it turns round from where it is, in the part of the time it had used, and the content below turns with it.
+- A column gives a leaving notice's gap back with a negative margin. A grid row cannot be less than nothing high, so in a grid the later items are moved by the gap instead. Doing both at once moved them twice.
+- A row of half a fraction is half of a room that is itself half open. The room does the cutting and the notice stands on the room's edge, not on the row's.
+- A notice that comes with its whole step or section, outside `Presence`, has the family's one short entrance. Success, a waiting update and a result no longer have entrances of their own.
+- Under Reduce Motion the notice is simply there, or gone.
+
 ## Layout changes (2026-12-08)
 
 A change of layout, such as the sidebar opening, is the one place a layout property is animated, and only as the owner-approved exception in the sidebar slide (`ui-system.md`). The rules, learned from three failed designs and one that held:
@@ -155,7 +167,7 @@ The owner requested six animations from the listed libraries. This pass adapts t
 - Native disclosures animate their content box where supported; elsewhere their content fades and settles into place.
 - The privacy icon moves into its new state (since 2026-12-24 a slash strikes the eye through, [UI system](ui-system.md#icons-2026-12-24)); financial values are masked immediately.
 - A changed source status dot expands into place once, and its label settles from below as a separate text-state transition.
-- Success notices enter as a single bounded gesture; their live-region message is present immediately.
+- Every notice unfolds ([Unfold for notices](#unfold-for-notices-2026-12-25)); its live-region message is present immediately.
 - The chart's existing left-to-right reveal now fades in as it uncovers the original data geometry.
 
 These are independent adaptations, not copied components. The locally rendered and automated results are recorded with the change; physical-device and screen-reader verification remain open (STD-11).

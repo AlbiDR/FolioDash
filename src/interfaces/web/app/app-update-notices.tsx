@@ -17,7 +17,7 @@ export function AppUpdateNotices(props: {
   const blocked = importLocked || expenseLocked;
   return (
     <ShowWhen value={blocked && applyUpdate !== null}>
-      <Notice tone="info" class="app-update" action={<Button disabled>Reload to update</Button>}>
+      <Notice tone="info" action={<Button disabled>Reload to update</Button>}>
         <p>
           A new version of FolioDash is ready.
           {importLocked && <> Finish the import or return to statement selection before updating.</>}

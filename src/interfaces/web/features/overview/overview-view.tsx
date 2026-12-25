@@ -12,7 +12,7 @@ import { LineChart } from "../../presentation/charts/line-chart";
 import { Icon } from "../../shared/ui/icons";
 import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { OverviewKpi, OverviewModel } from "./model/overview-model";
-import { portfolioAttention } from "./model/attention";
+import { portfolioAttention, type AttentionItem } from "./model/attention";
 import { returnsYears } from "./model/returns-grid";
 import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
@@ -26,6 +26,9 @@ import { RowLink } from "../../shared/controls/row-link";
 import { Notice } from "../../shared/controls/notice";
 import { Card } from "../../shared/controls/cards/card";
 import { ButtonLink } from "../../shared/controls/actions/button-link";
+
+/** What may need attention, most urgent first: each comes and goes in its own place. */
+const ATTENTION: readonly AttentionItem["id"][] = ["pending-change", "statement-due"];
 
 /**
  * The dashboard: every widget reads from one model and one time range, and
@@ -114,12 +117,16 @@ export function OverviewView(props: {
       <ScreenIntro>Your funds, what they are worth and how they have moved.</ScreenIntro>
       <ShowWhen value={attention} class="portfolio-attention cell-12">
         <section class="attention" aria-label="Needs attention">
-          {attention.map((item) => (
-            <Notice key={item.id} tone={item.id === "pending-change" ? "unknown" : "warning"} role="status">
-              <p>
-                {item.message} <a href={item.href}>{item.action}</a>
-              </p>
-            </Notice>
+          {ATTENTION.map((id) => (
+            <ShowWhen key={id} value={attention.find((item) => item.id === id)}>
+              {(item) => (
+                <Notice tone={id === "pending-change" ? "unknown" : "warning"} role="status">
+                  <p>
+                    {item.message} <a href={item.href}>{item.action}</a>
+                  </p>
+                </Notice>
+              )}
+            </ShowWhen>
           ))}
         </section>
       </ShowWhen>

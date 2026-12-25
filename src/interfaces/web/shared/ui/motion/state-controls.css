@@ -105,21 +105,11 @@ summary {
 .search-empty {
   animation: motion-fade var(--duration-cue) var(--ease-standard);
 }
-/* 66: Ready/review panels confirm readiness with a quiet edge. */
-.review-adjustments {
-  animation: motion-edge var(--duration-feedback) var(--ease-standard);
-}
+/* 66: Ready/review panels change tone quietly. */
 .review-adjustments {
   transition:
     background-color var(--duration-short) var(--ease-standard),
     box-shadow var(--duration-short) var(--ease-standard);
-}
-@starting-style {
-  .presence[data-present="true"][data-initial="false"] {
-    grid-template-rows: 0fr;
-    opacity: var(--motion-reveal-opacity);
-    margin-block-end: calc(-1 * var(--presence-gap, 0px));
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .quiet-action:active > svg {

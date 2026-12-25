@@ -89,3 +89,73 @@ it("lets a change of mind during the exit bring the content straight back", asyn
   expect(wrapper.hasAttribute("inert")).toBe(false);
   expect(host.querySelector("#note")?.textContent).toBe("Saved");
 });
+
+/** A notice under what caused it, with something below that has to make room. */
+function Slip(props: { readonly show: boolean }) {
+  return (
+    <>
+      <div id="cause">Cause</div>
+      <Presence show={props.show}>
+        <div class="notice" style="height:100px">
+          Saved
+        </div>
+      </Presence>
+      <div id="after">After</div>
+    </>
+  );
+}
+const box = (selector: string): DOMRect => (host.querySelector(selector) as HTMLElement).getBoundingClientRect();
+const animationsOf = (selector: string): Animation[] => {
+  const all = host.querySelector(selector)?.getAnimations() ?? [];
+  expect(all.length, selector).toBeGreaterThan(0);
+  return all;
+};
+/** Holds the whole movement at one moment, so a slow machine measures the same frame as a fast one. */
+const holdAt = (milliseconds: number): void => {
+  const shifts = host.querySelector("#after")?.getAnimations() ?? [];
+  for (const animation of [...animationsOf(".presence"), ...animationsOf(".presence-content"), ...shifts]) {
+    animation.pause();
+    animation.currentTime = milliseconds;
+  }
+};
+const GAP = 16;
+const layOut = (display: string): void => {
+  host.style.cssText = `display:${display};flex-direction:column;row-gap:${String(GAP)}px`;
+};
+
+it.each(["grid", "flex"])("lets a notice slip out from under what caused it, solid, in a %s", (display) => {
+  layOut(display);
+  render(<Slip show={false} />, host);
+  const rest = box("#after").top;
+  render(<Slip show />, host);
+  const cause = box("#cause").bottom;
+  for (const [time, share] of [
+    [0, 0],
+    [150, 0.5],
+    [299.9, 1],
+  ] as const) {
+    holdAt(time);
+    const at = `at ${String(time)} ms`;
+    expect(box(".notice").height, `never squeezed ${at}`).toBe(100);
+    expect(box(".notice").bottom - cause, `out by its share ${at}`).toBeCloseTo((100 + GAP) * share, 0);
+    expect(box("#after").top - rest, `what is below makes room ${at}`).toBeCloseTo((100 + GAP) * share, 0);
+    expect(getComputedStyle(host.querySelector(".presence") as HTMLElement).opacity, at).toBe("1");
+  }
+});
+
+it("turns round midway in the time it had used, its room and what is below together", async () => {
+  layOut("grid");
+  render(<Slip show={false} />, host);
+  render(<Slip show />, host);
+  const [room] = animationsOf(".presence");
+  await vi.waitUntil(() => Number(room?.currentTime ?? 0) > 100, { interval: 5, timeout: 5000 });
+  const before = box("#after").top;
+  render(<Slip show={false} />, host);
+  expect(Math.abs(box("#after").top - before), "it carries on from where it was").toBeLessThan(12);
+  const [back] = animationsOf("#after");
+  const lengths = [...animationsOf(".presence"), ...animationsOf("#after")].map((animation) =>
+    Number(animation.effect?.getTiming().duration),
+  );
+  expect(Number(back?.effect?.getTiming().duration)).toBeLessThan(300);
+  expect(Math.max(...lengths) - Math.min(...lengths), lengths.join()).toBeLessThan(30);
+});

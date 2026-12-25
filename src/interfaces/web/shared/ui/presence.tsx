@@ -42,17 +42,21 @@ export function Presence(props: {
     const node = element.current;
     if (node === null) return;
     const parent = node.parentElement;
-    // Cancel the parent's remaining row gap as the notice collapses, avoiding a final layout snap.
-    const gap = parent === null ? "0px" : getComputedStyle(parent).rowGap;
-    node.style.setProperty("--presence-gap", gap === "normal" ? "0px" : gap);
+    // Cancel the parent's remaining row gap as the notice collapses, avoiding a final layout snap. A column gives the gap
+    // back by a negative margin. A grid row cannot be less than nothing high, so a grid's later items are moved below.
+    const laidOut = parent === null ? undefined : getComputedStyle(parent);
+    const gap = laidOut === undefined || laidOut.rowGap === "normal" ? "0px" : laidOut.rowGap;
+    const inGrid = laidOut?.display.includes("grid") === true;
+    node.style.setProperty("--presence-gap", gap);
+    node.style.setProperty("--presence-pull", inGrid ? "0px" : gap);
     node.setAttribute("data-settled", String(reduced || initiallyVisible.current));
     if (props.show) setPresent(true);
 
-    const timing = timingFrom(getComputedStyle(node));
+    const timing = timingFrom(getComputedStyle(node), "--time-notice", "--ease-morph");
     // A grid keeps a gap around a zero-height row. Shift subsequent items by that last gap
     // while the row collapses, then release the shifts in the same paint that removes the row.
     // Additive translations allow adjacent notices to collapse together without overwriting each other.
-    const gapSize = Number.parseFloat(gap) || 0;
+    const gapSize = inGrid ? Number.parseFloat(gap) || 0 : 0;
     const siblings =
       parent === null ? [] : Array.from(parent.children).slice(Array.from(parent.children).indexOf(node) + 1);
     const previous = spacing.current;
@@ -70,7 +74,13 @@ export function Presence(props: {
       const animation = motion.play(
         sibling,
         [{ translate: `0 ${String(from)}px` }, { translate: `0 ${String(to)}px` }],
-        { ...timing, fill: "forwards", composite: "add" },
+        // Turned round midway, it takes the part of the time its way back is of the whole, as the row's transition does.
+        {
+          ...timing,
+          duration: timing.duration * Math.min(1, Math.abs(to - from) / gapSize),
+          fill: "forwards",
+          composite: "add",
+        },
       );
       if (animation !== null) shifts.push({ node: sibling, animation, from, to });
     }

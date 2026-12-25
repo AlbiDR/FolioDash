@@ -154,6 +154,8 @@ describe("keeping", () => {
   it("the answers of a question that is leaving can no longer be used", async () => {
     show();
     await ask();
+    // Kept at once, it would turn round after a frame or two and be gone; here it has arrived.
+    await later();
     button("Keep it").click();
     await vi.waitFor(() => {
       expect(question()).toBeNull();

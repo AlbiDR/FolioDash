@@ -254,7 +254,8 @@
   --time-cue: 150ms; /* a one-shot cue on a control */
   --time-state: 180ms; /* hover, focus, colour and selection changes */
   --time-emphasis: 220ms; /* a change that settles with emphasis, such as a confirmed selection */
-  --time-layer: 380ms; /* layers and morphs: notices, disclosures, the sidebar and chart geometry */
+  --time-notice: 300ms; /* a notice slipping out from under what caused it, and back */
+  --time-layer: 380ms; /* layers and morphs: disclosures, the sidebar and chart geometry */
   --time-page: 450ms; /* moving from one page to another, and a row that opens */
   --time-unfold-back: 340ms; /* a row going shut */
   --time-arrival: 560ms; /* a region arriving */

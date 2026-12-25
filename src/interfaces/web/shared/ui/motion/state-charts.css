@@ -74,14 +74,6 @@
     opacity: 1;
   }
 }
-@keyframes motion-edge {
-  from {
-    box-shadow: inset 0 0 0 1px var(--color-accent);
-  }
-  to {
-    box-shadow: inset 0 0 0 1px transparent;
-  }
-}
 /* The Holdings share bar follows the page to the dock under the navigation (holdings-share-motion.ts). */
 .holdings-nav-share {
   transition: none;

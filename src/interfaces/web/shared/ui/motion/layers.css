@@ -49,10 +49,12 @@ summary::-webkit-details-marker {
     transform: rotate(360deg);
   }
 }
-/* 29: New notices and validation messages enter once; they never auto-dismiss. */
+/* 29: New notices and validation messages enter once; they never auto-dismiss. Inside Presence that is the Unfold below;
+ * a notice that comes with its whole step or section has this one entrance instead. */
 .notice,
 .field-error,
-.review-problem {
+.review-problem,
+.review-adjustments {
   animation: disclosure-enter var(--duration-short) var(--ease-smooth);
 }
 .notice.notice-continued {
@@ -157,20 +159,6 @@ summary::-webkit-details-marker {
   /* style-allow layout-motion: the fill grows to its completion; scaling would distort its rounded end */
   transition: width var(--duration-short) var(--ease-standard);
 }
-/* 92: A real available-update notice arrives from above, with no automatic reload. */
-.app-update {
-  animation: motion-update var(--duration-feedback) var(--ease-smooth);
-}
-@keyframes motion-update {
-  from {
-    opacity: var(--motion-reveal-opacity);
-    transform: translateY(calc(-1 * var(--motion-nudge)));
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .privacy-toggle .privacy-icon,
   .status-chip .status-dot {
@@ -196,8 +184,9 @@ summary::-webkit-details-marker {
     box-shadow var(--duration-short) var(--ease-smooth),
     translate var(--duration-short) var(--ease-smooth);
 }
-/* Retained notices collapse both their box and the parent row gap. CSS reverses an interrupted
- * dismissal from its current position. Content remains context-aware, including privacy masking. */
+/* Unfold for whatever comes and goes (motion-layer.md): the room grows by real layout and what is below moves with it.
+ * Retained content collapses both its box and the parent row gap. CSS turns an interrupted arrival or dismissal round
+ * from where it is, in the time it had used. Content remains context-aware, including privacy masking. */
 .presence {
   display: grid;
   grid-template-rows: 1fr;
@@ -205,9 +194,9 @@ summary::-webkit-details-marker {
   margin-block-end: 0;
   /* style-allow layout-motion: a dismissed notice collapses by animating its grid row from 1fr to 0fr, which animates to and from auto height without measuring it */
   transition:
-    grid-template-rows var(--duration-medium) var(--ease-standard),
+    grid-template-rows var(--time-notice) var(--ease-morph),
     opacity var(--duration-short) var(--ease-standard),
-    margin-block-end var(--duration-medium) var(--ease-standard);
+    margin-block-end var(--time-notice) var(--ease-morph);
 }
 .presence-content {
   min-height: 0;
@@ -216,26 +205,59 @@ summary::-webkit-details-marker {
 .presence[data-present="false"] {
   grid-template-rows: 0fr;
   opacity: 0;
-  margin-block-end: calc(-1 * var(--presence-gap, 0px));
+  margin-block-end: calc(-1 * var(--presence-pull, 0px));
   pointer-events: none;
 }
-.presence[data-present="false"] > .presence-content,
-.presence[data-settled="false"] > .presence-content {
+/* The room is what cuts, not the row inside it: a row of half a fraction is half of a room that is itself half open. */
+.presence:is([data-present="false"], [data-settled="false"]) {
   overflow: hidden;
 }
-/* The wrapper supplies entry opacity; suppress competing one-shot child fades on reversal. */
+@starting-style {
+  .presence[data-present="true"][data-initial="false"] {
+    grid-template-rows: 0fr;
+    opacity: var(--motion-reveal-opacity);
+    margin-block-end: calc(-1 * var(--presence-pull, 0px));
+  }
+}
+/* The wrapper supplies the entrance; suppress competing one-shot child fades on reversal. */
 .presence-content > :is(.notice, .review-problem, .review-adjustments, .field-error) {
   animation: none;
+}
+/* A notice is one solid piece, so it never fades: it stands on the lower edge of its growing room and slips out from
+ * under what caused it, and back. The room is cut at the edge of the part above it, across the gap between them, and the
+ * notice comes across that gap too. */
+.presence:has(> .presence-content > :is(.notice, .review-problem, .review-adjustments):only-child) {
+  align-content: end;
+  opacity: 1;
+}
+.presence-content:has(> :is(.notice, .review-problem, .review-adjustments):only-child) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition: translate var(--time-notice) var(--ease-morph);
+}
+.presence-content > :is(.notice, .review-problem, .review-adjustments):only-child {
+  flex: none;
+}
+.presence:is([data-present="false"], [data-settled="false"]):has(
+    > .presence-content > :is(.notice, .review-problem, .review-adjustments):only-child
+  ) {
+  overflow: visible;
+  clip-path: inset(calc(-1 * var(--presence-gap, 0px)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)));
+}
+.presence[data-present="false"]
+  > .presence-content:has(> :is(.notice, .review-problem, .review-adjustments):only-child) {
+  translate: 0 calc(-1 * var(--presence-gap, 0px));
+}
+@starting-style {
+  .presence[data-present="true"][data-initial="false"]
+    > .presence-content:has(> :is(.notice, .review-problem, .review-adjustments):only-child) {
+    translate: 0 calc(-1 * var(--presence-gap, 0px));
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .status-chip .status-dot {
     transition: scale var(--duration-short) var(--ease-smooth);
-  }
-  .notice.app-update {
-    transition:
-      background-color var(--duration-short) var(--ease-standard),
-      box-shadow var(--duration-short) var(--ease-standard),
-      translate var(--duration-short) var(--ease-smooth);
   }
   .history-progress {
     transition: scale var(--duration-short) var(--ease-smooth);
@@ -278,24 +300,10 @@ summary::-webkit-details-marker {
 
 /* A confirmed action gets a single settling entrance, without delaying its message. */
 @media (prefers-reduced-motion: no-preference) {
-  .notice-success {
-    animation: success-arrive var(--duration-feedback) var(--ease-smooth);
-  }
   .copy-result {
     animation: confirmation-reveal var(--duration-feedback) var(--ease-smooth);
   }
 }
-@keyframes success-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(var(--motion-text-rise)) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes confirmation-reveal {
   from {
     opacity: 0;

@@ -263,7 +263,7 @@ h3.expense-group-title {
 .expense-save-feedback > p:empty {
   padding: 0;
 }
-.expense-save-feedback > .notice {
+.expense-save-feedback .notice {
   margin-top: var(--space-2);
 }
 .expense-previous {
