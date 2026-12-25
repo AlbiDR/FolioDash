@@ -319,7 +319,7 @@ export function MonthlyBars(props: {
                       "--plot-arrival-origin": `${String(zeroY)}px`,
                       ...chartArrivalOrder(index),
                     }}
-                    d={barShape({ x, width: barWidth, zero: zeroY, size: Math.max(height, 1.5), up: value >= 0 })}
+                    d={barShape({ x, width: barWidth, zero: zeroY, size: height, up: value >= 0 })}
                   />
                 )}
               </g>

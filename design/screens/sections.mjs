@@ -110,15 +110,16 @@ function fundChart(parent, w, h, { highlight, hidden } = {}) {
   for (const f of funds) line(chart, f.name, curve(points(f.plotted.values)), D.fundColor(f), highlight === f.name ? 2.5 : 1.25, { opacity: back(f) ? 0.25 : 1 });
   for (const f of D.held) rect(chart, { name: f.name + " latest", ellipse: true, fill: D.fundColor(f), x: x(D.model.dates.at(-1)) - 3.5, y: y(f.latest.value / 100) - 3.5, w: 7, h: 7, stroke: "color/surface", strokeWidth: 1.5, opacity: back(f) ? 0.25 : 1 });
 }
-// A column of the change chart: flat on the zero line so both signs share one crisp origin, squircled at the value end.
+// A column of the change chart, as the app draws it (plot/bar-shape.ts): GAP clear of the zero line on both sides, flat there
+// with corners eased by FOOT, squircled at the value end.
 // The tip is exactly the value; only the corners are eased, over half the width, or half the height on a tiny bar.
 // K is the handle length of a superellipse-like corner (a circle would be 0.552).
-const K = 0.72;
-function column(chart, name, x, zero, width, size, up, color, opacity) {
-  const a = width / 2, b = Math.min(a, size / 2), tip = zero + (up ? -size : size), s = up ? 1 : -1, n = (v) => +v.toFixed(3);
-  const shoulder = tip + s * b, bend = shoulder - s * b * K;
-  const d = `M${n(x)} ${n(zero)} L${n(x)} ${n(shoulder)} C${n(x)} ${n(bend)} ${n(x + a - a * K)} ${n(tip)} ${n(x + a)} ${n(tip)} `
-    + `C${n(x + a + a * K)} ${n(tip)} ${n(x + width)} ${n(bend)} ${n(x + width)} ${n(shoulder)} L${n(x + width)} ${n(zero)} Z`;
+const K = 0.72, GAP = 2, FOOT = 1, LEAST = 1.5;
+function column(chart, name, x, zero, width, value, up, color, opacity) {
+  const size = Math.max(value, GAP + LEAST), a = width / 2, b = Math.min(a, (size - GAP) / 2), c = Math.min(FOOT, b), tip = zero + (up ? -size : size), s = up ? 1 : -1, n = (v) => +v.toFixed(3);
+  const foot = zero - s * GAP, ankle = foot - s * c, shoulder = tip + s * b, bend = shoulder - s * b * K;
+  const d = `M${n(x + c)} ${n(foot)} Q${n(x)} ${n(foot)} ${n(x)} ${n(ankle)} L${n(x)} ${n(shoulder)} C${n(x)} ${n(bend)} ${n(x + a - a * K)} ${n(tip)} ${n(x + a)} ${n(tip)} `
+    + `C${n(x + a + a * K)} ${n(tip)} ${n(x + width)} ${n(bend)} ${n(x + width)} ${n(shoulder)} L${n(x + width)} ${n(ankle)} Q${n(x + width)} ${n(foot)} ${n(x + width - c)} ${n(foot)} Z`;
   run("node.create", { type: "vector", parent: ref(chart), name, x: 0, y: 0, path: d, props: { fill: V(color), stroke: "none", opacity } });
 }
 /** chosen: the month tapped on, by its period; it keeps its strength, the others step back, and the reading names it. */
@@ -137,7 +138,7 @@ function changeChart(parent, w, h, { chosen, reading, hidden } = {}) {
   }
   D.model.months.forEach((m, i) => {
     if (m.monthlyGain == null) return;
-    const size = Math.max(Math.abs(m.monthlyGain) * unit, 1), up = m.monthlyGain >= 0;
+    const size = Math.abs(m.monthlyGain) * unit, up = m.monthlyGain >= 0;
     column(chart, m.period.slice(0, 7), i === last ? now : i * step, zero, width, size, up, up ? "color/gain" : "color/loss", chosen ? (m.period === chosen ? 1 : 0.45) : i === last ? 1 : 0.7);
   });
   // the app's dashed line before the current month
