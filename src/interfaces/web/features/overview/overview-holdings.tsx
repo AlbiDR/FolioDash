@@ -157,7 +157,8 @@ export function HoldingsCard(props: {
       <LiveStatus hidden quietAtFirst>
         {holdingsSort === null ? "" : `Holdings sorted by ${describeSort(holdingsSort)}.`}
       </LiveStatus>
-      {funds.length > 0 && listedFunds.length === 0 && (
+      {/* Not before the last card has gone: above cards that still fade, it pushed them down in one frame. */}
+      {funds.length > 0 && listed.length === 0 && (
         <EmptyNote class="search-empty" icon="search">
           No funds match. Try another name or ISIN.
         </EmptyNote>
