@@ -80,7 +80,11 @@ dialog.detail-dialog:not([open]) {
   overflow: auto;
   overscroll-behavior: contain;
 }
-/* A panel that only explains: quiet words, clear of the line under the heading. */
+/* Whatever a panel starts with stands clear of the line under its heading, as far as from the sides. */
+.detail-dialog-body > :first-child {
+  margin-top: var(--space-3);
+}
+/* A panel that only explains: quiet words. */
 .detail-dialog-body > p:first-child,
 .detail-dialog-body > p:first-child ~ p {
   margin: var(--space-3) 0 0;

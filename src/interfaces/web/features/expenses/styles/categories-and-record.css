@@ -152,15 +152,6 @@
   gap: var(--space-3);
   margin-bottom: var(--space-3);
 }
-/* In the panel of all days the list stands clear of the panel's heading. */
-.detail-dialog-body.expense-record-all {
-  padding-top: var(--space-3);
-}
-@media (max-width: 47.999rem) {
-  .detail-dialog-body.expense-record-all {
-    padding-top: var(--space-2);
-  }
-}
 /* How many days the card shows, under the row that opens them all. */
 .expense-record > .hint {
   margin-top: var(--space-3);
