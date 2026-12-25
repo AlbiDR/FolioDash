@@ -82,4 +82,7 @@
   .cash-movement-fields {
     grid-template-columns: minmax(0, 1fr);
   }
+  .cash-movements > button {
+    width: 100%;
+  }
 }
