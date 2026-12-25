@@ -38,6 +38,29 @@ const INSPECT = `(() => {
   return JSON.stringify({ findings: [...found, ...new Set(running)], smooth: getComputedStyle(document.documentElement).scrollBehavior });
 })()`;
 
+/**
+ * Opens or closes the sidebar and names every card or chart that is not in its last place, to a pixel, in the first
+ * frame drawn after it. A height set by script on every frame is no transition or animation, so INSPECT cannot see it.
+ */
+const TOGGLE_SIDEBAR = `new Promise((done) => {
+  const toggle = document.querySelector(".sidebar-toggle");
+  if (toggle === null || toggle.offsetWidth === 0) { done("no sidebar"); return; }
+  const parts = [...document.querySelectorAll("main .card, main figure.chart, main svg")];
+  const places = () => parts.map((part) => { const box = part.getBoundingClientRect(); return [box.left, box.top + scrollY, box.width, box.height]; });
+  const drawn = (then) => requestAnimationFrame(() => { const { port1, port2 } = new MessageChannel(); port1.onmessage = then; port2.postMessage(0); });
+  const width = document.querySelector("main").offsetWidth;
+  toggle.click();
+  drawn(() => {
+    const first = places();
+    setTimeout(() => {
+      const last = places();
+      const late = parts.filter((_, index) => first[index].some((value, side) => Math.abs(value - last[index][side]) > 1));
+      const names = late.map((part) => part.tagName.toLowerCase() + "." + (part.className.baseVal ?? part.className).trim().split(/\\s+/).slice(0, 3).join("."));
+      done(document.querySelector("main").offsetWidth === width ? "the page kept its width" : [...new Set(names)].join(", "));
+    }, 600);
+  });
+})`;
+
 const findings: string[] = [];
 let checks = 0;
 
@@ -67,6 +90,12 @@ await withLocalBrowser(
         )) as boolean;
         checks += 1;
         if (!immediate) findings.push(`${where}: hiding amounts is not immediate`);
+        if (width < 600) continue;
+        for (const change of ["the sidebar's first change", "its change back"]) {
+          const late = (await evaluate(TOGGLE_SIDEBAR)) as string;
+          checks += 1;
+          if (late !== "") findings.push(`${where}: after ${change}, still settling: ${late}`);
+        }
       }
     }
   },

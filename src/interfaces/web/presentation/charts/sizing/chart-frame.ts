@@ -24,14 +24,56 @@ export function boxOf(element: Element): DOMRect {
   return box;
 }
 
-function run(): void {
-  frame = null;
-  const queued = [...jobs];
-  jobs.clear();
+function together(queued: readonly ChartFrameJob[]): void {
   reads = new Map();
   const writes = queued.map((job) => job());
   reads = null;
   for (const write of writes) write?.();
+}
+
+function run(): void {
+  frame = null;
+  const queued = [...jobs];
+  jobs.clear();
+  together(queued);
+}
+
+/** What a chart does to take its place at once. */
+export interface SettlingChart {
+  /** Takes the width there is now. */
+  readonly resize: () => void;
+  /** Takes the height that leaves. */
+  readonly fill: ChartFrameJob;
+}
+
+const charts = new Set<SettlingChart>();
+let settling = false;
+/** A chart's height answers its neighbor's, so the heights are taken a few times over; the last changes nothing. */
+const SETTLE_PASSES = 4;
+
+/** Lets a chart take part in `settleCharts`. Returns the way to leave. */
+export function joinSettling(chart: SettlingChart): () => void {
+  charts.add(chart);
+  return () => {
+    charts.delete(chart);
+  };
+}
+
+/**
+ * Puts every chart of the page in its place before the next paint, for a page that changes width in one step: without
+ * movement nothing may be seen on its way. Each pass waits for the render of the one before, which is a microtask.
+ */
+export function settleCharts(): void {
+  if (settling) return;
+  settling = true;
+  for (const chart of charts) chart.resize();
+  void (async () => {
+    for (let pass = 0; pass < SETTLE_PASSES; pass += 1) {
+      await Promise.resolve();
+      together([...charts].map(({ fill }) => fill));
+    }
+    settling = false;
+  })();
 }
 
 /** Runs `job` in the next shared frame, once however often it is asked for before then. Returns the way to cancel it. */

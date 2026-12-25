@@ -1,7 +1,8 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
 import { isSliding } from "../../../shared/motion/sidebar-slide";
-import { boxOf, inChartFrame, type ChartFrameJob } from "./chart-frame";
+import { prefersReducedMotion } from "../../../shared/motion/reduced-motion";
+import { boxOf, inChartFrame, joinSettling, settleCharts, type ChartFrameJob } from "./chart-frame";
 import { linesOf, naturalHeightOf, openedHeightOf, rowOf, rowsContentHeight, rowsGrown, slack } from "./card-measure";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "../line-chart-layout";
 
@@ -279,17 +280,20 @@ export function useChartSize(
       // A panel in the row opening or closing moves the plot with it on the same frame: the panel's own animation is
       // the motion, and a plot gliding behind it let the card grow past its row and sink back, and the rows beside it
       // wobble as the two curves met (the monthly card closing its panel, 2026-12-13).
-      if (panelMoved && !isSliding() && smoothing !== 0) {
+      const still = prefersReducedMotion();
+      if ((still || (panelMoved && !isSliding())) && smoothing !== 0) {
         cancelSmoothing?.();
         cancelSmoothing = null;
         smoothing = 0;
         glideBegan = null;
         glideStart = null;
       }
+      // Without movement the plot is at its height at once.
       if (
-        smoothing !== 0 ||
-        isSliding() ||
-        (fillHeight && !panelMoved && shown !== null && Math.abs(shown - target) > 12)
+        !still &&
+        (smoothing !== 0 ||
+          isSliding() ||
+          (fillHeight && !panelMoved && shown !== null && Math.abs(shown - target) > 12))
       ) {
         goal = target;
         if (smoothing === 0) {
@@ -385,6 +389,31 @@ export function useChartSize(
       // would put that space back in its first step.
       if (glideStart !== null) glideStart = { ...glideStart, extra: kept };
     };
+    // Measured the way every other path measures, not from the observer's entry: the computed padding is rounded to a
+    // thousandth and the entry is not, so a width of exactly half a pixel rounded one way here and the other way when a
+    // layout morph measured it, and the chart was drawn again one pixel wider as the morph ended.
+    const widthOf = (): number => Math.max(minWidth, Math.round(contentWidthOf()));
+    /** Redraws at the width there is now. Says whether that is another one. */
+    const takeWidth = (): boolean => {
+      const nextWidth = widthOf();
+      if (nextWidth === measuredWidth) return false;
+      const before = measuredWidth;
+      measuredWidth = nextWidth;
+      keepSpreadHeight();
+      // Until the redraw at the new width lands, the box keeps the height its drawing is computed for: the old
+      // drawing's proportions would otherwise change the card's height for that one frame. A plot narrower than
+      // `minWidth` is scaled down by the browser and keeps its natural height.
+      // Only a drawing made at its true width has a height in pixels to hold: one scaled to its box (the bars) changes
+      // height with its width, and holding it at its units' height made it step between two heights on every frame.
+      const svg = plot.current;
+      if (svg !== null && contentWidthOf() >= minWidth && Math.abs(svg.viewBox.baseVal.width - before) < 1) {
+        svg.style.height = `${String(svg.viewBox.baseVal.height)}px`;
+      }
+      // Redraw now, before this frame is painted: the render runs in the microtask after this delivery, so the drawing
+      // is never a frame behind its box. The held height keeps the card's size unchanged by the redraw.
+      setWidth(nextWidth);
+      return true;
+    };
     const observer = new ResizeObserver((entries) => {
       // A neighbour settling, such as a chart beside this one finishing its first layout, changes the row's height.
       // A card that matches a neighbour's height answers it before the frame is painted: waiting for the next frame let
@@ -400,30 +429,16 @@ export function useChartSize(
       } else if (fillHeight && entries.some((other) => other.target !== node)) queueRefill();
       const entry = entries.find((candidate) => candidate.target === node);
       if (entry === undefined || entry.contentRect.width <= 0) return;
-      // Measured the way every other path measures, not from the entry: the computed padding is rounded to a thousandth
-      // and the entry is not, so a width of exactly half a pixel rounded one way here and the other way when a layout
-      // morph measured it, and the chart was drawn again one pixel wider as the morph ended.
-      const nextWidth = Math.max(minWidth, Math.round(contentWidthOf()));
-      if (nextWidth === measuredWidth) {
+      // Without movement every chart takes its place before this frame is painted, not over the next ones.
+      if (prefersReducedMotion() && widthOf() !== measuredWidth) {
+        settleCharts();
+        return;
+      }
+      if (!takeWidth()) {
         // A height-only change, such as a neighbour reflowing, may leave spare room to use or give back.
         if (fillHeight) queueRefill();
         return;
       }
-      const before = measuredWidth;
-      measuredWidth = nextWidth;
-      keepSpreadHeight();
-      // Until the redraw at the new width lands, the box keeps the height its drawing is computed for: the old
-      // drawing's proportions would otherwise change the card's height for that one frame. A plot narrower than
-      // `minWidth` is scaled down by the browser and keeps its natural height.
-      // Only a drawing made at its true width has a height in pixels to hold: one scaled to its box (the bars) changes
-      // height with its width, and holding it at its units' height made it step between two heights on every frame.
-      const svg = plot.current;
-      if (svg !== null && entry.contentRect.width >= minWidth && Math.abs(svg.viewBox.baseVal.width - before) < 1) {
-        svg.style.height = `${String(svg.viewBox.baseVal.height)}px`;
-      }
-      // Redraw now, before this frame is painted: the render runs in the microtask after this delivery, so the drawing
-      // is never a frame behind its box. The held height keeps the card's size unchanged by the redraw.
-      setWidth(nextWidth);
       // A new width reflows the neighbours: take the spare height again from the new layout on the next frame, since
       // the observed card must not change size inside its own resize delivery. The measurement leaves the plot's own
       // height out, so it shrinks as well as grows without first dropping back to the standard height, which made the
@@ -431,11 +446,13 @@ export function useChartSize(
       queueRefill();
     });
     observer.observe(node);
+    const leave = joinSettling({ resize: () => void takeWidth(), fill: refill });
     for (const other of row?.neighbours ?? []) observer.observe(other);
     // Resolve the chart's initial width and fill together before the browser paints.
     setWidth(measuredWidth);
     fill();
     return () => {
+      leave();
       cancelSmoothing?.();
       heights.disconnect();
       observer.disconnect();
