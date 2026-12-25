@@ -1,5 +1,4 @@
 import type { JSX } from "preact";
-import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import {
   expenseDayKind,
@@ -8,11 +7,11 @@ import {
   sumExpenseAmounts,
 } from "../../../../core/expenses/work-expenses";
 import { Icon } from "../../shared/ui/icons";
-import { ExpenseAmount, dayTone, shortDate, weekLabelFor } from "./expense-format";
+import { ExpenseAmount, ShortDate, dayTone, weekLabelFor } from "./expense-format";
+import { DayRow } from "./day-row";
 import type { ExpenseShared } from "./use-expense-editor";
 import { countOf } from "../../presentation/count-text";
 import { RowLink } from "../../shared/controls/row-link";
-import { OpenRow } from "../../shared/controls/open-row";
 import { MissingValue } from "../../presentation/missing-value";
 import { IconButton } from "../../shared/controls/actions/icon-button";
 import { Card } from "../../shared/controls/cards/card";
@@ -80,25 +79,23 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
           const conflict = conflicts.some((entry) => entry.date === date);
           return (
             <li key={date}>
-              <OpenRow
+              <DayRow
+                date={<ShortDate date={date} />}
+                tone={props.ready ? dayTone(kind, conflict) : "quiet"}
+                state={!props.ready ? "Not checked" : conflict ? "Conflicting versions" : weekLabelFor(kind)}
+                amount={
+                  day === undefined || filledExpenseFields(day.amounts) === 0 ? (
+                    <MissingValue spoken="Nothing recorded" />
+                  ) : (
+                    <ExpenseAmount compact cents={sumExpenseAmounts(day.amounts)} />
+                  )
+                }
                 pressed={date === editor.date}
                 disabled={busy || waiting}
                 onClick={() => {
                   openDay(date);
                 }}
-              >
-                <span class="expense-week-date">{shortDate(date)}</span>
-                <StatusTag class="expense-week-state" tone={props.ready ? dayTone(kind, conflict) : "quiet"}>
-                  {!props.ready ? "Not checked" : conflict ? "Conflicting versions" : weekLabelFor(kind)}
-                </StatusTag>
-                <span class="expense-week-amount">
-                  {day === undefined || filledExpenseFields(day.amounts) === 0 ? (
-                    <MissingValue spoken="Nothing recorded" />
-                  ) : (
-                    <ExpenseAmount compact cents={sumExpenseAmounts(day.amounts)} />
-                  )}
-                </span>
-              </OpenRow>
+              />
             </li>
           );
         })}

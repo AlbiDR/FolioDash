@@ -14,7 +14,7 @@ async function draftSaveIsReachable({ evaluate, check, visit }: JourneyContext, 
   await evaluate("document.querySelector('.expense-week-controls button[aria-label=\"Previous week\"]').click()");
   await delay(WAIT.transition);
   await evaluate(
-    "[...document.querySelectorAll('.expense-week-list button')].find(b=>b.querySelector('.expense-week-state').textContent==='Recorded').click()",
+    "[...document.querySelectorAll('.expense-week-list button')].find(b=>b.querySelector('.day-row-state').textContent==='Recorded').click()",
   );
   await delay(WAIT.transition);
   await evaluate(

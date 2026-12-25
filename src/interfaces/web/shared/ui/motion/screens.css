@@ -52,11 +52,11 @@
 /* Expenses micro-motion. Each rule answers one question the person is asking: how big is this share (the category share bar is
  * uncovered from its left edge as one wipe, share-bar-wipe in chart-arrival.css, a single animated element so the page
  * arrival stays inside its ceiling), where does this row lead (its chevron leans toward the destination on
- * hover), which tile am I over (the record tile lifts one pixel and take the accent border), and
+ * hover), and
  * did the state change (the week's state dot eases between tones). Transform, opacity and colour only, on the motion
  * tokens; nothing moves under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .expense-week-state::before {
+  .day-row-state::before {
     transition:
       background-color var(--duration-short) var(--ease-smooth),
       scale var(--duration-short) var(--ease-smooth);
@@ -68,21 +68,12 @@
   button.open-row:focus-visible > svg:last-child {
     translate: var(--motion-nudge) 0;
   }
-  .expense-record-list > li {
-    transition:
-      border-color var(--duration-short) var(--ease-smooth),
-      translate var(--duration-short) var(--ease-smooth);
-  }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   button.open-row:not(:disabled):hover > svg:last-child {
     translate: var(--motion-nudge) 0;
   }
-  .expense-record-list > li:has(button:not(:disabled):hover) {
-    border-color: color-mix(in srgb, var(--color-text) 24%, var(--edge-raised));
-    translate: 0 -1px;
-  }
-  .expense-week-list button:not(:disabled):hover .expense-week-state::before {
+  .day-row:not(:disabled):hover .day-row-state::before {
     scale: var(--motion-dot-grow);
   }
 }

@@ -15,8 +15,14 @@ export function workdayLabel(date: IsoDate): string {
   return formatWeekdayDayMonth(date);
 }
 
-export function shortDate(date: IsoDate): string {
-  return `${weekdayLabel(date)} ${String(Number(date.slice(8)))}`;
+/** A day of the week by its weekday and number, in two parts: a phone's tile sets the number large under the weekday. */
+export function ShortDate(props: { readonly date: IsoDate }): JSX.Element {
+  return (
+    <>
+      <span class="day-row-weekday">{weekdayLabel(props.date)}</span>{" "}
+      <span class="day-row-number">{String(Number(props.date.slice(8)))}</span>
+    </>
+  );
 }
 
 export function labelFor(kind: ReturnType<typeof expenseDayKind>): string {

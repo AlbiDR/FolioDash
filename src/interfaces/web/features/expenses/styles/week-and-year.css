@@ -11,70 +11,24 @@
   font-size: var(--text-small);
   line-height: var(--leading-body);
 }
-.expense-week-list,
-.expense-record-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-/* Beside Record a day the card is as tall as the form: the five days share the spare height equally and the total stays at
- * the bottom, so the card holds no empty band. Stacked, each row keeps its own minimum height. */
+/* Beside Record a day the card is as tall as the form: the five days share the spare height equally (day-rows.css) and the
+ * total stays at the bottom, so the card holds no empty band. */
 .expense-week {
   display: flex;
   flex-direction: column;
-}
-.expense-week-list {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-}
-.expense-week-list > li {
-  display: flex;
-  flex: 1 1 auto;
-}
-.expense-week-list > li > button {
-  flex: 1 1 auto;
-}
-.expense-week-list > li + li {
-  border-top: 1px solid var(--edge-divider);
-}
-.expense-week-list button {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto 1rem;
-  align-items: center;
-  width: 100%;
-  min-height: var(--touch-target);
-  padding: var(--space-1) var(--space-2);
-  gap: var(--space-2);
-}
-.expense-week-list button[aria-pressed="true"] {
-  background: var(--color-accent-soft);
-}
-.expense-week-date {
-  font-weight: var(--weight-semibold);
-}
-.expense-week-amount {
-  font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-.expense-week-amount .expense-money {
-  inline-size: 11ch;
 }
 .expense-week-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-  margin-top: auto;
-  /* The footer reads on the day rows' columns: its label starts where a day's date starts and its total ends where a
-   * day's amount ends, before the 16px chevron column and its gap. */
-  padding: var(--space-3) calc(var(--space-2) * 2 + 1rem) 0 var(--space-2);
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--edge-divider);
 }
 .expense-week-footer .expense-total {
-  /* Pinned to the amount column, also when a narrow card wraps it under its label. */
+  /* At the end, also when a narrow card wraps it under its label. */
   margin-inline-start: auto;
   font-size: var(--text-title);
   text-align: end;
@@ -83,13 +37,10 @@
   inline-size: auto;
 }
 .expense-week-footer .hint {
-  margin-inline-end: calc(-1 * (var(--space-2) + 1rem));
-}
-.expense-week-footer .hint {
   flex: 1 1 100%;
 }
 .expense-review-link {
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 /* ---------- The year ---------- */

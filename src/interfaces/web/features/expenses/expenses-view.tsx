@@ -16,6 +16,7 @@ import "./styles/week-and-year.css";
 import "./styles/categories-and-record.css";
 import "./styles/responsive-and-hover.css";
 import "./styles/ledger.css";
+import "./styles/day-rows.css";
 import { saveText } from "../../presentation/save-text";
 import { Button } from "../../shared/controls/actions/button";
 

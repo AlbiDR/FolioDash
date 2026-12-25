@@ -1,5 +1,4 @@
 import type { JSX } from "preact";
-import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong, MONTH_NAMES, type IsoDate } from "../../../../core/values/iso-date";
 import {
   EXPENSE_LABELS,
@@ -12,8 +11,8 @@ import { CheckField } from "../../shared/controls/check-field";
 import { SelectField } from "../../shared/controls/select-field";
 import { countOf } from "../../presentation/count-text";
 import { ExpenseAmount, dayTone, labelFor } from "./expense-format";
+import { DayRow } from "./day-row";
 import type { ExpenseShared } from "./use-expense-editor";
-import { OpenRow } from "../../shared/controls/open-row";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
 import { RevealGate } from "../../presentation/privacy/reveal-gate";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
@@ -122,11 +121,15 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
         <CardDialog
           class="expense-record-all"
           summary="View all days"
-          description={`Showing ${String(displayedDays.length)} of ${String(matchingDays.length)} recorded days in this view.`}
           title={`Your record: ${month === "" ? "" : `${MONTH_NAMES[Number(month) - 1] ?? ""} `}${String(year)}${reviewOnly ? ", needing attention" : ""}`}
         >
           <DayList days={matchingDays} shared={p.shared} inPanel />
         </CardDialog>
+      )}
+      {matchingDays.length > displayedDays.length && (
+        <p class="hint">
+          {`Showing ${String(displayedDays.length)} of ${String(matchingDays.length)} recorded days in this view.`}
+        </p>
       )}
     </Card>
   );
@@ -158,7 +161,18 @@ function DayList(p: {
         const kind = expenseDayKind(day, day.date, props.today, report.startDate);
         return (
           <li key={day.date}>
-            <OpenRow
+            <DayRow
+              date={formatDateLong(day.date)}
+              tone={dayTone(kind, status.partial)}
+              state={
+                <>
+                  {labelFor(kind)}
+                  {status.partial
+                    ? ` · ${countOf(status.missingRequired.length, "daily cost", "daily costs")} missing`
+                    : ""}
+                </>
+              }
+              amount={<ExpenseAmount compact cents={filledDay === 0 ? null : sumExpenseAmounts(day.amounts)} />}
               disabled={busy || waiting}
               onClick={() => {
                 if (p.inPanel !== true) {
@@ -171,20 +185,8 @@ function DayList(p: {
                 });
               }}
             >
-              <span class="expense-record-label">
-                <span class="expense-record-date">{formatDateLong(day.date)}</span>
-                <StatusTag class="expense-record-state" tone={dayTone(kind, status.partial)}>
-                  {labelFor(kind)}
-                  {status.partial
-                    ? ` · ${countOf(status.missingRequired.length, "daily cost", "daily costs")} missing`
-                    : ""}
-                </StatusTag>
-              </span>
-              <span class="expense-record-value">
-                <ExpenseAmount compact cents={filledDay === 0 ? null : sumExpenseAmounts(day.amounts)} />
-              </span>
               <span class="visually-hidden">{status.partial ? "Review day" : "Edit day"}</span>
-            </OpenRow>
+            </DayRow>
           </li>
         );
       })}

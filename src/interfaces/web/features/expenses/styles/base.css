@@ -70,13 +70,3 @@
 .expense-money > .amount {
   inline-size: 100%;
 }
-
-/* Pressable rows (a day in the week, a day in the record) are plain rows with a hairline between them. */
-.expense-week-list button,
-.expense-record-list button {
-  background: transparent;
-  color: var(--color-text);
-  border-radius: var(--shape-md);
-  font-weight: var(--weight-regular);
-  text-align: left;
-}

@@ -249,17 +249,17 @@ export const components = {
     notes: ["It comes before the list in reading order, so a phone shows it first; on a wide screen it stands to the right.", "Counts animate when a filter changes; not under reduced motion.", "Not fully known stands for a sum too large to add exactly; the words keep the phone's size so they fit."],
   },
   "Day row": {
-    app: "OpenRow in the week card and in the record's list",
-    code: ["shared/controls/open-row.tsx", "features/expenses/expense-week-card.tsx", "features/expenses/expense-record-card.tsx", "features/expenses/styles/week-and-year.css", "features/expenses/styles/categories-and-record.css"],
+    app: "DayRow, an OpenRow, in the week card and in the record's list",
+    code: ["features/expenses/day-row.tsx", "features/expenses/styles/day-rows.css", "shared/controls/open-row.tsx", "features/expenses/expense-week-card.tsx", "features/expenses/expense-record-card.tsx"],
     variants: { Open: ["No", "Yes"] }, states: RFPD,
-    status: "merge", change: "The week's ruled rows and the record's boxed rows become one raised row.",
+    status: "same",
     notes: ["Open is the day in the editor: aria-pressed, an accent tint, and here an accent edge, and depth only while it is hovered.", "The amount keeps a fixed width, so hiding it moves nothing."],
   },
   "Day tile": {
-    app: "the week list's OpenRow on a phone",
-    code: ["features/expenses/expense-week-card.tsx", "features/expenses/styles/responsive-and-hover.css"],
+    app: "the week list's DayRow on a phone",
+    code: ["features/expenses/day-row.tsx", "features/expenses/styles/day-rows.css", "features/expenses/expense-week-card.tsx"],
     variants: { Open: ["No", "Yes"], Status: ["Recorded", "Not entered", "Needs review", "Not checked"] }, states: RFPD,
-    status: "change", change: "A raised tile with the date large, instead of an outlined chip.",
+    status: "same",
     notes: ["The same buttons as Day row, laid out by CSS below 48rem.", "Open is the day in the editor: aria-pressed, an accent tint and edge.", "Not checked is every day before the records are read.", "The status word is hidden from sight only; a screen reader still hears it.", "At 360px the five tiles share the width equally."],
   },
 

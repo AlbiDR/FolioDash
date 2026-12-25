@@ -1,0 +1,91 @@
+/* A day that opens in the editor (day-row.tsx), in the week and in the record: the shared raised row holding a date with its
+ * state under it, and the amount before the chevron. Below 48rem the week is five tiles. */
+.expense-week-list,
+.expense-record-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.expense-week-list {
+  flex: 1 1 auto;
+}
+:is(.expense-week-list, .expense-record-list) > li {
+  display: grid;
+  min-width: 0;
+}
+.day-row-label {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.day-row-amount {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+/* The day in the editor lies flat in the accent's tint, with the accent as its edge. Only a pointer raises it. */
+.shell button.day-row[aria-pressed="true"] {
+  --day-edge: inset 0 0 0 1px var(--color-accent);
+  --control-rest:
+    inset 0 0 0 999px transparent, var(--day-edge), 0 1px 2px transparent, 0 5px 12px transparent,
+    inset 0 1px 0 transparent;
+  --control-lift: inset 0 0 0 999px transparent, var(--day-edge), var(--depth-float);
+  --control-press:
+    inset 0 0 0 999px var(--surface-tint-press), var(--day-edge), 0 0 1px transparent, 0 0 2px transparent,
+    inset 0 2px 5px var(--shadow-inset);
+  background: var(--color-accent-soft);
+}
+@media (forced-colors: active) {
+  button.day-row[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* The words under the days are notes. */
+:is(.expense-week-footer, .expense-record) > .hint {
+  font-size: var(--text-caption);
+}
+
+/* Phone: the week takes one short band, so it and the way to switch days are in one sight. Each tile has its weekday, its
+ * number large, its state as the mark alone (the word stays for assistive technology) and its amount. */
+@media (max-width: 47.999rem) {
+  .expense-week-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+  .expense-week-list .day-row {
+    flex-direction: column;
+    justify-content: start;
+    gap: var(--space-1);
+    padding: var(--space-2) 0;
+    text-align: center;
+  }
+  .expense-week-list :is(.day-row-label, .day-row-date) {
+    display: contents;
+  }
+  .expense-week-list .day-row > svg {
+    display: none;
+  }
+  .day-row-weekday,
+  .expense-week-list .day-row-amount {
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-regular);
+    text-align: center;
+  }
+  .day-row-number {
+    font-size: var(--text-lead);
+  }
+  .expense-week-list .day-row-state {
+    gap: 0;
+    font-size: 0;
+  }
+  .expense-week-list .day-row-state::before {
+    margin: 0;
+  }
+  .expense-week-list .expense-money {
+    inline-size: auto;
+  }
+}
