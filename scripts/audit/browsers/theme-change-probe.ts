@@ -73,11 +73,13 @@ export async function themeJumps(browser: Browser, address: string): Promise<rea
         Promise.all(
           list.map(async (data) => {
             const bytes = Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0));
-            const context = new OffscreenCanvas(1, 1).getContext("2d");
+            const picture = await createImageBitmap(new Blob([bytes]));
+            const context = new OffscreenCanvas(picture.width, picture.height).getContext("2d");
             if (context === null) throw new Error("No canvas to read a picture with.");
-            context.drawImage(await createImageBitmap(new Blob([bytes])), 0, 0, 1, 1);
-            const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data;
-            return red + green + blue;
+            context.drawImage(picture, 0, 0);
+            // The light of the whole picture: one point alone goes from one theme to the other at once.
+            const values = context.getImageData(0, 0, picture.width, picture.height).data;
+            return (values.reduce((sum, value) => sum + value, 0) / values.length) * 4 - 255;
           }),
         ),
       pictures,
