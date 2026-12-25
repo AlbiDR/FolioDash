@@ -222,7 +222,7 @@ export const components = {
   },
   "Year chip": {
     app: "one year of ExpenseYearStrip, .expense-year-chip",
-    code: ["features/expenses/expense-year-strip.tsx", "features/expenses/styles/week-and-year.css"],
+    code: ["features/expenses/expense-year-strip.tsx", "features/expenses/styles/week-and-year.css", "features/expenses/styles/day-rows.css"],
     variants: { Chosen: ["No", "Yes"] }, states: RFPD,
     status: "same",
     notes: ["Shown only when there are two or more years, newest first.", "The chosen year has aria-pressed. Choosing a year clears the month filter.", "The total keeps a fixed width, so hiding it moves nothing."],
@@ -246,7 +246,7 @@ export const components = {
     code: ["features/activity/activity-view.tsx", "shared/controls/cards/card.tsx", "shared/controls/cards/stratum.tsx", "presentation/cards/value-ledger.tsx", "features/activity/styles/activity.css"],
     variants: { Layout: ["Phone", "Desktop"], Total: ["Known", "Not fully known"] }, states: [],
     status: "change", change: "On a wide screen the app keeps it to the right of the days; the design draws it on the left.",
-    notes: ["It comes before the list in reading order, so a phone shows it first; on a wide screen it stands to the right.", "Counts animate when a filter changes; not under reduced motion.", "Not fully known stands for a sum too large to add exactly; the words keep the phone's size so they fit."],
+    notes: ["It comes before the list in reading order, so a phone shows it first; on a wide screen it stands to the right.", "A figure that a filter changes takes one short cue and never counts; no cue under reduced motion.", "Not fully known stands for a sum too large to add exactly; the words keep the phone's size so they fit."],
   },
   "Day row": {
     app: "DayRow, an OpenRow, in the week card and in the record's list",

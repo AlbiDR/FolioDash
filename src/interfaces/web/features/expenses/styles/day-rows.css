@@ -25,20 +25,21 @@
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
-/* The day in the editor lies flat in the accent's tint, with the accent as its edge. Only a pointer raises it. */
-.shell button.day-row[aria-pressed="true"] {
-  --day-edge: inset 0 0 0 1px var(--color-accent);
+/* The day in the editor and the year in sight lie flat in the accent's tint, with the accent as their edge. Only a pointer
+ * raises them. */
+.shell :is(button.day-row, button.expense-year-chip)[aria-pressed="true"] {
+  --chosen-edge: inset 0 0 0 1px var(--color-accent);
   --control-rest:
-    inset 0 0 0 999px transparent, var(--day-edge), 0 1px 2px transparent, 0 5px 12px transparent,
+    inset 0 0 0 999px transparent, var(--chosen-edge), 0 1px 2px transparent, 0 5px 12px transparent,
     inset 0 1px 0 transparent;
-  --control-lift: inset 0 0 0 999px transparent, var(--day-edge), var(--depth-float);
+  --control-lift: inset 0 0 0 999px transparent, var(--chosen-edge), var(--depth-float);
   --control-press:
-    inset 0 0 0 999px var(--surface-tint-press), var(--day-edge), 0 0 1px transparent, 0 0 2px transparent,
+    inset 0 0 0 999px var(--surface-tint-press), var(--chosen-edge), 0 0 1px transparent, 0 0 2px transparent,
     inset 0 2px 5px var(--shadow-inset);
   background: var(--color-accent-soft);
 }
 @media (forced-colors: active) {
-  button.day-row[aria-pressed="true"] {
+  :is(button.day-row, button.expense-year-chip)[aria-pressed="true"] {
     outline: 2px solid Highlight;
   }
 }

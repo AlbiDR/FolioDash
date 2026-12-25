@@ -73,6 +73,10 @@
   align-items: center;
   flex-wrap: wrap;
 }
+/* "Estimate" is a plain word after the name, not a state with a mark. */
+.expense-projection .status-tag::before {
+  display: none;
+}
 .expense-averages {
   container: expense-averages / inline-size;
   align-self: stretch;
@@ -129,11 +133,11 @@
 .expense-metric .stat-caption {
   grid-column: 1 / -1;
   margin: 0;
-  line-height: var(--leading-body);
+  font-size: var(--text-caption);
 }
 
 /* The years the record covers (expense-year-strip.tsx), as raised chips after the year's heading. Choosing one switches the
- * year section and the record below it. The chosen year is a selected range, so it lies flat in the accent's tint. */
+ * year section and the record below it. The chosen year looks like the day in the editor (day-rows.css). */
 .expense-year-strip {
   display: flex;
   flex-wrap: wrap;
@@ -170,23 +174,6 @@
   content: "";
   position: absolute;
   inset: calc((var(--control-crowded) - var(--touch-target)) / 2) 0;
-}
-/* Flat, with the accent as its edge, like the day in the editor. Only a pointer raises it. */
-.shell button.expense-year-chip[aria-pressed="true"] {
-  --chip-edge: inset 0 0 0 1px var(--color-accent);
-  --control-rest:
-    inset 0 0 0 999px transparent, var(--chip-edge), 0 1px 2px transparent, 0 5px 12px transparent,
-    inset 0 1px 0 transparent;
-  --control-lift: inset 0 0 0 999px transparent, var(--chip-edge), var(--depth-float);
-  --control-press:
-    inset 0 0 0 999px var(--surface-tint-press), var(--chip-edge), 0 0 1px transparent, 0 0 2px transparent,
-    inset 0 2px 5px var(--shadow-inset);
-  background: var(--color-accent-soft);
-}
-@media (forced-colors: active) {
-  button.expense-year-chip[aria-pressed="true"] {
-    outline: 2px solid Highlight;
-  }
 }
 .expense-year-chip-year {
   font-weight: var(--weight-semibold);

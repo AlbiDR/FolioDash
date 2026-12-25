@@ -62,6 +62,10 @@
   }
 }
 @container expense-averages (min-width: 36rem) {
+  .expense-category-legend {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
   .expense-average-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

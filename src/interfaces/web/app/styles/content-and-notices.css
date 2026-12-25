@@ -236,8 +236,14 @@ html:has(.page-nav) {
   flex-wrap: wrap;
   gap: var(--space-2-5);
 }
-.notice :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions) > :is(button, a) {
+.notice
+  :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions)
+  > :is(button, a, .reveal-gate) {
   flex: 1 0 100%;
+}
+/* An answer that waits for the amounts to be shown fills its place, like the one beside it. */
+.notice .expense-entry-actions > .reveal-gate > button {
+  inline-size: 100%;
 }
 @media (min-width: 47.501rem) {
   :is(.notice:not(.banner), .review-problem, .review-adjustments) > button {
@@ -251,7 +257,9 @@ html:has(.page-nav) {
   .notice :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions) {
     gap: var(--space-2);
   }
-  .notice :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions) > :is(button, a) {
+  .notice
+    :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions)
+    > :is(button, a, .reveal-gate) {
     flex: 0 1 auto;
     min-inline-size: min(15rem, 100%);
   }

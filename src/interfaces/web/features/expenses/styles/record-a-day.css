@@ -12,7 +12,8 @@
 .expense-week {
   align-self: stretch;
 }
-.expense-entry > .presence > .presence-content {
+/* The form and its panel. A notice alone keeps its own room (layers.css). */
+.expense-entry > .presence > .presence-content:has(> .expense-save-dock) {
   display: grid;
   gap: var(--space-3);
 }
@@ -90,12 +91,8 @@
 .expense-review .facts.stacked dt {
   flex-basis: auto;
 }
-/* The answers share the row equally, whether the first one acts or shows the amounts. */
 .expense-review > .expense-entry-actions {
   margin-top: var(--space-2);
-}
-.expense-review .reveal-gate {
-  flex: 1 1 10rem;
 }
 .expense-conflict details {
   margin-block: var(--space-2);
@@ -336,7 +333,7 @@ h3.expense-group-title {
   color: var(--color-text);
 }
 .expense-version-count {
-  margin-left: var(--space-2);
+  float: inline-end;
   color: var(--color-muted);
   font-weight: var(--weight-regular);
 }

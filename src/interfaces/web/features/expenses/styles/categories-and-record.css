@@ -81,6 +81,27 @@
 .expense-categories .hint {
   margin: 0;
 }
+/* Category colors by role (categoryToneClass in expense-format.tsx), set as the series color so the shared share bar
+ * and the legend dots both read it. The daily essentials are steps of the accent; the optional work costs are neutral
+ * steps, as the form groups them. A category keeps its color in every year. */
+.expense-essential-0 {
+  --series-color: var(--color-accent);
+}
+.expense-essential-1 {
+  --series-color: color-mix(in srgb, var(--color-accent) 61%, var(--color-text));
+}
+.expense-essential-2 {
+  --series-color: light-dark(
+    color-mix(in srgb, var(--color-accent) 66%, var(--color-surface)),
+    color-mix(in srgb, var(--color-accent) 55%, var(--color-surface))
+  );
+}
+.expense-optional-0 {
+  --series-color: color-mix(in srgb, var(--color-text) 58%, var(--color-surface));
+}
+.expense-optional-1 {
+  --series-color: color-mix(in srgb, var(--color-text) 48%, var(--color-surface));
+}
 .expense-averages > .card-subtitle {
   font-size: var(--text-caption);
 }
@@ -101,6 +122,7 @@
 /* The title takes the focus from the year's Recorded days row, and its ring goes round the words, not the card's width. */
 .expense-record > .card-title {
   inline-size: fit-content;
+  margin-bottom: var(--space-3);
 }
 /* The month and the tick box share a row, both as high as the field. On a phone the month is as wide as the rows under it. */
 .expense-record-filters {

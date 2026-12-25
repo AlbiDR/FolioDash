@@ -182,7 +182,7 @@ One row is a source template; a fund-link template can render many controls. All
 | a4496c546d9b-1 | [expense-week-card.tsx:54](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L54) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
 | f4dd44931f36-1 | [expense-week-card.tsx:63](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L63) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
 | ab52556dd92f-1 | [expense-year-strip.tsx:19](../../src/interfaces/web/features/expenses/expense-year-strip.tsx#L19) | button / action | expense-year-chip | SOURCE CLASSIFIED; STATES OPEN |
-| fa5d7e80ce48-1 | [expenses-view.tsx:37](../../src/interfaces/web/features/expenses/expenses-view.tsx#L37) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |
+| fa5d7e80ce48-1 | [expenses-view.tsx:36](../../src/interfaces/web/features/expenses/expenses-view.tsx#L36) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |
 | aadd6990a057-1 | [history-ready.tsx:27](../../src/interfaces/web/features/history/history-ready.tsx#L27) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 73ee0cf292fc-1 | [backfill-entry.tsx:291](../../src/interfaces/web/features/import/backfill-entry.tsx#L291) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
 | 0c92d55d01b7-1 | [backfill-entry.tsx:325](../../src/interfaces/web/features/import/backfill-entry.tsx#L325) | button / action | Back to earlier months | SOURCE CLASSIFIED; STATES OPEN |
