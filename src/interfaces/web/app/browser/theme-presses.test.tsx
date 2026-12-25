@@ -123,6 +123,10 @@ it("lets the keyboard press the control in focus, once", async () => {
 
 it("turns round on every press of the button that started it, and starts no second change", async () => {
   await spread();
+  // From the middle, so the way back is as long as the way there: turned near its start, the hole is closed again, and the
+  // reveal over, before a busy machine makes the next press.
+  const hole = circle();
+  if (hole !== undefined) hole.currentTime = 10_000;
   await userEvent.click(theme);
   expect(owner.turn.mock.calls).toEqual([[true]]);
   // WebKit and Firefox say the new direction once the turned animation is ready.
