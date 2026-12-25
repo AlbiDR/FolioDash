@@ -329,8 +329,8 @@ h3.expense-group-title {
 }
 /* Whether the day is saved, right under the panel whose button saves it. */
 .expense-saved-state {
-  margin-block-start: calc(-1 * var(--space-2));
-  color: var(--color-text);
+  margin-block-start: calc(-1 * var(--space-1));
+  font-size: var(--text-caption);
 }
 .expense-version-count {
   float: inline-end;
