@@ -194,3 +194,19 @@ it("lays the column tint over the chosen statement's column and moves it when an
     expect(tint().left).toBeCloseTo(column(2).left, 0);
   });
 });
+
+it("lays the column tint on its column when it is measured while the card still arrives", async () => {
+  host.style.scale = "0.9";
+  try {
+    render(<Table selected={2} />, host);
+    await vi.waitFor(() => {
+      expect(host.querySelector(".matrix-selection")).not.toBeNull();
+    });
+  } finally {
+    host.style.scale = "";
+  }
+  const tint = (host.querySelector(".matrix-selection") as HTMLElement).getBoundingClientRect();
+  const column = (host.querySelectorAll("th")[2] as HTMLElement).getBoundingClientRect();
+  expect(tint.left).toBeCloseTo(column.left, 0);
+  expect(tint.width).toBeCloseTo(column.width, 0);
+});

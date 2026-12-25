@@ -17,12 +17,15 @@ function measureColumn(region: HTMLElement): ColumnBox | null {
   const at = region.getBoundingClientRect();
   const column = heading.getBoundingClientRect();
   const whole = table.getBoundingClientRect();
+  // While the card arrives it is drawn a little smaller than it is laid out. That scale is taken out, or a table this wide
+  // leaves its tint a whole month away from the column. Safari measures in the middle of the arrival.
+  const scale = at.width / Number.parseFloat(getComputedStyle(region).width) || 1;
   // The region scrolls, so positions are taken against its content: its scroll offset is added back.
   return {
-    left: column.left - at.left + region.scrollLeft,
-    top: whole.top - at.top + region.scrollTop,
-    width: column.width,
-    height: whole.height,
+    left: (column.left - at.left) / scale + region.scrollLeft,
+    top: (whole.top - at.top) / scale + region.scrollTop,
+    width: column.width / scale,
+    height: whole.height / scale,
   };
 }
 
