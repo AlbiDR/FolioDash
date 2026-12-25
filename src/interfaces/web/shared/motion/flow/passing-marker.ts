@@ -29,10 +29,65 @@ export function trackOf(boxes: readonly Pick<DOMRect, "top" | "left" | "bottom" 
   return { down, pitch, gap: pitch - (down ? first.height : first.width) };
 }
 
+/** The four edges of the marker: along the list, then across it. */
+export type Places = readonly [...along: Edges, ...across: Edges];
+
+/** How a list's places are counted in pixels and drawn. */
+interface Way {
+  /** The edges of an item. Null for a place outside a list whose items have no order in space. */
+  places(place: number): Places | null;
+  /** How far each pair of edges may go. */
+  readonly walls: readonly [Edges, Edges];
+  readonly draw: (places: Places) => Readonly<Record<string, string>>;
+}
+
+type Box = Pick<DOMRect, "top" | "left" | "bottom" | "right" | "width" | "height">;
+
+/** Items at one distance: drawn as parts of the list as it is now, so the marker stays on them when the list changes its
+ * size on the way. */
+function evenWay({ down, pitch, gap }: NonNullable<ReturnType<typeof trackOf>>, count: number): Way {
+  const share = (edge: number): string => `calc((100% + ${String(gap)}px) * ${(edge / pitch / count).toFixed(5)})`;
+  return {
+    places(place) {
+      const [near, far] = edgesAt(place, count);
+      return [near * pitch, far * pitch, 0, 0];
+    },
+    walls: [
+      [0, count * pitch],
+      [0, 0],
+    ],
+    draw: ([near, far]) =>
+      // style-allow layout-motion: Flow, the one exception UXC-12 names: the empty marker lies out of the flow and moves nothing beside it
+      down
+        ? { top: share(near), bottom: share(pitch * count - far) }
+        : { left: share(near), right: share(pitch * count - far) },
+  };
+}
+
+/** Items of different sizes, on one line or several: the marker goes from box to box, along and across by the same rule. */
+export function freeWay(boxes: readonly Box[], frame: Pick<DOMRect, "top" | "left" | "width" | "height">): Way | null {
+  if (boxes.length < 2 || boxes.some((box) => box.width === 0)) return null;
+  const px = (at: number): string => `${at.toFixed(2)}px`;
+  return {
+    places(place) {
+      const box = boxes[place];
+      if (box === undefined) return null;
+      return [box.left - frame.left, box.right - frame.left, box.top - frame.top, box.bottom - frame.top];
+    },
+    walls: [
+      [0, frame.width],
+      [0, frame.height],
+    ],
+    draw: ([left, right, top, bottom]) =>
+      // style-allow layout-motion: Flow, as above
+      ({ left: px(left), right: px(frame.width - right), top: px(top), bottom: px(frame.height - bottom) }),
+  };
+}
+
 interface Passing {
   readonly marker: HTMLElement;
-  readonly edges: EdgeMotion<Edges>;
-  readonly pitch: number;
+  readonly edges: EdgeMotion<Places>;
+  readonly way: Way;
 }
 
 /** Puts the look of the chosen item on the marker, or gives it back, in one frame and with no transition between. */
@@ -44,11 +99,11 @@ function handOver(list: HTMLElement, passing: boolean): void {
 }
 
 /**
- * The marker of the chosen item flowing to the next one in a list of rows or tiles that stand at one distance (Flow,
- * edge-paths.ts). At rest the chosen item draws its own look and there is no marker; on the way the marker draws it, over
+ * The marker of the chosen item flowing to the next one in a list of rows, tiles or chips (Flow, edge-paths.ts). At rest the chosen item draws its own look and there is no marker; on the way the marker draws it, over
  * the items. `items` are the keys of the list in their order, and `chosen` may be none of them: then the marker leaves
  * past the end where the chosen one lies, and comes back from there. The state is true at once. Pressed midway it turns
- * from where it is drawn. Under reduced motion, and where the items are of different sizes, the next one is marked at once.
+ * from where it is drawn. Items at one distance may change their size meanwhile; items of different sizes may stand on several lines. Under
+ * reduced motion the next one is marked at once.
  *
  * @catalogue Motion
  * @instead a chosen row whose mark jumps to another row
@@ -75,16 +130,20 @@ export function usePassingMarker(list: RefObject<HTMLElement | null>, items: rea
     state.chosen = chosen;
     if (node === null) return;
     const count = items.length;
-    const goal = edgesAt(to, count);
-    const start = edgesAt(from, count);
+    const [start, goal] = [edgesAt(from, count), edgesAt(to, count)];
     if (state.live === null && start[0] === goal[0] && start[1] === goal[1]) return;
     if (prefersReducedMotion()) {
       end();
       return;
     }
     const buttons = [...node.querySelectorAll<HTMLElement>("button")];
-    const track = trackOf(buttons.map((button) => button.getBoundingClientRect()));
-    if (track === null || buttons.length !== count) {
+    const boxes = buttons.map((button) => button.getBoundingClientRect());
+    const track = trackOf(boxes);
+    const way =
+      state.live?.way ?? (track === null ? freeWay(boxes, node.getBoundingClientRect()) : evenWay(track, count));
+    const aim = way?.places(to) ?? null;
+    const origin = way?.places(from) ?? null;
+    if (way === null || aim === null || origin === null || buttons.length !== count) {
       end();
       return;
     }
@@ -93,31 +152,15 @@ export function usePassingMarker(list: RefObject<HTMLElement | null>, items: rea
       marker.className = "passing-marker";
       marker.ariaHidden = "true";
       marker.style.borderRadius = getComputedStyle(buttons[0] ?? node).borderRadius;
-      const { down, pitch, gap } = track;
-      const share = (edge: number): string => `calc((100% + ${String(gap)}px) * ${(edge / pitch / count).toFixed(5)})`;
-      // The edges are in pixels of the list as it is now and drawn as parts of it, so the marker stays on its items when
-      // the list changes its size on the way.
-      const edges = createEdgeMotion<Edges>(
-        [
-          {
-            element: marker,
-            at: ([near, far]) =>
-              // style-allow layout-motion: Flow, the one exception UXC-12 names: the empty marker lies out of the flow and moves nothing beside it
-              down
-                ? { top: share(near), bottom: share(pitch * count - far) }
-                : { left: share(near), right: share(pitch * count - far) },
-          },
-        ],
-        () => {
-          if (state.live !== null && !state.live.edges.moving()) end();
-        },
-      );
+      const edges = createEdgeMotion<Places>([{ element: marker, at: way.draw }], () => {
+        if (state.live !== null && !state.live.edges.moving()) end();
+      });
       node.append(marker);
-      edges.put([start[0] * pitch, start[1] * pitch]);
-      state.live = { marker, edges, pitch };
+      edges.put(origin);
+      state.live = { marker, edges, way };
       handOver(node, true);
     }
-    const { edges, pitch } = state.live;
+    const { edges } = state.live;
     const drawn = edges.now();
     if (drawn === null) return;
     const style = getComputedStyle(node);
@@ -126,8 +169,10 @@ export function usePassingMarker(list: RefObject<HTMLElement | null>, items: rea
       hold: timingFrom(style, "--time-place-hold").duration,
       back: timingFrom(style, "--time-place").duration,
     };
-    const aim: Edges = [goal[0] * pitch, goal[1] * pitch];
-    edges.to(aim, edgePaths([drawn[0], drawn[1]], aim, [0, count * pitch], edges.moving(), times));
+    const moving = edges.moving();
+    const along = edgePaths([drawn[0], drawn[1]], [aim[0], aim[1]], way.walls[0], moving, times);
+    const across = edgePaths([drawn[2], drawn[3]], [aim[2], aim[3]], way.walls[1], moving, times);
+    edges.to(aim, [...along, ...across]);
   }, [first, chosen]);
   useLayoutEffect(() => end, []);
 }

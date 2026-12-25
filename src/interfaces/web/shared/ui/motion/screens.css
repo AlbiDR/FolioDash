@@ -27,8 +27,8 @@
     border-color var(--duration-feedback) var(--ease-smooth),
     min-height var(--time-notice) var(--ease-morph);
 }
-/* The marker of the chosen day takes over from its row, and gives back, in one frame (passing-marker.ts). */
-.shell .expense-week-list[data-handing] button.day-row {
+/* The marker of the chosen day or year takes over from its row, and gives back, in one frame (passing-marker.ts). */
+.shell [data-handing] :is(button.day-row, button.expense-year-chip) {
   transition: none;
 }
 .expense-save-feedback > p:not(:empty) {

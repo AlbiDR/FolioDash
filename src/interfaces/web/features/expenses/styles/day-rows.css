@@ -38,8 +38,8 @@
     inset 0 2px 5px var(--shadow-inset);
   background: var(--color-accent-soft);
 }
-/* While its marker is on the way (passing-marker.ts) the chosen day lies flat and shows neither yet. */
-.shell [data-passing] button.day-row[aria-pressed="true"] {
+/* While its marker is on the way (passing-marker.ts) the chosen one lies flat and shows neither yet. */
+.shell [data-passing] :is(button.day-row, button.expense-year-chip)[aria-pressed="true"] {
   --chosen-edge: inset 0 0 0 1px transparent;
   background: transparent;
 }

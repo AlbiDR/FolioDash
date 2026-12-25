@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { edgesAt, placeAmong, trackOf } from "./passing-marker";
+import { edgesAt, freeWay, placeAmong, trackOf } from "./passing-marker";
 
 const WEEK = ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"];
 
@@ -20,6 +20,7 @@ const box = (left: number, top: number, width = 80, height = 50) => ({
   top,
   width,
   height,
+  right: left + width,
   bottom: top + height,
 });
 
@@ -32,4 +33,13 @@ it("has no track where the marker would miss an item, or where nothing is drawn"
   expect(trackOf([box(0, 0), box(0, 56), box(0, 130)])).toBeNull();
   expect(trackOf([box(0, 0)])).toBeNull();
   expect(trackOf([box(0, 0, 0, 0), box(0, 0, 0, 0)])).toBeNull();
+});
+
+it("goes between items of different widths and on several lines, inside the list", () => {
+  const way = freeWay([box(20, 100, 90, 40), box(118, 100, 70, 40), box(20, 148, 80, 40)], box(20, 100, 200, 88));
+  expect(way?.places(1)).toEqual([98, 168, 0, 40]);
+  expect(way?.places(2)).toEqual([0, 80, 48, 88]);
+  expect(way?.places(3)).toBeNull();
+  expect(way?.draw([98, 168, 0, 40])).toEqual({ left: "98.00px", right: "32.00px", top: "0.00px", bottom: "48.00px" });
+  expect(freeWay([box(0, 0, 0, 0), box(0, 0, 0, 0)], box(0, 0, 0, 0))).toBeNull();
 });

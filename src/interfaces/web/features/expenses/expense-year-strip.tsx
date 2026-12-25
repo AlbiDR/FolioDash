@@ -1,6 +1,8 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
 import type { EuroCents } from "../../../../core/values/money";
 import { Button } from "../../shared/controls/actions/button";
+import { usePassingMarker } from "../../shared/motion/flow/passing-marker";
 import { ExpenseAmount } from "./expense-format";
 
 /** The years the record covers, as raised chips: the year, then what it came to. The chosen one is the year shown. */
@@ -12,8 +14,10 @@ export function ExpenseYearStrip(props: {
   readonly totalOf: (year: number) => EuroCents | null;
   readonly onChoose: (year: number) => void;
 }): JSX.Element {
+  const list = useRef<HTMLUListElement>(null);
+  usePassingMarker(list, props.years.map(String), String(props.year));
   return (
-    <ul class="expense-year-strip" aria-label="Reporting year">
+    <ul ref={list} class="expense-year-strip" aria-label="Reporting year">
       {props.years.map((value) => (
         <li key={value}>
           <Button
