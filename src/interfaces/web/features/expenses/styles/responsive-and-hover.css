@@ -301,15 +301,7 @@
 }
 @media (max-width: 63.999rem) {
   .expense-entry {
-    --expense-dock-rest: calc(
-      var(--mobile-nav-height) + var(--page-inset) + env(safe-area-inset-bottom) + var(--space-2)
-    );
-  }
-}
-/* The phone layout's bar sits on the screen's edge, without the page inset (app/styles/phone.css). */
-@media (max-width: 47.5rem) {
-  .expense-entry {
-    --expense-dock-rest: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + var(--space-2));
+    --expense-dock-rest: calc(var(--mobile-nav-height) + var(--mobile-nav-rest) + var(--space-2));
   }
 }
 .expense-entry[data-dirty="true"] .expense-save-dock {
