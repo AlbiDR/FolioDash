@@ -98,12 +98,6 @@
 .expense-record .card-head {
   align-items: center;
 }
-.expense-record-filters,
-.expense-record-list,
-.expense-record > .empty-note,
-.expense-record > .hint {
-  max-width: 44rem;
-}
 .expense-record-filters {
   display: flex;
   align-items: end;

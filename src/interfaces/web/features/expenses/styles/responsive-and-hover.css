@@ -1,39 +1,34 @@
-/* Wide screens: the entry and the week side by side, the year as annual beside averages. Source order is unchanged. */
+/* Record a day stands beside the week on a wide screen: 729 and 400 of the 1153px the design draws. Everything else takes the
+ * whole width, in the order of the page. */
+.dash.expenses-dashboard {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+}
+.dash.expenses-dashboard > * {
+  grid-column: 1 / -1;
+}
 @media (min-width: 70.001rem) {
-  .expense-entry {
-    grid-column: span 7;
+  .dash.expenses-dashboard {
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 34.7%, 30rem);
   }
-  .expense-week {
-    grid-column: span 5;
+  .dash.expenses-dashboard > :is(.expense-entry, .expense-week) {
+    grid-column: auto;
   }
-  .expense-year-section,
-  .expense-record,
-  .page-nav {
-    grid-column: 1 / -1;
-  }
+  /* The year as its deep card beside the averages. */
   .expense-year-grid {
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: var(--space-4);
     align-items: stretch;
   }
-  /* A long record uses the card's width: two columns of days, newest first down the left and then the right, once there are enough to fill both. */
+  /* A long record fills the card with two columns of days, newest first and read across. */
   .expense-record-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: none;
   }
 }
 /* A day with no form, a weekend or one still to come, holds only a note. The card ends at that note instead of being
  * stretched to the height of the week beside it, which left a hollow band between the date controls and the note. */
 .expense-entry:has(.expense-note) {
   align-self: start;
-}
-@media (max-width: 70rem) {
-  .expense-entry,
-  .expense-week,
-  .expense-year-section,
-  .expense-record,
-  .page-nav {
-    grid-column: 1 / -1;
-  }
 }
 @media (forced-colors: active) {
   .expense-state,
