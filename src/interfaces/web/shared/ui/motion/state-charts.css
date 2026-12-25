@@ -1,33 +1,8 @@
 /* State, chart family: legends, readouts, marks and inspection.
  * Role owner under docs/design/polished-by-default.md; rules keep their original relative order (phase 3). */
 
-/* 19: Date pill focus halo, shown while the invisible date control has keyboard focus. */
-.date-pill-content {
-  transition: box-shadow var(--duration-short) var(--ease-smooth);
-}
-.chart-plot:has(.chart-date-control input:focus-visible) .date-pill-content,
-.chart-axis-plot:has(.chart-date-control input:focus-visible) .date-pill-content {
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
-}
-/* 30: Chart legend spotlight (bounds and every plotted observation stay unchanged). */
-.chart-legend-button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  padding: var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--shape-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.chart-legend-button[aria-pressed="true"] {
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent);
-}
+/* 30: The chart's other lines step back while one is highlighted (bounds and every plotted observation stay unchanged).
+ * Its key sinks and rises as every raised control does (presentation/charts/chart-legend.css). */
 .chart-series {
   transition: opacity var(--duration-short) var(--ease-smooth);
 }
@@ -36,43 +11,15 @@
 }
 /* 31: Active chart observations gain emphasis without tweening financial coordinates. */
 .chart-series circle {
-  transition:
-    opacity var(--duration-press) var(--ease-standard),
-    r var(--duration-press) var(--ease-standard);
+  transition: opacity var(--duration-press) var(--ease-standard);
 }
-.chart-series circle.is-active {
-  r: 6px;
-}
-/* 34: Selected legend swatch confirms the chosen line once. */
-.chart-legend-button[aria-pressed="true"] .chart-swatch {
-  transform-origin: left center;
-  animation: swatch-confirm var(--duration-feedback) var(--ease-smooth);
-}
-@keyframes swatch-confirm {
-  from {
-    transform: scaleX(0.65);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  /* Set B: charts, tables and content-state feedback (68-92). */
-  /* 68: Chart legend hover surface. */
-  .chart-legend-button:hover {
-    background: color-mix(in srgb, var(--color-text) 6%, transparent);
-  }
-}
-/* 69: Keyboard-focused legend swatch nudges into view. */
-.chart-legend-button .chart-swatch {
-  transition: translate var(--duration-short) var(--ease-smooth);
-}
-.chart-legend-button:focus-visible .chart-swatch {
-  translate: var(--motion-nudge) 0;
+.chart-series path.line {
+  /* style-allow layout-motion: the width of an SVG stroke is paint, not layout: the line's path and every point stay */
+  transition: stroke-width var(--duration-short) var(--ease-smooth);
 }
 /* 70: The readout label follows the highlighted series; amounts do not animate. */
 .chart-readout-label {
-  border-radius: var(--shape-xs);
+  border-radius: var(--shape-sm);
   transition:
     background-color var(--duration-short) var(--ease-smooth),
     color var(--duration-short) var(--ease-smooth);
@@ -85,9 +32,12 @@
 .date-pill-primary > [data-char] {
   display: inline-block;
 }
-/* 72: Axis labels around the date pill fade out and back, never moving or changing text. */
-.chart-time-axis .chart-tick {
+/* 72: Axis labels under a popup fade out and back, never moving or changing text (inspection/use-labels-aside.ts). */
+.chart-tick {
   transition: opacity var(--duration-medium) var(--ease-smooth);
+}
+.chart-tick[data-aside] {
+  opacity: 0;
 }
 /* Cards, charts and stat blocks are containers, not controls: they get no press or focus feedback of their own,
  * and the links and buttons inside them carry it. On fine pointers a card lifts on hover; that rule lives in
@@ -113,39 +63,7 @@
     background-color var(--duration-medium) var(--ease-smooth),
     border-color var(--duration-feedback) var(--ease-smooth);
 }
-.chart-swatch {
-  transition:
-    translate var(--duration-short) var(--ease-standard),
-    opacity var(--duration-short) var(--ease-standard);
-}
-.chart-legend-button {
-  transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    color var(--duration-short) var(--ease-smooth),
-    transform var(--duration-press) var(--ease-smooth);
-}
 @media (prefers-reduced-motion: no-preference) {
-  .chart-legend-button .chart-swatch {
-    transition:
-      translate var(--duration-short) var(--ease-smooth),
-      scale var(--duration-press) var(--ease-smooth),
-      rotate var(--duration-short) var(--ease-smooth);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @media (hover: hover) and (pointer: fine) {
-    .chart-legend-button:hover .chart-swatch {
-      scale: var(--motion-choice-hover);
-    }
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .chart-legend-button:active .chart-swatch {
-    scale: var(--motion-icon-press);
-  }
-  .chart-legend-button:focus-visible .chart-swatch {
-    rotate: 5deg;
-  }
   .chart-readout-item[data-highlighted="true"] {
     translate: 0 -1px;
   }
@@ -169,8 +87,7 @@
     box-shadow: inset 0 0 0 1px transparent;
   }
 }
-/* The Holdings share bar: the segment of the fund pointed at or focused grows a little taller and the others step back.
- * Only opacity and scale move, so the segments' widths stay exactly their shares. */
+/* The Holdings share bar follows the page to the dock under the navigation (holdings-share-motion.ts). */
 .holdings-nav-share {
   transition: none;
 }
@@ -214,16 +131,11 @@
   }
 }
 
-.holdings-share > span {
+/* The piece of the row pointed at stands out and the others step back (presentation/charts/bars.css). */
+.share-bar > span {
   transition:
     opacity var(--duration-feedback) var(--ease-smooth),
     scale var(--duration-feedback) var(--ease-smooth);
-}
-.holdings-share[data-pointing] > span:not([data-active]) {
-  opacity: 0.35;
-}
-.holdings-share > span[data-active] {
-  scale: 1 1.5;
 }
 /* The key to Value of each fund steps the other funds back while one line is highlighted. */
 .fund-legend > li {

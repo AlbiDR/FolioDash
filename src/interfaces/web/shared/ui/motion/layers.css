@@ -185,8 +185,7 @@ details[open]:not([data-closing]) > summary::before {
 }
 @media (prefers-reduced-motion: reduce) {
   .privacy-toggle .privacy-icon,
-  .status-chip .status-dot,
-  .chart-legend-button .chart-swatch {
+  .status-chip .status-dot {
     scale: 1;
     rotate: none;
     transition: none;

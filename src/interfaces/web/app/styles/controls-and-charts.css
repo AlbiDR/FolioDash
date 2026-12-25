@@ -78,11 +78,6 @@ select {
   height: auto;
 }
 
-.bars-zero {
-  stroke: var(--edge-divider);
-  stroke-width: 1;
-}
-
 /* A zero month is neither a gain nor a loss, as it is everywhere else. */
 .bar {
   fill: var(--color-muted);
