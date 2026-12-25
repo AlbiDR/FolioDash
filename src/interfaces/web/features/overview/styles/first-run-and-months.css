@@ -139,7 +139,13 @@
 .month-matrices > .card-title {
   margin: 0;
 }
+/* The cells that stay in place while the months pass under them are one flat color, so their card is too: on the shaded
+ * sheet of the other cards they showed as a darker patch at its top. */
+.month-matrices {
+  background: var(--color-surface);
+}
 .month-matrices > .card-subtitle {
+  max-inline-size: none;
   margin: var(--space-1) 0 var(--space-3);
 }
 .month-matrices > .footnote {
