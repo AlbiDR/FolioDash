@@ -146,8 +146,9 @@ export function AppTopbar(props: {
         ))}
       <div class="topbar-controls">
         {updatedTo !== null && <UpdateChip build={updatedTo} onDismiss={acknowledgeUpdate} />}
-        <UpdateNowButton locked={reviewLocked} ready={updateReady} />
+        {/* Set once and rarely touched, so the theme stands furthest from the corner. */}
         <ThemeControl />
+        <UpdateNowButton locked={reviewLocked} ready={updateReady} />
         <PrivacyToggle
           hidden={hidden}
           onChange={(value) => {
