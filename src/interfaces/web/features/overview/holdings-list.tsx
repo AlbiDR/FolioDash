@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
 import type { OverviewFund } from "./model/overview-model";
 import type { FundColor } from "../../presentation/fund-color";
 import { FundCard } from "../../presentation/cards/fund-card";
@@ -21,6 +22,12 @@ export function HoldingsList(props: {
   /** The cards arrive with the one they lie on instead of each rising in turn: a card holding many keeps its arrival to one motion. */
   readonly still?: boolean;
 }): JSX.Element {
+  // Only the funds the card opened with rise in turn. One that leaves only fades, and one a search brings back only fades
+  // in: it never waits for its turn in an arrival that is long over.
+  const opened = useRef<Set<string> | null>(null);
+  opened.current ??= new Set(props.still === true ? [] : props.funds.map((fund) => fund.isin));
+  const rising = opened.current;
+  for (const isin of [...props.leaving, ...props.fresh]) rising.delete(isin);
   return (
     <ul class="holdings-list">
       {props.funds.map((fund, index) => (
@@ -29,12 +36,12 @@ export function HoldingsList(props: {
           fund={fund}
           color={props.colors.get(fund.isin)}
           class={[
-            props.still === true ? "" : chartArrivalClass("rise"),
+            rising.has(fund.isin) ? chartArrivalClass("rise") : "",
             props.leaving.has(fund.isin) ? "row-leaving" : props.fresh.has(fund.isin) ? "holding-new" : "",
           ]
             .filter(Boolean)
             .join(" ")}
-          style={props.still === true ? undefined : chartArrivalOrder(index)}
+          style={rising.has(fund.isin) ? chartArrivalOrder(index) : undefined}
           inert={props.leaving.has(fund.isin)}
           aria-hidden={props.leaving.has(fund.isin) ? true : undefined}
           onPointerEnter={(event) => {
