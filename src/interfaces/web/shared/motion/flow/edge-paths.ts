@@ -1,14 +1,9 @@
-/** How a thumb's two edges travel from one choice to the next. Numbers only: nothing here reads or draws the page. */
+/** How a thumb's two edges travel from one choice to the next. Numbers only: nothing here reads or draws the page. The rule
+ * is for a surface that travels. One that grows sends its edges outward, and here one of them would hold and wait. */
+import type { EdgePath, EdgeState } from "../edge-motion";
 
-/** Where an edge is, in pixels, and how fast it moves, in pixels per millisecond. */
-export type EdgeState = readonly [place: number, speed: number];
 /** The two edges of a thumb: its start and its end. */
 export type Edges = readonly [start: number, end: number];
-
-export interface EdgePath {
-  readonly time: number;
-  at(milliseconds: number): EdgeState;
-}
 
 export interface FlowTimes {
   /** How long the front edge takes to arrive. */
@@ -66,6 +61,18 @@ function release(hold: number, time: number, [place, speed]: EdgeState, goal: nu
   };
 }
 
+/** The same way, held inside the walls: a turn midway may bring so much speed along that an edge would pass one, by a
+ * fraction of a pixel, and nothing is drawn out there. */
+function within([low, high]: Edges, path: EdgePath): EdgePath {
+  return {
+    time: path.time,
+    at(t) {
+      const [place, speed] = path.at(t);
+      return [Math.min(high, Math.max(low, place)), speed];
+    },
+  };
+}
+
 /**
  * The two ways a thumb's edges go, from where they are drawn to `goal`. The front edge goes to the new choice at once; the
  * back edge holds the old one until the thumb lies over both, then lets go. Left and right are exact mirrors.
@@ -76,6 +83,7 @@ function release(hold: number, time: number, [place, speed]: EdgeState, goal: nu
 export function edgePaths(
   from: readonly [EdgeState, EdgeState],
   goal: Edges,
+  walls: Edges,
   moving: boolean,
   times: FlowTimes,
 ): readonly [EdgePath, EdgePath] {
@@ -87,23 +95,7 @@ export function edgePaths(
   const ahead = Math.max(0, (frontGoal - front[0]) * (onward ? 1 : -1));
   const part = moving ? Math.min(1, ahead / Math.max(1, Math.abs(backGoal - back[0]))) : 1;
   const hold = Math.abs(back[1]) > STILL ? 0 : times.hold * pace * part;
-  const leading = arrive(times.front * pace, front, frontGoal);
-  const following = release(hold, times.back * pace, back, backGoal);
+  const leading = within(walls, arrive(times.front * pace, front, frontGoal));
+  const following = within(walls, release(hold, times.back * pace, back, backGoal));
   return onward ? [following, leading] : [leading, following];
-}
-
-/** Both edges at equal steps of time, from where they start to exactly their goal. No edge passes the walls: a turn midway
- * may bring so much speed along that one would, by a fraction of a pixel, and nothing is drawn out there. */
-export function sampleEdges(paths: readonly [EdgePath, EdgePath], goal: Edges, walls: Edges, step: number): Edges[] {
-  const time = Math.max(paths[0].time, paths[1].time);
-  const count = Math.ceil(time / step);
-  const place = (edge: 0 | 1, at: number): number => {
-    if (at >= paths[edge].time) return goal[edge];
-    return Math.min(walls[1], Math.max(walls[0], paths[edge].at(at)[0]));
-  };
-  return Array.from({ length: count + 1 }, (_, index): Edges => {
-    if (index === count) return goal;
-    const at = (index / count) * time;
-    return [place(0, at), place(1, at)];
-  });
 }

@@ -68,7 +68,7 @@ export const components = {
   // Choices and fields
   "Segment": {
     app: "one option of RangeSelector or PageNav, one half of ThemeSwitch, one link of DemoPicker, with ChoiceThumb over the chosen one",
-    code: ["shared/motion/flow/choice-thumb.tsx", "shared/motion/flow/choice-thumb.css", "shared/motion/flow/flow.ts", "shared/ui/range-selector.tsx", "shared/ui/page-nav.tsx", "app/toolbar/theme-switch.tsx", "app/app-chrome.tsx", "features/overview/styles/references.css"],
+    code: ["shared/motion/flow/choice-thumb.tsx", "shared/motion/flow/choice-thumb.css", "shared/motion/flow/flow.ts", "shared/motion/flow/edge-paths.ts", "shared/motion/edge-motion.ts", "shared/ui/range-selector.tsx", "shared/ui/page-nav.tsx", "app/toolbar/theme-switch.tsx", "app/app-chrome.tsx", "features/overview/styles/references.css"],
     variants: { State: ["Idle", "Selected"], Size: ["Tab", "Small"] }, states: RFPD,
     status: "same",
     notes: ["The thumb's front edge goes to the new choice at once and its back edge follows once it lies over both (Flow); it jumps under reduced motion and after a resize.", "Four behaviors stay: RangeSelector is aria-pressed with arrow keys, PageNav is aria-current with scrolling, the theme switch has two halves, and the demo choices are links with aria-current=\"page\".", "Each option keeps room for its semibold width, so choosing one moves nothing.", "Each option has a 48px hit box even where it is drawn 28 or 32px high.", "A demo link loads the page anew, so its thumb is only drawn in its place."],
