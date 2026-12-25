@@ -74,7 +74,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
         {statement.funds.length === 0 ? (
           <p>This statement lists no funds.</p>
         ) : (
-          <table class="funds" aria-label="Funds found">
+          <table class="data-table" aria-label="Funds found">
             <thead>
               <tr>
                 <th scope="col">Fund</th>
@@ -86,7 +86,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
                 <tr key={fund.isin}>
                   <th scope="row">
                     {fund.name}
-                    <span class="fund-isin">{shownIsin(fund.isin) ?? "No ISIN"}</span>
+                    <span class="table-note table-note-code">{shownIsin(fund.isin) ?? "No ISIN"}</span>
                   </th>
                   <td>
                     <Amount cents={fund.marketValue} />
@@ -107,7 +107,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
           </>
         }
       >
-        <table class="funds" aria-label="Categories in the file">
+        <table class="data-table" aria-label="Categories in the file">
           <thead>
             <tr>
               <th scope="col">Category</th>

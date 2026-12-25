@@ -294,10 +294,10 @@ export const components = {
     notes: ["As many columns as fit, 16px apart; a long name takes a second line, and the figures stay in line in every column.", "Funds that are not highlighted dim with the chart.", "Held funds only. A sold fund's gray line says its name beside the point when it is pointed at or tapped, as every line of the chart does.", "At 360px wide the rows, share bar and figure grids flex: nothing on a phone may keep the drawing's fixed 390px widths."],
   },
   "Table row": {
-    app: "a row of ChartValuesTable, of HistoryTable, and of the Checkpoints list",
-    code: ["presentation/charts/inspection/inspection-details.tsx", "features/overview/history-table.tsx", "features/checkpoints/checkpoints-view.tsx", "features/checkpoints/checkpoints-preserved.tsx", "app/styles/tables.css"],
+    app: "a row of table.data-table (ChartValuesTable, HistoryTable, the tables of a file's funds and categories, a backfill's changes) and of the Checkpoints list",
+    code: ["app/styles/tables.css", "presentation/charts/inspection/inspection-details.tsx", "features/overview/history-table.tsx", "features/import/import-statement.tsx", "features/import/import-review.tsx", "features/import/backfill-preview.tsx", "features/checkpoints/checkpoints-view.tsx", "features/checkpoints/checkpoints-preserved.tsx", "features/checkpoints/checkpoints.css"],
     variants: { Kind: ["Head", "Row", "Noted", "Unconfirmed"] }, states: [],
-    status: "merge", change: "Three row styles become one, with one hairline as divider.",
+    status: "same",
     notes: ["The first two are real tables and Checkpoints is a list with drawn headings: share the look, keep the elements.", "On Checkpoints, Remove asks in its row, and a removal leaves a notice with Undo (the Confirmations board).", "The chart's values table keeps its headings in view while it scrolls."],
   },
   "Month cell": {

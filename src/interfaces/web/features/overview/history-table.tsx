@@ -25,9 +25,7 @@ export function HistoryTable(props: {
     <div class="table-scroll flat" role="region" aria-label={props.label} tabIndex={0}>
       <table
         class={
-          props.continued === true
-            ? "holdings-table statement-table statement-continued"
-            : "holdings-table statement-table"
+          props.continued === true ? "data-table statement-table statement-continued" : "data-table statement-table"
         }
       >
         <thead>

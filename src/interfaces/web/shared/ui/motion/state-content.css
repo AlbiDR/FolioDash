@@ -1,8 +1,5 @@
 /* State, content family: tables, rows, cards, figures and the screens' records.
  * Role owner under docs/design/polished-by-default.md; rules keep their original relative order (phase 3). */
-.holdings-table tbody tr {
-  transition: background var(--duration-short) var(--ease-smooth);
-}
 /* 11: Phone holding row press. The container answers (border, tint, sink: see "Fund containers" below); the link inside
  * adds no colour of its own, because a second tint with its own corners showed as a band that did not fit the container. */
 /* 12: Action chevrons acknowledge hover and keyboard focus. */
@@ -120,8 +117,7 @@
   translate: var(--motion-nudge) var(--motion-nudge);
 }
 /* Static data rows and cards do not react to the pointer: only what can be pressed suggests that it can. */
-.matrix tbody tr,
-.holdings-table tbody tr:has(.stretched) {
+.matrix tbody tr {
   transition: background-color var(--duration-short) var(--ease-smooth);
 }
 .matrix tbody tr:has(:is(a, button):focus-visible) {

@@ -80,10 +80,9 @@ it.each([
   expect([rows(first).length, rows(second).length]).toEqual([6, 6]);
   const columns = [...edges(first), ...edges(second)];
   for (const row of columns) expect(row).toEqual(columns[0]);
-  // Every row has the same line under it but the last, and the second half starts where the first one ends.
+  // Every row has the same line under it, the last one too, and the second half starts where the first one ends.
   expect(line(rows(first)[0])[0]).toMatch(/^1px solid/);
-  for (const row of [...rows(first), ...rows(second).slice(0, -1)]) expect(line(row)).toEqual(line(rows(first)[0]));
-  expect(line(rows(second)[5])[0]).toMatch(/^0px/);
+  for (const row of [...rows(first), ...rows(second)]) expect(line(row)).toEqual(line(rows(first)[0]));
   const gap =
     (rows(second)[0]?.getBoundingClientRect().top ?? 0) - (rows(first)[5]?.getBoundingClientRect().bottom ?? 0);
   expect(Math.abs(gap)).toBeLessThan(0.6);
@@ -102,12 +101,12 @@ it("keeps the second half's column names in its table, without showing them twic
   for (const cell of heading.rows[0]?.cells ?? []) expect(getComputedStyle(cell).clipPath).toBe("inset(50%)");
 });
 
-it("sets the halves side by side where there is room, each with its heading and no line under its last row", () => {
+it("sets the halves side by side where there is room, each with its heading and a line under its last row", () => {
   const [first, second] = show(960, [short]) as [HTMLTableElement, HTMLTableElement];
   const [left, right] = [first.getBoundingClientRect(), second.getBoundingClientRect()];
   expect(right.top).toBe(left.top);
   expect(right.left).toBeGreaterThan(left.right);
   expect(second.tHead?.getBoundingClientRect().height).toBe(first.tHead?.getBoundingClientRect().height);
   expect(second.tHead?.getBoundingClientRect().height).toBeGreaterThan(20);
-  expect(line(rows(first)[5])[0]).toMatch(/^0px/);
+  for (const half of [first, second]) expect(line(rows(half)[5])[0]).toMatch(/^1px solid/);
 });

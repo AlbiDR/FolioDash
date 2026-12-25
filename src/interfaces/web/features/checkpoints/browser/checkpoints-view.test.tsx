@@ -93,12 +93,18 @@ it("keeps Remove on its checkpoint's row and moves nothing when the confirmation
   expect(box(row, ".checkpoint-ask .confirm-question").top).toBeGreaterThanOrEqual(button.bottom - 0.5);
 });
 
-it("ends Remove on the value's right edge when the rows stack", () => {
+it("stands the value and Remove on one line beside the date and its note where there is no room for columns", () => {
   const row = show(360);
+  const date = box(row, ".checkpoint-date");
   const value = box(row, ".checkpoint-value .amount");
   const button = box(row, ".quiet-action");
-  expect(button.top).toBeGreaterThanOrEqual(value.bottom - 0.5);
-  expect(button.right).toBeCloseTo(value.right, 0);
+  expect(value.left).toBeGreaterThan(date.left);
+  expect(value.right).toBeLessThan(button.left + 0.5);
+  expect(Math.abs((value.top + value.bottom) / 2 - (button.top + button.bottom) / 2)).toBeLessThan(1);
+  // The word ends on the row's own edge: the button's padding reaches past it.
+  const word = document.createRange();
+  word.selectNodeContents(row.querySelector(".quiet-action") as HTMLElement);
+  expect(Math.abs(word.getBoundingClientRect().right - row.getBoundingClientRect().right)).toBeLessThan(1);
 });
 
 it("lists short dates and keeps the device note behind one row that opens a panel", async () => {

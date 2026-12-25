@@ -38,7 +38,7 @@ export const ChartValuesTable = memo(function ChartValuesTable(props: {
         </p>
       </div>
       <div class="chart-values-scroll" role="region" aria-label={`${props.title}: values table`} tabIndex={0}>
-        <table>
+        <table class="data-table">
           <thead>
             <tr>
               <th scope="col">Date</th>
@@ -85,7 +85,7 @@ function ChartValuesRow(props: {
         ) : (
           <ChartDay day={props.name.day} month="long" class="chart-date-primary" />
         )}
-        {props.name.kind !== null && <span class="chart-date-detail">{props.name.kind}</span>}
+        {props.name.kind !== null && <span class="table-note">{props.name.kind}</span>}
       </th>
       {props.series.map((entry) => {
         const point =

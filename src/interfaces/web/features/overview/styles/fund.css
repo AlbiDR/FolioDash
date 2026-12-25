@@ -39,7 +39,7 @@
 }
 
 /* The statement history reads in two columns where the card has room for them, so a date and its figures stay close
- * together; narrower, the two halves are one list: the first half's last row keeps its line, and the second half's
+ * together; narrower, the two halves are one list: the second half's
  * heading takes no height and shows nothing. It stays in the table, because a table's first row sets its columns: that
  * keeps both halves' columns under each other, and the figures of the second half still have their names when read out.
  * Each cell draws its own line there: WebKit draws a line that two rows share twice, so it came out darker than the one
@@ -62,26 +62,13 @@
     line-height: 0;
     clip-path: inset(50%);
   }
-  .statement-columns > :not(:last-child) .statement-table tbody tr:last-child :is(th, td) {
-    border-bottom: 1px solid var(--edge-divider);
-  }
 }
 @container fund-history (min-width: 47.5rem) {
   .statement-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-5);
+    column-gap: var(--space-4);
   }
 }
 .fund-history .row-link {
   margin-top: var(--space-3);
-}
-/* A statement list's two figure columns are as wide as an amount needs; the Holdings table's column widths, which
- * it shares its base with, are for its seven columns and would squeeze these two. The date takes the rest. */
-.holdings-table.statement-table thead th:is(:nth-child(2), :nth-child(3)) {
-  width: 8.5rem;
-}
-@media (max-width: 47.5rem) {
-  .holdings-table.statement-table thead th:is(:nth-child(2), :nth-child(3)) {
-    width: 37%;
-  }
 }

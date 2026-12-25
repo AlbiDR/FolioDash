@@ -191,8 +191,8 @@ One row is a source template; a fund-link template can render many controls. All
 | a5392ff836a4-1 | [backfill-more.tsx:21](../../src/interfaces/web/features/import/backfill-more.tsx#L21) | button / action | Add another earlier month | SOURCE CLASSIFIED; STATES OPEN |
 | b79b1d4c9a5e-1 | [backfill-more.tsx:32](../../src/interfaces/web/features/import/backfill-more.tsx#L32) | button / action | Review movements to first saved month | SOURCE CLASSIFIED; STATES OPEN |
 | 20ae1a8fcbc9-1 | [backfill-preview.tsx:33](../../src/interfaces/web/features/import/backfill-preview.tsx#L33) | button / action | Back to movements | SOURCE CLASSIFIED; STATES OPEN |
-| f3d942c1cac3-1 | [backfill-preview.tsx:42](../../src/interfaces/web/features/import/backfill-preview.tsx#L42) | div / scroll-region | Changes by month | SOURCE CLASSIFIED; STATES OPEN |
-| d844ca529efb-1 | [backfill-preview.tsx:82](../../src/interfaces/web/features/import/backfill-preview.tsx#L82) | div / scroll-region | {'Fund changes for ${formatDateLong(before.date)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 04eab2bf42f7-1 | [backfill-preview.tsx:42](../../src/interfaces/web/features/import/backfill-preview.tsx#L42) | div / scroll-region | Changes by month | SOURCE CLASSIFIED; STATES OPEN |
+| 1a8c04a0518a-1 | [backfill-preview.tsx:82](../../src/interfaces/web/features/import/backfill-preview.tsx#L82) | div / scroll-region | {'Fund changes for ${formatDateLong(before.date)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | d926e01d04af-1 | [backfill-preview.tsx:137](../../src/interfaces/web/features/import/backfill-preview.tsx#L137) | button / action | Confirm and save earlier statement | SOURCE CLASSIFIED; STATES OPEN |
 | eff7ef49c416-1 | [backfill-values-form.tsx:98](../../src/interfaces/web/features/import/backfill-values-form.tsx#L98) | button / action | {'Remove ${row.name.trim() &#124;&#124; 'fund ${String(index + 1)}'} from this draft'} | SOURCE CLASSIFIED; STATES OPEN |
 | fb262e308da4-1 | [backfill-values-form.tsx:111](../../src/interfaces/web/features/import/backfill-values-form.tsx#L111) | button / action | Add another fund | SOURCE CLASSIFIED; STATES OPEN |
@@ -222,7 +222,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 84a8359e7c30-1 | [saved-statements.tsx:47](../../src/interfaces/web/features/import/saved/saved-statements.tsx#L47) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5d94404bd5d2-1 | [statement-row.tsx:47](../../src/interfaces/web/features/import/saved/statement-row.tsx#L47) | button / action | {'Replace the statement of ${date}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 492a26a36ce8-1 | [fund-value-card.tsx:74](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L74) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| e69b91672e8b-1 | [history-table.tsx:25](../../src/interfaces/web/features/overview/history-table.tsx#L25) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 2fd062bc2e75-1 | [history-table.tsx:25](../../src/interfaces/web/features/overview/history-table.tsx#L25) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 0aee17969009-1 | [holdings-list.tsx:56](../../src/interfaces/web/features/overview/holdings-list.tsx#L56) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
 | c0250b714c88-1 | [month-change-rows.tsx:86](../../src/interfaces/web/features/overview/month-change-rows.tsx#L86) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
 | a053c70a3fdd-1 | [compare-months.tsx:83](../../src/interfaces/web/features/overview/months/compare-months.tsx#L83) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
@@ -242,7 +242,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 15c7cf61ec16-1 | [save-outcome.test.tsx:29](../../src/interfaces/web/presentation/browser/save-outcome.test.tsx#L29) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 55cecc1996f4-1 | [chart-date-control.tsx:44](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L44) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
 | f1b4f0f19f4a-1 | [chart-legend.tsx:32](../../src/interfaces/web/presentation/charts/chart-legend.tsx#L32) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
-| cd2679f77e8c-1 | [inspection-details.tsx:40](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L40) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
+| ecafafbbc15c-1 | [inspection-details.tsx:40](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L40) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | 60e29306ad26-1 | [monthly-bars.tsx:237](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L237) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
 | 18ccc0fbaa61-1 | [date-field.tsx:62](../../src/interfaces/web/presentation/date-field.tsx#L62) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 75537dc861e3-1 | [privacy.tsx:120](../../src/interfaces/web/presentation/privacy/privacy.tsx#L120) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |

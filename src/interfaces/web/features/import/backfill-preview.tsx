@@ -40,7 +40,7 @@ export function BackfillPreview(props: {
       <h4>Review changes before saving</h4>
       <p>Saved fund values stay the same. Net invested and gains may change when the earlier movements are included.</p>
       <div class="table-scroll" role="region" tabIndex={0} aria-label="Changes by month">
-        <table>
+        <table class="data-table">
           <thead>
             <tr>
               <th scope="col">Month</th>
@@ -85,7 +85,7 @@ export function BackfillPreview(props: {
               tabIndex={0}
               aria-label={`Fund changes for ${formatDateLong(before.date)}`}
             >
-              <table>
+              <table class="data-table">
                 <thead>
                   <tr>
                     <th scope="col">Fund</th>

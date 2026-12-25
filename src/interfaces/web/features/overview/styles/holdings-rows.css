@@ -279,28 +279,11 @@
   font-size: var(--text-caption);
   font-weight: var(--weight-regular);
 }
-/* A statement list: a date on the left, figures on the right, the same rows as Holdings. */
-.statement-table th:first-child {
-  width: 44%;
-}
-.statement-table thead th {
-  padding-top: 0;
-}
-/* On a phone the date may wrap onto two lines so both figures stay in view without sideways scrolling. */
-@media (max-width: 47.5rem) {
-  .statement-table th:first-child {
-    width: 26%;
-  }
-  .statement-table th,
-  .statement-table td {
-    padding-inline: var(--space-1);
-  }
-}
 .recent-fund-history-group {
   margin-block: var(--space-3);
 }
 .recent-fund-history-group h4 {
   margin: 0 0 var(--space-2);
-  font-size: var(--text-body);
+  font-size: var(--text-small);
   overflow-wrap: anywhere;
 }

@@ -134,7 +134,7 @@ export function RecordedSummary(props: { readonly ledger: LedgerState }): JSX.El
         {countOf(props.ledger.snapshots.length, "statement")}, latest {formatDateLong(latest.date)}.{" "}
         {saveText.notConnected}
       </p>
-      <table class="funds">
+      <table class="data-table">
         <thead>
           <tr>
             <th scope="col">Fund</th>
@@ -149,7 +149,7 @@ export function RecordedSummary(props: { readonly ledger: LedgerState }): JSX.El
               <tr key={fund.isin}>
                 <th scope="row">
                   {fund.name}
-                  <span class="fund-isin">{holding.status === "closed" ? "Closed" : "Active"}</span>
+                  <span class="table-note">{holding.status === "closed" ? "Closed" : "Active"}</span>
                 </th>
                 <td>
                   <Amount cents={holding.value} />

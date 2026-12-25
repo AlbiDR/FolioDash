@@ -73,9 +73,9 @@
   margin: 0;
 }
 
-/* Each checkpoint is two lines: its date and value, then its note with Remove at the end. A list wide enough for it
- * becomes a table: date, note, value, Remove, under their column names. Remove always ends on the value's right
- * edge, and the confirmation takes a line of its own, so a row's date and value stay where they were while it is open. */
+/* The list wears the table row's look (tables.css): the date with its note under it, the value, and Remove at the end, on one
+ * line. A list wide enough for it has its own column for the note, under drawn headings. The question before a removal
+ * takes a line of its own, so a row's date and value stay where they were while it is open. */
 .card:has(> .checkpoint-list),
 .card:has(> .checkpoint-head) {
   container: checkpoint-list-card / inline-size;
@@ -83,44 +83,63 @@
 .checkpoint-head {
   display: none;
 }
+/* A kept list is read only: it has no Remove, so its values end on the card's edge. */
+.checkpoint-preserved > .checkpoint-list {
+  --checkpoint-columns: minmax(0, 1fr) auto;
+}
 .checkpoint-list {
   margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
+  font-size: var(--text-small);
 }
 .checkpoint-list > li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 var(--space-3);
+  grid-template-columns: var(--checkpoint-columns, minmax(0, 1fr) auto auto);
+  column-gap: var(--space-3);
   align-items: center;
-  padding-block: var(--space-2);
   border-bottom: 1px solid var(--edge-divider);
 }
 .checkpoint-date {
-  grid-column: 1;
+  grid-area: 1 / 1;
+  padding-block: var(--space-2);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
+.checkpoint-list > li:has(> .checkpoint-note) > .checkpoint-date {
+  padding-bottom: 0;
+}
+.checkpoint-note {
+  grid-area: 2 / 1;
+  align-self: start;
+  padding-bottom: var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
 .checkpoint-value {
-  grid-column: 2;
+  grid-area: 1 / 2 / 3;
   justify-self: end;
   font-variant-numeric: tabular-nums;
 }
-.checkpoint-note {
-  grid-column: 1;
-  color: var(--color-muted);
-  overflow-wrap: anywhere;
+/* It ends at a fixed edge, so it needs no reserve to stay still when amounts are hidden, and a narrow date keeps its line. */
+.checkpoint-value > .amount {
+  min-width: 0;
 }
-/* Remove is quiet secondary text, not a filled button repeated on every row (portfolio-mobile-redesign.md). */
+/* Remove is quiet secondary text, not a filled button repeated on every row (portfolio-mobile-redesign.md). Its press area
+ * reaches past its word, whose end stands on the card's own edge. */
 .checkpoint-ask {
   display: contents;
 }
 .checkpoint-ask > .confirm-rest {
-  grid-column: 2;
-  grid-row: 2;
+  grid-area: 1 / 3 / 3;
+  align-self: center;
   justify-self: end;
+  margin-inline: calc(-1 * var(--space-2));
 }
 .checkpoint-ask > .confirm-rest > .quiet-action {
+  padding-inline: var(--space-2);
   background: transparent;
   color: var(--color-muted);
 }
@@ -148,22 +167,23 @@
   inline-size: 0;
   min-inline-size: 100%;
 }
-/* Notes and a quiet Remove share the second line; a row with no note still holds the line for its button. */
-.checkpoint-list > li > .checkpoint-note {
-  grid-row: 2;
-}
 @container checkpoint-list-card (min-width: 36rem) {
   .checkpoint-head,
   .checkpoint-list > li {
-    grid-template-columns: 8rem minmax(0, 1fr) 9rem 7.5rem;
-    gap: 0 var(--space-3);
+    grid-template-columns: var(--checkpoint-columns, 7.5rem minmax(0, 1fr) 7.5rem 3.5rem);
+    column-gap: var(--space-3);
+  }
+  .checkpoint-preserved > :is(.checkpoint-head, .checkpoint-list) {
+    --checkpoint-columns: 7.5rem minmax(0, 1fr) 7.5rem;
   }
   .checkpoint-head {
     display: grid;
     margin-top: var(--space-3);
-    padding-block: var(--space-1);
+    padding-block: var(--space-2);
     border-bottom: 1px solid var(--edge-divider);
     color: var(--color-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
   }
   .checkpoint-head > :nth-child(3) {
     text-align: end;
@@ -171,30 +191,21 @@
   .checkpoint-list {
     margin-top: 0;
   }
-  /* The first line is always as tall as the button, so a row whose confirmation is open keeps its figures in place. */
-  .checkpoint-list > li {
-    grid-template-rows: minmax(var(--touch-target), auto);
-  }
-  .checkpoint-date {
-    grid-column: 1;
+  .checkpoint-list > li:has(> .checkpoint-note) > .checkpoint-date {
+    padding-bottom: var(--space-2);
   }
   .checkpoint-list > li > .checkpoint-note {
-    grid-column: 2;
-    grid-row: 1;
+    grid-area: 1 / 2;
+    align-self: center;
+    padding-block: var(--space-2);
+    font-size: inherit;
+    line-height: inherit;
   }
   .checkpoint-value {
-    grid-column: 3;
-    grid-row: 1;
+    grid-area: 1 / 3;
   }
   .checkpoint-ask > .confirm-rest {
-    grid-column: 4;
-    grid-row: 1;
-  }
-  .checkpoint-date {
-    grid-row: 1;
-  }
-  .checkpoint-ask > .presence {
-    grid-row: 2;
+    grid-area: 1 / 4;
   }
 }
 .checkpoint-ask .confirm-question {
@@ -210,8 +221,21 @@
   margin: var(--space-2) 0;
   padding-left: var(--space-4);
 }
-.checkpoint-unconfirmed > li {
+/* A save that was never confirmed has no figures of its own: a sentence says what was sent, over a dashed line. */
+.checkpoint-preserved > .checkpoint-unconfirmed > li {
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: start;
   border-bottom-style: dashed;
+}
+.checkpoint-unconfirmed > li > .checkpoint-date,
+.checkpoint-unconfirmed > li > .checkpoint-note {
+  grid-row: 1;
+  padding-block: var(--space-2);
+  font-size: inherit;
+  line-height: inherit;
+}
+.checkpoint-unconfirmed > li > .checkpoint-note {
+  grid-column: 2;
 }
 .checkpoint-preserved textarea {
   width: 100%;
