@@ -80,6 +80,17 @@ dialog.detail-dialog:not([open]) {
   overflow: auto;
   overscroll-behavior: contain;
 }
+/* A panel that only explains: quiet words, clear of the line under the heading. */
+.detail-dialog-body > p:first-child,
+.detail-dialog-body > p:first-child ~ p {
+  margin: var(--space-3) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+}
+.detail-dialog-body > p:first-child ~ p {
+  margin-top: var(--space-2-5);
+}
 /* The panel scrolls as a whole, so a table inside it does not need a scroll box of its own. */
 .detail-dialog .chart-values-scroll {
   max-block-size: none;
