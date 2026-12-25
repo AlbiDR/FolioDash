@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
 import { ExpenseUnresolvedSave } from "./expense-unresolved-save";
 import type { ExpenseShared } from "./use-expense-editor";
 import { LiveStatus } from "../../shared/controls/live-status";
@@ -11,10 +12,15 @@ import { ShowWhen } from "../../shared/ui/show-when";
  */
 export function ExpenseSaveStatus(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
+  // The card comes in with its motion but goes at once: a settled save leaves no way to check or discard it on the page,
+  // not even while a card slides away. A new key gives the next unknown save a card of its own.
+  const held = x.pending !== null;
+  const last = useRef({ held, round: 0 });
+  if (last.current.held !== held) last.current = { held, round: last.current.round + (held ? 0 : 1) };
   return (
     <LiveStatus as="div" class="expense-save-feedback">
-      {x.pending === null && <p key={x.feedback}>{x.feedback}</p>}
-      <ShowWhen value={x.pending !== null}>
+      {!held && <p key={x.feedback}>{x.feedback}</p>}
+      <ShowWhen key={last.current.round} value={held}>
         <Notice
           tone="unknown"
           role="static"
