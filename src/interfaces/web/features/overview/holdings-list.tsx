@@ -29,7 +29,16 @@ export function HoldingsList(props: {
   const turns = opened.current;
   for (const isin of [...props.leaving, ...props.fresh]) turns.delete(isin);
   return (
-    <ul class="holdings-list">
+    <ul
+      class="holdings-list"
+      onAnimationEnd={(event) => {
+        // A card that has risen is no longer arriving. A new order takes cards out of the page and puts them back, and
+        // Safari then played the rise of each again: the card was gone for as long as its turn took.
+        const place = [...event.currentTarget.children].indexOf(event.target as Element);
+        const fund = props.funds[place];
+        if (fund !== undefined) turns.delete(fund.isin);
+      }}
+    >
       {props.funds.map((fund) => {
         const turn = turns.get(fund.isin);
         return (

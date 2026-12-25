@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRowGlide, glideDistance, restingPlace, translationX, translationY } from "./row-glide";
+import { arrivalShift, createRowGlide, glideDistance, restingPlace, translationX, translationY } from "./row-glide";
 
 describe("glideDistance", () => {
   it("starts a row where it was drawn and ends it where it now sits", () => {
@@ -50,6 +50,14 @@ describe("translationY", () => {
   });
 });
 
+describe("arrivalShift", () => {
+  it("reads both axes of a computed translate, and nothing when none applies", () => {
+    expect(arrivalShift("0px 12px")).toEqual({ x: 0, y: 12 });
+    expect(arrivalShift("4px")).toEqual({ x: 4, y: 0 });
+    expect(arrivalShift("none")).toEqual({ x: 0, y: 0 });
+  });
+});
+
 /** A row as the controller sees it: a box, a running transform and a fake Web Animations `animate`. */
 function makeRow(top: number, height = 40, left = 0) {
   const animations: { keyframes: unknown; options: unknown; cancel: ReturnType<typeof vi.fn> }[] = [];
@@ -58,10 +66,15 @@ function makeRow(top: number, height = 40, left = 0) {
     left,
     height,
     transform: "none",
+    translate: "none",
     animations,
     getBoundingClientRect: () => ({ top: row.top, left: row.left, width: 300, height: row.height }),
     animate: vi.fn((keyframes: unknown, options: unknown) => {
-      const animation = { keyframes, options, cancel: vi.fn() };
+      // Without the glide the row is drawn at its place.
+      const cancel = vi.fn(() => {
+        row.transform = "none";
+      });
+      const animation = { keyframes, options, cancel };
       animations.push(animation);
       return animation;
     }),
@@ -79,8 +92,9 @@ function setup(
     getBoundingClientRect: () => ({ top: rootTop(), left: 0, width: 300 }),
   };
   vi.stubGlobal("window", { scrollY: 0, matchMedia: () => ({ matches: reduced }) });
-  vi.stubGlobal("getComputedStyle", (element: { transform?: string }) => ({
+  vi.stubGlobal("getComputedStyle", (element: { transform?: string; translate?: string }) => ({
     transform: element.transform ?? "none",
+    translate: element.translate ?? "none",
     getPropertyValue: (name: string) =>
       ({ "--duration-medium": "380ms", "--ease-standard": " cubic-bezier(0.2, 0, 0, 1) " })[name] ?? "",
   }));
@@ -108,6 +122,17 @@ describe("createRowGlide", () => {
       { transform: "translate(0px, 0px)" },
     ]);
   });
+  it("records where a row that is still arriving will stand, so the next change does not start 12px off", () => {
+    const row = makeRow(112);
+    const glide = setup([row]);
+    row.translate = "0px 12px";
+    glide.settle("name:asc");
+    row.top = 100;
+    row.translate = "none";
+    glide.settle("value:desc");
+    expect(row.animate).not.toHaveBeenCalled();
+  });
+
   it("records resting positions on the first settle without moving anything", () => {
     const row = makeRow(100);
     setup([row]).settle("name:asc");

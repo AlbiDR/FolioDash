@@ -53,3 +53,10 @@ it("keeps each fund's turn when the order changes, so no box goes back to wait",
   show(["B", "A"]);
   expect([turn(0), turn(1)]).toEqual(["1", "0"]);
 });
+
+it("does not let a box that has risen rise again when the order changes", () => {
+  show(["A", "B"]);
+  host.querySelector(".holdings-list > li")?.dispatchEvent(new AnimationEvent("animationend", { bubbles: true }));
+  show(["B", "A"]);
+  expect(rising()).toEqual([true, false]);
+});

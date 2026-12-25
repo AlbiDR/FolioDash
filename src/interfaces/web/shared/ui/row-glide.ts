@@ -50,6 +50,15 @@ export function translationX(transform: string): number {
   return matrixValue(transform, 4, 0);
 }
 
+/**
+ * How far a computed `translate` moves an element, along both axes. An arrival moves a row with it, beside the
+ * `transform` of a glide: it is on its way to its place then, and the place is what counts.
+ */
+export function arrivalShift(translate: string): { readonly x: number; readonly y: number } {
+  const [x = Number.NaN, y = 0] = translate.split(" ").map((part) => Number.parseFloat(part));
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : { x: 0, y: 0 };
+}
+
 export interface RowGlide {
   /** Call after every render with the order the rows are shown in. A change in that order glides the rows that moved. */
   settle(orderKey: string): void;
@@ -86,9 +95,8 @@ export function createRowGlide(
       const rootBox = node.getBoundingClientRect();
       const scale = drawnScale(rootBox.width, node.offsetWidth);
       for (const row of node.querySelectorAll<HTMLElement>(rowSelector)) {
-        // A glide still running is part of what the row shows now: read it first. When the order changed, retire it so the
-        // row is measured where it rests; otherwise the running glide is subtracted from the measurement.
-        const transform = getComputedStyle(row).transform;
+        // A glide still running is part of what the row shows now: read it first, then retire it when the order changed.
+        const { transform } = getComputedStyle(row);
         const carried = translationY(transform);
         const carriedX = translationX(transform);
         if (changed) motion.stop(row);
@@ -98,13 +106,19 @@ export function createRowGlide(
           restingLefts.delete(row);
           continue;
         }
-        const own = matrixValue(changed ? getComputedStyle(row).transform : transform, 0, 1);
+        // What moves the row off its place now, a glide or its arrival, is not part of the place. It is read after the box:
+        // in Chromium a row just drawn has no arrival in its style until the page is laid out, and the box had it already.
+        const drawn = getComputedStyle(row);
+        const own = matrixValue(drawn.transform, 0, 1);
+        const arriving = arrivalShift(drawn.translate);
         const top =
           restingPlace({ start: box.top, size: box.height, scale: own }, { start: rootBox.top, scale }) -
-          (changed ? 0 : carried);
+          translationY(drawn.transform) -
+          arriving.y;
         const left =
           restingPlace({ start: box.left, size: box.width, scale: own }, { start: rootBox.left, scale }) -
-          (changed ? 0 : carriedX);
+          translationX(drawn.transform) -
+          arriving.x;
         const previous = restingTops.get(row);
         const previousLeft = restingLefts.get(row);
         restingTops.set(row, top);
