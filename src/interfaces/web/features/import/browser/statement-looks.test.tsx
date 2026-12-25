@@ -85,8 +85,11 @@ it("shows Back to Portfolio after a save as the ordinary button, and keeps it a 
   const back = found(".import-saved-actions > a");
   expect(back.textContent).toBe("Back to Portfolio");
   expect(back.getAttribute("href")).toBe("#overview");
-  const plain = host.appendChild(document.createElement("button"));
+  // It stands beside a primary button, so it is held to an ordinary secondary button that stands beside one too.
+  const pair = host.appendChild(document.createElement("div"));
+  const plain = pair.appendChild(document.createElement("button"));
   plain.className = "secondary";
+  pair.appendChild(document.createElement("button")).className = "primary";
   const look = (element: Element) => {
     const { color, backgroundColor, borderTopLeftRadius, fontSize, fontWeight, paddingLeft, textDecorationLine } =
       getComputedStyle(element);
