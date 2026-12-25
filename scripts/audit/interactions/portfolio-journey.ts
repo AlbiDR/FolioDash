@@ -233,7 +233,7 @@ export async function portfolioJourney({
     "the fund boxes add up to the Portfolio value headline",
   );
   await check(
-    "(()=>{const boxes=[...document.querySelectorAll('.holdings-list > li')];return boxes.length===10&&boxes.filter(li=>li.textContent.includes('Closed \\u00b7')).length===2&&!document.querySelector('.holdings-table:not(.statement-table), .holdings-group')})()",
+    "(()=>{const boxes=[...document.querySelectorAll('.holdings-list > li')];return boxes.length===10&&boxes.filter(li=>li.textContent.includes('Closed \\u00b7')).length===2&&!document.querySelector('.portfolio-holdings table, .holdings-group')})()",
     "the default showcase lists eight held funds and two closed funds as boxes, with no table",
   );
   // The boxes fit their card: nothing sideways, and no name or figure is clipped at a box edge.
