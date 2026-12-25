@@ -89,3 +89,19 @@ it("as a way back it is a second button, still named by its label", async () => 
   expect(input.labels?.[0]?.textContent).toBe("Choose Excel files");
   expect(input.labels?.[0]?.className).toBe("button secondary file-pick");
 });
+
+it.each(["primary", "secondary"] as const)(
+  "the %s button-shaped picker is a label with the depth and the feedback of a real button",
+  async (level) => {
+    const label = (await show({ look: "button", level })).labels?.[0] as HTMLElement;
+    const button = document.createElement("button");
+    button.className = level;
+    host.append(button);
+    // Neither may lie under a pointer an earlier test left behind: a hovered control stands higher.
+    for (const control of [label, button]) control.style.pointerEvents = "none";
+    const [drawn, real] = [getComputedStyle(label), getComputedStyle(button)];
+    expect(drawn.boxShadow).not.toBe("none");
+    await expect.poll(() => drawn.boxShadow).toBe(real.boxShadow);
+    expect(drawn.transitionProperty).toBe(real.transitionProperty);
+  },
+);

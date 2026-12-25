@@ -1,5 +1,6 @@
 /* The interaction contract covers every semantic control, including future controls.
  * Audit ownership: docs/design/interaction-coverage.md. Data marks never move or resize.
+ * `.file-pick` is the label that stands for the browser's file control as a button, and answers like one.
  */
 .shell
   :is(
@@ -12,7 +13,8 @@
     [role="checkbox"],
     [role="radio"],
     [role="menuitem"],
-    [role="option"]
+    [role="option"],
+    .file-pick
   ):not(svg *) {
   --interaction-family: action;
   --tint-ink: var(--hover-ink, var(--color-text)); /* on the deep card its light ink: dark on dark would not show */
@@ -69,7 +71,8 @@
     [role="checkbox"],
     [role="radio"],
     [role="menuitem"],
-    [role="option"]
+    [role="option"],
+    .file-pick
   ):not(svg *):not(:disabled, [aria-disabled="true"]):focus-visible {
   --ring: var(--ring-inside, var(--focus-ink, var(--color-accent)));
   box-shadow:
@@ -88,7 +91,8 @@
       [role="checkbox"],
       [role="radio"],
       [role="menuitem"],
-      [role="option"]
+      [role="option"],
+      .file-pick
     ):not(svg *):not(:disabled, [aria-disabled="true"]):hover {
     box-shadow:
       inset 0 0 0 2px var(--ring),
@@ -111,7 +115,8 @@
     [role="checkbox"],
     [role="radio"],
     [role="menuitem"],
-    [role="option"]
+    [role="option"],
+    .file-pick
   ):not(svg *):not(:disabled, [aria-disabled="true"]):active {
   --sink-time: var(
     --time-press
@@ -265,7 +270,8 @@
   opacity: 1;
 }
 /* What cannot be pressed has no depth. The blue button turns gray instead of pale: a faded blue still looked pressable. */
-.shell :is(.secondary, .icon-button, .privacy-toggle, button.open-row):disabled {
+.shell :is(.secondary, .icon-button, .privacy-toggle, button.open-row):disabled,
+.shell .secondary.file-pick[aria-disabled="true"] {
   box-shadow: inset 0 0 0 1px var(--control-raised-edge);
 }
 .shell .primary:is(:disabled, [aria-disabled="true"]) {
@@ -428,7 +434,8 @@
       [role="checkbox"],
       [role="radio"],
       [role="menuitem"],
-      [role="option"]
+      [role="option"],
+      .file-pick
     ):not(svg *) {
     scale: none;
     translate: none;
