@@ -58,8 +58,8 @@ Every piece of text is one of these roles. A component picks a role and does not
 
 | Role    | Token            | Size                | Used for                                      |
 | ------- | ---------------- | ------------------- | --------------------------------------------- |
-| Caption | `--text-caption` | 12px                | Chips, units, step names                      |
-| Small   | `--text-small`   | 14px                | Labels, hints, footnotes, secondary rows      |
+| Caption | `--text-caption` | 12px                | Chips, units, step names, a field's own hint  |
+| Small   | `--text-small`   | 14px                | Labels, page hints, footnotes, secondary rows |
 | Body    | `--text-body`    | 16px                | Reading text, buttons, field text             |
 | Lead    | `--text-lead`    | 18px                | Section and card titles                       |
 | Title   | `--text-title`   | 22px                | Screen sections, the selected day, an average |
