@@ -47,6 +47,9 @@ function off(name: string): number {
   const b = option(name).getBoundingClientRect();
   return Math.max(...(["left", "right", "top", "bottom"] as const).map((side) => Math.abs(a[side] - b[side])));
 }
+/** The words drawn in the accent. */
+const lit = (): (string | null)[] =>
+  [...host.querySelectorAll(".choice-words > [data-on]")].map((word) => word.getAttribute("data-word"));
 const moving = (): Animation[] => thumb().getAnimations();
 async function rest(): Promise<void> {
   while (moving().length > 0) await frame();
@@ -129,8 +132,6 @@ it("turns round midway from where it is drawn, without a jump", () => {
 it("gives the accent to the word it leaves and the word it goes to, and to none between", async () => {
   show("1M");
   show("YTD");
-  const lit = (): (string | null)[] =>
-    [...host.querySelectorAll(".choice-words > [data-on]")].map((word) => word.getAttribute("data-word"));
   expect(lit()).toEqual(["1M", "YTD"]);
   await rest();
   await frame();
@@ -193,4 +194,14 @@ it.each([
     return off(name);
   });
   expect(Math.max(...worst)).toBeLessThan(0.05);
+});
+
+it("follows its option when the page's reading direction turns", async () => {
+  show("1M");
+  const before = box(option("1M"))[0];
+  document.documentElement.dir = "rtl";
+  await frame();
+  expect(box(option("1M"))[0]).toBeGreaterThan(before + 100);
+  expect(moving()).toHaveLength(0);
+  expect(off("1M")).toBeLessThan(0.05);
 });

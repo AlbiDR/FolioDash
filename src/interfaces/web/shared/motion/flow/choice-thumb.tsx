@@ -119,7 +119,7 @@ export function ChoiceThumb(props: {
     const resize = new ResizeObserver(follow);
     resize.observe(track);
     const direction = new MutationObserver(follow);
-    direction.observe(track, { attributeFilter: ["dir"] });
+    direction.observe(document.documentElement, { attributeFilter: ["dir"] });
     return () => {
       resize.disconnect();
       direction.disconnect();
