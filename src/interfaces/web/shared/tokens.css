@@ -221,24 +221,51 @@
   --series-1: light-dark(#00a884, #3ddc97);
   --series-2: light-dark(#c47500, #ffb340);
 
-  /* Held funds' colors, the same on every screen; which fund has which is worked out in fund-colors.ts (see
-     docs/design/portfolio-mobile-redesign.md, "Colour"). None is green or red, or a hue close to them: those two mean gain
-     and loss. Separate from the series colours above. 1 to 8 are the design's; 9 to 15 follow the same rule. */
-  --fund-1: light-dark(#d05fc5, #c557bd); /* Magenta */
-  --fund-2: light-dark(#098da5, #27b0c3); /* Cyan */
-  --fund-3: light-dark(#99750e, #bf982b); /* Ochre */
-  --fund-4: light-dark(#573aa8, #725bc9); /* Indigo */
-  --fund-5: light-dark(#7c4900, #a76002); /* Brown */
-  --fund-6: light-dark(#90389b, #974c92); /* Plum */
-  --fund-7: light-dark(#3794e6, #398dd3); /* Sky */
-  --fund-8: light-dark(#8c5bd7, #ad7dfe); /* Violet */
-  --fund-9: light-dark(#0a3942, #b6e4ee); /* Deep teal */
-  --fund-10: light-dark(#43017a, #c8aefa); /* Deep purple */
-  --fund-11: light-dark(#502600, #feb580); /* Deep brown */
-  --fund-12: light-dark(#806175, #9b7b90); /* Mauve */
-  --fund-13: light-dark(#265259, #8fbec5); /* Slate teal */
-  --fund-14: light-dark(#a58970, #f3d5b9); /* Sand */
-  --fund-15: light-dark(#474423, #797654); /* Olive */
+  /* Held funds' colors, the same on every screen: one order, for any number of funds. The first eight were chosen; every
+     later one is the color farthest from all before it (scripts/lib/fund-palette.ts, which also says which hues are taken).
+     Which fund has which is worked out in fund-colors.ts. Written by `npm run docs:fund-colors`, never by hand. */
+  /* fund colors: start */
+  --fund-1: light-dark(#cb61cf, #de7ef4);
+  --fund-2: light-dark(#048a9c, #a6ecf4);
+  --fund-3: light-dark(#9b7b31, #f9dc82);
+  --fund-4: light-dark(#351f6f, #5862e1);
+  --fund-5: light-dark(#592805, #c96726);
+  --fund-6: light-dark(#8d0f93, #8f539d);
+  --fund-7: light-dark(#024a5d, #5d9eac);
+  --fund-8: light-dark(#8246d2, #c3bdef);
+  --fund-9: light-dark(#77572f, #b49168);
+  --fund-10: light-dark(#8a6fff, #837ac7);
+  --fund-11: light-dark(#2b1a40, #ab6bf8);
+  --fund-12: light-dark(#773a0e, #a25828);
+  --fund-13: light-dark(#9a4288, #a66897);
+  --fund-14: light-dark(#5620b0, #725bbb);
+  --fund-15: light-dark(#a451bc, #d099e1);
+  --fund-16: light-dark(#816c3d, #9a8354);
+  --fund-17: light-dark(#44234e, #c76ce3);
+  --fund-18: light-dark(#b366a9, #c057b4);
+  --fund-19: light-dark(#653677, #be84d5);
+  --fund-20: light-dark(#4e1288, #9065d0);
+  --fund-21: light-dark(#8946a8, #dfa0ff);
+  --fund-22: light-dark(#220e5f, #7765f3);
+  --fund-23: light-dark(#854176, #efc0e3);
+  --fund-24: light-dark(#8e2baf, #c9aad6);
+  --fund-25: light-dark(#076c92, #0f85b2);
+  --fund-26: light-dark(#431d01, #a8693e);
+  --fund-27: light-dark(#9957e3, #8b50cf);
+  --fund-28: light-dark(#aa72e8, #ddc4ff);
+  --fund-29: light-dark(#8e5d1d, #c0843b);
+  --fund-30: light-dark(#502f73, #b97bfd);
+  --fund-31: light-dark(#68305c, #9e588e);
+  --fund-32: light-dark(#532e4c, #e7b0db);
+  --fund-33: light-dark(#884203, #ba5d07);
+  --fund-34: light-dark(#ac5cd7, #a780bf);
+  --fund-35: light-dark(#43034f, #a63ebd);
+  --fund-36: light-dark(#8960a7, #ac68da);
+  --fund-37: light-dark(#590d61, #bb96be);
+  --fund-38: light-dark(#8e5b81, #b833a1);
+  --fund-39: light-dark(#d44fba, #a87c9c);
+  --fund-40: light-dark(#613602, #c87504);
+  /* fund colors: end */
 
   /* Shapes: concentric steps, so an inner radius is its container's radius minus the padding. */
   --shape-xs: 3px; /* between the pieces of a share bar */
@@ -452,21 +479,6 @@
     --series-0: CanvasText;
     --series-1: CanvasText;
     --series-2: CanvasText;
-    --fund-1: CanvasText;
-    --fund-2: CanvasText;
-    --fund-3: CanvasText;
-    --fund-4: CanvasText;
-    --fund-5: CanvasText;
-    --fund-6: CanvasText;
-    --fund-7: CanvasText;
-    --fund-8: CanvasText;
-    --fund-9: CanvasText;
-    --fund-10: CanvasText;
-    --fund-11: CanvasText;
-    --fund-12: CanvasText;
-    --fund-13: CanvasText;
-    --fund-14: CanvasText;
-    --fund-15: CanvasText;
   }
 }
 

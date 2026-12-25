@@ -3,7 +3,7 @@ import { createPortal } from "preact/compat";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { ShareBar } from "../../presentation/charts/share-bar";
 import { connectHoldingsShareMotion } from "./holdings-share-motion";
-import { fundClass } from "../../presentation/fund-color";
+import { fundClass, fundStyle } from "../../presentation/fund-color";
 import type { ShareSegment } from "./model/share-segments";
 
 /**
@@ -43,6 +43,7 @@ export function HoldingsShareBar(props: {
           key: segment.isin,
           share: segment.share,
           class: fundClass(segment.color),
+          style: fundStyle(segment.color),
           active: props.pointed === segment.isin,
         }))}
       />
@@ -57,6 +58,7 @@ export function HoldingsShareBar(props: {
                 key: segment.isin,
                 share: segment.share,
                 class: fundClass(segment.color),
+                style: fundStyle(segment.color),
                 active: props.pointed === segment.isin,
               }))}
             />

@@ -1,8 +1,11 @@
 import type { FundColor } from "../../../presentation/fund-color";
 import type { OverviewFund } from "./overview-model";
 
-/** How many colors held funds can have: the `--fund-1` to `--fund-15` tokens. */
-export const FUND_COLOR_SLOTS = 15;
+/**
+ * How many colors held funds can have: the `--fund-1` to `--fund-40` tokens. The order goes on for any number
+ * (scripts/lib/fund-palette.ts), so more are this number and `npm run docs:fund-colors`; none of the earlier ones changes.
+ */
+export const FUND_COLOR_SLOTS = 40;
 
 type FundHistory = Pick<OverviewFund, "isin" | "status" | "actions">;
 

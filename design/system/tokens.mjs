@@ -40,14 +40,14 @@ export const color = {
   "color/hero-loss": ["#ff8fa6", "#ff8fa6"],
 
   // funds: never green or red, nor a hue close to them; those two mean gain and loss
-  "fund/1": ["#d05fc5", "#c557bd"],
-  "fund/2": ["#098da5", "#27b0c3"],
-  "fund/3": ["#99750e", "#bf982b"],
-  "fund/4": ["#573aa8", "#725bc9"],
-  "fund/5": ["#7c4900", "#a76002"],
-  "fund/6": ["#90389b", "#974c92"],
-  "fund/7": ["#3794e6", "#398dd3"],
-  "fund/8": ["#8c5bd7", "#ad7dfe"],
+  "fund/1": ["#cb61cf", "#de7ef4"],
+  "fund/2": ["#048a9c", "#a6ecf4"],
+  "fund/3": ["#9b7b31", "#f9dc82"],
+  "fund/4": ["#351f6f", "#5862e1"],
+  "fund/5": ["#592805", "#c96726"],
+  "fund/6": ["#8d0f93", "#8f539d"],
+  "fund/7": ["#024a5d", "#5d9eac"],
+  "fund/8": ["#8246d2", "#c3bdef"],
 
   // the app's brand mark: a fixed asset, the same in both themes. The tile's panels are drawing data in brand.mjs.
   ...Object.fromEntries(Object.entries({ "tile-1": "#5fa0ff", "tile-2": "#2c5ff2", "tile-3": "#0c32c0", "letter-1": "#ffffff", "letter-2": "#f1f6ff", "letter-3": "#cfdcff", "arc-1": "#ffe49a", "arc-2": "#ffbe3d", "arc-3": "#ff9a0f", shadow: "#0a2a9c" }).map(([k, v]) => ["brand/" + k, [v, v]])),

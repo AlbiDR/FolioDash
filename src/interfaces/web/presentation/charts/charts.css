@@ -193,51 +193,15 @@
   --series-color: var(--series-2);
 }
 
-/* A series that is one fund takes that fund's own color (features/overview/model/fund-colors.ts), the same on every card. */
-.fund-1 {
-  --series-color: var(--fund-1);
+/* A mark that is one fund takes that fund's own color, the same on every card: its element names the token
+ * (presentation/fund-color.ts), and its line, area, dot, bar and tint are all drawn from this one value. */
+.fund-held {
+  --series-color: var(--fund-color);
 }
-.fund-2 {
-  --series-color: var(--fund-2);
-}
-.fund-3 {
-  --series-color: var(--fund-3);
-}
-.fund-4 {
-  --series-color: var(--fund-4);
-}
-.fund-5 {
-  --series-color: var(--fund-5);
-}
-.fund-6 {
-  --series-color: var(--fund-6);
-}
-.fund-7 {
-  --series-color: var(--fund-7);
-}
-.fund-8 {
-  --series-color: var(--fund-8);
-}
-.fund-9 {
-  --series-color: var(--fund-9);
-}
-.fund-10 {
-  --series-color: var(--fund-10);
-}
-.fund-11 {
-  --series-color: var(--fund-11);
-}
-.fund-12 {
-  --series-color: var(--fund-12);
-}
-.fund-13 {
-  --series-color: var(--fund-13);
-}
-.fund-14 {
-  --series-color: var(--fund-14);
-}
-.fund-15 {
-  --series-color: var(--fund-15);
+@media (forced-colors: active) {
+  .fund-held {
+    --series-color: CanvasText;
+  }
 }
 /* A sold fund is gray. Its shade is its place between the two grays, which depends on how many funds were sold, so it is
  * mixed here from the share its element carries (presentation/fund-color.ts). */

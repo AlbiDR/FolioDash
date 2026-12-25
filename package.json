@@ -31,6 +31,7 @@
     "verify:style": "node scripts/verify/code/style.ts",
     "verify:docs": "node scripts/verify/project/docs.ts",
     "docs:map": "node scripts/docs/repository-map.ts",
+    "docs:fund-colors": "node scripts/docs/fund-colors.ts",
     "docs:components": "node scripts/docs/components.ts",
     "verify:structure": "node scripts/verify/code/structure.ts",
     "verify:shared": "node scripts/verify/code/shared.ts",

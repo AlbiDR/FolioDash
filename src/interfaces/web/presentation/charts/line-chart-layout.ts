@@ -21,7 +21,7 @@ function styleClass(index: number, slot: number | null, fundColor: FundColor | n
 
 /**
  * A series' color plus its dashed look: the one class string every mark of that series carries. A mark of a fund's series
- * also carries `fundStyle(entry.fundColor)`, which holds a sold fund's shade.
+ * also carries `fundStyle(entry.fundColor)`, which names a held fund's color and holds a sold fund's shade.
  */
 export function seriesClass(
   index: number,

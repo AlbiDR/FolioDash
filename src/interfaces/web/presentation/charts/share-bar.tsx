@@ -1,11 +1,12 @@
 import type { JSX, Ref } from "preact";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 
-/** One part of a share bar: its key, its share (any positive weight) and the class that gives it its colour. */
+/** One part of a share bar: its key, its share (any positive weight), and the class and style that give it its color. */
 export interface ShareBarSegment {
   readonly key: string;
   readonly share: number;
   readonly class: string;
+  readonly style?: Readonly<Record<string, string>>;
   /** The segment whose row is pointed at or focused stands out while the others step back. */
   readonly active?: boolean;
 }
@@ -44,7 +45,11 @@ export function ShareBar(props: {
           key={segment.key}
           class={arrival === "segments" ? `${segment.class} ${chartArrivalClass("segment")}` : segment.class}
           data-active={segment.active === true ? "" : undefined}
-          style={{ flexGrow: segment.share, ...(arrival === "segments" ? chartArrivalOrder(index) : {}) }}
+          style={{
+            ...segment.style,
+            flexGrow: segment.share,
+            ...(arrival === "segments" ? chartArrivalOrder(index) : {}),
+          }}
         />
       ))}
     </div>

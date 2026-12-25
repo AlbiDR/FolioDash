@@ -50,8 +50,8 @@ describe("series colour class", () => {
   });
 
   it("takes a fund's own colour whatever the series' position", () => {
-    expect(seriesClass(0, { slot: 5, fundColor: { kind: "held", slot: 12 }, dashed: false })).toBe("fund-12");
-    expect(seriesClass(7, { slot: null, fundColor: { kind: "held", slot: 12 }, dashed: false })).toBe("fund-12");
+    expect(seriesClass(0, { slot: 5, fundColor: { kind: "held", slot: 12 }, dashed: false })).toBe("fund-held");
+    expect(seriesClass(7, { slot: null, fundColor: { kind: "held", slot: 12 }, dashed: false })).toBe("fund-held");
   });
 });
 

@@ -57,12 +57,12 @@ describe("the colors of held funds", () => {
   it("are shared evenly when more funds are held than there are colors, and never run out", () => {
     const many = Array.from({ length: FUND_COLOR_SLOTS + 2 }, (_, index) => fund(`F${String(index)}`, "SK"));
     const colors = read(...many);
-    expect(colors["F14"]).toBe("15");
-    expect(colors["F15"]).toBe("1");
-    expect(colors["F16"]).toBe("2");
+    expect(colors["F39"]).toBe("40");
+    expect(colors["F40"]).toBe("1");
+    expect(colors["F41"]).toBe("2");
     // A color that comes free is taken before any is shared again.
     const withSale = [...many.slice(0, 4), fund("F4", "SC"), ...many.slice(5), fund("N", ".A")];
-    expect(read(...withSale)).toMatchObject({ N: "5", F5: "6", F15: "1" });
+    expect(read(...withSale)).toMatchObject({ N: "5", F5: "6", F40: "1" });
   });
 });
 

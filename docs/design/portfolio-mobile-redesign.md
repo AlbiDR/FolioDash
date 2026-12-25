@@ -107,30 +107,25 @@ From top to bottom:
   - **Three tiers derived by rule** from each anchor in OKLCH: base (the anchor), pale (lightness +0.12, chroma halved) and deep (lightness -0.14, chroma ×0.85). That gives 15 slots: the five base colours, then the five pale, then the five deep.
   - **Light theme:** the same hues at fixed lightness (base 0.56, pale 0.63, deep 0.45), chroma reduced to stay in gamut. Provisional until the light theme is designed.
   - **Contrast:** every slot keeps at least 3:1 against its card in both themes (non-text contrast).
-  - **Which fund has which color** (owner, 2026-12-24; this replaces the place in Holdings' default order, where selling one fund changed the color of others): only a held fund has a color. It takes the first free slot at the statement it first appears on and keeps it while it is held. A sale frees the slot for the next new fund, already on the same statement. A fund bought again gets its old color back when that is free, otherwise the first free one. It is worked out from the statement history alone (`fund-colors.ts`), so nothing is stored and every screen agrees. With more than 15 held funds the slot used least is shared, and Chart lines tells funds apart.
+  - **Which fund has which color** (owner, 2026-12-24; this replaces the place in Holdings' default order, where selling one fund changed the color of others): only a held fund has a color. It takes the first free slot at the statement it first appears on and keeps it while it is held. A sale frees the slot for the next new fund, already on the same statement. A fund bought again gets its old color back when that is free, otherwise the first free one. It is worked out from the statement history alone (`fund-colors.ts`), so nothing is stored and every screen agrees. With more than 40 held funds the slot used least is shared, and Chart lines tells funds apart.
   - **Sold funds are gray**, in shades spread evenly between two fixed ends (`--fund-sold-strong`, `--fund-sold-soft`), as many as there are sold funds. The first fund ever sold has the strong end, and funds sold one after the other get shades at least a third of the way apart. A new sale may shift the older grays a little. The soft end keeps at least 2:1 on a card in both themes, and the strong end is quieter than every held fund. The deep card, dark in both themes, has its own pair (`--hero-fund-sold-strong`, `--hero-fund-sold-soft`).
   - **Tokens:** fund colours are their own tokens, separate from the chart series tokens, so the Performance line keeps the accent and Expenses categories are unaffected. Forced-colours mode keeps today's fallback.
   - [The palette, measured and drawn on both themes](images/portfolio-fund-palette.png).
 
-  | Slot | Name        | Dark      | Light     |
-  | ---- | ----------- | --------- | --------- |
-  | 1    | Magenta     | `#c557bd` | `#d05fc5` |
-  | 2    | Cyan        | `#27b0c3` | `#098da5` |
-  | 3    | Ochre       | `#bf982b` | `#99750e` |
-  | 4    | Indigo      | `#725bc9` | `#573aa8` |
-  | 5    | Brown       | `#a76002` | `#7c4900` |
-  | 6    | Plum        | `#974c92` | `#90389b` |
-  | 7    | Sky         | `#398dd3` | `#3794e6` |
-  | 8    | Violet      | `#ad7dfe` | `#8c5bd7` |
-  | 9    | Deep teal   | `#b6e4ee` | `#0a3942` |
-  | 10   | Deep purple | `#c8aefa` | `#43017a` |
-  | 11   | Deep brown  | `#feb580` | `#502600` |
-  | 12   | Mauve       | `#9b7b90` | `#806175` |
-  | 13   | Slate teal  | `#8fbec5` | `#265259` |
-  | 14   | Sand        | `#f3d5b9` | `#a58970` |
-  | 15   | Olive       | `#797654` | `#474423` |
+  | Slot | Name    | Dark      | Light     |
+  | ---- | ------- | --------- | --------- |
+  | 1    | Magenta | `#de7ef4` | `#cb61cf` |
+  | 2    | Cyan    | `#a6ecf4` | `#048a9c` |
+  | 3    | Gold    | `#f9dc82` | `#9b7b31` |
+  | 4    | Indigo  | `#5862e1` | `#351f6f` |
+  | 5    | Umber   | `#c96726` | `#592805` |
+  | 6    | Plum    | `#8f539d` | `#8d0f93` |
+  | 7    | Teal    | `#5d9eac` | `#024a5d` |
+  | 8    | Violet  | `#c3bdef` | `#8246d2` |
 
-  Slots 1 to 8 are the approved design's (`design/system/tokens.mjs`), 9 to 15 were chosen by the same rule. They replace the five hue anchors and three tiers above, whose yellows and golds came too close to each other; the picture still shows the earlier set.
+  Slots 1 to 8 are the owner's choice of 2026-12-26 and replace the earlier fifteen, which came too close to each other. Every later slot follows from one rule (`scripts/lib/fund-palette.ts`): of all colors a fund may have, the one farthest from every color before it, in OKLab, as seen with normal vision and with the three color blindnesses. A fund may have the hues 50 to 92 (gold to brown), 205 to 236 (cyan) and 275 to 338 degrees (violet to magenta), with 3:1 on every card, enough chroma not to read as a sold fund's gray, and a set distance from gain, loss, the accent, checkpoints and the grays. Both themes share the hue. The order is fixed, so a new fund never changes the color of another. `npm run docs:fund-colors` writes `--fund-1` to `--fund-40` into `tokens.css`; for more, raise `FUND_COLOR_SLOTS` and run it again.
+
+  **What color alone can do:** the closest pair is 12 apart (OKLab distance times 100) among 8 funds, 10 among 10, 7 among 15 and 5 among 24. So from the eleventh held fund on, color alone no longer says which line is which, and with a color blindness it is unsure from the fifth. The name does it: the legend and the list name every fund beside its key in one order, a line read or chosen says its name, and Chart lines brings one forward. Dashes are not used for it, since they already mean money put in. The picture above still shows the earlier set.
 
   Rejected: blue for a fund (it clashed with the accent), mint for a fund (it clashed with gains), and turning the accent white to keep a blue fund.
 
