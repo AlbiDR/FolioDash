@@ -150,12 +150,12 @@ One row is a source template; a fund-link template can render many controls. All
 | af0657227827-1 | [update-now-button.tsx:59](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L59) | button / action | Get the latest version | SOURCE CLASSIFIED; STATES OPEN |
 | 2709a8c1c450-1 | [account-client-id.tsx:26](../../src/interfaces/web/features/account/account-client-id.tsx#L26) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | cbb22959b574-1 | [account-client-id.tsx:40](../../src/interfaces/web/features/account/account-client-id.tsx#L40) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
-| df3eb53bfc8e-1 | [account-connection-card.tsx:67](../../src/interfaces/web/features/account/account-connection-card.tsx#L67) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
-| 5920720f5cd5-1 | [account-connection-card.tsx:110](../../src/interfaces/web/features/account/account-connection-card.tsx#L110) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
-| 6b1ff99a7dd8-1 | [account-connection-card.tsx:118](../../src/interfaces/web/features/account/account-connection-card.tsx#L118) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
+| df3eb53bfc8e-1 | [account-connection-card.tsx:70](../../src/interfaces/web/features/account/account-connection-card.tsx#L70) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
+| 5920720f5cd5-1 | [account-connection-card.tsx:113](../../src/interfaces/web/features/account/account-connection-card.tsx#L113) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
+| 6b1ff99a7dd8-1 | [account-connection-card.tsx:121](../../src/interfaces/web/features/account/account-connection-card.tsx#L121) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
 | 26af7df33020-1 | [account-maintenance.tsx:151](../../src/interfaces/web/features/account/account-maintenance.tsx#L151) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:82](../../src/interfaces/web/features/account/demo-notice.tsx#L82) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
-| 00b91cabc489-1 | [activity-view.tsx:101](../../src/interfaces/web/features/activity/activity-view.tsx#L101) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 00b91cabc489-1 | [activity-view.tsx:102](../../src/interfaces/web/features/activity/activity-view.tsx#L102) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | b166a9b4429b-1 | [checkpoints-preserved.tsx:115](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L115) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
 | 25e2e744a114-1 | [checkpoints-preserved.tsx:139](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L139) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
 | 54e859508ef8-1 | [checkpoints-view.tsx:189](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L189) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |

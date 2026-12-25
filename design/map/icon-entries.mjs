@@ -23,7 +23,7 @@ export const inApp = {
 };
 /** The same for what its stylesheets cut out as a mask: `--shape-<icon>-<size>` and `--shape-mark-<mark>`. */
 export const shapesInApp = {
-  icons: { "chevron": [16], "notice-info": [16, 20], "notice-success": [16, 20], "notice-warning": [16, 20], "notice-error": [16, 20], "busy": [16, 20] },
+  icons: { "chevron": [16], "check": [16], "notice-info": [16, 20], "notice-success": [16, 20], "notice-warning": [16, 20], "notice-error": [16, 20], "busy": [16, 20] },
   marks: ["status-done", "status-review", "status-open", "status-new", "status-idle", "statement-ring"],
 };
 export const marks = {

@@ -188,23 +188,31 @@
   border-color: var(--color-error);
   box-shadow: var(--depth-field-wrong);
 }
-/* The browser draws these two itself, and Safari's engine then draws no shadow around them, so their ring is an outline.
- * It grows from no width: at rest nothing is drawn, not even in forced colors. */
+/* A tick box and a radio answer inside their row, which has the hover, the press and the focus ring (state-fields.css). */
 .shell input:is([type="checkbox"], [type="radio"]) {
   --interaction-family: choice;
-  outline: 0 solid var(--focus-ink, var(--color-accent));
-  outline-offset: 2px;
+  outline: none;
   transition:
-    outline-width var(--duration-short) var(--ease-smooth),
-    opacity var(--duration-short) var(--ease-smooth),
-    scale var(--duration-press) var(--ease-standard);
+    background-color var(--duration-short) var(--ease-smooth),
+    border-color var(--duration-short) var(--ease-smooth),
+    box-shadow var(--duration-short) var(--ease-smooth),
+    opacity var(--duration-short) var(--ease-smooth);
 }
 .shell input:is([type="checkbox"], [type="radio"]):not(:disabled):focus-visible {
-  outline: 2px solid var(--focus-ink, var(--color-accent));
-  box-shadow: none;
+  box-shadow: var(--depth-field);
 }
-.shell input:is([type="checkbox"], [type="radio"]):not(:disabled):active {
-  scale: var(--motion-control-press);
+.shell :is(label.check, label.radio) {
+  transition:
+    background-color var(--duration-short) var(--ease-smooth),
+    scale var(--time-release) var(--ease-smooth);
+}
+.shell :is(label.check, label.radio):has(> input:focus-visible) {
+  outline: 2px solid var(--focus-ink, var(--color-accent));
+  outline-offset: 0;
+}
+.shell :is(label.check, label.radio):has(> input:not(:disabled)):active {
+  scale: var(--motion-press);
+  transition-duration: var(--time-press);
 }
 .shell input[type="range"] {
   --interaction-family: slider;
@@ -214,8 +222,8 @@
   .shell :is(input, select, textarea):not(:disabled, :focus-visible, [aria-invalid="true"]):hover {
     border-color: var(--edge-field-hover);
   }
-  .shell input:is([type="checkbox"], [type="radio"]):not(:disabled):hover {
-    scale: var(--motion-choice-hover);
+  .shell :is(label.check, label.radio):has(> input:not(:disabled)):hover {
+    background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
 }
 .shell :is(button, input, select, textarea):disabled {
@@ -313,7 +321,7 @@
  * its word takes the text color under a pointer, shrinks a little under a press, and carries the focus ring in the room
  * between the thumb and the track, where the thumb cannot cover it. Two classes, so the family wins over the generic
  * action rule above whatever order the layers load in. */
-.shell .range-selector button {
+.shell .range-selector.choice-track button {
   --interaction-family: period-option;
 }
 .shell .choice-track button:not(:disabled) {

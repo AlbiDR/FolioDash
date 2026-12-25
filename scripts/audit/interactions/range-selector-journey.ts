@@ -23,8 +23,8 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "range selection and roving tab stop",
   );
   await check(
-    "window.auditSelector.getAnimations({subtree:true}).some(a=>a.transitionProperty==='translate'&&a.playState==='running')",
-    "selection underline is moving between positions",
+    "window.auditSelector.querySelector('.choice-thumb').getAnimations().some(a=>a.playState==='running')",
+    "selection thumb is moving between positions",
   );
   await check(
     "window.auditChart.querySelector('.chart-svg').getAnimations().some(a=>a.playState==='running')",

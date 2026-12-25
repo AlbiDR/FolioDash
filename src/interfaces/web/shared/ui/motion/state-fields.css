@@ -8,22 +8,21 @@
 }
 .file-button {
   transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    scale var(--duration-press) var(--ease-standard);
+    box-shadow var(--duration-short) var(--ease-smooth),
+    scale var(--time-release) var(--ease-smooth);
 }
 .file-box:has(> input:focus-visible) {
   border-color: var(--color-accent);
-  box-shadow: var(--depth-field-focus);
+  box-shadow: 0 0 0 2px var(--color-accent);
 }
 .file-box > input:not(:disabled):active ~ .file-button {
+  box-shadow: var(--raised-press);
   scale: var(--motion-control-press);
+  transition-duration: var(--time-press);
 }
 @media (hover: hover) and (pointer: fine) {
-  .file-box:has(> input:not(:disabled, :focus-visible):hover) {
-    border-color: var(--edge-field-hover);
-  }
-  .file-box > input:not(:disabled):hover ~ .file-button {
-    background: var(--surface-high);
+  .file-box > input:not(:disabled, :active):hover ~ .file-button {
+    box-shadow: var(--raised-lift);
   }
 }
 .expenses-dashboard input {
@@ -104,17 +103,6 @@ button:active > .choice-word {
 .field :is(input, select, textarea)[aria-invalid="true"] {
   border-color: var(--color-error);
 }
-/* 18: Checked answers retain a visible selected surface. */
-fieldset > label:has(input),
-label.check {
-  border-radius: var(--shape-md);
-  padding-inline: var(--space-2);
-  transition: background var(--duration-short) var(--ease-smooth);
-}
-fieldset > label:has(input:checked),
-label.check:has(input:checked) {
-  background: var(--color-accent-soft);
-}
 /* 51: Active field label. */
 .field > label {
   transition: color var(--duration-short) var(--ease-standard);
@@ -143,21 +131,9 @@ label.check:has(input:checked) {
 .field[data-invalid="true"] > label {
   color: var(--color-error);
 }
-/* 57: Native checkbox check confirmation; its enclosing target retains its size. */
-input[type="checkbox"]:checked {
-  animation: motion-choice var(--duration-cue) var(--ease-standard);
-}
-@keyframes motion-choice {
-  from {
-    scale: var(--motion-control-press);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-/* 58: Native radio selection confirmation. */
-input[type="radio"]:checked {
-  animation: motion-choice var(--duration-cue) var(--ease-standard);
+/* 57, 58: The tick and the dot of a choice grow into place and shrink out of it (choices-and-files.css). */
+:is(label.check, label.radio) > input::before {
+  transition: scale var(--time-state) var(--ease-settle);
 }
 /* 87: Actual source-status text changes soften; no source state is invented. */
 .source-label {
@@ -166,7 +142,8 @@ input[type="radio"]:checked {
 }
 @media (prefers-reduced-motion: reduce) {
   /* Native-control pseudo-elements are not covered by the universal element override. */
-  .field input::placeholder {
+  .field input::placeholder,
+  :is(label.check, label.radio) > input::before {
     transition: none !important;
   }
 }

@@ -8,17 +8,18 @@ import type { AccountShared } from "./use-account-controller";
 import { MissingValue } from "../../presentation/missing-value";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
+import { StatusTag } from "../../shared/controls/status-tag";
 
 export function AccountConnectionCard(p: { readonly shared: AccountShared }): JSX.Element {
   const { props, x } = p.shared;
   const { state, actions, pending, busy, connectionHeading, message, run, signedOut, statements } = x;
   const tone = signedOut
-    ? "idle"
+    ? "quiet"
     : state.connection === "reconnect" || state.connection === "offline"
-      ? "attention"
+      ? "review"
       : state.connection !== "renewing" && state.connection !== "waiting" && state.mode === "online"
-        ? "ok"
-        : "idle";
+        ? "done"
+        : "quiet";
   return (
     <Card
       class="account-summary"
@@ -26,21 +27,23 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
       titleId="account-connection-heading"
       titleRef={connectionHeading}
     >
-      {/* shared-allow card-by-hand: the connection's state, a dot and words in its tone, where a card has plain words */}
-      <p class="card-subtitle account-status" data-tone={tone}>
-        {signedOut
-          ? "Not set up yet."
-          : state.connection === "renewing"
-            ? "Renewing Google access with the account FolioDash remembers…"
-            : state.connection === "waiting"
-              ? "Showing your saved copy. Your next tap renews Google access quietly, then checks for changes."
-              : state.connection === "reconnect"
-                ? "Google access could not be renewed quietly. Reconnect to check your latest history."
-                : state.connection === "offline"
-                  ? "Google could not be reached. Showing your saved copy; automatic checks resume when available."
-                  : state.mode === "online"
-                    ? "Your last Google check completed. Changes are checked automatically while the app is open."
-                    : "Showing your saved copy while FolioDash checks Google for changes."}
+      {/* shared-allow card-by-hand: the connection's state, a mark and words in its tone, where a card has plain words */}
+      <p class="card-subtitle">
+        <StatusTag tone={tone}>
+          {signedOut
+            ? "Not set up yet."
+            : state.connection === "renewing"
+              ? "Renewing Google access with the account FolioDash remembers…"
+              : state.connection === "waiting"
+                ? "Showing your saved copy. Your next tap renews Google access quietly, then checks for changes."
+                : state.connection === "reconnect"
+                  ? "Google access could not be renewed quietly. Reconnect to check your latest history."
+                  : state.connection === "offline"
+                    ? "Google could not be reached. Showing your saved copy; automatic checks resume when available."
+                    : state.mode === "online"
+                      ? "Your last Google check completed. Changes are checked automatically while the app is open."
+                      : "Showing your saved copy while FolioDash checks Google for changes."}
+        </StatusTag>
       </p>
       {signedOut ? (
         <>

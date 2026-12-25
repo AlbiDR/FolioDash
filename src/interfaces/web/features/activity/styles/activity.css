@@ -27,30 +27,19 @@
   margin: 0;
   min-width: 0;
   flex: 1 1 11rem;
-  font-size: var(--text-small);
-  color: var(--color-muted);
 }
 .activity-search {
   flex: 2 1 16rem;
 }
-.activity-field > label {
-  font-weight: var(--weight-regular);
-}
 .activity-field input {
-  min-height: var(--touch-target);
-  min-width: 0;
   max-width: 100%;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--edge-field);
-  border-radius: var(--shape-md);
-  color: var(--color-text);
-  background: var(--field-fill);
-  box-shadow: var(--depth-field);
-  font: inherit;
-  font-size: var(--text-body);
 }
 .activity-field > .select-box {
   max-width: none;
+}
+.activity-status > span {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
 }
 .activity-field.activity-status {
   flex: 0 0 auto;
@@ -107,33 +96,6 @@
 .activity-row-main small {
   color: var(--color-muted);
   overflow-wrap: anywhere;
-}
-/* The status is a mark and a word, the same signature as the week on Expenses, not a badge on every row. */
-.activity-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-  white-space: nowrap;
-}
-.activity-tag::before {
-  content: "";
-  flex: none;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  background: currentColor;
-}
-.activity-tag.is-complete::before {
-  mask: var(--shape-mark-status-done) center / contain no-repeat;
-  background: var(--color-gain);
-}
-.activity-tag.is-partial {
-  color: var(--color-notice-text);
-}
-.activity-tag.is-partial::before {
-  mask: var(--shape-mark-status-review) center / contain no-repeat;
-  background: var(--color-caution);
 }
 .activity-empty {
   color: var(--color-muted);
@@ -213,7 +175,7 @@
     column-gap: var(--space-3);
   }
   /* A complete day's count is visible in its columns; a partial day keeps the line naming what is missing. */
-  .activity-row:has(.is-complete) .activity-row-main small {
+  .activity-row:has(.status-tag[data-tone="done"]) .activity-row-main small {
     display: none;
   }
   .activity-columns {
@@ -248,16 +210,23 @@
     text-align: end;
   }
 }
+/* On a phone the total stands on the date's line and the state under it, beside what the day holds. */
 @media (max-width: 640px) {
   .activity-row {
     grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-3);
   }
-  .activity-row .amount {
-    grid-column: 1 / -1;
-    justify-self: start;
-    /* Alone on its line the figure sits on the date's left edge: the shared right-aligned minimum width would push it
-     * inwards by whatever the figure leaves empty. */
+  .activity-row-main {
+    grid-row: span 2;
+    gap: var(--space-1);
+  }
+  .activity-row > .amount {
+    grid-area: 1 / 2;
+    justify-self: end;
     min-width: 0;
-    text-align: start;
+    font-weight: var(--weight-semibold);
+  }
+  .activity-row > .status-tag {
+    justify-self: end;
   }
 }

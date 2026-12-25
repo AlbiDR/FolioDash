@@ -13,6 +13,11 @@
   --step-room: calc(3 * var(--touch-target) + 8px + var(--space-2));
   position: relative;
 }
+@media (max-width: 23rem) {
+  .chart-with-controls:has(> .line-interval) {
+    --step-room: calc(3 * 2.5rem + 8px + var(--space-2));
+  }
+}
 .chart-with-controls:has(> .line-interval) > .chart-title {
   display: flex;
   align-items: center;

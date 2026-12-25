@@ -4,11 +4,11 @@
  * shared/ui/motion/state-content.css. */
 .status-tag {
   display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+  align-items: start;
+  gap: var(--space-1);
   inline-size: fit-content;
   color: var(--color-muted);
-  font-size: var(--text-small);
+  font-size: var(--text-caption);
   font-weight: var(--weight-regular);
   line-height: 1.4;
 }
@@ -17,6 +17,8 @@
   flex: none;
   inline-size: 0.5rem;
   block-size: 0.5rem;
+  /* Centered on the first line, so it stays there when the words are a sentence that wraps. */
+  margin-block-start: calc(0.7em - 0.25rem);
   background: var(--color-muted);
   mask: var(--mark, var(--shape-mark-status-idle)) center / contain no-repeat;
 }
@@ -40,4 +42,9 @@
 .status-tag[data-tone="new"]::before {
   --mark: var(--shape-mark-status-new);
   background: var(--color-accent);
+}
+/* A state said in a sentence, under a card's title, is as large as the subtitle it stands in. */
+.card-subtitle > .status-tag {
+  gap: var(--space-2);
+  font-size: inherit;
 }

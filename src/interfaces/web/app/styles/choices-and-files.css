@@ -1,45 +1,95 @@
 /* Tick boxes and file boxes, each with one look on every screen. */
 
-/* `CheckField` (shared/controls/check-field.tsx): the browser's own box, tinted to the accent, beside its sentence. The
- * whole row is the target. */
-label.check {
+/* A tick box (`CheckField`, shared/controls/check-field.tsx) and one answer of two (`RadioChoices`), beside their words. The
+ * whole row is the target, answers a pointer and carries the focus ring. The control is the browser's own, drawn here so it
+ * looks the same in every browser: sunken while empty, the accent once chosen. */
+label.check,
+label.radio {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-2-5);
   min-height: var(--touch-target);
-  padding-inline: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--shape-sm);
+  font-size: var(--text-small);
   cursor: pointer;
 }
 label.check:has(> input:disabled) {
   cursor: default;
 }
-label.check > input {
+:is(label.check, label.radio) > input {
+  appearance: none;
+  position: relative;
   flex: none;
   inline-size: 1.25rem;
   block-size: 1.25rem;
+  min-height: 0;
   margin: 0;
-  accent-color: var(--color-accent);
+  border: 1px solid var(--edge-field);
+  border-radius: 6px;
+  background: var(--field-fill);
+  box-shadow: var(--depth-field);
   cursor: inherit;
+}
+label.radio > input {
+  border-radius: 50%;
+}
+label.check > input:checked {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+label.radio > input:checked {
+  border-color: var(--color-accent);
+}
+/* The tick and the dot are always there and grow into view, so a choice taken back leaves the way it came. */
+:is(label.check, label.radio) > input::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  scale: 0;
+}
+label.check > input::before {
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: var(--color-on-accent);
+  mask: var(--shape-check-16) center / contain no-repeat;
+}
+label.radio > input::before {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+:is(label.check, label.radio) > input:checked::before {
+  scale: 1;
+}
+@media (forced-colors: active) {
+  :is(label.check, label.radio) > input {
+    appearance: auto;
+  }
+  :is(label.check, label.radio) > input::before {
+    content: none;
+  }
 }
 /* The sentence a `ConsentAction` asks the person to agree to carries weight of its own. */
 label.check-consent {
   font-weight: var(--weight-semibold);
 }
 
-/* `FilePicker` (shared/controls/file-picker.tsx): a field box holding its button and the file's name. */
+/* `FilePicker` (shared/controls/file-picker.tsx): a quiet box with the raised button and the file's name. */
 .file-box {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-1) var(--space-3);
   max-width: 28rem;
-  min-height: var(--touch-target);
-  padding: var(--space-1);
-  border: 1px solid var(--edge-field);
-  border-radius: var(--shape-md);
-  background: var(--field-fill);
-  box-shadow: var(--depth-field);
+  min-height: 3.5rem;
+  padding: var(--space-2);
+  border: 1px solid var(--edge-raised);
+  border-radius: var(--shape-lg);
+  background: var(--color-surface);
 }
 /* The browser's control takes the presses, the keys and a dropped file, over the whole box and never seen. */
 .file-box > input[type="file"]:first-child {
@@ -57,20 +107,25 @@ label.check-consent {
   cursor: default;
 }
 .file-button {
+  display: grid;
   flex: none;
+  place-items: center;
   max-width: 100%;
-  padding: var(--space-2) var(--space-3);
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
   border-radius: var(--shape-sm);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background: var(--raised-fill);
+  box-shadow: var(--raised-rest);
+  color: var(--color-text);
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
 }
 .file-name {
   /* Beside the button while the name fits, under it on a narrow box, and never broken letter by letter. */
   flex: 1 1 6rem;
   min-width: 0;
-  padding-inline: var(--space-1) var(--space-2);
   color: var(--color-muted);
+  font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
 .file-name[data-chosen="true"] {
@@ -78,6 +133,10 @@ label.check-consent {
 }
 .file-box:has(> input:disabled) > :is(.file-button, .file-name) {
   opacity: 0.5;
+}
+.file-box > input:disabled ~ .file-button {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--edge-raised);
 }
 .field[data-invalid="true"] > .file-box {
   border-color: var(--color-error);

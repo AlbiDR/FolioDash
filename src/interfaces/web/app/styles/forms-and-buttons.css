@@ -99,6 +99,7 @@
 }
 
 .field label {
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
 }
 
@@ -115,6 +116,14 @@
   border: 1px solid var(--edge-field);
   border-radius: var(--shape-md);
   box-shadow: var(--depth-field);
+}
+
+/* What is typed is small beside its small label, as drawn. On touch it stays 16px: an iPhone and an iPad zoom the page into a
+ * field with smaller text. */
+@media (min-width: 47.501rem) and (hover: hover) and (pointer: fine) {
+  .field :is(input, select) {
+    font-size: var(--text-small);
+  }
 }
 
 .field input:focus-visible,
@@ -358,21 +367,6 @@ fieldset label {
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
-}
-
-/* Two clear choices: a full-height row each, with the browser's own radio tinted to the accent. */
-fieldset.choice label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-}
-fieldset.choice input[type="radio"] {
-  flex: none;
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  margin: 0;
-  accent-color: var(--color-accent);
 }
 
 /* The summary holds the save action, so the decision and the button sit together. */

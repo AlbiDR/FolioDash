@@ -122,7 +122,7 @@ const assertions = await runSyntheticJourney({
 
     // At every width the step stands at the right end of the title's line and the period has the row under the figures. The
     // title keeps clear of the step. On a phone the seven periods share the card's width, each at least 24px wide; every
-    // step is 48px wide at any width (docs/operations/web-quality.md).
+    // step is 48px wide, 40px below 23rem (docs/operations/web-quality.md).
     for (const width of [1000, 700, 390, 320]) {
       await call("Emulation.setDeviceMetricsOverride", {
         width,
@@ -131,8 +131,8 @@ const assertions = await runSyntheticJourney({
         mobile: width < 600,
       });
       await settle(
-        `(()=>{const r=(s)=>document.querySelector('.portfolio-trend '+s)?.getBoundingClientRect();const a=r('.chart-controls > .range-selector'),b=r('.line-interval .range-selector'),title=r('.chart-title'),row=r('.chart-controls'),card=r('.chart');if(!(a&&b&&title&&row&&card))return false;const words=document.createRange();words.selectNodeContents(document.querySelector('.portfolio-trend .chart-title'));const clear=words.getBoundingClientRect().right<=b.left;const wide=(s,n)=>[...document.querySelectorAll('.portfolio-trend '+s+' button')].every(t=>t.getBoundingClientRect().width>=n-0.5);return clear&&Math.abs((title.top+title.bottom)/2-(b.top+b.bottom)/2)<1&&b.bottom<a.top&&Math.abs(b.right-row.right)<1&&a.left>=card.left&&a.right<=row.right+0.5&&wide('.line-interval',48)&&wide('.chart-controls',${String(width < 640 ? 24 : 48)})})()`,
-        `${String(width)}px: the step stands at the end of the title's line and the period in its own row, every step 48px wide and every period at least ${String(width < 640 ? 24 : 48)}px`,
+        `(()=>{const r=(s)=>document.querySelector('.portfolio-trend '+s)?.getBoundingClientRect();const a=r('.chart-controls > .range-selector'),b=r('.line-interval .range-selector'),title=r('.chart-title'),row=r('.chart-controls'),card=r('.chart');if(!(a&&b&&title&&row&&card))return false;const words=document.createRange();words.selectNodeContents(document.querySelector('.portfolio-trend .chart-title'));const clear=words.getBoundingClientRect().right<=b.left;const wide=(s,n)=>[...document.querySelectorAll('.portfolio-trend '+s+' button')].every(t=>t.getBoundingClientRect().width>=n-0.5);return clear&&Math.abs((title.top+title.bottom)/2-(b.top+b.bottom)/2)<1&&b.bottom<a.top&&Math.abs(b.right-row.right)<1&&a.left>=card.left&&a.right<=row.right+0.5&&wide('.line-interval',${String(width < 368 ? 40 : 48)})&&wide('.chart-controls',${String(width < 640 ? 24 : 48)})})()`,
+        `${String(width)}px: the step stands at the end of the title's line and the period in its own row, every step ${String(width < 368 ? 40 : 48)}px wide and every period at least ${String(width < 640 ? 24 : 48)}px`,
       );
     }
     await call("Emulation.clearDeviceMetricsOverride");

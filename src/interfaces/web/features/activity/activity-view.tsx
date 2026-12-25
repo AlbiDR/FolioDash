@@ -27,6 +27,7 @@ import "./styles/activity.css";
 import { countOf } from "../../presentation/count-text";
 import { useArrivingKeys } from "../../shared/motion/arriving-rows";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { StatusTag } from "../../shared/controls/status-tag";
 import { Card } from "../../shared/controls/cards/card";
 
 export interface ActivityViewProps {
@@ -226,9 +227,9 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
                       <small>{detailOf(row)}</small>
                     </span>
                     <CategoryCells row={row} />
-                    <span class={row.complete ? "activity-tag is-complete" : "activity-tag is-partial"}>
+                    <StatusTag tone={row.complete ? "done" : "review"}>
                       {row.complete ? "Complete" : "Partial"}
-                    </span>
+                    </StatusTag>
                     <Amount cents={row.total} />
                   </li>
                 ))}

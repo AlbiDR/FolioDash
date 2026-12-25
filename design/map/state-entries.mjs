@@ -14,22 +14,22 @@ export const stateComponents = {
   "Consent check": {
     app: "CheckField as ConsentAction and the import reviews use it", code: ["shared/controls/consent-action.tsx", "shared/controls/check-field.tsx"],
     variants: { Checked: ["No", "Yes"] }, states: ["Rest", "Focus", "Disabled"],
-    status: "change", change: "Drawn with the design's outlined box and accent fill.", notes: ["The tick is forgotten when what it was given for changes.", "After a keyboard confirm, focus returns to the box."],
+    status: "same", notes: ["The tick is forgotten when what it was given for changes.", "After a keyboard confirm, focus returns to the box."],
   },
   "Radio choice": {
     app: "one option of RadioChoices", code: ["shared/controls/radio-choices.tsx"],
     variants: { Chosen: ["No", "Yes"] }, states: ["Rest", "Hover", "Focus", "Disabled"],
-    status: "change", change: "Drawn with the design's outlined ring and accent dot.", notes: ["Keep the native radio group and its arrow keys."],
+    status: "same", notes: ["Keep the native radio group and its arrow keys."],
   },
   "Text field": {
     app: "Field, and AmountField for money", code: ["shared/controls/field.tsx", "presentation/amount-field.tsx"],
     variants: { State: ["Rest", "Filled", "Focus", "Invalid", "Disabled", "Masked"] }, states: [],
-    status: "change", change: "An outlined box with a white fill.", notes: ["Masked is AmountField with amounts hidden: hiding is immediate."],
+    status: "same", notes: ["Masked is AmountField with amounts hidden: hiding is immediate."],
   },
   "Text area": {
     app: "Field around a textarea", code: ["shared/controls/field.tsx"],
     variants: { State: ["Filled", "Focus", "Disabled"] }, states: [],
-    status: "change", change: "An outlined box with a white fill.",
+    status: "same",
   },
   "Date field": {
     app: "DateField", code: ["presentation/date-field.tsx"],

@@ -8,19 +8,10 @@
   min-width: 0;
 }
 
-/* Form controls share one field shape (12px, 48px tall) with the fields on the other screens. */
+/* The fields are the shared ones; here they only fill their column. */
 .expenses-dashboard input:not([type="checkbox"]) {
-  min-height: var(--touch-target);
   min-width: 0;
   max-width: 100%;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--edge-field);
-  border-radius: var(--shape-md);
-  color: var(--color-text);
-  background: var(--field-fill);
-  box-shadow: var(--depth-field);
-  font: inherit;
-  font-size: var(--text-body);
 }
 .expenses-dashboard label:not(.check) {
   display: grid;

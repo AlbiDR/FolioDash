@@ -17,7 +17,6 @@ select {
 .field .select-box > select {
   max-width: 100%;
   padding-inline-end: calc(var(--space-2-5) + var(--select-chevron) + var(--space-2));
-  font-size: var(--text-body);
   text-overflow: ellipsis;
 }
 .select-box > svg {
@@ -41,6 +40,12 @@ select {
 .range-selector[data-size="step"] {
   --option-height: 1.75rem;
   --option-text: var(--text-caption);
+}
+/* The narrowest phones: the title "Performance" and the step share 256px, so a letter is 40px wide there. */
+@media (max-width: 23rem) {
+  .range-selector[data-size="step"] > button {
+    min-width: 2.5rem;
+  }
 }
 /* On a phone a period is as wide as its card. Seven options share 326px at 390px, 45px each, and 256px at 320px, 35px each,
  * at their full 48px height: the one place an option may be narrower than 48px (docs/operations/web-quality.md; WCAG

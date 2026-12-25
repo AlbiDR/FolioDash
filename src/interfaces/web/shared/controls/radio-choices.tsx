@@ -17,7 +17,7 @@ export function RadioChoices<Value extends string>(props: {
   return (
     <>
       {props.choices.map(([choice, label]) => (
-        <label key={choice}>
+        <label key={choice} class="radio">
           <input
             type="radio"
             name={props.name}
