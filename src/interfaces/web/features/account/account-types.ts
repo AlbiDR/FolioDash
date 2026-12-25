@@ -25,8 +25,6 @@ export interface AccountViewProps {
   readonly now: number;
   readonly clientConfigured: boolean;
   readonly actions: AccountActions;
-  /** Which build of the app this page is running, so a stale page is never mistaken for the new one. */
-  readonly build: string;
   readonly expenseCommands?: number;
   /** How many checkpoints this device holds (the connected workbook and any preserved copies). */
   readonly checkpointCount?: number;

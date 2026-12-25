@@ -4,6 +4,7 @@ import type { SessionState } from "../../../applications/session/session-model";
 import { describeConnect } from "../features/account/account-text";
 import { rememberClientId } from "../../../adapters/browser/connection/client-id";
 import { AccountView, ExpenseDataTools } from "./app-views";
+import { BuildStamp } from "../features/account/build-stamp";
 import { browserPrivacyStorage } from "./app-model";
 import type { CheckpointSessionState } from "./session/checkpoint/checkpoint-session-core";
 import type { ExpenseSessionState } from "./session/expense/expense-session-core";
@@ -27,7 +28,6 @@ export function ConnectionRoute(props: {
         state={data}
         now={now}
         clientConfigured={clientConfigured}
-        build={__APP_BUILD__}
         expenseCommands={expenseData.commands.length}
         checkpointCount={
           checkpointData.active.length +
@@ -92,6 +92,7 @@ export function ConnectionRoute(props: {
           }}
         />
       )}
+      <BuildStamp build={__APP_BUILD__} />
     </>
   );
 }

@@ -127,7 +127,6 @@ export function ExpenseDataTools(props: {
   return (
     <section class="account screen" aria-labelledby="expense-data-heading">
       <Card
-        look="plain"
         title="Your work expense history"
         titleId="expense-data-heading"
         subtitle="A separate checked record in the same Google Sheet. Portfolio figures and expense history keep their own recovery coverage."

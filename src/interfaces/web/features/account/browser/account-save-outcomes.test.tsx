@@ -55,7 +55,6 @@ async function open(
       state={state}
       now={1_700_000_000_000}
       clientConfigured
-      build="synthetic"
       revisionSave={revisionSave}
       actions={{
         connect: unused,

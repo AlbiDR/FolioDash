@@ -47,7 +47,6 @@ it("turns a mark beside Waiting for Google, stops it within five seconds, and ke
       state={SIGNED_OUT}
       now={1_700_000_000_000}
       clientConfigured
-      build="synthetic"
       actions={{
         connect: () =>
           new Promise<ConnectOutcome>((resolve) => {

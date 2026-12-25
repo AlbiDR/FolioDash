@@ -37,7 +37,6 @@ function Harness() {
       state,
       now: 1_700_000_000_000,
       clientConfigured: true,
-      build: "synthetic",
       expenseCommands: 0,
       revisionSave: session.save,
       actions: {

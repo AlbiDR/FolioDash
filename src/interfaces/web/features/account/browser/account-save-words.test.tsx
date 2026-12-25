@@ -43,7 +43,6 @@ async function undoWith(result: () => RecordResult | Promise<RecordResult>, chec
       state={STATE}
       now={1_700_000_000_000}
       clientConfigured
-      build="synthetic"
       revisionSave={answeringSave(result, check).save}
       actions={{
         connect: unused,

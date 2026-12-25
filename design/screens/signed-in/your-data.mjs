@@ -43,10 +43,12 @@ function connected(body, phone) {
   if (!phone) add("node.set", { ids: [v, o, words].map(ref), sizingV: "fill" }); // side by side: one height, both buttons on one line
 
   const where = places(body, phone);
-  checkpoints(where);
-  P.actions(where, phone, [["Forget this device"]]);
-  P.disclosure(where, "How staying connected works");
-  build(body);
+  // under the words about a shared device, which is what the button is for: the third of three columns
+  const forget = phone ? where : frame(where, { name: "Forget", layout: "h", main: "max" });
+  P.actions(phone ? forget : frame(forget, { name: "Third column", layout: "v", w: 352, sizingH: "fixed" }), phone, [["Forget this device"]]);
+  const rows = P.group(where, "Rows", "space/2");
+  checkpoints(rows);
+  P.disclosure(rows, "How staying connected works");
 
   const x = P.sheet(body, "Your work expense history", phone);
   P.h(x, "Your work expense history");
@@ -57,6 +59,7 @@ function connected(body, phone) {
   P.hint(x, "The JSON backup contains private amounts and every saved correction. It can restore expense history into an empty expense store; it does not replace or merge an existing history.");
   P.actions(x, phone, [["Download expense backup", "Secondary", 240]]);
   P.disclosure(x, "Restore an expense backup");
+  build(body); // the last line of the screen
 }
 
 // the other sentences the connection card can show, with the button each leaves. None has checked Google in this visit yet.

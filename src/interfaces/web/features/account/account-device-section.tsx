@@ -12,7 +12,14 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
   const { actions, busy, focusAfterRender, setMessage, signedOut } = x;
   const [asking, setAsking] = useState(false);
   return (
-    <Card as="section" look="plain" title="Where your data lives" titleId="account-device-heading" focusable>
+    <Card
+      as="section"
+      look="plain"
+      class="account-device"
+      title="Where your data lives"
+      titleId="account-device-heading"
+      focusable
+    >
       <dl class="facts prose">
         <div>
           <dt>Google Sheet</dt>
@@ -27,7 +34,6 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
           <dd>Anyone using this unlocked browser can see your data. Use Forget this device when you finish.</dd>
         </div>
       </dl>
-      <RowLink href="#checkpoints">View checkpoints</RowLink>
       {!signedOut && (
         <ConfirmAction
           look="panel"
@@ -52,16 +58,19 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
           Google Sheet is not touched, and you can continue with Google again any time.
         </ConfirmAction>
       )}
-      {!signedOut && (
-        <Disclosure summary="How staying connected works">
-          <p class="hint">
-            FolioDash stays connected on this device until you choose Forget this device. Google's access lasts an hour,
-            so it is renewed quietly on your next tap, using the account it remembers; if Google still has your session,
-            nothing needs choosing. Changes are checked when you return, reconnect to the internet and every minute
-            while visible. Finish or discard an edited draft before automatic checks resume. <PrivacyLink />
-          </p>
-        </Disclosure>
-      )}
+      <div class="account-rows">
+        <RowLink href="#checkpoints">View checkpoints</RowLink>
+        {!signedOut && (
+          <Disclosure summary="How staying connected works">
+            <p class="hint">
+              FolioDash stays connected on this device until you choose Forget this device. Google's access lasts an
+              hour, so it is renewed quietly on your next tap, using the account it remembers; if Google still has your
+              session, nothing needs choosing. Changes are checked when you return, reconnect to the internet and every
+              minute while visible. Finish or discard an edited draft before automatic checks resume. <PrivacyLink />
+            </p>
+          </Disclosure>
+        )}
+      </div>
     </Card>
   );
 }

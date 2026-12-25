@@ -1,7 +1,6 @@
 import type { JSX } from "preact";
 import { describeAge } from "./time-ago";
 import { PendingButton } from "../../shared/controls/pending-button";
-import { Icon } from "../../shared/ui/icons";
 import { SHEET_TEXT } from "./account-text";
 import { Result } from "./account-result";
 import type { AccountShared } from "./use-account-controller";
@@ -22,7 +21,7 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
         : "quiet";
   return (
     <Card
-      class="account-summary"
+      class={signedOut ? "account-summary account-start" : "account-summary"}
       title="Your connection"
       titleId="account-connection-heading"
       titleRef={connectionHeading}
@@ -60,7 +59,7 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
         </>
       ) : (
         <>
-          <dl class="facts stacked">
+          <dl class="facts">
             <div>
               <dt>Your Google Sheet</dt>
               <dd>
@@ -97,7 +96,6 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
           <PendingButton
             level="primary"
             busy={pending === "sync"}
-            icon={<Icon name="history" size={16} />}
             label={state.connection === "reconnect" ? "Reconnect with Google" : "Sync now"}
             busyLabel="Syncing…"
             disabled={busy}

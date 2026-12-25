@@ -36,7 +36,7 @@ const assertions = await runSyntheticJourney({
     await waitFor(async () => (await evaluate("window.syntheticAccount.statements()===1")) === true, "saved statement");
 
     // Sync, verify and organize report their own outcomes.
-    // Settings rows: on a wide screen the action is a compact control beside its title; on a phone it stays a full-width action.
+    // Two sheets: on a wide screen each action is a compact control at the foot of its words; on a phone it is full width.
     await call("Emulation.setDeviceMetricsOverride", { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
     // The page has no navigation, so the content takes the column beside the one the real navigation fills.
     await evaluate("document.getElementById('root').style.gridColumn='2'");
@@ -47,8 +47,8 @@ const assertions = await runSyntheticJourney({
     );
     try {
       await check(
-        "(()=>{const rows=['.account-health','.account-maintenance'].map(selector=>{const section=document.querySelector(selector);const button=section.querySelector(':scope > button').getBoundingClientRect();const title=section.querySelector(':scope > .card-title').getBoundingClientRect();const sentence=section.querySelector(':scope > .card-subtitle').getBoundingClientRect();const box=section.getBoundingClientRect();return button.width<box.width*0.45&&button.top<sentence.bottom&&button.bottom>title.top&&box.right-button.right<4});return rows.every(Boolean)})()",
-        "Your data actions are compact controls beside their titles on a wide screen",
+        "(()=>{const rows=['.account-health','.account-maintenance'].map(selector=>{const section=document.querySelector(selector);const rect=part=>section.querySelector(':scope > '+part).getBoundingClientRect();return{box:section.getBoundingClientRect(),button:rect('button'),title:rect('.card-title'),sentence:rect('.card-subtitle')}});const level=Math.abs(rows[0].box.top-rows[1].box.top)>2||Math.abs(rows[0].button.bottom-rows[1].button.bottom)<2;return level&&rows.every(row=>row.button.top>=row.sentence.bottom&&Math.abs(row.button.left-row.title.left)<1&&row.button.width<row.box.width*0.6)})()",
+        "Your data actions stand under their words, compact and on one line",
       );
     } catch (error) {
       const measured = await evaluate(

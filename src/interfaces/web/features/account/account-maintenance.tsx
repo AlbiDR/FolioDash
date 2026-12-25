@@ -19,12 +19,7 @@ export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): J
       {!signedOut &&
         state.workbook !== null &&
         (state.recoveryTarget != null || pendingChange !== null || historyRestoreMessage !== null) && (
-          <Card
-            as="section"
-            look="plain"
-            title="Restore the previous history"
-            titleId="account-recover-history-heading"
-          >
+          <Card as="section" title="Restore the previous history" titleId="account-recover-history-heading">
             <p>
               Restore the portfolio and bank statements from before the most recent earlier-history insertion. Changes
               made since then will no longer appear in the current portfolio. Work expenses are not changed.
@@ -67,7 +62,6 @@ export function AccountHealth(p: { readonly shared: AccountShared }): JSX.Elemen
       {!signedOut && state.workbook !== null && (
         <Card
           as="section"
-          look="plain"
           class="account-health"
           title="Verify your history"
           titleId="account-health-heading"
@@ -96,7 +90,6 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
       {!signedOut && state.workbook !== null && (
         <Card
           as="section"
-          look="plain"
           class="account-maintenance"
           title="Organize your spreadsheet"
           titleId="account-maintenance-heading"

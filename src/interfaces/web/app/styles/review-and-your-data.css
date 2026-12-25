@@ -11,24 +11,28 @@
   gap: var(--space-2-5);
   align-content: start;
 }
-
-/* Connection facts are peers; keep their labels and values close instead of spanning the page. */
-.account-summary > .facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+.account .card,
+.account-device {
   gap: var(--space-3);
 }
-.account-summary > .facts > div {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  border: 0;
+.account .card > :is(.card-title, .card-subtitle) {
+  margin-bottom: 0;
 }
-.account-summary > .facts dd {
+.account .card > .card-title + .card-subtitle {
+  margin-top: calc(-1 * var(--space-2));
+}
+.account .card > p:not(.card-subtitle, .hint) {
+  font-size: var(--text-small);
+}
+.account .card > .hint {
   margin: 0;
-  text-align: left;
+  font-size: var(--text-caption);
 }
 
+/* Connection facts are peers: one row where they fit. */
+.account-summary > .facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
 /* The settings workspace shares its width between related maintenance actions. */
 .account-tools {
   display: grid;
@@ -38,26 +42,43 @@
 .account-tools:empty {
   display: none;
 }
+/* Two sheets of one height: each button stands at the foot, so the two are on one line. */
+.account-tools > .card {
+  display: flex;
+  flex-direction: column;
+}
+.account-tools > .card > button {
+  margin-top: auto;
+}
+@media (min-width: 47.501rem) {
+  .account-tools > .card > button {
+    align-self: start;
+    min-width: 12.5rem;
+  }
+}
 .account-summary > p,
 .card-plain > p {
   max-width: 65ch;
 }
-/* The connection's few lines break evenly, rather than leaving a word or two under a full line. */
-.account-summary > p {
+/* The state's few words break evenly, rather than leaving a word or two under a full line. */
+.account-summary > .card-subtitle {
   text-wrap: balance;
+}
+.account-summary > .primary {
+  min-width: 12.5rem;
 }
 
 /* Before a connection exists the card is a sentence and one action: on a wide screen the action sits opposite the
  * sentence, instead of leaving the right of the card empty. */
 @media (min-width: 48rem) {
-  .account-summary:has(> .primary) {
+  .account-start {
     grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--space-6);
+    column-gap: var(--space-4);
   }
-  .account-summary:has(> .primary) > * {
+  .account-start > * {
     grid-column: 1;
   }
-  .account-summary:has(> .primary) > .primary {
+  .account-start > .primary {
     grid-column: 2;
     grid-row: 1 / span 4;
     align-self: center;
@@ -69,46 +90,28 @@
   justify-self: start;
 }
 
-/* Settings rows: on a wide screen the label and its explanation sit on the left and the one action on the right, so an action is a control, not a bar across the page. A phone keeps the stacked, full-width action. */
+/* Where your data lives stands on the page itself: each place has its own line, so the block has none. */
+.account-device {
+  padding-top: 0;
+  border-top: 0;
+}
+.account-device > .facts.prose {
+  margin: 0;
+}
+.account-rows {
+  display: grid;
+  gap: var(--space-2);
+}
+/* An action is a control, not a bar across the page. A phone keeps it as wide as the screen. */
 @media (min-width: 47.501rem) {
   .card-plain > button,
   .card-plain > .confirm-action > .confirm-rest {
     justify-self: start;
   }
-  .account-health,
-  .account-maintenance {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--space-4);
-    align-items: start;
+  .account-device > .confirm-action > .confirm-rest {
+    /* Under the words about a shared device, which is what it is for: the third of three columns. */
+    margin-inline-start: calc((100% - 2 * var(--space-4)) / 3 * 2 + 2 * var(--space-4));
   }
-  .account-health > *,
-  .account-maintenance > * {
-    grid-column: 1 / -1;
-  }
-  .account-health > .card-title,
-  .account-maintenance > .card-title {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .account-health > .card-subtitle,
-  .account-maintenance > .card-subtitle {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .account-health > button,
-  .account-maintenance > button {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
-    justify-self: end;
-  }
-}
-
-.steps {
-  display: grid;
-  gap: var(--space-2);
-  margin: var(--space-1) 0 var(--space-3);
-  padding-left: 1.25rem;
 }
 
 .build-stamp {
@@ -132,58 +135,4 @@
 
 .skip-link:focus {
   transform: translateY(0);
-}
-
-/* Saved statements on Import: ruled rows of a date and a fund count, the same hairline language as the other lists. */
-.saved-statements-list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.saved-statements-list > li,
-.saved-statements-list > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-block: var(--space-2);
-  border-top: 1px solid var(--edge-divider);
-  font-variant-numeric: tabular-nums;
-}
-.saved-statements-list dd {
-  margin: 0;
-}
-.saved-statements-funds {
-  color: var(--color-muted);
-}
-.saved-statements-latest {
-  display: grid;
-  gap: var(--space-3);
-}
-.saved-statements-list > li:has(.saved-statements-row) {
-  display: block;
-}
-.saved-statements-row .confirm-rest {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.saved-statements-date {
-  display: grid;
-  white-space: nowrap;
-  margin-inline-end: auto;
-}
-.saved-statements-row .confirm-rest button {
-  flex: none;
-  padding-inline: var(--space-3);
-}
-.saved-statements-taken-back {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-.saved-statements-taken-back > p {
-  margin: 0;
 }
