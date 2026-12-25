@@ -307,7 +307,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
           </p>
         </div>
       </ShowWhen>
-      {earlierVersions.length > 0 && (
+      <ShowWhen value={earlierVersions.length > 0}>
         <InlineDisclosure
           class="expense-previous"
           summary={
@@ -334,7 +334,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
             />
           ))}
         </InlineDisclosure>
-      )}
+      </ShowWhen>
     </Card>
   );
 }

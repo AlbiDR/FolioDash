@@ -17,25 +17,28 @@ export function ExpenseSaveStatus(p: { readonly shared: ExpenseShared }): JSX.El
   const held = x.pending !== null;
   const last = useRef({ held, round: 0 });
   if (last.current.held !== held) last.current = { held, round: last.current.round + (held ? 0 : 1) };
+  // Its room opens and closes with what is said, so the panel around it does not jump.
   return (
-    <LiveStatus as="div" class="expense-save-feedback">
-      {!held && <p key={x.feedback}>{x.feedback}</p>}
-      <ShowWhen key={last.current.round} value={held}>
-        <Notice
-          tone="unknown"
-          role="static"
-          action={
-            <ExpenseUnresolvedSave
-              busy={x.busy}
-              checkLabel="Check save outcome"
-              onCheck={() => void x.save(true)}
-              onDiscard={props.onDiscardPending === undefined ? undefined : x.discardStoredSave}
-            />
-          }
-        >
-          <p key={x.feedback}>{x.feedback}</p>
-        </Notice>
-      </ShowWhen>
-    </LiveStatus>
+    <ShowWhen value={held || x.feedback !== ""}>
+      <LiveStatus as="div" class="expense-save-feedback">
+        {!held && <p key={x.feedback}>{x.feedback}</p>}
+        <ShowWhen key={last.current.round} value={held}>
+          <Notice
+            tone="unknown"
+            role="static"
+            action={
+              <ExpenseUnresolvedSave
+                busy={x.busy}
+                checkLabel="Check save outcome"
+                onCheck={() => void x.save(true)}
+                onDiscard={props.onDiscardPending === undefined ? undefined : x.discardStoredSave}
+              />
+            }
+          >
+            <p key={x.feedback}>{x.feedback}</p>
+          </Notice>
+        </ShowWhen>
+      </LiveStatus>
+    </ShowWhen>
   );
 }

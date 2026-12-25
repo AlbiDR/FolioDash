@@ -15,11 +15,6 @@
 .card.expense-entry {
   align-self: start;
   min-height: 100%;
-  /* style-allow layout-motion: the card takes or gives up the height of the week while its form comes or goes by Presence, on the same time and curve */
-  transition:
-    background-color var(--duration-medium) var(--ease-smooth),
-    border-color var(--duration-feedback) var(--ease-smooth),
-    min-height var(--time-notice) var(--ease-morph);
 }
 /* The form and its panel. A notice alone keeps its own room (layers.css). */
 .expense-entry > .presence > .presence-content:has(> .expense-save-dock) {
@@ -244,8 +239,8 @@ h3.expense-group-title {
 .expense-save-dock {
   position: relative;
   z-index: 2;
+  /* No gap between the rows: a row that comes or goes brings its own distance, which a grid would keep for it. */
   display: grid;
-  gap: var(--space-2);
   padding: var(--space-3);
   border: 1px solid var(--edge-raised);
   border-radius: var(--shape-md);
@@ -302,6 +297,7 @@ h3.expense-group-title {
 }
 /* While its row for a day without costs comes or goes, Save stays at the foot of the panel and the row is cut above it. */
 .expense-save-dock > .expense-entry-actions {
+  margin-top: var(--space-2);
   align-content: end;
   overflow-clip-margin: var(--space-2);
 }
@@ -337,6 +333,9 @@ h3.expense-group-title {
 /* With nothing to say it takes no row, so no gap stands under the buttons or at the card's foot. */
 .expense-save-feedback:not(:has(> :not(:empty))) {
   display: none;
+}
+.expense-save-dock .expense-save-feedback {
+  padding-top: var(--space-2);
 }
 .expense-save-feedback .notice {
   margin-top: var(--space-2);
@@ -413,7 +412,8 @@ h3.expense-group-title {
   .expense-save-dock .expense-entry-completeness > .expense-state {
     white-space: nowrap;
   }
-  .expense-save-dock .expense-entry-actions {
+  .expense-save-dock > .expense-entry-actions {
+    margin-top: 0;
     flex-wrap: nowrap;
   }
   .expense-save-dock .expense-entry-actions > button,
@@ -427,7 +427,7 @@ h3.expense-group-title {
     padding-inline: var(--space-3);
   }
   /* What a save answered spans the panel, under the button that caused it. */
-  .expense-save-dock > .expense-save-feedback {
+  .expense-save-dock > .presence {
     grid-column: 1 / -1;
   }
   .expense-secondary-actions > button {
