@@ -55,6 +55,37 @@ describe("measured chart date labels", () => {
     }
   });
 
+  it("stands every second year when each year does not fit, never one year here and two there", () => {
+    const years = ["Jan 22", "Jan 23", "Jan 24", "Jan 25", "Jan 26"].map((text, index) => ({
+      key: text,
+      text,
+      x: 10 + index * 60,
+    }));
+    const widths = Object.fromEntries(years.map((label) => [label.key, 40]));
+    const shown = (right: number, gap: number) =>
+      positionAxisLabels(years, widths, 0, right, gap)
+        .filter((label) => label.visible)
+        .map((label) => label.text);
+    expect(shown(300, 8)).toEqual(["Jan 22", "Jan 23", "Jan 24", "Jan 25", "Jan 26"]);
+    // The first label is moved in from the edge, so it alone comes too close to the second.
+    expect(shown(300, 12)).toEqual(["Jan 22", "Jan 24", "Jan 26"]);
+    expect(shown(300, 90)).toEqual(["Jan 22", "Jan 26"]);
+  });
+
+  it("stands at one even step for any number of labels and any width", () => {
+    for (const count of [2, 3, 5, 8, 13, 24, 60])
+      for (const width of [10, 28, 42, 90]) {
+        const input = labels(count);
+        const widths = Object.fromEntries(input.map((label) => [label.key, width]));
+        const places = positionAxisLabels(input, widths, 6, 354, 8).flatMap((label, index) =>
+          label.visible ? [index] : [],
+        );
+        const steps = new Set(places.slice(1).map((place, index) => place - (places[index] ?? 0)));
+        expect(steps.size).toBeLessThanOrEqual(1);
+        expect(places.at(-1)).toBe(count - 1);
+      }
+  });
+
   it("uses conservative initial estimates before glyph measurements arrive", () => {
     const result = positionAxisLabels(labels(12), {}, 6, 354, 12);
     expect(result.at(-1)?.visible).toBe(true);

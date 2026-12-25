@@ -8,7 +8,11 @@ export interface PositionedAxisLabel extends AxisLabel {
   readonly visible: boolean;
 }
 
-/** Presentation only: reserve the latest label, then fit earlier labels without collisions. */
+/**
+ * Presentation only: the latest label always stands, and the others stand at one even step back from it: every label, or
+ * every second, fourth, eighth and so on, the closest step at which none touches its neighbor. So the dates under a chart
+ * never skip one year and keep the next, and half-years, years and pairs of years stay what they are.
+ */
 export function positionAxisLabels(
   labels: readonly AxisLabel[],
   widths: Readonly<Record<string, number>>,
@@ -24,17 +28,18 @@ export function positionAxisLabels(
   });
   const last = positioned[positioned.length - 1];
   if (last === undefined || !last.fits) return positioned;
-  last.visible = true;
-  const reservedLeft = last.x - last.width / 2 - gap;
-  let previousRight = left - gap;
-  for (const label of positioned.slice(0, -1)) {
-    const start = label.x - label.width / 2;
-    const end = label.x + label.width / 2;
-    if (!label.fits || start < previousRight + gap || end > reservedLeft) continue;
-    label.visible = true;
-    previousRight = end;
+  for (let step = 1; ; step *= 2) {
+    const standing = positioned.filter((_, index) => (positioned.length - 1 - index) % step === 0);
+    const clear = standing.every((label, index) => {
+      const before = standing[index - 1];
+      if (before === undefined) return label.fits;
+      // A hair of rounding is not a collision.
+      return label.fits && label.x - label.width / 2 >= before.x + before.width / 2 + gap - 1e-6;
+    });
+    if (!clear) continue;
+    for (const label of standing) label.visible = true;
+    return positioned;
   }
-  return positioned;
 }
 
 /** Of several neighbouring labels with the same text, only the last is kept, so an axis never repeats a month. */
