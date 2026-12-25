@@ -11,7 +11,7 @@ import { counters, metRings, problems, recordedRings, report, type RenderedContr
 const MARK = "data-interaction-audit";
 /** What stands around a control and answers for it: the row of a tick box or a radio, and the box of an amount. A pointer or
  * a press on the control is on them as well, which a forced state is not, so they are forced with it. */
-const HOSTS = "label.check,label.radio,.expense-field";
+const HOSTS = "label.check,label.radio,.expense-field,.fund-card";
 const HOST_MARK = "data-interaction-audit-host";
 const ringScript = await pageScript(new URL("./ring-probe.ts", import.meta.url), "__rings");
 /** The syntax of every custom property the page's stylesheets register, by name. */

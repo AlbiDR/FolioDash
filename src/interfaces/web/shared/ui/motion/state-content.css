@@ -197,8 +197,11 @@
  * chevron toward the fund, a press sinks it and it comes up slower than it went down. The card answers for its link, so the
  * link takes none of the shared control feedback. Under reduced motion only the shadow and the tint change. */
 .fund-card {
+  outline: 0 solid var(--color-accent);
+  outline-offset: 2px;
   transition:
     box-shadow var(--sink-time, var(--duration-short)) var(--ease-smooth),
+    outline-width var(--duration-short) var(--ease-smooth),
     scale var(--sink-time, var(--time-release)) var(--ease-smooth);
 }
 .fund-card .holding-detail > svg {
@@ -219,8 +222,7 @@
   box-shadow: var(--fund-card-press);
 }
 .fund-card:has(> .holding:focus-visible) {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline-width: 2px;
 }
 .shell
   .fund-card

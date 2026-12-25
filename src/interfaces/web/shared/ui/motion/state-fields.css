@@ -156,8 +156,11 @@ button:active > .choice-word {
 
 /* The Holdings sort is a raised button drawn under a native select, so it answers as the buttons do. */
 .holdings-sort-face {
+  outline: 0 solid var(--color-accent);
+  outline-offset: 2px;
   transition:
     box-shadow var(--sink-time, var(--duration-short)) var(--ease-smooth),
+    outline-width var(--duration-short) var(--ease-smooth),
     scale var(--sink-time, var(--time-release)) var(--ease-smooth);
 }
 .holdings-sort:has(> select:active) > .holdings-sort-face {

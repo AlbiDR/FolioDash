@@ -176,7 +176,7 @@ await withLocalBrowser(async (browser) => {
     let firstText, counted = false;
     document.querySelector('.nav-link[href="#overview"]').click();
     function sample() {
-      const figure = document.querySelector('.hero-value .amount');
+      const figure = document.querySelector('.portfolio-dashboard .hero-value .amount');
       if (figure) {
         firstText ??= figure.textContent;
         counted ||= !!figure.querySelector('[data-figure-count]') || figure.closest('[data-counting]') !== null;

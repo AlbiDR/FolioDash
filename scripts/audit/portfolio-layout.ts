@@ -40,9 +40,10 @@ export async function assertPortfolioLayout(
   // Performance card, spans a row in two columns, or is one column, and its value is never broken across two lines.
   const hero = await evaluate(`(() => {
     const card = document.querySelector('.portfolio-dashboard > .value-card');
-    // The bands hold the padding, not the card, so the last figure of a row is what has to reach the inner edge.
+    // The bands keep the distance from the edge, as padding or as margin, not the card, so the last figure of a row is what has to reach the inner edge.
     const figure = card.querySelector('.value-ledger-month .value-ledger-percent');
-    const inner = card.getBoundingClientRect().right - parseFloat(getComputedStyle(figure.closest('.stratum')).paddingRight);
+    const band = getComputedStyle(figure.closest('.stratum'));
+    const inner = card.getBoundingClientRect().right - parseFloat(band.paddingRight) - parseFloat(band.marginRight);
     const figures = figure.getBoundingClientRect();
     const value = card.querySelector('.hero-value');
     const lines = Math.round(value.getBoundingClientRect().height / parseFloat(getComputedStyle(value).lineHeight));
