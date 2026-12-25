@@ -283,6 +283,9 @@ fieldset label {
 .field > .hint {
   margin-top: var(--space-1);
 }
+.field .hint {
+  font-size: var(--text-caption);
+}
 
 .field-error {
   margin: var(--space-2) 0 0;

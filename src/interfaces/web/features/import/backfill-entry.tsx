@@ -282,7 +282,7 @@ export function BackfillEntry(props: {
   return (
     <section class="manual-entry backfill-entry" aria-labelledby="backfill-heading">
       <h3 id="backfill-heading">Add an earlier statement</h3>
-      <p>
+      <p class="hint">
         Enter the earlier values and review the money movements up to your first saved month. Nothing changes until you
         confirm.
       </p>
