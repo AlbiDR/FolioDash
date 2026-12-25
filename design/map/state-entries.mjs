@@ -66,6 +66,6 @@ export const stateComponents = {
   },
   "Empty note": {
     app: "EmptyNote", code: ["shared/ui/empty-note.tsx"], variants: {"Icon":["None","Portfolio","Expenses","Activity","Statements","Search","Checkpoints"]}, states: [],
-    status: "same", notes: ["Checkpoints, a fund's statements, Expenses and Activity still write the paragraph without the drawing."],
+    status: "same", notes: ["Expenses and Activity still write the paragraph without the drawing."],
   },
 };

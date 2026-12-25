@@ -21,6 +21,7 @@ import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
+import { EmptyNote } from "../../shared/ui/empty-note";
 
 /** The slice of the checkpoint session this screen needs. The app supplies it; nothing here talks to Google. */
 export interface CheckpointScreenState {
@@ -258,7 +259,7 @@ export function CheckpointsView(props: {
           subtitle="Newest first. On the Performance chart a day shows its latest checkpoint; every one is listed here."
         >
           {shown.length === 0 ? (
-            <p class="empty-note">No checkpoints yet.</p>
+            <EmptyNote icon="checkpoint">No checkpoints yet.</EmptyNote>
           ) : (
             <>
               <CheckpointHead />

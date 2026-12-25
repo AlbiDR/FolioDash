@@ -8,6 +8,7 @@ import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
+import { EmptyNote } from "../../shared/ui/empty-note";
 
 /** Newest date first; checkpoints on one date keep the order they were recorded in, latest first. */
 export function listed(active: readonly Checkpoint[]): readonly Checkpoint[] {
@@ -94,7 +95,7 @@ export function PreservedList(props: {
         </ul>
       )}
       {props.active.length === 0 ? (
-        <p class="empty-note">No confirmed checkpoints.</p>
+        <EmptyNote icon="checkpoint">No confirmed checkpoints.</EmptyNote>
       ) : (
         <>
           <CheckpointHead />

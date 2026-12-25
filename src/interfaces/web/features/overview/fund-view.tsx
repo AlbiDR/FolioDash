@@ -23,6 +23,7 @@ import { type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "
 import { usePointStep } from "./use-point-step";
 import { RowLink } from "../../shared/controls/row-link";
 import { Card } from "../../shared/controls/cards/card";
+import { EmptyNote } from "../../shared/ui/empty-note";
 
 /** One stretch of consecutive statements drawn while nothing is held, with the Closed Gain the sale left. */
 export interface IdleSpan {
@@ -269,7 +270,7 @@ export function FundView(props: {
         }
       >
         {rows.length === 0 ? (
-          <p class="empty-note">This fund has no statements yet.</p>
+          <EmptyNote icon="calendar">This fund has no statements yet.</EmptyNote>
         ) : (
           <>
             <div class="statement-columns">
