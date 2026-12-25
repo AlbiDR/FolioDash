@@ -65,6 +65,11 @@ export function ChoiceThumb(props: {
     const goal = all[chosen.current];
     return goal === undefined ? null : { goal, all };
   };
+  /** With nothing to lie over, because no option is chosen or the track is not drawn, neither the thumb nor its words show. */
+  const hide = (nothing: boolean): void => {
+    for (const part of [thumb.current, words.current]) if (part !== null) part.hidden = nothing;
+    if (nothing) settle();
+  };
   /**
    * Only two words have the accent: the one the thumb leaves, until its edge has passed it, and the one it goes to, from
    * where the edge crosses it. A word in between lies on the thumb as it lay in the track. A press on a word that is
@@ -88,7 +93,7 @@ export function ChoiceThumb(props: {
     if (thumb.current === null) return;
     flow.current ??= createFlow({ thumb: thumb.current, words: words.current }, settle);
     const now = measure();
-    thumb.current.hidden = now === null;
+    hide(now === null);
     if (now === null) return;
     aim.current = now.goal;
     const from = flow.current.drawn();
@@ -111,7 +116,7 @@ export function ChoiceThumb(props: {
     if (track === null || track === undefined) return undefined;
     const follow = (): void => {
       const now = measure();
-      if (thumb.current !== null) thumb.current.hidden = now === null;
+      hide(now === null);
       if (now === null || same(aim.current, now.goal)) return;
       aim.current = now.goal;
       flow.current?.put(now.goal);

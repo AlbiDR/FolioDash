@@ -111,7 +111,7 @@
 .choice-thumb[data-under]::after {
   content: none;
 }
-.choice-thumb[hidden] {
+:is(.choice-thumb, .choice-words)[hidden] {
   display: none;
 }
 /* Every word a second time, over the thumb and seen only there (flow.ts cuts it to the thumb): quiet while the thumb only

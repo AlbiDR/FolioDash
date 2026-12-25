@@ -205,3 +205,16 @@ it("follows its option when the page's reading direction turns", async () => {
   expect(moving()).toHaveLength(0);
   expect(off("1M")).toBeLessThan(0.05);
 });
+
+it("draws no thumb and no word in the accent while nothing is chosen", () => {
+  show("3M");
+  show("none");
+  expect(thumb().checkVisibility()).toBe(false);
+  expect(find(".choice-words").checkVisibility()).toBe(false);
+  expect(lit()).toEqual([]);
+  show("3M");
+  expect(thumb().checkVisibility()).toBe(true);
+  expect(find(".choice-words").checkVisibility()).toBe(true);
+  expect(lit()).toEqual(["3M"]);
+  expect(off("3M")).toBeLessThan(0.05);
+});
