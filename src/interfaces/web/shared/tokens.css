@@ -140,23 +140,27 @@
   --control-raised-bottom: light-dark(#fbfcfe, #282d37);
   --control-raised-edge: light-dark(rgba(59, 71, 99, 0.18), rgba(255, 255, 255, 0.09));
   --control-raised-edge-hover: light-dark(rgba(59, 71, 99, 0.3), rgba(255, 255, 255, 0.18));
+  --surface-tint-lift: light-dark(rgba(36, 86, 207, 0.03), rgba(242, 244, 248, 0.05)); /* under a pointer */
+  --surface-tint-press: light-dark(rgba(59, 71, 99, 0.13), rgba(5, 7, 12, 0.6)); /* going down */
   --raised-fill: linear-gradient(var(--control-raised-top), var(--control-raised-bottom));
   --raised-rest: inset 0 0 0 999px transparent, inset 0 0 0 1px var(--control-raised-edge), var(--shadow-handle);
   --raised-lift:
-    inset 0 0 0 999px light-dark(rgba(36, 86, 207, 0.03), rgba(242, 244, 248, 0.05)),
-    inset 0 0 0 1px var(--control-raised-edge-hover), var(--shadow-handle-lift);
+    inset 0 0 0 999px var(--surface-tint-lift), inset 0 0 0 1px var(--control-raised-edge-hover),
+    var(--shadow-handle-lift);
   --raised-press:
-    inset 0 0 0 999px light-dark(rgba(59, 71, 99, 0.13), rgba(5, 7, 12, 0.6)),
-    inset 0 0 0 1px var(--control-raised-edge), var(--shadow-handle-press);
+    inset 0 0 0 999px var(--surface-tint-press), inset 0 0 0 1px var(--control-raised-edge), var(--shadow-handle-press);
   /* A row and a chosen thumb: the same surface, resting on air, so without the crisp lower edge of a button. The same list
    * of layers in each state. */
   --surface-rest: inset 0 0 0 999px transparent, inset 0 0 0 1px var(--edge-raised), var(--depth-row);
-  --surface-lift:
-    inset 0 0 0 999px light-dark(rgba(36, 86, 207, 0.03), rgba(242, 244, 248, 0.05)),
-    inset 0 0 0 1px var(--edge-raised), var(--depth-float);
+  --surface-lift: inset 0 0 0 999px var(--surface-tint-lift), inset 0 0 0 1px var(--edge-raised), var(--depth-float);
   --surface-press:
-    inset 0 0 0 999px light-dark(rgba(59, 71, 99, 0.13), rgba(5, 7, 12, 0.6)), inset 0 0 0 1px var(--edge-raised),
-    0 0 1px transparent, 0 0 2px transparent, inset 0 2px 5px var(--shadow-inset);
+    inset 0 0 0 999px var(--surface-tint-press), inset 0 0 0 1px var(--edge-raised), 0 0 1px transparent,
+    0 0 2px transparent, inset 0 2px 5px var(--shadow-inset);
+  /* The same two heights without the tint, for a row that grows: its head has the tint (.unfold-row). */
+  --surface-open: inset 0 0 0 999px transparent, inset 0 0 0 1px var(--edge-raised), var(--depth-float);
+  --surface-sunk:
+    inset 0 0 0 999px transparent, inset 0 0 0 1px var(--edge-raised), 0 0 1px transparent, 0 0 2px transparent,
+    inset 0 2px 5px var(--shadow-inset);
   /* The one blue action, raised the same way. */
   --primary-raised-top: light-dark(#346aec, #96bbfe);
   --primary-raised-edge: light-dark(rgba(26, 72, 188, 0.5), rgba(255, 255, 255, 0.18));
@@ -180,7 +184,7 @@
   /* A small caution mark on the light toolbar needs a deeper amber to reach 3:1 (WCAG 1.4.11). */
   --color-caution-mark: light-dark(#c46a00, #ff9500);
   --color-error: var(--color-loss);
-  --color-notice: light-dark(rgba(255, 149, 0, 0.14), rgba(255, 159, 10, 0.18));
+  --color-notice: light-dark(#fdf0dc, #33261a);
   --color-notice-text: light-dark(#8a5200, #ffbe5c);
 
   /* Glass: only for bars and floating controls. */

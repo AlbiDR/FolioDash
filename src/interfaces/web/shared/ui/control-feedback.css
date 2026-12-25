@@ -116,60 +116,70 @@
   --sink-time: var(
     --time-press
   ); /* down at once, up slowly: the release is the transition of the state it goes back to */
-  scale: var(--motion-control-press);
+  scale: var(--control-sink, var(--motion-control-press));
   translate: 0 0;
   box-shadow:
     inset 0 0 0 2px var(--ring),
     var(--control-press, inset 0 0 0 999px var(--tint-press));
 }
 
-/* Rows that lead somewhere or open something (a card's disclosure, a group of disclosure rows, a row link) are not
- * buttons: they answer touch with a soft rounded tint that bleeds a little past the text, never a hard outline, a lift
- * or a shrink. The bleed is cancelled by an equal negative margin, so the label stays on the card's text edge. Keyboard
- * focus keeps a visible ring, inside the tint. */
-.shell
-  :is(details.card-disclosure > summary, .more > details > summary, .row-link:not(.row-link-warning)):not(svg *):not(
-    :disabled,
-    [aria-disabled="true"]
-  ) {
-  --row-bleed: var(--space-2);
-  margin-inline: calc(-1 * var(--row-bleed));
-  padding-inline: var(--row-bleed);
-  border-radius: var(--shape-md);
+/* Rows as wide as their card: one that opens something above the page (OpenRow), one that leads somewhere (RowLink) and one
+ * that grows (.unfold-row, every disclosure). The same surface as a chosen thumb, one height for each state, and a press
+ * that sinks them by about as many pixels as it does a button. What they look like at rest is app/styles/rows.css. */
+.shell :is(button.open-row, a.row-link) {
+  --control-rest: var(--surface-rest);
+  --control-lift: var(--surface-lift);
+  --control-press: var(--surface-press);
+  --control-sink: var(--motion-press);
+  --ring-inside: transparent;
+  outline: 0 solid var(--focus-ink, var(--color-accent));
+  outline-offset: 0;
+  box-shadow:
+    inset 0 0 0 2px var(--ring),
+    var(--control-rest);
 }
-.shell
-  :is(details.card-disclosure > summary, .more > details > summary, .row-link:not(.row-link-warning)):not(svg *):not(
-    :disabled,
-    [aria-disabled="true"]
-  ):is(:hover, :focus-visible, :active) {
-  translate: 0 0;
-  scale: 1;
-  filter: none;
-  box-shadow: none;
+.shell :is(button.open-row, a.row-link):not(:disabled):focus-visible {
+  outline: 2px solid var(--focus-ink, var(--color-accent));
+  outline-offset: 2px;
 }
-.shell
-  :is(details.card-disclosure > summary, .more > details > summary, .row-link:not(.row-link-warning)):not(svg *):not(
-    :disabled,
-    [aria-disabled="true"]
-  ):focus-visible {
-  background: color-mix(in srgb, var(--tint-ink) 5%, transparent);
-  box-shadow: inset 0 0 0 2px var(--focus-ink, var(--color-accent));
+/* A row that grows is the box around its head and its content, so the box has the edge, the depth and the focus ring, and
+ * the head, which is what is pressed, has the tint. Closed, the head is the whole box. Open, the box stands higher than
+ * its neighbors and only its head answers, so nothing somebody is reading moves under a press. */
+.unfold-row {
+  outline: 0 solid var(--focus-ink, var(--color-accent));
+  outline-offset: 0;
+  box-shadow: var(--surface-rest);
+  transition:
+    box-shadow var(--sink-time, var(--duration-short)) var(--ease-smooth),
+    scale var(--sink-time, var(--time-release)) var(--ease-smooth),
+    outline-width var(--duration-short) var(--ease-smooth),
+    outline-offset var(--duration-short) var(--ease-smooth);
+}
+.shell .unfold-row > summary {
+  --control-lift: inset 0 0 0 999px var(--surface-tint-lift);
+  --control-press: inset 0 0 0 999px var(--surface-tint-press);
+  --control-sink: 1;
+  --ring-inside: transparent;
+}
+.shell .unfold-row > summary:focus-visible {
+  background-color: var(--surface-tint-lift);
+}
+.unfold-row:has(> summary:focus-visible) {
+  outline: 2px solid var(--focus-ink, var(--color-accent));
+  outline-offset: 2px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .shell
-    :is(details.card-disclosure > summary, .more > details > summary, .row-link:not(.row-link-warning)):not(svg *):not(
-      :disabled,
-      [aria-disabled="true"]
-    ):hover {
-    background: color-mix(in srgb, var(--tint-ink) 5%, transparent);
+  .unfold-row:has(> summary:hover) {
+    box-shadow: var(--surface-open);
   }
 }
-.shell
-  :is(details.card-disclosure > summary, .more > details > summary, .row-link:not(.row-link-warning)):not(svg *):not(
-    :disabled,
-    [aria-disabled="true"]
-  ):active {
-  background: color-mix(in srgb, var(--tint-ink) 9%, transparent);
+.unfold-row:not([open]):has(> summary:active) {
+  --sink-time: var(--time-press);
+  scale: var(--motion-press);
+  box-shadow: var(--surface-sunk);
+}
+.unfold-row[open]:not([data-closing]) {
+  box-shadow: var(--surface-open);
 }
 
 .shell :is(input, select, textarea) {
