@@ -44,7 +44,9 @@ export function slideSidebar(shell: HTMLElement, from: number, to: number): void
     for (const listener of endings) listener();
     return;
   }
-  // The sidebar itself travels with the edge of its column, on the compositor, and fades in or out with it.
+  // The sidebar itself travels with the edge of its column, on the compositor, and fades in or out with it. It holds its
+  // last keyframe until the slide has ended: Safari's engine draws one more frame past the end, and without a hold that
+  // frame showed the first keyframe again, so an opened sidebar blinked away and a closed one blinked back.
   const nav = shell.querySelector(".main-nav");
   const full = Math.max(from, to);
   if (nav !== null) {
@@ -54,13 +56,14 @@ export function slideSidebar(shell: HTMLElement, from: number, to: number): void
         transform: `translateX(${String(width - full)}px)`,
         opacity: width > 0 ? 1 : 0,
       })),
-      timing,
+      { ...timing, fill: "both" },
     );
   }
   const end = (): void => {
     // A slide that began meanwhile has replaced this one; it ends the page's slide itself.
     if (current !== animation) return;
     current = null;
+    if (nav !== null) motion.stop(nav);
     for (const listener of endings) listener();
   };
   animation.finished.then(end, end);

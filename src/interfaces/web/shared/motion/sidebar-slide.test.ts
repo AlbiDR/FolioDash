@@ -49,7 +49,7 @@ describe("slideSidebar", () => {
     );
   });
 
-  it("holds the old layout until the slide starts and nothing once it ends, both ways", () => {
+  it("holds the old layout until the slide starts and no layout once it ends, both ways", () => {
     // Chromium can resolve the start a fraction of a millisecond after the frame's time. With no fill that frame showed
     // the committed layout: the page at its new width and the charts drawn there, the resize journey's bounce.
     for (const [from, to] of [
@@ -58,11 +58,24 @@ describe("slideSidebar", () => {
     ] as const) {
       const { shell, nav } = makeShell();
       slide(shell, from, to);
-      for (const element of [shell, nav]) {
-        const [, options] = element.animate.mock.calls[0] as unknown as [Keyframe[], KeyframeAnimationOptions];
-        expect(options.fill).toBe("backwards");
-      }
+      const fillOf = (element: typeof nav): FillMode | undefined =>
+        (element.animate.mock.calls[0] as unknown as [Keyframe[], KeyframeAnimationOptions])[1].fill;
+      expect(fillOf(shell)).toBe("backwards");
+      // The sidebar holds its last keyframe too, until the slide ends (the next test).
+      expect(fillOf(nav)).toBe("both");
     }
+  });
+
+  it("lets go of the sidebar's last keyframe when the slide has ended, never before", async () => {
+    // Without the hold, WebKit showed the first keyframe again for one frame at the end: an opened sidebar blinked away.
+    const { shell, nav } = makeShell();
+    slide(shell, 0, 208);
+    const animation = nav.animate.mock.results[0]?.value as { cancel: ReturnType<typeof vi.fn> };
+    expect(animation.cancel).not.toHaveBeenCalled();
+    shell.finishes[0]?.();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(animation.cancel).toHaveBeenCalledOnce();
   });
 
   it("is sliding until the column's animation finishes, then tells each listener once", async () => {
