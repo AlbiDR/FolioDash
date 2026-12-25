@@ -21,17 +21,22 @@ const LONG = 200;
 const PIECE_STEP = 0.04;
 const PIECE_TAIL = 0.24;
 const QUICK = 0.8;
-/** The strokes of a digit run full on the way, in large text only: Safari draws a text again for each new stroke. */
+/** In large text each digit is pressed and widened by itself, and its strokes run full on the way. In smaller text the
+ * figure is pressed as one piece: Safari redraws every part that moves, and a table shows thirty amounts at once. */
 const FILL = 0.45;
 const LARGE = 24;
+export const isLarge = (style: InkStyle): boolean => style.size >= LARGE;
 /** Inter's bullet as Chrome and Safari draw it: a circle of this width, its center at this height above the line. */
 const DOT = 30.6;
 export const MIDDLE = 35.4;
+/** The middle of a line of Inter, whatever its height, above the line the text stands on. */
+const CENTER = 36.4;
+const TALL = 73;
 const FAR = 9999;
 const DOTS = MASK.length;
 
 /** How wide Inter draws a character, and from where to where above the line it stands on. */
-const ZERO = [57, 0, 73] as const;
+const ZERO = [57, 0, TALL] as const;
 const GLYPHS: Readonly<Record<string, readonly [wide: number, low: number, high: number]>> = {
   "0": ZERO,
   "1": [30, 0, 73],
@@ -188,6 +193,17 @@ export function lineInk(style: InkStyle, digits: string, room = Infinity): LineI
   return ink;
 }
 
+/** The figure of a small text on its way into the line: pressed as one piece, from FLAT on it is gone. */
+export function pressFrames(bar: number): Keyframe[] {
+  const transformOrigin = `50% calc(50% + ${((CENTER - MIDDLE) / 100).toFixed(4)}em)`;
+  const at = (offset: number, tall: number): Keyframe => ({
+    offset,
+    transform: `scale(1, ${tall.toFixed(4)})`,
+    transformOrigin,
+  });
+  return [at(0, 1), at(FLAT, bar / TALL), at(FLAT, 0), at(1, 0)];
+}
+
 const pressed = new Map<string, Keyframe[]>();
 
 /**
@@ -204,16 +220,15 @@ export function digitFrames(style: InkStyle, character: string, bar: number, las
   const tall = high - low;
   const down = MIDDLE - (low + high) / 2;
   const room = roomOf(style, character) + 1;
-  const large = style.size >= LARGE;
   const count = 12;
-  const transformOrigin = `50% calc(50% + ${(down / 100).toFixed(4)}em)`;
+  const transformOrigin = `50% calc(50% + ${((CENTER - (low + high) / 2) / 100).toFixed(4)}em)`;
   const at = (along: number): Keyframe => {
     const spread = Math.min(1, along / 0.8) ** 1.5;
-    const fill = large ? FILL * wide * spread : 0;
+    const fill = FILL * wide * spread;
     const x = blend(wide, room, spread) / (wide + fill);
     const y = blend(tall, bar, along) / (tall + fill);
     return {
-      ...(large ? { "--veil-fill": `${((fill / 100) * style.size).toFixed(3)}px` } : {}),
+      "--veil-fill": `${((fill / 100) * style.size).toFixed(3)}px`,
       transform: `translateY(${((-down * spread) / 100).toFixed(4)}em) scale(${x.toFixed(4)}, ${y.toFixed(4)})`,
       transformOrigin,
     };

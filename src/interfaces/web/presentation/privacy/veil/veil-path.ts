@@ -49,11 +49,19 @@ export function passing(path: VeilPath, part: number): VeilState {
   return path.at(late);
 }
 
-/** The path as the easing of an animation whose keyframes are placed by part of the way. It ends exactly at its goal. */
-export function veilEasing(path: VeilPath, goal: 0 | 1): string {
-  const count = Math.max(24, Math.ceil(path.time / STEP));
+/** When `path`, on its way up to the mask, is past `part` for good. */
+export function pastFrom(path: VeilPath, part: number): number {
+  let time = path.time;
+  while (time > STEP && path.at(time - STEP)[0] >= part) time -= STEP;
+  return time;
+}
+
+/** The path as the easing of an animation whose keyframes are placed by part of the way. It ends exactly at its goal, or
+ * before it where the path is at `until`. */
+export function veilEasing(path: VeilPath, goal: 0 | 1, until = path.time): string {
+  const count = Math.max(until < path.time ? 1 : 24, Math.ceil(until / STEP));
   const points = Array.from({ length: count + 1 }, (_, index) =>
-    index === count ? goal : Number(path.at((index / count) * path.time)[0].toFixed(4)),
+    index === count && until === path.time ? goal : Number(path.at((index / count) * until)[0].toFixed(4)),
   );
   return `linear(${points.join(",")})`;
 }

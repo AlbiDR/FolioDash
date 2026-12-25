@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type EuroCents, formatEuro } from "../../../../../core/values/money";
-import { amountParts, blanked, digitFrames, type InkStyle, lineInk } from "./veil-ink";
+import { amountParts, blanked, digitFrames, type InkStyle, isLarge, lineInk, pressFrames } from "./veil-ink";
 
 const style: InkStyle = { key: "test", size: 32, pitch: 38, spacing: 0, digit: 62, point: 28, comma: 29 };
 const lengths = (dashes: unknown): number[] => String(dashes).split(" ").map(Number.parseFloat);
@@ -45,6 +45,16 @@ describe("the line of an amount", () => {
         .slice(0, 7)
         .reduce((sum, part) => sum + part, 0),
     ).toBeLessThan(4 * 38);
+  });
+  it("takes over from a small text pressed as one piece", () => {
+    expect(isLarge(style)).toBe(true);
+    expect(isLarge({ ...style, size: 16 })).toBe(false);
+    expect(pressFrames(14.6).map(({ offset, transform }) => [offset, transform])).toEqual([
+      [0, "scale(1, 1.0000)"],
+      [0.62, "scale(1, 0.2000)"],
+      [0.62, "scale(1, 0.0000)"],
+      [1, "scale(1, 0.0000)"],
+    ]);
   });
   it("is what every digit has been pressed into when it takes over", () => {
     const frames = digitFrames(style, "8", 12, 0);

@@ -1,8 +1,19 @@
 import { createMotion, timingFrom } from "../../../shared/motion/animate";
 import { prefersReducedMotion } from "../../../shared/motion/reduced-motion";
 import { MASK } from "../privacy-choice";
-import { type AmountParts, amountParts, blanked, digitFrames, FLAT, type InkStyle, lineInk, MIDDLE } from "./veil-ink";
-import { passing, type VeilPath, type VeilState, veilEasing, veilPath } from "./veil-path";
+import {
+  type AmountParts,
+  amountParts,
+  blanked,
+  digitFrames,
+  FLAT,
+  type InkStyle,
+  isLarge,
+  lineInk,
+  MIDDLE,
+  pressFrames,
+} from "./veil-ink";
+import { passing, pastFrom, type VeilPath, type VeilState, veilEasing, veilPath } from "./veil-path";
 import { type Place, placeOf, textSpan } from "./veil-place";
 
 /**
@@ -28,7 +39,9 @@ type Edge = "left" | "right";
 /** What is drawn over one amount, and the parts of it that move. */
 interface Picture {
   readonly over: HTMLElement;
-  readonly run: readonly HTMLElement[];
+  /** The figure, and each of its digits. */
+  readonly run: HTMLElement;
+  readonly digits: readonly HTMLElement[];
   readonly path: SVGPathElement;
   readonly end: HTMLElement;
   readonly from: Edge;
@@ -94,10 +107,10 @@ function drawOver(element: HTMLElement, parts: AmountParts, { style, ink }: Plac
   over.append(sign, svg, inkPart("veil-room", MASK), unit, run);
   element.dataset["veiled"] = "";
   element.append(over);
-  return { over, run: digits, path, end: from === "right" ? sign : unit, from, ink, mask: "" };
+  return { over, run, digits, path, end: from === "right" ? sign : unit, from, ink, mask: "" };
 }
 const say = (picture: Picture, digits: string): void => {
-  picture.run.forEach((digit, index) => (digit.dataset["c"] = digits[index] ?? ""));
+  picture.digits.forEach((digit, index) => (digit.dataset["c"] = digits[index] ?? ""));
 };
 
 /**
@@ -116,7 +129,7 @@ export function createVeil(element: HTMLElement): Veil {
     turns.delete(veil);
     way = null;
     if (picture === null) return;
-    for (const moving of [picture.over, picture.path, picture.end, ...picture.run]) motion.stop(moving);
+    for (const moving of [picture.over, picture.path, picture.end, picture.run, ...picture.digits]) motion.stop(moving);
     picture.over.remove();
     delete element.dataset["veiled"];
     picture = null;
@@ -148,12 +161,18 @@ export function createVeil(element: HTMLElement): Veil {
       motion.play(picture.over, colors, timing);
     }
     const { style } = place;
-    const { from: edge, run } = picture;
-    const last = Math.max(1, said.length - 1);
-    run.forEach((digit, index) => {
-      const along = (edge === "right" ? last - index : index) / last;
-      motion.play(digit, digitFrames(style, said[index] ?? "0", ink.bar, along), timing);
-    });
+    const { from: edge, run, digits } = picture;
+    // Once they are flat the digits are gone, so hiding moves them no longer than that.
+    const flat = hidden ? pastFrom(path, FLAT) : path.time;
+    const press = { ...timing, duration: flat, easing: veilEasing(path, hidden ? 1 : 0, flat) };
+    if (!isLarge(style)) motion.play(run, pressFrames(ink.bar), press);
+    else {
+      const last = Math.max(1, said.length - 1);
+      digits.forEach((digit, index) => {
+        const along = (edge === "right" ? last - index : index) / last;
+        motion.play(digit, digitFrames(style, said[index] ?? "0", ink.bar, along), press);
+      });
+    }
     const mine = { path, clock };
     way = mine;
     clock.finished.then(
@@ -215,13 +234,13 @@ export function createVeil(element: HTMLElement): Veil {
           wave = timingFrom(style, "--time-veil-wave").duration * Math.min(1, Math.max(0, place.top / REACH));
           if (!fresh) return;
           picture = { ...picture, mask: getComputedStyle(picture.over).color };
-          left = picture.run.map((digit) => digit.getBoundingClientRect().left * devicePixelRatio);
+          left = picture.digits.map((digit) => digit.getBoundingClientRect().left * devicePixelRatio);
         },
         play() {
           // Safari sets the letters of plain text on whole pixels of the screen. The digits stand on the same ones, so
           // nothing shifts when the text takes over.
           left.forEach((at, index) => {
-            const digit = picture?.run[index];
+            const digit = picture?.digits[index];
             if (digit !== undefined) digit.style.left = `${((Math.floor(at) - at) / devicePixelRatio).toFixed(4)}px`;
           });
           play(hidden, time, wave);

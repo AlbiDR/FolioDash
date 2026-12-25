@@ -160,6 +160,7 @@ Two movements of the motion language, Veil and Settle. An amount is exact in eve
 - **No readable amount is left after the press (UXC-5).** Hiding starts with the digits already pressed to a third of their height and every one of them drawn as a zero, so no value is painted after the press, not even for one frame. The length of the line still follows the length of the figure for its first frames.
 - Pressed midway it turns round from the part and the speed it has.
 - The edge that stands still is measured, never guessed: each amount is read with its other text in the task of the press. All amounts of one press take each step together, so the page is laid out a fixed number of times however many amounts it shows. Only amounts in view take part.
+- In text of 24px and more each digit is pressed and widened by itself. Smaller text is pressed as one piece, and what can no longer be seen no longer moves: with thirty amounts in a table, a movement for each digit cost Safari's engine every second frame.
 - Every digit stands on a whole pixel of the screen, as Safari sets plain text, so nothing shifts when the text takes over.
 - Reduced motion, forced colors and any text that is not an amount change at once.
 
