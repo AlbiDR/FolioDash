@@ -13,6 +13,7 @@ import { ExpenseAmount, dayTone, labelFor } from "./expense-format";
 import { DayRow } from "./day-row";
 import type { ExpenseShared } from "./use-expense-editor";
 import { Notice } from "../../shared/controls/notice";
+import { EmptyNote } from "../../shared/ui/empty-note";
 import { ExpenseVersion } from "./expense-version";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { usePanelClose } from "../../shared/controls/dialog/panel-close";
@@ -98,13 +99,13 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
         )}
       </ShowWhen>
       {displayedDays.length === 0 && (
-        <p class="empty-note">
+        <EmptyNote icon="expenses">
           {props.ready
             ? reviewOnly
               ? "Nothing needs attention in this view."
               : "No recorded days in this view yet. Start with a day above, or choose a past date to backfill."
             : "Your expense record has not been checked yet."}
-        </p>
+        </EmptyNote>
       )}
       <DayList days={displayedDays} shared={p.shared} />
       {matchingDays.length > displayedDays.length && (

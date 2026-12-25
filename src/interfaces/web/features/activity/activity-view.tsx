@@ -27,6 +27,7 @@ import "./styles/activity.css";
 import { countOf } from "../../presentation/count-text";
 import { useArrivingKeys } from "../../shared/motion/arriving-rows";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { EmptyNote } from "../../shared/ui/empty-note";
 import { ListGroup, ListRow } from "../../shared/controls/rows/list-row";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { Card } from "../../shared/controls/cards/card";
@@ -157,7 +158,9 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
           <CardHeader title="In this view" titleClass="hero-name" />
           <dl class="activity-lead">
             <dt class="hero-line">Recorded total</dt>
-            <dd class="hero-value">{totals.total === null ? "Not fully known" : <Amount cents={totals.total} />}</dd>
+            <dd class={totals.total === null ? "hero-value activity-unknown" : "hero-value"}>
+              {totals.total === null ? "Not fully known" : <Amount cents={totals.total} />}
+            </dd>
           </dl>
         </Stratum>
         <Stratum step={1} holds="text">
@@ -204,7 +207,9 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
           </div>
         )}
         {weeks.length === 0 ? (
-          <LiveStatus class="activity-empty">No recorded day matches. Clear the search or choose All.</LiveStatus>
+          <LiveStatus as="div">
+            <EmptyNote icon="activity">No recorded day matches. Clear the search or choose All.</EmptyNote>
+          </LiveStatus>
         ) : (
           weeks.map((week) => (
             <ListGroup

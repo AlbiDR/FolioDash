@@ -155,7 +155,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 6b1ff99a7dd8-1 | [account-connection-card.tsx:121](../../src/interfaces/web/features/account/account-connection-card.tsx#L121) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
 | 26af7df33020-1 | [account-maintenance.tsx:151](../../src/interfaces/web/features/account/account-maintenance.tsx#L151) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:82](../../src/interfaces/web/features/account/demo-notice.tsx#L82) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
-| 00b91cabc489-1 | [activity-view.tsx:106](../../src/interfaces/web/features/activity/activity-view.tsx#L106) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 00b91cabc489-1 | [activity-view.tsx:107](../../src/interfaces/web/features/activity/activity-view.tsx#L107) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | b166a9b4429b-1 | [checkpoints-preserved.tsx:116](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L116) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
 | 25e2e744a114-1 | [checkpoints-preserved.tsx:140](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L140) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
 | ba8d3bcc832a-1 | [checkpoints-view.tsx:191](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L191) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |

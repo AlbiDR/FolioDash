@@ -60,9 +60,6 @@
   margin-bottom: var(--space-1);
   font-size: var(--text-caption);
 }
-.activity-empty {
-  color: var(--color-muted);
-}
 
 /* What the listed days add up to, on the screen's deep card: the total, how many days it stands on, and its parts. */
 .activity-totals .hero-name {
@@ -72,6 +69,10 @@
   display: grid;
   gap: var(--space-2-5);
   margin: calc(-1 * var(--space-2)) 0 0;
+}
+/* Words where the total would be: they fit the card on one line only at the size a phone gives the figure. */
+.activity-totals .activity-unknown {
+  font-size: min(var(--text-display), 2.5rem);
 }
 .activity-dashboard .activity-totals .hint {
   margin-top: var(--space-2);
