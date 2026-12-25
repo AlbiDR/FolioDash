@@ -51,6 +51,7 @@ export function ChoiceThumb(props: {
 
   const cells = (): Element[] => [...(words.current?.children ?? [])];
   const settle = (): void => {
+    thumb.current?.removeAttribute("data-moving");
     cells().forEach((cell, index) => {
       cell.removeAttribute("data-soft");
       cell.toggleAttribute("data-on", index === chosen.current);
@@ -97,6 +98,8 @@ export function ChoiceThumb(props: {
     color(from, now.all);
     const own = Math.max(...now.all.map(([start, end]) => end - start));
     const walls: Edges = [Math.min(...now.all.map(([start]) => start)), Math.max(...now.all.map(([, end]) => end))];
+    // Before the flow starts: one that ends at once, under reduced motion, clears it again.
+    thumb.current.setAttribute("data-moving", "");
     flow.current.to(now.goal, own, walls);
   }, [props.chosen, key]);
 

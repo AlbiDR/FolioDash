@@ -99,12 +99,18 @@
     0 0 0 var(--shadow-cut), 0 1px 1px transparent, 0 1px 2px transparent, inset 0 2px 3px var(--shadow-inset);
   /* Sunken: what holds the current choice, and what holds something you type. */
   --depth-well: inset 0 2px 5px var(--shadow-inset), inset 0 1px 1px var(--shadow-inset);
-  /* A field keeps a place for its focus ring as the first layer, so the ring eases in and the shade under it stays. */
-  --depth-field: 0 0 0 2px transparent, inset 0 2px 4px light-dark(rgba(44, 57, 90, 0.1), rgba(0, 0, 0, 0.35));
+  /* A field keeps two places for its focus ring as its first layers, the gap and the ring outside it, so both ease in and the
+   * shade under them stays. The gap shows the sheet the field lies in. */
+  --depth-field:
+    0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 2px 4px light-dark(rgba(44, 57, 90, 0.1), rgba(0, 0, 0, 0.35));
   --depth-field-focus:
-    0 0 0 2px var(--color-accent), inset 0 2px 4px light-dark(rgba(44, 57, 90, 0.1), rgba(0, 0, 0, 0.35));
+    0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent),
+    inset 0 2px 4px light-dark(rgba(44, 57, 90, 0.1), rgba(0, 0, 0, 0.35));
   --depth-field-wrong:
-    0 0 0 2px var(--color-error), inset 0 2px 4px light-dark(rgba(44, 57, 90, 0.1), rgba(0, 0, 0, 0.35));
+    0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-error),
+    inset 0 2px 4px light-dark(rgba(44, 57, 90, 0.1), rgba(0, 0, 0, 0.35));
+  /* A tick box under a press: the same shade, deeper. */
+  --depth-field-press: 0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 2px 5px var(--shadow-inset);
 
   --color-surface: light-dark(#f6f7fa, #181c23);
   --sheet-top: light-dark(#f9fafc, #1b1f28);

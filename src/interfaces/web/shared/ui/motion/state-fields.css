@@ -12,8 +12,9 @@
     scale var(--time-release) var(--ease-smooth);
 }
 .file-box:has(> input:focus-visible) {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px var(--color-accent);
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-accent);
 }
 .file-box > input:not(:disabled):active ~ .file-button {
   box-shadow: var(--raised-press);
@@ -52,29 +53,21 @@
 /* The numbered inventory in docs/operations/interactions.md owns the original additions.
  * This layer only changes feedback. It never delays an action or interpolates money.
  */
-/* Pressed state, for touch as much as for a mouse. It is a translucent layer painted as the control's own
- * background image, so it is clipped by that control's border radius and can never have another shape. It uses the
- * control's text colour, so it reads on light, dark and navy surfaces alike. Zero specificity: a control that has a
- * pressed style of its own simply replaces it. Fields are not pressed, they take focus. */
-:where(
-  a[href],
-  button:not(:disabled),
-  summary,
-  [role="button"],
-  label:has(> input[type="checkbox"]),
-  label:has(> input[type="radio"])
-):active {
-  background-image: linear-gradient(
-    color-mix(in srgb, currentcolor 14%, transparent),
-    color-mix(in srgb, currentcolor 14%, transparent)
-  );
-}
 /* An option in a track (shared/motion/flow/choice-thumb.css). The thumb and its two edges are drawn from script, by flow.ts;
  * here is what stays in place. A word that was already under the thumb when it was pressed is crossed by no edge, so it
  * turns to the accent where it is. */
 .choice-words > span[data-soft]::before,
 .choice-words > span[data-soft]::after {
   transition: opacity var(--time-press) linear;
+}
+/* The chosen thumb rises under a pointer and sinks under a press, over its own surface. */
+.choice-thumb::after {
+  transition:
+    opacity var(--time-state) var(--ease-state),
+    box-shadow var(--time-state) var(--ease-state);
+}
+.choice-track:has(button:active) > .choice-thumb::after {
+  transition-duration: var(--time-press);
 }
 .choice-word {
   transition: scale var(--time-release) var(--ease-smooth);
@@ -143,6 +136,7 @@ button:active > .choice-word {
 @media (prefers-reduced-motion: reduce) {
   /* Native-control pseudo-elements are not covered by the universal element override. */
   .field input::placeholder,
+  .choice-thumb::after,
   :is(label.check, label.radio) > input::before {
     transition: none !important;
   }

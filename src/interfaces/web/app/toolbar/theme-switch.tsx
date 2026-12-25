@@ -73,6 +73,7 @@ export function ThemeSwitch(props: {
       <Button
         level="bare"
         class="theme-half theme-flip"
+        data-chosen={auto ? undefined : ""}
         aria-label={`Theme: ${props.shown}. Switch to ${other}`}
         title={`Switch to ${other}`}
         onClick={(event) => {

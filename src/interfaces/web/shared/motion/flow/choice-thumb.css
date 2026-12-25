@@ -83,9 +83,31 @@
   box-shadow: var(--surface-rest);
   pointer-events: none;
 }
-/* Under options that are drawings, which cannot be drawn twice. */
+/* The thumb answers for the chosen option, which it covers: it rises under a pointer and sinks under a press, once it has
+ * arrived. The answer lies over the thumb's own surface, because the flow draws that one. */
+.choice-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--surface-lift);
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .choice-track:has(button:is([aria-pressed="true"], [aria-current]):hover) > .choice-thumb:not([data-moving])::after {
+    opacity: 1;
+  }
+}
+.choice-track:has(button:is([aria-pressed="true"], [aria-current]):active) > .choice-thumb:not([data-moving])::after {
+  box-shadow: var(--surface-press);
+  opacity: 1;
+}
+/* Under options that are drawings, which cannot be drawn twice. There the option lies over the thumb and answers itself. */
 .choice-thumb[data-under] {
   z-index: -1;
+}
+.choice-thumb[data-under]::after {
+  content: none;
 }
 .choice-thumb[hidden] {
   display: none;
@@ -135,5 +157,9 @@
   }
   .choice-words > span::after {
     color: Highlight;
+  }
+  /* Forced colors drop shadows, and the ring of an option that is not chosen is one. */
+  .shell .choice-track button:not(:disabled):focus-visible {
+    outline-width: 2px;
   }
 }

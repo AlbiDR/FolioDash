@@ -24,10 +24,15 @@
 .choice-track > .theme-auto::after {
   inset-inline: 0 -8px;
 }
-/* The half in use is drawn in the accent on the thumb; the other one is muted. */
-.shell .theme-split:not([data-auto="true"]) > .theme-flip,
-.shell .theme-split > .theme-auto[aria-pressed="true"] {
+/* The half in use is drawn in the accent on the thumb; the other one is muted. The thumb lies under it, so the half itself
+ * draws how the thumb answers: raised under a pointer and sunken under a press, once the thumb has arrived. */
+.shell .theme-split > :is([data-chosen], [aria-pressed="true"]) {
+  --control-lift: inset 0 0 0 999px transparent;
+  --control-press: var(--surface-press);
   color: var(--color-accent);
+}
+.shell .theme-split > .choice-thumb:not([data-moving]) ~ :is([data-chosen], [aria-pressed="true"]) {
+  --control-lift: var(--surface-lift);
 }
 .theme-word {
   display: none;

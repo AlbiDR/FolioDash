@@ -126,11 +126,6 @@
   }
 }
 
-.field input:focus-visible,
-.field select:focus-visible {
-  border-color: var(--color-accent);
-}
-
 /* The result reads top to bottom in three groups with one gap between them: what was read, its date, the questions. */
 .review {
   display: grid;

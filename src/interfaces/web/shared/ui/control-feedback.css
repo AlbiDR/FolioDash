@@ -27,18 +27,24 @@
     opacity var(--duration-short) var(--ease-smooth),
     scale var(--sink-time, var(--time-release)) var(--ease-smooth),
     translate var(--duration-feedback) var(--ease-smooth),
-    transform var(--duration-short) var(--ease-smooth);
+    transform var(--duration-short) var(--ease-smooth),
+    outline-width var(--duration-short) var(--ease-smooth),
+    outline-offset var(--duration-short) var(--ease-smooth);
   -webkit-tap-highlight-color: transparent;
 }
 /* Raised controls: the two buttons, a button with an icon alone, and the privacy control. One fill and one list of shadow
  * layers for each state (tokens.css), so a pointer lifts them, a press sinks them and neither takes their color or their
  * height away. The rules below read the --control-* names; a control without them is flat and answers with a tint alone.
- * Their focus ring stands outside the edge, across a gap, so it never lies on the color it has to be told from. */
-.shell :is(.secondary, .primary, .icon-button, .privacy-toggle:not([aria-pressed="true"])) {
+ * Their focus ring stands outside the edge, across a gap, so it never lies on the color it has to be told from. At rest
+ * it has no width, so it grows out of the edge and back into it. The :where keeps this rule as light as the blue button's
+ * own below, which has to win over it. */
+.shell :is(.secondary, .primary, .icon-button, .privacy-toggle:where(:not([aria-pressed="true"]))) {
   --control-rest: var(--raised-rest);
   --control-lift: var(--raised-lift);
   --control-press: var(--raised-press);
   --ring-inside: transparent;
+  outline: 0 solid var(--focus-ink, var(--color-accent));
+  outline-offset: 0;
   box-shadow:
     inset 0 0 0 2px var(--ring),
     var(--control-rest);
@@ -178,7 +184,6 @@
 }
 /* A date field in Safari's engine keeps the focus on its day, month or year and is not :focus-visible itself. */
 .shell :is(input, select, textarea):not(:disabled):is(:focus-visible, [type="date"]:focus) {
-  border-color: var(--color-accent);
   box-shadow: var(--depth-field-focus);
 }
 .shell input[aria-invalid="true"] {
@@ -201,9 +206,17 @@
 .shell input:is([type="checkbox"], [type="radio"]):not(:disabled):focus-visible {
   box-shadow: var(--depth-field);
 }
+/* Pressed, the box goes deeper and its row sinks with it. */
+.shell :is(label.check, label.radio) > input:not(:disabled):active {
+  border-color: var(--edge-field-hover);
+  box-shadow: var(--depth-field-press);
+}
 .shell :is(label.check, label.radio) {
+  --tint-ink: var(--hover-ink, var(--color-text));
   transition:
     background-color var(--duration-short) var(--ease-smooth),
+    box-shadow var(--duration-short) var(--ease-smooth),
+    opacity var(--duration-short) var(--ease-smooth),
     scale var(--time-release) var(--ease-smooth);
 }
 .shell :is(label.check, label.radio):has(> input:focus-visible) {
@@ -211,6 +224,8 @@
   outline-offset: 0;
 }
 .shell :is(label.check, label.radio):has(> input:not(:disabled)):active {
+  background-color: color-mix(in srgb, var(--tint-ink) 10%, transparent);
+  box-shadow: var(--depth-well);
   scale: var(--motion-press);
   transition-duration: var(--time-press);
 }
@@ -222,12 +237,21 @@
   .shell :is(input, select, textarea):not(:disabled, :focus-visible, [aria-invalid="true"]):hover {
     border-color: var(--edge-field-hover);
   }
-  .shell :is(label.check, label.radio):has(> input:not(:disabled)):hover {
-    background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+  .shell :is(label.check, label.radio):has(> input:not(:disabled)):hover:not(:active) {
+    background-color: color-mix(in srgb, var(--tint-ink) 6%, transparent);
   }
 }
-.shell :is(button, input, select, textarea):disabled {
+.shell :is(button, input, select, textarea):disabled,
+.shell :is(label.check, label.radio):has(> input:disabled) {
   opacity: 0.5;
+}
+/* Safari's engine dims the figures of a disabled date once more, which left them unreadable in dark. */
+.shell input[type="date"]:disabled {
+  -webkit-text-fill-color: var(--color-text);
+}
+/* Its row is faded as a whole, words and box alike. */
+.shell :is(label.check, label.radio) > input:disabled {
+  opacity: 1;
 }
 /* What cannot be pressed has no depth. The blue button turns gray instead of pale: a faded blue still looked pressable. */
 .shell :is(.secondary, .icon-button, .privacy-toggle):disabled {
@@ -317,29 +341,44 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 20%, transparent);
 }
 
-/* An option in a track (shared/motion/flow/choice-thumb.css). The thumb says what is chosen; the option itself only answers:
- * its word takes the text color under a pointer, shrinks a little under a press, and carries the focus ring in the room
- * between the thumb and the track, where the thumb cannot cover it. Two classes, so the family wins over the generic
- * action rule above whatever order the layers load in. */
+/* An option in a track (shared/motion/flow/choice-thumb.css). The thumb says what is chosen; an option that is not chosen
+ * answers like any flat control, in the thumb's own shape: a tint under a pointer, deeper under a press, and its focus ring
+ * as its edge. Its word takes the text color meanwhile and shrinks a little under a press. The chosen one answers through
+ * the thumb, which rises under a pointer and sinks under a press, and its ring stands around the thumb, in the room
+ * between it and the track. Two classes, so the family wins over the generic action rule above whatever order the layers
+ * load in. */
 .shell .range-selector.choice-track button {
   --interaction-family: period-option;
 }
 .shell .choice-track button:not(:disabled) {
+  outline: 0 solid var(--focus-ink, var(--color-accent));
+  outline-offset: 0;
   background: transparent;
-  box-shadow: none;
   translate: 0 0;
-  transition: color var(--time-state) var(--ease-state);
+  transition:
+    color var(--time-state) var(--ease-state),
+    box-shadow var(--duration-short) var(--ease-smooth),
+    outline-width var(--duration-short) var(--ease-smooth),
+    outline-offset var(--duration-short) var(--ease-smooth);
 }
 .shell .choice-track button:not(:disabled):active {
   scale: none;
 }
-.shell .choice-track button:not(:disabled):focus-visible {
-  color: var(--color-text);
-  outline: 2px solid var(--focus-ink, var(--color-accent));
+.shell .choice-track button:not([aria-pressed="true"], [aria-current], [data-chosen]) {
+  --control-press: inset 0 0 0 999px var(--tint-press), var(--depth-well);
+}
+.shell .choice-track button:is([aria-pressed="true"], [aria-current], [data-chosen]) {
+  --ring-inside: transparent;
+}
+.shell .choice-track button:is([aria-pressed="true"], [aria-current], [data-chosen]):focus-visible {
+  outline-width: 2px;
   outline-offset: 1px;
 }
+.shell .choice-track button:not(:disabled, [aria-pressed="true"], [aria-current], [data-chosen]):focus-visible {
+  color: var(--color-text);
+}
 @media (hover: hover) and (pointer: fine) {
-  .shell .choice-track button:not(:disabled):hover {
+  .shell .choice-track button:not(:disabled, [aria-pressed="true"], [aria-current], [data-chosen]):hover {
     color: var(--color-text);
   }
 }
