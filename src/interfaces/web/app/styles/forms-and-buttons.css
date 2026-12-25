@@ -77,6 +77,10 @@
 .manual-fund > .hint {
   font-size: var(--text-caption);
 }
+/* The fund's own card gives its fields their width, as drawn. */
+.manual-fund .field input {
+  max-width: none;
+}
 .manual-fund input::placeholder {
   color: var(--color-muted);
   opacity: 0.85;
