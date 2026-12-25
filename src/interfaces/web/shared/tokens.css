@@ -36,11 +36,11 @@
   --hero-top: light-dark(#131935, #1a2247);
   --color-hero: light-dark(#16327f, #274daa);
   --color-on-hero: #f6f6f7;
-  --color-hero-muted: light-dark(#b9c4de, #c0cbe6);
+  --color-hero-muted: light-dark(#b9c4de, #d0d9ef);
   --color-hero-gain: #8ff0c4;
-  /* A loss on the deep card, as pale as its gain. Paler in dark, where the card ends in a lighter blue: at least 4.5:1 on
-   * that lightest end in both themes. */
-  --color-hero-loss: light-dark(#ff8fa6, #ffb5c5);
+  /* A loss on the deep card, as pale as its gain. It and the quiet words are paler in dark, where the card ends in a lighter
+   * blue and its bands lighten that again: at least 4.5:1 on the lightest band they stand on, in both themes. */
+  --color-hero-loss: light-dark(#ff8fa6, #ffc6d2);
   --color-hero-edge: light-dark(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.12));
   /* The deep card is built of strata: each one below its head lays a bluer tint over the run, with a lit line on top. */
   --hero-band-1: light-dark(rgba(73, 126, 247, 0.039), rgba(95, 148, 255, 0.051));
