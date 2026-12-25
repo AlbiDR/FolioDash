@@ -61,12 +61,14 @@ export function Presence(props: {
     // A grid keeps a gap around a zero-height row. Shift subsequent items by that last gap
     // while the row collapses, then release the shifts in the same paint that removes the row.
     // Additive translations allow adjacent notices to collapse together without overwriting each other.
+    // With nothing after it in the grid, the last gap makes the grid itself higher, so the grid gives it back below.
     const gapSize = inGrid ? Number.parseFloat(gap) || 0 : 0;
     const siblings =
       parent === null ? [] : Array.from(parent.children).slice(Array.from(parent.children).indexOf(node) + 1);
+    const moved = siblings.length === 0 && parent !== null ? [parent] : siblings;
     const previous = spacing.current;
     const shifts: typeof previous = [];
-    for (const sibling of siblings) {
+    for (const sibling of moved) {
       const old = previous.find((shift) => shift.node === sibling);
       // A shift still running carries on from where it is, so a change of mind does not jump.
       const progress = old?.animation.effect?.getComputedTiming().progress ?? 0;
@@ -78,7 +80,10 @@ export function Presence(props: {
       if (from === 0 && to === 0) continue;
       const animation = motion.play(
         sibling,
-        [{ translate: `0 ${String(from)}px` }, { translate: `0 ${String(to)}px` }],
+        // style-allow layout-motion: the grid's own lower margin gives back a gap that no transform can take out of its height
+        sibling === parent
+          ? [{ marginBlockEnd: `${String(from)}px` }, { marginBlockEnd: `${String(to)}px` }]
+          : [{ translate: `0 ${String(from)}px` }, { translate: `0 ${String(to)}px` }],
         // Turned round midway, it takes the part of the time its way back is of the whole, as the row's transition does.
         {
           ...timing,
@@ -89,7 +94,7 @@ export function Presence(props: {
       );
       if (animation !== null) shifts.push({ node: sibling, animation, from, to });
     }
-    for (const old of previous) if (!siblings.includes(old.node)) motion.stop(old.node);
+    for (const old of previous) if (!moved.includes(old.node)) motion.stop(old.node);
     spacing.current = shifts;
     const timeout = setTimeout(() => {
       if (props.show) node.setAttribute("data-settled", "true");
