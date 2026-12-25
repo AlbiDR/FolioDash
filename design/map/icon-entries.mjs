@@ -48,7 +48,7 @@ export const appOnly = {
     "--glass, --glass-edge, --glass-shadow, --glass-blur, --depth-float": "The floating bars keep glass (glass/fill, 28px blur); their depth is depth/bar, and popup panels are drawn solid.",
     "--color-caution, --color-caution-mark, --color-error": "Amber dots and the error color. The design draws invalid fields with color/loss.",
     "--color-inspect-edge, --color-card-edge-lift, --shadow-inspect, --shadow-card-lift, --card-depth": "Hover and inspection looks of cards and charts.",
-    "--color-notice, --segment-track, --segment-thumb, --segment-thumb-shadow, --segment-hover": "--color-notice is read by no stylesheet; the segment tokens only by .segmented, which no component draws (except --segment-hover, used by the range tabs).",
+    "--color-notice": "Read by no stylesheet.",
     "--control-crowded, --mobile-nav-height, --page-inset, --gap, --card-padding, --shape-xl, the --space tiers": "Layout sizes; the design draws the results as fixed pixels.",
     "--time-*, --ease-*, --motion-*, --duration-*, --text-swap-blur": "Motion, which a mockup cannot show. Unchanged by the design.",
     "--leading-*, --weight-medium, --font-body": "Line heights, the weight of a sidebar item under a pointer, and the font.",

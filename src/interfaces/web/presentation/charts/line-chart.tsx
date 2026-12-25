@@ -331,6 +331,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
       <figcaption class="chart-title" id={titleId}>
         {props.title}
       </figcaption>
+      {props.interval !== undefined && <PointStep interval={props.interval} />}
       {/* A pinned date or a highlighted line is a chosen view; a passing pointer is not, so it does not raise the reset. */}
       <ResetView
         class="chart-reset-view"
@@ -353,12 +354,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           formatValue={props.formatValue}
         />
       )}
-      {(props.range !== undefined || props.interval !== undefined) && (
-        <div class="chart-controls">
-          {props.range !== undefined && chartControls(props.range)}
-          {props.interval !== undefined && <PointStep interval={props.interval} />}
-        </div>
-      )}
+      {props.range !== undefined && <div class="chart-controls">{chartControls(props.range)}</div>}
       <div class="chart-plot" data-inspecting={showTooltip}>
         <svg
           ref={plot}

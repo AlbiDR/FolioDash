@@ -16,90 +16,45 @@
 }
 
 /* ---------- The section bar (PageNav) ----------
- * One centred row of chips on every screen that has sections: Portfolio, Expenses and Your data
- * (portfolio-mobile-redesign.md, Section bar). Selection is neutral: the chip of the section on screen is filled, in the
- * text colour; the others are outlined and muted. A chip is drawn 32px high inside a 48px row, and its hit box takes
- * the row's whole height (web quality, touch targets). The bar stays pinned under the header while its screen scrolls:
- * here a glass capsule around the chips, under the floating header; on a phone a flush band at the top once the header
- * has scrolled away. The page's scroll padding keeps a section it jumps to clear of it. */
+ * The sections of a screen as options in one sunken track (shared/motion/flow/choice-thumb.css) on every screen that has
+ * them: Portfolio, Expenses and Your data. The bar stays pinned under the header while its screen scrolls: under the
+ * floating header here, and on a phone in a flush band at the top once the header has scrolled away. The page's scroll
+ * padding keeps a section it jumps to clear of it. */
 .dash > .page-nav {
   grid-column: 1 / -1;
 }
 .page-nav {
-  --section-chip: 2rem;
-  --section-bar-inset: calc((var(--touch-target) - var(--section-chip)) / 2);
   position: sticky;
   top: var(--section-nav-top);
   z-index: 9;
+  /* The bar is 48px high, as its hit boxes are, around a track of 40px. */
+  padding-block: calc((var(--touch-target) - 2.5rem) / 2);
 }
 html:has(.page-nav) {
   --section-nav-top: calc(var(--header-clearance, 0px) + var(--space-2));
   scroll-padding-top: calc(var(--section-nav-top) + var(--touch-target) + var(--space-3));
 }
-.page-nav-jumps {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: var(--section-bar-inset);
-  list-style: none;
-  border-radius: calc(var(--shape-md) + var(--section-bar-inset));
-}
-.page-nav .page-nav-item {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--section-chip);
-  min-height: var(--section-chip);
-  min-width: var(--touch-target);
-  padding: 0 var(--space-3);
-  color: var(--color-muted);
-  background: transparent;
-  border: 1px solid var(--edge-raised);
-  border-radius: var(--shape-md);
-  font: inherit;
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
-  cursor: pointer;
-}
-/* The hit box: the row's full 48px height and the chip's width, at least 48px, so neighbouring boxes never overlap. */
-.page-nav .page-nav-item::after {
-  content: "";
-  position: absolute;
-  inset: calc((var(--section-chip) - var(--touch-target)) / 2 - 1px) -1px;
-}
-.page-nav .page-nav-item[aria-current] {
-  color: var(--color-text);
-  background: color-mix(in srgb, var(--color-text) 12%, transparent);
-  border-color: color-mix(in srgb, var(--color-text) 16%, transparent);
+.page-nav-track {
+  width: min(24rem, 100%);
+  margin-inline: auto;
 }
 
-/* A phone: the header scrolls away like a large title, so the bar pins at the top, below the status bar of an installed
- * app, across the page's full width. While it is pinned (data-pinned, page-nav.tsx) it takes the page's color, so content
- * passes under it, and a hairline; in its place in the page it paints nothing, so it cuts no shadow of the card above it.
- * Kept here rather than in phone.css, which loads before this sheet. */
+/* A phone: the track is as wide as the page's cards. The header scrolls away like a large title, so the bar pins at the
+ * top, below the status bar of an installed app, across the page's full width. While it is pinned (data-pinned,
+ * page-nav.tsx) it takes the page's color, so content passes under it, and a hairline; in its place in the page it paints
+ * nothing, so it cuts no shadow of the card above it. Kept here rather than in phone.css, which loads before this sheet. */
 @media (max-width: 47.5rem) {
   .page-nav {
     margin-inline: calc(-1 * max(var(--page-inset), env(safe-area-inset-left)));
-  }
-  .page-nav-jumps {
-    width: auto;
-    padding: var(--section-bar-inset) max(var(--page-inset), env(safe-area-inset-right)) var(--section-bar-inset)
-      max(var(--page-inset), env(safe-area-inset-left));
-    border-radius: 0;
-    background: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    padding-inline: max(var(--page-inset), env(safe-area-inset-left)) max(var(--page-inset), env(safe-area-inset-right));
     box-shadow: inset 0 -1px 0 transparent;
   }
-  .page-nav[data-pinned="true"] > .page-nav-jumps {
+  .page-nav[data-pinned="true"] {
     background: var(--page-top);
     box-shadow: inset 0 -1px 0 var(--edge-divider);
+  }
+  .page-nav-track {
+    width: auto;
   }
   html:has(.page-nav) {
     --section-nav-top: env(safe-area-inset-top, 0px);

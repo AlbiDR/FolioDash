@@ -10,7 +10,7 @@ const assertions = await runSyntheticJourney({
   run: async ({ call, evaluate, waitFor, check }) => {
     // The performance chart's own values table; other charts on the page keep theirs.
     const rows = "document.querySelectorAll('[aria-labelledby=\"total-chart-values-heading\"] tbody tr').length";
-    // The point step is the D W M dots: its value is the pressed dot, read by the full name each dot carries.
+    // The point step is the letters D W M in a track: its value is the pressed one, read by the full name each carries.
     const current =
       "({Daily:'day',Weekly:'week',Monthly:'month'})[document.querySelector('.line-interval button[aria-pressed=true] .visually-hidden')?.textContent.trim()]";
     const settle = async (expression: string, label: string): Promise<void> => {
@@ -40,8 +40,8 @@ const assertions = await runSyntheticJourney({
     // A dense history: the period sets the step, one point stands for each month or week.
     await check(`${current}==='month'`, "a dense history offers the step, monthly over All");
     await check(
-      "(()=>{const group=document.querySelector('.line-interval .range-tabs[role=group]');const dots=[...group.querySelectorAll('button')];return group.classList.contains('range-dots')&&group.getAttribute('aria-label')==='One point per'&&dots.map(b=>b.querySelector('.range-dot-letter').textContent).join('')==='DWM'&&dots.every(b=>b.querySelector('.range-dot-letter').getAttribute('aria-hidden')==='true'&&!!b.querySelector('.range-dot'))})()",
-      "the step is drawn as the letters D W M over dots, each named in full",
+      "(()=>{const group=document.querySelector('.line-interval .range-selector[role=group]');const steps=[...group.querySelectorAll('button')];return !!group.querySelector('.choice-thumb')&&group.getAttribute('aria-label')==='One point per'&&steps.map(b=>b.querySelector('.choice-word').textContent).join('')==='DWM'&&steps.every(b=>b.querySelector('.choice-word').getAttribute('aria-hidden')==='true')})()",
+      "the step is the letters D W M in a track, each named in full",
     );
     await settle(`${rows}===5`, "five monthly points from July to November");
     await check(
@@ -120,9 +120,9 @@ const assertions = await runSyntheticJourney({
       "the period tabs keep their size beside the new control",
     );
 
-    // One control row at every width, never wrapped: the period on the left and the step at the right edge, where the
-    // value labels end. Below 40rem the tabs and the dots share the row's width and shrink together, each at least 24px
-    // wide and every one the full 48px high (docs/operations/web-quality.md). Both stay inside the card, never overlap.
+    // At every width the step stands at the right end of the title's line and the period has the row under the figures. The
+    // title keeps clear of the step. On a phone the seven periods share the card's width, each at least 24px wide; every
+    // step is 48px wide at any width (docs/operations/web-quality.md).
     for (const width of [1000, 700, 390, 320]) {
       await call("Emulation.setDeviceMetricsOverride", {
         width,
@@ -131,8 +131,8 @@ const assertions = await runSyntheticJourney({
         mobile: width < 600,
       });
       await settle(
-        `(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.portfolio-trend .chart-controls > .range-selector'),b=r('.portfolio-trend .line-interval .range-tabs'),row=r('.portfolio-trend .chart-controls'),card=r('.portfolio-trend .chart');if(!(a&&b&&row&&card))return false;const beside=Math.abs(a.bottom-b.bottom)<1&&a.right<=b.left;const floor=${String(width)}<640?24:47.5;return beside&&Math.abs(b.right-row.right)<1&&a.left>=card.left&&b.right<=card.right&&[...document.querySelectorAll('.portfolio-trend .chart-controls button')].every(t=>t.getBoundingClientRect().width>=floor-0.5&&t.getBoundingClientRect().height>=47.5)})()`,
-        `${String(width)}px: the period and the step share one row, the step at its right edge, every target 48px high and at least ${String(width < 640 ? 24 : 48)}px wide`,
+        `(()=>{const r=(s)=>document.querySelector('.portfolio-trend '+s)?.getBoundingClientRect();const a=r('.chart-controls > .range-selector'),b=r('.line-interval .range-selector'),title=r('.chart-title'),row=r('.chart-controls'),card=r('.chart');if(!(a&&b&&title&&row&&card))return false;const words=document.createRange();words.selectNodeContents(document.querySelector('.portfolio-trend .chart-title'));const clear=words.getBoundingClientRect().right<=b.left;const wide=(s,n)=>[...document.querySelectorAll('.portfolio-trend '+s+' button')].every(t=>t.getBoundingClientRect().width>=n-0.5);return clear&&Math.abs((title.top+title.bottom)/2-(b.top+b.bottom)/2)<1&&b.bottom<a.top&&Math.abs(b.right-row.right)<1&&a.left>=card.left&&a.right<=row.right+0.5&&wide('.line-interval',48)&&wide('.chart-controls',${String(width < 640 ? 24 : 48)})})()`,
+        `${String(width)}px: the step stands at the end of the title's line and the period in its own row, every step 48px wide and every period at least ${String(width < 640 ? 24 : 48)}px`,
       );
     }
     await call("Emulation.clearDeviceMetricsOverride");

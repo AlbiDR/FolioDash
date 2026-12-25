@@ -60,26 +60,8 @@
   color: var(--color-text);
 }
 
-/* The toolbar's controls share one control radius, a squircle and never a full pill; the theme control's thumb and
- * halves, inset 4px, take the nested radius. */
-.topbar :is(.theme-split, .status-chip) {
+.topbar .status-chip {
   border-radius: var(--shape-md);
-}
-.topbar :is(.theme-thumb, .theme-half) {
-  border-radius: var(--shape-sm);
-}
-/* The toolbar's buttons are raised (control-feedback.css). The theme control holds a choice: a sunken track with one raised thumb. */
-.topbar .theme-split {
-  background: var(--well-fill);
-  box-shadow:
-    inset 0 0 0 1px var(--edge-well),
-    var(--depth-well);
-}
-.topbar .theme-thumb {
-  background: var(--raised-fill);
-  box-shadow:
-    inset 0 0 0 1px var(--edge-raised),
-    var(--depth-row);
 }
 
 .topbar-title {

@@ -141,7 +141,7 @@ An owner recording is the evidence; read it before guessing.
 - No animation library or new dependency.
 - No motion gallery or preview route, which would be a speculative layer.
 - No change to token values or to the visual design.
-- No spring physics beyond the existing `--ease-spring` token. Since 2026-11-26 that curve is `--ease-rebound`, kept only for a selected chart mark's rebound ([Polished by default](polished-by-default.md#phase-2-record-2026-11-26)).
+- No spring that anyone can see bounce. `--ease-rebound` is kept only for a selected chart mark's rebound ([Polished by default](polished-by-default.md#phase-2-record-2026-11-26)). Since 2026-12-25 the thumb of a choice follows two damped paths computed in `shared/motion/flow/edge-paths.ts`: they keep the speed of a movement that is turned midway, and neither passes the ends of its track.
 - No scalar tween until a consumer exists.
 
 ## Decisions and open questions

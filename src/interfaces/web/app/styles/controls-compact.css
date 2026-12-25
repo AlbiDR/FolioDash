@@ -30,23 +30,6 @@
     align-self: center;
   }
 
-  /* Range tabs (the period, the line options and the Activity status filter): 36px tabs, so the group is 36px. Each tab
-   * carries its own hit box, 48px tall, reaching only up and down: neighbouring tabs share an edge and never overlap, and
-   * together the boxes cover the whole group. The underline is measured from the chosen label (range-selector.tsx), so it
-   * stays exactly under it. Every group here has 16px or more around it. The Import entry method is not in the tier: its
-   * labels may wrap onto two lines. */
-  .shell .range-tabs {
-    --tab-height: var(--control-compact);
-    --hit-extend: calc((var(--touch-target) - var(--tab-height)) / 2);
-  }
-  .shell .range-tabs > button {
-    min-height: var(--tab-height);
-  }
-  .shell .range-tabs > button::after {
-    content: "";
-    position: absolute;
-    inset: calc(-1 * var(--hit-extend)) 0;
-  }
   .shell :is(.secondary, .quiet-action)::after {
     content: "";
     position: absolute;

@@ -116,23 +116,9 @@
     gap: var(--space-2);
     padding-inline: 0;
   }
-  /* The controls are drawn 40px, so they do not overpower the title, and each keeps a 48px by 48px hit box: an ::after
-   * laid over the control. With 8px between them the hit boxes meet and never overlap. The theme control's halves stay
-   * 48px wide and share an edge, so their hit boxes reach only up and down. */
+  /* With 8px between the bar's controls their 48px hit boxes meet and never overlap. */
   .topbar-controls {
     gap: var(--space-2);
-  }
-  .shell .topbar .theme-split {
-    height: var(--control-crowded);
-  }
-  .shell .topbar .theme-half {
-    position: relative;
-    min-height: 0;
-  }
-  .shell .topbar .theme-half::after {
-    content: "";
-    position: absolute;
-    inset: calc((var(--control-crowded) - var(--touch-target)) / 2) 0;
   }
   .source-full {
     display: none;

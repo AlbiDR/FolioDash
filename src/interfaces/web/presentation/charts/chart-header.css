@@ -1,21 +1,29 @@
-/* A line chart's header (docs/design/portfolio-mobile-redesign.md, Performance): the title alone on its line, the
- * figures, one control row, a small gap, then the plot. The control row holds the period's tabs on the left and, where
- * a month holds several statements, the point step at the right edge, where the value labels end. The same order at
- * every width and on every line chart with controls, so a sidebar sliding across a width never rearranges it. */
+/* A line chart's header: the title, with the point step at the right of its line where a month holds several statements,
+ * then the figures, then the period's track, then the plot. The same order at every width and on every line chart with
+ * controls, so a sidebar sliding across a width never rearranges it. */
 .chart-with-controls > .chart-title:not(:has(+ .chart-subtitle)) {
   margin: 0 0 var(--space-3);
 }
-
 .chart-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
   margin-bottom: var(--space-3);
 }
-
-/* The point step keeps the right edge, also when a narrow card puts it on a row of its own. */
-.chart-controls > .line-interval {
-  margin-inline-start: auto;
+/* The step stands over the end of the title's line, which keeps its room, so the figure keeps its caption as its first
+ * child. The reset icon, when it is there, stands before the step. */
+.chart-with-controls:has(> .line-interval) {
+  --step-room: calc(3 * var(--touch-target) + 8px + var(--space-2));
+  position: relative;
+}
+.chart-with-controls:has(> .line-interval) > .chart-title {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding-inline-end: var(--step-room);
+}
+.chart-with-controls > .line-interval {
+  position: absolute;
+  top: var(--card-padding);
+  inset-inline-end: var(--card-padding);
+}
+.chart-with-controls:has(> .line-interval) > .chart-reset-view {
+  inset-inline-end: calc(var(--card-padding) + var(--step-room));
 }

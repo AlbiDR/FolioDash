@@ -139,26 +139,6 @@
     transition: none;
   }
 }
-.page-nav .page-nav-item {
-  transition:
-    color var(--duration-short) var(--ease-smooth),
-    background-color var(--duration-short) var(--ease-smooth),
-    border-color var(--duration-short) var(--ease-smooth),
-    transform var(--duration-press) var(--ease-smooth);
-}
-.page-nav .page-nav-item {
-  transition:
-    color var(--duration-short) var(--ease-smooth),
-    background-color var(--duration-short) var(--ease-smooth),
-    border-color var(--duration-short) var(--ease-smooth),
-    transform var(--duration-press) var(--ease-smooth),
-    translate var(--duration-short) var(--ease-smooth);
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-nav-item {
-    translate: none !important;
-  }
-}
 /* The outgoing landmark is inert while usePageMotion settles the latest requested destination. */
 #main-content {
   transform-origin: top center;

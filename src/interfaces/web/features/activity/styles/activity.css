@@ -58,23 +58,17 @@
    * its Status label stays on the same line as the other labels. */
   align-self: start;
 }
-/* On a phone the status filter takes its own row and its three tabs share the card's width, so the control never runs
- * past the card whatever the font. The underline is measured from the chosen label, so it still lands under it. */
-@media (max-width: 30rem) {
+/* Beside the other fields the status track is as high as they are. */
+@media (min-width: 40.001rem) {
+  .activity-status .range-selector {
+    --option-height: 2.5rem;
+    min-width: 18rem;
+  }
+}
+/* On a phone the status filter takes a row of its own and its options share the card's width. */
+@media (max-width: 40rem) {
   .activity-field.activity-status {
     flex: 1 1 100%;
-  }
-  .activity-status .range-tabs {
-    display: grid;
-    width: 100%;
-    /* The tabs are plain text in a 48px touch box, so their words sit lower than a boxed field's top edge. The box
-     * rises over the label's empty line so the words stand where the other fields' boxes begin; the label is not a
-     * control, so nothing it covers is lost. */
-    margin-top: calc(-1 * var(--space-3));
-  }
-  .activity-status .range-tabs > button {
-    min-width: 0;
-    padding-inline: 0;
   }
 }
 

@@ -1,0 +1,177 @@
+// The app loads preact/compat, so the thumb is tested with it.
+import "preact/compat";
+import { render } from "preact";
+import { afterEach, expect, it, vi } from "vitest";
+import "../../../tokens.css";
+import "../../../../app/styles/controls-and-charts.css";
+import { RangeSelector } from "../../../ui/range-selector";
+
+const host = document.createElement("div");
+host.className = "shell";
+host.style.width = "340px";
+document.body.append(host);
+afterEach(() => {
+  vi.restoreAllMocks();
+  render(null, host);
+  host.replaceChildren();
+  host.removeAttribute("dir");
+  document.documentElement.style.fontSize = "";
+});
+
+const NAMES = ["1M", "3M", "6M", "YTD", "All"];
+function show(value: string, names = NAMES): void {
+  const options = names.map((name) => ({ id: name, label: name }));
+  render(<RangeSelector label="Range" size="range" options={options} value={value} onChange={vi.fn()} />, host);
+}
+const find = (selector: string): HTMLElement => {
+  const found = host.querySelector<HTMLElement>(selector);
+  if (found === null) throw new Error(`No ${selector}`);
+  return found;
+};
+const option = (name: string): HTMLElement => {
+  const found = [...host.querySelectorAll("button")].find((button) => button.textContent === name);
+  if (found === undefined) throw new Error(`No option ${name}`);
+  return found;
+};
+const thumb = (): HTMLElement => find(".choice-thumb");
+const frame = (): Promise<number> => new Promise(requestAnimationFrame);
+const box = (element: Element): readonly [number, number] => {
+  const { left, right } = element.getBoundingClientRect();
+  return [left, right];
+};
+/** How far the thumb is from an option, on the worse of its four sides. */
+function off(name: string): number {
+  const a = thumb().getBoundingClientRect();
+  const b = option(name).getBoundingClientRect();
+  return Math.max(...(["left", "right", "top", "bottom"] as const).map((side) => Math.abs(a[side] - b[side])));
+}
+const moving = (): Animation[] => thumb().getAnimations();
+async function rest(): Promise<void> {
+  while (moving().length > 0) await frame();
+}
+/** Sets the thumb and the words to one moment of the movement, so a slow machine measures the same as a fast one. */
+function at(time: number): readonly [number, number] {
+  for (const part of [thumb(), find(".choice-words")]) {
+    for (const animation of part.getAnimations()) {
+      animation.pause();
+      animation.currentTime = time;
+    }
+  }
+  return box(thumb());
+}
+
+it("lies over the chosen option at once on arrival, on all four sides", () => {
+  show("6M");
+  expect(moving()).toHaveLength(0);
+  expect(off("6M")).toBeLessThan(0.5);
+  expect(thumb().getAttribute("aria-hidden")).toBe("true");
+  expect(find(".choice-words").getAttribute("aria-hidden")).toBe("true");
+});
+
+it("stretches over both choices, stays in its track and lands on the new one", async () => {
+  show("1M");
+  const from = box(option("1M"));
+  show("All");
+  const goal = box(option("All"));
+  expect(moving()).toHaveLength(1);
+  expect(at(0)[0]).toBeCloseTo(from[0], 0);
+  const over = at(115);
+  expect(Math.abs(over[0] - from[0])).toBeLessThan(0.5);
+  expect(over[1]).toBeGreaterThan(goal[0]);
+  for (let time = 0; time <= 520; time += 13) {
+    const [start, end] = at(time);
+    expect(start).toBeGreaterThanOrEqual(from[0] - 0.05);
+    expect(end).toBeLessThanOrEqual(goal[1] + 0.05);
+  }
+  for (const animation of moving()) animation.play();
+  await rest();
+  expect(off("All")).toBeLessThan(0.5);
+});
+
+it("goes left exactly as it goes right", async () => {
+  const track = (): readonly [number, number] => [box(option("1M"))[0], box(option("All"))[1]];
+  const ways: number[][] = [];
+  for (const [from, to] of [
+    ["1M", "All"],
+    ["All", "1M"],
+  ] as const) {
+    render(null, host);
+    show(from);
+    show(to);
+    const [left, right] = track();
+    ways.push(
+      [40, 90, 150, 230, 330, 450].flatMap((time) => {
+        const [start, end] = at(time);
+        return to === "All" ? [start - left, end - left] : [right - end, right - start];
+      }),
+    );
+  }
+  ways[0]?.forEach((place, index) => {
+    expect(Math.abs(place - (ways[1]?.[index] ?? NaN))).toBeLessThan(1);
+  });
+  await Promise.resolve();
+});
+
+it("turns round midway from where it is drawn, without a jump", () => {
+  show("1M");
+  show("All");
+  for (const time of [60, 150]) {
+    const [start, end] = at(time);
+    show(time === 60 ? "3M" : "All");
+    const after = at(0);
+    expect(Math.abs(after[0] - start)).toBeLessThan(1);
+    expect(Math.abs(after[1] - end)).toBeLessThan(1);
+  }
+});
+
+it("gives the accent to the word it leaves and the word it goes to, and to none between", async () => {
+  show("1M");
+  show("YTD");
+  const lit = (): (string | null)[] =>
+    [...host.querySelectorAll(".choice-words > [data-on]")].map((word) => word.getAttribute("data-word"));
+  expect(lit()).toEqual(["1M", "YTD"]);
+  await rest();
+  await frame();
+  expect(lit()).toEqual(["YTD"]);
+});
+
+it("does not move under reduced motion, only to its place", () => {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  Object.defineProperty(media, "matches", { value: true });
+  vi.spyOn(window, "matchMedia").mockReturnValue(media);
+  show("1M");
+  show("All");
+  expect(moving()).toHaveLength(0);
+  expect(off("All")).toBeLessThan(0.5);
+});
+
+it("follows a resize, a larger text, a reading direction and another set of options at once", async () => {
+  show("YTD");
+  host.style.width = "280px";
+  await frame();
+  await frame();
+  expect(moving()).toHaveLength(0);
+  expect(off("YTD")).toBeLessThan(0.5);
+  document.documentElement.style.fontSize = "200%";
+  await frame();
+  await frame();
+  expect(off("YTD")).toBeLessThan(0.5);
+  document.documentElement.style.fontSize = "";
+  host.style.width = "340px";
+  host.dir = "rtl";
+  show("YTD", ["1M", "YTD"]);
+  await rest();
+  await frame();
+  await frame();
+  expect(off("YTD")).toBeLessThan(0.5);
+});
+
+it("ends on the choice when an option is added while it moves", async () => {
+  show("1M", ["1M", "3M", "All"]);
+  show("All", ["1M", "3M", "All"]);
+  await frame();
+  show("All");
+  await rest();
+  await frame();
+  expect(off("All")).toBeLessThan(0.5);
+});

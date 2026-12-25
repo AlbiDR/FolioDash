@@ -106,14 +106,6 @@
   --depth-field-wrong:
     0 0 0 2px var(--color-error), inset 0 2px 4px light-dark(rgba(44, 57, 90, 0.1), rgba(0, 0, 0, 0.35));
 
-  /* The segmented control (shared/ui/range-selector.tsx): a flat track, and a raised surface on the chosen segment that is
-   * lighter than the track in both themes, with a hairline edge so it holds its shape on either. */
-  --segment-track: var(--color-surface-2);
-  --segment-thumb: light-dark(#ffffff, #3f4149);
-  --segment-thumb-shadow:
-    0 1px 2px light-dark(rgba(16, 19, 28, 0.12), rgba(0, 0, 0, 0.45)),
-    inset 0 0 0 1px light-dark(rgba(16, 19, 28, 0.05), rgba(255, 255, 255, 0.09));
-  --segment-hover: color-mix(in srgb, var(--color-text) 4.5%, transparent);
   --color-surface: light-dark(#f6f7fa, #181c23);
   --sheet-top: light-dark(#f9fafc, #1b1f28);
   --sheet-bottom: light-dark(#f3f5f9, #161921);
@@ -240,6 +232,9 @@
    * values: the global overrides remove every transition and animation, and the movement distances fall to zero. */
   --time-press: 100ms; /* a control going down under a press */
   --time-release: 280ms; /* a pressed control coming back up */
+  --time-flow: 400ms; /* the back edge of a thumb reaching the new choice, once it has let go (shared/motion/flow/) */
+  --time-flow-front: 190ms; /* its front edge reaching the new choice */
+  --time-flow-hold: 120ms; /* how long the back edge holds the old choice first */
   --time-cue: 150ms; /* a one-shot cue on a control */
   --time-state: 180ms; /* hover, focus, colour and selection changes */
   --time-emphasis: 220ms; /* a change that settles with emphasis, such as a confirmed selection */

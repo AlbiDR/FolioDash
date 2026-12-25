@@ -309,39 +309,31 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 20%, transparent);
 }
 
-/* Keep selection separate from hover/focus. The moving pill or underline remains visible throughout. Two classes, so
- * the family wins over the generic action rule above whatever order the layers load in. */
-.shell .range-tabs button {
+/* An option in a track (shared/motion/flow/choice-thumb.css). The thumb says what is chosen; the option itself only answers:
+ * its word takes the text color under a pointer, shrinks a little under a press, and carries the focus ring in the room
+ * between the thumb and the track, where the thumb cannot cover it. Two classes, so the family wins over the generic
+ * action rule above whatever order the layers load in. */
+.shell .range-selector button {
   --interaction-family: period-option;
 }
-.shell .range-selector button[aria-pressed="true"] {
+.shell .choice-track button:not(:disabled) {
   background: transparent;
-}
-.shell .range-selector button:not(:disabled):active {
-  scale: var(--motion-control-press);
-}
-/* A segmented option or a range tab answers hover with a quiet tint and focus with a ring inside its own edge: the
- * selection pill or underline is measured from the option's resting box, so a lifted label would float off it, and the
- * shared outer halo would draw a heavy frame around one option of a group. A chosen segment keeps its raised surface
- * under either; a chosen tab keeps its accent and takes the tint like the others, since it has no surface of its own. */
-.shell .range-tabs > button:not(:disabled):is(:hover, :focus-visible) {
-  translate: 0 0;
-  color: var(--color-text);
-}
-.shell .range-tabs > button:not(:disabled):hover {
-  background: var(--segment-hover);
   box-shadow: none;
+  translate: 0 0;
+  transition: color var(--time-state) var(--ease-state);
 }
-.shell .range-tabs > button[aria-pressed="true"]:not(:disabled):is(:hover, :focus-visible) {
-  color: var(--color-accent);
+.shell .choice-track button:not(:disabled):active {
+  scale: none;
 }
-/* The ring is a shadow, so it is the only ring: a transparent outline takes the place of the browser's own outer focus
- * ring, which would otherwise frame this one from outside and spill past the track, and forced colours draw that
- * outline where they drop the shadow. */
-.shell .range-tabs > button:not(:disabled):focus-visible {
-  box-shadow: inset 0 0 0 2px var(--focus-ink, var(--color-accent));
-  outline: 2px solid transparent;
-  outline-offset: -2px;
+.shell .choice-track button:not(:disabled):focus-visible {
+  color: var(--color-text);
+  outline: 2px solid var(--focus-ink, var(--color-accent));
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .shell .choice-track button:not(:disabled):hover {
+    color: var(--color-text);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

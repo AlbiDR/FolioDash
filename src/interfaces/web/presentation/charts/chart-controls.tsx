@@ -21,6 +21,7 @@ export function chartControls(range: ChartRangeChoice): ComponentChildren {
   return (
     <RangeSelector
       label="Chart time range (charts only)"
+      size="range"
       options={range.options}
       value={range.value}
       onChange={(id) => {

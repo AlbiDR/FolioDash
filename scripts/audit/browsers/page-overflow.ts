@@ -137,11 +137,10 @@ async function checkGroup(page: Page, route: string, selector: string, group: nu
       expectThat(false, "no period selector on the screen", here);
       continue;
     }
-    const compact = report.width >= 1024;
-    // Below 40rem the Performance tabs and the step's dots share one row and shrink together to a 24px floor (WCAG 2.5.8;
-    // docs/operations/web-quality.md, owner decision 2026-12-10); the Activity status filter keeps its own 40px floor.
-    const sharedRow = selector.includes(".chart-controls") && report.width < 640;
-    const floor = sharedRow ? 24 : report.width < 368 ? 40 : 48;
+    // On a phone a chart's periods share the card's width, down to a 24px floor (WCAG 2.5.8; docs/operations/web-quality.md);
+    // the three words of Activity's status always have 48px.
+    const period = selector.includes(".chart-controls");
+    const floor = period && report.width < 640 ? 24 : 48;
     const starved = report.chosen === index ? "" : `; ${String(count)} buttons counted${await framesDrawn(page)}`;
     expectThat(report.chosen === index, `option ${String(index + 1)} is not the chosen one${starved}`, here);
     expectThat(
@@ -149,27 +148,13 @@ async function checkGroup(page: Page, route: string, selector: string, group: nu
       `a period button is ${report.smallest.toFixed(1)}px wide, under ${String(floor)}px`,
       here,
     );
-    expectThat(report.drift <= 0.5, `the underline is ${report.drift.toFixed(2)}px off the chosen label`, here);
+    expectThat(report.drift <= 0.5, `the thumb is ${report.drift.toFixed(2)}px off the chosen option`, here);
+    expectThat(report.height >= 47.5, `an option's hit box is ${report.height.toFixed(1)}px high, under 48px`, here);
+    // A period's track is 44px; a status track is as high as the fields beside it and 40px in a row of its own on a phone.
+    const height = period ? 44 : report.width <= 640 ? 40 : 48;
     expectThat(
-      report.underlineWidthDrift <= 0.5,
-      `the underline is ${report.underlineWidthDrift.toFixed(2)}px wider or narrower than its label`,
-      here,
-    );
-    expectThat(
-      report.bottomDrift <= 0.5,
-      `the underline is ${report.bottomDrift.toFixed(2)}px off the tab's bottom edge`,
-      here,
-    );
-    expectThat(
-      report.underlineHeightDrift <= 0.5,
-      `the underline is ${report.underlineHeightDrift.toFixed(2)}px off its 2px height`,
-      here,
-    );
-    // The compact tier: 36px tabs, so a 36px group, from 1024px; the 48px tabs below it. A tab has no track around it
-    // since the 2026-12-10 redesign, so the tab is the group's height (it was a 30px pill in a 36px track).
-    expectThat(
-      compact ? report.group <= 36.5 && report.height <= 36.5 : report.height >= 47.5,
-      `the group is ${report.group.toFixed(1)}px and its tabs ${report.height.toFixed(1)}px at ${String(report.width)}px`,
+      Math.abs(report.group - height) <= 0.5,
+      `the track is ${report.group.toFixed(1)}px high at ${String(report.width)}px, not ${String(height)}px`,
       here,
     );
     expectThat(report.pastCard <= 0.5, `the selector reaches ${report.pastCard.toFixed(1)}px past its card`, here);

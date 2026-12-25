@@ -62,7 +62,7 @@ const SCREENS: readonly Screen[] = [
   },
   {
     route: "activity",
-    targets: [CARD, { label: "status tab", selector: ".activity-status .range-tabs button" }, BUTTON],
+    targets: [CARD, { label: "status tab", selector: ".activity-status .range-selector button" }, BUTTON],
   },
 ];
 

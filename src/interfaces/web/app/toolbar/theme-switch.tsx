@@ -1,15 +1,14 @@
 /*
  * Ported from KokonutUI's switch button (https://kokonutui.com), MIT License, Copyright (c) 2025 kokonutUI.
  * Source: the owner's draft of components/kokonutui/switch-button.tsx (React, Tailwind, View Transitions).
- * The joined track and its gliding thumb follow BoardUI's segmented control (https://boardui.com, MIT License,
- * registry item segmented-control): a tinted track, the chosen half on a raised surface that slides between halves.
+ * The joined track with its two halves follows BoardUI's segmented control (https://boardui.com, MIT License, registry
+ * item segmented-control). The track and the thumb are the app's own (shared/motion/flow/), as on every other choice.
  *
  * Kept: the sun and moon icon built from a bitten disc and its rays, each part animated from its old computed pose
  * with the Web Animations API, and the new theme spreading from the pressed half as a circle through a view transition.
  * Departures, recorded in docs/design/ui-system.md: Preact instead of React; FolioDash tokens for colour, shape and
  * every duration and easing instead of Tailwind classes and literal milliseconds; two halves, as the owner chose: the
- * icon flips between light and dark, and Auto follows the device; the thumb's place and width are set in CSS from
- * the halves' own widths instead of measured; the theme lives in the color-scheme meta tag (shared/tokens.css) instead of a
+ * icon flips between light and dark, and Auto follows the device; the theme lives in the color-scheme meta tag (shared/tokens.css) instead of a
  * `dark` class; named view-transition elements are unnamed during the reveal so the toolbar and sidebar are revealed
  * with the page; no reveal while a page transition runs; ten rays instead of eight, and the sun and moon of the design's
  * icon set. The moon at rest is that set's own drawing, whose soft tips a bitten disc cannot have: it takes the disc's
@@ -21,6 +20,7 @@ import { type DrawnTheme, type ThemeChoice, otherTheme, resolvedTheme } from "..
 import { planMorph, revealFrom, snapshot } from "./theme-morph";
 import "./theme-switch.css";
 import { Button } from "../../shared/controls/actions/button";
+import { ChoiceThumb } from "../../shared/motion/flow/choice-thumb";
 import { DRAWINGS, ECLIPSE } from "../../shared/ui/drawings/icon-drawings";
 import { Icon } from "../../shared/ui/icons";
 
@@ -68,8 +68,8 @@ export function ThemeSwitch(props: {
     else revealFrom(button, apply);
   };
   return (
-    <div class="theme-split" role="group" aria-label="Theme" data-auto={auto} data-shows={props.shown}>
-      <span class="theme-thumb" aria-hidden="true" />
+    <div class="theme-split choice-track" role="group" aria-label="Theme" data-auto={auto} data-shows={props.shown}>
+      <ChoiceThumb chosen={auto ? 1 : 0} />
       <Button
         level="bare"
         class="theme-half theme-flip"

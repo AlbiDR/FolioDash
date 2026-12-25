@@ -2,17 +2,17 @@ import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { prefersReducedMotion } from "../motion/reduced-motion";
 import { Button } from "../controls/actions/button";
+import { ChoiceThumb } from "../motion/flow/choice-thumb";
 import { useMediaQuery } from "./use-media-query";
 
 /**
- * The section bar: one centred row of chips on every screen that has sections (portfolio-mobile-redesign.md, Section
- * bar). Each chip scrolls to its section's heading and moves focus there without changing the route, so the address
- * bar and bookmarks stay as they are. The chip of the section on screen is the current one: the first until a later
- * section reaches the middle of the viewport. A tapped chip stays current while the page glides to its section, so the
+ * The section bar: the sections of a screen as options in one track, on every screen that has them. Each option scrolls to its section's heading and moves focus there without changing the route, so the address
+ * bar and bookmarks stay as they are. The option of the section on screen is the current one: the first until a later
+ * section reaches the middle of the viewport. A tapped option stays current while the page glides to its section, so the
  * sections passed on the way do not flicker through the bar, and a section the page cannot bring to the middle (the
  * last one, near the end of the page) still reads as the one chosen.
  *
- * The chips are buttons, not fragment links, because the app routes on the address's fragment; so the section on screen
+ * The options are buttons, not fragment links, because the app routes on the address's fragment; so the section on screen
  * is found with an IntersectionObserver, the fallback the platform's own scroll-spy (`:target-current`) documents, and
  * mirrored in `aria-current`.
  *
@@ -75,43 +75,51 @@ export function PageNav(props: {
   }, [ids]);
   return (
     <nav class="page-nav" aria-label="Sections" ref={bar} data-pinned={pinned}>
-      <ul class="page-nav-jumps glass-surface">
-        {props.items.map((item) => (
-          <li key={item.id}>
-            <Button
-              level="bare"
-              class="page-nav-item"
-              aria-current={item.id === current ? "location" : undefined}
-              onClick={() => {
-                const target = document.getElementById(item.id);
-                if (target === null) return;
-                setCurrent(item.id);
-                holdUntilScrollEnds(jumping);
-                // A disclosure is opened first and its summary focused, so the jump lands on readable content.
-                if (target instanceof HTMLDetailsElement) target.open = true;
-                // The page glides to the section; reduced motion jumps at once. The pinned bar's height is kept clear
-                // by the page's scroll padding.
-                target.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
-                if (target instanceof HTMLDetailsElement) {
-                  target.querySelector("summary")?.focus({ preventScroll: true });
-                  return;
-                }
-                // A chart's caption is not focusable by itself; it takes focus only from here.
-                if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
-                target.focus({ preventScroll: true });
-              }}
-            >
-              {item.label}
-            </Button>
-          </li>
-        ))}
-      </ul>
+      <div class="page-nav-track choice-track">
+        <ul class="choice-options">
+          {props.items.map((item) => (
+            <li key={item.id}>
+              <Button
+                level="bare"
+                class="page-nav-item"
+                aria-current={item.id === current ? "location" : undefined}
+                onClick={() => {
+                  const target = document.getElementById(item.id);
+                  if (target === null) return;
+                  setCurrent(item.id);
+                  holdUntilScrollEnds(jumping);
+                  // A disclosure is opened first and its summary focused, so the jump lands on readable content.
+                  if (target instanceof HTMLDetailsElement) target.open = true;
+                  // The page glides to the section; reduced motion jumps at once. The pinned bar's height is kept clear
+                  // by the page's scroll padding.
+                  target.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+                  if (target instanceof HTMLDetailsElement) {
+                    target.querySelector("summary")?.focus({ preventScroll: true });
+                    return;
+                  }
+                  // A chart's caption is not focusable by itself; it takes focus only from here.
+                  if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+                  target.focus({ preventScroll: true });
+                }}
+              >
+                <span class="choice-word" data-word={item.label}>
+                  {item.label}
+                </span>
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <ChoiceThumb
+          chosen={props.items.findIndex((item) => item.id === current)}
+          words={props.items.map((item) => item.label)}
+        />
+      </div>
     </nav>
   );
 }
 
 /**
- * Keeps the chosen chip while a jump scrolls. Where the browser reports `scrollend`, the hold lasts until that event; a
+ * Keeps the chosen option while a jump scrolls. Where the browser reports `scrollend`, the hold lasts until that event; a
  * jump that does not move the page releases at once after a short wait. Elsewhere it lasts until the page has been still
  * for that same wait.
  */

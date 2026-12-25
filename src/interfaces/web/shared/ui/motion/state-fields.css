@@ -70,74 +70,19 @@
     color-mix(in srgb, currentcolor 14%, transparent)
   );
 }
-.range-selector {
-  position: relative;
-  isolation: isolate;
+/* An option in a track (shared/motion/flow/choice-thumb.css). The thumb and its two edges are drawn from script, by flow.ts;
+ * here is what stays in place. A word that was already under the thumb when it was pressed is crossed by no edge, so it
+ * turns to the accent where it is. */
+.choice-words > span[data-soft]::before,
+.choice-words > span[data-soft]::after {
+  transition: opacity var(--time-press) linear;
 }
-/* Range tabs (RangeSelector, docs/design/portfolio-mobile-redesign.md, Performance): plain text tabs along a thin line.
- * The chosen tab is accent and semibold with a short accent underline, measured from its label and sliding to it, after
- * Bklit UI's SegmentedControl (MIT, Copyright (c) 2026 uixmat; register in astryx-reference.md). Arrow, Home and End keys
- * live in RangeSelector. */
-.range-tabs > .tab-underline {
-  position: absolute;
-  top: 0;
-  /* The underline never reaches past its group, even with a measurement from a wider layout that the next resize callback
-   * has not replaced yet (WebKit at 320px on CI kept the 1440px one and widened the page). Left stays 0 whenever the
-   * measurement fits, so only the translate moves. */
-  left: min(0px, 100% - var(--indicator-left) - min(var(--indicator-width), 100%));
-  width: min(var(--indicator-width), 100%);
-  height: var(--tab-underline);
-  border-radius: var(--tab-underline);
-  background: var(--color-accent);
-  translate: var(--indicator-left) calc(var(--indicator-top) - var(--tab-underline));
-  pointer-events: none;
-  /* style-allow layout-motion: the underline takes the chosen label's own width, which differs per label; scaling would distort its rounded ends */
-  transition:
-    translate var(--duration-feedback) var(--ease-smooth),
-    width var(--duration-feedback) var(--ease-smooth);
+.choice-word {
+  transition: scale var(--time-release) var(--ease-smooth);
 }
-/* A re-measure after a resize, a late font or a new direction puts the underline on the choice at once (range-selector.tsx). */
-.range-tabs > .tab-underline[data-instant] {
-  transition: none;
-}
-.range-tabs > .tab-underline[hidden] {
-  display: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .range-tabs > .tab-underline {
-    transition: none;
-  }
-}
-.range-selector button[aria-pressed="true"] {
-  background: transparent;
-  box-shadow: none;
-}
-.range-selector button {
-  position: relative;
-}
-.range-tabs > button {
-  transition:
-    color var(--duration-short) var(--ease-smooth),
-    background var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth);
-}
-.range-tabs > button::before {
-  transition: background var(--duration-short) var(--ease-smooth);
-}
-/* A reporting-window change is an explicit selection, not a generic button
- * press. The recipe is shared by every RangeSelector consumer and never
- * delays the immediately-updated chart geometry or selected state. */
-.motion-range-select button[aria-pressed="true"] {
-  animation: motion-range-confirm var(--duration-feedback) var(--ease-smooth);
-}
-/* The chart's line options confirm only once a person chooses (charts/choices/line-options.tsx). */
-.line-choice:not(.chosen) .motion-range-select button[aria-pressed="true"] {
-  animation: none;
-}
-@keyframes motion-range-confirm {
-  50% {
-    scale: 1.03;
-  }
+button:active > .choice-word {
+  scale: var(--motion-control-press);
+  transition-duration: var(--time-press);
 }
 /* 15: Input hover border. 16: Input focus ring. */
 .field input,

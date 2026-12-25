@@ -167,12 +167,10 @@ export interface Measurement {
 }
 
 /**
- * The period tabs (Portfolio and Fund). Below 23rem the six tabs share the card's width, an owner-delegated exception
- * recorded in docs/operations/web-quality.md: at least 40px wide there, 48px from 23rem up, and never past the card. The
- * underline is measured from the chosen tab's label (range-selector.tsx), so it must sit exactly under it whatever the
- * width: its left edge and width equal the label's and its bottom the tab's within half a pixel, for the first and the
- * last option, and it is 2px tall. A screen with several selectors (a fund's page has one on each chart) has each measured
- * on its own, `which` being its place among them. (Until the 2026-12-10 redesign this measured a raised surface over the whole button.)
+ * One of several options in a track: a chart's period and Activity's status (range-selector.tsx). The thumb is measured from
+ * the chosen option, so all four of its sides must match that option's within half a pixel, for the first and the last
+ * option and at every width. Every option keeps a hit box 48px high, and the track stays in its card. A screen with several
+ * selectors (a fund's page has one on each chart) has each measured on its own, `which` being its place among them.
  */
 export const selectorScript = (selector: string, which = 0): string => `(() => {
   const group = document.querySelectorAll(${JSON.stringify(selector)})[${String(which)}] ?? null;
@@ -180,19 +178,16 @@ export const selectorScript = (selector: string, which = 0): string => `(() => {
   const buttons = [...group.querySelectorAll("button")];
   const chosen = buttons.findIndex((button) => button.getAttribute("aria-pressed") === "true");
   const box = group.getBoundingClientRect();
-  const line = group.querySelector(":scope > .tab-underline").getBoundingClientRect();
+  const thumb = group.querySelector(":scope > .choice-thumb").getBoundingClientRect();
   const target = buttons[chosen].getBoundingClientRect();
-  const label = buttons[chosen].querySelector(".range-tab-label").getBoundingClientRect();
+  const hit = getComputedStyle(buttons[chosen], "::after");
   const card = group.closest(".chart,.card").getBoundingClientRect();
   return {
     width: window.innerWidth,
     smallest: Math.min(...buttons.map((button) => button.getBoundingClientRect().width)),
-    height: target.height,
+    height: target.height - parseFloat(hit.top) - parseFloat(hit.bottom),
     group: box.height,
-    drift: Math.abs(line.left - label.left),
-    bottomDrift: Math.abs(line.bottom - target.bottom),
-    underlineWidthDrift: Math.abs(line.width - label.width),
-    underlineHeightDrift: Math.abs(line.height - 2),
+    drift: Math.max(...["left", "right", "top", "bottom"].map((side) => Math.abs(thumb[side] - target[side]))),
     pastCard: Math.max(0, box.right - card.right, ...buttons.map((button) => button.getBoundingClientRect().right - box.right)),
     chosen,
   };
@@ -201,12 +196,11 @@ export const selectorScript = (selector: string, which = 0): string => `(() => {
 export interface SelectorReport {
   readonly width: number;
   readonly smallest: number;
+  /** The height of the chosen option's hit box. */
   readonly height: number;
   readonly group: number;
+  /** How far the thumb is from the chosen option, on the worst of its four sides. */
   readonly drift: number;
-  readonly bottomDrift: number;
-  readonly underlineWidthDrift: number;
-  readonly underlineHeightDrift: number;
   readonly pastCard: number;
   readonly chosen: number;
 }
@@ -216,7 +210,7 @@ export interface SelectorReport {
  * drawn 40px high and carries a hit box, an ::after laid over it. From 1024px: every hit box is at least 48 by 48,
  * the control is no taller than 40px, the hit box is centred on it, no hit box overlaps another control's box, and no
  * hit box is cut by an ancestor that clips or reaches past the window. Below 1024px a button has no hit box and is the usual 48px.
- * The parts web-quality.md names as smaller at every width (the section tabs, the icon buttons and the amounts button)
+ * The parts web-quality.md names as smaller at every width (the options in a track, the icon buttons and the amounts button)
  * carry a hit box at every width, are not counted as compact, and are held to the same rules at every width.
  */
 export const CONTROLS = `(() => {
@@ -247,8 +241,10 @@ export const CONTROLS = `(() => {
   const found = { width: window.innerWidth, compact: 0, small: [], tall: [], offCentre: [], overlaps: [], clipped: [], rows: [] };
   for (const item of boxes) {
     if (!item.hit) continue;
-    if (!item.element.matches(".page-nav-item,.icon-button,.privacy-toggle")) found.compact += 1;
-    if (item.rect.w < 47.5 || item.rect.h < 47.5) found.small.push(item.name + " " + Math.round(item.rect.w) + "x" + Math.round(item.rect.h));
+    if (!item.element.matches(".choice-track button,.icon-button,.privacy-toggle")) found.compact += 1;
+    // On a phone a chart's seven periods share the card's width (web-quality.md): 24px is their floor there.
+    const floor = window.innerWidth < 640 && item.element.matches("[data-size=range] > button") ? 23.5 : 47.5;
+    if (item.rect.w < floor || item.rect.h < 47.5) found.small.push(item.name + " " + Math.round(item.rect.w) + "x" + Math.round(item.rect.h));
     if (item.box.height > 40.5) found.tall.push(item.name + " " + Math.round(item.box.height) + "px");
     // Beside a taller field in the same row, a compact control shares its vertical centre.
     for (const sibling of item.element.parentElement === null ? [] : [...item.element.parentElement.children]) {

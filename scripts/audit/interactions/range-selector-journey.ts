@@ -152,14 +152,14 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await waitFor(
     async () =>
       (await evaluate(
-        "(()=>{window.auditSelector.querySelector('.tab-underline').getBoundingClientRect();return window.auditSelector.getAnimations({subtree:true}).every(a=>a.playState!=='running')})()",
+        "(()=>{window.auditSelector.querySelector('.choice-thumb').getBoundingClientRect();return window.auditSelector.getAnimations({subtree:true}).every(a=>a.playState!=='running')})()",
       )) === true,
-    "RTL selection underline animation settlement",
+    "RTL selection thumb settlement",
   );
-  // The measured underline sits under the chosen label exactly as drawn, focused: a period tab does not lift on focus.
+  // The thumb lies over the chosen option exactly as drawn, also while the option has the focus.
   await check(
-    "(()=>{const s=window.auditSelector.querySelector('.tab-underline').getBoundingClientRect(),a=document.activeElement,b=a.getBoundingClientRect(),l=a.querySelector('.range-tab-label').getBoundingClientRect();return a.matches(':focus-visible')&&Math.abs(s.left-l.left)<1&&Math.abs(s.width-l.width)<1&&Math.abs(s.bottom-b.bottom)<1})()",
-    "RTL selection underline sits under the selected label",
+    "(()=>{const s=window.auditSelector.querySelector('.choice-thumb').getBoundingClientRect(),a=document.activeElement,b=a.getBoundingClientRect();return a.matches(':focus-visible')&&['left','right','top','bottom'].every(side=>Math.abs(s[side]-b[side])<0.5)})()",
+    "RTL selection thumb lies over the selected option",
   );
   await evaluate("window.auditSelector.dir='ltr';window.auditOption.focus()");
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });

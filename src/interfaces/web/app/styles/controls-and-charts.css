@@ -29,156 +29,29 @@ select {
   pointer-events: none;
 }
 
-/* Range tabs (shared/ui/range-selector.tsx; docs/design/portfolio-mobile-redesign.md, Performance): plain text tabs
- * along a thin line, the chosen one accent and semibold over a short accent underline. Each tab is its own 48 by 48 hit
- * box, so nothing reaches past it; the label rests just above the line. No track, no surface and no pill. */
-.range-tabs {
-  --tab-underline: 2px;
-  --tab-height: var(--touch-target);
+/* Range tabs (shared/ui/range-selector.tsx) stand in the shared track (shared/motion/flow/choice-thumb.css). A period is set
+ * small in a taller track, and the point step is the smallest, because it stands on a chart's title line. */
+.range-selector.choice-track {
   display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
 }
-.range-tabs > button {
-  display: inline-flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-width: var(--touch-target);
-  height: var(--tab-height);
-  padding: 0 var(--space-2) var(--space-1);
-  font: inherit;
-  font-size: var(--text-small);
-  font-weight: var(--weight-regular);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-muted);
-  background: transparent;
-  border: 0;
-  border-radius: var(--shape-md);
-  cursor: pointer;
+.range-selector[data-size="range"] {
+  --option-height: 2.25rem;
+  --option-text: var(--text-caption);
 }
-/* The thin line: each tab draws its own stretch, so tabs that wrap onto a second row keep one under each row. */
-.range-tabs > button::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--edge-divider);
+.range-selector[data-size="step"] {
+  --option-height: 1.75rem;
+  --option-text: var(--text-caption);
 }
-.range-tabs > button[aria-pressed="true"] {
-  color: var(--color-accent);
-  font-weight: var(--weight-semibold);
-}
-/* Every tab reserves its label's semibold width under the label, so choosing a tab never moves its neighbours. */
-.range-tab-label,
-.range-dot-letter {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-}
-:is(.range-tab-label, .range-dot-letter)::after {
-  content: attr(data-label);
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  font-weight: var(--weight-semibold);
-  user-select: none;
-}
-
-/* The point step (RangeSelector's "dots" look; portfolio-mobile-redesign.md, Performance): the letters D W M on the
- * period labels' baseline, each over a dot on the period's thin line, which runs from the first dot to the last with no
- * fill. A dot is a small hollow grey ring; the chosen one is an accent disc in a darker disc with a thin ring, and its
- * letter takes the tabs' accent and semibold. Each option keeps the 48px tab, so its hit box is the whole tab. */
-.range-dots > button {
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding-inline: 0;
-}
-.range-dots > button:first-of-type::before {
-  inset-inline-start: 50%;
-}
-.range-dots > button:last-of-type::before {
-  inset-inline-end: 50%;
-}
-.range-dot {
-  position: absolute;
-  bottom: 0.5px;
-  left: 50%;
-  width: 0.4375rem;
-  height: 0.4375rem;
-  translate: -50% 50%;
-  border: 1.5px solid var(--color-muted);
-  border-radius: var(--shape-full);
-  background: var(--color-surface);
-}
-.range-dots > button[aria-pressed="true"] > .range-dot {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  box-shadow:
-    0 0 0 2.5px color-mix(in srgb, var(--color-accent) 22%, var(--color-surface)),
-    0 0 0 3.5px color-mix(in srgb, var(--color-accent) 55%, var(--color-surface));
-}
-
-@media (forced-colors: active) {
-  .range-tabs > .tab-underline {
-    background: Highlight;
-  }
-  .range-tabs > button::before {
-    background: GrayText;
-  }
-  .range-dot {
-    border-color: GrayText;
-    background: Canvas;
-  }
-  .range-dots > button[aria-pressed="true"] > .range-dot {
-    border-color: Highlight;
-    background: Highlight;
-  }
-}
-
-/* The Performance control row on a phone (owner decision 2026-12-10: one row, never wrapped; docs/operations/web-quality.md).
- * Six tabs and the three point dots at the 48px target need 432px, and a phone's card leaves 256 to 326px, so below 40rem
- * the tabs and the dots share the row's width and shrink together, in proportion to their 48px bases: about 35px each at
- * 390px, 34px at 375px and 28px at 320px, with every target keeping its full 48px height. Seven tabs (3Y added) share
- * the same row. The floor is 24px, which WCAG 2.5.8 asks for. This covers these two controls only. The underline is
- * measured from the chosen label (range-selector.tsx), so it stays under it at any width. */
+/* On a phone a period is as wide as its card. Seven options share 326px at 390px, 45px each, and 256px at 320px, 35px each,
+ * at their full 48px height: the one place an option may be narrower than 48px (docs/operations/web-quality.md; WCAG
+ * 2.5.8 asks for 24px). */
 @media (max-width: 40rem) {
-  .chart-controls {
-    flex-wrap: nowrap;
-    gap: var(--space-2);
-  }
-  .chart-controls > .range-tabs {
+  .range-selector.choice-track:not([data-size="step"]) {
     display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    flex: 1 1 calc(var(--touch-target) * 6);
-    min-width: 0;
   }
-  .chart-controls > .range-tabs:has(> button:nth-child(7)) {
-    flex-basis: calc(var(--touch-target) * 7);
-  }
-  .chart-controls > .line-interval {
-    flex: 0 1 calc(var(--touch-target) * 3);
-    min-width: 0;
-  }
-  .chart-controls > .line-interval .range-dots {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-  }
-  .chart-controls :is(.range-tabs, .range-dots) > button {
+  .range-selector[data-size="range"] > button {
     min-width: 0;
     padding-inline: 0;
-  }
-}
-
-/* Below 23rem (368px) the labels are a step smaller so neighbours keep a gap at 25px a tab (YTD beside 6M), and the
- * tabs and the dots touch: seven tabs and three dots beside a desktop scrollbar at 320px leave 241px, 24.1px each. */
-@media (max-width: 23rem) {
-  .chart-controls {
-    gap: 0;
-  }
-  .chart-controls :is(.range-tabs, .range-dots) > button {
-    font-size: var(--text-caption);
   }
 }
 

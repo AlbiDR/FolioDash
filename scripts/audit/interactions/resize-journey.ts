@@ -189,15 +189,14 @@ export async function resizeJourney({
     ),
     "window resize: Performance follows without its height bouncing",
   );
-  // The demo with a statement every week offers the point step: the period's tabs and the D W M dots on one control
-  // row, the dots at its right edge, in the card beside the hero (the narrower cards are checked by the chart points
-  // audit).
+  // The demo with a statement every week offers the point step at the right end of the chart's title line, over the period's
+  // own row (every width is checked by the chart points audit).
   await visit("overview", 1440, "frequent");
   await waitFor(
     async () =>
       (await evaluate(
-        "(()=>{const r=(s)=>document.querySelector(s)?.getBoundingClientRect();const a=r('.portfolio-trend .chart-controls > .range-selector'),b=r('.portfolio-trend .line-interval .range-tabs'),row=r('.portfolio-trend .chart-controls');return !!(a&&b&&row)&&Math.abs(a.bottom-b.bottom)<1&&a.right<=b.left&&Math.abs(b.right-row.right)<1})()",
+        "(()=>{const r=(s)=>document.querySelector('.portfolio-trend '+s)?.getBoundingClientRect();const a=r('.chart-controls > .range-selector'),b=r('.line-interval .range-selector'),t=r('.chart-title'),row=r('.chart-controls');return !!(a&&b&&t&&row)&&Math.abs((t.top+t.bottom)/2-(b.top+b.bottom)/2)<1&&b.bottom<a.top&&Math.abs(b.right-row.right)<1})()",
       )) === true,
-    "the point step shares the period's row on the demo with a statement every week",
+    "the point step stands on the chart's title line on the demo with a statement every week",
   );
 }

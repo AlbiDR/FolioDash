@@ -131,14 +131,6 @@
 .skip-link {
   transition: transform var(--duration-short) var(--ease-standard);
 }
-.page-nav-item:focus-visible {
-  translate: 0 var(--motion-lift);
-}
-@media (hover: hover) and (pointer: fine) {
-  .page-nav-item:hover {
-    translate: 0 var(--motion-lift);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   /* The state owner: small state movements for workflow controls, their icons and their cards, and the easing of existing
  * state transitions. Owner: docs/design/polished-by-default.md.
@@ -190,9 +182,6 @@
     rotate: -8deg;
   }
   .demo-nav a:active {
-    scale: var(--motion-control-press);
-  }
-  .page-nav .page-nav-item:active {
     scale: var(--motion-control-press);
   }
   .privacy-toggle:active .privacy-icon {
@@ -357,37 +346,5 @@
     box-shadow:
       0 0 0 2px var(--color-surface),
       0 0 0 10px transparent;
-  }
-}
-
-/* The theme control (app/toolbar/theme-switch.tsx): the thumb glides to the half in use and takes its width, and the whole control lifts
- * under focus like the toolbar's other controls. Its halves do not lift on their own, so the thumb stays under them. */
-.theme-thumb {
-  /* style-allow layout-motion: the halves differ in width, and scaling the thumb would distort its rounded corners */
-  transition:
-    translate var(--time-state) var(--ease-settle),
-    width var(--time-state) var(--ease-settle);
-}
-.theme-split {
-  transition: translate var(--duration-feedback) var(--ease-smooth);
-}
-.theme-split:has(> .theme-half:focus-visible) {
-  translate: 0 var(--motion-lift);
-}
-.shell .theme-split > .theme-half:not(:disabled):is(:hover, :focus-visible) {
-  translate: 0 0;
-}
-@media (hover: hover) and (pointer: fine) {
-  .theme-split:has(> .theme-half:hover) {
-    translate: 0 var(--motion-lift);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .theme-thumb,
-  .theme-split {
-    transition: none;
-  }
-  .theme-split:has(> .theme-half) {
-    translate: none;
   }
 }
