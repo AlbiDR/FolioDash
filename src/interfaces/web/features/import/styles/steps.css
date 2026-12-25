@@ -100,6 +100,9 @@
 }
 
 /* How it works: three columns where they fit, each a small title over quiet words. */
+.import .import-guide {
+  margin-top: 0;
+}
 .import-guide .glossary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));

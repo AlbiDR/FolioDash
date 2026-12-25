@@ -290,6 +290,11 @@
   clip-path: inset(50%);
 }
 
+/* With nothing else in it the whole foot takes none either: on a phone its two gaps stood between the cards and the summary. */
+.questions-foot:not(:has(> :not(.status:empty))) {
+  position: absolute;
+}
+
 .questions-foot .field-error {
   margin: 0;
   font-size: var(--text-small);
