@@ -8,6 +8,8 @@ import { AnimatedFigure } from "../../presentation/animated-figure";
 import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
 import { RangeSelector } from "../../shared/ui/range-selector";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
+import { useHeightGlide } from "../../shared/motion/height-glide";
+import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import {
   ACTIVITY_SORTS,
   ACTIVITY_STATUSES,
@@ -56,6 +58,9 @@ function detailOf(row: ActivityRow): string {
     : `Missing ${row.missingLabels.map((label) => label.toLowerCase()).join(", ")}`;
 }
 
+/** The longest way, in windows, the list still glides: a year of days that shrinks to one is simply there. */
+const FARTHEST = 1.5;
+
 /** The five amounts of a day, each named for a screen reader; a blank stays a dash, never a zero. */
 function CategoryCells(props: { readonly row: ActivityRow }): JSX.Element {
   return (
@@ -89,12 +94,17 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
     () => activityRows(days, { status, month, query, sort, amountsHidden: hidden }),
     [days, status, month, query, sort, hidden],
   );
-  const weeks = useMemo(() => activityWeeks(rows), [rows]);
   const totals = useMemo(() => activityTotals(rows), [rows]);
-  // Surviving keyed rows glide to their new places when a filter or the sort changes what is listed; a day newly listed
-  // fades in, and a day that stays is never re-faded (FD-029, phase 6).
+  // When a filter or the sort changes what is listed, a day that goes stays while it fades, then the others glide to their
+  // places with their weeks' names while the card eases to its new height, so none is ever drawn outside it. A day newly
+  // listed fades in, and a day that stays is never re-faded (FD-029, phase 6).
   const list = useRef<HTMLElement>(null);
-  useRowGlide(list, ".activity-row", JSON.stringify([status, month, query, order, hidden]));
+  const drawn = useLeavingRows(rows, (row) => row.day.date);
+  const weeks = activityWeeks(drawn.rows.map((row) => row.item));
+  const leaving = new Set(drawn.rows.filter((row) => row.leaving).map((row) => row.item.day.date));
+  const shown = [status, month, query, order, hidden];
+  useHeightGlide(list, JSON.stringify([...shown, drawn.rows.length]), FARTHEST);
+  useRowGlide(list, ".activity-row, .list-group-head", JSON.stringify([...shown, drawn.version]), FARTHEST);
   const fresh = useArrivingKeys(rows.map((row) => row.day.date));
 
   return (
@@ -215,12 +225,14 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
             <ListGroup
               key={week.start}
               title={`Week of ${activityDayLabel(week.start)}`}
-              note={countOf(week.rows.length, "day")}
+              note={countOf(week.rows.filter((row) => !leaving.has(row.day.date)).length, "day")}
             >
               {week.rows.map((row) => (
                 <ListRow
                   key={row.day.date}
-                  class={fresh.has(row.day.date) ? "activity-row row-new" : "activity-row"}
+                  class={`activity-row${leaving.has(row.day.date) ? " row-leaving" : fresh.has(row.day.date) ? " row-new" : ""}`}
+                  inert={leaving.has(row.day.date)}
+                  aria-hidden={leaving.has(row.day.date) ? true : undefined}
                   title={activityDayLabel(row.day.date)}
                   detail={detailOf(row)}
                   columns={<CategoryCells row={row} />}

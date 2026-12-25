@@ -84,21 +84,25 @@ function makeRow(top: number, height = 40, left = 0) {
 
 function setup(
   rows: ReturnType<typeof makeRow>[],
-  { reduced = false, rootTop = () => 0 }: { reduced?: boolean; rootTop?: () => number } = {},
+  {
+    reduced = false,
+    rootTop = () => 0,
+    upTo = Infinity,
+  }: { reduced?: boolean; rootTop?: () => number; upTo?: number } = {},
 ) {
   const node = {
     querySelectorAll: () => rows,
     offsetWidth: 300,
     getBoundingClientRect: () => ({ top: rootTop(), left: 0, width: 300 }),
   };
-  vi.stubGlobal("window", { scrollY: 0, matchMedia: () => ({ matches: reduced }) });
+  vi.stubGlobal("window", { scrollY: 0, innerHeight: 800, matchMedia: () => ({ matches: reduced }) });
   vi.stubGlobal("getComputedStyle", (element: { transform?: string; translate?: string }) => ({
     transform: element.transform ?? "none",
     translate: element.translate ?? "none",
     getPropertyValue: (name: string) =>
       ({ "--duration-medium": "380ms", "--ease-standard": " cubic-bezier(0.2, 0, 0, 1) " })[name] ?? "",
   }));
-  return createRowGlide(() => node as unknown as HTMLElement, "tr");
+  return createRowGlide(() => node as unknown as HTMLElement, "tr", undefined, upTo);
 }
 
 afterEach(() => {
@@ -131,6 +135,18 @@ describe("createRowGlide", () => {
     row.translate = "none";
     glide.settle("value:desc");
     expect(row.animate).not.toHaveBeenCalled();
+  });
+
+  it("puts a row at its place when the way is longer than its limit", () => {
+    const row = makeRow(2000);
+    const glide = setup([row], { upTo: 1 });
+    glide.settle("all");
+    row.top = 100;
+    glide.settle("partial");
+    expect(row.animate).not.toHaveBeenCalled();
+    row.top = 700;
+    glide.settle("all");
+    expect(row.animate).toHaveBeenCalledOnce();
   });
 
   it("records resting positions on the first settle without moving anything", () => {
@@ -251,7 +267,7 @@ describe("createRowGlide", () => {
   });
 
   it("does nothing when its root is not in the document", () => {
-    vi.stubGlobal("window", { scrollY: 0, matchMedia: () => ({ matches: false }) });
+    vi.stubGlobal("window", { scrollY: 0, innerHeight: 800, matchMedia: () => ({ matches: false }) });
     const glide = createRowGlide(() => null, "tr");
     expect(() => {
       glide.settle("value:desc");

@@ -79,3 +79,25 @@ it("while amounts are hidden, a typed amount finds nothing and Largest first wai
   });
   expect(sort.value).toBe("largest");
 });
+
+it("keeps a filtered day while it fades, out of reach, then glides the others with their card around them", async () => {
+  render(<ActivityView days={[day("2026-11-09"), day("2026-11-10"), day("2026-11-17"), day("2026-11-18")]} />, host);
+  const card = host.querySelector(".activity-list");
+  const search = host.querySelector('input[type="search"]') as HTMLInputElement;
+  search.value = "9 Nov";
+  search.dispatchEvent(new Event("input", { bubbles: true }));
+  await vi.waitFor(() => {
+    expect(host.querySelectorAll(".activity-row.row-leaving[inert]")).toHaveLength(3);
+  });
+  await vi.waitFor(
+    () => {
+      expect(host.querySelectorAll(".activity-row")).toHaveLength(1);
+      const glides = card?.getAnimations({ subtree: true }).filter((item) => !(item instanceof CSSAnimation));
+      expect(glides?.length).toBeGreaterThan(1);
+    },
+    { interval: 8 },
+  );
+  const row = host.querySelector(".activity-row");
+  if (card === null || row === null) throw new Error("no list");
+  expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(card.getBoundingClientRect().bottom + 1);
+});

@@ -27,13 +27,17 @@
     box-shadow: inset 0 0 0 1px transparent;
   }
 }
-/* 65: Funds newly listed (a search returned them, or the closed block opened) fade in; rows that stay are not re-faded. */
+/* 65: Funds newly listed (a search returned them, or the closed block opened) fade in; rows that stay are not re-faded. The name
+ * of a group comes and goes with the last of its rows. */
 .holdings-list > li.holding-new,
-.activity-row.row-new {
+.activity-row.row-new,
+.list-group:has(> .list-rows > .row-new):not(:has(> .list-rows > :not(.row-new))) > .list-group-head {
   animation: motion-fade var(--duration-cue) var(--ease-standard);
 }
 /* Rows that have just left stay while they fade (use-leaving-rows), then the rows below glide up. */
 .holdings-list > li.row-leaving,
+.activity-row.row-leaving,
+.list-group:has(> .list-rows > .row-leaving):not(:has(> .list-rows > :not(.row-leaving))) > .list-group-head,
 .checkpoint-list > li.row-leaving {
   animation: motion-fade-out var(--duration-cue) var(--ease-standard) forwards;
   pointer-events: none;

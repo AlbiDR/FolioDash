@@ -81,6 +81,7 @@ export function createRowGlide(
   root: () => HTMLElement | null,
   rowSelector: string,
   motion: Motion = createMotion(),
+  upTo = Infinity,
 ): RowGlide {
   const restingTops = new WeakMap<Element, number>();
   const restingLefts = new WeakMap<Element, number>();
@@ -127,6 +128,7 @@ export function createRowGlide(
         const distance = glideDistance(previous, carried, top);
         const sideways = previousLeft === undefined ? 0 : glideDistance(previousLeft, carriedX, left);
         if (distance === 0 && sideways === 0) continue;
+        if (upTo !== Infinity && Math.abs(distance) > upTo * window.innerHeight) continue;
         motion.play(
           row,
           [
