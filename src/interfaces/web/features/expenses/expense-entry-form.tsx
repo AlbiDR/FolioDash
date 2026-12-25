@@ -48,7 +48,6 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
         label={EXPENSE_LABELS[index]}
         currency="sign"
         value={editor.draft[index]}
-        filled={parsed.amounts[index] !== null}
         error={parsed.invalid.includes(index) ? "Use a non-negative amount, for example 12,50." : undefined}
         describedBy="expense-entry-help"
         disabled={

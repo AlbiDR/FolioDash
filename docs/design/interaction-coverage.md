@@ -176,7 +176,7 @@ One row is a source template; a fund-link template can render many controls. All
 | a1100b4cd924-1 | [expense-entry-card.tsx:273](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L273) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
 | af5c94762a7b-1 | [expense-entry-card.tsx:280](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L280) | button / action | Save this day | SOURCE CLASSIFIED; STATES OPEN |
 | 8d1549d64a48-1 | [expense-entry-card.tsx:283](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L283) | button / action | Discard and open day | SOURCE CLASSIFIED; STATES OPEN |
-| 191da1e363d9-1 | [expense-entry-form.tsx:118](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L118) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 191da1e363d9-1 | [expense-entry-form.tsx:117](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L117) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 17cda0867c29-1 | [expense-unresolved-save.tsx:18](../../src/interfaces/web/features/expenses/expense-unresolved-save.tsx#L18) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 50abf2b3b4a8-1 | [expense-version.tsx:40](../../src/interfaces/web/features/expenses/expense-version.tsx#L40) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | a4496c546d9b-1 | [expense-week-card.tsx:54](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L54) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
@@ -232,7 +232,7 @@ One row is a source template; a fund-link template can render many controls. All
 | ebf6ed5fe131-1 | [overview-holdings.tsx:133](../../src/interfaces/web/features/overview/overview-holdings.tsx#L133) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6d3488fd7e9e-1 | [overview-holdings.tsx:150](../../src/interfaces/web/features/overview/overview-holdings.tsx#L150) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
 | 3a1966c1235b-1 | [overview-view.tsx:125](../../src/interfaces/web/features/overview/overview-view.tsx#L125) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| d154df309c09-1 | [amount-field.tsx:85](../../src/interfaces/web/presentation/amount-field.tsx#L85) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| d154df309c09-1 | [amount-field.tsx:84](../../src/interfaces/web/presentation/amount-field.tsx#L84) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | fefb37079761-1 | [amount-field.test.tsx:46](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L46) | button / action | Hide | SOURCE CLASSIFIED; STATES OPEN |
 | cfe357128923-1 | [amount-field.test.tsx:54](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L54) | button / action | Break | SOURCE CLASSIFIED; STATES OPEN |
 | f2e64951b0af-1 | [masked-amount-input.test.tsx:15](../../src/interfaces/web/presentation/browser/masked-amount-input.test.tsx#L15) | input / field | Amount | SOURCE CLASSIFIED; STATES OPEN |

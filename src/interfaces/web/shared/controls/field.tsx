@@ -45,8 +45,6 @@ export function Field(props: {
    */
   readonly edge?: "control" | "box" | "field";
   readonly class?: string;
-  /** Marks a field that holds an accepted answer, for a screen that tints it. */
-  readonly filled?: boolean | undefined;
 }): JSX.Element {
   const ownId = useId();
   const { id = ownId, error } = props;
@@ -81,7 +79,6 @@ export function Field(props: {
       ref={field}
       class={`field${props.class === undefined ? "" : ` ${props.class}`}`}
       data-invalid={invalid}
-      data-filled={props.filled}
       // Captured, so it is known before the control's own handler runs: the page can redraw between the two.
       onInputCapture={() => {
         typing.current = true;

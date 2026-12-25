@@ -46,7 +46,6 @@ export function AmountField(props: {
   /** Replaces the privacy provider's way of showing the amounts again. */
   readonly onReveal?: (() => void) | undefined;
   readonly class?: string;
-  readonly filled?: boolean;
 }): JSX.Element {
   const {
     value,
