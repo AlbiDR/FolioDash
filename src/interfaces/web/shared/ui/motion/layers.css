@@ -94,16 +94,12 @@ summary::-webkit-details-marker {
   .chart,
   .notice,
   .review-problem,
-  .review-adjustments,
-  .expense-review,
-  .expense-conflict {
+  .review-adjustments {
     border: 1px solid CanvasText;
   }
   .notice::before,
   .review-problem::before,
   .review-adjustments::before,
-  .expense-review::before,
-  .expense-conflict::before,
   .row-link-warning::before,
   .status-tag[data-tone]::before,
   .statement-ring,

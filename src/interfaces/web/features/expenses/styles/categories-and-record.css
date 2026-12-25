@@ -124,6 +124,12 @@
     min-height: var(--touch-target);
   }
 }
+/* Days two devices disagree on, above the days that can be read. */
+.expense-conflicts {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
 /* In the panel of all days the list stands clear of the panel's heading. */
 .detail-dialog-body.expense-record-all {
   padding-top: var(--space-3);

@@ -104,14 +104,6 @@
  * cards lift on fine-pointer hover (2026-11-19).
  */
 /* Single-pass feedback for the shell and workflow states. Page sections arrive in page-chrome.css. */
-@keyframes workflow-arrive {
-  from {
-    opacity: var(--motion-reveal-opacity);
-  }
-  to {
-    opacity: 1;
-  }
-}
 @keyframes state-arrive {
   from {
     scale: var(--motion-press);
@@ -119,10 +111,6 @@
   to {
     scale: 1;
   }
-}
-.expense-review,
-.expense-conflict {
-  animation: workflow-arrive var(--duration-feedback) var(--ease-standard);
 }
 /* A day's own status arrives; the week and the list of entries keep theirs still, inside rows that already arrive
  * (the choreography ceiling counts every moving part of a screen). */
@@ -158,9 +146,6 @@
 }
 .hero {
   transition: background-color var(--duration-medium) var(--ease-smooth);
-}
-.expense-optional-label {
-  transition: color var(--duration-short) var(--ease-standard);
 }
 .account .facts a {
   transition:

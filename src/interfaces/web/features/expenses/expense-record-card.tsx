@@ -16,6 +16,7 @@ import { Notice } from "../../shared/controls/notice";
 import { ExpenseVersion } from "./expense-version";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { usePanelClose } from "../../shared/controls/dialog/panel-close";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { usePanelRows } from "../../shared/controls/dialog/panel-rows";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { Card } from "../../shared/controls/cards/card";
@@ -34,6 +35,9 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
     displayedDays,
     chooseVersion,
   } = x;
+  const shownConflicts = conflicts.filter(
+    (conflict) => Number(conflict.date.slice(0, 4)) === year && (month === "" || conflict.date.slice(5, 7) === month),
+  );
   return (
     <Card
       as="article"
@@ -61,37 +65,38 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
           Needs attention only
         </CheckField>
       </div>
-      {conflicts
-        .filter(
-          (conflict) =>
-            Number(conflict.date.slice(0, 4)) === year && (month === "" || conflict.date.slice(5, 7) === month),
-        )
-        .map((conflict) => (
-          <Notice
-            key={conflict.date}
-            tone="warning"
-            role="static"
-            class="expense-conflict"
-            title={<>{formatDateLong(conflict.date)} · Conflicting versions</>}
-          >
-            <p>
-              Two devices changed this day. Review a version, then save a correction. No version has silently replaced
-              the other.
-            </p>
-            {conflict.versions.map((version, index) => (
-              <ExpenseVersion
-                key={version.revision}
-                summary={<>Version {index + 1}</>}
-                amounts={version.amounts}
-                action="Review this version"
-                locked={locked}
-                onUse={() => {
-                  chooseVersion(conflict, version.amounts);
-                }}
-              />
+      <ShowWhen value={shownConflicts}>
+        {(shown) => (
+          <div class="expense-conflicts">
+            {shown.map((conflict) => (
+              <Notice
+                key={conflict.date}
+                tone="warning"
+                role="static"
+                class="expense-conflict"
+                title={<>{formatDateLong(conflict.date)} · Conflicting versions</>}
+              >
+                <p>
+                  Two devices changed this day. Review a version, then save a correction. No version has silently
+                  replaced the other.
+                </p>
+                {conflict.versions.map((version, index) => (
+                  <ExpenseVersion
+                    key={version.revision}
+                    summary={<>Version {index + 1}</>}
+                    amounts={version.amounts}
+                    action="Review this version"
+                    locked={locked}
+                    onUse={() => {
+                      chooseVersion(conflict, version.amounts);
+                    }}
+                  />
+                ))}
+              </Notice>
             ))}
-          </Notice>
-        ))}
+          </div>
+        )}
+      </ShowWhen>
       {displayedDays.length === 0 && (
         <p class="empty-note">
           {props.ready

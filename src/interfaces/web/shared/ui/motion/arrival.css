@@ -111,9 +111,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .back-button > svg,
   .topbar-title,
-  .chart-readout-item,
-  .expense-review,
-  .expense-conflict {
+  .chart-readout-item {
     transition: translate var(--duration-short) var(--ease-smooth);
   }
 }

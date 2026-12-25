@@ -15,25 +15,13 @@
 .expense-date {
   animation: expense-date-cue var(--duration-feedback) var(--ease-smooth);
 }
-.expense-review,
-.expense-conflict {
-  animation: expense-date-cue var(--duration-short) var(--ease-smooth);
-}
 
 /* From features/expenses/styles/responsive-and-hover.css. */
-.expense-field {
-  transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth);
-}
 .expense-entry .expense-state {
   transition:
     background-color var(--duration-short) var(--ease-smooth),
     color var(--duration-short) var(--ease-smooth),
     translate var(--duration-short) var(--ease-smooth);
-}
-.expense-entry .expense-form {
-  animation: expense-date-cue var(--duration-medium) var(--ease-smooth);
 }
 .expense-save-feedback > p:not(:empty) {
   animation: expense-date-cue var(--duration-feedback) var(--ease-smooth);
@@ -43,7 +31,6 @@
   .expense-entry .expense-state {
     transition-duration: 0s;
   }
-  .expense-entry .expense-form,
   .expense-save-feedback > p:not(:empty) {
     animation: none;
   }
