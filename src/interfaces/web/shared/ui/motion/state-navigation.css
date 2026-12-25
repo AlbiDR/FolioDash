@@ -32,6 +32,20 @@
 .page-nav::before {
   transition: opacity var(--duration-short) var(--ease-smooth);
 }
+/* On a phone the surface grows out of the track as the bar lands on its line and goes back into it as the bar leaves, so
+ * resting and pinned are one movement. At rest it is as large as the track, 40px of its 56px, and grows from the track's
+ * middle, also while a second row stands under the tabs. */
+@media (max-width: 47.5rem) and (prefers-reduced-motion: no-preference) {
+  .page-nav::before {
+    transform-origin: 50% 1.75rem;
+    transition:
+      opacity var(--time-state) var(--ease-state),
+      scale var(--time-layer) var(--ease-settle);
+  }
+  .page-nav:not([data-pinned="true"])::before {
+    scale: 0.978 0.714;
+  }
+}
 /* M1-M15: small reversible details, with the same curve on entry and release. */
 .sidebar-toggle > svg {
   transition:

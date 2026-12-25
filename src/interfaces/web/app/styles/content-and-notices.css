@@ -61,29 +61,20 @@ html:has(.page-nav) {
   margin-inline: auto;
 }
 
-/* A phone: the track is as wide as the page's cards. The header scrolls away like a large title, so the bar pins at the
- * top, below the status bar of an installed app, as a flush band across the page's full width: the page's color, so
- * content passes under it, and a hairline. Kept here rather than in phone.css, which loads before this sheet. */
+/* A phone: the track is as wide as the page's cards and the surface reaches 4px past it on both sides. The header scrolls
+ * away like a large title, so the bar floats 12px under the top, below the status bar of an installed app, as the bottom
+ * bar floats over the other end. How the surface comes out of the track is in shared/ui/motion/state-navigation.css. Kept
+ * here rather than in phone.css, which loads before this sheet. */
 @media (max-width: 47.5rem) {
-  .page-nav {
-    --bar-rim: 0px;
-    --bar-share-room: calc(var(--space-1) + var(--space-2) + 0.625rem);
-  }
   .page-nav::before {
-    inset-inline: calc(-1 * max(var(--page-inset), env(safe-area-inset-left)))
-      calc(-1 * max(var(--page-inset), env(safe-area-inset-right)));
+    inset-inline: calc(-1 * var(--bar-rim));
     inline-size: auto;
-    border-radius: 0;
-    background: var(--page-top);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: inset 0 -1px 0 var(--edge-divider);
   }
   .page-nav-track {
     width: auto;
   }
   html:has(.page-nav) {
-    --section-nav-top: env(safe-area-inset-top, 0px);
+    --section-nav-top: calc(env(safe-area-inset-top, 0px) + var(--space-2) + var(--space-1));
   }
 }
 /* On the narrowest phones the longest name would touch both edges of its thumb, so the names are one step smaller. */
