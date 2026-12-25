@@ -61,6 +61,12 @@ table {
 .data-table :is(td, thead th) {
   white-space: nowrap;
 }
+/* On the narrowest phones three columns fit only when their headings take two lines; the figures never do. */
+@media (max-width: 22.5rem) {
+  .data-table:not(.statement-table) thead th {
+    white-space: normal;
+  }
+}
 /* The names take the room that the figures leave, so the figures stand together at the end. */
 .data-table:not(.statement-table) th:first-child {
   width: 100%;
