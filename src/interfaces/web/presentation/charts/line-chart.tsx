@@ -10,6 +10,7 @@ import { usePrivacy } from "../privacy/privacy";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
 import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
 import { LAYOUT, latestLineTime, nearestTime, positionsByTime } from "./line-chart-layout";
+import { EmptyNote } from "../../shared/ui/empty-note";
 import { ResetView } from "../../shared/controls/actions/reset-view";
 import { ChartHighlightDetails, ChartLegend } from "./chart-legend";
 import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
@@ -227,7 +228,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
     return (
       <figure ref={container} class="chart chart-empty">
         <figcaption class="chart-title">{props.title}</figcaption>
-        <p>{props.emptyMessage}</p>
+        <div class="chart-empty-box">
+          <EmptyNote icon="portfolio">{props.emptyMessage}</EmptyNote>
+        </div>
       </figure>
     );
   }

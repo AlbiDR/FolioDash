@@ -229,9 +229,9 @@ One row is a source template; a fund-link template can render many controls. All
 | facb6ee7957a-1 | [statement-picker.tsx:56](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L56) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
 | e2720943741c-1 | [statement-picker.tsx:60](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L60) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | aff131f65119-1 | [statement-picker.tsx:64](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L64) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
-| 72c86cba118f-1 | [overview-holdings.tsx:44](../../src/interfaces/web/features/overview/overview-holdings.tsx#L44) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN |
-| ebf6ed5fe131-1 | [overview-holdings.tsx:132](../../src/interfaces/web/features/overview/overview-holdings.tsx#L132) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 6d3488fd7e9e-1 | [overview-holdings.tsx:149](../../src/interfaces/web/features/overview/overview-holdings.tsx#L149) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
+| 72c86cba118f-1 | [overview-holdings.tsx:45](../../src/interfaces/web/features/overview/overview-holdings.tsx#L45) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN |
+| ebf6ed5fe131-1 | [overview-holdings.tsx:133](../../src/interfaces/web/features/overview/overview-holdings.tsx#L133) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 6d3488fd7e9e-1 | [overview-holdings.tsx:150](../../src/interfaces/web/features/overview/overview-holdings.tsx#L150) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
 | 3a1966c1235b-1 | [overview-view.tsx:125](../../src/interfaces/web/features/overview/overview-view.tsx#L125) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d154df309c09-1 | [amount-field.tsx:85](../../src/interfaces/web/presentation/amount-field.tsx#L85) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | fefb37079761-1 | [amount-field.test.tsx:46](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L46) | button / action | Hide | SOURCE CLASSIFIED; STATES OPEN |
@@ -243,7 +243,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 55cecc1996f4-1 | [chart-date-control.tsx:44](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L44) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
 | af3ac04d42a1-1 | [chart-legend.tsx:48](../../src/interfaces/web/presentation/charts/chart-legend.tsx#L48) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
 | ecafafbbc15c-1 | [inspection-details.tsx:40](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L40) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
-| 44a80c4eead8-1 | [monthly-bars.tsx:252](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L252) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
+| 44a80c4eead8-1 | [monthly-bars.tsx:253](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L253) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
 | 18ccc0fbaa61-1 | [date-field.tsx:62](../../src/interfaces/web/presentation/date-field.tsx#L62) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 75537dc861e3-1 | [privacy.tsx:108](../../src/interfaces/web/presentation/privacy/privacy.tsx#L108) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | 81f61a6f7c4f-1 | [reveal-gate.tsx:44](../../src/interfaces/web/presentation/privacy/reveal-gate.tsx#L44) | button / action | {["reveal-gate-show", props.revealClass].filter(Boolean).join(" ")} | SOURCE CLASSIFIED; STATES OPEN |

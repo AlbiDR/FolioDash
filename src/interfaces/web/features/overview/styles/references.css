@@ -29,6 +29,10 @@
 .analysis-grid > .monthly-card > .bars {
   flex: 1 1 auto;
 }
+/* With no month to show, the card ends at its sentence instead of standing tall and empty beside the chart. */
+.analysis-grid > .monthly-card:has(> .empty-note) {
+  align-self: start;
+}
 /* The analysis charts use the dashboard's one-third and two-thirds tracks.
  * A wider multi-fund chart gives its legend room without inflating its neighbor. */
 @media (min-width: 73.751rem) {

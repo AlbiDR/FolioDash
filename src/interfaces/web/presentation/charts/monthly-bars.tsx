@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { usePrivacy } from "../privacy/privacy";
 import { ChartDateControl } from "./chart-date-control";
 import { DatePill } from "./axis/date-pill";
+import { EmptyNote } from "../../shared/ui/empty-note";
 import { ResetView } from "../../shared/controls/actions/reset-view";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { InspectionReadout } from "./inspection/inspection-readout";
@@ -193,7 +194,7 @@ export function MonthlyBars(props: {
   useBarMorph(plot, valueAxis.ready ? snapshot : null, props.updateKey);
 
   if (present.length === 0) {
-    return <p class="empty-note">No month has a figure to show yet.</p>;
+    return <EmptyNote>No month has a figure to show yet.</EmptyNote>;
   }
   const latest = props.bars.findLast((bar) => bar.value !== null);
   const selected = props.bars.find((bar) => bar.key === chosen);

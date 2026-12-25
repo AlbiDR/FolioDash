@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DRAWINGS } from "./icon-drawings";
-import { iconParts, type IconDrawing, type Part } from "./icon-parts";
+import { DRAWINGS, iconParts, type IconDrawing, type Part } from "./icon-parts";
 
 const drawings = Object.entries(DRAWINGS).flatMap(([name, sizes]) =>
   Object.entries(sizes as Readonly<Record<string, Readonly<Record<string, Part>>>>).map(([size, parts]) => ({

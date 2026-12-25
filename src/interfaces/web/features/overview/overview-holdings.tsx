@@ -2,6 +2,7 @@ import type { JSX, RefObject } from "preact";
 import { Field } from "../../shared/controls/field";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { useRef, useState } from "preact/hooks";
+import { EmptyNote } from "../../shared/ui/empty-note";
 import { Icon } from "../../shared/ui/icons";
 import { HoldingsList } from "./holdings-list";
 import { useHoldingsMotion } from "./use-holdings-motion";
@@ -157,10 +158,12 @@ export function HoldingsCard(props: {
         {holdingsSort === null ? "" : `Holdings sorted by ${describeSort(holdingsSort)}.`}
       </LiveStatus>
       {funds.length > 0 && listedFunds.length === 0 && (
-        <p class="empty-note search-empty">No funds match. Try another name or ISIN.</p>
+        <EmptyNote class="search-empty" icon="search">
+          No funds match. Try another name or ISIN.
+        </EmptyNote>
       )}
       <HoldingsList funds={listed} colors={fundColors(funds)} fresh={fresh} leaving={leaving} onPoint={setPointed} />
-      {funds.length === 0 && <p class="empty-note">No funds are held.</p>}
+      {funds.length === 0 && <EmptyNote icon="portfolio">No funds are held.</EmptyNote>}
       {listedFunds.length > 0 && (
         <div class="more recent-fund-history">
           <CardDialog

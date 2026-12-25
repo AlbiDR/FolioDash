@@ -1,4 +1,8 @@
-import { DRAWINGS } from "./icon-drawings";
+import { DRAWINGS as CONTROL_DRAWINGS } from "./icon-drawings";
+import { LARGE_DRAWINGS } from "./large-drawings";
+
+/** Every icon the app shows. */
+export const DRAWINGS = { ...CONTROL_DRAWINGS, ...LARGE_DRAWINGS } as const;
 
 type IconName = keyof typeof DRAWINGS;
 

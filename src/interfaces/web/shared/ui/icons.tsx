@@ -2,8 +2,8 @@ import type { JSX } from "preact";
 import { useId } from "preact/hooks";
 import { iconParts, type IconDrawing } from "./drawings/icon-parts";
 
-/** The icons drawn large enough for the sidebar and the phone's bar. */
-export type NavigationIcon = Extract<IconDrawing, { readonly size: 24 }>["name"];
+/** The icons drawn large: for the sidebar and the phone's bar, and over the sentence of an empty place. */
+export type LargeIcon = Extract<IconDrawing, { readonly size: 24 }>["name"];
 
 /**
  * A small icon that takes its color from the text. Decorative: the label beside it carries the meaning. 16 stands beside

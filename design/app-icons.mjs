@@ -1,5 +1,5 @@
 // npm run build:icons: writes the drawings the app shows into the app, from the icon set (system/icons.mjs).
-// The app never imports from design/, so it holds a written copy: one file of icon parts and one stylesheet of shapes.
+// The app never imports from design/, so it holds a written copy: the icon parts and one stylesheet of shapes.
 // npm run verify:design writes them again in memory and fails when the copy differs, so a drawing changes only here.
 // Which drawings the app takes, and at which sizes, is `inApp` and `shapesInApp` in map/icon-entries.mjs.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { icons, inApp, shapesInApp } from "./map/icon-entries.mjs";
 import { exists, path, read } from "./app.mjs";
 import { REPO } from "./paths.mjs";
 
-const DRAWINGS = "shared/ui/drawings/icon-drawings.ts", SHAPES = "shared/ui/drawings/icon-shapes.css";
+const DRAWINGS = "shared/ui/drawings/icon-drawings.ts", LARGE = "shared/ui/drawings/large-drawings.ts", SHAPES = "shared/ui/drawings/icon-shapes.css";
 const HEAD = "Written by `npm run build:icons` from design/system/icons.mjs. Do not edit: change the drawing there.";
 /** Parts the app draws on along their length. Each also gets the line it was drawn with, which uncovers it. */
 const DRAWN_ON = { refresh: ["arc-top", "arc-bottom"], reset: ["arc"], check: ["tick"] };
@@ -43,20 +43,31 @@ function cover(plate) {
   return { d: round(d), pivot: `${n(Math.max(...x))}px ${n((Math.min(...y) + Math.max(...y)) / 2)}px`, only: "current", cover: true };
 }
 
-function drawings() {
-  const table = {};
-  for (const [name, sizes] of Object.entries(inApp))
-    table[name] = Object.fromEntries(sizes.map((size) => [size, Object.fromEntries(ICONS[name][size].flatMap((p) => {
+/** The icons the app takes at these sizes, part by part, as the code of a table. A size is a number there, not a name. */
+function table(wanted) {
+  const list = {};
+  for (const [name, sizes] of Object.entries(inApp).filter(([, sizes]) => wanted(sizes)))
+    list[name] = Object.fromEntries(sizes.map((size) => [size, Object.fromEntries(ICONS[name][size].flatMap((p) => {
       const line = CUT_OUT[name]?.[p.id], own = [p.id, drawnPart(name, size, p)];
       return line ? [own, [`${line}-cover`, cover(p)]] : [own];
     }))]));
+  return code(list);
+}
+const code = (value) => JSON.stringify(value).replace(/"(\d+)":/g, "$1:");
+const own = (d, name) => `/** ${d} */\nexport const ${name}`;
+/** Screens and empty places show these, always large; every other icon is also drawn at the size of a control. */
+const large = (sizes) => sizes.every((size) => size === 24);
+
+function largeDrawings() {
+  return [`// ${HEAD}`, own("The icons the app only shows large: the screens' own, and those over the sentence of an empty place.", "LARGE_DRAWINGS") + ` = ${table(large)} as const;`].join("\n");
+}
+
+function drawings() {
   const { c, disc, moon, bite: [x, y, r] } = THEME[20];
-  const code = (value) => JSON.stringify(value).replace(/"(\d+)":/g, "$1:"); // a size is a number, not a name
-  const own = (d, name) => `/** ${d} */\nexport const ${name}`;
   return [
     `// ${HEAD}`,
     "// A part keeps its name in every size and in both drawings of an icon, so motion finds it by name.",
-    own("Every icon the app shows, by size, part by part. A size is drawn on its own grid of that many units.", "DRAWINGS") + ` = ${code(table)} as const;`,
+    own("The icons the app shows in its controls, by size, part by part. A size is drawn on its own grid of that many units.", "DRAWINGS") + ` = ${table((sizes) => !large(sizes))} as const;`,
     own("The disc and the bite that turn the 20px sun into the moon: the middle, the two radii, and the bite's circle.", "ECLIPSE") + ` = ${code({ middle: c, disc, moon, bite: { x, y, r } })} as const;`,
     own("The slash of the 20px struck eye: how far it runs each way, its width, the width of a gap with the slash's half over it, and its two halves.", "STRIKE") + ` = ${code(strike(EYE[20], ICONS["eye-off"][20].find((p) => p.id === "slash").line.width))} as const;`,
     own("The mark of a checkpoint, 8 by 8.", "CHECKPOINT_MARK") + ` = ${JSON.stringify(round(MARKS.checkpoint.d))};`,
@@ -97,6 +108,7 @@ export async function appFiles() {
   const style = JSON.parse(readFileSync(`${REPO}config/prettier.json`, "utf8"));
   return {
     [DRAWINGS]: await format(drawings(), { ...style, parser: "typescript" }),
+    [LARGE]: await format(largeDrawings(), { ...style, parser: "typescript" }),
     [SHAPES]: await format(shapes(), { ...style, parser: "css" }),
   };
 }

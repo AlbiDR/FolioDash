@@ -65,7 +65,7 @@ export const stateComponents = {
     status: "change", change: "A raised button with the words beside the eye.", notes: ["aria-pressed follows the state; hiding is immediate."],
   },
   "Empty note": {
-    app: ".empty-note", code: ["features/checkpoints/checkpoints-view.tsx"], variants: {"Icon":["None","Portfolio","Expenses","Activity","Statements","Search","Checkpoints"]}, states: [],
-    status: "change", change: "Centered muted words with fixed space around them.",
+    app: "EmptyNote", code: ["shared/ui/empty-note.tsx"], variants: {"Icon":["None","Portfolio","Expenses","Activity","Statements","Search","Checkpoints"]}, states: [],
+    status: "same", notes: ["Checkpoints, a fund's statements, Expenses and Activity still write the paragraph without the drawing."],
   },
 };

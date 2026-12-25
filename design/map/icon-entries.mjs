@@ -12,13 +12,15 @@ export const icons = {
   "close": ["close", "same"], "check": ["check", "same"], "copy": ["copy", "same"], "history": ["history", "same"], "alert": ["alert", "same"], "trash": ["trash", "same"],
   "notice-info": [SOLID, "same"], "notice-success": [SOLID, "same"], "notice-warning": [SOLID, "same"], "notice-error": [SOLID, "same"],
   "busy": [SOLID.replace("--notice-icon", "[data-busy]"), "same"],
-  "search": [null, "new", "For a search that finds nothing."], "checkpoint": [null, "new", "The diamond of the checkpoint mark on a level line, inside the axes of Portfolio, for an empty list of checkpoints; the 8px diamond in charts and lists stays."],
-  "notice-unknown": [SOLID, "same"], "calendar": [null, "new", "The date field gets its own glyph; the app shows the browser's."],
+  "search": ["search", "same"], "checkpoint": ["checkpoint", "same"], // for an empty list of checkpoints; the 8px diamond in charts and lists stays
+  "notice-unknown": [SOLID, "same"],
+  "calendar": ["calendar", "same"], // for a list of statements; the date field still shows the browser's glyph
 };
 /** The drawings the app holds, as [sizes], written into it by app-icons.mjs. An empty place shows the 24 at 40. */
 export const inApp = {
   "portfolio": [24], "expenses": [24], "activity": [24], "import": [20, 24], "connection": [24],
   "sidebar": [20], "refresh": [20], "reset": [20], "eye": [20], "eye-off": [20], "sun": [20], "moon": [20], "theme-auto": [20], "back": [16, 20], "chevron": [16, 20],
+  "search": [24], "checkpoint": [24], "calendar": [24],
   "close": [20], "check": [16, 20], "copy": [16], "history": [16], "alert": [20], "trash": [20],
 };
 /** The same for what its stylesheets cut out as a mask: `--shape-<icon>-<size>` and `--shape-mark-<mark>`. */

@@ -150,7 +150,7 @@ export const variables = {
   size: {
     "size/control-compact": { app: "--control-compact", current: 36, new: 36, status: "same", note: "The design also draws 40px controls without a token; that is --control-crowded in the app. Whatever is drawn, the hit box stays --touch-target square." },
     "size/control": { app: "--touch-target", current: 48, new: 48, status: "same" },
-    "size/icon-empty": { app: null, propose: "--icon-empty", current: null, new: 40, status: "new", change: "The icon above the sentence in an empty place.", why: "The app shows words only there." },
+    "size/icon-empty": { app: "--icon-empty", current: 40, new: 40, status: "same", note: "The 24px drawing shown at 40, above the sentence in an empty place." },
     "size/icon-large": { app: null, where: "shared/ui/icons.tsx (size 24, the default, used by the navigation)", current: 24, new: 24, status: "same" },
     "size/icon": { app: null, where: "shared/ui/icons.tsx (size 20 passed by the toolbar buttons)", current: 20, new: 20, status: "same" },
     "size/icon-small": { app: null, where: "shared/ui/icons.tsx (size 16 passed by rows and step buttons)", current: 16, new: 16, status: "same", note: "The app also passes 18 in 12 places; those should become 16 or 20." },

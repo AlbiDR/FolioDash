@@ -388,6 +388,7 @@
    * 40px where it is 8px or more. The hit box stays --touch-target square either way. */
   --control-compact: 2.25rem;
   --control-crowded: 2.5rem;
+  --icon-empty: 2.5rem; /* the drawing over the sentence of an empty place */
   /* The bottom bar, and the room between it and the edge of the screen: the page's own margin, or just clear of what the
    * phone keeps for itself down there. What must stay clear of the bar is measured from both. */
   --mobile-nav-height: 3.75rem;

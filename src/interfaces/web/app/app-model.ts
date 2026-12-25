@@ -1,10 +1,10 @@
 import type { SessionState } from "../../../applications/session/session-model";
 import type { OverviewModel } from "../features/overview/model/overview-model";
-import type { NavigationIcon } from "../shared/ui/icons";
+import type { LargeIcon } from "../shared/ui/icons";
 import { demoPortfolio } from "./demo/demo-portfolio";
 import { demoCheckpoints } from "./demo/demo-checkpoints";
 import { type Checkpoint, chartMarkers } from "../../../core/portfolio/checkpoints";
-import { memoizeLast } from "../shared/ui/memo";
+import { memoizeLast } from "../shared/memo";
 import { overviewFromLedger } from "./session/overview-from-ledger";
 import { type Route, navEntryOf } from "./routes";
 
@@ -37,7 +37,7 @@ export const NAV: readonly {
   readonly id: ReturnType<typeof navEntryOf>;
   readonly href: string;
   readonly label: string;
-  readonly icon: NavigationIcon;
+  readonly icon: LargeIcon;
 }[] = [
   { id: "overview", href: "#overview", label: "Portfolio", icon: "portfolio" },
   { id: "expenses", href: "#expenses", label: "Expenses", icon: "expenses" },

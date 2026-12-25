@@ -8,7 +8,7 @@ import { estimatedGaps, type EstimatedGapPath } from "../../../presentation/char
 import { type ChartRange, rangeFromDate, rangeStart } from "./chart/chart-range";
 import { type Granularity, type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./chart/chart-points";
 import { fundColors } from "./fund-colors";
-import { memoizeLast } from "../../../shared/ui/memo";
+import { memoizeLast } from "../../../shared/memo";
 import type { CheckpointMarker } from "../../../../../core/portfolio/checkpoints";
 
 export const NO_MARKERS: readonly CheckpointMarker[] = [];

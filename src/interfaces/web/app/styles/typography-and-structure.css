@@ -66,7 +66,22 @@ p {
 }
 
 .empty-note {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2-5);
+  padding: var(--space-4) var(--space-3);
   color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+  text-align: center;
+}
+.empty-note > p {
+  margin: 0;
+}
+/* The large drawing, shown larger still. */
+.empty-note > svg {
+  inline-size: var(--icon-empty);
+  block-size: var(--icon-empty);
 }
 
 .pill {
