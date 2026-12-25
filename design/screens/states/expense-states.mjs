@@ -114,7 +114,7 @@ const COPIED = "Earlier amounts copied into this draft. Review and confirm the c
 const CLASH = [["Mon 16", "12,05€", "Recorded"], ["Tue 17", "-", "Conflicting versions"], ["Wed 18", "-", "Not entered"], ["Thu 19", "-", "Future date"], ["Fri 20", "-", "Future date"]];
 
 export const corrections = [
-  [["A saved amount changed: the review before it is saved", day({ ...TUESDAY, tag: ["Note", "Unsaved changes"], values: ["2,40", "9,50", "2,40"], panel: { ...THREE, amount: "14,30€", save: ["Review correction"] },
+  [["A saved amount changed: the review before it is saved", day({ ...TUESDAY, tag: ["Needs review", "Unsaved changes"], values: ["2,40", "9,50", "2,40"], panel: { ...THREE, amount: "14,30€", save: ["Review correction"] },
     after: under((c, s) => review(c, s, "Review your correction", CONFIRM, [["Lunch", "7,00€ → 9,50€"]])) }), DAY],
    ["Every field cleared: a day with no onsite work", (p, c) => {
     panel(p, c, { none: "No costs this day", save: ["Review correction"] });
@@ -127,7 +127,7 @@ export const corrections = [
     discard(p, c.width);
   }, SIDE]],
   [["Two devices changed the same day: each version can be opened", (p, c) => record(p, c.width, c.phone, fixed(c), { list: RECORD.slice(1), total: 12, conflicts: (s) => conflict(c, s) }), 1153]],
-  [["The version chosen, ready to settle the day", day({ ...TUESDAY, tag: ["Note", "Unsaved changes"], values: ["2,40", "7,00", "2,40", "12,00"], foot: null, panel: { ...THREE, amount: "23,80€", save: ["Save resolution"], words: RESOLVING },
+  [["The version chosen, ready to settle the day", day({ ...TUESDAY, tag: ["Needs review", "Unsaved changes"], values: ["2,40", "7,00", "2,40", "12,00"], foot: null, panel: { ...THREE, amount: "23,80€", save: ["Save resolution"], words: RESOLVING },
     after: under((c, s) => review(c, s, "Resolve these conflicting versions?", CONFIRM, version(BOTH[1]).map(([l, v]) => [l, `${v} → ${v}`]))), more: closed }), DAY],
    ["The week cannot be added up", (p, c) => week(p, c.width, c.phone, fixed(c), { list: CLASH, open: "Tue 17", total: "-", foot: "Resolve this week’s conflicting versions before its total can be shown. Zero-cost days count.", attention: "Needs attention: 2 days" }), SIDE]],
   [["The day itself, before a version is chosen", day({ ...TUESDAY, tag: ["Needs review", "Conflicting versions"], off: true, foot: "Nothing is saved until you choose Save.", panel: { none: "No costs this day", noneState: "Disabled" }, more: closed }), DAY],

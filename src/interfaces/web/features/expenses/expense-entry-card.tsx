@@ -90,15 +90,13 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
       state={
         <StatusTag
           class="expense-state"
-          // A draft is not a warning: amber stays with a day that needs the person.
+          // A draft waits for the person as a conflict does, so both are amber with the triangle.
           tone={
-            selectedConflict !== undefined && !editor.resolving
+            (selectedConflict !== undefined && !editor.resolving) || dirty
               ? "review"
-              : dirty
-                ? "new"
-                : props.ready
-                  ? dayTone(selectedKind, entryStatus.partial)
-                  : "quiet"
+              : props.ready
+                ? dayTone(selectedKind, entryStatus.partial)
+                : "quiet"
           }
         >
           {selectedConflict !== undefined && !editor.resolving
