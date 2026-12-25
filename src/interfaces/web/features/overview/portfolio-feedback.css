@@ -6,7 +6,7 @@
   gap: var(--space-3);
 }
 .fund-search-controls input {
-  flex: 1 1 8rem;
+  flex: 1 1 7rem;
   min-width: 0;
   max-width: none;
 }

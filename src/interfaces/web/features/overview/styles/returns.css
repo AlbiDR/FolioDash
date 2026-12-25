@@ -50,6 +50,13 @@
   padding: 0;
   list-style: none;
 }
+/* Six cells in a card this narrow (a phone of 320, or larger text) are slimmer than their figures, which would run into
+ * each other, so a half stands in two rows of three. */
+@container returns (max-width: 18rem) {
+  .returns-half {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 /* A month: its name at the top and its return at the bottom of a cell as tall as a finger's target. */
 .returns-cell {
   display: flex;
