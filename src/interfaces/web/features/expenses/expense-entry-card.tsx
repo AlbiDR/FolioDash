@@ -280,7 +280,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
                 >
                   Keep editing
                 </Button>
-                <Button disabled={cannotSave} onClick={() => void save()}>
+                <Button level="primary" disabled={cannotSave} onClick={() => void save()}>
                   Save this day
                 </Button>
                 <Button onClick={discard}>Discard and open day</Button>

@@ -174,7 +174,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 080296fbc480-1 | [expense-entry-card.tsx:223](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L223) | button / action | Confirm correction | SOURCE CLASSIFIED; STATES OPEN |
 | 45c7bf9bacf6-1 | [expense-entry-card.tsx:228](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L228) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
 | a1100b4cd924-1 | [expense-entry-card.tsx:276](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L276) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
-| af5c94762a7b-1 | [expense-entry-card.tsx:283](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L283) | button / action | Save this day | SOURCE CLASSIFIED; STATES OPEN |
+| d83c97523fed-1 | [expense-entry-card.tsx:283](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L283) | button / action | Save this day | SOURCE CLASSIFIED; STATES OPEN |
 | 8d1549d64a48-1 | [expense-entry-card.tsx:286](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L286) | button / action | Discard and open day | SOURCE CLASSIFIED; STATES OPEN |
 | 521a1cc5ccdb-1 | [expense-entry-form.tsx:118](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L118) | button / action | expense-no-costs | SOURCE CLASSIFIED; STATES OPEN |
 | 17cda0867c29-1 | [expense-unresolved-save.tsx:18](../../src/interfaces/web/features/expenses/expense-unresolved-save.tsx#L18) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
