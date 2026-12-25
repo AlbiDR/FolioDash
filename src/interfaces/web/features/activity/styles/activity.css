@@ -102,6 +102,13 @@
     grid-row: 3;
   }
 }
+/* Beside a long list the totals stay in sight, 16px under the header. A window too low to hold the card lets it scroll. */
+@media (min-width: 73.76rem) and (min-height: 48rem) {
+  .activity-totals {
+    position: sticky;
+    top: calc(var(--header-clearance, 0px) + var(--space-3));
+  }
+}
 .activity-columns,
 .activity-categories {
   display: none;
