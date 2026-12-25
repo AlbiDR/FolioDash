@@ -122,7 +122,7 @@ await withLocalBrowser(async (browser) => {
   const { open, head, ledger, action, cards } = details.opening;
   assert.ok(
     open !== null && open >= head,
-    `the deep card opens from its headline, which is whole from the first frame (open to ${open}px, headline ends at ${head}px)`,
+    `the deep card opens from its headline, which is whole from the first frame (open to ${String(open)}px, headline ends at ${String(head)}px)`,
   );
   assert.ok(ledger !== undefined && action !== undefined && action > ledger, "its strata follow one after another");
   assert.ok(
