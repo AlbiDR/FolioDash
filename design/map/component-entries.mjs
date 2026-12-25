@@ -44,11 +44,11 @@ export const components = {
     notes: ["Keep the invisible native select on top: a tap opens the system's own list, and its 16px text stops iOS zooming.", "The chevron turns over while the list is open.", "Sorting makes the fund cards glide to their new places; they jump under reduced motion.", "It is there only with more than one fund. A new order is announced to screen readers."],
   },
   "Disclosure row": {
-    app: "CardDialog (its OpenRow), CardDisclosure and RowLink",
-    code: ["shared/controls/dialog/card-dialog.tsx", "shared/controls/open-row.tsx", "shared/controls/card-disclosure.tsx", "shared/controls/row-link.tsx", "app/styles/dialogs.css"],
+    app: "CardDialog (its OpenRow), CardDisclosure, Disclosure, InlineDisclosure and RowLink",
+    code: ["shared/controls/dialog/card-dialog.tsx", "shared/controls/open-row.tsx", "shared/controls/card-disclosure.tsx", "shared/controls/disclosure.tsx", "shared/controls/row-link.tsx", "app/styles/rows.css"],
     variants: { Chevron: ["Right", "Down", "Up"] }, states: RFPD,
-    status: "merge", change: "Three rows under a hairline become one raised box with an edge.",
-    notes: ["One look, three behaviors: CardDialog opens a panel and RowLink leads to another screen (Right), CardDisclosure unfolds in place (Down, Up). Keep the three components.", "The app's unfolding rows show one chevron that turns, with the content easing open; both are instant under reduced motion.", "CardDialog gives focus to the panel and back to the row.", "Count says how many a row holds and is hidden otherwise; the app has it on Previous saved versions (.expense-version-count)."],
+    status: "same",
+    notes: ["One look, three behaviors: CardDialog opens a panel and RowLink leads to another screen (Right), the disclosures unfold in place (Down, Up). Keep the components.", "A row that unfolds is the box that grows: its content stands inside it, where a drawing shows it below a closed row. Open, it stands as high as a row under a pointer.", "On the deep card a row is one of the card's own bands: flat.", "The app's unfolding rows show one chevron that turns, with the content easing open; both are instant under reduced motion.", "CardDialog gives focus to the panel and back to the row.", "Count says how many a row holds and is hidden otherwise; the app has it on Previous saved versions (.expense-version-count)."],
   },
   "Line key": {
     app: "ChartLegend's button, with SeriesSwatch",
@@ -59,9 +59,9 @@ export const components = {
   },
   "Attention row": {
     app: "RowLink with tone=\"warning\"",
-    code: ["shared/controls/row-link.tsx", "features/expenses/expense-week-card.tsx", "app/styles/content-and-notices.css"],
+    code: ["shared/controls/row-link.tsx", "features/expenses/expense-week-card.tsx", "app/styles/rows.css"],
     variants: {}, states: RFPD,
-    status: "change", change: "Gains an edge and depth, and the amber dot becomes the review triangle.",
+    status: "same",
     notes: ["The words carry the meaning; the triangle keeps a second signal that is not color alone."],
   },
 
@@ -361,9 +361,9 @@ export const components = {
   },
   "Detail row": {
     app: "CardDialog with a description",
-    code: ["shared/controls/dialog/card-dialog.tsx", "features/overview/fund-view.tsx"],
+    code: ["shared/controls/dialog/card-dialog.tsx", "features/overview/fund-view.tsx", "app/styles/rows.css"],
     variants: {}, states: RFPD,
-    status: "change", change: "As Disclosure row: a raised box instead of a row under a hairline.",
+    status: "same",
     notes: ["In code it is Disclosure row with a second line, not another component."],
   },
   "Statement field": {

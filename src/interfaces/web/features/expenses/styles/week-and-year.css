@@ -88,10 +88,8 @@
 .expense-week-footer .hint {
   flex: 1 1 100%;
 }
-/* The shared warning row (row-link.tsx), its chevron in the day rows' chevron column. */
 .expense-review-link {
   margin-top: var(--space-2);
-  font-size: var(--text-small);
 }
 
 /* ---------- The year ---------- */

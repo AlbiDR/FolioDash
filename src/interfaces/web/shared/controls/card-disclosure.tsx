@@ -1,10 +1,12 @@
 import type { ComponentChildren, JSX } from "preact";
+import { unfolding } from "./disclosure";
 
 /**
  * The collapsible row at the end of every card.
  *
- * The one collapsible row every card ends with (portfolio-mobile-redesign.md, Rules shared by every card): a divider
- * above it, its label on the card's left text edge and a chevron on the right edge, turning up while it is open.
+ * The one collapsible row every card ends with (portfolio-mobile-redesign.md, Rules shared by every card): a raised row
+ * as wide as the card, with a chevron on the right edge that turns up while it is open. The row itself grows: its content
+ * stands inside the same surface (app/styles/rows.css).
  *
  * Every such row is this component, so they share one look, one motion and one way of closing. It stays a native
  * `<details>`: the content keeps native find-in-page, focus and accessibility semantics and needs no open state of its
@@ -41,7 +43,7 @@ export function CardDisclosure(props: {
       id={props.id}
       open={props.startOpen === true ? true : undefined}
       tabIndex={props.id === undefined ? undefined : -1}
-      class={props.class === undefined ? "card-disclosure" : `card-disclosure ${props.class}`}
+      class={unfolding(props.class === undefined ? "card-disclosure" : `card-disclosure ${props.class}`)}
       {...(opening === undefined
         ? {}
         : {

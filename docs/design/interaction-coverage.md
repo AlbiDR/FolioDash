@@ -282,17 +282,17 @@ One row is a source template; a fund-link template can render many controls. All
 | 0872d9325c17-1 | [notice.test.tsx:119](../../src/interfaces/web/shared/controls/browser/notice.test.tsx#L119) | button / action | Resume | SOURCE CLASSIFIED; STATES OPEN |
 | 892b95b08513-1 | [notice.test.tsx:189](../../src/interfaces/web/shared/controls/browser/notice.test.tsx#L189) | button / action | Go | SOURCE CLASSIFIED; STATES OPEN |
 | f56784a45a0e-1 | [notice.test.tsx:190](../../src/interfaces/web/shared/controls/browser/notice.test.tsx#L190) | a / action | More | SOURCE CLASSIFIED; STATES OPEN |
-| 97b3c3a4ecbc-1 | [open-row.test.tsx:65](../../src/interfaces/web/shared/controls/browser/open-row.test.tsx#L65) | button / action | Before | SOURCE CLASSIFIED; STATES OPEN |
+| 97b3c3a4ecbc-1 | [open-row.test.tsx:66](../../src/interfaces/web/shared/controls/browser/open-row.test.tsx#L66) | button / action | Before | SOURCE CLASSIFIED; STATES OPEN |
 | be99fb989415-1 | [select-field.test.tsx:67](../../src/interfaces/web/shared/controls/browser/select-field.test.tsx#L67) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| a33a75f375f2-1 | [card-disclosure.tsx:40](../../src/interfaces/web/shared/controls/card-disclosure.tsx#L40) | details / scroll-region | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
-| d829b512e3bb-1 | [card-disclosure.tsx:57](../../src/interfaces/web/shared/controls/card-disclosure.tsx#L57) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 963676c2a4c0-1 | [card-disclosure.tsx:42](../../src/interfaces/web/shared/controls/card-disclosure.tsx#L42) | details / scroll-region | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
+| d829b512e3bb-1 | [card-disclosure.tsx:59](../../src/interfaces/web/shared/controls/card-disclosure.tsx#L59) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | c3f4c9abf07e-1 | [check-field.tsx:22](../../src/interfaces/web/shared/controls/check-field.tsx#L22) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | bbccf67eb98f-1 | [confirm-action.tsx:102](../../src/interfaces/web/shared/controls/confirm-action.tsx#L102) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | ba3f0624a886-1 | [confirm-action.tsx:121](../../src/interfaces/web/shared/controls/confirm-action.tsx#L121) | button / action | {name} | SOURCE CLASSIFIED; STATES OPEN |
 | a107707ac736-1 | [detail-dialog.tsx:105](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L105) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
 | 097b54cbc6b3-1 | [detail-dialog.tsx:128](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L128) | button / action | Close | SOURCE CLASSIFIED; STATES OPEN |
-| ffe5317f5b8a-1 | [disclosure.tsx:23](../../src/interfaces/web/shared/controls/disclosure.tsx#L23) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 4b8e0d4f41f0-1 | [disclosure.tsx:49](../../src/interfaces/web/shared/controls/disclosure.tsx#L49) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| ffe5317f5b8a-1 | [disclosure.tsx:26](../../src/interfaces/web/shared/controls/disclosure.tsx#L26) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4b8e0d4f41f0-1 | [disclosure.tsx:51](../../src/interfaces/web/shared/controls/disclosure.tsx#L51) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5a9bd1fe2722-1 | [file-picker.tsx:49](../../src/interfaces/web/shared/controls/file-picker.tsx#L49) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6ea431cce38b-1 | [open-row.tsx:25](../../src/interfaces/web/shared/controls/open-row.tsx#L25) | button / action | {props.class === undefined ? "open-row" : 'open-row ${props.class}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 2abb44b84f33-1 | [pending-button.tsx:33](../../src/interfaces/web/shared/controls/pending-button.tsx#L33) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

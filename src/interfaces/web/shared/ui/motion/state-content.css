@@ -21,16 +21,6 @@
     transform: translateX(3px);
   }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .row-link-warning:hover::before {
-    scale: var(--motion-dot-grow);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .row-link-warning:focus-visible::before {
-    scale: var(--motion-dot-grow);
-  }
-}
 /* 36: Changed statement month receives a brief border confirmation, not a number tween. The cue is its own keyed
  * element, so the card and its figures stay mounted while the month changes. */
 .month-confirm-cue {
@@ -197,13 +187,6 @@
 .hero {
   transition: background-color var(--duration-medium) var(--ease-smooth);
 }
-/* The shared opening row (OpenRow): its tint, its pressed ring and its press, for every screen. */
-button.open-row {
-  transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth),
-    transform var(--duration-press) var(--ease-smooth);
-}
 .expense-optional-label {
   transition: color var(--duration-short) var(--ease-standard);
 }
@@ -214,15 +197,6 @@ button.open-row {
 }
 .account .facts a:focus-visible {
   text-underline-offset: 0.3em;
-}
-@media (hover: hover) and (pointer: fine) {
-  button.open-row:not(:disabled):hover {
-    background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
-  }
-}
-/* `:not(:disabled)` also lifts it above a screen's own plain-button reset, which had hidden this tint on focus. */
-button.open-row:focus-visible:not(:disabled) {
-  background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .row-link > svg,
@@ -240,19 +214,6 @@ button.open-row:focus-visible:not(:disabled) {
   .row-link:active > svg,
   .holdings-list a:active > svg {
     scale: var(--motion-icon-press);
-  }
-  /* The shared row link eases its colour, and the warning row its tint and its dot, which grows a step under a pointer
-   * like the week's state dot, so the row answers as one control. */
-  .row-link {
-    transition:
-      color var(--duration-short) var(--ease-smooth),
-      background-color var(--duration-short) var(--ease-smooth);
-  }
-  .row-link-warning::before {
-    transition: scale var(--duration-short) var(--ease-smooth);
-  }
-  .row-link-warning:active {
-    scale: var(--motion-control-press);
   }
   .month-step:active > svg {
     scale: var(--motion-icon-press);

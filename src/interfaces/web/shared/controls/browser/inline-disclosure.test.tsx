@@ -24,7 +24,7 @@ it("is a plain native disclosure in its list, closed until its summary is presse
     host,
   );
   const details = host.querySelector("li > details") as HTMLDetailsElement;
-  expect(details.className).toBe("synthetic-version");
+  expect(details.className).toBe("unfold-row synthetic-version");
   expect([...details.children].map((child) => child.localName)).toEqual(["summary", "p"]);
   expect(details.open).toBe(false);
   await userEvent.click(details.querySelector("summary") as HTMLElement);

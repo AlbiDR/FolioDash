@@ -72,11 +72,8 @@
     column-gap: var(--space-5);
   }
 }
-.fund-history .card-dialog {
-  margin-top: var(--space-2);
-}
 .fund-history .row-link {
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
 }
 /* A statement list's two figure columns are as wide as an amount needs; the Holdings table's column widths, which
  * it shares its base with, are for its seven columns and would squeeze these two. The date takes the rest. */

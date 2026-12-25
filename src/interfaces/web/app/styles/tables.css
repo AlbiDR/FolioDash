@@ -129,11 +129,6 @@ table {
   font-size: var(--text-body);
 }
 
-.definitions summary {
-  cursor: pointer;
-  font-weight: var(--weight-semibold);
-}
-
 .definitions dt {
   font-weight: var(--weight-semibold);
   margin-top: var(--space-2);

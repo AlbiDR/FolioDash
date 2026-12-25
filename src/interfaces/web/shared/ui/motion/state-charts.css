@@ -43,11 +43,6 @@
  * and the links and buttons inside them carry it. On fine pointers a card lifts on hover; that rule lives in
  * refinement.css (2026-11-19).
  */
-@media (hover: hover) and (pointer: fine) {
-  .row-link:hover {
-    background-color: var(--color-accent-soft);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .chart-date-control input::-webkit-slider-thumb {
     transition: none !important;

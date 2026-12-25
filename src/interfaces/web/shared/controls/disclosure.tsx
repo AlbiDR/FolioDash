@@ -1,8 +1,11 @@
 import type { ComponentChildren } from "preact";
 
+/** The class of every row that grows (app/styles/rows.css), with the ones a screen adds. */
+export const unfolding = (own: string | undefined): string => (own === undefined ? "unfold-row" : `unfold-row ${own}`);
+
 /**
- * The secondary "more" disclosure: a native `<details>` whose summary may carry a one-line description. The markup and
- * classes are the ones every screen wrote by hand before, so its styling, motion and interaction states are unchanged.
+ * The secondary "more" disclosure: a native `<details>` whose summary may carry a one-line description. It is the same
+ * raised row as a card's (app/styles/rows.css), and the row itself grows around its content.
  *
  * @catalogue Layout and navigation
  * @instead a `<details>` styled by hand
@@ -19,7 +22,7 @@ export function Disclosure(props: {
 }) {
   return (
     <div class="more" inert={props.inert}>
-      <details class={props.class} open={props.open}>
+      <details class={unfolding(props.class)} open={props.open}>
         <summary>
           {props.summary}
           {props.description === undefined ? null : <span class="disclosure-description">{props.description}</span>}
@@ -32,8 +35,7 @@ export function Disclosure(props: {
 
 /**
  * A disclosure inside content: a plain native `<details>` that opens one item in a list in place (an earlier version, a
- * day's fund changes, the readings a sheet was checked with). It takes the shared disclosure behaviour and motion with no
- * card or "more" frame of its own; its list places it.
+ * day's fund changes, the readings a sheet was checked with). It is the same raised row that grows; its list places it.
  *
  * @catalogue Layout and navigation
  * @instead a bare `<details>` inside content
@@ -45,7 +47,7 @@ export function InlineDisclosure(props: {
   readonly children: ComponentChildren;
 }) {
   return (
-    <details class={props.class}>
+    <details class={unfolding(props.class)}>
       <summary>{props.summary}</summary>
       {props.children}
     </details>

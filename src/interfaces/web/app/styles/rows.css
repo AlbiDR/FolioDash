@@ -1,0 +1,170 @@
+/* Rows as wide as their card. Three do something: one opens a panel above the page (OpenRow), one leads to another place
+ * (RowLink), and one grows and shows its own content (CardDisclosure, Disclosure and InlineDisclosure, all .unfold-row).
+ * They are one raised surface: 48px high, the label at the left, an optional quiet count or detail, a 16px chevron at the
+ * right edge. How they answer a pointer, a press and the keyboard is in shared/ui/control-feedback.css. */
+.unfold-row,
+button.open-row,
+.row-link {
+  --row-inset: var(--space-3);
+  box-sizing: border-box;
+  min-width: 0;
+  border: 0;
+  border-radius: var(--shape-md);
+  background: var(--raised-fill);
+  color: var(--color-text);
+}
+button.open-row,
+.row-link,
+.unfold-row > summary {
+  min-height: var(--touch-target);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+button.open-row,
+.row-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--row-inset);
+}
+/* A card's own rules for its drawing (`.bars svg` once did) must not size a row's chevron. */
+button.open-row > svg,
+.row-link > svg {
+  flex: none;
+  width: auto;
+  height: auto;
+  color: var(--color-muted);
+}
+.disclosure-description {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+.row-link-detail {
+  margin-inline-start: auto;
+  color: var(--color-muted);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- The row that grows ---------- */
+
+.unfold-row > summary {
+  position: relative;
+  padding: var(--space-2) calc(var(--row-inset) + 1rem + var(--space-2)) var(--space-2) var(--row-inset);
+  border-radius: var(--shape-md);
+  background: none;
+  list-style: none;
+}
+/* Its chevron is two bars with one bend between them: opening turns each about its own middle, so the bend passes through
+ * a flat line to the other side. At rest they lie on the lines of the 16px chevron of the icon set. */
+.unfold-row > summary::before,
+.unfold-row > summary::after {
+  --bar: 7.72px;
+  content: "";
+  position: absolute;
+  inset-block-start: calc(50% - 0.5px);
+  inline-size: var(--bar);
+  block-size: 2px;
+  border-radius: 0.4px;
+  background: var(--color-muted);
+}
+.unfold-row > summary::before {
+  inset-inline-end: calc(var(--row-inset) + 6.16px);
+  transform: rotate(45deg);
+}
+.unfold-row > summary::after {
+  inset-inline-end: calc(var(--row-inset) + 2.12px);
+  transform: rotate(-45deg);
+}
+.unfold-row[open]:not([data-closing]) > summary::before {
+  transform: translateY(-1px) rotate(-45deg);
+}
+.unfold-row[open]:not([data-closing]) > summary::after {
+  transform: translateY(-1px) rotate(45deg);
+}
+/* The content stands on the label's edge. The inset belongs to the content box, not to the row: the box clips what it has
+ * not made room for yet, and a focus ring or a shadow at the content's edge needs that room beside it. */
+.unfold-row::details-content {
+  display: flow-root;
+  padding-inline: var(--row-inset);
+}
+.unfold-row > :last-child:not(summary) {
+  margin-bottom: var(--row-inset);
+}
+
+/* ---------- Several rows, and the row at the end of a card ---------- */
+
+.more {
+  display: grid;
+}
+.card-dialog,
+.card-disclosure {
+  margin-top: var(--space-3);
+}
+.row-link + .row-link {
+  margin-top: var(--space-3);
+}
+
+/* ---------- The row that waits on the person ---------- */
+
+/* The amber surface with the review mark before its words, all three in the warning ink. */
+.row-link-warning {
+  --row-inset: var(--space-2-5);
+  justify-content: flex-start;
+  background: var(--color-notice);
+  color: var(--color-notice-text);
+}
+.row-link-warning::before {
+  content: "";
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  background: currentcolor;
+  mask: var(--shape-mark-status-review) center / contain no-repeat;
+}
+.row-link-warning > svg {
+  margin-inline-start: auto;
+  color: inherit;
+}
+
+/* ---------- On the deep card ---------- */
+
+/* A row there is one of the card's own bands: flat, with a tint for an answer and its ring inside the card's edge. */
+.shell :is(.hero, .expense-annual) :is(button.open-row, a.row-link) {
+  --control-rest: initial;
+  --control-lift: initial;
+  --control-press: initial;
+  --control-sink: 1;
+  --ring-inside: initial;
+  --row-inset: var(--space-2);
+  width: calc(100% + 2 * var(--row-inset));
+  margin-inline: calc(-1 * var(--row-inset));
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+.shell :is(.hero, .expense-annual) :is(button.open-row, a.row-link):focus-visible {
+  outline-color: transparent;
+}
+
+@media (forced-colors: active) {
+  .unfold-row,
+  button.open-row,
+  .row-link {
+    border: 1px solid ButtonBorder;
+  }
+  .unfold-row > summary::before,
+  .unfold-row > summary::after {
+    background: CanvasText;
+  }
+}

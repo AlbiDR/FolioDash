@@ -97,7 +97,6 @@
 .sidebar-toggle > svg {
   transition: transform var(--duration-feedback) var(--ease-smooth);
 }
-.row-link,
 .demo-nav a {
   transition:
     color var(--duration-short) var(--ease-smooth),
@@ -105,7 +104,6 @@
     box-shadow var(--duration-short) var(--ease-smooth),
     transform var(--duration-press) var(--ease-smooth);
 }
-.row-link:active,
 .demo-nav a:active {
   background-color: var(--color-accent-soft);
 }

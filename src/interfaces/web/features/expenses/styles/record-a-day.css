@@ -101,8 +101,7 @@
   margin: 0;
 }
 .expense-conflict details {
-  padding-block: var(--space-2);
-  border-top: 1px solid var(--edge-divider);
+  margin-block: var(--space-2);
 }
 
 /* Fields are labelled rows: the name on the left, the amount on the right with its euro sign inside the input.
@@ -271,12 +270,6 @@ h3.expense-group-title {
 .expense-previous {
   margin-top: var(--space-2);
 }
-.expense-previous summary {
-  min-height: var(--touch-target);
-  cursor: pointer;
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-}
 .expense-version-count {
   margin-left: var(--space-2);
   color: var(--color-muted);
@@ -284,8 +277,6 @@ h3.expense-group-title {
 }
 .expense-old-version {
   margin-top: var(--space-2);
-  border-top: 1px solid var(--edge-divider);
-  padding-block: var(--space-2);
 }
 .expense-old-version dl {
   display: grid;

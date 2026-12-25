@@ -136,12 +136,6 @@
 .import-file > .field input {
   max-width: none;
 }
-.import-file > .more {
-  border-top: 0;
-}
-.import-file > .more > details > summary {
-  padding-top: 0;
-}
 
 /* Review is a sequence of distinct tasks, with holdings kept together. */
 .review-intro p {
@@ -381,11 +375,6 @@
   gap: var(--space-2);
   margin: var(--space-1) 0 var(--space-3);
   padding-left: 1.25rem;
-}
-
-details.card > summary {
-  cursor: pointer;
-  font-weight: var(--weight-semibold);
 }
 
 .build-stamp {

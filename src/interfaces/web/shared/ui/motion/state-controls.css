@@ -57,20 +57,14 @@ summary {
 .import-workspace[data-history] > .entry-panel:not([hidden]) {
   animation: none;
 }
-/* 26: Disclosure content fades in. 27: A stable, rotating disclosure indicator. */
-summary {
-  list-style: none;
-}
-summary::before {
-  content: "";
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
-  margin: 0 0.4375rem 0 -0.1125rem;
-  vertical-align: -0.2125rem;
-  background: currentColor;
-  mask: var(--shape-chevron-16) center / contain no-repeat;
-  transition: transform var(--duration-short) var(--ease-smooth);
+/* 26, 61, 62: a disclosure's content, hover and focus are those of a row that grows (layers.css, control-feedback.css). */
+/* 27: Its chevron's two bars turn through a flat line to the other side (app/styles/rows.css), and turn round from where
+ * they are when the row is pressed again. */
+@media (prefers-reduced-motion: no-preference) {
+  .unfold-row > summary::before,
+  .unfold-row > summary::after {
+    transition: transform var(--time-layer) var(--ease-morph);
+  }
 }
 /* Functional additions 38-42 live in MonthsView, LineChart, FundView and OverviewView. */
 .isin-code {
@@ -102,22 +96,6 @@ summary::before {
 .manual-total[data-complete="true"] {
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
-/* 61: Disclosure hover surface. */
-summary {
-  border-radius: var(--shape-sm);
-  transition:
-    background-color var(--duration-short) var(--ease-standard),
-    box-shadow var(--duration-short) var(--ease-standard);
-}
-@media (hover: hover) and (pointer: fine) {
-  summary:hover {
-    background-color: var(--color-accent-soft);
-  }
-}
-/* 62: Disclosure keyboard-focus boundary. */
-summary:focus-visible {
-  box-shadow: inset 0 0 0 1px var(--color-accent);
-}
 /* 63: Clipboard outcome appears without removing its live region. */
 .copy-result {
   display: inline-block;
@@ -147,31 +125,4 @@ summary:focus-visible {
   .quiet-action:active > svg {
     scale: var(--motion-icon-press);
   }
-}
-
-/* The one collapsible row every card ends with (portfolio-mobile-redesign.md, Rules shared by every card): a divider
- * above it, its label on the card's left text edge and a down chevron on the right edge, turning up while it is open.
- * Every such row is `CardDisclosure` (shared/controls/card-disclosure.tsx), so none is left out of this look. */
-details.card-disclosure {
-  margin-top: var(--space-3);
-  border-top: 1px solid var(--edge-divider);
-}
-details.card-disclosure > summary {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: var(--touch-target);
-  padding: 0;
-  font-weight: var(--weight-semibold);
-}
-details.card-disclosure > summary::before {
-  flex: none;
-  margin: 0;
-  color: var(--color-muted);
-  transform: rotate(90deg);
-}
-details.card-disclosure[open]:not([data-closing]) > summary::before {
-  transform: rotate(270deg);
 }

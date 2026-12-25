@@ -378,7 +378,6 @@
  * included: the label at the left, the chevron at the right, the whole row the control. */
 .value-card-foot > .card-dialog {
   margin-top: 0;
-  border-top: 0;
 }
 .value-card-copy {
   flex: none;

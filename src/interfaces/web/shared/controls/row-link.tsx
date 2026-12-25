@@ -2,8 +2,8 @@ import type { ComponentChildren, JSX } from "preact";
 import { Icon } from "../ui/icons";
 
 /**
- * The one row that leads somewhere else: its label on the card's left text edge, an optional quiet detail, and a chevron
- * on the right edge that leans toward the destination under a pointer. It is the link sibling of CardDisclosure's row, so
+ * The one row that leads somewhere else: a raised row as wide as its card, with its label, an optional quiet detail, and a
+ * chevron on the right edge that leans toward the destination under a pointer (app/styles/rows.css). It is the link sibling of CardDisclosure's row, so
  * a card can end on either and they read as one family (Month by month, Checkpoints, Compare all statements, Recorded
  * days). A screen that routes on the fragment keeps the plain link; one that only scrolls passes `onClick`.
  *
@@ -16,7 +16,7 @@ export function RowLink(props: {
   /** A short figure or state beside the chevron, in secondary text. */
   readonly detail?: ComponentChildren;
   readonly class?: string;
-  /** A row that leads to something waiting on the person is tinted in the warning tone, with the review mark before its label. */
+  /** A row that leads to something waiting on the person is amber, with the review mark before its label. */
   readonly tone?: "warning";
   readonly onClick?: (event: MouseEvent) => void;
 }): JSX.Element {

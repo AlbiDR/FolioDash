@@ -201,52 +201,6 @@ p {
 }
 
 /* ---------- Page structure shared by every destination ---------- */
-.disclosure-description {
-  display: block;
-  margin-top: var(--space-1);
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-body);
-}
-
-/* A group of disclosure rows: plain rows between hairlines, never boxes. The description sits under the title. */
-.more {
-  display: grid;
-  border-block: 1px solid var(--edge-divider);
-}
-.more > details + details {
-  border-top: 1px solid var(--edge-divider);
-}
-/* The label leads and the chevron closes the row at the right, as on a card's disclosure and on a link row, so every
- * row that opens or goes somewhere ends the same way. A description sits under the label. */
-.more > details > summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--space-3);
-  padding-block: var(--space-2);
-  font-weight: var(--weight-semibold);
-}
-.more > details > summary::before {
-  grid-column: 2;
-  grid-row: 1;
-  margin: 0;
-  color: var(--color-muted);
-  transform: rotate(90deg);
-}
-.more > details[open]:not([data-closing]) > summary::before {
-  transform: rotate(270deg);
-}
-.more > details > summary > .disclosure-description {
-  grid-column: 1;
-}
-.more > details[open] > summary {
-  padding-bottom: var(--space-1);
-}
-.more > details > :not(summary) {
-  margin-bottom: var(--space-3);
-}
 /* Progress: three equal steps, each a number over its name, so the row never wraps into two lines of unequal length. */
 .journey-steps {
   display: grid;

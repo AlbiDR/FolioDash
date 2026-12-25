@@ -48,10 +48,9 @@ From top to bottom:
   3. Figures.
   4. Controls.
   5. Chart and its key.
-  6. Divider.
-  7. One collapsible row, then the card edge.
+  6. One row that opens, then the card edge.
 
-  The collapsible row is one shared component, `CardDisclosure` (`shared/controls/card-disclosure.tsx`), so every card's row has the same divider, chevron and motion (2026-12-13). It stays a native disclosure. The approved libraries were searched first: the Astryx Collapsible (a button and region, with no height motion of its own) and the Transitions accordion (a button over a `grid-template-rows` transition) were considered and not ported, because both replace the native disclosure with a button and script state, and FolioDash's disclosures already open and close natively on the morph curve.
+  The collapsible row is one shared component, `CardDisclosure` (`shared/controls/card-disclosure.tsx`), so every card's row has the same surface, chevron and motion (2026-12-13; raised instead of ruled off since 2026-12-25, `app/styles/rows.css`). It stays a native disclosure. The approved libraries were searched first: the Astryx Collapsible (a button and region, with no height motion of its own) and the Transitions accordion (a button over a `grid-template-rows` transition) were considered and not ported, because both replace the native disclosure with a button and script state, and FolioDash's disclosures already open and close natively on the morph curve.
 
   Figures always come before controls and charts.
 
@@ -67,7 +66,7 @@ From top to bottom:
   - the share-bar caption
 - **One left text edge across all cards.** Chevrons sit on one shared right-hand vertical.
 - **Three kinds of row:**
-  - **Expand in place:** a divider above, the label at the left text edge, and a down chevron at the right edge. The chevron turns to point up when the row is open, as in iOS, Material and web accordions.
+  - **Expand in place:** a raised row as wide as the card, its label at the left and a down chevron at the right edge. The chevron turns to point up when the row is open, as in iOS, Material and web accordions.
   - **Open another view:** a right chevron.
   - **Sort field.**
 
@@ -113,23 +112,23 @@ From top to bottom:
   - **Tokens:** fund colours are their own tokens, separate from the chart series tokens, so the Performance line keeps the accent and Expenses categories are unaffected. Forced-colours mode keeps today's fallback.
   - [The palette, measured and drawn on both themes](images/portfolio-fund-palette.png).
 
-  | Slot | Name         | Dark      | Light     |
-  | ---- | ------------ | --------- | --------- |
-  | 1    | Magenta      | `#c557bd` | `#d05fc5` |
-  | 2    | Cyan         | `#27b0c3` | `#098da5` |
-  | 3    | Ochre        | `#bf982b` | `#99750e` |
-  | 4    | Indigo       | `#725bc9` | `#573aa8` |
-  | 5    | Brown        | `#a76002` | `#7c4900` |
-  | 6    | Plum         | `#974c92` | `#90389b` |
-  | 7    | Sky          | `#398dd3` | `#3794e6` |
-  | 8    | Violet       | `#ad7dfe` | `#8c5bd7` |
-  | 9    | Deep teal    | `#b6e4ee` | `#0a3942` |
-  | 10   | Deep purple  | `#c8aefa` | `#43017a` |
-  | 11   | Deep brown   | `#feb580` | `#502600` |
-  | 12   | Mauve        | `#9b7b90` | `#806175` |
-  | 13   | Slate teal   | `#8fbec5` | `#265259` |
-  | 14   | Sand         | `#f3d5b9` | `#a58970` |
-  | 15   | Olive        | `#797654` | `#474423` |
+  | Slot | Name        | Dark      | Light     |
+  | ---- | ----------- | --------- | --------- |
+  | 1    | Magenta     | `#c557bd` | `#d05fc5` |
+  | 2    | Cyan        | `#27b0c3` | `#098da5` |
+  | 3    | Ochre       | `#bf982b` | `#99750e` |
+  | 4    | Indigo      | `#725bc9` | `#573aa8` |
+  | 5    | Brown       | `#a76002` | `#7c4900` |
+  | 6    | Plum        | `#974c92` | `#90389b` |
+  | 7    | Sky         | `#398dd3` | `#3794e6` |
+  | 8    | Violet      | `#ad7dfe` | `#8c5bd7` |
+  | 9    | Deep teal   | `#b6e4ee` | `#0a3942` |
+  | 10   | Deep purple | `#c8aefa` | `#43017a` |
+  | 11   | Deep brown  | `#feb580` | `#502600` |
+  | 12   | Mauve       | `#9b7b90` | `#806175` |
+  | 13   | Slate teal  | `#8fbec5` | `#265259` |
+  | 14   | Sand        | `#f3d5b9` | `#a58970` |
+  | 15   | Olive       | `#797654` | `#474423` |
 
   Slots 1 to 8 are the approved design's (`design/system/tokens.mjs`), 9 to 15 were chosen by the same rule. They replace the five hue anchors and three tiers above, whose yellows and golds came too close to each other; the picture still shows the earlier set.
 

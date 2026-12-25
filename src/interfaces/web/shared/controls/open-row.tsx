@@ -5,8 +5,8 @@ import { Button } from "./actions/button";
 /**
  * The one row that opens something in place: a whole-width button holding the screen's own parts (a date, a state, a
  * figure), with a chevron at its end. It is the button sibling of RowLink, which leads somewhere else. The row owns its
- * feedback once for every screen: a tint under a pointer and on keyboard focus, a small press, and the chevron leaning
- * toward what opens; the screen owns only its layout. A row that shows the open item is `pressed`.
+ * look and its feedback once for every screen: a raised surface that rises under a pointer and sinks under a press, a ring
+ * outside its edge on keyboard focus, and the chevron leaning toward what opens; the screen owns only its layout. A row that shows the open item is `pressed`.
  *
  * @catalogue Layout and navigation
  * @instead a button row with its own chevron

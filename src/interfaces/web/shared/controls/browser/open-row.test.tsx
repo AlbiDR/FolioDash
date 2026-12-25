@@ -3,11 +3,12 @@ import { afterEach, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../tokens.css";
-import "../../ui/motion/state-content.css";
+import "../../ui/control-feedback.css";
 import "../../ui/motion/screens.css";
 import { OpenRow } from "../open-row";
 
 const host = document.createElement("div");
+host.className = "shell";
 document.body.append(host);
 afterEach(() => {
   render(null, host);
@@ -59,7 +60,7 @@ it("says which item is open, and a disabled row opens nothing", () => {
   expect(opened).toBe(0);
 });
 
-it("tints and leans its chevron toward what opens on keyboard focus", async () => {
+it("shows its ring outside its edge and leans its chevron toward what opens on keyboard focus", async () => {
   render(
     <>
       <button type="button">Before</button>
@@ -80,7 +81,8 @@ it("tints and leans its chevron toward what opens on keyboard focus", async () =
   if (document.activeElement !== row()) row().focus({ focusVisible: true });
   await settle();
   expect(row().matches(":focus-visible")).toBe(true);
-  await expect.poll(() => getComputedStyle(row()).backgroundColor).not.toBe(getComputedStyle(host).backgroundColor);
+  await expect.poll(() => getComputedStyle(row()).outlineWidth).toBe("2px");
+  expect(getComputedStyle(row()).outlineOffset).toBe("2px");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   await expect.poll(() => getComputedStyle(row().lastElementChild as Element).translate).toBe(reduced ? "none" : "2px");
 });

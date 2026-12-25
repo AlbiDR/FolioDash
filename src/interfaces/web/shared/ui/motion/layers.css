@@ -38,9 +38,6 @@ details[data-height-motion] > :not(summary) {
 summary::-webkit-details-marker {
   display: none;
 }
-details[open]:not([data-closing]) > summary::before {
-  transform: rotate(90deg);
-}
 /* 28: Only actual reading/saving work gets a spinner, never a simulated percentage. Words inside ShowWhen are there only
  * for the work, so they keep their mark while they leave: without it they would jump to the left as they fade. */
 .status[data-busy="true"] > p::before,
@@ -118,8 +115,7 @@ details[open]:not([data-closing]) > summary::before {
   .status-tag[data-tone]::before,
   .statement-ring,
   .matrix thead th.matrix-selected::before,
-  .status[data-busy="true"] > p::before,
-  summary::before {
+  .status[data-busy="true"] > p::before {
     background: CanvasText;
   }
 }

@@ -1,48 +1,9 @@
-/* The row at the end of a card that opens its detail above the page (CardDialog, shared/controls/dialog/card-dialog.tsx).
- * It wears CardDisclosure's look (state-controls.css): a divider above it, its label on the card's left text edge and
- * the chevron on the right edge, here pointing toward what opens. Its feedback is OpenRow's (state-content.css). */
-.card-dialog {
-  margin-top: var(--space-3);
-  border-top: 1px solid var(--edge-divider);
-}
-.card-dialog > button.open-row {
-  --row-bleed: var(--space-2);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: calc(100% + 2 * var(--row-bleed));
-  min-height: var(--touch-target);
-  margin-inline: calc(-1 * var(--row-bleed));
-  padding: 0 var(--row-bleed);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: var(--weight-semibold);
-  text-align: start;
-  background: transparent;
-  border: 0;
-  border-radius: var(--shape-md);
-  cursor: pointer;
-}
-/* The row and the panel sit inside a card, so a card's own rules for its drawing (`.bars svg` once did) must not size
- * their icons: each keeps the size its Icon gives it. */
-.card-dialog > button.open-row > svg,
+/* The panel sits inside a card, so a card's own rules for its drawing (`.bars svg` once did) must not size the icon that
+ * closes it: it keeps the size its Icon gives it. */
 .detail-dialog-close > svg {
   flex: none;
   width: auto;
   height: auto;
-}
-.card-dialog > button.open-row > svg {
-  color: var(--color-muted);
-}
-.card-dialog > button.open-row:has(.disclosure-description) {
-  padding-block: var(--space-2);
-}
-.card-dialog > button.open-row:active:not(:disabled) {
-  background-color: color-mix(in srgb, var(--color-text) 9%, transparent);
-}
-.card-dialog > button.open-row:focus-visible:not(:disabled) {
-  box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 
 /* The panel's exit time, registered so that script reads it as a time: `--time-exit` is a calc(), which a plain custom
