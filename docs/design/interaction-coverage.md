@@ -156,12 +156,12 @@ One row is a source template; a fund-link template can render many controls. All
 | 26af7df33020-1 | [account-maintenance.tsx:144](../../src/interfaces/web/features/account/account-maintenance.tsx#L144) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:82](../../src/interfaces/web/features/account/demo-notice.tsx#L82) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
 | 00b91cabc489-1 | [activity-view.tsx:107](../../src/interfaces/web/features/activity/activity-view.tsx#L107) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| b166a9b4429b-1 | [checkpoints-preserved.tsx:116](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L116) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
-| 25e2e744a114-1 | [checkpoints-preserved.tsx:140](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L140) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
-| ba8d3bcc832a-1 | [checkpoints-view.tsx:191](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L191) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
-| faa2e18d2593-1 | [checkpoints-view.tsx:229](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L229) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 4d949a683bb7-1 | [checkpoints-view.tsx:243](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L243) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
-| 9d22beddf2f2-1 | [checkpoints-view.tsx:309](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L309) | button / action | Undo | SOURCE CLASSIFIED; STATES OPEN |
+| b166a9b4429b-1 | [checkpoints-preserved.tsx:126](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L126) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
+| 25e2e744a114-1 | [checkpoints-preserved.tsx:150](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L150) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
+| ba8d3bcc832a-1 | [checkpoints-view.tsx:190](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L190) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
+| faa2e18d2593-1 | [checkpoints-view.tsx:228](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L228) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4d949a683bb7-1 | [checkpoints-view.tsx:242](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L242) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
+| 9d22beddf2f2-1 | [checkpoints-view.tsx:304](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L304) | button / action | Undo | SOURCE CLASSIFIED; STATES OPEN |
 | 4936bb755018-1 | [expense-data-tools.tsx:161](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L161) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4bb57375429c-1 | [expense-data-tools.tsx:179](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L179) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
 | 2059f98f6ef4-1 | [expense-data-tools.tsx:227](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L227) | button / action | Check original recovery or save | SOURCE CLASSIFIED; STATES OPEN |
@@ -223,8 +223,8 @@ One row is a source template; a fund-link template can render many controls. All
 | dbf82249854a-1 | [fund-value-card.tsx:75](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L75) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 2fd062bc2e75-1 | [history-table.tsx:25](../../src/interfaces/web/features/overview/history-table.tsx#L25) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | c0250b714c88-1 | [month-change-rows.tsx:86](../../src/interfaces/web/features/overview/month-change-rows.tsx#L86) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
-| 0bc000171be4-1 | [compare-months.tsx:83](../../src/interfaces/web/features/overview/months/compare-months.tsx#L83) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
-| 2b1038fa4a30-1 | [compare-months.tsx:174](../../src/interfaces/web/features/overview/months/compare-months.tsx#L174) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
+| 0bc000171be4-1 | [compare-months.tsx:86](../../src/interfaces/web/features/overview/months/compare-months.tsx#L86) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
+| 2b1038fa4a30-1 | [compare-months.tsx:177](../../src/interfaces/web/features/overview/months/compare-months.tsx#L177) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
 | facb6ee7957a-1 | [statement-picker.tsx:56](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L56) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
 | e2720943741c-1 | [statement-picker.tsx:60](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L60) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | aff131f65119-1 | [statement-picker.tsx:64](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L64) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |

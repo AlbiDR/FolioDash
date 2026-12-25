@@ -292,6 +292,16 @@ table {
   --matrix-columns: round(down, var(--matrix-room) / 7.75rem, 1);
   width: calc(var(--matrix-room) / max(var(--matrix-columns), 1));
   min-width: calc(var(--matrix-room) / max(var(--matrix-columns), 1));
+  /* A month comes to rest right beside the pinned columns, not under them. */
+  scroll-snap-align: start;
+  scroll-margin-inline-start: var(--matrix-pinned);
+}
+/* The table that a hand scrolls stops on whole months. The browser settles it there by itself, so it does not where motion
+ * is unwelcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .table-scroll[data-leading]:has(> .matrix) {
+    scroll-snap-type: x mandatory;
+  }
 }
 
 /* Reading cues: the headline row leads, a missing figure recedes, a new year starts with a rule, the chosen statement is tinted. */

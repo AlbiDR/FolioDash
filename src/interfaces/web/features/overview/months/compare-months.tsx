@@ -38,8 +38,11 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
     const toEnd = (): void => {
       if (followNewest.current) for (const region of regions) region.scrollLeft = region.scrollWidth;
     };
-    const stop = (): void => {
+    // The table under the hand leads: only it comes to rest on whole months. The other follows it by script, and resting
+    // points of its own would pull against that.
+    const lead = (event: Event): void => {
       followNewest.current = false;
+      for (const region of regions) region.toggleAttribute("data-leading", region === event.currentTarget);
     };
     toEnd();
     const observer = new ResizeObserver(toEnd);
@@ -48,12 +51,12 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
       const table = region.querySelector("table");
       if (table !== null) observer.observe(table);
       for (const type of ["wheel", "touchstart", "pointerdown", "keydown"])
-        region.addEventListener(type, stop, { passive: true });
+        region.addEventListener(type, lead, { passive: true });
     }
     return () => {
       observer.disconnect();
       for (const region of regions)
-        for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) region.removeEventListener(type, stop);
+        for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) region.removeEventListener(type, lead);
     };
   }, [dates.length]);
   /**
