@@ -1,9 +1,6 @@
 /* ---------- Allocation: the ring and its legend ---------- */
 
 /* ---------- Reference rows: trends, definitions, the demo picker ---------- */
-.analysis-grid {
-  margin-top: var(--space-3);
-}
 /* Cards size to their content: a short list beside a tall chart ends where its content ends instead of stretching into empty space. */
 .analysis-grid {
   align-items: start;
