@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRowGlide, glideDistance, translationX, translationY } from "./row-glide";
+import { createRowGlide, glideDistance, restingPlace, translationX, translationY } from "./row-glide";
 
 describe("glideDistance", () => {
   it("starts a row where it was drawn and ends it where it now sits", () => {
@@ -16,6 +16,15 @@ describe("glideDistance", () => {
     expect(glideDistance(100, 0, 100)).toBe(0);
     expect(glideDistance(100, 0, 100.3)).toBe(0);
     expect(glideDistance(100, 0, 99.6)).toBe(0);
+  });
+});
+
+describe("restingPlace", () => {
+  it("is where the row rests, while the row or its whole list is still growing to its size", () => {
+    expect(restingPlace({ start: 116, size: 300, scale: 1 }, { start: 100, scale: 1 })).toBe(16);
+    // At half its size the row is drawn 150 wide around the same middle, so it starts 75 further in.
+    expect(restingPlace({ start: 191, size: 150, scale: 0.5 }, { start: 100, scale: 1 })).toBe(16);
+    expect(restingPlace({ start: 108, size: 150, scale: 1 }, { start: 100, scale: 0.5 })).toBe(16);
   });
 });
 
@@ -50,7 +59,7 @@ function makeRow(top: number, height = 40, left = 0) {
     height,
     transform: "none",
     animations,
-    getBoundingClientRect: () => ({ top: row.top, left: row.left, height: row.height }),
+    getBoundingClientRect: () => ({ top: row.top, left: row.left, width: 300, height: row.height }),
     animate: vi.fn((keyframes: unknown, options: unknown) => {
       const animation = { keyframes, options, cancel: vi.fn() };
       animations.push(animation);
@@ -64,7 +73,11 @@ function setup(
   rows: ReturnType<typeof makeRow>[],
   { reduced = false, rootTop = () => 0 }: { reduced?: boolean; rootTop?: () => number } = {},
 ) {
-  const node = { querySelectorAll: () => rows, getBoundingClientRect: () => ({ top: rootTop(), left: 0 }) };
+  const node = {
+    querySelectorAll: () => rows,
+    offsetWidth: 300,
+    getBoundingClientRect: () => ({ top: rootTop(), left: 0, width: 300 }),
+  };
   vi.stubGlobal("window", { scrollY: 0, matchMedia: () => ({ matches: reduced }) });
   vi.stubGlobal("getComputedStyle", (element: { transform?: string }) => ({
     transform: element.transform ?? "none",

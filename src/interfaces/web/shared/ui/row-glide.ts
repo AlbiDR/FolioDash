@@ -14,22 +14,40 @@ export function glideDistance(previousTop: number, carriedOffset: number, nowTop
   return Math.abs(distance) < MIN_DISTANCE ? 0 : distance;
 }
 
-/** The translation a computed CSS transform carries along one axis (the matrix's 5th value for x, 6th for y), or zero. */
-function translation(transform: string, index: 4 | 5): number {
+/** One value of the matrix a computed CSS transform is given as, or `none` when it has no such value. */
+function matrixValue(transform: string, index: 0 | 4 | 5, none: number): number {
   const match = /^matrix\(([^)]*)\)$/u.exec(transform.trim());
-  if (match === null) return 0;
+  if (match === null) return none;
   const value = Number.parseFloat((match[1] ?? "").split(",")[index] ?? "");
-  return Number.isFinite(value) ? value : 0;
+  return Number.isFinite(value) ? value : none;
+}
+
+/**
+ * Where a side of a row rests inside its list, when the list, the row or both are drawn smaller for a moment (a screen
+ * arriving grows from 97%). A row shrinks around its own middle, so half of what it lacks is taken off.
+ */
+export function restingPlace(
+  row: { readonly start: number; readonly size: number; readonly scale: number },
+  list: { readonly start: number; readonly scale: number },
+): number {
+  const lacking = row.scale > 0 ? row.size / row.scale - row.size : 0;
+  return (row.start - list.start - lacking / 2) / list.scale;
+}
+
+/** How much smaller an element is drawn than it is laid out. A layout width is in whole pixels, so less than 0.5% is none. */
+function drawnScale(drawn: number, laidOut: number): number {
+  const scale = laidOut > 0 && drawn > 0 ? drawn / laidOut : 1;
+  return Math.abs(scale - 1) < 0.005 ? 1 : scale;
 }
 
 /** The vertical translation a computed CSS transform carries, or zero when it carries none. */
 export function translationY(transform: string): number {
-  return translation(transform, 5);
+  return matrixValue(transform, 5, 0);
 }
 
 /** The horizontal translation a computed CSS transform carries, or zero when it carries none. */
 export function translationX(transform: string): number {
-  return translation(transform, 4);
+  return matrixValue(transform, 4, 0);
 }
 
 export interface RowGlide {
@@ -66,7 +84,7 @@ export function createRowGlide(
       const timing = timingFrom(getComputedStyle(node));
       // Measure within the card: its arrival motion, page scroll or a notice above it must not become a row glide.
       const rootBox = node.getBoundingClientRect();
-      const rootTop = rootBox.top;
+      const scale = drawnScale(rootBox.width, node.offsetWidth);
       for (const row of node.querySelectorAll<HTMLElement>(rowSelector)) {
         // A glide still running is part of what the row shows now: read it first. When the order changed, retire it so the
         // row is measured where it rests; otherwise the running glide is subtracted from the measurement.
@@ -80,8 +98,13 @@ export function createRowGlide(
           restingLefts.delete(row);
           continue;
         }
-        const top = box.top - rootTop - (changed ? 0 : carried);
-        const left = box.left - rootBox.left - (changed ? 0 : carriedX);
+        const own = matrixValue(changed ? getComputedStyle(row).transform : transform, 0, 1);
+        const top =
+          restingPlace({ start: box.top, size: box.height, scale: own }, { start: rootBox.top, scale }) -
+          (changed ? 0 : carried);
+        const left =
+          restingPlace({ start: box.left, size: box.width, scale: own }, { start: rootBox.left, scale }) -
+          (changed ? 0 : carriedX);
         const previous = restingTops.get(row);
         const previousLeft = restingLefts.get(row);
         restingTops.set(row, top);
