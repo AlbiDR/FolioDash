@@ -176,6 +176,16 @@ describe("restoring an expense backup", () => {
     await restoreWith(() => Promise.reject(new Error("synthetic")));
     await expect.poll(now).toEqual(HELD);
   });
+  it("only an unknown one is drawn as unknown", async () => {
+    await restoreWith(() => EXPENSE_OUTCOMES.unknown);
+    await expect.poll(() => host.querySelectorAll(".notice-unknown").length).toBe(1);
+    await press(host, CHECK);
+    await expect.poll(() => host.querySelectorAll(".notice-unknown").length).toBe(1);
+    render(null, host);
+    await restoreWith(() => EXPENSE_OUTCOMES["not-saved"]);
+    await expect.poll(now).toEqual(AFTER["not-saved"]);
+    expect(host.querySelectorAll(".notice-unknown").length).toBe(0);
+  });
   it.each(statusesOf(AFTER))("then a check: %s", async (status) => {
     const asked = await restoreWith(
       () => EXPENSE_OUTCOMES.unknown,

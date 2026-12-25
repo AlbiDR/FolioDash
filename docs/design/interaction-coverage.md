@@ -162,9 +162,9 @@ One row is a source template; a fund-link template can render many controls. All
 | faa2e18d2593-1 | [checkpoints-view.tsx:229](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L229) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 503805a6f7c1-1 | [checkpoints-view.tsx:243](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L243) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
 | 9d22beddf2f2-1 | [checkpoints-view.tsx:309](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L309) | button / action | Undo | SOURCE CLASSIFIED; STATES OPEN |
-| 4936bb755018-1 | [expense-data-tools.tsx:156](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L156) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 4bb57375429c-1 | [expense-data-tools.tsx:174](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L174) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
-| 2059f98f6ef4-1 | [expense-data-tools.tsx:222](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L222) | button / action | Check original recovery or save | SOURCE CLASSIFIED; STATES OPEN |
+| 4936bb755018-1 | [expense-data-tools.tsx:161](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L161) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4bb57375429c-1 | [expense-data-tools.tsx:179](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L179) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
+| 2059f98f6ef4-1 | [expense-data-tools.tsx:227](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L227) | button / action | Check original recovery or save | SOURCE CLASSIFIED; STATES OPEN |
 | 72916ead97a3-1 | [expense-entry-card.tsx:97](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L97) | button / action | {stepName("Previous", previousDay)} | SOURCE CLASSIFIED; STATES OPEN |
 | dc08a802ec1c-1 | [expense-entry-card.tsx:106](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L106) | button / action | Today | SOURCE CLASSIFIED; STATES OPEN |
 | 31f623d3d464-1 | [expense-entry-card.tsx:114](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L114) | button / action | {stepName("Next", nextDay)} | SOURCE CLASSIFIED; STATES OPEN |

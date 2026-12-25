@@ -37,7 +37,12 @@ export function ExpenseDataTools(props: {
   const { busy, run } = usePendingAction();
   // Which operation runs, or ran last. It only names the work while the screen is busy.
   const [operation, setOperation] = useState<"connect" | "restore" | "check">("connect");
-  const [message, setMessage] = useState("");
+  const [told, setTold] = useState({ message: "", unknown: false });
+  const { message } = told;
+  /** `unknown` is for the answer to a restore nobody can give yet; any later message is ordinary again. */
+  const setMessage = (words: string, unknown = false): void => {
+    setTold({ message: words, unknown });
+  };
   const [uncertain, setUncertain] = useState(false);
   const mounted = useRef(true);
   const hasHistory = props.initialized && props.commands > 0;
@@ -72,12 +77,12 @@ export function ExpenseDataTools(props: {
         if (result.status === "saved") {
           setMessage(check ? saveText.expenseRestore.checked(result) : saveText.expenseRestore.text(result));
           setPreview(null);
-        } else setMessage(result.message);
+        } else setMessage(result.message, unknown);
         props.onLock(unknown);
       } catch {
         if (mounted.current) {
           setUncertain(true);
-          setMessage(saveText.expenseRestore.lost);
+          setMessage(saveText.expenseRestore.lost, true);
         }
       }
     });
@@ -235,7 +240,7 @@ export function ExpenseDataTools(props: {
             </p>
           )}
           <ShowWhen value={!busy && message !== ""}>
-            <Notice tone="info" role="static">
+            <Notice tone={told.unknown ? "unknown" : "info"} role="static">
               <p>{message}</p>
             </Notice>
           </ShowWhen>
