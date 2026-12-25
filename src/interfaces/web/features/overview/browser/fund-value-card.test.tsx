@@ -138,6 +138,10 @@ it("copies the ISIN and says so", async () => {
     finish();
     await Promise.resolve();
   });
+  expect(host.querySelector<HTMLElement>(".value-card-copy")?.dataset["copied"]).toBe("true");
+  // The words are for a screen reader only, so the card keeps its height.
+  expect(host.querySelector(".copy-feedback")?.textContent).toBe("ISIN copied.");
+  expect(host.querySelector(".value-card-note")?.getBoundingClientRect().height).toBe(0);
   vi.unstubAllGlobals();
 });
 
@@ -151,6 +155,12 @@ it("says when the ISIN could not be copied, and leaves the button usable", async
     return Promise.resolve();
   });
   expect(host.querySelector(".copy-result")?.textContent).toBe("Could not copy. The ISIN is XSDEMOEQ0008.");
+  // The answer stands right under the last figures, before the row that closes the card.
+  const answer = (host.querySelector(".copy-result") as HTMLElement).getBoundingClientRect();
+  const share = (host.querySelector(".value-ledger-fact") as HTMLElement).getBoundingClientRect();
+  const row = (host.querySelector(".stratum-row") as HTMLElement).getBoundingClientRect();
+  expect(answer.top).toBeGreaterThanOrEqual(share.bottom - 0.5);
+  expect(answer.bottom).toBeLessThanOrEqual(row.top + 0.5);
   expect((host.querySelector(".value-card-copy") as HTMLButtonElement).disabled).toBe(false);
   vi.unstubAllGlobals();
 });

@@ -26,6 +26,8 @@ export function ValueCard(props: {
   readonly lead?: ComponentChildren;
   /** A small line under the title that says which thing the card is of, such as a fund's ISIN; never a figure. */
   readonly identity?: ComponentChildren;
+  /** What an action on the card answered, right under the ledger in its last band's tint. It takes no room while empty. */
+  readonly note?: ComponentChildren;
   readonly children?: ComponentChildren;
 }): JSX.Element {
   return (
@@ -69,6 +71,11 @@ export function ValueCard(props: {
           </LedgerBand>
         )}
       </ValueLedger>
+      {props.note !== undefined && (
+        <Stratum step={3} class="value-card-note">
+          {props.note}
+        </Stratum>
+      )}
       {props.children}
     </Card>
   );

@@ -77,6 +77,7 @@ export function FundValueCard(props: {
               class="value-card-copy"
               aria-label={label}
               title={label}
+              data-copied={copied}
               onClick={() => {
                 void copyIsin(isin);
               }}
@@ -125,8 +126,7 @@ export function FundValueCard(props: {
           </FactRow>
         </>
       }
-    >
-      <Stratum step={4} holds="row">
+      note={
         <LiveStatus class="copy-feedback">
           {copying
             ? "Copying ISIN…"
@@ -136,6 +136,9 @@ export function FundValueCard(props: {
                 </span>
               )}
         </LiveStatus>
+      }
+    >
+      <Stratum step={4} holds="row">
         <CardDialog class="value-card-method" summary="How it's measured" title="Fund value: how it's measured">
           <p>Net invested is cash in minus cash out. Gain % is measured against it.</p>
           {splitGain && (

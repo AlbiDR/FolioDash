@@ -71,8 +71,7 @@ export function FundView(props: {
   if (fund === undefined) {
     return (
       <section class="screen" aria-labelledby="fund-heading">
-        <Card title="Fund not found" titleId="fund-heading">
-          <p>No fund with that identifier is in your history.</p>
+        <Card title="Fund not found" titleId="fund-heading" subtitle="No fund with that identifier is in your history.">
           <RowLink href="#overview">See the funds you hold</RowLink>
         </Card>
       </section>

@@ -116,6 +116,11 @@
   background: var(--series-color);
   border-radius: var(--shape-full);
 }
+/* On the deep card the key is a little larger. */
+.hero .holding-key {
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+}
 /* On the deep card several fund colors sink into the blue, so a held fund's mark has a light ring there. A sold fund's gray
  * is tuned to that card (deep-card.css) and stays quieter without one. */
 .hero .holding-key:not(.fund-sold) {

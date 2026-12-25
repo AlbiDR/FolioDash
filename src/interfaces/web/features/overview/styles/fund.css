@@ -2,10 +2,22 @@
 /* Wide: the Fund value card sits beside Price per share, and Performance, the fund's money chart, takes the whole row
  * below them. Stacked, the reading order is the document's: the card, Performance, then the price. The arrival order
  * follows the rows on screen, so the price rises with the card and Performance after them. */
+.portfolio-dashboard.fund-page {
+  row-gap: var(--space-3);
+}
 @container portfolio-dashboard (min-width: 70rem) {
-  .portfolio-dashboard.fund-page > .fund-price {
-    grid-column: 5 / -1;
+  /* The page is the container it asks about, so its own columns cannot answer to its width: the card and the price both take
+   * the whole first row and each keeps to its side. */
+  .portfolio-dashboard.fund-page > .hero {
+    grid-column: 1 / -1;
     grid-row: 1;
+    justify-self: start;
+    inline-size: 22.5rem;
+  }
+  .portfolio-dashboard.fund-page > .fund-price {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-inline-start: calc(22.5rem + var(--space-4));
   }
   .portfolio-dashboard.fund-page > .portfolio-trend {
     grid-column: 1 / -1;
@@ -25,12 +37,6 @@
     grid-column: 1 / -1;
   }
 }
-@media (min-width: 47.501rem) and (max-width: 73.75rem) {
-  .portfolio-dashboard.fund-page > :is(.fund-price, .portfolio-trend) {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-}
 @media (min-width: 47.501rem) {
   .fund-price > .chart {
     height: 100%;
@@ -46,6 +52,10 @@
  * between the halves. */
 .fund-history {
   container: fund-history / inline-size;
+}
+.fund-history > .card-subtitle {
+  margin-block: var(--space-1) var(--space-3);
+  font-size: var(--text-caption);
 }
 .statement-columns {
   display: grid;

@@ -97,6 +97,9 @@
   background: transparent;
   color: var(--color-hero-muted);
 }
+.value-card-copy[data-copied="true"] > svg {
+  color: var(--color-hero-gain);
+}
 @media (hover: hover) and (pointer: fine) {
   .value-card-copy:hover:not(:disabled) {
     background: color-mix(in srgb, var(--color-on-hero) 14%, transparent);
@@ -108,11 +111,14 @@
   color: var(--color-hero-muted);
   font-size: var(--text-small);
 }
-.copy-feedback:not(:empty) {
-  padding: var(--space-3) var(--card-padding) 0;
+/* It carries on the band above it, so it has no lit line of its own. */
+.value-card > .stratum.value-card-note {
+  flex: none;
+  border-top: 0;
 }
-.copy-feedback:has(> .visually-hidden:only-child) {
-  padding: 0;
+/* Words that are only spoken take no room. */
+.copy-feedback:not(:empty, :has(> .visually-hidden:only-child)) {
+  padding-block-end: var(--space-2);
 }
 /* The one action that belongs to the summary, the width of the card at its foot. */
 .value-card .value-card-action {
