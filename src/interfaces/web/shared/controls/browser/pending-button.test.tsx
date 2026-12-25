@@ -2,12 +2,14 @@
 import "preact/compat";
 import { createRef, render } from "preact";
 import { useState } from "preact/hooks";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import "../../tokens.css";
 // Its own background is what makes WebKit draw a button's shadow, so the app's button styles are loaded too.
 import "../../../app/styles/forms-and-buttons.css";
 import "../../ui/control-feedback.css";
+import "../../ui/motion/layers.css";
+import "../../ui/motion/work.css";
 import { PendingButton } from "../pending-button";
 
 const host = document.createElement("div");
@@ -21,7 +23,10 @@ afterEach(() => {
 
 const button = (): HTMLButtonElement => host.querySelector("button") as HTMLButtonElement;
 
-function show(busy: boolean, more: { disabled?: boolean; label?: string; busyLabel?: string } = {}): void {
+function show(
+  busy: boolean,
+  more: { disabled?: boolean; saved?: boolean; label?: string; busyLabel?: string } = {},
+): void {
   render(<PendingButton busy={busy} label="Save" busyLabel="Saving the statement…" {...more} />, host);
 }
 
@@ -81,7 +86,7 @@ it("is the same width at rest and busy, whichever label is longer", () => {
 it("looks busy, not merely unavailable, and unavailable when it only cannot be pressed", async () => {
   const settled = async (): Promise<{ opacity: number; edge: string }> => {
     await vi.waitFor(() => {
-      expect(button().getAnimations({ subtree: true })).toHaveLength(0);
+      expect(button().getAnimations()).toHaveLength(0);
     });
     const style = getComputedStyle(button());
     return { opacity: Number(style.opacity), edge: style.boxShadow };
@@ -93,16 +98,71 @@ it("looks busy, not merely unavailable, and unavailable when it only cannot be p
   show(true);
   const busy = await settled();
   expect(busy.opacity).toBeGreaterThan(unavailable.opacity);
-  // What cannot be pressed has no depth, only a faint edge; what is busy has an edge in the color of its words.
+  // What cannot be pressed has no depth, only a faint edge; what is busy keeps its strength and stays pressed down.
   expect(unavailable.edge).toMatch(/^rgba\(59, 71, 99, [\d.]+\) 0px 0px 0px 1px inset$/);
-  expect(busy.edge).toMatch(/^rgb\(20, 25, 36\) 0px 0px 0px 1px inset$/);
+  expect(busy.opacity).toBe(1);
+  expect(busy.edge).toMatch(/rgba\(59, 71, 99, 0\.13\) 0px 0px 0px 999px inset/);
+});
+
+describe("the ring and the tick", () => {
+  const mark = (): string | null | undefined =>
+    button().querySelector(".pending-label > span:first-child .work-mark")?.getAttribute("data-done");
+  const tick = (): Element | null => button().querySelector("[data-icon='check']");
+
+  it("turns five times while the action runs, then stands still beside the words", () => {
+    show(false);
+    expect(mark()).toBeUndefined();
+    show(true);
+    expect(mark()).toBe("false");
+    expect(tick()).toBeNull();
+    const [turning] = (button().querySelector(".work-ring") as Element).getAnimations();
+    const timing = turning?.effect?.getComputedTiming();
+    expect([timing?.duration, timing?.iterations]).toEqual([900, 5]);
+    turning?.finish();
+    expect(button().textContent).toBe("Saving the statement…");
+  });
+
+  it("never draws a tick for an end nobody calls saved", () => {
+    for (const more of [{}, { saved: false }]) {
+      show(true, more);
+      show(false, more);
+      expect(mark()).toBeUndefined();
+      expect(tick()).toBeNull();
+    }
+  });
+
+  it("shows the ring and not a tick while it is busy again, whatever was saved before", () => {
+    show(true, { saved: true });
+    expect(mark()).toBe("false");
+    expect(tick()).toBeNull();
+  });
+
+  it("closes the turning ring into a tick in 460 ms, and keeps its size through all three", () => {
+    show(false, { saved: false });
+    const rest = button().getBoundingClientRect();
+    show(true, { saved: false });
+    const ring = button().querySelector(".work-ring") as Element;
+    const [turning] = ring.getAnimations();
+    show(false, { saved: true });
+    expect(button().querySelector(".work-ring")).toBe(ring);
+    // The same turn goes on, so the ring closes from where it is and never jumps back to the top.
+    expect(ring.getAnimations()).toContain(turning);
+    const closing = (button().querySelector(".work-arc") as Element).getAnimations();
+    expect(closing.map((animation) => animation.effect?.getComputedTiming().endTime)).toEqual([460]);
+    expect(tick()).not.toBeNull();
+    expect(button().textContent).toBe("Save");
+    const done = button().getBoundingClientRect();
+    expect([done.width, done.height]).toEqual([rest.width, rest.height]);
+    for (const animation of button().getAnimations({ subtree: true })) animation.finish();
+    expect(getComputedStyle(ring).visibility).toBe("hidden");
+  });
 });
 
 it("turns the main button gray when it cannot be pressed, and keeps it blue while it is busy", async () => {
   const paint = async (busy: boolean, disabled: boolean): Promise<string> => {
     render(<PendingButton level="primary" busy={busy} disabled={disabled} label="Save" busyLabel="Saving…" />, host);
     await vi.waitFor(() => {
-      expect(button().getAnimations({ subtree: true })).toHaveLength(0);
+      expect(button().getAnimations()).toHaveLength(0);
     });
     const style = getComputedStyle(button());
     expect(style.opacity).toBe("1");

@@ -56,7 +56,11 @@ export function useExpenseEditor(props: ExpensesViewProps) {
   const [year, setYear] = useState(Number(props.today.slice(0, 4)));
   const [policy, setPolicy] = useState<"completed-periods" | "typical-periods">("completed-periods");
   const { busy, run } = usePendingAction();
-  const [feedback, setFeedback] = useState("");
+  // `saved` belongs to the words that say so and to the day they are about: the next thing said ends it.
+  const [{ words: feedback, saved }, setAnswer] = useState({ words: "", saved: false });
+  const setFeedback = (words: string): void => {
+    setAnswer({ words, saved: false });
+  };
   const [pending, setPending] = useState<SaveRequest | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [destination, setDestination] = useState<IsoDate | null>(null);
@@ -188,7 +192,8 @@ export function useExpenseEditor(props: ExpensesViewProps) {
           setEditor(editorFor(destination ?? request.date, result.days));
           if (destination !== null) setWeek(destination);
           setDestination(null);
-          setFeedback(demo ? saveText.expense.savedInDemo : saveText.expense.text(result));
+          const words = demo ? saveText.expense.savedInDemo : saveText.expense.text(result);
+          setAnswer({ words, saved: destination === null });
         } else if (isUncertainSave(result)) {
           setPending(request);
           setFeedback(result.message);
@@ -307,6 +312,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     setPolicy,
     busy,
     feedback,
+    saved: saved && !dirty,
     pending,
     reviewing,
     setReviewing,

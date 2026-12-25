@@ -159,6 +159,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
                           : "Save partial day"
                 }
                 busyLabel="Saving…"
+                saved={x.saved}
                 disabled={cannotSave}
                 onClick={() => void save()}
               />

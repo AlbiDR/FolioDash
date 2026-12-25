@@ -17,10 +17,10 @@ export const components = {
   // Actions
   "Button": {
     app: "Button (level primary or secondary), ButtonLink when the step is a page, and PendingButton when it takes time",
-    code: ["shared/controls/actions/button.tsx", "shared/controls/actions/button-link.tsx", "shared/controls/pending-button.tsx", "app/styles/forms-and-buttons.css", "shared/ui/control-feedback.css", "app/styles/content-and-notices.css", "features/overview/styles/summary.css"],
+    code: ["shared/controls/actions/button.tsx", "shared/controls/actions/button-link.tsx", "shared/controls/pending-button.tsx", "shared/controls/actions/work-mark.tsx", "shared/ui/motion/work.css", "app/styles/forms-and-buttons.css", "shared/ui/control-feedback.css", "app/styles/content-and-notices.css", "features/overview/styles/summary.css"],
     variants: { Kind: ["Primary", "Accent", "Secondary"] }, states: [...RFPD, "Busy"],
     status: "same",
-    notes: ["Accent is Primary without the icon: one look in code, with an optional icon.", "PendingButton keeps the width of its longest label while busy, stays readable, and says it is busy (aria-busy).", "The secondary is drawn 40px high in a window 1024px wide or more with a mouse; on touch it is 48px, as every button is there.", "A disabled primary turns gray (surface-2 fill, card edge, muted label) instead of fading; a busy one stays solid.", "ConfirmAction, ConsentAction and RevealGate are this Button too: the two answers of a question, the button a tick unlocks (the Confirmations board), and Show amounts in place of a locked action (Day entry).", "Back to Portfolio after a save is a link, not a button: ButtonLink gives it the secondary's look and leaves it a link."],
+    notes: ["Accent is Primary without the icon: one look in code, with an optional icon.", "PendingButton keeps the width of everything it can show, stays readable, and says it is busy (aria-busy).", "Busy is drawn with an edge in the color of the words. In the app the movement Work takes its place: the button stays pressed down, with a turning ring before the words, and the ring becomes a tick only after a confirmed save.", "The secondary is drawn 40px high in a window 1024px wide or more with a mouse; on touch it is 48px, as every button is there.", "A disabled primary turns gray (surface-2 fill, card edge, muted label) instead of fading; a busy one stays solid.", "ConfirmAction, ConsentAction and RevealGate are this Button too: the two answers of a question, the button a tick unlocks (the Confirmations board), and Show amounts in place of a locked action (Day entry).", "Back to Portfolio after a save is a link, not a button: ButtonLink gives it the secondary's look and leaves it a link."],
   },
   "Icon button": {
     app: "IconButton, used by UpdateNowButton, SidebarToggle, ResetView, the panel's close button and the week arrows of Expenses",
@@ -204,7 +204,7 @@ export const components = {
     code: ["shared/controls/banner.tsx", "shared/controls/notice.tsx", "features/account/demo-notice.tsx", "app/styles/content-and-notices.css"],
     variants: { Layout: ["Stacked", "Row", "Message"] }, states: [],
     status: "same",
-    notes: ["Stacked and Row are one component that wraps when it runs out of width.", "It arrives and leaves with its height, and leaves at once under reduced motion.", "Status and error notices speak to a screen reader; this one does not.", "Flat means it only informs: the sample notice. Success, warning and error notices take a solid edge in their tone.", "Every other tone is drawn as Message. So is the sample notice while it waits or after a failed sign-in, where the app keeps its row, so the button pressed stays under the finger."],
+    notes: ["Stacked and Row are one component that wraps when it runs out of width.", "It slips out from under what caused it and back, with its height, and is there or gone at once under reduced motion.", "Status and error notices speak to a screen reader; this one does not.", "Flat means it only informs: the sample notice. Success, warning and error notices take a solid edge in their tone.", "Every other tone is drawn as Message. So is the sample notice while it waits or after a failed sign-in, where the app keeps its row, so the button pressed stays under the finger."],
   },
   "Record card": {
     app: "a row of ChartValuesTable on a phone",

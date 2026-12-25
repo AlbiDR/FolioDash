@@ -30,6 +30,7 @@ import "../features/overview/styles/references.css";
 import "../features/overview/styles/first-run-and-months.css";
 import "../shared/ui/motion/arrival.css";
 import "../shared/ui/motion/layers.css";
+import "../shared/ui/motion/work.css";
 import "../shared/ui/motion/state-navigation.css";
 import "../shared/ui/motion/state-icons.css";
 import "../shared/ui/motion/state-charts.css";

@@ -78,6 +78,15 @@ describe("saving a day", () => {
     await expect.poll(now).toEqual(AFTER_SAVE[status]);
     expect(sent).toHaveLength(1);
   });
+  it.each(statusesOf(AFTER_SAVE))("draws a tick only for a confirmed save, never otherwise: %s", async (status) => {
+    const tick = () => host.querySelector(".expense-save-button .work-mark[data-done='true']");
+    await saveWith(() => EXPENSE_OUTCOMES[status]);
+    await expect.poll(now).toEqual(AFTER_SAVE[status]);
+    await expect.poll(() => tick() !== null).toBe(status === "saved");
+    if (status !== "saved") return;
+    await type(host, "#expense-0", "3,00");
+    await expect.poll(tick).toBeNull();
+  });
   it("a save that throws is held like an unknown one", async () => {
     await saveWith(() => Promise.reject(new Error("synthetic")));
     await expect.poll(now).toEqual(HELD);

@@ -85,6 +85,7 @@ The original seventeen stylesheets carry transitions, animations or keyframes. T
 | `shared/ui/control-feedback.css`        | press, hover and focus feedback for every semantic control                                                                                                                                                                                                                                                                                                        | [Interaction coverage](interaction-coverage.md)     |
 | `shared/ui/motion/arrival.css`          | how pages, sections, text and the shell arrive.                                                                                                                                                                                                                                                                                                                   | [Polished by default](polished-by-default.md)       |
 | `shared/ui/motion/layers.css`           | anything that appears or leaves, such as notices, disclosures, presence, busy and confirmation cues.                                                                                                                                                                                                                                                              | [Polished by default](polished-by-default.md)       |
+| `shared/ui/motion/work.css`             | the bar of a long save, and the ring of a busy button with its tick (see Work above).                                                                                                                                                                                                                                                                             | [Polished by default](polished-by-default.md)       |
 | `shared/ui/motion/state-navigation.css` | sidebar, toolbar, page navigation, status and privacy controls.                                                                                                                                                                                                                                                                                                   | [Polished by default](polished-by-default.md)       |
 | `shared/ui/motion/state-icons.css`      | the brand mark, the navigation icons and the sidebar toggle: icon parts that move on their own on hover, focus, selection and the sidebar opening or closing.                                                                                                                                                                                                     | [Polished by default](polished-by-default.md)       |
 | `shared/ui/motion/state-charts.css`     | legends, readouts, marks and inspection.                                                                                                                                                                                                                                                                                                                          | [Polished by default](polished-by-default.md)       |
@@ -107,6 +108,16 @@ A message comes out from under what caused it, and the page makes room for it. `
 - A row of half a fraction is half of a room that is itself half open. The room does the cutting and the notice stands on the room's edge, not on the row's.
 - A notice that comes with its whole step or section, outside `Presence`, has the family's one short entrance. Success, a waiting update and a result no longer have entrances of their own.
 - Under Reduce Motion the notice is simply there, or gone.
+
+## Work (2026-12-25)
+
+An action that takes time shows how far it is and never more than is known.
+
+- **The bar of a long save** (`SaveProgress`) goes to the confirmed count in 420 ms (`--time-work`) on `--ease-settle`. It does not move between two answers, stands where a run stops and is full only when every statement is confirmed. An unknown outcome leaves it where it is (UXC-10).
+- **The ring of a busy button** (`WorkMark` in `PendingButton`) turns five times and then stands still beside its words. On a confirmed save the arc closes to a ring, runs out and a tick is drawn, 460 ms in all (`--time-done`). The turn goes on in the same list of animations, so the ring closes from where it is.
+- The tick is a claim, so the button never makes it by itself: it needs the caller's `saved`. Failed, refused and unknown all end without a mark.
+- Work does not turn round, because the work is real. Under Reduce Motion the ring stands still, the bar is at its count and the tick is there at once.
+- The saving steps of Import and History take their button away when the save starts, so there the count fills the bar and not a button.
 
 ## Layout changes (2026-12-08)
 

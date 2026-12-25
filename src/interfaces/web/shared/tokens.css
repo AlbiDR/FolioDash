@@ -255,6 +255,8 @@
   --time-state: 180ms; /* hover, focus, colour and selection changes */
   --time-emphasis: 220ms; /* a change that settles with emphasis, such as a confirmed selection */
   --time-notice: 300ms; /* a notice slipping out from under what caused it, and back */
+  --time-work: 420ms; /* the filled part of a running save reaching the count that is confirmed */
+  --time-done: 460ms; /* the ring of a running action closing into the tick of a confirmed one */
   --time-layer: 380ms; /* layers and morphs: disclosures, the sidebar and chart geometry */
   --time-page: 450ms; /* moving from one page to another, and a row that opens */
   --time-unfold-back: 340ms; /* a row going shut */

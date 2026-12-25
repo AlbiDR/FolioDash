@@ -1,0 +1,103 @@
+/* Work: how far an action is, and never more than is known (docs/design/motion-layer.md, "Work"). */
+/* The bar of a long save follows the real saved count; no fabricated progress. */
+.history-progress {
+  height: var(--space-2);
+  margin-top: var(--space-2);
+  border-radius: var(--shape-full);
+  background: var(--well-fill);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-well),
+    var(--depth-well);
+  overflow: hidden;
+}
+/* The system's own colors take both fills away, so there the track has an outline and the fill keeps its blue. */
+@media (forced-colors: active) {
+  .history-progress {
+    border: 1px solid;
+  }
+  .history-progress::before {
+    forced-color-adjust: none;
+  }
+}
+.history-progress::before {
+  content: "";
+  display: block;
+  width: var(--completion);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  /* style-allow layout-motion: the fill grows to its completion; scaling would distort its rounded end */
+  transition: width var(--time-work) var(--ease-settle);
+}
+/* The mark in a busy button (shared/controls/actions/work-mark.tsx): a ring turns while the action runs, five turns and then it stands
+ * still beside its words. Only an action its caller calls saved closes the ring into a tick; after any other end the ring
+ * is simply gone. Without motion the same two marks stand still. */
+.work-mark {
+  display: inline-grid;
+  flex: none;
+}
+.work-mark > svg {
+  grid-area: 1 / 1;
+}
+.work-track {
+  opacity: 0.3;
+}
+.work-arc {
+  stroke-dasharray: 90 720;
+}
+.work-mark[data-done="true"] > .work-ring {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-ring {
+    animation: busy-turn var(--duration-busy) linear 5;
+  }
+  /* The turning goes on in the same list, so the ring closes from where it is. */
+  .work-mark[data-done="true"] > .work-ring {
+    animation:
+      busy-turn var(--duration-busy) linear 5,
+      work-ring var(--time-done) linear;
+  }
+  .work-mark[data-done="true"] .work-track {
+    animation: work-track var(--time-done) linear;
+  }
+  .work-mark[data-done="true"] .work-arc {
+    animation: work-arc var(--time-done) linear;
+  }
+  .work-mark[data-done="true"] [data-part-line="tick"] {
+    stroke-dasharray: 1 3;
+    animation: work-tick var(--time-done) linear;
+  }
+}
+@keyframes work-ring {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+@keyframes work-track {
+  45%,
+  to {
+    opacity: 0;
+  }
+}
+/* The arc closes to a ring, and the ring runs out from the same place. */
+@keyframes work-arc {
+  45% {
+    stroke-dasharray: 360 720;
+    stroke-dashoffset: 0;
+    animation-timing-function: var(--ease-morph);
+  }
+  85%,
+  to {
+    stroke-dasharray: 360 720;
+    stroke-dashoffset: -361;
+  }
+}
+@keyframes work-tick {
+  from,
+  50% {
+    stroke-dashoffset: 1.2;
+    animation-timing-function: var(--ease-settle);
+  }
+}

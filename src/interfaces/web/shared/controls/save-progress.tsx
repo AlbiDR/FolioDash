@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 
 /**
  * The bar under "Saving…": how many of a run's statements are confirmed saved. Its width is the `--completion`
- * fraction, which shared/ui/motion/layers.css draws and animates.
+ * fraction, which shared/ui/motion/work.css draws and animates.
  *
  * @catalogue Messages and status
  * @instead a progress bar made by hand

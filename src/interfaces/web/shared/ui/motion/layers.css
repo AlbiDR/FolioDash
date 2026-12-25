@@ -139,36 +139,6 @@ summary::-webkit-details-marker {
     filter: blur(0);
   }
 }
-/* 90: Confirmed history progress follows the real saved count; no fabricated progress. */
-.history-progress {
-  height: var(--space-2);
-  margin-top: var(--space-2);
-  border-radius: var(--shape-full);
-  background: var(--well-fill);
-  box-shadow:
-    inset 0 0 0 1px var(--edge-well),
-    var(--depth-well);
-  overflow: hidden;
-}
-/* The system's own colors take both fills away, so there the track has an outline and the fill keeps its blue. */
-@media (forced-colors: active) {
-  .history-progress {
-    border: 1px solid;
-  }
-  .history-progress::before {
-    forced-color-adjust: none;
-  }
-}
-.history-progress::before {
-  content: "";
-  display: block;
-  width: var(--completion);
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-accent);
-  /* style-allow layout-motion: the fill grows to its completion; scaling would distort its rounded end */
-  transition: width var(--duration-short) var(--ease-standard);
-}
 @media (prefers-reduced-motion: reduce) {
   .privacy-toggle .privacy-icon,
   .status-chip .status-dot {

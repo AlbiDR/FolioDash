@@ -37,7 +37,7 @@ export const stateComponents = {
     status: "change", change: "An outlined box with a drawn calendar glyph.", notes: ["The app uses a native date input; its picker is the system's and is not drawn."],
   },
   "Save progress": {
-    app: "SaveProgress", code: ["shared/controls/save-progress.tsx"], variants: {}, states: [],
+    app: "SaveProgress", code: ["shared/controls/save-progress.tsx", "shared/ui/motion/work.css"], variants: {}, states: [],
     status: "same", notes: ["An inset track: the well's fill, edge and depth, with an accent fill.", "The fill moves as statements are confirmed; respect reduced motion."],
   },
   "Tooltip": {
