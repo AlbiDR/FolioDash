@@ -45,8 +45,6 @@
 .chart-tools,
 .chart-values {
   min-width: 0;
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--edge-divider);
 }
 .chart-tools {
   display: grid;
@@ -55,7 +53,7 @@
 /* At the top of a panel they stand as far from its header as its sides do. */
 .detail-dialog-body > .chart-tools:first-child,
 .detail-dialog-body.chart-highlight {
-  padding-top: var(--card-padding);
+  padding-top: var(--space-3);
 }
 .chart-highlight > .chart-note {
   margin: var(--space-3) 0 0;
@@ -68,11 +66,14 @@
 .chart-tools h3,
 .chart-values h3 {
   margin: 0;
-  font-size: var(--text-body);
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
 }
 .chart-values {
-  margin-top: var(--space-3);
+  --part-gap: var(--space-4);
+  margin-top: var(--part-gap);
+  padding-top: var(--part-gap);
+  border-top: 1px solid var(--edge-divider);
 }
 .chart-values-heading > p,
 .chart-tool-note {
@@ -82,7 +83,7 @@
 }
 .chart-values-scroll {
   max-block-size: 30rem;
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
   overflow: auto;
   overscroll-behavior-inline: contain;
   scrollbar-color: var(--color-muted) transparent;
@@ -179,9 +180,9 @@
 }
 
 @media (max-width: 47.5rem) {
-  .chart-tools,
-  .chart-values {
-    padding: var(--space-2) 0;
+  /* The key takes room there, so the two parts stand closer. */
+  .chart-tools:has(> .chart-legend) + .chart-values {
+    --part-gap: var(--space-3);
   }
   .chart-values-scroll {
     max-block-size: 26rem;

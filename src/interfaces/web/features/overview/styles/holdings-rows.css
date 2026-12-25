@@ -4,8 +4,8 @@
   align-self: start;
 }
 .fund-search {
-  margin: var(--space-2) 0 var(--space-3);
-  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  gap: var(--space-2);
 }
 .fund-search > .hint {
   line-height: var(--leading-body);
@@ -128,7 +128,18 @@
   position: relative;
 }
 .recent-fund-history-group {
-  margin-block: var(--space-3);
+  margin-block-start: var(--space-3);
+}
+.recent-fund-history-group + .recent-fund-history-group {
+  margin-block-start: var(--space-4);
+}
+@media (max-width: 47.5rem) {
+  .recent-fund-history-group + .recent-fund-history-group {
+    margin-block-start: var(--space-3);
+  }
+}
+.recent-fund-history-group + .row-link {
+  margin-block-start: var(--space-2-5);
 }
 .recent-fund-history-group h4 {
   margin: 0 0 var(--space-2);

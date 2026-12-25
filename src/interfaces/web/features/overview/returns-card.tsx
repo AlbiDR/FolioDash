@@ -60,7 +60,7 @@ function Year(props: { readonly year: ReturnsYear; readonly order: number }): JS
 const KEY_STEPS = [-4, -3, -2, -1, 0, 1, 2, 3, 4] as const;
 
 /** Nine equal steps under the grid, with each threshold's label under the edge between the two steps it parts. */
-function ColourKey(): JSX.Element {
+function ColorKey(): JSX.Element {
   return (
     <div class="returns-key" aria-hidden="true">
       <ul class="returns-key-swatches">
@@ -86,7 +86,7 @@ function ColourKey(): JSX.Element {
 
 /**
  * The decided Monthly returns card (portfolio-mobile-redesign.md): year blocks newest first, each a heading with its
- * total and two rows of six self-labelled month cells, a colour key under them, and the way it is measured in a
+ * total and two rows of six self-labelled month cells, a color key under them, and the way it is measured in a
  * collapsible row. Nothing scrolls sideways.
  */
 export function ReturnsCard(props: { readonly years: readonly ReturnsYear[] }): JSX.Element {
@@ -103,7 +103,7 @@ export function ReturnsCard(props: { readonly years: readonly ReturnsYear[] }): 
           <Year key={year.year} year={year} order={index} />
         ))}
       </div>
-      <ColourKey />
+      <ColorKey />
       <CardDialog class="returns-method" summary="How it's measured" title="Returns: how they're measured">
         <p>
           Each month is measured from the previous month's close. Money paid in or taken out counts at the statement

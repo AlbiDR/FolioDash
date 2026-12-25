@@ -87,9 +87,6 @@ dialog.detail-dialog:not([open]) {
 .detail-dialog-body.chart-table {
   margin-top: 0;
 }
-.detail-dialog-body > .chart-tools:first-child {
-  border-top: 0;
-}
 
 /* On a phone the panel is a sheet docked to the bottom of the screen, its top corners rounded. */
 @media (max-width: 47.5rem) {

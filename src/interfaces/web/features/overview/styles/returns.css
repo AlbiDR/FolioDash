@@ -1,5 +1,5 @@
 /* The Monthly returns card (portfolio-mobile-redesign.md): year blocks newest first, two rows of six month cells each,
- * green and red in four steps, a colour key and a collapsible note. Nothing scrolls sideways. */
+ * green and red in four steps, a color key and a collapsible note. Nothing scrolls sideways. */
 .returns-card {
   container: returns / inline-size;
 }
