@@ -132,11 +132,6 @@ table {
   color: var(--color-muted);
 }
 
-.months {
-  display: grid;
-  gap: var(--gap);
-}
-
 .matrix {
   width: 100%;
   font-size: var(--text-small);

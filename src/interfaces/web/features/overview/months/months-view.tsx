@@ -12,8 +12,8 @@ import { ButtonLink } from "../../../shared/controls/actions/button-link";
 
 /**
  * Month by month (portfolio-mobile-redesign.md): the picker, the chosen statement as a value card, its funds as the
- * Portfolio's Holdings boxes, then Compare all months, in the reading order of a phone; on a wide card the picker and
- * the statement stand beside the comparison and the funds run under them.
+ * Portfolio's Holdings boxes, then Compare all months, in the reading order of a phone; on a wide page the picker stands
+ * above the statement, the funds beside both, and the comparison runs under them.
  */
 export function MonthsView(props: { readonly model: OverviewModel }): JSX.Element {
   const { months } = props.model;

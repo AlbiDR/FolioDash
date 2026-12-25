@@ -13,8 +13,3 @@
 .fund-search-controls button {
   flex: 0 0 auto;
 }
-
-/* A statement change announces its date without making financial figures live. */
-.statement-position {
-  margin: 0;
-}

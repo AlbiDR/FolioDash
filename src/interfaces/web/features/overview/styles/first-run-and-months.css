@@ -32,9 +32,9 @@
 
 /* ---------- Month by month ---------- */
 /* One column in the reading order of a phone: the picker, the statement, its funds, then Compare all months. A wide
- * screen puts the picker across the top, the statement beside its funds, then gives Compare all months a full-width
- * row of its own (the scrolling tables need the width). The page answers to its
- * own width, as the Portfolio does, so a sidebar slide or a breakpoint never leaves it in between. */
+ * screen stands the picker above the statement in one narrow column, the funds beside both, and gives Compare all months
+ * a full-width row of its own (the scrolling tables need the width). The page answers to its own width, as the Portfolio
+ * does, so a sidebar slide or a breakpoint never leaves it in between. */
 .months-frame {
   container: months / inline-size;
 }
@@ -44,31 +44,19 @@
 }
 @container months (min-width: 62rem) {
   .months {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    /* min(), not minmax(): a grid grows a minmax() column to its largest size before it shares out the rest. */
+    grid-template-columns: min(34%, 22.5rem) minmax(0, 1fr);
+    /* The statement's row takes the height that the funds are taller by, so the statement stays right under the picker. */
+    grid-template-rows: auto 1fr auto;
     grid-template-areas:
-      "picker picker"
+      "picker funds"
       "statement funds"
       "compare compare";
-    align-items: stretch;
+    column-gap: var(--space-4);
+    align-items: start;
   }
   .months > .statement-picker {
     grid-area: picker;
-    /* The picker is a bar on the grid below: its heading stands over the statement's column, its field and steps over the funds'. */
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: var(--space-3);
-    align-items: end;
-  }
-  .months > .statement-picker > :is(.card-title, .card-subtitle, .statement-position) {
-    grid-column: 1;
-  }
-  .months > .statement-picker > :is(.statement-field, .month-actions) {
-    grid-column: 2;
-  }
-  .months > .statement-picker > .statement-field {
-    grid-row: 1 / span 2;
-  }
-  .months > .statement-picker > .month-actions {
-    grid-row: 3;
   }
   .months > .month-summary {
     grid-area: statement;
@@ -118,7 +106,7 @@
 .statement-position {
   margin: 0;
   color: var(--color-muted);
-  font-size: var(--text-small);
+  font-size: var(--text-caption);
 }
 .month-actions {
   display: grid;
@@ -127,6 +115,13 @@
   grid-template-columns: repeat(3, minmax(max-content, 1fr));
   gap: var(--space-2);
 }
+/* The steps belong to the field above them, so they stand closer to it than the card's groups stand apart. */
+.statement-picker > .statement-field {
+  margin: 0;
+}
+.statement-picker > .month-actions {
+  margin-top: calc(var(--space-2-5) - var(--space-3));
+}
 .month-actions button {
   gap: var(--space-1);
   padding-inline: var(--space-2);
@@ -134,7 +129,7 @@
 }
 /* The funds card holds the Portfolio's boxes, so it takes the Holdings card's container and gaps. */
 .month-funds-card > .card-subtitle {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
 }
 .matrix thead th.matrix-selected::before {
   margin-inline-end: var(--space-2);

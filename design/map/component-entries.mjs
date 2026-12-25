@@ -377,8 +377,8 @@ export const components = {
     app: "Button with the class .month-step, and the Latest button, in StatementPicker",
     code: ["shared/controls/actions/button.tsx", "features/overview/months/statement-picker.tsx", "features/overview/styles/first-run-and-months.css"],
     variants: { Way: ["Previous", "Next", "Latest"] }, states: RFPD,
-    status: "change", change: "The pills are raised since stage 1 of the new look; they become the secondary button's 12px squircle.",
-    notes: ["In code it is the secondary Button with an arrow.", "The arrow leans its way on hover; not under reduced motion.", "Previous and Next are disabled at the ends. The open statement is announced when it changes."],
+    status: "same",
+    notes: ["In code it is the secondary Button with an arrow, as tall as every button: 48px on touch, 40px with a mouse on a wide window.", "The arrow leans its way on hover; not under reduced motion.", "Previous and Next are disabled at the ends. The open statement is announced when it changes."],
   },
   "Month row": {
     app: "a row of table.matrix in CompareMonths",
