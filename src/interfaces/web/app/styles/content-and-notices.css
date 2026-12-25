@@ -113,9 +113,7 @@ html:has(.page-nav) {
   --tone: var(--color-gain);
   --notice-icon: var(--shape-notice-success-20);
 }
-.notice-warning,
-.expense-review,
-.expense-conflict {
+.notice-warning {
   --tone: var(--color-notice-text);
   --notice-icon: var(--shape-notice-warning-20);
 }
@@ -130,15 +128,13 @@ html:has(.page-nav) {
   --notice-edge: var(--color-muted);
   --notice-icon: var(--shape-notice-unknown-20);
 }
-:is(.notice-success, .notice-warning, .review-problem, .expense-review, .expense-conflict) {
+:is(.notice-success, .notice-warning, .review-problem) {
   --notice-fill: var(--color-surface);
   --notice-edge: var(--tone);
 }
 .notice,
 .review-problem,
-.review-adjustments,
-.expense-review,
-.expense-conflict {
+.review-adjustments {
   position: relative;
   padding: var(--space-3);
   padding-inline-start: calc(var(--space-3) + 1.25rem + var(--space-2-5));
@@ -151,9 +147,7 @@ html:has(.page-nav) {
 }
 .notice::before,
 .review-problem::before,
-.review-adjustments::before,
-.expense-review::before,
-.expense-conflict::before {
+.review-adjustments::before {
   content: "";
   position: absolute;
   left: var(--space-3);
@@ -171,14 +165,19 @@ html:has(.page-nav) {
   --notice-icon: var(--shape-busy-20);
   --notice-icon-small: var(--shape-busy-16);
 }
-:is(.notice, .review-problem, .review-adjustments, .expense-review, .expense-conflict) > :is(h2, h3, h4) {
-  margin: 0;
-  color: var(--notice-title, var(--color-text));
+.notice h3,
+.notice h4,
+.review-problem h3,
+.review-problem h4,
+.review-adjustments h3,
+.review-adjustments h4 {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text);
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-title);
 }
-:is(.notice, .review-problem, .review-adjustments, .expense-review, .expense-conflict) > * + * {
+:is(.notice, .review-problem, .review-adjustments) > * + * {
   margin-top: var(--space-2);
 }
 .issue-list + p {
@@ -232,14 +231,12 @@ html:has(.page-nav) {
 :is(.notice, .review-problem, .review-adjustments) > button + button {
   margin-top: var(--space-2-5);
 }
-:is(.notice, .expense-review) :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions) {
+.notice :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2-5);
 }
-:is(.notice, .expense-review)
-  :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions)
-  > :is(button, a) {
+.notice :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions) > :is(button, a) {
   flex: 1 0 100%;
 }
 @media (min-width: 47.501rem) {
@@ -251,12 +248,10 @@ html:has(.page-nav) {
   :is(.notice, .review-problem, .review-adjustments) > button + button {
     margin-top: var(--space-2);
   }
-  :is(.notice, .expense-review) :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions) {
+  .notice :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions) {
     gap: var(--space-2);
   }
-  :is(.notice, .expense-review)
-    :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions)
-    > :is(button, a) {
+  .notice :is(.confirm-rest, .confirm-answers, .import-saved-actions, .expense-entry-actions) > :is(button, a) {
     flex: 0 1 auto;
     min-inline-size: min(15rem, 100%);
   }

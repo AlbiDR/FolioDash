@@ -142,7 +142,7 @@ const assertions = await runSyntheticJourney({
       "entry fields are locked until a version is chosen",
     );
     await check(
-      "!!document.querySelector('.notice-warning') && !![...document.querySelectorAll('.expense-conflict details')].length",
+      "!!document.querySelector('.notice-warning:not(.expense-conflict)') && !![...document.querySelectorAll('.expense-conflict details')].length",
       "the conflict list shows both saved versions",
     );
     await check(

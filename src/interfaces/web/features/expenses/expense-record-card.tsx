@@ -1,7 +1,6 @@
 import type { JSX } from "preact";
 import { formatDateLong, MONTH_NAMES, type IsoDate } from "../../../../core/values/iso-date";
 import {
-  EXPENSE_LABELS,
   expenseDayKind,
   expenseEntryStatus,
   sumExpenseAmounts,
@@ -13,19 +12,17 @@ import { countOf } from "../../presentation/count-text";
 import { ExpenseAmount, dayTone, labelFor } from "./expense-format";
 import { DayRow } from "./day-row";
 import type { ExpenseShared } from "./use-expense-editor";
-import { InlineDisclosure } from "../../shared/controls/disclosure";
-import { RevealGate } from "../../presentation/privacy/reveal-gate";
+import { Notice } from "../../shared/controls/notice";
+import { ExpenseVersion } from "./expense-version";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { usePanelClose } from "../../shared/controls/dialog/panel-close";
 import { usePanelRows } from "../../shared/controls/dialog/panel-rows";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
-import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
 
 export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
   const {
-    hidden,
     year,
     reviewOnly,
     setReviewOnly,
@@ -72,40 +69,30 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
             Number(conflict.date.slice(0, 4)) === year && (month === "" || conflict.date.slice(5, 7) === month),
         )
         .map((conflict) => (
-          <div class="expense-conflict" key={conflict.date}>
-            <h3>{formatDateLong(conflict.date)} · Conflicting versions</h3>
+          <Notice
+            key={conflict.date}
+            tone="warning"
+            role="static"
+            class="expense-conflict"
+            title={<>{formatDateLong(conflict.date)} · Conflicting versions</>}
+          >
             <p>
               Two devices changed this day. Review a version, then save a correction. No version has silently replaced
               the other.
             </p>
             {conflict.versions.map((version, index) => (
-              <InlineDisclosure key={version.revision} summary={<>Version {index + 1}</>}>
-                <dl>
-                  {EXPENSE_LABELS.map((label, field) => (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <dd>
-                        <ExpenseAmount cents={version.amounts[field] ?? null} empty="Blank" />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <RevealGate disabled={locked}>
-                  {(gated) => (
-                    <Button
-                      {...gated}
-                      disabled={hidden || locked}
-                      onClick={() => {
-                        chooseVersion(conflict, version.amounts);
-                      }}
-                    >
-                      Review this version
-                    </Button>
-                  )}
-                </RevealGate>
-              </InlineDisclosure>
+              <ExpenseVersion
+                key={version.revision}
+                summary={<>Version {index + 1}</>}
+                amounts={version.amounts}
+                action="Review this version"
+                locked={locked}
+                onUse={() => {
+                  chooseVersion(conflict, version.amounts);
+                }}
+              />
             ))}
-          </div>
+          </Notice>
         ))}
       {displayedDays.length === 0 && (
         <p class="empty-note">

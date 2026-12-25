@@ -40,6 +40,8 @@ export function Notice(props: {
   /** For a notice already there when the screen opens: it is spoken only once its words change. */
   readonly quietAtFirst?: boolean;
   readonly title?: ComponentChildren;
+  /** The name of a region whose title is a question or a date, so the landmark still says what it is. */
+  readonly label?: string;
   /** The title's place in the outline of its screen. */
   readonly level?: 3 | 4;
   /** For a screen that moves focus to the title when the notice appears. */
@@ -63,7 +65,8 @@ export function Notice(props: {
       ref={root as never}
       id={props.id}
       class={`${TONE_CLASS[tone]}${props.class === undefined ? "" : ` ${props.class}`}`}
-      aria-labelledby={role === "region" ? titleId : undefined}
+      aria-label={role === "region" ? props.label : undefined}
+      aria-labelledby={role === "region" && props.label === undefined ? titleId : undefined}
       data-busy={tone === "busy" ? true : undefined}
       data-spoken={role === "alert" ? "urgent" : role === "status" ? "polite" : undefined}
     >

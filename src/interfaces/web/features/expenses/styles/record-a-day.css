@@ -68,27 +68,30 @@
   padding-inline: var(--space-2);
   white-space: nowrap;
 }
-/* What a correction changes, as facts: the cost, then its amounts, each on its own hairline. */
-.expense-review dl,
-.expense-conflict dl {
-  display: grid;
-  gap: var(--space-2-5);
+/* The facts of a correction or of a saved version: the cost on the left, its amount on the right, one line each. */
+:is(.expense-review, .expense-conflict, .expense-previous) .facts.stacked {
+  margin-block: var(--space-2);
 }
-.expense-review dl > div,
-.expense-conflict dl > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 var(--space-3);
-  padding-block: var(--space-2);
-  border-bottom: 1px solid var(--edge-divider);
+:is(.expense-review, .expense-conflict, .expense-previous) .facts.stacked > div {
+  min-height: 0;
 }
-:is(.expense-review, .expense-conflict) dt {
-  color: var(--color-muted);
+/* A change is two amounts and an arrow. The room kept for the widest amount is given up here, so the pair stays on one
+ * line on a phone; the value stands at the right edge of its own row, so hiding it moves nothing else. */
+.expense-review .expense-money-space {
+  display: none;
 }
-:is(.expense-review, .expense-conflict) dd {
-  margin: 0;
-  font-weight: var(--weight-semibold);
+.expense-review .expense-money {
+  inline-size: auto;
+}
+.expense-review .facts.stacked dt {
+  flex-basis: auto;
+}
+/* The answers share the row equally, whether the first one acts or shows the amounts. */
+.expense-review > .expense-entry-actions {
+  margin-top: var(--space-2);
+}
+.expense-review .reveal-gate {
+  flex: 1 1 10rem;
 }
 .expense-conflict details {
   margin-block: var(--space-2);
@@ -335,21 +338,6 @@ h3.expense-group-title {
 }
 .expense-old-version {
   margin-top: var(--space-2);
-}
-.expense-old-version dl {
-  display: grid;
-  gap: var(--space-2);
-  margin-block: var(--space-3);
-  font-size: var(--text-small);
-}
-.expense-old-version dl > div {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.expense-old-version dd {
-  margin: 0;
 }
 
 /* Density follows the card, including zoom and the optional sidebar. */

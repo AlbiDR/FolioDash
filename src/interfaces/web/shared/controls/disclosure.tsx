@@ -59,7 +59,7 @@ export function Disclosure(props: {
 export function InlineDisclosure(props: {
   readonly summary: ComponentChildren;
   /** An extra class on the `<details>` element. */
-  readonly class?: string;
+  readonly class?: string | undefined;
   readonly children: ComponentChildren;
 }) {
   return (

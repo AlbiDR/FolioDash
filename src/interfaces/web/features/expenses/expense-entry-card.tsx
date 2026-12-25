@@ -9,6 +9,7 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import { ExpenseAmount, dayTone, labelFor, workdayLabel } from "./expense-format";
 import { ExpenseEntryForm } from "./expense-entry-form";
 import { ExpenseSaveStatus } from "./expense-save-status";
+import { ExpenseVersion } from "./expense-version";
 import type { ExpenseShared } from "./use-expense-editor";
 import { Notice } from "../../shared/controls/notice";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
@@ -199,77 +200,92 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
       </ShowWhen>
       <ShowWhen value={reviewing}>
         {() => (
-          <div class="expense-review" role="region" aria-label="Review correction">
-            <h3 ref={reviewHeading} tabIndex={-1}>
-              {filled === 0
+          <Notice
+            tone="warning"
+            role="region"
+            label="Review correction"
+            class="expense-review"
+            titleRef={reviewHeading}
+            title={
+              filled === 0
                 ? "Change this day to no onsite work?"
                 : editor.resolving
                   ? "Resolve these conflicting versions?"
-                  : "Review your correction"}
-            </h3>
+                  : "Review your correction"
+            }
+            action={
+              <div class="expense-entry-actions">
+                <RevealGate level="primary" disabled={busy}>
+                  {(gated) => (
+                    <Button {...gated} level="primary" disabled={hidden || busy} onClick={() => void save(true)}>
+                      Confirm correction
+                    </Button>
+                  )}
+                </RevealGate>
+                <Button
+                  disabled={busy}
+                  onClick={() => {
+                    setReviewing(false);
+                    editorElement.current
+                      ?.querySelector<HTMLButtonElement>(".expense-save-button")
+                      ?.focus({ preventScroll: true });
+                  }}
+                >
+                  Keep editing
+                </Button>
+              </div>
+            }
+          >
             <p>
               {filled === 0
                 ? "All five fields will be blank. This past weekday will no longer count as a recorded onsite workday. The earlier entry remains in history."
                 : "Confirm the amounts below. This saves a new revision and keeps the earlier entry recoverable in history."}
             </p>
-            <dl>
+            <dl class="facts stacked">
               {EXPENSE_LABELS.map(
                 (label, index) =>
                   (editor.resolving || parsed.amounts[index] !== editor.original[index]) && (
                     <div key={label}>
                       <dt>{label}</dt>
                       <dd>
-                        <ExpenseAmount cents={editor.original[index] ?? null} empty="Blank" />
+                        <ExpenseAmount compact cents={editor.original[index] ?? null} empty="Blank" />
                         <span aria-hidden="true"> → </span>
                         <span class="visually-hidden"> changes to </span>
-                        <ExpenseAmount cents={parsed.amounts[index] ?? null} empty="Blank" />
+                        <ExpenseAmount compact cents={parsed.amounts[index] ?? null} empty="Blank" />
                       </dd>
                     </div>
                   ),
               )}
             </dl>
-            <div class="expense-entry-actions">
-              <RevealGate level="primary" disabled={busy}>
-                {(gated) => (
-                  <Button {...gated} level="primary" disabled={hidden || busy} onClick={() => void save(true)}>
-                    Confirm correction
-                  </Button>
-                )}
-              </RevealGate>
-              <Button
-                disabled={busy}
-                onClick={() => {
-                  setReviewing(false);
-                  editorElement.current
-                    ?.querySelector<HTMLButtonElement>(".expense-save-button")
-                    ?.focus({ preventScroll: true });
-                }}
-              >
-                Keep editing
-              </Button>
-            </div>
-          </div>
+          </Notice>
         )}
       </ShowWhen>
       <ShowWhen value={destination}>
         {(destination) => (
-          <div class="expense-review" role="region" aria-label="Unsaved day">
-            <h3>Your changes are still here</h3>
+          <Notice
+            tone="warning"
+            role="region"
+            label="Unsaved day"
+            class="expense-review"
+            title="Your changes are still here"
+            action={
+              <div class="expense-entry-actions">
+                <Button
+                  onClick={() => {
+                    setDestination(null);
+                  }}
+                >
+                  Keep editing
+                </Button>
+                <Button disabled={cannotSave} onClick={() => void save()}>
+                  Save this day
+                </Button>
+                <Button onClick={discard}>Discard and open day</Button>
+              </div>
+            }
+          >
             <p>Save this day or discard its draft before opening {formatDateLong(destination)}.</p>
-            <div class="expense-entry-actions">
-              <Button
-                onClick={() => {
-                  setDestination(null);
-                }}
-              >
-                Keep editing
-              </Button>
-              <Button disabled={cannotSave} onClick={() => void save()}>
-                Save this day
-              </Button>
-              <Button onClick={discard}>Discard and open day</Button>
-            </div>
-          </div>
+          </Notice>
         )}
       </ShowWhen>
       {!showForm && <ExpenseSaveStatus shared={p.shared} />}
@@ -286,35 +302,18 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
             Earlier entries stay in history. Use their amounts as a draft, then review and confirm a new correction.
           </p>
           {earlierVersions.map((command, index) => (
-            <InlineDisclosure
-              class="expense-old-version"
+            <ExpenseVersion
               key={command.id}
+              class="expense-old-version"
               summary={<>Earlier version {earlierVersions.length - index}</>}
-            >
-              <dl>
-                {EXPENSE_LABELS.map((label, field) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>
-                      <ExpenseAmount cents={command.amounts[field] ?? null} empty="Blank" />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <RevealGate disabled={locked}>
-                {(gated) => (
-                  <Button
-                    {...gated}
-                    disabled={hidden || locked || !props.ready || selectedConflict !== undefined}
-                    onClick={() => {
-                      recoverVersion(command);
-                    }}
-                  >
-                    Use these amounts
-                  </Button>
-                )}
-              </RevealGate>
-            </InlineDisclosure>
+              amounts={command.amounts}
+              action="Use these amounts"
+              locked={locked}
+              blocked={!props.ready || selectedConflict !== undefined}
+              onUse={() => {
+                recoverVersion(command);
+              }}
+            />
           ))}
         </InlineDisclosure>
       )}

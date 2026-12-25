@@ -63,6 +63,26 @@ it("gives each tone its own look and its own announcement", () => {
   }
 });
 
+it("names a region by its title, or by its own label where the title is a question or a date", () => {
+  render(
+    <Notice tone="warning" role="region" title="Review synthetic?">
+      Synthetic
+    </Notice>,
+    host,
+  );
+  const title = root().querySelector("h3");
+  expect(root().getAttribute("aria-labelledby")).toBe(title?.id);
+  expect(root().getAttribute("aria-label")).toBeNull();
+  render(
+    <Notice tone="warning" role="region" title="Review synthetic?" label="Synthetic review">
+      Synthetic
+    </Notice>,
+    host,
+  );
+  expect(root().getAttribute("aria-label")).toBe("Synthetic review");
+  expect(root().getAttribute("aria-labelledby")).toBeNull();
+});
+
 it("is announced otherwise only where the screen says so", () => {
   render(
     <Notice tone="warning" role="alert">
