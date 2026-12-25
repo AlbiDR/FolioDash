@@ -120,10 +120,18 @@ const ATTACH_WORDS = {
   damaged: "Synthetic damage. Nothing was saved. Do not save anything else until your history is restored.",
 } as const;
 
+/** Only a confirmed save is a success. The status around it speaks it once. */
+const done = (what: string): string[][] => [
+  [
+    "notice notice-success (static)",
+    `p: Done: ${what} saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds.`,
+  ],
+];
+
 type Pinned<T extends { readonly status: string }> = Readonly<Record<T["status"], string[][]>>;
 const AFTER_WRITE: Readonly<Record<"save" | "attach", Pinned<RecordResult>>> = {
   save: {
-    recorded: [],
+    recorded: done("1 month"),
     unknown: stopped(UNKNOWN, WORDS.unknown, DO_NOT_REPEAT, CHECK),
     "saved-not-reloaded": stopped(UNKNOWN, WORDS["saved-not-reloaded"], CHECK),
     "not-saved": stopped(ERROR, WORDS["not-saved"], RESUME),
@@ -132,7 +140,7 @@ const AFTER_WRITE: Readonly<Record<"save" | "attach", Pinned<RecordResult>>> = {
     damaged: stopped(ERROR, WORDS.damaged, RESUME),
   },
   attach: {
-    recorded: [],
+    recorded: done("1 bank statement attached, 0 months"),
     unknown: attachment(UNKNOWN, NOT_KNOWN, ATTACH_WORDS.unknown, DO_NOT_REPEAT, CHECK),
     "saved-not-reloaded": attachment(UNKNOWN, NOT_RELOADED, ATTACH_WORDS["saved-not-reloaded"], CHECK),
     "not-saved": attachment(ERROR, NOT_ATTACHED, ATTACH_WORDS["not-saved"], AGAIN),

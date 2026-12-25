@@ -55,17 +55,36 @@
 /* A fund left empty keeps the last statement's value. It reads as unchanged at a glance: a dashed, quieter box, the last
  * value in grey inside the field, and its state in words (colour is never the only cue). Typing a value solidifies it. */
 .manual-fund {
-  border: 1px dashed transparent;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-2-5);
+  border: 1px solid var(--edge-raised);
+  background: var(--color-surface);
 }
 .manual-fund[data-same="true"] {
-  border-color: var(--edge-raised);
+  border-style: dashed;
+  border-color: var(--edge-field);
   background: var(--color-surface-2);
+}
+.manual-fund > :is(legend, .hint, .field) {
+  margin: 0;
+}
+.manual-fund > legend {
+  font-size: var(--text-body);
+  line-height: var(--leading-title);
+}
+.manual-fund > .hint {
+  font-size: var(--text-caption);
 }
 .manual-fund input::placeholder {
   color: var(--color-muted);
   opacity: 0.85;
 }
 /* The optional shares and cost sit under a card row; its note keeps a clear gap above the first box. */
+.manual-fund > .manual-fund-advanced {
+  margin-top: 0;
+}
 .manual-fund-advanced > .hint {
   margin-block: var(--space-2) var(--space-2-5);
 }
@@ -74,15 +93,34 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-1);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
 }
 .manual-fund-foot > .quiet-action {
-  margin-inline-start: auto;
+  margin-inline: auto calc(-1 * var(--space-2));
   white-space: nowrap;
 }
-.manual-same-note {
+.manual-entry .hint {
   margin: 0;
+}
+.manual-entry > header > .hint {
+  margin-top: var(--space-2);
+}
+.manual-entry > form .manual-same-note,
+.manual-entry > form > .hint {
+  font-size: var(--text-caption);
+}
+.manual-entry > form > .field,
+.backfill-phase > form > .field {
+  margin: 0;
+}
+.manual-entry > form > .primary {
+  min-width: 12.5rem;
+}
+@media (min-width: 47.501rem) {
+  :is(.manual-entry, .backfill-phase) > form > .field {
+    max-width: 20rem;
+  }
 }
 
 .manual-total {
@@ -92,9 +130,16 @@
   gap: var(--space-2);
   padding: var(--space-3);
   background: var(--color-surface-2);
-  box-shadow: inset 0 0 0 1px var(--edge-raised);
   border-radius: var(--shape-md);
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
+}
+.manual-total > span {
+  color: var(--color-muted);
+}
+.manual-total > strong {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
 }
 
 .field {
@@ -129,12 +174,6 @@
   .field :is(input, select) {
     font-size: var(--text-small);
   }
-}
-
-/* The result reads top to bottom in three groups with one gap between them: what was read, its date, the questions. */
-.review {
-  display: grid;
-  gap: var(--space-4);
 }
 
 .review h3,
@@ -187,97 +226,6 @@
   gap: var(--space-3);
 }
 
-/* The questions and a running summary of the statement beside them. The summary is a short outcome panel that stays in view while a long list of funds is answered; on a phone it is the first thing above the questions. */
-.questions-rail {
-  display: grid;
-  gap: var(--space-2);
-  align-content: start;
-  padding: var(--space-3);
-  border-radius: var(--shape-lg);
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--edge-raised);
-}
-.questions-rail > h4 {
-  margin: 0;
-}
-.rail-date {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-small);
-}
-.rail-progress {
-  inline-size: 100%;
-  block-size: 0.25rem;
-  accent-color: var(--color-accent);
-}
-.rail-status {
-  margin: 0;
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-}
-.questions-rail .facts {
-  margin: var(--space-1) 0 0;
-}
-.rail-waiting {
-  color: var(--color-muted);
-  font-weight: var(--weight-regular);
-}
-@media (min-width: 70rem) {
-  /* The title and its question run the full width; below them the fund cards and the summary start on one line. */
-  .questions:has(> .questions-rail) {
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    column-gap: var(--space-4);
-    align-items: start;
-    /* Rows take the height of their content; spare height in the container is not shared out between them as gaps. */
-    align-content: start;
-  }
-  .questions-head {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-  /* The cards fill their column to the bottom of the summary beside them, in rows of one height, so neither side leaves
-   * a hole under the other. */
-  .questions-body {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: stretch;
-    align-content: stretch;
-    grid-auto-rows: 1fr;
-  }
-  /* What follows the cards (the summary of the statement, problems, the save status) runs under both columns, so it
-   * never lengthens the cards' column or the summary card beside it. */
-  .questions-foot {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
-  /* Beside the cards the summary is a card of its own, level with the first fund card: the same border, radius and
-   * padding as they have, held in view while a long list is answered. */
-  .questions-rail {
-    grid-column: 2;
-    grid-row: 2;
-    /* As tall as the cards beside it, to the bottom of their last row, with the save action at its foot. */
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    background: var(--color-surface);
-    border: 1px solid var(--edge-raised);
-    border-radius: var(--shape-lg);
-    box-shadow: none;
-  }
-  /* A long list is the other case: past two rows of cards the summary keeps its own height and stays in view while the
-   * cards are answered, so the save action never scrolls away. */
-  .questions:has(> .questions-body > .fund-question:nth-of-type(5)) > .questions-rail {
-    align-self: start;
-    position: sticky;
-    top: var(--space-4);
-  }
-  .questions:has(> .questions-body > .fund-question:nth-of-type(5)) > .questions-body {
-    align-self: start;
-  }
-}
-
 .questions h4,
 .summary h4,
 .recorded h3 {
@@ -311,10 +259,6 @@ fieldset label {
   display: block;
 }
 
-.fund-question .field {
-  margin-top: var(--space-2);
-}
-
 .amount-box {
   position: relative;
   display: block;
@@ -334,49 +278,6 @@ fieldset label {
 }
 .field > .hint {
   margin-top: var(--space-1);
-}
-.cash-movement-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: var(--space-3);
-  align-items: start;
-}
-.cash-movements > button {
-  margin-top: var(--space-2);
-}
-
-/* The statement's one figure: what the funds are worth, large, with the count beside its label. */
-.statement-figure {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3);
-  border-radius: var(--shape-lg);
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--edge-raised);
-}
-.statement-figure p {
-  margin: 0;
-}
-.statement-figure-label,
-.statement-figure-meta {
-  color: var(--color-muted);
-  font-size: var(--text-small);
-}
-.statement-figure-value {
-  font-size: var(--text-figure);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The summary holds the save action, so the decision and the button sit together. */
-.questions-rail > .primary {
-  justify-self: stretch;
-  /* Beside the cards the summary is as tall as they are, so the action rests at its foot. */
-  margin-top: auto;
-}
-.rail-hint {
-  margin: 0;
 }
 
 .field-error {
@@ -462,14 +363,4 @@ fieldset label {
 
 button:disabled {
   cursor: default;
-}
-
-/* Empty live regions at the end of the questions stay announced but take no row, so they add no gap below the cards and
- * the summary beside them ends where the last card does. */
-.questions-foot > .status:empty {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }

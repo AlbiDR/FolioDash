@@ -31,6 +31,7 @@ import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { IssueList } from "../../shared/controls/issue-list";
 import { Button } from "../../shared/controls/actions/button";
+import "./styles/review.css";
 
 const MONEY_MOVED_CHOICES = [
   ["yes", "Yes, money went in or out"],
@@ -270,7 +271,7 @@ export function CashQuestions(props: {
               onClick={recordNothingMoved}
               disabled={locked || stale || blocked}
             />
-            <Button level="quiet" onClick={chooseMoneyMoved} disabled={locked}>
+            <Button onClick={chooseMoneyMoved} disabled={locked}>
               Yes, money went in or out
             </Button>
             <p class="hint">Same funds as your last statement, so there is nothing else to answer.</p>
@@ -280,12 +281,14 @@ export function CashQuestions(props: {
         {needsMoneyQuestion && !quickOffered && (
           <fieldset class="choice" disabled={locked} aria-invalid={attempted && moneyMoved === "" ? "true" : undefined}>
             <legend>Did money go in or out?</legend>
-            <RadioChoices
-              name={`${prefix}-money-moved`}
-              value={moneyMoved}
-              choices={MONEY_MOVED_CHOICES}
-              onChoose={setMoneyMoved}
-            />
+            <div class="radio-pair">
+              <RadioChoices
+                name={`${prefix}-money-moved`}
+                value={moneyMoved}
+                choices={MONEY_MOVED_CHOICES}
+                onChoose={setMoneyMoved}
+              />
+            </div>
             <Disclosure
               summary="What counts as money in or out"
               description="Extra investments, partial sales, distributions, switches."

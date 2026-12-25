@@ -31,6 +31,7 @@ export function BackfillPreview(props: {
   return (
     <section class="summary">
       <Button
+        level="quiet"
         onClick={() => {
           setStage("boundary");
         }}
@@ -38,7 +39,9 @@ export function BackfillPreview(props: {
         Back to movements
       </Button>
       <h4>Review changes before saving</h4>
-      <p>Saved fund values stay the same. Net invested and gains may change when the earlier movements are included.</p>
+      <p class="hint">
+        Saved fund values stay the same. Net invested and gains may change when the earlier movements are included.
+      </p>
       <div class="table-scroll" role="region" tabIndex={0} aria-label="Changes by month">
         <table class="data-table">
           <thead>
@@ -126,11 +129,11 @@ export function BackfillPreview(props: {
           </InlineDisclosure>
         );
       })}
-      <p>
+      <p class="hint">
         Your previous history and attached bank statements remain available for recovery. Restoring them later replaces
         the current history, so review any later changes first.
       </p>
-      <p>
+      <p class="hint">
         This update changes the spreadsheet's record format. Update FolioDash on your other devices before using them
         again; older versions may report a spreadsheet problem and cannot safely work with the new history.
       </p>

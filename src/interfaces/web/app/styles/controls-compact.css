@@ -5,8 +5,8 @@
  *
  * A secondary button and a quiet action are drawn 40px high, where the design draws them, and keep a 48px by 48px hit box:
  * an ::after laid over the control, so nothing in the layout changes. Their groups stand 8px apart, so the hit boxes meet
- * and never overlap. A primary button is 48px everywhere, and so is Enter values, which stands level with one in the card
- * beside it.
+ * and never overlap. A primary button is 48px everywhere, and so is every secondary one on Import and Your data, where a
+ * step or a card ends in it.
  *
  * Every one is positioned, so its ::after is clipped by an overflow ancestor and can never widen the page.
  * Selectors carry .shell to beat the component rules whatever order the stylesheets load in.
@@ -14,7 +14,7 @@
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
   /* 40px with 8px or more of clear space around it: every secondary button and quiet action, whose groups stand 8px apart.
    * The day's buttons, which stand beside a field, and Discard draft, under the panel of 48px buttons, stay 48px. */
-  .shell :is(.secondary, .quiet-action):not(.import-choice *, .expense-date-controls *, .expense-secondary-actions *) {
+  .shell :is(.secondary, .quiet-action):not(.expense-date-controls *, .expense-secondary-actions *) {
     --hit-extend: calc((var(--touch-target) - var(--control-crowded)) / 2);
     position: relative;
     min-height: var(--control-crowded);
@@ -26,20 +26,25 @@
     min-height: var(--touch-target);
   }
 
+  /* The actions of Import and Your data are drawn as tall as a primary one. The two small ones of a saved statement's row
+   * are not such actions. */
+  .shell :is(.import, .account) .secondary:not(.saved-statements-row .confirm-rest > *) {
+    min-height: var(--touch-target);
+  }
+
   /* Beside a 48px field a control is stretched to the field's height; centered, it keeps its own height and the row does
    * not change, and its hit box fills the row. */
   .shell .fund-search-controls > .quiet-action {
     align-self: center;
   }
 
-  .shell
-    :is(.secondary, .quiet-action):not(
-      .import-choice *,
-      .expense-date-controls *,
-      .expense-secondary-actions *
-    )::after {
+  .shell :is(.secondary, .quiet-action):not(.expense-date-controls *, .expense-secondary-actions *)::after {
     content: "";
     position: absolute;
     inset: calc(-1 * var(--hit-extend));
+  }
+  /* Drawn at 48px it is its own hit box. */
+  .shell :is(.import, .account) .secondary:not(.saved-statements-row .confirm-rest > *)::after {
+    content: none;
   }
 }

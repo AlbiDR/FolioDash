@@ -72,20 +72,6 @@ summary::-webkit-details-marker {
     opacity: 1;
   }
 }
-/* 37: A restored fund card briefly changes tone so Undo's result is easy to locate. */
-.manual-fund.restored-fund {
-  animation:
-    feedback-enter var(--duration-short) var(--ease-smooth),
-    restored-confirm var(--duration-medium) var(--ease-smooth);
-}
-@keyframes restored-confirm {
-  from {
-    background-color: var(--color-accent-soft);
-  }
-  to {
-    background-color: var(--color-surface-2);
-  }
-}
 @media (forced-colors: active) {
   .status-dot {
     border: 1px solid CanvasText;

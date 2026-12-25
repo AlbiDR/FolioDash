@@ -147,8 +147,8 @@ export async function expensesImportJourney({
     "the file's categories are reference material behind a closed disclosure",
   );
   await check(
-    "(()=>{const figure=document.querySelector('.review-holdings .statement-figure').getBoundingClientRect();const funds=[...document.querySelectorAll('.review-holdings details')].find(d=>d.querySelector('summary')?.textContent.includes('Funds found')).getBoundingClientRect();return figure.right<=funds.left&&Math.abs(figure.top-funds.top)<2})()",
-    "the statement value and the funds found share a row on a wide screen",
+    "(()=>{const figure=document.querySelector('.review-holdings .statement-figure').getBoundingClientRect();const funds=[...document.querySelectorAll('.review-holdings details')].find(d=>d.querySelector('summary')?.textContent.includes('Funds found')).getBoundingClientRect();return figure.bottom<=funds.top&&Math.abs(figure.left-funds.left)<1&&funds.top-figure.bottom<=20})()",
+    "the statement value stands above the funds found, on one edge",
   );
   await check(
     "(()=>{const inputs=[...document.querySelectorAll('.fund-question input[type=text]')];return inputs.length>0&&inputs.every(input=>{const ids=(input.getAttribute('aria-describedby')??'').split(' ').filter(Boolean);return ids.length>0&&ids.every(id=>!!document.getElementById(id))})&&document.querySelectorAll('.fund-question .field > .hint').length===0})()",

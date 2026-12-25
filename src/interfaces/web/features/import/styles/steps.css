@@ -1,0 +1,164 @@
+/* ---------- Import: where you are, the ways in, and the sheet each step stands on ---------- */
+
+/* The line that says where the history stands, then the three steps. A page with a visible title keeps both on one line
+ * where there is room. */
+.import-header {
+  display: grid;
+  gap: var(--space-3);
+}
+.import-header .import-context {
+  margin: 0;
+}
+.journey-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journey-steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 1.5rem;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+.journey-steps li > span {
+  font-weight: var(--weight-semibold);
+}
+.journey-steps li[data-done="true"] {
+  color: var(--color-text);
+}
+.journey-steps li[aria-current="step"] {
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}
+@media (min-width: 47.501rem) {
+  .import-header:has(> .import-heading:not(.visually-hidden)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+/* The way back to another file, above a review that stands alone. */
+.import-again {
+  display: grid;
+  justify-items: start;
+}
+
+/* ---------- The sheet ---------- */
+
+/* Everything on it stands one gap apart. */
+.import-workspace {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+/* The ways in stand side by side where both fit. They stay one height, so their buttons are on one line whatever the
+ * length of the words above them. */
+.import-file {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-3);
+  align-items: stretch;
+}
+.import-choice {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface-2);
+  border: 1px solid var(--edge-raised);
+  border-radius: var(--shape-md);
+}
+.import-choice[data-usual="true"] {
+  border-color: var(--color-accent);
+}
+.import-choice-text {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  margin: 0;
+}
+.import-choice-text > strong {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+.import-choice-text > span {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+.import .file-pick,
+.import-choice > .method-switch {
+  justify-self: start;
+  min-width: 12.5rem;
+}
+.import .file-pick {
+  cursor: pointer;
+}
+
+/* How it works: three columns where they fit, each a small title over quiet words. */
+.import-guide .glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+}
+.import-guide .glossary > div {
+  padding: 0;
+  border: 0;
+}
+.import-guide .glossary dt {
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+.import-guide .glossary dd {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+.import-guide .glossary ol {
+  margin: 0 0 var(--space-1);
+  padding-inline-start: 1.25rem;
+}
+.import-guide .glossary li::marker {
+  font-weight: var(--weight-semibold);
+}
+
+/* A quiet way back stands on the text edge of what is above it, as it does straight on a sheet. */
+:is(.review, .backfill-phase, .backfill-phase > .summary) > .quiet-action {
+  justify-self: start;
+  margin-inline-start: calc(-1 * var(--space-2));
+  text-align: start;
+}
+/* Buttons that end a step: side by side with room between them, one under the other on a phone. */
+.step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.step-actions > * {
+  min-width: 12.5rem;
+}
+@media (min-width: 47.501rem) {
+  :is(.review, .manual-entry > form) > .secondary {
+    justify-self: start;
+    min-width: 12.5rem;
+  }
+}
+@media (max-width: 47.5rem) {
+  .import-again > .file-pick {
+    justify-self: stretch;
+  }
+  .step-actions > * {
+    flex: 1 0 100%;
+  }
+  /* A long label takes two lines with room around them. */
+  .import :is(.primary, .secondary) {
+    padding-block: var(--space-2);
+  }
+}

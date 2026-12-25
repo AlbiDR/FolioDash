@@ -31,7 +31,7 @@ export function ExcelDatesStep(props: {
   const today = todayOnDevice();
   return (
     <>
-      <p>
+      <p class="hint">
         All files were checked locally. Select the statements to include and check every date. They will be reviewed
         oldest first. This selection step does not save anything.
       </p>
@@ -74,47 +74,49 @@ export function ExcelDatesStep(props: {
             : "Exclude statements from months already recorded or earlier"}
         </Button>
       )}
-      {entries.map((entry) => (
-        <fieldset key={entry.id}>
-          <legend>
-            {entry.fileName} / {entry.sheet.name}
-          </legend>
-          <CheckField
-            checked={entry.selected}
-            onCheck={(selected) => {
-              change(entry.id, { selected });
-            }}
-          >
-            Include this statement
-          </CheckField>
-          <DateField
-            id={`batch-date-${entry.id}`}
-            label="Statement date"
-            value={entry.date}
-            notAfter={today}
-            disabled={!entry.selected}
-            onDate={(date) => {
-              change(entry.id, { date });
-            }}
-          />
-          {entry.sheet.outcome.ok ? (
-            <p>
-              {entry.sheet.outcome.statement.funds.length} funds. Funds subtotal:{" "}
-              <Amount cents={entry.sheet.outcome.statement.fundsSubtotal} />.
-            </p>
-          ) : (
-            <Notice tone="error" role="static">
-              <IssueList
-                items={entry.sheet.outcome.issues.map((issue) => ({
-                  message: issue.message,
-                  cells: issue.cell === null ? [] : [issue.cell],
-                }))}
-              />
-              <p>Choose a fresh bank export, or exclude this statement.</p>
-            </Notice>
-          )}
-        </fieldset>
-      ))}
+      <div class="excel-statements">
+        {entries.map((entry) => (
+          <fieldset key={entry.id} class="excel-statement" data-included={entry.selected}>
+            <legend>
+              {entry.fileName} / {entry.sheet.name}
+            </legend>
+            <CheckField
+              checked={entry.selected}
+              onCheck={(selected) => {
+                change(entry.id, { selected });
+              }}
+            >
+              Include this statement
+            </CheckField>
+            <DateField
+              id={`batch-date-${entry.id}`}
+              label="Statement date"
+              value={entry.date}
+              notAfter={today}
+              disabled={!entry.selected}
+              onDate={(date) => {
+                change(entry.id, { date });
+              }}
+            />
+            {entry.sheet.outcome.ok ? (
+              <p>
+                {entry.sheet.outcome.statement.funds.length} funds. Funds subtotal:{" "}
+                <Amount cents={entry.sheet.outcome.statement.fundsSubtotal} />.
+              </p>
+            ) : (
+              <Notice tone="error" role="static">
+                <IssueList
+                  items={entry.sheet.outcome.issues.map((issue) => ({
+                    message: issue.message,
+                    cells: issue.cell === null ? [] : [issue.cell],
+                  }))}
+                />
+                <p>Choose a fresh bank export, or exclude this statement.</p>
+              </Notice>
+            )}
+          </fieldset>
+        ))}
+      </div>
       <ShowWhen value={!plan.ok && plan.messages}>
         {(messages) => (
           <Notice tone="error" role="status">

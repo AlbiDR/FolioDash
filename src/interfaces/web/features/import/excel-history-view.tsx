@@ -19,14 +19,18 @@ import type { CashReviewDraft } from "./cash-answers";
 import { ExcelConfirmStage } from "./excel-confirm-stage";
 import { ExcelDatesStep } from "./excel-dates-step";
 import type { DatedEntry, Failure, Stage } from "./excel-history-types";
+import type { Step, StepPlace } from "./steps/step-trail";
 import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { Notice } from "../../shared/controls/notice";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
 import { IssueList } from "../../shared/controls/issue-list";
+import { formatDateLong } from "../../../../core/values/iso-date";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { Button } from "../../shared/controls/actions/button";
+
+const STEP: Readonly<Record<Stage, Step>> = { dates: 2, questions: 2, confirm: 2, saving: 3, stopped: 3, done: 4 };
 
 export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
@@ -36,6 +40,8 @@ export function ExcelHistoryView(props: {
   readonly workbookId: string | undefined;
   readonly onRecord: (ledger: LedgerState) => void;
   readonly onLock: (locked: boolean) => void;
+  /** Tells the page which step this has reached, for the trail above it. */
+  readonly onPlace?: (place: StepPlace) => void;
 }): JSX.Element {
   const [entries, setEntries] = useState(props.review.entries);
   const [stage, setStage] = useState<Stage>("dates");
@@ -58,6 +64,9 @@ export function ExcelHistoryView(props: {
   const plan = planExcelHistory(entries, props.ledger, cadence, todayOnDevice());
   const locked = stage !== "dates" && stage !== "done";
 
+  useEffect(() => {
+    props.onPlace?.({ step: STEP[stage], stage: `${stage} ${String(reviewIndex)}` });
+  }, [stage, reviewIndex, props.onPlace]);
   useLeaveGuard(locked, props.onLock);
   useEffect(() => {
     if (!locked) return;
@@ -193,6 +202,18 @@ export function ExcelHistoryView(props: {
 
   const current = ordered[reviewIndex];
   const uncertain = failure !== null && isUncertainSave(failure);
+  const back = <Button onClick={previous}>Previous statement (keep answers)</Button>;
+  const leave = (
+    <Button
+      level={stage === "done" ? "secondary" : "quiet"}
+      onClick={() => {
+        setStage("dates");
+        setMessage(saveText.excelImport.returnedToSelection);
+      }}
+    >
+      {stage === "done" ? "Import more statements" : "Return to statement selection (reset answers)"}
+    </Button>
+  );
   return (
     <section class="review" aria-labelledby="excel-history-heading">
       <h3 id="excel-history-heading" ref={heading} tabIndex={-1}>
@@ -226,9 +247,9 @@ export function ExcelHistoryView(props: {
       )}
       {stage === "questions" && current?.sheet.outcome.ok && (
         <>
-          <p>
-            {current.fileName} / {current.sheet.name}. Statement date: {current.date}. {reviewIndex} reviewed; nothing
-            saved yet.
+          <p class="hint">
+            {current.fileName} / {current.sheet.name}. Statement date: {formatDateLong(current.date)}. {reviewIndex}{" "}
+            reviewed; nothing saved yet.
           </p>
           {current.sheet.outcome.statement.adjustments.length > 0 && (
             <InlineDisclosure summary="Checked readings from this sheet">
@@ -276,21 +297,11 @@ export function ExcelHistoryView(props: {
           failure={failure}
           checking={checking}
           check={checkStopped}
+          after={stage === "confirm" ? back : stage === "done" ? leave : null}
         />
       )}
-      {((stage === "questions" && reviewIndex > 0) || stage === "confirm") && (
-        <Button onClick={previous}>Previous statement (keep answers)</Button>
-      )}
-      {stage !== "dates" && stage !== "saving" && !uncertain && (
-        <Button
-          onClick={() => {
-            setStage("dates");
-            setMessage(saveText.excelImport.returnedToSelection);
-          }}
-        >
-          {stage === "done" ? "Import more statements" : "Return to statement selection (reset answers)"}
-        </Button>
-      )}
+      {stage === "questions" && reviewIndex > 0 && <div class="step-actions">{back}</div>}
+      {stage !== "dates" && stage !== "saving" && stage !== "done" && !uncertain && leave}
     </section>
   );
 }

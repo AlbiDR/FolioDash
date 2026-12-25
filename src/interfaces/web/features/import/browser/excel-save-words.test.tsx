@@ -95,7 +95,13 @@ async function saveWith(
 const now = (): string[][] => notices(host);
 
 const AFTER_SAVE: Readonly<Record<RecordResult["status"], string[][]>> = {
-  recorded: [],
+  // Only a confirmed save is a success. It is spoken once, by the words inside the notice.
+  recorded: [
+    [
+      "notice notice-success (static)",
+      "p (status): All selected statements are saved to your spreadsheet and checked. Your portfolio is ready to view.",
+    ],
+  ],
   "saved-not-reloaded": [NOT_RELOADED],
   unknown: [UNKNOWN],
   "not-saved": [[...PAUSED, "p: Synthetic refusal.", RESUME]],

@@ -1,0 +1,338 @@
+/* ---------- Import: what was read from a file, its questions, and the summary beside them ---------- */
+
+/* One column with one gap: what was read, its date, the questions. */
+.review {
+  display: grid;
+  gap: var(--space-3);
+}
+.review-intro,
+.review-holdings {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.review-intro > p {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+.review > p,
+.backfill-entry > p {
+  font-size: var(--text-small);
+}
+.review > .field {
+  margin: 0;
+}
+@media (min-width: 47.501rem) {
+  .review > :is(.statement-date, .statement-sheet) {
+    max-width: 20rem;
+  }
+}
+/* The statement's one figure: what the funds are worth, large, between its label and the count of funds. */
+.statement-figure {
+  display: grid;
+  gap: var(--space-1);
+}
+.statement-figure p {
+  margin: 0;
+}
+.statement-figure-label {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+.statement-figure-value {
+  font-size: var(--text-figure);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+.statement-figure-meta {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+/* ---------- The questions ---------- */
+
+.review > .questions {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--edge-divider);
+}
+.questions-head > p {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+/* The routine day is one decision: the question over its two answers, the usual one first, then the one line that says why
+ * nothing else is asked. */
+.quick-decision {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.quick-decision > :is(.quick-question, .hint) {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.quick-question {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+.quick-decision > .hint {
+  font-size: var(--text-caption);
+}
+@media (max-width: 47.5rem) {
+  .quick-decision > button {
+    flex: 1 1 100%;
+  }
+}
+/* One question with its choices: words and radios on the sheet itself, side by side where both fit. */
+.import fieldset.choice {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  background: none;
+}
+.import fieldset.choice > legend {
+  margin-bottom: 0;
+  font-size: var(--text-small);
+}
+.radio-pair {
+  display: grid;
+  gap: var(--space-1);
+}
+.import fieldset.choice[aria-invalid="true"] input[type="radio"] {
+  border-color: var(--color-error);
+}
+@media (min-width: 47.501rem) {
+  .radio-pair {
+    grid-template-columns: repeat(2, minmax(0, 18.5rem));
+    gap: var(--space-3);
+  }
+}
+@media (min-width: 70rem) {
+  .review .questions-body {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+  .review .questions-body > * {
+    grid-column: 1 / -1;
+  }
+  .review .questions-body > .fund-question {
+    grid-column: auto;
+  }
+}
+
+/* What will be recorded: one block per fund, its four figures in a row where there is room. */
+.fund-summary {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fund-summary > li {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--edge-divider);
+}
+.fund-summary-name {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+.fund-summary .facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+.summary-note {
+  margin: 0;
+  font-size: var(--text-caption);
+}
+@media (min-width: 47.501rem) {
+  .fund-summary .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- The summary beside the questions ---------- */
+
+/* A small sheet with what the statement comes to and the one action. On a phone it follows the questions; on a wide screen
+ * it stands beside them. */
+.questions-rail {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--shape-lg);
+  background: linear-gradient(var(--sheet-top), var(--sheet-bottom)) var(--color-surface);
+  box-shadow: var(--card-depth);
+}
+.questions-rail > :is(h4, .facts) {
+  margin: 0;
+}
+.rail-date,
+.rail-hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+/* The browser's own bar, so its count is read out, in the look of the bar that shows a save (SaveProgress). */
+.rail-progress {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: var(--space-2);
+  border: 0;
+  border-radius: var(--shape-full);
+  overflow: hidden;
+  background: var(--well-fill);
+  box-shadow: var(--depth-well);
+}
+.rail-progress::-webkit-progress-bar {
+  background: transparent;
+}
+.rail-progress::-webkit-progress-value {
+  border-radius: var(--shape-full);
+  background: var(--color-accent);
+}
+.rail-progress::-moz-progress-bar {
+  border-radius: var(--shape-full);
+  background: var(--color-accent);
+}
+@media (forced-colors: active) {
+  .rail-progress {
+    border: 1px solid CanvasText;
+  }
+  .rail-progress::-webkit-progress-value {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  .rail-progress::-moz-progress-bar {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+.rail-status {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+.rail-waiting {
+  color: var(--color-muted);
+  font-weight: var(--weight-regular);
+}
+/* The summary holds the save action, so the decision and the button sit together. */
+.questions-rail > .primary {
+  justify-self: stretch;
+  /* Beside the cards the summary is as tall as they are, so the action rests at its foot. */
+  margin-top: auto;
+}
+@media (min-width: 70rem) {
+  /* The title and its question run the full width; below them the fund cards and the summary start on one line. */
+  .questions:has(> .questions-rail) {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    column-gap: var(--space-4);
+    align-items: start;
+    /* Rows take the height of their content; spare height in the container is not shared out between them as gaps. */
+    align-content: start;
+  }
+  .questions-head {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  /* The cards fill their column to the bottom of the summary beside them, in rows of one height, so neither side leaves
+   * a hole under the other. */
+  .questions-body {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: stretch;
+    align-content: stretch;
+    grid-auto-rows: 1fr;
+  }
+  /* What follows the cards (the summary of the statement, problems, the save status) runs under both columns, so it
+   * never lengthens the cards' column or the summary card beside it. */
+  .questions-foot {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  /* Beside the cards the summary starts level with the first of them. */
+  .questions-rail {
+    grid-column: 2;
+    grid-row: 2;
+    /* As tall as the cards beside it, to the bottom of their last row, with the save action at its foot. */
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  /* A long list is the other case: past two rows of cards the summary keeps its own height and stays in view while the
+   * cards are answered, so the save action never scrolls away. */
+  .questions:has(> .questions-body > .fund-question:nth-of-type(5)) > .questions-rail {
+    align-self: start;
+    position: sticky;
+    top: var(--space-4);
+  }
+  .questions:has(> .questions-body > .fund-question:nth-of-type(5)) > .questions-body {
+    align-self: start;
+  }
+}
+
+/* Empty live regions at the end of the questions stay announced but take no row, so they add no gap below the cards and
+ * the summary beside them ends where the last card does. */
+.questions-foot > .status:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.questions-foot .field-error {
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+/* ---------- Several statements at once ---------- */
+
+/* One card for each statement found, two beside each other where both fit. */
+.excel-statements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-3);
+}
+.excel-statement {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-2-5);
+  border: 1px solid var(--edge-raised);
+  background: var(--color-surface);
+}
+.excel-statement[data-included="false"] {
+  background: var(--color-surface-2);
+}
+.excel-statement > :is(legend, .field, p) {
+  margin: 0;
+}
+.excel-statement > .field input {
+  max-width: none;
+}
+.excel-statement > :is(legend, p) {
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+/* An amount inside a sentence takes its own width, so the words around it keep one space. */
+:is(.excel-order, .manual-review-summary) .amount {
+  min-width: 0;
+}
+/* What will be saved, in the order it is saved. */
+.excel-order {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+.excel-order > li {
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--edge-divider);
+}

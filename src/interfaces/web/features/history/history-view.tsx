@@ -223,8 +223,8 @@ export function HistoryView(props: {
   const { save } = props;
   return (
     <section aria-labelledby="history-heading" class="import">
-      <CardHeader title="Import history" titleId="history-heading" />
-      <p>
+      <CardHeader title="Import history" titleId="history-heading" titleClass="history-file-title" />
+      <p class="hint">
         Saves a whole history file to your connected spreadsheet, one statement at a time, in order. Each statement is
         checked with the same rules as a single import, and each save is read back. It can be repeated safely: it
         resumes after what the spreadsheet already holds.
@@ -273,7 +273,11 @@ export function HistoryView(props: {
             <SaveProgress saved={phase.saved} total={phase.total} />
           </div>
         )}
-        {phase.name === "done" && <p>{saveText.historyFile.done(phase.saved, phase.attached)}</p>}
+        {phase.name === "done" && (
+          <Notice tone="success" role="static">
+            <p>{saveText.historyFile.done(phase.saved, phase.attached)}</p>
+          </Notice>
+        )}
       </LiveStatus>
       <SaveOutcome
         level={3}

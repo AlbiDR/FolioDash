@@ -1,6 +1,6 @@
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type {
   ImportPreparer,
   RecordRequest,
@@ -18,6 +18,7 @@ import { CashQuestions } from "./cash-questions";
 import type { CashReviewDraft } from "./cash-answers";
 import { prepareManualStatement, type ManualRow } from "./manual/manual-statement";
 import type { DraftRow, Stage } from "./backfill-types";
+import type { Step, StepPlace } from "./steps/step-trail";
 import { fileBytesLater } from "../../shared/controls/file-picker";
 import { BackfillDone } from "./backfill-done";
 import { BackfillMore } from "./backfill-more";
@@ -35,10 +36,22 @@ import { Notice } from "../../shared/controls/notice";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
 
-/** Guided review of an earlier manual statement and the former opening month. */
+const STEP: Readonly<Record<Stage, Step>> = {
+  values: 1,
+  opening: 2,
+  more: 2,
+  boundary: 2,
+  preview: 2,
+  restart: 2,
+  saving: 3,
+  unknown: 3,
+  done: 4,
+};
+
 /** Steps whose answers exist only on this screen; a save in progress is held by `onLock` instead. */
 const UNSAVED_STAGES: ReadonlySet<Stage> = new Set(["opening", "more", "boundary", "preview"]);
 
+/** Guided review of an earlier manual statement and the former opening month. */
 export function BackfillEntry(props: {
   readonly ledger: LedgerState;
   readonly workbookId: string;
@@ -48,6 +61,8 @@ export function BackfillEntry(props: {
   readonly onLock: (locked: boolean) => void;
   /** Whether values entered here would be lost by leaving now. */
   readonly onUnsaved?: (unsaved: boolean) => void;
+  /** Tells the page which step this has reached, for the trail above it. */
+  readonly onPlace?: (place: StepPlace) => void;
 }): JSX.Element {
   const [original, setOriginal] = useState(() => props.ledger);
   const [originalWorkbookId, setOriginalWorkbookId] = useState(() => props.workbookId);
@@ -89,6 +104,9 @@ export function BackfillEntry(props: {
         (fileStatement !== null || rows.some((row) => `${row.name}${row.isin}${row.amount}`.trim() !== ""))),
     props.onUnsaved,
   );
+  useEffect(() => {
+    props.onPlace?.({ step: STEP[stage], stage });
+  }, [stage, props.onPlace]);
   const manual = prepareManualStatement(rows);
   const selectedStatement = mode === "file" ? fileStatement?.statement : manual.ok ? manual.statement : undefined;
   const boundaryStatement: ReviewStatement | null =
@@ -289,6 +307,7 @@ export function BackfillEntry(props: {
         {stage === "opening" && chosen !== null && selectedStatement !== undefined && (
           <>
             <Button
+              level="quiet"
               onClick={() => {
                 setStage("values");
               }}
@@ -323,13 +342,14 @@ export function BackfillEntry(props: {
         {stage === "boundary" && first !== undefined && boundaryStatement !== null && (
           <>
             <Button
+              level="quiet"
               onClick={() => {
                 setStage("more");
               }}
             >
               Back to earlier months
             </Button>
-            <p>Now review what happened between the earlier statement and {formatDateLong(first.date)}.</p>
+            <p class="hint">Now review what happened between the earlier statement and {formatDateLong(first.date)}.</p>
             <CashQuestions
               statement={boundaryStatement}
               date={first.date}
@@ -353,7 +373,11 @@ export function BackfillEntry(props: {
             save={save}
           />
         )}
-        {stage === "saving" && <LiveStatus>Checking your spreadsheet…</LiveStatus>}
+        {stage === "saving" && (
+          <LiveStatus as="div" class="status" busy>
+            <p>Checking your spreadsheet…</p>
+          </LiveStatus>
+        )}
         {stage === "unknown" && (
           <Notice tone="unknown" role="static" action={<CheckSaveButton onCheck={checkChange} />}>
             <LiveStatus id="backfill-problem" urgent>

@@ -75,10 +75,17 @@ it.each([false, true])(
 it("as a button it is named by its label and takes several files", async () => {
   const input = await show({ look: "button", multiple: true, kind: "excel", label: "Choose Excel files" });
   expect(input.labels?.[0]?.textContent).toBe("Choose Excel files");
+  expect(input.labels?.[0]?.classList.contains("primary")).toBe(true);
   expect(input.accept).toContain(".xlsx");
   await userEvent.upload(input, [
     new File(["a"], "a.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
     new File(["b"], "b.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
   ]);
   expect(onChoose.mock.calls[0]?.[0]).toHaveLength(2);
+});
+
+it("as a way back it is a second button, still named by its label", async () => {
+  const input = await show({ look: "button", level: "secondary", kind: "excel", label: "Choose Excel files" });
+  expect(input.labels?.[0]?.textContent).toBe("Choose Excel files");
+  expect(input.labels?.[0]?.className).toBe("button secondary file-pick");
 });

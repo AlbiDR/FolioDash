@@ -1,0 +1,98 @@
+/* ---------- Import: the statements already saved, and the one being replaced ---------- */
+
+/* Ruled rows of a date over its fund count, with the two changes at the right. */
+.saved-statements {
+  display: grid;
+  gap: var(--space-2);
+}
+.saved-statements > :is(.card-title, .card-subtitle) {
+  margin: 0;
+}
+.saved-statements > .card-subtitle {
+  font-size: var(--text-caption);
+}
+/* The answer of a change stands a gap below the list, and the place kept for it takes no room before there is one. */
+.saved-statements-latest > * + :not(:empty) {
+  margin-top: var(--space-3);
+}
+.saved-statements-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.saved-statements-list > li {
+  padding-block: var(--space-1);
+  border-top: 1px solid var(--edge-divider);
+  font-variant-numeric: tabular-nums;
+}
+.saved-statements-list > li:not(:has(.saved-statements-row)) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+.saved-statements-list > li:not(:has(.saved-statements-row)) > :first-child,
+.saved-statements-date {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+.saved-statements-funds {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+}
+.saved-statements-date {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  margin-inline-end: auto;
+  line-height: var(--leading-tight);
+}
+.saved-statements-row .confirm-rest {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.saved-statements-row .confirm-rest > button {
+  flex: none;
+}
+.saved-statements-row .change-outlook {
+  font-size: var(--text-caption);
+}
+/* The bin is an icon on a small raised square. */
+.saved-statements-row .confirm-rest > .secondary {
+  inline-size: var(--control-crowded);
+  min-width: 0;
+  padding: 0;
+}
+@media (max-width: 47.5rem) {
+  .saved-statements-row .confirm-rest > .secondary {
+    inline-size: var(--touch-target);
+  }
+}
+/* A statement taken back: the words with the button beside them. The question takes the whole width under the words. */
+.saved-statements-taken-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.saved-statements-taken-back > p {
+  margin: 0;
+  font-size: var(--text-small);
+}
+.saved-statements-taken-back > .confirm-action:has(> .confirm-rest[inert]) {
+  flex: 1 0 100%;
+}
+@media (max-width: 47.5rem) {
+  .saved-statements-taken-back > .confirm-action {
+    flex: 1 0 100%;
+  }
+}
+/* The history file stands in a row on the page: its title is a size smaller than a sheet's. */
+.history-file-title {
+  font-size: var(--text-body);
+}

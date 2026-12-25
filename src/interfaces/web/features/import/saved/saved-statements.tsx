@@ -11,6 +11,7 @@ import { ConfirmAction } from "../../../shared/controls/confirm-action";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { RowLink } from "../../../shared/controls/row-link";
 import { StatementRow } from "./statement-row";
+import "../styles/saved.css";
 import { useStatementChange } from "./use-statement-change";
 import { Button } from "../../../shared/controls/actions/button";
 import { Card } from "../../../shared/controls/cards/card";
@@ -37,6 +38,7 @@ export interface StatementActions {
 export function SavedStatements(props: {
   readonly ledger: LedgerState;
   readonly actions?: StatementActions;
+  readonly hidden?: boolean;
 }): JSX.Element | null {
   const { ledger, actions } = props;
   const { snapshots } = ledger;
@@ -58,6 +60,7 @@ export function SavedStatements(props: {
     <Card
       as="section"
       class="saved-statements"
+      hidden={props.hidden}
       title="Saved statements"
       titleId="saved-statements-heading"
       subtitle={<>{countOf(snapshots.length, "statement")} in your spreadsheet, newest first.</>}

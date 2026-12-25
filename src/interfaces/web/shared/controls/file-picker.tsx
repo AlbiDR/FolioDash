@@ -28,9 +28,11 @@ export function FilePicker(
     readonly onChoose: (files: readonly [File, ...File[]]) => void;
     /** `box` is a field among fields, with the file's name. `button` is an action of its own, named by the label. */
     readonly look?: "box" | "button";
+    /** How much a `button` matters: the main action, unless a screen says it is a way back. */
+    readonly level?: "primary" | "secondary";
   },
 ): JSX.Element {
-  const { kind, multiple, disabled, onChoose, look = "box", ...field } = props;
+  const { kind, multiple, disabled, onChoose, look = "box", level = "primary", ...field } = props;
   const ownId = useId();
   const id = field.id ?? ownId;
   const [chosen, setChosen] = useState("");
@@ -60,7 +62,7 @@ export function FilePicker(
   if (look === "button")
     return (
       <>
-        <label for={id} class="button primary file-pick" aria-disabled={disabled ? "true" : undefined}>
+        <label for={id} class={`button ${level} file-pick`} aria-disabled={disabled ? "true" : undefined}>
           {field.label}
         </label>
         {input({ id, class: "visually-hidden", "aria-describedby": field.describedBy })}

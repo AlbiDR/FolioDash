@@ -1,12 +1,13 @@
 // The Excel history steps (excel-history-view.tsx, excel-dates-step.tsx, excel-confirm-stage.tsx). Mock values.
 import { frame, text } from "../../file/lib.mjs";
 import * as P from "./parts.mjs";
-import { head } from "./import.mjs";
+import { again, head } from "./import.mjs";
 import { questions, TOTAL } from "./review.mjs";
 
 const SHEETS = [["17-12-2026", "17 December 2026", TOTAL], ["19-12-2026", "19 December 2026", "44.102,60€"]]; // the sheet's name, its date, its total
 const step = (title, trail, inner, newest) => (body, phone) => {
   head(body, trail, newest);
+  again(body, phone);
   const s = P.sheet(body, title, phone);
   P.h(s, title);
   inner(s, phone);
@@ -30,7 +31,7 @@ function dates(s, phone) {
   P.actions(s, phone, [["Review selected statements in date order", "Accent", 368]]);
 }
 function review(s, phone) {
-  P.para(s, "demo-history.xlsx / 17-12-2026. Statement date: 2026-12-17. 0 reviewed; nothing saved yet.", "color/text");
+  P.para(s, "demo-history.xlsx / 17-12-2026. Statement date: 17 December 2026. 0 reviewed; nothing saved yet.", "color/text");
   questions(s, phone, { mode: "answered", review: true });
   reset(s);
 }
@@ -54,7 +55,7 @@ function saving(s, phone) {
 }
 function done(s, phone) {
   list(s, 2);
-  P.para(s, "All selected statements are saved to your spreadsheet and checked. Your portfolio is ready to view.", "color/text");
+  P.message(s, "success", { body: ["All selected statements are saved to your spreadsheet and checked. Your portfolio is ready to view."] }, phone);
   P.actions(s, phone, [["View your portfolio", "Accent", 220], ["Import more statements", "Secondary", 240]]);
 }
 

@@ -77,6 +77,7 @@ export function Review(props: {
             <SelectField
               id="sheet-choice"
               label="Sheet to import"
+              class="statement-sheet"
               disabled={props.locked}
               value={String(sheetIndex)}
               onChange={(value) => {
@@ -97,7 +98,7 @@ export function Review(props: {
                 <Statement statement={sheet.outcome.statement} />
               </section>
               {chosen === null ? (
-                <p>Choose the statement date above to continue.</p>
+                <p class="hint">Choose the statement date above to continue.</p>
               ) : (
                 <CashQuestions
                   key={`${sheet.name}-${chosen}`}

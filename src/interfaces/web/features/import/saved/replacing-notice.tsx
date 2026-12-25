@@ -31,7 +31,7 @@ export function ReplacingNotice(props: {
         Add the right one below. Nothing changes until you save it.
         {later && " The statements after it are recalculated."} Saved now:
       </p>
-      <dl class="saved-statements-list">
+      <dl class="facts stacked">
         {props.ledger.funds.map((fund) => {
           const holding = saved.holdings[fund.isin];
           return holding?.status === "active" ? (

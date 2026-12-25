@@ -58,7 +58,7 @@ export function CashSummary(props: {
           );
         })}
       </ul>
-      <p>
+      <p class="hint summary-note">
         Check the money added and received for each fund, including both sides of any switch. Percentages that depend on
         when cash moved are estimates.
       </p>

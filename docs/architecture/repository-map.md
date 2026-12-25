@@ -85,6 +85,7 @@ src/
         │   │   ├── browser/
         │   │   ├── manual/
         │   │   ├── saved/
+        │   │   ├── steps/
         │   │   └── styles/
         │   └── overview/
         │       ├── browser/

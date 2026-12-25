@@ -32,9 +32,9 @@ function saved(body, phone, { first = "15 December 2026", count = 248, asking, a
 }
 /** The line that says what was changed, with its way back, or the question that takes the button's place. */
 const takenBack = (phone, words, asked) => (s) => {
-  const row = frame(s, { name: "Taken back", layout: phone ? "v" : "h", gap: "space/2", cross: phone ? "min" : "center" });
+  const row = frame(s, { name: "Taken back", layout: phone || asked ? "v" : "h", gap: "space/2", cross: phone || asked ? "min" : "center" });
   P.para(row, words, "color/text");
-  if (asked) ask(phone ? row : frame(row, { name: "Question", layout: "v", w: 448, sizingH: "fixed" }), phone, ...asked);
+  if (asked) ask(row, phone, ...asked); // under the line it answers, as wide as the list
   else P.button(row, phone, "Put it back");
 };
 const json = (body, phone) => P.disclosure(body, JSON_ROW, phone);
@@ -56,6 +56,8 @@ export function head(body, step, newest = "15 December 2026") {
   P.para(body, `Latest statement: ${newest}.`);
   P.trail(body, step);
 }
+/** A file with something to review stands alone: one button back to another file, and nothing else beside the review. */
+export const again = (body, phone, label = "Choose Excel files") => P.button(body, phone, label);
 function reviewTop(s, phone, date = ["17/12/2026", "17 December 2026, from the file name."], funds, total) {
   P.h(s, "Read from your file");
   P.para(s, "Check the date, then answer the one question below.");
@@ -65,6 +67,7 @@ function reviewTop(s, phone, date = ["17/12/2026", "17 December 2026, from the f
 }
 const review = (mode) => (body, phone) => {
   head(body, "Money");
+  again(body, phone);
   const s = P.sheet(body, "Review", phone);
   reviewTop(s, phone);
   questions(s, phone, { mode });
@@ -77,7 +80,10 @@ function savedNotice(body, phone) {
 }
 
 function manualFund(p, phone, f, value) {
-  const c = frame(p, { name: "Fund · " + f.name, layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
+  const c = frame(p, { name: "Fund · " + f.name, layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md",
+    // a fund that keeps its last value stays a dashed, quieter box until something is typed
+    ...(value ? { stroke: "edge/card", fill: "color/surface" } : { stroke: "edge/field", fill: "color/surface-2" }) });
+  if (!value) P.fix(c, undefined, { dashes: [4, 4] });
   text(c, f.name, "body/semibold", "color/text", { fill: true });
   P.hint(c, f.isin);
   const well = instance(c, C["Search field"], { Placeholder: value ?? f.last }, P.full);
@@ -154,6 +160,7 @@ function replaceStart(body, phone) {
 function replaceReview(body, phone) {
   P.trail(body, "Money");
   replacing(body, phone);
+  again(body, phone, "Choose an Excel file");
   const s = P.sheet(body, "Review", phone);
   reviewTop(s, phone, ["09/12/2026", "9 December 2026, from the file name."], RIGHT, RIGHT_TOTAL);
   questions(s, phone, { mode: "answered", date: "9 December 2026", since: "7 December 2026", funds: RIGHT, outlook: "Net invested on 15 December 2026 changes from 32.250,00€ to 32.500,00€." });

@@ -113,7 +113,8 @@
     white-space: normal;
   }
   .import .primary,
-  .account .primary {
+  .account .primary,
+  .account .card > button {
     justify-self: stretch;
     width: 100%;
   }
@@ -157,9 +158,6 @@
   .review button,
   .account button {
     max-width: 100%;
-  }
-  .import-choice {
-    padding: var(--space-3);
   }
   .import .file-pick,
   .import .import-choice .method-switch {

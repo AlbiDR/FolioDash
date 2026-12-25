@@ -72,7 +72,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
         description={`${countOf(statement.funds.length, "fund")}, each with its market value.`}
       >
         {statement.funds.length === 0 ? (
-          <p>This statement lists no funds.</p>
+          <p class="hint">This statement lists no funds.</p>
         ) : (
           <table class="data-table" aria-label="Funds found">
             <thead>

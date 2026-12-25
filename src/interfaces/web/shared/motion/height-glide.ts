@@ -18,7 +18,9 @@ interface GlideState {
  * Eases a box from its last height to its new one when `changeKey` changes, so a card that gains or loses rows does not
  * snap and drag what is below it. The resting height is kept by a resize observer, which reports it after the page is
  * laid out: reading it after every render made the browser lay the page out again once per card on every frame of a
- * window resize. Reduced motion, and a box that did not change height, take their place at once.
+ * window resize. Reduced motion, and a box that did not change height, take their place at once. `upTo` is the tallest
+ * height, in windows, that still glides: past it the box takes its new height at once, because a page rushing by is worse
+ * than a page that is simply there.
  *
  * Owner decision 2026-11-27 (FD-029, phase 6 tail): a card's height may animate here, once, over the medium duration,
  * because no transform can move the content below the card without distorting it.
@@ -26,7 +28,7 @@ interface GlideState {
  * @catalogue Motion
  * @instead a box whose height snaps when rows come and go
  */
-export function useHeightGlide(box: RefObject<HTMLElement | null>, changeKey: string): void {
+export function useHeightGlide(box: RefObject<HTMLElement | null>, changeKey: string, upTo = Infinity): void {
   const [state] = useState<GlideState>(() => ({
     motion: createMotion(),
     height: 0,
@@ -79,6 +81,7 @@ export function useHeightGlide(box: RefObject<HTMLElement | null>, changeKey: st
     state.height = height;
     state.key = changeKey;
     if (previous === 0 || Math.abs(previous - height) < 1) return;
+    if (Math.max(previous, height) > upTo * window.innerHeight) return;
     const from = Math.abs(drawn - height) >= 1 ? drawn : previous;
     const animation = state.motion.play(
       node,

@@ -92,7 +92,6 @@ export function ManualEntry(props: {
   const [saveLocked, setSaveLocked] = useState(false);
   const [emptyConfirmed, setEmptyConfirmed] = useState(false);
   const [removed, setRemoved] = useState<{ row: EntryRow; index: number } | null>(null);
-  const [restoredId, setRestoredId] = useState<string | null>(null);
   const [review, setReview] = useState<{
     statement: ReviewStatement;
     carried: readonly string[];
@@ -188,11 +187,7 @@ export function ManualEntry(props: {
             const marked = (part: boolean) =>
               errors.length > 0 && part ? { invalid: true, describedBy: `${row.id}-errors` } : {};
             return (
-              <fieldset
-                key={row.id}
-                class={`manual-fund${restoredId === row.id ? " restored-fund" : ""}`}
-                data-same={unchanged ? "true" : undefined}
-              >
+              <fieldset key={row.id} class="manual-fund" data-same={unchanged ? "true" : undefined}>
                 <legend>{row.known ? row.name : `New fund ${String(index + 1)}`}</legend>
                 {row.known ? (
                   <p class="hint">{shownIsin(row.isin) ?? "No ISIN"}</p>
@@ -312,7 +307,6 @@ export function ManualEntry(props: {
                   id="undo-removed-fund"
                   onClick={() => {
                     focusAfterRender(`${gone.row.id}-${gone.row.known ? "value" : "name"}`);
-                    setRestoredId(gone.row.id);
                     setRows((current) => [...current.slice(0, gone.index), gone.row, ...current.slice(gone.index)]);
                     setRemoved(null);
                   }}
@@ -350,7 +344,9 @@ export function ManualEntry(props: {
           )}
         </ShowWhen>
         {attempted && rows.length === 0 && !emptyConfirmed && (
-          <LiveStatus urgent>Confirm that no funds are held, or add a fund.</LiveStatus>
+          <LiveStatus class="field-error" urgent>
+            Confirm that no funds are held, or add a fund.
+          </LiveStatus>
         )}
         <LiveStatus as="div" class="manual-total" data-complete={result.ok} quietAtFirst>
           <span>{countOf(rows.length, "fund")}</span>

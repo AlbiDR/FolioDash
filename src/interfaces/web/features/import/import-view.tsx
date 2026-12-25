@@ -1,6 +1,6 @@
 import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { changeStatement, historyBefore } from "../../../../core/statements/statement-change";
@@ -26,21 +26,23 @@ import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { FilePicker, fileBytesLater } from "../../shared/controls/file-picker";
 import { Notice } from "../../shared/controls/notice";
+import { useHeightGlide } from "../../shared/motion/height-glide";
 import { ImportGuide } from "./import-guide";
+import { ImportChoice } from "./steps/import-choice";
+import { type Step, type StepPlace, StepTrail } from "./steps/step-trail";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { OpenRow } from "../../shared/controls/open-row";
 import { ScreenIntro } from "../../presentation/screen-intro";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
 import { ButtonLink } from "../../shared/controls/actions/button-link";
+import "./styles/steps.css";
 
 type Phase =
   | { readonly name: "idle" }
   | { readonly name: "reading" }
   | { readonly name: "batch"; readonly review: ExcelHistoryReview }
   | { readonly name: "reviewed"; readonly review: ImportReview };
-
-const JOURNEY_STEPS = ["Values", "Money in and out", "Saved"] as const;
 
 export function ImportView(props: {
   readonly prepare: ImportPreparer;
@@ -61,6 +63,8 @@ export function ImportView(props: {
   readonly onWorkflowLock?: (locked: boolean) => void;
   /** Whether values entered here would be lost by leaving now. */
   readonly onUnsaved?: (unsaved: boolean) => void;
+  /** Whether the ways in are on screen, and not one statement that is being entered or reviewed. */
+  readonly onBeginning?: (beginning: boolean) => void;
 }): JSX.Element {
   const [phase, setPhase] = useState<Phase>(props.initialPhase ?? { name: "idle" });
   const [sheetIndex, setSheetIndex] = useState(0);
@@ -85,12 +89,17 @@ export function ImportView(props: {
   } | null>(null);
   const saveLocked = fileSaveLocked || manualSaveLocked || backfillSaveLocked || latestLocked;
   const [batchLocked, setBatchLocked] = useState(false);
+  // What each longer way in says of itself. Both can be on the page at once, so each keeps its own.
+  const [batchPlace, setBatchPlace] = useState<StepPlace>({ step: 2, stage: "dates" });
+  const [earlierPlace, setEarlierPlace] = useState<StepPlace>({ step: 1, stage: "values" });
   const [recorded, setRecorded] = useState<IsoDate | null>(null);
   const recordedMessage = useStageFocus<HTMLParagraphElement>(recorded);
   // Each review is a step of its own, also when one follows another.
   const reviewHeading = useStageFocus<HTMLDivElement>(phase.name === "reviewed" ? phase : null);
   useReportedLock(batchLocked || saveLocked, props.onWorkflowLock);
   const fileSelection = useRef(0);
+  /** A usable file was already under review when the one being read now was chosen. */
+  const [rereading, setRereading] = useState(false);
 
   const replaced = replacing?.ledger.snapshots.findIndex((snapshot) => snapshot.date === replacing.of) ?? -1;
   const ledger = replacing === null ? props.ledger : historyBefore(replacing.ledger, replaced);
@@ -132,6 +141,7 @@ export function ImportView(props: {
   async function choose(files: readonly File[]): Promise<void> {
     const selection = ++fileSelection.current;
     setRecorded(null);
+    setRereading(usable);
     setPhase({ name: "reading" });
     const wrapped: ImportFile[] = files.map((file) => fileBytesLater(file));
     try {
@@ -168,16 +178,58 @@ export function ImportView(props: {
   const reviewReady =
     reviewed && phase.review.status === "reviewed" && phase.review.sheets.some((entry) => entry.outcome.ok);
   const reviewProblems = reviewed && !reviewReady;
+  const usable =
+    reviewReady || (phase.name === "batch" && phase.review.entries.some((entry) => entry.sheet.outcome.ok));
+  // A file with something to review stands alone on the page, with one button back to another file. A file with nothing
+  // to review leaves both ways in.
+  const alone = method === "file" && (usable || (phase.name === "reading" && rereading));
+  const beginning = method === "file" && !alone;
+  // The sheet stays and takes the size of the step it shows next. A long review is simply there.
+  const sheet = useRef<HTMLElement | null>(null);
+  const stage = method === "manual" ? manualStage : method === "earlier" ? earlierPlace.stage : batchPlace.stage;
+  useHeightGlide(sheet, [method, phase.name, stage].join(), 1.5);
+  const { onBeginning } = props;
+  useEffect(() => {
+    onBeginning?.(beginning);
+  }, [beginning, onBeginning]);
   useLeaveGuard(
     reviewReady || (manualStarted && manualUnsaved) || (backfillStarted && backfillUnsaved),
     props.onUnsaved,
   );
+  // A save under way, or one nobody can answer for yet, is still on the last step: only a confirmed one is past it.
+  const step: Step =
+    recorded !== null
+      ? 4
+      : fileSaveLocked || manualSaveLocked
+        ? 3
+        : method === "manual"
+          ? manualStage
+          : method === "earlier"
+            ? earlierPlace.step
+            : phase.name === "batch"
+              ? batchPlace.step
+              : phase.name === "reviewed"
+                ? 2
+                : 1;
   const latestStatement = ledger.snapshots.at(-1);
   const earlierAvailable =
     replacing === null &&
     props.ledger.snapshots.length > 0 &&
     props.workbookId !== undefined &&
     props.save?.backfill !== undefined;
+  const picker = (
+    <FilePicker
+      id="statement-file"
+      look="button"
+      level={alone ? "secondary" : "primary"}
+      label={replacing === null ? "Choose Excel files" : "Choose an Excel file"}
+      kind="excel"
+      multiple={replacing === null}
+      disabled={saveLocked || batchLocked || phase.name === "reading"}
+      describedBy={alone ? undefined : "file-entry-privacy"}
+      onChoose={(files) => void choose(files)}
+    />
+  );
   return (
     <section aria-labelledby="import-heading" class="import">
       <div class="import-header">
@@ -200,35 +252,10 @@ export function ImportView(props: {
               : `Latest statement: ${formatDateLong(latestStatement.date)}.`}
           </ScreenIntro>
         )}
-        <ol
-          class="journey-steps"
-          aria-label="Import process"
+        <StepTrail
+          step={step}
           hidden={recorded === null && method === "file" && phase.name === "idle" && !props.historyMode}
-        >
-          {JOURNEY_STEPS.map((label, position) => {
-            const number = position + 1;
-            const step =
-              recorded !== null
-                ? 4
-                : saveLocked
-                  ? 3
-                  : method === "manual"
-                    ? manualStage
-                    : phase.name === "reviewed" || phase.name === "batch"
-                      ? 2
-                      : 1;
-            return (
-              <li
-                key={label}
-                aria-current={step === number ? "step" : undefined}
-                data-done={step > number ? "true" : undefined}
-              >
-                <span>0{number}</span> {label}
-                {step > number && <span class="visually-hidden">, completed</span>}
-              </li>
-            );
-          })}
-        </ol>
+        />
       </div>
       <ShowWhen value={recorded}>
         {(savedDate) => (
@@ -264,7 +291,8 @@ export function ImportView(props: {
           }}
         />
       )}
-      <Card class="import-workspace" data-history={props.historyMode ? "true" : undefined}>
+      {alone && <div class="import-again">{picker}</div>}
+      <Card ref={sheet} class="import-workspace" data-history={props.historyMode ? "true" : undefined}>
         <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
           {!props.historyMode && (
             <Button
@@ -305,52 +333,44 @@ export function ImportView(props: {
               onRecord={props.onRecord}
               onLock={setBackfillSaveLocked}
               onUnsaved={setBackfillUnsaved}
+              onPlace={setEarlierPlace}
             />
           )}
         </div>
         <div id="file-entry-panel" class="entry-panel" hidden={method !== "file"}>
-          <div class="import-file">
-            <div class="import-choice">
-              <p class="import-choice-text">
-                <strong>From a bank file</strong>
-                <span id="file-entry-privacy">
-                  The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving
-                  stores what you reviewed in your own Google Sheet.
-                </span>
-              </p>
-              <FilePicker
-                id="statement-file"
-                look="button"
-                label={replacing === null ? "Choose Excel files" : "Choose an Excel file"}
-                kind="excel"
-                multiple={replacing === null}
-                disabled={saveLocked || batchLocked || phase.name === "reading"}
-                describedBy="file-entry-privacy"
-                onChoose={(files) => void choose(files)}
-              />
-            </div>
-            {!props.historyMode && (
-              <div class="import-choice">
-                <p class="import-choice-text">
-                  <strong>By hand</strong>
-                  <span>Type each fund's new value. Leave a fund empty when nothing changed.</span>
-                </p>
-                <Button
-                  class="method-switch"
-                  disabled={saveLocked || batchLocked || phase.name === "reading"}
-                  aria-controls="manual-entry-panel"
-                  onClick={() => {
-                    setManualStarted(true);
-                    setMethod("manual");
-                  }}
+          {!alone && (
+            <>
+              <div class="import-file">
+                <ImportChoice
+                  usual
+                  title="From a bank file"
+                  words="The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet."
+                  wordsId="file-entry-privacy"
                 >
-                  Enter values
-                </Button>
+                  {picker}
+                </ImportChoice>
+                {!props.historyMode && (
+                  <ImportChoice
+                    title="By hand"
+                    words="Type each fund's new value. Leave a fund empty when nothing changed."
+                  >
+                    <Button
+                      class="method-switch"
+                      disabled={saveLocked || batchLocked || phase.name === "reading"}
+                      aria-controls="manual-entry-panel"
+                      onClick={() => {
+                        setManualStarted(true);
+                        setMethod("manual");
+                      }}
+                    >
+                      Enter values
+                    </Button>
+                  </ImportChoice>
+                )}
               </div>
-            )}
-          </div>
-
-          <ImportGuide />
+              <ImportGuide />
+            </>
+          )}
 
           <LiveStatus as="div" busy={phase.name === "reading"} class="status">
             <ShowWhen value={phase.name === "reading"}>
@@ -372,6 +392,7 @@ export function ImportView(props: {
               ledger={ledger}
               onRecord={props.onRecord}
               onLock={setBatchLocked}
+              onPlace={setBatchPlace}
               {...(save === undefined ? {} : { save })}
               workbookId={props.workbookId}
             />
@@ -422,22 +443,26 @@ export function ImportView(props: {
               Back to adding a statement
             </Button>
           ) : (
-            <OpenRow
-              class="earlier-row"
-              disabled={saveLocked || batchLocked || phase.name === "reading"}
-              controls="earlier-entry-panel"
-              onClick={() => {
-                setBackfillStarted(true);
-                setMethod("earlier");
-              }}
-            >
-              <span>Add earlier history</span>
-            </OpenRow>
+            beginning && (
+              <OpenRow
+                class="earlier-row"
+                disabled={saveLocked || batchLocked || phase.name === "reading"}
+                controls="earlier-entry-panel"
+                onClick={() => {
+                  setBackfillStarted(true);
+                  setMethod("earlier");
+                }}
+              >
+                <span>Add earlier history</span>
+              </OpenRow>
+            )
           ))}
       </Card>
       {props.save === undefined && <RecordedSummary ledger={props.ledger} />}
       {props.save !== undefined && !props.historyMode && replacing === null && (
+        // Hidden while a statement is entered or reviewed, never taken away: it can hold a change nobody can answer for yet.
         <SavedStatements
+          hidden={!beginning}
           ledger={props.ledger}
           {...(props.save.revise === undefined || props.workbookId === undefined
             ? {}

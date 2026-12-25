@@ -52,7 +52,9 @@ export function BackfillValuesForm(props: {
     <form onSubmit={nextValues}>
       <fieldset class="choice">
         <legend>How would you like to add this month?</legend>
-        <RadioChoices name="backfill-method" value={mode} choices={METHODS} onChoose={setMode} />
+        <div class="radio-pair">
+          <RadioChoices name="backfill-method" value={mode} choices={METHODS} onChoose={setMode} />
+        </div>
       </fieldset>
       {mode === "file" && (
         <FilePicker
@@ -61,7 +63,11 @@ export function BackfillValuesForm(props: {
           kind="excel"
           disabled={reading}
           onChoose={([file]) => void chooseFile(file)}
-          note={fileStatement !== null && <LiveStatus>Statement ready: {fileStatement.source.sheetName}</LiveStatus>}
+          note={
+            fileStatement !== null && (
+              <LiveStatus class="hint">Statement ready: {fileStatement.source.sheetName}</LiveStatus>
+            )
+          }
         />
       )}
       <DateField
@@ -72,56 +78,64 @@ export function BackfillValuesForm(props: {
         onDate={setDate}
         notAfter={todayOnDevice()}
       />
-      {mode === "manual" &&
-        rows.map((row, index) => (
-          <fieldset key={row.id} class="manual-fund">
-            <legend>Fund {index + 1}</legend>
-            <FundDraftFields
-              ids={{ name: `backfill-name-${String(row.id)}`, isin: `backfill-isin-${String(row.id)}` }}
-              name={row.name}
-              isin={row.isin}
-              marks={{ name: marked(wrongParts(row).name), isin: marked(wrongParts(row).isin) }}
-              onChange={(part, value) => {
-                update(row.id, part, value);
-              }}
-            />
-            <AmountField
-              id={`backfill-value-${String(row.id)}`}
-              label="Value"
-              required
-              value={row.amount}
-              {...marked(wrongParts(row).amount)}
-              onInput={(value) => {
-                update(row.id, "amount", value);
-              }}
-            />
-            <Button
-              aria-label={`Remove ${row.name.trim() || `fund ${String(index + 1)}`} from this draft`}
-              onClick={() => {
-                const next = rows[index + 1] ?? rows[index - 1];
-                focusAfterRender(next === undefined ? "backfill-add-fund" : `backfill-name-${String(next.id)}`);
-                setRows((current) => current.filter((item) => item.id !== row.id));
-              }}
-            >
-              Remove fund
-            </Button>
-          </fieldset>
-        ))}
-      {mode === "manual" && (
-        <Button
-          id="backfill-add-fund"
-          onClick={() => {
-            const id = Math.max(0, ...rows.map((row) => row.id)) + 1;
-            focusAfterRender(`backfill-name-${String(id)}`);
-            setRows((current) => [...current, { id, name: "", isin: "", amount: "" }]);
-          }}
-        >
-          Add another fund
-        </Button>
+      {mode === "manual" && rows.length > 0 && (
+        <div class="manual-funds">
+          {rows.map((row, index) => (
+            <fieldset key={row.id} class="manual-fund">
+              <legend>Fund {index + 1}</legend>
+              <FundDraftFields
+                ids={{ name: `backfill-name-${String(row.id)}`, isin: `backfill-isin-${String(row.id)}` }}
+                name={row.name}
+                isin={row.isin}
+                marks={{ name: marked(wrongParts(row).name), isin: marked(wrongParts(row).isin) }}
+                onChange={(part, value) => {
+                  update(row.id, part, value);
+                }}
+              />
+              <AmountField
+                id={`backfill-value-${String(row.id)}`}
+                label="Value"
+                required
+                value={row.amount}
+                {...marked(wrongParts(row).amount)}
+                onInput={(value) => {
+                  update(row.id, "amount", value);
+                }}
+              />
+              <div class="manual-fund-foot">
+                <Button
+                  level="quiet"
+                  aria-label={`Remove ${row.name.trim() || `fund ${String(index + 1)}`} from this draft`}
+                  onClick={() => {
+                    const next = rows[index + 1] ?? rows[index - 1];
+                    focusAfterRender(next === undefined ? "backfill-add-fund" : `backfill-name-${String(next.id)}`);
+                    setRows((current) => current.filter((item) => item.id !== row.id));
+                  }}
+                >
+                  Remove fund
+                </Button>
+              </div>
+            </fieldset>
+          ))}
+        </div>
       )}
-      <Button type="submit" level="primary" disabled={reading}>
-        Review this month
-      </Button>
+      <div class="step-actions">
+        {mode === "manual" && (
+          <Button
+            id="backfill-add-fund"
+            onClick={() => {
+              const id = Math.max(0, ...rows.map((row) => row.id)) + 1;
+              focusAfterRender(`backfill-name-${String(id)}`);
+              setRows((current) => [...current, { id, name: "", isin: "", amount: "" }]);
+            }}
+          >
+            Add another fund
+          </Button>
+        )}
+        <Button type="submit" level="primary" disabled={reading}>
+          Review this month
+        </Button>
+      </div>
     </form>
   );
 }

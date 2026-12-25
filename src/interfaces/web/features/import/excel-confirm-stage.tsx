@@ -24,8 +24,10 @@ export function ExcelConfirmStage(props: {
   readonly failure: Failure | null;
   readonly checking: boolean;
   readonly check: () => void;
+  /** The way back or on that stands beside the main action. */
+  readonly after: JSX.Element | null;
 }): JSX.Element {
-  const { stage, statements, saved, save, saveRemaining, failure, checking, check } = props;
+  const { stage, statements, saved, save, saveRemaining, failure, checking, check, after } = props;
   const pausedTitle = saveText.excelImport.stoppedAfter(saved);
   const resume = save !== undefined && (
     <Button
@@ -39,7 +41,7 @@ export function ExcelConfirmStage(props: {
   return (
     <>
       <p>{saveText.excelImport.progress(statements.length, saved)}</p>
-      <ol>
+      <ol class="excel-order">
         {statements.map((statement, index) => (
           <li key={statement.commandId}>
             {formatDateLong(statement.date)}: {statement.statement.funds.length} funds,{" "}
@@ -50,7 +52,7 @@ export function ExcelConfirmStage(props: {
       </ol>
       {stage === "confirm" && (
         <>
-          <p>
+          <p class="hint">
             Confirm to save these statements, including their bank-sheet contents and your reviewed cash decisions, to
             your connected Google Sheet.
           </p>
@@ -58,16 +60,20 @@ export function ExcelConfirmStage(props: {
             <Notice tone="warning" role="static">
               <p>Connect to Google before saving. No history has been saved.</p>
             </Notice>
-          ) : (
-            <Button
-              level="primary"
-              onClick={() => {
-                void saveRemaining(save);
-              }}
-            >
-              Confirm and save {statements.length} statements
-            </Button>
-          )}
+          ) : null}
+          <div class="step-actions">
+            {save !== undefined && (
+              <Button
+                level="primary"
+                onClick={() => {
+                  void saveRemaining(save);
+                }}
+              >
+                Confirm and save {statements.length} statements
+              </Button>
+            )}
+            {after}
+          </div>
         </>
       )}
       {stage === "saving" && (
@@ -104,10 +110,15 @@ export function ExcelConfirmStage(props: {
       </ShowWhen>
       {stage === "done" && (
         <>
-          <LiveStatus>{saveText.excelImport.done}</LiveStatus>
-          <ButtonLink level="primary" href="#overview">
-            View your portfolio
-          </ButtonLink>
+          <Notice tone="success" role="static">
+            <LiveStatus>{saveText.excelImport.done}</LiveStatus>
+          </Notice>
+          <div class="step-actions">
+            <ButtonLink level="primary" href="#overview">
+              View your portfolio
+            </ButtonLink>
+            {after}
+          </div>
         </>
       )}
     </>

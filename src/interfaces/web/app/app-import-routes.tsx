@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import type { Dispatch, StateUpdater } from "preact/hooks";
+import { type Dispatch, type StateUpdater, useState } from "preact/hooks";
 import type { SessionState } from "../../../applications/session/session-model";
 import type { Route } from "./routes";
 import { HistoryView, ImportView, prepareImport } from "./app-views";
@@ -18,6 +18,9 @@ export function ImportRoutes(props: {
   session: Session;
 }): JSX.Element {
   const { route, data, jsonImportLocked, statementLocked, setStatementLocked, setJsonImportLocked, session } = props;
+  // The history file is one more way to begin, so it stands aside while a statement is entered or reviewed. It stays on
+  // the page, hidden: a file being checked there is not lost.
+  const [beginning, setBeginning] = useState(true);
   return (
     <>
       {route.name === "import" && (
@@ -35,6 +38,7 @@ export function ImportRoutes(props: {
             workbookId={data.workbook?.id}
             onWorkflowLock={setStatementLocked}
             onUnsaved={props.setImportUnsaved}
+            onBeginning={setBeginning}
           />
         </div>
       )}
@@ -52,19 +56,22 @@ export function ImportRoutes(props: {
             workbookId={data.workbook?.id}
             onWorkflowLock={setStatementLocked}
             onUnsaved={props.setImportUnsaved}
+            onBeginning={setBeginning}
           />
         </div>
       )}
       {(route.name === "import" || route.name === "history") && (
-        <Disclosure summary="Import an existing FolioDash JSON history file" inert={statementLocked}>
-          <HistoryView
-            ledger={data.ledger}
-            onLedger={() => undefined}
-            save={session.save}
-            workbookId={data.workbook?.id}
-            onWorkflowLock={setJsonImportLocked}
-          />
-        </Disclosure>
+        <div hidden={!beginning}>
+          <Disclosure summary="Import an existing FolioDash JSON history file" inert={statementLocked}>
+            <HistoryView
+              ledger={data.ledger}
+              onLedger={() => undefined}
+              save={session.save}
+              workbookId={data.workbook?.id}
+              onWorkflowLock={setJsonImportLocked}
+            />
+          </Disclosure>
+        </div>
       )}
     </>
   );

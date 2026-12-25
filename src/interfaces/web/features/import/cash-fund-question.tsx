@@ -103,10 +103,14 @@ export function FundQuestion(props: {
         </span>
       </div>
       {row.detected !== "Opening" && (
-        <p class="fund-card-before">
-          <span class="fund-card-label">Net invested before</span>
-          <Amount cents={row.priorNetInvested} />
-        </p>
+        <dl class="facts stacked fund-card-before">
+          <div>
+            <dt>Net invested before</dt>
+            <dd>
+              <Amount cents={row.priorNetInvested} />
+            </dd>
+          </div>
+        </dl>
       )}
 
       {row.detected === "Opening" && (

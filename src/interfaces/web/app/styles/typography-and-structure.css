@@ -151,36 +151,29 @@ p {
 .facts dt {
   color: var(--color-muted);
   font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
 }
 
 .facts dd {
   min-width: 0;
   margin: var(--space-1) 0 0;
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-}
-
-.facts.grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (min-width: 47.501rem) {
-  .facts.grid {
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  }
 }
 
 /* .facts.prose is the same label-over-text pairing for sentences: columns where there is room, the text at the reading
  * weight, a hairline above each pair so the group reads as one list and not as three boxes. */
 .facts.prose {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-3) var(--space-5);
+  gap: var(--space-3) var(--space-4);
 }
 .facts.prose > div {
-  padding-top: var(--space-3);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--edge-divider);
+}
+.facts.prose dt {
+  font-weight: var(--weight-semibold);
 }
 .facts.prose dd {
   font-weight: var(--weight-regular);
@@ -197,7 +190,6 @@ p {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-1) var(--space-3);
-  min-height: var(--touch-target);
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--edge-divider);
 }
@@ -216,52 +208,6 @@ p {
 }
 
 /* ---------- Page structure shared by every destination ---------- */
-/* Progress: three equal steps, each a number over its name, so the row never wraps into two lines of unequal length. */
-.journey-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  padding: var(--space-3) 0;
-  margin: 0;
-  list-style: none;
-  border-block: 1px solid var(--edge-divider);
-}
-.journey-steps li {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: var(--space-1);
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-  line-height: var(--leading-title);
-  text-align: center;
-}
-.journey-steps li > span {
-  display: inline-grid;
-  place-items: center;
-  min-width: 2rem;
-  height: 2rem;
-  border-radius: var(--shape-full);
-  background: var(--color-surface-2);
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-.journey-steps li[aria-current="step"] {
-  color: var(--color-text);
-  font-weight: var(--weight-semibold);
-}
-.journey-steps li[aria-current="step"] > span {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-/* A step already done keeps its place in the row: ringed in the accent, not filled, so the current step is still the one that stands out. */
-.journey-steps li[data-done="true"] > span {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  box-shadow: inset 0 0 0 2px var(--color-accent);
-}
 /* A heading that names a group of cards is the same size as a card title on every screen. */
 .import-heading {
   font-size: var(--text-lead);

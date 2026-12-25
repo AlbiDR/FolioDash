@@ -15,28 +15,30 @@ export function BackfillMore(props: {
 }): JSX.Element {
   const { setRows, setDate, setFileStatement, setBoundaryDraft, setStage } = props;
   return (
-    <section>
+    <section class="questions">
       <h4>Earlier month reviewed</h4>
-      <p>Add any other earlier months in date order, or review the connection to your saved history.</p>
-      <Button
-        onClick={() => {
-          setRows([{ id: 1, name: "", isin: "", amount: "" }]);
-          setDate("");
-          setFileStatement(null);
-          setBoundaryDraft(null);
-          setStage("values");
-        }}
-      >
-        Add another earlier month
-      </Button>
-      <Button
-        level="primary"
-        onClick={() => {
-          setStage("boundary");
-        }}
-      >
-        Review movements to first saved month
-      </Button>
+      <p class="hint">Add any other earlier months in date order, or review the connection to your saved history.</p>
+      <div class="step-actions">
+        <Button
+          onClick={() => {
+            setRows([{ id: 1, name: "", isin: "", amount: "" }]);
+            setDate("");
+            setFileStatement(null);
+            setBoundaryDraft(null);
+            setStage("values");
+          }}
+        >
+          Add another earlier month
+        </Button>
+        <Button
+          level="primary"
+          onClick={() => {
+            setStage("boundary");
+          }}
+        >
+          Review movements to first saved month
+        </Button>
+      </div>
     </section>
   );
 }
