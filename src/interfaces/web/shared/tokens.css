@@ -261,6 +261,10 @@
   --time-page: 450ms; /* moving from one page to another, and a row that opens */
   --time-unfold-back: 340ms; /* a row going shut */
   --time-arrival: 560ms; /* a region arriving */
+  --time-strata: 800ms; /* the deep card opening on a first open, then its shadow */
+  --time-veil-hide: 680ms; /* an amount becoming its mask (presentation/privacy/veil/) */
+  --time-veil-show: 520ms; /* and its exact figure again */
+  --time-veil-wave: 60ms; /* how much later the amounts farthest down the screen answer */
   --time-reveal: 800ms; /* the new theme spreading from the theme control as a circle, on --ease-morph */
   --time-hover: var(--time-state); /* the one duration for a pointer entering or leaving a control */
   --time-exit: calc(var(--time-layer) * 0.65); /* a layer leaving: about 65 percent of the time it took to arrive */
@@ -270,6 +274,38 @@
   --ease-state: cubic-bezier(0.2, 0, 0, 1); /* state changes */
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1); /* movement that settles into place, without overshoot */
   --ease-arrive: cubic-bezier(0.22, 0.7, 0.32, 1); /* arrivals */
+  /* anything that travels: a spring that arrives without a bounce (damping 0.92), never past its goal */
+  --ease-body: linear(
+    0,
+    0.025,
+    0.086,
+    0.169,
+    0.26,
+    0.353,
+    0.443,
+    0.527,
+    0.603,
+    0.67,
+    0.728,
+    0.779,
+    0.821,
+    0.857,
+    0.886,
+    0.911,
+    0.93,
+    0.946,
+    0.959,
+    0.969,
+    0.977,
+    0.983,
+    0.988,
+    0.992,
+    0.994,
+    0.996,
+    0.998,
+    0.999,
+    1
+  );
   --ease-glide: cubic-bezier(0.45, 0, 0.55, 1); /* a small part that leaves rest and returns */
   /* a whole section changing place and size: soft at both ends, never more than about 6% of the way in one frame over
      --time-page (the sidebar slide, shared/motion/sidebar-slide.ts) */
