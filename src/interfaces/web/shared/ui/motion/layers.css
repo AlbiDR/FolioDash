@@ -141,9 +141,11 @@ summary::-webkit-details-marker {
   margin-block-end: calc(-1 * var(--presence-pull, 0px));
   pointer-events: none;
 }
-/* The room is what cuts, not the row inside it: a row of half a fraction is half of a room that is itself half open. */
+/* The room is what cuts, not the row inside it: a row of half a fraction is half of a room that is itself half open. It is
+ * cut and not made a scroll container, because in one of those a part that sticks to the window (the save panel of an
+ * expense) lets go for as long as the room moves. */
 .presence:is([data-present="false"], [data-settled="false"]) {
-  overflow: hidden;
+  overflow: clip;
 }
 @starting-style {
   .presence[data-present="true"][data-initial="false"] {
