@@ -305,7 +305,7 @@ export const components = {
     code: ["features/overview/returns-card.tsx", "features/overview/model/returns-grid.ts", "features/overview/styles/returns.css"],
     variants: { Tone: ["empty", "loss-1", "loss-2", "loss-3", "loss-4", "gain-1", "gain-2", "gain-3", "gain-4", "loss-1-open", "loss-2-open", "loss-3-open", "loss-4-open", "gain-1-open", "gain-2-open", "gain-3-open", "gain-4-open"] }, states: [],
     status: "change", change: "Built, except that the month in progress still says so far after its name, where the drawing has the plain name.",
-    notes: ["The steps are the app's: 0,5%, 1,5% and 3%.", "Six across on a phone, twelve on a wide card.", "The sign and the number carry the meaning; color repeats it.", "In progress keeps its step and its lightness, so it is not read as a smaller move.", "The month in progress is drained by a filter, so no color of its own is stored. Color alone does not say it is in progress; its words do."],
+    notes: ["The steps are the app's: 0,5%, 1,5% and 3%.", "Six across on a phone, twelve on a wide card, and three where six would be slimmer than their figures (a phone of 320, or larger text).", "The sign and the number carry the meaning; color repeats it.", "In progress keeps its step and its lightness, so it is not read as a smaller move.", "The month in progress is drained by a filter, so no color of its own is stored. Color alone does not say it is in progress; its words do."],
     undrawn: [],
   },
   "Status": {
