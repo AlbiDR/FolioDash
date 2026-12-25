@@ -76,26 +76,6 @@ button:active > .choice-word {
   scale: var(--motion-control-press);
   transition-duration: var(--time-press);
 }
-/* 15: Input hover border. 16: Input focus ring. */
-.field input,
-.field select {
-  transition:
-    border-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth);
-}
-@media (hover: hover) and (pointer: fine) {
-  .field input:not(:disabled, [aria-invalid="true"]):hover,
-  .field select:not(:disabled, [aria-invalid="true"]):hover {
-    border-color: var(--edge-field-hover);
-  }
-}
-.field input:focus-visible,
-.field select:focus-visible {
-  box-shadow: var(--depth-field-focus);
-}
-.field :is(input, select, textarea)[aria-invalid="true"] {
-  border-color: var(--color-error);
-}
 /* 51: Active field label. */
 .field > label {
   transition: color var(--duration-short) var(--ease-standard);
@@ -128,11 +108,6 @@ button:active > .choice-word {
 :is(label.check, label.radio) > input::before {
   transition: scale var(--time-state) var(--ease-settle);
 }
-/* 87: Actual source-status text changes soften; no source state is invented. */
-.source-label {
-  display: inline-block;
-  animation: navigation-arrive var(--duration-feedback) var(--ease-smooth);
-}
 @media (prefers-reduced-motion: reduce) {
   /* Native-control pseudo-elements are not covered by the universal element override. */
   .field input::placeholder,
@@ -142,15 +117,11 @@ button:active > .choice-word {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .quiet-action > svg,
-  .source-label {
+  .quiet-action > svg {
     transition: scale var(--duration-press) var(--ease-smooth);
   }
   .select-box > select:focus ~ svg {
     translate: 0 -1px;
-  }
-  .source-label:active {
-    scale: var(--motion-press);
   }
 }
 

@@ -337,17 +337,3 @@ html:has(.page-nav) {
     margin-inline-start: -1.5rem;
   }
 }
-
-/* Hover feedback only where a pointer can really hover. On a touch screen a hover state sticks after a tap and
- * looks like a selection, so none of these apply there; touch gets the pressed state in shared/ui/interactions/. */
-@media (hover: hover) and (pointer: fine) {
-  a.status-chip:hover,
-  button.status-chip:hover {
-    background: color-mix(in srgb, var(--color-text) 6%, transparent);
-  }
-  /* Neutral like the selection: a chip under a pointer takes the text colour on a light tint, never the accent. */
-  .page-nav .page-nav-item:not([aria-current]):hover {
-    background: color-mix(in srgb, var(--color-text) 6%, transparent);
-    color: var(--color-text);
-  }
-}

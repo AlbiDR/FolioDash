@@ -11,25 +11,6 @@
 .privacy-icon {
   display: inline-flex;
 }
-.privacy-toggle[aria-pressed="true"] {
-  --control-rest: inset 0 0 0 1px var(--color-accent);
-  --control-lift: inset 0 0 0 1px var(--color-accent), inset 0 0 0 999px var(--tint-hover);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
-}
-/* 35: The back control in the bar gently points its arrow towards the parent screen. */
-.back-button:focus-visible > svg {
-  animation: back-cue var(--duration-feedback) var(--ease-smooth);
-}
-@media (hover: hover) and (pointer: fine) {
-  .back-button:hover > svg {
-    animation: back-cue var(--duration-feedback) var(--ease-smooth);
-  }
-}
-@keyframes back-cue {
-  50% {
-    transform: translateX(-3px);
-  }
-}
 @media (forced-colors: active) {
   /* This final rule wins over every motion rule, including layers imported earlier. */
   .nav-link[aria-current="page"],
@@ -47,16 +28,6 @@
 .sidebar-toggle > svg {
   transition: transform var(--duration-feedback) var(--ease-smooth);
 }
-.demo-nav a {
-  transition:
-    color var(--duration-short) var(--ease-smooth),
-    background-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth),
-    transform var(--duration-press) var(--ease-smooth);
-}
-.demo-nav a:active {
-  background-color: var(--color-accent-soft);
-}
 /* The surface of the pinned section bar comes and goes under tabs that stay still. */
 .page-nav::before {
   transition: opacity var(--duration-short) var(--ease-smooth);
@@ -69,9 +40,6 @@
 }
 .sidebar-toggle[aria-expanded="false"] > svg {
   opacity: 0.75;
-}
-.skip-link {
-  transition: transform var(--duration-short) var(--ease-standard);
 }
 @media (prefers-reduced-motion: no-preference) {
   /* The state owner: small state movements for workflow controls, their icons and their cards, and the easing of existing
@@ -102,11 +70,8 @@
 @media (prefers-reduced-motion: no-preference) {
   @media (hover: hover) and (pointer: fine) {
     /* The states. */
-    .main-nav .brand:hover .brand-mark {
-      rotate: 6deg;
-    }
-    .main-nav .brand:hover .brand-arc {
-      translate: 28px -28px;
+    .back-button:hover > svg {
+      translate: calc(-1 * var(--motion-nudge)) 0;
     }
     .privacy-toggle:hover .privacy-icon {
       rotate: -8deg;
@@ -118,14 +83,13 @@
   .sidebar-toggle:active > svg {
     scale: var(--motion-icon-press);
   }
-  .back-button:active > svg {
+  /* 35: The arrow of the back button leans towards the parent screen for as long as the button is pointed at, focused or
+   * pressed, as the arrow of a row does. */
+  .back-button:is(:focus-visible, :active) > svg {
     translate: calc(-1 * var(--motion-nudge)) 0;
   }
   .privacy-toggle:focus-visible .privacy-icon {
     rotate: -8deg;
-  }
-  .demo-nav a:active {
-    scale: var(--motion-control-press);
   }
   .privacy-toggle:active .privacy-icon {
     scale: var(--motion-icon-press);

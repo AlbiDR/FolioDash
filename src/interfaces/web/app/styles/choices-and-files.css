@@ -1,14 +1,16 @@
 /* Tick boxes and file boxes, each with one look on every screen. */
 
 /* A tick box (`CheckField`, shared/controls/check-field.tsx) and one answer of two (`RadioChoices`), beside their words. The
- * whole row is the target, answers a pointer and carries the focus ring. The control is the browser's own, drawn here so it
- * looks the same in every browser: sunken while empty, the accent once chosen. */
+ * whole row is the target, answers a pointer and carries the focus ring; its tint reaches 8px past the box and the words,
+ * which stand on the text edge of what is above. The control is the browser's own, drawn here so it looks the same in every
+ * browser: sunken while empty, the accent once chosen. */
 label.check,
 label.radio {
   display: flex;
   align-items: center;
   gap: var(--space-2-5);
   min-height: var(--touch-target);
+  margin-inline: calc(-1 * var(--space-2));
   padding: var(--space-2);
   border-radius: var(--shape-sm);
   font-size: var(--text-small);
@@ -26,7 +28,7 @@ label.check:has(> input:disabled) {
   min-height: 0;
   margin: 0;
   border: 1px solid var(--edge-field);
-  border-radius: 6px;
+  border-radius: var(--shape-sm);
   background: var(--field-fill);
   box-shadow: var(--depth-field);
   cursor: inherit;

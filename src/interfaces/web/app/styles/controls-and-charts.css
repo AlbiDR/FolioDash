@@ -60,13 +60,6 @@ select {
   }
 }
 
-.dot {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  background: var(--series-color);
-}
-
 .bars {
   margin: 0;
 }
