@@ -16,6 +16,7 @@ import { RowLink } from "../../shared/controls/row-link";
 import { MissingValue } from "../../presentation/missing-value";
 import { IconButton } from "../../shared/controls/actions/icon-button";
 import { Card } from "../../shared/controls/cards/card";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { useStepCamera } from "../../shared/motion/step/step-camera";
 import { usePassingMarker } from "../../shared/motion/flow/passing-marker";
 
@@ -139,7 +140,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
           {weekPartial > 0 ? ` ${countOf(weekPartial, "day needs", "days need")} review.` : " Zero-cost days count."}
         </p>
       </div>
-      {(report.partialDays > 0 || conflicts.length > 0) && (
+      <ShowWhen value={report.partialDays > 0 || conflicts.length > 0}>
         <RowLink
           class="expense-review-link"
           tone="warning"
@@ -152,7 +153,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
         >
           Needs attention: {countOf(report.partialDays + conflicts.length, "day", "days")}
         </RowLink>
-      )}
+      </ShowWhen>
     </Card>
   );
 }
