@@ -248,7 +248,7 @@ export const CONTROLS = `(() => {
     const floor = shares("range", 640) ? 23.5 : shares("step", 368) ? 39.5 : 47.5;
     if (item.rect.w < floor || item.rect.h < 47.5) found.small.push(item.name + " " + Math.round(item.rect.w) + "x" + Math.round(item.rect.h));
     // Beside the primary, which keeps its 48px, the secondary answer is as tall as it (controls-compact.css).
-    const besidePrimary = item.element.parentElement?.querySelector(":scope > .primary") != null;
+    const besidePrimary = item.element.parentElement?.querySelector(":scope > .primary, :scope > .reveal-gate > .primary") != null;
     if (item.box.height > 40.5 && !besidePrimary) found.tall.push(item.name + " " + Math.round(item.box.height) + "px");
     // Beside a taller field in the same row, a compact control shares its vertical centre.
     for (const sibling of item.element.parentElement === null ? [] : [...item.element.parentElement.children]) {
