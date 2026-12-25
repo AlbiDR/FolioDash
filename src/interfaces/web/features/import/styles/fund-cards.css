@@ -1,7 +1,8 @@
 /* ---------- Import: the question card of one fund, on the Portfolio's fund card ---------- */
 /* The Portfolio's fund card, adapted (features/overview/styles/holdings-rows.css): one rounded, bordered container; a
  * tinted top with the names on the left and the value over its state on the right; an unfilled part for the question.
- * The tinted top takes any height a neighbor adds, so the fields sit level across a row of cards. */
+ * The tinted top is as high as its names, and the room a taller neighbor adds stays empty at the foot: when the top took it,
+ * the fields moved down while an amount was typed, because the note under an empty field goes. */
 .fund-question {
   display: flex;
   flex-direction: column;
@@ -16,8 +17,7 @@
   border-color: var(--color-error);
 }
 .fund-question > .fund-card-top {
-  /* The tinted top takes any height a neighbor adds, as the Portfolio card's does, so the lower parts sit level. */
-  flex: 1 1 auto;
+  flex: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;

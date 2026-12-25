@@ -244,13 +244,11 @@
     grid-column: 1 / -1;
     grid-row: 1;
   }
-  /* The cards fill their column to the bottom of the summary beside them, in rows of one height, so neither side leaves
-   * a hole under the other. */
+  /* The cards keep their own height beside a taller summary, in rows of one height, as drawn. */
   .questions-body {
     grid-column: 1;
     grid-row: 2;
-    align-self: stretch;
-    align-content: stretch;
+    align-self: start;
     grid-auto-rows: 1fr;
   }
   /* What follows the cards (the summary of the statement, problems, the save status) runs under both columns, so it
@@ -274,9 +272,6 @@
     align-self: start;
     position: sticky;
     top: var(--space-4);
-  }
-  .questions:has(> .questions-body > .fund-question:nth-of-type(5)) > .questions-body {
-    align-self: start;
   }
 }
 
