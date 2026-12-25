@@ -44,7 +44,8 @@ export function PageNav(props: {
         ([entry]) => {
           if (entry !== undefined) setPinned(entry.boundingClientRect.top < next);
         },
-        { rootMargin: `${String(-next)}px 0px 1000000px 0px`, threshold: [0, 1] },
+        // The document is named as the root, or a page shown in a frame would be measured against the window around it.
+        { root: document, rootMargin: `${String(-next)}px 0px 1000000px 0px`, threshold: [0, 1] },
       );
       observer.observe(nav);
     };
