@@ -143,8 +143,10 @@ async function expectNamed(count: number, first: number, named: readonly string[
   host.style.width = "360px";
 }
 
-it("names the same months on a phone as before its labels grew to a readable size", async () => {
+it("names the months on a phone at one even step back from the latest", async () => {
   await expectNamed(5, 0, ["Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25"]);
   await expectNamed(17, -1, ["Jan 25", "Apr 25", "Jul 25", "Oct 25", "Jan 26", "Apr 26"]);
-  await expectNamed(28, 0, ["Jan 25", "Jul 25", "Jan 26", "Jul 26", "Apr 27"]);
+  await expectNamed(28, 0, ["Apr 25", "Oct 25", "Apr 26", "Oct 26", "Apr 27"]);
+  // Past three years only Januaries are named, and every second one when each does not fit.
+  await expectNamed(59, 0, ["Jan 25", "Jan 27", "Jan 29"]);
 });
