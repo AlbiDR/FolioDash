@@ -23,7 +23,7 @@ import {
 import { WAIT } from "../../lib/audit-timing.ts";
 import { atRest, sawArrival, WATCH_ARRIVAL } from "./arrival-probe.ts";
 import { hideWhileFundOpens } from "./page-change-probe.ts";
-import { pressesDuringThemeChange, themeChangeOnNotice } from "./theme-change-probe.ts";
+import { pressesDuringThemeChange, themeChangeOnNotice, themeJumps } from "./theme-change-probe.ts";
 import { HOLDINGS_FIT } from "./holdings-fit-probe.ts";
 import { inspectShareBar } from "./holdings-share-probe.ts";
 import { SMALL_TOUCH_TARGETS } from "./touch-target-probe.ts";
@@ -348,6 +348,10 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     const lost = await pressesDuringThemeChange(page, profile.phone);
     if (lost === null) notes.push(`${where}: the theme control or the amounts button was not shown`);
     else expectThat(lost.length === 0, `presses during a theme change: ${lost.join("; ")}`, where);
+    if (profile.type === chromium && !reduced) {
+      const jumped = await themeJumps(browser, `${origin}/#overview`);
+      expectThat(jumped.length === 0, `the new theme did not spread, it jumped: ${jumped.join("; ")}`, where);
+    }
     const jump = page.locator(".page-nav button").first();
     if ((await jump.count()) > 0 && (await jump.isVisible())) {
       await jump.click();

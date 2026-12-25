@@ -3,7 +3,7 @@
 // fade, during the reveal or when it ends. WebKit once restarted the notice's colours from its anchored icon's style at
 // that end, a grey flash (docs/design/ui-system.md, 2026-12-08). The theme is flipped twice, so it ends where it began.
 import { setTimeout as delay } from "node:timers/promises";
-import type { Page } from "playwright";
+import type { Browser, Page } from "playwright";
 import { WAIT } from "../../lib/audit-timing.ts";
 
 /** What started on the sample notice during a theme change, and in how many frames its top edge moved. */
@@ -41,6 +41,55 @@ export async function themeChangeOnNotice(page: Page): Promise<ThemeChangeOnNoti
     flip.click();
     return { started: [...started], moved };
   });
+}
+
+/**
+ * How many pictures Chromium really drew between the two themes while the light spread, for a press on each half. The
+ * computed style of the circle is no proof: for some places of the button Chromium's compositor once drew only the first
+ * frame of a growing path and then the whole new theme, while the style said that the circle grew (theme-morph.ts).
+ * It is read on a wide window of its own, where it happened. Returns the presses that jumped.
+ */
+export async function themeJumps(browser: Browser, address: string): Promise<readonly string[]> {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+  const page = await context.newPage();
+  await page.goto(address);
+  await page.locator(".theme-flip").first().waitFor();
+  await delay(WAIT.still);
+  const session = await context.newCDPSession(page);
+  let pictures: string[] = [];
+  session.on("Page.screencastFrame", ({ data, sessionId }) => {
+    pictures.push(data);
+    void session.send("Page.screencastFrameAck", { sessionId }).catch(() => undefined);
+  });
+  await session.send("Page.startScreencast", { format: "jpeg", quality: 40, maxWidth: 240, maxHeight: 240 });
+  const jumped: string[] = [];
+  // The device is light, so Auto brings the light theme back as the icon does.
+  for (const half of ["flip", "auto", "flip", "flip"]) {
+    pictures = [];
+    await page.locator(`.theme-${half}`).first().click();
+    await delay(WAIT.still);
+    const light = await page.evaluate(
+      async (list) =>
+        Promise.all(
+          list.map(async (data) => {
+            const bytes = Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0));
+            const context = new OffscreenCanvas(1, 1).getContext("2d");
+            if (context === null) throw new Error("No canvas to read a picture with.");
+            context.drawImage(await createImageBitmap(new Blob([bytes])), 0, 0, 1, 1);
+            const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data;
+            return red + green + blue;
+          }),
+        ),
+      pictures,
+    );
+    const least = Math.min(...light);
+    const most = Math.max(...light);
+    const between = light.filter((value) => value > least + 25 && value < most - 25).length;
+    if (between < 3)
+      jumped.push(`${half}: ${String(between)} of ${String(light.length)} pictures lay between the two themes`);
+  }
+  await context.close();
+  return jumped;
 }
 
 /**

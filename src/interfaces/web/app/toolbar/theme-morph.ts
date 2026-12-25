@@ -268,8 +268,10 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
         end();
         return;
       }
+      // The stacking order says nothing here: it keeps the circle off Chromium's compositor, which for some places of
+      // the button draws only the first frame of a growing path and then the whole new theme at once.
       spread = root.animate(
-        { clipPath: hole },
+        { clipPath: hole, zIndex: [0, 1] },
         { ...timing, fill: "both", pseudoElement: "::view-transition-old(root)" },
       );
       // The picture stays until it is known which theme does, so the page is never drawn in the one it is leaving.
