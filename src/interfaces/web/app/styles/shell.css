@@ -64,7 +64,7 @@ a:where(:not(.primary, .secondary)) {
 }
 
 a:focus-visible {
-  outline: 3px solid var(--focus-ink, var(--color-accent));
+  outline: 2px solid var(--focus-ink, var(--color-accent));
   outline-offset: 2px;
 }
 /* These draw their own ring (control-feedback.css: an inner ring, or a field's ring around its border), and a
@@ -250,13 +250,6 @@ a[class]:not(.privacy-link):focus-visible {
     padding: 0 0 calc(var(--space-4) + var(--space-1)) var(--space-2-5);
     font-size: var(--text-lead);
     font-weight: var(--weight-semibold);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .main-nav .brand:hover {
-      color: var(--color-accent);
-      transform: translateX(2px);
-    }
   }
 
   /* The rail has two groups: the working destinations at the top, and Your data pinned to the foot, set apart by space

@@ -48,6 +48,11 @@
   position: absolute;
   inset: calc((var(--control-crowded) - var(--touch-target)) / 2);
 }
+.status-chip::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--control-compact) - var(--touch-target)) / 2) 0;
+}
 
 /* A view's reset icon (ResetView, shared/controls/actions/reset-view.tsx): the toolbar's raised squircle at the toolbar's
  * size, shown only while the view is off its default. At rest it keeps its slot but is not seen or pressed. */
@@ -64,10 +69,6 @@
   color: var(--color-text);
 }
 
-.topbar .status-chip {
-  border-radius: var(--shape-md);
-}
-
 .topbar-title {
   flex: 1 1 12rem;
   min-width: 0;
@@ -77,7 +78,7 @@
   overflow: hidden;
   font-size: var(--text-title);
   font-weight: var(--weight-semibold);
-  line-height: 1.15;
+  line-height: var(--leading-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -96,20 +97,22 @@
   margin-left: auto;
 }
 
-/* Shown only when the data's home asks something of the person: words in the toolbar's own type with an amber dot,
- * no filled pill. The control's shape appears under a pointer and when pressed. */
+/* A raised chip in the top bar (shared/ui/control-feedback.css), 36px high with a 48px hit box. It shows only when the
+ * data's home asks something of the person, with an amber dot, or when a new version has just arrived. */
 .status-chip {
   --dot: var(--color-caution-mark);
+  position: relative;
   display: inline-flex;
   /* The title gives way first; the status keeps its words whole, the short word below 60rem. */
   flex: 0 1 auto;
   min-width: min-content;
   align-items: center;
   gap: var(--space-2);
-  min-height: 2.25rem;
+  height: var(--control-compact);
+  min-height: var(--control-compact);
   padding: 0 var(--space-2-5);
-  border-radius: var(--shape-full);
-  background: transparent;
+  border-radius: var(--shape-md);
+  background: var(--raised-fill);
   color: var(--color-muted);
   font-size: var(--text-small);
   font-weight: var(--weight-regular);
@@ -129,8 +132,12 @@ button.status-chip {
   cursor: pointer;
 }
 
-/* The version that just arrived: words in the toolbar's own type, the revision in the text colour. It has no room on a
- * phone, where the bar is one row. */
+/* The version that just arrived, flat on the bar and its revision in the text color. It has no room on a phone, where the
+ * bar is one row. */
+.update-chip {
+  gap: var(--space-1);
+  background: var(--color-surface);
+}
 .update-chip strong {
   color: var(--color-text);
   font-weight: var(--weight-semibold);
@@ -200,12 +207,6 @@ button.status-chip {
   border: 0;
   border-radius: var(--shape-md);
   cursor: pointer;
-}
-
-/* Hidden amounts: a lighter tint of the accent than elsewhere, so the accent word on it keeps 4.5:1 under a pointer too. */
-.privacy-toggle[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
 }
 
 /* On a phone the bar scrolls away like a large title, and the privacy control shrinks to its icon. */
@@ -325,7 +326,8 @@ button.status-chip {
 
 /* ---------- Cards: solid tonal surfaces. Glass is for the bars above, never for figures. ---------- */
 
-.card {
+.card,
+.chart {
   background: linear-gradient(var(--sheet-top), var(--sheet-bottom)) var(--color-surface);
   border-radius: var(--shape-lg);
   padding: var(--card-padding);

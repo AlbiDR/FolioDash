@@ -150,7 +150,7 @@ export const components = {
     code: ["presentation/privacy/privacy.tsx", "app/styles/page-chrome.css"],
     variants: {}, states: RFPD,
     status: "change", change: "Takes the stronger edge and soft depth; its width goes from 188 to 176px.",
-    notes: ["Hiding is immediate: no digit can be read from the press on. Each amount becomes a line and then its dots, and a second press turns it round.", "The width is fixed for the longer of its two labels, so nothing shifts. Check that 176px still holds it.", "On a phone it is the eye icon alone (Icon button in the Top bar).", "While amounts are hidden the app tints the button in the accent, at every width; the design keeps it neutral, and the crossed-out eye says it (Privacy hidden, and on a phone the Icon button)."],
+    notes: ["Hiding is immediate: no digit can be read from the press on. Each amount becomes a line and then its dots, and a second press turns it round.", "The width is fixed for the longer of its two labels, so nothing shifts. Check that 176px still holds it.", "On a phone it is the eye icon alone (Icon button in the Top bar).", "While amounts are hidden it keeps this look: the crossed-out eye and the words say it (Privacy hidden)."],
   },
   "Amount field": {
     app: "AmountField with currency=\"sign\"",

@@ -57,7 +57,9 @@
   }
 }
 .account-summary > p,
-.card-plain > p {
+.card-plain > p,
+.import > p,
+.import-choice-text {
   max-width: 65ch;
 }
 /* The state's few words break evenly, rather than leaving a word or two under a full line. */
@@ -128,8 +130,16 @@
   top: var(--space-3);
   left: var(--space-3);
   z-index: 100;
-  padding: var(--space-3);
-  background: var(--color-surface);
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding-inline: var(--space-4);
+  border-radius: var(--shape-md);
+  background: var(--raised-fill);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
   transform: translateY(-200%);
 }
 

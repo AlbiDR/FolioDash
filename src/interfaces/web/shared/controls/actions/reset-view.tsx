@@ -32,8 +32,8 @@ const RIPPLE_KEPT_MS = 1200;
  *
  * It moves the way its arrow promises, and fully (owner direction, 2026-12-19: motion is embraced or not used). Arriving
  * (state-icons.css), the squircle pops up from small and overshoots, the arrow winds three quarters of a turn into
- * place as its arc draws itself in, and the arrowhead lands last with a kick. Under a pointer it lifts and the arrow
- * leans back, ready; a press squashes it and pulls the arrow further back. A reset whips the arrow round twice, the
+ * place as its arc draws itself in, and the arrowhead lands last with a kick. It answers a pointer and a press as every
+ * raised button does, while the arrow leans back, ready, and is pulled further back by a press. A reset whips the arrow round twice, the
  * squircle swells and sends a ripple out, then shrinks away as the view returns. Its surface is the toolbar's raised
  * squircle. Under reduced motion it simply appears and goes.
  *

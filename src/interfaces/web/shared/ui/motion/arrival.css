@@ -8,13 +8,6 @@
     background-color var(--duration-medium) var(--ease-smooth),
     box-shadow var(--duration-feedback) var(--ease-smooth);
 }
-@media (min-width: 64rem) {
-  .main-nav .brand {
-    transition:
-      color var(--duration-short) var(--ease-smooth),
-      transform var(--duration-feedback) var(--ease-smooth);
-  }
-}
 #main-content > :is(.dash, .screen, .account, .import) > *,
 #main-content > .route-frame > .import > * {
   animation: rise var(--time-arrival) var(--ease-body) backwards;
@@ -79,7 +72,6 @@
 }
 .main-nav .brand .brand-mark {
   animation: brand-mark-arrive var(--duration-medium) var(--ease-smooth);
-  transition: rotate var(--duration-feedback) var(--ease-smooth);
 }
 .main-nav .brand .brand-arc {
   transform: translate(calc(-1 * var(--brand-arc-rise)), var(--brand-arc-rise));
@@ -93,13 +85,6 @@
   transition:
     background-color var(--duration-medium) var(--ease-smooth),
     box-shadow var(--duration-feedback) var(--ease-smooth);
-}
-@media (prefers-reduced-motion: reduce) {
-  .main-nav .brand img {
-    animation: none;
-    rotate: none;
-    transition: none;
-  }
 }
 /* The outgoing landmark is inert while usePageMotion settles the latest requested destination. */
 #main-content {

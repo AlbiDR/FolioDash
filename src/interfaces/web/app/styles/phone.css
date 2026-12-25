@@ -62,12 +62,14 @@
   }
   /* A status has no room beside the title and the controls on a phone, so while one shows it takes a row of its own
    * under them, its short word whole on one line. The bar is one row again when the status clears. */
-  .topbar > .status-chip {
+  .topbar:has(> .status-chip)::after {
+    content: "";
     order: 1;
     flex: 1 0 100%;
-    justify-content: flex-start;
-    gap: var(--space-2);
-    padding-inline: var(--space-2);
+  }
+  .topbar > .status-chip {
+    order: 2;
+    margin-block: var(--space-2-5) var(--space-1);
   }
   /* With 8px between the bar's controls their 48px hit boxes meet and never overlap. */
   .topbar-controls {
@@ -151,9 +153,6 @@
 }
 
 @media (max-width: 47.5rem) {
-  .topbar > .status-chip {
-    min-height: var(--touch-target);
-  }
   .import button,
   .review button,
   .account button {

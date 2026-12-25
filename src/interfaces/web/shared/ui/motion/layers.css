@@ -8,7 +8,6 @@
 }
 /* Keep the same usable hit area with mouse, keyboard and touch. */
 button,
-.status-chip,
 summary,
 .field input:not([type="checkbox"]):not([type="radio"]),
 .field select {
@@ -94,36 +93,40 @@ summary::-webkit-details-marker {
     background: CanvasText;
   }
 }
-/* 45: Source chip hover surface. */
-.status-chip {
-  transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth);
+/* The browser's own bar, drawn as the same track: how many questions are answered (cash-questions.tsx). */
+.rail-progress {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: var(--space-2);
+  border: 0;
+  border-radius: var(--shape-full);
+  background: var(--well-fill);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-well),
+    var(--depth-well);
+  overflow: hidden;
 }
-@media (hover: hover) and (pointer: fine) {
-  .status-chip:hover {
-    box-shadow: inset 0 0 0 999px var(--tint-hover);
-  }
+.rail-progress::-webkit-progress-bar {
+  background: transparent;
 }
-/* 46: Source dot settles only when the actual source tone changes. */
-.status-dot {
-  animation: motion-dot var(--duration-feedback) var(--ease-smooth);
+.rail-progress::-webkit-progress-value {
+  border-radius: var(--shape-full);
+  background: var(--color-accent);
+  /* style-allow layout-motion: the fill grows to the answers given; scaling would distort its rounded end */
+  transition: inline-size var(--duration-short) var(--ease-standard);
 }
-@keyframes motion-dot {
-  from {
-    opacity: 0;
-    transform: scale(0.65);
-    filter: blur(2px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0);
+.rail-progress::-moz-progress-bar {
+  border-radius: var(--shape-full);
+  background: var(--color-accent);
+}
+@media (forced-colors: active) {
+  .rail-progress {
+    appearance: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .privacy-toggle .privacy-icon,
-  .status-chip .status-dot {
+  .privacy-toggle .privacy-icon {
     scale: 1;
     rotate: none;
     transition: none;
@@ -215,20 +218,6 @@ summary::-webkit-details-marker {
   .presence[data-present="true"][data-initial="false"]
     > .presence-content:has(> :is(.notice, .review-problem, .review-adjustments):only-child) {
     translate: 0 calc(-1 * var(--presence-gap, 0px));
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .status-chip .status-dot {
-    transition: scale var(--duration-short) var(--ease-smooth);
-  }
-  .status-chip:focus-visible .status-dot {
-    scale: var(--motion-dot-grow);
-  }
-  .status-chip:active {
-    scale: var(--motion-control-press);
-  }
-  .notice a:active {
-    translate: var(--motion-nudge) 0;
   }
 }
 @keyframes feedback-enter {

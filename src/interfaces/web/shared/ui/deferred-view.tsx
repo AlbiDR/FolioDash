@@ -1,9 +1,9 @@
 import type { ComponentChildren, JSX } from "preact";
 import { Suspense } from "preact/compat";
 import { useErrorBoundary, useLayoutEffect, useState } from "preact/hooks";
-import { LiveStatus } from "../controls/live-status";
 import { Button } from "../controls/actions/button";
 import { CardHeader } from "../controls/cards/card-header";
+import { Notice } from "../controls/notice";
 
 /**
  * A screen loaded on demand, with a readable loading state and a way back when loading fails. On-demand screens retain a readable loading and recovery path, including offline failures.
@@ -15,18 +15,22 @@ export function DeferredView(props: { readonly children: ComponentChildren }): J
   const failure: unknown = useErrorBoundary()[0];
   if (failure !== undefined && failure !== null) {
     return (
-      <LiveStatus as="section" class="review-problem" urgent>
+      <Notice
+        tone="error"
+        action={
+          <Button
+            level="primary"
+            onClick={() => {
+              window.location.reload();
+            }}
+          >
+            Reload view
+          </Button>
+        }
+      >
         <CardHeader title="This view could not load" />
         <p>Check your connection before reloading. Reloading discards unsaved entries.</p>
-        <Button
-          level="primary"
-          onClick={() => {
-            window.location.reload();
-          }}
-        >
-          Reload view
-        </Button>
-      </LiveStatus>
+      </Notice>
     );
   }
   return <Suspense fallback={<ViewLoading />}>{props.children}</Suspense>;
@@ -45,8 +49,8 @@ function ViewLoading(): JSX.Element | null {
   }, []);
   if (!visible) return null;
   return (
-    <LiveStatus as="section" class="notice" busy>
+    <Notice tone="busy">
       <p>Loading view…</p>
-    </LiveStatus>
+    </Notice>
   );
 }

@@ -206,25 +206,19 @@ svg[data-icon] > [data-part] {
  * owner direction, 2026-12-19, that motion is embraced or not used at all.
  * Arriving: the squircle pops up from a third of its size and overshoots before it settles, the arrow winds three
  * quarters of a turn into place while its arc draws itself in from the tail, and the arrowhead lands last with a kick.
- * Under a pointer it lifts onto a shadow and the arrow leans back, ready; keyboard focus gives the same lean. A press
- * squashes the squircle and pulls the arrow further back. The reset itself (the script) whips the arrow round twice,
+ * The squircle answers a pointer and a press as every raised button does (control-feedback.css). Under a pointer the arrow
+ * leans back, ready; keyboard focus gives the same lean, and a press pulls it further back. The reset itself (the script) whips the arrow round twice,
  * swells and then shrinks the squircle away, while a ring in the accent leaves it. Leaving without a press (Escape, the
  * slider back at its default), it turns and shrinks away. The overshoots are drawn in keyframes on the settle curve,
- * not with the rebound easing, which stays a chart mark's. Only opacity, scale, rotate, translate, shadow, colour and
- * the arc's dash move; nothing here runs under reduced motion. */
+ * not with the rebound easing, which stays a chart mark's. Only opacity, scale, rotate, the ring's shadow and the arc's
+ * dash move; nothing here runs under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  button.icon-button.reset-view {
+  .shell button.icon-button.reset-view[data-active="false"] {
+    rotate: 90deg;
     transition:
       opacity var(--duration-medium) var(--ease-state),
       scale var(--duration-medium) var(--ease-smooth),
-      rotate var(--duration-medium) var(--ease-smooth),
-      translate var(--duration-short) var(--ease-smooth),
-      box-shadow var(--duration-short) var(--ease-smooth),
-      color var(--duration-short) var(--ease-smooth),
-      background-color var(--duration-short) var(--ease-smooth);
-  }
-  .shell button.icon-button.reset-view[data-active="false"] {
-    rotate: 90deg;
+      rotate var(--duration-medium) var(--ease-smooth);
   }
   button.icon-button.reset-view[data-active="true"] {
     animation: reset-pop var(--duration-arrival) var(--ease-smooth);
@@ -247,13 +241,8 @@ svg[data-icon] > [data-part] {
   button.icon-button.reset-view[data-active="true"]:focus-visible > svg {
     rotate: -60deg;
   }
-  .shell button.icon-button.reset-view[data-active="true"]:active {
-    scale: 0.86;
-    translate: 0 0;
-  }
   button.icon-button.reset-view[data-active="true"]:active > svg {
     rotate: -120deg;
-    scale: 0.9;
   }
   /* The ring that leaves the squircle on a reset, in the accent, drawn on its own edge. It is ::before, because
    * ::after is the compact tier's 48px hit box (controls-compact.css). */
@@ -271,12 +260,6 @@ svg[data-icon] > [data-part] {
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .shell button.icon-button.reset-view[data-active="true"]:hover:not(:active) {
-    translate: 0 var(--motion-lift);
-    box-shadow:
-      inset 0 0 0 1px var(--control-raised-edge),
-      var(--shadow-handle-lift);
-  }
   button.icon-button.reset-view[data-active="true"]:hover:not(:active) > svg {
     rotate: -60deg;
     scale: 1.08;

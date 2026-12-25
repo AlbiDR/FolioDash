@@ -46,13 +46,13 @@ export const stateComponents = {
     unknown: "Whether the app should replace native titles.",
   },
   "Status chip": {
-    app: "SourceLabel inside the header's status link", code: ["app/toolbar/source-label.tsx", "app/app.tsx"],
+    app: "SourceLabel inside the header's status link", code: ["app/toolbar/source-label.tsx", "app/app-chrome.tsx", "app/styles/page-chrome.css", "shared/ui/control-feedback.css"],
     variants: {}, states: ["Rest", "Hover", "Pressed", "Focus"],
-    status: "change", change: "A raised chip; the app's is borderless.", notes: ["Phones show the short words; the full sentence stays for screen readers."],
+    status: "same", notes: ["Phones show the short words, on a row of their own under the title; the full sentence stays for screen readers.", "Drawn 36px high with a 48px hit box."],
   },
   "Update chip": {
-    app: "UpdateChip", code: ["app/toolbar/update-chip.tsx"], variants: {}, states: [],
-    status: "change", change: "A raised chip with the revision in semibold.", notes: ["Pressing dismisses it; its title says when it was built."],
+    app: "UpdateChip", code: ["app/toolbar/update-chip.tsx", "app/styles/page-chrome.css", "shared/ui/control-feedback.css"], variants: {}, states: [],
+    status: "same", notes: ["Pressing dismisses it; its title says when it was built.", "It answers a pointer, a press and focus as the Status chip does; only its rest is drawn."],
   },
   "Update button": {
     app: "UpdateNowButton", code: ["app/toolbar/update-now-button.tsx"],
@@ -60,9 +60,9 @@ export const stateComponents = {
     status: "change", change: "The raised squircle of the other header buttons, one drawing per state. A waiting version turns it accent blue and lifts it, in place of the dot.", notes: ["The arrows turn while checking and turn into the tick or the mark of the answer, and back; only the result shows under reduced motion."],
   },
   "Privacy hidden": {
-    app: "PrivacyToggle while amounts are hidden", code: ["presentation/privacy/privacy.tsx"],
+    app: "PrivacyToggle while amounts are hidden", code: ["presentation/privacy/privacy.tsx", "app/styles/page-chrome.css", "shared/ui/control-feedback.css"],
     variants: {}, states: ["Rest", "Hover", "Pressed", "Focus", "Disabled"],
-    status: "change", change: "A raised button with the words beside the eye.", notes: ["aria-pressed follows the state; hiding is immediate."],
+    status: "same", notes: ["The same neutral raised button as while amounts show, with the crossed-out eye and its words.", "aria-pressed follows the state; hiding is immediate."],
   },
   "Empty note": {
     app: "EmptyNote", code: ["shared/ui/empty-note.tsx"], variants: {"Icon":["None","Portfolio","Expenses","Activity","Statements","Search","Checkpoints"]}, states: [],

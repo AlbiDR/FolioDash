@@ -344,13 +344,17 @@ fieldset label {
 .secondary {
   background: var(--raised-fill);
 }
+/* Beside a primary button the words of both are one size. */
+:is(.primary ~ .secondary, .secondary:has(~ .primary, ~ .reveal-gate > .primary)) {
+  font-size: var(--text-body);
+}
 .quiet-action {
   padding-inline: var(--space-2);
   border-radius: var(--shape-sm);
   color: var(--color-muted);
 }
 /* On a line of its own its words stand on the text edge of what is above. */
-:is(.card, .card-body, .entry-panel) > .quiet-action {
+:is(.card, .entry-panel) > .quiet-action {
   justify-self: start;
   margin-inline-start: calc(-1 * var(--space-2));
 }
