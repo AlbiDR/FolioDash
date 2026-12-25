@@ -192,7 +192,11 @@ export async function earlierHistoryJourney({
   await survey("Earlier history / preview / phone");
   await check(
     "document.documentElement.scrollWidth<=innerWidth && !!document.querySelector('[aria-label=\"Changes by month\"].table-scroll')",
-    "Earlier history: the comparison scrolls inside the phone layout",
+    "Earlier history: the comparison stays inside the phone layout",
+  );
+  await check(
+    "(()=>{const region=document.querySelector('[aria-label=\"Changes by month\"]');const edge=region.getBoundingClientRect().right;const cells=[...region.querySelectorAll('tbody td')];return cells.length===8&&region.scrollWidth<=region.clientWidth&&cells.every(cell=>[...cell.children].filter(part=>part.checkVisibility()).length===2&&cell.lastElementChild.getBoundingClientRect().right<=edge)})()",
+    "Earlier history: every figure of the comparison is in sight on a phone, beside its name",
   );
   await evaluate("document.documentElement.style.fontSize='200%'");
   await check(

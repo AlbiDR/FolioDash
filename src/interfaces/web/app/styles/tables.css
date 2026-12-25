@@ -102,6 +102,57 @@ table {
   user-select: all;
 }
 
+/* A table of four figures or more a row has no room on a phone: its last columns were out of sight. Where it is that narrow
+ * each row is a list of facts under its name, as drawn (Import, "changes before saving"). The roles are written on the
+ * elements, because a row that is no longer laid out as one can lose them. */
+.stacked-name {
+  display: none;
+}
+.table-scroll:has(> .stacked-table) {
+  container: stacked-table / inline-size;
+}
+@container stacked-table (width < 40rem) {
+  .stacked-table,
+  .stacked-table :is(tbody, tr, tbody th) {
+    display: block;
+  }
+  .stacked-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stacked-table tbody tr + tr {
+    margin-block-start: var(--space-4);
+  }
+  .stacked-table tbody th {
+    border-bottom: 0;
+  }
+  .stacked-table tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    font-weight: var(--weight-semibold);
+  }
+  .stacked-table tbody td:not(:first-child) {
+    padding-inline-start: 0;
+  }
+  .stacked-table tbody tr > td:last-child {
+    border-bottom: 0;
+  }
+  .stacked-table .amount {
+    min-width: 0;
+  }
+  .stacked-name {
+    display: inline;
+    color: var(--color-muted);
+    font-weight: var(--weight-regular);
+  }
+}
+
 /* A statement list's figures keep one width, so hiding them moves nothing; the date takes the rest. */
 .statement-table {
   table-layout: fixed;

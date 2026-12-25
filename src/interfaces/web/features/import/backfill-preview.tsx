@@ -1,4 +1,4 @@
-import type { JSX } from "preact";
+import type { ComponentChildren, JSX } from "preact";
 import type { RecordRequest } from "../../../../applications/import/import-model";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import type { HoldingAction, LedgerState } from "../../../../core/portfolio/ledger";
@@ -17,6 +17,18 @@ const ACTION_LABEL: Readonly<Record<HoldingAction, string>> = {
   Reopen: "Held again",
   Closed: "Remains closed",
 };
+
+/** One figure of a change table. In a narrow place the row is a list, and the figure stands beside its column's name. */
+function ChangeCell(props: { readonly name: string; readonly children: ComponentChildren }): JSX.Element {
+  return (
+    <td role="cell">
+      <span class="stacked-name" aria-hidden="true">
+        {props.name}
+      </span>
+      {props.children}
+    </td>
+  );
+}
 
 /** The last step before saving: what the earlier statements change in each saved month. */
 export function BackfillPreview(props: {
@@ -43,34 +55,46 @@ export function BackfillPreview(props: {
         Saved fund values stay the same. Net invested and gains may change when the earlier movements are included.
       </p>
       <div class="table-scroll" role="region" tabIndex={0} aria-label="Changes by month">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Month</th>
-              <th scope="col">Net invested before</th>
-              <th scope="col">Net invested after</th>
-              <th scope="col">Gain before</th>
-              <th scope="col">Gain after</th>
+        <table class="data-table stacked-table" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">
+                Month
+              </th>
+              <th scope="col" role="columnheader">
+                Net invested before
+              </th>
+              <th scope="col" role="columnheader">
+                Net invested after
+              </th>
+              <th scope="col" role="columnheader">
+                Gain before
+              </th>
+              <th scope="col" role="columnheader">
+                Gain after
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {priorMetrics.map((before, index) => {
               const after = candidateMetrics[index + early.length];
               return (
-                <tr key={before.date}>
-                  <th scope="row">{formatDateLong(before.date)}</th>
-                  <td>
+                <tr key={before.date} role="row">
+                  <th scope="row" role="rowheader">
+                    {formatDateLong(before.date)}
+                  </th>
+                  <ChangeCell name="Net invested before">
                     <Amount cents={before.invested} />
-                  </td>
-                  <td>
+                  </ChangeCell>
+                  <ChangeCell name="Net invested after">
                     <Amount cents={after?.invested ?? null} />
-                  </td>
-                  <td>
+                  </ChangeCell>
+                  <ChangeCell name="Gain before">
                     <Amount cents={before.gain} />
-                  </td>
-                  <td>
+                  </ChangeCell>
+                  <ChangeCell name="Gain after">
                     <Amount cents={after?.gain ?? null} />
-                  </td>
+                  </ChangeCell>
                 </tr>
               );
             })}
@@ -88,39 +112,53 @@ export function BackfillPreview(props: {
               tabIndex={0}
               aria-label={`Fund changes for ${formatDateLong(before.date)}`}
             >
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Fund</th>
-                    <th scope="col">History after</th>
-                    <th scope="col">Net invested before</th>
-                    <th scope="col">Net invested after</th>
-                    <th scope="col">Gain before</th>
-                    <th scope="col">Gain after</th>
+              <table class="data-table stacked-table" role="table">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader">
+                      Fund
+                    </th>
+                    <th scope="col" role="columnheader">
+                      History after
+                    </th>
+                    <th scope="col" role="columnheader">
+                      Net invested before
+                    </th>
+                    <th scope="col" role="columnheader">
+                      Net invested after
+                    </th>
+                    <th scope="col" role="columnheader">
+                      Gain before
+                    </th>
+                    <th scope="col" role="columnheader">
+                      Gain after
+                    </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   {Object.keys(after.funds).map((isin) => (
-                    <tr key={isin}>
-                      <th scope="row">{candidate.funds.find((fund) => fund.isin === isin)?.name ?? isin}</th>
-                      <td>
+                    <tr key={isin} role="row">
+                      <th scope="row" role="rowheader">
+                        {candidate.funds.find((fund) => fund.isin === isin)?.name ?? isin}
+                      </th>
+                      <ChangeCell name="History after">
                         {(() => {
                           const action = candidate.snapshots[index + early.length]?.holdings[isin]?.action;
                           return action === undefined ? <MissingValue spoken="No change" /> : ACTION_LABEL[action];
                         })()}
-                      </td>
-                      <td>
+                      </ChangeCell>
+                      <ChangeCell name="Net invested before">
                         <Amount cents={before.funds[isin]?.netInvested ?? null} />
-                      </td>
-                      <td>
+                      </ChangeCell>
+                      <ChangeCell name="Net invested after">
                         <Amount cents={after.funds[isin]?.netInvested ?? null} />
-                      </td>
-                      <td>
+                      </ChangeCell>
+                      <ChangeCell name="Gain before">
                         <Amount cents={before.funds[isin]?.gain ?? null} />
-                      </td>
-                      <td>
+                      </ChangeCell>
+                      <ChangeCell name="Gain after">
                         <Amount cents={after.funds[isin]?.gain ?? null} />
-                      </td>
+                      </ChangeCell>
                     </tr>
                   ))}
                 </tbody>
