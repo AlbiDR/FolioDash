@@ -6,6 +6,7 @@ import { settle } from "../../../../../tests/fixtures/saves/screen";
 import { MonthsView } from "../../features/overview/months/months-view";
 import { PrivacyProvider } from "../../presentation/privacy/privacy";
 import "../../shared/tokens.css";
+import "../styles/shell.css";
 import "../styles/page-chrome.css";
 import "../styles/typography-and-structure.css";
 import "../styles/controls-and-charts.css";
@@ -64,4 +65,56 @@ it("reads picker, statement, funds, comparison down one column where the page is
   );
   expect(tops).toEqual([...tops].sort((a, b) => a - b));
   expect(boxOf(".month-funds-card").width).toBeCloseTo(390, 0);
+});
+
+/** The region of a table, the right edge of its pinned columns, and its statement headings. */
+function table(name: string): { region: DOMRect; pinned: number; months: DOMRect[] } {
+  const region = host.querySelector(`[aria-label="${name}"]`) as HTMLElement;
+  const headings = [...region.querySelectorAll("thead th")];
+  const months = headings.slice(2).map((heading) => heading.getBoundingClientRect());
+  return {
+    region: region.getBoundingClientRect(),
+    pinned: (headings[1] as Element).getBoundingClientRect().right,
+    months,
+  };
+}
+
+// 343 and 358 are the card on a 375 and a 390 wide phone; 1153 is the page of a 1440 wide window.
+it.each([343, 358, 768, 1153])("shows whole months beside the name and the measure at %i wide", async (width) => {
+  await show(width);
+  for (const name of ["Portfolio totals by month", "Fund history by month"]) {
+    const { region, pinned, months } = table(name);
+    expect(host.querySelector(`[aria-label="${name}"] .matrix-measure`)?.getBoundingClientRect().left).toBeCloseTo(
+      host.querySelector(`[aria-label="${name}"] .matrix-label`)?.getBoundingClientRect().right ?? 0,
+      0,
+    );
+    const shown = months.filter((month) => month.right > pinned + 1);
+    expect(shown.length).toBeGreaterThan(0);
+    expect(Math.abs((shown[0] as DOMRect).left - pinned)).toBeLessThanOrEqual(1);
+    expect(Math.abs((shown.at(-1) as DOMRect).right - region.right)).toBeLessThanOrEqual(1);
+  }
+});
+
+it("keeps the name and the measure in place while the months scroll", async () => {
+  await show(358);
+  const region = host.querySelector('[aria-label="Fund history by month"]') as HTMLElement;
+  const pinned = [...region.querySelectorAll("tbody :is(.matrix-label, .matrix-measure)")];
+  const before = pinned.map((cell) => cell.getBoundingClientRect().left);
+  const month = (): number => (region.querySelector("tbody td") as Element).getBoundingClientRect().left;
+  const from = month();
+  region.dispatchEvent(new Event("wheel"));
+  region.scrollLeft -= 200;
+  await settle();
+  expect(month() - from).toBeCloseTo(200, 0);
+  expect(pinned.map((cell) => cell.getBoundingClientRect().left)).toEqual(before);
+});
+
+it("keeps only the names on the smallest phone, so one whole figure fits beside them", async () => {
+  await show(288);
+  const region = host.querySelector('[aria-label="Portfolio totals by month"]') as HTMLElement;
+  const newest = [...region.querySelectorAll("thead th")].at(-1) as Element;
+  const name = region.querySelector("thead .matrix-label") as Element;
+  expect(newest.getBoundingClientRect().left).toBeCloseTo(name.getBoundingClientRect().right, 0);
+  expect(newest.getBoundingClientRect().right).toBeCloseTo(region.getBoundingClientRect().right, 0);
+  expect(getComputedStyle(region.querySelector(".matrix-measure") as Element).position).toBe("static");
 });

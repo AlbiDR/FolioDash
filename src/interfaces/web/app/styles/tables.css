@@ -163,23 +163,53 @@ table {
   font-weight: var(--weight-semibold);
 }
 
-/* Keep row names visible while the statement columns scroll, in both tables. */
+/* What stays in place while the statement columns scroll, in both tables: the names and, beside them, the measures. The two
+ * tables share their statement columns and scroll together, so their columns are the same width. */
+.matrix {
+  --matrix-label: 9rem;
+  --matrix-measure: 6.5rem;
+  /* The room the pinned columns take; whole statement columns share the rest. */
+  --matrix-pinned: var(--matrix-label);
+}
+@media (max-width: 47.5rem) {
+  /* Less of a phone's width goes to the pinned columns, so more of the statements show beside them. */
+  .matrix {
+    --matrix-label: 7rem;
+    --matrix-measure: 6rem;
+  }
+}
+.table-scroll:has(> .matrix) {
+  container-type: inline-size;
+  /* Keeps the chosen column's tint, behind the table, in front of the card: a size container is no stacking context. */
+  isolation: isolate;
+}
 .matrix .matrix-label {
   position: sticky;
   left: 0;
   z-index: 1;
+  width: var(--matrix-label);
+  min-width: var(--matrix-label);
+  max-width: var(--matrix-label);
   white-space: normal;
   background: var(--color-surface);
 }
+.matrix .matrix-measure {
+  width: var(--matrix-measure);
+  min-width: var(--matrix-measure);
+}
+.matrix thead th:nth-child(n + 3) {
+  width: 7.75rem;
+  min-width: 7.75rem;
+}
 
-/* A soft edge on the pinned column, drawn only while the table is scrolled sideways, so it reads as sitting above the
+/* A soft edge on the last pinned column, drawn only while the table is scrolled sideways, so it reads as sitting above the
  * columns that pass beneath it. It is CSS only: a sticky cell can be queried for being stuck. Where that is not
  * supported, or at rest, there is no edge, and nothing moves or animates either way. */
 @supports (container-type: scroll-state) {
-  .matrix .matrix-label {
+  .matrix :is(.matrix-label, .matrix-measure) {
     container-type: scroll-state;
   }
-  .matrix .matrix-label::after {
+  .matrix :is(.matrix-label, .matrix-measure)::after {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -190,38 +220,35 @@ table {
     opacity: 0;
   }
   @container scroll-state(stuck: left) {
-    .matrix .matrix-label::after {
+    .matrix :is(.matrix-label, .matrix-measure)::after {
       opacity: 1;
     }
   }
 }
 
-/* The two tables share their statement columns and scroll together, so their columns must be the same width. */
-.matrix .matrix-label {
-  width: 9rem;
-  min-width: 9rem;
-  max-width: 9rem;
+/* A region narrower than 20rem (a 320px phone, or large text) needs the room for one whole figure: only the names stay. */
+@container (min-width: 20rem) {
+  .matrix {
+    --matrix-pinned: calc(var(--matrix-label) + var(--matrix-measure));
+  }
+  .matrix .matrix-measure {
+    position: sticky;
+    left: var(--matrix-label);
+    z-index: 1;
+    background: var(--color-surface);
+  }
+  .matrix .matrix-label::after {
+    content: none;
+  }
 }
-.matrix thead th:nth-child(2) {
-  width: 6.5rem;
-  min-width: 6.5rem;
-}
+/* The statement columns share the width beside the pinned columns in whole columns of at least 7.75rem, so the region
+ * opens on the newest statement with its first visible column whole, never half hidden under them. A browser without
+ * round() keeps the fixed width above. */
 .matrix thead th:nth-child(n + 3) {
-  width: 7.75rem;
-  min-width: 7.75rem;
-}
-/* The statement columns share the width beside the pinned names in whole columns of at least 7.75rem, so the region
- * opens on the newest statement with its first visible column whole, never half hidden under the names. A browser
- * without round() keeps the fixed width above. */
-.table-scroll:has(> .matrix) {
-  container-type: inline-size;
-  /* Keeps the chosen column's tint, behind the table, in front of the card: a size container is no stacking context. */
-  isolation: isolate;
-}
-.matrix thead th:nth-child(n + 3) {
-  --matrix-columns: round(down, (100cqi - 9rem) / 7.75rem, 1);
-  width: calc((100cqi - 9rem) / max(var(--matrix-columns), 1));
-  min-width: calc((100cqi - 9rem) / max(var(--matrix-columns), 1));
+  --matrix-room: calc(100cqi - var(--matrix-pinned));
+  --matrix-columns: round(down, var(--matrix-room) / 7.75rem, 1);
+  width: calc(var(--matrix-room) / max(var(--matrix-columns), 1));
+  min-width: calc(var(--matrix-room) / max(var(--matrix-columns), 1));
 }
 
 /* Reading cues: the headline row leads, a missing figure recedes, a new year starts with a rule, the chosen statement is tinted. */
@@ -290,19 +317,6 @@ table {
   margin-inline: 0.375rem;
   color: var(--color-text);
 }
-@media (max-width: 47.5rem) {
-  /* Less of a phone's width goes to the frozen names, so more of the statements show beside them. */
-  .matrix .matrix-label {
-    width: 7rem;
-    min-width: 7rem;
-    max-width: 7rem;
-  }
-  .matrix thead th:nth-child(2) {
-    width: 6rem;
-    min-width: 6rem;
-  }
-}
-
 .matrix tbody th[scope="row"]:not([rowspan]) {
   font-weight: var(--weight-regular);
   color: var(--color-muted);

@@ -94,7 +94,9 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
                 <th scope="col" class="matrix-label">
                   Portfolio
                 </th>
-                <th scope="col">Measure</th>
+                <th scope="col" class="matrix-measure">
+                  Measure
+                </th>
                 {dates.map((date, position) => (
                   <th key={date} scope="col" class={columnClass(periods, position, index)}>
                     <StatementHeading label={labels[position]} date={date} />
@@ -107,7 +109,9 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
                 <th scope="row" class="matrix-label">
                   Total portfolio value
                 </th>
-                <th scope="row">Currency</th>
+                <th scope="row" class="matrix-measure">
+                  Currency
+                </th>
                 {months.map((month, position) => (
                   <td key={month.date} class={columnClass(periods, position, index)}>
                     <Amount cents={month.value} />
@@ -128,7 +132,9 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
                     <th scope="row" rowSpan={2} class="matrix-label">
                       Growth from {label}
                     </th>
-                    <th scope="row">Currency</th>
+                    <th scope="row" class="matrix-measure">
+                      Currency
+                    </th>
                     {months.map((month, position) => {
                       const { cls, text } = cellMark(marks.amount, position, "amount");
                       return (
@@ -142,7 +148,9 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
                     })}
                   </tr>,
                   <tr key={`${label}-percent`}>
-                    <th scope="row">Percentage</th>
+                    <th scope="row" class="matrix-measure">
+                      Percentage
+                    </th>
                     {months.map((month, position) => {
                       const { cls, text } = cellMark(marks.percent, position, "percent");
                       return (
@@ -177,7 +185,9 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
                 <th scope="col" class="matrix-label">
                   Fund
                 </th>
-                <th scope="col">Measure</th>
+                <th scope="col" class="matrix-measure">
+                  Measure
+                </th>
                 {dates.map((date, position) => (
                   <th key={date} scope="col" class={columnClass(periods, position, index)}>
                     <StatementHeading label={labels[position]} date={date} />
@@ -191,7 +201,9 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
                   <th scope="row" rowSpan={2} class="matrix-label">
                     {fund.name}
                   </th>
-                  <th scope="row">Value</th>
+                  <th scope="row" class="matrix-measure">
+                    Value
+                  </th>
                   {dates.map((date, position) => (
                     <td key={date} class={columnClass(periods, position, index)}>
                       <Amount cents={fund.values[observationAt(date)] ?? null} />
@@ -199,7 +211,9 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
                   ))}
                 </tr>,
                 <tr key={`${fund.isin}-net`} class="matrix-secondary">
-                  <th scope="row">Net invested</th>
+                  <th scope="row" class="matrix-measure">
+                    Net invested
+                  </th>
                   {dates.map((date, position) => (
                     <td key={date} class={columnClass(periods, position, index)}>
                       <Amount cents={fund.netInvested[observationAt(date)] ?? null} />
