@@ -5,6 +5,7 @@ import { countOf } from "../../../presentation/count-text";
 import { Icon } from "../../../shared/ui/icons";
 import type { HeadlineChange, OverviewHeadline, OverviewKpi } from "../model/overview-model";
 import { ChangeFigures, LedgerRow, ValueCard } from "./value-ledger";
+import { ButtonLink } from "../../../shared/controls/actions/button-link";
 
 /** A month's name, for example `November`, from any day in it. */
 function monthName(date: IsoDate): string {
@@ -69,9 +70,9 @@ export function PortfolioValueCard(props: {
       gain={{ label: "Total gain", cents: props.gain?.amount ?? null, ratio: props.gain?.percent ?? null }}
       rows={months}
     >
-      <a class="hero-action value-card-action" href="#import">
+      <ButtonLink level="primary" class="value-card-action" href="#import">
         <Icon name="import" size={20} current /> Add statement
-      </a>
+      </ButtonLink>
     </ValueCard>
   );
 }

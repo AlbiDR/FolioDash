@@ -79,6 +79,7 @@ export function PageNav(props: {
         {props.items.map((item) => (
           <li key={item.id}>
             <Button
+              level="bare"
               class="page-nav-item"
               aria-current={item.id === current ? "location" : undefined}
               onClick={() => {

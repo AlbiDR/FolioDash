@@ -30,6 +30,7 @@ export function ChartLegend(props: {
             style={fundStyle(entry.fundColor)}
           >
             <Button
+              level="bare"
               class="chart-legend-button"
               aria-pressed={props.highlight === entry.id}
               aria-label={`Highlight ${entry.label}`}

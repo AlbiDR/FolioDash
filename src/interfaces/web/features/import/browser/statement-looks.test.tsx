@@ -85,8 +85,8 @@ it("shows Back to Portfolio after a save as the ordinary button, and keeps it a 
   const back = found(".import-saved-actions > a");
   expect(back.textContent).toBe("Back to Portfolio");
   expect(back.getAttribute("href")).toBe("#overview");
-  // The ordinary button is the bare element: its look has no class (forms-and-buttons.css).
   const plain = host.appendChild(document.createElement("button"));
+  plain.className = "secondary";
   const look = (element: Element) => {
     const { color, backgroundColor, borderTopLeftRadius, fontSize, fontWeight, paddingLeft, textDecorationLine } =
       getComputedStyle(element);

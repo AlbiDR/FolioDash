@@ -38,6 +38,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 return (
                   <li key={value}>
                     <Button
+                      level="bare"
                       aria-pressed={value === year}
                       onClick={() => {
                         setYear(value);

@@ -7,9 +7,6 @@
 :is(.portfolio-dashboard, .months) .hero-value {
   letter-spacing: -0.045em;
 }
-:is(.portfolio-dashboard, .months) .hero-action {
-  background: color-mix(in srgb, var(--color-on-hero) 8%, transparent);
-}
 @media (hover: hover) and (pointer: fine) {
   :is(.portfolio-dashboard, .months) > .hero:hover {
     box-shadow:

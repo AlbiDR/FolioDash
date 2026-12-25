@@ -72,6 +72,7 @@ export function FundValueCard(props: {
             {/* The whole ISIN is the Copy control (owner, 2026-12-20); a screen reader hears the ISIN, then the action. */}
             <span class="visually-hidden">ISIN {isin}</span>
             <Button
+              level="bare"
               class="value-card-copy"
               aria-label={label}
               title={label}

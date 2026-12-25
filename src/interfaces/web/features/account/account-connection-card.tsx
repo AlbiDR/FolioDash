@@ -116,7 +116,7 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
       )}
       {!signedOut && (
         <Button
-          class="link-button"
+          level="quiet"
           disabled={busy || !props.clientConfigured}
           onClick={() => void run(() => actions.reconnect({ differentAccount: true }), "connect")}
         >

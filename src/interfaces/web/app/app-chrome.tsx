@@ -233,6 +233,7 @@ export function AppTopbar(props: {
         (data.connection === "waiting" || data.connection === "reconnect" ? (
           // Always one tap away, on every screen, and its own click is the gesture Google's window needs.
           <Button
+            level="bare"
             class="status-chip"
             title="Sync with Google now"
             aria-label={source.label}

@@ -11,6 +11,7 @@ import { PendingButton } from "./pending-button";
 export function CheckSaveButton(props: { readonly onCheck: () => void; readonly checking?: boolean }): JSX.Element {
   return (
     <PendingButton
+      level="primary"
       busy={props.checking === true}
       label="Check what happened"
       busyLabel="Checking the save…"

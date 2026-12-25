@@ -141,6 +141,7 @@ export function RangeSelector<Id extends string>(props: {
     >
       {props.options.map((option) => (
         <Button
+          level="bare"
           key={option.id}
           aria-pressed={option.id === props.value}
           tabIndex={option.id === props.value ? 0 : -1}

@@ -47,7 +47,7 @@ p {
 }
 
 /* A link drawn as a button takes the button's own label color. */
-a:where(:not(.link-button)) {
+a:where(:not(.primary, .secondary)) {
   color: var(--color-accent);
 }
 

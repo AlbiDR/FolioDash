@@ -211,7 +211,6 @@ export function FundQuestion(props: {
             />
           </div>
           <Button
-            class="link-button"
             disabled={locked || (amount(answer.moneyIn) === 0 && amount(answer.moneyOut) === 0)}
             onClick={() => {
               update(row.isin, { moneyIn: "0", moneyOut: "0" });

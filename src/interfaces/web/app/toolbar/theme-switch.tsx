@@ -71,6 +71,7 @@ export function ThemeSwitch(props: {
     <div class="theme-split" role="group" aria-label="Theme" data-auto={auto} data-shows={props.shown}>
       <span class="theme-thumb" aria-hidden="true" />
       <Button
+        level="bare"
         class="theme-half theme-flip"
         aria-label={`Theme: ${props.shown}. Switch to ${other}`}
         title={`Switch to ${other}`}
@@ -93,6 +94,7 @@ export function ThemeSwitch(props: {
         </svg>
       </Button>
       <Button
+        level="bare"
         class="theme-half theme-auto"
         aria-label="Auto"
         aria-pressed={auto}

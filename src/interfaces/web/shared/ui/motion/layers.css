@@ -192,12 +192,6 @@ details[open]:not([data-closing]) > summary::before {
     transition: none;
   }
 }
-.expense-note-actions button {
-  transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth),
-    transform var(--duration-press) var(--ease-smooth);
-}
 .notice {
   transition:
     background-color var(--duration-short) var(--ease-smooth),
@@ -250,12 +244,6 @@ details[open]:not([data-closing]) > summary::before {
     animation: none;
   }
 }
-.expense-note-actions button > svg {
-  transition: scale var(--duration-feedback) var(--ease-standard);
-}
-.expense-note-actions button:not(:disabled):active > svg {
-  scale: var(--motion-press);
-}
 @media (prefers-reduced-motion: reduce) {
   /* Explicitly cover the native disclosure pseudo-element as well as inherited size interpolation. */
   details {
@@ -263,9 +251,6 @@ details[open]:not([data-closing]) > summary::before {
   }
   details::details-content {
     transition: none !important;
-  }
-  .expense-note-actions button > svg {
-    scale: none !important;
   }
 }
 /* Retained notices collapse both their box and the parent row gap. CSS reverses an interrupted
@@ -320,13 +305,6 @@ details[open]:not([data-closing]) > summary::before {
   }
   .notice a:active {
     translate: var(--motion-nudge) 0;
-  }
-  .review-problem button:active,
-  .expense-conflict button:active {
-    scale: var(--motion-control-press);
-  }
-  .app-update button:active {
-    scale: var(--motion-control-press);
   }
 }
 @keyframes feedback-enter {

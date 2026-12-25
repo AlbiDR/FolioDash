@@ -20,31 +20,35 @@
   border-radius: var(--shape-xl);
 }
 
+/* The square of a button that shows only its icon, 40px at every width; its hit box reaches 48px (below). Raised like a
+ * secondary button (shared/ui/control-feedback.css). */
 .icon-button {
+  position: relative;
   display: inline-grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: var(--control-crowded);
+  min-width: var(--control-crowded);
+  height: var(--control-crowded);
+  min-height: var(--control-crowded);
   padding: 0;
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  background: var(--raised-fill);
   border: 0;
-  border-radius: var(--shape-full);
+  border-radius: var(--shape-md);
+  text-decoration: none;
   cursor: pointer;
 }
-
-.icon-button:active {
-  scale: var(--motion-control-press);
+.icon-button::after,
+.privacy-toggle::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--control-crowded) - var(--touch-target)) / 2);
 }
 
 /* A view's reset icon (ResetView, shared/controls/actions/reset-view.tsx): the toolbar's raised squircle at the toolbar's
  * size, shown only while the view is off its default. At rest it keeps its slot but is not seen or pressed. */
 .reset-view {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
   color: var(--color-muted);
-  border-radius: var(--shape-md);
 }
 /* Scoped under the shell to stand above every control's disabled look (`.shell :is(button, …):disabled`, half opacity). */
 .shell button.icon-button.reset-view[data-active="false"] {
@@ -58,7 +62,7 @@
 
 /* The toolbar's controls share one control radius, a squircle and never a full pill; the theme control's thumb and
  * halves, inset 4px, take the nested radius. */
-.topbar :is(.icon-button, .privacy-toggle, .theme-split, .status-chip) {
+.topbar :is(.theme-split, .status-chip) {
   border-radius: var(--shape-md);
 }
 .topbar :is(.theme-thumb, .theme-half) {
@@ -156,9 +160,6 @@ button.status-chip {
   }
 }
 /* A newer version is waiting: the refresh button wears the accent dot until it is loaded. */
-.update-now {
-  position: relative;
-}
 .update-now[data-ready="true"]::before {
   content: "";
   position: absolute;
@@ -170,12 +171,6 @@ button.status-chip {
   background: var(--color-accent);
   box-shadow: 0 0 0 2px var(--color-surface);
   pointer-events: none;
-}
-
-.link-button {
-  display: inline-grid;
-  place-items: center;
-  text-decoration: none;
 }
 
 .status-dot {
@@ -205,30 +200,24 @@ button.status-chip {
     display: inline;
   }
 }
-a.icon-button {
-  text-decoration: none;
-}
-
 .privacy-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  position: relative;
   min-width: 11.75rem;
-  height: 2.25rem;
+  height: var(--control-crowded);
+  min-height: var(--control-crowded);
   padding: 0 var(--space-3);
   font: inherit;
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  background: var(--raised-fill);
   border: 0;
-  border-radius: var(--shape-full);
+  border-radius: var(--shape-md);
   cursor: pointer;
-}
-
-.privacy-toggle:active {
-  scale: var(--motion-control-press);
 }
 
 /* Hidden amounts: a lighter tint of the accent than elsewhere, so the accent word on it keeps 4.5:1 under a pointer too. */
@@ -244,8 +233,8 @@ a.icon-button {
   }
 
   .privacy-toggle {
-    min-width: 2.25rem;
-    width: 2.25rem;
+    min-width: var(--control-crowded);
+    width: var(--control-crowded);
     padding: 0;
   }
 

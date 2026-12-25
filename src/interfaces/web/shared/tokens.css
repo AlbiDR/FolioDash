@@ -150,6 +150,15 @@
   --raised-press:
     inset 0 0 0 999px light-dark(rgba(59, 71, 99, 0.13), rgba(5, 7, 12, 0.6)),
     inset 0 0 0 1px var(--control-raised-edge), var(--shadow-handle-press);
+  /* A row and a chosen thumb: the same surface, resting on air, so without the crisp lower edge of a button. The same list
+   * of layers in each state. */
+  --surface-rest: inset 0 0 0 999px transparent, inset 0 0 0 1px var(--edge-raised), var(--depth-row);
+  --surface-lift:
+    inset 0 0 0 999px light-dark(rgba(36, 86, 207, 0.03), rgba(242, 244, 248, 0.05)),
+    inset 0 0 0 1px var(--edge-raised), var(--depth-float);
+  --surface-press:
+    inset 0 0 0 999px light-dark(rgba(59, 71, 99, 0.13), rgba(5, 7, 12, 0.6)), inset 0 0 0 1px var(--edge-raised),
+    0 0 1px transparent, 0 0 2px transparent, inset 0 2px 5px var(--shadow-inset);
   /* The one blue action, raised the same way. */
   --primary-raised-top: light-dark(#346aec, #96bbfe);
   --primary-raised-edge: light-dark(rgba(26, 72, 188, 0.5), rgba(255, 255, 255, 0.18));
@@ -229,7 +238,8 @@
 
   /* Motion, named by role (docs/design/polished-by-default.md). Pick the role, not a value. Reduced motion keeps these
    * values: the global overrides remove every transition and animation, and the movement distances fall to zero. */
-  --time-press: 100ms; /* a press and its release */
+  --time-press: 100ms; /* a control going down under a press */
+  --time-release: 280ms; /* a pressed control coming back up */
   --time-cue: 150ms; /* a one-shot cue on a control */
   --time-state: 180ms; /* hover, focus, colour and selection changes */
   --time-emphasis: 220ms; /* a change that settles with emphasis, such as a confirmed selection */
@@ -272,7 +282,6 @@
   --motion-icon-press: 0.9; /* an icon inside a control that is being pressed */
   --motion-dot-grow: 1.25; /* a state dot answering its row */
   --motion-control-press: 0.97;
-  --motion-control-brightness: 0.94;
   --motion-choice-hover: 1.08;
   --motion-mark-brightness: 1.18;
   --motion-mark-press-opacity: 0.65;

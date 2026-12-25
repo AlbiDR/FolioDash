@@ -26,6 +26,7 @@ import { ScreenIntro } from "../../presentation/screen-intro";
 import { RowLink } from "../../shared/controls/row-link";
 import { Notice } from "../../shared/controls/notice";
 import { Card } from "../../shared/controls/cards/card";
+import { ButtonLink } from "../../shared/controls/actions/button-link";
 
 /**
  * The dashboard: every widget reads from one model and one time range, and
@@ -63,9 +64,9 @@ export function OverviewView(props: {
             Import your latest bank statement, or bring your existing history. You check the dates, opening amounts and
             money movements before anything is saved.
           </p>
-          <a class="primary link-button" href="#import">
+          <ButtonLink level="primary" href="#import">
             Add your first statement <Icon name="chevron" size={16} />
-          </a>
+          </ButtonLink>
           <p class="hint">Your figures appear here after your first confirmed import.</p>
           <RowLink href="#checkpoints">Record a value-only checkpoint instead</RowLink>
         </Card>

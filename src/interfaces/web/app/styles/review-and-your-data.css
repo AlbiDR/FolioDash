@@ -118,10 +118,6 @@
 .import-choice-text > span {
   color: var(--color-muted);
 }
-/* The usual way in carries the page's one accent, as a hairline; the other stays neutral. */
-.import-choice[data-primary] {
-  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--edge-raised));
-}
 .import .file-pick,
 .import .import-choice .method-switch {
   justify-self: start;

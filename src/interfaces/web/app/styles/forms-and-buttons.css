@@ -72,28 +72,12 @@
   gap: var(--space-3);
   margin-top: var(--space-1);
 }
-.manual-fund .link-button {
-  margin-left: auto;
-  font-weight: var(--weight-regular);
+.manual-fund-foot > .quiet-action {
+  margin-inline-start: auto;
   white-space: nowrap;
-  background: transparent;
-  color: var(--color-muted);
-  font-size: var(--text-small);
 }
 .manual-same-note {
   margin: 0;
-}
-
-/* The quiet text button: a secondary action that should not compete with the primary one (Remove, Back to values). */
-.quiet-action {
-  background: transparent;
-  color: var(--color-muted);
-}
-@media (hover: hover) and (pointer: fine) {
-  .quiet-action:not(:disabled):hover {
-    background: color-mix(in srgb, var(--color-text) 6%, transparent);
-    color: var(--color-text);
-  }
 }
 
 .manual-total {
@@ -413,62 +397,77 @@ fieldset.choice input[type="radio"] {
 }
 
 /* ---------- Buttons ----------
- * One shape, a pill, and three levels of emphasis. The label names the action; the level says how much it matters.
- *   .primary   filled: the one main action of a group
- *   (default)  tonal: any other action, also a link drawn as a button (.link-button)
- *   .quiet     text only: a minor, reversible action
- * Components with their own look (the dock, segmented controls, chips, icon buttons) set their own surface;
- * these defaults have no specificity, so they only fill in what a component leaves out. */
-:where(button, a.link-button:not(.primary)) {
+ * One shape and two looks (shared/controls/actions/button.tsx). The label names the action; the look says how much it
+ * matters.
+ *   .primary       blue: the one main action of a group, 48px high with a body-size label
+ *   .secondary     raised and neutral: any other action, with a small label
+ *   .quiet-action  words only, like a link: a minor action that can be undone
+ * Their colors, depth, hover, press and focus are in shared/ui/control-feedback.css; the 40px height of a secondary
+ * button on a wide screen is in controls-compact.css. A row, a tab or a chip draws itself: for them this only takes the
+ * browser's own box away, with no specificity. */
+:where(button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--touch-target);
-  padding: 0 var(--space-4);
+  padding: 0;
   border: 0;
-  border-radius: var(--shape-full);
-  background: var(--color-accent-soft);
-  color: color-mix(in srgb, var(--color-accent) 80%, var(--color-text));
+  border-radius: var(--shape-md);
+  background: transparent;
+  color: inherit;
   font: inherit;
-  font-size: var(--text-body);
-  font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
   text-align: center;
   cursor: pointer;
 }
-
-.primary {
+.primary,
+.secondary,
+.quiet-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  justify-self: start;
   gap: var(--space-2);
   min-height: var(--touch-target);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-3);
   border: 0;
-  border-radius: var(--shape-full);
-  color: var(--color-on-accent);
-  background: var(--color-accent);
-  font-size: var(--text-body);
+  border-radius: var(--shape-md);
+  color: var(--color-text);
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
-
-.quiet {
-  background: transparent;
-  padding-inline: var(--space-2);
-  color: var(--color-accent);
+.primary {
+  justify-self: start;
+  color: var(--color-on-accent);
+  background: var(--primary-fill) var(--color-accent);
+  font-size: var(--text-body);
 }
-
-.primary:active {
-  scale: var(--motion-control-press);
+.secondary {
+  background: var(--raised-fill);
+}
+.quiet-action {
+  padding-inline: var(--space-2);
+  border-radius: var(--shape-sm);
+  color: var(--color-muted);
+}
+/* On a line of its own its words stand on the text edge of what is above. */
+:is(.card, .card-body, .entry-panel) > .quiet-action {
+  justify-self: start;
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+@media (hover: hover) and (pointer: fine) {
+  .quiet-action:not(:disabled):hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 button:disabled {
   cursor: default;
-  opacity: 0.5;
 }
 
 /* Empty live regions at the end of the questions stay announced but take no row, so they add no gap below the cards and

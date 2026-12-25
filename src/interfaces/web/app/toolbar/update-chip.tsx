@@ -13,6 +13,7 @@ export function UpdateChip(props: { readonly build: string; readonly onDismiss: 
   const { revision, builtAt } = describeBuild(props.build);
   return (
     <Button
+      level="bare"
       class="status-chip update-chip"
       title={builtAt === null ? "Dismiss" : `Built ${builtAt}. Press to dismiss.`}
       onClick={props.onDismiss}

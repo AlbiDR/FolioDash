@@ -112,14 +112,9 @@
   gap: var(--space-2);
 }
 .month-actions button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: var(--space-1);
   padding-inline: var(--space-2);
   white-space: nowrap;
-  /* Neutral raised buttons: blue is only the selection (portfolio-mobile-redesign.md, Month by month). */
-  color: var(--color-text);
 }
 /* The statement card shares the Portfolio value card's surface. */
 .months > .month-summary {
@@ -219,19 +214,9 @@
   }
 }
 
-/* Hover only where a pointer can hover; on touch it would stick after a tap and look selected. */
-@media (hover: hover) and (pointer: fine) {
-  .hero-action:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-on-hero) 14%, transparent);
-  }
-}
-
 @media (forced-colors: active) {
   .hero {
     border: 1px solid CanvasText;
-  }
-  .hero-action {
-    border-color: CanvasText;
   }
 }
 

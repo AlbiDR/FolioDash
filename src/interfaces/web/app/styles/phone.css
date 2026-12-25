@@ -122,24 +122,12 @@
   .topbar-controls {
     gap: var(--space-2);
   }
-  .shell .topbar :is(.icon-button, .privacy-toggle) {
-    position: relative;
-    width: var(--control-crowded);
-    min-width: var(--control-crowded);
-    height: var(--control-crowded);
-    min-height: var(--control-crowded);
-  }
   .shell .topbar .theme-split {
     height: var(--control-crowded);
   }
   .shell .topbar .theme-half {
     position: relative;
     min-height: 0;
-  }
-  .shell .topbar :is(.icon-button, .privacy-toggle)::after {
-    content: "";
-    position: absolute;
-    inset: calc((var(--control-crowded) - var(--touch-target)) / 2);
   }
   .shell .topbar .theme-half::after {
     content: "";
@@ -182,7 +170,7 @@
   }
   button,
   .primary,
-  .link-button {
+  .secondary {
     min-height: var(--touch-target);
     white-space: normal;
   }
@@ -231,5 +219,12 @@
   .review button,
   .account button {
     max-width: 100%;
+  }
+  .import-choice {
+    padding: var(--space-3);
+  }
+  .import .file-pick,
+  .import .import-choice .method-switch {
+    justify-self: stretch;
   }
 }

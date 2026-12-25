@@ -118,6 +118,7 @@ export function PrivacyToggle(props: {
   const { icon, ...glance } = useEyeMotion(props.hidden);
   return (
     <Button
+      level="bare"
       class="privacy-toggle"
       aria-pressed={props.hidden}
       onClick={() => {

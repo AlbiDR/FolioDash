@@ -75,18 +75,6 @@
   padding-inline: var(--space-2);
   white-space: nowrap;
 }
-/* Buttons inside these panels are pills with a tone outline, like every notice action. */
-.expense-note button,
-.expense-review button:not(.primary),
-.expense-conflict button {
-  border: 0;
-  border-radius: var(--shape-full);
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 45%, transparent);
-}
-.expense-review button.primary {
-  border-radius: var(--shape-full);
-}
 .expense-review {
   margin-top: var(--space-3);
 }
@@ -243,10 +231,8 @@ h3.expense-group-title {
   display: grid;
   min-width: 0;
 }
-/* Save and its quiet partner are one size: the 40px compact height the page audit allows. */
 .expense-save-dock .expense-entry-actions > button,
 .expense-save-dock .expense-save-slot > button {
-  min-height: 2.5rem;
   padding-inline: var(--space-2);
   white-space: nowrap;
 }
@@ -258,10 +244,6 @@ h3.expense-group-title {
 .expense-save-dock .expense-save-slot > button {
   grid-area: 1 / 1;
   width: 100%;
-  min-height: 2.5rem;
-}
-.expense-entry .expense-secondary-actions > button {
-  min-height: 2.5rem;
 }
 .expense-save-slot[data-private="true"] > .expense-save-button,
 .expense-save-slot[data-private="false"] > .expense-reveal {

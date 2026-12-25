@@ -282,7 +282,7 @@ export function ManualEntry(props: {
                     </StatusTag>
                   )}
                   <Button
-                    class="link-button"
+                    level="quiet"
                     aria-label={
                       row.known
                         ? `Mark ${row.name} as no longer held`

@@ -206,36 +206,15 @@ html:has(.page-nav) {
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-semibold);
 }
-:is(.notice, .review-problem, .review-adjustments) a:where(:not(.link-button)) {
+:is(.notice, .review-problem, .review-adjustments) a:where(:not(.primary, .secondary)) {
   color: inherit;
   font-weight: var(--weight-semibold);
   text-underline-offset: 0.2em;
 }
 /* An action sits on its own row under the text, so the icon always lines up with the first line and the sentence
  * around the action is never split. */
-:is(.notice, .review-problem, .review-adjustments) > button:not(.primary),
+:is(.notice, .review-problem, .review-adjustments) > button,
 :is(.notice, .review-problem, .review-adjustments) .confirm-action button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--touch-target);
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: var(--shape-full);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  --focus-ink: var(--color-on-accent); /* a ring in the accent would vanish on the accent */
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-title);
-  text-align: center;
-  cursor: pointer;
-}
-.notice > button:not(.primary),
-:is(.notice, .review-problem, .review-adjustments) .confirm-action button {
-  margin: var(--space-2) var(--space-2) 0 0;
-}
-:is(.review-problem, .review-adjustments) > button:not(.primary) {
   margin: var(--space-2) var(--space-2) 0 0;
 }
 /* ---------- A button that asks before it acts ----------
@@ -268,17 +247,6 @@ html:has(.page-nav) {
 .notice .confirm-question > p {
   margin-top: var(--space-2);
 }
-/* The answer that acts leads, and the one that keeps things as they are stands back, on a card and on a tint alike. */
-.confirm-action .confirm-question .confirm-keep {
-  background: color-mix(in srgb, var(--color-text) 8%, transparent);
-  color: var(--color-text);
-}
-@media (hover: hover) and (pointer: fine) {
-  .confirm-action .confirm-question .confirm-keep:not(:disabled):hover {
-    background: color-mix(in srgb, var(--color-text) 14%, transparent);
-  }
-}
-
 /* ---------- Banners: one slim row ----------
  * The banners above a page (the sample notice and the update notices, all drawn by shared/controls/banner.tsx) are the
  * notice family in one slim row: the sentence in secondary small text with its link in the text colour, then the one
@@ -320,18 +288,20 @@ html:has(.page-nav) {
   flex-basis: 100%;
   margin: 0;
 }
-.notice.banner > button:not(.primary) {
+.notice.banner > button {
   flex: none;
   margin: 0;
-  padding-inline: var(--space-3);
-  border-radius: var(--shape-md);
-  color: var(--color-text);
-  --focus-ink: initial; /* neutral, so its ring is the page's blue */
 }
-:is(.notice, .review-problem, .review-adjustments) > button:not(.primary):disabled,
-:is(.notice, .review-problem, .review-adjustments) .confirm-action button:disabled {
-  opacity: 0.5;
-  cursor: default;
+/* On a phone the action is a row of its own under the sentence, from the icon's edge to the banner's. */
+@media (max-width: 47.5rem) {
+  .notice.banner {
+    padding: var(--space-3) var(--space-3) var(--space-3) calc(var(--space-3) + 1.5rem);
+    row-gap: var(--space-2);
+  }
+  .notice.banner > button {
+    flex: 1 0 calc(100% + 1.5rem);
+    margin-inline-start: -1.5rem;
+  }
 }
 
 /* Hover feedback only where a pointer can really hover. On a touch screen a hover state sticks after a tap and
@@ -340,16 +310,9 @@ html:has(.page-nav) {
   .nav-link:hover {
     background: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
-  .icon-button:hover {
-    background: color-mix(in srgb, var(--color-text) 6%, transparent);
-  }
   a.status-chip:hover,
   button.status-chip:hover {
     background: color-mix(in srgb, var(--color-text) 6%, transparent);
-  }
-  :is(.notice, .review-problem, .review-adjustments) > button:not(.primary):not(:disabled):hover,
-  :is(.notice, .review-problem, .review-adjustments) .confirm-action button:not(:disabled):hover {
-    background: color-mix(in srgb, var(--color-accent) 86%, var(--color-text));
   }
   /* Neutral like the selection: a chip under a pointer takes the text colour on a light tint, never the accent. */
   .page-nav .page-nav-item:not([aria-current]):hover {

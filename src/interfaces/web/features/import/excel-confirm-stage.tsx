@@ -12,6 +12,7 @@ import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { IssueList } from "../../shared/controls/issue-list";
 import { Button } from "../../shared/controls/actions/button";
+import { ButtonLink } from "../../shared/controls/actions/button-link";
 
 /** From the final confirmation to the end: the saves in progress, a pause with its way on, or the finished history. */
 export function ExcelConfirmStage(props: {
@@ -104,9 +105,9 @@ export function ExcelConfirmStage(props: {
       {stage === "done" && (
         <>
           <LiveStatus>{saveText.excelImport.done}</LiveStatus>
-          <a class="primary link-button" href="#overview">
+          <ButtonLink level="primary" href="#overview">
             View your portfolio
-          </a>
+          </ButtonLink>
         </>
       )}
     </>

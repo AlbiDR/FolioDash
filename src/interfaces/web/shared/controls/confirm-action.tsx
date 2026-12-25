@@ -92,6 +92,7 @@ export function ConfirmAction(props: {
   const answers = (
     <>
       <PendingButton
+        level="primary"
         busy={busy}
         label={confirmLabel}
         busyLabel={props.busyLabel ?? confirmLabel}
@@ -100,7 +101,6 @@ export function ConfirmAction(props: {
       />
       <Button
         ref={keep}
-        class="confirm-keep"
         disabled={busy}
         onClick={() => {
           onAsk(false);

@@ -155,8 +155,7 @@
     translate var(--duration-short) var(--ease-smooth);
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-nav-item,
-  .expense-date-controls button {
+  .page-nav-item {
     translate: none !important;
   }
 }

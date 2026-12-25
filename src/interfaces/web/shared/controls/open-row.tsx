@@ -23,6 +23,7 @@ export function OpenRow(props: {
 }): JSX.Element {
   return (
     <Button
+      level="bare"
       class={props.class === undefined ? "open-row" : `open-row ${props.class}`}
       disabled={props.disabled}
       aria-pressed={props.pressed}

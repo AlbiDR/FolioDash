@@ -53,7 +53,6 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
       controls={
         <div class="expense-week-controls">
           <IconButton
-            bare
             label="Previous week"
             onClick={() => {
               const date = shiftDate(week, -7);
@@ -63,7 +62,6 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
             <Icon name="back" size={20} />
           </IconButton>
           <IconButton
-            bare
             label="Next week"
             onClick={() => {
               const date = shiftDate(week, 7);

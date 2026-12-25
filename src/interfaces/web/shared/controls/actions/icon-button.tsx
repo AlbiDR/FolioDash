@@ -10,15 +10,18 @@ import { Button } from "./button";
  */
 export function IconButton({
   label,
-  bare = false,
   class: own,
   ...attributes
 }: Omit<ComponentProps<typeof Button>, "aria-label" | "level"> & {
   /** What pressing it does, such as "Previous week". */
   readonly label: string;
-  /** Without the raised square: the part it stands in draws it. */
-  readonly bare?: boolean;
 }): JSX.Element {
-  const names = [bare ? undefined : "icon-button", own].filter(Boolean).join(" ");
-  return <Button {...attributes} class={names} aria-label={label} />;
+  return (
+    <Button
+      {...attributes}
+      level="bare"
+      class={own === undefined ? "icon-button" : `icon-button ${own}`}
+      aria-label={label}
+    />
+  );
 }

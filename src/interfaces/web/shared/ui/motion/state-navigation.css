@@ -6,12 +6,6 @@
     color var(--duration-short) var(--ease-smooth),
     transform var(--duration-short) var(--ease-smooth);
 }
-.privacy-toggle {
-  transition:
-    background var(--duration-short) var(--ease-smooth),
-    color var(--duration-short) var(--ease-smooth),
-    transform var(--duration-short) var(--ease-smooth);
-}
 /* 04: A navigation icon eases into its engaged pose under a pointer or focus and holds it while its page is current (state-icons.css). */
 /* 05: The navigation icon acknowledges a press independently of the tab surface. */
 .nav-link > svg {
@@ -23,13 +17,6 @@
 /* 09: Privacy icon swap; amounts themselves are replaced immediately. The eye is struck through or opens again (state-icons.css). */
 .privacy-icon {
   display: inline-flex;
-}
-/* 10: Privacy-state halo. */
-.privacy-toggle {
-  transition:
-    background var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth),
-    transform var(--duration-press) var(--ease-smooth);
 }
 .privacy-toggle[aria-pressed="true"] {
   --control-rest: inset 0 0 0 1px var(--color-accent);
@@ -111,8 +98,7 @@
   transition: transform var(--duration-feedback) var(--ease-smooth);
 }
 .row-link,
-.demo-nav a,
-.link-button {
+.demo-nav a {
   transition:
     color var(--duration-short) var(--ease-smooth),
     background-color var(--duration-short) var(--ease-smooth),

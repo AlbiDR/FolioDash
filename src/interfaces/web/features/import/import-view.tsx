@@ -32,6 +32,7 @@ import { OpenRow } from "../../shared/controls/open-row";
 import { ScreenIntro } from "../../presentation/screen-intro";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
+import { ButtonLink } from "../../shared/controls/actions/button-link";
 
 type Phase =
   | { readonly name: "idle" }
@@ -244,9 +245,7 @@ export function ImportView(props: {
                 >
                   Add another
                 </Button>
-                <a class="link-button" href="#overview">
-                  Back to Portfolio
-                </a>
+                <ButtonLink href="#overview">Back to Portfolio</ButtonLink>
               </div>
             }
           >
@@ -312,7 +311,7 @@ export function ImportView(props: {
         </div>
         <div id="file-entry-panel" class="entry-panel" hidden={method !== "file"}>
           <div class="import-file">
-            <div class="import-choice" data-primary="true">
+            <div class="import-choice">
               <p class="import-choice-text">
                 <strong>From a bank file</strong>
                 <span id="file-entry-privacy">

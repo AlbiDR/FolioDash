@@ -16,24 +16,24 @@ export const everyControl = [
 export const components = {
   // Actions
   "Button": {
-    app: "Button (level primary, quiet or none), .hero-action and the banner button; PendingButton when the action takes time",
-    code: ["shared/controls/actions/button.tsx", "shared/controls/pending-button.tsx", "app/styles/forms-and-buttons.css", "shared/ui/control-feedback.css", "app/styles/content-and-notices.css", "features/overview/styles/summary.css"],
+    app: "Button (level primary or secondary), ButtonLink when the step is a page, and PendingButton when it takes time",
+    code: ["shared/controls/actions/button.tsx", "shared/controls/actions/button-link.tsx", "shared/controls/pending-button.tsx", "app/styles/forms-and-buttons.css", "shared/ui/control-feedback.css", "app/styles/content-and-notices.css", "features/overview/styles/summary.css"],
     variants: { Kind: ["Primary", "Accent", "Secondary"] }, states: [...RFPD, "Busy"],
-    status: "merge", change: "Five looks become two: a blue primary and a raised neutral secondary, both 12px squircles instead of pills. The colors and depth of both are in place since stage 1 of the new look; the shape and the tonal buttons are not.",
-    notes: ["Accent is Primary without the icon: one look in code, with an optional icon.", "PendingButton keeps the width of its longest label while busy, stays readable, and says it is busy (aria-busy).", "The secondary is drawn 40px high; the app's buttons are 48px.", "A disabled primary turns gray (surface-2 fill, card edge, muted label) instead of fading; a busy one stays solid.", "ConfirmAction, ConsentAction and RevealGate are this Button too: the two answers of a question, the button a tick unlocks (the Confirmations board), and Show amounts in place of a locked action (Day entry).", "Back to Portfolio after a save is a link, not a button: it takes the secondary's look from `a.link-button` in forms-and-buttons.css."],
+    status: "same",
+    notes: ["Accent is Primary without the icon: one look in code, with an optional icon.", "PendingButton keeps the width of its longest label while busy, stays readable, and says it is busy (aria-busy).", "The secondary is drawn 40px high in a window 1024px wide or more with a mouse; on touch it is 48px, as every button is there.", "A disabled primary turns gray (surface-2 fill, card edge, muted label) instead of fading; a busy one stays solid.", "ConfirmAction, ConsentAction and RevealGate are this Button too: the two answers of a question, the button a tick unlocks (the Confirmations board), and Show amounts in place of a locked action (Day entry).", "Back to Portfolio after a save is a link, not a button: ButtonLink gives it the secondary's look and leaves it a link."],
   },
   "Icon button": {
     app: "IconButton, used by UpdateNowButton, SidebarToggle, ResetView, the panel's close button and the week arrows of Expenses",
     code: ["shared/controls/actions/icon-button.tsx", "app/styles/page-chrome.css", "app/toolbar/update-now-button.tsx", "app/toolbar/sidebar-state.tsx", "shared/controls/actions/reset-view.tsx", "shared/controls/dialog/detail-dialog.tsx", "features/expenses/expense-week-card.tsx"],
     variants: { Icon: ["refresh", "eye", "panel", "close", "chevron-left", "chevron", "eye-off", "sidebar-closed", "reset"] }, states: RFPD,
-    status: "change", change: "The top bar's raised squircle becomes the look everywhere; the close button is a flat circle today and the week arrows are raised pills.",
+    status: "same",
     notes: ["The refresh arrows wind up, turn while checking and land on a tick; under reduced motion only the result shows.", "The sidebar button says aria-expanded and changes its name; each icon button needs a spoken name.", "What the refresh button answers is drawn as Update button.", "ResetView is there only while a chart is off its default.", "A panel's close button gets focus back to the row that opened it."],
   },
   "Link": {
     app: "PrivacyLink (Legal), Button with level quiet (Action)",
     code: ["shared/controls/privacy-link.tsx", "shared/controls/actions/button.tsx", "app/styles/shell.css", "app/styles/forms-and-buttons.css", "features/overview/overview-holdings.tsx"],
     variants: { Kind: ["Action", "Demo", "Legal"] }, states: RFPD,
-    status: "merge", change: "Two separate looks share one shape, height and set of states; Clear search loses its pill.",
+    status: "same",
     notes: ["Clear search is a button, not a link: keep the element, share the look.", "The Demo kind is the accent-colored link: Your data uses it for Open in Google Sheets. The demo picker itself uses Segment."],
   },
   "Sort control": {

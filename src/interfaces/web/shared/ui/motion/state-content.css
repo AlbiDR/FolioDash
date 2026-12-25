@@ -207,13 +207,6 @@ button.open-row {
 .expense-optional-label {
   transition: color var(--duration-short) var(--ease-standard);
 }
-.expense-date-controls button {
-  transition:
-    background-color var(--duration-short) var(--ease-standard),
-    transform var(--duration-press) var(--ease-standard),
-    opacity var(--duration-short) var(--ease-standard),
-    translate var(--duration-short) var(--ease-standard);
-}
 .account .facts a {
   transition:
     background-size var(--duration-short) var(--ease-standard),
@@ -221,9 +214,6 @@ button.open-row {
 }
 .account .facts a:focus-visible {
   text-underline-offset: 0.3em;
-}
-.expense-date-controls button:not(:disabled):active {
-  translate: 0 var(--motion-nudge);
 }
 @media (hover: hover) and (pointer: fine) {
   button.open-row:not(:disabled):hover {

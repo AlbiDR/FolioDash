@@ -8,6 +8,7 @@ import { StatementCard } from "./statement-card";
 import { StatementPicker } from "./statement-picker";
 import { Icon } from "../../../shared/ui/icons";
 import { Card } from "../../../shared/controls/cards/card";
+import { ButtonLink } from "../../../shared/controls/actions/button-link";
 
 /**
  * Month by month (portfolio-mobile-redesign.md): the picker, the chosen statement as a value card, its funds as the
@@ -28,9 +29,9 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
       {month === undefined ? (
         <Card class="empty-portfolio">
           <p>No statements have been imported yet.</p>
-          <a class="primary link-button" href="#import">
+          <ButtonLink level="primary" href="#import">
             Add your first statement <Icon name="chevron" size={16} />
-          </a>
+          </ButtonLink>
         </Card>
       ) : (
         <div class="months">

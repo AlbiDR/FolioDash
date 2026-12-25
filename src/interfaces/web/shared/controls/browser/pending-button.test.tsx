@@ -93,8 +93,25 @@ it("looks busy, not merely unavailable, and unavailable when it only cannot be p
   show(true);
   const busy = await settled();
   expect(busy.opacity).toBeGreaterThan(unavailable.opacity);
-  expect(unavailable.edge).toBe("none");
-  expect(busy.edge).toContain("inset");
+  // What cannot be pressed has no depth, only a faint edge; what is busy has an edge in the color of its words.
+  expect(unavailable.edge).toMatch(/^rgba\(59, 71, 99, [\d.]+\) 0px 0px 0px 1px inset$/);
+  expect(busy.edge).toMatch(/^rgb\(20, 25, 36\) 0px 0px 0px 1px inset$/);
+});
+
+it("turns the main button gray when it cannot be pressed, and keeps it blue while it is busy", async () => {
+  const paint = async (busy: boolean, disabled: boolean): Promise<string> => {
+    render(<PendingButton level="primary" busy={busy} disabled={disabled} label="Save" busyLabel="Saving…" />, host);
+    await vi.waitFor(() => {
+      expect(button().getAnimations({ subtree: true })).toHaveLength(0);
+    });
+    const style = getComputedStyle(button());
+    expect(style.opacity).toBe("1");
+    return style.backgroundImage;
+  };
+  expect(await paint(false, true)).toBe("none");
+  const rest = await paint(false, false);
+  expect(rest).toContain("linear-gradient");
+  expect(await paint(true, false)).toBe(rest);
 });
 
 it("cues the change of words once, and not at all under reduced motion", async () => {
@@ -121,7 +138,7 @@ it("keeps what the screen gives it: type, class, icon, attributes and a ref", ()
     <PendingButton
       ref={ref}
       type="submit"
-      class="primary"
+      class="import-next"
       aria-hidden
       tabIndex={-1}
       icon={<svg />}
@@ -132,7 +149,7 @@ it("keeps what the screen gives it: type, class, icon, attributes and a ref", ()
     host,
   );
   expect(ref.current).toBe(button());
-  expect([button().type, button().className, button().tabIndex]).toEqual(["submit", "primary", -1]);
+  expect([button().type, button().className, button().tabIndex]).toEqual(["submit", "secondary import-next", -1]);
   expect(button().getAttribute("aria-hidden")).toBe("true");
   expect(button().querySelector("svg")).not.toBeNull();
   expect(button().textContent).toBe("Sync now");
