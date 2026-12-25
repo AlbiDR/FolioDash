@@ -20,8 +20,13 @@
     min-height: var(--control-crowded);
   }
 
-  /* Beside a primary button both are one height, the primary's. */
-  .shell :is(.primary ~ .secondary, .secondary:has(~ .primary, ~ .reveal-gate > .primary)) {
+  /* Beside a primary button both are one height, the primary's, also in a room of its own that opens and closes. */
+  .shell
+    :is(
+      .primary ~ .secondary,
+      .secondary:has(~ .primary, ~ .reveal-gate > .primary),
+      .presence:has(~ .primary, ~ .reveal-gate > .primary) > .presence-content > .secondary
+    ) {
     --hit-extend: 0px;
     min-height: var(--touch-target);
   }
