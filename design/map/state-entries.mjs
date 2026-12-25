@@ -57,7 +57,7 @@ export const stateComponents = {
   "Update button": {
     app: "UpdateNowButton", code: ["app/toolbar/update-now-button.tsx"],
     variants: { State: ["Rest", "Ready", "Checking", "Current", "Failed", "Locked"] }, states: [],
-    status: "change", change: "The raised squircle of the other header buttons, one drawing per state. A waiting version turns it accent blue and lifts it, in place of the dot.", notes: ["The arrows turn while checking and land on a tick; only the result shows under reduced motion."],
+    status: "change", change: "The raised squircle of the other header buttons, one drawing per state. A waiting version turns it accent blue and lifts it, in place of the dot.", notes: ["The arrows turn while checking and turn into the tick or the mark of the answer, and back; only the result shows under reduced motion."],
   },
   "Privacy hidden": {
     app: "PrivacyToggle while amounts are hidden", code: ["presentation/privacy/privacy.tsx"],

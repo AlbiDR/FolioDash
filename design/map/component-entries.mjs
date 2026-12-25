@@ -27,7 +27,7 @@ export const components = {
     code: ["shared/controls/actions/icon-button.tsx", "app/styles/page-chrome.css", "app/toolbar/update-now-button.tsx", "app/toolbar/sidebar-state.tsx", "shared/controls/actions/reset-view.tsx", "shared/controls/dialog/detail-dialog.tsx", "features/expenses/expense-week-card.tsx"],
     variants: { Icon: ["refresh", "eye", "panel", "close", "chevron-left", "chevron", "eye-off", "sidebar-closed", "reset"] }, states: RFPD,
     status: "same",
-    notes: ["The refresh arrows wind up, turn while checking and land on a tick; under reduced motion only the result shows.", "The sidebar button says aria-expanded and changes its name; each icon button needs a spoken name.", "What the refresh button answers is drawn as Update button.", "ResetView is there only while a chart is off its default.", "A panel's close button gets focus back to the row that opened it."],
+    notes: ["The refresh arrows wind up, turn while checking, five rounds at most, and turn into a tick (TurningIcon); under reduced motion only the result shows.", "The sidebar button says aria-expanded and changes its name; each icon button needs a spoken name.", "What the refresh button answers is drawn as Update button.", "ResetView is there only while a chart is off its default.", "A panel's close button gets focus back to the row that opened it. Its cross starts as the chevron of that row."],
   },
   "Link": {
     app: "PrivacyLink (Legal), Button with level quiet (Action)",
@@ -435,10 +435,10 @@ export const components = {
   },
   "Nav item": {
     app: ".nav-link in AppNav",
-    code: ["app/app-chrome.tsx", "app/styles/shell.css"],
+    code: ["app/app-chrome.tsx", "app/nav-marker.ts", "app/styles/shell.css"],
     variants: { Item: PLACES, Place: ["Sidebar", "Tab"], Current: ["No", "Yes"] }, states: RFPD,
     status: "same",
-    notes: ["The thumb (.nav-pill) slides to the new page by its own four edges; it jumps under reduced motion.", "aria-current=\"page\" marks the current one.", "While a save is running, leaving is locked and asks first."],
+    notes: ["The thumb (.nav-pill) flows to the new page by its own four edges, its front edge first (app/nav-marker.ts); it jumps under reduced motion.", "aria-current=\"page\" marks the current one.", "While a save is running, leaving is locked and asks first."],
   },
   ...stateComponents,
 };

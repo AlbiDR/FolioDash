@@ -12,8 +12,8 @@ import { REPO } from "./paths.mjs";
 
 const DRAWINGS = "shared/ui/drawings/icon-drawings.ts", LARGE = "shared/ui/drawings/large-drawings.ts", SHAPES = "shared/ui/drawings/icon-shapes.css";
 const HEAD = "Written by `npm run build:icons` from design/system/icons.mjs. Do not edit: change the drawing there.";
-/** Parts the app draws on along their length. Each also gets the line it was drawn with, which uncovers it. */
-const DRAWN_ON = { refresh: ["arc-top", "arc-bottom"], reset: ["arc"], check: ["tick"] };
+/** Parts the app draws on along their length, by icon and size. Each also gets the line it was drawn with, which uncovers it. */
+const DRAWN_ON = { refresh: { 20: ["arc-top", "arc-bottom"] }, reset: { 20: ["arc"] }, check: { 16: ["tick"], 20: ["tick"] }, alert: { 20: ["shield"] }, close: { 20: ["stroke-a", "stroke-b"] } };
 /** Lines the solid drawing cuts out of its plate, and which still have to move. The app gets a cover for that hole: laid over
     it whole, the line is gone; it draws back to its right end as the line is written. At rest it is not drawn at all. */
 const CUT_OUT = { expenses: { plate: "line-2" } };
@@ -26,7 +26,7 @@ function drawnPart(name, size, part) {
   if (part.paint === "plate") out.only = "current";
   if (part.only === "rest") out.only = "rest";
   if (part.rule) out.fillRule = "evenodd";
-  if (size === 20 && DRAWN_ON[name]?.includes(part.id)) out.line = { d: round(part.line.d), width: part.line.width };
+  if (DRAWN_ON[name]?.[size]?.includes(part.id)) out.line = { d: round(part.line.d), width: part.line.width };
   return out;
 }
 

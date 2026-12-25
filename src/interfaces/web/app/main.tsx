@@ -35,6 +35,7 @@ import "../shared/ui/motion/layers.css";
 import "../shared/ui/motion/work.css";
 import "../shared/ui/motion/state-navigation.css";
 import "../shared/ui/motion/state-icons.css";
+import "../shared/ui/motion/state-icon-turns.css";
 import "../shared/ui/motion/state-charts.css";
 import "../shared/ui/motion/state-content.css";
 import "../shared/ui/motion/state-fields.css";

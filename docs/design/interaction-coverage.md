@@ -133,12 +133,12 @@ One row is a source template; a fund-link template can render many controls. All
 
 | ID | Source | Element / family | Control or context | State review |
 |---|---|---|---|---|
-| 1b37dd2b5499-1 | [app-chrome.tsx:168](../../src/interfaces/web/app/app-chrome.tsx#L168) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| 180ab658684e-1 | [app-chrome.tsx:211](../../src/interfaces/web/app/app-chrome.tsx#L211) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
-| 13f7f1c4396e-1 | [app-chrome.tsx:237](../../src/interfaces/web/app/app-chrome.tsx#L237) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 149f6117cff7-1 | [app-chrome.tsx:249](../../src/interfaces/web/app/app-chrome.tsx#L249) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-1 | [app-chrome.tsx:325](../../src/interfaces/web/app/app-chrome.tsx#L325) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| 10f4a7df280f-1 | [app-chrome.tsx:342](../../src/interfaces/web/app/app-chrome.tsx#L342) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 1b37dd2b5499-1 | [app-chrome.tsx:61](../../src/interfaces/web/app/app-chrome.tsx#L61) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| 180ab658684e-1 | [app-chrome.tsx:104](../../src/interfaces/web/app/app-chrome.tsx#L104) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
+| 13f7f1c4396e-1 | [app-chrome.tsx:130](../../src/interfaces/web/app/app-chrome.tsx#L130) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 149f6117cff7-1 | [app-chrome.tsx:142](../../src/interfaces/web/app/app-chrome.tsx#L142) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-1 | [app-chrome.tsx:218](../../src/interfaces/web/app/app-chrome.tsx#L218) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| 10f4a7df280f-1 | [app-chrome.tsx:235](../../src/interfaces/web/app/app-chrome.tsx#L235) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
 | ba191ec28307-1 | [app.tsx:242](../../src/interfaces/web/app/app.tsx#L242) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 0b8ca27c6e60-1 | [app.tsx:299](../../src/interfaces/web/app/app.tsx#L299) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
@@ -147,7 +147,7 @@ One row is a source template; a fund-link template can render many controls. All
 | bbbf1a01966c-1 | [theme-switch.tsx:73](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L73) | button / action | {'Theme: ${props.shown}. Switch to ${other}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 1b4952544b3e-1 | [theme-switch.tsx:97](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L97) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN |
 | 584e2683f688-1 | [update-chip.tsx:15](../../src/interfaces/web/app/toolbar/update-chip.tsx#L15) | button / action | Updated to | SOURCE CLASSIFIED; STATES OPEN |
-| af0657227827-1 | [update-now-button.tsx:59](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L59) | button / action | Get the latest version | SOURCE CLASSIFIED; STATES OPEN |
+| 12844a8460cc-1 | [update-now-button.tsx:56](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L56) | button / action | Get the latest version | SOURCE CLASSIFIED; STATES OPEN |
 | 2709a8c1c450-1 | [account-client-id.tsx:26](../../src/interfaces/web/features/account/account-client-id.tsx#L26) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | cbb22959b574-1 | [account-client-id.tsx:40](../../src/interfaces/web/features/account/account-client-id.tsx#L40) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
 | df3eb53bfc8e-1 | [account-connection-card.tsx:70](../../src/interfaces/web/features/account/account-connection-card.tsx#L70) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
@@ -220,7 +220,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 9a84acb9000d-1 | [replacing-notice.tsx:25](../../src/interfaces/web/features/import/saved/replacing-notice.tsx#L25) | button / action | Keep it as it is | SOURCE CLASSIFIED; STATES OPEN |
 | 84a8359e7c30-1 | [saved-statements.tsx:47](../../src/interfaces/web/features/import/saved/saved-statements.tsx#L47) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5d94404bd5d2-1 | [statement-row.tsx:47](../../src/interfaces/web/features/import/saved/statement-row.tsx#L47) | button / action | {'Replace the statement of ${date}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 492a26a36ce8-1 | [fund-value-card.tsx:76](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L76) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 0f22473d5f15-1 | [fund-value-card.tsx:75](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L75) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 2fd062bc2e75-1 | [history-table.tsx:25](../../src/interfaces/web/features/overview/history-table.tsx#L25) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | c0250b714c88-1 | [month-change-rows.tsx:86](../../src/interfaces/web/features/overview/month-change-rows.tsx#L86) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
 | a053c70a3fdd-1 | [compare-months.tsx:83](../../src/interfaces/web/features/overview/months/compare-months.tsx#L83) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
@@ -302,6 +302,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 9cad9846dbc6-1 | [change-cue.test.tsx:83](../../src/interfaces/web/shared/ui/browser/change-cue.test.tsx#L83) | button / action | declined | SOURCE CLASSIFIED; STATES OPEN |
 | 11fb5f2e2559-1 | [icons.test.tsx:58](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L58) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
 | 89ba933e390d-1 | [show-when.test.tsx:26](../../src/interfaces/web/shared/ui/browser/show-when.test.tsx#L26) | button / action | Fix | SOURCE CLASSIFIED; STATES OPEN |
+| 4b0294d29b9e-1 | [turning-icon.test.tsx:130](../../src/interfaces/web/shared/ui/browser/turning-icon.test.tsx#L130) | button / action | opener | SOURCE CLASSIFIED; STATES OPEN |
 | 3236431b7875-1 | [unfold.test.tsx:19](../../src/interfaces/web/shared/ui/browser/unfold.test.tsx#L19) | summary / action | More | SOURCE CLASSIFIED; STATES OPEN |
 | 24b3c7bb8d6d-1 | [use-focus-after-render.test.tsx:20](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L20) | button / action | Add a field | SOURCE CLASSIFIED; STATES OPEN |
 | 387ee8e5dee8-1 | [use-focus-after-render.test.tsx:30](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L30) | button / action | Next step | SOURCE CLASSIFIED; STATES OPEN |

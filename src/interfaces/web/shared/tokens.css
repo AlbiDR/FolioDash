@@ -251,6 +251,11 @@
   --time-flow: 400ms; /* the back edge of a thumb reaching the new choice, once it has let go (shared/motion/flow/) */
   --time-flow-front: 190ms; /* its front edge reaching the new choice */
   --time-flow-hold: 120ms; /* how long the back edge holds the old choice first */
+  --time-place: 340ms; /* the same for the marker of the page in the bar and the sidebar, which lands with the page */
+  --time-place-front: 190ms;
+  --time-place-hold: 80ms;
+  --time-turn: 340ms; /* an icon turning into the other one of its pair */
+  --time-turn-drawn: 460ms; /* the same where a line is drawn, such as a tick */
   --time-cue: 150ms; /* a one-shot cue on a control */
   --time-state: 180ms; /* hover, focus, colour and selection changes */
   --time-emphasis: 220ms; /* a change that settles with emphasis, such as a confirmed selection */

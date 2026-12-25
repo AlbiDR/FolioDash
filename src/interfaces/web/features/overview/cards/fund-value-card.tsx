@@ -3,7 +3,7 @@ import { shownIsin } from "../../../../../core/values/isin";
 import { useRef, useState } from "preact/hooks";
 import { formatDateBrief, type IsoDate } from "../../../../../core/values/iso-date";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
-import { Icon } from "../../../shared/ui/icons";
+import { TurningIcon } from "../../../shared/ui/drawings/turning-icon";
 import type { OverviewFund } from "../model/overview-model";
 import { type FundColor, fundClass, fundStyle } from "../../../presentation/fund-color";
 import { Percent, Signed } from "../../../presentation/signed-figures";
@@ -41,7 +41,6 @@ export function FundValueCard(props: {
     if (copyPending.current) return;
     copyPending.current = true;
     setCopying(true);
-    setCopyFeedback(null);
     try {
       await navigator.clipboard.writeText(isin);
       setCopyFeedback({ isin, message: "ISIN copied.", ok: true });
@@ -78,7 +77,6 @@ export function FundValueCard(props: {
               class="value-card-copy"
               aria-label={label}
               title={label}
-              disabled={copying}
               onClick={() => {
                 void copyIsin(isin);
               }}
@@ -86,7 +84,7 @@ export function FundValueCard(props: {
               <span class="isin-code" aria-hidden="true">
                 {isin}
               </span>
-              <Icon name={copied ? "check" : "copy"} size={16} />
+              <TurningIcon key={isin} size={16} icons={["copy", "check"]} shown={copied ? "check" : "copy"} />
             </Button>
           </>
         )

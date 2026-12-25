@@ -136,10 +136,14 @@
  * 2026-12-19, that motion is embraced or not used at all.
  * Under a pointer or keyboard focus the arrows turn a quarter round clockwise and grow, ready; a press squashes them and
  * turns them further. Asking the server, they wind back first, then whip round and round, fast through the middle of
- * each turn and easing at its ends, so the turning has a pulse rather than a mechanical spin. The answer lands: a tick
- * pops past its size while it draws itself, a mark when no update came shakes no. When the answer has been kept long
- * enough, the arrows spin back in from half a turn, each arc drawn and its head grown, pair by pair. A waiting new version pops its accent dot
- * in and sends two rings out from it. Reduced motion keeps everything still and shows each state at once. */
+ * each turn and easing at its ends, five times at most (shared/ui/drawings/sign-turn.ts), while the button stays pressed. The
+ * answer turns out of them: a tick, or a mark when no update came, and when it has been kept long enough the arrows turn
+ * out of the answer again (state-icon-turns.css). A waiting new version pops its accent dot in and sends two rings out from
+ * it. Reduced motion keeps everything still and shows each state at once. */
+.shell .update-now[aria-busy="true"]:disabled {
+  opacity: 1;
+  box-shadow: var(--control-press);
+}
 @media (prefers-reduced-motion: no-preference) {
   .update-now svg {
     transition:
@@ -154,35 +158,6 @@
     rotate: 150deg;
     scale: 0.85;
   }
-  .update-now[aria-busy="true"] svg {
-    animation:
-      update-windup var(--duration-short) var(--ease-smooth),
-      update-turn var(--time-loop) var(--ease-morph) var(--duration-short) infinite;
-  }
-  .update-now[data-state="current"] svg {
-    animation: update-pop var(--time-arrival) var(--ease-settle);
-  }
-  .update-now [data-part-line] {
-    stroke-dasharray: 1 3;
-  }
-  .update-now[data-state="current"] [data-part-line] {
-    animation: update-tick var(--time-layer) var(--ease-settle) var(--time-stagger) backwards;
-  }
-  .update-now:is([data-state="offline"], [data-state="failed"], [data-state="unavailable"]) svg {
-    animation: update-shake var(--time-arrival) var(--ease-settle);
-  }
-  .update-now[data-returning="true"] svg {
-    animation: update-return var(--time-arrival) var(--ease-settle);
-  }
-  .update-now[data-returning="true"] [data-part-line] {
-    animation: update-tick var(--time-layer) var(--ease-settle) backwards;
-  }
-  .update-now[data-returning="true"] [data-part^="head"] {
-    animation: update-head var(--time-layer) var(--ease-settle) backwards;
-  }
-  .update-now[data-returning="true"] :is([data-part-line="arc-bottom"], [data-part="head-bottom"]) {
-    animation-delay: calc(var(--time-stagger) * 2);
-  }
   .update-now[data-ready="true"]::before {
     animation:
       update-dot-pop var(--time-arrival) var(--ease-settle),
@@ -193,79 +168,6 @@
   .update-now[data-state="idle"]:hover:not(:active) svg {
     rotate: 90deg;
     scale: 1.1;
-  }
-}
-@keyframes update-windup {
-  to {
-    rotate: -60deg;
-    scale: 0.85;
-  }
-}
-@keyframes update-turn {
-  from {
-    rotate: -60deg;
-  }
-  to {
-    rotate: 300deg;
-  }
-}
-@keyframes update-pop {
-  0% {
-    opacity: 0;
-    scale: 0.3;
-  }
-  55% {
-    opacity: 1;
-    scale: 1.25;
-  }
-  80% {
-    scale: 0.94;
-  }
-  100% {
-    scale: 1;
-  }
-}
-/* A little more than the line's own length hides the square end it is drawn with. */
-@keyframes update-tick {
-  from {
-    stroke-dashoffset: 1.2;
-  }
-}
-/* The arrowheads are solid, so they grow in while their arcs are drawn. */
-@keyframes update-head {
-  from {
-    scale: 0;
-  }
-}
-@keyframes update-shake {
-  0% {
-    opacity: 0;
-    scale: 0.5;
-  }
-  25% {
-    opacity: 1;
-    scale: 1.1;
-    rotate: -14deg;
-  }
-  45% {
-    rotate: 12deg;
-  }
-  65% {
-    rotate: -8deg;
-  }
-  82% {
-    rotate: 4deg;
-  }
-  100% {
-    scale: 1;
-    rotate: 0deg;
-  }
-}
-@keyframes update-return {
-  from {
-    opacity: 0;
-    rotate: -180deg;
-    scale: 0.5;
   }
 }
 @keyframes update-dot-pop {

@@ -118,6 +118,26 @@ it("copies the ISIN and says so", async () => {
   });
   expect(writeText).toHaveBeenCalledWith("XSDEMOEQ0008");
   expect(host.querySelector(".value-card-copy")?.getAttribute("aria-label")).toBe("ISIN copied");
+  expect(host.querySelector(".value-card-copy svg")?.getAttribute("data-icon")).toBe("check");
+  // Pressed again it copies again: the tick stays and the button keeps its focus, being usable, while it says so.
+  let finish: () => void = () => undefined;
+  writeText.mockReturnValueOnce(new Promise<void>((resolve) => (finish = resolve)));
+  await act(() => {
+    button.click();
+  });
+  expect(writeText).toHaveBeenCalledTimes(2);
+  expect(button.disabled).toBe(false);
+  expect(button.getAttribute("aria-label")).toBe("Copying ISIN");
+  expect(button.querySelector("svg")?.getAttribute("data-icon")).toBe("check");
+  // Two presses in a row while one copy runs are one copy.
+  await act(() => {
+    button.click();
+  });
+  expect(writeText).toHaveBeenCalledTimes(2);
+  await act(async () => {
+    finish();
+    await Promise.resolve();
+  });
   vi.unstubAllGlobals();
 });
 

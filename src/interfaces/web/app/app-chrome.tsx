@@ -1,6 +1,5 @@
 import type { JSX, RefObject } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import { onReducedMotionChange, prefersReducedMotion } from "../shared/motion/reduced-motion";
 import type { ConnectOutcome, SessionState } from "../../../applications/session/session-model";
 import { DemoNotice } from "../features/account/demo-notice";
 import { PrivacyToggle } from "../presentation/privacy/privacy";
@@ -19,48 +18,11 @@ import { DEMO_VARIANTS, type demoVariantFrom } from "./demo/demo-portfolio";
 import type { Route, navEntryOf } from "./routes";
 import { NAV, type SourceStatus, demoNoticeFor } from "./app-model";
 import type { Session } from "./session/session";
-import { advanceElapsed } from "../shared/motion/frame-clock";
+import { createNavMarker, type NavMarker } from "./nav-marker";
 import { Disclosure } from "../shared/controls/disclosure";
 import { PrivacyLink } from "../shared/controls/privacy-link";
 import { Notice } from "../shared/controls/notice";
 import { Button } from "../shared/controls/actions/button";
-
-interface NavBounds {
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-  readonly left: number;
-}
-
-const NAV_FAST_MS = 360;
-const NAV_SLOW_MS = 550;
-const NAV_SIDE_MS = 450;
-
-const clampProgress = (value: number): number => Math.min(1, Math.max(0, value));
-const powerThreeOut = (value: number): number => 1 - (1 - clampProgress(value)) ** 4;
-const powerThreeInOut = (value: number): number => {
-  const progress = clampProgress(value);
-  return progress < 0.5 ? 8 * progress ** 4 : 1 - (-2 * progress + 2) ** 4 / 2;
-};
-const blend = (from: number, to: number, progress: number): number => from + (to - from) * progress;
-
-/** The marker's place as the distance of each edge from the list's own. An edge is a property of its own, so one that stands
- * still is a value that does not change; and a surface that is placed, not cut out, keeps its shadow and its corners. */
-function navInset(bounds: NavBounds, width: number, height: number): string {
-  const insets = [bounds.top, width - bounds.right, height - bounds.bottom, bounds.left];
-  return insets.map((edge) => edge.toFixed(3) + "px").join(" ");
-}
-
-function boundsFor(nav: HTMLElement, item: HTMLElement): NavBounds {
-  const navBox = nav.getBoundingClientRect();
-  const itemBox = item.getBoundingClientRect();
-  return {
-    top: itemBox.top - navBox.top,
-    right: itemBox.right - navBox.left,
-    bottom: itemBox.bottom - navBox.top,
-    left: itemBox.left - navBox.left,
-  };
-}
 
 /** The sidebar, hidden or shown as the shell says (toolbar/sidebar-state.tsx). */
 export function ShellNav(props: {
@@ -76,83 +38,14 @@ export function AppNav(props: {
   current: ReturnType<typeof navEntryOf>;
 }): JSX.Element {
   const { navigation, sidebarHidden, current } = props;
-  const activeBounds = useRef<NavBounds | null>(null);
-  const animationFrame = useRef<number | null>(null);
+  const marker = useRef<NavMarker | null>(null);
 
   useLayoutEffect(() => {
-    const nav = navigation.current;
-    if (nav === null) return;
-    const pill = nav.querySelector<HTMLElement>(".nav-pill");
-    const active = nav.querySelector<HTMLElement>('.nav-link[aria-current="page"]');
-    const list = pill?.parentElement;
-    if (pill === null || active === null || !list) return;
-
-    const target = boundsFor(list, active);
-    const previous = activeBounds.current;
-    let width = list.clientWidth;
-    let height = list.clientHeight;
-    const place = (bounds: NavBounds): void => {
-      pill.style.inset = navInset(bounds, width, height);
-      activeBounds.current = bounds;
-    };
-
-    const stop = (): void => {
-      if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current);
-      animationFrame.current = null;
-    };
-    const settle = (): void => {
-      stop();
-      width = list.clientWidth;
-      height = list.clientHeight;
-      place(boundsFor(list, active));
-    };
-    const layout = (): string => [list.clientWidth, list.clientHeight, active.offsetWidth, active.offsetHeight].join();
-    let size = layout();
-    const observer = new ResizeObserver(() => {
-      const next = layout();
-      if (next !== size) settle();
-      size = next;
-    });
-    observer.observe(list);
-    observer.observe(active);
-    const stopListening = onReducedMotionChange(settle);
-
-    // The motion advances by the time between drawn frames, never by more than three frames' worth at once. A view
-    // transition holds rendering while it captures the page, and a slow device can stall for hundreds of milliseconds:
-    // measured against the wall clock, the whole motion would be spent unseen and the stretch would never be drawn
-    // (FD-029). On a device drawing every frame this changes nothing.
-    let elapsedMs = 0;
-    let lastFrame: number | null = null;
-    const movingDown = previous !== null && target.top + target.bottom > previous.top + previous.bottom;
-    const vertical = previous !== null && Math.abs(target.top - previous.top) > Math.abs(target.left - previous.left);
-    const movingRight = previous !== null && target.left + target.right > previous.left + previous.right;
-    // The horizontal dock gives the same stretch a quicker release on touch.
-    const durationScale = vertical ? 1 : 0.75;
-    const frame = (now: number): void => {
-      if (previous === null) return;
-      elapsedMs = advanceElapsed(elapsedMs, lastFrame, now);
-      lastFrame = now;
-      const elapsed = elapsedMs / durationScale;
-      const lead = powerThreeOut(elapsed / NAV_FAST_MS);
-      const trail = powerThreeInOut(elapsed / NAV_SLOW_MS);
-      const cross = powerThreeInOut(elapsed / NAV_SIDE_MS);
-      const next: NavBounds = {
-        top: blend(previous.top, target.top, vertical ? (movingDown ? trail : lead) : cross),
-        right: blend(previous.right, target.right, vertical ? cross : movingRight ? lead : trail),
-        bottom: blend(previous.bottom, target.bottom, vertical ? (movingDown ? lead : trail) : cross),
-        left: blend(previous.left, target.left, vertical ? cross : movingRight ? trail : lead),
-      };
-      place(next);
-      if (elapsed < NAV_SLOW_MS) animationFrame.current = requestAnimationFrame(frame);
-      else animationFrame.current = null;
-    };
-    if (previous === null || prefersReducedMotion() || sidebarHidden) settle();
-    else animationFrame.current = requestAnimationFrame(frame);
-    return () => {
-      stop();
-      observer.disconnect();
-      stopListening();
-    };
+    const pill = navigation.current?.querySelector<HTMLElement>(".nav-pill");
+    const active = navigation.current?.querySelector<HTMLElement>('.nav-link[aria-current="page"]');
+    if (!pill?.parentElement || !active) return;
+    marker.current ??= createNavMarker(pill, pill.parentElement);
+    return marker.current.to(active, sidebarHidden);
   }, [current, navigation, sidebarHidden]);
 
   return (

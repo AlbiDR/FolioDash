@@ -1,0 +1,146 @@
+/* State, icon turns: an icon that becomes another one when its control changes state (Turn, in the motion language). Nothing
+ * fades into the other drawing: the parts of the one fold away, by name, and the parts of the other open out of the same
+ * place. Loads after state-icons.css, whose names and pivots it uses.
+ *
+ * TurningIcon (shared/ui/drawings/turning-icon.tsx) holds every drawing its control can show. Each has one number, --face: 1 is the
+ * drawing, 0 is nothing left of it. A change of state moves the numbers of both at once and every part is read off them, so
+ * a press midway turns each part round from where it is drawn. Where they rest is the state, so under reduced motion the
+ * other icon is simply there. */
+@property --face {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+/* The close cross of a panel: 1 is the cross, 0 the chevron of the row that opened it. */
+@property --cross {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+/* How the parts of an icon arrive: a spring with a catch at its end (damping 0.74), 3% past its goal. Only what is held in
+ * the hand may do that, so the curve stands here beside the icons and not among the tokens every surface may use. */
+[data-turn],
+.detail-dialog-close {
+  --ease-land: linear(
+    0,
+    0.039,
+    0.132,
+    0.255,
+    0.387,
+    0.516,
+    0.634,
+    0.735,
+    0.82,
+    0.887,
+    0.938,
+    0.975,
+    1.001,
+    1.018,
+    1.027,
+    1.031,
+    1.031,
+    1.029,
+    1.026,
+    1.022,
+    1.018,
+    1.014,
+    1.01,
+    1.007,
+    1.005,
+    1.003,
+    1.001,
+    1,
+    1
+  );
+}
+[data-face] {
+  --face: 0;
+  transform-origin: 50% 50%;
+  transform-box: view-box;
+}
+[data-face][data-shown] {
+  --face: 1;
+}
+[data-face] > [data-part] {
+  transform-origin: var(--pivot);
+}
+
+/* The tick after an action: it is drawn from its start once what stood there has gone. */
+[data-face="check"] [data-part-line="tick"] {
+  --from: 0;
+  --drawn: clamp(0, (var(--face) - 0.45) / 0.55, 1);
+  opacity: clamp(0, var(--drawn) * 1000, 1);
+  stroke-dasharray: calc(var(--drawn) * 1px) 3px;
+  stroke-dashoffset: calc(var(--from) * (var(--drawn) - 1) * 1px);
+}
+
+/* Copy, copied: both sheets fold into the bend of the tick, and the tick opens out of it to both sides. The bend lies a
+ * third of the way along the tick; both numbers are the tick's own (design/system/icons.mjs). */
+[data-face="copy"] > [data-part] {
+  --folded: clamp(0, (1 - var(--face)) / 0.4, 1);
+  transform-origin: 6.25px 12px;
+  scale: calc(1 - 0.88 * var(--folded));
+  opacity: clamp(0, (1 - var(--folded)) * 1000, 1);
+}
+[data-turn~="copy"] > [data-face="check"] [data-part-line="tick"] {
+  --from: 0.3366;
+  --drawn: clamp(0, (var(--face) - 0.36) / 0.6, 1);
+}
+
+/* Check for changes, and its answer. While it asks, the arrows turn (shared/ui/drawings/sign-turn.ts). With the answer the sign
+ * turns on by half while each arrow runs out into its own head, and the tick is drawn, or the edge of the mark that says no
+ * update came, then its bar and its point. The way back is the same way. */
+[data-face="refresh"] {
+  --gone: calc(1 - var(--face));
+}
+[data-face="refresh"] [data-part-line] {
+  --run: clamp(0, var(--gone) / 0.5, 1);
+  opacity: clamp(0, (1 - var(--run)) * 1000, 1);
+  stroke-dasharray: calc((1 - var(--run)) * 1px) 3px;
+  stroke-dashoffset: calc(var(--run) * -1px);
+}
+[data-face="refresh"] > [data-part^="head"] {
+  scale: clamp(0, 1 - (var(--gone) - 0.2) / 0.3, 1);
+}
+[data-face="alert"] [data-part-line="shield"] {
+  --drawn: clamp(0, (var(--face) - 0.35) / 0.45, 1);
+  opacity: clamp(0, var(--drawn) * 1000, 1);
+  stroke-dasharray: calc(var(--drawn) * 1px) 3px;
+}
+[data-face="alert"] > [data-part="bar"] {
+  scale: 1 clamp(0, (var(--face) - 0.7) / 0.2, 1);
+}
+[data-face="alert"] > [data-part="dot"] {
+  scale: clamp(0, (var(--face) - 0.85) / 0.15, 1);
+}
+
+/* Chevron, close cross (shared/controls/dialog/detail-dialog.tsx): the two bars of the chevron run on past their corner until
+ * they cross, so what opened the panel becomes what closes it. Each bar of the cross, cut off at half its length and moved
+ * 3.25 to the side, is one bar of the chevron; the cut stands half a bar's width past the corner and fills it. */
+.detail-dialog-close > svg > [data-part] {
+  translate: calc((1 - var(--cross)) * 3.25px) 0;
+}
+.detail-dialog-close [data-part-line] {
+  --length: calc(0.4705 + 0.5295 * min(1, var(--cross)));
+  stroke-dasharray: calc(var(--length) * 1px) 3px;
+}
+.detail-dialog-close [data-part-line="stroke-b"] {
+  stroke-dashoffset: calc((var(--length) - 1) * 1px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-face] {
+    transition: --face var(--time-turn-drawn) var(--ease-land);
+  }
+  /* The heading is there before its button changes; a panel that closes sends it back in the time it takes to leave. */
+  dialog.detail-dialog[open] .detail-dialog-close > svg {
+    transition: --cross var(--time-turn) var(--ease-land) calc(var(--time-stagger) * 4);
+    @starting-style {
+      --cross: 0;
+    }
+  }
+  dialog.detail-dialog[data-closing] .detail-dialog-close > svg {
+    --cross: 0;
+    transition: --cross var(--time-exit) var(--ease-settle);
+  }
+}

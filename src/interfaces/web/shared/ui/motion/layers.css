@@ -310,9 +310,6 @@ summary::-webkit-details-marker {
   dialog.detail-dialog[open] > .detail-dialog-panel > :nth-child(n + 2) {
     animation-delay: calc(var(--time-stagger) * 5);
   }
-  dialog.detail-dialog[open] .detail-dialog-close > svg {
-    animation: dialog-close-turn var(--time-arrival) var(--ease-settle) calc(var(--time-stagger) * 4) backwards;
-  }
 }
 @keyframes dialog-backdrop-enter {
   from {
@@ -328,11 +325,5 @@ summary::-webkit-details-marker {
   from {
     opacity: 0;
     transform: translateY(var(--space-4));
-  }
-}
-@keyframes dialog-close-turn {
-  from {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0.4);
   }
 }
