@@ -26,7 +26,6 @@
   padding: calc(var(--space-3) - 1px);
   color: inherit;
   text-decoration: none;
-  font-variant-numeric: tabular-nums;
 }
 .holding .amount {
   min-width: 0;

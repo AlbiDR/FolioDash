@@ -35,6 +35,8 @@
 
 .chart-inspection-value > span {
   min-width: 0;
+  /* A name is words: with figures of one width its hyphen would stand as wide as a digit. */
+  font-variant-numeric: normal;
   color: var(--color-muted);
   overflow: hidden;
   text-overflow: ellipsis;

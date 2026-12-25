@@ -9,7 +9,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-variant-numeric: tabular-nums;
   line-height: var(--leading-title);
 }
 /* Each fund takes three rows of the legend's own, so a name that wraps in one column lines every column's figures up
