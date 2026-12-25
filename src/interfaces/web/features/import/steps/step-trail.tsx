@@ -12,10 +12,10 @@ export interface StepPlace {
 }
 
 /** The three steps of adding a statement, whichever way in is used. Each is read out as current or as completed. */
-export function StepTrail(props: { readonly step: Step; readonly hidden?: boolean }): JSX.Element {
+export function StepTrail(props: { readonly step: Step }): JSX.Element {
   const { step } = props;
   return (
-    <ol class="journey-steps" aria-label="Import process" hidden={props.hidden}>
+    <ol class="journey-steps" aria-label="Import process">
       {STEPS.map((label, position) => {
         const number = position + 1;
         return (

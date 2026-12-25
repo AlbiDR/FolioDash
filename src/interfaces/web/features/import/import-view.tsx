@@ -184,6 +184,9 @@ export function ImportView(props: {
   // to review leaves both ways in.
   const alone = method === "file" && (usable || (phase.name === "reading" && rereading));
   const beginning = method === "file" && !alone;
+  // The picker above a review comes in with its motion and goes at once, because the page then has its other place for it.
+  const left = useRef({ alone, round: 0 });
+  if (left.current.alone !== alone) left.current = { alone, round: left.current.round + (alone ? 0 : 1) };
   // The sheet stays and takes the size of the step it shows next. A long review is simply there.
   const sheet = useRef<HTMLElement | null>(null);
   const stage = method === "manual" ? manualStage : method === "earlier" ? earlierPlace.stage : batchPlace.stage;
@@ -252,10 +255,9 @@ export function ImportView(props: {
               : `Latest statement: ${formatDateLong(latestStatement.date)}.`}
           </ScreenIntro>
         )}
-        <StepTrail
-          step={step}
-          hidden={recorded === null && method === "file" && phase.name === "idle" && !props.historyMode}
-        />
+        <ShowWhen value={recorded !== null || method !== "file" || phase.name !== "idle" || props.historyMode === true}>
+          <StepTrail step={step} />
+        </ShowWhen>
       </div>
       <ShowWhen value={recorded}>
         {(savedDate) => (
@@ -291,7 +293,9 @@ export function ImportView(props: {
           }}
         />
       )}
-      {alone && <div class="import-again">{picker}</div>}
+      <ShowWhen key={left.current.round} value={alone}>
+        <div class="import-again">{picker}</div>
+      </ShowWhen>
       <Card ref={sheet} class="import-workspace" data-history={props.historyMode ? "true" : undefined}>
         <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
           {!props.historyMode && (

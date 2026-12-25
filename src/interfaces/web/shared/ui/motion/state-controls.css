@@ -39,7 +39,8 @@ summary {
 /* 24: Entry-method panel transition. 25: Values/review transition, with drafts mounted. */
 .entry-panel:not([hidden]),
 .manual-entry > form:not([hidden]),
-.manual-entry > .review:not([hidden]) {
+.manual-entry > .review:not([hidden]),
+.entry-panel > .status ~ * {
   animation: feedback-enter var(--duration-short) var(--ease-standard);
 }
 /* Match the containing workspace arrival while retaining method-change feedback. */

@@ -216,8 +216,11 @@
 
 /* An idle live region stays in the page for screen readers but leaves the layout: a grid row of zero height would still
  * be followed by a row gap, and a negative margin cannot take that gap back, so it is clipped out of flow instead.
+ * In an entry panel it is idle from the moment its message leaves: what was read takes that place in the same frame, and
+ * would move up once more when the message has gone.
  * Its message arrives inside an animation wrapper, so on Your data it is idle while it holds no paragraph. */
 :is(.review, .import, .entry-panel) > .status:empty,
+.entry-panel > .status:not(:has(> .presence[data-present="true"])),
 .account > .status:not(:has(p)) {
   position: absolute;
   width: 1px;
