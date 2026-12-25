@@ -62,6 +62,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
       ref={editorElement}
       class="expense-entry"
       data-dirty={dirty}
+      data-noted={!isWorkday(editor.date) || editor.date > props.today}
       eyebrow="Record a day"
       title={formatWeekdayDateLong(editor.date)}
       titleId="expense-entry-heading"
@@ -276,7 +277,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
         )}
       </ShowWhen>
       {!showForm && <ExpenseSaveStatus shared={p.shared} />}
-      {showForm && feedback === "" && (
+      <ShowWhen value={showForm && feedback === ""} class="expense-saved-line">
         <div class="expense-save-feedback expense-saved-state">
           <p key={String(dirty)}>
             {dirty
@@ -288,7 +289,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
                 : "Nothing is saved until you choose Save."}
           </p>
         </div>
-      )}
+      </ShowWhen>
       {earlierVersions.length > 0 && (
         <InlineDisclosure
           class="expense-previous"

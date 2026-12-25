@@ -7,10 +7,19 @@
   gap: var(--space-3);
   scroll-margin-top: var(--space-3);
 }
-/* Side by side, Record a day and Your week are one height: whichever is taller sets it, so neither leaves a ragged edge. */
-.expense-entry,
+/* Side by side, Record a day and Your week are one height: whichever is taller sets it, so neither leaves a ragged edge.
+ * Record a day takes it as its least height, because that can be given up along the way of what comes and goes in it. */
 .expense-week {
   align-self: stretch;
+}
+.card.expense-entry {
+  align-self: start;
+  min-height: 100%;
+  /* style-allow layout-motion: the card takes or gives up the height of the week while its form comes or goes by Presence, on the same time and curve */
+  transition:
+    background-color var(--duration-medium) var(--ease-smooth),
+    border-color var(--duration-feedback) var(--ease-smooth),
+    min-height var(--time-notice) var(--ease-morph);
 }
 /* The form and its panel. A notice alone keeps its own room (layers.css). */
 .expense-entry > .presence > .presence-content:has(> .expense-save-dock) {
@@ -329,8 +338,14 @@ h3.expense-group-title {
 }
 /* Whether the day is saved: the card's last line, after the way out of a draft. Beside a taller week it stands in the
  * middle of the height to spare. */
+.expense-saved-line {
+  flex: 1 0 auto;
+}
+.expense-saved-line > .presence-content {
+  display: grid;
+  align-content: center;
+}
 .expense-saved-state {
-  margin-block: auto;
   font-size: var(--text-caption);
 }
 .expense-version-count {

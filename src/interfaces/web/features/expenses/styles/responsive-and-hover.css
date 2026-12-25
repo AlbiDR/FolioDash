@@ -24,10 +24,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-/* A day with no form, a weekend or one still to come, holds only a note. The card ends at that note instead of being
- * stretched to the height of the week beside it, which left a hollow band between the date controls and the note. */
-.expense-entry:has(.expense-note) {
-  align-self: start;
+/* A day with no form, a weekend or one still to come, holds only a note. The card ends at that note instead of being as
+ * high as the week beside it, which left a hollow band between the date controls and the note. */
+.card.expense-entry[data-noted="true"] {
+  min-height: 0%;
 }
 @media (forced-colors: active) {
   .expense-state,
