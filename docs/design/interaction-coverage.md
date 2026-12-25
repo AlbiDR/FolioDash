@@ -184,15 +184,15 @@ One row is a source template; a fund-link template can render many controls. All
 | ab52556dd92f-1 | [expense-year-strip.tsx:19](../../src/interfaces/web/features/expenses/expense-year-strip.tsx#L19) | button / action | expense-year-chip | SOURCE CLASSIFIED; STATES OPEN |
 | fa5d7e80ce48-1 | [expenses-view.tsx:36](../../src/interfaces/web/features/expenses/expenses-view.tsx#L36) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |
 | aadd6990a057-1 | [history-ready.tsx:27](../../src/interfaces/web/features/history/history-ready.tsx#L27) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 1dedf7041eb5-1 | [backfill-entry.tsx:309](../../src/interfaces/web/features/import/backfill-entry.tsx#L309) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
-| 0f453855d7c9-1 | [backfill-entry.tsx:344](../../src/interfaces/web/features/import/backfill-entry.tsx#L344) | button / action | Back to earlier months | SOURCE CLASSIFIED; STATES OPEN |
-| a0a5afd20b23-1 | [backfill-entry.tsx:390](../../src/interfaces/web/features/import/backfill-entry.tsx#L390) | button / action | Start a new review | SOURCE CLASSIFIED; STATES OPEN |
+| 1dedf7041eb5-1 | [backfill-entry.tsx:310](../../src/interfaces/web/features/import/backfill-entry.tsx#L310) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
+| 0f453855d7c9-1 | [backfill-entry.tsx:345](../../src/interfaces/web/features/import/backfill-entry.tsx#L345) | button / action | Back to earlier months | SOURCE CLASSIFIED; STATES OPEN |
+| a0a5afd20b23-1 | [backfill-entry.tsx:391](../../src/interfaces/web/features/import/backfill-entry.tsx#L391) | button / action | Start a new review | SOURCE CLASSIFIED; STATES OPEN |
 | a5392ff836a4-1 | [backfill-more.tsx:22](../../src/interfaces/web/features/import/backfill-more.tsx#L22) | button / action | Add another earlier month | SOURCE CLASSIFIED; STATES OPEN |
 | b79b1d4c9a5e-1 | [backfill-more.tsx:33](../../src/interfaces/web/features/import/backfill-more.tsx#L33) | button / action | Review movements to first saved month | SOURCE CLASSIFIED; STATES OPEN |
-| e0e4ca324b0f-1 | [backfill-preview.tsx:33](../../src/interfaces/web/features/import/backfill-preview.tsx#L33) | button / action | Back to movements | SOURCE CLASSIFIED; STATES OPEN |
-| 04eab2bf42f7-1 | [backfill-preview.tsx:45](../../src/interfaces/web/features/import/backfill-preview.tsx#L45) | div / scroll-region | Changes by month | SOURCE CLASSIFIED; STATES OPEN |
-| 1a8c04a0518a-1 | [backfill-preview.tsx:85](../../src/interfaces/web/features/import/backfill-preview.tsx#L85) | div / scroll-region | {'Fund changes for ${formatDateLong(before.date)}'} | SOURCE CLASSIFIED; STATES OPEN |
-| d926e01d04af-1 | [backfill-preview.tsx:140](../../src/interfaces/web/features/import/backfill-preview.tsx#L140) | button / action | Confirm and save earlier statement | SOURCE CLASSIFIED; STATES OPEN |
+| e0e4ca324b0f-1 | [backfill-preview.tsx:45](../../src/interfaces/web/features/import/backfill-preview.tsx#L45) | button / action | Back to movements | SOURCE CLASSIFIED; STATES OPEN |
+| 785fb910890b-1 | [backfill-preview.tsx:57](../../src/interfaces/web/features/import/backfill-preview.tsx#L57) | div / scroll-region | Changes by month | SOURCE CLASSIFIED; STATES OPEN |
+| 6539c0363a42-1 | [backfill-preview.tsx:109](../../src/interfaces/web/features/import/backfill-preview.tsx#L109) | div / scroll-region | {'Fund changes for ${formatDateLong(before.date)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| d926e01d04af-1 | [backfill-preview.tsx:178](../../src/interfaces/web/features/import/backfill-preview.tsx#L178) | button / action | Confirm and save earlier statement | SOURCE CLASSIFIED; STATES OPEN |
 | 79e76a55b3b4-1 | [backfill-values-form.tsx:106](../../src/interfaces/web/features/import/backfill-values-form.tsx#L106) | button / action | {'Remove ${row.name.trim() &#124;&#124; 'fund ${String(index + 1)}'} from this draft'} | SOURCE CLASSIFIED; STATES OPEN |
 | fb262e308da4-1 | [backfill-values-form.tsx:124](../../src/interfaces/web/features/import/backfill-values-form.tsx#L124) | button / action | Add another fund | SOURCE CLASSIFIED; STATES OPEN |
 | 6bd8f0aaa1ac-1 | [backfill-values-form.tsx:135](../../src/interfaces/web/features/import/backfill-values-form.tsx#L135) | button / action | Review this month | SOURCE CLASSIFIED; STATES OPEN |
@@ -203,8 +203,8 @@ One row is a source template; a fund-link template can render many controls. All
 | ffaaaa3e6cc8-1 | [excel-confirm-stage.tsx:66](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L66) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | de56bdd2b289-1 | [excel-dates-step.tsx:59](../../src/interfaces/web/features/import/excel-dates-step.tsx#L59) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | b10a55dad0f1-1 | [excel-dates-step.tsx:130](../../src/interfaces/web/features/import/excel-dates-step.tsx#L130) | button / action | Review selected statements in date order | SOURCE CLASSIFIED; STATES OPEN |
-| 38f54edba17a-1 | [excel-history-view.tsx:205](../../src/interfaces/web/features/import/excel-history-view.tsx#L205) | button / action | Previous statement (keep answers) | SOURCE CLASSIFIED; STATES OPEN |
-| fe75049b4aee-1 | [excel-history-view.tsx:207](../../src/interfaces/web/features/import/excel-history-view.tsx#L207) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 38f54edba17a-1 | [excel-history-view.tsx:206](../../src/interfaces/web/features/import/excel-history-view.tsx#L206) | button / action | Previous statement (keep answers) | SOURCE CLASSIFIED; STATES OPEN |
+| fe75049b4aee-1 | [excel-history-view.tsx:208](../../src/interfaces/web/features/import/excel-history-view.tsx#L208) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | da14dd923f99-1 | [import-view.tsx:266](../../src/interfaces/web/features/import/import-view.tsx#L266) | button / action | Add another | SOURCE CLASSIFIED; STATES OPEN |
 | 6791a1838ec1-1 | [import-view.tsx:298](../../src/interfaces/web/features/import/import-view.tsx#L298) | button / action | Use an Excel file instead | SOURCE CLASSIFIED; STATES OPEN |
 | dd57f5c15532-1 | [import-view.tsx:357](../../src/interfaces/web/features/import/import-view.tsx#L357) | button / action | Enter values | SOURCE CLASSIFIED; STATES OPEN |
@@ -214,9 +214,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 780d4b3a3305-1 | [manual-entry.tsx:244](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L244) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | f33adc0b771f-1 | [manual-entry.tsx:279](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L279) | button / action | { row.known ? 'Mark ${row.name} as no longer held' : 'Remove ${row.name.trim() &#124;&#124; 'ne | SOURCE CLASSIFIED; STATES OPEN |
 | 7e193310fd16-1 | [manual-entry.tsx:306](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L306) | button / action | Undo removal | SOURCE CLASSIFIED; STATES OPEN |
-| 02b68b1b2c81-1 | [manual-entry.tsx:325](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L325) | button / action | Add a new fund | SOURCE CLASSIFIED; STATES OPEN |
-| ab89f7db67ea-1 | [manual-entry.tsx:370](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L370) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
-| 1ff564f29aa8-1 | [manual-entry.tsx:384](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L384) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
+| 02b68b1b2c81-1 | [manual-entry.tsx:327](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L327) | button / action | Add a new fund | SOURCE CLASSIFIED; STATES OPEN |
+| ab89f7db67ea-1 | [manual-entry.tsx:372](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L372) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
+| 1ff564f29aa8-1 | [manual-entry.tsx:386](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L386) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
 | 9a84acb9000d-1 | [replacing-notice.tsx:25](../../src/interfaces/web/features/import/saved/replacing-notice.tsx#L25) | button / action | Keep it as it is | SOURCE CLASSIFIED; STATES OPEN |
 | 84a8359e7c30-1 | [saved-statements.tsx:49](../../src/interfaces/web/features/import/saved/saved-statements.tsx#L49) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5d94404bd5d2-1 | [statement-row.tsx:47](../../src/interfaces/web/features/import/saved/statement-row.tsx#L47) | button / action | {'Replace the statement of ${date}'} | SOURCE CLASSIFIED; STATES OPEN |
@@ -275,6 +275,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 516fbbdd2d21-1 | [field.test.tsx:50](../../src/interfaces/web/shared/controls/browser/field.test.tsx#L50) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 0b1007db3736-1 | [field.test.tsx:51](../../src/interfaces/web/shared/controls/browser/field.test.tsx#L51) | textarea / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 516fbbdd2d21-2 | [field.test.tsx:93](../../src/interfaces/web/shared/controls/browser/field.test.tsx#L93) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| c3e8d2527048-1 | [file-picker.test.tsx:109](../../src/interfaces/web/shared/controls/browser/file-picker.test.tsx#L109) | button / action | Backup | SOURCE CLASSIFIED; STATES OPEN |
 | a51fcfd86be8-1 | [live-status.test.tsx:52](../../src/interfaces/web/shared/controls/browser/live-status.test.tsx#L52) | button / action | Check | SOURCE CLASSIFIED; STATES OPEN |
 | 29e790a8585a-1 | [notice.test.tsx:131](../../src/interfaces/web/shared/controls/browser/notice.test.tsx#L131) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 42af724f587e-1 | [notice.test.tsx:151](../../src/interfaces/web/shared/controls/browser/notice.test.tsx#L151) | button / action | Check | SOURCE CLASSIFIED; STATES OPEN |
@@ -292,7 +293,7 @@ One row is a source template; a fund-link template can render many controls. All
 | ffac69554b8c-1 | [disclosure.tsx:15](../../src/interfaces/web/shared/controls/disclosure.tsx#L15) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5a9bd1fe2722-1 | [file-picker.tsx:51](../../src/interfaces/web/shared/controls/file-picker.tsx#L51) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6ea431cce38b-1 | [open-row.tsx:25](../../src/interfaces/web/shared/controls/open-row.tsx#L25) | button / action | {props.class === undefined ? "open-row" : 'open-row ${props.class}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 2cad0c00d089-1 | [pending-button.tsx:40](../../src/interfaces/web/shared/controls/pending-button.tsx#L40) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4600cc03541f-1 | [pending-button.tsx:69](../../src/interfaces/web/shared/controls/pending-button.tsx#L69) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 8b0a33cc4e44-1 | [privacy-link.tsx:13](../../src/interfaces/web/shared/controls/privacy-link.tsx#L13) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | 2490521e984f-1 | [radio-choices.tsx:21](../../src/interfaces/web/shared/controls/radio-choices.tsx#L21) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 7b124a872405-1 | [row-link.tsx:24](../../src/interfaces/web/shared/controls/row-link.tsx#L24) | a / action | {["row-link plain", props.tone === "warning" ? "row-link-warning" : "", props.class ? | SOURCE CLASSIFIED; STATES OPEN |
@@ -308,6 +309,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 387ee8e5dee8-1 | [use-focus-after-render.test.tsx:30](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L30) | button / action | Next step | SOURCE CLASSIFIED; STATES OPEN |
 | b2d00cd8d0db-1 | [use-focus-after-render.test.tsx:40](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L40) | input / field | New field | SOURCE CLASSIFIED; STATES OPEN |
 | 2251096d2cd7-1 | [use-focus-after-render.test.tsx:87](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L87) | button / action | Check | SOURCE CLASSIFIED; STATES OPEN |
+| 29710a521e11-1 | [use-focus-visibility.test.tsx:23](../../src/interfaces/web/shared/ui/browser/use-focus-visibility.test.tsx#L23) | button / action | First | SOURCE CLASSIFIED; STATES OPEN |
 | 6ae258943159-1 | [deferred-view.tsx:21](../../src/interfaces/web/shared/ui/deferred-view.tsx#L21) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN |
 | b1aa523594f7-1 | [page-nav.tsx:97](../../src/interfaces/web/shared/ui/page-nav.tsx#L97) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
 | 9167446765a2-1 | [range-selector.tsx:51](../../src/interfaces/web/shared/ui/range-selector.tsx#L51) | button / period-option | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
