@@ -109,6 +109,35 @@ it("keeps the name and the measure in place while the months scroll", async () =
   expect(pinned.map((cell) => cell.getBoundingClientRect().left)).toEqual(before);
 });
 
+/** Where the first line of text in a cell stands: an empty inline box added to it lies on the baseline. */
+function baseline(cell: Element): number {
+  const probe = document.createElement("span");
+  probe.style.display = "inline-block";
+  cell.append(probe);
+  const { bottom } = probe.getBoundingClientRect();
+  probe.remove();
+  return bottom;
+}
+
+it.each([358, 1153])(
+  "draws a pair as two close lines whose measures and figures share a baseline at %i wide",
+  async (width) => {
+    await show(width);
+    const amount = host.querySelector(".matrix.totals tr.matrix-first:not(.matrix-headline)") as HTMLElement;
+    const percent = amount.nextElementSibling as HTMLElement;
+    const line = (row: HTMLElement): number[] =>
+      [row.querySelector(".matrix-measure"), row.querySelector("td")].map((cell) => baseline(cell as Element));
+    const [first, second] = [line(amount), line(percent)] as [number[], number[]];
+    expect(first[0]).toBeCloseTo(first[1] as number, 0);
+    expect(second[0]).toBeCloseTo(second[1] as number, 0);
+    // A line of text is 19.6px high and the two stand 4px apart.
+    expect((second[1] as number) - (first[1] as number)).toBeCloseTo(23.6, 0);
+    // The pair is as tall as drawn: 72px on a phone, 56px on a wide screen.
+    const phone = matchMedia("(max-width: 47.5rem)").matches;
+    expect(percent.getBoundingClientRect().bottom - amount.getBoundingClientRect().top).toBeCloseTo(phone ? 72 : 56, 0);
+  },
+);
+
 it("keeps only the names on the smallest phone, so one whole figure fits beside them", async () => {
   await show(288);
   const region = host.querySelector('[aria-label="Portfolio totals by month"]') as HTMLElement;

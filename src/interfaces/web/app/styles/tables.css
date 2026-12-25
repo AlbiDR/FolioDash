@@ -132,17 +132,51 @@ table {
   color: var(--color-muted);
 }
 
+/* A group is one figure or a pair of them, an amount over its percentage: a line runs above each group and under the last
+ * one, and none inside a pair. A row's height belongs to it, so the two lines of a pair stand 4px apart around its middle.
+ * The borders are not collapsed, because a cell that stays in place would leave its collapsed border behind. */
 .matrix {
+  --matrix-line: 1.75rem;
   width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-bottom: 1px solid var(--edge-divider);
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
-
 .matrix th,
 .matrix td {
-  border-bottom: 1px solid var(--edge-divider);
-  padding: var(--space-1) var(--space-2);
+  padding: 0 var(--space-2);
   white-space: nowrap;
+}
+.matrix tr.matrix-first > * {
+  border-top: 1px solid var(--edge-divider);
+}
+.matrix thead tr {
+  height: 2rem;
+}
+.matrix tbody tr {
+  height: var(--matrix-line);
+}
+.matrix tbody tr.matrix-headline {
+  height: 2.5rem;
+}
+@media (max-width: 47.5rem) {
+  .matrix {
+    --matrix-line: 2.25rem;
+  }
+  .matrix tbody tr.matrix-headline {
+    height: 3.5rem;
+  }
+}
+/* The small measure and its figures share a baseline. The first line comes down to 2px above the middle by the room its own
+ * line of text (1.4 of the small size) and its rule leave. */
+.matrix tbody tr:not(.matrix-headline) > :not(.matrix-label) {
+  padding-block-start: 0.125rem;
+  vertical-align: baseline;
+}
+.matrix tbody tr.matrix-first:not(.matrix-headline) > :not(.matrix-label) {
+  padding-block: calc(var(--matrix-line) - 1.4 * var(--text-small) - 0.125rem - 1px) 0;
 }
 
 .matrix td {
@@ -161,6 +195,15 @@ table {
 
 .matrix tbody th {
   font-weight: var(--weight-semibold);
+}
+.matrix tbody .matrix-label {
+  line-height: var(--leading-tight);
+}
+/* The measure says how the row is counted, so it is quieter than the name. */
+.matrix tbody .matrix-measure {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
 }
 
 /* What stays in place while the statement columns scroll, in both tables: the names and, beside them, the measures. The two
@@ -263,7 +306,7 @@ table {
   color: var(--color-muted);
 }
 .matrix .matrix-year-start {
-  box-shadow: inset 2px 0 0 var(--edge-divider);
+  box-shadow: inset 2px 0 0 var(--control-raised-edge);
 }
 /* The chosen statement's column is tinted by one element behind the table, so the tint can glide to the next column
  * (months/column-selection.tsx). Its own cells stay transparent. */
@@ -273,13 +316,7 @@ table {
   background: var(--color-accent-soft);
   pointer-events: none;
 }
-.matrix tr.matrix-secondary > td.matrix-selected {
-  color: var(--color-text);
-}
-.matrix thead th.matrix-selected {
-  color: var(--color-text);
-}
-/* Best and lowest months, always shown: a pill behind the figure itself, after BeautifulUI's ValuePill anatomy (MIT,
+/* Best and lowest months, always shown: a soft box behind the figure itself, after BeautifulUI's ValuePill anatomy (MIT,
  * Copyright (c) 2026 Shane Levine; register in astryx-reference.md). The pill is absolutely placed behind the text, so
  * no column changes width and nothing moves. A mark has no motion of its own: it arrives and goes with its figure,
  * as amounts do when they are shown or hidden. Best is filled and lowest is outlined, so the two differ without colour;
@@ -293,14 +330,17 @@ table {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -0.125rem -0.375rem;
-  border-radius: var(--shape-full);
+  inset: 0 calc(-1 * var(--space-1));
+  border-radius: var(--shape-sm);
 }
 .matrix td.matrix-best .matrix-figure::before,
 .matrix-key-best::before {
-  /* As strong as it can be while a gain or a loss on it keeps 4.5:1, and opaque, so the chosen month's column tint under it
-   * takes nothing from that. */
-  background: color-mix(in srgb, var(--color-gain) 16%, var(--color-surface));
+  background: var(--mark-best);
+}
+/* The fill already says gain, and the gain color on it would fall under 4.5:1. */
+.matrix td.matrix-best .matrix-figure,
+.matrix td.matrix-best .matrix-figure :is(.gain, .loss) {
+  color: var(--color-text);
 }
 .matrix td.matrix-worst .matrix-figure::before,
 .matrix-key-worst::before {
@@ -314,19 +354,9 @@ table {
   text-wrap: pretty;
 }
 .matrix-marks-legend .matrix-figure {
-  margin-inline: 0.375rem;
+  margin-inline: var(--space-1);
   color: var(--color-text);
 }
-.matrix tbody th[scope="row"]:not([rowspan]) {
-  font-weight: var(--weight-regular);
-  color: var(--color-muted);
-}
-
-.matrix tr.matrix-first > th,
-.matrix tr.matrix-first > td {
-  border-top: 2px solid var(--edge-divider);
-}
-
 .isin {
   color: var(--color-muted);
   font-weight: var(--weight-regular);

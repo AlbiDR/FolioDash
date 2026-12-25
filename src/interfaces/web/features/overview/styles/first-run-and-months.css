@@ -92,6 +92,7 @@
 .matrix thead th.matrix-selected::before {
   content: "";
   margin-inline-end: var(--space-1);
+  vertical-align: 0.0625rem;
 }
 .statement-ring {
   position: absolute;
@@ -131,20 +132,18 @@
 .month-funds-card > .card-subtitle {
   margin: 0 0 var(--space-3);
 }
-.matrix thead th.matrix-selected::before {
-  margin-inline-end: var(--space-2);
-  vertical-align: 0.0625rem;
-}
 /* One card holds both tables; they are parted by a gap, not by a second card's frame. */
 .month-matrices > .matrix-block + .matrix-block {
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
 }
-.month-matrices > .card-title,
-.month-matrices > .card-subtitle {
+.month-matrices > .card-title {
   margin: 0;
 }
 .month-matrices > .card-subtitle {
-  margin-bottom: var(--space-3);
+  margin: var(--space-1) 0 var(--space-3);
+}
+.month-matrices > .footnote {
+  font-size: var(--text-caption);
 }
 
 /* ---------- Portfolio composition ---------- */

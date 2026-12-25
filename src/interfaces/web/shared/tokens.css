@@ -187,6 +187,10 @@
   --heat-gain-2: light-dark(#bed6d1, #1b4137);
   --heat-gain-3: light-dark(#a7c8c0, #205543);
   --heat-gain-4: light-dark(#8cb8ab, #256d52);
+  --mark-best: light-dark(
+    rgba(11, 110, 72, 0.28),
+    rgba(61, 220, 151, 0.28)
+  ); /* the gain color under a row's best month */
   --color-caution: #ff9500;
   /* A small caution mark on the light toolbar needs a deeper amber to reach 3:1 (WCAG 1.4.11). */
   --color-caution-mark: light-dark(#c46a00, #ff9500);

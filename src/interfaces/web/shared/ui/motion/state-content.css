@@ -72,13 +72,6 @@
     transform: translateX(calc(var(--step-direction) * var(--motion-nudge)));
   }
 }
-/* Static data rows, cards and charts do not react to the pointer: only what can be pressed suggests that it can. */
-.matrix tbody tr {
-  transition: background-color var(--duration-short) var(--ease-smooth);
-}
-.matrix tbody tr:has(:is(a, button):focus-visible) {
-  background-color: var(--tint-hover);
-}
 /* Motion refinement: 4 arrivals, 17 transitions, 15 microtransitions and 5 interactions.
  * Inventory and verification: docs/operations/interactions.md. No delayed actions. Period changes morph chart lines.
  */
@@ -110,11 +103,6 @@
     transition:
       transform var(--duration-short) var(--ease-smooth),
       scale var(--duration-press) var(--ease-smooth);
-  }
-  .matrix tbody tr {
-    transition:
-      background-color var(--duration-short) var(--ease-smooth),
-      translate var(--duration-short) var(--ease-smooth);
   }
   .row-link:active > svg {
     scale: var(--motion-icon-press);

@@ -384,8 +384,8 @@ export const components = {
     app: "a row of table.matrix in CompareMonths",
     code: ["features/overview/months/compare-months.tsx", "features/overview/months/column-selection.tsx", "app/styles/tables.css"],
     variants: { Layout: ["Wide", "Narrow"], Kind: ["Head", "Value", "Pair"] }, states: [],
-    status: "change", change: "The growth tables keep the app's Measure column and best and lowest marks; the look changes to the design's dividers and tinted column. The figure on the filled mark takes --color-text, because the gain color on that fill measures 3.5 to 3.9:1 in light and 4 to 5.1:1 in dark; the outlined one keeps the loss color.",
-    notes: ["The names stay in place while the months scroll sideways, and the table opens at the newest statement. Both tables scroll together.", "The chosen column's tint glides; it jumps under reduced motion.", "Without a Measure column each figure in a pair still needs a spoken name.", "A screen reader needs the table elements kept.", "A phone shows the newest statement beside the pinned name and Measure columns; older ones scroll."],
+    status: "same",
+    notes: ["The figure on the filled mark takes --color-text, because the gain color on that fill measures 3.5 to 3.9:1 in light and 4 to 5.1:1 in dark; the outlined one keeps its own color.", "Under 20rem of table width (a 320px phone, or large text) only the name stays, so one whole figure fits beside it.", "The names stay in place while the months scroll sideways, and the table opens at the newest statement. Both tables scroll together.", "The chosen column's tint glides; it jumps under reduced motion.", "Without a Measure column each figure in a pair still needs a spoken name.", "A screen reader needs the table elements kept.", "A phone shows the newest statement beside the pinned name and Measure columns; older ones scroll."],
   },
   "Step trail": {
     app: "StepTrail",
