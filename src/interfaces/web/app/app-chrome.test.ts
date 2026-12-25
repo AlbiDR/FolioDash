@@ -29,8 +29,8 @@ it("stretches toward each destination and settles immediately when reduced motio
   vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => frames.push(frame));
   vi.stubGlobal("cancelAnimationFrame", () => {});
   let top = 0;
-  const list = { getBoundingClientRect: () => ({ top: 0, left: 0 }) };
-  const pill = { parentElement: list, style: { clipPath: "" }, clientWidth: 120, clientHeight: 250 };
+  const list = { getBoundingClientRect: () => ({ top: 0, left: 0 }), clientWidth: 120, clientHeight: 250 };
+  const pill = { parentElement: list, style: { inset: "" } };
   const link = { getBoundingClientRect: () => ({ top, bottom: top + 48, left: 0, right: 120 }) };
   const navigation = {
     current: {
@@ -48,7 +48,7 @@ it("stretches toward each destination and settles immediately when reduced motio
     frames.shift()?.(clock);
   };
   const height = () => {
-    const [start, , end] = pill.style.clipPath.match(/[\d.]+(?=px)/g)?.map(Number) ?? [];
+    const [start, , end] = pill.style.inset.match(/[\d.]+(?=px)/g)?.map(Number) ?? [];
     return 250 - (start ?? NaN) - (end ?? NaN);
   };
   render("overview")?.();
@@ -71,7 +71,7 @@ it("stretches toward each destination and settles immediately when reduced motio
   for (let frame = 0; frame < 12; frame++) draw(16);
   expect(height()).toBeGreaterThan(150);
   preference.dispatchEvent(new Event("change"));
-  expect(pill.style.clipPath).toContain("inset(0.000px");
+  expect(pill.style.inset).toMatch(/^0\.000px /u);
   expect(height()).toBe(48);
   cleanup?.();
 });
@@ -89,8 +89,8 @@ it("spends a long stall between drawn frames as three frames, so the stretch is 
   vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => frames.push(frame));
   vi.stubGlobal("cancelAnimationFrame", () => {});
   let top = 0;
-  const list = { getBoundingClientRect: () => ({ top: 0, left: 0 }) };
-  const pill = { parentElement: list, style: { clipPath: "" }, clientWidth: 120, clientHeight: 250 };
+  const list = { getBoundingClientRect: () => ({ top: 0, left: 0 }), clientWidth: 120, clientHeight: 250 };
+  const pill = { parentElement: list, style: { inset: "" } };
   const link = { getBoundingClientRect: () => ({ top, bottom: top + 48, left: 0, right: 120 }) };
   const navigation = {
     current: {
@@ -110,7 +110,7 @@ it("spends a long stall between drawn frames as three frames, so the stretch is 
   // The browser held rendering for a third of a second, as a view transition does while it captures the page.
   frames.shift()?.(1325);
   // The leading edge (the bottom, moving down) is far from its destination at 248: the stall cost three frames, not 325 ms.
-  const leadingEdge = 250 - (pill.style.clipPath.match(/[\d.]+(?=px)/g)?.map(Number)[2] ?? NaN);
+  const leadingEdge = 250 - (pill.style.inset.match(/[\d.]+(?=px)/g)?.map(Number)[2] ?? NaN);
   expect(leadingEdge).toBeGreaterThan(48);
   expect(leadingEdge).toBeLessThan(200);
   expect(frames.length).toBe(1);

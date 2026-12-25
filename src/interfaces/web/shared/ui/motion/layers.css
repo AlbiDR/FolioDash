@@ -8,7 +8,6 @@
 }
 /* Keep the same usable hit area with mouse, keyboard and touch. */
 button,
-.nav-link,
 .status-chip,
 summary,
 .field input:not([type="checkbox"]):not([type="radio"]),

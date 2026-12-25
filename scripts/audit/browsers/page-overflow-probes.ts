@@ -211,7 +211,8 @@ export interface SelectorReport {
  * the control is no taller than 40px (48px beside a primary), a button that waits unseen and unpressable is left out, the hit box is centred on it, no hit box overlaps another control's box, and no
  * hit box is cut by an ancestor that clips or reaches past the window. Below 1024px a button has no hit box and is the usual 48px.
  * The parts web-quality.md names as smaller at every width (the options in a track, the icon buttons and the amounts button)
- * carry a hit box at every width, are not counted as compact, and are held to the same rules at every width.
+ * carry a hit box at every width, are not counted as compact, and are held to the same rules at every width. Nor is a sidebar
+ * item counted: it is on every wide screen, so counting it would let a screen's own compact controls go missing unseen.
  */
 export const CONTROLS = `(() => {
   // The content of a closed disclosure is not on screen, though some engines still give it a box.
@@ -241,7 +242,7 @@ export const CONTROLS = `(() => {
   const found = { width: window.innerWidth, compact: 0, small: [], tall: [], offCentre: [], overlaps: [], clipped: [], rows: [] };
   for (const item of boxes) {
     if (!item.hit) continue;
-    if (!item.element.matches(".choice-track button,.icon-button,.privacy-toggle")) found.compact += 1;
+    if (!item.element.matches(".choice-track button,.icon-button,.privacy-toggle,.nav-link")) found.compact += 1;
     // On a phone a chart's seven periods share the card's width, down to 24px, and on the narrowest ones a step beside the
     // chart's title is 40px wide (web-quality.md).
     const shares = (size, below) => window.innerWidth < below && item.element.matches("[data-size=" + size + "] > button");

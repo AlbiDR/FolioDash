@@ -44,9 +44,11 @@ const powerThreeInOut = (value: number): number => {
 };
 const blend = (from: number, to: number, progress: number): number => from + (to - from) * progress;
 
-function navClipPath(bounds: NavBounds, width: number, height: number): string {
+/** The marker's place as the distance of each edge from the list's own. An edge is a property of its own, so one that stands
+ * still is a value that does not change; and a surface that is placed, not cut out, keeps its shadow and its corners. */
+function navInset(bounds: NavBounds, width: number, height: number): string {
   const insets = [bounds.top, width - bounds.right, height - bounds.bottom, bounds.left];
-  return `inset(${insets.map((edge) => edge.toFixed(3) + "px").join(" ")} round var(--nav-radius))`;
+  return insets.map((edge) => edge.toFixed(3) + "px").join(" ");
 }
 
 function boundsFor(nav: HTMLElement, item: HTMLElement): NavBounds {
@@ -87,10 +89,10 @@ export function AppNav(props: {
 
     const target = boundsFor(list, active);
     const previous = activeBounds.current;
-    let width = pill.clientWidth;
-    let height = pill.clientHeight;
-    const setClip = (bounds: NavBounds): void => {
-      pill.style.clipPath = navClipPath(bounds, width, height);
+    let width = list.clientWidth;
+    let height = list.clientHeight;
+    const place = (bounds: NavBounds): void => {
+      pill.style.inset = navInset(bounds, width, height);
       activeBounds.current = bounds;
     };
 
@@ -100,11 +102,11 @@ export function AppNav(props: {
     };
     const settle = (): void => {
       stop();
-      width = pill.clientWidth;
-      height = pill.clientHeight;
-      setClip(boundsFor(list, active));
+      width = list.clientWidth;
+      height = list.clientHeight;
+      place(boundsFor(list, active));
     };
-    const layout = (): string => [pill.clientWidth, pill.clientHeight, active.offsetWidth, active.offsetHeight].join();
+    const layout = (): string => [list.clientWidth, list.clientHeight, active.offsetWidth, active.offsetHeight].join();
     let size = layout();
     const observer = new ResizeObserver(() => {
       const next = layout();
@@ -140,7 +142,7 @@ export function AppNav(props: {
         bottom: blend(previous.bottom, target.bottom, vertical ? (movingDown ? lead : trail) : cross),
         left: blend(previous.left, target.left, vertical ? cross : movingRight ? trail : lead),
       };
-      setClip(next);
+      place(next);
       if (elapsed < NAV_SLOW_MS) animationFrame.current = requestAnimationFrame(frame);
       else animationFrame.current = null;
     };
@@ -156,7 +158,7 @@ export function AppNav(props: {
   return (
     <nav ref={navigation} class="main-nav glass-surface" id="main-nav" aria-label="Main" inert={sidebarHidden}>
       <p class="brand">
-        <BrandMark />
+        <BrandMark size={36} />
         FolioDash
       </p>
       <ul class="nav-list">
@@ -219,7 +221,7 @@ export function AppTopbar(props: {
           class={[
             "page-title-arrival",
             route.name === "fund" ? "fund-title" : "",
-            // A phone's one-row bar gives a long title two lines of the smaller size (app/styles/phone.css).
+            // A phone's one-row bar gives a long title two lines (app/styles/phone.css).
             pageTitle.length > LONG_TITLE ? "title-long" : "",
           ]
             .filter(Boolean)
@@ -250,8 +252,9 @@ export function AppTopbar(props: {
         ))}
       <div class="topbar-controls">
         {updatedTo !== null && <UpdateChip build={updatedTo} onDismiss={acknowledgeUpdate} />}
-        <UpdateNowButton locked={reviewLocked} ready={updateReady} />
+        {/* Set once and rarely touched, so the theme stands furthest from the corner. */}
         <ThemeControl />
+        <UpdateNowButton locked={reviewLocked} ready={updateReady} />
         <PrivacyToggle
           hidden={hidden}
           onChange={(value) => {

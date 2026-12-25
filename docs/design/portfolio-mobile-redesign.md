@@ -525,9 +525,9 @@ These cover behaviour the mockups did not decide. These defaults follow the exis
 - **Narrow screens (below 375 pixels):** the range tabs keep their scoped 40-pixel exception in the web quality contract, and the D W M slider moves to its own row under the tabs when the row does not fit. Provisional until narrow screens are designed.
 - **Header on phones:**
   - The buttons are drawn 40 by 40 with 8 between them, so their 48 by 48 hit boxes meet and never overlap. The theme switch is 40 tall and keeps two 48-wide halves.
-  - The title uses the title size (22). A title longer than ten characters ("Work expenses", "Update your portfolio", a fund's name) takes up to two lines at the lead size (18), or the body size (16) beside a back button, then an ellipsis. The bar is 56 tall on every screen.
+  - Since 2026-12-25 the bar floats inside the page's margin, is 48 tall on every screen, and its title is the body size (16). A title longer than ten characters ("Work expenses", "Update your portfolio", a fund's name) takes up to two lines, then an ellipsis.
   - The sync status chip does not fit beside the title at 375, so while it shows it takes its own row under the title, with its short word on one line. The bar is one row again when the status clears.
-  - Below 336 pixels the buttons take a second row at the right edge. Provisional until narrow screens are designed.
+  - On a screen narrower than 368 pixels (336 of bar) the buttons take a second row at the right edge. Provisional until narrow screens are designed.
   - The squircle radius (12, with 8 for the theme switch's thumb) applies to the header's buttons at every width, including the wide window.
 - **The section bar** highlights the section on screen; at the top of the page that is Performance, as drawn.
 

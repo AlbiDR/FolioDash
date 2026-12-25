@@ -312,9 +312,6 @@ html:has(.page-nav) {
 /* Hover feedback only where a pointer can really hover. On a touch screen a hover state sticks after a tap and
  * looks like a selection, so none of these apply there; touch gets the pressed state in shared/ui/interactions/. */
 @media (hover: hover) and (pointer: fine) {
-  .nav-link:hover {
-    background: color-mix(in srgb, var(--color-text) 6%, transparent);
-  }
   a.status-chip:hover,
   button.status-chip:hover {
     background: color-mix(in srgb, var(--color-text) 6%, transparent);

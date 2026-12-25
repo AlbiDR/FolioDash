@@ -25,16 +25,8 @@ export async function portfolioJourney({
           const link = document.querySelector<HTMLAnchorElement>(`.nav-link[href="${destination}"]`);
           if (!pill || !link) return false;
           const edges = () => {
-            const insets = (
-              getComputedStyle(pill)
-                .clipPath.split(" round ")[0]
-                ?.match(/-?[\d.]+px/g) ?? []
-            ).map(parseFloat);
             const box = pill.getBoundingClientRect();
-            const top = insets[0] ?? NaN;
-            const right = insets[1] ?? top;
-            if (horizontal) return [box.left + (insets[3] ?? right), box.right - right] as const;
-            return [box.top + top, box.bottom - (insets[2] ?? top)] as const;
+            return horizontal ? ([box.left, box.right] as const) : ([box.top, box.bottom] as const);
           };
           const [top, bottom] = edges();
           // A view transition is followed for its whole life, not only in the frames that happen to sample its outgoing

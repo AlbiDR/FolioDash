@@ -5,7 +5,7 @@
   }
 
   .content-inner {
-    padding-top: max(var(--page-inset), env(safe-area-inset-top));
+    padding-top: max(var(--page-inset), calc(env(safe-area-inset-top) + var(--space-1)));
     padding-left: max(var(--page-inset), env(safe-area-inset-left));
     padding-right: max(var(--page-inset), env(safe-area-inset-right));
     gap: var(--space-3);
@@ -15,70 +15,27 @@
     gap: var(--gap);
   }
 
-  .content {
-    padding-bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + var(--space-3));
-  }
-
-  .main-nav {
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: var(--shape-lg) var(--shape-lg) 0 0;
-    padding: var(--space-1) max(var(--space-2), env(safe-area-inset-right))
-      max(var(--space-1), env(safe-area-inset-bottom)) max(var(--space-2), env(safe-area-inset-left));
-  }
-
-  /* A tab bar's labels never break inside a word: each stays on one line, using the item's whole width. */
-  .nav-link {
-    min-height: var(--touch-target);
-    padding-block: var(--space-1);
-    padding-inline: 0;
-    font-size: var(--text-caption);
-    white-space: nowrap;
-  }
-
-  /* An item is 52px high, so the bar with its own padding is --mobile-nav-height, which the pages' ends are measured from. */
-  .main-nav .nav-link {
-    min-height: calc(var(--mobile-nav-height) - 2 * var(--space-1));
-  }
-
-  /* At very large text four labels cannot share a phone's width. Like a tab bar, the labels stop growing
-   * rather than breaking inside the word; the icons and 48px targets are unchanged. */
-  .main-nav {
-    container: nav / inline-size;
-  }
-  /* Five labels at 12px need about 60px each; a narrower bar (a 360px phone or less) draws them at 11px, as tab bars do. */
-  @container nav (max-width: 24rem) {
-    .nav-link {
-      font-size: 0.6875rem;
-    }
-  }
-  @container nav (max-width: 15rem) {
-    .nav-link {
-      font-size: 0.4375rem;
-      line-height: 1.15;
-      padding-inline: 0;
-    }
-  }
-
-  /* A flush bar of one row on every screen: the back button where the screen has one and the title on the left, and
-   * the controls at the far edge. */
+  /* The bar floats like a sheet inside the page's margin: one row on every screen, 48px high, with the back button where the
+   * screen has one and the title on the left, and the controls at the far edge, 4px inside the bar's corners. */
   .topbar {
     flex-wrap: wrap;
-    gap: 0 var(--space-2);
-    min-height: 3.5rem;
-    margin-inline: calc(-1 * max(var(--page-inset), env(safe-area-inset-left)));
-    margin-top: calc(-1 * max(var(--page-inset), env(safe-area-inset-top)));
-    padding: max(var(--space-1), env(safe-area-inset-top)) max(var(--page-inset), env(safe-area-inset-right))
-      var(--space-1) max(var(--page-inset), env(safe-area-inset-left));
-    border-radius: 0 0 var(--shape-lg) var(--shape-lg);
+    gap: 0 var(--space-1);
+    min-height: 3rem;
+    padding: var(--space-1);
   }
   .topbar-title {
     flex: 1 1 0;
+    padding-inline-start: var(--space-2);
   }
-  /* A title too long for one line beside the controls (a fund's name, "Add a statement") takes two lines of the
-   * smaller size, then an ellipsis: both fit the 48px row, so the bar is the same height on every screen. The whole
-   * title is the heading's accessible text either way. */
+  .back-button + .topbar-title {
+    padding-inline-start: var(--space-1);
+  }
+  .topbar-title :is(h1, .title-morph) {
+    font-size: var(--text-body);
+    line-height: var(--leading-tight);
+  }
+  /* A title too long for one line beside the controls (a fund's name) takes two lines, then an ellipsis: both fit the
+   * bar's row, so it is the same height on every screen. The whole title is the heading's accessible text either way. */
   .topbar-title .title-long {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -88,16 +45,10 @@
   .topbar-title :is(.title-long, .title-long + .title-morph) {
     white-space: normal;
     overflow-wrap: break-word;
-    font-size: var(--text-lead);
-    line-height: var(--leading-tight);
   }
-  /* Beside a back button the room is 48px narrower, so a long title there steps down once more. */
-  .topbar:has(> .back-button) .topbar-title :is(.title-long, .title-long + .title-morph) {
-    font-size: var(--text-body);
-  }
-  /* Below 21rem (a 320px phone) the title and the controls no longer share a row: the controls take a second row, at
-   * the far edge, as the bar was before the one-row header. */
-  @container topbar (max-width: 21rem) {
+  /* In a bar with less than 20.5rem for them (a phone narrower than 368px) the title and the controls no longer share a row:
+   * the controls take a second row, at the far edge. */
+  @container topbar (max-width: 20.5rem) {
     .topbar-title {
       min-height: var(--control-crowded);
       align-content: center;
@@ -114,7 +65,7 @@
     flex: 1 0 100%;
     justify-content: flex-start;
     gap: var(--space-2);
-    padding-inline: 0;
+    padding-inline: var(--space-2);
   }
   /* With 8px between the bar's controls their 48px hit boxes meet and never overlap. */
   .topbar-controls {
@@ -145,7 +96,7 @@
     min-height: var(--touch-target);
     font-size: var(--text-body);
     max-width: 100%;
-    scroll-margin-block: var(--space-4) calc(var(--mobile-nav-height) + var(--space-4));
+    scroll-margin-block: var(--space-4) calc(var(--mobile-nav-height) + var(--mobile-nav-rest) + var(--space-4));
   }
   .select-box {
     max-width: 100%;

@@ -60,26 +60,6 @@
     opacity: 0;
   }
 }
-.nav-pill {
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  inset: 0;
-  border-radius: var(--nav-radius, var(--shape-sm));
-  background: var(--primary-container);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-on-accent) 16%, transparent),
-    0 6px 18px color-mix(in srgb, var(--color-accent) 20%, transparent);
-  transition: box-shadow var(--duration-short) var(--ease-smooth);
-}
-.nav-pill[aria-hidden="true"] {
-  display: block;
-}
-@media (min-width: 64rem) {
-  .nav-pill {
-    min-height: var(--nav-row-height);
-  }
-}
 @keyframes navigation-arrive {
   from {
     opacity: var(--motion-reveal-opacity);
@@ -257,8 +237,8 @@
  * entry are not played. Only those three elements change for it, so starting the reveal restyles nothing else. The new
  * theme is applied with every transition held off, in the same style change as the colours themselves: the page's
  * colour, background, border and shadow transitions would otherwise all start under the reveal, keeping the main
- * thread busy and drawing the new picture through their old colours. The theme control's thumb keeps its glide. */
-:root[data-theme-quiet] :not(.theme-thumb),
+ * thread busy and drawing the new picture through their old colours. */
+:root[data-theme-quiet] *,
 :root[data-theme-quiet] ::before,
 :root[data-theme-quiet] ::after {
   transition: none !important;
