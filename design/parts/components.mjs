@@ -26,7 +26,7 @@ export function components() {
   const labels = [];
   set("Button", each(["Primary", "Accent", "Secondary"], [...STATES, "Busy"]).map(([kind, state]) => {
     const primary = kind !== "Secondary"; // Accent is the primary button without the download mark
-    const on = state === "Disabled" && primary ? "color/muted" : "color/on-accent";
+    const on = state === "Disabled" && primary ? "color/muted" : "color/on-primary";
     const f = control(null, primary ? "primary" : "raised", state, { name: `Kind=${kind}, Interaction=${state}`, w: 200, h: primary ? 48 : 40, ...centered, pad: ["space/0", "space/3"], gap: "space/2", radius: "shape/md" });
     if (kind === "Primary" && state !== "Busy") icon(f, "download", "size/icon", on, { selected: true });
     labels.push(text(f, state === "Busy" ? (primary ? "Saving…" : "Waiting for Google…") : primary ? "Add statement" : "Continue with Google", primary ? "body/semibold" : "small/semibold", primary ? on : "color/text", { name: "Label" }));

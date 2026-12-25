@@ -9,7 +9,7 @@ const ring = { depth: "focus", clip: true }; // outside the edge, so it never co
 const edge = (stroke) => ({ stroke, strokeWidth: T.stroke.control });
 // [rest, hover, press] of a filled control
 const answer = (s, fill, depth, lifted) => ({
-  gradient: s === "Hover" ? [`${fill}/hover-top`, `${fill}/hover-bottom`] : s === "Pressed" ? [`${fill}/press-top`, `${fill}/press-bottom`] : [`${fill}/top`, fill === "primary" ? "color/accent" : `${fill}/bottom`],
+  gradient: s === "Hover" ? [`${fill}/hover-top`, `${fill}/hover-bottom`] : s === "Pressed" ? [`${fill}/press-top`, `${fill}/press-bottom`] : [`${fill}/top`, fill === "primary" ? "primary/bottom" : `${fill}/bottom`],
   ...(s === "Focus" ? ring : s === "Disabled" ? {} : { depth: s === "Hover" ? lifted : s === "Pressed" ? "well" : depth }),
 });
 
@@ -18,7 +18,7 @@ const LOOKS = {
   surface: (s) => ({ ...answer(s, "control", "row", "float"), ...edge(s === "Busy" ? "color/text" : "edge/raised") }),
   // small buttons: cut, with a crisp lower edge
   raised: (s) => ({ ...answer(s, "control", "control", "lift"), ...edge(s === "Busy" ? "color/text" : "edge/control") }),
-  primary: (s) => ({ ...answer(s, "primary", "primary", "primary-lift"), ...edge(s === "Busy" ? "color/on-accent" : "edge/primary") }),
+  primary: (s) => ({ ...answer(s, "primary", "primary", "primary-lift"), ...edge(s === "Busy" ? "color/on-primary" : "edge/primary") }),
   flat: (s) => (s === "Hover" ? { fill: "state/hover" } : s === "Pressed" ? { fill: "state/press", depth: "well" } : s === "Focus" ? { stroke: "color/accent", strokeWidth: T.stroke.focus } : {}), // nothing to stand outside of: the ring is the edge
   // the one thing with a full outline, so it reads as somewhere to type
   field: (s) => ({ fill: "field/fill", ...(s === "Focus" ? ring : s === "Disabled" ? {} : { depth: "field" }), ...edge(s === "Invalid" ? "color/loss" : s === "Hover" ? "edge/field-hover" : "edge/field") }),

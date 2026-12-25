@@ -351,8 +351,8 @@ fieldset label {
 }
 .primary {
   justify-self: start;
-  color: var(--color-on-accent);
-  background: var(--primary-fill) var(--color-accent);
+  color: var(--color-on-primary);
+  background: var(--primary-fill) var(--primary-raised-bottom);
   font-size: var(--text-body);
 }
 .secondary {

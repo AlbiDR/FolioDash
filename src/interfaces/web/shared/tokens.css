@@ -130,6 +130,7 @@
   --color-accent: light-dark(#2456cf, #7aa6ff);
   --color-accent-soft: light-dark(rgba(36, 86, 207, 0.09), rgba(122, 166, 255, 0.16));
   --color-on-accent: light-dark(#ffffff, #00143d);
+  --color-on-primary: #ffffff;
   --primary-container: light-dark(#e2e6ef, #282d37);
   /* A raised control (shared/ui/control-feedback.css says which): one neutral shifting a step in tone from top to bottom,
    * with a soft trace. Its three states are one list of layers in one order (tint, edge, then the handle's), so each eases
@@ -159,22 +160,23 @@
   --surface-sunk:
     inset 0 0 0 999px transparent, inset 0 0 0 1px var(--edge-raised), 0 0 1px transparent, 0 0 2px transparent,
     inset 0 2px 5px var(--shadow-inset);
-  /* The one blue action, raised the same way. */
-  --primary-raised-top: light-dark(#346aec, #96bbfe);
+  /* The one blue action, raised the same way. In dark it is the deep card's blue and not the pale accent, which would be
+   * the brightest thing on the screen; its words are white in both, so under a pointer it turns darker, never paler. */
+  --primary-raised-top: light-dark(#346aec, #3f70e2);
+  --primary-raised-bottom: light-dark(#2456cf, #3160d0);
   --primary-raised-edge: light-dark(rgba(26, 72, 188, 0.5), rgba(255, 255, 255, 0.18));
   --shadow-cut-primary: light-dark(#15338a, rgba(0, 0, 0, 0.65));
-  --primary-fill: linear-gradient(var(--primary-raised-top), var(--color-accent));
+  --primary-fill: linear-gradient(var(--primary-raised-top), var(--primary-raised-bottom));
   --primary-rest:
     inset 0 0 0 999px transparent, inset 0 0 0 1px var(--primary-raised-edge), 0 1px 0 var(--shadow-cut-primary),
     0 1px 2px var(--shadow-contact), 0 5px 12px -2px var(--shadow-deep), inset 0 1px 0 var(--light-control);
   --primary-lift:
-    inset 0 0 0 999px light-dark(rgba(0, 20, 61, 0.1), rgba(255, 255, 255, 0.2)),
-    inset 0 0 0 1px var(--primary-raised-edge), 0 1px 0 var(--shadow-cut-primary), 0 3px 6px var(--shadow-contact),
-    0 10px 20px -2px var(--shadow-deep), inset 0 1px 0 var(--light-control);
+    inset 0 0 0 999px rgba(0, 20, 61, 0.1), inset 0 0 0 1px var(--primary-raised-edge),
+    0 1px 0 var(--shadow-cut-primary), 0 3px 6px var(--shadow-contact), 0 10px 20px -2px var(--shadow-deep),
+    inset 0 1px 0 var(--light-control);
   --primary-press:
-    inset 0 0 0 999px light-dark(rgba(0, 20, 61, 0.26), rgba(0, 20, 61, 0.2)),
-    inset 0 0 0 1px var(--primary-raised-edge), 0 0 0 var(--shadow-cut-primary), 0 1px 1px transparent,
-    0 1px 2px transparent, inset 0 2px 3px var(--shadow-inset);
+    inset 0 0 0 999px rgba(0, 20, 61, 0.26), inset 0 0 0 1px var(--primary-raised-edge),
+    0 0 0 var(--shadow-cut-primary), 0 1px 1px transparent, 0 1px 2px transparent, inset 0 2px 3px var(--shadow-inset);
 
   --color-gain: light-dark(#0b6e48, #3ddc97);
   --color-loss: light-dark(#b8213f, #ff8098);
@@ -439,6 +441,7 @@
     --control-raised-top: ButtonFace;
     --control-raised-bottom: ButtonFace;
     --primary-raised-top: ButtonFace;
+    --primary-raised-bottom: ButtonFace;
     --primary-fill: none;
     --fund-sold-strong: CanvasText;
     --fund-sold-soft: CanvasText;

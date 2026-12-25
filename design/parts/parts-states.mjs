@@ -103,7 +103,7 @@ export function stateParts() {
     const ready = state === "Ready"; // a waiting version asks to be pressed: accent fill, and lifted
     const f = control(null, ready ? "primary" : "raised", state === "Locked" ? "Disabled" : state === "Checking" ? "Busy" : "Rest", { name: "State=" + state, w: 40, h: 40, layout: "h", main: "center", gap: "space/0", radius: "shape/md" });
     if (ready) decorate(f, { depth: "primary-lift" });
-    icon(f, glyph, "size/icon", ready ? "color/on-accent" : "color/text");
+    icon(f, glyph, "size/icon", ready ? "color/on-primary" : "color/text");
     return f;
   }), 6);
 

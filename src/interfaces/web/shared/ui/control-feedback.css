@@ -342,8 +342,8 @@
     var(--control-press);
 }
 .shell .primary[aria-busy="true"]:disabled:has(> .pending-label) {
-  background: var(--primary-fill) var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--primary-fill) var(--primary-raised-bottom);
+  color: var(--color-on-primary);
 }
 .pending-label .work-ring {
   color: var(--focus-ink, var(--color-accent));

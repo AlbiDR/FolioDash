@@ -34,7 +34,7 @@ const colorScope = (n) => (/^edge\//.test(n) ? ["STROKE_COLOR"] : /^(shadow|ligh
 const note = (name, more) => add("variable.update", { variable: name, ...more });
 
 /** Every top-to-bottom fill is a style, named after its top color: "control/hover-top" gives "surface/control-hover". */
-const BOTTOM = { "primary/top": "color/accent", "hero/top": "color/hero" };
+const BOTTOM = { "primary/top": "primary/bottom", "hero/top": "color/hero" };
 const surface = (top) => "surface/" + top.replace(/[-/]top$/, "").replace("/", "-");
 // more than two stops, so a long run of color stays even: [variable, place], and the direction when it is not straight down
 const RUN = {
