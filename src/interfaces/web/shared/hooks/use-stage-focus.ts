@@ -1,6 +1,6 @@
 import type { RefObject } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import { prefersReducedMotion } from "../motion/reduced-motion";
+import { glideTo } from "./glide-to";
 
 /**
  * Moves focus to the start of a step when that step appears, because the button that led there is usually gone and its
@@ -20,8 +20,7 @@ export function useStageFocus<Target extends HTMLElement>(stage: unknown): RefOb
     if (stage === null || node === null) return;
     node.focus({ preventScroll: true });
     const { top } = node.getBoundingClientRect();
-    if (top < 0 || top > window.innerHeight * 0.8)
-      node.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "instant" : "smooth" });
+    if (top < 0 || top > window.innerHeight * 0.8) glideTo(node);
   }, [stage]);
   return target;
 }

@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { prefersReducedMotion } from "../motion/reduced-motion";
+import { glideTo } from "../hooks/glide-to";
 import { Button } from "../controls/actions/button";
 import { ChoiceThumb } from "../motion/flow/choice-thumb";
 
@@ -107,7 +107,7 @@ export function PageNav(props: {
                   if (target instanceof HTMLDetailsElement) target.open = true;
                   // The page glides to the section; reduced motion jumps at once. The pinned bar's height is kept clear
                   // by the page's scroll padding.
-                  target.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+                  glideTo(target);
                   if (target instanceof HTMLDetailsElement) {
                     target.querySelector("summary")?.focus({ preventScroll: true });
                     return;

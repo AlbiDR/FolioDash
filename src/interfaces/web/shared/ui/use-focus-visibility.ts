@@ -1,5 +1,6 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect } from "preact/hooks";
+import { isGlidingTo } from "../hooks/glide-to";
 
 /**
  * Keep keyboard focus clear of sticky chrome, including after zoom and resizing. Only focus the keyboard moved is
@@ -52,7 +53,7 @@ export function useFocusVisibility(
         return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (!target.isConnected || document.activeElement !== target) return;
+        if (!target.isConnected || document.activeElement !== target || isGlidingTo(target)) return;
         const bounds = target.getBoundingClientRect();
         const inset = parseFloat(getComputedStyle(root).fontSize) / 2;
         const upper = Math.max(stickyHeader()?.getBoundingClientRect().bottom ?? 0, pinnedSectionBar()) + inset;

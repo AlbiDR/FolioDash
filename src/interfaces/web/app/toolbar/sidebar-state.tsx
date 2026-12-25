@@ -1,6 +1,6 @@
 import { type ComponentChildren, type JSX, createContext } from "preact";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { slideSidebar } from "../../shared/motion/sidebar-slide";
+import { columnWidth, slideSidebar } from "../../shared/motion/sidebar-slide";
 import { Icon } from "../../shared/ui/icons";
 import { readSidebarCollapsed, writeSidebarCollapsed } from "../../shared/ui/storage/sidebar-choice";
 import { browserPrivacyStorage } from "../app-model";
@@ -41,22 +41,22 @@ export function SidebarShell(props: {
   }, [collapsed]);
   const hidden = props.wide && collapsed;
   const shell = useRef<HTMLDivElement>(null);
-  const column = useRef<number | null>(null);
-  // The sidebar's column slides from the width it had to the width the new state gives it, in the commit's own frame.
+  // The width the column was drawn at when the toggle was pressed. It is read at the press and never earlier: the first
+  // commit can come before the page has its styles (Safari), and a press midway starts from the place that is drawn.
+  const drawn = useRef<number | null>(null);
+  // The sidebar's column slides from there to the width the new state gives it, in the commit's own frame.
   // Narrow screens have no column (the shell is not a grid there), and a change of screen width is not a slide.
   useLayoutEffect(() => {
-    const element = shell.current;
-    if (element === null) return;
-    const now = parseFloat(getComputedStyle(element).gridTemplateColumns);
-    const before = column.current;
-    column.current = Number.isNaN(now) ? null : now;
-    if (before !== null && !Number.isNaN(now) && Math.abs(before - now) > 1) slideSidebar(element, before, now);
+    const from = drawn.current;
+    drawn.current = null;
+    if (shell.current !== null && from !== null) slideSidebar(shell.current, from);
   }, [hidden]);
   const state = useMemo<SidebarState>(
     () => ({
       collapsed,
       hidden,
       toggle: () => {
+        drawn.current = shell.current === null ? null : columnWidth(shell.current);
         setCollapsed((now) => !now);
       },
     }),

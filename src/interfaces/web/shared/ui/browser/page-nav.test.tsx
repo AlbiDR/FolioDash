@@ -2,7 +2,9 @@ import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import "../../tokens.css";
 import "../../../app/styles/content-and-notices.css";
+import { userEvent } from "vitest/browser";
 import { PageNav } from "../page-nav";
+import { useFocusVisibility } from "../use-focus-visibility";
 
 const host = document.createElement("div");
 document.body.append(host);
@@ -53,4 +55,36 @@ it("follows its line when the header's clearance is written after it", async () 
   await vi.waitFor(() => {
     expect(pinned(nav)).toBe("true");
   });
+});
+
+it("glides to a section chosen with the keyboard, and lands at its start", async () => {
+  const none = { current: null };
+  function Page() {
+    useFocusVisibility(none, none);
+    return (
+      <main style={{ height: "6000px" }}>
+        <PageNav items={[{ id: "far", label: "Far" }]} />
+        <h2 id="far" style={{ marginTop: "2400px" }}>
+          Far
+        </h2>
+      </main>
+    );
+  }
+  render(<Page />, host);
+  const heading = document.querySelector("#far");
+  host.querySelector("button")?.focus();
+  await userEvent.keyboard("{Enter}");
+  const places = new Set<number>();
+  await vi.waitFor(
+    () => {
+      places.add(Math.round(window.scrollY));
+      expect(heading?.getBoundingClientRect().top).toBeLessThan(200);
+    },
+    { interval: 16, timeout: 4000 },
+  );
+  expect(document.activeElement).toBe(heading);
+  // More than its two ends: a busy runner draws few frames of the way.
+  expect(places.size).toBeGreaterThan(2);
+  const { top } = heading?.getBoundingClientRect() ?? { top: Number.NaN };
+  expect(top).toBeLessThan(window.innerHeight / 3);
 });
