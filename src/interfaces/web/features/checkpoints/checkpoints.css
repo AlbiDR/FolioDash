@@ -243,6 +243,10 @@
   list-style-type: "";
   font-weight: var(--weight-semibold);
 }
+/* In a sentence an amount is as wide as its figures; the room it keeps in a column left a hole between the words. */
+:is(.checkpoint-pending, .checkpoint-unconfirmed) .amount {
+  min-width: 0;
+}
 /* A save that was never confirmed has no figures of its own: a sentence says what was sent, over a dashed line. */
 .checkpoint-preserved > .checkpoint-unconfirmed > li {
   grid-template-columns: 6.5rem minmax(0, 1fr);
