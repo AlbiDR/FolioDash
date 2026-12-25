@@ -32,7 +32,7 @@ export function ImportGuide(): JSX.Element {
           <dt>By hand</dt>
           <dd>
             The statement date, then each fund's name and value in euros. Add the ISIN, the fund's 12-character code on
-            your bank statement, if it has one. A fund without one is recognised by its name, so write it the same way
+            your bank statement, if it has one. A fund without one is recognized by its name, so write it the same way
             each time.
           </dd>
         </div>

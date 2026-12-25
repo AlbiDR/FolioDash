@@ -155,7 +155,7 @@ export class SessionTidy {
             status: "preservedTabs" in result && result.preservedTabs ? "needs-attention" : "current",
             message:
               "preservedTabs" in result && result.preservedTabs
-                ? "Saved views were refreshed. Unrecognised duplicate candidates were preserved for review."
+                ? "Saved views were refreshed. Unrecognized duplicate candidates were preserved for review."
                 : "Saved spreadsheet views were refreshed and organized.",
           },
         });
@@ -283,7 +283,7 @@ export class SessionTidy {
         status: "failed",
         message:
           written.message ??
-          "Organization could not be confirmed. Google may have applied the layout if its response was lost. If a tab has an unrecognised or duplicate ownership marker, or an unmarked tab differs from the saved view, it is preserved and organization stops. Check your connection and workbook before trying again. Saved financial records are never rewritten by this action.",
+          "Organization could not be confirmed. Google may have applied the layout if its response was lost. If a tab has an unrecognized or duplicate ownership marker, or an unmarked tab differs from the saved view, it is preserved and organization stops. Check your connection and workbook before trying again. Saved financial records are never rewritten by this action.",
       };
     if (generation === this.core.generation) {
       this.organizationPending = false;
@@ -293,7 +293,7 @@ export class SessionTidy {
         organization: {
           status: written.preservedTabs ? "needs-attention" : "current",
           message: written.preservedTabs
-            ? `${String(written.preservedTabs)} unrecognised duplicate candidate(s) were preserved for review. Verified generated views were organized.`
+            ? `${String(written.preservedTabs)} unrecognized duplicate candidate(s) were preserved for review. Verified generated views were organized.`
             : `Spreadsheet organized. ${String(written.consolidatedTabs ?? 0)} verified duplicate tab(s) consolidated.`,
         },
       });

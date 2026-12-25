@@ -101,7 +101,7 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
           <Disclosure summary="What organizing changes">
             <p class="hint">
               Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden
-              records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited
+              records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognized or edited
               tabs are preserved for review. Financial records and exact imported sources are kept.
             </p>
           </Disclosure>

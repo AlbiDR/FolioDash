@@ -181,7 +181,7 @@ export function describeTidy(outcome: TidyOutcome): Message {
       return {
         good: (outcome.preservedTabs ?? 0) === 0,
         title: outcome.preservedTabs ? "Organized; some tabs need review" : "Spreadsheet organized",
-        body: `The portfolio summary, ${countOf(outcome.months, "bank tab")} and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.${outcome.consolidatedTabs ? ` ${countOf(outcome.consolidatedTabs, "verified duplicate tab was", "verified duplicate tabs were")} consolidated.` : ""}${outcome.preservedTabs ? ` ${countOf(outcome.preservedTabs, "unrecognised tab was", "unrecognised tabs were")} preserved for review.` : ""}${rest}`,
+        body: `The portfolio summary, ${countOf(outcome.months, "bank tab")} and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.${outcome.consolidatedTabs ? ` ${countOf(outcome.consolidatedTabs, "verified duplicate tab was", "verified duplicate tabs were")} consolidated.` : ""}${outcome.preservedTabs ? ` ${countOf(outcome.preservedTabs, "unrecognized tab was", "unrecognized tabs were")} preserved for review.` : ""}${rest}`,
       };
     }
   }
