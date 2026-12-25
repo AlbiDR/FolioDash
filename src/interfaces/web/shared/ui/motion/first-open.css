@@ -25,11 +25,12 @@
     }
   }
 }
-/* The card is cut to its head and its round corners, then opens to its own edge. Its shadow, which lies outside the edge,
- * comes out last: cut away until then, it would appear in one frame. */
+/* The card is cut to its head and its round corners, then opens to its own edge. The head is the card's inset, which
+ * grows with the window, and 7.5rem of words and figure. The shadow, which lies outside the edge, comes out last: cut
+ * away until then, it would appear in one frame. */
 @keyframes strata-open {
   from {
-    clip-path: inset(0 0 max(0px, 100% - 8.5rem) 0 round var(--shape-lg));
+    clip-path: inset(0 0 max(0px, 100% - var(--card-padding) - 7.5rem) 0 round var(--shape-lg));
   }
   80% {
     clip-path: inset(0 0 0 0 round var(--shape-lg));
