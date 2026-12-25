@@ -173,7 +173,7 @@ export function CheckpointsView(props: {
           subtitle="The total value of your funds on a day between two statements. It is value only: it includes any money you paid in or took out, and it never changes a statement or a gain."
         >
           <ShowWhen value={!signedOut && !state.ready && state.message === ""}>
-            <Notice tone="info">
+            <Notice tone="busy">
               <p>Checking your checkpoints.</p>
             </Notice>
           </ShowWhen>
