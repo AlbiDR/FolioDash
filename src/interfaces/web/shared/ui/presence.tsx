@@ -42,6 +42,10 @@ export function Presence(props: {
     const node = element.current;
     if (node === null) return;
     const parent = node.parentElement;
+    // Reading the gap makes the browser take the first look of what arrives, so it is read before that is there. Otherwise
+    // the way began with a pull of nothing, and all that follows moved down by one gap in the first frame.
+    const arrives = props.show && !present && !reduced && !node.contains(document.activeElement);
+    if (arrives) node.style.display = "none";
     // Cancel the parent's remaining row gap as the notice collapses, avoiding a final layout snap. A column gives the gap
     // back by a negative margin. A grid row cannot be less than nothing high, so a grid's later items are moved below.
     const laidOut = parent === null ? undefined : getComputedStyle(parent);
@@ -49,6 +53,7 @@ export function Presence(props: {
     const inGrid = laidOut?.display.includes("grid") === true;
     node.style.setProperty("--presence-gap", gap);
     node.style.setProperty("--presence-pull", inGrid ? "0px" : gap);
+    if (arrives) node.style.removeProperty("display");
     node.setAttribute("data-settled", String(reduced || initiallyVisible.current));
     if (props.show) setPresent(true);
 
