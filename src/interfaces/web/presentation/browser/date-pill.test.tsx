@@ -28,7 +28,7 @@ it("keeps long dates inside narrow and wide plots and shows export dates as seco
           text="Checkpoint of 25 November 2026"
           detail="exported 29 November 2026"
           anchor={anchor}
-          row={0.5}
+
           order={0}
         />,
         host,
@@ -42,20 +42,19 @@ it("keeps long dates inside narrow and wide plots and shows export dates as seco
       expect(tip.left).toBeGreaterThanOrEqual(box.left - 1);
       expect(tip.right).toBeLessThanOrEqual(box.right + 1);
       expect(detail.getBoundingClientRect().top).toBeGreaterThanOrEqual(primary.getBoundingClientRect().bottom - 1);
-      expect(parseFloat(getComputedStyle(detail).fontSize)).toBeLessThan(
-        parseFloat(getComputedStyle(primary).fontSize),
-      );
+      // One size for both lines; the date is told apart by its weight.
+      expect(Number(getComputedStyle(primary).fontWeight)).toBeGreaterThan(Number(getComputedStyle(detail).fontWeight));
     }
   }
 });
 
 it("glides short dates across the plot and rolls changed characters", async () => {
   host.style.width = "280px";
-  render(<DatePill text="May 26" anchor={0.1} row={0.5} order={1} />, host);
+  render(<DatePill text="May 26" anchor={0.1} order={1} />, host);
   const pill = host.querySelector<HTMLElement>(".date-pill");
   if (!pill) throw new Error("Date pill is missing");
   const start = pill.offsetLeft;
-  render(<DatePill text="Jun 26" anchor={0.9} row={0.5} order={2} />, host);
+  render(<DatePill text="Jun 26" anchor={0.9} order={2} />, host);
   const end = pill.offsetLeft;
   expect(end - start).toBeGreaterThan(100);
   expect(pill.getAnimations().some((animation) => animation.playState === "running")).toBe(true);
@@ -77,11 +76,11 @@ it("updates the date and position immediately with reduced motion", () => {
   vi.spyOn(media, "matches", "get").mockReturnValue(true);
   vi.spyOn(window, "matchMedia").mockReturnValue(media);
   host.style.width = "280px";
-  render(<DatePill text="May 26" anchor={0.1} row={0.5} order={1} />, host);
+  render(<DatePill text="May 26" anchor={0.1} order={1} />, host);
   const pill = host.querySelector<HTMLElement>(".date-pill");
   if (!pill) throw new Error("Date pill is missing");
   const start = pill.offsetLeft;
-  render(<DatePill text="Jun 26" anchor={0.9} row={0.5} order={2} />, host);
+  render(<DatePill text="Jun 26" anchor={0.9} order={2} />, host);
   expect(pill.offsetLeft - start).toBeGreaterThan(100);
   expect(pill.textContent).toBe("Jun 26");
   expect(pill.getAnimations({ subtree: true })).toHaveLength(0);
@@ -120,13 +119,13 @@ it("glides the value tooltip between observations without changing its values", 
 
 it("keeps a longer date inside the plot throughout a glide at the edge", async () => {
   host.style.width = "280px";
-  render(<DatePill text="May 26" anchor={1} row={0.5} order={1} />, host);
+  render(<DatePill text="May 26" anchor={1} order={1} />, host);
   render(
     <DatePill
       text="Checkpoint of 25 November 2026"
       detail="exported 29 November 2026"
       anchor={1}
-      row={0.5}
+
       order={2}
     />,
     host,
@@ -148,8 +147,8 @@ it("keeps a longer date inside the plot throughout a glide at the edge", async (
 
 it("keeps changing dates in bounds when a second selection interrupts a glide", async () => {
   host.style.width = "280px";
-  render(<DatePill text="May 26" anchor={0} row={0.5} order={1} />, host);
-  render(<DatePill text="Jun 26" anchor={1} row={0.5} order={2} />, host);
+  render(<DatePill text="May 26" anchor={0} order={1} />, host);
+  render(<DatePill text="Jun 26" anchor={1} order={2} />, host);
   await new Promise<void>((resolve) =>
     requestAnimationFrame(() => {
       resolve();
@@ -160,7 +159,7 @@ it("keeps changing dates in bounds when a second selection interrupts a glide", 
       text="Checkpoint of 25 November 2026"
       detail="exported 29 November 2026"
       anchor={1}
-      row={0.5}
+
       order={3}
     />,
     host,
@@ -182,7 +181,7 @@ it("keeps changing dates in bounds when a second selection interrupts a glide", 
 
 it("updates the safe boundary when the plot is resized", async () => {
   host.style.width = "600px";
-  render(<DatePill text="Checkpoint of 25 November 2026" anchor={1} row={0.5} order={1} />, host);
+  render(<DatePill text="Checkpoint of 25 November 2026" anchor={1} order={1} />, host);
   host.style.width = "160px";
   await new Promise<void>((resolve) =>
     requestAnimationFrame(() =>
@@ -201,8 +200,8 @@ it("updates the safe boundary when the plot is resized", async () => {
 
 it("stays in bounds when the plot narrows during a glide", async () => {
   host.style.width = "600px";
-  render(<DatePill text="November 2026" anchor={0} row={0.5} order={1} />, host);
-  render(<DatePill text="December 2026" anchor={1} row={0.5} order={2} />, host);
+  render(<DatePill text="November 2026" anchor={0} order={1} />, host);
+  render(<DatePill text="December 2026" anchor={1} order={2} />, host);
   await new Promise<void>((resolve) =>
     requestAnimationFrame(() => {
       resolve();

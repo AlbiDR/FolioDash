@@ -13,11 +13,13 @@
   line-height: var(--leading-body);
 }
 
+/* The figures over a chart (portfolio-mobile-redesign.md, Performance): each line's key and name over its latest amount.
+ * Every amount is one size; net invested, the dashed line, is told apart by its gray. */
 .chart-readout {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-2) var(--space-3);
   margin-bottom: var(--space-3);
   font-variant-numeric: tabular-nums;
 }
@@ -28,35 +30,33 @@
   flex-basis: 100%;
 }
 
-/* A fixed width per item, so the readout wraps the same way whether amounts are shown or hidden. */
+/* A fixed least width per item, so the figures stand in the same places whether amounts are shown or hidden. */
 .chart-readout-item {
   display: inline-grid;
-  gap: 0.1rem;
-  min-width: 10rem;
+  gap: var(--space-1);
+  min-width: 8.25rem;
+  max-width: 100%;
 }
 
 .chart-readout-label {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   color: var(--color-muted);
   font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
 }
 
 .chart-readout-value {
-  font-size: var(--text-lead);
+  font-size: var(--text-title);
   font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
 }
 
-/* A value against what was put in (portfolio-mobile-redesign.md, Performance): the value is the primary figure, large
- * and semibold beside its solid key; net invested, the dashed line, is secondary, smaller and regular. */
-.chart-readout:has(> .chart-readout-item.dashed) > .chart-readout-item:not(.dashed) .chart-readout-value {
-  font-size: var(--text-title);
-  letter-spacing: -0.02em;
-}
-.chart-readout > .chart-readout-item.dashed .chart-readout-value {
-  font-weight: var(--weight-regular);
+.chart-readout-item.dashed .chart-readout-value {
+  color: var(--color-muted);
 }
 
 .chart-svg {
@@ -68,31 +68,18 @@
   -webkit-user-select: none;
 }
 
-.chart-grid line {
-  stroke: var(--edge-divider);
+/* A guide at each round step of the value axis: a hairline far lighter than the data, the lowest one stronger as the
+ * baseline. The monthly bars draw theirs the same way (bars.css). */
+.chart-rule {
+  stroke: var(--color-muted);
   stroke-width: 1;
-  stroke-opacity: 0.55;
+  stroke-opacity: 0.13;
+}
+.chart-rule.chart-baseline {
+  stroke-opacity: 0.4;
 }
 
-/* A guide at each round step of the value axis: faint and dotted, the lowest one solid as the baseline. Its stroke is a
- * gradient that fades it in from the left (line-chart-parts.tsx); the stops take the muted colour. */
-.chart-rule-stop {
-  stop-color: var(--color-muted);
-}
-.chart-grid .chart-rule {
-  stroke-opacity: 0.45;
-  stroke-dasharray: 0 4;
-  stroke-linecap: round;
-  stroke-width: 1.5;
-}
-.chart-grid .chart-rule.chart-baseline {
-  stroke-opacity: 0.35;
-  stroke-dasharray: none;
-  stroke-linecap: butt;
-  stroke-width: 1;
-}
-
-/* The hatch that replaces grid rules: plain lines in the muted colour, faded at the top and bottom by a gradient on the stroke. */
+/* The hatch behind the plot: plain lines in the muted colour, faded at the top and bottom by a gradient on the stroke. */
 .chart-hatch {
   fill: none;
   stroke-width: 1;
@@ -103,22 +90,25 @@
   stop-color: var(--color-muted);
 }
 
-.chart-fade-stop {
-  stop-color: var(--series-color);
-}
-
 .chart-tick {
   fill: var(--color-muted);
   font-family: var(--font-body);
   font-size: var(--text-caption);
 }
 
-.chart-series path.line,
-.chart-swatch line {
+.chart-series path.line {
   stroke: var(--series-color);
-  stroke-width: 2.5;
+  stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
+}
+
+/* Many lines on one chart are drawn thin, so they can cross; the highlighted one is stronger. */
+.chart-many .chart-series path.line {
+  stroke-width: 1.25;
+}
+.chart-many .chart-series.focused path.line {
+  stroke-width: 2.5;
 }
 
 /* Present the entire financial shape on first paint; only its emphasis settles. A period change morphs the drawn lines
@@ -148,44 +138,43 @@
   opacity: 1;
 }
 
-/* A statement ring on each observation of a value line, where there is room for one. */
+/* A statement ring on each observation of a value line, where there is room for one. Its size is in plot/chart-marks.ts. */
 .chart-series.ringed circle:not(.is-last, .is-active) {
   opacity: 1;
   fill: var(--color-surface);
   stroke: var(--series-color);
-  stroke-width: 1.5;
+  stroke-width: 1.25;
 }
 
 /* A month close is a statement too, so it is hollow like the others (portfolio-mobile-redesign.md, statement marks); it
  * keeps its modestly stronger mark (chart-history-journey.md) as a larger ring with a firmer edge, not a solid dot. Only
  * the newest statement is solid. */
 .chart-series.ringed circle.is-close:not(.is-last, .is-active) {
-  stroke-width: 2;
+  stroke-width: 1.75;
+}
+
+.chart-many .chart-series circle:is(.is-last, .is-active) {
+  stroke-width: 1.5;
 }
 
 /* A checkpoint is one observation, not part of a line: a diamond that is always visible, never joined to its neighbours. */
-.chart-series .checkpoint-marker {
+/* The one being read is a step larger and outlined in the text color, in front of the line's own dot. */
+.chart-series .checkpoint-marker,
+.checkpoint-read {
   fill: var(--series-color);
   stroke: var(--color-surface);
   stroke-width: 2;
+  stroke-linejoin: round;
 }
 
-.chart-series .checkpoint-marker.is-active {
+.chart-series .checkpoint-marker.is-active,
+.checkpoint-read {
   stroke: var(--color-text);
 }
 
-.chart-swatch .checkpoint-swatch {
-  fill: var(--series-color);
-  stroke: none;
-}
-
-/* A solid hairline that fades out at both ends; the stroke is the crosshair's own gradient, set where it is drawn. */
 .chart-guide {
+  stroke: var(--color-muted);
   stroke-width: 1;
-}
-
-.chart-crosshair-stop {
-  stop-color: var(--color-muted);
 }
 
 /* One line style for every series; colour alone separates funds, since they are one measure. */
@@ -273,38 +262,47 @@
   --series-color: var(--color-muted);
 }
 
-.chart-series.dashed path.line,
-.chart-legend-item.dashed .chart-swatch line,
-.chart-readout-item.dashed .chart-swatch line {
-  stroke-dasharray: 6 5;
+/* Thinner than the value, with flat ends, so its dashes stay apart. */
+.chart-series.dashed path.line {
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+  stroke-linecap: butt;
 }
 
-/* A companion line, such as the money invested in one fund: the fund's own colour, much quieter, dotted. */
-.chart-series.muted path.line {
-  stroke-width: 1.75;
-  stroke-dasharray: 1 5.5;
-  opacity: 0.6;
+/* A companion line, such as the money invested in one fund: the fund's own colour, thinner, dotted. */
+.chart-series.muted path.line,
+.chart-many .chart-series.muted path.line {
+  stroke-width: 1;
+  stroke-dasharray: 1 3;
 }
 
-.chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  list-style: none;
-  margin: var(--space-1) 0 0;
-  padding: 0;
-  font-size: var(--text-small);
-}
-
-.chart-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
+/* The key to a line: a length of the line itself, drawn at its own size. Round ends reach past its box. */
 .chart-swatch {
+  flex-shrink: 0;
   width: 1.5rem;
   height: 0.5rem;
+  overflow: visible;
+}
+.chart-swatch line {
+  stroke: var(--series-color);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.chart-swatch-short {
+  width: 0.875rem;
+}
+.chart-swatch-short line {
+  stroke-width: 2;
+}
+.chart-swatch-mark {
+  width: 0.5rem;
+}
+.chart-swatch .checkpoint-swatch {
+  fill: var(--series-color);
+  stroke: none;
+}
+:is(.chart-legend-item, .chart-readout-item).dashed .chart-swatch line {
+  stroke-dasharray: 3 5;
 }
 
 /* The date control stays a native range input for keyboard and assistive technology, laid over the bottom of the
@@ -338,48 +336,6 @@
 
 .chart-axis-plot {
   position: relative;
-}
-
-@media (max-width: 47.5rem) {
-  .chart-readout {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .chart-readout-date {
-    grid-column: 1 / -1;
-  }
-  .chart-readout-item {
-    min-width: 0;
-  }
-  .chart-readout-label {
-    overflow-wrap: anywhere;
-  }
-  .chart-readout-value {
-    font-size: var(--text-body);
-    overflow-wrap: anywhere;
-  }
-  .chart-readout > .chart-readout-item.dashed .chart-readout-value {
-    font-size: var(--text-lead);
-  }
-  .chart-legend {
-    gap: var(--space-2);
-    font-size: var(--text-small);
-  }
-  .chart-legend-item {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .chart-swatch {
-    flex-shrink: 0;
-  }
-}
-
-/* Readout values need their own line when two columns no longer fit comfortably. */
-@media (max-width: 21.875rem) {
-  .chart-readout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
-  }
 }
 
 /* Date labels do not intercept bar inspection or chart pointer movement. */

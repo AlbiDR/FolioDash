@@ -8,59 +8,52 @@
   -webkit-user-select: none;
 }
 
+/* The latest month is full and the months before it step back a little. With a month chosen it alone is full; one read by
+ * hovering comes forward without being chosen. */
 .bars-item .bar {
-  opacity: 0.8;
+  opacity: 0.7;
 }
-
-.bars-item.is-active .bar {
-  opacity: 1;
-}
-
-/* The chosen month is bright and the others step back; reading one by hovering brings it forward without choosing it. */
-.bars-item:not(.is-selected) .bar {
+[data-chosen] .bars-item .bar {
   opacity: 0.45;
 }
-.bars-item.is-active .bar {
+.bars-item:is(.is-selected, .is-active) .bar {
   opacity: 1;
 }
 
-/* The value axis: faint steps, a solid zero line, signed short labels on the right, and a dashed divider before the
- * month that is still in progress. */
-.bars-guide {
-  stroke: var(--edge-divider);
-  stroke-width: 1;
-  stroke-dasharray: 2 4;
-}
-.bars-axis-label {
-  fill: var(--color-muted);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-}
+/* The dashed line before the month still in progress. The guides and the labels are the line charts' own (charts.css). */
 .bars-divider {
   stroke: var(--color-muted);
   stroke-width: 1;
   stroke-dasharray: 3 3;
-  opacity: 0.6;
 }
 
 /* The share bar (share-bar.tsx): one row of segments, each as wide as its share, in its own colour, a hairline gap between
- * them and round outer ends. The screen that uses it sets the margins and may set the height. */
+ * them and round outer ends. It is always full, so it has no trough. The screen that uses it sets the margins. */
 .share-bar {
   display: flex;
   gap: 2px;
-  block-size: 0.5rem;
+  block-size: 0.625rem;
 }
 .share-bar > span {
   flex: 1 1 0;
   min-inline-size: 2px;
   background: var(--series-color);
-  border-radius: 2px;
+  border-radius: var(--shape-xs);
 }
 .share-bar > span:first-child {
-  border-start-start-radius: var(--shape-full);
-  border-end-start-radius: var(--shape-full);
+  border-start-start-radius: var(--shape-bar);
+  border-end-start-radius: var(--shape-bar);
 }
 .share-bar > span:last-child {
-  border-start-end-radius: var(--shape-full);
-  border-end-end-radius: var(--shape-full);
+  border-start-end-radius: var(--shape-bar);
+  border-end-end-radius: var(--shape-bar);
+}
+/* Pointing at a row of the figures beside the bar, or focusing it, makes its piece stand out while the others step back.
+ * Only opacity and scale change, so every piece stays exactly as wide as its share; the easing is in
+ * shared/ui/motion/state-charts.css. */
+.share-bar[data-pointing] > span:not([data-active]) {
+  opacity: 0.35;
+}
+.share-bar > span[data-active] {
+  scale: 1 1.5;
 }

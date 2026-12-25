@@ -1,7 +1,13 @@
 import type { JSX, RefObject } from "preact";
-import { useId } from "preact/hooks";
 import { InspectionDot } from "./inspection/chart-crosshair";
-import { RING_RADIUS } from "./plot/chart-fades";
+import {
+  CHECKPOINT_READ_REACH,
+  CHECKPOINT_REACH,
+  diamond,
+  LATEST_RADIUS,
+  LATEST_RADIUS_MANY,
+  ringRadius,
+} from "./plot/chart-marks";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
@@ -47,7 +53,7 @@ export function ChartReadout(props: {
       {
         key: entry.id,
         label: entry.label,
-        mark: <SeriesSwatch markers={false} />,
+        mark: <SeriesSwatch />,
         className: seriesClass(index, entry),
         style: fundStyle(entry.fundColor),
         highlighted: highlight === entry.id,
@@ -70,6 +76,8 @@ export function ChartSeriesLayer(props: {
   readonly fillFirst: boolean;
   readonly hidden: boolean;
   readonly highlight: string | null;
+  /** A chart of many lines, which are drawn thinner and with a smaller latest dot. */
+  readonly many?: boolean;
   /** The value line drawn through every statement with the days between them filled; null when not offered. */
   readonly filled?: FilledLine | null;
   /** `always` rings every plotted point; the default rings a short enough history (line-chart-layout.ts). */
@@ -80,35 +88,25 @@ export function ChartSeriesLayer(props: {
   // One ring decision for the whole chart (line-chart-layout.ts).
   const ringHistory = statementRings(props.series, props.rings);
   return (
-    <g class="chart-series-layer">
+    <g class={props.many === true ? "chart-series-layer chart-many" : "chart-series-layer"}>
       {props.series.map((entry, index) => {
-        // A plain value line fades out at both ends; a dashed, quiet or marker series keeps its own look.
-        const plain = isValueLine(entry);
         // A ring on each statement, only for a short enough history that they stay apart.
-        const ringed = plain && ringHistory && entry.points.length > 1;
+        const ringed = isValueLine(entry) && ringHistory && entry.points.length > 1;
         const filled = index === 0 && props.filled != null ? props.filled : null;
         return (
           <g
             key={entry.id}
-            class={`chart-series ${seriesClass(index, entry)}${entry.muted ? " muted" : ""}${ringed ? " ringed" : ""}${props.highlight !== null && props.highlight !== entry.id ? " unfocused" : ""}`}
+            class={`chart-series ${seriesClass(index, entry)}${entry.muted ? " muted" : ""}${ringed ? " ringed" : ""}${props.highlight === null ? "" : props.highlight === entry.id ? " focused" : " unfocused"}`}
             style={fundStyle(entry.fundColor)}
             data-series={entry.id}
           >
-            <SeriesShapes
-              id={props.id}
-              plot={props.plot}
-              entry={entry}
-              index={index}
-              plain={plain}
-              fillFirst={props.fillFirst}
-              filled={filled}
-            />
+            <SeriesShapes id={props.id} entry={entry} index={index} fillFirst={props.fillFirst} filled={filled} />
             {entry.markers &&
               entry.points.map((point) => (
                 <path
                   key={point.time}
                   class={`checkpoint-marker ${chartArrivalClass("marker")}${point.time === props.activeTime ? " is-active" : ""}`}
-                  d={`M ${String(point.x)} ${String(point.y - 7)} L ${String(point.x + 7)} ${String(point.y)} L ${String(point.x)} ${String(point.y + 7)} L ${String(point.x - 7)} ${String(point.y)} Z`}
+                  d={diamond(point, CHECKPOINT_REACH)}
                   data-time={point.time}
                   style={chartArrivalOrder(entry.points.indexOf(point))}
                   {...(props.hidden ? {} : { "data-value": point.value })}
@@ -130,7 +128,13 @@ export function ChartSeriesLayer(props: {
                   class={`${active ? "is-active" : last ? "is-last" : ""}${point.role === "close" ? " is-close" : ""}`}
                   cx={point.x}
                   cy={point.y}
-                  r={ringed && !active && !last ? (point.role === "close" ? 4 : RING_RADIUS) : 4.5}
+                  r={
+                    ringed && !active && !last
+                      ? ringRadius(props.plot.width, point.role === "close")
+                      : props.many === true
+                        ? LATEST_RADIUS_MANY
+                        : LATEST_RADIUS
+                  }
                   data-time={point.time}
                   {...(props.hidden ? {} : { "data-value": point.value })}
                 />
@@ -143,16 +147,13 @@ export function ChartSeriesLayer(props: {
   );
 }
 
-/** How strong a value-axis guide is along the plot: nothing at the left edge, full from a little past the middle. */
-const RULE_FADE: readonly (readonly [number, number])[] = [
-  [0, 0],
-  [0.55, 1],
-  [1, 1],
-];
+/** How far a guide runs past the last observation, toward its label. */
+const GUIDE_OVERHANG = 4;
 
 /**
- * The value axis (portfolio-mobile-redesign.md, Rules shared by every card): a faint dotted guide across the plot at each
- * round step, the lowest one solid as the baseline, and each step's label right-aligned to the card's margin.
+ * The value axis (portfolio-mobile-redesign.md, Rules shared by every card): a faint hairline across the chart at each round
+ * step, the lowest one stronger as the baseline, and each step's label right-aligned to the card's margin. The guides start at
+ * the chart's own edge, before the first observation, and end just past the last one.
  */
 export function ChartValueAxis(props: {
   readonly group: RefObject<SVGGElement | null>;
@@ -164,30 +165,19 @@ export function ChartValueAxis(props: {
   readonly distinct: (value: number) => string;
 }): JSX.Element {
   const { plot, yTicks } = props.geometry;
-  const edge = plot.left + plot.width;
+  const edge = plot.left + plot.width + GUIDE_OVERHANG;
   const printed = printedTickLabels(yTicks.map((tick) => props.distinct(tick.value)));
   const bottom = plot.top + plot.height;
-  // The guides fade in from the plot's left edge and reach their strength toward the labels they lead to, as the hatch
-  // fades toward the top and bottom (owner feedback 2026-12-10: the lines behind a chart soft and shaded, never flat).
-  const fade = `${useId()}-rule-fade`;
   return (
     <g ref={props.group} class="chart-value-axis">
-      <defs>
-        <linearGradient id={fade} gradientUnits="userSpaceOnUse" x1={plot.left} x2={edge} y1={0} y2={0}>
-          {RULE_FADE.map(([offset, opacity]) => (
-            <stop key={offset} class="chart-rule-stop" offset={offset} stop-opacity={opacity} />
-          ))}
-        </linearGradient>
-      </defs>
       {yTicks.map((tick, index) => (
         <g key={tick.value} data-tick={tick.value} data-y={tick.y}>
           <line
             class={Math.abs(tick.y - bottom) < 0.5 ? "chart-rule chart-baseline" : "chart-rule"}
-            x1={plot.left}
+            x1={0}
             x2={edge}
             y1={tick.y}
             y2={tick.y}
-            style={{ stroke: `url(#${fade})` }}
           />
           {printed[index] === true && (
             <text class="chart-tick" x={props.right} y={tick.y} text-anchor="end" dominant-baseline="middle">
@@ -207,6 +197,7 @@ export function ChartInspectionDots(props: {
   /** Mark this line alone, on a chart whose card names one line. */
   readonly only?: string | undefined;
 }): JSX.Element {
+  const read = (entry: PlottedSeries) => entry.points.find(({ time }) => time === props.time);
   return (
     <g class="chart-inspection-dots" aria-hidden="true">
       {props.series.map((entry, index) =>
@@ -216,10 +207,21 @@ export function ChartInspectionDots(props: {
             className={seriesClass(index, entry)}
             style={fundStyle(entry.fundColor)}
             highlighted={props.only !== undefined || props.highlight === null || props.highlight === entry.id}
-            point={entry.points.find(({ time }) => time === props.time)}
+            point={read(entry)}
           />
         ),
       )}
+      {/* Last, so in front: a checkpoint sits on the value's line, where that line's dot would cover it. */}
+      {props.series.map((entry, index) => {
+        const point = entry.markers && props.only === undefined ? read(entry) : undefined;
+        return point === undefined ? null : (
+          <path
+            key={entry.id}
+            class={`checkpoint-read ${seriesClass(index, entry)}`}
+            d={diamond(point, CHECKPOINT_READ_REACH)}
+          />
+        );
+      })}
     </g>
   );
 }

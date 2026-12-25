@@ -32,8 +32,6 @@ export function DatePill(props: {
   readonly details?: readonly string[] | undefined;
   /** Position along the plot, 0 to 1. */
   readonly anchor: number;
-  /** Distance from the top of the plot, 0 to 1, where the axis labels sit. */
-  readonly row: number;
   /** Orders the dates, so a later one rolls in from below. */
   readonly order: number;
 }): JSX.Element {
@@ -114,7 +112,6 @@ export function DatePill(props: {
       data-reserve-detail={props.reserveDetail === true}
       style={{
         left: `clamp(var(--date-pill-half), ${String(props.anchor * 100)}%, calc(100% - var(--date-pill-half)))`,
-        top: `${String(props.row * 100)}%`,
       }}
     >
       <span class="date-pill-content">

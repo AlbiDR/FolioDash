@@ -329,7 +329,7 @@ await withLocalBrowser(async (browser) => {
       const svg=document.querySelector('.portfolio-trend .chart-svg');if(!svg)return true;
       const edge=svg.viewBox.baseVal.width;
       // Right-aligned to the card margin (portfolio-mobile-redesign.md, Rules shared by every card): every label ends on
-      // one edge 3 to 6px inside the drawing, the widest starts 7 to 9px after the plot, and none comes closer.
+      // the drawing's own edge, the widest starts 12 to 13px after the plot, clear of the guides, and none comes closer.
       const ticks=[...svg.querySelectorAll('.chart-value-axis > g > text')].map(label=>{
         const plotEdge=svg.querySelector('.chart-backdrop rect');
         return {gap:label.getBBox().x-(plotEdge.x.baseVal.value+plotEdge.width.baseVal.value),
@@ -338,8 +338,8 @@ await withLocalBrowser(async (browser) => {
       const ends=ticks.map(tick=>tick.end);
       const outerGap=edge-Math.max(...ends);
       const widest=Math.min(...ticks.map(tick=>tick.gap));
-      return ticks.length>0 && outerGap>=3 && outerGap<=6 && Math.max(...ends)-Math.min(...ends)<=0.5 &&
-        widest>=7 && widest<=9 && ticks.every(tick=>tick.gap>=7);
+      return ticks.length>0 && outerGap>=-0.5 && outerGap<=0.5 && Math.max(...ends)-Math.min(...ends)<=0.5 &&
+        widest>=11.5 && widest<=13.5 && ticks.every(tick=>tick.gap>=11.5);
     })()`),
       true,
       `${screen.name}: value-axis labels fit with a compact gutter and clear the plot edge`,

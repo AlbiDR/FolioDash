@@ -5,12 +5,28 @@ import type { PlottedSeries } from "./line-chart-geometry";
 import { seriesClass } from "./line-chart-layout";
 import { fundStyle } from "../fund-color";
 import { Button } from "../../shared/controls/actions/button";
+import "./chart-legend.css";
 
-/** The key to a series: a short line, or a diamond for a checkpoint series. Shared by the legend and the readout. */
-export function SeriesSwatch(props: { readonly markers: boolean }): JSX.Element {
+/**
+ * The key to a series: a length of its line, or a diamond for a checkpoint series. Longer over a chart than on a button.
+ * Drawn at its own size, so the line is as thick and its dashes as long as they say.
+ */
+export function SeriesSwatch(props: { readonly markers?: boolean; readonly short?: boolean }): JSX.Element {
+  if (props.markers === true) {
+    return (
+      <svg class="chart-swatch chart-swatch-mark" viewBox="0 0 8 8" aria-hidden="true">
+        <path class="checkpoint-swatch" d={CHECKPOINT_MARK} />
+      </svg>
+    );
+  }
+  const length = props.short === true ? 14 : 24;
   return (
-    <svg class="chart-swatch" viewBox={props.markers ? "-8 0 24 8" : "0 0 32 8"} aria-hidden="true">
-      {props.markers ? <path class="checkpoint-swatch" d={CHECKPOINT_MARK} /> : <line x1="0" x2="32" y1="4" y2="4" />}
+    <svg
+      class={props.short === true ? "chart-swatch chart-swatch-short" : "chart-swatch"}
+      viewBox={`0 0 ${String(length)} 8`}
+      aria-hidden="true"
+    >
+      <line x1="0" x2={length} y1="4" y2="4" />
     </svg>
   );
 }
@@ -38,8 +54,10 @@ export function ChartLegend(props: {
                 props.onHighlight(entry.id);
               }}
             >
-              <SeriesSwatch markers={entry.markers} />
-              {entry.label}
+              <SeriesSwatch markers={entry.markers} short />
+              <span class="chart-legend-name" data-name={entry.label}>
+                {entry.label}
+              </span>
             </Button>
           </li>
         ),

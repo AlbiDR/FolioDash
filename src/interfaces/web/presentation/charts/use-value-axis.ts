@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { LAYOUT } from "./line-chart-layout";
 
-export const VALUE_LABEL_GAP = 8;
-export const VALUE_LABEL_EDGE = 4;
+/** The clear space between the plot and the longest value label, which ends at the drawing's own edge. */
+const VALUE_LABEL_GAP = 12;
 
-/** Reserve only enough plot width for the visible value labels and their clearance. */
-export function useValueAxis(labelKey: object) {
+/** Reserve only enough plot width for the visible value labels and their clearance, `gap` in the drawing's units. */
+export function useValueAxis(labelKey: object, gap = VALUE_LABEL_GAP) {
   const group = useRef<SVGGElement>(null);
   const [measurement, setMeasurement] = useState<{
     key: object;
@@ -19,7 +19,7 @@ export function useValueAxis(labelKey: object) {
     const measure = (): void => {
       const width = Math.max(0, ...labels.map((label) => label.getComputedTextLength()));
       if (node.getClientRects().length === 0) return;
-      const margin = Math.ceil(width) + VALUE_LABEL_GAP + VALUE_LABEL_EDGE;
+      const margin = Math.ceil(width) + gap;
       setMeasurement((previous) =>
         previous?.key === labelKey && previous.margin === margin ? previous : { key: labelKey, margin },
       );
@@ -44,7 +44,7 @@ export function useValueAxis(labelKey: object) {
       observer.disconnect();
       document.fonts.removeEventListener("loadingdone", measure);
     };
-  }, [labelKey]);
+  }, [labelKey, gap]);
 
   return {
     group,

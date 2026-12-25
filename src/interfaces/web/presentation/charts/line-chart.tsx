@@ -1,5 +1,5 @@
 import "./chart-inspection.css";
-import { VALUE_LABEL_EDGE, useValueAxis } from "./use-value-axis";
+import { useValueAxis } from "./use-value-axis";
 import { dropRepeatedLabels } from "./axis/axis-labels";
 import { DatePill } from "./axis/date-pill";
 import { TimeAxis } from "./axis/time-axis";
@@ -28,6 +28,7 @@ import { estimatedName } from "./estimate/use-estimated-inputs";
 import { NO_HOLDING } from "./inspection/observation-name";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
+import { useLabelsAside } from "./inspection/use-labels-aside";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { nearestLine } from "./inspection/nearest-line";
 import { type ObservationName, spokenName } from "./inspection/observation-name";
@@ -212,6 +213,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
     },
   });
   const { hovered, selected: scrubbed, setHovered, setSelected: setScrubbed } = scrub;
+  useLabelsAside(plot, hovered !== null || scrubbed !== null || dateFocused);
   // A shorter period must not retain an observation or series that is no longer present.
   useEffect(() => {
     setScrubbed((current) => (current !== null && times.includes(current) ? current : null));
@@ -253,10 +255,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const lineRead = readLine?.points.some((point) => point.time === activeTime) === true ? readLine.id : undefined;
   const showTooltip = inspection && (namesOneLine ? lineRead !== undefined : props.inspectionTooltip === true);
   // The date pill follows the inspected observation, and stays while the date control has keyboard focus.
-  const pill =
-    activeX !== undefined && activeTime !== undefined && (inspection || dateFocused)
-      ? { x: activeX, text: props.formatTime(activeTime) }
-      : null;
+  const pill = activeX !== undefined && activeTime !== undefined && (inspection || dateFocused) ? { x: activeX } : null;
   const baseline = geometry.plot.top + geometry.plot.height;
   // A day between statements is named as estimated, in the same shape as a statement or a checkpoint.
   const plainName = (time: number): ObservationName =>
@@ -370,13 +369,13 @@ export function LineChart(props: LineChartProps): JSX.Element {
             <ChartValueAxis
               group={valueAxis.group}
               geometry={geometry}
-              right={layout.width - VALUE_LABEL_EDGE}
+              right={layout.width}
               format={(value) => axisLabelText(formatAxisValue(value), hidden)}
               distinct={formatAxisValue}
             />
-            <TimeAxis group={axis.group} labels={axis.labels} y={baseline + 20} pill={pill} />
+            <TimeAxis group={axis.group} labels={axis.labels} y={baseline + 18} />
           </g>
-          {inspection && <ChartCrosshair id={props.id} x={activeX} top={geometry.plot.top} bottom={baseline} />}
+          {inspection && <ChartCrosshair x={activeX} top={geometry.plot.top} bottom={baseline} />}
           <PlotClip id={clipId} plot={geometry.plot} />
           <g ref={seriesFrame}>
             <g ref={seriesLayer}>
@@ -391,6 +390,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
                   fillFirst={props.fillFirst === true}
                   hidden={hidden}
                   highlight={highlight}
+                  many={namesOneLine}
                   {...(props.rings === undefined ? {} : { rings: props.rings })}
                   {...(props.idleAt === undefined ? {} : { idleAt: props.idleAt })}
                 />
@@ -412,7 +412,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
             reserveDetail={reserveKind}
             details={details}
             anchor={pill.x / layout.width}
-            row={(baseline + 20) / layout.height}
             order={activeTime ?? 0}
           />
         )}

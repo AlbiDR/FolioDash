@@ -1,7 +1,7 @@
 /* A line chart's header: the title, with the point step at the right of its line where a month holds several statements,
  * then the figures, then the period's track, then the plot. The same order at every width and on every line chart with
  * controls, so a sidebar sliding across a width never rearranges it. */
-.chart-with-controls > .chart-title:not(:has(+ .chart-subtitle)) {
+.chart > .chart-title:not(:has(+ .chart-subtitle)) {
   margin: 0 0 var(--space-3);
 }
 .chart-controls {

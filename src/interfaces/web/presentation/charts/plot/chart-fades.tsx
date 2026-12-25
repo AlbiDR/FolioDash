@@ -2,14 +2,6 @@ import { memo } from "preact/compat";
 import type { JSX } from "preact";
 import type { ChartGeometry } from "../line-chart-geometry";
 
-export const RING_RADIUS = 3.2;
-/** Where a value line is solid: it fades out over the first and last tenth of the plot. */
-const LINE_FADE: readonly (readonly [number, number])[] = [
-  [0, 0],
-  [0.1, 1],
-  [0.9, 1],
-  [1, 0],
-];
 /** Distance between hatch lines, in chart units. */
 const HATCH_SPACING = 12;
 /**
@@ -23,31 +15,10 @@ const HATCH_FADE: readonly (readonly [number, number])[] = [
   [1, 0],
 ];
 
-/** The gradient that fades a value line out at both ends. It takes the colour of the series it is drawn in. */
-export function LineFade(props: { readonly id: string; readonly plot: ChartGeometry["plot"] }): JSX.Element {
-  const { plot } = props;
-  return (
-    <defs>
-      <linearGradient
-        id={props.id}
-        gradientUnits="userSpaceOnUse"
-        x1={plot.left}
-        x2={plot.left + plot.width}
-        y1={0}
-        y2={0}
-      >
-        {LINE_FADE.map(([offset, opacity]) => (
-          <stop key={offset} class="chart-fade-stop" offset={offset} stop-opacity={opacity} />
-        ))}
-      </linearGradient>
-    </defs>
-  );
-}
-
 /**
- * A diagonal hatch behind the plot in place of grid rules, fading out toward the top and bottom and softened toward the
- * left and right (owner feedback 2026-12-10: the lines behind a chart soft and shaded, never flat). The axis labels carry
- * the scale. It is drawn as plain 45 degree lines clipped to the plot, with one elliptical gradient on the stroke for
+ * A diagonal hatch behind the plot, fading out toward the top and bottom and softened toward the
+ * left and right (owner feedback 2026-12-10: the lines behind a chart soft and shaded, never flat).
+ * It is drawn as plain 45 degree lines clipped to the plot, with one elliptical gradient on the stroke for
  * the fade, and not as a rotated SVG pattern or under a mask: Safari draws a rotated pattern tile at a lower resolution
  * and the result bands into a coarse moire on a Retina screen.
  */

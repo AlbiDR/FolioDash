@@ -40,8 +40,8 @@
   margin-top: var(--space-2);
   font-size: var(--text-small);
 }
-/* The tools and values panels are space and one hairline, not boxes inside the card. The scroll region keeps its own
- * edge, because a scrollable area needs one and a visible boundary for keyboard focus. */
+/* The tools and values panels are space and one hairline, not boxes inside the card. The values run from
+ * edge to edge and the scroll region shows its boundary when a pointer or the keyboard is on it. */
 .chart-tools,
 .chart-values {
   min-width: 0;
@@ -50,7 +50,15 @@
 }
 .chart-tools {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2-5);
+}
+/* At the top of a panel they stand as far from its header as its sides do. */
+.detail-dialog-body > .chart-tools:first-child,
+.detail-dialog-body.chart-highlight {
+  padding-top: var(--card-padding);
+}
+.chart-highlight > .chart-note {
+  margin: var(--space-3) 0 0;
 }
 .chart-tools-heading,
 .chart-values-heading {
@@ -82,8 +90,7 @@
   max-block-size: 30rem;
   margin-top: var(--space-3);
   overflow: auto;
-  border: 1px solid var(--edge-raised);
-  border-radius: var(--shape-xs);
+  border-radius: var(--shape-sm);
   overscroll-behavior-inline: contain;
   scrollbar-color: var(--color-muted) transparent;
 }
@@ -114,9 +121,18 @@
 .chart-table th,
 .chart-table td {
   border-bottom: 1px solid var(--edge-divider);
-  padding: var(--space-1) var(--space-2);
+  padding: calc(var(--space-2) - 1px) var(--space-2);
   text-align: right;
   white-space: nowrap;
+}
+/* The rows run from edge to edge of the panel: the date takes the room the figures leave. */
+.chart-table :is(th, td):first-child {
+  width: 100%;
+  min-width: 10rem;
+  padding-inline-start: 0;
+}
+.chart-table :is(th, td):last-child {
+  padding-inline-end: 0;
 }
 /* A gap cell holds only visually hidden text; this keeps that text inside its own cell. */
 .chart-table td {
@@ -159,8 +175,9 @@
 
 /*
  * A chart's day in fixed slots (inspection/chart-day.tsx): two tabular digits, a month as wide as the widest month (May
- * in three letters in the popups, September in full in a values table), and four tabular digits. Every day takes one width, so a popup never resizes while a chart is read, and a
- * values table's days, months and years line up. The month's sizer is generated content, so it is never read or copied.
+ * in three letters, September in full), and four tabular digits. Every day takes one width, so a popup never resizes
+ * while a chart is read, and a statement list's days, months and years line up. The recorded values write the date as a
+ * sentence would. The sizer is generated content, so it is never read or copied.
  */
 .chart-day {
   display: inline-grid;
@@ -188,6 +205,10 @@
   content: "September";
 }
 
+.chart-values-scroll .chart-day-month::after {
+  content: none;
+}
+
 .chart-day-month-short::after {
   content: "May";
 }
@@ -200,11 +221,6 @@
   white-space: normal;
 }
 
-.chart-table th:first-child {
-  width: 10rem;
-  min-width: 10rem;
-}
-
 @media (max-width: 47.5rem) {
   .chart-tools,
   .chart-values {
@@ -214,8 +230,6 @@
     max-block-size: 26rem;
     overflow-x: visible;
     overflow-y: auto;
-    background: transparent;
-    border: 0;
   }
   .chart-values-scroll table,
   .chart-values-scroll tbody,
@@ -246,24 +260,27 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-1) var(--space-3);
-    padding: var(--space-2);
+    padding: var(--space-2-5);
     background: var(--color-surface);
-    border: 1px solid var(--edge-raised);
-    border-radius: var(--shape-xs);
+    border: 1px solid var(--edge-card);
+    border-radius: var(--shape-md);
   }
+  /* Each date is a card here, its figures starting at the card's own edge. */
   .chart-values-scroll tbody th {
     grid-column: 1 / -1;
     padding: 0 0 var(--space-1);
+    border: 0;
     color: var(--color-text);
-    font-size: var(--text-body);
+    font-size: var(--text-small);
     font-weight: var(--weight-semibold);
     text-align: left;
   }
   .chart-values-scroll tbody td {
     display: grid;
-    gap: 0.1rem;
+    gap: var(--space-1);
     padding: 0;
     border: 0;
+    font-weight: var(--weight-semibold);
     text-align: left;
     overflow-wrap: anywhere;
   }
@@ -271,8 +288,6 @@
     content: attr(data-label);
     color: var(--color-muted);
     font-size: var(--text-caption);
-    font-weight: var(--weight-semibold);
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
+    font-weight: var(--weight-regular);
   }
 }

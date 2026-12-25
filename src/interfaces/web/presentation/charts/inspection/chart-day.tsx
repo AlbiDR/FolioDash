@@ -8,9 +8,9 @@ export type ChartDayPart = "day" | "month" | "year";
 /**
  * A chart's day in fixed slots: two digits for the day, a month as wide as the widest month, and the year, each in
  * tabular figures. Every day therefore takes exactly the same width, so the popups never resize or re-centre while a
- * chart is scrubbed, and down a values table the days, months and years stand in columns. The popups and the readout
- * name the month in three letters, `04 Feb 2023`, so the short months leave little room before the year; a values
- * table, with room to spare, names it in full, `04 February 2023`. The slider still speaks the full date.
+ * chart is scrubbed, and down the statement history the days, months and years stand in columns. The popups and the
+ * readout name the month in three letters, `04 Feb 2023`, so the short months leave little room before the year; the
+ * recorded values name it in full and without a slot, `04 February 2023`. The slider still speaks the full date.
  *
  * After Bklit UI's DateTicker (MIT, Copyright (c) 2026 uixmat; github.com/bklit/bklit-ui,
  * packages/ui/src/charts/tooltip/date-ticker.tsx): the date is split into parts and each part changes on its own. Unlike
@@ -19,7 +19,7 @@ export type ChartDayPart = "day" | "month" | "year";
  */
 export function ChartDay(props: {
   readonly day: IsoDate;
-  /** Three letters in the popups and the readout; the full name down a values table. */
+  /** Three letters in the popups and the readout; the full name in the recorded values. */
   readonly month: "short" | "long";
   readonly class?: string;
 }): JSX.Element {

@@ -4,9 +4,9 @@
   inset-block-start: var(--space-1);
   left: calc(var(--chart-inspection-anchor) + var(--space-2));
   box-sizing: border-box;
-  /* As wide as its rows, never wider than the half of the plot it sits in, so it always fits beside the point. */
-  inline-size: fit-content;
-  max-inline-size: calc(50% - var(--space-2));
+  /* As wide as its words, up to the room on its side of the point, so it stands beside the line and never over it. */
+  inline-size: max-content;
+  max-inline-size: calc(100% - var(--chart-inspection-anchor) - var(--space-2));
   padding: var(--space-1) var(--space-2);
   background: var(--color-surface);
   color: var(--color-text);
@@ -23,6 +23,7 @@
 .chart-inspection-tooltip[data-side="left"] {
   left: auto;
   right: calc(100% - var(--chart-inspection-anchor) + var(--space-2));
+  max-inline-size: calc(var(--chart-inspection-anchor) - var(--space-2));
 }
 
 /* One line per value, whatever its length: a long name is shortened and never wraps, so a row never changes the size. */
@@ -34,6 +35,7 @@
 
 .chart-inspection-value > span {
   min-width: 0;
+  color: var(--color-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

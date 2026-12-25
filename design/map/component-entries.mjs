@@ -52,9 +52,9 @@ export const components = {
   },
   "Line key": {
     app: "ChartLegend's button, with SeriesSwatch",
-    code: ["presentation/charts/chart-legend.tsx", "presentation/charts/charts.css"],
+    code: ["presentation/charts/chart-legend.tsx", "presentation/charts/chart-legend.css"],
     variants: { Mark: ["Line", "Diamond"], Chosen: ["No", "Yes"] }, states: RFPD,
-    status: "change", change: "The legend's flat names become raised keys; the chosen one is tinted in the accent instead of gray.",
+    status: "same",
     notes: ["Pressing a key highlights its line (Chosen, aria-pressed) and dims the other lines on the chart, not the other keys; pressing again clears it. The reset button does too.", "The dash of net invested and the diamond of a checkpoint tell series apart without color."],
   },
   "Attention row": {
@@ -210,7 +210,7 @@ export const components = {
     app: "a row of ChartValuesTable on a phone",
     code: ["presentation/charts/inspection/inspection-details.tsx", "presentation/charts/chart-inspection.css"],
     variants: {}, states: [],
-    status: "change", change: "Corners go from 8 to 12px, and the small labels lose their capitals.",
+    status: "same",
     notes: ["Not a second component: below 47.5rem the same table is laid out as cards by CSS, so it stays a table for a screen reader."],
   },
   "Definition": {
@@ -268,21 +268,21 @@ export const components = {
     app: "InspectionReadout, through ChartReadout",
     code: ["presentation/charts/inspection/inspection-readout.tsx", "presentation/charts/line-chart-parts.tsx", "presentation/charts/charts.css"],
     variants: {}, states: [],
-    status: "change", change: "Net invested becomes as large as the value and is told apart by gray; the label loses its semibold.",
-    notes: ["Drawn for the eye only (aria-hidden): the figures are also in the values table.", "On a phone the app shows the value at 16px and net invested at 18px; the design shows 22px for both.", "It keeps the latest figures while a date is read; the date's own are in Chart values."],
+    status: "same",
+    notes: ["Drawn for the eye only (aria-hidden): the figures are also in the values table.", "It keeps the latest figures while a date is read; the date's own are in Chart values."],
   },
   "Share bar piece": {
     app: "one part of ShareBar, which HoldingsShareBar and the Expenses categories fill",
-    code: ["presentation/charts/share-bar.tsx", "presentation/charts/bars.css", "presentation/charts/chart-arrival.css", "shared/ui/motion/state-charts.css", "features/overview/holdings-share-bar.tsx", "features/overview/styles/holdings-rows.css", "features/expenses/expense-year-section.tsx", "features/expenses/styles/categories-and-record.css"],
+    code: ["presentation/charts/share-bar.tsx", "presentation/charts/bars.css", "presentation/charts/chart-arrival.css", "shared/ui/motion/state-charts.css", "features/overview/holdings-share-bar.tsx", "features/overview/styles/holdings-rows.css", "features/expenses/expense-categories.tsx", "features/expenses/styles/categories-and-record.css"],
     variants: { Place: ["First", "Middle", "Last", "Only"], State: ["Rest", "Pointed", "Dimmed"] }, states: [],
-    status: "change", change: "Holdings goes from 8 to 10px high, as Expenses already is, and its docked copy with it; the corners between the pieces go from 2 to 3px, and the outer ends are truly round. The pointed and dimmed pieces are new on Expenses, where pointing at a category in the key does it; the app has them on Holdings only.",
-    notes: ["The bar has no trough, fill or edge around it: it is always full, so it stands on the sheet by itself, as wide as the sheet's content. Only a bar that can stay part empty gets a trough.", "The pieces are 2px apart and share the width left over by their shares, so they are placed by the figures, not by a layout.", "The round ends need a real 5px (--shape-bar). With --shape-full beside small corners the browser shrinks all four, and the inner corners of the first and last piece come out square, as they do today.", "The piece of the fund or category pointed at or focused grows to one and a half times its height, from its middle, and the others step back to 35%; the bar's own height never changes. The app grows it with `scale`, which stretches its corners a little too; the drawing keeps them at 5 and 3px, and either is fine.", "It is a picture of the figures beside it, so it stays hidden from screen readers.", "On arrival the pieces of Holdings grow one after another from their left edge, while the Expenses bar is uncovered from the left as one element, to keep that page's arrival short; nothing moves under reduced motion."],
+    status: "same",
+    notes: ["The bar has no trough, fill or edge around it: it is always full, so it stands on the sheet by itself, as wide as the sheet's content. Only a bar that can stay part empty gets a trough.", "The pieces are 2px apart and share the width left over by their shares, so they are placed by the figures, not by a layout.", "The round ends need a real 5px (--shape-bar). With --shape-full beside small corners the browser shrinks all four, and the inner corners of the first and last piece come out square.", "The piece of the fund or category pointed at or focused grows to one and a half times its height, from its middle, and the others step back to 35%; the bar's own height never changes. The app grows it with `scale`, which stretches its corners a little too; the drawing keeps them at 5 and 3px, and either is fine.", "It is a picture of the figures beside it, so it stays hidden from screen readers.", "On arrival the pieces of Holdings grow one after another from their left edge, while the Expenses bar is uncovered from the left as one element, to keep that page's arrival short; nothing moves under reduced motion."],
   },
   "Mover row": {
     app: ".month-fund in MonthByFund, with Diverging",
     code: ["features/overview/month-change-rows.tsx", "features/overview/styles/month-change.css"],
     variants: { Result: ["Gain", "Loss"], Opens: ["Fund", "Nothing"] }, states: ["Rest", "Hover", "Pressed", "Focus"],
-    status: "change", change: "The bar goes from 4 to 6px on a sunken trough, the zero mark stays a rounded pill, 4 by 12px, and a chevron shows the row opens its fund.",
+    status: "change", change: "Built without the drawn chevron: the owner's question about it is open, and the recommended answer is no arrow under By fund.",
     notes: ["Five funds, the biggest moves up or down first, then one row for the rest; that row opens nothing and has no chevron.", "A bar's length is its move over the biggest one, never under 6%; a gain grows right from zero, a loss left.", "A row links to its fund and answers hover, press and focus; the tint reaches 8px past the words, so nothing moves. A fund not held the whole month has no percentage, and its row still opens it.", "The bars grow from zero when the month changes, and are simply there under reduced motion.", "Row height follows the card beside it."],
   },
   ...chartEntries, // Chart values, Date pill
@@ -290,7 +290,7 @@ export const components = {
     app: "FundLegend",
     code: ["features/overview/fund-legend.tsx", "features/overview/styles/fund-legend.css"],
     variants: {}, states: [],
-    status: "change", change: "The value goes from 16 to 14px and the key lines from 16 to 14px long.",
+    status: "same",
     notes: ["As many columns as fit, 16px apart; a long name takes a second line, and the figures stay in line in every column.", "Funds that are not highlighted dim with the chart.", "Held funds only. A sold fund's gray line says its name beside the point when it is pointed at or tapped, as every line of the chart does.", "At 360px wide the rows, share bar and figure grids flex: nothing on a phone may keep the drawing's fixed 390px widths."],
   },
   "Table row": {
@@ -304,8 +304,8 @@ export const components = {
     app: "Cell in ReturnsCard",
     code: ["features/overview/returns-card.tsx", "features/overview/model/returns-grid.ts", "features/overview/styles/returns.css"],
     variants: { Tone: ["empty", "loss-1", "loss-2", "loss-3", "loss-4", "gain-1", "gain-2", "gain-3", "gain-4", "loss-1-open", "loss-2-open", "loss-3-open", "loss-4-open", "gain-1-open", "gain-2-open", "gain-3-open", "gain-4-open"] }, states: [],
-    status: "change", change: "New shades, 44px instead of 48px high, an empty month's name in full color, and the month in progress has its plain name and a drained color instead of \"so far\" and a dashed edge.",
-    notes: ["The steps are the app's: 0,5%, 1,5% and 3%.", "Six across on a phone, twelve on a wide card.", "The sign and the number carry the meaning; color repeats it.", "In progress keeps its step and its lightness, so it is not read as a smaller move.", "In code the month in progress keeps a spoken label: December, in progress. Color alone does not say it."],
+    status: "change", change: "Built, except that the month in progress still says so far after its name, where the drawing has the plain name.",
+    notes: ["The steps are the app's: 0,5%, 1,5% and 3%.", "Six across on a phone, twelve on a wide card.", "The sign and the number carry the meaning; color repeats it.", "In progress keeps its step and its lightness, so it is not read as a smaller move.", "The month in progress is drained by a filter, so no color of its own is stored. Color alone does not say it is in progress; its words do."],
     undrawn: [],
   },
   "Status": {
