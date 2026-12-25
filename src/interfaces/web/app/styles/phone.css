@@ -83,7 +83,6 @@
   .card,
   .chart {
     padding: var(--space-3);
-    border-radius: var(--shape-md);
   }
 
   .import > *,
