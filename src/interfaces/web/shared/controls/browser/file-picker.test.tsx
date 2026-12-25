@@ -90,16 +90,31 @@ it("as a way back it is a second button, still named by its label", async () => 
   expect(input.labels?.[0]?.className).toBe("button secondary file-pick");
 });
 
+/** The pointer stays where the test before left it, in this file or another: both are compared at rest, so it goes away. */
+async function parkPointer(): Promise<void> {
+  const corner = document.createElement("div");
+  corner.style.cssText = "position: fixed; inset: auto 0 0 auto; width: 4px; height: 4px";
+  document.body.append(corner);
+  await userEvent.hover(corner);
+  corner.remove();
+}
+
 it.each(["primary", "secondary"] as const)(
   "the %s button-shaped picker is a label with the depth and the feedback of a real button",
   async (level) => {
-    const label = (await show({ look: "button", level })).labels?.[0] as HTMLElement;
-    const button = document.createElement("button");
-    button.className = level;
-    host.append(button);
-    // Neither may lie under a pointer an earlier test left behind: a hovered control stands higher.
-    for (const control of [label, button]) control.style.pointerEvents = "none";
-    const [drawn, real] = [getComputedStyle(label), getComputedStyle(button)];
+    await parkPointer();
+    render(
+      <>
+        <FilePicker label="Backup" kind="json" disabled={false} onChoose={onChoose} look="button" level={level} />
+        <button type="button" class={level}>
+          Backup
+        </button>
+      </>,
+      host,
+    );
+    await settle();
+    const label = host.querySelector("label") as HTMLElement;
+    const [drawn, real] = [getComputedStyle(label), getComputedStyle(host.querySelector("button") as HTMLElement)];
     expect(drawn.boxShadow).not.toBe("none");
     await expect.poll(() => drawn.boxShadow).toBe(real.boxShadow);
     expect(drawn.transitionProperty).toBe(real.transitionProperty);
