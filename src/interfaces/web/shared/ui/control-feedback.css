@@ -384,8 +384,17 @@
   --interaction-family: scroll-region;
   transition: box-shadow var(--duration-short) var(--ease-smooth);
 }
+/* The outline is the same ring in the same place: without it the browser adds one in the color the person chose for the Mac. */
 .shell :is(.chart-values-scroll, .table-scroll):focus-visible {
+  outline: 2px solid var(--focus-ink, var(--color-accent));
+  outline-offset: -2px;
   box-shadow: inset 0 0 0 2px var(--focus-ink, var(--color-accent));
+}
+/* The names that stay in place cover the inner edge of a month table, so its ring runs around the outside. */
+.shell .table-scroll:has(> .matrix):focus-visible {
+  outline-color: transparent;
+  outline-offset: 0;
+  box-shadow: 0 0 0 2px var(--focus-ink, var(--color-accent));
 }
 /* Pointing at a scrolling table draws the same quiet neutral edge a field shows on hover: enough to say it can be
  * scrolled, with no blue and no lift. */
