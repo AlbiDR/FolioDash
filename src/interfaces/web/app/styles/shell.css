@@ -58,8 +58,11 @@ a:where(:not(.primary, .secondary)) {
   opacity: 1;
 }
 
-/* Route changes focus the landmark for orientation; interactive descendants retain their outlines. */
-#main-content:focus {
+/* Route changes focus the landmark for orientation, and a new step focuses its frame or heading; interactive descendants
+ * retain their outlines. Nobody can act on such a frame, and the browser's own ring drew a jagged line around everything in
+ * it. */
+#main-content:focus,
+:is(section, div, fieldset, h2, h3, h4, p)[tabindex="-1"]:focus {
   outline: none;
 }
 
