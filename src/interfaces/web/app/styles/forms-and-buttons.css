@@ -154,7 +154,8 @@
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   min-width: 0;
   width: 100%;
   max-width: 28rem;
@@ -167,11 +168,14 @@
   border-radius: var(--shape-md);
   box-shadow: var(--depth-field);
 }
+.field textarea {
+  min-height: 6rem;
+}
 
 /* What is typed is small beside its small label, as drawn. On touch it stays 16px: an iPhone and an iPad zoom the page into a
  * field with smaller text. */
 @media (min-width: 47.501rem) and (hover: hover) and (pointer: fine) {
-  .field :is(input, select) {
+  .field :is(input, select, textarea) {
     font-size: var(--text-small);
   }
 }

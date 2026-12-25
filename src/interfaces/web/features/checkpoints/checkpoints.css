@@ -263,7 +263,17 @@
 .checkpoint-unconfirmed > li > .checkpoint-note {
   grid-column: 2;
 }
-.checkpoint-preserved textarea {
-  width: 100%;
-  font-family: var(--font-body);
+.checkpoint-preserved > .checkpoint-actions {
+  margin-block: var(--space-3);
+}
+@media (min-width: 47.501rem) {
+  .checkpoint-preserved > .checkpoint-actions {
+    justify-items: start;
+  }
+}
+.checkpoint-preserved > .field {
+  margin-bottom: 0;
+}
+.checkpoint-preserved > .field > textarea {
+  max-width: none;
 }
