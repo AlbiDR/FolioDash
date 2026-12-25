@@ -9,9 +9,16 @@ import { faintRing, type RingReport } from "./ring-policy.ts";
 import { counters, metRings, problems, recordedRings, report, type RenderedControl } from "./state.ts";
 
 const MARK = "data-interaction-audit";
+/** What stands around a control and answers for it: the row of a tick box or a radio, and the box of an amount. A pointer or
+ * a press on the control is on them as well, which a forced state is not, so they are forced with it. */
+const HOSTS = "label.check,label.radio,.expense-field";
+const HOST_MARK = "data-interaction-audit-host";
 const ringScript = await pageScript(new URL("./ring-probe.ts", import.meta.url), "__rings");
 /** The syntax of every custom property the page's stylesheets register, by name. */
 const REGISTERED = `(()=>{const found={};const read=rules=>{for(const rule of rules){if(rule instanceof CSSPropertyRule)found[rule.name]=rule.syntax;else if(rule.cssRules)read(rule.cssRules)}};for(const sheet of document.styleSheets)read(sheet.cssRules);return found})()`;
+
+/** The styles of one control, or of its host, and which of their properties move. */
+type Sampled = Pick<RenderedControl, "signature" | "animated">;
 
 export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
   const settled = `${TIME_DRIVEN_MOTION}.every(a=>a.playState!=='running'||a.effect?.getComputedTiming().iterations===Infinity)`;
@@ -19,14 +26,19 @@ export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
     const controls = (await evaluate(`(()=>{
     const selector='button,a[href],input:not([type="hidden"]),select,textarea,summary,[role="button"],[role="tab"],[role="switch"],[role="checkbox"],[role="radio"],[role="menuitem"],[role="option"],[role="slider"],[role="link"],[tabindex]:not([tabindex="-1"]),.chart-svg';
     const nodes=[...document.querySelectorAll(selector)].filter(n=>{const r=n.getBoundingClientRect();let p=n.parentElement;while(p){if(p.tagName==='DETAILS'&&!p.open&&!p.querySelector(':scope > summary')?.contains(n))return false;p=p.parentElement}return r.width>0&&r.height>0&&!n.closest('[hidden],[inert],[aria-hidden=true]')&&getComputedStyle(n).visibility!=='hidden'});
-    if(${String(assign)})document.querySelectorAll('[${MARK}]').forEach(n=>n.removeAttribute('${MARK}'));
-    return nodes.map((n,i)=>{if(${String(assign)})n.setAttribute('${MARK}',String(i));const s=getComputedStyle(n);return {id:n.getAttribute('${MARK}'),tag:n.tagName.toLowerCase(),label:n.getAttribute('href')?.startsWith('mailto:')?'Contact email':(n.getAttribute('aria-label')||n.textContent||n.getAttribute('type')||n.tagName).trim().replace(/\\s+/g,' ').slice(0,90),family:s.getPropertyValue('--interaction-family').trim(),disabled:n.matches(':disabled,[aria-disabled=true]'),signature:JSON.stringify({'box-shadow':s.boxShadow,'border-color':s.borderColor,'background-color':s.backgroundColor,opacity:s.opacity,filter:s.filter,scale:s.scale,translate:s.translate,transform:s.transform,'text-underline-offset':s.textUnderlineOffset,'background-image':s.backgroundImage,'outline-color':s.outlineColor,'outline-style':s.outlineStyle,'outline-width':s.outlineWidth,'outline-offset':s.outlineOffset,...Object.fromEntries(s.transitionProperty.split(',').map(p=>p.trim()).filter(p=>p.startsWith('--')).map(p=>[p,s.getPropertyValue(p).trim()]))}),animated:s.transitionProperty.split(',').map((p,i)=>parseFloat(s.transitionDuration.split(',')[i%s.transitionDuration.split(',').length])>0?p.trim():'').filter(Boolean),duration:s.transitionDuration.split(',').some(v=>parseFloat(v)>0)}})
+    if(${String(assign)})document.querySelectorAll('[${MARK}],[${HOST_MARK}]').forEach(n=>{n.removeAttribute('${MARK}');n.removeAttribute('${HOST_MARK}')});
+    const styles=n=>{const s=getComputedStyle(n);return {signature:JSON.stringify({'box-shadow':s.boxShadow,'border-color':s.borderColor,'background-color':s.backgroundColor,opacity:s.opacity,filter:s.filter,scale:s.scale,translate:s.translate,transform:s.transform,'text-underline-offset':s.textUnderlineOffset,'background-image':s.backgroundImage,'outline-color':s.outlineColor,'outline-style':s.outlineStyle,'outline-width':s.outlineWidth,'outline-offset':s.outlineOffset,...Object.fromEntries(s.transitionProperty.split(',').map(p=>p.trim()).filter(p=>p.startsWith('--')).map(p=>[p,s.getPropertyValue(p).trim()]))}),animated:s.transitionProperty.split(',').map((p,i)=>parseFloat(s.transitionDuration.split(',')[i%s.transitionDuration.split(',').length])>0?p.trim():'').filter(Boolean)}};
+    return nodes.map((n,i)=>{const host=n.closest('${HOSTS}');if(${String(assign)}){n.setAttribute('${MARK}',String(i));host?.setAttribute('${HOST_MARK}','')}const s=getComputedStyle(n);return {id:n.getAttribute('${MARK}'),tag:n.tagName.toLowerCase(),label:n.getAttribute('href')?.startsWith('mailto:')?'Contact email':(n.getAttribute('aria-label')||n.textContent||n.getAttribute('type')||n.tagName).trim().replace(/\\s+/g,' ').slice(0,90),family:s.getPropertyValue('--interaction-family').trim(),disabled:n.matches(':disabled,[aria-disabled=true]'),...styles(n),host:host===null?null:styles(host),duration:s.transitionDuration.split(',').some(v=>parseFloat(v)>0)}})
   })()`)) as RenderedControl[];
     const registered = (await evaluate(REGISTERED)) as Record<string, string>;
+    const read = (part: Sampled): Sampled => ({
+      animated: movingProperties(part.animated, registered),
+      signature: JSON.stringify(visibleStyles(JSON.parse(part.signature) as Styles)),
+    });
     return controls.map((control) => ({
       ...control,
-      animated: movingProperties(control.animated, registered),
-      signature: JSON.stringify(visibleStyles(JSON.parse(control.signature) as Styles)),
+      ...read(control),
+      host: control.host === null ? null : read(control.host),
     }));
   };
   const survey = async (state: string): Promise<void> => {
@@ -41,10 +53,15 @@ export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
     const rootId = (document["root"] as { nodeId: number }).nodeId;
     const selected = await call("DOM.querySelectorAll", { nodeId: rootId, selector: `[${MARK}]` });
     const ids = selected["nodeIds"] as number[];
+    const around = await call("DOM.querySelectorAll", { nodeId: rootId, selector: `[${HOST_MARK}]` });
+    const hosts = around["nodeIds"] as number[];
     const force = async (pseudoClasses: readonly string[]): Promise<void> => {
-      await Promise.all(
-        ids.map((nodeId) => call("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: pseudoClasses })),
-      );
+      // Focus belongs to the control alone; its box follows through :focus-within or :has().
+      const shared = pseudoClasses.filter((name) => !name.startsWith("focus"));
+      await Promise.all([
+        ...ids.map((nodeId) => call("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: pseudoClasses })),
+        ...hosts.map((nodeId) => call("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: shared })),
+      ]);
       // Flush style and let the browser begin its transitions before checking their actual completion.
       await evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
       await waitFor(async () => (await evaluate(settled)) === true, `${state}: forced state animation settlement`);
@@ -66,10 +83,10 @@ export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
     const released = await snapshot();
     const animates = (before: RenderedControl, after: RenderedControl | undefined): boolean => {
       if (after === undefined) return false;
-      return animatedFeedback(
-        JSON.parse(before.signature) as Styles,
-        JSON.parse(after.signature) as Styles,
-        before.animated,
+      const answers = (from: Sampled, to: Sampled): boolean =>
+        animatedFeedback(JSON.parse(from.signature) as Styles, JSON.parse(to.signature) as Styles, from.animated);
+      return (
+        answers(before, after) || (before.host !== null && after.host !== null && answers(before.host, after.host))
       );
     };
     for (const control of rest) {

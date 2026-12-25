@@ -12,6 +12,8 @@ export interface RenderedControl {
   readonly signature: string;
   readonly duration: boolean;
   readonly animated: readonly string[];
+  /** The box or the row that answers for the control inside it, when it has one. */
+  readonly host: { readonly signature: string; readonly animated: readonly string[] } | null;
 }
 export const report: { state: string; controls: readonly RenderedControl[]; rings: readonly Ring[] }[] = [];
 export const counters = { assertions: 0, controlSamples: 0, ringSamples: 0 };

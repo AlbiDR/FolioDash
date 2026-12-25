@@ -67,11 +67,11 @@ export async function disclosuresJourney({
   );
   await survey("Fund / desktop / disclosures open");
   await evaluate(
-    "window.auditFundSelector=document.querySelector('.range-selector');window.auditFundOption=window.auditFundSelector.querySelectorAll('button')[0];window.auditFundOption.focus();window.auditFundOption.click()",
+    "window.auditFundSelector=document.querySelector('.range-selector[data-size=range]');window.auditFundOption=window.auditFundSelector.querySelectorAll('button')[0];window.auditFundOption.focus();window.auditFundOption.click()",
   );
   await delay(WAIT.key);
   await check(
-    "document.querySelector('.range-selector')===window.auditFundSelector && document.activeElement===window.auditFundOption",
+    "document.querySelector('.range-selector[data-size=range]')===window.auditFundSelector && document.activeElement===window.auditFundOption",
     "fund period change also preserves selector and focus",
   );
   await visit("months");

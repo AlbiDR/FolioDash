@@ -10,11 +10,11 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "period options retain their specific contract classification",
   );
   await evaluate(
-    "window.auditSelector=document.querySelector('.range-selector');window.auditOption=window.auditSelector.querySelector('button');window.auditChart=document.querySelector('#total-chart-title').closest('figure');window.auditPaths=[...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d'));window.auditOption.focus();window.auditOption.click()",
+    "window.auditSelector=document.querySelector('.range-selector[data-size=range]');window.auditOption=window.auditSelector.querySelector('button');window.auditChart=document.querySelector('#total-chart-title').closest('figure');window.auditPaths=[...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d'));window.auditOption.focus();window.auditOption.click()",
   );
   await delay(WAIT.selectorReady);
   await check(
-    "document.querySelector('.range-selector')===window.auditSelector && document.querySelector('.range-selector button')===window.auditOption && document.activeElement===window.auditOption",
+    "document.querySelector('.range-selector[data-size=range]')===window.auditSelector && document.querySelector('.range-selector[data-size=range] button')===window.auditOption && document.activeElement===window.auditOption",
     "range change retains DOM and keyboard focus",
   );
   await check(
@@ -110,7 +110,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='3M').click()");
   await delay(WAIT.rangeRedraw);
   await check(
-    "window.auditSelector===document.querySelector('.range-selector') && window.auditSelector.querySelector('[aria-pressed=true]').textContent==='3M'",
+    "window.auditSelector===document.querySelector('.range-selector[data-size=range]') && window.auditSelector.querySelector('[aria-pressed=true]').textContent==='3M'",
     "rapid range changes settle on the latest period",
   );
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='All').focus()");
@@ -189,7 +189,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   const reducedDocument = await call("DOM.getDocument");
   const reducedOption = await call("DOM.querySelector", {
     nodeId: (reducedDocument["root"] as { nodeId: number }).nodeId,
-    selector: ".range-selector button",
+    selector: ".range-selector[data-size=range] button",
   });
   await call("CSS.forcePseudoState", { nodeId: reducedOption["nodeId"], forcedPseudoClasses: ["active"] });
   await check(
