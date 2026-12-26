@@ -81,7 +81,7 @@ function shapes() {
   });
   return [
     `/* ${HEAD}`,
-    " * Shapes for masks, where a stylesheet draws the icon: the notices, the status marks and the disclosure arrow. */",
+    " * Shapes for masks, where a stylesheet draws the icon: the notices and the status marks. */",
     ":root {",
     ...list.map(([name, value]) => `  --shape-${name}: ${value};`),
     "  /* The sidebar's closed drawing as a pose of its open one: how narrow its column is, and how far its turned chevron moves. */",

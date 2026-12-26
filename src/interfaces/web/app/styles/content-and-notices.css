@@ -116,7 +116,6 @@ html:has(.page-nav) {
 }
 .review-problem {
   --tone: var(--color-loss);
-  --notice-title: var(--color-loss);
   --notice-icon: var(--shape-notice-error-20);
 }
 .notice-unknown {

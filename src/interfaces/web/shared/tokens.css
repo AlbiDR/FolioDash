@@ -118,7 +118,6 @@
   --sheet-top: light-dark(#f9fafc, #1b1f28);
   --sheet-bottom: light-dark(#f3f5f9, #161921);
   --color-surface-2: light-dark(#f1f3f8, #12151c);
-  --surface-high: light-dark(#dfe3ec, #313742);
   --well-fill: light-dark(#e2e6ef, #05070c);
   /* A field lies one step below its sheet and turns white while you type in it, so white means press, or type here now. */
   --field-fill: light-dark(#eceef3, #07090e);
@@ -133,7 +132,6 @@
   --color-accent-soft: light-dark(rgba(36, 86, 207, 0.09), rgba(122, 166, 255, 0.16));
   --color-on-accent: light-dark(#ffffff, #00143d);
   --color-on-primary: #ffffff;
-  --primary-container: light-dark(#e2e6ef, #282d37);
   /* A raised control (shared/ui/control-feedback.css says which): one neutral shifting a step in tone from top to bottom,
    * with a soft trace. Its three states are one list of layers in one order (tint, edge, then the handle's), so each eases
    * into the next: under a pointer the control rises and turns a step lighter, pressed it sinks and turns darker. */
@@ -324,13 +322,11 @@
   --motion-icon-press: 0.9; /* an icon inside a control that is being pressed */
   --motion-dot-grow: 1.25; /* a state dot answering its row */
   --motion-control-press: 0.97;
-  --motion-choice-hover: 1.08;
   --motion-mark-brightness: 1.18;
   --motion-mark-press-opacity: 0.65;
   --motion-reveal-opacity: 0.85;
   --motion-rise: 18px;
   --motion-unfold-rise: -12px; /* what a row holds comes down into its place from here */
-  --motion-text-rise: 8px;
   --motion-update-opacity: 0.65;
 
   --font-body:
@@ -441,7 +437,6 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-control-press: 1;
-    --motion-choice-hover: 1;
     --motion-press: 1;
     --motion-icon-press: 1;
     --motion-dot-grow: 1;

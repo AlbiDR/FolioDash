@@ -25,7 +25,7 @@ export const inApp = {
 };
 /** The same for what its stylesheets cut out as a mask: `--shape-<icon>-<size>` and `--shape-mark-<mark>`. */
 export const shapesInApp = {
-  icons: { "chevron": [16], "check": [16], "notice-info": [16, 20], "notice-success": [20], "notice-warning": [20], "notice-error": [20], "notice-unknown": [20], "activity": [20], "busy": [16, 20] },
+  icons: { "check": [16], "notice-info": [16, 20], "notice-success": [20], "notice-warning": [20], "notice-error": [20], "notice-unknown": [20], "activity": [20], "busy": [16, 20] },
   marks: ["status-done", "status-review", "status-open", "status-new", "status-idle", "statement-ring"],
 };
 export const marks = {
@@ -46,7 +46,6 @@ export const appOnly = {
   },
   tokens: {
     "--series-0, --series-1": "A line that is not one fund, and the line it is compared with.",
-    "--surface-high, --primary-container": "A file button under a pointer, and the neutral fill of the chosen screen and of quiet buttons. Blue grays of the new family; the design draws neither.",
     "--glass, --glass-edge, --glass-shadow, --glass-blur, --depth-float": "The floating bars keep glass (glass/fill, 28px blur); their depth is depth/bar, and popup panels are drawn solid.",
     "--color-caution, --color-caution-mark, --color-error": "Amber dots and the error color. The design draws invalid fields with color/loss.",
     "--card-depth": "What a card or a chart takes unless a surface names another tier.",
