@@ -1,6 +1,6 @@
 import type { RefObject } from "preact";
 import { flushSync } from "preact/compat";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ExpenseConflict } from "../../../../applications/session/expense-model";
 import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
 import {
@@ -8,7 +8,6 @@ import {
   EXPENSE_REQUIRED_INDICES,
   adjacentWorkday,
   expenseDayKind,
-  expenseReport,
   expenseEntryStatus,
   isWorkday,
   shiftDate,
@@ -32,6 +31,7 @@ import {
   parseExpenseDraft,
   type ExpenseDraft,
 } from "./expense-draft";
+import { expenseReportFor } from "./expense-reports";
 import { weekdayLabel } from "./expense-format";
 import type { Editor, ExpensesViewProps, SaveRequest } from "./expense-types";
 import { saveText } from "../../presentation/save-text";
@@ -97,7 +97,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
   const locked = dirty || busy || waiting;
   const demo = props.mode === "signed-out";
   const conflicts = props.conflicts ?? [];
-  const report = expenseReport(props.days, year, props.today, policy);
+  const report = expenseReportFor(props.days, year, props.today, policy);
   const yearConflicts = conflicts.filter((conflict) => Number(conflict.date.slice(0, 4)) === year);
   const reportReady = props.ready && yearConflicts.length === 0;
   const editorDay = props.days.find((day) => day.date === editor.date);
@@ -111,22 +111,31 @@ export function useExpenseEditor(props: ExpensesViewProps) {
   const weekHasConflict = conflicts.some((conflict) => dates.includes(conflict.date));
   const weekTotal = sumExpenseDays(weekDays);
   const weekPartial = weekDays.filter((day) => expenseEntryStatus(day.amounts).partial).length;
-  const years = [
-    ...new Set([
-      Number(props.today.slice(0, 4)),
-      year,
-      ...props.days.map((day) => Number(day.date.slice(0, 4))),
-      ...conflicts.map((conflict) => Number(conflict.date.slice(0, 4))),
-    ]),
-  ].sort((a, b) => b - a);
-  const matchingDays = props.days
-    .filter(
-      (day) =>
-        Number(day.date.slice(0, 4)) === year &&
-        (month === "" || day.date.slice(5, 7) === month) &&
-        (!reviewOnly || expenseEntryStatus(day.amounts).partial),
-    )
-    .sort((a, b) => b.date.localeCompare(a.date));
+  // Both lists read every recorded day, and typing an amount changes neither.
+  const years = useMemo(
+    () =>
+      [
+        ...new Set([
+          Number(props.today.slice(0, 4)),
+          year,
+          ...props.days.map((day) => Number(day.date.slice(0, 4))),
+          ...(props.conflicts ?? []).map((conflict) => Number(conflict.date.slice(0, 4))),
+        ]),
+      ].sort((a, b) => b - a),
+    [props.today, year, props.days, props.conflicts],
+  );
+  const matchingDays = useMemo(
+    () =>
+      props.days
+        .filter(
+          (day) =>
+            Number(day.date.slice(0, 4)) === year &&
+            (month === "" || day.date.slice(5, 7) === month) &&
+            (!reviewOnly || expenseEntryStatus(day.amounts).partial),
+        )
+        .sort((a, b) => b.date.localeCompare(a.date)),
+    [props.days, year, month, reviewOnly],
+  );
   const displayedDays = matchingDays.slice(0, RECORD_RECENT_DAYS);
   const total = parsed.invalid.length === 0 ? sumExpenseAmounts(parsed.amounts) : null;
   const cannotSave =

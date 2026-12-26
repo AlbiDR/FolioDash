@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong } from "../../../../core/values/iso-date";
-import { expenseReport } from "../../../../core/expenses/work-expenses";
+import { expenseReportFor } from "./expense-reports";
 import { ExpenseCategories } from "./expense-categories";
 import { ExpenseAmount } from "./expense-format";
 import { ExpenseYearStrip } from "./expense-year-strip";
@@ -48,7 +48,9 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
             <ExpenseYearStrip
               years={years}
               year={year}
-              totalOf={(value) => expenseReport(p.shared.props.days, value, p.shared.props.today, policy).totalYearly}
+              totalOf={(value) =>
+                expenseReportFor(p.shared.props.days, value, p.shared.props.today, policy).totalYearly
+              }
               onChoose={(value) => {
                 setYear(value);
                 setMonth("");
