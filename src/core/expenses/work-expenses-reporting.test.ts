@@ -205,6 +205,26 @@ describe("canonical expense reporting", () => {
     expect(sumExpenseDays(days.slice(0, 2))).toBe(600);
   });
 
+  it("counts only the days of its own week, up to today, whatever order they are in", () => {
+    const days = [
+      day("2026-11-09", 1),
+      day("2026-11-06", 10),
+      day("2026-10-30", 100),
+      day("2026-11-02", 1000),
+      day("2026-11-04", 10_000),
+    ];
+    // Monday 2 November to Friday 6 November, asked for on its Sunday as well as on its Monday.
+    for (const asked of ["2026-11-02", "2026-11-08"]) {
+      expect(expenseWeek(days, date(asked), date("2026-11-30")).total).toBe(11_010);
+      expect(expenseWeek(days, date(asked), date("2026-11-04")).total).toBe(11_000);
+      expect(expenseWeek(days, date(asked), date("2026-11-01")).total).toBe(0);
+    }
+    // The last supported week stops on Tuesday 31 December 2999.
+    const end = expenseWeek([day("2999-12-27", 1), day("2999-12-31", 10)], date("2999-12-31"), date("2999-12-31"));
+    expect(end.dates).toEqual(["2999-12-30", "2999-12-31"]);
+    expect(end.total).toBe(10);
+  });
+
   it("surfaces overflow instead of returning a plausible imprecise amount", () => {
     const max = Number.MAX_SAFE_INTEGER;
     const days = [day("2026-01-05", max), day("2026-01-06", max)];

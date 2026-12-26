@@ -85,14 +85,19 @@ export function parseExpenseHistory(value: unknown): ExpenseHistory | null {
   return { days, commands, conflicts };
 }
 
-/** The portable backup: every command, with a checksum over them. */
-export function encodeExpenseBackup(commands: readonly ExpenseCommand[]): string {
-  return JSON.stringify({
+/** The backup's contents: every command, with a checksum over them. The one place its format is written. */
+export function expenseBackup(commands: readonly ExpenseCommand[]) {
+  return {
     format: "foliodash-work-expenses",
     version: 1,
     commands,
     checksum: sha256Hex(canonicalJson(commands)),
-  });
+  } as const;
+}
+
+/** The portable backup as text. */
+export function encodeExpenseBackup(commands: readonly ExpenseCommand[]): string {
+  return JSON.stringify(expenseBackup(commands));
 }
 
 /** The history a backup holds, or null when its format, checksum or graph is not valid. */

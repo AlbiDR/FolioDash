@@ -1,7 +1,7 @@
 import type { KeyValueStore } from "./ledger-cache";
 import type { ExpenseCommand } from "../../../core/expenses/work-expenses";
 import { parseExpenseCommand } from "../../../core/expenses/work-expenses";
-import { decodeExpenseBackup, encodeExpenseBackup, parseExpenseHistory } from "../../../core/expenses/expense-history";
+import { decodeExpenseBackup, expenseBackup, parseExpenseHistory } from "../../../core/expenses/expense-history";
 
 export interface ExpenseCopy {
   readonly workbookId: string;
@@ -74,7 +74,7 @@ export function createExpenseCache(open: () => KeyValueStore, key = "foliodash.e
         const text = JSON.stringify({
           version: 1,
           workbookId: copy.workbookId,
-          backup: JSON.parse(encodeExpenseBackup(copy.commands)) as unknown,
+          backup: expenseBackup(copy.commands),
           initialized: copy.initialized,
           pending: copy.pending,
           pendingRestore: copy.pendingRestore ?? null,

@@ -197,7 +197,12 @@ export function expenseWeek(
   today: IsoDate,
 ): ExpenseTotals & { readonly dates: readonly IsoDate[] } {
   const dates = weekDates(date);
-  return { ...expenseTotals(days.filter((day) => dates.includes(day.date) && day.date <= today)), dates };
+  const first = dates[0];
+  const last = dates.at(-1);
+  // Dates sort as text and the week's dates are consecutive, so its two ends decide.
+  const inWeek = (day: ExpenseDay): boolean =>
+    first !== undefined && last !== undefined && day.date >= first && day.date <= last && day.date <= today;
+  return { ...expenseTotals(days.filter(inWeek)), dates };
 }
 
 function roundedRatio(sum: bigint, numerator: number, denominator: number): EuroCents | null {

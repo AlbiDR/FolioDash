@@ -59,6 +59,18 @@ describe("workbook-bound expense device copy", () => {
     expect(cache.load()?.commands[2]?.amounts).toEqual([null, null, null, null, null]);
   });
 
+  it("writes exactly the backup format inside the copy", () => {
+    const store = memory();
+    expect(createExpenseCache(() => store).save({ ...copy, commands: [first] })).toBe(true);
+    const command = '{"id":"first","date":"2026-11-02","amounts":[100,null,0,0,0],"expectedRevision":null}';
+    // The checksum of the command's canonical text (keys in order), from an independent SHA-256.
+    const backup = `{"format":"foliodash-work-expenses","version":1,"commands":[${command}],"checksum":"a47272c149d214734db41563ce78ddd9cbd8f6ddcfc41848bf1567ae3c78137e"}`;
+    expect(encodeExpenseBackup([first])).toBe(backup);
+    expect(store.getItem("foliodash.expenses.v1")).toBe(
+      `{"version":1,"workbookId":"synthetic-workbook","backup":${backup},"initialized":true,"pending":{"id":"pending","date":"2026-11-03","amounts":[0,500,0,0,0],"expectedRevision":null},"pendingRestore":null}`,
+    );
+  });
+
   it("rejects changed history whose checksum no longer matches", () => {
     const store = memory();
     const cache = createExpenseCache(() => store);
