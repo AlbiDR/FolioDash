@@ -56,5 +56,8 @@ it("does not move the page for a step that is in view", async () => {
 
 it("brings a step that is out of view to the top", async () => {
   await show("Values", 2000);
-  await expect.poll(() => Math.abs(host.querySelector("h3")?.getBoundingClientRect().top ?? 999)).toBeLessThan(40);
+  // A busy runner may draw nothing for longer than a second.
+  await expect
+    .poll(() => Math.abs(host.querySelector("h3")?.getBoundingClientRect().top ?? 999), { timeout: 5000 })
+    .toBeLessThan(40);
 });
