@@ -1,10 +1,8 @@
 // The app loads preact/compat, so the page is tested with it.
 import "preact/compat";
 import { render, type JSX } from "preact";
-import { useRef, useState } from "preact/hooks";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { date, euros } from "../../../../../../tests/fixtures/ledger-builders";
-import type { HoldingsSort } from "../model/holdings-sort";
 import type { OverviewFund } from "../model/overview-model";
 import { HoldingsCard } from "../overview-holdings";
 import "../../../shared/tokens.css";
@@ -53,26 +51,9 @@ const funds: readonly OverviewFund[] = ["A", "B", "C", "D", "E", "F", "G", "H"].
   },
 }));
 
-function Card(): JSX.Element {
-  const [text, setText] = useState("");
-  const [sort, setSort] = useState<HoldingsSort | null>(null);
-  return (
-    <HoldingsCard
-      funds={funds}
-      dates={[date("2026-11-15")]}
-      held={funds}
-      listedFunds={funds.filter((fund) => fund.name.includes(text))}
-      query={text}
-      fundQuery={text}
-      setFundQuery={setText}
-      holdingsSort={sort}
-      setHoldingsSort={setSort}
-      searchInput={useRef<HTMLInputElement>(null)}
-      clearSearch={() => {
-        setText("");
-      }}
-    />
-  );
+function Card(props: { readonly listed?: readonly OverviewFund[] }): JSX.Element {
+  const listed = props.listed ?? funds;
+  return <HoldingsCard funds={listed} dates={[date("2026-11-15")]} held={listed} closed={[]} />;
 }
 
 const find = (selector: string): HTMLElement => {
@@ -219,4 +200,77 @@ it("eases the sort button to its new word, which is the page's word at once", as
   await vi.waitFor(() => {
     expect(host.querySelector(".step-copy")).toBeNull();
   });
+});
+
+/** Chooses an order from the sort button. */
+async function sortBy(value: string): Promise<void> {
+  const select = find("#holdings-sort") as HTMLSelectElement;
+  select.value = value;
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+  await Promise.resolve();
+}
+
+it("starts another order from where the funds stand, also after the card was resized without being drawn again", async () => {
+  host.style.width = "900px";
+  try {
+    // Of different worth, so another order moves them.
+    const worth = funds.map((entry, index) => ({
+      ...entry,
+      latest: entry.latest === null ? null : { ...entry.latest, value: euros(1000 + index) },
+    }));
+    render(<Card listed={worth} />, host);
+    await start();
+    const columns = (): number =>
+      getComputedStyle(find(".holdings-list")).gridTemplateColumns.split(" ").filter(Boolean).length;
+    const before = columns();
+    expect(before).toBeGreaterThan(1);
+    host.style.width = "940px";
+    await start();
+    expect(columns()).toBe(before);
+    const placeOf = (letter: string): readonly number[] => {
+      const box = fund(letter).getBoundingClientRect();
+      return [box.left, box.top];
+    };
+    const stood = [placeOf("A"), placeOf("H")];
+    await sortBy("value:desc");
+    hold(0);
+    for (const [index, letter] of ["A", "H"].entries())
+      for (const axis of [0, 1]) expect(placeOf(letter)[axis]).toBeCloseTo(stood[index]?.[axis] ?? Number.NaN, 0);
+    await rest();
+    expect(placeOf("H")).not.toEqual(stood[1]);
+  } finally {
+    host.style.width = "358px";
+  }
+});
+
+it("sets the fund pointed at apart in the share bar, and draws no fund again for it", async () => {
+  await start();
+  const active = (): number[] =>
+    [...find(".holdings-share").children].flatMap((piece, index) => (piece.hasAttribute("data-active") ? [index] : []));
+  let redrawn = 0;
+  const changes = new MutationObserver((records) => (redrawn += records.length));
+  changes.observe(find(".holdings-list"), { subtree: true, childList: true, attributes: true, characterData: true });
+  const point = async (type: "pointerenter" | "pointerleave"): Promise<void> => {
+    fund("C").dispatchEvent(new PointerEvent(type, { pointerType: "mouse" }));
+    await Promise.resolve();
+  };
+  await point("pointerenter");
+  expect(active()).toEqual([2]);
+  await point("pointerleave");
+  expect(active()).toEqual([]);
+  await Promise.resolve();
+  changes.disconnect();
+  expect(redrawn).toBe(0);
+});
+
+it("keeps the words searched for and the order when the figures change under them", async () => {
+  await start();
+  await sortBy("value:desc");
+  await search("Fund C");
+  await rest();
+  render(<Card listed={funds.map((entry) => ({ ...entry }))} />, host);
+  await rest();
+  expect((find("#fund-search") as HTMLInputElement).value).toBe("Fund C");
+  expect((find("#holdings-sort") as HTMLSelectElement).value).toBe("value:desc");
+  expect(host.querySelectorAll(".holdings-list > li")).toHaveLength(1);
 });

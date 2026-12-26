@@ -236,6 +236,29 @@ describe("createRowGlide", () => {
     expect(row.animate).not.toHaveBeenCalled();
   });
 
+  it("starts from where a row stands before the change when only the change moves it, and from its last rest otherwise", () => {
+    const row = makeRow(100);
+    const glide = setup([row]);
+    glide.settle("name:asc");
+    // The page was resized: the row stands elsewhere and nothing drew the list again.
+    row.top = 70;
+    glide.look(true);
+    row.top = 40;
+    glide.settle("value:desc");
+    expect(row.animate.mock.calls[0]?.[0]).toEqual([
+      { transform: "translate(0.00px, 30.00px)" },
+      { transform: "translate(0px, 0px)" },
+    ]);
+    // Other columns: the row is at its new place already, and comes from the old one.
+    row.top = 10;
+    glide.look();
+    glide.settle("4 columns");
+    expect(row.animate.mock.calls[1]?.[0]).toEqual([
+      { transform: "translate(0.00px, 30.00px)" },
+      { transform: "translate(0px, 0px)" },
+    ]);
+  });
+
   it("does not draw a movement under half a pixel", () => {
     const row = makeRow(100);
     const glide = setup([row]);

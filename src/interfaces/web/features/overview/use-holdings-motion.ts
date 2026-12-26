@@ -72,7 +72,7 @@ export function useHoldingsMotion(
   const note = useLeavingRows(nothingFound ? NOTE : [], (name) => name, TIME).rows[0];
   const change = JSON.stringify([holdingsSort, query, isins, columns]);
   // First, because it takes the room of what leaves: the height the change ends at is then known in its first frame.
-  useRowGlide(card, GLIDING_ROWS, change, Infinity, { clock: [TIME, CURVE], leaving: ".row-leaving" });
+  useRowGlide(card, GLIDING_ROWS, change, Infinity, { clock: [TIME, CURVE], leaving: ".row-leaving", columns });
   useHeightGlide(card, change, Infinity, [TIME, CURVE]);
   useFootRide(card, change);
   return {

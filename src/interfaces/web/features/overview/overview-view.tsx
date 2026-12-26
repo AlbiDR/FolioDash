@@ -1,6 +1,4 @@
 import type { JSX } from "preact";
-import { shownIsin } from "../../../../core/values/isin";
-import { useRef, useState } from "preact/hooks";
 import { usePageSettled } from "../../shared/motion/page/page-settled";
 import { type IsoDate, monthSerial } from "../../../../core/values/iso-date";
 import { reportingMonths } from "../../../../core/statements/statement-labels";
@@ -15,7 +13,6 @@ import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/c
 import type { OverviewKpi, OverviewModel } from "./model/overview-model";
 import { portfolioAttention, type AttentionItem } from "./model/attention";
 import { returnsYears } from "./model/returns-grid";
-import { type HoldingsSort, sortHoldings } from "./model/holdings-sort";
 import { AnalysisSection } from "./overview-analysis";
 import { AboutDataCard } from "./about-data-card";
 import { PortfolioValueCard } from "./cards/portfolio-value-card";
@@ -46,13 +43,6 @@ export function OverviewView(props: {
 }): JSX.Element {
   // The analysis and the facts lie below the first screen: a page change is not kept waiting for them.
   const settled = usePageSettled();
-  const [fundQuery, setFundQuery] = useState("");
-  const [holdingsSort, setHoldingsSort] = useState<HoldingsSort | null>(null);
-  const searchInput = useRef<HTMLInputElement>(null);
-  function clearSearch(): void {
-    setFundQuery("");
-    searchInput.current?.focus({ preventScroll: true });
-  }
   const { dates, funds, totals, kpis, months, headline } = props.model;
   const step = usePointStep(dates, props.range);
   const latestTotal = totals[totals.length - 1];
@@ -84,13 +74,6 @@ export function OverviewView(props: {
   const markers = props.checkpoints ?? NO_MARKERS;
   const d = dashboardFor(props.model, props.range, markers, step.points);
   const { held, bars } = d;
-  const query = fundQuery.trim().toLocaleLowerCase("en");
-  const listedFunds = sortHoldings(
-    [...d.held, ...d.closed].filter((fund) =>
-      `${fund.name} ${shownIsin(fund.isin) ?? ""}`.toLocaleLowerCase("en").includes(query),
-    ),
-    holdingsSort,
-  );
   const attention =
     props.today === undefined
       ? []
@@ -182,19 +165,7 @@ export function OverviewView(props: {
         />
       </div>
 
-      <HoldingsCard
-        funds={funds}
-        dates={dates}
-        held={held}
-        listedFunds={listedFunds}
-        query={query}
-        fundQuery={fundQuery}
-        setFundQuery={setFundQuery}
-        holdingsSort={holdingsSort}
-        setHoldingsSort={setHoldingsSort}
-        searchInput={searchInput}
-        clearSearch={clearSearch}
-      />
+      <HoldingsCard funds={funds} dates={dates} held={held} closed={d.closed} />
 
       {settled && (
         <>

@@ -24,11 +24,14 @@ export function useRowGlide(
   const [state] = useState(() => ({
     glide: createRowGlide(() => root.current, rowSelector, createMotion(), upTo, options),
     key: orderKey,
+    columns: options.columns,
   }));
   // Read while rendering: the page still shows where the rows that leave stood, whatever has moved them since.
-  if (options.leaving !== undefined && state.key !== orderKey) state.glide.look();
+  if (options.leaving !== undefined && state.key !== orderKey)
+    state.glide.look(options.columns !== undefined && options.columns === state.columns);
   useLayoutEffect(() => {
     state.key = orderKey;
+    state.columns = options.columns;
     state.glide.settle(orderKey);
   });
 }

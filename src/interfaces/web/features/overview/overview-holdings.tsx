@@ -1,4 +1,4 @@
-import type { JSX, RefObject } from "preact";
+import type { JSX } from "preact";
 import { Field } from "../../shared/controls/field";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { useRef, useState } from "preact/hooks";
@@ -7,12 +7,14 @@ import { Icon } from "../../shared/ui/icons";
 import { HoldingsList } from "./holdings-list";
 import { useHoldingsMotion, useSortMotion } from "./use-holdings-motion";
 import type { OverviewFund, OverviewModel } from "./model/overview-model";
+import { shownIsin } from "../../../../core/values/isin";
 import {
   SORT_CHOICES,
   type HoldingsSort,
   type HoldingsSortKey,
   SORT_LABELS,
   describeSort,
+  sortHoldings,
 } from "./model/holdings-sort";
 import { HistoryTable } from "./history-table";
 import { HoldingsShareBar } from "./holdings-share-bar";
@@ -69,35 +71,44 @@ function SortControl(props: {
   );
 }
 
+/** Told which fund is pointed at or focused, or null when none is. */
+type PointAt = (isin: string | null) => void;
+
+/** The share bar with the fund it sets apart. That fund is kept here, so pointing at a fund draws the bar and not the list. */
+function PointedShareBar(props: {
+  readonly funds: readonly OverviewFund[];
+  /** Filled here with what the list calls. */
+  readonly pointAt: { current: PointAt };
+}): JSX.Element {
+  const [pointed, setPointed] = useState<string | null>(null);
+  props.pointAt.current = setPointed;
+  return <HoldingsShareBar segments={shareSegments(props.funds)} pointed={pointed} />;
+}
+
+/** The funds with their search and their order. Both are kept here, so typing draws this card and not the charts. */
 export function HoldingsCard(props: {
   readonly funds: readonly OverviewFund[];
   readonly dates: OverviewModel["dates"];
   readonly held: readonly OverviewFund[];
-  readonly listedFunds: readonly OverviewFund[];
-  readonly query: string;
-  readonly fundQuery: string;
-  readonly setFundQuery: (query: string) => void;
-  readonly holdingsSort: HoldingsSort | null;
-  readonly setHoldingsSort: (sort: HoldingsSort | null) => void;
-  readonly searchInput: RefObject<HTMLInputElement | null>;
-  readonly clearSearch: () => void;
+  readonly closed: readonly OverviewFund[];
 }): JSX.Element {
-  const {
-    funds,
-    dates,
-    held,
-    listedFunds,
-    query,
-    fundQuery,
-    setFundQuery,
+  const { funds, dates, held } = props;
+  const [fundQuery, setFundQuery] = useState("");
+  const [holdingsSort, setHoldingsSort] = useState<HoldingsSort | null>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  function clearSearch(): void {
+    setFundQuery("");
+    searchInput.current?.focus({ preventScroll: true });
+  }
+  const query = fundQuery.trim().toLocaleLowerCase("en");
+  const listedFunds = sortHoldings(
+    [...held, ...props.closed].filter((fund) =>
+      `${fund.name} ${shownIsin(fund.isin) ?? ""}`.toLocaleLowerCase("en").includes(query),
+    ),
     holdingsSort,
-    setHoldingsSort,
-    searchInput,
-    clearSearch,
-  } = props;
+  );
   const card = useRef<HTMLDivElement>(null);
-  // The fund pointed at or focused, which the share bar sets apart from the others.
-  const [pointed, setPointed] = useState<string | null>(null);
+  const pointAt = useRef<PointAt>(() => undefined);
   // Every fund's recent statements sit behind a closed row, so they are built when the row is first opened.
   const [historyOpened, setHistoryOpened] = useState(false);
   const nothingFound = funds.length > 0 && listedFunds.length === 0;
@@ -117,7 +128,7 @@ export function HoldingsCard(props: {
       }
       controls={funds.length > 1 && <SortControl sort={holdingsSort} onSort={setHoldingsSort} />}
     >
-      <HoldingsShareBar segments={shareSegments(funds)} pointed={pointed} />
+      <PointedShareBar funds={funds} pointAt={pointAt} />
       {funds.length >= SEARCH_FROM && (
         <Field
           id="fund-search"
@@ -176,7 +187,9 @@ export function HoldingsCard(props: {
         colors={fundColors(funds)}
         fresh={motion.fresh}
         leaving={motion.leaving}
-        onPoint={setPointed}
+        onPoint={(isin) => {
+          pointAt.current(isin);
+        }}
       />
       {funds.length === 0 && <EmptyNote icon="portfolio">No funds are held.</EmptyNote>}
       {/* With nothing found it fades on the card's edge and stays there unseen, so it comes back on that edge too. */}

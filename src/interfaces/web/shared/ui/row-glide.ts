@@ -73,6 +73,9 @@ export interface RowGlideOptions {
   /** What the rows that are leaving match. They are taken out of the layout and stay where they stood while they fade, so
    * the place every other row goes to is known at once, and a change of mind turns round there. */
   readonly leaving?: string;
+  /** How many columns the rows stand in. While it stays the same, only the change itself moves them, so with `leaving`
+   * they start from where they stand on the page then, also when the page was resized since it was last drawn. */
+  readonly columns?: number;
 }
 
 /** What takes a row that leaves out of the layout. */
@@ -87,8 +90,9 @@ interface Place {
 }
 
 export interface RowGlide {
-  /** Reads where the rows stand now, before a change that lets some of them leave. */
-  look(): void;
+  /** Reads where the rows stand now, before a change that lets some of them leave. `atRest` when nothing has moved them
+   * for this change yet: where they stand is then also where the ones that stay start from. */
+  look(atRest?: boolean): void;
   /** Call after every render with the order the rows are shown in. A change in that order glides the rows that moved. */
   settle(orderKey: string): void;
 }
@@ -172,7 +176,7 @@ export function createRowGlide(
     });
   };
   return {
-    look() {
+    look(atRest = false) {
       const node = root();
       if (node === null) return;
       const rootBox = node.getBoundingClientRect();
@@ -180,7 +184,9 @@ export function createRowGlide(
       stood = new WeakMap();
       for (const row of node.querySelectorAll<HTMLElement>(rowSelector)) {
         const { place } = measure(row, rootBox, scale);
-        if (place !== null) stood.set(row, place);
+        if (place === null) continue;
+        stood.set(row, place);
+        if (atRest) resting.set(row, place);
       }
     },
     settle(orderKey) {
