@@ -16,13 +16,15 @@ import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { TimeAxis } from "./axis/time-axis";
 import { monthScaleStep } from "./line-chart-geometry";
 import { useAxisLabels } from "./axis/use-axis-labels";
-import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
+import { visibleFormatter } from "../privacy/privacy-choice";
 import { PlotClip } from "./line-chart-parts";
 import { useBarMorph } from "./motion/use-bar-morph";
 import { useFirstArrival } from "./motion/use-first-arrival";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import { barShape, barWidthIn } from "./plot/bar-shape";
 import { useChartSize } from "./sizing/use-chart-size";
+import { AxisVeil } from "./axis/axis-veil";
+import { ValueLabel } from "./axis/value-label";
 import { useValueAxis } from "./use-value-axis";
 import { toneOf } from "../tone";
 
@@ -130,12 +132,14 @@ export function MonthlyBars(props: {
   const ticks = [...new Set([bottom, 0, top])];
   const span = top - bottom;
   const formatTick = props.formatAxisValue ?? String;
-  const labels = ticks.map((tick) => axisLabelText(tick === 0 ? "0" : formatTick(tick), hidden));
+  const labelOf = (tick: number): string => (tick === 0 ? "0" : formatTick(tick));
+  const labels = ticks.map(labelOf);
   const labelWords = labels.join(" ");
   const valueAxis = useValueAxis(
     useMemo(() => ({ labelWords }), [labelWords]),
     LABEL_GAP,
   );
+  valueAxis.labels.current = labels;
   const plotRight = width - valueAxis.margin;
   const pendingIndex = props.bars.findIndex((bar) => bar.key === props.pendingKey);
   const gap = pendingIndex < 0 ? 0 : PENDING_GAP;
@@ -310,9 +314,7 @@ export function MonthlyBars(props: {
                     y1={y}
                     y2={y}
                   />
-                  <text class="chart-tick" x={width} y={y} text-anchor="end" dominant-baseline="central">
-                    {labels[index]}
-                  </text>
+                  <ValueLabel x={width} y={y} text={labels[index] ?? ""} hidden={hidden} middle="line" />
                 </g>
               );
             })}
@@ -352,6 +354,7 @@ export function MonthlyBars(props: {
           </g>
           <TimeAxis group={axis.group} labels={axis.labels} y={drawing - 6} />
         </svg>
+        <AxisVeil axis={valueAxis.group} hidden={hidden} label={labelOf} />
         <ReadingFade as="div" show={pill !== null} from={readFrom}>
           {pill !== null && shown !== undefined && (
             <DatePill

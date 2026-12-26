@@ -19,6 +19,7 @@ import { fundStyle } from "../fund-color";
 import { SeriesSwatch } from "./chart-legend";
 import { isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
+import { ValueLabel } from "./axis/value-label";
 
 /** The values at one time, spoken: each plain line's label and figure, or "Not known" where it has no point there. */
 export function describeValues(
@@ -167,13 +168,13 @@ export function ChartValueAxis(props: {
   readonly geometry: ChartGeometry;
   /** Where the labels end: the drawing's right edge, less the labels' edge clearance. */
   readonly right: number;
-  readonly format: (value: number) => string;
+  readonly hidden: boolean;
   /** The tick's label as it reads when amounts are shown, so neighbours that round to the same label print once. */
-  readonly distinct: (value: number) => string;
+  readonly label: (value: number) => string;
 }): JSX.Element {
   const { plot, yTicks } = props.geometry;
   const edge = plot.left + plot.width + GUIDE_OVERHANG;
-  const printed = printedTickLabels(yTicks.map((tick) => props.distinct(tick.value)));
+  const printed = printedTickLabels(yTicks.map((tick) => props.label(tick.value)));
   const bottom = plot.top + plot.height;
   return (
     <g ref={props.group} class="chart-value-axis">
@@ -187,9 +188,13 @@ export function ChartValueAxis(props: {
             y2={tick.y}
           />
           {printed[index] === true && (
-            <text class="chart-tick" x={props.right} y={tick.y} text-anchor="end" dominant-baseline="middle">
-              {props.format(tick.value)}
-            </text>
+            <ValueLabel
+              x={props.right}
+              y={tick.y}
+              text={props.label(tick.value)}
+              hidden={props.hidden}
+              middle="letters"
+            />
           )}
         </g>
       ))}

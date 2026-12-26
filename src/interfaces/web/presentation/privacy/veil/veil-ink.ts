@@ -80,6 +80,11 @@ export function amountParts(text: string): AmountParts | null {
   return match === null ? null : { sign: match[1] ?? "", digits: match[2] ?? "", unit: match[3] ?? "" };
 }
 
+/** A chart's axis label, such as "+2,4k": its mask is the dots alone, so its sign and its suffix go into the line too. */
+export function labelParts(text: string): AmountParts | null {
+  return /^[+\u2212-]?[\d.,]+[kM]?$/u.test(text) ? { sign: "", digits: text, unit: "" } : null;
+}
+
 /** The same figure with every digit a zero: its shape, and nothing of its value. */
 export const blanked = (digits: string): string => digits.replace(/\d/gu, "0");
 

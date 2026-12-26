@@ -1,4 +1,5 @@
 import "./chart-inspection.css";
+import { AxisVeil } from "./axis/axis-veil";
 import { useValueAxis } from "./use-value-axis";
 import { dropRepeatedLabels } from "./axis/axis-labels";
 import { DatePill } from "./axis/date-pill";
@@ -7,7 +8,7 @@ import { useAxisLabels } from "./axis/use-axis-labels";
 import type { JSX } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
-import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
+import { visibleFormatter } from "../privacy/privacy-choice";
 import { type ChartSeries, computeLineChart, unplotted } from "./line-chart-geometry";
 import { LAYOUT, latestLineTime, nearestTime, positionsByTime } from "./line-chart-layout";
 import { EmptyNote } from "../../shared/ui/empty-note";
@@ -160,9 +161,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
       series: chartSeries,
       includeZero: includeZero || zeroFloor,
       formatAxisValue,
-      hidden,
     }),
-    [chartSeries, includeZero, zeroFloor, formatAxisValue, hidden],
+    [chartSeries, includeZero, zeroFloor, formatAxisValue],
   );
   const valueAxis = useValueAxis(valueAxisKey);
   const geometry = useMemo(
@@ -182,6 +182,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const last = useRef(geometry);
   if (!geometry.empty) last.current = geometry;
   const drawn = last.current;
+  valueAxis.labels.current = drawn.yTicks.map((tick) => formatAxisValue(tick.value));
   const axis = useAxisLabels(
     dropRepeatedLabels(
       drawn.xTicks.map((tick) => ({
@@ -386,8 +387,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
               group={valueAxis.group}
               geometry={drawn}
               right={layout.width}
-              format={(value) => axisLabelText(formatAxisValue(value), hidden)}
-              distinct={formatAxisValue}
+              hidden={hidden}
+              label={formatAxisValue}
             />
             <TimeAxis group={axis.group} labels={axis.labels} y={baseline + 18} />
           </g>
@@ -419,6 +420,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
             <ChartInspectionDots {...read} time={activeTime} highlight={highlight} />
           </ReadingFade>
         </svg>
+        <AxisVeil axis={valueAxis.group} hidden={hidden} label={formatAxisValue} />
         <ReadingFade as="div" show={pill !== null} from={readFrom}>
           {pill !== null && (
             <DatePill

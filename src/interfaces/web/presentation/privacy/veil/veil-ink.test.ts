@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { type EuroCents, formatEuro } from "../../../../../core/values/money";
-import { amountParts, blanked, digitFrames, type InkStyle, isLarge, lineInk, pressFrames } from "./veil-ink";
+import {
+  amountParts,
+  blanked,
+  digitFrames,
+  type InkStyle,
+  isLarge,
+  labelParts,
+  lineInk,
+  pressFrames,
+} from "./veil-ink";
 
 const style: InkStyle = { key: "test", size: 32, pitch: 38, spacing: 0, digit: 62, point: 28, comma: 29 };
 const lengths = (dashes: unknown): number[] => String(dashes).split(" ").map(Number.parseFloat);
@@ -61,5 +70,16 @@ describe("the line of an amount", () => {
     expect(frames[0]?.["transform"]).toBe("translateY(0.0000em) scale(1.0000, 1.0000)");
     expect(frames.at(-1)?.["transform"]).toBe("translateY(0em) scale(1, 0)");
     expect(frames.every(({ offset }, index) => (offset ?? 0) >= (frames[index - 1]?.offset ?? 0))).toBe(true);
+  });
+});
+
+describe("a chart's axis label", () => {
+  it("goes into the line whole, with its sign and its suffix", () => {
+    for (const label of ["0", "+2,4k", "\u221212,5k", "1,2M", "16,5"])
+      expect(labelParts(label)).toEqual({ sign: "", digits: label, unit: "" });
+    expect(blanked("+2,4k")).toBe("+0,0k");
+  });
+  it("is left alone when it is no figure", () => {
+    for (const label of ["", "Jan 24", "\u2022\u2022\u2022\u2022"]) expect(labelParts(label)).toBeNull();
   });
 });

@@ -33,6 +33,13 @@ export interface Veil {
   stop(): void;
 }
 
+export interface VeilOptions {
+  /** How the figure's text is split; an amount's own way when not given. */
+  readonly parts?: (figure: string) => AmountParts | null;
+  /** Nothing is drawn over the amount any more, or nothing ever was because it simply changed. */
+  readonly ended?: () => void;
+}
+
 /** The edge of an amount that never moves: what is drawn over it is set from there. */
 type Edge = "left" | "right";
 
@@ -119,7 +126,8 @@ const say = (picture: Picture, digits: string): void => {
  * Hidden, the figure is already pressed and unreadable in the first frame, becomes one line, and parts into the dots.
  * Pressed again midway it turns round from where it is drawn, at the speed it has. Without movement it simply changes.
  */
-export function createVeil(element: HTMLElement): Veil {
+export function createVeil(element: HTMLElement, options: VeilOptions = {}): Veil {
+  const { parts: partsOf = amountParts, ended } = options;
   let picture: Picture | null = null;
   let place: Place | null = null;
   let parts: AmountParts | null = null;
@@ -128,11 +136,15 @@ export function createVeil(element: HTMLElement): Veil {
   const stop = (): void => {
     turns.delete(veil);
     way = null;
-    if (picture === null) return;
+    if (picture === null) {
+      ended?.();
+      return;
+    }
     for (const moving of [picture.over, picture.path, picture.end, picture.run, ...picture.digits]) motion.stop(moving);
     picture.over.remove();
     delete element.dataset["veiled"];
     picture = null;
+    ended?.();
   };
   /** Where the way goes on from: where it is drawn, or its rest. Hiding never goes on from where a figure can be read. */
   const state = (hidden: boolean, time: number, earliest: number): VeilState => {
@@ -141,7 +153,10 @@ export function createVeil(element: HTMLElement): Veil {
     return part < earliest ? passing(veilPath([0, PUSH], 1, time), earliest) : [part, speed];
   };
   const play = (hidden: boolean, time: number, wave: number): void => {
-    if (picture === null || place === null || parts === null) return;
+    if (picture === null || place === null || parts === null) {
+      stop();
+      return;
+    }
     // Showing, an amount farther down starts later. Hiding, all start at once and one farther down takes longer.
     // What follows it on its line has moved up already, so there it starts as a line no longer than its mask.
     const short = hidden && place.followed && picture.from === "left";
@@ -185,7 +200,7 @@ export function createVeil(element: HTMLElement): Veil {
 
   const veil: Veil = {
     change(figure, hidden) {
-      const known = amountParts(figure);
+      const known = partsOf(figure);
       const text = element.firstChild;
       if (
         known === null ||

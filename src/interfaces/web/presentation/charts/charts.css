@@ -99,6 +99,43 @@
   font-family: var(--font-body);
   font-size: var(--text-caption);
 }
+.chart-value-label[data-veiled] {
+  visibility: hidden;
+}
+/* The labels of a value axis while they are hidden or shown (axis/axis-veil.tsx). */
+.axis-veil {
+  position: absolute;
+  inset: 0;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  /* The rounded height of the letters: every engine then sets the line they stand on on a whole pixel. */
+  line-height: 1.25;
+  pointer-events: none;
+}
+.axis-veil > div {
+  position: absolute;
+  inset: 0 0 auto auto;
+  white-space: nowrap;
+}
+.axis-veil i {
+  display: inline-block;
+}
+/* Safari draws the text of a chart half a pixel right of the page's own text at the same place, and up to half a pixel
+ * lower. Measured in WebKit on a screen of two pixels to one; without it a label jumps when it takes over again. */
+@supports (font: -apple-system-body) {
+  .axis-veil .animated-figure {
+    position: relative;
+    top: 0.25px;
+    left: 0.5px;
+  }
+}
+/* An axis label has digits of their own width, as beside it, where every other amount has digits of one width. */
+.axis-veil .veil veil-ink,
+.axis-veil .animated-figure {
+  font-feature-settings: "case";
+  font-variant-numeric: normal;
+}
 
 .chart-series path.line {
   stroke: var(--series-color);

@@ -36,7 +36,7 @@ function labelBox(label: SVGTextElement, scale: number): Box {
   const width = label.getComputedTextLength() * scale;
   const left = label.getAttribute("text-anchor") === "end" ? x - width : x - width / 2;
   // A time label stands on its baseline, a value label is centered on its guide.
-  const middle = label.hasAttribute("dominant-baseline") ? y : y - LABEL_HALF / 2;
+  const middle = label.hasAttribute("dy") ? y : y - LABEL_HALF / 2;
   return { left, right: left + width, top: middle - LABEL_HALF, bottom: middle + LABEL_HALF };
 }
 
