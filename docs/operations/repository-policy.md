@@ -62,6 +62,8 @@ The root is the first thing a visitor sees, so it holds only the documentation e
 
 `npm run format` applies the formatter and `npm run verify:format` verifies it. The first repository-wide format, commit `fcff873`, is a separate mechanical commit; `verify` runs the check from the commit after it.
 
+Both commands keep Prettier's cache in `node_modules/.cache`, so a repeated check reads again only the files that changed. The cache is keyed on each file's content, the options and the versions of Prettier and Node, never on a date, so a changed file is always checked, and a file that failed is never remembered. GitHub installs the packages afresh and starts without the cache, so it still checks every file.
+
 ## Structure ratchet, 2026-11-17
 
 `npm run verify:structure` enforces the [naming and structure contract](../architecture/naming-contract.md): kebab-case file and folder names, at most 500 lines per code file and at most 20 code files directly in a folder. Limits are in `config/structure.json`. It is plainly blocking: any violation fails, because the record of tolerated violations is empty and was removed. It reads tracked and new non-ignored paths and line counts, runs inside `verify` right after the repository policy, and does not judge whether a name or a split is a good one.
