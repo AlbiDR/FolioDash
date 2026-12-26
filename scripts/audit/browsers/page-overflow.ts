@@ -33,7 +33,6 @@ import type { FocusReport } from "./focus-ring.ts";
 import { MIN_RING_CONTRAST } from "../contrast/painted-colors.ts";
 import { pageScript } from "../../lib/page-script.ts";
 import { WAIT, untilTrue } from "../../lib/audit-timing.ts";
-import { pick, shardFrom } from "../../lib/shard.ts";
 import { SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
 
 const ROOT = resolve("dist/web");
@@ -354,9 +353,7 @@ async function runTask(
 }
 
 // `npm run audit:page-overflow -- Firefox` runs one engine, which is how CI gives each engine its own machine.
-// `--shard 1/2` runs half of the tasks of each engine, which is how CI gives one engine two machines.
-const only = process.argv[2]?.startsWith("--") === true ? undefined : process.argv[2];
-const tasks = pick(TASKS, shardFrom(process.argv.slice(2)));
+const only = process.argv[2];
 const selected = ENGINES.filter((engine) => only === undefined || engine.name === only);
 if (selected.length === 0)
   throw new Error(`Unknown engine: ${String(only)}. Use one of ${ENGINES.map((engine) => engine.name).join(", ")}.`);
@@ -372,7 +369,7 @@ try {
       });
       try {
         await Promise.all(
-          tasks.map(async (task) => {
+          TASKS.map(async (task) => {
             const started = performance.now();
             await runTask(browser, engine.name, task.scheme, task.kind, task.part);
             // Printed so a CI log shows which task sets the audit's length.
