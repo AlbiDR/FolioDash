@@ -57,6 +57,27 @@ it("follows its line when the header's clearance is written after it", async () 
   });
 });
 
+it("notices when what stands above it moves it, with no scroll, no resize and the page as high as before", async () => {
+  document.documentElement.style.setProperty("overflow-anchor", "none");
+  const nav = show(300);
+  window.scrollTo(0, 500);
+  await vi.waitFor(() => {
+    expect(pinned(nav)).toBe("true");
+  });
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  const above = nav.previousElementSibling;
+  if (!(above instanceof HTMLElement)) throw new Error("nothing above the bar");
+  above.style.height = "700px";
+  await vi.waitFor(() => {
+    expect(pinned(nav)).toBe("false");
+  });
+  above.style.height = "300px";
+  await vi.waitFor(() => {
+    expect(pinned(nav)).toBe("true");
+  });
+  document.documentElement.style.removeProperty("overflow-anchor");
+});
+
 it("glides to a section chosen with the keyboard, and lands at its start", async () => {
   const none = { current: null };
   function Page() {

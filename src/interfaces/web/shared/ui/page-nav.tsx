@@ -33,16 +33,26 @@ export function PageNav(props: {
     const nav = bar.current;
     if (nav === null) return undefined;
     // The bar is pinned while its upper edge rests on the line it sticks to, so its place is compared with that line. An
-    // observer of the line only speaks when the bar crosses it: a window resized while the bar was pinned could leave it
-    // with the wrong answer and no news to correct it (owner, 2026-12-26). A style query for this exists, but not in Safari.
+    // observer of the line alone only speaks when the bar crosses it: a window resized while the bar was pinned could
+    // leave it with the wrong answer and no news to correct it (owner, 2026-12-26). A style query for this exists, but not
+    // in Safari.
     let line = Number.NaN;
     const compare = (): void => {
       // Its place is in whole pixels, so up to two of them are rounding.
       setPinned(layoutTop(nav) - window.scrollY < line + 2);
     };
+    // What stands above the bar can move it across the line with no other news. A new observer also answers once in the
+    // next frame, so a place read in the middle of a change of layout is read again after it.
+    let crossing: IntersectionObserver | undefined;
     const watchLine = (): void => {
       line = Number.parseFloat(getComputedStyle(nav).top) || 0;
       compare();
+      crossing?.disconnect();
+      crossing = new IntersectionObserver(compare, {
+        rootMargin: `${String(-Math.ceil(line + 2))}px 0px 0px 0px`,
+        threshold: 1,
+      });
+      crossing.observe(nav);
     };
     // The line lies under the floating header, whose clearance is written on the root (use-focus-visibility.ts), and
     // changes with the page's layout. What stands above the bar can also change its height and move it.
@@ -56,6 +66,7 @@ export function PageNav(props: {
     return () => {
       layout.disconnect();
       clearance.disconnect();
+      crossing?.disconnect();
       window.removeEventListener("resize", watchLine);
       window.removeEventListener("scroll", compare);
     };
