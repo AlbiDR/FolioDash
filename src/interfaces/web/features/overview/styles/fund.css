@@ -1,49 +1,26 @@
-/* ---------- A fund's page: the Fund value card, Price per share and Performance, then the history ---------- */
-/* Wide: the Fund value card sits beside Price per share, and Performance, the fund's money chart, takes the whole row
- * below them. Stacked, the reading order is the document's: the card, Performance, then the price. The arrival order
- * follows the rows on screen, so the price rises with the card and Performance after them. */
+/* ---------- A fund's page: the Fund value card, Performance and Value per share, then the history ---------- */
+/* Wide: the Fund value card sits beside Performance, the fund's money chart, and Value per share takes the whole row
+ * below them. Stacked, every part takes the whole row in the same order. */
 .portfolio-dashboard.fund-page {
   row-gap: var(--space-3);
 }
+.portfolio-dashboard.fund-page > :is(.portfolio-trend, .fund-price) {
+  grid-column: 1 / -1;
+}
 @container portfolio-dashboard (min-width: 70rem) {
-  /* The page is the container it asks about, so its own columns cannot answer to its width: the card and the price both take
-   * the whole first row and each keeps to its side. */
+  /* The page is the container it asks about, so its own columns cannot answer to its width: the card and Performance both
+   * take the whole first row and each keeps to its side. */
   .portfolio-dashboard.fund-page > .hero {
     grid-column: 1 / -1;
     grid-row: 1;
     justify-self: start;
     inline-size: 22.5rem;
   }
-  .portfolio-dashboard.fund-page > .fund-price {
-    grid-column: 1 / -1;
+  .portfolio-dashboard.fund-page > .portfolio-trend {
     grid-row: 1;
     margin-inline-start: calc(22.5rem + var(--space-4));
   }
-  .portfolio-dashboard.fund-page > .portfolio-trend {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  /* Above the page-wide reading-order rule (page-chrome.css), which numbers sections by document position. */
-  #main-content > .portfolio-dashboard.fund-page > .fund-price {
-    --arrival-index: 1;
-  }
-  #main-content > .portfolio-dashboard.fund-page > .portfolio-trend {
-    --arrival-index: 2;
-  }
 }
-/* Narrower, every part takes the whole row, in document order. */
-@container portfolio-dashboard (max-width: 69.999rem) {
-  .portfolio-dashboard.fund-page > .fund-price {
-    grid-column: 1 / -1;
-  }
-}
-@media (min-width: 47.501rem) {
-  .fund-price > .chart {
-    height: 100%;
-    align-content: flex-start;
-  }
-}
-
 /* The statement history reads in two columns where the card has room for them, so a date and its figures stay close
  * together; narrower, the two halves are one list: the second half's
  * heading takes no height and shows nothing. It stays in the table, because a table's first row sets its columns: that

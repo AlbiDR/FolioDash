@@ -85,7 +85,7 @@ export function chart(parent, name, figures, live, { width, pad, height, box, re
   instance(s, C["Disclosure row"], { Label: "Chart details" }, full);
 }
 const performance = (p, layout, o) => chart(p, "Performance", [["Fund value", "28.952,39€"], ["Net invested", NET, true]], LIVE[layout][0], o);
-const price = (p, layout, o) => chart(p, "Price per share", [["Price per share", "16,4652€"]], LIVE[layout][1], o);
+const price = (p, layout, o) => chart(p, "Value per share", [["Value per share", "16,4652€"]], LIVE[layout][1], o);
 
 function table(parent, rows) {
   const t = frame(parent, { name: "Table", layout: "v", gap: "space/0", sizingH: "fill" });
@@ -126,8 +126,8 @@ export function desktop(x) {
   notice(main, "Row");
   const hero = frame(main, { name: "Hero", layout: "h", gap: "space/4", cross: "min" });
   value(hero, true, { sizingH: "fixed", w: 360 });
-  price(hero, "desktop", { width: 769, pad: "space/4", height: 290, box: { sizingH: "fixed", w: 769 } });
-  performance(main, "desktop", { width: 1153, pad: "space/4", height: 310 });
+  performance(hero, "desktop", { width: 769, pad: "space/4", height: 290, box: { sizingH: "fixed", w: 769 } });
+  price(main, "desktop", { width: 1153, pad: "space/4", height: 310 });
   history(main, false);
   return f;
 }
@@ -147,7 +147,7 @@ export function popups() {
   const list = [
     ["Fund value: how it's measured", (b) => para(b, "Net invested is cash in minus cash out. Gain % is measured against it."), { tall: false }],
     ["Performance: chart details", details("Fund value against net invested. Each point is the last statement of a month.", ["Fund value", "Net invested"], [["Fund value", "color/accent"], ["Net invested", "color/muted", [5, 3]]], VALUES)],
-    ["Price per share: chart details", details("One share's price in euros, from each saved bank statement: its value over the units it lists. It moves only with the market, whatever you paid in or took out. Statements typed by hand list no units, so they leave a gap. Each point is the last statement of a month.", ["Price per share"], [["Price per share", "color/accent"]], PRICES.map((v) => [v]))],
+    ["Value per share: chart details", details("What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares leaves a gap. Each point is the last statement of a month.", ["Value per share"], [["Value per share", "color/accent"]], PRICES.map((v) => [v]))],
     ["Global Equity: earlier statements", (b) => table(b, EARLIER), { top: { Desktop: "space/2" } }],
   ];
   return list.map(([title, fill, o]) => ({ title, phone: popup(null, "Phone", title, fill, o), desktop: popup(null, "Desktop", title, fill, o) }));

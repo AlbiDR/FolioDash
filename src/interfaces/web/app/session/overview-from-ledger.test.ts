@@ -116,7 +116,7 @@ describe("overviewFromLedger", () => {
     expect(days.slice(1).filter((day, index) => day - (days[index] ?? 0) === 7).length).toBeGreaterThan(10);
   });
 
-  it("gives each fund a price per share only where a statement lists its units (FD-034)", () => {
+  it("gives each fund a value per share only where a statement lists its units (FD-034)", () => {
     const ledger = demoLedger("single");
     const first = ledger.snapshots[0];
     const isin = ledger.funds[0]?.isin;

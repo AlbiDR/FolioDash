@@ -216,7 +216,7 @@ function demoPriceAt(spec: DemoFundSpec, month: number): number {
 
 /**
  * The units a demo statement lists (FD-034), as a bank statement would: the value over a synthetic price, to three
- * places. The demo's price per share is then read from them through the same path as a person's statements.
+ * places. The demo's value per share is then read from them through the same path as a person's statements.
  */
 export function demoUnits(variant: DemoVariant): StatementUnits[] {
   const setup = setupOf(variant);

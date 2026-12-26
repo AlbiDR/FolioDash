@@ -75,7 +75,7 @@ function askShares(foot, phone, bought) {
   const line = frame(shares, { name: "Last statement", layout: "h", cross: "center", gap: "space/3" });
   text(line, "Last statement: 245,318", "caption/regular", "color/muted");
   P.link(line, "Use it", "Action", 18); // one hint line high: the press area reaches past it
-  P.hint(shares, "Money moved, so this may have changed. Left empty, this date shows no price per share.");
+  P.hint(shares, "Money moved, so this may have changed. Left empty, this date shows no value per share.");
   if (bought) P.field(pair, "Cost per share now (EUR)", " ", { help: "What one share cost you on average, in euros, after what you added." });
 }
 

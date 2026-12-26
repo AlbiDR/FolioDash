@@ -25,8 +25,8 @@ export function facts(f, date, { hidden = false, isin = f.isin } = {}) {
 const deep = (name, date, o, copy) => (p, c) => value(p, !c.phone, full, facts(named(name), date, o), copy);
 const DEC = "15 Dec 2026";
 
-export const CLEAN = [["Fund value", "8.559,83€"], ["Net invested", "6.223,95€", true]], CLEAN_PRICE = [["Price per share", "66,4666€"]];
-const TECH = [["Fund value", "0,00€"], ["Net invested", "0,00€", true]], TECH_PRICE = [["Price per share", "12,7238€"]];
+export const CLEAN = [["Fund value", "8.559,83€"], ["Net invested", "6.223,95€", true]], CLEAN_PRICE = [["Value per share", "66,4666€"]];
+const TECH = [["Fund value", "0,00€"], ["Net invested", "0,00€", true]], TECH_PRICE = [["Value per share", "12,7238€"]];
 /** One of the charts at rest, or being read at a date (its name in chart-readings.json). */
 export const line = (name, figures, key, { reading, hidden, focus } = {}) => (p, c) => chart(p, name, figures, on(c).charts[key], { ...size(c), hidden, ...(reading ? { reading: read(c, reading, { hidden, focus }), pinned: true } : {}) });
 
@@ -41,6 +41,6 @@ export const fundStates = [
   [["ISIN copied", deep("Clean Energy", DEC, {}, "copied")], ["ISIN being copied", deep("Clean Energy", DEC, {}, "copying")]],
   [["ISIN not copied", deep("Clean Energy", DEC, {}, "failed")]],
   [["Sold in May 2024, bought again in June 2025: both lines at zero", line("Performance", CLEAN, "clean")], ["Reading a date while it was sold", line("Performance", CLEAN, "clean", { reading: "cleanIdle" })]],
-  [["Price per share: a gap while it was sold", line("Price per share", CLEAN_PRICE, "cleanPrice")], ["Reading a date in the gap", line("Price per share", CLEAN_PRICE, "cleanPrice", { reading: "priceIdle" })]],
-  [["A fund that is sold: the charts end at the sale", line("Performance", TECH, "tech")], ["Its price per share", line("Price per share", TECH_PRICE, "techPrice")]],
+  [["Value per share: a gap while it was sold", line("Value per share", CLEAN_PRICE, "cleanPrice")], ["Reading a date in the gap", line("Value per share", CLEAN_PRICE, "cleanPrice", { reading: "priceIdle" })]],
+  [["A fund that is sold: the charts end at the sale", line("Performance", TECH, "tech")], ["Its value per share", line("Value per share", TECH_PRICE, "techPrice")]],
 ];

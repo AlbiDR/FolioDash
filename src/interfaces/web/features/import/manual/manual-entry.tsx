@@ -248,7 +248,7 @@ export function ManualEntry(props: {
                   <p class="hint">
                     {remembered
                       ? "Leave these empty while they are the same as on the last statement. If money went in or out, you are asked for them next."
-                      : "Add what the statement shows to follow this fund's price per share. Leave both empty if you do not have them."}
+                      : "Add what the statement shows to follow this fund's value per share. Leave both empty if you do not have them."}
                   </p>
                   <Field
                     id={`${row.id}-shares`}

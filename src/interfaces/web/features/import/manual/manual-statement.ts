@@ -20,7 +20,7 @@ export interface ManualRow {
   readonly name: string;
   readonly isin: string;
   readonly amount: string;
-  /** Optional, in Italian notation: how many shares are held, and what one cost. Both feed the price per share. */
+  /** Optional, in Italian notation: how many shares are held, and what one cost. Both feed the value per share. */
   readonly shares?: string;
   readonly cost?: string;
   /**
@@ -125,7 +125,7 @@ export function prepareManualStatement(
 
 /**
  * The same bank-style sheet an Excel import keeps, built from what was typed, so a typed statement is saved with a
- * source of its own and its price per share is read from it exactly as for a file. The review settles the shares that
+ * source of its own and its value per share is read from it exactly as for a file. The review settles the shares that
  * were left empty (share-answers.ts); a fund worth nothing carries none.
  */
 export function manualSource(
@@ -151,7 +151,7 @@ export function manualSource(
   return { sheetName: `Manual ${date}`, sheet: buildSheet(funds) };
 }
 
-/** A price per share that moves by more than this share of the last one is worth a second look. */
+/** A value per share that moves by more than this share of the last one is worth a second look. */
 const PRICE_JUMP_LIMIT = 0.4;
 
 export interface PriceJump {
@@ -172,7 +172,7 @@ export function priceJumpText(jump: PriceJump): string {
 }
 
 /**
- * The funds whose shares make the price per share jump from the last statement, which is how a mistyped count shows, and
+ * The funds whose shares make the value per share jump from the last statement, which is how a mistyped count shows, and
  * how a purchase shows when the count was left as it was. It only compares what can be compared: a fund with no shares, no
  * readable last price (a hand-typed or older statement may list none) or no earlier statement is left out. It warns and
  * never blocks.

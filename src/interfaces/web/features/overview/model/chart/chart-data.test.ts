@@ -61,7 +61,7 @@ it("moves an axis label to the next unit when rounding reaches it, and never pri
   expect(euroAxisLabel(1500)).toBe("1,5k");
 });
 
-describe("price per share text (FD-034)", () => {
+describe("value per share text (FD-034)", () => {
   it("writes a price to four decimals, keeping at least the cents", () => {
     expect(priceLabel(12.3456)).toBe("12,3456€");
     expect(priceLabel(12.3)).toBe("12,30€");

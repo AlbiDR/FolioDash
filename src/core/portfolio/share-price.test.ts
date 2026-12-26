@@ -6,7 +6,7 @@ import type { IsoDate } from "../values/iso-date";
 const cents = (value: number): EuroCents => value as EuroCents;
 const day = (text: string): IsoDate => text as IsoDate;
 
-describe("price per share", () => {
+describe("value per share", () => {
   it("divides the euro value by the units", () => {
     // 1,234.56 € over 100 units is 12.3456 € a share.
     expect(sharePrice(cents(123_456), "100")).toBe(12.3456);

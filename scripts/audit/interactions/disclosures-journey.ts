@@ -62,8 +62,8 @@ export async function disclosuresJourney({
     "fund history shows the 12 newest statements first, in two halves, and the rest in the Earlier statements panel, which holds only its first screen while closed",
   );
   await check(
-    "(()=>{const card=document.querySelector('.value-card').getBoundingClientRect();const price=document.querySelector('.fund-price').getBoundingClientRect();const performance=document.querySelector('.portfolio-trend').getBoundingClientRect();return Math.abs(card.bottom-price.bottom)<2&&card.width<price.width&&performance.top>=card.bottom&&performance.width>=card.width+price.width})()",
-    "the Fund value card ends level with Price per share beside it, and Performance spans the row below, so neither leaves an empty band",
+    "(()=>{const card=document.querySelector('.value-card').getBoundingClientRect();const performance=document.querySelector('.portfolio-trend').getBoundingClientRect();const share=document.querySelector('.fund-price').getBoundingClientRect();return Math.abs(card.bottom-performance.bottom)<2&&card.width<performance.width&&share.top>=card.bottom&&share.width>=card.width+performance.width})()",
+    "the Fund value card ends level with Performance beside it, and Value per share spans the row below, so neither leaves an empty band",
   );
   await survey("Fund / desktop / disclosures open");
   await evaluate(

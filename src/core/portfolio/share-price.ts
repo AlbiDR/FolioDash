@@ -13,7 +13,7 @@ export interface StatementUnits {
   readonly costs?: Readonly<Record<string, string>>;
 }
 
-/** Price per share is kept to this many decimal places of a euro, well past what any statement prints. */
+/** Value per share is kept to this many decimal places of a euro, well past what any statement prints. */
 const PRICE_DECIMALS = 6;
 const HUNDRED = BigInt(100);
 const TEN = BigInt(10);
@@ -36,7 +36,7 @@ export function sharePrice(value: EuroCents, units: string | undefined): number 
 }
 
 /**
- * One fund's price per share at each date: the price on a date whose saved statement lists the fund's units, and
+ * One fund's value per share at each date: the price on a date whose saved statement lists the fund's units, and
  * null everywhere else (no saved statement, a hand-entered statement, or no value). Never interpolated.
  */
 export function sharePrices(

@@ -56,9 +56,9 @@ export function idleRuns(
 const HISTORY_RECENT = 12;
 
 /**
- * One fund (portfolio-mobile-redesign.md, A fund's page): its Fund value card, Performance, Price per share, then its
- * statement history. On a wide page the card sits beside Price per share and Performance takes the row below them
- * (fund.css); stacked, Performance comes right after the card. Both charts carry the shared time range and step.
+ * One fund (portfolio-mobile-redesign.md, A fund's page): its Fund value card, Performance, Value per share, then its
+ * statement history. The whole comes first and its parts after: on a wide page Performance stands beside the card and Value
+ * per share takes the row below them (fund.css). Both charts carry the shared time range and step.
  */
 export function FundView(props: {
   readonly model: OverviewModel;
@@ -135,13 +135,13 @@ export function FundView(props: {
     { id: "invested", label: "Net invested", dashed: true, points: at.map(investedPoint) },
   ];
   const series = seriesOf(indexes);
-  // One share's price on each statement whose saved bank statement lists the fund's units (FD-034); elsewhere a gap.
+  // What one share was worth on each statement whose saved sheet lists the fund's units (FD-034); elsewhere a gap.
   const priceAt = (index: number): number | null => fund.prices?.[index] ?? null;
   const priceSeries: ChartSeries[] = [
     {
       // The one filled line of a chart is the series named "value", so the price takes that name here.
       id: "value",
-      label: "Price per share",
+      label: "Value per share",
       points: indexes.map((index) => ({
         time: timeAt(index),
         value: priceAt(index),
@@ -202,10 +202,11 @@ export function FundView(props: {
   return (
     <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard fund-page">
       <FundValueCard fund={fund} lastDate={lastDate} color={color} />
-      <div class="cell-12 portfolio-trend">
+      <div class="cell-8 portfolio-trend">
         <LineChart
           id="fund-chart"
           inspectionTooltip
+          fillHeight
           updateKey={props.range}
           title="Performance"
           rings="always"
@@ -230,19 +231,18 @@ export function FundView(props: {
           emptyMessage="This fund has no value to plot yet."
         />
       </div>
-      <div class="cell-8 fund-price">
+      <div class="cell-12 fund-price">
         <LineChart
           id="fund-price-chart"
           inspectionTooltip
-          fillHeight
           updateKey={props.range}
-          title="Price per share"
+          title="Value per share"
           rings="always"
           revealsNoAmount
           range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
-          note={`One share's price in euros, from each saved bank statement: its value over the units it lists. It moves only with the market, whatever you paid in or took out. Statements typed by hand list no units, so they leave a gap.${everyNote}`}
+          note={`What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares leaves a gap.${everyNote}`}
           {...step.chartProps(priceBuckets)}
-          description="One line over time for this fund: the euro price of one share, with gaps where no saved statement lists the units."
+          description="One line over time for this fund: what one share was worth in euros, with gaps where no saved statement gives the number of shares."
           series={priceSeries}
           estimatedIntervals={priceIntervals}
           estimateObservations={priceSeries}
@@ -251,7 +251,7 @@ export function FundView(props: {
           nameObservation={observationName(props.model.dates, props.model.labels)}
           formatValue={priceLabel}
           formatAxisValue={priceAxisLabel}
-          emptyMessage="No saved bank statement lists this fund's units yet, so there is no price to plot."
+          emptyMessage="No saved statement gives this fund's number of shares yet, so there is no value per share to plot."
         />
       </div>
       <Card

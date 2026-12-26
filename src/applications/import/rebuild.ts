@@ -11,7 +11,7 @@ export type InterpretStatement = (sheet: RawSheet) =>
   | {
       readonly ok: true;
       readonly statement: StatementInput;
-      /** Units each fund holds, by ISIN, as exact decimal text (FD-034). Read for the price per share only. */
+      /** Units each fund holds, by ISIN, as exact decimal text (FD-034). Read for the value per share only. */
       readonly units?: Readonly<Record<string, string>>;
       /** What one unit cost on average, by ISIN, where the statement gives it in euros. */
       readonly costs?: Readonly<Record<string, string>>;

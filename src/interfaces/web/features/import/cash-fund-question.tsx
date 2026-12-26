@@ -240,7 +240,7 @@ export function FundQuestion(props: {
                 <Field
                   id={id("shares")}
                   label="Shares held now"
-                  hint="Money moved, so this may have changed. Left empty, this date shows no price per share."
+                  hint="Money moved, so this may have changed. Left empty, this date shows no value per share."
                   note={
                     <ShowWhen value={answer.shares.trim() === "" ? lastShares : null}>
                       {(count) => (

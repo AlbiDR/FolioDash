@@ -60,7 +60,7 @@ export const empty = [
   }]],
   [["Chart: nothing to plot", (p, c) => chart(c, p, "Performance", "There is nothing to plot yet.")],
    ["Chart: fund without a value", (p, c) => chart(c, p, "Performance", "This fund has no value to plot yet.")]],
-  [["Chart: no unit price", (p, c) => chart(c, p, "Price per share", "No saved bank statement lists this fund's units yet, so there is no price to plot.")],
+  [["Chart: no unit price", (p, c) => chart(c, p, "Value per share", "No saved statement gives this fund's number of shares yet, so there is no value per share to plot.")],
    ["Chart: no fund to compare", (p, c) => chart(c, p, "Value of each fund", "No fund has a value to plot yet.")]],
   [["A screen loading (after 300 ms)", (p, c) => message(c, p, "Busy", { body: "Loading view…" })],
    ["Checkpoints loading", (p, c) => message(c, p, "Info", { body: "Checking your checkpoints." })]],

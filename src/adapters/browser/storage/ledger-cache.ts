@@ -29,7 +29,7 @@ export interface DeviceCopy {
   readonly ledger: LedgerState;
   /** Milliseconds since 1970 when the ledger was last confirmed against the spreadsheet. */
   readonly syncedAt: number;
-  /** The units read from the retained statements (FD-034), so the price per share opens offline too. */
+  /** The units read from the retained statements (FD-034), so the value per share opens offline too. */
   readonly units?: readonly StatementUnits[];
 }
 
