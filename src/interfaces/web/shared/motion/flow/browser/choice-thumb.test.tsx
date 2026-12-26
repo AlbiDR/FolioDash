@@ -129,8 +129,9 @@ it("turns round midway from where it is drawn, without a jump", () => {
   }
 });
 
-/** Every frame of a movement that is turned to `then` after `after` milliseconds, as the page draws it: nothing is paused
- * or set. The press falls between two frames, as a person's does. */
+/** Every frame of a movement that is turned to `then` once it has run for `after` milliseconds, as the page draws it:
+ * nothing is paused or set. The movement's own clock counts, because a busy machine starts it frames after the press that
+ * asked for it. The press falls between two frames, as a person's does. */
 async function turned(then: string, after: number): Promise<{ readonly frames: number[][]; readonly press: number }> {
   const frames: number[][] = [];
   const start = Number(document.timeline.currentTime);
@@ -140,7 +141,8 @@ async function turned(then: string, after: number): Promise<{ readonly frames: n
     const time = Number(document.timeline.currentTime) - start;
     if (time === frames.at(-1)?.[0]) continue;
     frames.push([time, ...box(thumb())]);
-    if (press > 0 || frames.length < 2 || time < after) continue;
+    const run = Math.max(0, ...moving().map((animation) => Number(animation.currentTime ?? 0)));
+    if (press > 0 || frames.length < 2 || run < after) continue;
     press = frames.length;
     await new Promise((resolve) => {
       const channel = new MessageChannel();
