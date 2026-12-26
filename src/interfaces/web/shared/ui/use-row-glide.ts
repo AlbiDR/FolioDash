@@ -1,7 +1,32 @@
 import type { RefObject } from "preact";
-import { useLayoutEffect, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useState } from "preact/hooks";
 import { createMotion } from "../motion/animate";
 import { createRowGlide, type RowGlideOptions } from "./row-glide";
+
+/** How long the rows' box keeps its size before a resize is over, in milliseconds. */
+const STILL_MS = 120;
+
+/** Calls `look` when `node` has taken another size and kept it for a moment, so once for a resize and not on each frame. */
+function watchResizes(node: HTMLElement, look: () => void): () => void {
+  let width: number | null = null;
+  let waiting = 0;
+  const observer = new ResizeObserver(() => {
+    const first = width === null;
+    width = node.offsetWidth;
+    // The first answer is the size the rows were just drawn at.
+    if (first) return;
+    clearTimeout(waiting);
+    waiting = window.setTimeout(() => {
+      // Another width that is not answered yet may have moved the rows to other columns: that answer comes first.
+      if (node.offsetWidth === width) look();
+    }, STILL_MS);
+  });
+  observer.observe(node);
+  return () => {
+    observer.disconnect();
+    clearTimeout(waiting);
+  };
+}
 
 /**
  * Glides the rows under `root` that match `rowSelector` to their new places when
@@ -34,4 +59,14 @@ export function useRowGlide(
     state.columns = options.columns;
     state.glide.settle(orderKey);
   });
+  // A resize that keeps the columns draws nothing again, and the next change of columns has moved the rows before it is
+  // known: the places are read once the resize is over.
+  const followsWidth = options.columns !== undefined;
+  useEffect(() => {
+    const node = root.current;
+    if (!followsWidth || node === null || typeof ResizeObserver === "undefined") return;
+    return watchResizes(node, () => {
+      state.glide.look(true);
+    });
+  }, [root, followsWidth]);
 }

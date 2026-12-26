@@ -74,6 +74,9 @@ const topOf = (element: Element): number => element.getBoundingClientRect().top 
 /** How far the last row stands above the lower edge of the card. */
 const footGap = (): number => card().getBoundingClientRect().bottom - foot().getBoundingClientRect().bottom;
 const strength = (element: Element): number => Number.parseFloat(getComputedStyle(element).opacity);
+/** Whether a movement is a fund's own on its way to another place. */
+const isFund = (entry: Animation): boolean =>
+  entry.effect instanceof KeyframeEffect && entry.effect.target?.matches(".holdings-list > li") === true;
 /** Holds every movement at one moment of its time. */
 function hold(time: number): void {
   for (const animation of host.getAnimations({ subtree: true })) {
@@ -238,6 +241,39 @@ it("starts another order from where the funds stand, also after the card was res
       for (const axis of [0, 1]) expect(placeOf(letter)[axis]).toBeCloseTo(stood[index]?.[axis] ?? Number.NaN, 0);
     await rest();
     expect(placeOf("H")).not.toEqual(stood[1]);
+  } finally {
+    host.style.width = "358px";
+  }
+});
+
+it("starts other columns from where the funds stood, also after a resize that kept the columns", async () => {
+  host.style.width = "900px";
+  try {
+    await start();
+    const list = find(".holdings-list");
+    const columns = (): number => getComputedStyle(list).gridTemplateColumns.split(" ").filter(Boolean).length;
+    const before = columns();
+    const placesOf = (): number[][] =>
+      funds.map((entry) => {
+        const box = fund(entry.name.slice(-1)).getBoundingClientRect();
+        const edge = card().getBoundingClientRect();
+        return [box.left - edge.left, box.top - edge.top];
+      });
+    host.style.width = "940px";
+    await start();
+    expect(columns()).toBe(before);
+    // The resize is over once the card has kept its size for a moment.
+    await new Promise((done) => setTimeout(done, 200));
+    const stood = placesOf();
+    host.style.width = "560px";
+    await vi.waitFor(() => {
+      expect(host.getAnimations({ subtree: true }).some((entry) => isFund(entry))).toBe(true);
+    });
+    hold(0);
+    expect(columns()).toBeLessThan(before);
+    for (const [index, place] of placesOf().entries())
+      for (const axis of [0, 1]) expect(place[axis]).toBeCloseTo(stood[index]?.[axis] ?? Number.NaN, 0);
+    await rest();
   } finally {
     host.style.width = "358px";
   }

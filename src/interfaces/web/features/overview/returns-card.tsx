@@ -95,7 +95,7 @@ export function ReturnsCard(props: { readonly years: readonly ReturnsYear[] }): 
   const years = useRef<HTMLDivElement>(null);
   const columns = useColumnCount(years, ".returns-year");
   useHeightGlide(years, String(columns));
-  useRowGlide(years, ".returns-year-head, .returns-half", String(columns));
+  useRowGlide(years, ".returns-year-head, .returns-half", String(columns), Infinity, { columns });
   return (
     <Card class="cell-12 returns-card" title="Monthly returns" titleId="returns-heading" level={3}>
       <div class="returns-years" ref={years}>

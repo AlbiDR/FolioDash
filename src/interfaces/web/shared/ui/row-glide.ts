@@ -74,7 +74,8 @@ export interface RowGlideOptions {
    * the place every other row goes to is known at once, and a change of mind turns round there. */
   readonly leaving?: string;
   /** How many columns the rows stand in. While it stays the same, only the change itself moves them, so with `leaving`
-   * they start from where they stand on the page then, also when the page was resized since it was last drawn. */
+   * they start from where they stand on the page then, also when the page was resized since it was last drawn. When it
+   * changes they start from where they stood once the last resize was over. */
   readonly columns?: number;
 }
 
