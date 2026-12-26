@@ -9,7 +9,7 @@ import { WAIT } from "../../lib/audit-timing.ts";
  * With an unsaved draft, the point a finger lands on must be Save itself. A scripted click() ignores whatever covers a
  * button, so it passed on 2026-12-14 while the bottom bar lay over Save and every tap on a phone went to the bar.
  */
-async function draftSaveIsReachable({ evaluate, check, visit }: JourneyContext, width: number): Promise<void> {
+async function draftSaveIsReachable({ evaluate, check, visit, waitFor }: JourneyContext, width: number): Promise<void> {
   await visit("expenses", width);
   await evaluate("document.querySelector('.expense-week-controls button[aria-label=\"Previous week\"]').click()");
   await delay(WAIT.transition);
@@ -26,11 +26,12 @@ async function draftSaveIsReachable({ evaluate, check, visit }: JourneyContext, 
     `Expenses at ${String(width)}px: nothing covers Save while a draft is open`,
   );
   await evaluate("document.querySelector('.expense-save-button').click()");
-  await delay(WAIT.transition);
-  await check(
-    "(()=>{const told=document.querySelector('.expense-save-dock [data-spoken=polite] > p');const r=told.getBoundingClientRect();return told.textContent.startsWith('Saved')&&told.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()",
-    `Expenses at ${String(width)}px: the result of a save is on screen, not below it`,
-  );
+  // Waited for, because a slow runner can save later than any fixed wait. A result below the screen never comes into view.
+  const told =
+    "(()=>{const told=document.querySelector('.expense-save-dock [data-spoken=polite] > p');if(told===null)return false;const r=told.getBoundingClientRect();return told.textContent.startsWith('Saved')&&told.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()";
+  const label = `Expenses at ${String(width)}px: the result of a save is on screen, not below it`;
+  await waitFor(async () => (await evaluate(told)) === true, label);
+  await check(told, label);
 }
 
 export async function phoneJourney(context: JourneyContext): Promise<void> {

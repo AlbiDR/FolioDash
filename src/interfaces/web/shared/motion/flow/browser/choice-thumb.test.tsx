@@ -156,24 +156,24 @@ async function turned(then: string, after: number): Promise<{ readonly frames: n
 
 it.each([60, 120, 180])("does not stand still for a frame when it is pressed again after %i ms", async (after) => {
   host.style.width = "700px";
-  // A machine that draws the whole movement in a frame or two leaves no moment to press in, so nothing was tried: again.
+  const speed = (frames: readonly number[][], index: number): number => {
+    const [now = [], before = []] = [frames[index], frames[index - 1]];
+    const way = [1, 2].reduce((sum, edge) => sum + Math.abs((now[edge] ?? NaN) - (before[edge] ?? NaN)), 0);
+    return way / ((now[0] ?? NaN) - (before[0] ?? NaN));
+  };
+  // A slow machine can draw the whole movement in a frame or two, or let the press fall when it is all but over. Nothing
+  // was tried then, so it is tried again. What follows the press is judged on the first try that counts, and only once.
   let tried: Awaited<ReturnType<typeof turned>> = { frames: [], press: 0 };
-  for (let attempt = 0; attempt < 5 && tried.press === 0; attempt++) {
+  const counts = (): boolean => tried.press > 1 && speed(tried.frames, tried.press - 1) > 0.1;
+  for (let attempt = 0; attempt < 8 && !counts(); attempt++) {
     show("1M");
     await rest();
     await frame();
     show("6M");
     tried = await turned("All", after);
   }
-  const { frames, press } = tried;
-  const speed = (index: number): number => {
-    const [now = [], before = []] = [frames[index], frames[index - 1]];
-    const way = [1, 2].reduce((sum, edge) => sum + Math.abs((now[edge] ?? NaN) - (before[edge] ?? NaN)), 0);
-    return way / ((now[0] ?? NaN) - (before[0] ?? NaN));
-  };
-  expect(press).toBeGreaterThan(1);
-  expect(speed(press - 1)).toBeGreaterThan(0.1);
-  expect(speed(press)).toBeGreaterThan(0.1);
+  expect(counts()).toBe(true);
+  expect(speed(tried.frames, tried.press)).toBeGreaterThan(0.1);
   expect(off("All")).toBeLessThan(0.05);
 });
 
