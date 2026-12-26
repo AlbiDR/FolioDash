@@ -49,12 +49,19 @@ function cents(value: number): EuroCents {
   return result;
 }
 
+/** The identifier of each code, found once: it is asked for again for every fund of every statement. */
+const isins = new Map<string, string>();
+
 /** A valid ISIN built from a short code, so demo identifiers pass the same check as real ones. */
 function demoIsin(code: string): string {
+  const known = isins.get(code);
+  if (known !== undefined) return known;
   const body = `XS${code.padEnd(9, "0")}`;
   for (let digit = 0; digit < 10; digit++) {
     const isin = parseIsin(`${body}${String(digit)}`);
-    if (isin !== null) return isin;
+    if (isin === null) continue;
+    isins.set(code, isin);
+    return isin;
   }
   throw new Error("no valid check digit");
 }
