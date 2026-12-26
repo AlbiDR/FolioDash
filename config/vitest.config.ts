@@ -17,6 +17,9 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
+          // Threads start faster than separate processes, and each file still gets its own isolated environment. A unit
+          // test cannot call process.chdir there; the script tests keep separate processes.
+          pool: "threads",
           include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
           exclude: [...configDefaults.exclude, "tests/scripts/**"],
         },
