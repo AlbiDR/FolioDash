@@ -32,10 +32,11 @@ export async function eachPopup(
   nextLoad: () => number,
   handle: (popup: OpenPopup) => Promise<void>,
 ): Promise<void> {
-  const { call, evaluate, waitFor } = browser;
+  const { call, evaluate, evaluateWith, waitFor } = browser;
   await openScreen(browser, screen, device, theme, nextLoad());
-  const labels = (await evaluate(
-    `[...document.querySelectorAll(${JSON.stringify(ROWS)})].map((row) => row.textContent.trim())`,
+  const labels = (await evaluateWith(
+    (rows) => [...document.querySelectorAll(rows)].map((row) => row.textContent.trim()),
+    ROWS,
   )) as string[];
   const used = new Map<string, number>();
   for (const [index, label] of labels.entries()) {
@@ -47,8 +48,15 @@ export async function eachPopup(
       deviceScaleFactor: device.scale,
       mobile: device.mobile,
     });
-    await evaluate(
-      `(() => { const row = document.querySelectorAll(${JSON.stringify(ROWS)})[${String(index)}]; row.scrollIntoView({ block: "center" }); row.click(); })()`,
+    await evaluateWith(
+      (rows, position) => {
+        const row = document.querySelectorAll<HTMLElement>(rows)[position];
+        if (row === undefined) throw new Error("The row that opens the panel is gone.");
+        row.scrollIntoView({ block: "center" });
+        row.click();
+      },
+      ROWS,
+      index,
     );
     await waitFor(async () => (await evaluate("!!document.querySelector('dialog:modal')")) === true, label);
     await waitFor(async () => (await evaluate(MOTION_SETTLED)) === true, `${label} settled`);

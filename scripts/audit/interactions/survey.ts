@@ -20,7 +20,7 @@ const REGISTERED = `(()=>{const found={};const read=rules=>{for(const rule of ru
 /** The styles of one control, or of its host, and which of their properties move. */
 type Sampled = Pick<RenderedControl, "signature" | "animated">;
 
-export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
+export function surveyStates({ call, evaluate, evaluateWith, waitFor }: LocalBrowser) {
   const settled = `${TIME_DRIVEN_MOTION}.every(a=>a.playState!=='running'||a.effect?.getComputedTiming().iterations===Infinity)`;
   const snapshot = async (assign = false): Promise<RenderedControl[]> => {
     const controls = (await evaluate(`(()=>{
@@ -47,15 +47,36 @@ export function surveyStates({ call, evaluate, waitFor }: LocalBrowser) {
    */
   const readsAPoint = async (id: string, hover: boolean): Promise<boolean> => {
     const reading = `!!document.querySelector('[${MARK}="${id}"]').closest('.chart-plot,.bars,figure')?.querySelector('.chart-guide,.chart-inspection-tooltip,.date-pill')`;
-    const point = (types: readonly string[]): string =>
-      `(()=>{const n=document.querySelector('[${MARK}="${id}"]');const r=n.getBoundingClientRect();for(const type of ${JSON.stringify(types)})n.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,isPrimary:true,button:type==='pointermove'?-1:0,pointerType:${hover ? "'mouse'" : "'touch'"},clientX:r.left+r.width/2,clientY:r.top+r.height/2}))})()`;
+    const point = (types: string[]): Promise<unknown> =>
+      evaluateWith(
+        (selector, events, pointerType) => {
+          const chart = document.querySelector(selector);
+          if (chart === null) throw new Error("The chart under inspection is gone.");
+          const box = chart.getBoundingClientRect();
+          for (const type of events)
+            chart.dispatchEvent(
+              new PointerEvent(type, {
+                bubbles: true,
+                cancelable: true,
+                isPrimary: true,
+                button: type === "pointermove" ? -1 : 0,
+                pointerType,
+                clientX: box.left + box.width / 2,
+                clientY: box.top + box.height / 2,
+              }),
+            );
+        },
+        `[${MARK}="${id}"]`,
+        types,
+        hover ? "mouse" : "touch",
+      );
     if ((await evaluate(reading)) === true) return false;
-    await evaluate(point(hover ? ["pointermove"] : ["pointerdown", "pointermove"]));
+    await point(hover ? ["pointermove"] : ["pointerdown", "pointermove"]);
     const shown = await waitFor(async () => (await evaluate(reading)) === true, "chart reading").then(
       () => true,
       () => false,
     );
-    await evaluate(point(hover ? ["pointerleave"] : ["pointercancel"]));
+    await point(hover ? ["pointerleave"] : ["pointercancel"]);
     const gone = await waitFor(async () => (await evaluate(reading)) === false, "chart reading leaving").then(
       () => true,
       () => false,

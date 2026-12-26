@@ -11,11 +11,20 @@ const MIDWAY =
   "document.getAnimations().some(a=>a.effect?.pseudoElement==='::view-transition-old(root)'&&a.effect.getKeyframes()[0].clipPath&&Number(a.currentTime)>150&&Number(a.currentTime)<700)";
 const OVER = "!document.documentElement.matches(':active-view-transition,[data-theme-quiet]')";
 
-export async function themeJourney({ call, evaluate, check, visit, waitFor }: JourneyContext): Promise<void> {
+export async function themeJourney({
+  call,
+  evaluate,
+  evaluateWith,
+  check,
+  visit,
+  waitFor,
+}: JourneyContext): Promise<void> {
   const middle = async (selector: string): Promise<{ x: number; y: number }> =>
-    (await evaluate(
-      `(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`,
-    )) as { x: number; y: number };
+    (await evaluateWith((name) => {
+      const box = document.querySelector(name)?.getBoundingClientRect();
+      if (box === undefined) throw new Error(`Nothing on the page matches ${name}.`);
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    }, selector)) as { x: number; y: number };
   const press = async (at: { x: number; y: number }): Promise<void> => {
     for (const type of ["mousePressed", "mouseReleased"])
       await call("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
