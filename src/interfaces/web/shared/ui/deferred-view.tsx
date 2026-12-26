@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { Suspense } from "preact/compat";
 import { useErrorBoundary, useLayoutEffect, useState } from "preact/hooks";
+import { cameFromAnotherPage } from "../motion/page/page-settled";
 import { Button } from "../controls/actions/button";
 import { CardHeader } from "../controls/cards/card-header";
 import { Notice } from "../controls/notice";
@@ -37,9 +38,10 @@ export function DeferredView(props: { readonly children: ComponentChildren }): J
 }
 
 function ViewLoading(): JSX.Element | null {
-  const [visible, setVisible] = useState(false);
+  // A press inside the app has already waited with the old page in view, so what is still missing now is said at once.
+  const [visible, setVisible] = useState(cameFromAnotherPage);
   useLayoutEffect(() => {
-    // Short chunk loads should leave the shell steady, without flashing a status card.
+    // On the page the app opens with, a short load leaves the shell steady, without flashing a status card.
     const timer = window.setTimeout(() => {
       setVisible(true);
     }, 300);

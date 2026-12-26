@@ -83,6 +83,7 @@
     "audit:portfolio-polish": "node scripts/audit/portfolio-polish.ts",
     "audit:cross-engine": "node scripts/audit/browsers/cross-engine.ts",
     "audit:reload-stability": "node scripts/audit/reload-stability.ts",
+    "audit:page-loading": "node scripts/audit/browsers/page-loading.ts",
     "audit:page-overflow": "node scripts/audit/browsers/page-overflow.ts",
     "verify:lint-canary": "node scripts/verify/code/lint-canary.ts"
   },

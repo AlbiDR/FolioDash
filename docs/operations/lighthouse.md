@@ -10,6 +10,7 @@ The live signed-out homepage on revision `4dc5a19` measured 98 Performance, 99 A
 
 - Onboarding and the empty-account next-step headings use H2, matching the actual page hierarchy.
 - Import, history and account screens use on-demand modules. The XLSX reader loads when a file is selected. Startup scripts went from approximately 74.7 KiB gzip to 62.1 KiB across the entry and shared chunks, around 17 percent.
+- Since 2026-12-26 every page except Portfolio is an `onDemandView` (`shared/ui/on-demand-view.tsx`), listed per page in `app/app-views.ts`. Once the first page is still, `app/platform/background-loading.ts` loads the others one at a time while the browser is idle, so a page is normally ready before it is pressed and draws in its first frame. A page pressed earlier keeps the old page in view for up to 400 ms, then opens and says it is loading.
 - Deferred screens have an accessible loading state and a readable module-download failure recovery. Main navigation remains available. Financial write errors and unknown outcomes retain their existing handling.
 - The PWA build still lists every generated chunk in its cache. Browser checks confirm that unvisited import/history/account modules load offline after installation. A deliberately blocked account chunk produces recovery text, not an empty screen.
 - Financial metrics, motion preferences, the signed-out demonstration and authentication/privacy boundaries are unchanged.

@@ -1,7 +1,5 @@
 import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { FundView } from "../features/overview/fund-view";
-import { MonthsView } from "../features/overview/months/months-view";
 import { OverviewView } from "../features/overview/overview-view";
 import { PrivacyProvider, usePrivacyChoice } from "../presentation/privacy/privacy";
 import { ShowWhen } from "../shared/ui/show-when";
@@ -36,7 +34,8 @@ import { CheckpointsRoute } from "./app-checkpoints-route";
 import { ConnectionRoute } from "./app-connection-route";
 import { ExpensesRoute } from "./app-expenses-route";
 import { ImportRoutes } from "./app-import-routes";
-import { ActivityView } from "./app-views";
+import { ActivityView, FundView, MonthsView, pageLoading } from "./app-views";
+import { createPageGate } from "./platform/background-loading";
 import { activityDaysFor } from "../features/activity/activity-model";
 import {
   NO_CHECKPOINTS,
@@ -50,6 +49,9 @@ import {
 } from "./app-model";
 import { Notice } from "../shared/controls/notice";
 import { Button } from "../shared/controls/actions/button";
+
+/** One for the app: a press on a page that is still loading waits here. */
+const pageGate = createPageGate((page) => pageLoading(routeFrom(page).name));
 
 export function App(): JSX.Element {
   const page = useRef<HTMLElement>(null);
@@ -157,11 +159,14 @@ export function App(): JSX.Element {
     })),
   );
   // Refresh the listener during commit so immediate navigation sees the route that just mounted.
+  const openPage = useRef<(waited: boolean) => void>(() => undefined);
   useLayoutEffect(() => {
-    const update = (): void => {
+    const update = (waited: boolean): void => {
       if (lock !== null && !leaving.current && routeFrom(window.location.hash).name !== route.name) {
         const destination = window.location.hash;
         window.history.replaceState(null, "", `#${route.name}`);
+        // The lock may have started while the press was waiting, after the selection had moved.
+        setNavigationEntry(navEntryOf(route));
         stopped(LEAVE_MESSAGE[lock], destination);
         return;
       }
@@ -170,9 +175,19 @@ export function App(): JSX.Element {
       // Start moving the selection as soon as navigation is accepted, while the old page exits.
       setNavigationEntry(navEntryOf(destination));
       if (JSON.stringify(destination) === JSON.stringify(route)) {
+        // Back on this page before the other one opened: its unsaved entries are guarded again.
+        leaving.current = false;
         pageMotion.cancel();
         return;
       }
+      // Everything above is asked again after the wait, by the listener of that moment.
+      if (
+        !waited &&
+        !pageGate.pass(window.location.hash, () => {
+          openPage.current(true);
+        })
+      )
+        return;
       pageMotion.change(() => {
         setRoute(destination);
         window.scrollTo(0, 0);
@@ -180,9 +195,13 @@ export function App(): JSX.Element {
         requestAnimationFrame(() => page.current?.focus({ preventScroll: true }));
       });
     };
-    window.addEventListener("hashchange", update);
+    openPage.current = update;
+    const moved = (): void => {
+      update(false);
+    };
+    window.addEventListener("hashchange", moved);
     return () => {
-      window.removeEventListener("hashchange", update);
+      window.removeEventListener("hashchange", moved);
     };
   }, [lock, route, pageMotion]);
 

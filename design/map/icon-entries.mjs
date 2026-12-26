@@ -21,7 +21,7 @@ export const inApp = {
   "portfolio": [24], "expenses": [24], "activity": [24], "import": [20, 24], "connection": [24],
   "sidebar": [20], "refresh": [20], "reset": [20], "eye": [20], "eye-off": [20], "sun": [20], "moon": [20], "theme-auto": [20], "back": [16, 20], "chevron": [16, 20],
   "search": [24], "checkpoint": [24], "calendar": [24],
-  "close": [20], "check": [16, 20], "copy": [16], "history": [16], "alert": [20], "trash": [20],
+  "close": [20], "check": [16, 20], "copy": [16], "alert": [20], "trash": [20],
 };
 /** The same for what its stylesheets cut out as a mask: `--shape-<icon>-<size>` and `--shape-mark-<mark>`. */
 export const shapesInApp = {
