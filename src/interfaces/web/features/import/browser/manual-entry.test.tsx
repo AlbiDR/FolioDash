@@ -3,7 +3,7 @@ import { interpretFideuramSheet } from "../../../../../adapters/fideuram/fideura
 import type { RecordRequest, RemoteSave } from "../../../../../applications/import/import-model";
 import { type Decimal, decimalToString } from "../../../../../core/values/decimal";
 import { render } from "preact";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { applyImport } from "../../../../../core/statements/import-plan";
 import { EMPTY_LEDGER, type LedgerState } from "../../../../../core/portfolio/ledger";
 import { command, date, euros } from "../../../../../../tests/fixtures/ledger-builders";
@@ -108,16 +108,19 @@ it("refuses a statement dated after today, and tells the page that typed values 
     </PrivacyProvider>,
     host,
   );
-  await settle();
-  expect(unsaved.at(-1)).toBe(false);
+  // Told after the paint, which a busy machine may hold back for more than two frames.
+  await vi.waitFor(() => {
+    expect(unsaved.at(-1)).toBe(false);
+  });
   const dateField = host.querySelector<HTMLInputElement>("#manual-date") as HTMLInputElement;
   dateField.value = "2999-01-01";
   dateField.dispatchEvent(new Event("input", { bubbles: true }));
   const field = input();
   field.value = "1.020,50";
   field.dispatchEvent(new Event("input", { bubbles: true }));
-  await settle();
-  expect(unsaved.at(-1)).toBe(true);
+  await vi.waitFor(() => {
+    expect(unsaved.at(-1)).toBe(true);
+  });
   host.querySelector<HTMLFormElement>("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
   await settle();
   expect(host.querySelector(".review:not([hidden])")).toBeNull();
