@@ -192,6 +192,29 @@ describe("a save pressed while the readable tab is written", () => {
 });
 
 describe("a readable tab that could not be written", () => {
+  it("is organized again when its lost write lands after the refresh of a newer save", async () => {
+    const { google, session, save, hold, reach, release, held, shown } = await place();
+    hold(writesView);
+    expect((await save("2026-11-03")).status).toBe("saved");
+    await reach(1);
+    expect((await save("2026-11-04")).status).toBe("saved");
+    const behind: boolean[] = [];
+    session.expenses.subscribe(() => behind.push(session.expenses.state.viewBehind));
+    // The browser gives up on the first write, which Google applies only later. The second one is answered.
+    google.faults.push({ match: /:batchUpdate$/u, network: true });
+    hold(null);
+    release(0);
+    for (let step = 0; step < 400; step++) await Promise.resolve();
+    expect(shown()).toBe(3);
+    await google.client(required(held[0]).call);
+    expect(shown()).toBe(2);
+    await session.idle();
+    expect(shown()).toBe(3);
+    expect(session.state.organization?.status).toBe("current");
+    // The newer refresh was still to come, so nobody was told that the tab is behind.
+    expect(behind).not.toContain(true);
+  });
+
   it("is told apart from the save, and cleared by the next one that is", async () => {
     const { google, session, save, shown } = await place();
     google.faults.push({ match: /:batchUpdate$/u, status: 429 });

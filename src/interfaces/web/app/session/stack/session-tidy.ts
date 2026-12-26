@@ -202,7 +202,7 @@ export class SessionTidy {
   private organizeWorkbook(workbook: Workbook, token: string): Promise<TidyOutcome> {
     if (this.organizing !== null) return this.organizing;
     const generation = this.core.generation;
-    // It reads the expense records inside its turn, so no refresh that began from older ones can land after it.
+    // It reads the expense records inside its turn, so no refresh that began from older ones runs after it.
     const turn = this.viewTurns.run(() => this.performOrganization(workbook, token, generation));
     const work = turn.then((outcome) => {
       if (generation === this.core.generation && outcome.status !== "tidied") {

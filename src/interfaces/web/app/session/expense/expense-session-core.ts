@@ -61,7 +61,7 @@ export abstract class ExpenseSessionCore {
       readonly today?: () => IsoDate;
       /** Runs one writer of the readable tab at a time. The app shares its turns with workbook organization. */
       readonly viewTurn?: (work: () => Promise<void>) => Promise<void>;
-      /** What became of the newest refresh of the connected workbook, once it has ended. */
+      /** What became of a refresh of the connected workbook: every failure, and a success when no newer one waits. */
       readonly onViewResult?: (updated: boolean) => void;
     },
   ) {
@@ -222,9 +222,12 @@ export abstract class ExpenseSessionCore {
     } catch {
       // The records are saved whatever became of their readable copy.
     }
-    // A newer request reports for both, and nothing is said about a workbook that is no longer connected.
-    if (!newest() || !alive()) return;
-    this.setViewBehind(!updated);
+    // Nothing is said about a workbook that is no longer connected.
+    if (!alive()) return;
+    // A newer request speaks for both to the person. A write without an answer may still land after it, though, so a
+    // failure is always reported: the next refresh that succeeds then has the workbook organized once more.
+    if (newest()) this.setViewBehind(!updated);
+    else if (updated) return;
     this.deps.onViewResult?.(updated);
   }
   private setViewBehind(viewBehind: boolean): void {
