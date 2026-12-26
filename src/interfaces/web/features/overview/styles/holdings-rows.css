@@ -80,52 +80,56 @@
 .holdings-sort:has(> select:active) > .holdings-sort-face {
   --sort-shadow: var(--raised-press);
 }
-/* The Holdings share bar (the shared share bar, presentation/charts/share-bar.tsx): one segment per held fund. */
-.holdings-share {
+/* The Holdings share bar (the shared share bar, presentation/charts/share-bar.tsx): one segment per held fund. The browser
+ * pins it 4px under the section tabs, on their surface, which makes room for it (.page-nav::before in
+ * app/styles/content-and-notices.css), over the tabs' own layer. */
+.holdings-share-stick {
+  position: sticky;
+  top: calc(var(--section-nav-top, 0px) + var(--touch-target) + var(--space-1));
+  z-index: 10;
   margin-block: var(--space-1) var(--space-3);
+  opacity: var(--holdings-share-opacity, 1);
+  pointer-events: none;
+}
+/* Stands where the bar lies in the card, and scrolls with it: the timeline of the bar's way to the tabs. */
+.holdings-share-mark {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+}
+/* How far the bar has come on its way to the tabs: 0 in its card, 1 pinned. The scroll writes it (state-charts.css). */
+@property --share-dock {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+/* Pinned, it is as wide as the tabs' surface has room for, also where its movement is not drawn. */
+.holdings-share-stick[data-docked] {
+  --share-dock: 1 !important;
+}
+.holdings-share-stick[data-docked] > .holdings-share {
+  transform: scaleX(var(--holdings-share-scale, 1)) !important;
+}
+/* Pinned, it lies 8px inside the round corners of the surface, so its two lower ends follow them: 16px less 8px. They take
+ * that shape over the whole way there, together with the width. The upper corner beside each keeps what is left of the 10px,
+ * or the browser would shrink them all. The bar's width is a scale, which would draw every corner narrower than it is high,
+ * so each gets back what the scale takes. */
+.holdings-share-stick > .holdings-share > span {
+  --across: calc(1 + (var(--holdings-share-scale, 1) - 1) * var(--share-dock));
+  --end: calc(var(--shape-xs) + (var(--shape-sm) - var(--shape-xs)) * var(--share-dock));
+  --left-over: min(var(--shape-xs), 0.625rem - var(--end));
+  border-radius: calc(var(--shape-xs) / var(--across)) / var(--shape-xs);
+}
+.holdings-share-stick > .holdings-share > span:first-child {
+  border-start-start-radius: calc(var(--left-over) / var(--across)) var(--left-over);
+  border-end-start-radius: calc(var(--end) / var(--across)) var(--end);
+}
+.holdings-share-stick > .holdings-share > span:last-child {
+  border-start-end-radius: calc(var(--left-over) / var(--across)) var(--left-over);
+  border-end-end-radius: calc(var(--end) / var(--across)) var(--end);
 }
 .page-nav[data-share="docked"] {
   --bar-share: var(--holdings-share-opacity, 1);
-}
-/* Its copy docks under the section tabs, on the bar's own surface, which makes room for it (.page-nav::before in
- * app/styles/content-and-notices.css). */
-.holdings-nav-share-wrap {
-  --share-pad-inline: var(--space-2);
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  left: 0;
-  right: 0;
-  width: min(100%, 35.25rem);
-  box-sizing: border-box;
-  margin-inline: auto;
-  padding-inline: var(--share-pad-inline);
-  pointer-events: none;
-  opacity: 0;
-}
-/* On a phone the bar is as wide as the track over it. */
-@media (max-width: 47.5rem) {
-  .holdings-nav-share-wrap {
-    --share-pad-inline: 0px;
-  }
-}
-.holdings-nav-share-wrap[data-visible] {
-  opacity: var(--holdings-share-opacity, 1);
-}
-.holdings-share-source[data-share-relayed] {
-  opacity: 0;
-}
-.holdings-nav-share {
-  position: relative;
-  isolation: isolate;
-  margin: 0;
-  transform-origin: left center;
-}
-/* Park the drawing even if its animation stalls. Keep the tracks attached so a reversal resumes at the scroll position. */
-.holdings-nav-share-wrap[data-docked] .holdings-nav-share {
-  transform: none !important;
-}
-.holdings-nav-share > span {
-  position: relative;
 }
 .recent-fund-history-group {
   margin-block-start: var(--space-3);

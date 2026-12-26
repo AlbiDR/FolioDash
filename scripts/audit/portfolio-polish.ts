@@ -117,7 +117,7 @@ await withLocalBrowser(async (browser) => {
         ends: [animationFor(hero, 'strata-open'), ...strata.slice(1).map(band => animationFor(band, 'stratum-slide')), ...cards].map(endOf) },
       line: read('.portfolio-trend .plot-sweep', 'plot-sweep', 'clipPath'),
       bars: read('.bars .bar.motion-bar-rise', 'plot-rise'),
-      segments: read('.holdings-share-source > span', 'bar-grow'),
+      segments: read('.holdings-share > span', 'bar-grow'),
     };
   })()`)) as {
     opening: {
@@ -237,6 +237,8 @@ await withLocalBrowser(async (browser) => {
   );
   await evaluate(`(() => {
     const rows=[...document.querySelectorAll('.holdings-list > li')].filter(li=>!li.textContent.includes('Closed \\u00b7'));
+    // Only rows in sight glide, so the list is on screen, as it is for the person who searches it.
+    rows[1].scrollIntoView({block:'center',behavior:'instant'});
     window.polishRow=rows[1];window.polishText=window.polishRow.textContent;
     window.polishHeadline=document.querySelector('.hero-value').textContent;
     window.polishPaths=[...document.querySelectorAll('.portfolio-trend path.line')].map(p=>p.getAttribute('d'));
@@ -329,8 +331,9 @@ await withLocalBrowser(async (browser) => {
     // drawing's own edge, the widest starts 12 to 13px after the plot, clear of the guides, and none comes closer.
     const axis = (await evaluate(`(() => {
       const svg=document.querySelector('.portfolio-trend .chart-svg');if(!svg)return null;
-      const plot=svg.querySelector('.chart-backdrop rect');
-      const plotEnd=plot.x.baseVal.value+plot.width.baseVal.value;
+      // The hatch reaches 8 units past the plot (HATCH_REACH, chart-fades.tsx).
+      const hatch=svg.querySelector('.chart-backdrop .chart-hatch').getBBox();
+      const plotEnd=hatch.x+hatch.width-8;
       return {edge:svg.viewBox.baseVal.width,labels:[...svg.querySelectorAll('.chart-value-axis > g > text')].map(label=>{
         // Where the letters stand, not the box around them, which Linux reports up to a pixel wider.
         const start=label.getStartPositionOfChar(0).x,end=label.getEndPositionOfChar(label.getNumberOfChars()-1).x;

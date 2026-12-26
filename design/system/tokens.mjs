@@ -139,7 +139,7 @@ for (const sign of ["loss", "gain"]) [0.12, 0.22, 0.32, 0.44].forEach((t, i) => 
 });
 
 export const space = { "space/0": 0, "space/1": 4, "space/2": 8, "space/2-5": 12, "space/3": 16, "space/4": 24, "space/5": 40 };
-export const shape = { "shape/xs": 3, "shape/bar": 5, "shape/sm": 8, "shape/md": 12, "shape/lg": 16, "shape/full": 999 };
+export const shape = { "shape/xs": 3, "shape/sm": 8, "shape/md": 12, "shape/lg": 16, "shape/full": 999 };
 export const size = { "size/control-compact": 36, "size/control": 48, "size/icon-empty": 40, "size/icon-large": 24, "size/icon": 20, "size/icon-small": 16 };
 export const stroke = { hairline: 1, control: 1, focus: 2 };
 

@@ -83,7 +83,7 @@
   stroke-opacity: 0.4;
 }
 
-/* The hatch behind the plot: plain lines in the muted colour, faded at the top and bottom by a gradient on the stroke. */
+/* The hatch behind the plot: plain lines in the muted colour, faded on all four sides by gradients on the stroke. */
 .chart-hatch {
   fill: none;
   stroke-width: 1;

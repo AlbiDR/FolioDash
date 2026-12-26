@@ -1,6 +1,6 @@
 import type { ComponentChildren, ComponentProps, JSX, RefObject } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import { announce, prepareAnnouncer, spokenText, type Urgency } from "../hooks/announce";
+import { announce, prepareAnnouncer, spokenKey, spokenText, type Urgency } from "../hooks/announce";
 
 /**
  * Speaks `element`'s words through the shared regions each time they change, and when it appears with words unless it
@@ -15,12 +15,12 @@ export function useSpoken(element: RefObject<Element | null>, urgency: Urgency |
   useLayoutEffect(() => {
     const node = element.current;
     if (node === null || urgency === null) return;
-    const words = spokenText(node);
+    const words = spokenKey(node);
     const first = last.current === null;
     if (words === last.current) return;
     last.current = words;
     if (first && quietAtFirst) return;
-    announce(words, urgency);
+    announce(spokenText(node), urgency);
   });
 }
 

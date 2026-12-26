@@ -1,3 +1,4 @@
+import { memo } from "preact/compat";
 import type { JSX } from "preact";
 import { ScreenIntro } from "../../presentation/screen-intro";
 import { Field } from "../../shared/controls/field";
@@ -10,6 +11,7 @@ import { RangeSelector } from "../../shared/ui/range-selector";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
+import { useNearRows } from "../../shared/motion/page/near-rows";
 import {
   ACTIVITY_SORTS,
   ACTIVITY_STATUSES,
@@ -75,6 +77,27 @@ function CategoryCells(props: { readonly row: ActivityRow }): JSX.Element {
   );
 }
 
+/** One recorded day. Drawn again only when the day or its place in a movement changes, not with every press above the list. */
+const DayRow = memo(
+  function DayRow(props: { readonly row: ActivityRow; readonly motion: "" | "leaving" | "new" }): JSX.Element {
+    const { row, motion } = props;
+    return (
+      <ListRow
+        class={`activity-row${motion === "" ? "" : ` row-${motion}`}`}
+        inert={motion === "leaving"}
+        aria-hidden={motion === "leaving" ? true : undefined}
+        title={activityDayLabel(row.day.date)}
+        detail={detailOf(row)}
+        columns={<CategoryCells row={row} />}
+        state={<StatusTag tone={row.complete ? "done" : "review"}>{row.complete ? "Complete" : "Partial"}</StatusTag>}
+        figure={<Amount cents={row.total} />}
+      />
+    );
+  },
+  // Everything a row says is worked out from its day (activityRows).
+  (before, after) => before.row.day === after.row.day && before.motion === after.motion,
+);
+
 /** Read-only browsing of recorded expense days. Totals and completeness come from the canonical expense model. */
 export function ActivityView(props: ActivityViewProps): JSX.Element {
   const { days } = props;
@@ -101,6 +124,8 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
   const list = useRef<HTMLElement>(null);
   const drawn = useLeavingRows(rows, (row) => row.day.date);
   const weeks = activityWeeks(drawn.rows.map((row) => row.item));
+  const near = useNearRows(drawn.rows, (row) => row.day.date, JSON.stringify([status, month, query, order, hidden]));
+  const here = near.length === drawn.rows.length ? null : new Set(near.map((row) => row.item.day.date));
   const leaving = new Set(drawn.rows.filter((row) => row.leaving).map((row) => row.item.day.date));
   const shown = [status, month, query, order, hidden];
   useHeightGlide(list, JSON.stringify([...shown, drawn.rows.length]), FARTHEST);
@@ -221,31 +246,25 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
             <EmptyNote icon="activity">No recorded day matches. Clear the search or choose All.</EmptyNote>
           </LiveStatus>
         ) : (
-          weeks.map((week) => (
-            <ListGroup
-              key={week.start}
-              title={`Week of ${activityDayLabel(week.start)}`}
-              note={countOf(week.rows.filter((row) => !leaving.has(row.day.date)).length, "day")}
-            >
-              {week.rows.map((row) => (
-                <ListRow
-                  key={row.day.date}
-                  class={`activity-row${leaving.has(row.day.date) ? " row-leaving" : fresh.has(row.day.date) ? " row-new" : ""}`}
-                  inert={leaving.has(row.day.date)}
-                  aria-hidden={leaving.has(row.day.date) ? true : undefined}
-                  title={activityDayLabel(row.day.date)}
-                  detail={detailOf(row)}
-                  columns={<CategoryCells row={row} />}
-                  state={
-                    <StatusTag tone={row.complete ? "done" : "review"}>
-                      {row.complete ? "Complete" : "Partial"}
-                    </StatusTag>
-                  }
-                  figure={<Amount cents={row.total} />}
-                />
-              ))}
-            </ListGroup>
-          ))
+          weeks
+            .filter((week) => week.rows.some((row) => here?.has(row.day.date) !== false))
+            .map((week) => (
+              <ListGroup
+                key={week.start}
+                title={`Week of ${activityDayLabel(week.start)}`}
+                note={countOf(week.rows.filter((row) => !leaving.has(row.day.date)).length, "day")}
+              >
+                {week.rows
+                  .filter((row) => here?.has(row.day.date) !== false)
+                  .map((row) => (
+                    <DayRow
+                      key={row.day.date}
+                      row={row}
+                      motion={leaving.has(row.day.date) ? "leaving" : fresh.has(row.day.date) ? "new" : ""}
+                    />
+                  ))}
+              </ListGroup>
+            ))
         )}
       </Card>
     </section>

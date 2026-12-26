@@ -28,7 +28,7 @@
 }
 
 /* The share bar (share-bar.tsx): one row of segments, each as wide as its share, in its own colour, a hairline gap between
- * them and round outer ends. It is always full, so it has no trough. The screen that uses it sets the margins. */
+ * them. Its own ends have the same small corners: it lies far from the corners of its card, and nothing is a pill. It is always full, so it has no trough. The screen that uses it sets the margins. */
 .share-bar {
   display: flex;
   gap: 2px;
@@ -39,14 +39,6 @@
   min-inline-size: 2px;
   background: var(--series-color);
   border-radius: var(--shape-xs);
-}
-.share-bar > span:first-child {
-  border-start-start-radius: var(--shape-bar);
-  border-end-start-radius: var(--shape-bar);
-}
-.share-bar > span:last-child {
-  border-start-end-radius: var(--shape-bar);
-  border-end-end-radius: var(--shape-bar);
 }
 /* Pointing at a row of the figures beside the bar, or focusing it, makes its piece stand out while the others step back.
  * Only opacity and scale change, so every piece stays exactly as wide as its share; the easing is in

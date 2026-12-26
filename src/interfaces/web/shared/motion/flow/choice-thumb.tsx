@@ -58,12 +58,18 @@ export function ChoiceThumb(props: {
       cell.toggleAttribute("data-on", index === chosen.current);
     });
   };
-  const measure = (): { readonly goal: Edges; readonly all: readonly Edges[] } | null => {
+  const measure = (): { readonly goal: Edges; readonly all: readonly Edges[]; readonly width: number } | null => {
     const track = thumb.current?.parentElement;
     if (track === null || track === undefined || track.offsetWidth === 0) return null;
     const all = optionEdges(track, [...track.querySelectorAll("button")]);
     const goal = all[chosen.current];
-    return goal === undefined ? null : { goal, all };
+    if (goal === undefined) return null;
+    const { width, borderLeftWidth, borderRightWidth } = getComputedStyle(track);
+    return {
+      goal,
+      all,
+      width: Number.parseFloat(width) - Number.parseFloat(borderLeftWidth) - Number.parseFloat(borderRightWidth),
+    };
   };
   /** With nothing to lie over, because no option is chosen or the track is not drawn, neither the thumb nor its words show, and
    * the next place is an arrival. */
@@ -111,7 +117,7 @@ export function ChoiceThumb(props: {
     const walls: Edges = [Math.min(...now.all.map(([start]) => start)), Math.max(...now.all.map(([, end]) => end))];
     // Before the flow starts: one that ends at once, under reduced motion, clears it again.
     thumb.current.setAttribute("data-moving", "");
-    flow.current.to(now.goal, own, walls);
+    flow.current.to(now.goal, own, walls, now.width);
   }, [props.chosen, key]);
 
   // A resize, a late font or a new reading direction moves the option under the thumb: it follows at once, because a flow

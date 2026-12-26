@@ -4,59 +4,83 @@ import type { ChartGeometry } from "../line-chart-geometry";
 
 /** Distance between hatch lines, in chart units. */
 const HATCH_SPACING = 12;
-/**
- * How strong the hatch is, by distance from the plot's centre: its strength over the middle, then down to nothing at the
- * top and bottom edges. The gradient's ellipse reaches as far sideways as the plot is wide, so at the left and right edges
- * the hatch keeps about three quarters of its strength: a softening, not a fade to nothing.
- */
+/** How strong the hatch is from the top of the plot to its bottom: nothing at the edges, and in full between the thirds. */
 const HATCH_FADE: readonly (readonly [number, number])[] = [
-  [0, 0.34],
-  [0.34, 0.34],
+  [0, 0],
+  [0.33, 0.34],
+  [0.67, 0.34],
   [1, 0],
 ];
+/** How far the hatch reaches past the plot's sides, in chart units: as far as the guides, which it lies between. */
+const HATCH_REACH = 8;
+/** The width of the fade at each side: this many units, or this part of a narrow plot. */
+const SIDE = 120;
+const SIDE_PART = 0.2;
+/** In how many steps a side fades. One is about as wide as the distance between two lines, so none is seen. */
+const SIDE_STEPS = 12;
+
+/** The hatch as pieces of its lines, from the edge step at both sides to the middle, which is the last. */
+export function hatchPieces(plot: ChartGeometry["plot"]): string[] {
+  const { top, height } = plot;
+  const [left, width] = [plot.left - HATCH_REACH, plot.width + 2 * HATCH_REACH];
+  const [right, bottom] = [left + width, top + height];
+  const step = Math.min(SIDE, width * SIDE_PART) / SIDE_STEPS;
+  const at = (value: number): string => value.toFixed(1);
+  return Array.from({ length: SIDE_STEPS + 1 }, (_, index) => {
+    const [near, next] = [index * step, (index + 1) * step];
+    const bands =
+      index === SIDE_STEPS
+        ? [[left + near, right - near] as const]
+        : [[left + near, left + next] as const, [right - next, right - near] as const];
+    const pieces: string[] = [];
+    for (let x = left - height; x < right; x += HATCH_SPACING) {
+      for (const [start, end] of bands) {
+        const [from, to] = [Math.max(x, start), Math.min(x + height, end)];
+        if (to > from) pieces.push(`M${at(from)} ${at(bottom - from + x)}L${at(to)} ${at(bottom - to + x)}`);
+      }
+    }
+    return pieces.join("");
+  });
+}
 
 /**
- * A diagonal hatch behind the plot, fading out toward the top and bottom and softened toward the
- * left and right (owner feedback 2026-12-10: the lines behind a chart soft and shaded, never flat).
- * It is drawn as plain 45 degree lines clipped to the plot, with one elliptical gradient on the stroke for
- * the fade, and not as a rotated SVG pattern or under a mask: Safari draws a rotated pattern tile at a lower resolution
- * and the result bands into a coarse moire on a Retina screen.
+ * A diagonal hatch behind the plot, fading out toward all four edges (owner feedback 2026-12-10: the lines behind a chart
+ * soft and shaded, never flat; 2026-12-26: cut off at the left and right they looked like a drawing that did not fit).
+ * It is drawn as plain 45 degree lines with a gradient on the stroke from top to bottom, and toward the sides in pieces
+ * that each are a little fainter, not as a rotated SVG pattern or under a mask: Safari draws a rotated pattern tile at a
+ * lower resolution and the result bands into a coarse moire on a Retina screen.
  */
 export const ChartBackdrop = memo(function ChartBackdrop(props: {
   readonly id: string;
   readonly plot: ChartGeometry["plot"];
 }): JSX.Element {
   const { plot } = props;
-  const clip = `${props.id}-hatch-clip`;
   const fade = `${props.id}-hatch-fade`;
-  const bottom = plot.top + plot.height;
-  const centre = { x: plot.left + plot.width / 2, y: plot.top + plot.height / 2 };
-  // The ellipse's sideways radius is the plot's whole width, so its edges sit halfway out.
-  const stretch = plot.height > 0 ? (2 * plot.width) / plot.height : 1;
-  const lines: string[] = [];
-  for (let x = plot.left - plot.height; x < plot.left + plot.width; x += HATCH_SPACING) {
-    lines.push(`M${String(x)} ${String(bottom)}L${String(x + plot.height)} ${String(plot.top)}`);
-  }
   return (
     <g class="chart-backdrop" aria-hidden="true">
       <defs>
-        <clipPath id={clip}>
-          <rect x={plot.left} y={plot.top} width={plot.width} height={plot.height} />
-        </clipPath>
-        <radialGradient
+        <linearGradient
           id={fade}
           gradientUnits="userSpaceOnUse"
-          cx={centre.x}
-          cy={centre.y}
-          r={plot.height / 2}
-          gradientTransform={`translate(${String(centre.x)} ${String(centre.y)}) scale(${String(stretch)} 1) translate(${String(-centre.x)} ${String(-centre.y)})`}
+          x1={0}
+          x2={0}
+          y1={plot.top}
+          y2={plot.top + plot.height}
         >
           {HATCH_FADE.map(([offset, opacity]) => (
             <stop key={offset} class="chart-hatch-stop" offset={offset} stop-opacity={opacity} />
           ))}
-        </radialGradient>
+        </linearGradient>
       </defs>
-      <path class="chart-hatch" d={lines.join("")} clip-path={`url(#${clip})`} style={{ stroke: `url(#${fade})` }} />
+      {hatchPieces(plot).map((d, index) => (
+        <path
+          key={index}
+          class="chart-hatch"
+          d={d}
+          stroke-opacity={Math.min(1, (index + 0.5) / SIDE_STEPS).toFixed(3)}
+          style={{ stroke: `url(#${fade})` }}
+        />
+      ))}
     </g>
   );
 });

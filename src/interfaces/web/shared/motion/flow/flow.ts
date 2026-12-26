@@ -17,13 +17,19 @@ export interface Flow {
   drawn(): Edges | null;
   /** Puts the thumb there at once: on arrival, after a resize, for a remembered choice. */
   put(edges: Edges): void;
-  /** Lets the thumb flow there. `own` is the length of the longest option, `walls` the outer edges of the first and last. */
-  to(edges: Edges, own: number, walls: Edges): void;
+  /** Lets the thumb flow there. `own` is the length of the longest option, `walls` the outer edges of the first and last,
+   * `width` the track's, inside its own edge. */
+  to(edges: Edges, own: number, walls: Edges, width: number): void;
   /** Ends the movement and forgets the place: the thumb is taken away, or nothing is chosen. The next place is an arrival. */
   stop(): void;
 }
 
-const far = (end: number): string => `calc(100% - ${String(end)}px)`;
+/** The far edge from the far side: at rest a part of the track, so it holds at any width; on the way a plain length. Safari
+ * applies the page zoom twice to the pixels of a sum while it is animated, and at 75% the edge ran to another option. */
+const far = (end: number, width?: number): string =>
+  width === undefined ? `calc(100% - ${String(end)}px)` : `${(width - end).toFixed(2)}px`;
+const cut = (start: number, right: string): string =>
+  `inset(var(--thumb-rim) ${right} var(--thumb-rim) ${String(start)}px round var(--thumb-round))`;
 
 /** A surface drawn long lies lower: it takes some of the track's color, so a long thumb is not a slab over the words. */
 function depthOf([start, end]: Edges, own: number): string {
@@ -45,21 +51,23 @@ function depthOf([start, end]: Edges, own: number): string {
 export function createFlow({ thumb, words }: FlowParts, landed: () => void): Flow {
   /** The length of the longest option, against which a long thumb is measured. */
   let longest = 1;
+  let across = 0;
   const parts: EdgePart<Edges>[] = [
     {
       element: thumb,
       at: ([start, end]) =>
         // style-allow layout-motion: Flow, the one exception UXC-12 names: the empty thumb lies out of the flow and moves nothing beside it
         ({ left: `${String(start)}px`, right: far(end) }),
-      passing: (edges) => ({ boxShadow: depthOf(edges, longest) }),
+      passing: (edges) =>
+        // style-allow layout-motion: Flow, as above
+        ({ right: far(edges[1], across), boxShadow: depthOf(edges, longest) }),
     },
   ];
   if (words !== null) {
     parts.push({
       element: words,
-      at: ([start, end]) => ({
-        clipPath: `inset(var(--thumb-rim) ${far(end)} var(--thumb-rim) ${String(start)}px round var(--thumb-round))`,
-      }),
+      at: ([start, end]) => ({ clipPath: cut(start, far(end)) }),
+      passing: ([start, end]) => ({ clipPath: cut(start, far(end, across)) }),
     });
   }
   const edges = createEdgeMotion(parts, landed);
@@ -72,13 +80,14 @@ export function createFlow({ thumb, words }: FlowParts, landed: () => void): Flo
     put(goal) {
       edges.put(goal);
     },
-    to(goal, own, walls) {
+    to(goal, own, walls, width) {
       const from = edges.now();
       if (from === null) {
         edges.put(goal);
         return;
       }
       longest = own;
+      across = width;
       const style = getComputedStyle(thumb);
       const times = {
         front: timingFrom(style, "--time-flow-front").duration,

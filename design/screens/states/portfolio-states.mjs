@@ -100,6 +100,6 @@ export const portfolioStates = [
   [["Scrolled to Holdings: the tabs stay, and the share bar docks under them", (p, c) => {
     const bar = frame(p, { name: "Section bar", layout: "v", gap: "space/2", pad: "space/2", cross: "center", ...glass });
     tabs(bar, c.phone, "Holdings");
-    fundShares(bar, c.width - 18);
+    fundShares(bar, c.phone ? c.width - 18 : 384, undefined, undefined, true);
   }], ["Demo portfolios, closed as the page opens", (p, c) => demos(p, { width: c.width, pad: size(c).pad, open: false })]],
 ];

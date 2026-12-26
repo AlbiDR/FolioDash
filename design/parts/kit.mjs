@@ -53,23 +53,24 @@ export const ledger = (s, wide, rows) => rows.map(([kind, label, amount, percent
   return i;
 });
 const BAR = { height: 10, gap: 2, pointed: 15 };
-/** One piece of the share bar. Only the bar's own ends are round; the taller piece keeps the same corners. */
+/** One piece of the share bar. In a card every corner is small. Pinned under the tabs, the two lower ends follow the corners of
+ * their surface: its 16px less the 8px between them. */
 export function barPieces() {
-  const PLACES = [["First", 1, 0], ["Middle", 0, 0], ["Last", 0, 1], ["Only", 1, 1]], corner = (end) => (end ? "shape/bar" : "shape/xs");
+  const PLACES = [["Any", 0, 0], ["Pinned first", 1, 0], ["Pinned last", 0, 1]], corner = (end) => (end ? "shape/sm" : "shape/xs");
   set("Share bar piece", PLACES.flatMap(([place, l, r]) => ["Rest", "Pointed", "Dimmed"].map((state) => {
-    const f = frame(null, { name: `Place=${place}, State=${state}`, w: 96, h: state === "Pointed" ? BAR.pointed : BAR.height, fill: "fund/1", radius: [corner(l), corner(r), corner(r), corner(l)] });
+    const f = frame(null, { name: `Place=${place}, State=${state}`, w: 96, h: state === "Pointed" ? BAR.pointed : BAR.height, fill: "fund/1", radius: [corner(0), corner(0), corner(r), corner(l)] });
     if (state === "Dimmed") add("node.set", { ids: [ref(f)], opacity: 0.35 });
     return f;
   })), 3);
 }
 /** The one share bar: [name, color, share] for each piece; pointed: the name of the one under the pointer. It is always full, so it stands on the sheet with no trough. */
-export function shareBar(parent, name, pieces, width, pointed) {
+export function shareBar(parent, name, pieces, width, pointed, pinned) {
   const bar = frame(parent, { name, w: width, h: BAR.height }), last = pieces.length - 1;
   const whole = pieces.reduce((a, [, , share]) => a + share, 0), room = width - BAR.gap * last;
   let x = 0;
   pieces.forEach(([label, color, share], i) => {
     const w = (room * share) / whole;
-    instance(bar, C["Share bar piece"], { Place: !last ? "Only" : i === 0 ? "First" : i === last ? "Last" : "Middle", State: !pointed ? "Rest" : pointed === label ? "Pointed" : "Dimmed" }, { name: label, x: +x.toFixed(2), y: pointed === label ? (BAR.height - BAR.pointed) / 2 : 0, width: +w.toFixed(2), fill: V(color) });
+    instance(bar, C["Share bar piece"], { Place: pinned && i === 0 ? "Pinned first" : pinned && i === last ? "Pinned last" : "Any", State: !pointed ? "Rest" : pointed === label ? "Pointed" : "Dimmed" }, { name: label, x: +x.toFixed(2), y: pointed === label ? (BAR.height - BAR.pointed) / 2 : 0, width: +w.toFixed(2), fill: V(color) });
     x += w + BAR.gap;
   });
   return bar;

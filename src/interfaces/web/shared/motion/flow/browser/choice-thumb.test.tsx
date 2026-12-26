@@ -318,3 +318,13 @@ it("arrives without a way when a choice follows none", async () => {
   show("3M");
   expectRest("3M");
 });
+
+it("moves both edges as plain lengths, because Safari zooms a sum with a percentage twice", () => {
+  show("All");
+  show("1M");
+  for (const part of [thumb(), find(".choice-words")]) {
+    const frames = part.getAnimations().flatMap(({ effect }) => (effect as KeyframeEffect).getKeyframes());
+    expect(frames.length).toBeGreaterThan(10);
+    for (const { left, right, clipPath } of frames) expect([left, right, clipPath].join(" ")).not.toContain("%");
+  }
+});

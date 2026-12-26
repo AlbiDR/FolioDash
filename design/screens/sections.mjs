@@ -50,16 +50,21 @@ function axes(chart, w, h, lo, hi, ticks, label, years = ["2023", "2024", "2025"
 const LIVE = JSON.parse(readFileSync(new URL("../data/live-chart.json", import.meta.url), "utf8"));
 // The app's backdrop: 45 degree lines clipped to the plot, strongest across the middle.
 function hatch(chart, left, right, top, bottom) {
-  const rise = bottom - top;
-  let d = "";
-  for (let x = left - rise; x < right; x += 12) {
-    const from = Math.max(0, (left - x) / rise), to = Math.min(1, (right - x) / rise);
-    if (to > from) d += `M${(x + from * rise).toFixed(1)} ${(bottom - from * rise).toFixed(1)} L${(x + to * rise).toFixed(1)} ${(bottom - to * rise).toFixed(1)} `;
-  }
-  const lines = line(chart, "Hatch", d.trim(), "hatch/strong", 1);
+  // Faded on all four sides, as in the app: top and bottom by a gradient on the stroke, the sides in steps of opacity.
+  const rise = bottom - top, STEPS = 6, step = Math.min(120, (right - left) * 0.2) / STEPS;
   const stops = [[0, "hatch/none"], [0.33, "hatch/strong"], [0.67, "hatch/strong"], [1, "hatch/none"]];
-  add("node.set", { ids: [ref(lines)], strokes: [{ type: "linearGradient", stops: stops.map(([, v]) => hex(v)), from: [0.5, 0], to: [0.5, 1] }], strokeWeight: 1 });
-  stops.forEach(([, v], i) => bind(lines, `strokes/0/stops/${i}/color`, v));
+  for (let n = 0; n <= STEPS; n++) {
+    const near = n * step, bands = n === STEPS ? [[left + near, right - near]] : [[left + near, left + near + step], [right - near - step, right - near]];
+    // Two marks of no length keep the piece as high as the plot, so its gradient runs over the whole of it.
+    let d = `M${left} ${top} L${left} ${top} M${left} ${bottom} L${left} ${bottom} `;
+    for (let x = left - rise; x < right; x += 12) for (const [start, end] of bands) {
+      const from = Math.max(x, start), to = Math.min(x + rise, end);
+      if (to > from) d += `M${from.toFixed(1)} ${(bottom - from + x).toFixed(1)} L${to.toFixed(1)} ${(bottom - to + x).toFixed(1)} `;
+    }
+    const lines = line(chart, "Hatch", d.trim(), "hatch/strong", 1);
+    add("node.set", { ids: [ref(lines)], opacity: +Math.min(1, (n + 0.5) / STEPS).toFixed(2), strokes: [{ type: "linearGradient", stops: stops.map(([, v]) => hex(v)), from: [0.5, 0], to: [0.5, 1] }], strokeWeight: 1 });
+    stops.forEach(([, v], k) => bind(lines, `strokes/0/stops/${k}/color`, v));
+  }
 }
 /** hidden masks the axis; reading is a date being read, in the live chart's own units (data/chart-readings.json). */
 export function performanceChart(parent, w, h, live, { reading, hidden = false } = {}) {
@@ -175,7 +180,7 @@ export function performance(parent, { width, pad, chartHeight, box, menu = false
 }
 
 /** The held funds by their share, or the funds given. pointed: the fund under the pointer, whose piece stands out while the others step back. */
-export const fundShares = (parent, inner, pointed, funds = D.held) => shareBar(parent, "Share bar", funds.map((f) => [f.name, D.fundColor(f), f.latest.value]), inner, pointed);
+export const fundShares = (parent, inner, pointed, funds = D.held, pinned = false) => shareBar(parent, "Share bar", funds.map((f) => [f.name, D.fundColor(f), f.latest.value]), inner, pointed, pinned);
 
 /** One fund's card, from the demo's own figures. fullName: the bank's name, when it differs from the one shown. */
 export function fundCard(parent, f, { width, fullName, state = "Rest", hidden = false, ...props }) {

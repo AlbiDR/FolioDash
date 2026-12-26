@@ -103,7 +103,7 @@ export const variables = {
     "warning/fill": { app: "--color-notice", current: ["#fdf0dc","#33261a"], new: ["#fdf0dc","#33261a"], status: "same" },
     "chart/checkpoint": { app: "--series-2", current: ["#c47500","#ffb340"], new: ["#c47500","#ffb340"], status: "same", note: "The checkpoint series asks for color slot 2 (features/overview/model/dashboard-data.ts). Forced colors make it CanvasText." },
     "color/checkpoint": { app: "--series-2", current: ["#c47500","#ffb340"], new: ["#c47500","#ffb340"], status: "same", note: "The app has one token for both. Two values for one mark would break the key." },
-    "hatch/strong": { app: null, where: "presentation/charts/plot/chart-fades.tsx (HATCH_FADE, 34% of --color-muted)", current: ["#525a6957","#a6adbb57"], new: ["#4d55660d","#a5aec20d"], status: "change", change: "An open question for the owner. The drawing has 5%, the app 34%. Until then the app keeps its own strength and its own muted color.", note: "The app fades with an ellipse, the design top to bottom. Keep plain lines with a gradient stroke: Safari turns a rotated pattern into coarse moire." },
+    "hatch/strong": { app: null, where: "presentation/charts/plot/chart-fades.tsx (HATCH_FADE, 34% of --color-muted)", current: ["#525a6957","#a6adbb57"], new: ["#4d55660d","#a5aec20d"], status: "change", change: "An open question for the owner. The drawing has 5%, the app 34%. Until then the app keeps its own strength and its own muted color.", note: "Both fade on all four sides. Keep plain lines with a gradient stroke: Safari turns a rotated pattern into coarse moire." },
     "hatch/none": { app: null, where: "presentation/charts/plot/chart-fades.tsx (HATCH_FADE, last stop)", current: ["#525a6900","#a6adbb00"], new: ["#4d556600","#a5aec200"], status: "change", change: "Follows hatch/strong.", note: "The transparent end of the hatch fade." },
     "area/top": { app: null, where: "presentation/charts/plot/chart-fades.tsx (AREA_FADE, 30% of the series color)", current: ["#2456cf4d","#7aa6ff4d"], new: ["#2d5ed44d","#7caafe4d"], status: "change", change: "The app fades the plain series color; the drawn one is mixed a touch toward the sheet." },
     "area/mid-1": { app: null, where: "presentation/charts/plot/chart-fades.tsx (AREA_FADE, 16% at 35%)", current: ["#2456cf29","#7aa6ff29"], new: ["#3666d529","#73a3fc26"], status: "change", change: "As area/top." },
@@ -143,8 +143,7 @@ export const variables = {
     "space/5": { app: "--space-5", current: 40, new: 40, status: "same" },
   },
   shape: {
-    "shape/bar": { app: "--shape-bar", current: 5, new: 5, status: "same", note: "The round outer ends of the share bar: half its 10px. --shape-full cannot do it: beside small corners the browser shrinks all four together, so the inner corners of the first and last piece come out square." },
-    "shape/xs": { app: "--shape-xs", current: 3, new: 3, status: "same", note: "The corners between the pieces of a share bar." },
+    "shape/xs": { app: "--shape-xs", current: 3, new: 3, status: "same", note: "Every corner of a share bar in a card. Pinned under the section tabs its two lower ends are shape/sm: the surface's 16px less the 8px between them." },
     "shape/sm": { app: "--shape-sm", current: 8, new: 8, status: "same" },
     "shape/md": { app: "--shape-md", current: 12, new: 12, status: "same" },
     "shape/lg": { app: "--shape-lg", current: 16, new: 16, status: "same", note: "--shape-xl is an alias of it in the app." },

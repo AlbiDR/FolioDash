@@ -55,9 +55,9 @@ export async function holdingsJourney({
     "(()=>{const input=document.getElementById('fund-search');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
   await delay(WAIT.layout);
-  // A re-sort glides every box to its new place together: no box waits, each keeps the text it shows, and the choice names the order.
+  // A re-sort glides every box in sight to its new place together, so the list is brought on screen as it is for a person: no box waits, each keeps the text it shows, and the choice names the order.
   await evaluate(
-    "window.auditRows=[...document.querySelectorAll('.holdings-list > li')];window.auditRowText=window.auditRows.map(r=>r.textContent);window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};window.auditSort('value:desc')",
+    "window.auditRows=[...document.querySelectorAll('.holdings-list > li')];window.auditRows[0].scrollIntoView({block:'center',behavior:'instant'});window.auditRowText=window.auditRows.map(r=>r.textContent);window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};window.auditSort('value:desc')",
   );
   await delay(WAIT.frame);
   await check(
@@ -94,7 +94,7 @@ export async function holdingsJourney({
   // On a phone the same boxes sit in one column and glide the same way.
   await visit("overview", 390, "many");
   await evaluate(
-    "window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};window.auditSort('value:desc')",
+    "window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};document.querySelector('.holdings-list > li').scrollIntoView({block:'center',behavior:'instant'});window.auditSort('value:desc')",
   );
   await delay(WAIT.frame);
   await check(

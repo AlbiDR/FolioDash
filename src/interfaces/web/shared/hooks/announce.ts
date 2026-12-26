@@ -77,6 +77,15 @@ export function announce(message: string, urgency: Urgency = "polite"): void {
  * for itself (it carries `data-spoken` with its urgency).
  */
 export function spokenText(root: Element): string {
+  return wordsIn(root, (part) => getComputedStyle(part).display !== "inline");
+}
+
+/** Changes whenever the spoken words do, and asks for no style: that would make a page that opens wait for its layout. */
+export function spokenKey(root: Element): string {
+  return wordsIn(root, () => true);
+}
+
+function wordsIn(root: Element, standsApart: (part: Element) => boolean): string {
   const parts: string[] = [];
   const walk = (node: Node): void => {
     if (node.nodeType === Node.TEXT_NODE) {
@@ -91,7 +100,7 @@ export function spokenText(root: Element): string {
       parts.push(` ${label} `);
       return;
     }
-    const block = getComputedStyle(node).display !== "inline";
+    const block = standsApart(node);
     if (block) parts.push(" ");
     for (const child of Array.from(node.childNodes)) walk(child);
     if (block) parts.push(" ");

@@ -13,7 +13,7 @@ export interface ShareBarSegment {
 
 /**
  * The one share bar: a single row of segments, each as wide as its share, in its own colour, separated by a hairline gap
- * with rounded outer ends. Portfolio's Holdings draws each fund with it and Expenses draws each cost category. It is a
+ * with the same small corner on every piece. Portfolio's Holdings draws each fund with it and Expenses draws each cost category. It is a
  * picture of figures the rows beside it already state, so it is hidden from assistive technology.
  *
  * On arrival the segments either grow one after another from their own left edge (`segments`, the chart arrival recipe)

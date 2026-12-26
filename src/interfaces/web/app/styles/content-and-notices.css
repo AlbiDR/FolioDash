@@ -42,7 +42,7 @@
   z-index: -1;
   inset-block: calc(-1 * var(--bar-rim)) calc(-1 * (var(--bar-rim) + var(--bar-share-room) * var(--bar-share)));
   inset-inline: 0;
-  inline-size: min(100%, 35.25rem);
+  inline-size: min(100%, 25rem); /* 8px around the track's 24rem, as above and below it */
   margin-inline: auto;
   border-radius: var(--shape-lg);
   opacity: 0;

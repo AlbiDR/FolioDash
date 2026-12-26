@@ -95,17 +95,23 @@ export function createRowGlide(
       // Measure within the card: its arrival motion, page scroll or a notice above it must not become a row glide.
       const rootBox = node.getBoundingClientRect();
       const scale = drawnScale(rootBox.width, node.offsetWidth);
-      for (const row of node.querySelectorAll<HTMLElement>(rowSelector)) {
-        // A glide still running is part of what the row shows now: read it first, then retire it when the order changed.
+      // Everything is read before anything moves: one write between two reads makes the browser lay the page out again, once
+      // for every row of the list. A glide still running is part of what a row shows now, so that is read first and the
+      // glides are retired together.
+      const rows = [...node.querySelectorAll<HTMLElement>(rowSelector)];
+      const carried = rows.map((row) => {
+        if (!changed) return [0, 0] as const;
         const { transform } = getComputedStyle(row);
-        const carried = translationY(transform);
-        const carriedX = translationX(transform);
-        if (changed) motion.stop(row);
+        return [translationX(transform), translationY(transform)] as const;
+      });
+      if (changed) for (const row of rows) motion.stop(row);
+      const moves: { readonly row: HTMLElement; readonly x: number; readonly y: number }[] = [];
+      rows.forEach((row, index) => {
         const box = row.getBoundingClientRect();
         if (box.height === 0) {
           restingTops.delete(row);
           restingLefts.delete(row);
-          continue;
+          return;
         }
         // What moves the row off its place now, a glide or its arrival, is not part of the place. It is read after the box:
         // in Chromium a row just drawn has no arrival in its style until the page is laid out, and the box had it already.
@@ -124,17 +130,21 @@ export function createRowGlide(
         const previousLeft = restingLefts.get(row);
         restingTops.set(row, top);
         restingLefts.set(row, left);
-        if (!changed || previous === undefined) continue;
-        const distance = glideDistance(previous, carried, top);
-        const sideways = previousLeft === undefined ? 0 : glideDistance(previousLeft, carriedX, left);
-        if (distance === 0 && sideways === 0) continue;
-        if (upTo !== Infinity && Math.abs(distance) > upTo * window.innerHeight) continue;
+        if (!changed || previous === undefined) return;
+        const [carriedX, carriedY] = carried[index] ?? [0, 0];
+        const y = glideDistance(previous, carriedY, top);
+        const x = previousLeft === undefined ? 0 : glideDistance(previousLeft, carriedX, left);
+        if (y === 0 && x === 0) return;
+        if (upTo !== Infinity && Math.abs(y) > upTo * window.innerHeight) return;
+        // A row that is out of sight at both ends of its way is simply there.
+        const [from, to] = [Math.min(box.top, box.top + y), Math.max(box.bottom, box.bottom + y)];
+        if (to < 0 || from > window.innerHeight) return;
+        moves.push({ row, x, y });
+      });
+      for (const { row, x, y } of moves) {
         motion.play(
           row,
-          [
-            { transform: `translate(${sideways.toFixed(2)}px, ${distance.toFixed(2)}px)` },
-            { transform: "translate(0px, 0px)" },
-          ],
+          [{ transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)` }, { transform: "translate(0px, 0px)" }],
           timing,
         );
       }

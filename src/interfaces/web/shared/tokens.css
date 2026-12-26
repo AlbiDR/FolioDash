@@ -224,8 +224,7 @@
   /* Held funds' colors are a set for every number of held funds: presentation/fund-sets.ts, made by a rule. */
 
   /* Shapes: concentric steps, so an inner radius is its container's radius minus the padding. */
-  --shape-xs: 3px; /* between the pieces of a share bar */
-  --shape-bar: 5px; /* its own two ends: half its 10px. --shape-full beside a small corner makes the browser shrink all four */
+  --shape-xs: 3px; /* the pieces of a share bar, far from any corner */
   --shape-sm: 8px;
   --shape-md: 12px;
   --shape-lg: 16px;

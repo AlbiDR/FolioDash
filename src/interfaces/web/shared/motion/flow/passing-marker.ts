@@ -46,7 +46,8 @@ type Box = Pick<DOMRect, "top" | "left" | "bottom" | "right" | "width" | "height
 /** Items at one distance: drawn as parts of the list as it is now, so the marker stays on them when the list changes its
  * size on the way. */
 function evenWay({ down, pitch, gap }: NonNullable<ReturnType<typeof trackOf>>, count: number): Way {
-  const share = (edge: number): string => `calc((100% + ${String(gap)}px) * ${(edge / pitch / count).toFixed(5)})`;
+  // A plain part of the list and no sum with pixels, which Safari zooms twice while it is animated.
+  const share = (edge: number): string => `${((edge / (pitch * count - gap)) * 100).toFixed(4)}%`;
   return {
     places(place) {
       const [near, far] = edgesAt(place, count);

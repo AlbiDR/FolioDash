@@ -75,25 +75,27 @@
     opacity: 1;
   }
 }
-/* The Holdings share bar follows the page to the dock under the navigation (holdings-share-motion.ts). */
-.holdings-nav-share {
-  transition: none;
-}
-
-/* Use the source edge for movement. Visibility and the parked bar do not depend on a timeline. */
+/* The Holdings share bar takes the width of the section tabs, and the corners of their surface, over the last 120px before it is pinned under them. Being
+ * pinned is the browser's own work and does not depend on this. */
 [data-holdings-native-morph] {
-  --holdings-share-range: exit-crossing calc(-1 * var(--holdings-share-travel)) exit-crossing 0px;
   timeline-scope: --holdings-share-entry;
 }
-[data-holdings-native-morph] .holdings-share-source {
+[data-holdings-native-morph] .holdings-share-mark {
   view-timeline: --holdings-share-entry block;
-  view-timeline-inset: calc(var(--section-nav-top) + var(--holdings-share-dock-start)) 0px;
+  view-timeline-inset: calc(var(--section-nav-top) + var(--touch-target) + var(--space-1)) 0px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-holdings-native-morph] .holdings-nav-share {
+  [data-holdings-native-morph] .holdings-share {
     animation: holdings-share-dock auto linear both;
     animation-timeline: --holdings-share-entry;
-    animation-range: var(--holdings-share-range);
+    animation-range: exit-crossing -120px exit-crossing 0px;
+  }
+  /* The corners are told by its parent: the width stays the compositor's own work, and in a list of two animations the build
+   * writes `auto` as no time at all. */
+  [data-holdings-native-morph] .holdings-share-stick {
+    animation: holdings-share-corners auto linear both;
+    animation-timeline: --holdings-share-entry;
+    animation-range: exit-crossing -120px exit-crossing 0px;
   }
   /* The surface under the section tabs makes room over the bar's last 24px, and closes with it at the end of Holdings. Once
    * the bar is docked the surface no longer waits for this. */
@@ -109,13 +111,14 @@
       inset-block-end: calc(-1 * var(--bar-rim));
     }
   }
-  @keyframes holdings-share-dock {
-    from {
-      transform: translate(var(--holdings-share-shift), var(--holdings-share-travel))
-        scaleX(var(--holdings-share-scale));
-    }
+  @keyframes holdings-share-corners {
     to {
-      transform: translate(0, 0) scaleX(1);
+      --share-dock: 1;
+    }
+  }
+  @keyframes holdings-share-dock {
+    to {
+      transform: scaleX(var(--holdings-share-scale, 1));
     }
   }
 }

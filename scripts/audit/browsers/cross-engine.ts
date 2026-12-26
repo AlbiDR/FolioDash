@@ -267,9 +267,41 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     await open(page, `${origin}/?demo=many#overview`);
     await settle();
     // The bar is judged by its position, so the card has to have landed first.
-    expectThat(await atRest(page, ".holdings-nav-share"), "the many-funds Portfolio never came to rest", where);
+    expectThat(await atRest(page, ".holdings-share"), "the many-funds Portfolio never came to rest", where);
     const shareBarProblems = await page.evaluate(inspectShareBar);
     expectThat(shareBarProblems.length === 0, `Holdings share bar: ${shareBarProblems.join("; ")}`, where);
+    // A window resized while the section bar is pinned leaves it on its surface (owner, 2026-12-26: it was lost there).
+    const view = page.viewportSize();
+    if (view !== null) {
+      await page.evaluate(() => {
+        const card = document.querySelector(".portfolio-holdings");
+        scrollTo({ top: scrollY + (card?.getBoundingClientRect().top ?? 0) + 300, behavior: "instant" });
+      });
+      for (const width of [1100, 960, 800, 700, 390, 1000, 1300, view.width]) {
+        await page.setViewportSize({ width, height: view.height });
+        await page.waitForTimeout(WAIT.layout);
+        // Its cards may still be on their way to the new layout, so it is given a moment to be right.
+        const judged = await page
+          .waitForFunction(
+            () => {
+              const bar = document.querySelector<HTMLElement>(".page-nav");
+              if (bar === null) return false;
+              const onLine = Math.abs(bar.getBoundingClientRect().top - parseFloat(getComputedStyle(bar).top)) < 1;
+              return bar.dataset["pinned"] === String(onLine);
+            },
+            undefined,
+            { timeout: 1500 },
+          )
+          .then(
+            () => true,
+            () => false,
+          );
+        expectThat(judged, `the section bar lost its surface when the window became ${String(width)}px wide`, where);
+      }
+      await page.evaluate(() => {
+        scrollTo({ top: 0, behavior: "instant" });
+      });
+    }
     const search = page.locator("#fund-search");
     if ((await search.count()) > 0 && (await search.isVisible())) {
       const rowsSelector = ".holdings-list > li";

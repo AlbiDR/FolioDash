@@ -40,13 +40,22 @@ export function mergeLeaving<T>(
   }
   const rows: LeavingRow<T>[] = items.map((item) => ({ item, leaving: false }));
   const ordered = [...next.values()].sort((a, b) => a.index - b.index);
+  // Rows that leave together stood one after the other, so the place before the last one is looked at first.
+  let last = 0;
   for (const ghost of ordered) {
-    const anchor = ghost.after === null ? -1 : rows.findIndex((row) => keyOf(row.item) === ghost.after);
+    const beside = rows[last];
+    const anchor =
+      ghost.after === null
+        ? -1
+        : beside !== undefined && keyOf(beside.item) === ghost.after
+          ? last
+          : rows.findIndex((row) => keyOf(row.item) === ghost.after);
     let at = ghost.after !== null && anchor === -1 ? Math.min(ghost.index, rows.length) : anchor + 1;
     // Rows that left after the same row keep their old order.
     while (ghost.after !== null && anchor !== -1 && rows[at]?.leaving === true) at += 1;
     while (ghost.after === null && rows[at]?.leaving === true) at += 1;
     rows.splice(at, 0, { item: ghost.item, leaving: true });
+    last = at;
   }
   return { rows, ghosts: next };
 }

@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { glideTo } from "../hooks/glide-to";
 import { Button } from "../controls/actions/button";
+import { layoutTop } from "../motion/page/layout-top";
 import { ChoiceThumb } from "../motion/flow/choice-thumb";
 
 /**
@@ -20,6 +21,8 @@ import { ChoiceThumb } from "../motion/flow/choice-thumb";
  */
 export function PageNav(props: {
   readonly items: readonly { readonly id: string; readonly label: string }[];
+  /** False while the page has not drawn all of its sections yet (page-settled.ts). */
+  readonly whole?: boolean;
 }): JSX.Element {
   const [current, setCurrent] = useState(props.items[0]?.id ?? "");
   const ids = props.items.map((item) => item.id).join(" ");
@@ -29,37 +32,32 @@ export function PageNav(props: {
   useEffect(() => {
     const nav = bar.current;
     if (nav === null) return undefined;
-    // The bar is pinned while its upper edge rests on the line it sticks to: with the window's edge taken to be one pixel
-    // below that line, a pinned bar is always cut by it. The lower edge is taken away, so a bar further down counts as
-    // whole: one cut by the bottom of a phone when the page opens would otherwise jump to being cut by the line, which is
-    // no news to an observer. A style query for this exists, but not in Safari.
+    // The bar is pinned while its upper edge rests on the line it sticks to, so its place is compared with that line. An
+    // observer of the line only speaks when the bar crosses it: a window resized while the bar was pinned could leave it
+    // with the wrong answer and no news to correct it (owner, 2026-12-26). A style query for this exists, but not in Safari.
     let line = Number.NaN;
-    let observer: IntersectionObserver | null = null;
+    const compare = (): void => {
+      // Its place is in whole pixels, so up to two of them are rounding.
+      setPinned(layoutTop(nav) - window.scrollY < line + 2);
+    };
     const watchLine = (): void => {
-      const next = (Number.parseFloat(getComputedStyle(nav).top) || 0) + 1;
-      if (next === line) return;
-      line = next;
-      observer?.disconnect();
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry !== undefined) setPinned(entry.boundingClientRect.top < next);
-        },
-        // The document is named as the root, or a page shown in a frame would be measured against the window around it.
-        { root: document, rootMargin: `${String(-next)}px 0px 1000000px 0px`, threshold: [0, 1] },
-      );
-      observer.observe(nav);
+      line = Number.parseFloat(getComputedStyle(nav).top) || 0;
+      compare();
     };
     // The line lies under the floating header, whose clearance is written on the root (use-focus-visibility.ts), and
-    // changes with the page's layout.
+    // changes with the page's layout. What stands above the bar can also change its height and move it.
     const layout = new ResizeObserver(watchLine);
     layout.observe(nav);
+    layout.observe(document.body);
     const clearance = new MutationObserver(watchLine);
     clearance.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
-    watchLine();
+    window.addEventListener("resize", watchLine);
+    window.addEventListener("scroll", compare, { passive: true });
     return () => {
       layout.disconnect();
       clearance.disconnect();
-      observer?.disconnect();
+      window.removeEventListener("resize", watchLine);
+      window.removeEventListener("scroll", compare);
     };
   }, []);
   useEffect(() => {
@@ -87,7 +85,7 @@ export function PageNav(props: {
       jumping.current?.();
     };
     // The items are compared by their ids: a new array with the same sections observes the same elements.
-  }, [ids]);
+  }, [ids, props.whole]);
   return (
     <nav class="page-nav" aria-label="Sections" ref={bar} data-pinned={pinned}>
       <div class="page-nav-track choice-track">

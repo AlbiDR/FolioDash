@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { shownIsin } from "../../../../core/values/isin";
 import { useRef, useState } from "preact/hooks";
+import { usePageSettled } from "../../shared/motion/page/page-settled";
 import { type IsoDate, monthSerial } from "../../../../core/values/iso-date";
 import { reportingMonths } from "../../../../core/statements/statement-labels";
 import { availableRanges, type ChartRange } from "./model/chart/chart-range";
@@ -43,6 +44,8 @@ export function OverviewView(props: {
   /** Today's date, so the Portfolio can ask for the next statement when it is due. */ readonly today?: IsoDate;
   /** True while a history change has an unconfirmed outcome. */ readonly pendingChange?: boolean;
 }): JSX.Element {
+  // The analysis and the facts lie below the first screen: a page change is not kept waiting for them.
+  const settled = usePageSettled();
   const [fundQuery, setFundQuery] = useState("");
   const [holdingsSort, setHoldingsSort] = useState<HoldingsSort | null>(null);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -139,6 +142,7 @@ export function OverviewView(props: {
         fundCount={held.length}
       />
       <PageNav
+        whole={settled}
         items={[
           { id: "total-chart-title", label: "Performance" },
           { id: "holdings-heading", label: "Holdings" },
@@ -192,14 +196,24 @@ export function OverviewView(props: {
         clearSearch={clearSearch}
       />
 
-      <AnalysisSection model={props.model} range={props.range} bars={bars} fundSeries={d.fundSeries} years={years} />
+      {settled && (
+        <>
+          <AnalysisSection
+            model={props.model}
+            range={props.range}
+            bars={bars}
+            fundSeries={d.fundSeries}
+            years={years}
+          />
 
-      <AboutDataCard
-        dates={props.model.dates}
-        monthCount={props.model.months.length}
-        fundCount={props.model.funds.length}
-        kpis={kpis}
-      />
+          <AboutDataCard
+            dates={props.model.dates}
+            monthCount={props.model.months.length}
+            fundCount={props.model.funds.length}
+            kpis={kpis}
+          />
+        </>
+      )}
     </section>
   );
 }
