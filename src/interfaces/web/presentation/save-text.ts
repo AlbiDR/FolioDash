@@ -3,6 +3,7 @@ import type { ExpenseDiscardOutcome, ExpenseSaveOutcome } from "../../../applica
 import type { RestoreOutcome } from "../../../applications/session/session-model";
 import type { UncertainSave } from "../../../applications/session/uncertain-save";
 import { countOf } from "./count-text";
+import { unresolvedSaveText } from "./unresolved-save-text";
 
 /**
  * What a person reads about a save: whether it is in the spreadsheet, is not, or is not known. The one home for these
@@ -402,14 +403,5 @@ export const saveText = {
     }),
   },
 
-  /** A save from before, still without a known result, wherever the person meets it. */
-  unresolved: {
-    historyInOverview: "A history change needs checking before you save another statement.",
-    historyInAccount: "A previous history change needs checking before another portfolio save.",
-    expense: "An earlier save is awaiting confirmation. Check that original save before editing another day.",
-    checkpoint:
-      "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.",
-    checkpointElsewhere: "A save from that workbook was never confirmed; it is listed below and included in the copy.",
-    checkpointUnreadable: "This device's record of an unsent save for it could not be read; it was left untouched.",
-  },
+  unresolved: unresolvedSaveText,
 } as const;

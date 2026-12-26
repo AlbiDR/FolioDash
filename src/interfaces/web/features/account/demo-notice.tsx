@@ -1,7 +1,7 @@
 import type { ConnectOutcome } from "../../../../applications/session/session-model";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { describeConnect } from "./account-text";
+import { describeConnect } from "./connect-text";
 import { Banner } from "../../shared/controls/banner";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { PendingButton } from "../../shared/controls/pending-button";

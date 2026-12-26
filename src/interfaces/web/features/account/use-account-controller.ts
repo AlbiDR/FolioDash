@@ -1,14 +1,8 @@
 import { useRef, useState } from "preact/hooks";
 import type { ConnectOutcome } from "../../../../applications/session/session-model";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
-import {
-  type Message,
-  UNCONFIRMED,
-  describeConnect,
-  describeRestore,
-  describeTidy,
-  describeVerify,
-} from "./account-text";
+import { UNCONFIRMED, describeRestore, describeTidy, describeVerify } from "./account-text";
+import { type Message, describeConnect } from "./connect-text";
 import type { AccountViewProps } from "./account-types";
 import { saveText } from "../../presentation/save-text";
 import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";

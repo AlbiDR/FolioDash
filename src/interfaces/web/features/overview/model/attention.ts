@@ -1,5 +1,5 @@
 import { daysBetween, formatDateLong, type IsoDate } from "../../../../../core/values/iso-date";
-import { saveText } from "../../../presentation/save-text";
+import { unresolvedSaveText } from "../../../presentation/unresolved-save-text";
 import type { OverviewModel } from "./overview-model";
 
 /**
@@ -31,7 +31,7 @@ export function portfolioAttention(input: {
   if (input.pendingChange) {
     items.push({
       id: "pending-change",
-      message: saveText.unresolved.historyInOverview,
+      message: unresolvedSaveText.historyInOverview,
       action: "Check it",
       href: "#connection",
     });

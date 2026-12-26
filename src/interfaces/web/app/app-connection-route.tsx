@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import type { Dispatch, StateUpdater } from "preact/hooks";
 import type { SessionState } from "../../../applications/session/session-model";
-import { describeConnect } from "../features/account/account-text";
+import { describeConnect } from "../features/account/connect-text";
 import { rememberClientId } from "../../../adapters/browser/connection/client-id";
 import { AccountView, ExpenseDataTools } from "./app-views";
 import { BuildStamp } from "../features/account/build-stamp";

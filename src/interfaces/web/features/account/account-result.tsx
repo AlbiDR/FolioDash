@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { ShowWhen } from "../../shared/ui/show-when";
-import type { Message } from "./account-text";
+import type { Message } from "./connect-text";
 import { Notice } from "../../shared/controls/notice";
 
 export function Result(props: { readonly message: Message | null }): JSX.Element | null {
