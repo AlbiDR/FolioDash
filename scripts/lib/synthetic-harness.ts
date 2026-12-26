@@ -25,8 +25,9 @@ export async function runSyntheticJourney(journey: SyntheticJourney): Promise<nu
   const html = resolve(directory, "index.html");
   const bundle = resolve(directory, "synthetic-audit.js");
   const stylesheet = resolve(directory, "styles.css");
+  const fonts = resolve(directory, "fonts");
   let assertions = 0;
-  if ([html, bundle, stylesheet].some(existsSync))
+  if ([html, bundle, stylesheet, fonts].some(existsSync))
     throw new Error("The synthetic harness destination is already in use.");
   mkdirSync(directory, { recursive: true });
   try {
@@ -49,6 +50,9 @@ export async function runSyntheticJourney(journey: SyntheticJourney): Promise<nu
     if (stylesheetPath === undefined)
       throw new Error(`Build the app before running the synthetic ${journey.name} audit.`);
     copyFileSync(resolve("dist/web", stylesheetPath), stylesheet);
+    // The app ships its own font (FD-032). Without it a page here is set in whatever the machine has, and measures that.
+    mkdirSync(fonts);
+    copyFileSync(resolve("dist/web/fonts/inter-latin.woff2"), resolve(fonts, "inter-latin.woff2"));
     writeFileSync(
       html,
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="./styles.css"><title>Synthetic ${journey.name} test</title></head><body><div class="shell"><main class="content-inner" id="root"></main></div><script type="module" src="./synthetic-audit.js"></script></body></html>`,
@@ -73,6 +77,10 @@ export async function runSyntheticJourney(journey: SyntheticJourney): Promise<nu
           "document.body.innerText.includes('Synthetic setup error:') ? document.body.innerText : ''",
         );
         if (typeof setupError === "string" && setupError !== "") throw new Error(setupError);
+        await waitFor(
+          async () => (await evaluate("[...document.fonts].some(font=>font.status==='loaded')")) === true,
+          `the app's font on the synthetic ${journey.name} page`,
+        );
         const check = async (expression: string, label: string): Promise<void> => {
           if ((await evaluate(expression)) !== true) throw new Error(`${journey.name}: ${label}`);
           assertions++;
@@ -124,5 +132,6 @@ export async function runSyntheticJourney(journey: SyntheticJourney): Promise<nu
     rmSync(html, { force: true });
     rmSync(bundle, { force: true });
     rmSync(stylesheet, { force: true });
+    rmSync(fonts, { recursive: true, force: true });
   }
 }

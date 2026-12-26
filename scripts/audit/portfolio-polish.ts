@@ -332,10 +332,11 @@ await withLocalBrowser(async (browser) => {
       const plot=svg.querySelector('.chart-backdrop rect');
       const plotEnd=plot.x.baseVal.value+plot.width.baseVal.value;
       return {edge:svg.viewBox.baseVal.width,labels:[...svg.querySelectorAll('.chart-value-axis > g > text')].map(label=>{
-        const box=label.getBBox();
-        return {text:label.textContent,gap:box.x-plotEnd,end:box.x+box.width,glyphs:label.getComputedTextLength()};
+        // Where the letters stand, not the box around them, which Linux reports up to a pixel wider.
+        const start=label.getStartPositionOfChar(0).x,end=label.getEndPositionOfChar(label.getNumberOfChars()-1).x;
+        return {text:label.textContent,gap:start-plotEnd,end};
       })};
-    })()`)) as { edge: number; labels: { text: string; gap: number; end: number; glyphs: number }[] } | null;
+    })()`)) as { edge: number; labels: { text: string; gap: number; end: number }[] } | null;
     if (axis !== null) {
       const ends = axis.labels.map((label) => label.end);
       const outerGap = axis.edge - Math.max(...ends);
