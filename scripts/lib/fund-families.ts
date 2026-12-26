@@ -3,11 +3,6 @@
 
 export type Theme = "light" | "dark";
 export type Range = readonly [number, number];
-export type Look = "lively" | "calm" | "deep";
-
-/** The look the app has. Change it and run `npm run docs:fund-colors` for another. */
-export const LOOK: Look = "lively";
-
 type FamilyName =
   "yellow" | "orange" | "clay" | "wine" | "green" | "teal" | "sky" | "indigo" | "violet" | "magenta" | "neutral";
 
@@ -46,78 +41,47 @@ export const isPurple = (name: string): boolean =>
 const REDDISH: readonly string[] = ["clay", "wine"];
 export const readAsGainAndLoss = (one: string, other: string): boolean =>
   (one === "green" && REDDISH.includes(other)) || (other === "green" && REDDISH.includes(one));
-/** So a smaller set than this has green or reddish funds, never both. In a larger one they are never side by side. */
-const BOTH_FROM = 11;
 
-const CHROMA: Readonly<Record<Look, Readonly<Record<FamilyName, Range>>>> = {
-  lively: {
-    yellow: [0.09, 0.16],
-    orange: [0.11, 0.17],
-    clay: [0.08, 0.13],
-    wine: [0.07, 0.12],
-    green: [0.08, 0.15],
-    teal: [0.07, 0.13],
-    sky: [0.09, 0.15],
-    indigo: [0.13, 0.2],
-    violet: [0.13, 0.2],
-    magenta: [0.12, 0.2],
-    neutral: [0.03, 0.05],
-  },
-  calm: {
-    yellow: [0.065, 0.1],
-    orange: [0.065, 0.1],
-    clay: [0.055, 0.09],
-    wine: [0.05, 0.08],
-    green: [0.055, 0.1],
-    teal: [0.045, 0.08],
-    sky: [0.055, 0.09],
-    indigo: [0.07, 0.11],
-    violet: [0.07, 0.11],
-    magenta: [0.07, 0.11],
-    neutral: [0.022, 0.035],
-  },
-  deep: {
-    yellow: [0.09, 0.14],
-    orange: [0.09, 0.16],
-    clay: [0.07, 0.13],
-    wine: [0.07, 0.12],
-    green: [0.08, 0.13],
-    teal: [0.06, 0.12],
-    sky: [0.08, 0.14],
-    indigo: [0.12, 0.2],
-    violet: [0.12, 0.2],
-    magenta: [0.12, 0.2],
-    neutral: [0.03, 0.05],
-  },
+const CHROMA: Readonly<Record<FamilyName, Range>> = {
+  yellow: [0.09, 0.16],
+  orange: [0.11, 0.17],
+  clay: [0.08, 0.13],
+  wine: [0.07, 0.12],
+  green: [0.08, 0.15],
+  teal: [0.07, 0.13],
+  sky: [0.09, 0.15],
+  indigo: [0.13, 0.2],
+  violet: [0.13, 0.2],
+  magenta: [0.12, 0.2],
+  neutral: [0.03, 0.05],
 };
-
-const TONES: Readonly<Record<Look, Readonly<Record<Theme, Range>>>> = {
-  lively: { light: [0.44, 0.66], dark: [0.62, 0.86] },
-  calm: { light: [0.46, 0.66], dark: [0.64, 0.86] },
-  deep: { light: [0.36, 0.56], dark: [0.58, 0.77] },
-};
-/** How light the colors of a set are: middle tones for few funds, and more room where many need it. */
-function tones(count: number, look: Look): Readonly<Record<Theme, Range>> {
-  const room = count <= 8 ? 0 : count <= 12 ? 0.03 : 0.06;
-  const { light, dark } = TONES[look];
-  return { light: [light[0] - room, light[1]], dark: [dark[0] - room, dark[1] + room / 2] };
-}
 /** Below this much chroma a color is one of the neutrals. */
-export const quietBelow = (look: Look): number => (look === "calm" ? 0.04 : 0.055);
+export const QUIET_BELOW = 0.055;
+
+/**
+ * How far the colors of a set may go beyond the lively middle tones, by its number of funds. The families of a small
+ * set are fixed, so this is all that can move them apart: each is about the least that keeps its closest pair clear.
+ */
+const ROOM: Readonly<Record<number, number>> = { 2: 0, 3: 0.07, 4: 0.04, 5: 0.04, 6: 0.05 };
+/** How light the colors of a set are, in OKLCH. */
+function tones(count: number): Readonly<Record<Theme, Range>> {
+  const room = ROOM[count] ?? (count <= 12 ? 0.03 : 0.06);
+  return { light: [0.44 - room, 0.66], dark: [0.62 - room, 0.86 + room / 2] };
+}
 
 /** The families a set of `count` colors can be made of. */
-export function familiesOf(count: number, look: Look): readonly Family[] {
-  const { light, dark } = tones(count, look);
-  // In light a dark yellow or green reads as khaki and a pale teal is lost on the card; in dark a yellow is only one when it is pale.
+export function familiesOf(count: number): readonly Family[] {
+  const { light, dark } = tones(count);
+  // In light a dark yellow or green reads as khaki; in dark a yellow is only one when it is pale.
   const own: Partial<Readonly<Record<FamilyName, Readonly<Record<Theme, Range>>>>> = {
-    yellow: { light: [look === "deep" ? 0.5 : 0.56, 0.66], dark: [look === "deep" ? 0.74 : 0.8, 0.9] },
-    green: { light: [Math.max(look === "deep" ? 0.4 : 0.46, light[0]), light[1]], dark },
-    neutral: { light: [Math.max(0.4, light[0]), 0.56], dark: [0.62, look === "deep" ? 0.76 : 0.84] },
+    yellow: { light: [0.56, 0.66], dark: [0.8, 0.9] },
+    green: { light: [Math.max(0.46, light[0]), light[1]], dark },
+    neutral: { light: [Math.max(0.4, light[0]), 0.56], dark: [0.62, 0.84] },
   };
   return (Object.keys(HUES) as FamilyName[]).map((name) => ({
     name,
     hues: HUES[name],
-    chroma: CHROMA[look][name],
+    chroma: CHROMA[name],
     tones: own[name] ?? { light, dark },
   }));
 }
@@ -132,28 +96,31 @@ export function mostOfOne(count: number): number {
   return Math.max(Math.ceil(count / FAMILY_NAMES.length), Math.ceil((count - mostPurple(count)) / others));
 }
 
-/** The browns and reds: more than two of them make a small set look muddy. */
-const WARM: readonly string[] = ["orange", "clay", "wine"];
-const mostWarm = (count: number): number => (count <= 8 ? Math.max(1, Math.round(count / 4)) : count);
-
-/** A smaller set than this is lively: it has no neutral. */
-const NEUTRAL_FROM = 7;
-
 /**
- * Whether a set of colors of these families keeps every rule above. The lively look also takes its seventh and eighth color
- * from the greens, not from the reds, which with a neutral looked brown.
+ * The families of each small set, by its number of funds. They are those of the look the
+ * owner liked for its variation (2026-12-26). None has a green beside its reds, and a neutral comes only from eight on. A larger set has
+ * every family.
  */
-export function balanced(names: readonly string[], look: Look): boolean {
+const SELECTION: Readonly<Record<number, readonly FamilyName[]>> = {
+  2: ["yellow", "indigo"],
+  3: ["yellow", "clay", "violet"],
+  4: ["yellow", "clay", "teal", "indigo"],
+  5: ["yellow", "clay", "teal", "violet", "magenta"],
+  6: ["yellow", "orange", "wine", "teal", "indigo", "violet"],
+  7: ["yellow", "orange", "clay", "teal", "sky", "violet", "magenta"],
+  8: ["yellow", "orange", "clay", "teal", "sky", "violet", "magenta", "neutral"],
+  9: ["yellow", "orange", "clay", "wine", "teal", "sky", "indigo", "violet", "neutral"],
+  10: ["yellow", "orange", "clay", "wine", "teal", "sky", "indigo", "violet", "magenta", "neutral"],
+};
+/** The families every set of `count` colors has. */
+export const familiesIn = (count: number): readonly string[] => SELECTION[count] ?? FAMILY_NAMES;
+
+/** Whether a set of colors of these families keeps every rule above. */
+export function balanced(names: readonly string[]): boolean {
   const count = names.length;
-  const of = (name: string): number => names.filter((other) => other === name).length;
-  const used = new Set(names);
   return (
-    FAMILY_NAMES.every((name) => of(name) <= mostOfOne(count)) &&
+    familiesIn(count).every((name) => names.includes(name)) &&
     names.filter(isPurple).length <= mostPurple(count) &&
-    names.filter((name) => WARM.includes(name)).length <= mostWarm(count) &&
-    (count < FAMILY_NAMES.length || used.size === FAMILY_NAMES.length) &&
-    (count >= NEUTRAL_FROM || !used.has("neutral")) &&
-    (look !== "lively" || count < 7 || count > 8 || !REDDISH.some((name) => used.has(name))) &&
-    (count >= BOTH_FROM || !used.has("green") || !REDDISH.some((name) => used.has(name)))
+    FAMILY_NAMES.every((name) => names.filter((other) => other === name).length <= mostOfOne(count))
   );
 }

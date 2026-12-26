@@ -11,13 +11,12 @@ import { apart, BLINDNESS_WEIGHT, contrast, farness, fromOklch, likeness, oklch,
 import {
   balanced,
   FAMILY_NAMES,
+  familiesIn,
   familiesOf,
   type Family,
   isPurple,
-  LOOK,
-  type Look,
   mostOfOne,
-  quietBelow,
+  QUIET_BELOW,
   readAsGainAndLoss,
   type Theme,
 } from "./fund-families.ts";
@@ -93,7 +92,6 @@ interface Tone {
 }
 /** Everything a set of one size can be chosen from. */
 interface Choice {
-  readonly look: Look;
   readonly tones: readonly Tone[];
   readonly pools: Readonly<Record<Theme, Pool>>;
 }
@@ -117,13 +115,13 @@ function poolOf(tones: readonly Tone[], theme: Theme): Pool {
   return { hexes, starts, views: Float64Array.from(hexes.flatMap((hex) => seen(hex).flat())) };
 }
 
-function choiceFor(count: number, look: Look): Choice {
-  const tones = familiesOf(count, look).flatMap((family) =>
+function choiceFor(count: number): Choice {
+  const tones = familiesOf(count).flatMap((family) =>
     family.hues.flatMap(([from, to]) =>
       Array.from({ length: Math.floor((to - from) / 2) + 1 }, (_, step) => ({ family, hue: from + 2 * step })),
     ),
   );
-  return { look, tones, pools: { light: poolOf(tones, "light"), dark: poolOf(tones, "dark") } };
+  return { tones, pools: { light: poolOf(tones, "light"), dark: poolOf(tones, "dark") } };
 }
 
 /** The distance (`farness`, squared) from one color to every color of a pool. */
@@ -150,16 +148,16 @@ interface Member {
   readonly family: string;
   readonly far: Readonly<Record<Theme, Float64Array>>;
 }
-function memberOf(paint: FundPaint, { look, pools }: Choice): Member {
+function memberOf(paint: FundPaint, { pools }: Choice): Member {
   return {
     paint,
-    family: familyOf(paint, look),
+    family: familyOf(paint),
     far: { light: farFrom(paint.light, pools.light), dark: farFrom(paint.dark, pools.dark) },
   };
 }
 
 /** The color farthest from all of `others`, of a family there is room for: the tone whose nearer theme is the farthest. */
-function farthest(others: readonly Member[], { look, tones, pools }: Choice): FundPaint {
+function farthest(others: readonly Member[], { tones, pools }: Choice): FundPaint {
   const best = (theme: Theme): readonly { readonly far: number; readonly hex: string }[] => {
     const { hexes, starts } = pools[theme];
     const nearest = new Float64Array(hexes.length).fill(Infinity);
@@ -180,7 +178,7 @@ function farthest(others: readonly Member[], { look, tones, pools }: Choice): Fu
     });
   };
   const names = others.map(({ family }) => family);
-  const room = new Set(FAMILY_NAMES.filter((name) => balanced([...names, name], look)));
+  const room = new Set(FAMILY_NAMES.filter((name) => balanced([...names, name])));
   const dark = best("dark");
   let chosen: { readonly far: number; readonly paint: FundPaint } | null = null;
   for (const [tone, light] of best("light").entries()) {
@@ -194,12 +192,12 @@ function farthest(others: readonly Member[], { look, tones, pools }: Choice): Fu
 }
 
 /** The family a color belongs to, by its color in light. */
-export function familyOf({ light }: FundPaint, look: Look = LOOK): string {
+export function familyOf({ light }: FundPaint): string {
   const [, chroma, hue] = oklch(light);
-  if (chroma < quietBelow(look)) return "neutral";
+  if (chroma < QUIET_BELOW) return "neutral";
   const outside = ([from, to]: readonly [number, number]): number =>
     hue >= from && hue <= to ? 0 : Math.min(...[from, to].map((end) => Math.abs(((hue - end + 540) % 360) - 180)));
-  const [nearest] = familiesOf(1, look)
+  const [nearest] = familiesOf(1)
     .filter(({ name }) => name !== "neutral")
     .map(({ name, hues }) => ({ name, far: Math.min(...hues.map(outside)) }))
     .sort((a, b) => a.far - b.far);
@@ -222,8 +220,8 @@ export function smallest(paints: readonly FundPaint[]): number {
  * Exchanges one color at a time for the one farthest from all others, the closest first, until none gets farther. The set
  * stays balanced, and the first `kept` colors stay.
  */
-export function improved(paints: readonly FundPaint[], look: Look = LOOK, kept = 0): readonly FundPaint[] {
-  return exchanged(paints, choiceFor(paints.length, look), kept);
+export function improved(paints: readonly FundPaint[], kept = 0): readonly FundPaint[] {
+  return exchanged(paints, choiceFor(paints.length), kept);
 }
 function exchanged(paints: readonly FundPaint[], choice: Choice, kept: number): readonly FundPaint[] {
   const members = paints.map((paint) => memberOf(paint, choice));
@@ -264,14 +262,14 @@ const startsFor = (count: number): number => Math.ceil(480 / count);
 
 /**
  * The owner's eight that a set of eight can keep: the first of each family, unless it is too dark, too pale or too loud
- * for the look. The others are chosen again.
+ * for the set. The others are chosen again.
  */
-export function keptOf(count: number, look: Look = LOOK): readonly FundPaint[] {
+export function keptOf(count: number): readonly FundPaint[] {
   if (count !== CHOSEN.length) return [];
   const taken = new Set<string>();
   return CHOSEN.filter((paint) => {
-    const name = familyOf(paint, look);
-    const family = familiesOf(count, look).find((other) => other.name === name);
+    const name = familyOf(paint);
+    const family = familiesOf(count).find((other) => other.name === name);
     const [lightness, chroma] = oklch(paint.light);
     if (family === undefined || taken.has(name) || !THEMES.every((theme) => allowed(paint[theme], theme))) return false;
     const [least, most] = family.tones.light;
@@ -282,22 +280,22 @@ export function keptOf(count: number, look: Look = LOOK): readonly FundPaint[] {
 }
 
 /** A balanced set of `count` colors with the smallest distance between any two as large as the search can make it. */
-export function searched(count: number, look: Look = LOOK, starts = startsFor(count)): readonly FundPaint[] {
+export function searched(count: number, starts = startsFor(count)): readonly FundPaint[] {
   const random = numbers(count);
-  const choice = choiceFor(count, look);
-  const kept = keptOf(count, look);
-  const names = kept.map((paint) => familyOf(paint, look));
+  const choice = choiceFor(count);
+  const kept = keptOf(count);
+  const names = kept.map((paint) => familyOf(paint));
   const pick = <T>(from: readonly T[]): T | undefined => from[Math.floor(random() * from.length)];
   /** Families for the other colors, drawn until the set is balanced. */
   const drawn = (): readonly string[] => {
     for (;;) {
       const families = [...names];
-      if (count >= FAMILY_NAMES.length) families.push(...FAMILY_NAMES.filter((name) => !names.includes(name)));
+      families.push(...familiesIn(count).filter((name) => !names.includes(name)));
       const bag = FAMILY_NAMES.flatMap((name) =>
         Array.from({ length: mostOfOne(count) - families.filter((other) => other === name).length }, () => name),
       );
       while (families.length < count) families.push(...bag.splice(Math.floor(random() * bag.length), 1));
-      if (balanced(families, look)) return families.slice(kept.length);
+      if (balanced(families)) return families.slice(kept.length);
     }
   };
   const colorOf = (name: string): FundPaint => {
@@ -330,8 +328,8 @@ export function smallestStep(paints: readonly FundPaint[]): number {
  * exchanging two of them, or turning a stretch around, can make it, and then the sum of those distances. Two of one family,
  * or a green and a reddish one, count as no distance at all, and two purples of different families as half of it.
  */
-export function arranged(paints: readonly FundPaint[], look: Look = LOOK): readonly FundPaint[] {
-  const names = paints.map((paint) => familyOf(paint, look));
+export function arranged(paints: readonly FundPaint[]): readonly FundPaint[] {
+  const names = paints.map((paint) => familyOf(paint));
   const worth = (one: string, other: string): number =>
     one === other || readAsGainAndLoss(one, other) ? 0 : isPurple(one) && isPurple(other) ? 0.5 : 1;
   const table = paints.map((one, row) =>
@@ -367,16 +365,16 @@ export function arranged(paints: readonly FundPaint[], look: Look = LOOK): reado
 }
 
 /** The set as it is given out: `count` colors, neighbors far apart and of different families. */
-export function fundSet(count: number, look: Look = LOOK): readonly FundPaint[] {
+export function fundSet(count: number): readonly FundPaint[] {
   if (!Number.isInteger(count) || count < 1) throw new Error("Funds are counted from 1.");
-  // One fund alone has the first color of the set for three, a lively one of a small set.
-  if (count === 1) return fundSet(3, look).slice(0, 1);
-  return arranged(searched(count, look), look);
+  // One fund alone has the cyan of the owner's eight.
+  if (count === 1) return CHOSEN.slice(1, 2);
+  return arranged(searched(count));
 }
 
 /** A set made larger one color at a time, each the farthest from all before it: for more funds than have a set of their own. */
-export function continued(paints: readonly FundPaint[], count: number, look: Look = LOOK): readonly FundPaint[] {
-  const choice = choiceFor(count, look);
+export function continued(paints: readonly FundPaint[], count: number): readonly FundPaint[] {
+  const choice = choiceFor(count);
   const members = paints.map((paint) => memberOf(paint, choice));
   while (members.length < count) members.push(memberOf(farthest(members, choice), choice));
   return members.map(({ paint }) => paint);

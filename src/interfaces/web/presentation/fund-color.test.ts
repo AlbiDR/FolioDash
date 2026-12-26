@@ -4,7 +4,7 @@ import { fundClass, fundStyle } from "./fund-color";
 describe("a fund's color on a mark", () => {
   it("is one color of the set for as many funds as are held, in light and in dark", () => {
     expect(fundClass({ kind: "held", of: 5, slot: 3 })).toBe("fund-held");
-    expect(fundStyle({ kind: "held", of: 5, slot: 3 })).toEqual({ "--fund-color": "light-dark(#6724ad, #9b61ea)" });
+    expect(fundStyle({ kind: "held", of: 5, slot: 3 })).toEqual({ "--fund-color": "light-dark(#7830b6, #9551d8)" });
     expect(fundStyle({ kind: "held", of: 24, slot: 31 })).toEqual({ "--fund-color": "light-dark(#8d7836, #d2bc79)" });
   });
 

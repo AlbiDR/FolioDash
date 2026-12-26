@@ -109,24 +109,28 @@ From top to bottom:
   - **Where they are:** fund colors are their own table (`presentation/fund-sets.ts`), separate from the chart series tokens, so the Performance line keeps the accent and Expenses categories are unaffected. Forced-colours mode keeps today's fallback.
   - [The palette, measured and drawn on both themes](images/portfolio-fund-palette.png).
 
-  The set for eight held funds, chosen by the owner on 2026-12-26:
+  The set for eight held funds. Magenta, cyan, gold and violet are of the eight the owner chose on 2026-12-26:
 
-  | Color | Name    | Dark      | Light     |
-  | ----- | ------- | --------- | --------- |
-  | 1     | Magenta | `#de7ef4` | `#cb61cf` |
-  | 2     | Umber   | `#c96726` | `#592805` |
-  | 3     | Violet  | `#c3bdef` | `#8246d2` |
-  | 4     | Indigo  | `#5862e1` | `#351f6f` |
-  | 5     | Cyan    | `#a6ecf4` | `#048a9c` |
-  | 6     | Teal    | `#5d9eac` | `#024a5d` |
-  | 7     | Gold    | `#f9dc82` | `#9b7b31` |
-  | 8     | Plum    | `#8f539d` | `#8d0f93` |
+  | Color | Name         | Dark      | Light     |
+  | ----- | ------------ | --------- | --------- |
+  | 1     | Magenta      | `#de7ef4` | `#cb61cf` |
+  | 2     | Terracotta   | `#ba5f4e` | `#73352a` |
+  | 3     | Cyan         | `#a6ecf4` | `#048a9c` |
+  | 4     | Slate        | `#93a0b1` | `#404b5b` |
+  | 5     | Gold         | `#f9dc82` | `#9b7b31` |
+  | 6     | Steel blue   | `#3485b8` | `#076798` |
+  | 7     | Orange-brown | `#ef8010` | `#98500c` |
+  | 8     | Violet       | `#c3bdef` | `#8246d2` |
 
-  One rule makes every set (`scripts/lib/fund-palette.ts`): of all colors a fund may have, the set in which the smallest distance between any two is as large as a search can make it, in OKLab, as seen with normal vision and with the three color blindnesses, in the theme that shows them closest. The search starts from many random sets and exchanges one color at a time, so it is very good and repeatable, not proven to be the best there is. Two sets are given: the eight above, and for one fund the first of them. A fund may have the hues 50 to 92 (gold to brown), 205 to 236 (cyan) and 275 to 338 degrees (violet to magenta), with 3:1 on every card, enough chroma not to read as a sold fund's gray, and a set distance from gain, loss, the accent, checkpoints and the grays. Both themes share the hue. Each set is then put in the order that keeps neighbors in the share bar far apart, at least 16 in every set. `npm run docs:fund-colors` writes the sets for 1 to 24 funds into `presentation/fund-sets.ts`; it takes a minute or two. For more funds the set for 24 goes on up to 40, each color the farthest from all before it.
+  **How a set is made** (`scripts/lib/fund-families.ts` and `fund-palette.ts`; owner, 2026-12-26, who found the sets before these nearly all pink and purple). It is varied first. There are eleven families: yellow, orange, clay, wine, green, teal, sky, indigo, violet, magenta and quiet neutrals, and no family gives a second color before all are used. Up to ten funds the families of each set are fixed (`SELECTION`), taken from the look the owner liked for its variation; its tones are those of the livelier one the owner liked for its freshness. Pink and purple are about a third of a set at most, or one of two funds. No set up to ten has a green, since nearly all have reds, and in a larger one a green and a red are never side by side, so two funds do not read as a gain and a loss.
 
-  **What color alone can do:** the closest pair is 33 apart (OKLab distance times 100) among 3 funds, 25 among 4, 12 among 8, 10 among 11, 8 among 15 and 6 among 24. So from the twelfth held fund on, color alone no longer says which line is which, and with a color blindness from the eighth. The name does it: the legend and the list name every fund beside its key in one order, a line read or chosen says its name, and Chart lines brings one forward. Dashes are not used for it, since they already mean money put in. The picture above still shows an earlier set.
+  Within that, the smallest distance between any two colors is as large as a search can make it, in OKLab, with normal vision and with the three color blindnesses, in the theme that shows them closest. The search starts from many random sets and exchanges one color at a time, so it is very good and repeatable, not proven to be the best there is. Colors have lively middle tones, and a set goes a little darker or paler only as far as it needs to stay clearly apart (`ROOM`). Every color has 3:1 on every card and keeps its distance from the grays of sold funds. Both themes share the hue, except in the owner's own. Each set is then put in the order that keeps neighbors in the share bar far apart and of different families. One fund alone has the cyan.
 
-  Rejected: blue for a fund (it clashed with the accent), mint for a fund (it clashed with gains), and turning the accent white to keep a blue fund.
+  `npm run docs:fund-colors` writes the sets for 1 to 24 funds into `presentation/fund-sets.ts`; it takes a few minutes. For more funds the set for 24 goes on up to 40.
+
+  **What color alone can do:** the closest pair is 28 apart (OKLab distance times 100) among 3 funds, 23 among 4, 11 among 8 and among 10, 8 among 15 and 6 among 24. So color alone is enough up to ten funds, and from the eleventh on it no longer says which line is which; with a color blindness that is so from the seventh. The name does it: the legend and the list name every fund beside its key in one order, a line read or chosen says its name, and Chart lines brings one forward. Dashes are not used for it, since they already mean money put in. The picture above still shows an earlier set.
+
+  Rejected: turning the accent white to keep a fund of the same blue.
 
 - **Text colour:** three roles only:
 

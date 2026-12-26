@@ -64,7 +64,7 @@ it("keeps the Portfolio value card's ledger: net invested, gain, month on month 
   expect(card.querySelectorAll(".value-ledger-month .loss")).toHaveLength(2);
   const key = card.querySelector<HTMLElement>(".value-ledger-fact .holding-key");
   expect(key?.className).toContain("fund-held");
-  expect(key?.style.getPropertyValue("--fund-color")).toBe("light-dark(#166b94, #4b8eb5)");
+  expect(key?.style.getPropertyValue("--fund-color")).toBe("light-dark(#404b5b, #93a0b1)");
   expect(card.querySelector(".value-card-identity .isin-code")?.textContent).toBe("XSDEMOEQ0008");
   expect(card.querySelector(".value-card-identity")?.textContent).toContain("ISIN");
 });
