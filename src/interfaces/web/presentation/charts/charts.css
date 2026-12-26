@@ -181,6 +181,13 @@
   stroke-width: 1;
 }
 
+/* The color of a mark, registered so that a change of it can glide (shared/ui/motion/state-charts.css). */
+@property --series-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 /* One line style for every series; color alone separates funds, since they are one measure. A line that is not one fund has
  * one of three (line-chart-layout.ts). */
 .series-0 {

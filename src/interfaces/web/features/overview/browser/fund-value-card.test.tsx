@@ -42,13 +42,13 @@ const fund: OverviewFund = {
 };
 
 function show(shown: OverviewFund = fund): HTMLElement {
-  render(<FundValueCard fund={shown} lastDate={"2026-12-04" as IsoDate} color={{ kind: "held", slot: 2 }} />, host);
+  render(<FundValueCard fund={shown} lastDate={"2026-12-04" as IsoDate} color={{ kind: "held", of: 8, slot: 4 }} />, host);
   return host.querySelector(".value-card") as HTMLElement;
 }
 
 it("names the card Fund value with the fund's latest statement date", () => {
   expect(show().querySelector("h2")?.textContent).toBe("Fund value · 4 Dec 2026");
-  render(<FundValueCard fund={fund} lastDate={undefined} color={{ kind: "held", slot: 2 }} />, host);
+  render(<FundValueCard fund={fund} lastDate={undefined} color={{ kind: "held", of: 8, slot: 4 }} />, host);
   expect(host.querySelector("h2")?.textContent).toBe("Fund value");
 });
 
@@ -61,7 +61,7 @@ it("keeps the Portfolio value card's ledger: net invested, gain, month on month 
   expect(card.querySelectorAll(".value-ledger-month .loss")).toHaveLength(2);
   const key = card.querySelector<HTMLElement>(".value-ledger-fact .holding-key");
   expect(key?.className).toContain("fund-held");
-  expect(key?.style.getPropertyValue("--fund-color")).toBe("var(--fund-2)");
+  expect(key?.style.getPropertyValue("--fund-color")).toBe("var(--fund-8-4)");
   expect(card.querySelector(".value-card-identity .isin-code")?.textContent).toBe("XSDEMOEQ0008");
   expect(card.querySelector(".value-card-identity")?.textContent).toContain("ISIN");
 });
@@ -77,7 +77,7 @@ it("splits Gain into Open Gain and Closed Gain under it for a fund sold out and 
   };
   render(
     <PrivacyProvider hidden={false}>
-      <FundValueCard fund={sold} lastDate={"2026-12-04" as IsoDate} color={{ kind: "held", slot: 2 }} />
+      <FundValueCard fund={sold} lastDate={"2026-12-04" as IsoDate} color={{ kind: "held", of: 8, slot: 4 }} />
     </PrivacyProvider>,
     host,
   );

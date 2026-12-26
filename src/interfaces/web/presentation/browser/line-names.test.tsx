@@ -28,10 +28,10 @@ const series: ChartSeries[] = [
     id: "held-invested",
     label: "Held fund: net invested",
     muted: true,
-    fundColor: { kind: "held", slot: 1 },
+    fundColor: { kind: "held", of: 8, slot: 1 },
     points: points([80, 80, 80, 80, 80]),
   },
-  { id: "held", label: "Held fund", fundColor: { kind: "held", slot: 1 }, points: points([90, 92, 94, 96, 98]) },
+  { id: "held", label: "Held fund", fundColor: { kind: "held", of: 8, slot: 1 }, points: points([90, 92, 94, 96, 98]) },
   {
     id: "sold",
     label: "A sold fund with a rather long name",

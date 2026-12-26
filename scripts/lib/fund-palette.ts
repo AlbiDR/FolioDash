@@ -1,17 +1,17 @@
-// The color of fund number n, for any n and both themes. Pure: the same n always gives the same color, and a color never
-// depends on how many come after it, so a fund keeps its color when another one is added.
+// The colors of N held funds, for any N and both themes. Every N has its own set, the best one for that many: the smallest
+// distance between any two of its colors is as large as a search can make it, as seen with normal vision and with the three
+// color blindnesses. So a fund bought or sold may give every fund another color, and the set always fits the moment.
 //
-// The first eight were chosen by eye and measured. Every later one comes from one rule: of all colors a fund may have, the
-// one that lies farthest from every color before it, as seen with normal vision and with the three color blindnesses.
-// `npm run docs:fund-colors` writes them into src/interfaces/web/shared/tokens.css, and tests/scripts/lib/fund-palette.test.ts
-// fails when the two differ.
+// Two sets are fixed: the owner chose the eight colors for eight funds, and a single fund has the first of them. Pure: the
+// same N always gives the same set. The search takes a minute or two for all sets, so `npm run docs:fund-colors` writes them into
+// src/interfaces/web/shared/tokens.css, and tests/scripts/lib/fund-palette.test.ts fails when the two differ.
 
 type Triple = readonly [number, number, number];
 export type Theme = "light" | "dark";
 export type FundPaint = Readonly<Record<Theme, string>>;
 export const THEMES: readonly Theme[] = ["light", "dark"];
 
-/** The chosen eight, in order: magenta, cyan, gold, indigo, umber, plum, teal, violet. */
+/** The chosen eight: magenta, cyan, gold, indigo, umber, plum, teal, violet. */
 export const CHOSEN: readonly FundPaint[] = [
   { light: "#cb61cf", dark: "#de7ef4" },
   { light: "#048a9c", dark: "#a6ecf4" },
@@ -175,70 +175,223 @@ export function allowed(hex: string, theme: Theme): boolean {
   );
 }
 
-interface Candidate {
-  readonly hue: number;
-  readonly hex: string;
-  readonly seen: Seen;
-  /** To the nearest color given out so far. */
-  far: number;
+/** The colors a fund may have in one theme, sorted by hue, with what each looks like in one flat list. */
+interface Pool {
+  readonly hexes: readonly string[];
+  /** Where each hue starts in `hexes`, and one end mark after the last. */
+  readonly starts: readonly number[];
+  readonly views: Float64Array;
+}
+/** Numbers in `views` for one color: four ways of seeing it, three numbers each. */
+const VIEW = 12;
+
+const HUES: readonly number[] = FREE_HUES.flatMap(([from, to]) =>
+  // One degree inside each stretch, so rounding to a hex never lands outside it.
+  Array.from({ length: Math.floor((to - from - 2) / 2) + 1 }, (_, step) => from + 1 + 2 * step),
+);
+
+/** Every color a fund may have in one theme, on an even grid of hue, lightness and chroma. */
+function poolOf(theme: Theme): Pool {
+  const hexes: string[] = [];
+  const starts = [0];
+  const known = new Set<string>();
+  for (const hue of HUES) {
+    for (let lightness = 26; lightness <= 92; lightness += 2)
+      for (let chroma = 70; chroma <= 220; chroma += 15) {
+        const hex = fromOklch(lightness / 100, chroma / 1000, hue);
+        if (hex === null || known.has(hex) || !allowed(hex, theme)) continue;
+        known.add(hex);
+        hexes.push(hex);
+      }
+    starts.push(hexes.length);
+  }
+  return { hexes, starts, views: Float64Array.from(hexes.flatMap((hex) => seen(hex).flat())) };
 }
 
-/** Every color a later fund may have in one theme, on an even grid of hue, lightness and chroma. */
-function candidates(theme: Theme): readonly Candidate[] {
-  const found = new Map<string, Candidate>();
-  for (const [from, to] of FREE_HUES)
-    // One degree inside each stretch, so rounding to a hex never lands outside it.
-    for (let hue = from + 1; hue <= to - 1; hue += 2)
-      for (let lightness = 26; lightness <= 92; lightness += 2)
-        for (let chroma = 70; chroma <= 220; chroma += 15) {
-          const hex = fromOklch(lightness / 100, chroma / 1000, hue);
-          if (hex === null || found.has(hex) || !allowed(hex, theme)) continue;
-          found.set(hex, { hue, hex, seen: seen(hex), far: Infinity });
+let known: Readonly<Record<Theme, Pool>> | null = null;
+const pools = (): Readonly<Record<Theme, Pool>> => (known ??= { light: poolOf("light"), dark: poolOf("dark") });
+
+/** The distance (`farness`, squared) from one color to every color of a pool. */
+function farFrom(hex: string, { hexes, views }: Pool): Float64Array {
+  const own = seen(hex).flat();
+  const far = new Float64Array(hexes.length);
+  for (let color = 0; color < far.length; color++) {
+    let nearest = Infinity;
+    for (let at = 0; at < VIEW; at += 3) {
+      const from = color * VIEW + at;
+      const a = (views[from] ?? 0) - (own[at] ?? 0);
+      const b = (views[from + 1] ?? 0) - (own[at + 1] ?? 0);
+      const c = (views[from + 2] ?? 0) - (own[at + 2] ?? 0);
+      nearest = Math.min(nearest, (at === 0 ? 1 : BLINDNESS_WEIGHT ** 2) * (a * a + b * b + c * c));
+    }
+    far[color] = nearest;
+  }
+  return far;
+}
+
+/** A color of a set, with its distance to every color it could be exchanged for. */
+interface Member {
+  readonly paint: FundPaint;
+  readonly far: Readonly<Record<Theme, Float64Array>>;
+}
+function memberOf(paint: FundPaint): Member {
+  const { light, dark } = pools();
+  return { paint, far: { light: farFrom(paint.light, light), dark: farFrom(paint.dark, dark) } };
+}
+
+/** The color farthest from all of `others`: one hue for both themes, the one whose nearer theme is the farthest. */
+function farthest(others: readonly Member[]): FundPaint {
+  const best = (theme: Theme): readonly { readonly far: number; readonly hex: string }[] => {
+    const { hexes, starts } = pools()[theme];
+    const nearest = new Float64Array(hexes.length).fill(Infinity);
+    for (const { far } of others)
+      for (let color = 0; color < nearest.length; color++) {
+        const from = far[theme][color] ?? 0;
+        if (from < (nearest[color] ?? 0)) nearest[color] = from;
+      }
+    return HUES.map((_, hue) => {
+      let far = 0;
+      let hex = "";
+      for (let color = starts[hue] ?? 0; color < (starts[hue + 1] ?? 0); color++)
+        if ((nearest[color] ?? 0) > far) {
+          far = nearest[color] ?? 0;
+          hex = hexes[color] ?? "";
         }
-  return [...found.values()];
-}
-
-const given: FundPaint[] = [...CHOSEN];
-let pools: Readonly<Record<Theme, readonly Candidate[]>> | null = null;
-
-function moveAway(pool: readonly Candidate[], hex: string): void {
-  const view = seen(hex);
-  for (const candidate of pool) candidate.far = Math.min(candidate.far, farness(candidate.seen, view));
-}
-
-/** The next color of the order: one hue for both themes, the one whose nearer theme is the farthest from all before it. */
-function next(from: Readonly<Record<Theme, readonly Candidate[]>>): FundPaint {
-  const farthest = (theme: Theme): ReadonlyMap<number, Candidate> => {
-    const best = new Map<number, Candidate>();
-    for (const candidate of from[theme])
-      if (candidate.far > (best.get(candidate.hue)?.far ?? 0)) best.set(candidate.hue, candidate);
-    return best;
+      return { far, hex };
+    });
   };
-  const dark = farthest("dark");
+  const dark = best("dark");
   let chosen: { readonly far: number; readonly paint: FundPaint } | null = null;
-  for (const [hue, light] of farthest("light")) {
-    const other = dark.get(hue);
-    if (other === undefined) continue;
-    const far = Math.min(light.far, other.far);
-    if (chosen === null || far > chosen.far) chosen = { far, paint: { light: light.hex, dark: other.hex } };
+  for (const [hue, light] of best("light").entries()) {
+    const other = dark[hue];
+    const far = Math.min(light.far, other?.far ?? 0);
+    if (other !== undefined && far > (chosen?.far ?? 0)) chosen = { far, paint: { light: light.hex, dark: other.hex } };
   }
   if (chosen === null) throw new Error("Every color a fund may have is taken.");
   return chosen.paint;
 }
 
-/** The color of fund number `n`, from 1. */
-export function fundPaint(n: number): FundPaint {
-  if (!Number.isInteger(n) || n < 1) throw new Error("Funds are counted from 1.");
-  while (given.length < n) {
-    if (pools === null) {
-      pools = { light: candidates("light"), dark: candidates("dark") };
-      for (const theme of THEMES) for (const paint of given) moveAway(pools[theme], paint[theme]);
+/** How far apart two funds' colors are in the theme that shows them closest, with every way of seeing them. */
+export function distance(one: FundPaint, other: FundPaint): number {
+  return Math.min(...THEMES.map((theme) => farness(seen(one[theme]), seen(other[theme]))));
+}
+const nearestOf = (paint: FundPaint, others: readonly Member[]): number =>
+  Math.min(...others.map((other) => distance(paint, other.paint)));
+
+/** The smallest distance between any two colors of a set. */
+export function smallest(paints: readonly FundPaint[]): number {
+  return Math.min(...paints.flatMap((one, index) => paints.slice(0, index).map((other) => distance(one, other))));
+}
+
+/** Exchanges one color at a time for the one farthest from all others, the closest first, until none gets farther. */
+export function improved(paints: readonly FundPaint[]): readonly FundPaint[] {
+  const members = paints.map(memberOf);
+  for (;;) {
+    const others = (index: number): readonly Member[] => members.filter((_, at) => at !== index);
+    const closest = members
+      .map(({ paint }, index) => ({ index, far: nearestOf(paint, others(index)) }))
+      .sort((a, b) => a.far - b.far || a.index - b.index);
+    let change: { readonly index: number; readonly paint: FundPaint } | null = null;
+    for (const { index, far } of closest) {
+      const paint = farthest(others(index));
+      if (nearestOf(paint, others(index)) <= far + 1e-6) continue;
+      change = { index, paint };
+      break;
     }
-    const paint = next(pools);
-    given.push(paint);
-    for (const theme of THEMES) moveAway(pools[theme], paint[theme]);
+    if (change === null) return members.map(({ paint }) => paint);
+    members[change.index] = memberOf(change.paint);
   }
-  const paint = given[n - 1];
-  if (paint === undefined) throw new Error("No color.");
-  return paint;
+}
+
+/** Even random numbers from 0 to 1, the same ones every time (mulberry32). */
+function numbers(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * How many starting points the search for a set of `count` has: fewer for a large set, where each takes longer and they end
+ * closer together. Three times as many gained 2% at most.
+ */
+const startsFor = (count: number): number => Math.ceil(480 / count);
+
+/** `count` colors with the smallest distance between any two as large as the search can make it. */
+export function searched(count: number, starts = startsFor(count)): readonly FundPaint[] {
+  const random = numbers(count);
+  const { light, dark } = pools();
+  let best: { readonly far: number; readonly paints: readonly FundPaint[] } | null = null;
+  for (let start = 0; start < starts; start++) {
+    const pick = ({ hexes, starts: from }: Pool, hue: number): string => {
+      const first = from[hue] ?? 0;
+      return hexes[first + Math.floor(random() * ((from[hue + 1] ?? 0) - first))] ?? "";
+    };
+    const paints = improved(
+      Array.from({ length: count }, () => {
+        const hue = Math.floor(random() * HUES.length);
+        return { light: pick(light, hue), dark: pick(dark, hue) };
+      }),
+    );
+    const far = smallest(paints);
+    if (best === null || far > best.far + 1e-6) best = { far, paints };
+  }
+  return best?.paints ?? [];
+}
+
+/** The smallest distance between two colors that lie side by side. */
+export function smallestStep(paints: readonly FundPaint[]): number {
+  return Math.min(...paints.slice(1).map((paint, index) => distance(paint, paints[index] ?? paint)));
+}
+
+/**
+ * The same colors in the order that keeps neighbors apart: the smallest distance between two side by side as large as
+ * exchanging two of them, or turning a stretch around, can make it, and then the sum of those distances.
+ */
+export function arranged(paints: readonly FundPaint[]): readonly FundPaint[] {
+  const table = paints.map((one) => paints.map((other) => distance(one, other)));
+  const score = (order: readonly number[]): number => {
+    const steps = order.slice(1).map((color, index) => table[color]?.[order[index] ?? 0] ?? 0);
+    return 1000 * Math.min(...steps, 1000) + steps.reduce((sum, step) => sum + step, 0);
+  };
+  const random = numbers(paints.length);
+  let best = paints.map((_, index) => index);
+  for (let start = 0; start < 30; start++) {
+    let order = best
+      .map((color) => ({ color, at: random() }))
+      .sort((a, b) => a.at - b.at)
+      .map(({ color }) => color);
+    for (let better = true; better;) {
+      better = false;
+      for (let from = 0; from < order.length; from++)
+        for (let to = from + 1; to < order.length; to++) {
+          const turned = [...order.slice(0, from), ...order.slice(from, to + 1).reverse(), ...order.slice(to + 1)];
+          const exchanged = order.map((color, at) => order[at === from ? to : at === to ? from : at] ?? color);
+          for (const other of [turned, exchanged])
+            if (score(other) > score(order) + 1e-6) {
+              order = other;
+              better = true;
+            }
+        }
+    }
+    if (score(order) > score(best) + 1e-6) best = order;
+  }
+  return best.flatMap((index) => paints[index] ?? []);
+}
+
+/** The set as it is given out: `count` colors, neighbors far apart. */
+export function fundSet(count: number): readonly FundPaint[] {
+  if (!Number.isInteger(count) || count < 1) throw new Error("Funds are counted from 1.");
+  if (count === 1) return CHOSEN.slice(0, 1);
+  return arranged(count === CHOSEN.length ? CHOSEN : searched(count));
+}
+
+/** A set made larger one color at a time, each the farthest from all before it: for more funds than have a set of their own. */
+export function continued(paints: readonly FundPaint[], count: number): readonly FundPaint[] {
+  const members = paints.map(memberOf);
+  while (members.length < count) members.push(memberOf(farthest(members)));
+  return members.map(({ paint }) => paint);
 }

@@ -4,7 +4,9 @@
 /* 30: The chart's other lines step back while one is highlighted (bounds and every plotted observation stay unchanged).
  * Its key sinks and rises as every raised control does (presentation/charts/chart-legend.css). */
 .chart-series {
-  transition: opacity var(--duration-short) var(--ease-smooth);
+  transition:
+    opacity var(--duration-short) var(--ease-smooth),
+    --series-color var(--duration-medium) var(--ease-smooth);
 }
 .chart-series.unfocused {
   opacity: 0.25;
@@ -122,7 +124,14 @@
 .share-bar > span {
   transition:
     opacity var(--duration-feedback) var(--ease-smooth),
-    scale var(--duration-feedback) var(--ease-smooth);
+    scale var(--duration-feedback) var(--ease-smooth),
+    --series-color var(--duration-medium) var(--ease-smooth);
+}
+/* A fund bought or sold can give every other fund a new color (fund-colors.ts). The one value everything of a fund is
+ * drawn from glides, here and on the lines and the share bar, so line, area, dot, bar and key stay the same color. */
+.holding-key,
+.fund-legend-key {
+  transition: --series-color var(--duration-medium) var(--ease-smooth);
 }
 /* The key to Value of each fund steps the other funds back while one line is highlighted. */
 .fund-legend > li {

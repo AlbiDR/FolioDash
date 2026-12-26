@@ -7,8 +7,10 @@ import { type FundCommand, type StatementInput, applyImport } from "../../../../
 import { decisionsFor } from "../../../../../core/statements/statement-change";
 import { demoLedger, demoPortfolio } from "../../../app/demo/demo-portfolio";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
+import type { EuroCents } from "../../../../../core/values/money";
+import { SORT_CHOICES, sortHoldings } from "./holdings-sort";
 import type { OverviewFund } from "./overview-model";
-import { FUND_COLOR_SLOTS, fundColors, soldShades } from "./fund-colors";
+import { FUND_COLOR_SETS, FUND_COLOR_SLOTS, fundColors, soldShades } from "./fund-colors";
 
 type History = Pick<OverviewFund, "isin" | "status" | "actions">;
 const ACTIONS = { S: "Start", A: "Add", K: "Keep", C: "Close", R: "Reopen", x: "Closed", ".": null } as const;
@@ -21,48 +23,73 @@ function fund(isin: string, letters: string): History {
 }
 
 const shown = (color: FundColor | undefined): string =>
-  color === undefined ? "none" : color.kind === "held" ? String(color.slot) : `gray ${color.shade.toFixed(2)}`;
+  color === undefined
+    ? "none"
+    : color.kind === "held"
+      ? `${String(color.slot)} of ${String(color.of)}`
+      : `gray ${color.shade.toFixed(2)}`;
 const read = (...funds: History[]): Record<string, string> =>
   Object.fromEntries([...fundColors(funds)].map(([isin, color]) => [isin, shown(color)]));
 
 describe("the colors of held funds", () => {
-  it("are taken in order when funds first appear, on a single statement too", () => {
-    expect(read(fund("A", "S"), fund("B", "S"), fund("C", "S"))).toEqual({ A: "1", B: "2", C: "3" });
-    expect(read(fund("A", "SKK"), fund("B", "..A"), fund("C", ".AK"))).toEqual({ A: "1", B: "3", C: "2" });
+  it("are the set made for as many funds as are held, in the model's fund order", () => {
     expect(read()).toEqual({});
+    expect(read(fund("A", "S"))).toEqual({ A: "1 of 1" });
+    expect(read(fund("A", "SKK"), fund("B", "..A"), fund("C", ".AK"))).toEqual({
+      A: "1 of 3",
+      B: "2 of 3",
+      C: "3 of 3",
+    });
   });
 
-  it("stay as they are when another fund is sold", () => {
-    expect(read(fund("A", "SK"), fund("B", "SK"), fund("C", "SK"))).toMatchObject({ A: "1", C: "3" });
-    expect(read(fund("A", "SKK"), fund("B", "SKC"), fund("C", "SKK"))).toEqual({ A: "1", B: "gray 0.00", C: "3" });
+  it("are chosen again when a fund is sold, bought, or bought again", () => {
+    expect(read(fund("A", "SK"), fund("B", "SK"), fund("C", "SK"))).toEqual({ A: "1 of 3", B: "2 of 3", C: "3 of 3" });
+    const oneSold = { A: "1 of 2", B: "gray 0.00", C: "2 of 2" };
+    expect(read(fund("A", "SKK"), fund("B", "SKC"), fund("C", "SKK"))).toEqual(oneSold);
+    expect(read(fund("A", "SKKK"), fund("B", "SKCR"), fund("C", "SKKK"))).toMatchObject({ B: "2 of 3", C: "3 of 3" });
   });
 
-  it("are free for the next new fund after a sale, already on the statement that records both", () => {
-    expect(read(fund("A", "SCxx"), fund("B", "SKKK"), fund("C", "..AK"))).toMatchObject({ B: "2", C: "1" });
-    expect(read(fund("A", "SC"), fund("B", "SK"), fund("C", ".A"))).toMatchObject({ B: "2", C: "1" });
+  it("depend on the funds held now alone, not on how that came about", () => {
+    expect(read(fund("A", "SKKK"), fund("B", "S.CR"), fund("C", "...A"))).toEqual(
+      read(fund("A", "S"), fund("B", "S"), fund("C", "S")),
+    );
   });
 
-  it("come back to a fund bought again when its old color is free", () => {
-    expect(read(fund("A", "SCxR"), fund("B", "SKKK"))).toEqual({ A: "1", B: "2" });
-    // Even beside a new fund on the same statement, whatever their order.
-    expect(read(fund("N", "...A"), fund("A", "SCxR"), fund("B", "SKKK"))).toEqual({ N: "3", A: "1", B: "2" });
+  it("go on past the last set, and are used again when there are no more", () => {
+    const colors = read(...Array.from({ length: FUND_COLOR_SLOTS + 2 }, (_, index) => fund(`F${String(index)}`, "SK")));
+    expect(colors["F0"]).toBe(`1 of ${String(FUND_COLOR_SETS)}`);
+    expect(colors["F39"]).toBe("40 of 24");
+    expect(colors["F40"]).toBe("1 of 24");
+    expect(colors["F41"]).toBe("2 of 24");
+  });
+});
+
+describe("what never changes a color", () => {
+  const { funds } = demoPortfolio("typical");
+  const colors = [...fundColors(funds)];
+
+  it("is a value, a share or a gain", () => {
+    const moved = funds.map((entry, index) =>
+      entry.latest === null
+        ? entry
+        : { ...entry, latest: { ...entry.latest, value: (100 * (index + 1)) as EuroCents, share: 1 / (index + 2) } },
+    );
+    expect([...fundColors(moved)]).toEqual(colors);
   });
 
-  it("are the first free one for a fund bought again when its old color was taken", () => {
-    expect(read(fund("A", "SCxR"), fund("B", "SKKK"), fund("N", "..AK"))).toEqual({ A: "3", B: "2", N: "1" });
-    // The old color is the one it had last.
-    expect(read(fund("A", "SCxRCR"), fund("B", "SKKKKK"), fund("N", "..AKCx"))).toMatchObject({ A: "3", B: "2" });
+  it("is a statement that keeps the same funds", () => {
+    const later = funds.map((entry) => ({
+      ...entry,
+      actions: [...(entry.actions ?? []), entry.status === "closed" ? ("Closed" as const) : ("Keep" as const)],
+    }));
+    expect([...fundColors(later)]).toEqual(colors);
   });
 
-  it("are shared evenly when more funds are held than there are colors, and never run out", () => {
-    const many = Array.from({ length: FUND_COLOR_SLOTS + 2 }, (_, index) => fund(`F${String(index)}`, "SK"));
-    const colors = read(...many);
-    expect(colors["F39"]).toBe("40");
-    expect(colors["F40"]).toBe("1");
-    expect(colors["F41"]).toBe("2");
-    // A color that comes free is taken before any is shared again.
-    const withSale = [...many.slice(0, 4), fund("F4", "SC"), ...many.slice(5), fund("N", ".A")];
-    expect(read(...withSale)).toMatchObject({ N: "5", F5: "6", F40: "1" });
+  it("is sorting, searching or filtering Holdings: each is a view of the list, and the colors are read from the whole one", () => {
+    const before = funds.map(({ isin }) => isin);
+    for (const choice of SORT_CHOICES) sortHoldings(funds, choice);
+    expect(funds.map(({ isin }) => isin)).toEqual(before);
+    expect([...fundColors(funds)]).toEqual(colors);
   });
 });
 
@@ -102,8 +129,7 @@ describe("the grays of sold funds", () => {
     expect(read({ isin, status }, fund("B", "SC"), { isin: "H", status: "active" })).toMatchObject({
       A: "gray 1.00",
       B: "gray 0.00",
-      // Held from the first statement on, where B had the first color.
-      H: "2",
+      H: "1 of 1",
     });
   });
 });
@@ -123,35 +149,15 @@ describe("every history", () => {
       }),
     );
 
-  it("colors every held fund, grays every sold one, and shares a color only when all are in use", async () => {
+  it("colors every held fund from the set for their number, once each, and grays every sold one", async () => {
     await fc.assert(
       fc.property(history, (funds) => {
         const colors = fundColors(funds);
-        const slots = funds.flatMap((entry) => {
-          const color = colors.get(entry.isin);
-          expect(color?.kind).toBe(entry.status === "active" ? "held" : "sold");
-          return color?.kind === "held" ? [color.slot] : [];
-        });
-        const inUse = new Set(slots);
-        expect(slots.every((slot) => slot >= 1 && slot <= FUND_COLOR_SLOTS)).toBe(true);
-        if (funds.length <= FUND_COLOR_SLOTS) expect(inUse.size).toBe(slots.length);
-      }),
-    );
-  });
-
-  it("never changes the color of a fund that stays held when a statement is added", async () => {
-    await fc.assert(
-      fc.property(history, (funds) => {
-        const earlier = fundColors(
-          funds.map(({ isin, actions = [] }): History => {
-            const kept = actions.slice(0, -1);
-            const last = kept.at(-1) ?? null;
-            return { isin, status: last === null || last.startsWith("Close") ? "closed" : "active", actions: kept };
-          }),
+        const held = funds.filter(({ status }) => status === "active");
+        for (const entry of funds) expect(colors.get(entry.isin)?.kind).toBe(held.includes(entry) ? "held" : "sold");
+        expect(held.map(({ isin }) => colors.get(isin))).toEqual(
+          held.map((_, index) => ({ kind: "held", of: held.length, slot: index + 1 })),
         );
-        const now = fundColors(funds);
-        for (const { isin, actions = [] } of funds)
-          if (actions.at(-1) === "Keep") expect(now.get(isin)).toEqual(earlier.get(isin));
       }),
     );
   });
@@ -212,19 +218,18 @@ describe("the sample portfolios", () => {
     return Object.fromEntries(funds.map((entry) => [entry.name, shown(colors.get(entry.isin))]));
   };
 
-  it("give the default sample eight colors and two grays", () => {
+  it("give the default sample the eight colors for eight funds and two grays", () => {
     expect(byName("typical")).toEqual({
-      "Global Equity": "1",
+      "Global Equity": "1 of 8",
       "Tech Growth": "gray 0.00",
-      "Emerging Markets": "3",
-      "Euro Bonds": "4",
-      // Took the color Tech Growth left, sold, and got it back when it was bought again.
-      "Clean Energy": "2",
-      "Global Small Caps": "5",
+      "Emerging Markets": "2 of 8",
+      "Euro Bonds": "3 of 8",
+      "Clean Energy": "4 of 8",
+      "Global Small Caps": "5 of 8",
       "Listed Property": "gray 1.00",
-      "Short-Term Bonds": "7",
-      Gold: "8",
-      "AI and Robotics": "6",
+      "Short-Term Bonds": "6 of 8",
+      Gold: "7 of 8",
+      "AI and Robotics": "8 of 8",
     });
   });
 

@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { fundClass, fundStyle } from "./fund-color";
 
 describe("a fund's color on a mark", () => {
-  it("names the color token of a held fund, whatever its number", () => {
-    expect(fundClass({ kind: "held", slot: 3 })).toBe("fund-held");
-    expect(fundStyle({ kind: "held", slot: 3 })).toEqual({ "--fund-color": "var(--fund-3)" });
-    expect(fundStyle({ kind: "held", slot: 24 })).toEqual({ "--fund-color": "var(--fund-24)" });
+  it("names the color token of a held fund: which set, and which color of it", () => {
+    expect(fundClass({ kind: "held", of: 5, slot: 3 })).toBe("fund-held");
+    expect(fundStyle({ kind: "held", of: 5, slot: 3 })).toEqual({ "--fund-color": "var(--fund-5-3)" });
+    expect(fundStyle({ kind: "held", of: 24, slot: 31 })).toEqual({ "--fund-color": "var(--fund-24-31)" });
   });
 
   it("gives a sold fund the gray class and its place between the two grays", () => {
