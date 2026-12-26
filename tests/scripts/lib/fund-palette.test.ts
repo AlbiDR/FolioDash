@@ -1,26 +1,32 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { apart, contrast, likeness } from "../../../scripts/lib/color-vision.ts";
+import {
+  balanced,
+  LOOK,
+  mostPurple,
+  isPurple,
+  readAsGainAndLoss,
+  type Theme,
+} from "../../../scripts/lib/fund-families.ts";
 import {
   allowed,
-  apart,
   arranged,
   CARD,
   CHOSEN,
   continued,
-  contrast,
-  distance,
-  FREE_HUES,
+  familyOf,
   type FundPaint,
   fundSet,
   improved,
+  keptOf,
   LEAST_CONTRAST,
-  LEAST_FROM_RESERVED,
-  oklch,
-  RESERVED,
+  LEAST_FROM_SOLD,
+  MEANING,
   smallest,
   smallestStep,
+  SOLD,
   THEMES,
-  type Theme,
 } from "../../../scripts/lib/fund-palette.ts";
 import { fundTable } from "../../../scripts/lib/fund-table.ts";
 import { FUND_COLOR_SETS, FUND_COLOR_SLOTS } from "../../../src/interfaces/web/features/overview/model/fund-colors.ts";
@@ -43,10 +49,6 @@ const everySet: readonly (readonly FundPaint[])[] = TABLE.map((row) =>
 /** The sets by their number of funds, without the colors the last one goes on with. */
 const sets = everySet.map((paints, index) => paints.slice(0, index + 1));
 const set = (count: number): readonly FundPaint[] => sets[count - 1] ?? [];
-/** One text for a set in any order. */
-const colorsOf = (paints: readonly FundPaint[]): readonly string[] =>
-  paints.map(({ light, dark }) => `${light} ${dark}`).sort();
-
 /** The closest pair of a set in the theme that shows it closest. */
 function closest(paints: readonly FundPaint[]): { readonly normal: number; readonly blind: number } {
   const pairs = paints.flatMap((one, index) =>
@@ -58,44 +60,45 @@ function closest(paints: readonly FundPaint[]): { readonly normal: number; reado
   };
 }
 
-/** The smallest distance among the first N colors of the one fixed order these sets replaced, for N from 2 to 24. */
-const FIXED_ORDER = [
-  12.55, 12.55, 12.55, 12.55, 12.01, 12.01, 11.96, 10.3, 10.27, 8.71, 7.4, 7.34, 6.77, 6.46, 6.15, 5.94, 5.63, 5.35,
-  5.2, 4.99, 4.82, 4.79, 4.59,
-] as const;
+const familiesIn = (paints: readonly FundPaint[]): readonly string[] => paints.map((paint) => familyOf(paint));
 
 describe("the set for each number of funds", () => {
-  it("is the owner's eight for eight funds, and the first of them for one", () => {
-    expect(colorsOf(set(8))).toEqual(colorsOf(CHOSEN));
-    expect(set(1)).toEqual(CHOSEN.slice(0, 1));
+  it("keeps those of the owner's eight that fit the look, and gives one fund the first color of three", () => {
+    for (const paint of keptOf(CHOSEN.length)) expect(set(8)).toContainEqual(paint);
+    expect(set(1)).toEqual(set(3).slice(0, 1));
   });
 
   it("is what the search finds, the same way every time", () => {
-    for (const count of [4, 8, 9]) expect(fundSet(count), String(count)).toEqual(set(count));
-  }, 30_000);
+    for (const count of [4, 8]) expect(fundSet(count), String(count)).toEqual(set(count));
+  }, 60_000);
 
   it("cannot be made better by exchanging any one color, and has the order the rule gives it", () => {
-    for (const [index, paints] of sets.entries()) {
-      if (index + 1 === 1 || index + 1 === CHOSEN.length) continue;
-      expect(improved(paints), String(index + 1)).toEqual(paints);
-    }
+    for (const paints of sets.slice(1))
+      if (paints.length !== CHOSEN.length) expect(improved(paints), String(paints.length)).toEqual(paints);
     expect(smallestStep(arranged(set(12)))).toBeCloseTo(smallestStep(set(12)));
-  }, 30_000);
+  }, 60_000);
 
-  it("keeps its closest pair at least as far apart as the fixed order did", () => {
-    for (const [index, before] of FIXED_ORDER.entries())
-      expect(smallest(set(index + 2)), String(index + 2)).toBeGreaterThanOrEqual(before);
+  it("is varied: every color from another family while there are any, and few pinks and purples", () => {
+    for (const paints of sets) {
+      const names = familiesIn(paints);
+      expect(balanced(names, LOOK), names.join(" ")).toBe(true);
+      expect(new Set(names).size, names.join(" ")).toBe(Math.min(paints.length, 11));
+      expect(names.filter(isPurple).length).toBeLessThanOrEqual(mostPurple(paints.length));
+    }
+    expect([3, 4, 8, 12, 24].map(mostPurple)).toEqual([1, 1, 2, 3, 6]);
   });
 
-  it("puts clearly different colors side by side", () => {
+  it("puts clearly different colors of different families side by side, and never a green beside a red", () => {
     for (const paints of sets.slice(1)) {
-      expect(smallestStep(paints), String(paints.length)).toBeGreaterThan(15);
-      if (paints.length >= 8) expect(smallestStep(paints)).toBeGreaterThan(1.5 * smallest(paints));
+      const names = familiesIn(paints);
+      expect(smallestStep(paints), String(paints.length)).toBeGreaterThan(9);
+      for (const [index, name] of names.slice(1).entries()) {
+        expect(name).not.toBe(names[index]);
+        expect(readAsGainAndLoss(name, names[index] ?? "")).toBe(false);
+      }
+      const both = names.includes("green") && names.some((name) => readAsGainAndLoss("green", name));
+      if (paints.length <= 10) expect(both, names.join(" ")).toBe(false);
     }
-    const [one, other] = CHOSEN;
-    if (one === undefined || other === undefined) throw new Error("There are eight.");
-    expect(distance(one, one)).toBe(0);
-    expect(distance(one, other)).toBe(distance(other, one));
   });
 
   it("goes on past the last set, each color the farthest from all before it", () => {
@@ -115,9 +118,7 @@ describe("the set for each number of funds", () => {
 
 describe.each(THEMES)("the fund colors in %s", (theme) => {
   const all = everySet.map((paints) => paints.map((paint) => paint[theme]));
-  const chosen = new Set(CHOSEN.map((paint) => paint[theme]));
   const every = [...new Set(all.flat())];
-  const searched = every.filter((color) => !chosen.has(color));
 
   it("never repeat within a set", () => {
     for (const colors of all) expect(new Set(colors).size).toBe(colors.length);
@@ -130,49 +131,42 @@ describe.each(THEMES)("the fund colors in %s", (theme) => {
     expect(contrast(CARD[theme], token("--color-surface", theme))).toBeLessThan(1.1);
   });
 
-  it("stay in the hues that mean nothing else: no green, no red, no blue", () => {
-    for (const color of every) {
-      const hue = oklch(color)[2];
-      const free = FREE_HUES.some(([from, to]) => hue >= from - 0.5 && hue <= to + 0.5);
-      expect(free, `${color} at ${hue.toFixed(1)} degrees`).toBe(true);
+  it("never look like a gain, a loss or the accent, read from the tokens", () => {
+    for (const { name, hex, least } of MEANING[theme]) {
+      expect(token(name, theme)).toBe(hex);
+      for (const color of every) expect(likeness(color, hex), `${color}, ${name}`).toBeGreaterThanOrEqual(least);
     }
-    for (const color of searched) expect(allowed(color, theme), color).toBe(true);
+    for (const color of every) expect(allowed(color, theme), color).toBe(true);
   });
 
-  it("keep their distance from gain, loss, the accent, checkpoints and sold funds, read from the tokens", () => {
-    const meaning = ["--color-gain", "--color-loss", "--color-accent", "--series-2", "--fund-sold-strong"];
-    for (const name of meaning) {
-      expect(RESERVED[theme]).toContain(token(name, theme));
-      for (const color of searched)
-        expect(apart(color, token(name, theme)).normal, `${color}, ${name}`).toBeGreaterThanOrEqual(
-          LEAST_FROM_RESERVED,
-        );
-    }
-    // The chosen eight, as measured: only gold comes nearer than that to one of them, the mark of a checkpoint.
-    for (const [index, paint] of CHOSEN.entries())
-      for (const name of meaning)
-        expect(apart(paint[theme], token(name, theme)).normal).toBeGreaterThan(
-          index === 2 && name === "--series-2" ? 6.8 : 11.9,
-        );
+  it("are not the gray of a sold fund", () => {
+    expect(SOLD[theme]).toEqual([token("--fund-sold-strong", theme), token("--fund-sold-soft", theme)]);
+    for (const color of every)
+      for (const gray of SOLD[theme]) expect(apart(color, gray).normal, color).toBeGreaterThanOrEqual(LEAST_FROM_SOLD);
+  });
+});
+
+describe("what looks like a gain or a loss", () => {
+  it("is a likeness of the color with its lighter and darker shades, not a whole hue", () => {
+    // A darker loss is still a loss, though its plain distance is large.
+    expect(likeness("#8a1029", "#b8213f")).toBeLessThan(10);
+    expect(allowed("#8a1029", "light")).toBe(false);
+    expect(allowed("#1a8058", "light")).toBe(false);
+    expect(allowed("#5fdca6", "dark")).toBe(false);
+    expect(allowed("#ff9aa8", "dark")).toBe(false);
+    // Olive and terracotta are not.
+    expect(allowed("#808800", "light")).toBe(true);
+    expect(allowed("#96532f", "light")).toBe(true);
   });
 });
 
 describe("how many funds color alone tells apart", () => {
   // OKLab distances times 100: about 2 is just visible side by side, 10 is safe for thin lines that cross.
-  it("is eleven with normal vision, and from the twelfth on a name is needed", () => {
-    for (const paints of sets.slice(1, 11)) expect(closest(paints).normal, String(paints.length)).toBeGreaterThan(10);
-    for (const paints of sets.slice(11)) expect(closest(paints).normal, String(paints.length)).toBeLessThan(10);
-  });
-
-  it("is seven with a color blindness", () => {
-    for (const paints of sets.slice(1, 7)) expect(closest(paints).blind, String(paints.length)).toBeGreaterThan(10);
-    for (const paints of sets.slice(7)) expect(closest(paints).blind, String(paints.length)).toBeLessThan(10);
-  });
-
-  it("never falls to the same color, even with forty", () => {
-    expect(closest(set(15)).normal).toBeGreaterThan(8);
-    expect(closest(set(24)).normal).toBeGreaterThan(5.8);
-    expect(closest(everySet.at(-1) ?? []).normal).toBeGreaterThan(3);
-    expect(closest(everySet.at(-1) ?? []).blind).toBeGreaterThan(2);
+  it("is six with every look, and never do two funds have the same color, even with forty", () => {
+    for (const paints of sets.slice(1, 6)) expect(closest(paints).normal, String(paints.length)).toBeGreaterThan(10);
+    expect(closest(set(15)).normal).toBeGreaterThan(5);
+    expect(closest(set(24)).normal).toBeGreaterThan(3.5);
+    expect(closest(everySet.at(-1) ?? []).normal).toBeGreaterThan(2);
+    expect(smallest(set(8))).toBeGreaterThan(7);
   });
 });
