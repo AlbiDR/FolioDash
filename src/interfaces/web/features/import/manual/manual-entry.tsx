@@ -13,11 +13,13 @@ import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import type { StatementUnits } from "../../../../../core/portfolio/share-price";
 import { AmountField } from "../../../presentation/amount-field";
 import { Amount } from "../../../presentation/privacy/privacy";
+import { LastShares } from "./last-shares";
 import { useImportStep } from "../steps/use-import-step";
 import { CashQuestions } from "../cash-questions";
 import type { ManualSheetBuilder, RemoteSave, ReviewStatement } from "../../../../../applications/import/import-model";
 import {
   type ManualRow,
+  lastShares,
   manualSource,
   prepareManualStatement,
   priceJumpText,
@@ -186,6 +188,10 @@ export function ManualEntry(props: {
             const checked = prepareManualStatement([row]);
             const errors = attempted && !checked.ok ? checked.errors : [];
             const unchanged = row.last !== undefined && row.amount.trim() === "";
+            const offered =
+              row.known && (row.shares ?? "").trim() === ""
+                ? lastShares(props.ledger, props.units ?? [], row.isin)
+                : null;
             // Each part is marked for its own mistake, and points to the list that says what it is.
             const wrong = wrongParts(row);
             const marked = (part: boolean) =>
@@ -242,6 +248,21 @@ export function ManualEntry(props: {
                     id={`${row.id}-shares`}
                     label="Shares held"
                     hint="The number of shares, for example 12,5"
+                    hintHidden={offered !== null}
+                    note={
+                      <ShowWhen value={offered}>
+                        {(shares) => (
+                          <LastShares
+                            fund={row.name}
+                            shares={shares}
+                            onUse={() => {
+                              focusAfterRender(`${row.id}-shares`);
+                              update(row.id, "shares", shares);
+                            }}
+                          />
+                        )}
+                      </ShowWhen>
+                    }
                     {...marked(wrong.shares)}
                   >
                     {(control) => (

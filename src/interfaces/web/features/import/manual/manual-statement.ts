@@ -39,6 +39,16 @@ export function plainDecimal(typed: string | undefined): string | null {
   return /[1-9]/u.test(text) ? text : null;
 }
 
+/**
+ * How many shares of a fund the last statement lists, written as a person types it here, or null when that statement
+ * lists none. An older count is never offered: shares may have been bought or sold since, and nothing here would say so.
+ */
+export function lastShares(ledger: LedgerState, statements: readonly StatementUnits[], isin: string): string | null {
+  const latest = ledger.snapshots.at(-1)?.date;
+  const typed = statements.find((statement) => statement.date === latest)?.units[isin]?.replace(".", ",");
+  return typed === undefined || plainDecimal(typed) === null ? null : typed;
+}
+
 /** An optional figure is fine when empty or readable; it is wrong only when something unreadable was typed. */
 function optionalWrong(typed: string | undefined): boolean {
   return (typed ?? "").trim() !== "" && plainDecimal(typed) === null;

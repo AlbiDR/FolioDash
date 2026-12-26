@@ -10,6 +10,7 @@ import { parseStoredSheet, toStoredSheet } from "../../../../../core/statements/
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { nameFundId } from "../../../../../core/values/isin";
 import {
+  lastShares,
   manualSource,
   plainDecimal,
   priceJumps,
@@ -186,6 +187,21 @@ describe("a typed share count that makes the price jump", () => {
   });
 });
 
+describe("the share count of the last statement", () => {
+  const ledger = { snapshots: [{ date: "2025-12-31" }, { date: "2026-01-31" }] } as unknown as LedgerState;
+  const on = (date: string, units: string) => [{ date: date as IsoDate, units: { [row.isin]: units } }];
+  it("is offered as a person types it, so it reads back as the same number", () => {
+    const shares = lastShares(ledger, on("2026-01-31", "1245.318"), row.isin);
+    expect(shares).toBe("1245,318");
+    expect(plainDecimal(shares ?? "")).toBe("1245.318");
+  });
+  it("is not offered from an older statement, for another fund, or when it is not a count above zero", () => {
+    expect(lastShares(ledger, on("2025-12-31", "12"), row.isin)).toBeNull();
+    expect(lastShares(ledger, on("2026-01-31", "12"), "IE0004445016")).toBeNull();
+    expect(lastShares(ledger, on("2026-01-31", "0"), row.isin)).toBeNull();
+    expect(lastShares(ledger, [], row.isin)).toBeNull();
+  });
+});
 describe("a fund typed without an ISIN", () => {
   const nameless = { name: "Synthetic pension", isin: "", amount: "100,00" };
 

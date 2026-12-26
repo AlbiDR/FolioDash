@@ -213,12 +213,13 @@ One row is a source template; a fund-link template can render many controls. All
 | 05dd3e09540f-1 | [import-view.tsx:443](../../src/interfaces/web/features/import/import-view.tsx#L443) | button / action | Back to adding a statement | SOURCE CLASSIFIED; STATES OPEN |
 | f82beddaa650-1 | [fund-draft-fields.tsx:28](../../src/interfaces/web/features/import/manual/fund-draft-fields.tsx#L28) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 41d6ecf19873-1 | [fund-draft-fields.tsx:40](../../src/interfaces/web/features/import/manual/fund-draft-fields.tsx#L40) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 780d4b3a3305-1 | [manual-entry.tsx:248](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L248) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| f33adc0b771f-1 | [manual-entry.tsx:283](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L283) | button / action | { row.known ? 'Mark ${row.name} as no longer held' : 'Remove ${row.name.trim() &#124;&#124; 'ne | SOURCE CLASSIFIED; STATES OPEN |
-| 7e193310fd16-1 | [manual-entry.tsx:310](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L310) | button / action | Undo removal | SOURCE CLASSIFIED; STATES OPEN |
-| 02b68b1b2c81-1 | [manual-entry.tsx:331](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L331) | button / action | Add a new fund | SOURCE CLASSIFIED; STATES OPEN |
-| ab89f7db67ea-1 | [manual-entry.tsx:376](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L376) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
-| 1ff564f29aa8-1 | [manual-entry.tsx:390](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L390) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
+| 3f6050b8f489-1 | [last-shares.tsx:25](../../src/interfaces/web/features/import/manual/last-shares.tsx#L25) | button / action | {'Use it: the shares of ${props.fund} on the last statement'} | SOURCE CLASSIFIED; STATES OPEN |
+| 780d4b3a3305-1 | [manual-entry.tsx:269](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L269) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| f33adc0b771f-1 | [manual-entry.tsx:304](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L304) | button / action | { row.known ? 'Mark ${row.name} as no longer held' : 'Remove ${row.name.trim() &#124;&#124; 'ne | SOURCE CLASSIFIED; STATES OPEN |
+| 7e193310fd16-1 | [manual-entry.tsx:331](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L331) | button / action | Undo removal | SOURCE CLASSIFIED; STATES OPEN |
+| 02b68b1b2c81-1 | [manual-entry.tsx:352](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L352) | button / action | Add a new fund | SOURCE CLASSIFIED; STATES OPEN |
+| ab89f7db67ea-1 | [manual-entry.tsx:397](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L397) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
+| 1ff564f29aa8-1 | [manual-entry.tsx:411](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L411) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
 | 9a84acb9000d-1 | [replacing-notice.tsx:25](../../src/interfaces/web/features/import/saved/replacing-notice.tsx#L25) | button / action | Keep it as it is | SOURCE CLASSIFIED; STATES OPEN |
 | 84a8359e7c30-1 | [saved-statements.tsx:49](../../src/interfaces/web/features/import/saved/saved-statements.tsx#L49) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5d94404bd5d2-1 | [statement-row.tsx:47](../../src/interfaces/web/features/import/saved/statement-row.tsx#L47) | button / action | {'Replace the statement of ${date}'} | SOURCE CLASSIFIED; STATES OPEN |

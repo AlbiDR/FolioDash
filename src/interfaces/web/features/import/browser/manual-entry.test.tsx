@@ -234,3 +234,40 @@ it("warns on the review step when typed shares make the price jump, and still le
   await settle();
   expect(host.querySelector(".review:not([hidden]) .notice-warning:not(.step-copy *)")).toBeNull();
 });
+
+it("offers the last statement's shares, types them on a press, and keeps them private while amounts are hidden", async () => {
+  const draw = (hidden: boolean): void => {
+    render(
+      <PrivacyProvider hidden={hidden}>
+        <ManualEntry
+          ledger={ledger()}
+          workbookId={undefined}
+          buildSheet={buildManualSheet}
+          units={[{ date: date("2026-10-31"), units: { [A]: "245.318" } }]}
+          createRevision={() => "synthetic-6"}
+          onRecord={() => undefined}
+        />
+      </PrivacyProvider>,
+      host,
+    );
+  };
+  draw(true);
+  await settle();
+  const line = (): HTMLElement | null => host.querySelector(".last-shares");
+  const shares = host.querySelector<HTMLInputElement>("[id$='-shares']");
+  expect(line()?.textContent).not.toContain("245");
+  expect(line()?.querySelector("button")?.tabIndex).toBe(-1);
+  draw(false);
+  await settle();
+  expect(line()?.textContent).toContain("Last statement: 245,318");
+  // Nothing is assumed: the box stays empty until the person presses.
+  expect(shares?.value).toBe("");
+  host
+    .querySelector<HTMLDetailsElement>(".manual-fund-advanced details, details.manual-fund-advanced")
+    ?.setAttribute("open", "");
+  line()?.querySelector("button")?.click();
+  await settle();
+  expect(shares?.value).toBe("245,318");
+  expect(document.activeElement).toBe(shares);
+  await expect.poll(() => line()).toBeNull();
+});

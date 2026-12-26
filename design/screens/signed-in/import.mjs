@@ -88,7 +88,15 @@ function manualFund(p, phone, f, value) {
   P.hint(c, f.isin);
   const well = instance(c, C["Search field"], { Placeholder: value ?? f.last }, P.full);
   if (value) P.fix(well, { name: "Placeholder" }, { fill: { $var: "color/text" } });
-  P.disclosure(c, "Advanced (optional)");
+  instance(c, C["Disclosure row"], { Label: "Advanced (optional)", Chevron: value ? "Up" : "Down" }, P.full);
+  if (value) { // opened: the last statement's count waits under its box, and one press types it
+    P.hint(c, "Add what the statement shows to follow this fund's price per share. Leave both empty if you do not have them.");
+    const shares = P.field(c, "Shares held", " ");
+    const line = frame(shares, { name: "Last statement", layout: "h", cross: "center", gap: "space/3" });
+    text(line, "Last statement: 245,318", "caption/regular", "color/muted");
+    P.link(line, "Use it");
+    P.field(c, "Cost per share (EUR)", " ", { help: "What one share cost you, for example 45,67" });
+  }
   const foot = frame(c, { name: "Foot", layout: "h", main: "spaceBetween", cross: "center" });
   P.status(foot, value ? "New" : "Not entered", value ? "New value" : "Unchanged"); // the app's tones: new, open
   linkAtEnd(foot, "Sold completely");
