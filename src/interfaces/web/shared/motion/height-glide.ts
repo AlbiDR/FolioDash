@@ -4,7 +4,8 @@ import { createMotion, timingFrom } from "./animate";
 
 interface GlideState {
   readonly motion: ReturnType<typeof createMotion>;
-  /** The height the box last rested at, and the one before it: what its glide starts from when the box changes height. */
+  /** The height the box last rested at, and the one before it. That one counts only in the frames right after a change:
+   * past them it is the resting height too, or a key that changes no height would glide from a height long gone. */
   height: number;
   before: number;
   key: string;
@@ -58,6 +59,11 @@ export function useHeightGlide(box: RefObject<HTMLElement | null>, changeKey: st
         if (Math.abs(height - state.height) < 0.5) return;
         state.before = state.height;
         state.height = height;
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            if (state.height === height) state.before = height;
+          }),
+        );
       });
       state.observer.observe(node);
       state.watching = node;
@@ -77,12 +83,12 @@ export function useHeightGlide(box: RefObject<HTMLElement | null>, changeKey: st
     // The observer may have seen the new layout already, in the frame that changed it: the height to glide from is then
     // the one before.
     const previous = Math.abs(state.height - height) < 1 ? state.before : state.height;
-    state.before = previous;
+    state.before = height;
     state.height = height;
     state.key = changeKey;
-    if (previous === 0 || Math.abs(previous - height) < 1) return;
-    if (Math.max(previous, height) > upTo * window.innerHeight) return;
     const from = Math.abs(drawn - height) >= 1 ? drawn : previous;
+    if (previous === 0 || Math.abs(from - height) < 1) return;
+    if (Math.max(from, height) > upTo * window.innerHeight) return;
     const animation = state.motion.play(
       node,
       // style-allow layout-motion: the box's own height is the change, and nothing cheaper moves what is below it

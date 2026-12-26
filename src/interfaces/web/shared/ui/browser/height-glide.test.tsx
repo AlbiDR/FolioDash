@@ -50,3 +50,39 @@ it("leaves a glide running when something unrelated re-renders", async () => {
   render(<Box rows={5} changeKey="b" />, host);
   expect(box().getAnimations()).toHaveLength(1);
 });
+
+const rest = async (): Promise<void> => {
+  await Promise.all(
+    box()
+      .getAnimations()
+      .map((glide) => glide.finished),
+  );
+  for (let frame = 0; frame < 4; frame += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+};
+
+it("stays still when its key changes and its height does not, after a glide and after a change without one", async () => {
+  render(<Box rows={8} changeKey="all" />, host);
+  await rest();
+  render(<Box rows={1} changeKey="found" />, host);
+  expect(box().getAnimations()).toHaveLength(1);
+  await rest();
+  render(<Box rows={1} changeKey="found, amounts hidden" />, host);
+  expect(box().getAnimations()).toHaveLength(0);
+  expect(box().getBoundingClientRect().height).toBe(40);
+  render(<Box rows={5} changeKey="found, amounts hidden" />, host);
+  await rest();
+  render(<Box rows={5} changeKey="found, amounts shown" />, host);
+  expect(box().getAnimations()).toHaveLength(0);
+});
+
+it("goes on from where it is drawn when its key changes midway and its height does not", async () => {
+  render(<Box rows={8} changeKey="all" />, host);
+  await rest();
+  render(<Box rows={1} changeKey="found" />, host);
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  const drawn = box().getBoundingClientRect().height;
+  expect(drawn).toBeGreaterThan(41);
+  render(<Box rows={1} changeKey="found, amounts hidden" />, host);
+  expect(box().getAnimations()).toHaveLength(1);
+  expect(Math.abs(box().getBoundingClientRect().height - drawn)).toBeLessThan(30);
+});
