@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "name": "oxc-parser",
+    "kind": "npm",
+    "current": "0.163.0",
+    "latest": "0.164.0",
+    "since": "2026-12-26"
+  }
+]
