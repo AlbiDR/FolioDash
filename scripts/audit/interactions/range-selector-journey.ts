@@ -9,6 +9,20 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "[...document.querySelectorAll('.range-selector button')].every(n=>getComputedStyle(n).getPropertyValue('--interaction-family').trim()==='period-option')",
     "period options retain their specific contract classification",
   );
+  // The line of the period chosen next, as it is drawn when nothing moves: what the moving line must come to rest on.
+  const linePaths = `JSON.stringify([...document.querySelector('#total-chart-title').closest('figure').querySelectorAll('path.line')].map(p=>p.getAttribute('d')))`;
+  const pressPeriod = (name: string): string =>
+    `[...document.querySelectorAll('.range-selector[data-size=range] button')].find(b=>b.textContent==='${name}').click()`;
+  const opened = await evaluate(
+    "document.querySelector('.range-selector[data-size=range] button[aria-pressed=true]').textContent",
+  );
+  await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await evaluate(pressPeriod("1M"));
+  await delay(WAIT.transition);
+  const still = await evaluate(linePaths);
+  await evaluate(pressPeriod(String(opened)));
+  await delay(WAIT.transition);
+  await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
   await evaluate(
     "window.auditSelector=document.querySelector('.range-selector[data-size=range]');window.auditOption=window.auditSelector.querySelector('button');window.auditChart=document.querySelector('#total-chart-title').closest('figure');window.auditPaths=[...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d'));window.auditOption.focus();window.auditOption.click()",
   );
@@ -34,14 +48,6 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "JSON.stringify([...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d')))!==JSON.stringify(window.auditPaths)",
     "range applies actual chart geometry immediately",
   );
-  await evaluate(
-    "window.auditGeometry=[...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d'))",
-  );
-  await delay(WAIT.transition);
-  await check(
-    "JSON.stringify(window.auditGeometry)===JSON.stringify([...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d')))",
-    "chart cue never interpolates financial paths",
-  );
   // Slow CI renderers can still be settling the preceding real range change.
   // Wait for it to finish before proving that a reselect starts no new cue.
   await waitFor(
@@ -51,6 +57,13 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
       )) === true,
     "initial range update settles before its active-period reselect",
   );
+  // On its way the line may take shapes between two periods (owner, 2026-12-26). At rest it is exactly the computed one.
+  await waitFor(
+    async () => (await evaluate(linePaths)) === still,
+    "moving chart line comes to rest exactly on the recorded values",
+  );
+  await delay(WAIT.transition);
+  await check(`${linePaths}===${JSON.stringify(still)}`, "chart line at rest never leaves the recorded values");
   await evaluate(
     "window.auditPaths=[...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d'));window.auditOption.click()",
   );
