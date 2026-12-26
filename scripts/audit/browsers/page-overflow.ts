@@ -185,7 +185,7 @@ async function checkGroup(page: Page, route: string, selector: string, group: nu
  */
 async function settleMotion(page: Page, where: string): Promise<void> {
   const settled = await page.evaluate<boolean>(`new Promise((resolve) => {
-    const deadline = performance.now() + 4000;
+    const deadline = performance.now() + ${String(WAIT.slowStart)};
     const check = () => {
       const moving = document.getAnimations().filter((animation) => animation.timeline instanceof DocumentTimeline && animation.playState === "running" && animation.effect !== null && animation.effect.getComputedTiming().iterations !== Infinity && !(animation.effect.target instanceof Element && !animation.effect.target.checkVisibility()));
       if (moving.length === 0) resolve(true);
@@ -194,10 +194,10 @@ async function settleMotion(page: Page, where: string): Promise<void> {
     };
     check();
   })`);
-  // A page still moving after four seconds would be measured part way through an arrival, so it is a finding itself.
+  // A page still moving after that long would be measured part way through an arrival, so it is a finding itself.
   expectThat(
     settled,
-    "finite motion was still running four seconds later, so the boxes could not be measured at rest",
+    `finite motion was still running ${String(WAIT.slowStart / 1000)} seconds later, so the boxes could not be measured at rest`,
     where,
   );
   await delay(WAIT.click);

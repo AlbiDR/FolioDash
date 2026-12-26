@@ -31,7 +31,8 @@ describe("synthetic history growth", () => {
     expect(model.dates).toHaveLength(1200);
     expect(model.funds).toHaveLength(100);
     expect(model.funds.every((fund) => fund.values.length === 1200 && fund.netInvested.length === 1200)).toBe(true);
-  });
+    // It checks the figures, not the speed: a busy runner once needed more than the default five seconds.
+  }, 30_000);
   it.each([
     [0, 1],
     [1201, 1],
