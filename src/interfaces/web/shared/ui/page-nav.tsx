@@ -4,16 +4,17 @@ import { glideTo } from "../hooks/glide-to";
 import { Button } from "../controls/actions/button";
 import { layoutTop } from "../motion/page/layout-top";
 import { ChoiceThumb } from "../motion/flow/choice-thumb";
+import { readingLine, sectionAt, sectionZones, type SectionZone } from "../motion/page/section-zones";
 
 /**
  * The section bar: the sections of a screen as options in one track, on every screen that has them. Each option scrolls to its section's heading and moves focus there without changing the route, so the address
  * bar and bookmarks stay as they are. The option of the section on screen is the current one: the first until a later
- * section reaches the middle of the viewport. A tapped option stays current while the page glides to its section, so the
- * sections passed on the way do not flicker through the bar, and a section the page cannot bring to the middle (the
- * last one, near the end of the page) still reads as the one chosen.
+ * section reaches the middle of the window (its foot at the end of the page), and again on the way back; sections side by side take turns
+ * (motion/page/section-zones.ts). A tapped option stays current while the page glides to its section, so the
+ * sections passed on the way do not flicker through the bar, and until the page is scrolled into another section.
  *
- * The options are buttons, not fragment links, because the app routes on the address's fragment; so the section on screen
- * is found with an IntersectionObserver, the fallback the platform's own scroll-spy (`:target-current`) documents, and
+ * The options are buttons, not fragment links, because the app routes on the address's fragment; so the platform's own
+ * scroll-spy (`:target-current`) has nothing to follow, and the section on screen is found from where the sections lie and
  * mirrored in `aria-current`.
  *
  * @catalogue Layout and navigation
@@ -29,6 +30,10 @@ export function PageNav(props: {
   const [pinned, setPinned] = useState(false);
   const bar = useRef<HTMLElement>(null);
   const jumping = useRef<(() => void) | null>(null);
+  /** The option last pressed and the section the page then came to rest in: it stays current until the page leaves that. */
+  const chosen = useRef<{ readonly id: string; at: string | undefined } | null>(null);
+  /** Reads the section the page is in now. */
+  const place = useRef<() => string | undefined>(() => undefined);
   useEffect(() => {
     const nav = bar.current;
     if (nav === null) return undefined;
@@ -72,27 +77,44 @@ export function PageNav(props: {
     };
   }, []);
   useEffect(() => {
-    // A section is the card or section around its heading, or the disclosure itself when the target is one; the one
-    // crossing the middle of the viewport is on screen.
-    const sections = new Map<Element, string>();
-    for (const item of props.items) {
-      const target = document.getElementById(item.id);
-      if (target === null) continue;
-      const section = target instanceof HTMLDetailsElement ? target : target.closest(".card, section");
-      sections.set(section ?? target, item.id);
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = sections.get(entry.target);
-          if (entry.isIntersecting && id !== undefined && jumping.current === null) setCurrent(id);
-        }
-      },
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    for (const section of sections.keys()) observer.observe(section);
+    const targets = props.items.flatMap((item) => document.getElementById(item.id) ?? []);
+    // A section is the card or section around its heading, or the disclosure itself when the target is one. What is around
+    // another section's heading as well is the page, not the section.
+    const sections = targets.map((target) => {
+      const around = target instanceof HTMLDetailsElement ? target : target.closest<HTMLElement>(".card, section");
+      const own = around !== null && !targets.some((other) => other !== target && around.contains(other));
+      return { id: target.id, element: own ? around : target };
+    });
+    let zones: SectionZone[] = [];
+    let height = 0;
+    place.current = () => sectionAt(zones, readingLine(window.scrollY, window.innerHeight, height));
+    const follow = (): void => {
+      if (jumping.current !== null) return;
+      const now = place.current();
+      if (now === undefined || chosen.current?.at === now) return;
+      chosen.current = null;
+      setCurrent(now);
+    };
+    // Where the sections lie is read when the layout changes, never on a scroll.
+    const measure = (): void => {
+      height = document.documentElement.scrollHeight;
+      zones = sectionZones(
+        sections.map(({ id, element }) => {
+          const top = layoutTop(element);
+          return { id, top, bottom: top + element.offsetHeight };
+        }),
+      );
+      follow();
+    };
+    const layout = new ResizeObserver(measure);
+    layout.observe(document.body);
+    for (const { element } of sections) layout.observe(element);
+    window.addEventListener("scroll", follow, { passive: true });
+    window.addEventListener("resize", measure);
     return () => {
-      observer.disconnect();
+      layout.disconnect();
+      window.removeEventListener("scroll", follow);
+      window.removeEventListener("resize", measure);
       jumping.current?.();
     };
     // The items are compared by their ids: a new array with the same sections observes the same elements.
@@ -111,7 +133,10 @@ export function PageNav(props: {
                   const target = document.getElementById(item.id);
                   if (target === null) return;
                   setCurrent(item.id);
-                  holdUntilScrollEnds(jumping);
+                  chosen.current = { id: item.id, at: undefined };
+                  holdUntilScrollEnds(jumping, () => {
+                    if (chosen.current?.id === item.id) chosen.current.at = place.current();
+                  });
                   // A disclosure is opened first and its summary focused, so the jump lands on readable content.
                   if (target instanceof HTMLDetailsElement) target.open = true;
                   // The page glides to the section; reduced motion jumps at once. The pinned bar's height is kept clear
@@ -147,7 +172,7 @@ export function PageNav(props: {
  * jump that does not move the page releases at once after a short wait. Elsewhere it lasts until the page has been still
  * for that same wait.
  */
-function holdUntilScrollEnds(jumping: { current: (() => void) | null }): void {
+function holdUntilScrollEnds(jumping: { current: (() => void) | null }, ended: () => void): void {
   const STILL_MS = 250;
   const reportsEnd = "onscrollend" in window;
   // A second tap during a jump replaces the first one's hold.
@@ -158,6 +183,7 @@ function holdUntilScrollEnds(jumping: { current: (() => void) | null }): void {
     window.clearTimeout(timer);
     window.removeEventListener("scroll", moved);
     window.removeEventListener("scrollend", release);
+    ended();
   };
   const moved = (): void => {
     window.clearTimeout(timer);

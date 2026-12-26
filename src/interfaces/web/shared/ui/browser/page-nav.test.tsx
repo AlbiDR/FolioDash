@@ -112,3 +112,46 @@ it("glides to a section chosen with the keyboard, and lands at its start", async
   const { top } = heading?.getBoundingClientRect() ?? { top: Number.NaN };
   expect(top).toBeLessThan(window.innerHeight / 3);
 });
+
+it("goes back to every section on the way up, sections side by side included, and keeps a pressed one", async () => {
+  const items = ["verify", "organize", "storage"].map((id) => ({ id, label: id }));
+  render(
+    <section>
+      <PageNav items={items} />
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", height: "1200px", marginTop: "600px" }}>
+        <div class="card">
+          <h2 id="verify">Verify</h2>
+        </div>
+        <div class="card">
+          <h2 id="organize">Organize</h2>
+        </div>
+      </div>
+      <div class="card" style={{ height: "3000px" }}>
+        <h2 id="storage">Storage</h2>
+      </div>
+    </section>,
+    host,
+  );
+  const current = (): string | null | undefined => host.querySelector("[aria-current]")?.textContent;
+  const row = 600 - window.innerHeight / 2;
+  for (const [place, name] of [
+    [0, "verify"],
+    [row + 400, "verify"],
+    [row + 900, "organize"],
+    [row + 1500, "storage"],
+    [row + 900, "organize"],
+    [row + 400, "verify"],
+    [0, "verify"],
+  ] as const) {
+    window.scrollTo(0, Math.max(0, place));
+    await expect.poll(current).toBe(name);
+  }
+  // Pressed, it stays while the page rests in the other's half of the row, until the page leaves that.
+  host.querySelectorAll<HTMLButtonElement>(".page-nav-item")[1]?.click();
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  expect(current()).toBe("organize");
+  window.scrollTo(0, row + 1500);
+  await expect.poll(current).toBe("storage");
+  window.scrollTo(0, row + 400);
+  await expect.poll(current).toBe("verify");
+});

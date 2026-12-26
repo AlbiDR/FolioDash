@@ -324,7 +324,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 2251096d2cd7-1 | [use-focus-after-render.test.tsx:87](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L87) | button / action | Check | SOURCE CLASSIFIED; STATES OPEN |
 | 29710a521e11-1 | [use-focus-visibility.test.tsx:23](../../src/interfaces/web/shared/ui/browser/use-focus-visibility.test.tsx#L23) | button / action | First | SOURCE CLASSIFIED; STATES OPEN |
 | 6ae258943159-1 | [deferred-view.tsx:24](../../src/interfaces/web/shared/ui/deferred-view.tsx#L24) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN |
-| 3837263aaab6-1 | [page-nav.tsx:106](../../src/interfaces/web/shared/ui/page-nav.tsx#L106) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
+| 744bbc60b891-1 | [page-nav.tsx:128](../../src/interfaces/web/shared/ui/page-nav.tsx#L128) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
 | 9167446765a2-1 | [range-selector.tsx:51](../../src/interfaces/web/shared/ui/range-selector.tsx#L51) | button / period-option | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 
 <!-- interaction-inventory:end -->
