@@ -34,11 +34,13 @@ The build gives the worker the first 96 bits of the SHA-256 of every saved file.
 2. the browser's ordinary answer, which on a first visit is what the page has just downloaded;
 3. the network, with `cache: "reload"`.
 
+The build's label (commit and minute) is a tag in the page, not part of a script. A release that changes no script therefore downloads none, and always a new page. An app opened from a page without the tag calls its build "unknown" and reports no update.
+
 The page is always asked of the network, must name only files of its own version (`shellFilesMissing`) and must match its digest too. A page that names the same files can still carry another version's label.
 
 When the network's own answer does not match, the new version is not saved: the version in control stays and the next check tries again, as for a file that is missing. This happens while a deployment has reached only part of the host, or when something in between answers for it, such as the sign-in page of a public network. Accepting the answer, as before 2026-12-26, could save a mixture of two versions. The cost: on a network that alters every file, the app stays on its last good version.
 
-`npm run audit:app-update` checks this in Chrome and Playwright WebKit, against a local server that lets answers be kept for ten minutes like GitHub Pages: opening offline after the first visit and after each update, only changed files downloaded, a half deployed version refused, a stale answer of the browser not saved, and a broken saved version replaced by itself.
+`npm run audit:app-update` checks this in Chrome and Playwright WebKit, against a local server that lets answers be kept for ten minutes like GitHub Pages: opening offline after the first visit and after each update, only changed files downloaded, a half deployed version refused, a stale answer of the browser not saved, the new version named once after the update and in Your data, and a broken saved version replaced by itself.
 
 ## Privacy and safety rules
 

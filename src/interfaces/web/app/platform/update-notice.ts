@@ -1,4 +1,5 @@
 import type { DeviceStorage } from "../../shared/ui/storage/device-storage";
+import { UNKNOWN_BUILD } from "./build-label";
 
 const KEY = "foliodash.build.v1";
 
@@ -6,9 +7,10 @@ const KEY = "foliodash.build.v1";
  * Tells the person, once, that the app changed under them. The build label this device last ran is
  * remembered; a different label on the next start means an update happened, whether it was taken
  * by itself or by the button. A first start, or a store that cannot be used, says nothing.
- * Only the label is kept, never any figure.
+ * Only the label is kept, never any figure. A page that does not say its build is no update, and leaves the label as it was.
  */
 export function updateSeen(open: () => DeviceStorage, build: string): string | null {
+  if (build === UNKNOWN_BUILD) return null;
   try {
     const store = open();
     const before = store.getItem(KEY);

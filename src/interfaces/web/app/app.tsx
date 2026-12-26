@@ -22,6 +22,7 @@ import { resolveClientId } from "../../../adapters/browser/connection/client-id"
 import { demoVariantFrom } from "./demo/demo-portfolio";
 import { navEntryOf, routeFrom, type Route } from "./routes";
 import { watchForUpdate } from "./platform/service-worker";
+import { buildLabelOf } from "./platform/build-label";
 import { updateSeen } from "./platform/update-notice";
 import { useCheckpoints, useExpenses, useNow, useSession } from "./session/use-session";
 import { deviceToday } from "./session/local-date";
@@ -208,7 +209,8 @@ export function App(): JSX.Element {
   // A newer version of the app swaps in by itself when nobody could notice; otherwise it waits for the person's choice.
   const [applyUpdate, setApplyUpdate] = useState<(() => void) | null>(null);
   // Told once, after the start that follows an update, which version is now running.
-  const [updatedFrom] = useState(() => updateSeen(browserPrivacyStorage, __APP_BUILD__));
+  const [build] = useState(() => buildLabelOf(document));
+  const [updatedFrom] = useState(() => updateSeen(browserPrivacyStorage, build));
   // The notice stays on the page the app opened on, and leaves with it.
   const [openedOn] = useState(route.name);
   const [updateAcknowledged, setUpdateAcknowledged] = useState(false);
@@ -297,7 +299,7 @@ export function App(): JSX.Element {
               pageMotion={pageMotion}
               reviewLocked={importLocked || expenseLocked}
               updateReady={applyUpdate !== null}
-              updatedTo={updatedFrom !== null && !updateAcknowledged ? __APP_BUILD__ : null}
+              updatedTo={updatedFrom !== null && !updateAcknowledged ? build : null}
             />
             <AppNotices
               applyUpdate={applyUpdate}

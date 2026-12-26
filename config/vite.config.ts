@@ -3,7 +3,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { contentSecurityPolicyPlugin } from "./content-security-policy.ts";
-import { tidyPagePlugin } from "./page.ts";
+import { buildLabelPlugin, tidyPagePlugin } from "./page.ts";
 import { serviceWorkerPlugin } from "./pwa.ts";
 
 /** Which commit this build was made from, with "-dirty" if it holds changes that are not committed. A build with no git around says so.
@@ -35,7 +35,7 @@ export default defineConfig({
     // The helper for browsers without module preload. They open every page without it, only without the early fetch.
     modulePreload: { polyfill: false },
   },
-  define: { __APP_BUILD__: JSON.stringify(buildStamp()), __SYNTHETIC_ACCEPTANCE__: "false" },
-  plugins: [tidyPagePlugin(), contentSecurityPolicyPlugin(), serviceWorkerPlugin()],
+  define: { __SYNTHETIC_ACCEPTANCE__: "false" },
+  plugins: [buildLabelPlugin(buildStamp()), tidyPagePlugin(), contentSecurityPolicyPlugin(), serviceWorkerPlugin()],
   oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
 });

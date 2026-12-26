@@ -5,6 +5,7 @@ import { type Message, describeConnect } from "../features/account/connect-text"
 import { rememberClientId } from "../../../adapters/browser/connection/client-id";
 import { AccountView, ExpenseDataTools } from "./app-views";
 import { BuildStamp } from "../features/account/build-stamp";
+import { buildLabelOf } from "./platform/build-label";
 import { commitUrl, describeBuild } from "./platform/update-notice";
 import { browserPrivacyStorage } from "./app-model";
 import type { CheckpointSessionState } from "./session/checkpoint/checkpoint-session-core";
@@ -28,6 +29,7 @@ export function ConnectionRoute(props: {
     message: null,
     about: undefined,
   });
+  const build = buildLabelOf(document);
   return (
     <>
       <AccountView
@@ -105,7 +107,7 @@ export function ConnectionRoute(props: {
           }}
         />
       )}
-      <BuildStamp build={__APP_BUILD__} commit={commitUrl(describeBuild(__APP_BUILD__).revision)} />
+      <BuildStamp build={build} commit={commitUrl(describeBuild(build).revision)} />
     </>
   );
 }

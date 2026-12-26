@@ -138,6 +138,10 @@ if (!existsSync(`${DIST}/sw.js`)) {
     policyTag !== null && policyTag.index < page.search(/<(?:script|link|style)\b/u),
     "the Content Security Policy must come before every script, style and link",
   );
+  check(
+    (page.match(/<meta name="foliodash-build" content="[^"]+"/gu) ?? []).length === 1,
+    "the page must say once which build it is",
+  );
   check(page.includes("icons/favicon-48.png"), "the page must link the PNG favicon fallback");
   check(/rel="manifest"/u.test(page), "the page does not link the manifest");
   check(/rel="apple-touch-icon"/u.test(page), "the page does not link the Apple touch icon");

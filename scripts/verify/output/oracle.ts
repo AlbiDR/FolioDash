@@ -1,8 +1,8 @@
 // Neutrality oracle for structural refactors: a reorganisation must not change a single built byte.
 //   npm run verify:oracle -- write <file>   builds with a pinned stamp and records every built file's hash
 //   npm run verify:oracle -- check <file>   builds the same way and fails when any built file differs
-// The normal build stamps the git revision and the current minute into the bundle, which renames every
-// content-hashed file, so the oracle pins that stamp. The snapshot holds file hashes only, never contents.
+// The normal build stamps the git revision and the current minute into the page, and so into the worker's fingerprint,
+// so the oracle pins that stamp. The snapshot holds file hashes only, never contents.
 
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";

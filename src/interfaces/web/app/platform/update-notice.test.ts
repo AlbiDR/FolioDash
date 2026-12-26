@@ -23,6 +23,13 @@ it("reports the previous build once after a change, then stays quiet", () => {
   expect(updateSeen(() => store, "def5678")).toBeNull();
 });
 
+it("takes a page that does not say its build for no update, and keeps the label it had", () => {
+  const store = storeWith("abc1234");
+  expect(updateSeen(() => store, "unknown")).toBeNull();
+  expect(store.getItem()).toBe("abc1234");
+  expect(updateSeen(() => store, "def5678")).toBe("abc1234");
+});
+
 it("survives a store that cannot be used", () => {
   const broken = () => {
     throw new Error("blocked");

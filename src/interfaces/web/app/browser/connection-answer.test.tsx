@@ -1,7 +1,7 @@
 // First, as in the app: it changes how fields report what is typed.
 import { Suspense } from "preact/compat";
 import { render } from "preact";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it } from "vitest";
 import type { SessionState } from "../../../../applications/session/session-model";
 import { oneMonth } from "../../../../../tests/fixtures/saves/outcomes";
 import { press, settle } from "../../../../../tests/fixtures/saves/screen";
@@ -16,7 +16,6 @@ document.body.append(host);
 afterEach(() => {
   render(null, host);
   host.replaceChildren();
-  vi.unstubAllGlobals();
 });
 
 const CONNECTED: SessionState = {
@@ -31,7 +30,6 @@ const CONNECTED: SessionState = {
 const SIGNED_OUT: SessionState = { ...CONNECTED, mode: "signed-out", ledger: EMPTY_LEDGER, workbook: null };
 
 it("says that the device was forgotten, though forgetting replaces the view, and says it of no other spreadsheet", async () => {
-  vi.stubGlobal("__APP_BUILD__", "test");
   const { ConnectionRoute } = await import("../app-connection-route");
   const session = {
     state: CONNECTED,

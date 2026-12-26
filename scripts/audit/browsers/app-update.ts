@@ -25,7 +25,10 @@ assert.ok(engines.length > 0, `No engine is named ${String(only)}.`);
 
 const work = mkdtempSync(join(tmpdir(), "foliodash-app-update-"));
 
-/** A copy of the built app as a later release: its main stylesheet has another name, and the manifest other bytes. */
+/** Each release's commit, as its page names it. */
+const COMMITS: Readonly<Record<string, string>> = { first: "1111111", second: "2222222", third: "3333333" };
+
+/** A copy of the built app as a later release: another label, another name for its main stylesheet, other bytes in the manifest. */
 async function release(name: string): Promise<string> {
   const folder = join(work, name);
   cpSync("dist/web", folder, { recursive: true });
@@ -38,6 +41,13 @@ async function release(name: string): Promise<string> {
       writeFileSync(join(folder, file), text.replaceAll(style.slice("assets/".length), next.slice("assets/".length)));
   }
   writeFileSync(join(folder, MANIFEST), `${readFileSync(join(folder, MANIFEST), "utf8")}${" ".repeat(name.length)}`);
+  const page = readFileSync(join(folder, "index.html"), "utf8");
+  const labelled = page.replace(
+    /(name="foliodash-build" content=")[^"]*/u,
+    `$1${String(COMMITS[name])} - built 2026-12-26 10:00 UTC`,
+  );
+  assert.notEqual(labelled, page, "the page does not say which build it is");
+  writeFileSync(join(folder, "index.html"), labelled);
   await writeServiceWorker(folder);
   return folder;
 }
@@ -148,6 +158,17 @@ async function check(engine: (typeof ENGINES)[number], releases: readonly string
     await untilTrue(page, "navigator.serviceWorker.getRegistration().then((found) => found?.waiting === null)");
     await page.goto(url);
     await shows(page, "second");
+    // The version that arrived is named once, and in Your data for as long as it runs.
+    await untilTrue(page, 'document.body.textContent.replace(/\\s+/g, " ").includes("Updated to 2222222")');
+    await page.goto(`${url}#connection`);
+    await untilTrue(page, 'document.querySelector("#main-content").textContent.includes("2222222")');
+    await page.goto("about:blank");
+    await page.goto(url);
+    await shows(page, "second");
+    assert.ok(
+      !(await page.evaluate(() => document.body.textContent.includes("Updated to"))),
+      `${engine.name}: the update was announced twice`,
+    );
     assert.equal(
       await savedText(page, MANIFEST),
       readFileSync(join(second, MANIFEST), "utf8"),
