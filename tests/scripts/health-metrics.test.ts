@@ -1,5 +1,12 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { countRuleIds, healthMetrics, percentile95, type HealthLimits } from "../../scripts/lib/health-metrics";
+import {
+  countRuleIds,
+  healthMetrics,
+  percentile95,
+  verifyChecks,
+  type HealthLimits,
+} from "../../scripts/lib/health-metrics";
 
 const lines = (count: number): string => "x\n".repeat(count);
 const limits: HealthLimits = { maxLinesPerFile: 500, maxCodeFilesPerDirectory: 20 };
@@ -17,6 +24,45 @@ describe("rule IDs", () => {
   it("counts IDs at the start of a list item and not in running text", () => {
     const adr = "1. **PRN-1 First:** a\n- **ARC-1** b\n- **ARC-2** c\nSee **PRN-9** here.\n";
     expect(countRuleIds(adr)).toBe(3);
+  });
+});
+
+describe("the checks of npm run verify", () => {
+  it("counts the checks run side by side one by one, not as the one script that starts them", () => {
+    const scripts = {
+      verify: "npm run source && npm test",
+      source: "node scripts/verify/project/side-by-side.ts a b c",
+      a: "x",
+    };
+    expect(verifyChecks(scripts)).toEqual(["a", "b", "c", "test"]);
+    expect(verifyChecks({ verify: "npm run a && npm test", a: "x" })).toEqual(["a", "test"]);
+    expect(verifyChecks({})).toEqual([]);
+  });
+
+  // The single local and CI gate (GAT-3): a check may join this list, and leaves it only by a recorded decision.
+  it("are all still there, in an order where each finds what it reads", () => {
+    const { scripts } = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
+    const checks = verifyChecks(scripts);
+    for (const check of checks) expect(scripts, check).toHaveProperty([check]);
+    const source = [
+      "verify:format",
+      "verify:types",
+      "lint",
+      "verify:lint-canary",
+      "verify:repository",
+      "verify:structure",
+      "verify:docs",
+      "verify:style",
+      "verify:tests",
+      "verify:interactions",
+      "verify:shared",
+      "verify:design",
+      "verify:contributors",
+      "verify:punctuation",
+    ];
+    const ordered = ["test", "verify:coverage", "build", "audit:startup-size", "verify:pwa", "verify:content"];
+    expect(checks).toEqual([...source, ...ordered]);
+    expect(scripts["verify:types"]?.match(/verify:types:\w+/g)).toHaveLength(4);
   });
 });
 

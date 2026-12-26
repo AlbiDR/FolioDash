@@ -43,6 +43,18 @@ export function countRuleIds(adr: string): number {
 }
 
 /**
+ * The checks `npm run verify` runs, in order: every script its command names, and in place of a script that only runs
+ * others side by side (scripts/verify/project/side-by-side.ts) the ones that script lists.
+ */
+export function verifyChecks(scripts: Readonly<Record<string, string>>): string[] {
+  const named = [...(scripts["verify"] ?? "").matchAll(/npm (?:run )?([\w:-]+)/g)].map((match) => match[1] ?? "");
+  return named.flatMap((name) => {
+    const list = /^node \S*\/side-by-side\.ts (.+)$/.exec(scripts[name] ?? "")?.[1];
+    return list === undefined ? [name] : list.split(/\s+/);
+  });
+}
+
+/**
  * @param files tracked paths, relative to the repository root
  * @param read file text, or null when the file cannot be read
  * @param limits the size limits to count against, the same for every checkout that is compared
@@ -72,7 +84,6 @@ export function healthMetrics(
     dependencies?: Record<string, string>;
     devDependencies?: Record<string, string>;
   };
-  const verify = manifest.scripts?.["verify"] ?? "";
   return {
     rootEntries: new Set(files.map((file) => file.split("/")[0])).size,
     code: {
@@ -94,7 +105,7 @@ export function healthMetrics(
       development: Object.keys(manifest.devDependencies ?? {}).length,
     },
     checks: {
-      verifySteps: (verify.match(/npm (?:run )?[\w:-]+/g) ?? []).length,
+      verifySteps: verifyChecks(manifest.scripts ?? {}).length,
       npmScripts: Object.keys(manifest.scripts ?? {}).length,
     },
   };

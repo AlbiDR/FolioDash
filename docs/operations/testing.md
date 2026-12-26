@@ -26,6 +26,14 @@ None of this is live-Google or real-device proof (`GAT-5`). Every run uses synth
 
 To see what a slow device does to the rendered audits, `AUDIT_CPU_THROTTLE=10` slows the page tenfold in the interaction audit (for example `AUDIT_CPU_THROTTLE=10 npm run audit:interactions -- portfolio`). It is off by default and not part of CI. A check that passes at normal speed and fails there has found a timing assumption, as the sidebar journey did on 2026-11-27 ([the trace and fix](../design/polished-by-default.md#the-sidebar-journey-flake-2026-11-27)).
 
+## The order of `npm run verify`
+
+`npm run verify` first runs `npm run verify:source`: the checks that only read the source, started together by `scripts/verify/project/side-by-side.ts`, at most six at once and one fewer than the machine's processor cores. All of them run to their end, each output is printed whole, and the run fails when any check fails, is killed or cannot start, so one run shows every failure. The checks whose result depends on an earlier step then run one after another: the tests, the coverage ratchet that reads their report, the build, and the size report, PWA check and content scan that read the build. `npm run verify:types` starts its four TypeScript projects the same way.
+
+A new check that only reads the source goes in the list of `verify:source` in `package.json`; a check that writes a file, or reads one another check writes, goes in `verify` after what it depends on. `tests/scripts/health-metrics.test.ts` holds the full list, so a check cannot leave it unnoticed.
+
+The unit tests run in threads, each file in its own isolated environment; the script tests run in separate processes.
+
 ## Looking at your own change
 
 `npm run preview` serves the built `dist` on `http://localhost:1234`, the address the installed app always loads, so it builds first and can never show a stale bundle. The dev server (`npm run dev`) is a different address and does not update what 1234 shows. An installed app keeps its old bundle until its "Get the latest version" prompt is accepted; the banner names the commit it now runs.
