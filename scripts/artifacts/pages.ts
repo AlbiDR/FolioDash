@@ -48,12 +48,46 @@ export function framingProblems(layout: Layout): string[] {
   return problems;
 }
 
-/** Measures 8-bit RGBA rows after undoing the PNG row filters. */
+/** The Paeth predictor of the PNG standard: whichever neighbor is nearest to left + up - upLeft. */
+function paeth(left: number, up: number, upLeft: number): number {
+  const toLeft = Math.abs(up - upLeft);
+  const toUp = Math.abs(left - upLeft);
+  const toUpLeft = Math.abs(left + up - 2 * upLeft);
+  return toLeft <= toUp && toLeft <= toUpLeft ? left : toUp <= toUpLeft ? up : upLeft;
+}
+
+/**
+ * Undoes the PNG filter of one row for the alpha channel only, turning the alpha of the row above into this row's.
+ * A filter predicts a byte from the same channel of its neighbors, so the colors are never needed. `first` is where
+ * the row's first alpha byte is. An unknown filter predicts nothing here; the caller refuses it afterwards.
+ */
+function decodeAlpha(rows: Buffer, first: number, filter: number, alpha: Uint8Array): void {
+  const width = alpha.length;
+  let left = 0;
+  if (filter === 1) {
+    for (let x = 0; x < width; x++) alpha[x] = left = ((rows[first + x * 4] ?? 0) + left) & 255;
+  } else if (filter === 2) {
+    for (let x = 0; x < width; x++) alpha[x] = (rows[first + x * 4] ?? 0) + (alpha[x] ?? 0);
+  } else if (filter === 3) {
+    for (let x = 0; x < width; x++)
+      alpha[x] = left = ((rows[first + x * 4] ?? 0) + ((left + (alpha[x] ?? 0)) >> 1)) & 255;
+  } else if (filter === 4) {
+    let upLeft = 0;
+    for (let x = 0; x < width; x++) {
+      const up = alpha[x] ?? 0;
+      alpha[x] = left = ((rows[first + x * 4] ?? 0) + paeth(left, up, upLeft)) & 255;
+      upLeft = up;
+    }
+  } else {
+    for (let x = 0; x < width; x++) alpha[x] = rows[first + x * 4] ?? 0;
+  }
+}
+
+/** Measures 8-bit RGBA rows, of which only the transparency matters, after undoing the PNG row filters. */
 export function layoutOf(rows: Buffer, width: number, height: number): Layout {
   const stride = width * 4;
   const band = Math.max(1, Math.floor(width * BAND));
-  let previous = new Uint8Array(stride);
-  let current = new Uint8Array(stride);
+  const alpha = new Uint8Array(width);
   let clear = 0;
   let leftBand = 0;
   let rightBand = 0;
@@ -63,27 +97,9 @@ export function layoutOf(rows: Buffer, width: number, height: number): Layout {
   let maxY = -1;
   for (let row = 0; row < height; row++) {
     const start = row * (stride + 1);
-    const filter = rows[start] ?? 0;
-    for (let index = 0; index < stride; index++) {
-      const raw = rows[start + 1 + index] ?? 0;
-      const left = index >= 4 ? (current[index - 4] ?? 0) : 0;
-      const up = previous[index] ?? 0;
-      const upLeft = index >= 4 ? (previous[index - 4] ?? 0) : 0;
-      let predictor = 0;
-      if (filter === 1) predictor = left;
-      else if (filter === 2) predictor = up;
-      else if (filter === 3) predictor = (left + up) >> 1;
-      else if (filter === 4) {
-        const estimate = left + up - upLeft;
-        const toLeft = Math.abs(estimate - left);
-        const toUp = Math.abs(estimate - up);
-        const toUpLeft = Math.abs(estimate - upLeft);
-        predictor = toLeft <= toUp && toLeft <= toUpLeft ? left : toUp <= toUpLeft ? up : upLeft;
-      }
-      const value = (raw + predictor) & 255;
-      current[index] = value;
-      if (index % 4 !== 3) continue;
-      const x = (index - 3) / 4;
+    decodeAlpha(rows, start + 4, rows[start] ?? 0, alpha);
+    for (let x = 0; x < width; x++) {
+      const value = alpha[x] ?? 0;
       if (value === 0) clear++;
       if (value >= SOLID_ALPHA) {
         if (x < minX) minX = x;
@@ -94,7 +110,6 @@ export function layoutOf(rows: Buffer, width: number, height: number): Layout {
         else if (x >= width - band) rightBand++;
       }
     }
-    [previous, current] = [current, previous];
   }
   const painted = maxX >= 0;
   return {

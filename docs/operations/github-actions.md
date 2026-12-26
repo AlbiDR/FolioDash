@@ -191,7 +191,7 @@ Every journey belongs to exactly one part, because the parts are the only list o
 
 ## Verification speed
 
-`npm run verify` took 136 seconds on the release run for `04b3212`, 83 of them in the script tests; one file, `tests/scripts/artifacts/pages.test.ts`, took 82 seconds because each of its 17 cases builds fifteen synthetic screenshots and the assembly decodes all of them at 2480 by 3600 pixels. The desktop fixtures are now 1600 by 800, the smallest desktop picture the assembly accepts. Every framing and integrity check measures shares of the picture, so the cases and assertions are unchanged; locally the file went from 60 seconds to 9. Setup is about 10 seconds per job with the npm cache, the site is built once, the jobs run in parallel, and no job repeats another's work beyond the one-second build inside `npm run verify`.
+`npm run verify` took 136 seconds on the release run for `04b3212`, 83 of them in the script tests; one file, `tests/scripts/artifacts/pages.test.ts`, took 82 seconds because each of its 17 cases builds fifteen synthetic screenshots and the assembly decodes all of them at 2480 by 3600 pixels. The desktop fixtures are now 1600 by 800, the smallest desktop picture the assembly accepts. Every framing and integrity check measures shares of the picture, so the cases and assertions are unchanged; locally the file went from 60 seconds to 9. Since 2026-12-26 the assembly undoes the PNG filters for the transparency channel only, the one it measures, which took the same file from 8.4 seconds to 2.5. Setup is about 10 seconds per job with the npm cache, the site is built once, the jobs run in parallel, and no job repeats another's work beyond the one-second build inside `npm run verify`.
 
 ## Browser start-up and harness
 
