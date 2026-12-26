@@ -1,6 +1,7 @@
 import { type Motion, type MotionTiming } from "../../../shared/motion/animate";
-import { type HeldFade, holdFillFade } from "./camera-paint";
-import { type ChartView, type MorphTransform, cameraViews, mapAlong, mapTo } from "./geometry-morph";
+import { type HeldFade, fillTop, holdFillFade } from "./camera-paint";
+import { type DrawingGlide, glideDrawing, shapeShare } from "./drawing-glide";
+import { type ChartView, type MorphTransform, cameraViews, mapAlong, mapTo, plotAlong } from "./geometry-morph";
 import type { ChartGeometry } from "../line-chart-geometry";
 
 /** A camera morph in flight: the views it passes through, the drawing it moves, and the way to end it now. */
@@ -16,65 +17,21 @@ function matrix(map: MorphTransform): string {
   return `matrix(${[map.scaleX, 0, 0, map.scaleY, map.translateX, map.translateY].map((value) => value.toFixed(6)).join(", ")})`;
 }
 
-const smooth = (value: number): number => {
-  const clamped = Math.min(1, Math.max(0, value));
-  return clamped * clamped * (3 - 2 * clamped);
-};
-
-/** Where along the camera's way the drawings trade places: the last sliver, since a zoom on a log scale keeps the new
- * drawing sliding for its final moments, and its edge must not show over the old one while it does. */
-const HANDOVER = 0.999;
-
 /**
- * How far the new drawing has faded in at `progress` of the camera's way, and so how far the old one has faded out. They
- * trade places only over the last few percent, when both sit in the same place (earlier, the new drawing's edge would
- * show as a step across the old one): until then the drawing that leads is whole and opaque, so the chart reads as
- * one picture zooming, never one deleted and another generated.
+ * The keyframes of a drawing along the camera: its map onto each view, and the scale the marks must cancel to stay round
+ * (`--camera-x`, `--camera-y`, read by `[data-morphing] circle` in chart-arrival.css).
  */
-export function crossFade(progress: number): { readonly arriving: number; readonly leaving: number } {
-  const arriving = smooth((progress - HANDOVER) / (1 - HANDOVER));
-  return { arriving, leaving: 1 - arriving };
-}
-
-/** The time a view spans, which decides which of two drawings is the whole picture that the other is a part of. */
-function span(view: ChartView): number {
-  return view.time[1] - view.time[0];
-}
-
-/**
- * The keyframes of a drawing along the camera: its map onto each view, the scale the marks must cancel to stay round
- * (`--camera-x`, `--camera-y`, read by `[data-morphing] circle` in chart-arrival.css), and its opacity when it fades.
- */
-export function cameraFrames(
-  views: readonly ChartView[],
-  drawing: ChartView,
-  fade: "arriving" | "leaving" | null,
-): Keyframe[] {
+export function cameraFrames(views: readonly ChartView[], drawing: ChartView): Keyframe[] {
   const last = Math.max(1, views.length - 1);
-  const frameAt = (offset: number, map: MorphTransform): Keyframe => ({
-    offset,
-    transform: matrix(map),
-    "--camera-x": String(map.scaleX),
-    "--camera-y": String(map.scaleY),
-    ...(fade === null ? {} : { opacity: String(crossFade(offset)[fade]) }),
+  return views.map((view, index) => {
+    const map = mapTo(drawing, view);
+    return {
+      offset: index / last,
+      transform: matrix(map),
+      "--camera-x": String(map.scaleX),
+      "--camera-y": String(map.scaleY),
+    };
   });
-  const frames = views.map((view, index) => frameAt(index / last, mapTo(drawing, view)));
-  // The fade has its own keyframe where it starts, on the straight line the animation draws between its neighbours, so
-  // it changes nothing about where the drawing is.
-  const before = views.at(-2);
-  const end = views.at(-1);
-  if (fade === null || before === undefined || end === undefined) return frames;
-  const from = mapTo(drawing, before);
-  const to = mapTo(drawing, end);
-  const share = (HANDOVER - (last - 1) / last) * last;
-  const mix = (a: number, b: number): number => a + (b - a) * share;
-  const start = frameAt(HANDOVER, {
-    scaleX: mix(from.scaleX, to.scaleX),
-    scaleY: mix(from.scaleY, to.scaleY),
-    translateX: mix(from.translateX, to.translateX),
-    translateY: mix(from.translateY, to.translateY),
-  });
-  return [...frames.slice(0, -1), start, frames[frames.length - 1] as Keyframe];
 }
 
 /** Gives each id in a copy a name of its own and points the copy's paint at it, so no id repeats the layer's. */
@@ -94,10 +51,12 @@ function renameIds(copy: Element): void {
 }
 
 /**
- * Flies the camera from `from` to `to`. The settled drawing in `node` (drawn in `to`) arrives; a copy of the old one,
- * `ghost`, drawn in `ghostDrawing`, leaves beneath it, both on the same views so every mark follows the zoom. Both are
- * clipped to the plot while they move, so a long history zoomed in never crosses the axes. Returns null when nothing
- * should move (reduced motion, or no animation support).
+ * Flies the camera from `from` to `to`. The settled drawing in `node` (drawn in `to`) flies whole and opaque all the
+ * way, starting in the shape the old drawing had and gliding into its own (drawing-glide.ts), so no drawing ever takes
+ * over from another. A copy of the old one, `ghost`, drawn in `ghostDrawing`, carries beneath it only the lines and diamonds
+ * the new one has no counterpart for, which fade as they leave. Both ride the same views, so every mark follows the zoom,
+ * and both are clipped to the plot while they move, so a long history zoomed in never crosses the axes. Returns null
+ * when nothing should move (reduced motion, or no animation support).
  */
 export function flyCamera(options: {
   readonly motion: Motion;
@@ -114,22 +73,20 @@ export function flyCamera(options: {
 }): Flight | null {
   const { motion, node, frame, ghost, from, to } = options;
   const views = cameraViews(from, to);
-  // The drawing that spans more time holds the other's data, so it leads, opaque from the first frame to the last. Zooming
-  // out that is the new one, which starts exactly where the old one was and needs no copy of it. Zooming in it is the old
-  // one, which flies to the new view while the new one, a part of it, only takes over at the end.
-  const oldLeads = ghost !== null && options.ghostDrawing !== null && span(options.ghostDrawing) > span(to);
-  const copy = oldLeads ? ghost : null;
+  const copy = options.ghostDrawing === null ? null : ghost;
   // Ends the flight once: a flight ended by a newer one must not undo the newer one's attributes when its animation's
   // `finished` settles a moment later.
   let over = false;
-  const holds: { held: HeldFade | null; drawing: ChartView }[] = [];
+  let fade: HeldFade | null = null;
+  let glide: DrawingGlide | null = null;
   const finish = (): void => {
     if (over) return;
     over = true;
     node.removeAttribute("data-morphing");
     frame?.removeAttribute("clip-path");
     ghost?.remove();
-    for (const { held } of holds) held?.release();
+    glide?.release();
+    fade?.release();
   };
   node.setAttribute("data-morphing", "");
   if (frame !== null && options.clip !== null) frame.setAttribute("clip-path", `url(#${options.clip})`);
@@ -145,21 +102,29 @@ export function flyCamera(options: {
     });
     renameIds(copy);
     node.parentNode?.insertBefore(copy, node);
-    motion.play(copy, cameraFrames(views, options.ghostDrawing, "leaving"), options.timing);
+    motion.play(copy, cameraFrames(views, options.ghostDrawing), options.timing);
   }
-  const animation = motion.play(node, cameraFrames(views, to, copy === null ? null : "arriving"), options.timing);
+  const animation = motion.play(node, cameraFrames(views, to), options.timing);
   if (animation === null) {
     finish();
     return null;
   }
-  // The fills' fades follow the camera, frame by frame, so each fades out where the settled chart's does.
-  holds.push({ held: holdFillFade(node, options.foot), drawing: to });
-  if (copy !== null && options.ghostDrawing !== null) {
-    holds.push({ held: holdFillFade(copy, options.foot), drawing: options.ghostDrawing });
-  }
+  // The fill's fade follows the camera, frame by frame, so it fades out where the settled chart's does, and its top
+  // glides with the line from the old fill's.
+  const placed = options.ghostDrawing === null ? null : mapTo(options.ghostDrawing, to);
+  const oldTop = copy === null ? null : fillTop(copy);
+  fade = holdFillFade(
+    node,
+    options.foot,
+    oldTop === null || placed === null ? null : oldTop * placed.scaleY + placed.translateY,
+  );
+  if (copy !== null && options.ghostDrawing !== null)
+    glide = glideDrawing({ node, ghost: copy, ghostView: options.ghostDrawing, from, to });
   const lay = (): void => {
-    const progress = animation.effect?.getComputedTiming().progress ?? 0;
-    for (const { held, drawing } of holds) held?.follow(mapAlong(views, drawing, progress));
+    const progress = animation.effect?.getComputedTiming().progress ?? 1;
+    const map = mapAlong(views, to, progress);
+    glide?.follow(progress, map, plotAlong(views, progress) ?? to.plot);
+    fade?.follow(map, shapeShare(progress));
   };
   lay();
   const follow = (): void => {

@@ -186,12 +186,12 @@ export function LineChart(props: LineChartProps): JSX.Element {
     geometry.plot.left + geometry.plot.width,
     !geometry.empty,
   );
-  // Changing the line choice can change the axes, so it morphs like a period change.
+  // Another point step is another line, on axes of its own, so it morphs like a period change.
   const clipId = `${props.id}-plot-clip`;
   useGeometryMorph(
     seriesLayer,
     geometry,
-    props.updateKey ?? "",
+    `${props.updateKey ?? ""} ${props.interval?.value ?? ""}`,
     geometry.empty || valueAxis.ready,
     seriesFrame,
     clipId,

@@ -1,0 +1,171 @@
+// A period or a step of the points is another line. It must glide into its own shape along the whole move and never
+// change at the end of it, where the chart used to swap one drawing for the other in a single frame.
+import { render } from "preact";
+import { afterEach, expect, it, vi } from "vitest";
+import { LineChart } from "../charts/line-chart";
+import type { ChartSeries } from "../charts/line-chart-geometry";
+import { heightsWithin, readShape } from "../charts/motion/line-shape";
+import { PrivacyProvider } from "../privacy/privacy";
+import "../../shared/tokens.css";
+import "../charts/charts.css";
+import "../charts/chart-arrival.css";
+
+const host = document.createElement("div");
+host.style.width = "720px";
+document.body.append(host);
+afterEach(() => {
+  render(null, host);
+  vi.restoreAllMocks();
+});
+
+const DAY = 86_400_000;
+const START = Date.UTC(2026, 0, 1);
+const history = (from: number, every: number): ChartSeries[] => [
+  {
+    id: "value",
+    label: "Value",
+    points: Array.from({ length: 361 }, (_, day) => day)
+      .filter((day) => day >= from && (day % every === 0 || day === 360))
+      .map((day) => ({ time: START + day * DAY, value: 1000 + day + 150 * Math.sin(day) })),
+  },
+];
+const noop = (): void => undefined;
+const steps = ["day", "month"].map((id) => ({ id, label: id }));
+const frame = (): Promise<void> =>
+  new Promise((done) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        done();
+      });
+    });
+  });
+
+function draw(period: string, from: number, step: "day" | "month", hidden = false): void {
+  render(
+    <PrivacyProvider hidden={hidden}>
+      <LineChart
+        id="density"
+        title="Performance"
+        description="A synthetic history."
+        updateKey={period}
+        interval={{ value: step, options: steps, onChange: noop }}
+        rings="always"
+        fillFirst
+        series={history(from, step === "day" ? 1 : 30)}
+        formatTime={(time) => new Date(time).toISOString().slice(0, 10)}
+        formatValue={(value) => value.toFixed(0)}
+        emptyMessage="Nothing"
+      />
+    </PrivacyProvider>,
+    host,
+  );
+}
+
+const layers = (): SVGGElement[] =>
+  [...host.querySelectorAll<SVGGElement>(".plot-sweep")].map((sweep) => sweep.parentNode as SVGGElement);
+const camera = (): Animation | undefined => layers().at(-1)?.getAnimations()[0];
+const settledLine = (): string => layers().at(-1)?.querySelector("path.line")?.getAttribute("d") ?? "";
+
+/** The line as it is drawn now, at places across the plot: what every layer shows, by its opacity and its place. */
+function shown(): number[] {
+  const seen = layers().flatMap((layer) => {
+    const { opacity, transform } = getComputedStyle(layer);
+    const map = new DOMMatrix(transform === "none" ? undefined : transform);
+    const shape = readShape([...layer.querySelectorAll("path.line")].map((path) => path.getAttribute("d") ?? ""));
+    return shape.length === 0 ? [] : [{ opacity: Number(opacity), map, shape }];
+  });
+  return Array.from({ length: 60 }, (_, index) => 40 + index * 10).map((x) => {
+    let height = 0;
+    for (const { opacity, map, shape } of seen) {
+      const at = (x - map.e) / map.a;
+      const piece = shape.find((entry) => entry.start <= at && entry.end >= at);
+      if (piece === undefined) continue;
+      height += opacity * (map.d * heightsWithin(piece, at, at)[0] + map.f);
+    }
+    return height;
+  });
+}
+const furthest = (left: readonly number[], right: readonly number[]): number =>
+  Math.max(...left.map((height, index) => Math.abs(height - (right[index] ?? 0))));
+
+async function at(share: number): Promise<number[]> {
+  for (const layer of layers())
+    for (const animation of layer.getAnimations()) {
+      animation.pause();
+      animation.currentTime = share * Number(animation.effect?.getTiming().duration);
+    }
+  await frame();
+  return shown();
+}
+
+async function settle(): Promise<void> {
+  camera()?.finish();
+  await frame();
+}
+
+type Drawing = [period: string, from: number, step: "day" | "month"];
+it.each<[string, Drawing, Drawing]>([
+  ["a shorter period with finer points", ["All", 0, "month"], ["1M", 240, "day"]],
+  ["a longer period with coarser points", ["1M", 240, "day"], ["All", 0, "month"]],
+  ["another step on the same period", ["All", 0, "day"], ["All", 0, "month"]],
+])("glides the line into its own shape along the way: %s", async (_, before, after) => {
+  draw(...before);
+  await frame();
+  await settle();
+  const old = shown();
+  draw(...after);
+  await frame();
+  expect(camera()).toBeDefined();
+  // The first frame is the old line, and the last is the new one: neither end of the move changes anything.
+  expect(furthest(old, await at(0))).toBeLessThan(1);
+  const last = await at(0.995);
+  await settle();
+  expect(furthest(last, shown())).toBeLessThan(1);
+  expect(host.querySelector(".camera-ghost, [data-morphing]")).toBeNull();
+});
+
+it("leaves exactly the drawing the chart computed, and starts a second press from what is drawn", async () => {
+  draw("1M", 240, "day");
+  await frame();
+  await settle();
+  const own = settledLine();
+  const dots = host.querySelectorAll("circle").length;
+  draw("All", 0, "month");
+  await frame();
+  const midway = await at(0.5);
+  camera()?.play();
+  draw("1M", 240, "day");
+  await frame();
+  expect(furthest(midway, await at(0))).toBeLessThan(1.5);
+  await settle();
+  expect(settledLine()).toBe(own);
+  expect(host.querySelectorAll("circle")).toHaveLength(dots);
+  expect(host.querySelector(".chart-series [style*=opacity]")).toBeNull();
+});
+
+it("changes at once under reduced motion", async () => {
+  draw("All", 0, "month");
+  await frame();
+  await settle();
+  const real = window.matchMedia.bind(window);
+  vi.spyOn(window, "matchMedia").mockImplementation((query) => {
+    const list = real(query);
+    if (query.includes("prefers-reduced-motion")) Object.defineProperty(list, "matches", { value: true });
+    return list;
+  });
+  draw("1M", 240, "day");
+  await frame();
+  expect(camera()).toBeUndefined();
+  expect(host.querySelector(".camera-ghost, [data-morphing]")).toBeNull();
+});
+
+it("carries no amount while amounts are hidden", async () => {
+  draw("All", 0, "month", true);
+  await frame();
+  await settle();
+  draw("1M", 240, "day", true);
+  await frame();
+  await at(0.4);
+  expect(camera()).toBeDefined();
+  expect(host.querySelector(".chart-plot [data-value]")).toBeNull();
+});

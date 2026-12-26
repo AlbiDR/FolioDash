@@ -9,8 +9,8 @@ import type { MorphTransform } from "./geometry-morph";
  * settled chart's does, all the way.
  */
 export interface HeldFade {
-  /** Lays the fade for a drawing that sits at `map` on its way. */
-  readonly follow: (map: MorphTransform) => void;
+  /** Lays the fade for a drawing that sits at `map` on its way, its fill `share` of the way to its own shape. */
+  readonly follow: (map: MorphTransform, share: number) => void;
   /** Puts every gradient back as it was drawn. */
   readonly release: () => void;
 }
@@ -23,29 +23,42 @@ export function refersTo(style: string, reference: string): boolean {
 /** The gradients of a drawing's fills that a held fade drives: the whole drawing's, or its copy's (ids renamed). */
 const FILL_FADES = 'linearGradient[id*="-area-fade"]';
 
+/** The top of the fills in `root` that `reference` paints, in its own coordinates; null when it paints none. */
+function topOf(root: Element, reference: string): number | null {
+  const tops = [...root.querySelectorAll<SVGPathElement>("path.area")]
+    .filter((area) => refersTo(area.getAttribute("style") ?? "", reference))
+    .map((area) => area.getBBox().y);
+  return tops.length === 0 ? null : Math.min(...tops);
+}
+
+/** Where the first fill of `root` starts to fade: as a flight that was interrupted held it, or the top of the fill. */
+export function fillTop(root: Element): number | null {
+  const gradient = root.querySelector<SVGLinearGradientElement>(FILL_FADES);
+  if (gradient === null) return null;
+  if (gradient.getAttribute("gradientUnits") === "userSpaceOnUse") return Number(gradient.getAttribute("y1"));
+  return topOf(root, `#${gradient.id}`);
+}
+
 /**
- * Takes hold of the fill fades in `root`, a drawing in the plot's coordinates whose foot of the plot is at `foot`.
- * Returns null when it has none.
+ * Takes hold of the fill fades in `root`, a drawing in the plot's coordinates whose foot of the plot is at `foot`. The
+ * fill grows out of the old drawing's, whose top was at `from`. Returns null when the drawing has none.
  */
-export function holdFillFade(root: Element, foot: number): HeldFade | null {
+export function holdFillFade(root: Element, foot: number, from: number | null = null): HeldFade | null {
   const held = [...root.querySelectorAll<SVGLinearGradientElement>(FILL_FADES)].flatMap((gradient) => {
-    const reference = `#${gradient.id}`;
-    const tops = [...root.querySelectorAll<SVGPathElement>("path.area")]
-      .filter((area) => refersTo(area.getAttribute("style") ?? "", reference))
-      .map((area) => area.getBBox().y);
-    if (tops.length === 0) return [];
-    return [{ gradient, top: Math.min(...tops) }];
+    const top = topOf(root, `#${gradient.id}`);
+    return top === null ? [] : [{ gradient, top }];
   });
   if (held.length === 0) return null;
-  for (const { gradient, top } of held) {
+  for (const { gradient } of held) {
     gradient.setAttribute("gradientUnits", "userSpaceOnUse");
     gradient.setAttribute("x1", "0");
     gradient.setAttribute("x2", "0");
-    gradient.setAttribute("y1", String(top));
   }
   return {
-    follow: (map) => {
-      for (const { gradient, top } of held) {
+    follow: (map, share) => {
+      for (const { gradient, top: own } of held) {
+        const top = from === null ? own : from + (own - from) * share;
+        gradient.setAttribute("y1", top.toFixed(3));
         // Where the foot of the plot is in the drawing's own coordinates; never at or above the top of the fill.
         const bottom = Math.max(top + 1, (foot - map.translateY) / map.scaleY);
         gradient.setAttribute("y2", bottom.toFixed(3));
