@@ -1,5 +1,5 @@
 // Your data, signed out. Wording is the live capture's, word for word.
-import { V, frame, text, instance } from "../file/lib.mjs";
+import { V, add, ref, frame, text, instance } from "../file/lib.mjs";
 import { C } from "../parts/components.mjs";
 import { sheet, fixes } from "./sections.mjs";
 import * as P from "./signed-in/parts.mjs";
@@ -47,7 +47,11 @@ export function places(parent, phone) {
   }
   return box;
 }
-export const build = (p) => text(p, "FolioDash build: 3bd393c · built 2026-12-22 15:13 UTC", "caption/regular", "color/muted", { name: "Build", fill: true });
+export function build(p) {
+  const said = "FolioDash build: ", revision = "3bd393c";
+  const line = text(p, `${said}${revision} · built 2026-12-22 15:13 UTC`, "caption/regular", "color/muted", { name: "Build", fill: true });
+  add("text.style", { id: ref(line), start: said.length, end: said.length + revision.length, textDecoration: "underline" }); // a link to its commit
+}
 export const checkpoints = (p) => instance(p, C["Disclosure row"], { Label: "View checkpoints" }, full);
 
 export function phone(x) {
