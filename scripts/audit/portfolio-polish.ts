@@ -325,26 +325,30 @@ await withLocalBrowser(async (browser) => {
     assert.equal(layout.running, 0, `${screen.name}: running under reduced motion: ${running.join(" | ")}`);
     const layoutEvidence = await assertPortfolioLayout(evaluate, screen);
     if (layoutEvidence !== undefined) results.push(layoutEvidence);
-    assert.equal(
-      await evaluate(`(() => {
-      const svg=document.querySelector('.portfolio-trend .chart-svg');if(!svg)return true;
-      const edge=svg.viewBox.baseVal.width;
-      // Right-aligned to the card margin (portfolio-mobile-redesign.md, Rules shared by every card): every label ends on
-      // the drawing's own edge, the widest starts 12 to 13px after the plot, clear of the guides, and none comes closer.
-      const ticks=[...svg.querySelectorAll('.chart-value-axis > g > text')].map(label=>{
-        const plotEdge=svg.querySelector('.chart-backdrop rect');
-        return {gap:label.getBBox().x-(plotEdge.x.baseVal.value+plotEdge.width.baseVal.value),
-          end:label.getBBox().x+label.getBBox().width};
-      });
-      const ends=ticks.map(tick=>tick.end);
-      const outerGap=edge-Math.max(...ends);
-      const widest=Math.min(...ticks.map(tick=>tick.gap));
-      return ticks.length>0 && outerGap>=-0.5 && outerGap<=0.5 && Math.max(...ends)-Math.min(...ends)<=0.5 &&
-        widest>=11.5 && widest<=13.5 && ticks.every(tick=>tick.gap>=11.5);
-    })()`),
-      true,
-      `${screen.name}: value-axis labels fit with a compact gutter and clear the plot edge`,
-    );
+    // Right-aligned to the card margin (portfolio-mobile-redesign.md, Rules shared by every card): every label ends on the
+    // drawing's own edge, the widest starts 12 to 13px after the plot, clear of the guides, and none comes closer.
+    const axis = (await evaluate(`(() => {
+      const svg=document.querySelector('.portfolio-trend .chart-svg');if(!svg)return null;
+      const plot=svg.querySelector('.chart-backdrop rect');
+      const plotEnd=plot.x.baseVal.value+plot.width.baseVal.value;
+      return {edge:svg.viewBox.baseVal.width,labels:[...svg.querySelectorAll('.chart-value-axis > g > text')].map(label=>{
+        const box=label.getBBox();
+        return {text:label.textContent,gap:box.x-plotEnd,end:box.x+box.width,glyphs:label.getComputedTextLength()};
+      })};
+    })()`)) as { edge: number; labels: { text: string; gap: number; end: number; glyphs: number }[] } | null;
+    if (axis !== null) {
+      const ends = axis.labels.map((label) => label.end);
+      const outerGap = axis.edge - Math.max(...ends);
+      const widest = Math.min(...axis.labels.map((label) => label.gap));
+      assert.ok(
+        axis.labels.length > 0 &&
+          Math.abs(outerGap) <= 0.5 &&
+          Math.max(...ends) - Math.min(...ends) <= 0.5 &&
+          widest >= 11.5 &&
+          widest <= 13.5,
+        `${screen.name}: value-axis labels fit with a compact gutter and clear the plot edge, measured ${JSON.stringify(axis)}`,
+      );
+    }
 
     // Privacy must mask exact amounts immediately while keeping the existing chart shape policy.
     assert.equal(

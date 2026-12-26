@@ -317,6 +317,8 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     }
     // Disclosures open and close.
     await go(page, "connection");
+    // The Portfolio has a disclosure of its own, which a slow runner still shows for a moment and then takes away.
+    await page.locator("h1", { hasText: "Your data" }).waitFor({ state: "attached" });
     const summary = page.locator("details > summary").first();
     // The screen can re-render once as its state settles (seen on Linux WebKit), so wait for the disclosure to be there
     // and read it through the same locator instead of looking it up again by selector.

@@ -136,10 +136,23 @@ const assertions = await runSyntheticJourney({
         deviceScaleFactor: 1,
         mobile: width < 600,
       });
+      const smallestStep = width < 368 ? 40 : 48;
+      const smallestPeriod = width < 640 ? 24 : 48;
+      const measure = `(()=>{const at=(s)=>{const e=document.querySelector('.portfolio-trend '+s);if(!e)return null;const {left,right,top,bottom}=e.getBoundingClientRect();return {left,right,top,bottom}};
+        const heading=document.querySelector('.portfolio-trend .chart-title');const words=document.createRange();if(heading)words.selectNodeContents(heading);
+        const widths=(s)=>[...document.querySelectorAll('.portfolio-trend '+s+' button')].map(b=>b.getBoundingClientRect().width);
+        return {period:at('.chart-controls > .range-selector'),step:at('.line-interval .range-selector'),title:at('.chart-title'),row:at('.chart-controls'),card:at('.chart'),
+          wordsEnd:heading?words.getBoundingClientRect().right:null,steps:widths('.line-interval'),periods:widths('.chart-controls')}})()`;
+      const placed = `(({period,step,title,row,card,wordsEnd,steps,periods})=>!!(period&&step&&title&&row&&card)&&wordsEnd<=step.left&&
+        Math.abs((title.top+title.bottom)/2-(step.top+step.bottom)/2)<1&&step.bottom<period.top&&Math.abs(step.right-row.right)<1&&
+        period.left>=card.left&&period.right<=row.right+0.5&&steps.every(w=>w>=${String(smallestStep - 0.5)})&&periods.every(w=>w>=${String(smallestPeriod - 0.5)}))(${measure})`;
       await settle(
-        `(()=>{const r=(s)=>document.querySelector('.portfolio-trend '+s)?.getBoundingClientRect();const a=r('.chart-controls > .range-selector'),b=r('.line-interval .range-selector'),title=r('.chart-title'),row=r('.chart-controls'),card=r('.chart');if(!(a&&b&&title&&row&&card))return false;const words=document.createRange();words.selectNodeContents(document.querySelector('.portfolio-trend .chart-title'));const clear=words.getBoundingClientRect().right<=b.left;const wide=(s,n)=>[...document.querySelectorAll('.portfolio-trend '+s+' button')].every(t=>t.getBoundingClientRect().width>=n-0.5);return clear&&Math.abs((title.top+title.bottom)/2-(b.top+b.bottom)/2)<1&&b.bottom<a.top&&Math.abs(b.right-row.right)<1&&a.left>=card.left&&a.right<=row.right+0.5&&wide('.line-interval',${String(width < 368 ? 40 : 48)})&&wide('.chart-controls',${String(width < 640 ? 24 : 48)})})()`,
-        `${String(width)}px: the step stands at the end of the title's line and the period in its own row, every step ${String(width < 368 ? 40 : 48)}px wide and every period at least ${String(width < 640 ? 24 : 48)}px`,
-      );
+        placed,
+        `${String(width)}px: the step stands at the end of the title's line and the period in its own row, every step ${String(smallestStep)}px wide and every period at least ${String(smallestPeriod)}px`,
+      ).catch(async (error: unknown) => {
+        // A failure says what was measured: a font drawn a little wider on another system is only seen in the numbers.
+        throw new Error(`Measured ${JSON.stringify(await evaluate(measure))}.`, { cause: error });
+      });
     }
     await call("Emulation.clearDeviceMetricsOverride");
 
