@@ -87,6 +87,10 @@ describe("computeYearTotals", () => {
     );
   });
 
+  it("gives the same totals from month rows the caller already has", () => {
+    expect(computeYearTotals(state, computePeriodCloseMetrics(state))).toEqual(totals);
+  });
+
   it("has nothing for an empty ledger", () => {
     expect(computeYearTotals(EMPTY_LEDGER)).toEqual([]);
   });

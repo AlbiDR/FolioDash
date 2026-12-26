@@ -70,6 +70,7 @@ export function overviewFromLedger(
   // Month rows and headline comparisons are month closes (FD-031); each statement keeps its own figures, under the same policy.
   const months = computePeriodCloseMetrics(state);
   const dates = state.snapshots.map((snapshot) => snapshot.date);
+  const labels = statementLabels(dates);
   const monthOf = new Map(reportingMonths(dates).map((month, index) => [dates[index], month]));
   const periodOf = (date: (typeof dates)[number]) => {
     const month = monthOf.get(date);
@@ -182,18 +183,18 @@ export function overviewFromLedger(
 
   const headline = headlineOf(
     months.map((entry) => ({ ...entry, period: periodOf(entry.date) })),
-    statementLabels(dates),
+    labels,
     dates,
   );
   return {
     source,
     dates,
     // The same rule that names a statement decides the month row it is reported in.
-    labels: statementLabels(dates),
+    labels,
     funds,
     totals: metrics.map((entry) => ({ value: entry.total, invested: entry.invested, cashUnmoved: !entry.estimated })),
     kpis,
-    yearTotals: computeYearTotals(state),
+    yearTotals: computeYearTotals(state, months),
     months: months.map((entry) => ({
       date: entry.date,
       period: periodOf(entry.date),

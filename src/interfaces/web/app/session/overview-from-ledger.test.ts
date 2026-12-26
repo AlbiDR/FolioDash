@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_LEDGER, type LedgerState } from "../../../../core/portfolio/ledger";
+import { computeYearTotals } from "../../../../core/portfolio/period-close";
+import { statementLabels } from "../../../../core/statements/statement-labels";
 import { applyImport } from "../../../../core/statements/import-plan";
 import { parseIsoDate } from "../../../../core/values/iso-date";
 import { parseIsin } from "../../../../core/values/isin";
@@ -11,6 +13,15 @@ describe("overviewFromLedger", () => {
   it("shows nothing for an empty ledger", () => {
     const model = overviewFromLedger(EMPTY_LEDGER, "recorded");
     expect(model).toMatchObject({ dates: [], funds: [], totals: [], kpis: [], months: [], source: "recorded" });
+  });
+
+  it("gives the year totals and statement names the core rules give on their own, for every demo", () => {
+    for (const { id } of DEMO_VARIANTS) {
+      const ledger = demoLedger(id);
+      const model = overviewFromLedger(ledger, "recorded");
+      expect(model.yearTotals).toEqual(computeYearTotals(ledger));
+      expect(model.labels).toEqual(statementLabels(ledger.snapshots.map((snapshot) => snapshot.date)));
+    }
   });
 
   it("shows no value before a fund was held nor after the statement that closed it", () => {

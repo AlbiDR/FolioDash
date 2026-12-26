@@ -89,10 +89,10 @@ export interface YearTotal {
  * exactly the Year to date figure, unfinished month included, and a past year's is measured from the previous
  * December's close. The first year has no December close before it, so its total is the chained return from the first
  * statement to its last close. Month cells are never compounded again, so a missing month cannot make a total disagree
- * with Year to date. Pure and deterministic.
+ * with Year to date. Pure and deterministic. A caller that already has this
+ * state's month rows passes them, so they are not computed twice.
  */
-export function computeYearTotals(state: LedgerState): YearTotal[] {
-  const rows = computePeriodCloseMetrics(state);
+export function computeYearTotals(state: LedgerState, rows = computePeriodCloseMetrics(state)): YearTotal[] {
   const dates = state.snapshots.map((snapshot) => snapshot.date);
   const months = reportingMonths(dates);
   const points = reportPoints(state);
