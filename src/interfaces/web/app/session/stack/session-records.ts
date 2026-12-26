@@ -187,11 +187,17 @@ export class SessionRecords {
         switch (outcome.status) {
           case "not-found":
             if (pending?.ok === true && pending.commandId === commandId) {
-              if (pending.predecessor === null)
-                return {
-                  status: "cannot-tell",
-                  message: "The change is not visible yet. Check again before making another change.",
-                };
+              if (pending.predecessor === null) {
+                // A write is sent only after its receipt took the predecessor. The receipt is judged again as it is
+                // cleared, because another window may have sent the change while the spreadsheet was read.
+                if (!this.core.deps.revisionPending?.clearUnsent(workbook.id, commandId))
+                  return {
+                    status: "cannot-tell",
+                    message: "The change is not visible yet. Check again before making another change.",
+                  };
+                this.core.set({ ...this.core.current, pendingRevision: null });
+                return { status: "not-recorded" };
+              }
               const fenced = await fenceRevisionDirect(
                 { rest: this.core.deps.rest, newRevision: this.core.deps.newId },
                 signed.token,

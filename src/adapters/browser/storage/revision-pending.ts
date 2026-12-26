@@ -10,6 +10,11 @@ export interface RevisionPendingStore {
   begin(workbookId: string, commandId: string): boolean;
   prepare(workbookId: string, commandId: string, predecessor: string): boolean;
   clear(workbookId: string, commandId: string): boolean;
+  /**
+   * Clears the receipt only while it holds no predecessor, which means that its write was never sent. A window still
+   * preparing that write can then no longer store the predecessor, so it sends nothing.
+   */
+  clearUnsent(workbookId: string, commandId: string): boolean;
 }
 
 export function createRevisionPendingStore(
@@ -43,6 +48,17 @@ export function createRevisionPendingStore(
       return { ok: false };
     }
   };
+  const clear = (id: string, commandId: string): boolean => {
+    const existing = load(id);
+    if (!existing.ok || existing.commandId !== commandId) return false;
+    try {
+      open().removeItem(key(id));
+      const checked = load(id);
+      return checked.ok && checked.commandId === null;
+    } catch {
+      return false;
+    }
+  };
   return {
     load,
     begin(id, commandId) {
@@ -73,16 +89,10 @@ export function createRevisionPendingStore(
         return false;
       }
     },
-    clear(id, commandId) {
+    clear,
+    clearUnsent(id, commandId) {
       const existing = load(id);
-      if (!existing.ok || existing.commandId !== commandId) return false;
-      try {
-        open().removeItem(key(id));
-        const checked = load(id);
-        return checked.ok && checked.commandId === null;
-      } catch {
-        return false;
-      }
+      return existing.ok && existing.predecessor === null && clear(id, commandId);
     },
   };
 }
