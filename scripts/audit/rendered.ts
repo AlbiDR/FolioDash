@@ -7,7 +7,7 @@ import process from "node:process";
 // package. The lanes are balanced by measured time (docs/operations/github-actions.md#lanes): rebalance them when an
 // audit grows or arrives, and keep a new audit in the lane of the engine it needs.
 //   npm run audit:rendered                      every lane, one after another, as CI runs them in parallel
-//   npm run audit:rendered -- chrome-page-overflow   one lane
+//   npm run audit:rendered -- webkit-page-overflow   one lane
 //   node scripts/audit/rendered.ts --lanes chrome    the CI matrix of one engine family (chrome or playwright)
 //   node scripts/audit/rendered.ts --lanes playwright --without firefox   the same without the lanes of one engine, which
 //                                                    a push to beta leaves to the release and the weekly run
@@ -41,7 +41,10 @@ const RECOVERY: readonly Command[] = [
 ];
 
 export const LANES: Readonly<Record<string, Lane>> = {
-  "chrome-interactions-portfolio": { engine: "chrome", commands: [["audit:interactions", "portfolio"]] },
+  "chrome-interactions-portfolio-and-reduced-motion": {
+    engine: "chrome",
+    commands: [["audit:interactions", "portfolio"], ["audit:reduced-motion"]],
+  },
   "chrome-interactions-records-and-reload": {
     engine: "chrome",
     commands: [["audit:interactions", "records"], ["audit:reload-stability"]],
@@ -54,41 +57,46 @@ export const LANES: Readonly<Record<string, Lane>> = {
     ],
     video: true,
   },
-  "chrome-accessibility-and-recovery": {
+  "chrome-accessibility-and-page-loading": {
     engine: "chrome",
-    commands: [["audit:accessibility"], ["audit:reduced-motion"], ...RECOVERY],
+    commands: [["audit:accessibility"], ["audit:page-loading", "Chrome"]],
   },
   "chrome-choreography-and-polish": {
     engine: "chrome",
     commands: [["audit:choreography"], ["audit:portfolio-polish"]],
   },
-  "chrome-page-overflow": { engine: "chrome", commands: [["audit:page-overflow", "Chrome"]] },
+  "chrome-page-overflow-and-recovery": {
+    engine: "chrome",
+    commands: [["audit:page-overflow", "Chrome"], ...RECOVERY],
+  },
   "chrome-hover-and-components": {
     engine: "chrome",
     commands: [
       ["audit:hover-frames", "Chrome"],
-      ["audit:page-loading", "Chrome"],
       ["audit:app-update", "Chrome"],
       ["test:browser", "--project", "chromium"],
     ],
   },
-  // The Safari engine is the owner's own, so it runs on every push, in lanes cut to about the same length: the page
-  // overflow audit in two shares and the rest in three lanes.
-  "webkit-page-overflow-first-half": {
+  // The Safari engine is the owner's own, so it runs on every push, in lanes cut to about the same length.
+  "webkit-page-overflow": { engine: "webkit", commands: [["audit:page-overflow", "Safari engine"]] },
+  "webkit-cross-engine-desktop-and-app-update": {
     engine: "webkit",
-    commands: [["audit:page-overflow", "Safari engine", "--shard", "1/2"]],
+    commands: [
+      ["audit:cross-engine", "Safari engine, desktop"],
+      ["audit:app-update", "Safari engine"],
+    ],
+    video: true,
   },
-  "webkit-page-overflow-second-half": {
+  "webkit-cross-engine-phone": {
     engine: "webkit",
-    commands: [["audit:page-overflow", "Safari engine", "--shard", "2/2"]],
+    commands: [["audit:cross-engine", "Safari engine, iPhone"]],
+    video: true,
   },
-  "webkit-cross-engine": { engine: "webkit", commands: [["audit:cross-engine", "Safari engine"]], video: true },
   "webkit-hover-and-page-loading": {
     engine: "webkit",
     commands: [
       ["audit:hover-frames", "Safari engine"],
       ["audit:page-loading", "Safari engine"],
-      ["audit:app-update", "Safari engine"],
     ],
   },
   "webkit-components": { engine: "webkit", commands: [["test:browser", "--project", "webkit"]] },

@@ -116,23 +116,26 @@ jobs:
           fi
           echo "run=$reused" >> "$GITHUB_OUTPUT"
 
-  build:
-    name: Build the site
-    needs: plan
-    if: needs.plan.outputs.reuse-run == ''
+  # Beside the plan and not after it, so the lanes can start as soon as the plan is known.
+  lanes:
+    name: List the audit lanes
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      chrome-lanes: ${{ steps.lanes.outputs.chrome }}
-      playwright-lanes: ${{ steps.lanes.outputs.playwright }}
+      chrome: ${{ steps.lanes.outputs.chrome }}
+      playwright: ${{ steps.lanes.outputs.playwright }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Set up the project
-        uses: ./.github/actions/setup-project
+      # The list needs Node alone, no package.
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
 
       - name: List the audit lanes
         id: lanes
@@ -142,6 +145,21 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/beta" ]]; then without=(--without firefox); fi
           printf 'chrome=%s\n' "$(node scripts/audit/rendered.ts --lanes chrome)" >> "$GITHUB_OUTPUT"
           printf 'playwright=%s\n' "$(node scripts/audit/rendered.ts --lanes playwright "${without[@]}")" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build the site
+    needs: plan
+    if: needs.plan.outputs.reuse-run == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
 
       - name: Build the production site
         run: npm run build
@@ -183,11 +201,16 @@ jobs:
 
   chrome:
     name: ${{ matrix.title }}
-    needs: build
+    # Not the build: the lane sets itself up while the site is built, then waits for it (take-built-site).
+    needs: [plan, lanes]
+    if: needs.plan.outputs.reuse-run == ''
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
-      # The fallback is only read when the build was skipped, and then no lane runs.
-      matrix: ${{ fromJSON(needs.build.outputs.chrome-lanes || '{"include":[{"lane":"skipped","title":"Chrome lanes (skipped)","video":false}]}') }}
+      # The fallback is only read when the lanes were not listed or not wanted, and then no lane runs.
+      matrix: ${{ fromJSON(needs.lanes.outputs.chrome || '{"include":[{"lane":"skipped","title":"Chrome lanes (skipped)","video":false}]}') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -200,10 +223,9 @@ jobs:
         uses: ./.github/actions/setup-project
 
       - name: Take the built site from the build job
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: ./.github/actions/take-built-site
         with:
-          name: web-build
-          path: dist/web
+          github-token: ${{ github.token }}
 
       - name: Show the Chrome and the fonts this lane uses
         run: |
@@ -233,11 +255,16 @@ jobs:
 
   playwright:
     name: ${{ matrix.title }}
-    needs: build
+    # Not the build: the lane sets itself up while the site is built, then waits for it (take-built-site).
+    needs: [plan, lanes]
+    if: needs.plan.outputs.reuse-run == ''
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
-      # The fallback is only read when the build was skipped, and then no lane runs.
-      matrix: ${{ fromJSON(needs.build.outputs.playwright-lanes || '{"include":[{"lane":"skipped","title":"WebKit and Firefox lanes (skipped)"}]}') }}
+      # The fallback is only read when the lanes were not listed or not wanted, and then no lane runs.
+      matrix: ${{ fromJSON(needs.lanes.outputs.playwright || '{"include":[{"lane":"skipped","title":"WebKit and Firefox lanes (skipped)"}]}') }}
     runs-on: ubuntu-24.04
     # Playwright's own image for the installed release (npm run verify:workflows checks the version and the digest):
     # WebKit, Firefox, ffmpeg and every system library they need, in one pull instead of 180 packages from the mirror.
@@ -256,10 +283,9 @@ jobs:
         uses: ./.github/actions/setup-project
 
       - name: Take the built site from the build job
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: ./.github/actions/take-built-site
         with:
-          name: web-build
-          path: dist/web
+          github-token: ${{ github.token }}
 
       - name: Run the lane
         env:

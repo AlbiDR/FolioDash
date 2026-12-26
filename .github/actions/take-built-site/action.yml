@@ -1,0 +1,23 @@
+name: Take the built site
+description: Wait until this run's build job has passed, then download the site it built into dist/web. The caller sets up the project first and grants actions read.
+
+inputs:
+  github-token:
+    description: A token that may read this run's jobs.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The lanes start beside the build, so their setup is over when the site is ready (docs/operations/github-actions.md#lanes).
+    - name: Wait for the build job
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: node scripts/setup/build-wait.ts
+
+    - name: Download the built site
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: web-build
+        path: dist/web

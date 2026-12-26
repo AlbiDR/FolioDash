@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -38,13 +38,13 @@ describe("the CI lanes", () => {
     expect(commandsOfEveryLane().sort()).toEqual(
       [
         ...inEachEngine("audit:interactions", ["portfolio", "records", "phone"]),
-        ...inEachEngine("audit:page-overflow", [
-          "Chrome",
-          "Safari engine --shard 1/2",
-          "Safari engine --shard 2/2",
+        ...inEachEngine("audit:page-overflow", ["Chrome", "Safari engine", "Firefox"]),
+        ...inEachEngine("audit:cross-engine", [
+          "Chrome, Pixel",
+          "Safari engine, desktop",
+          "Safari engine, iPhone",
           "Firefox",
         ]),
-        ...inEachEngine("audit:cross-engine", ["Chrome, Pixel", "Safari engine", "Firefox"]),
         ...inEachEngine("audit:hover-frames", ["Chrome", "Safari engine"]),
         ...inEachEngine("audit:page-loading", ["Chrome", "Safari engine"]),
         ...inEachEngine("audit:app-update", ["Chrome", "Safari engine"]),
@@ -84,10 +84,12 @@ describe("the CI lane matrices", () => {
     for (const item of [...chrome, ...matrix("playwright")]) expect(item.title).toMatch(/^(Chrome|WebKit|Firefox): \S/);
   });
 
-  it("cuts the WebKit page overflow audit into two shares that together hold every task", () => {
-    const names = matrix("playwright").map((item) => item.lane);
-    expect(names).toContain("webkit-page-overflow-first-half");
-    expect(names).toContain("webkit-page-overflow-second-half");
-    expect(names).not.toContain("webkit-page-overflow");
+  it("names, between the Safari lanes, every Safari profile of the cross-engine audit", () => {
+    const profiles = [
+      ...readFileSync("scripts/audit/browsers/cross-engine.ts", "utf8").matchAll(/name: "(Safari engine, [^"]+)"/gu),
+    ].map((match) => match[1] ?? "");
+    const asked = commandsOfEveryLane().flatMap((command) => /cross-engine -- (Safari.+)$/u.exec(command)?.[1] ?? []);
+    expect(profiles.length).toBeGreaterThan(0);
+    for (const profile of profiles) expect(asked.filter((name) => profile.includes(name))).toHaveLength(1);
   });
 });

@@ -293,18 +293,19 @@ type Kind = "measure" | "selectors" | "controls";
 // The selectors and the controls look the same in both schemes, so they are checked once, in dark. Only the overflow
 // measurement runs in both. Dark carries three times the work of light, so splitting by kind, not by scheme, keeps the
 // longest task short.
+// The audit mostly waits for a page to settle, so one machine runs every task at once and the longest task sets its
+// length. Dealt in five, the selectors take less time than the overflow measurement of one scheme.
+const SELECTOR_PARTS = 5;
 const TASKS: readonly {
   readonly scheme: (typeof SCHEMES)[number];
   readonly kind: Kind;
-  /** The selectors are the longest work, so they are dealt in two halves: this is the half, by position. */
-  readonly half?: 0 | 1;
+  /** The selectors are the longest work, so they are dealt in parts, one selector at one width at a time. */
+  readonly part?: number;
 }[] = [
-  // The order is the balance of `--shard 1/2` and `2/2` (about 160 s and 120 s of work, from the CI log of 2026-12-20).
-  { scheme: "dark", kind: "selectors", half: 0 },
   { scheme: "light", kind: "measure" },
-  { scheme: "dark", kind: "controls" },
-  { scheme: "dark", kind: "selectors", half: 1 },
   { scheme: "dark", kind: "measure" },
+  { scheme: "dark", kind: "controls" },
+  ...Array.from({ length: SELECTOR_PARTS }, (_, part) => ({ scheme: "dark", kind: "selectors", part }) as const),
 ];
 
 async function runTask(
@@ -312,7 +313,7 @@ async function runTask(
   engine: string,
   scheme: (typeof SCHEMES)[number],
   kind: Kind,
-  half: 0 | 1 | undefined,
+  part: number | undefined,
 ): Promise<void> {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
@@ -327,6 +328,7 @@ async function runTask(
   await page.evaluate(
     "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dismiss')?.click()",
   );
+  let dealt = 0;
   for (const width of WIDTHS) {
     const here = `${engine}, ${scheme}, ${String(width)}px`;
     const wanted =
@@ -340,12 +342,12 @@ async function runTask(
     await delay(WAIT.move);
     if (kind === "measure") for (const route of ROUTES) await measure(page, route, here);
     if (kind === "selectors")
-      for (const [position, target] of SELECTORS.entries())
-        if (
-          (half === undefined || position % 2 === half) &&
-          (target.widths === undefined || target.widths.includes(width))
-        )
+      for (const target of SELECTORS) {
+        if (target.widths !== undefined && !target.widths.includes(width)) continue;
+        if (part === undefined || dealt % SELECTOR_PARTS === part)
           await checkSelector(page, target.route, target.selector, here);
+        dealt += 1;
+      }
     if (kind === "controls") for (const route of CONTROL_ROUTES) await checkControls(page, route, here);
   }
   await context.close();
@@ -372,10 +374,10 @@ try {
         await Promise.all(
           tasks.map(async (task) => {
             const started = performance.now();
-            await runTask(browser, engine.name, task.scheme, task.kind, task.half);
+            await runTask(browser, engine.name, task.scheme, task.kind, task.part);
             // Printed so a CI log shows which task sets the audit's length.
             console.log(
-              `${engine.name}, ${task.scheme} ${task.kind}${task.half === undefined ? "" : ` ${String(task.half + 1)}/2`}: ${((performance.now() - started) / 1000).toFixed(0)} s`,
+              `${engine.name}, ${task.scheme} ${task.kind}${task.part === undefined ? "" : ` ${String(task.part + 1)}/${String(SELECTOR_PARTS)}`}: ${((performance.now() - started) / 1000).toFixed(0)} s`,
             );
           }),
         );
