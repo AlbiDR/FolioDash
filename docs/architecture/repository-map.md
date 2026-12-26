@@ -101,6 +101,7 @@ src/
         │   ├── cards/
         │   ├── charts/
         │   │   ├── axis/
+        │   │   ├── browser/
         │   │   ├── choices/
         │   │   ├── estimate/
         │   │   ├── inspection/

@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
-import { formatDateLong, MONTH_NAMES, type IsoDate } from "../../../../core/values/iso-date";
+import { useLayoutEffect, useRef } from "preact/hooks";
+import { formatDateLong, MONTH_NAMES } from "../../../../core/values/iso-date";
 import {
   expenseDayKind,
   expenseEntryStatus,
@@ -19,12 +20,26 @@ import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { usePanelClose } from "../../shared/controls/dialog/panel-close";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { usePanelRows } from "../../shared/controls/dialog/panel-rows";
-import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { Card } from "../../shared/controls/cards/card";
+import { useHeightGlide } from "../../shared/motion/height-glide";
+import { useStepCamera } from "../../shared/motion/step/step-camera";
+
+/** What another year, month or filter changes. In a row that keeps its place and height only what it says moves. */
+const RECORD_PARTS = [
+  ".expense-record > .empty-note",
+  ".expense-record > .expense-record-list > li",
+  ".expense-record > .expense-record-list .day-row-date",
+  ".expense-record > .expense-record-list .day-row-state",
+  ".expense-record > .expense-record-list .day-row-amount",
+  ".expense-record > .card-dialog",
+  ".expense-record > .card-dialog > button",
+  ".expense-record > .hint",
+];
 
 export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
   const {
+    hidden,
     year,
     reviewOnly,
     setReviewOnly,
@@ -39,8 +54,31 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
   const shownConflicts = conflicts.filter(
     (conflict) => Number(conflict.date.slice(0, 4)) === year && (month === "" || conflict.date.slice(5, 7) === month),
   );
+  const card = useRef<HTMLElement>(null);
+  const view = `${String(year)} ${month} ${String(reviewOnly)}`;
+  // The page keeps its height until the glide has it: Safari pulls the scroll up as soon as a shorter page is measured.
+  const page = card.current?.parentElement;
+  const lastView = useRef(view);
+  const unseen = useRef(false);
+  if (lastView.current !== view && card.current && page) {
+    page.style.minBlockSize = `${String(page.offsetHeight)}px`;
+    unseen.current = card.current.getBoundingClientRect().top > window.innerHeight;
+  }
+  useStepCamera(card, view, RECORD_PARTS, hidden);
+  // Below the window the card takes its height at once, or the page would shorten under a glide on its way there. Conflicts
+  // that come or go open or close a room of their own, which a height set for the whole card would fight.
+  const conflicting = shownConflicts.length > 0;
+  const wasConflicting = useRef(conflicting);
+  const glides = !unseen.current && conflicting === wasConflicting.current;
+  useHeightGlide(card, view, glides ? Infinity : 0, ["--time-notice", "--ease-morph"]);
+  useLayoutEffect(() => {
+    lastView.current = view;
+    wasConflicting.current = conflicting;
+    card.current?.parentElement?.style.removeProperty("min-block-size");
+  }, [view, conflicting]);
   return (
     <Card
+      ref={card}
       as="article"
       id="expense-record"
       class="expense-record"
@@ -98,6 +136,8 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
           </div>
         )}
       </ShowWhen>
+      {/* The note comes after the list: above it, it would push down the days that leave the list. */}
+      <DayList days={displayedDays} shared={p.shared} />
       {displayedDays.length === 0 && (
         <EmptyNote icon="expenses">
           {props.ready
@@ -107,7 +147,6 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
             : "Your expense record has not been checked yet."}
         </EmptyNote>
       )}
-      <DayList days={displayedDays} shared={p.shared} />
       {matchingDays.length > displayedDays.length && (
         <CardDialog
           class="expense-record-all"
@@ -136,43 +175,36 @@ function DayList(p: {
   readonly inPanel?: boolean;
 }): JSX.Element {
   const { props, x } = p.shared;
-  const { busy, waiting, report, openDay, editorElement } = x;
+  const { busy, waiting, report, showDay } = x;
   const days = usePanelRows(p.days);
   const closePanel = usePanelClose();
-  const focusAfterRender = useFocusAfterRender();
-  const open = (date: IsoDate): void => {
-    openDay(date);
-    editorElement.current?.scrollIntoView({ behavior: "auto", block: "start" });
-  };
   return (
     <ul class="expense-record-list">
-      {days.map((day) => {
+      {days.map((day, place) => {
         const status = expenseEntryStatus(day.amounts);
         const filledDay = status.filled;
         const kind = expenseDayKind(day, day.date, props.today, report.startDate);
         return (
-          <li key={day.date}>
+          // Keyed by its place, as in the week: another view is the same rows with other days in them.
+          <li key={place}>
             <DayRow
               date={formatDateLong(day.date)}
               tone={dayTone(kind, status.partial)}
-              state={
-                <>
-                  {labelFor(kind)}
-                  {status.partial
-                    ? ` · ${countOf(status.missingRequired.length, "daily cost", "daily costs")} missing`
-                    : ""}
-                </>
-              }
+              state={`${labelFor(kind)}${
+                status.partial
+                  ? ` · ${countOf(status.missingRequired.length, "daily cost", "daily costs")} missing`
+                  : ""
+              }`}
               amount={<ExpenseAmount compact cents={filledDay === 0 ? null : sumExpenseAmounts(day.amounts)} />}
               disabled={busy || waiting}
               onClick={() => {
                 if (p.inPanel !== true) {
-                  open(day.date);
+                  showDay(day.date);
                   return;
                 }
                 closePanel(() => {
-                  open(day.date);
-                  focusAfterRender("expense-entry-heading");
+                  showDay(day.date);
+                  document.getElementById("expense-entry-heading")?.focus({ preventScroll: true });
                 });
               }}
             >

@@ -2,6 +2,8 @@
  * whole width, in the order of the page. */
 .dash.expenses-dashboard {
   grid-template-columns: minmax(0, 1fr);
+  /* A row that opens is measured open for a moment, and Safari shared that height among all rows for the next frames. */
+  align-content: start;
 }
 .dash.expenses-dashboard > * {
   grid-column: 1 / -1;
@@ -29,9 +31,14 @@
 .card.expense-entry[data-noted="true"] {
   min-height: 0%;
 }
+/* The page may be on its way up to this card while its form opens above what is in sight. Safari's engine would keep what is
+ * in sight in its place, and that ended the glide far from the card. */
+:root:has(.expense-entry > .presence:is([data-present="false"], [data-settled="false"])) {
+  overflow-anchor: none;
+}
 @media (forced-colors: active) {
   .expense-state,
-  .expense-share > span {
+  .expense-share > span:not(.expense-share-none) {
     border: 1px solid CanvasText;
   }
 }

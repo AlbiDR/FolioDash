@@ -245,17 +245,45 @@
 /* An idle live region stays in the page for screen readers but leaves the layout: a grid row of zero height would still
  * be followed by a row gap, and a negative margin cannot take that gap back, so it is clipped out of flow instead.
  * In an entry panel it is idle from the moment its message leaves: what was read takes that place in the same frame, and
- * would move up once more when the message has gone.
- * Its message arrives inside an animation wrapper, so on Your data it is idle while it holds no paragraph. */
+ * would move up once more when the message has gone. */
 :is(.review, .import, .entry-panel) > .status:empty,
-.entry-panel > .status:not(:has(> .presence[data-present="true"])),
-.account > .status:not(:has(p)) {
+.entry-panel > .status:not(:has(> .presence[data-present="true"])) {
   position: absolute;
   width: 1px;
   height: 1px;
   min-height: 0;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* Your data: the working line and the cards that come and go share a part with what follows them. The part has no gap, so
+ * their distance is inside the room that Presence opens and closes, and nothing below steps by it. */
+.account-part {
+  min-width: 0;
+}
+.account-part > .status {
+  min-height: 0;
+}
+.account-part > .status p {
+  min-height: 1.5rem;
+}
+.account-part > .status p,
+.account-part > .presence > .presence-content > .card {
+  margin-block: 0 var(--gap);
+}
+/* The way back in under a failed check stands as a button of the card does. */
+.account-again > .presence-content {
+  display: grid;
+  justify-items: start;
+}
+@media (max-width: 47.5rem) {
+  .account-again > .presence-content {
+    justify-items: stretch;
+  }
+}
+.account-client-hint .hint {
+  margin: 0;
+  font-size: var(--text-caption);
 }
 
 .questions,

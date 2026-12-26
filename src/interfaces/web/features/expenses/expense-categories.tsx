@@ -26,6 +26,16 @@ export function ExpenseCategories(props: {
   const shares = expenseCategoryShares(report.totalYearly, report.categoryTotals);
   // Hidden amounts show one plain piece, so there is no share to point out.
   const standing = hidden || pointed === null || (report.categoryTotals[pointed] ?? 0) <= 0 ? null : pointed;
+  // A category without costs keeps an empty piece, so its share grows or goes with the others when the year changes.
+  const pieces = EXPENSE_LABELS.map((label, index) => {
+    const share = Math.max(0, report.categoryTotals[index] ?? 0);
+    return {
+      key: label,
+      share,
+      class: `${categoryToneClass(index)}${share === 0 ? " expense-share-none" : ""}`,
+      active: standing === index,
+    };
+  });
   return (
     <div class="expense-categories" id="expense-breakdown" tabIndex={-1}>
       <div class="expense-categories-head">
@@ -34,21 +44,12 @@ export function ExpenseCategories(props: {
           <ExpenseAmount compact cents={ready ? report.totalYearly : null} />
         </span>
       </div>
-      {ready && (
+      {ready && (hidden || pieces.some((piece) => piece.share > 0)) && (
         <ShareBar
           class="expense-share"
           arrival="whole"
           pointing={standing !== null}
-          segments={
-            hidden
-              ? [{ key: "hidden", share: 1, class: "expense-category-masked" }]
-              : EXPENSE_LABELS.map((label, index) => ({
-                  key: label,
-                  share: report.categoryTotals[index] ?? 0,
-                  class: categoryToneClass(index),
-                  active: standing === index,
-                })).filter((segment) => segment.share > 0)
-          }
+          segments={hidden ? [{ key: "hidden", share: 1, class: "expense-category-masked" }] : pieces}
         />
       )}
       <ul

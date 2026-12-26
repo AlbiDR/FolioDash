@@ -59,6 +59,10 @@ const carries = new Map<HTMLElement, { readonly animation: Animation; laid: Laid
 const follows = new Set<Animation>();
 
 const PAGE_ROOTS = "#main-content > :is(.dash, .screen, .account, .import), #main-content > .route-frame > .import";
+/** What stands above the page and lines up with its cards: the header and the notices. They ride with the page, whole. */
+const ABOVE_PAGE = ".content-inner > :not(#main-content, .shell-footer)";
+/** The navigation, a sidebar on one side of the shell's breakpoint and a bar at the foot of the window on the other. */
+const NAVIGATION = ".main-nav";
 /** Parts never searched for arranged children: their rows and marks have motion of their own. */
 const UNARRANGED = new Set(["TABLE", "svg", "CANVAS", "SELECT"]);
 const DEPTH = 4;
@@ -73,7 +77,9 @@ function origin(node: HTMLElement, memo: Map<HTMLElement, LaidOut> = new Map()):
   if (known !== undefined) return known;
   const above = node.offsetParent as HTMLElement | null;
   const base = above === null ? { left: 0, top: 0 } : origin(above, memo);
-  const here = { left: base.left + node.offsetLeft, top: base.top + node.offsetTop };
+  // The header sticks to the window, so its own offset says how far the page is scrolled and not where it stands.
+  const top = node.matches(".topbar") ? 0 : node.offsetTop;
+  const here = { left: base.left + node.offsetLeft, top: base.top + top };
   memo.set(node, here);
   return here;
 }
@@ -85,7 +91,7 @@ function origin(node: HTMLElement, memo: Map<HTMLElement, LaidOut> = new Map()):
 function placed(part: HTMLElement, memo: Map<HTMLElement, LaidOut>): Placed {
   const { left, top } = origin(part, memo);
   const parent = part.parentElement;
-  const root = parent === null || part.matches(PAGE_ROOTS);
+  const root = parent === null || part.matches(PAGE_ROOTS) || part.matches(NAVIGATION);
   const start = root ? 0 : origin(parent, memo).left;
   const span = Math.max(1, root ? document.documentElement.clientWidth : parent.clientWidth);
   const width = part.offsetWidth;
@@ -98,7 +104,7 @@ function placed(part: HTMLElement, memo: Map<HTMLElement, LaidOut>): Placed {
  * phones.
  */
 export function arrangedParts(): HTMLElement[] {
-  const found: HTMLElement[] = [];
+  const found = [...document.querySelectorAll<HTMLElement>(`${NAVIGATION}, ${ABOVE_PAGE}`)];
   const visit = (parent: Element, depth: number, arranges: boolean): void => {
     for (const child of parent.children) {
       if (found.length >= MOST || !(child instanceof HTMLElement)) continue;
@@ -134,6 +140,12 @@ function layerTiming(): { readonly duration: number; readonly easing: string } {
   };
 }
 
+/** Marks the document while a part is carried, so the shell cuts what comes in from beyond its side, and only then. */
+function sayCarrying(): void {
+  const running = [...carries.values()].some((carry) => carry.animation.playState === "running");
+  document.documentElement.toggleAttribute("data-carrying", running);
+}
+
 /**
  * Carries every part that jumped since `places` was recorded from where it was to where it now sits, and records the
  * new places. Only a change that rearranged some part (a breakpoint) moves anything: then the parts it pushed down are
@@ -155,15 +167,24 @@ export function carryJumps(places: Map<HTMLElement, Placed>): number {
   const timing = layerTiming();
   let moved = 0;
   for (const { part, jump } of jumped) {
+    if (part.matches(NAVIGATION)) {
+      // It does not travel from the side of the window to its foot: it comes in at its new place.
+      if (jump.rearranged) motion.play(part, [{ opacity: 0 }, {}], timing);
+      continue;
+    }
     if (jumped.some((other) => other.part !== part && other.part.contains(part))) continue;
     const animation = motion.play(
       part,
       [{ transform: `translate(${String(-jump.x)}px, ${String(-jump.y)}px)` }, { transform: "none" }],
       timing,
     );
-    if (animation !== null) carries.set(part, { animation, laid: origin(part) });
+    if (animation !== null) {
+      carries.set(part, { animation, laid: origin(part) });
+      for (const end of ["finish", "cancel"] as const) animation.addEventListener(end, sayCarrying);
+    }
     moved += 1;
   }
+  sayCarrying();
   return moved;
 }
 
@@ -204,6 +225,7 @@ export function finishCarries(): void {
   }
   follows.clear();
   carries.clear();
+  sayCarrying();
 }
 
 /**
@@ -211,8 +233,9 @@ export function finishCarries(): void {
  * a column count or a tablet turned, instead of letting them jump to their new rows and columns. Charts redraw at the
  * new width in the same frame (presentation/charts/sizing/use-chart-size.ts), so no layout hold is announced. Where every
  * part is laid out is recorded whenever the window, the page or one of its sections changes size, a page change
- * included. Reduced motion, a hidden page and a sidebar slide leave the change at once, and turning reduced motion on
- * ends any carry under way. Returns the way to stop watching.
+ * included, and a breakpoint crossed during a sidebar slide while the page stands at its top. Reduced motion and a
+ * hidden page leave the change at once, and turning reduced motion on ends any carry under way. Returns the way to stop
+ * watching.
  */
 export function watchArrangement(): () => void {
   let width = document.documentElement.clientWidth;
@@ -237,9 +260,18 @@ export function watchArrangement(): () => void {
     }
   };
   const resized = (): void => {
-    // A sidebar slide changes the room every frame; the page is recorded once when it has ended.
     // Reduced motion carries nothing, so it measures nothing either.
-    if (isSliding() || prefersReducedMotion()) return;
+    if (prefersReducedMotion()) return;
+    // A sidebar slide changes the room every frame, and the cards ride along as real layout. Only a breakpoint on the way,
+    // which moves a card to another column in one frame, is carried, and only at the top of the page. Further down the
+    // browser itself holds what is being read in its place while the page above it changes height. A carry would move
+    // it away from there, and Chrome stops holding the place while a transform around it changes. So the places are
+    // forgotten for the rest of that slide. The page is recorded afresh when it has ended.
+    if (isSliding()) {
+      if (window.scrollY > 0) places.clear();
+      else if (!document.hidden) carryJumps(places);
+      return;
+    }
     const now = document.documentElement.clientWidth;
     if (now !== width) {
       width = now;

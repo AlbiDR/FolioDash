@@ -70,8 +70,11 @@ const assertions = await runSyntheticJourney({
       "window.syntheticRestore.recoveryBatches()===1",
       "checking the original did not submit the recovery again",
     );
-    await check(
-      "!document.querySelector('.review-adjustments') && ![...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check original recovery or save')",
+    await waitFor(
+      async () =>
+        (await evaluate(
+          "!document.querySelector('.review-adjustments') && ![...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check original recovery or save')",
+        )) === true,
       "the recovery controls clear once settled",
     );
   },

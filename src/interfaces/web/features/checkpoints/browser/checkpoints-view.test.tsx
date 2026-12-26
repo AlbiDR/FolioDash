@@ -211,7 +211,7 @@ it("asks about one checkpoint at a time, and after a removal puts the focus on t
   );
   const [first, second] = [...host.querySelectorAll<HTMLLIElement>(".checkpoint-list > li")];
   const open = (row: HTMLElement | undefined): Element | null | undefined =>
-    row?.querySelector(".presence:not([inert]) .confirm-question");
+    row?.querySelector(".checkpoint-ask > .presence:not([inert]) .confirm-question");
   first?.querySelector<HTMLButtonElement>(".quiet-action")?.click();
   await vi.waitFor(() => {
     expect(open(first)).not.toBeNull();

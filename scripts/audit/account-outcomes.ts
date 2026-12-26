@@ -141,8 +141,8 @@ const assertions = await runSyntheticJourney({
       "window.syntheticAccount.workbookExists() && window.syntheticAccount.sheet()==='ok' && window.syntheticAccount.statements()===1",
       "restore writes a new workbook, reads it back and keeps the history",
     );
-    await check(
-      "!document.body.innerText.includes('Restore your Google Sheet')",
+    await waitFor(
+      async () => (await evaluate("!document.body.innerText.includes('Restore your Google Sheet')")) === true,
       "the restore offer clears once the sheet is healthy",
     );
     await idle();

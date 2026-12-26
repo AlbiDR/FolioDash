@@ -320,8 +320,23 @@ html:has(.page-nav) {
   width: 1rem;
   height: 1rem;
 }
-.banner > .field-error {
+/* A failed connection says why between the two. Its room holds the distance to the action, which gives its own up, so the
+ * action goes down with the room and not one gap ahead of it. */
+.notice.banner > .presence.banner-problem {
   flex-basis: 100%;
+  margin-block: 0;
+}
+.banner-problem .field-error {
+  margin: 0 0 var(--space-2-5);
+}
+.notice.banner > .banner-problem + button {
+  margin-block-start: calc(-1 * var(--space-2-5));
+}
+/* Beside the sentence the action has to change rows for it, so the room is there at once and the notice glides open. */
+@media (min-width: 47.501rem) {
+  .notice.banner > .presence.banner-problem {
+    grid-template-rows: 1fr;
+  }
 }
 .notice.banner > button {
   flex: none;

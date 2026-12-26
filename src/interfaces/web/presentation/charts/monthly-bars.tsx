@@ -9,6 +9,7 @@ import { ResetView } from "../../shared/controls/actions/reset-view";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
+import { ReadingFade } from "./inspection/reading-fade";
 import { NOT_KNOWN, type ObservationName, spokenName } from "./inspection/observation-name";
 import { useLabelsAside } from "./inspection/use-labels-aside";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
@@ -16,10 +17,11 @@ import { TimeAxis } from "./axis/time-axis";
 import { monthScaleStep } from "./line-chart-geometry";
 import { useAxisLabels } from "./axis/use-axis-labels";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
-import { type BarSnapshot } from "./motion/bar-morph";
+import { PlotClip } from "./line-chart-parts";
 import { useBarMorph } from "./motion/use-bar-morph";
+import { useFirstArrival } from "./motion/use-first-arrival";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
-import { barShape } from "./plot/bar-shape";
+import { barShape, barWidthIn } from "./plot/bar-shape";
 import { useChartSize } from "./sizing/use-chart-size";
 import { useValueAxis } from "./use-value-axis";
 import { toneOf } from "../tone";
@@ -57,9 +59,6 @@ const LABEL_GAP = 5;
 const MONTH_GAP = 8;
 /** The clear space the unfinished month stands apart by, with its divider in the middle. */
 const PENDING_GAP = 10;
-/** A month's bar over its band, and the widest a bar gets on a short history. */
-const BAR_SHARE = 0.62;
-const WIDEST_BAR = 22;
 
 /**
  * Bars above and below a zero line, gains in the gain colour and losses in the
@@ -85,6 +84,8 @@ export function MonthlyBars(props: {
   readonly fillHeight?: boolean;
   /** Drawn in place of the readout above the bars, for example the card's own header figures. */
   readonly figures?: JSX.Element;
+  /** What the figures belong to. When it changes, a filling plot takes or gives up the room of their rows as they move. */
+  readonly figuresKey?: string;
   /** Told the bar chosen by a tap or the slider (null for the latest month); a bar that leaves the range is dropped. */
   readonly onChoose?: (key: string | null) => void;
   /** The month still in progress: set apart by a dashed divider and a small gap, and given no axis label. */
@@ -99,8 +100,18 @@ export function MonthlyBars(props: {
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
   const plot = useRef<SVGSVGElement>(null);
+  const layer = useRef<SVGGElement>(null);
+  const arriving = useFirstArrival(props.updateKey);
   // Drawn in the page's own pixels, as the line charts are, so its words and hairlines keep one size at every width.
-  const { width, filledHeight } = useChartSize(container, plot, props.fillHeight === true, 200, 0);
+  const { width, filledHeight } = useChartSize(
+    container,
+    plot,
+    props.fillHeight === true,
+    200,
+    0,
+    undefined,
+    props.figuresKey,
+  );
   // Not rounded: a whole number of units is a box height that steps by a pixel or so between widths, which showed as the
   // plot trembling while the page changed width.
   const natural = width * RATIO;
@@ -150,7 +161,7 @@ export function MonthlyBars(props: {
   }, [chosen, onChoose]);
   const plotHeight = drawing - PAD.top - PAD.bottom;
   const zeroY = span === 0 ? PAD.top + plotHeight : PAD.top + (top / span) * plotHeight;
-  const barWidth = Math.min(WIDEST_BAR, band * BAR_SHARE);
+  const barWidth = barWidthIn(band);
   const show = visibleFormatter(hidden, props.formatValue);
   const formatValue = props.formatValue;
   const formatCount = useCallback((value: number) => `${value > 0 ? "+" : ""}${formatValue(value)}`, [formatValue]);
@@ -188,13 +199,24 @@ export function MonthlyBars(props: {
     MONTH_GAP,
   );
 
-  // The bars as drawn now, so a change of period can move the months that stay and fade in the ones that appear.
-  const snapshot: BarSnapshot = {
-    keys: props.bars.map((bar) => bar.key),
-    xs: props.bars.map((_, index) => bandLeft(index) + (band - barWidth) / 2),
-    frame: span === 0 ? null : { zeroY, scale: plotHeight / span },
-  };
-  useBarMorph(plot, valueAxis.ready ? snapshot : null, props.updateKey);
+  // The drawing as it is now, so a change of period can carry it over to the next one.
+  const slots = Math.max(1, props.bars.length);
+  const area = { left: PAD.left, top: PAD.top, width: band * slots, height: plotHeight };
+  const flat = span === 0 || plotHeight <= 0 || band <= 0;
+  useBarMorph(
+    { plot, layer, value: valueAxis.group, time: axis.group },
+    props.id,
+    {
+      keys: props.bars.map((bar) => bar.key),
+      values: props.bars.map((bar) => bar.value ?? 0),
+      view: flat ? null : { time: [0, slots], value: [bottom, top], plot: area },
+      pending: pendingIndex,
+      gap,
+    },
+    valueAxis.ready,
+    props.updateKey,
+    hidden,
+  );
 
   if (present.length === 0) {
     return <EmptyNote>No month has a figure to show yet.</EmptyNote>;
@@ -207,6 +229,8 @@ export function MonthlyBars(props: {
   const reading = hovered !== null || selected !== undefined;
   const inspected = reading || dateFocused;
   const pill = shown !== undefined && shownIndex >= 0 && inspected ? { x: bandLeft(shownIndex) + band / 2 } : null;
+  // What a reading was drawn from: when any of it changes, one that is fading out is dropped at once.
+  const readFrom = [props.bars, hidden, width];
   function resetInspection(): void {
     setHovered(null);
     setSelected(null);
@@ -273,27 +297,26 @@ export function MonthlyBars(props: {
             setSelected((current) => (key === null || key === current ? null : key));
           }}
         >
-          {ticks
-            .filter((tick) => tick !== 0)
-            .map((tick) => {
-              const y = zeroY - (tick / (span === 0 ? 1 : span)) * plotHeight;
-              return <line key={tick} class="chart-rule" x1={0} x2={plotRight} y1={y} y2={y} />;
-            })}
+          <PlotClip id={`${props.id}-plot-clip`} plot={area} />
           <g ref={valueAxis.group}>
-            {ticks.map((tick, index) => (
-              <text
-                key={tick}
-                class="chart-tick"
-                x={width}
-                y={zeroY - (tick / (span === 0 ? 1 : span)) * plotHeight}
-                text-anchor="end"
-                dominant-baseline="central"
-              >
-                {labels[index]}
-              </text>
-            ))}
+            {ticks.map((tick, index) => {
+              const y = zeroY - (tick / (span === 0 ? 1 : span)) * plotHeight;
+              return (
+                <g key={tick} data-tick={tick} data-y={y}>
+                  <line
+                    class={tick === 0 ? "bars-zero chart-rule chart-baseline" : "chart-rule"}
+                    x1={0}
+                    x2={plotRight}
+                    y1={y}
+                    y2={y}
+                  />
+                  <text class="chart-tick" x={width} y={y} text-anchor="end" dominant-baseline="central">
+                    {labels[index]}
+                  </text>
+                </g>
+              );
+            })}
           </g>
-          <line class="bars-zero chart-rule chart-baseline" x1={0} x2={plotRight} y1={zeroY} y2={zeroY} />
           {pendingIndex >= 0 && (
             <line
               class="bars-divider"
@@ -303,52 +326,58 @@ export function MonthlyBars(props: {
               y2={drawing - PAD.bottom}
             />
           )}
-          {props.bars.map((bar, index) => {
-            const x = bandLeft(index) + (band - barWidth) / 2;
-            const value = bar.value;
-            const height = value === null || span === 0 ? 0 : (Math.abs(value) / span) * plotHeight;
-            return (
-              <g
-                key={bar.key}
-                class={`bars-item${bar.key === shown?.key ? " is-active" : ""}${bar.key === (selected ?? latest)?.key ? " is-selected" : ""}`}
-              >
-                {value !== null && (
-                  <path
-                    class={`bar ${toneOf(value) ?? ""} ${chartArrivalClass("bar")}`}
-                    style={{
-                      "--plot-arrival-origin": `${String(zeroY)}px`,
-                      ...chartArrivalOrder(index),
-                    }}
-                    d={barShape({ x, width: barWidth, zero: zeroY, size: height, up: value >= 0 })}
-                  />
-                )}
-              </g>
-            );
-          })}
+          <g ref={layer}>
+            {props.bars.map((bar, index) => {
+              const x = bandLeft(index) + (band - barWidth) / 2;
+              const value = bar.value;
+              const height = value === null || span === 0 ? 0 : (Math.abs(value) / span) * plotHeight;
+              return (
+                <g
+                  key={bar.key}
+                  class={`bars-item${bar.key === shown?.key ? " is-active" : ""}${bar.key === (selected ?? latest)?.key ? " is-selected" : ""}`}
+                >
+                  {value !== null && (
+                    <path
+                      class={`bar ${toneOf(value) ?? ""} ${arriving ? chartArrivalClass("bar") : ""}`}
+                      style={{
+                        "--plot-arrival-origin": `${String(zeroY)}px`,
+                        ...chartArrivalOrder(index),
+                      }}
+                      d={barShape({ x, width: barWidth, zero: zeroY, size: height, up: value >= 0 })}
+                    />
+                  )}
+                </g>
+              );
+            })}
+          </g>
           <TimeAxis group={axis.group} labels={axis.labels} y={drawing - 6} />
         </svg>
-        {pill !== null && shown !== undefined && (
-          <DatePill
-            text={nameOf(shown).date}
-            day={nameOf(shown).day}
-            detail={nameOf(shown).kind}
-            reserveDetail
-            anchor={pill.x / width}
-            order={shownIndex}
-          />
-        )}
-        {reading && pill !== null && shown !== undefined && (
-          <InspectionTooltip
-            anchor={pill.x / width}
-            rows={[
-              {
-                key: "value",
-                label: props.valueLabel ?? props.title,
-                value: shown.value === null ? NOT_KNOWN : signed(shown.value),
-              },
-            ]}
-          />
-        )}
+        <ReadingFade as="div" show={pill !== null} from={readFrom}>
+          {pill !== null && shown !== undefined && (
+            <DatePill
+              text={nameOf(shown).date}
+              day={nameOf(shown).day}
+              detail={nameOf(shown).kind}
+              reserveDetail
+              anchor={pill.x / width}
+              order={shownIndex}
+            />
+          )}
+        </ReadingFade>
+        <ReadingFade as="div" show={reading && pill !== null} from={readFrom}>
+          {reading && pill !== null && shown !== undefined && (
+            <InspectionTooltip
+              anchor={pill.x / width}
+              rows={[
+                {
+                  key: "value",
+                  label: props.valueLabel ?? props.title,
+                  value: shown.value === null ? NOT_KNOWN : signed(shown.value),
+                },
+              ]}
+            />
+          )}
+        </ReadingFade>
         <ChartDateControl
           id={props.id}
           title={props.title}

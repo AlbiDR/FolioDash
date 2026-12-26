@@ -4,6 +4,7 @@ import { isSliding } from "../../../shared/motion/sidebar-slide";
 import { prefersReducedMotion } from "../../../shared/motion/reduced-motion";
 import { boxOf, inChartFrame, joinSettling, settleCharts, type ChartFrameJob } from "./chart-frame";
 import { linesOf, naturalHeightOf, openedHeightOf, rowOf, rowsContentHeight, rowsGrown, slack } from "./card-measure";
+import { createRowsWay, recountSpread, roomLeft, useRowsChange } from "./rows-way";
 import { FILL_MAX_HEIGHT, FILL_MAX_RATIO, LAYOUT } from "../line-chart-layout";
 
 /** The share of a card's spare height that its plot takes when the card has rows that grow beside it. */
@@ -20,7 +21,8 @@ const GLIDE_CAP_MS = 500;
 /**
  * The plot's measured width, and the height it may fill when its card is stretched beside taller neighbours. A width
  * below `minWidth` is drawn at `minWidth` and scaled down by the browser. `floor` is the least height the fill returns;
- * a chart whose own height follows its width passes 0 and keeps the larger of the two.
+ * a chart whose own height follows its width passes 0 and keeps the larger of the two. `rowsKey` names what the card's rows
+ * that share its height (`data-spread-rows`) belong to: when it changes, the plot follows the room around them.
  */
 export function useChartSize(
   container: RefObject<HTMLElement | null>,
@@ -29,9 +31,11 @@ export function useChartSize(
   minWidth = 200,
   floor: number = LAYOUT.height,
   matchHeight?: number,
+  rowsKey?: string,
 ): { readonly width: number; readonly filledHeight: number | null } {
   const [width, setWidth] = useState<number>(LAYOUT.width);
   const [filledHeight, setFilledHeight] = useState<number | null>(null);
+  const rows = useRowsChange(rowsKey);
   useLayoutEffect(() => {
     const node = container.current;
     if (node === null) return;
@@ -146,7 +150,9 @@ export function useChartSize(
       const style = getComputedStyle(node);
       const box = boxOf(node);
       const inner = node.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-      const other = boxOf(last).bottom - box.top - parseFloat(style.paddingTop) - boxOf(svg).height;
+      // The room around the rows may be gliding: it counts as high as it will be.
+      const gliding = rowsKey === undefined ? 0 : roomLeft(node.querySelector("[data-spread-rows]"));
+      const other = boxOf(last).bottom - box.top - parseFloat(style.paddingTop) - boxOf(svg).height - gliding;
       if (matchHeight !== undefined) {
         // The card's height is set, not read from its neighbours: the plot is what the height leaves once the rest of the
         // card is counted with its disclosures closed (whatever height each one has now, so one that is still animating shut counts as it is), so opening one grows the card and closing it gives that back.
@@ -272,6 +278,13 @@ export function useChartSize(
         cancelSmoothing = inChartFrame(approach);
       };
     };
+    const stopGlide = (): void => {
+      cancelSmoothing?.();
+      cancelSmoothing = null;
+      smoothing = 0;
+      glideBegan = null;
+      glideStart = null;
+    };
     /** Sets the filled height to `target`, unless it is within a rounding of the current one. */
     const takeHeight = (target: number | null): void => {
       if (target === null) return;
@@ -282,11 +295,7 @@ export function useChartSize(
       // wobble as the two curves met (the monthly card closing its panel, 2026-12-13).
       const still = prefersReducedMotion();
       if ((still || (panelMoved && !isSliding())) && smoothing !== 0) {
-        cancelSmoothing?.();
-        cancelSmoothing = null;
-        smoothing = 0;
-        glideBegan = null;
-        glideStart = null;
+        stopGlide();
       }
       // Without movement the plot is at its height at once.
       if (
@@ -320,6 +329,30 @@ export function useChartSize(
     const fill = (): void => {
       if (fillHeight) takeHeight(spare());
     };
+    const rowsWay = createRowsWay((height, there) => {
+      shown = height;
+      setFilledHeight(height);
+      if (there) queueRefill();
+    });
+    rows.changed = () => {
+      const svg = plot.current;
+      const list = node.querySelector<HTMLElement>("[data-spread-rows]");
+      const room = list?.parentElement;
+      if (!fillHeight || svg === null || list === null || room == null) return;
+      padLines = recountSpread(list);
+      const from = boxOf(svg).height;
+      const target = spare();
+      // Alone in its row the plot has a height of its own and shares none.
+      if (target === null || row === null || row.neighbours.length === 0) return;
+      stopGlide();
+      const to = Math.max(target, Number(svg.getAttribute("data-natural-plot")));
+      // A pixel or two is rounding, as in `takeHeight`: the plot stays.
+      const moves = Math.abs(to - from) > 2;
+      // The rows have their space at once, before the room is measured for its glide.
+      applySpread(moves ? to : from);
+      rowsWay.end();
+      if (moves) rowsWay.begin(room, from, to);
+    };
     // While the page changes width (the sidebar sliding, a breakpoint) or the window is resized, the chart is redrawn at
     // its true width on every frame the width changes, the way Bklit's chart-parent-size does: the drawing follows the
     // card continuously and is never stretched.
@@ -330,7 +363,7 @@ export function useChartSize(
      */
     const refill = (): (() => void) => {
       cancelFill = null;
-      const target = fillHeight ? spare() : null;
+      const target = fillHeight && !rowsWay.running() ? spare() : null;
       return () => {
         plot.current?.style.removeProperty("height");
         takeHeight(target);
@@ -399,6 +432,7 @@ export function useChartSize(
       if (nextWidth === measuredWidth) return false;
       const before = measuredWidth;
       measuredWidth = nextWidth;
+      rowsWay.end();
       keepSpreadHeight();
       // Until the redraw at the new width lands, the box keeps the height its drawing is computed for: the old
       // drawing's proportions would otherwise change the card's height for that one frame. A plot narrower than
@@ -455,6 +489,7 @@ export function useChartSize(
       leave();
       cancelSmoothing?.();
       heights.disconnect();
+      rowsWay.end();
       observer.disconnect();
       cancelFill?.();
       plot.current?.style.removeProperty("height");

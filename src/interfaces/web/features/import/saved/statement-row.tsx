@@ -12,6 +12,8 @@ import { Button } from "../../../shared/controls/actions/button";
 export function StatementRow(props: {
   readonly ledger: LedgerState;
   readonly snapshot: Snapshot;
+  /** It has just left the list, and only its fading is still drawn. */
+  readonly leaving: boolean;
   readonly asking: boolean;
   readonly disabled: boolean;
   readonly onAsk: (asking: boolean) => void;
@@ -23,7 +25,7 @@ export function StatementRow(props: {
   const later = ledger.snapshots.length - 1 - ledger.snapshots.indexOf(snapshot);
   const changed = props.asking ? changeStatement(ledger, snapshot.date, null, "preview") : undefined;
   return (
-    <li>
+    <li inert={props.leaving}>
       <ConfirmAction
         class="saved-statements-row"
         asking={props.asking}

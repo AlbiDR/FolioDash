@@ -175,7 +175,7 @@ export function FundQuestion(props: {
               update(row.isin, { sold });
             }}
           />
-          {answer.sold === "yes" && saleProceeds}
+          <Presence show={answer.sold === "yes"}>{saleProceeds}</Presence>
         </>
       )}
       {row.detected === "Held" && row.value === 0 && (
@@ -189,7 +189,7 @@ export function FundQuestion(props: {
               update(row.isin, { zero });
             }}
           />
-          {answer.zero === "close" && saleProceeds}
+          <Presence show={answer.zero === "close"}>{saleProceeds}</Presence>
         </>
       )}
       {row.detected === "Reappeared" && (

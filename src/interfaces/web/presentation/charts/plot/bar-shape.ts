@@ -7,6 +7,20 @@ export const LEAST_BAR = 1.5;
 /** The corners at the zero line: flat to the eye, but not sharper than anything else in the app. */
 const FOOT_CORNER = 1;
 
+/** A month's bar over its band, and the widest a bar gets on a short history. */
+const BAR_SHARE = 0.62;
+const WIDEST_BAR = 22;
+
+/** How wide a bar is on a band this wide. */
+export function barWidthIn(band: number): number {
+  return Math.min(WIDEST_BAR, band * BAR_SHARE);
+}
+
+/** How far from the zero line a bar of this size is drawn: past the gap at least. */
+export function barReach(size: number): number {
+  return Math.max(size, ZERO_GAP + LEAST_BAR);
+}
+
 const exact = (value: number): string => String(Number(value.toFixed(3)));
 
 /**
@@ -24,7 +38,7 @@ export function barShape(box: {
   readonly up: boolean;
 }): string {
   const { x, width, zero, up } = box;
-  const size = Math.max(box.size, ZERO_GAP + LEAST_BAR);
+  const size = barReach(box.size);
   const half = width / 2;
   const reach = Math.min(half, (size - ZERO_GAP) / 2);
   const corner = Math.min(FOOT_CORNER, reach);

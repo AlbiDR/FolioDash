@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
 import { StatusTag } from "../../shared/controls/status-tag";
 import {
   EXPENSE_LABELS,
@@ -17,6 +18,15 @@ import { EMPTY_EXPENSE_DRAFT, type ExpenseDraft } from "./expense-draft";
 import { RevealGate } from "../../presentation/privacy/reveal-gate";
 import { Button } from "../../shared/controls/actions/button";
 import { ShowWhen } from "../../shared/ui/show-when";
+import { useStepCamera } from "../../shared/motion/step/step-camera";
+
+/** What one more or one less cost changes in the save panel. The total and the fields change at once. */
+const PANEL_PARTS = [
+  ".expense-day-total .card-label",
+  ".expense-entry-completeness > span:first-child",
+  ".expense-entry-completeness > .expense-state",
+  ".expense-save-button .pending-label > span:first-child",
+];
 
 export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -40,6 +50,10 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
     setEditor,
     entryDisabled,
   } = x;
+  const panel = useRef<HTMLDivElement>(null);
+  // Only what the panel says of the amounts, not the amounts, so most keys move nothing. Another day is the card's step.
+  const progress = [requiredEntered, entryStatus.complete, entryStatus.partial, total === 0].join(" ");
+  useStepCamera(panel, progress, PANEL_PARTS, `${String(hidden)} ${editor.date}`);
   function renderField(index: 0 | 1 | 2 | 3 | 4): JSX.Element {
     return (
       <AmountField
@@ -85,7 +99,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
           Amounts in euros, like 12,50. Enter 0 when nothing was paid; blanks stay blank.
         </p>
       </div>
-      <div class="expense-save-dock">
+      <div ref={panel} class="expense-save-dock">
         <div class="expense-day-total">
           <div>
             <span class="card-label">{entryStatus.complete ? "Day total" : "Recorded so far"}</span>
@@ -101,7 +115,8 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
             </span>
             {entryStatus.partial && (
               <StatusTag class="expense-state" tone="review">
-                {countOf(missingRequired, "daily cost needs", "daily costs need")} review
+                {/* One text, or its picture would lay the pieces out side by side. */}
+                {`${countOf(missingRequired, "daily cost needs", "daily costs need")} review`}
               </StatusTag>
             )}
             {/* Every complete day keeps its room, so an empty place tells nothing about a hidden total. */}

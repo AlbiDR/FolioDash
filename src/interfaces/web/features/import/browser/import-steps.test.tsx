@@ -74,6 +74,11 @@ async function choose(): Promise<void> {
   await settle();
 }
 
+/** Out of reach at once, and out of sight once its room is gone. */
+async function gone(selector: string): Promise<void> {
+  expect(host.querySelector(selector)?.closest("[inert]")).not.toBeNull();
+  await expect.poll(() => seen(selector)).toBe(false);
+}
 const seen = (selector: string): boolean => (host.querySelector(selector)?.getClientRects().length ?? 0) > 0;
 const trail = (): string[] =>
   [...host.querySelectorAll(".journey-steps li")].map((step) =>
@@ -127,7 +132,7 @@ describe("a file with something to review", () => {
     await choose();
     await expect.poll(() => seen("#statement-review, .review")).toBe(true);
     expect(host.querySelector(".import-choice:not(.step-copy *)")).toBeNull();
-    expect(seen(".saved-statements")).toBe(false);
+    await gone(".saved-statements");
     expect(host.querySelector("[aria-controls='earlier-entry-panel']")).toBeNull();
     expect(host.querySelectorAll("#statement-file")).toHaveLength(1);
     expect(host.querySelector(".import-again > label")?.textContent).toBe("Choose Excel files");
@@ -179,10 +184,11 @@ it("hides the saved statements while values are typed, and brings the same ones 
   await settle();
   const saved = host.querySelector(".saved-statements");
   await press(host, "Enter values");
-  expect(seen(".saved-statements")).toBe(false);
+  await gone(".saved-statements");
   await press(host, "Use an Excel file instead");
   expect(seen(".saved-statements")).toBe(true);
   expect(host.querySelector(".saved-statements")).toBe(saved);
+  expect(saved?.closest("[inert]")).toBeNull();
 });
 
 it("sets both typed amounts to nothing on No money moved for this fund, and sends nothing", async () => {
@@ -234,14 +240,16 @@ describe("from one step to the next", () => {
     hold(0);
     const manual = host.querySelector("#manual-entry-panel");
     expect(shift(manual)).toBeGreaterThan(0);
-    const [old] = copies();
-    expect(copies()).toHaveLength(1);
-    expect(old?.inert).toBe(true);
-    expect(old?.ariaHidden).toBe("true");
-    expect(old?.textContent.trim()).toBe("");
-    expect(old?.querySelector("[id], [name]")).toBeNull();
+    // The ways in, and the row to earlier history below them.
+    expect(copies()).toHaveLength(2);
+    for (const old of copies()) {
+      expect(old.inert).toBe(true);
+      expect(old.ariaHidden).toBe("true");
+      expect(old.textContent.trim()).toBe("");
+      expect(old.querySelector("[id], [name]")).toBeNull();
+    }
     hold(0.4);
-    expect(shift(old)).toBeLessThan(0);
+    for (const old of copies()) expect(shift(old)).toBeLessThan(0);
     await go("Use an Excel file instead");
     // Turned round midway, the ways in go on from where they are drawn.
     hold(0);

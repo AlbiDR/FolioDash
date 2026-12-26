@@ -3,6 +3,10 @@ import { flushSync } from "preact/compat";
 import { useEffect, useMemo } from "preact/hooks";
 import { createMotion, type Motion, skipBy, timingFrom } from "../motion/animate";
 import { onReducedMotionChange, prefersReducedMotion } from "../motion/reduced-motion";
+import { openOver, standingBars } from "../motion/page/standing-bars";
+
+/** Set on the root once the new page is there: only the page that is left is a picture (motion/arrival.css). */
+const LIVE = "data-page-live";
 
 /**
  * Interruptible controller shared by the hook and deterministic lifecycle checks. The motion of the page goes through
@@ -60,14 +64,22 @@ export function createPageMotion(page: RefObject<HTMLElement | null>, motion: Mo
       flushSync(commit);
       return;
     }
-    // Where the browser has same-document view transitions, the sidebar and toolbar hold still while the page changes
-    // (FD-029, decision 3); the latest destination is committed once the old page has been captured.
+    // Where the browser has same-document view transitions, the page that is left fades as one picture (FD-029, decision
+    // 3); the latest destination is committed once that picture is taken. From then on the page, its header and its
+    // navigation are live under it, so a press is answered at any moment of the change.
     if (typeof document.startViewTransition === "function") {
       stop();
       pending = commit;
       const longest = longestPageChange(element);
+      const root = document.documentElement;
+      // A change still being drawn gives way, and the page it brought in is what this one takes its picture of.
+      root.removeAttribute(LIVE);
+      const bars = standingBars();
       try {
         const transition = document.startViewTransition(() => {
+          // One that was called off before its picture was taken leaves the page to the change that came after it.
+          if (transitioning !== transition) return;
+          root.setAttribute(LIVE, "");
           const latest = pending;
           pending = null;
           if (latest !== null) {
@@ -78,10 +90,16 @@ export function createPageMotion(page: RefObject<HTMLElement | null>, motion: Mo
         transitioning = transition;
         skipBy(transition, longest);
         // A transition skipped by a forced finish or replaced by a newer navigation rejects these; that is expected.
-        transition.ready.catch(() => undefined);
+        transition.ready
+          .then(() => {
+            openOver(bars, transition.finished);
+          })
+          .catch(() => undefined);
         transition.updateCallbackDone.catch(() => undefined);
         void transition.finished.finally(() => {
-          if (transitioning === transition) transitioning = null;
+          if (transitioning !== transition) return;
+          transitioning = null;
+          root.removeAttribute(LIVE);
         });
       } catch {
         finish();

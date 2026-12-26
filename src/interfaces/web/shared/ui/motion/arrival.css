@@ -114,43 +114,29 @@
   animation: none;
 }
 
-/* Changing pages (FD-029, decision 3). The sidebar and toolbar carry their own view-transition names, so they hold still
- * while the outgoing page leaves on the motion tokens and the new page plays its own arrival. The name of a fund in the
- * row that opened it becomes the fund page's title. Browsers without view transitions keep the page exit in
- * shared/ui/use-page-motion.ts; reduced motion uses neither. */
+/* Changing pages (FD-029, decision 3). Only the page that is left is a picture. The page that comes in, the header and the
+ * navigation are the page itself, so they answer a press at any moment: from the change on the root has no name, as in the
+ * theme's reveal (below), and the picture takes no pointer. The bars are cut out of the picture
+ * (shared/motion/page/standing-bars.ts). The name of a fund in the row that opened it becomes the fund page's title.
+ * Browsers without view transitions keep the page exit in shared/ui/use-page-motion.ts; reduced motion uses neither. */
+:root[data-page-live] {
+  view-transition-name: none;
+}
+:root[data-page-live]::view-transition {
+  pointer-events: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-  /* Not during the theme's circle reveal, which draws the whole page as one picture (below). */
-  :root:not([data-theme-reveal]) .main-nav {
-    view-transition-name: sidebar;
-  }
-  :root:not([data-theme-reveal]) .topbar {
-    view-transition-name: toolbar;
-  }
-  /* The title is part of the toolbar's still picture; its words morph once the page has changed (title-morph.tsx). */
   :root:not([data-theme-reveal]) .fund-title {
     view-transition-name: fund-title;
   }
-  /* A page change only: the sidebar slides by real layout (shared/motion/sidebar-slide.ts), not as a picture. */
-  ::view-transition-group(sidebar),
-  ::view-transition-old(sidebar),
-  ::view-transition-new(sidebar),
-  ::view-transition-group(toolbar),
-  ::view-transition-new(root) {
-    animation: none;
+  /* Leaving a fund, its name turns into the next title in the header itself (app/toolbar/title-morph.tsx). */
+  :root[data-page-live]::view-transition-old(fund-title):only-child {
+    display: none;
   }
-  /* One copy of the toolbar is seen: two of its translucent glass on top of each other would darken it. It is the old
-   * one, held still until the page arrives, because WebKit draws no new toolbar picture during the transition. */
-  ::view-transition-old(toolbar) {
-    animation: none;
-  }
-  ::view-transition-new(toolbar) {
-    opacity: 0;
-  }
-  /* The page that is left fades above the one that arrives. The new picture has the page's own ground and would cover it
-   * at once: every page change then showed an empty page for up to a tenth of a second. */
+  /* The page that is left fades above the one that arrives, so no change shows an empty page. */
   :root:not([data-theme-reveal])::view-transition-old(root) {
-    z-index: 1;
-    animation: page-leave var(--duration-short) var(--ease-standard) both;
+    animation: page-leave var(--duration-short) var(--ease-morph) both;
+    mix-blend-mode: normal;
   }
   ::view-transition-group(fund-title),
   ::view-transition-group(fund-surface),
@@ -168,16 +154,16 @@
   }
 }
 /* The page title's morph (app/toolbar/title-morph.tsx), after Transitions' text morph (Transitions.dev License,
- * Copyright (c) 2026 Jakub Antalik / Transitions.dev): the differing letters cross-blur on the state time while their
- * width eases on the emphasis time; reduced motion never starts it. */
+ * Copyright (c) 2026 Jakub Antalik / Transitions.dev): the differing letters cross-blur while their width eases, on the
+ * time and curve of the back button beside them; reduced motion never starts it. */
 .title-swap {
   /* style-allow layout-motion: the changing part takes the new words' own width, and scaling would distort the letters */
-  transition: width var(--time-emphasis) var(--ease-settle);
+  transition: width var(--time-notice) var(--ease-morph);
 }
 .title-swap > span {
   transition:
-    opacity var(--time-state) var(--ease-settle),
-    filter var(--time-state) var(--ease-settle);
+    opacity var(--time-notice) var(--ease-morph),
+    filter var(--time-notice) var(--ease-morph);
 }
 @media (prefers-reduced-motion: reduce) {
   .title-swap,

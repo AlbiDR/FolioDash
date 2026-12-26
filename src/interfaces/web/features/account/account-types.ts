@@ -5,6 +5,7 @@ import type {
   TidyOutcome,
   VerifyOutcome,
 } from "../../../../applications/session/session-model";
+import type { Message } from "./connect-text";
 import type { RemoteSave } from "../../../../applications/import/import-model";
 
 export interface AccountActions {
@@ -29,4 +30,6 @@ export interface AccountViewProps {
   /** How many checkpoints this device holds (the connected workbook and any preserved copies). */
   readonly checkpointCount?: number;
   readonly revisionSave?: RemoteSave;
+  /** What came of the last action on the connection, and the way to say it, kept by whoever can outlive this view. */
+  readonly answer?: readonly [message: Message | null, say: (message: Message | null) => void];
 }

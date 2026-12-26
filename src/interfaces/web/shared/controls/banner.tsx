@@ -1,4 +1,6 @@
 import type { ComponentChildren, JSX } from "preact";
+import { useRef } from "preact/hooks";
+import { useHeightGlide } from "../motion/height-glide";
 import { Notice } from "./notice";
 
 /**
@@ -15,8 +17,10 @@ export function Banner(props: {
   readonly kind: string;
   /** The sentence. */
   readonly children: ComponentChildren;
-  /** A problem to show under the sentence, such as a failed connection. */
+  /** A problem to show under the sentence, such as a failed connection, in a `ShowWhen` of class `banner-problem`. */
   readonly problem?: ComponentChildren;
+  /** Says the problem in words: the notice glides to its new height each time they change. */
+  readonly problemWords?: string;
   /** The one action: a `Button`. */
   readonly action?: ComponentChildren;
   /** A caption-size link after the action (the privacy policy). */
@@ -27,6 +31,9 @@ export function Banner(props: {
   /** Already there when the app opens: spoken only once its words change. */
   readonly quietAtFirst?: boolean;
 }): JSX.Element {
+  const box = useRef<HTMLElement | null>(null);
+  // Where the problem sends the action to a row of its own, the notice opens as one (.banner-problem).
+  useHeightGlide(box, props.problemWords ?? "", Infinity, ["--time-notice", "--ease-morph"]);
   return (
     <Notice
       tone={props.busy === true ? "busy" : "info"}
@@ -39,7 +46,14 @@ export function Banner(props: {
         </>
       }
     >
-      <p class="banner-text">{props.children}</p>
+      <p
+        class="banner-text"
+        ref={(text) => {
+          box.current = text?.parentElement ?? null;
+        }}
+      >
+        {props.children}
+      </p>
       {props.problem}
     </Notice>
   );

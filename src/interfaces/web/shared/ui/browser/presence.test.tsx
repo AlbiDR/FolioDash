@@ -1,4 +1,5 @@
 import { render } from "preact";
+import { useLayoutEffect, useRef } from "preact/hooks";
 import { afterEach, expect, it, vi } from "vitest";
 import "../../tokens.css";
 import "../motion/layers.css";
@@ -141,6 +142,40 @@ it.each(["grid", "flex"])("lets a notice slip out from under what caused it, sol
     expect(box("#after").top - rest, `what is below makes room ${at}`).toBeCloseTo((100 + GAP) * share, 0);
     expect(getComputedStyle(host.querySelector(".presence") as HTMLElement).opacity, at).toBe("1");
   }
+});
+
+/** Reads its own style as it comes, before the room around it does, as a message that is spoken does. */
+function Curious() {
+  const node = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    getComputedStyle(node.current as HTMLElement).getPropertyValue("display");
+  }, []);
+  return (
+    <div ref={node} class="notice" style="height:100px">
+      Saved
+    </div>
+  );
+}
+
+it("starts from nothing in a column although its content has asked for a style first", () => {
+  layOut("flex");
+  const show = (shown: boolean): void => {
+    render(
+      <>
+        <div id="cause">Cause</div>
+        <Presence show={shown}>
+          <Curious />
+        </Presence>
+        <div id="after">After</div>
+      </>,
+      host,
+    );
+  };
+  show(false);
+  const rest = box("#after").top;
+  show(true);
+  holdAt(0);
+  expect(box("#after").top - rest).toBeCloseTo(0, 0);
 });
 
 it("turns round midway in the time it had used, its room and what is below together", async () => {

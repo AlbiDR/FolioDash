@@ -67,12 +67,12 @@ export function ColumnSelection(props: {
       observer.disconnect();
     };
   }, [props.region, props.choice]);
-  // A step to another month is quiet: the tint has settled by the time the figures have changed.
+  // On the clock of the figures that change with it.
   useGlide(
     tint,
     (node) => (node instanceof HTMLElement ? { x: node.offsetLeft, y: node.offsetTop } : null),
     undefined,
-    "--duration-feedback",
+    ["--time-notice", "--ease-morph"],
   );
   if (box === null) return null;
   return (

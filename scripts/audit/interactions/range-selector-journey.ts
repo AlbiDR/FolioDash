@@ -41,7 +41,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "selection thumb is moving between positions",
   );
   await check(
-    "window.auditChart.querySelector('.chart-svg').getAnimations().some(a=>a.playState==='running')",
+    "[...window.auditChart.querySelectorAll('.chart-lines > g')].some(g=>g.getAnimations({subtree:true}).some(a=>a.playState==='running'))",
     "resulting chart has an update cue",
   );
   await check(
@@ -53,7 +53,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await waitFor(
     async () =>
       (await evaluate(
-        "window.auditChart.querySelector('.chart-svg').getAnimations().every(a=>a.playState!=='running')",
+        "[...window.auditChart.querySelectorAll('.chart-lines > g')].every(g=>g.getAnimations({subtree:true}).every(a=>a.playState!=='running'))",
       )) === true,
     "initial range update settles before its active-period reselect",
   );
@@ -69,12 +69,12 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   );
   await delay(WAIT.key);
   await check(
-    "!window.auditChart.querySelector('.chart-svg').getAnimations().some(a=>a.playState==='running') && JSON.stringify([...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d')))===JSON.stringify(window.auditPaths)",
+    "![...window.auditChart.querySelectorAll('.chart-lines > g')].some(g=>g.getAnimations({subtree:true}).some(a=>a.playState==='running')) && JSON.stringify([...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d')))===JSON.stringify(window.auditPaths)",
     "active-period reselect does not restart chart or change data",
   );
   // A real period change morphs the plotted lines between axes and settles to no transform at all.
   await evaluate(
-    "window.auditLayer=window.auditChart.querySelector('.chart-svg > g:not([class]) > g:not([class])');[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()",
+    "window.auditLayer=window.auditChart.querySelector('.chart-lines > g');[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()",
   );
   await delay(WAIT.frame);
   await check(
@@ -218,14 +218,17 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   );
   await delay(WAIT.pointer);
   await check(
-    "document.querySelector('.privacy-toggle').getAttribute('aria-pressed')==='true' && window.auditChart.querySelector('.chart-svg').getAnimations().some(a=>a.playState==='running') && !window.auditChart.querySelector('[data-value]')",
+    "document.querySelector('.privacy-toggle').getAttribute('aria-pressed')==='true' && [...window.auditChart.querySelectorAll('.chart-lines > g')].some(g=>g.getAnimations({subtree:true}).some(a=>a.playState==='running')) && !window.auditChart.querySelector('[data-value]')",
     "hidden-amount range changes retain motion without exposing values",
   );
   await evaluate("document.querySelector('.privacy-toggle').click()");
-  await delay(WAIT.frame);
-  await check(
-    "window.auditChart.querySelector('.chart-svg').getAnimations().every(a=>a.playState!=='running')",
-    "privacy changes immediately cancel a running plot cue",
+  // Showing amounts leaves the line on its way, which says no amount, and it comes to rest as before.
+  await waitFor(
+    async () =>
+      (await evaluate(
+        "[...window.auditChart.querySelectorAll('.chart-lines > g')].every(g=>g.getAnimations({subtree:true}).every(a=>a.playState!=='running'))",
+      )) === true,
+    "the line comes to rest after a privacy change on its way",
   );
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
   // A card cannot be pressed, so nothing about its surface may answer a pointer, on any kind of pointer. The look is taken

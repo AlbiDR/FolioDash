@@ -49,9 +49,10 @@ function point(svg: SVGSVGElement, type: string, month: number, pointerType: str
   );
 }
 
-const card = () => host.querySelector(".chart-inspection-tooltip");
+// What fades out after a reading is no longer read.
+const card = () => host.querySelector(".chart-reading:not(.leaving) .chart-inspection-tooltip");
 // The month being read is named by the date pill; the readout above keeps the latest month.
-const readDate = () => host.querySelector(".date-pill-primary")?.textContent ?? null;
+const readDate = () => host.querySelector(".chart-reading:not(.leaving) .date-pill-primary")?.textContent ?? null;
 const readoutDate = () => host.querySelector(".chart-readout-date")?.textContent;
 const settle = () =>
   new Promise<void>((resolve) =>
@@ -136,8 +137,9 @@ async function expectNamed(count: number, first: number, named: readonly string[
   );
   // The labels are placed once their glyphs are measured in the page's own font.
   await expect
-    .poll(() =>
-      [...host.querySelectorAll('.chart-time-axis text[visibility="visible"]')].map((label) => label.textContent),
+    .poll(
+      () => [...host.querySelectorAll('.chart-time-axis text[visibility="visible"]')].map((label) => label.textContent),
+      { timeout: 5000 },
     )
     .toEqual(named);
   host.style.width = "360px";

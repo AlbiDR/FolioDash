@@ -19,8 +19,20 @@
   padding: var(--space-3);
   border-radius: var(--shape-xl);
 }
-/* The two buttons before the title are one group, 8px apart like the controls at the other end. */
-.sidebar-toggle + .back-button {
+/* The room of the back button, which opens and closes in the bar's row by its width alone (shared/ui/motion/layers.css).
+ * Its margin gives back the gap beside it, which the open room holds itself. After the sidebar's button the two are one
+ * group, 8px apart like the controls at the other end. */
+.back-room {
+  --room-gap: var(--space-3);
+  flex: none;
+  width: calc(var(--control-crowded) + var(--room-gap));
+  margin-inline-end: calc(-1 * var(--room-gap));
+}
+.back-room > .presence-content {
+  display: flex;
+}
+.sidebar-toggle + .back-room {
+  --room-gap: var(--space-1);
   margin-inline-start: calc(-1 * var(--space-2));
 }
 
@@ -165,7 +177,7 @@ button.status-chip {
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 47.5rem) {
-  .update-chip {
+  .update-room {
     display: none;
   }
 }

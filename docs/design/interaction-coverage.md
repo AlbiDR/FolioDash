@@ -134,54 +134,61 @@ One row is a source template; a fund-link template can render many controls. All
 | ID | Source | Element / family | Control or context | State review |
 |---|---|---|---|---|
 | be256e2f2989-1 | [app-chrome.tsx:62](../../src/interfaces/web/app/app-chrome.tsx#L62) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| 180ab658684e-1 | [app-chrome.tsx:104](../../src/interfaces/web/app/app-chrome.tsx#L104) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
-| 13f7f1c4396e-1 | [app-chrome.tsx:130](../../src/interfaces/web/app/app-chrome.tsx#L130) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 149f6117cff7-1 | [app-chrome.tsx:142](../../src/interfaces/web/app/app-chrome.tsx#L142) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-1 | [app-chrome.tsx:218](../../src/interfaces/web/app/app-chrome.tsx#L218) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| 10f4a7df280f-1 | [app-chrome.tsx:235](../../src/interfaces/web/app/app-chrome.tsx#L235) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 180ab658684e-1 | [app-chrome.tsx:108](../../src/interfaces/web/app/app-chrome.tsx#L108) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
+| 13f7f1c4396e-1 | [app-chrome.tsx:134](../../src/interfaces/web/app/app-chrome.tsx#L134) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 149f6117cff7-1 | [app-chrome.tsx:146](../../src/interfaces/web/app/app-chrome.tsx#L146) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-1 | [app-chrome.tsx:224](../../src/interfaces/web/app/app-chrome.tsx#L224) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| 10f4a7df280f-1 | [app-chrome.tsx:241](../../src/interfaces/web/app/app-chrome.tsx#L241) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
 | ba191ec28307-1 | [app.tsx:266](../../src/interfaces/web/app/app.tsx#L266) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 0b8ca27c6e60-1 | [app.tsx:320](../../src/interfaces/web/app/app.tsx#L320) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
 | 9c42073eeadf-1 | [fund-continuity.test.tsx:12](../../src/interfaces/web/app/browser/fund-continuity.test.tsx#L12) | a / action | {isin} | SOURCE CLASSIFIED; STATES OPEN |
+| 00a3870d80ec-1 | [page-change.test.tsx:24](../../src/interfaces/web/app/browser/page-change.test.tsx#L24) | a / action | Back | SOURCE CLASSIFIED; STATES OPEN |
+| 76d0b6823b85-1 | [page-change.test.tsx:77](../../src/interfaces/web/app/browser/page-change.test.tsx#L77) | a / action | Navigation | SOURCE CLASSIFIED; STATES OPEN |
+| 288ea9e619a9-1 | [page-change.test.tsx:82](../../src/interfaces/web/app/browser/page-change.test.tsx#L82) | a / action | Header | SOURCE CLASSIFIED; STATES OPEN |
+| 88e5b8b63d3a-1 | [page-change.test.tsx:85](../../src/interfaces/web/app/browser/page-change.test.tsx#L85) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 20c78aa57dd9-1 | [page-change.test.tsx:189](../../src/interfaces/web/app/browser/page-change.test.tsx#L189) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
+| e2962888f853-1 | [page-change.test.tsx:239](../../src/interfaces/web/app/browser/page-change.test.tsx#L239) | button / action | Act | SOURCE CLASSIFIED; STATES OPEN |
+| 1860f2cd30dd-1 | [sidebar-place.test.tsx:46](../../src/interfaces/web/app/browser/sidebar-place.test.tsx#L46) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | 2e261764dc45-1 | [sidebar-state.tsx:76](../../src/interfaces/web/app/toolbar/sidebar-state.tsx#L76) | button / action | {collapsed ? "Show sidebar" : "Hide sidebar"} | SOURCE CLASSIFIED; STATES OPEN |
 | bbbf1a01966c-1 | [theme-switch.tsx:73](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L73) | button / action | {'Theme: ${props.shown}. Switch to ${other}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 1b4952544b3e-1 | [theme-switch.tsx:97](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L97) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN |
 | 17db192d3d60-1 | [update-chip.tsx:21](../../src/interfaces/web/app/toolbar/update-chip.tsx#L21) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 55ff4983df1d-1 | [update-now-button.tsx:58](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L58) | button / action | Get the latest version | SOURCE CLASSIFIED; STATES OPEN |
-| 2709a8c1c450-1 | [account-client-id.tsx:26](../../src/interfaces/web/features/account/account-client-id.tsx#L26) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| cbb22959b574-1 | [account-client-id.tsx:40](../../src/interfaces/web/features/account/account-client-id.tsx#L40) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
-| df3eb53bfc8e-1 | [account-connection-card.tsx:69](../../src/interfaces/web/features/account/account-connection-card.tsx#L69) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
-| 5920720f5cd5-1 | [account-connection-card.tsx:111](../../src/interfaces/web/features/account/account-connection-card.tsx#L111) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
-| 6b1ff99a7dd8-1 | [account-connection-card.tsx:119](../../src/interfaces/web/features/account/account-connection-card.tsx#L119) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
-| 26af7df33020-1 | [account-maintenance.tsx:144](../../src/interfaces/web/features/account/account-maintenance.tsx#L144) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
+| 2709a8c1c450-1 | [account-client-id.tsx:27](../../src/interfaces/web/features/account/account-client-id.tsx#L27) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| cbb22959b574-1 | [account-client-id.tsx:41](../../src/interfaces/web/features/account/account-client-id.tsx#L41) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
+| df3eb53bfc8e-1 | [account-connection-card.tsx:78](../../src/interfaces/web/features/account/account-connection-card.tsx#L78) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
+| 5920720f5cd5-1 | [account-connection-card.tsx:122](../../src/interfaces/web/features/account/account-connection-card.tsx#L122) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
+| 6b1ff99a7dd8-1 | [account-connection-card.tsx:130](../../src/interfaces/web/features/account/account-connection-card.tsx#L130) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
+| 26af7df33020-1 | [account-maintenance.tsx:159](../../src/interfaces/web/features/account/account-maintenance.tsx#L159) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
 | bf7ef68a41b8-1 | [build-stamp.tsx:20](../../src/interfaces/web/features/account/build-stamp.tsx#L20) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 027e0970ee9d-1 | [demo-notice.tsx:82](../../src/interfaces/web/features/account/demo-notice.tsx#L82) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
-| 00b91cabc489-1 | [activity-view.tsx:142](../../src/interfaces/web/features/activity/activity-view.tsx#L142) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 027e0970ee9d-1 | [demo-notice.tsx:94](../../src/interfaces/web/features/account/demo-notice.tsx#L94) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
+| 00b91cabc489-1 | [activity-view.tsx:218](../../src/interfaces/web/features/activity/activity-view.tsx#L218) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1a5031a2c2b6-1 | [checkpoints-preserved.tsx:129](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L129) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
 | 25e2e744a114-1 | [checkpoints-preserved.tsx:154](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L154) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
-| ba8d3bcc832a-1 | [checkpoints-view.tsx:190](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L190) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
-| faa2e18d2593-1 | [checkpoints-view.tsx:228](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L228) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 4d949a683bb7-1 | [checkpoints-view.tsx:242](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L242) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
-| 9d22beddf2f2-1 | [checkpoints-view.tsx:304](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L304) | button / action | Undo | SOURCE CLASSIFIED; STATES OPEN |
+| ba8d3bcc832a-1 | [checkpoints-view.tsx:185](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L185) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
+| faa2e18d2593-1 | [checkpoints-view.tsx:223](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L223) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4d949a683bb7-1 | [checkpoints-view.tsx:237](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L237) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
+| 9d22beddf2f2-1 | [checkpoints-view.tsx:297](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L297) | button / action | Undo | SOURCE CLASSIFIED; STATES OPEN |
 | 4936bb755018-1 | [expense-data-tools.tsx:161](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L161) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4bb57375429c-1 | [expense-data-tools.tsx:179](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L179) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
-| 2059f98f6ef4-1 | [expense-data-tools.tsx:227](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L227) | button / action | Check original recovery or save | SOURCE CLASSIFIED; STATES OPEN |
-| 72916ead97a3-1 | [expense-entry-card.tsx:113](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L113) | button / action | {stepName("Previous", previousDay)} | SOURCE CLASSIFIED; STATES OPEN |
-| dc08a802ec1c-1 | [expense-entry-card.tsx:122](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L122) | button / action | Today | SOURCE CLASSIFIED; STATES OPEN |
-| 31f623d3d464-1 | [expense-entry-card.tsx:130](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L130) | button / action | {stepName("Next", nextDay)} | SOURCE CLASSIFIED; STATES OPEN |
-| d9cdbee8b957-1 | [expense-entry-card.tsx:160](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L160) | button / action | {'Previous workday, ${workdayLabel(previousWorkday)}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 9289415b4b8e-1 | [expense-entry-card.tsx:172](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L172) | button / action | {'Next workday, ${workdayLabel(nextWorkday)}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 5f757b4d7ee0-1 | [expense-entry-card.tsx:199](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L199) | button / action | Discard draft | SOURCE CLASSIFIED; STATES OPEN |
-| 080296fbc480-1 | [expense-entry-card.tsx:223](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L223) | button / action | Confirm correction | SOURCE CLASSIFIED; STATES OPEN |
-| 45c7bf9bacf6-1 | [expense-entry-card.tsx:228](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L228) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
-| a1100b4cd924-1 | [expense-entry-card.tsx:276](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L276) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
-| d83c97523fed-1 | [expense-entry-card.tsx:283](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L283) | button / action | Save this day | SOURCE CLASSIFIED; STATES OPEN |
-| 8d1549d64a48-1 | [expense-entry-card.tsx:286](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L286) | button / action | Discard and open day | SOURCE CLASSIFIED; STATES OPEN |
-| 521a1cc5ccdb-1 | [expense-entry-form.tsx:118](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L118) | button / action | expense-no-costs | SOURCE CLASSIFIED; STATES OPEN |
+| 2059f98f6ef4-1 | [expense-data-tools.tsx:229](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L229) | button / action | Check original recovery or save | SOURCE CLASSIFIED; STATES OPEN |
+| 72916ead97a3-1 | [expense-entry-card.tsx:114](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L114) | button / action | {stepName("Previous", previousDay)} | SOURCE CLASSIFIED; STATES OPEN |
+| dc08a802ec1c-1 | [expense-entry-card.tsx:123](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L123) | button / action | Today | SOURCE CLASSIFIED; STATES OPEN |
+| 31f623d3d464-1 | [expense-entry-card.tsx:131](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L131) | button / action | {stepName("Next", nextDay)} | SOURCE CLASSIFIED; STATES OPEN |
+| d9cdbee8b957-1 | [expense-entry-card.tsx:161](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L161) | button / action | {'Previous workday, ${workdayLabel(previousWorkday)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 9289415b4b8e-1 | [expense-entry-card.tsx:173](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L173) | button / action | {'Next workday, ${workdayLabel(nextWorkday)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 5f757b4d7ee0-1 | [expense-entry-card.tsx:200](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L200) | button / action | Discard draft | SOURCE CLASSIFIED; STATES OPEN |
+| 080296fbc480-1 | [expense-entry-card.tsx:224](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L224) | button / action | Confirm correction | SOURCE CLASSIFIED; STATES OPEN |
+| 45c7bf9bacf6-1 | [expense-entry-card.tsx:229](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L229) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
+| a1100b4cd924-1 | [expense-entry-card.tsx:278](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L278) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
+| d83c97523fed-1 | [expense-entry-card.tsx:285](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L285) | button / action | Save this day | SOURCE CLASSIFIED; STATES OPEN |
+| 8d1549d64a48-1 | [expense-entry-card.tsx:288](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L288) | button / action | Discard and open day | SOURCE CLASSIFIED; STATES OPEN |
+| 521a1cc5ccdb-1 | [expense-entry-form.tsx:133](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L133) | button / action | expense-no-costs | SOURCE CLASSIFIED; STATES OPEN |
 | 17cda0867c29-1 | [expense-unresolved-save.tsx:18](../../src/interfaces/web/features/expenses/expense-unresolved-save.tsx#L18) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 50abf2b3b4a8-1 | [expense-version.tsx:40](../../src/interfaces/web/features/expenses/expense-version.tsx#L40) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| a4496c546d9b-1 | [expense-week-card.tsx:74](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L74) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
-| f4dd44931f36-1 | [expense-week-card.tsx:83](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L83) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
+| a4496c546d9b-1 | [expense-week-card.tsx:75](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L75) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
+| f4dd44931f36-1 | [expense-week-card.tsx:84](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L84) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
 | ab52556dd92f-1 | [expense-year-strip.tsx:23](../../src/interfaces/web/features/expenses/expense-year-strip.tsx#L23) | button / action | expense-year-chip | SOURCE CLASSIFIED; STATES OPEN |
 | fa5d7e80ce48-1 | [expenses-view.tsx:36](../../src/interfaces/web/features/expenses/expenses-view.tsx#L36) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |
 | aadd6990a057-1 | [history-ready.tsx:27](../../src/interfaces/web/features/history/history-ready.tsx#L27) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -194,46 +201,46 @@ One row is a source template; a fund-link template can render many controls. All
 | 785fb910890b-1 | [backfill-preview.tsx:57](../../src/interfaces/web/features/import/backfill-preview.tsx#L57) | div / scroll-region | Changes by month | SOURCE CLASSIFIED; STATES OPEN |
 | 6539c0363a42-1 | [backfill-preview.tsx:109](../../src/interfaces/web/features/import/backfill-preview.tsx#L109) | div / scroll-region | {'Fund changes for ${formatDateLong(before.date)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | d926e01d04af-1 | [backfill-preview.tsx:178](../../src/interfaces/web/features/import/backfill-preview.tsx#L178) | button / action | Confirm and save earlier statement | SOURCE CLASSIFIED; STATES OPEN |
-| 79e76a55b3b4-1 | [backfill-values-form.tsx:106](../../src/interfaces/web/features/import/backfill-values-form.tsx#L106) | button / action | {'Remove ${row.name.trim() &#124;&#124; 'fund ${String(index + 1)}'} from this draft'} | SOURCE CLASSIFIED; STATES OPEN |
-| fb262e308da4-1 | [backfill-values-form.tsx:124](../../src/interfaces/web/features/import/backfill-values-form.tsx#L124) | button / action | Add another fund | SOURCE CLASSIFIED; STATES OPEN |
-| 6bd8f0aaa1ac-1 | [backfill-values-form.tsx:135](../../src/interfaces/web/features/import/backfill-values-form.tsx#L135) | button / action | Review this month | SOURCE CLASSIFIED; STATES OPEN |
+| 79e76a55b3b4-1 | [backfill-values-form.tsx:58](../../src/interfaces/web/features/import/backfill-values-form.tsx#L58) | button / action | {'Remove ${row.name.trim() &#124;&#124; 'fund ${String(index + 1)}'} from this draft'} | SOURCE CLASSIFIED; STATES OPEN |
+| bf4cebb2c51e-1 | [backfill-values-form.tsx:152](../../src/interfaces/web/features/import/backfill-values-form.tsx#L152) | button / action | Add another fund | SOURCE CLASSIFIED; STATES OPEN |
+| 3c3856f202bf-1 | [backfill-values-form.tsx:165](../../src/interfaces/web/features/import/backfill-values-form.tsx#L165) | button / action | Review this month | SOURCE CLASSIFIED; STATES OPEN |
 | 23d75d80ec26-1 | [cash-fund-question.tsx:155](../../src/interfaces/web/features/import/cash-fund-question.tsx#L155) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 38dc686491c2-1 | [cash-fund-question.tsx:229](../../src/interfaces/web/features/import/cash-fund-question.tsx#L229) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
 | b0131e56dada-1 | [cash-fund-question.tsx:261](../../src/interfaces/web/features/import/cash-fund-question.tsx#L261) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 2d2ae81a5f4e-1 | [cash-questions.tsx:276](../../src/interfaces/web/features/import/cash-questions.tsx#L276) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
+| 2d2ae81a5f4e-1 | [cash-questions.tsx:283](../../src/interfaces/web/features/import/cash-questions.tsx#L283) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
 | b4868defac7e-1 | [excel-confirm-stage.tsx:33](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L33) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
 | ffaaaa3e6cc8-1 | [excel-confirm-stage.tsx:66](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L66) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | de56bdd2b289-1 | [excel-dates-step.tsx:59](../../src/interfaces/web/features/import/excel-dates-step.tsx#L59) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | b10a55dad0f1-1 | [excel-dates-step.tsx:130](../../src/interfaces/web/features/import/excel-dates-step.tsx#L130) | button / action | Review selected statements in date order | SOURCE CLASSIFIED; STATES OPEN |
 | 38f54edba17a-1 | [excel-history-view.tsx:213](../../src/interfaces/web/features/import/excel-history-view.tsx#L213) | button / action | Previous statement (keep answers) | SOURCE CLASSIFIED; STATES OPEN |
 | fe75049b4aee-1 | [excel-history-view.tsx:215](../../src/interfaces/web/features/import/excel-history-view.tsx#L215) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| da14dd923f99-1 | [import-view.tsx:272](../../src/interfaces/web/features/import/import-view.tsx#L272) | button / action | Add another | SOURCE CLASSIFIED; STATES OPEN |
-| 6791a1838ec1-1 | [import-view.tsx:306](../../src/interfaces/web/features/import/import-view.tsx#L306) | button / action | Use an Excel file instead | SOURCE CLASSIFIED; STATES OPEN |
-| dd57f5c15532-1 | [import-view.tsx:365](../../src/interfaces/web/features/import/import-view.tsx#L365) | button / action | Enter values | SOURCE CLASSIFIED; STATES OPEN |
-| 05dd3e09540f-1 | [import-view.tsx:443](../../src/interfaces/web/features/import/import-view.tsx#L443) | button / action | Back to adding a statement | SOURCE CLASSIFIED; STATES OPEN |
-| f82beddaa650-1 | [fund-draft-fields.tsx:28](../../src/interfaces/web/features/import/manual/fund-draft-fields.tsx#L28) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 41d6ecf19873-1 | [fund-draft-fields.tsx:40](../../src/interfaces/web/features/import/manual/fund-draft-fields.tsx#L40) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 9a0b5ac169b7-1 | [manual-entry.tsx:260](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L260) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| f33adc0b771f-1 | [manual-entry.tsx:297](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L297) | button / action | { row.known ? 'Mark ${row.name} as no longer held' : 'Remove ${row.name.trim() &#124;&#124; 'ne | SOURCE CLASSIFIED; STATES OPEN |
-| 7e193310fd16-1 | [manual-entry.tsx:324](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L324) | button / action | Undo removal | SOURCE CLASSIFIED; STATES OPEN |
-| 02b68b1b2c81-1 | [manual-entry.tsx:345](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L345) | button / action | Add a new fund | SOURCE CLASSIFIED; STATES OPEN |
-| ab89f7db67ea-1 | [manual-entry.tsx:390](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L390) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
-| 1ff564f29aa8-1 | [manual-entry.tsx:404](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L404) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
+| da14dd923f99-1 | [import-view.tsx:268](../../src/interfaces/web/features/import/import-view.tsx#L268) | button / action | Add another | SOURCE CLASSIFIED; STATES OPEN |
+| 6791a1838ec1-1 | [import-view.tsx:304](../../src/interfaces/web/features/import/import-view.tsx#L304) | button / action | Use an Excel file instead | SOURCE CLASSIFIED; STATES OPEN |
+| dd57f5c15532-1 | [import-view.tsx:363](../../src/interfaces/web/features/import/import-view.tsx#L363) | button / action | Enter values | SOURCE CLASSIFIED; STATES OPEN |
+| 05dd3e09540f-1 | [import-view.tsx:441](../../src/interfaces/web/features/import/import-view.tsx#L441) | button / action | Back to adding a statement | SOURCE CLASSIFIED; STATES OPEN |
+| 893b3e1c8761-1 | [fund-draft-fields.tsx:30](../../src/interfaces/web/features/import/manual/fund-draft-fields.tsx#L30) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 41d6ecf19873-1 | [fund-draft-fields.tsx:42](../../src/interfaces/web/features/import/manual/fund-draft-fields.tsx#L42) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 9a0b5ac169b7-1 | [manual-entry.tsx:266](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L266) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| f33adc0b771f-1 | [manual-entry.tsx:303](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L303) | button / action | { row.known ? 'Mark ${row.name} as no longer held' : 'Remove ${row.name.trim() &#124;&#124; 'ne | SOURCE CLASSIFIED; STATES OPEN |
+| 7e193310fd16-1 | [manual-entry.tsx:330](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L330) | button / action | Undo removal | SOURCE CLASSIFIED; STATES OPEN |
+| 02b68b1b2c81-1 | [manual-entry.tsx:351](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L351) | button / action | Add a new fund | SOURCE CLASSIFIED; STATES OPEN |
+| ab89f7db67ea-1 | [manual-entry.tsx:396](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L396) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
+| 1ff564f29aa8-1 | [manual-entry.tsx:410](../../src/interfaces/web/features/import/manual/manual-entry.tsx#L410) | button / action | Back to values | SOURCE CLASSIFIED; STATES OPEN |
 | 9a84acb9000d-1 | [replacing-notice.tsx:25](../../src/interfaces/web/features/import/saved/replacing-notice.tsx#L25) | button / action | Keep it as it is | SOURCE CLASSIFIED; STATES OPEN |
 | 84a8359e7c30-1 | [saved-statements.tsx:49](../../src/interfaces/web/features/import/saved/saved-statements.tsx#L49) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 5d94404bd5d2-1 | [statement-row.tsx:47](../../src/interfaces/web/features/import/saved/statement-row.tsx#L47) | button / action | {'Replace the statement of ${date}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 5d94404bd5d2-1 | [statement-row.tsx:49](../../src/interfaces/web/features/import/saved/statement-row.tsx#L49) | button / action | {'Replace the statement of ${date}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 2e4f98b08c4d-1 | [last-shares.tsx:25](../../src/interfaces/web/features/import/shares/last-shares.tsx#L25) | button / action | {'Use it: the shares of ${props.fund} on the last statement'} | SOURCE CLASSIFIED; STATES OPEN |
 | dbf82249854a-1 | [fund-value-card.tsx:75](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L75) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 2fd062bc2e75-1 | [history-table.tsx:25](../../src/interfaces/web/features/overview/history-table.tsx#L25) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
-| c0250b714c88-1 | [month-change-rows.tsx:86](../../src/interfaces/web/features/overview/month-change-rows.tsx#L86) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
+| dd7f85d17998-1 | [month-change-rows.tsx:89](../../src/interfaces/web/features/overview/month-change-rows.tsx#L89) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
 | 0bc000171be4-1 | [compare-months.tsx:91](../../src/interfaces/web/features/overview/months/compare-months.tsx#L91) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
 | 2b1038fa4a30-1 | [compare-months.tsx:182](../../src/interfaces/web/features/overview/months/compare-months.tsx#L182) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
 | facb6ee7957a-1 | [statement-picker.tsx:56](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L56) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
 | e2720943741c-1 | [statement-picker.tsx:60](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L60) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | aff131f65119-1 | [statement-picker.tsx:64](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L64) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
-| 72c86cba118f-1 | [overview-holdings.tsx:45](../../src/interfaces/web/features/overview/overview-holdings.tsx#L45) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN |
-| ebf6ed5fe131-1 | [overview-holdings.tsx:133](../../src/interfaces/web/features/overview/overview-holdings.tsx#L133) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 6d3488fd7e9e-1 | [overview-holdings.tsx:150](../../src/interfaces/web/features/overview/overview-holdings.tsx#L150) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
+| 0ada75dee17f-1 | [overview-holdings.tsx:49](../../src/interfaces/web/features/overview/overview-holdings.tsx#L49) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN |
+| ebf6ed5fe131-1 | [overview-holdings.tsx:138](../../src/interfaces/web/features/overview/overview-holdings.tsx#L138) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 6d3488fd7e9e-1 | [overview-holdings.tsx:155](../../src/interfaces/web/features/overview/overview-holdings.tsx#L155) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
 | 3a1966c1235b-1 | [overview-view.tsx:128](../../src/interfaces/web/features/overview/overview-view.tsx#L128) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d154df309c09-1 | [amount-field.tsx:84](../../src/interfaces/web/presentation/amount-field.tsx#L84) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | fefb37079761-1 | [amount-field.test.tsx:46](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L46) | button / action | Hide | SOURCE CLASSIFIED; STATES OPEN |
@@ -245,7 +252,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 55cecc1996f4-1 | [chart-date-control.tsx:44](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L44) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
 | af3ac04d42a1-1 | [chart-legend.tsx:48](../../src/interfaces/web/presentation/charts/chart-legend.tsx#L48) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
 | ecafafbbc15c-1 | [inspection-details.tsx:40](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L40) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
-| 614e91274aba-1 | [monthly-bars.tsx:256](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L256) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
+| 6ce8bf0f5dd3-1 | [monthly-bars.tsx:280](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L280) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
 | 18ccc0fbaa61-1 | [date-field.tsx:62](../../src/interfaces/web/presentation/date-field.tsx#L62) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 75537dc861e3-1 | [privacy.tsx:108](../../src/interfaces/web/presentation/privacy/privacy.tsx#L108) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | 81f61a6f7c4f-1 | [reveal-gate.tsx:44](../../src/interfaces/web/presentation/privacy/reveal-gate.tsx#L44) | button / action | {["reveal-gate-show", props.revealClass].filter(Boolean).join(" ")} | SOURCE CLASSIFIED; STATES OPEN |

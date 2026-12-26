@@ -134,6 +134,9 @@ it("copies the ISIN and says so", async () => {
   expect(writeText).toHaveBeenCalledTimes(2);
   expect(button.disabled).toBe(false);
   expect(button.getAttribute("aria-label")).toBe("Copying ISIN");
+  // Said and not shown: shown, the words made the card taller for the one frame a copy takes.
+  expect(host.querySelector(".copy-feedback")?.textContent).toBe("Copying ISIN…");
+  expect(host.querySelector(".value-card-note")?.getBoundingClientRect().height).toBe(0);
   expect(button.querySelector("svg")?.getAttribute("data-icon")).toBe("check");
   // Two presses in a row while one copy runs are one copy.
   await act(() => {

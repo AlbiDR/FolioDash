@@ -1,66 +1,119 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type BarFrame, type BarSnapshot, barMorph, createBarMorph } from "./bar-morph";
+import { type BarDrawing, barMatrix, createBarMorph, slotShift } from "./bar-morph";
+import type { ChartView } from "./geometry-morph";
 
-describe("barMorph", () => {
-  const before: BarFrame = { zeroY: 100, scale: 2 };
-  const after: BarFrame = { zeroY: 90, scale: 1 };
+/** A drawing of `slots` months across 200 units, with its zero line in the middle of the plot. */
+const view = (slots: number, top = 100): ChartView => ({
+  time: [0, slots],
+  value: [-top, top],
+  plot: { left: 0, top: 10, width: 200, height: 100 },
+});
+const drawing = (keys: readonly string[], shown: ChartView | null = view(keys.length)): BarDrawing => ({
+  keys,
+  values: keys.map(() => 100),
+  view: shown,
+  pending: -1,
+  gap: 0,
+});
+const numbers = (matrix: string): number[] => (matrix.match(/-?[\d.]+/g) ?? []).map(Number);
 
-  it("keeps every value on the same place on the axis, so a bar lands where the new period draws it", () => {
-    const morph = barMorph(50, before, 50, after);
-    if (morph === null) throw new Error("expected a morph between different axes");
-    for (let value = -3; value <= 3; value += 0.5) {
-      const drawnAfter = after.zeroY - value * after.scale;
-      const drawnBefore = before.zeroY - value * before.scale;
-      expect(morph.scaleY * drawnAfter + morph.translateY).toBeCloseTo(drawnBefore, 9);
-    }
-  });
-
-  it("shifts a bar horizontally from its new place back to its old one", () => {
-    const morph = barMorph(100, before, 60, before);
-    expect(morph).toEqual({ scaleY: 1, translateX: 40, translateY: 0 });
-  });
-
-  it("returns null when nothing moves or either axis has no scale", () => {
-    expect(barMorph(50, before, 50, before)).toBeNull();
-    expect(barMorph(50, { zeroY: 100, scale: 0 }, 50, after)).toBeNull();
-    expect(barMorph(50, before, 50, { zeroY: 90, scale: 0 })).toBeNull();
+describe("slotShift", () => {
+  it("tells how far on the months stand that both periods have", () => {
+    expect(slotShift(["a", "b", "c", "d"], ["c", "d"])).toBe(-2);
+    expect(slotShift(["c", "d"], ["a", "b", "c", "d"])).toBe(2);
+    expect(slotShift(["a"], ["b"])).toBeNull();
   });
 });
 
-/** A bar or the zero line as the controller sees it: a fake Web Animations `animate`. */
-function makeElement() {
-  const animations: { cancel: ReturnType<typeof vi.fn> }[] = [];
-  return {
+describe("barMatrix", () => {
+  it("leaves a bar where its own drawing has it", () => {
+    expect(numbers(barMatrix(view(20), view(20), { slot: 3, value: 100, gap: 10 }))).toEqual([1, 0, 0, 1, 0, 0]);
+  });
+
+  it("puts a bar where the other drawing has it, with its width, its tip on its value and its foot clear of zero", () => {
+    // Bands of 10 and 20 units: bars of 6.2 and 12.4, slot 2 centered on 25 and 50.
+    const [scaleX = 0, , , scaleY = 0, translateX = 0, translateY = 0] = numbers(
+      barMatrix(view(10), view(20, 200), { slot: 2, value: 100, gap: 0 }),
+    );
+    expect(scaleX).toBeCloseTo(0.5, 6);
+    expect(scaleX * 50 + translateX).toBeCloseTo(25, 5);
+    // The foot stays 2 above the zero line, and 100 goes from the top of the plot to halfway up.
+    expect(scaleY * 58 + translateY).toBeCloseTo(58, 3);
+    expect(scaleY * 10 + translateY).toBeCloseTo(35, 3);
+  });
+
+  it("keeps the pending month its gap away in both", () => {
+    const [scaleX = 0, , , , translateX = 0] = numbers(barMatrix(view(10), view(20), { slot: 9, value: 100, gap: 10 }));
+    expect(scaleX * (190 + 10) + translateX).toBeCloseTo(95 + 10, 5);
+  });
+});
+
+/** A bar as the controller sees it: a fake Web Animations `animate`. */
+function makeElement(name = "") {
+  const animations: { cancel: ReturnType<typeof vi.fn>; progress: number }[] = [];
+  const element = {
+    name,
     animations,
-    animate: vi.fn(() => {
-      const animation = { cancel: vi.fn() };
+    animate: vi.fn<(frames: Keyframe[], timing: KeyframeAnimationOptions) => object>(() => {
+      const animation = {
+        cancel: vi.fn(),
+        progress: 0,
+        finished: new Promise<void>(() => undefined),
+        effect: { getComputedTiming: () => ({ progress: animation.progress }) },
+      };
       animations.push(animation);
       return animation;
     }),
+    cloneNode: () => makeElement(`copy of ${name}`),
   };
+  return element;
 }
+type FakeElement = ReturnType<typeof makeElement>;
 
-function setup(
-  items: ReturnType<typeof makeElement>[],
-  zero: ReturnType<typeof makeElement> | null,
-  { reduced = false } = {},
-) {
-  const svg = {
-    animate: vi.fn(),
-    querySelectorAll: () => items,
-    querySelector: (selector: string) => (selector === ".bars-zero" ? zero : null),
-  };
+function setup({ reduced = false } = {}) {
   vi.stubGlobal("window", { matchMedia: () => ({ matches: reduced }) });
   vi.stubGlobal("getComputedStyle", () => ({
     getPropertyValue: (name: string) =>
-      ({ "--duration-medium": "380ms", "--ease-standard": " cubic-bezier(0.2, 0, 0, 1) " })[name] ?? "",
+      ({ "--time-arrival": "560ms", "--ease-morph": " cubic-bezier(0.37, 0, 0.63, 1) " })[name] ?? "",
   }));
-  return createBarMorph(() => svg as unknown as SVGSVGElement);
+  let items: FakeElement[] = [];
+  const leaving: FakeElement[] = [];
+  const layer = {
+    querySelectorAll: () => items,
+    setAttribute: vi.fn(),
+    removeAttribute: vi.fn(),
+    cloneNode: () => ({
+      setAttribute: vi.fn(),
+      remove: () => leaving.splice(0),
+      appendChild: (element: FakeElement) => leaving.push(element),
+    }),
+    parentNode: { insertBefore: vi.fn() },
+  };
+  const svg = { querySelector: () => null };
+  const morph = createBarMorph(
+    () =>
+      ({ svg, layer, axes: { value: null, time: null }, id: "bars" }) as unknown as ReturnType<
+        Parameters<typeof createBarMorph>[0]
+      >,
+  );
+  return {
+    leaving,
+    /** Renders these months as the period `key`, keeping the elements of the months that stay. */
+    show(next: BarDrawing, key: string): FakeElement[] {
+      morph.leave(next.keys);
+      items = next.keys.map((name) => items.find((item) => item.name === name) ?? makeElement(name));
+      morph.settle(next, key, false);
+      return items;
+    },
+  };
 }
+const firstFrame = (element: FakeElement | undefined, run = 0): number[] =>
+  numbers(String(element?.animate.mock.calls[run]?.[0][0]?.["transform"]));
+const lastFrame = (element: FakeElement | undefined, run = 0): number[] =>
+  numbers(String(element?.animate.mock.calls[run]?.[0].at(-1)?.["transform"]));
 
-function snapshot(keys: readonly string[], xs: readonly number[], frame: BarFrame | null): BarSnapshot {
-  return { keys, xs, frame };
-}
+const YEARS = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t"];
+const MONTHS = YEARS.slice(10);
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -68,63 +121,76 @@ afterEach(() => {
 
 describe("createBarMorph", () => {
   it("draws the first period at once, without moving anything", () => {
-    const items = [makeElement(), makeElement()];
-    const bars = setup(items, makeElement());
-    bars.settle(snapshot(["a", "b"], [10, 40], { zeroY: 100, scale: 2 }), "3M");
-    for (const item of items) expect(item.animate).not.toHaveBeenCalled();
+    const chart = setup();
+    for (const item of chart.show(drawing(YEARS), "All")) expect(item.animate).not.toHaveBeenCalled();
   });
 
   it("does not move the bars when the same period re-renders", () => {
-    const items = [makeElement()];
-    const bars = setup(items, null);
-    bars.settle(snapshot(["a"], [10], { zeroY: 100, scale: 2 }), "3M");
-    bars.settle(snapshot(["a"], [30], { zeroY: 90, scale: 1 }), "3M");
-    expect(items[0]?.animate).not.toHaveBeenCalled();
+    const chart = setup();
+    chart.show(drawing(YEARS), "All");
+    for (const item of chart.show(drawing(YEARS, view(20, 200)), "All")) expect(item.animate).not.toHaveBeenCalled();
   });
 
-  it("glides a month that stays and fades in a month that appears when the period changes", () => {
-    const first = makeElement();
-    const second = makeElement();
-    const zero = makeElement();
-    const bars = setup([first, second], zero);
-    bars.settle(snapshot(["a", "b"], [10, 40], { zeroY: 100, scale: 2 }), "3M");
-    bars.settle(snapshot(["b", "c"], [30, 60], { zeroY: 100, scale: 1 }), "6M");
-    expect(first.animate.mock.calls[0]).toEqual([
-      [
-        { transform: "matrix(1, 0, 0, 2.000000, 10.000000, -100.000000)" },
-        { transform: "matrix(1, 0, 0, 1.000000, 0.000000, 0.000000)" },
-      ],
-      { duration: 380, easing: "cubic-bezier(0.2, 0, 0, 1)" },
-    ]);
-    expect(second.animate.mock.calls[0]).toEqual([
-      [{ opacity: 0 }, { opacity: 1 }],
-      { duration: 380, easing: "cubic-bezier(0.2, 0, 0, 1)" },
-    ]);
-    expect(zero.animate).toHaveBeenCalledOnce();
+  it("takes every bar from its old place and width to its new one, on the line charts' clock", () => {
+    const chart = setup();
+    chart.show(drawing(YEARS), "All");
+    const items = chart.show(drawing(MONTHS), "1Y");
+    // Month k is slot 10 of 20 and slot 0 of 10: from 105, 6.2 wide, to 10, 12.4 wide.
+    const [scaleX = 0, , , , translateX = 0] = firstFrame(items[0]);
+    expect(scaleX).toBeCloseTo(0.5, 6);
+    expect(scaleX * 10 + translateX).toBeCloseTo(105, 5);
+    expect(lastFrame(items[0])).toEqual([1, 0, 0, 1, 0, 0]);
+    expect(items[0]?.animate.mock.calls[0]?.[1]).toEqual({ duration: 560, easing: "cubic-bezier(0.37, 0, 0.63, 1)" });
+  });
+
+  it("keeps a picture of the months that leave, going on past the edge", () => {
+    const chart = setup();
+    chart.show(drawing(YEARS), "All");
+    chart.show(drawing(MONTHS), "1Y");
+    expect(chart.leaving.map(({ name }) => name)).toEqual(YEARS.slice(0, 10).map((key) => `copy of ${key}`));
+    const [scaleX = 0, , , , translateX = 0] = lastFrame(chart.leaving[9]);
+    // The month before the first one, a band of 20 to the left of it.
+    expect(scaleX * 95 + translateX).toBeCloseTo(-10, 5);
+    expect(firstFrame(chart.leaving[9])).toEqual([1, 0, 0, 1, 0, 0]);
+  });
+
+  it("brings a month that appears from where the old period would have it, not from nothing", () => {
+    const chart = setup();
+    chart.show(drawing(MONTHS), "1Y");
+    const items = chart.show(drawing(YEARS), "All");
+    const [scaleX = 0, , , , translateX = 0] = firstFrame(items[9]);
+    expect(scaleX * 95 + translateX).toBeCloseTo(-10, 5);
+  });
+
+  it("starts from the place on screen when the period changes midway, and ends the old movement", () => {
+    const chart = setup();
+    chart.show(drawing(YEARS), "All");
+    const items = chart.show(drawing(MONTHS), "1Y");
+    const running = items[0]?.animations[0];
+    if (running === undefined) throw new Error("nothing moves");
+    running.progress = 0.5;
+    const back = chart.show(drawing(YEARS), "All");
+    expect(running.cancel).toHaveBeenCalledOnce();
+    expect(chart.leaving).toHaveLength(0);
+    // Halfway between a band of 10 and one of 20, on a steady zoom: 14.1. The last month still ends the plot.
+    const [scaleX = 0, , , , translateX = 0] = firstFrame(back[19], 1);
+    expect(scaleX * 195 + translateX).toBeGreaterThan(192);
+    expect(scaleX * 195 + translateX).toBeLessThan(195);
+    expect(scaleX).toBeGreaterThan(1.3);
+    expect(scaleX).toBeLessThan(1.5);
   });
 
   it("takes the new period at once under reduced motion", () => {
-    const item = makeElement();
-    const bars = setup([item], null, { reduced: true });
-    bars.settle(snapshot(["a"], [10], { zeroY: 100, scale: 2 }), "3M");
-    bars.settle(snapshot(["a"], [30], { zeroY: 90, scale: 1 }), "6M");
-    expect(item.animate).not.toHaveBeenCalled();
+    const chart = setup({ reduced: true });
+    chart.show(drawing(YEARS), "All");
+    for (const item of chart.show(drawing(MONTHS), "1Y")) expect(item.animate).not.toHaveBeenCalled();
+    expect(chart.leaving).toHaveLength(0);
   });
 
-  it("moves nothing it cannot compare: a chart with no scale keeps its bars still", () => {
-    const item = makeElement();
-    const bars = setup([item], null);
-    bars.settle(snapshot(["a"], [10], null), "3M");
-    bars.settle(snapshot(["a"], [30], { zeroY: 90, scale: 1 }), "6M");
-    expect(item.animate).not.toHaveBeenCalled();
-  });
-
-  it("cancels a glide still running when the period changes again", () => {
-    const item = makeElement();
-    const bars = setup([item], null);
-    bars.settle(snapshot(["a"], [10], { zeroY: 100, scale: 2 }), "3M");
-    bars.settle(snapshot(["a"], [30], { zeroY: 90, scale: 1 }), "6M");
-    bars.settle(snapshot(["a"], [50], { zeroY: 80, scale: 1 }), "1Y");
-    expect(item.animations[0]?.cancel).toHaveBeenCalledOnce();
+  it("moves nothing it cannot compare: no scale, or no month in both", () => {
+    const chart = setup();
+    chart.show(drawing(YEARS, null), "All");
+    for (const item of chart.show(drawing(MONTHS), "1Y")) expect(item.animate).not.toHaveBeenCalled();
+    for (const item of chart.show(drawing(["x", "y"]), "3M")) expect(item.animate).not.toHaveBeenCalled();
   });
 });

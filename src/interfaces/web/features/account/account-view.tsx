@@ -19,27 +19,29 @@ export function AccountView(props: AccountViewProps): JSX.Element {
   return (
     <section class="account screen" aria-labelledby="account-connection-heading">
       <ScreenIntro>Manage your connection, saved history and device copy.</ScreenIntro>
-      <LiveStatus as="div" class="status" busy={busy}>
-        <ShowWhen value={pending}>
-          {(pending) => (
-            <p>
-              {pending === "connect"
-                ? "Waiting for Google…"
-                : pending === "sync"
-                  ? "Checking your latest saved history…"
-                  : pending === "restore"
-                    ? "Restoring your spreadsheet and checking the result…"
-                    : pending === "restore-history"
-                      ? "Restoring or checking your previous portfolio history…"
-                      : pending === "verify"
-                        ? "Reading and checking your saved statements…"
-                        : "Checking and organizing your spreadsheet…"}
-            </p>
-          )}
-        </ShowWhen>
-      </LiveStatus>
-
-      <AccountConnectionCard shared={shared} />
+      {/* What comes and goes shares a part with what follows it, and brings its own distance (forms-and-buttons.css). */}
+      <div class="account-part">
+        <LiveStatus as="div" class="status" busy={busy}>
+          <ShowWhen value={pending}>
+            {(pending) => (
+              <p>
+                {pending === "connect"
+                  ? "Waiting for Google…"
+                  : pending === "sync"
+                    ? "Checking your latest saved history…"
+                    : pending === "restore"
+                      ? "Restoring your spreadsheet and checking the result…"
+                      : pending === "restore-history"
+                        ? "Restoring or checking your previous portfolio history…"
+                        : pending === "verify"
+                          ? "Reading and checking your saved statements…"
+                          : "Checking and organizing your spreadsheet…"}
+              </p>
+            )}
+          </ShowWhen>
+        </LiveStatus>
+        <AccountConnectionCard shared={shared} />
+      </div>
 
       {!signedOut && state.workbook !== null && (
         <PageNav
@@ -51,18 +53,20 @@ export function AccountView(props: AccountViewProps): JSX.Element {
         />
       )}
 
-      <AccountHistoryRecovery shared={shared} />
-
       {!signedOut && state.workbook !== null && (
-        <div class="account-tools">
-          <AccountHealth shared={shared} />
-          <AccountOrganize shared={shared} />
+        <div class="account-part">
+          <AccountHistoryRecovery shared={shared} />
+          <div class="account-tools">
+            <AccountHealth shared={shared} />
+            <AccountOrganize shared={shared} />
+          </div>
         </div>
       )}
 
-      <AccountRestore shared={shared} />
-
-      <AccountDeviceSection shared={shared} />
+      <div class="account-part">
+        <AccountRestore shared={shared} />
+        <AccountDeviceSection shared={shared} />
+      </div>
 
       <AccountClientId shared={shared} />
     </section>

@@ -19,6 +19,7 @@ function Draft(): preact.JSX.Element {
       name={row.name}
       isin={row.isin}
       marks={{ name: {}, isin: { invalid: true, describedBy: "draft-why" } }}
+      leaving={false}
       onChange={(part, value) => {
         setRow((current) => ({ ...current, [part]: value }));
       }}

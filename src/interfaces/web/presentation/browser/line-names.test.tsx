@@ -92,7 +92,8 @@ async function pointAt(svg: SVGSVGElement, id: string, date: number, type: strin
   });
 }
 
-const card = (): HTMLElement | null => host.querySelector(".chart-inspection-tooltip");
+// One that is going away no longer names what is read.
+const card = (): HTMLElement | null => host.querySelector(".chart-reading:not(.leaving) .chart-inspection-tooltip");
 const rows = (): (string | null)[] => [...(card()?.children ?? [])].map((row) => row.textContent);
 
 it.each([

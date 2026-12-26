@@ -31,7 +31,9 @@
   font-weight: var(--weight-semibold);
 }
 .month-by-fund {
-  margin-bottom: var(--space-3);
+  /* As far as the rows go sideways on their way, so the room that is cut at its edges while its height glides cuts none. */
+  margin: 0 calc(-1 * var(--space-4)) var(--space-3);
+  padding-inline: var(--space-4);
 }
 /* Height the card is given beyond its content is shared between these rows and the bars' plot (use-chart-size.ts, which
  * writes --spread-pad): each row takes an equal part as space around its content. */

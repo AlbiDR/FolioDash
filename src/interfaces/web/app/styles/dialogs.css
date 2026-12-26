@@ -7,10 +7,11 @@
 }
 
 /* The panel's exit time, registered so that script reads it as a time: `--time-exit` is a calc(), which a plain custom
- * property hands to script unresolved. */
+ * property hands to script unresolved. It is inherited because the tint behind the panel (::backdrop) leaves on it too:
+ * without that the tint took the initial 0s and was gone in one frame. */
 @property --dialog-exit {
   syntax: "<time>";
-  inherits: false;
+  inherits: true;
   initial-value: 0s;
 }
 

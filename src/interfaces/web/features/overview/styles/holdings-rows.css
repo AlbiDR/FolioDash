@@ -3,6 +3,10 @@
   container: holdings / inline-size;
   align-self: start;
 }
+/* What leaves the list is placed in the card while it fades. */
+.portfolio-holdings:not(.month-funds-card) {
+  position: relative;
+}
 .fund-search {
   margin: 0 0 var(--space-3);
   gap: var(--space-2);
@@ -30,6 +34,15 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  position: relative;
+  isolation: isolate;
+}
+/* A card that stays passes over the ones that come (state-content.css) and go. */
+.holdings-list > li {
+  z-index: 0;
+}
+.holdings-list > li.row-leaving {
+  z-index: -1;
 }
 /* Sorting: one list at every width. The words are drawn as a raised button and the native picker sits over them,
  * invisible, so a tap opens the system's own list. */
@@ -53,10 +66,14 @@
   box-shadow: var(--sort-shadow);
 }
 .holdings-sort-field {
+  /* It takes what the width of the button leaves it, so the chevron stands still while that width eases. */
+  flex: 1 1 auto;
+  min-inline-size: 0;
   color: var(--color-text);
   font-weight: var(--weight-semibold);
 }
 .holdings-sort-face > svg {
+  flex: none;
   rotate: 90deg;
 }
 .holdings-sort > select {
@@ -130,6 +147,17 @@
 }
 .page-nav[data-share="docked"] {
   --bar-share: var(--holdings-share-opacity, 1);
+}
+/* It rides on the lower edge of the card (use-holdings-motion.ts). */
+.recent-fund-history {
+  position: relative;
+}
+/* A search that finds nothing: the row gives up its room and keeps to the lower edge of the card. */
+.recent-fund-history[inert] {
+  position: absolute;
+  inset: auto var(--card-padding) var(--card-padding);
+  opacity: 0;
+  visibility: hidden;
 }
 .recent-fund-history-group {
   margin-block-start: var(--space-3);

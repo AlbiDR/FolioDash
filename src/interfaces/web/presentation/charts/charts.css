@@ -295,6 +295,10 @@
   opacity: 0;
   pointer-events: none;
 }
+/* A disabled field is drawn faint everywhere else; this one is never drawn. */
+.shell .chart-date-control input:disabled {
+  opacity: 0;
+}
 
 .chart-axis-plot {
   position: relative;

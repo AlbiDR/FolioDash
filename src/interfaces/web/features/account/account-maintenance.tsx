@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
 import { describeTabCount } from "./account-text";
 import { Result } from "./account-result";
 import type { AccountShared } from "./use-account-controller";
@@ -9,48 +10,55 @@ import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Card } from "../../shared/controls/cards/card";
+import { useHeightGlide } from "../../shared/motion/height-glide";
+import { ChangeCue } from "../../shared/ui/change-cue";
+import { ShowWhen } from "../../shared/ui/show-when";
 
 export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
   const { state, pending, pendingChange, busy, historyRestoreMessage, restoreHistory, checkHistoryRestore, signedOut } =
     x;
   return (
-    <>
-      {!signedOut &&
-        state.workbook !== null &&
-        (state.recoveryTarget != null || pendingChange !== null || historyRestoreMessage !== null) && (
-          <Card as="section" title="Restore the previous history" titleId="account-recover-history-heading">
-            <p>
-              Restore the portfolio and bank statements from before the most recent earlier-history insertion. Changes
-              made since then will no longer appear in the current portfolio. Work expenses are not changed.
-            </p>
-            {state.recoveryTarget != null && pendingChange === null && (
-              <ConsentAction
-                subject={[state.workbook.id, state.recoveryTarget, state.ledger.revision].join(" ")}
-                sentence="I understand that this replaces the current portfolio history."
-                label="Restore previous history"
-                busyLabel="Restoring…"
-                disabled={busy}
-                blocked={state.sheet !== "ok"}
-                onConfirm={restoreHistory}
+    <ShowWhen
+      value={
+        !signedOut &&
+        (state.recoveryTarget != null || pendingChange !== null || historyRestoreMessage !== null) &&
+        state.workbook
+      }
+    >
+      {(workbook) => (
+        <Card as="section" title="Restore the previous history" titleId="account-recover-history-heading">
+          <p>
+            Restore the portfolio and bank statements from before the most recent earlier-history insertion. Changes
+            made since then will no longer appear in the current portfolio. Work expenses are not changed.
+          </p>
+          {state.recoveryTarget != null && pendingChange === null && (
+            <ConsentAction
+              subject={[workbook.id, state.recoveryTarget, state.ledger.revision].join(" ")}
+              sentence="I understand that this replaces the current portfolio history."
+              label="Restore previous history"
+              busyLabel="Restoring…"
+              disabled={busy}
+              blocked={state.sheet !== "ok"}
+              onConfirm={restoreHistory}
+            />
+          )}
+          {pendingChange !== null && (
+            <>
+              <p>{saveText.unresolved.historyInAccount}</p>
+              <PendingButton
+                busy={pending === "restore-history"}
+                label="Check what happened"
+                busyLabel="Checking…"
+                disabled={pending !== null}
+                onClick={checkHistoryRestore}
               />
-            )}
-            {pendingChange !== null && (
-              <>
-                <p>{saveText.unresolved.historyInAccount}</p>
-                <PendingButton
-                  busy={pending === "restore-history"}
-                  label="Check what happened"
-                  busyLabel="Checking…"
-                  disabled={pending !== null}
-                  onClick={checkHistoryRestore}
-                />
-              </>
-            )}
-            <Result message={historyRestoreMessage} />
-          </Card>
-        )}
-    </>
+            </>
+          )}
+          <Result message={historyRestoreMessage} />
+        </Card>
+      )}
+    </ShowWhen>
   );
 }
 
@@ -85,6 +93,9 @@ export function AccountHealth(p: { readonly shared: AccountShared }): JSX.Elemen
 export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
   const { state, pending, busy, tidyMessage, tidy, signedOut } = x;
+  const words = state.organization?.message ?? "";
+  const line = useRef<HTMLElement>(null);
+  useHeightGlide(line, words, Infinity, ["--time-notice", "--ease-morph"]);
   return (
     <>
       {!signedOut && state.workbook !== null && (
@@ -96,7 +107,11 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
           focusable
           subtitle="Your spreadsheet is maintained automatically. Rebuild its views here when needed."
         >
-          {state.organization !== undefined && <LiveStatus class="hint">{state.organization.message}</LiveStatus>}
+          {state.organization !== undefined && (
+            <LiveStatus class="hint" elementRef={line}>
+              <ChangeCue value={words}>{words}</ChangeCue>
+            </LiveStatus>
+          )}
           {state.workbookTabs !== undefined && <p class="hint">{describeTabCount(state.workbookTabs)}</p>}
           <Disclosure summary="What organizing changes">
             <p class="hint">
@@ -129,8 +144,8 @@ export function AccountRestore(p: { readonly shared: AccountShared }): JSX.Eleme
     </>
   );
   return (
-    <>
-      {canRestore && (
+    <ShowWhen value={canRestore}>
+      {() => (
         <Card title="Restore your Google Sheet" level={3} subtitle={subtitle}>
           <p>
             Restoring writes the copy on this device{" "}
@@ -154,6 +169,6 @@ export function AccountRestore(p: { readonly shared: AccountShared }): JSX.Eleme
           />
         </Card>
       )}
-    </>
+    </ShowWhen>
   );
 }

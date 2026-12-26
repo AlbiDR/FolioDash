@@ -84,14 +84,14 @@ function plotSize(node: Element): string | null {
  * always laid out at its exact position, so the settled drawing, its attributes and its measured bounds are those of
  * the unanimated chart. Reduced motion, a first appearance and an element that has not moved all draw at once. During a
  * continuous movement each new place is drawn at once, while a glide already running eases out what is left of it.
- * `measure` reads the element's laid-out position after each render. `duration` names the time token, for a mark that must
- * settle sooner than a chart's.
+ * `measure` reads the element's laid-out position after each render. `clock` names the time and the curve, for a mark
+ * that moves together with parts that have another clock than a chart's.
  */
 export function useGlide(
   ref: RefObject<Element | null>,
   measure: (node: Element) => GlidePosition | null,
   constrain?: (node: Element, next: GlidePosition, offset: GlidePosition) => GlidePosition,
-  duration: "--duration-medium" | "--duration-feedback" = "--duration-medium",
+  clock: readonly [duration: string, easing: string] = ["--duration-medium", "--ease-smooth"],
 ): void {
   const [motion] = useState(() => createMotion());
   const last = useRef<GlidePosition | null>(null);
@@ -138,7 +138,7 @@ export function useGlide(
     const animation = motion.play(
       node,
       [{ transform: `translate(${String(from.x)}px, ${String(from.y)}px)` }, { transform: "translate(0px, 0px)" }],
-      timingFrom(getComputedStyle(node), duration, "--ease-smooth"),
+      timingFrom(getComputedStyle(node), ...clock),
     );
     glide.current = animation === null ? null : { animation, from };
   });

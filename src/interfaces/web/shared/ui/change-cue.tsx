@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX, RefObject } from "preact";
-import { useEffect, useMemo, useRef } from "preact/hooks";
+import { useLayoutEffect, useMemo, useRef } from "preact/hooks";
 import { createMotion, type Motion, timingFrom } from "../motion/animate";
 
 /**
@@ -19,13 +19,23 @@ export function playChangeCue(element: Element, motion: Motion): void {
   );
 }
 
+/**
+ * Cues a change before its first paint, or the new value stood there at full strength for a frame, dimmed and came back.
+ * It waits for the page's other layout effects, which say whether a step is moving the surface.
+ */
+export function cueBeforePaint(element: Element, motion: Motion): void {
+  queueMicrotask(() => {
+    if (element.isConnected) playChangeCue(element, motion);
+  });
+}
+
 export function useChangeCue(element: RefObject<Element | null>, value: unknown, motion?: Motion): void {
   const player = useMemo(() => motion ?? createMotion(), [motion]);
   const previous = useRef(value);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (Object.is(previous.current, value)) return;
     previous.current = value;
-    if (element.current !== null) playChangeCue(element.current, player);
+    if (element.current !== null) cueBeforePaint(element.current, player);
   }, [element, player, value]);
 }
 

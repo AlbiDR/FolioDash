@@ -62,7 +62,8 @@ export function mergeLeaving<T>(
 
 /**
  * Keeps rows that have just left on screen while they fade, then drops them. `version` changes each time rows are
- * dropped, so a row glide can run when the space closes. Reduced motion drops them at once.
+ * dropped, so a row glide can run when the space closes. `hold` names the time they fade in. Reduced motion drops them at
+ * once.
  *
  * @catalogue Motion
  * @instead rows that vanish without leaving
@@ -70,6 +71,7 @@ export function mergeLeaving<T>(
 export function useLeavingRows<T>(
   items: readonly T[],
   keyOf: (item: T) => string,
+  hold = "--duration-cue",
 ): { readonly rows: readonly LeavingRow<T>[]; readonly version: number } {
   const drawn = useRef<readonly T[]>([]);
   const ghosts = useRef<ReadonlyMap<string, Ghost<T>>>(new Map());
@@ -89,8 +91,8 @@ export function useLeavingRows<T>(
   useEffect(() => {
     const keys = leavingKeys === "" ? [] : leavingKeys.split("\u0000");
     const now = performance.now();
-    const hold = motionMilliseconds(getComputedStyle(document.documentElement).getPropertyValue("--duration-cue")) + 60;
-    for (const key of keys) if (!deadlines.current.has(key)) deadlines.current.set(key, now + hold);
+    const time = motionMilliseconds(getComputedStyle(document.documentElement).getPropertyValue(hold)) + 60;
+    for (const key of keys) if (!deadlines.current.has(key)) deadlines.current.set(key, now + time);
     for (const key of [...deadlines.current.keys()]) if (!keys.includes(key)) deadlines.current.delete(key);
     if (keys.length === 0) return undefined;
     const earliest = Math.min(...keys.map((key) => deadlines.current.get(key) ?? now));
@@ -105,6 +107,6 @@ export function useLeavingRows<T>(
     return () => {
       clearTimeout(timeout);
     };
-  }, [leavingKeys]);
+  }, [leavingKeys, hold]);
   return { rows: merged.rows, version };
 }

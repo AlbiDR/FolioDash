@@ -6,6 +6,7 @@ import { HistoryView, ImportView, prepareImport } from "./app-views";
 import type { Session } from "./session/session";
 import { buildManualSheet } from "../../../adapters/fideuram/fideuram-manual-sheet";
 import { Disclosure } from "../shared/controls/disclosure";
+import { StandAside } from "../features/import/steps/stand-aside";
 
 export function ImportRoutes(props: {
   route: Route;
@@ -61,7 +62,7 @@ export function ImportRoutes(props: {
         </div>
       )}
       {(route.name === "import" || route.name === "history") && (
-        <div hidden={!beginning}>
+        <StandAside aside={!beginning}>
           <Disclosure summary="Import an existing FolioDash JSON history file" inert={statementLocked}>
             <HistoryView
               ledger={data.ledger}
@@ -71,7 +72,7 @@ export function ImportRoutes(props: {
               onWorkflowLock={setJsonImportLocked}
             />
           </Disclosure>
-        </div>
+        </StandAside>
       )}
     </>
   );

@@ -124,6 +124,17 @@ describe("asking", () => {
     for (const [index, height] of heights.entries())
       expect(height).toBeGreaterThanOrEqual((heights[index - 1] ?? 0) - 0.5);
   });
+
+  it("stands where the button stood once its room is open, with no gap above it", async () => {
+    show();
+    await ask();
+    const action = host.querySelector<HTMLElement>(".confirm-action");
+    const asked = host.querySelector<HTMLElement>(".confirm-question");
+    const gap = (): number =>
+      (action?.getBoundingClientRect().height ?? Number.NaN) - (asked?.getBoundingClientRect().height ?? Number.NaN);
+    await expect.poll(() => action?.getAnimations({ subtree: true }).length, { timeout: 5000 }).toBe(0);
+    expect(gap()).toBeCloseTo(0, 0);
+  });
 });
 
 describe("keeping", () => {

@@ -1,7 +1,13 @@
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import type { ConnectOutcome } from "../../../../../applications/session/session-model";
 import "../../../shared/tokens.css";
+import "../../../app/styles/shell.css";
+import "../../../app/styles/forms-and-buttons.css";
+import "../../../app/styles/content-and-notices.css";
+import "../../../shared/ui/motion/layers.css";
+import "../../../shared/ui/motion/screens.css";
 import { DemoNotice } from "../demo-notice";
 
 const host = document.createElement("div");
@@ -54,3 +60,52 @@ it("keeps the first sentence while the Google sign-in is open", async () => {
   });
   expect(host.querySelector(".demo-notice")?.getAttribute("data-busy")).toBe("true");
 });
+
+it.each([390, 1000])(
+  "opens for a failed connection from the height it had, at %i px, and keeps the reason through a second try",
+  async (width) => {
+    await page.viewport(width, 800);
+    document.documentElement.style.setProperty("--time-notice", "60000ms");
+    try {
+      let fail: (outcome: ConnectOutcome) => void = () => undefined;
+      const connect = (): Promise<ConnectOutcome> =>
+        new Promise((resolve) => {
+          fail = resolve;
+        });
+      render(<DemoNotice thing="fund" next="see your own funds" clientConfigured connect={connect} />, host);
+      const notice = host.querySelector(".demo-notice") as HTMLElement;
+      const button = notice.querySelector("button") as HTMLButtonElement;
+      const problem = (): string => notice.querySelector(".field-error")?.textContent ?? "";
+      /** Every part of the change at one share of its way: the notice, or the room inside it. */
+      const holdAt = (share: number): void => {
+        for (const part of [notice, notice.querySelector(".presence")])
+          for (const animation of part?.getAnimations() ?? []) {
+            animation.pause();
+            animation.currentTime = share * 60_000;
+          }
+      };
+      button.click();
+      await expect.poll(() => button.disabled).toBe(true);
+      const waiting = notice.getBoundingClientRect().height;
+      fail({ status: "sign-in-failed", reason: "closed" });
+      await expect.poll(problem).not.toBe("");
+      holdAt(0);
+      expect(notice.getBoundingClientRect().height).toBeCloseTo(waiting, 0);
+      holdAt(0.9999);
+      const whole = notice.getBoundingClientRect().height;
+      expect(whole).toBeGreaterThan(waiting + 15);
+
+      await expect.poll(() => button.disabled).toBe(false);
+      const reason = problem();
+      button.click();
+      await expect.poll(() => button.disabled).toBe(true);
+      expect(problem()).toBe(reason);
+      fail({ status: "sign-in-failed", reason: "closed" });
+      await expect.poll(() => button.disabled).toBe(false);
+      expect(problem()).toBe(reason);
+      expect(notice.getBoundingClientRect().height).toBeCloseTo(whole, 0);
+    } finally {
+      document.documentElement.style.removeProperty("--time-notice");
+    }
+  },
+);

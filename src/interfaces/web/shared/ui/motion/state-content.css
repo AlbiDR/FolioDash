@@ -17,7 +17,7 @@
  * element, so the card and its figures stay mounted while the month changes. It is light on the deep card, where the
  * accent hardly shows, and fades to nothing, so what stays is the card's own edge. */
 .month-confirm-cue {
-  animation: month-confirm var(--duration-feedback) var(--ease-smooth);
+  animation: month-confirm var(--time-notice) var(--ease-morph);
 }
 @keyframes month-confirm {
   from {
@@ -27,20 +27,45 @@
     box-shadow: inset 0 0 0 1px transparent;
   }
 }
-/* 65: Funds newly listed (a search returned them, or the closed block opened) fade in; rows that stay are not re-faded. The name
+/* 65: Days newly listed fade in; rows that stay are not re-faded. The name
  * of a group comes and goes with the last of its rows. */
-.holdings-list > li.holding-new,
 .activity-row.row-new,
 .list-group:has(> .list-rows > .row-new):not(:has(> .list-rows > :not(.row-new))) > .list-group-head {
   animation: motion-fade var(--duration-cue) var(--ease-standard);
 }
 /* Rows that have just left stay while they fade (use-leaving-rows), then the rows below glide up. */
-.holdings-list > li.row-leaving,
 .activity-row.row-leaving,
-.list-group:has(> .list-rows > .row-leaving):not(:has(> .list-rows > :not(.row-leaving))) > .list-group-head,
-.checkpoint-list > li.row-leaving {
+.list-group:has(> .list-rows > .row-leaving):not(:has(> .list-rows > :not(.row-leaving))) > .list-group-head {
   animation: motion-fade-out var(--duration-cue) var(--ease-standard) forwards;
   pointer-events: none;
+}
+/* What a search brings to Holdings or takes from it is eased and not played, so a change of mind turns round at the
+ * strength that is drawn. What leaves is gone before the rest has arrived, so no two figures are read at one place. */
+.search-empty,
+.recent-fund-history {
+  transition:
+    opacity var(--fade-time, var(--time-notice)) var(--ease-morph),
+    visibility var(--fade-time, var(--time-notice));
+}
+/* The note comes in where a card stood, so it waits until that card can hardly be read. */
+.search-empty:not(.row-leaving) {
+  --fade-time: calc(var(--time-notice) * 0.7);
+  transition-delay: calc(var(--time-notice) * 0.3);
+}
+:is(.holdings-list > li, .search-empty).row-leaving,
+.recent-fund-history[inert] {
+  --fade-time: calc(var(--time-notice) * 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+@starting-style {
+  .holdings-list > li.holding-new,
+  .search-empty {
+    opacity: 0;
+  }
+  .holdings-list > li.holding-new {
+    z-index: -1;
+  }
 }
 @keyframes motion-fade-out {
   to {
@@ -126,7 +151,9 @@
   transition:
     box-shadow var(--sink-time, var(--duration-short)) var(--ease-smooth),
     outline-width var(--duration-short) var(--ease-smooth),
-    scale var(--sink-time, var(--time-release)) var(--ease-smooth);
+    scale var(--sink-time, var(--time-release)) var(--ease-smooth),
+    opacity var(--fade-time, var(--time-notice)) var(--ease-morph),
+    z-index var(--time-notice) step-end;
 }
 .fund-card .holding-detail > svg {
   transition: translate var(--duration-short) var(--ease-smooth);

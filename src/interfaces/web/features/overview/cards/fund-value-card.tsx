@@ -128,13 +128,16 @@ export function FundValueCard(props: {
       }
       note={
         <LiveStatus class="copy-feedback">
-          {copying
-            ? "Copying ISIN…"
-            : copyFeedback?.isin === fund.isin && (
-                <span key={copyFeedback.message} class={copyFeedback.ok ? "visually-hidden" : "copy-result"}>
-                  {copyFeedback.message}
-                </span>
-              )}
+          {/* Only a failure takes room: a copy is over within a frame, and the icon shows how it went. */}
+          {copying ? (
+            <span class="visually-hidden">Copying ISIN…</span>
+          ) : (
+            copyFeedback?.isin === fund.isin && (
+              <span key={copyFeedback.message} class={copyFeedback.ok ? "visually-hidden" : "copy-result"}>
+                {copyFeedback.message}
+              </span>
+            )
+          )}
         </LiveStatus>
       }
     >

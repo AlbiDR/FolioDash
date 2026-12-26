@@ -21,7 +21,8 @@ interface GlideState {
  * laid out: reading it after every render made the browser lay the page out again once per card on every frame of a
  * window resize. Reduced motion, and a box that did not change height, take their place at once. `upTo` is the tallest
  * height, in windows, that still glides: past it the box takes its new height at once, because a page rushing by is worse
- * than a page that is simply there.
+ * than a page that is simply there. `clock` names the duration and the easing, for a box that changes together with parts
+ * that run on another clock than its own.
  *
  * Owner decision 2026-11-27 (FD-029, phase 6 tail): a card's height may animate here, once, over the medium duration,
  * because no transform can move the content below the card without distorting it.
@@ -29,7 +30,12 @@ interface GlideState {
  * @catalogue Motion
  * @instead a box whose height snaps when rows come and go
  */
-export function useHeightGlide(box: RefObject<HTMLElement | null>, changeKey: string, upTo = Infinity): void {
+export function useHeightGlide(
+  box: RefObject<HTMLElement | null>,
+  changeKey: string,
+  upTo = Infinity,
+  clock: readonly [duration?: string, easing?: string] = [],
+): void {
   const [state] = useState<GlideState>(() => ({
     motion: createMotion(),
     height: 0,
@@ -96,7 +102,7 @@ export function useHeightGlide(box: RefObject<HTMLElement | null>, changeKey: st
         { height: `${String(from)}px`, overflow: "clip" },
         { height: `${String(height)}px`, overflow: "clip" },
       ],
-      timingFrom(getComputedStyle(node)),
+      timingFrom(getComputedStyle(node), ...clock),
     );
     if (animation === null) return;
     state.gliding = animation;

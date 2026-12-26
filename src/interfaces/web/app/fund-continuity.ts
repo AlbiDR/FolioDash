@@ -30,6 +30,10 @@ export function useFundTitleContinuity(): void {
       const title = link.querySelector<HTMLElement>(".holding-name, .mover-name") ?? link;
       title.style.setProperty("view-transition-name", NAME);
       named.push(title);
+      // A card partly under the header would be drawn over it on its way, so it leaves with its page.
+      const header = document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0;
+      const top = link.closest(".fund-card")?.getBoundingClientRect().top ?? 0;
+      if (top < header) return;
       for (const { name: carried, pick } of CARRIED) {
         const part = pick(link);
         if (part === null) continue;

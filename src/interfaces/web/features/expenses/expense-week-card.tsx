@@ -48,6 +48,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
     weekTotal,
     weekPartial,
     openDay,
+    showRecord,
   } = x;
   const card = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -148,7 +149,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
           onClick={(event) => {
             event.preventDefault();
             setReviewOnly(true);
-            document.getElementById("expense-record")?.scrollIntoView({ behavior: "auto", block: "start" });
+            showRecord();
           }}
         >
           Needs attention: {countOf(report.partialDays + conflicts.length, "day", "days")}

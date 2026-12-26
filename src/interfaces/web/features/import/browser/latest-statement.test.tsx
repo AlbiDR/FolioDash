@@ -90,11 +90,14 @@ it("shows what is being replaced, and lets it be kept", async () => {
   show(RECORD_RESULTS.recorded);
   await replace();
   expect(host.querySelector(".import-replacing")?.textContent).toContain("Replacing the statement of 31 January 2026");
-  expect(host.querySelector(".saved-statements")).toBeNull();
+  const saved = (): Element | null => host.querySelector(".saved-statements");
+  expect(saved()?.closest("[inert]")).not.toBeNull();
+  await expect.poll(() => saved()?.getClientRects().length ?? 0).toBe(0);
   expect(host.querySelector(".import-context")?.textContent ?? "").not.toContain("31 January");
   await press(host, "Keep it as it is");
   await settle();
-  expect(host.querySelector(".saved-statements")).not.toBeNull();
+  expect(saved()?.closest("[inert]")).toBeNull();
+  expect(saved()?.getClientRects().length).toBe(1);
 });
 
 it("offers to put back a deleted statement", async () => {

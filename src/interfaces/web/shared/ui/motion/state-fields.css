@@ -127,6 +127,8 @@ button:active > .choice-word {
 
 /* The Holdings sort is a raised button drawn under a native select, so it answers as the buttons do. */
 .holdings-sort-face {
+  /* How far its word travels when another order is chosen. */
+  --motion-rise: 8px;
   outline: 0 solid var(--color-accent);
   outline-offset: 2px;
   transition:

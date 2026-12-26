@@ -34,6 +34,8 @@ import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { IssueList } from "../../shared/controls/issue-list";
 import { Button } from "../../shared/controls/actions/button";
+import { useHeightGlide } from "../../shared/motion/height-glide";
+import { useImportStep } from "./steps/use-import-step";
 import "./styles/review.css";
 
 const MONEY_MOVED_CHOICES = [
@@ -213,6 +215,11 @@ export function CashQuestions(props: {
     return preview.ok ? { commands: none.commands, state: preview.state } : null;
   }, [props.ledger, props.statement, props.date, props.onReview, cadence, needsMoneyQuestion, rows]);
   const quickOffered = quick !== null && moneyMoved === "";
+  // The one question of a routine day gives its place to the longer one, as a step.
+  const head = useRef<HTMLDivElement>(null);
+  const place = quickOffered ? "1" : "2";
+  useImportStep(head, place, ":scope > :is(.quick-decision, .choice)");
+  useHeightGlide(head, place, Infinity, ["--time-notice", "--ease-morph"]);
 
   function recordNothingMoved(): void {
     if (quick === null || locked || inFlight.current) return;
@@ -247,7 +254,7 @@ export function CashQuestions(props: {
 
   return (
     <section ref={questions} class="questions" aria-labelledby={`${prefix}-questions-heading`}>
-      <div class="questions-head">
+      <div class="questions-head" ref={head}>
         <h4 id={`${prefix}-questions-heading`} tabIndex={-1}>
           {latest === undefined ? "Starting balances" : "Money in and out"}
         </h4>
@@ -331,17 +338,21 @@ export function CashQuestions(props: {
         })}
       </div>
       <div class="questions-foot">
-        {result !== null && !result.ok && (
-          <LiveStatus as="div" class="review-problem" urgent tabIndex={-1}>
-            <h4>This cannot be recorded yet</h4>
-            <IssueList items={result.issues.map((issue) => issue.message)} />
-          </LiveStatus>
-        )}
+        <ShowWhen value={result?.ok === false && result.issues}>
+          {(issues) => (
+            <LiveStatus as="div" class="review-problem" urgent tabIndex={-1}>
+              <h4>This cannot be recorded yet</h4>
+              <IssueList items={issues.map((issue) => issue.message)} />
+            </LiveStatus>
+          )}
+        </ShowWhen>
 
         <Presence show={Object.keys(kept).length > 0}>
           <KeptShares rows={rows} kept={kept} />
         </Presence>
-        {result?.ok === true && <CashSummary result={result} rows={rows} prefix={prefix} date={props.date} />}
+        <ShowWhen value={result?.ok === true && result}>
+          {(result) => <CashSummary result={result} rows={rows} prefix={prefix} date={props.date} />}
+        </ShowWhen>
 
         <ShowWhen value={hasErrors && attempted}>
           <LiveStatus class="field-error" urgent>
@@ -364,11 +375,11 @@ export function CashQuestions(props: {
       <aside class="questions-rail" aria-labelledby={`${prefix}-rail-heading`}>
         <h4 id={`${prefix}-rail-heading`}>{props.onReview === undefined ? "Ready to save?" : "Ready to continue?"}</h4>
         <p class="rail-date">{formatDateLong(props.date)}</p>
-        {rows.length > 0 && !quickOffered && (
+        <ShowWhen value={rows.length > 0 && !quickOffered}>
           <progress class="rail-progress" value={answered} max={rows.length} aria-label="Funds answered">
             {answered} of {rows.length}
           </progress>
-        )}
+        </ShowWhen>
         <LiveStatus class="rail-status" quietAtFirst>
           {quickOffered
             ? "Same funds as your last statement. Nothing else to answer."
@@ -395,7 +406,7 @@ export function CashQuestions(props: {
         {outlook !== undefined && changed !== undefined && (
           <ChangeOutlook current={outlook.current} changed={changed} />
         )}
-        {!quickOffered && (
+        <ShowWhen value={!quickOffered} class="rail-action">
           <PendingButton
             level="primary"
             busy={saving.name === "saving"}
@@ -404,7 +415,7 @@ export function CashQuestions(props: {
             onClick={record}
             disabled={locked || stale || blocked}
           />
-        )}
+        </ShowWhen>
         <p class="hint rail-hint">
           {props.onReview !== undefined
             ? "Nothing is saved until you review the complete history and confirm."

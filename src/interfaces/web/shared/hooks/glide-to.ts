@@ -12,6 +12,10 @@ let goal: Element | null = null;
  */
 export function glideTo(target: Element): void {
   goal = target;
+  // WebKit moves the page along with what it last held in place until something scrolls, even once `overflow-anchor` is
+  // off. On a busy machine a room opening above then ended the glide before its first step. A scroll to where the page
+  // already is makes it let go, and draws nothing.
+  window.scrollTo({ top: window.scrollY, behavior: "instant" });
   target.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "instant" : "smooth" });
   // Focus is looked at in the next frame, so the frame after it is the end of this.
   requestAnimationFrame(() => {

@@ -18,6 +18,8 @@ export function FundDraftFields(props: {
   readonly name: string;
   readonly isin: string;
   readonly marks: { readonly name: DraftMark; readonly isin: DraftMark };
+  /** The fund was taken out and is fading. An empty name in it must not stop the form from going on. */
+  readonly leaving: boolean;
   readonly onChange: (part: "name" | "isin", value: string) => void;
 }): JSX.Element {
   const { ids, marks, onChange } = props;
@@ -27,7 +29,7 @@ export function FundDraftFields(props: {
         {(control) => (
           <input
             {...control}
-            required
+            required={!props.leaving}
             value={props.name}
             onInput={(event) => {
               onChange("name", event.currentTarget.value);

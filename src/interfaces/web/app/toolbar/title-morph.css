@@ -8,6 +8,8 @@
 .title-morph {
   position: absolute;
   inset: 0;
+  /* It is placed from the heading's outer edge, so it takes the same start as the heading's words. */
+  padding: inherit;
   pointer-events: none;
 }
 .title-morph[hidden] {
@@ -36,4 +38,29 @@
 .title-swap.is-morphing .title-swap-new {
   opacity: 1;
   filter: blur(0);
+}
+/* Two whole titles, each as it stands at rest: on one line or two, in the middle of the bar's row. */
+.title-morph:has(> .is-whole) {
+  display: grid;
+  align-content: center;
+  overflow: visible;
+}
+.title-swap.is-whole {
+  display: grid;
+  align-items: center;
+}
+.title-swap.is-whole > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: inherit;
+}
+@media (max-width: 47.5rem) {
+  .title-swap.is-whole > span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
 }

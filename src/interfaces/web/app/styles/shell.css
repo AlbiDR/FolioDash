@@ -112,6 +112,11 @@ a[class]:not(.privacy-link):focus-visible {
 .shell {
   min-height: 100vh;
 }
+/* A header or a notice that slides in from the side is never taken for a page wider than the window. Only on its way
+ * (shared/motion/layout-glide.ts): at rest a page that is too wide must show, or no check could find it. */
+[data-carrying] .shell {
+  overflow-x: clip;
+}
 
 /* The bottom bar: a sheet of glass that floats inside the page's own margin on every screen without a sidebar. Its corner is
  * its item's corner and the 4px between them. The pages end, and scroll, clear of its height and the room under it
@@ -197,6 +202,9 @@ a[class]:not(.privacy-link):focus-visible {
   padding: var(--page-inset);
   display: grid;
   gap: var(--gap);
+  /* The gap above the privacy link's room is given back here for good, and the link brings it along inside that room, which
+   * opens and closes. This margin must never move: Chrome stops holding the reader's place while a margin around it does. */
+  margin-block-end: calc(-1 * var(--gap));
 }
 
 .content-inner > *,
@@ -305,20 +313,28 @@ a[class]:not(.privacy-link):focus-visible {
   display: none;
 }
 .shell-footer {
-  display: flex;
+  display: grid;
+  grid-template-rows: 1fr;
   justify-content: center;
-  padding: var(--space-4) var(--page-inset) 0;
+}
+.shell-footer > div {
+  display: flex;
+  min-height: 0;
+  padding-inline: var(--page-inset);
 }
 /* While a screen's code loads, main is empty or holds only a notice: the footer waits, so it never paints near the top
  * and then jumps to the end of the page (the reload-stability audit). */
 #main-content:not(:has(> :not(.notice))) + .shell-footer {
   visibility: hidden;
 }
-.shell-footer > .privacy-link,
+.shell-footer .privacy-link,
 .nav-privacy {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target);
+}
+.shell-footer .privacy-link {
+  margin-block: var(--space-4) var(--gap);
 }
 @media (hover: hover) and (pointer: fine) {
   .privacy-link:hover {
@@ -331,8 +347,11 @@ a[class]:not(.privacy-link):focus-visible {
     margin-top: var(--space-1);
     padding-inline: var(--space-2-5);
   }
+  /* Beside the sidebar the link takes no room. Its room goes with the sidebar's slide (shared/ui/motion/layers.css). */
   .shell:not([data-nav="collapsed"]) .shell-footer {
-    display: none;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
   }
 }
 @media (max-width: 63.999rem) {

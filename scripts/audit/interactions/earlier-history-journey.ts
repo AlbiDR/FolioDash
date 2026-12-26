@@ -78,8 +78,9 @@ export async function earlierHistoryJourney({
     async () => (await evaluate("document.activeElement?.id==='backfill-name-1'")) === true,
     "focus after removing a fund",
   );
+  // The removed fund may still be fading out, where nothing in it can be pressed.
   await check(
-    "document.querySelectorAll('.backfill-entry .manual-fund').length===1",
+    "document.querySelectorAll('.backfill-entry .manual-fund:not([inert], [inert] *)').length===1",
     "Earlier history: adding and removing a draft fund restores focus",
   );
   await evaluate(

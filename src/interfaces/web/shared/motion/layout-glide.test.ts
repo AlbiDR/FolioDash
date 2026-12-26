@@ -58,7 +58,11 @@ describe("placeJump", () => {
 });
 
 describe("carryJumps", () => {
-  function part(box: { left: number; top: number; width: number; height: number }, inside: unknown[] = []) {
+  function part(
+    box: { left: number; top: number; width: number; height: number },
+    inside: unknown[] = [],
+    is = "#main-content",
+  ) {
     const node = {
       offsetLeft: box.left,
       offsetTop: box.top,
@@ -67,17 +71,19 @@ describe("carryJumps", () => {
       offsetParent: null,
       parentElement: null,
       isConnected: true,
-      matches: () => true,
+      matches: (selector: string) => selector.startsWith(is),
       animate: vi.fn(() => ({ cancel: vi.fn(), addEventListener: vi.fn() })),
       contains: (other: unknown) => other === node || inside.includes(other),
     };
     return node;
   }
 
+  /** What was said about parts on their way, for the shell. */
+  const marks = vi.fn();
   function page(reduced = false) {
     vi.stubGlobal("performance", { now: () => 0 });
     vi.stubGlobal("window", { matchMedia: () => ({ matches: reduced }) });
-    vi.stubGlobal("document", { documentElement: { clientWidth: 1280 } });
+    vi.stubGlobal("document", { documentElement: { clientWidth: 1280, toggleAttribute: marks } });
     vi.stubGlobal("getComputedStyle", () => ({
       getPropertyValue: (name: string) => (name === "--time-layer" ? "380ms" : "ease-settle"),
     }));
@@ -104,6 +110,31 @@ describe("carryJumps", () => {
     expect(inner.animate).not.toHaveBeenCalled();
     expect(still.animate).not.toHaveBeenCalled();
     expect(places.get(key(card))).toEqual(at(640, 400, 600, 300));
+  });
+
+  it("carries the header with the cards, by what the window did and never by how far the page is scrolled", () => {
+    page();
+    const card = part({ left: 12, top: 400, width: 966, height: 300 });
+    // The header sticks to the window, so its own offset has changed with the scroll place since it was last read.
+    const header = part({ left: 12, top: 912, width: 966, height: 64 }, [], ".topbar");
+    const places = new Map<HTMLElement, Placed>([
+      [key(card), { ...at(220, 400, 828, 300), across: 0.3, share: 0.6 }],
+      [key(header), at(220, 0, 828, 64)],
+    ]);
+    expect(carryJumps(places)).toBe(2);
+    const slide = [{ transform: "translate(208px, 0px)" }, { transform: "none" }];
+    expect(header.animate).toHaveBeenCalledWith(slide, expect.anything());
+    expect(card.animate).toHaveBeenCalledWith(slide, expect.anything());
+  });
+
+  it("brings the navigation in at its new place, without a slide, when it changes sides of the window", () => {
+    page();
+    const bar = part({ left: 12, top: 830, width: 1256, height: 56 }, [], ".main-nav");
+    expect(carryJumps(new Map([[key(bar), at(12, 12, 196, 876)]]))).toBe(0);
+    expect(bar.animate).toHaveBeenCalledExactlyOnceWith(
+      [{ opacity: 0 }, {}],
+      expect.objectContaining({ duration: 380 }),
+    );
   });
 
   it("opens no card from its old size and clips nothing: a card that gained width is drawn at it at once", () => {
@@ -169,9 +200,12 @@ describe("carryJumps", () => {
     const card = part({ left: 20, top: 1772, width: 1220, height: 300 });
     card.animate.mockReturnValueOnce(carry).mockReturnValueOnce(follow);
     carryJumps(new Map([[key(card), at(20, 685, 600, 300)]]));
+    // The shell cuts what comes in from beyond its side while this is said, and only then.
+    expect(marks).toHaveBeenLastCalledWith("data-carrying", true);
     card.offsetTop = 1426;
     followCarries();
     finishCarries();
+    expect(marks).toHaveBeenLastCalledWith("data-carrying", false);
     expect(carry.finish).toHaveBeenCalledOnce();
     expect(follow.finish).toHaveBeenCalledOnce();
     carry.playState = "finished";
@@ -205,7 +239,7 @@ describe("carryJumps", () => {
     };
     vi.stubGlobal("window", { matchMedia: () => preference });
     vi.stubGlobal("document", {
-      documentElement: { clientWidth: 1280 },
+      documentElement: { clientWidth: 1280, toggleAttribute: marks },
       body: {},
       hidden: false,
       querySelectorAll: () => [],

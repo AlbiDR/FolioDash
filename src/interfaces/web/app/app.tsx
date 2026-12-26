@@ -406,7 +406,9 @@ export function App(): JSX.Element {
               </DeferredView>
             </main>
             <footer class="shell-footer">
-              <PrivacyLink />
+              <div>
+                <PrivacyLink />
+              </div>
             </footer>
           </div>
         </div>

@@ -49,7 +49,9 @@ function measureGlyphs(node: SVGGElement): { readonly font: string; readonly gly
     widths,
     gap: Number.isFinite(size) && size > 0 ? size : 12,
   };
-  glyphs.set(font, measured);
+  // Measured while a font is still on its way, the widths are the fallback font's: they serve this chart until its own
+  // font is there, and are not remembered for the next one, which would hear of no new font.
+  if (document.fonts.status === "loaded") glyphs.set(font, measured);
   return { font, glyphs: measured };
 }
 

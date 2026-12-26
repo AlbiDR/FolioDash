@@ -1,4 +1,4 @@
-import type { JSX } from "preact";
+import type { JSX, RefObject } from "preact";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 import { toneOf } from "../../presentation/tone";
 import type { MonthChange, MonthChangeRow } from "./model/month-change/month-change";
@@ -27,11 +27,11 @@ export function MonthChangeHeader(props: { readonly change: MonthChange }): JSX.
 }
 
 /** One fund's size of move: a small pill at zero, and a bar growing from it to the right for a gain, left for a loss. */
-function Diverging(props: { readonly row: MonthChangeRow }): JSX.Element {
+function Diverging(props: { readonly row: MonthChangeRow; readonly arriving: boolean }): JSX.Element {
   const tone = toneOf(props.row.gain);
   const bar = (
     <span
-      class={`diverge-bar ${tone ?? ""} ${chartArrivalClass("segment")}`}
+      class={`diverge-bar ${tone ?? ""} ${props.arriving ? chartArrivalClass("segment") : ""}`}
       style={{ inlineSize: `${String(Math.round(props.row.size * 1000) / 10)}%` }}
     />
   );
@@ -63,24 +63,27 @@ function RowFigures(props: { readonly row: MonthChangeRow }): JSX.Element {
  * shown only when they add up to the header's total, so a breakdown is never invented. A row that sums the funds that
  * did not fit opens nothing.
  */
-export function MonthByFund(props: { readonly change: MonthChange }): JSX.Element | null {
-  const { change } = props;
+export function MonthByFund(props: {
+  readonly change: MonthChange;
+  /** The box whose height glides when a month has more or fewer rows. */
+  readonly box: RefObject<HTMLDivElement | null>;
+  /** The rows rise with the page they arrive with, never when a month is chosen. */
+  readonly arriving: boolean;
+}): JSX.Element | null {
+  const { change, box, arriving } = props;
   if (change.rows.length === 0) return null;
   return (
-    <div class="month-by-fund">
+    <div ref={box} class="month-by-fund">
       <p class="month-by-fund-label">By fund</p>
       <ul class="month-fund-list" data-spread-rows>
         {change.rows.map((row, index) => (
-          <li
-            key={`${change.key}-${row.isin ?? "others"}`}
-            class={chartArrivalClass("rise")}
-            style={chartArrivalOrder(index)}
-          >
+          // Keyed by its place: another month is the same rows with other funds in them.
+          <li key={index} class={arriving ? chartArrivalClass("rise") : undefined} style={chartArrivalOrder(index)}>
             {row.isin === null ? (
               <div class="month-fund">
                 <span class="month-fund-name">{row.name}</span>
                 <RowFigures row={row} />
-                <Diverging row={row} />
+                <Diverging row={row} arriving={arriving} />
               </div>
             ) : (
               <a class="month-fund" href={`#fund/${row.isin}`}>
@@ -89,7 +92,7 @@ export function MonthByFund(props: { readonly change: MonthChange }): JSX.Elemen
                   <span class="visually-hidden">, open fund</span>
                 </span>
                 <RowFigures row={row} />
-                <Diverging row={row} />
+                <Diverging row={row} arriving={arriving} />
               </a>
             )}
           </li>

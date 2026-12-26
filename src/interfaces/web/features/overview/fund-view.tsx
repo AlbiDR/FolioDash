@@ -161,6 +161,8 @@ export function FundView(props: {
       indexes,
     ),
   );
+  // Without a price in any period there is no other period to choose, so that chart is only its note.
+  const priced = fund.prices?.some((price) => price !== null) === true;
   const priceBuckets: ReadonlyMap<number, PointBucket> =
     step.points === "week" || step.points === "month"
       ? new Map(
@@ -239,7 +241,15 @@ export function FundView(props: {
           title="Value per share"
           rings="always"
           revealsNoAmount
-          range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
+          {...(priced
+            ? {
+                range: {
+                  value: props.range,
+                  options: availableRanges(props.model.dates),
+                  onChange: props.onRangeChange,
+                },
+              }
+            : {})}
           note={`What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares leaves a gap.${everyNote}`}
           {...step.chartProps(priceBuckets)}
           description="One line over time for this fund: what one share was worth in euros, with gaps where no saved statement gives the number of shares."

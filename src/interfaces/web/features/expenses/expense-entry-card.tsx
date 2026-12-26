@@ -50,6 +50,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
     setDestination,
     editorElement,
     reviewHeading,
+    unsavedHeading,
     parsed,
     entryStatus,
     filled,
@@ -270,6 +271,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
             role="region"
             label="Unsaved day"
             class="expense-review"
+            titleRef={unsavedHeading}
             title="Your changes are still here"
             action={
               <div class="expense-entry-actions">

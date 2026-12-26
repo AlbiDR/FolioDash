@@ -151,7 +151,10 @@ export async function portfolioJourney({
     );
   }
   await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 0, y: 0 });
-  await check("!document.querySelector('.chart-inspection-tooltip')", "leaving Performance clears hover inspection");
+  await check(
+    "!document.querySelector('.chart-reading:not(.leaving) .chart-inspection-tooltip')",
+    "leaving Performance clears hover inspection",
+  );
   await evaluate("document.querySelector('.portfolio-trend input[type=range]').focus({preventScroll:true})");
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Home", code: "Home" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Home", code: "Home" });
@@ -188,7 +191,10 @@ export async function portfolioJourney({
   await evaluate("document.querySelector('.privacy-toggle').click()");
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape" });
-  await check("!document.querySelector('.chart-inspection-tooltip')", "Escape dismisses Performance inspection");
+  await check(
+    "!document.querySelector('.chart-reading:not(.leaving) .chart-inspection-tooltip')",
+    "Escape dismisses Performance inspection",
+  );
   // The Portfolio value card's ledger carries the month's change, amount and percentage, under the total.
   await check(
     "!!document.querySelector('.hero .value-ledger-month .value-ledger-percent') && document.querySelector('.hero .value-ledger-month').getBoundingClientRect().top>document.querySelector('.hero .hero-value').getBoundingClientRect().top",
@@ -202,7 +208,8 @@ export async function portfolioJourney({
   // The decided Monthly change in gain card (portfolio-mobile-redesign.md): it replaces What moved, its header names the
   // month and gives the one large figure, and the By fund rows add up to that figure, largest move first, each opening
   // its fund except the summed "others" row.
-  const monthCard = `(()=>{const n=t=>{const neg=/[\u2212-]/.test(t);const v=parseFloat(t.replace(/\\./g,'').replace(/[^0-9,]/g,'').replace(',','.'));return neg?-v:v};const card=document.querySelector('.monthly-card');const rows=[...card.querySelectorAll('.month-fund')];const gain=r=>n(r.querySelector('.month-fund-figures').firstElementChild.textContent);const total=n(card.querySelector('.month-change-amount').textContent);const linked=rows.filter(r=>r.matches('a'));const shown=linked.map(gain).map(Math.abs);return !document.querySelector('.movers-card')&&!document.getElementById('portfolio-analysis')&&!document.querySelector('.portfolio-rail')&&!!document.querySelector('.portfolio-dashboard > .about-data')&&rows.length>=1&&rows.length<=6&&linked.every(a=>a.getAttribute('href').startsWith('#fund/'))&&rows.length-linked.length<=1&&shown.every((v,i)=>i===0||shown[i-1]>=v)&&Math.abs(rows.reduce((sum,r)=>sum+gain(r),0)-total)<0.02&&!card.querySelector('.month-fund-list svg')&&!!card.querySelector('.bars-svg .chart-tick')})()`;
+  // The month before may still be leaving as a picture (shared/motion/step/step-camera.ts), which is not on the page.
+  const monthCard = `(()=>{const n=t=>{const neg=/[\u2212-]/.test(t);const v=parseFloat(t.replace(/\\./g,'').replace(/[^0-9,]/g,'').replace(',','.'));return neg?-v:v};const card=document.querySelector('.monthly-card');const rows=[...card.querySelectorAll('.month-fund:not(.step-copy *, .step-copy)')];const gain=r=>n(r.querySelector('.month-fund-figures').firstElementChild.textContent);const total=n(card.querySelector('.month-change-amount:not(.step-copy *, .step-copy)').textContent);const linked=rows.filter(r=>r.matches('a'));const shown=linked.map(gain).map(Math.abs);return !document.querySelector('.movers-card')&&!document.getElementById('portfolio-analysis')&&!document.querySelector('.portfolio-rail')&&!!document.querySelector('.portfolio-dashboard > .about-data')&&rows.length>=1&&rows.length<=6&&linked.every(a=>a.getAttribute('href').startsWith('#fund/'))&&rows.length-linked.length<=1&&shown.every((v,i)=>i===0||shown[i-1]>=v)&&Math.abs(rows.reduce((sum,r)=>sum+gain(r),0)-total)<0.02&&!card.querySelector('.month-fund-list svg')&&!!card.querySelector('.bars-svg .chart-tick')})()`;
   await check(
     monthCard,
     "the Monthly change in gain card gives the month's figure and funds that add up to it, with no chevrons",

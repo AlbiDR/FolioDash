@@ -45,7 +45,11 @@ export function Presence(props: {
     // Reading the gap makes the browser take the first look of what arrives, so it is read before that is there. Otherwise
     // the way began with a pull of nothing, and all that follows moved down by one gap in the first frame.
     const arrives = props.show && !present && !reduced && !node.contains(document.activeElement);
-    if (arrives) node.style.display = "none";
+    if (arrives) {
+      node.style.display = "none";
+      // Taken now, or WebKit misses that it was hidden once a child has asked for a style, and the way starts one gap too low.
+      getComputedStyle(node).getPropertyValue("display");
+    }
     // Cancel the parent's remaining row gap as the notice collapses, avoiding a final layout snap. A column gives the gap
     // back by a negative margin. A grid row cannot be less than nothing high, so a grid's later items are moved below.
     const laidOut = parent === null ? undefined : getComputedStyle(parent);
@@ -53,7 +57,8 @@ export function Presence(props: {
     const inGrid = laidOut?.display.includes("grid") === true;
     node.style.setProperty("--presence-gap", gap);
     node.style.setProperty("--presence-pull", inGrid ? "0px" : gap);
-    if (arrives) node.style.removeProperty("display");
+    // Asked of the row itself: a notice inside it has already made the browser take its first look, without the gap.
+    if (arrives && getComputedStyle(node).display === "none") node.style.removeProperty("display");
     node.setAttribute("data-settled", String(reduced || initiallyVisible.current));
     if (props.show) setPresent(true);
 
@@ -61,7 +66,8 @@ export function Presence(props: {
     // A grid keeps a gap around a zero-height row. Shift subsequent items by that last gap
     // while the row collapses, then release the shifts in the same paint that removes the row.
     // Additive translations allow adjacent notices to collapse together without overwriting each other.
-    // With nothing after it in the grid, the last gap makes the grid itself higher, so the grid gives it back below.
+    // With nothing after it in the grid, the last gap makes the grid itself higher, so the grid gives it back below. With
+    // items after it the last of them gives it back, or the grid's lower edge would step by the gap that they hide.
     const gapSize = inGrid ? Number.parseFloat(gap) || 0 : 0;
     const siblings =
       parent === null ? [] : Array.from(parent.children).slice(Array.from(parent.children).indexOf(node) + 1);
@@ -83,7 +89,10 @@ export function Presence(props: {
         // style-allow layout-motion: the grid's own lower margin gives back a gap that no transform can take out of its height
         sibling === parent
           ? [{ marginBlockEnd: `${String(from)}px` }, { marginBlockEnd: `${String(to)}px` }]
-          : [{ translate: `0 ${String(from)}px` }, { translate: `0 ${String(to)}px` }],
+          : [from, to].map((at) => ({
+              translate: `0 ${String(at)}px`,
+              ...(sibling === siblings.at(-1) ? { marginBlockEnd: `${String(at)}px` } : {}),
+            })),
         // Turned round midway, it takes the part of the time its way back is of the whole, as the row's transition does.
         {
           ...timing,

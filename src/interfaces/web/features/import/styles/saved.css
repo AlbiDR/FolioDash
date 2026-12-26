@@ -84,8 +84,22 @@
   margin: 0;
   font-size: var(--text-small);
 }
-.saved-statements-taken-back > .confirm-action:has(> .confirm-rest[inert]) {
-  flex: 1 0 100%;
+@media (min-width: 47.501rem) {
+  /* The question has a row of its own from the start, so the button keeps its place while the row opens. */
+  .saved-statements-taken-back {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+  .saved-statements-taken-back > .confirm-action {
+    display: contents;
+  }
+  .saved-statements-taken-back .confirm-rest {
+    grid-area: 1 / 2;
+  }
+  .saved-statements-taken-back .confirm-action > .presence {
+    grid-area: 2 / 1 / auto / -1;
+  }
 }
 @media (max-width: 47.5rem) {
   .saved-statements-taken-back > .confirm-action {

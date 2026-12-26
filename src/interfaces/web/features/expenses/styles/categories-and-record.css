@@ -31,6 +31,11 @@
 .expense-share > .expense-category-masked {
   --series-color: color-mix(in srgb, var(--color-muted) 50%, transparent);
 }
+/* A category without costs has no width, and takes back the gap beside it. */
+.expense-share > .expense-share-none {
+  min-inline-size: 0;
+  margin-inline-start: -2px;
+}
 /* The figures end on the bar's own right edge. */
 .expense-categories-total .expense-money {
   text-align: end;

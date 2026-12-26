@@ -160,6 +160,8 @@ function withViewTransitions() {
   const updates: (() => void)[] = [];
   const skip = vi.fn();
   Object.assign(setup.visibility, {
+    documentElement: { setAttribute: vi.fn(), removeAttribute: vi.fn() },
+    querySelector: () => null,
     startViewTransition: (update: () => void) => {
       updates.push(update);
       return {

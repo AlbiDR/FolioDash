@@ -190,47 +190,49 @@ export function ExpenseDataTools(props: {
             disabled={busy || uncertain || props.pending}
             onChoose={([file]) => void chooseBackup(file)}
           />
-          {preview !== null && (
-            <Notice
-              tone="result"
-              role="static"
-              action={
-                !hasHistory && (
-                  <ConsentAction
-                    subject={preview.text}
-                    sentence="Restore this history into my empty expense store"
-                    hint="Tick the confirmation above to enable restore once Google is checked."
-                    level="primary"
-                    label="Restore expense history"
-                    busyLabel="Restoring…"
-                    disabled={busy || uncertain}
-                    blocked={!props.ready || props.pending}
-                    onConfirm={recover}
-                  />
-                )
-              }
-            >
-              <p>
-                {preview.days} recorded days, {preview.commands} saved entries and corrections, {preview.conflicts}{" "}
-                conflicting days requiring review.
-              </p>
-              {hasHistory && (
+          <ShowWhen value={preview}>
+            {(preview) => (
+              <Notice
+                tone="result"
+                role="static"
+                action={
+                  !hasHistory && (
+                    <ConsentAction
+                      subject={preview.text}
+                      sentence="Restore this history into my empty expense store"
+                      hint="Tick the confirmation above to enable restore once Google is checked."
+                      level="primary"
+                      label="Restore expense history"
+                      busyLabel="Restoring…"
+                      disabled={busy || uncertain}
+                      blocked={!props.ready || props.pending}
+                      onConfirm={recover}
+                    />
+                  )
+                }
+              >
                 <p>
-                  Your expense store already contains saved history. Restore will refuse to overwrite it. Existing
-                  entries can be corrected in Expenses.
+                  {preview.days} recorded days, {preview.commands} saved entries and corrections, {preview.conflicts}{" "}
+                  conflicting days requiring review.
                 </p>
-              )}
-              {(props.pending || uncertain) && <p class="notice-next">{saveText.expenseRestore.doNotRepeat}</p>}
-            </Notice>
-          )}
-          {(uncertain || props.pending) && (
+                {hasHistory && (
+                  <p>
+                    Your expense store already contains saved history. Restore will refuse to overwrite it. Existing
+                    entries can be corrected in Expenses.
+                  </p>
+                )}
+                {(props.pending || uncertain) && <p class="notice-next">{saveText.expenseRestore.doNotRepeat}</p>}
+              </Notice>
+            )}
+          </ShowWhen>
+          <ShowWhen value={uncertain || props.pending}>
             <Button disabled={busy} onClick={() => void recover(true)}>
               Check original recovery or save
             </Button>
-          )}
+          </ShowWhen>
         </Disclosure>
         <LiveStatus as="div">
-          {busy && (
+          <ShowWhen value={busy}>
             <p>
               {operation === "connect"
                 ? "Connecting to Google and checking your expense records…"
@@ -238,7 +240,7 @@ export function ExpenseDataTools(props: {
                   ? "Checking the original operation…"
                   : "Restoring your expense records and checking the result…"}
             </p>
-          )}
+          </ShowWhen>
           <ShowWhen value={!busy && message !== ""}>
             <Notice tone={told.unknown ? "unknown" : "info"} role="static">
               <p>{message}</p>

@@ -1,3 +1,5 @@
+import type { RefObject } from "preact";
+import { flushSync } from "preact/compat";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ExpenseConflict } from "../../../../applications/session/expense-model";
 import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
@@ -21,6 +23,7 @@ import { usePrivacy } from "../../presentation/privacy/privacy";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
+import { glideTo } from "../../shared/hooks/glide-to";
 import {
   EMPTY_EXPENSE_DRAFT,
   expenseDraftChanged,
@@ -46,6 +49,21 @@ function editorFor(date: IsoDate, days: readonly ExpenseDay[]): Editor {
     draft: day === undefined ? EMPTY_EXPENSE_DRAFT : expenseDraftFor(day.amounts),
     resolving: false,
   };
+}
+
+/**
+ * Focus for a notice that waits for an answer, and the page to it where it opens out of view. While its room opens its
+ * heading is still drawn above its place, so the room, which grows downward from where it stands, says where it will be.
+ */
+function useNoticeFocus(stage: string | null): RefObject<HTMLHeadingElement | null> {
+  const heading = useStageFocus<HTMLHeadingElement>(stage);
+  useEffect(() => {
+    const room = heading.current?.closest(".presence") ?? null;
+    if (stage === null || room === null) return;
+    const { top } = room.getBoundingClientRect();
+    if (top < 0 || top > window.innerHeight * 0.8) glideTo(room);
+  }, [stage]);
+  return heading;
 }
 
 /** The state, derived figures and actions of the expenses screen. The sections only draw what this returns. */
@@ -139,7 +157,23 @@ export function useExpenseEditor(props: ExpensesViewProps) {
 
   useLeaveGuard(locked);
 
-  const reviewHeading = useStageFocus<HTMLHeadingElement>(reviewing ? "review" : null);
+  const reviewHeading = useNoticeFocus(reviewing ? "review" : null);
+  const unsavedHeading = useNoticeFocus(destination);
+
+  /**
+   * Takes the page back to the top of the card where that is above the window. `change` puts another day there first: the
+   * card may grow with it, and then the page knows so before it sets off (responsive-and-hover.css).
+   */
+  function showEditor(change?: () => void): void {
+    if (change !== undefined) flushSync(change);
+    const card = editorElement.current;
+    if (card !== null && card.getBoundingClientRect().top < 0) glideTo(card);
+  }
+
+  function showRecord(): void {
+    const record = document.getElementById("expense-record");
+    if (record !== null) glideTo(record);
+  }
 
   function openDay(date: IsoDate): void {
     if (busy || waiting) return;
@@ -155,6 +189,13 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     setDestination(null);
   }
 
+  /** Opens a day from another part of the page. */
+  function showDay(date: IsoDate): void {
+    showEditor(() => {
+      openDay(date);
+    });
+  }
+
   function updateField(index: number, value: string): void {
     if (hidden || busy || waiting) return;
     setEditor((current) => ({
@@ -167,6 +208,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
 
   function discard(): void {
     if (waiting || busy) return;
+    if (destination !== null) showEditor();
     const next = destination ?? editor.date;
     setEditor(editorFor(next, props.days));
     setWeek(next);
@@ -190,7 +232,10 @@ export function useExpenseEditor(props: ExpensesViewProps) {
           setPending(null);
           setReviewing(false);
           setEditor(editorFor(destination ?? request.date, result.days));
-          if (destination !== null) setWeek(destination);
+          if (destination !== null) {
+            setWeek(destination);
+            showEditor();
+          }
           setDestination(null);
           const words = demo ? saveText.expense.savedInDemo : saveText.expense.text(result);
           setAnswer({ words, saved: destination === null });
@@ -218,19 +263,20 @@ export function useExpenseEditor(props: ExpensesViewProps) {
       );
       return;
     }
-    setEditor({
-      date: conflict.date,
-      original: amounts,
-      revision: conflict.revision,
-      draft: expenseDraftFor(amounts),
-      resolving: true,
+    showEditor(() => {
+      setEditor({
+        date: conflict.date,
+        original: amounts,
+        revision: conflict.revision,
+        draft: expenseDraftFor(amounts),
+        resolving: true,
+      });
+      setWeek(conflict.date);
+      setReviewing(false);
+      setFeedback(
+        "Review these amounts, then save the correction to resolve the conflicting versions. Both earlier versions remain in history.",
+      );
     });
-    setWeek(conflict.date);
-    setReviewing(false);
-    setFeedback(
-      "Review these amounts, then save the correction to resolve the conflicting versions. Both earlier versions remain in history.",
-    );
-    editorElement.current?.scrollIntoView({ behavior: "auto", block: "start" });
   }
 
   function recoverVersion(command: ExpenseCommand): void {
@@ -324,6 +370,9 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     setMonth,
     editorElement,
     reviewHeading,
+    unsavedHeading,
+    showDay,
+    showRecord,
     parsed,
     needsCorrection,
     entryStatus,

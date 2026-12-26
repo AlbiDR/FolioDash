@@ -2,6 +2,14 @@
   position: relative;
 }
 
+/* Over the plot and not in its flow: a period with nothing to plot leaves the chart as high as it is. */
+.chart-plot-note {
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  pointer-events: none;
+}
+
 .chart-plot[data-inspecting="true"] .chart-series circle.is-active {
   opacity: 0;
 }

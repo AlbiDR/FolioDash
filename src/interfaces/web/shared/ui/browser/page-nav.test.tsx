@@ -94,15 +94,18 @@ it("glides to a section chosen with the keyboard, and lands at its start", async
   render(<Page />, host);
   const heading = document.querySelector("#far");
   host.querySelector("button")?.focus();
+  const places = new Set<number>([Math.round(window.scrollY)]);
+  // Every place the page is drawn at: a read on a timer misses the way on a busy machine.
+  const passed = (): void => void places.add(Math.round(window.scrollY));
+  window.addEventListener("scroll", passed);
   await userEvent.keyboard("{Enter}");
-  const places = new Set<number>();
   await vi.waitFor(
     () => {
-      places.add(Math.round(window.scrollY));
       expect(heading?.getBoundingClientRect().top).toBeLessThan(200);
     },
     { interval: 16, timeout: 4000 },
   );
+  window.removeEventListener("scroll", passed);
   expect(document.activeElement).toBe(heading);
   // More than its two ends: a busy runner draws few frames of the way.
   expect(places.size).toBeGreaterThan(2);

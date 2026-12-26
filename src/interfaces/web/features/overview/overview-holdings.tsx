@@ -5,7 +5,7 @@ import { useRef, useState } from "preact/hooks";
 import { EmptyNote } from "../../shared/ui/empty-note";
 import { Icon } from "../../shared/ui/icons";
 import { HoldingsList } from "./holdings-list";
-import { useHoldingsMotion } from "./use-holdings-motion";
+import { useHoldingsMotion, useSortMotion } from "./use-holdings-motion";
 import type { OverviewFund, OverviewModel } from "./model/overview-model";
 import {
   SORT_CHOICES,
@@ -32,19 +32,23 @@ function SortControl(props: {
   readonly onSort: (sort: HoldingsSort | null) => void;
 }): JSX.Element {
   const { sort } = props;
+  const value = sort === null ? "" : `${sort.key}:${sort.direction}`;
+  const place = SORT_CHOICES.findIndex((choice) => `${choice.key}:${choice.direction}` === value);
+  const face = useRef<HTMLSpanElement>(null);
+  useSortMotion(face, place);
   return (
     <div class="holdings-sort">
       <label class="visually-hidden" for="holdings-sort">
         Sort holdings
       </label>
-      <span class="holdings-sort-face" aria-hidden="true">
+      <span class="holdings-sort-face" aria-hidden="true" ref={face}>
         Sort <span class="holdings-sort-field">{sort === null ? "Default" : SORT_LABELS[sort.key]}</span>
         <Icon name="chevron" size={16} />
       </span>
       {/* shared-allow field-control: the one sort dressed as a button (Sort Default), not a field box; kept apart until a second use shows its shape */}
       <select
         id="holdings-sort"
-        value={sort === null ? "" : `${sort.key}:${sort.direction}`}
+        value={value}
         onChange={(event) => {
           const [key, direction] = event.currentTarget.value.split(":");
           props.onSort(
@@ -96,7 +100,8 @@ export function HoldingsCard(props: {
   const [pointed, setPointed] = useState<string | null>(null);
   // Every fund's recent statements sit behind a closed row, so they are built when the row is first opened.
   const [historyOpened, setHistoryOpened] = useState(false);
-  const { fresh, funds: listed, leaving } = useHoldingsMotion(card, { funds, listedFunds, query, holdingsSort });
+  const nothingFound = funds.length > 0 && listedFunds.length === 0;
+  const motion = useHoldingsMotion(card, { funds, listedFunds, query, holdingsSort, nothingFound });
   return (
     <Card
       class="cell-12 portfolio-holdings"
@@ -157,16 +162,26 @@ export function HoldingsCard(props: {
       <LiveStatus hidden quietAtFirst>
         {holdingsSort === null ? "" : `Holdings sorted by ${describeSort(holdingsSort)}.`}
       </LiveStatus>
-      {/* Not before the last card has gone: above cards that still fade, it pushed them down in one frame. */}
-      {funds.length > 0 && listed.length === 0 && (
-        <EmptyNote class="search-empty" icon="search">
-          No funds match. Try another name or ISIN.
-        </EmptyNote>
+      {motion.note !== undefined && (
+        <div
+          class={`search-empty${motion.note.leaving ? " row-leaving" : ""}`}
+          inert={motion.note.leaving}
+          aria-hidden={motion.note.leaving ? true : undefined}
+        >
+          <EmptyNote icon="search">No funds match. Try another name or ISIN.</EmptyNote>
+        </div>
       )}
-      <HoldingsList funds={listed} colors={fundColors(funds)} fresh={fresh} leaving={leaving} onPoint={setPointed} />
+      <HoldingsList
+        funds={motion.funds}
+        colors={fundColors(funds)}
+        fresh={motion.fresh}
+        leaving={motion.leaving}
+        onPoint={setPointed}
+      />
       {funds.length === 0 && <EmptyNote icon="portfolio">No funds are held.</EmptyNote>}
-      {listedFunds.length > 0 && (
-        <div class="more recent-fund-history">
+      {/* With nothing found it fades on the card's edge and stays there unseen, so it comes back on that edge too. */}
+      {funds.length > 0 && (
+        <div class="more recent-fund-history" inert={nothingFound}>
           <CardDialog
             class="recent-fund-history-panel"
             summary="Recent fund history"

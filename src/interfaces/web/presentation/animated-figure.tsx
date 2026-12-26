@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion } from "../shared/motion/animate";
-import { playChangeCue } from "../shared/ui/change-cue";
+import { cueBeforePaint } from "../shared/ui/change-cue";
 import { MASK } from "./privacy/privacy-choice";
 import { createVeil } from "./privacy/veil/veil";
 
@@ -42,11 +42,11 @@ export function AnimatedFigure(props: AnimatedFigureProps): JSX.Element {
     veil.current ??= createVeil(element.current);
     veil.current.change(masked ? before.text : text, masked);
   }, [text, masked, motion]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const before = shown.current;
     shown.current = { text, masked };
     if (before.text === text || before.masked || masked || element.current === null) return;
-    playChangeCue(element.current, motion);
+    cueBeforePaint(element.current, motion);
   }, [text, masked, motion]);
   useEffect(() => () => veil.current?.stop(), []);
   return (

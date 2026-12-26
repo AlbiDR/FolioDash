@@ -179,7 +179,7 @@ export async function phoneJourney(context: JourneyContext): Promise<void> {
         "a touch reading keeps the Performance guide, halo and tooltip visible for a moment after release",
       );
       const touchReading =
-        "(()=>{const plot=document.querySelector('.portfolio-trend .chart-plot');return !!plot.querySelector('.chart-inspection-tooltip')||!!plot.querySelector('.chart-guide')||!!plot.querySelector('.chart-inspection-halo')})()";
+        "(()=>{const plot=document.querySelector('.portfolio-trend .chart-plot');return !!plot.querySelector('.chart-reading:not(.leaving) :is(.chart-inspection-tooltip,.chart-guide,.chart-inspection-halo)')})()";
       await delay(TOUCH_LINGER_MS + 200);
       await check(`!${touchReading}`, "a touch reading leaves the Performance chart once the finger has lifted");
       await call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });

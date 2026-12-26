@@ -64,7 +64,9 @@ export function rowsGrown(rows: Element): number {
 export function linesOf(rows: Element): number {
   // Layout positions, not the painted boxes: the rows rise into place as the page arrives, and counting lines from
   // where they were drawn mid-rise split the space between the wrong number of lines.
-  return new Set([...rows.children].map((item) => Math.round(boxOf(item).top))).size;
+  // The pictures of rows that leave (step-camera.ts) take no line.
+  const items = [...rows.children].filter((item) => !item.classList.contains("step-copy"));
+  return new Set(items.map((item) => Math.round(boxOf(item).top))).size;
 }
 
 /**

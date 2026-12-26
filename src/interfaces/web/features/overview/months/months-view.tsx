@@ -1,14 +1,35 @@
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { OverviewModel } from "../model/overview-model";
 import { CompareMonths } from "./compare-months";
 import { MonthFunds } from "./month-funds";
 import { StatementCard } from "./statement-card";
 import { StatementPicker } from "./statement-picker";
+import { usePrivacy } from "../../../presentation/privacy/privacy";
+import { useStepCamera } from "../../../shared/motion/step/step-camera";
 import { Icon } from "../../../shared/ui/icons";
 import { Card } from "../../../shared/controls/cards/card";
 import { ButtonLink } from "../../../shared/controls/actions/button-link";
+
+/** What another month says otherwise. The labels, the names of the funds and the choices are the same in every month. */
+const MONTH_PARTS = [
+  ".statement-position",
+  ".month-summary .value-card-context",
+  ".month-summary .hero-value",
+  ".month-summary .value-ledger-amount",
+  ".month-summary .value-ledger-percent",
+  ".month-funds-card .card-subtitle",
+];
+/** The same of a fund's box. A fund is found by its page, because its place in the list is another when funds come or go. */
+const FUND_PARTS = [".holding-isin", ".holding-headline", ".holding-fact > :last-child"];
+
+const monthParts = (model: OverviewModel): readonly string[] => [
+  ...MONTH_PARTS,
+  ...model.funds.flatMap((fund) =>
+    FUND_PARTS.map((part) => `.month-funds-card li:has(> a[href="${CSS.escape(`#fund/${fund.isin}`)}"]) ${part}`),
+  ),
+];
 
 /**
  * Month by month (portfolio-mobile-redesign.md): the picker, the chosen statement as a value card, its funds as the
@@ -16,6 +37,23 @@ import { ButtonLink } from "../../../shared/controls/actions/button-link";
  * above the statement, the funds beside both, and the comparison runs under them.
  */
 export function MonthsView(props: { readonly model: OverviewModel }): JSX.Element {
+  return (
+    <section class="screen months-frame" aria-label="Statements by month">
+      {props.model.months.length === 0 ? (
+        <Card class="empty-portfolio">
+          <p>No statements have been imported yet.</p>
+          <ButtonLink level="primary" href="#import">
+            Add your first statement <Icon name="chevron" size={16} />
+          </ButtonLink>
+        </Card>
+      ) : (
+        <Months model={props.model} />
+      )}
+    </section>
+  );
+}
+
+function Months(props: { readonly model: OverviewModel }): JSX.Element | null {
   const { months } = props.model;
   const dates = months.map((month) => month.date);
   const [selected, setSelected] = useState<IsoDate | "">("");
@@ -24,27 +62,17 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
   const month = months[index];
   const observation = props.model.dates.indexOf(date as IsoDate);
   const labels = dates.map((entry) => props.model.labels[props.model.dates.indexOf(entry)]);
+  // Later comes from the right and earlier from the left, in all three cards together, as a step does in Expenses.
+  const surface = useRef<HTMLDivElement>(null);
+  const [parts] = useState(() => monthParts(props.model));
+  useStepCamera(surface, date ?? "", parts, usePrivacy());
+  if (month === undefined) return null;
   return (
-    <section class="screen months-frame" aria-label="Statements by month">
-      {month === undefined ? (
-        <Card class="empty-portfolio">
-          <p>No statements have been imported yet.</p>
-          <ButtonLink level="primary" href="#import">
-            Add your first statement <Icon name="chevron" size={16} />
-          </ButtonLink>
-        </Card>
-      ) : (
-        <div class="months">
-          <StatementPicker dates={dates} labels={labels} index={index} onSelect={setSelected} />
-          <StatementCard
-            month={month}
-            label={labels[index]}
-            invested={props.model.totals[observation]?.invested ?? null}
-          />
-          <MonthFunds funds={props.model.funds} month={month} />
-          <CompareMonths model={props.model} index={index} />
-        </div>
-      )}
-    </section>
+    <div ref={surface} class="months">
+      <StatementPicker dates={dates} labels={labels} index={index} onSelect={setSelected} />
+      <StatementCard month={month} label={labels[index]} invested={props.model.totals[observation]?.invested ?? null} />
+      <MonthFunds funds={props.model.funds} month={month} />
+      <CompareMonths model={props.model} index={index} />
+    </div>
   );
 }

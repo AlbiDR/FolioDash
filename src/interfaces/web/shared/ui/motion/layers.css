@@ -154,39 +154,96 @@ summary::-webkit-details-marker {
     margin-block-end: calc(-1 * var(--presence-pull, 0px));
   }
 }
+/* In the header's row nothing is laid out above or below, so what comes and goes there keeps its height and is never cut. The
+ * back button opens a room along the row: the title moves aside first, then the button is seen in it, and going back the
+ * button has faded before the title is over its place. */
+.presence:is(.back-room, .update-room) {
+  grid-template-rows: 1fr;
+  margin-block-end: 0;
+  overflow: visible;
+  transition: opacity var(--time-notice) var(--ease-morph);
+}
+.presence.back-room {
+  /* style-allow layout-motion: the title beside the button moves with the room it takes */
+  transition:
+    width var(--time-notice) var(--ease-morph),
+    opacity var(--duration-short) var(--ease-morph) calc(var(--time-notice) - var(--duration-short));
+}
+.presence.back-room[data-present="false"] {
+  width: 0;
+  transition-delay: 0ms;
+  transition-timing-function: var(--ease-morph), var(--ease-standard);
+}
+@starting-style {
+  .presence.back-room[data-present="true"][data-initial="false"] {
+    width: 0;
+    opacity: 0;
+  }
+}
+/* The privacy link at the end of a page makes its room, and gives it back, with the sidebar's slide. */
+.shell-footer {
+  overflow: clip;
+  /* style-allow layout-motion: the room at the end of the page goes with the sidebar's column, which is real layout too */
+  transition:
+    grid-template-rows var(--time-page) var(--ease-morph),
+    opacity var(--time-page) var(--ease-morph),
+    visibility var(--time-page);
+}
+/* While a screen's code loads it is hidden at once (app/styles/shell.css): its way out belongs to the sidebar. */
+#main-content:not(:has(> :not(.notice))) + .shell-footer {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .presence.back-room,
+  .shell-footer {
+    transition: none;
+  }
+}
 /* The wrapper supplies the entrance; suppress competing one-shot child fades on reversal. */
-.presence-content > :is(.notice, .review-problem, .review-adjustments, .field-error) {
+.presence-content > :is(.notice, .review-problem, .review-adjustments, .field-error),
+.presence-content > .confirm-question > .notice {
   animation: none;
 }
 /* A notice is one solid piece, so it never fades: it stands on the lower edge of its growing room and slips out from
  * under what caused it, and back. The room is cut at the edge of the part above it, across the gap between them, and the
  * notice comes across that gap too. */
-.presence:has(> .presence-content > :is(.notice, .review-problem, .review-adjustments):only-child) {
+.presence:has(
+  > .presence-content > :is(.notice, .review-problem, .review-adjustments):only-child,
+  > .presence-content > .confirm-question > .notice
+) {
   align-content: end;
   opacity: 1;
 }
-.presence-content:has(> :is(.notice, .review-problem, .review-adjustments):only-child) {
+.presence-content:has(> :is(.notice, .review-problem, .review-adjustments):only-child, > .confirm-question > .notice) {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   transition: translate var(--time-notice) var(--ease-morph);
 }
-.presence-content > :is(.notice, .review-problem, .review-adjustments):only-child {
+.presence-content > :is(.notice, .review-problem, .review-adjustments):only-child,
+.presence-content > .confirm-question:has(> .notice) {
   flex: none;
 }
 .presence:is([data-present="false"], [data-settled="false"]):has(
-    > .presence-content > :is(.notice, .review-problem, .review-adjustments):only-child
+    > .presence-content > :is(.notice, .review-problem, .review-adjustments):only-child,
+    > .presence-content > .confirm-question > .notice
   ) {
   overflow: visible;
   clip-path: inset(calc(-1 * var(--presence-gap, 0px)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)));
 }
 .presence[data-present="false"]
-  > .presence-content:has(> :is(.notice, .review-problem, .review-adjustments):only-child) {
+  > .presence-content:has(
+    > :is(.notice, .review-problem, .review-adjustments):only-child,
+    > .confirm-question > .notice
+  ) {
   translate: 0 calc(-1 * var(--presence-gap, 0px));
 }
 @starting-style {
   .presence[data-present="true"][data-initial="false"]
-    > .presence-content:has(> :is(.notice, .review-problem, .review-adjustments):only-child) {
+    > .presence-content:has(
+      > :is(.notice, .review-problem, .review-adjustments):only-child,
+      > .confirm-question > .notice
+    ) {
     translate: 0 calc(-1 * var(--presence-gap, 0px));
   }
 }
@@ -201,6 +258,27 @@ summary::-webkit-details-marker {
   }
 }
 
+/* The question stands under the button's place, and that place closes as the question's room opens: together they are one
+ * even way from the one height to the other. */
+.confirm-action {
+  grid-template-rows: 1fr auto;
+  /* style-allow layout-motion: the button's row closes as the question's opens, which moves what is below without measuring */
+  transition: grid-template-rows var(--time-notice) var(--ease-morph);
+}
+.confirm-action:has(> .confirm-rest[inert]) {
+  grid-template-rows: 0fr auto;
+}
+.confirm-action > .confirm-rest {
+  min-height: 0;
+}
+/* Cut to its closed row: WebKit otherwise adds the height of the button in it to the question's row. */
+.confirm-action > .confirm-rest[inert] {
+  overflow: clip;
+  overflow-clip-margin: var(--space-2);
+}
+.confirm-action > .presence {
+  grid-row: 2;
+}
 /* A button that asks gives its place to the question, which Presence brings in, and takes it back (FD-029, phase 6). */
 .confirm-rest {
   transition: opacity var(--duration-short) var(--ease-standard);
@@ -210,10 +288,6 @@ summary::-webkit-details-marker {
   transition:
     opacity var(--duration-short) var(--ease-standard),
     visibility var(--duration-short) var(--ease-standard);
-}
-/* A checkpoint added while its screen is open enters as a layer; rows present when it opened arrive with the page. */
-.checkpoint-list > li.checkpoint-new {
-  animation: feedback-enter var(--duration-short) var(--ease-smooth);
 }
 
 /* A confirmed action gets a single settling entrance, without delaying its message. */

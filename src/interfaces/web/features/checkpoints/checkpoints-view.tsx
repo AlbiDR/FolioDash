@@ -9,12 +9,12 @@ import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/val
 import { type EuroCents, parseItalianAmount } from "../../../../core/values/money";
 import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
-import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { ConfirmAction } from "../../shared/controls/confirm-action";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { CheckpointCells, CheckpointHead, PendingDescription, PreservedList, listed } from "./checkpoints-preserved";
 import { Notice } from "../../shared/controls/notice";
+import { useRowRoom } from "./use-row-room";
 import "./checkpoints.css";
 import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
@@ -157,13 +157,8 @@ export function CheckpointsView(props: {
   const blocked = signedOut || busy || !state.ready || state.pending.length > 0 || state.unreadable;
   const amountWrong = problem !== "" && isUnusableAmount(amount);
   const entries = listed(state.active);
-  // Rows present when the screen opened arrive with it; a row added afterwards enters as a layer (FD-029, phase 6).
-  // The rows present once the log is first ready are the ones it opened with.
-  const opened = useRef<ReadonlySet<string> | null>(null);
-  if (opened.current === null && state.ready) opened.current = new Set(entries.map((entry) => entry.id));
-  const known = opened.current;
-  // A removed checkpoint stays while it fades, so the list never snaps shut.
-  const shown = useLeavingRows(entries, (entry) => entry.id).rows;
+  const list = useRef<HTMLUListElement>(null);
+  const shown = useRowRoom(list, entries, (entry) => entry.id);
 
   return (
     <section class="screen checkpoints-frame" aria-label="Checkpoints">
@@ -244,7 +239,11 @@ export function CheckpointsView(props: {
               </Button>
             </div>
           </form>
-          <LiveStatus class="checkpoint-feedback">{outcome}</LiveStatus>
+          <LiveStatus as="div" class="checkpoint-feedback">
+            <ShowWhen value={outcome}>
+              <p>{outcome}</p>
+            </ShowWhen>
+          </LiveStatus>
           <ShowWhen value={problem}>
             <Notice tone="warning" role="alert" id="checkpoint-problem">
               <p>{problem}</p>
@@ -257,21 +256,15 @@ export function CheckpointsView(props: {
           titleRef={listHeading}
           subtitle="Newest first. On the Performance chart a day shows its latest checkpoint; every one is listed here."
         >
-          {shown.length === 0 ? (
+          <ShowWhen value={entries.length === 0}>
             <EmptyNote icon="checkpoint">No checkpoints yet.</EmptyNote>
-          ) : (
+          </ShowWhen>
+          <ShowWhen value={entries.length > 0}>
             <>
               <CheckpointHead />
-              <ul class="checkpoint-list">
+              <ul ref={list} class="checkpoint-list">
                 {shown.map(({ item: entry, leaving }) => (
-                  <li
-                    key={entry.id}
-                    class={
-                      leaving ? "row-leaving" : known === null || known.has(entry.id) ? undefined : "checkpoint-new"
-                    }
-                    inert={leaving}
-                    aria-hidden={leaving ? true : undefined}
-                  >
+                  <li key={entry.id} inert={leaving} aria-hidden={leaving ? true : undefined}>
                     <CheckpointCells entry={entry} />
                     <ConfirmAction
                       look="plain"
@@ -295,7 +288,7 @@ export function CheckpointsView(props: {
                 ))}
               </ul>
             </>
-          )}
+          </ShowWhen>
           <ShowWhen value={undo}>
             <Notice
               tone="info"

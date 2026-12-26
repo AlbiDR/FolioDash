@@ -20,9 +20,9 @@ afterEach(async () => {
 function List(props: { readonly ids: readonly string[] }) {
   const { rows } = useLeavingRows(props.ids, (id) => id);
   return (
-    <ul class="checkpoint-list">
+    <ul>
       {rows.map(({ item, leaving }) => (
-        <li key={item} class={leaving ? "row-leaving" : undefined} data-id={item}>
+        <li key={item} class={leaving ? "activity-row row-leaving" : "activity-row"} data-id={item}>
           {item}
         </li>
       ))}

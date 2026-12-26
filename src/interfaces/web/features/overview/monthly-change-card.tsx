@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useMemo, useState } from "preact/hooks";
+import { useMemo, useRef, useState } from "preact/hooks";
 import type { IsoDate } from "../../../../core/values/iso-date";
 import { MonthlyBars } from "../../presentation/charts/monthly-bars";
 import { euroAxisLabel, euroLabel } from "./model/chart/chart-data";
@@ -8,7 +8,14 @@ import type { dashboardFor } from "./model/dashboard-data";
 import { monthChange } from "./model/month-change/month-change";
 import type { OverviewModel } from "./model/overview-model";
 import { MonthByFund, MonthChangeHeader } from "./month-change-rows";
+import { useFirstArrival } from "../../presentation/charts/motion/use-first-arrival";
+import { usePrivacy } from "../../presentation/privacy/privacy";
 import { Card } from "../../shared/controls/cards/card";
+import { useHeightGlide } from "../../shared/motion/height-glide";
+import { useStepCamera } from "../../shared/motion/step/step-camera";
+
+/** What another month changes. "By fund" and the bars are the same in every month, so they stand still. */
+const MONTH_PARTS = [".month-change-label", ".month-change-amount", ".month-change-percent", ".month-fund-list > li"];
 
 /** A short axis label with its sign, for example `+2k`; zero is left bare by the chart. */
 const signedAxisLabel = (value: number): string => `${value > 0 ? "+" : ""}${euroAxisLabel(value)}`;
@@ -25,11 +32,25 @@ export function MonthlyChangeCard(props: {
 }): JSX.Element {
   const [chosen, setChosen] = useState<string | null>(null);
   const change = useMemo(() => monthChange(props.model, chosen as IsoDate | null), [props.model, chosen]);
+  const month = change?.key ?? "";
+  const card = useRef<HTMLElement>(null);
+  const funds = useRef<HTMLDivElement>(null);
+  const arriving = useFirstArrival(month);
+  // The rows' room takes the clock of the words in it, and the plot below takes its share of it (use-chart-size.ts).
+  useHeightGlide(funds, month, Infinity, ["--time-notice", "--ease-morph"]);
+  useStepCamera(card, month, MONTH_PARTS, usePrivacy());
   // The month in progress is the last row, until a statement closes it; its bar sits after a divider.
   const lastMonth = props.model.months.at(-1)?.date ?? null;
   const pending = props.model.headline.inProgress && props.bars.some((bar) => bar.key === lastMonth) ? lastMonth : null;
   return (
-    <Card class="cell-6 monthly-card" title="Monthly change in gain" titleId="monthly-change-title" level={3} focusable>
+    <Card
+      ref={card}
+      class="cell-6 monthly-card"
+      title="Monthly change in gain"
+      titleId="monthly-change-title"
+      level={3}
+      focusable
+    >
       <MonthlyBars
         id="monthly-bars"
         title="Change in gain"
@@ -48,10 +69,11 @@ export function MonthlyChangeCard(props: {
           ) : (
             <>
               <MonthChangeHeader change={change} />
-              <MonthByFund change={change} />
+              <MonthByFund change={change} box={funds} arriving={arriving} />
             </>
           )
         }
+        figuresKey={month}
         fillHeight
       />
     </Card>

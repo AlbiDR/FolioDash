@@ -78,6 +78,18 @@
     }
   }
 }
+/* The pieces of the year's share bar go to their new shares with the figures beside them. */
+@media (prefers-reduced-motion: no-preference) {
+  .share-bar.expense-share > span {
+    /* style-allow layout-motion: each piece takes the width its neighbors give up, inside one bar of a set height */
+    transition:
+      opacity var(--duration-feedback) var(--ease-smooth),
+      scale var(--duration-feedback) var(--ease-smooth),
+      flex-grow var(--time-notice) var(--ease-morph),
+      min-inline-size var(--time-notice) var(--ease-morph),
+      margin-inline-start var(--time-notice) var(--ease-morph);
+  }
+}
 /* The marker of the chosen day or year takes over from its row, and gives back, in one frame (passing-marker.ts). */
 .shell [data-handing] :is(button.day-row, button.expense-year-chip) {
   transition: none;

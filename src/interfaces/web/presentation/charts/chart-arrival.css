@@ -164,7 +164,8 @@
   vector-effect: non-scaling-stroke;
 }
 .camera-ghost,
-.camera-ghost * {
+.camera-ghost *,
+.step-copy .motion-share-segment {
   animation: none;
   transition: none;
 }

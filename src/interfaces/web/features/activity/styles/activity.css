@@ -86,6 +86,8 @@
  * holds the figures the totals card adds up instead of empty space. A narrow list keeps the date, status and total. */
 .activity-list {
   container: activity-list / inline-size;
+  position: relative;
+  overflow: clip;
 }
 /* The totals come first in reading order, so a narrow screen shows what the view adds up to before its days. A wide
  * screen puts them on the left and the days beside them, as Portfolio and Expenses do. */

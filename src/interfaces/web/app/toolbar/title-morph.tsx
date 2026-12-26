@@ -6,9 +6,8 @@
  * cross-blurs in one grid cell while its width eases to the new text; the plain text is put back once it settles; the
  * text being morphed to is the source of truth, so a quick second change starts from the right words.
  * Departures, recorded in docs/design/ui-system.md: a Preact component that owns its text node; FolioDash motion tokens
- * (shared/ui/motion/arrival.css) instead of the source's own variables; the morph waits for a page's view transition to
- * end, because the toolbar is drawn from its old picture until then (WebKit draws no new one), so the title changes
- * together with the page's arrival in every engine; reduced motion swaps the words at once.
+ * (shared/ui/motion/arrival.css) instead of the source's own variables; a change of mind midway turns the morph round; a
+ * title that takes two lines crosses whole; reduced motion swaps the words at once.
  */
 import type { JSX, RefObject } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
@@ -38,31 +37,48 @@ export function morphParts(
   };
 }
 
-/** Resolves when no view transition is drawn any more: at once when none is. */
-export async function viewTransitionsSettled(): Promise<void> {
-  const running = document
-    .getAnimations()
-    .filter((animation) =>
-      ((animation.effect as KeyframeEffect | null)?.pseudoElement ?? "").startsWith("::view-transition"),
-    );
-  await Promise.all(running.map((animation) => animation.finished.catch(() => undefined)));
+/** How wide the two titles are on their lines, in pixels, when they cross whole. */
+interface Widths {
+  readonly old: number;
+  readonly fresh: number;
 }
 
-const frame = (): Promise<void> =>
-  new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      resolve();
-    });
-  });
+/**
+ * The width of the title as it stands now, and once the back button beside it has made its room or given it back
+ * (app-chrome.tsx). Each title keeps the lines it has at rest while the room beside them moves.
+ */
+function widthsBeside(heading: HTMLElement): Widths {
+  const old = heading.getBoundingClientRect().width;
+  const room = heading.closest(".topbar")?.querySelector<HTMLElement>(".back-room");
+  if (room == null) return { old, fresh: old };
+  const rest = room.dataset["present"] === "true" ? (room.querySelector<HTMLElement>("a")?.offsetWidth ?? 0) : 0;
+  return { old, fresh: old - (rest - room.getBoundingClientRect().width) };
+}
+
+/** A title's change under way. */
+interface Morph {
+  /** Ends it at once on the new words. */
+  readonly stop: () => void;
+  /** Sends it back to the words it came from, from where it is drawn. */
+  readonly turn: () => void;
+}
 
 /**
- * Plays the morph on `node` from `previous` to `next`, then puts the plain text back and calls `settled`. Returns the
- * way to end it early, which does the same at once.
+ * Plays the morph on `node` from `previous` to `next`, then puts the plain text back and calls `settled`. With `whole`
+ * the two titles cross in one place, each at the width given and on the lines it has at rest: words that break over two
+ * lines cannot share letters with words that do not.
  */
-export function morphTitle(node: HTMLElement, previous: string, next: string, settled: () => void): () => void {
-  const { start, from, to, end } = morphParts(previous, next);
+export function morphTitle(
+  node: HTMLElement,
+  previous: string,
+  next: string,
+  settled: () => void,
+  whole: Widths | null = null,
+): Morph {
+  const { start, from, to, end } =
+    whole !== null ? { start: "", from: previous, to: next, end: "" } : morphParts(previous, next);
   const swap = document.createElement("span");
-  swap.className = "title-swap";
+  swap.className = whole !== null ? "title-swap is-whole" : "title-swap";
   const old = document.createElement("span");
   old.className = "title-swap-old";
   old.setAttribute("aria-hidden", "true");
@@ -71,34 +87,47 @@ export function morphTitle(node: HTMLElement, previous: string, next: string, se
   fresh.className = "title-swap-new";
   fresh.textContent = to;
   swap.append(old, fresh);
+  if (whole !== null) {
+    old.style.width = `${String(whole.old)}px`;
+    fresh.style.width = `${String(whole.fresh)}px`;
+  }
   node.replaceChildren(start, swap, end);
-  swap.style.width = `${String(old.getBoundingClientRect().width)}px`;
+  const widthOf = (part: HTMLElement): string => `${String(part.getBoundingClientRect().width)}px`;
+  const [narrow, wide] = whole !== null ? ["", ""] : [widthOf(old), widthOf(fresh)];
+  swap.style.width = narrow;
   swap.getBoundingClientRect(); // laid out at the old part's width first, so the width eases to the new one
   swap.classList.add("is-morphing");
-  swap.style.width = `${String(fresh.getBoundingClientRect().width)}px`;
-  const style = getComputedStyle(document.documentElement);
-  const longest = Math.max(
-    motionMilliseconds(style.getPropertyValue("--time-state")),
-    motionMilliseconds(style.getPropertyValue("--time-emphasis")),
-  );
+  swap.style.width = wide;
+  const length = motionMilliseconds(getComputedStyle(document.documentElement).getPropertyValue("--time-notice"));
+  let words = next;
   const settle = (): void => {
     if (!node.contains(swap)) return;
-    node.textContent = next;
+    node.textContent = words;
     settled();
   };
-  const timer = window.setTimeout(settle, longest + 40);
-  return () => {
-    window.clearTimeout(timer);
-    settle();
+  let timer = window.setTimeout(settle, length + 40);
+  return {
+    stop: () => {
+      window.clearTimeout(timer);
+      settle();
+    },
+    turn: () => {
+      window.clearTimeout(timer);
+      const back = words === next;
+      words = back ? previous : next;
+      swap.classList.toggle("is-morphing", !back);
+      swap.style.width = back ? narrow : wide;
+      timer = window.setTimeout(settle, length + 40);
+    },
   };
 }
 
 /**
  * Draws the page title's change over the heading. The heading itself always holds the current title, for assistive
  * technology and everything that reads it; while a change is drawn its own words are transparent and this copy, hidden
- * from assistive technology and laid exactly over it, shows the old words through a page's view transition and then
- * morphs them into the new ones. With `immediate` (the fund page, whose title arrives from the row that opened it),
- * reduced motion or a hidden page the heading shows its new words at once.
+ * from assistive technology and laid exactly over it, morphs the old words into the new ones. With `immediate` (the fund
+ * page, whose title arrives from the row that opened it) the heading shows its new words at once and the old ones fade
+ * under them. Reduced motion or a hidden page simply shows the new title.
  */
 export function TitleMorph(props: {
   readonly text: string;
@@ -106,10 +135,11 @@ export function TitleMorph(props: {
   readonly heading: RefObject<HTMLElement | null>;
 }): JSX.Element {
   const copy = useRef<HTMLSpanElement>(null);
-  const state = useRef<{ shown: string | null; stop: () => void; request: number }>({
+  const state = useRef<{ shown: string | null; from: string | null; wraps: boolean; morph: Morph | null }>({
     shown: null,
-    stop: () => undefined,
-    request: 0,
+    from: null,
+    wraps: false,
+    morph: null,
   });
   useLayoutEffect(() => {
     const node = copy.current;
@@ -117,33 +147,38 @@ export function TitleMorph(props: {
     const current = state.current;
     if (node === null || heading === null) return;
     const previous = current.shown;
+    if (previous === props.text) return;
     current.shown = props.text;
-    current.request += 1;
-    const request = current.request;
-    // A morph under way ends on its own words; one still waiting keeps the old words, and the next starts from them.
-    current.stop();
-    current.stop = () => undefined;
-    const showing = node.hidden ? previous : node.textContent;
+    // A phone gives a long title two lines (app/styles/phone.css).
+    const wrapped = current.wraps;
+    current.wraps = getComputedStyle(heading).whiteSpace === "normal";
+    const back = current.morph !== null && current.from === props.text && !props.immediate && !prefersReducedMotion();
+    current.from = previous;
+    if (back) {
+      heading.setAttribute("data-title-morphing", "");
+      current.morph?.turn();
+      return;
+    }
+    current.morph?.stop();
     const done = (): void => {
+      current.morph = null;
       node.hidden = true;
       node.textContent = "";
+      heading.style.removeProperty("width");
       heading.removeAttribute("data-title-morphing");
     };
-    if (showing === null || showing === props.text || props.immediate || prefersReducedMotion() || document.hidden) {
+    if (previous === null || prefersReducedMotion() || document.hidden) {
       done();
       return;
     }
-    node.textContent = showing;
     node.hidden = false;
-    heading.setAttribute("data-title-morphing", "");
-    // The old words stay while a page's view transition is drawn; two frames let it start, if one is coming.
-    void (async () => {
-      await frame();
-      await frame();
-      await viewTransitionsSettled();
-      if (request !== current.request || !node.isConnected) return;
-      current.stop = morphTitle(node, showing, props.text, done);
-    })();
+    // A fund's name is its own, and only what it replaces is drawn here.
+    if (!props.immediate) heading.setAttribute("data-title-morphing", "");
+    const whole = props.immediate || wrapped || current.wraps ? widthsBeside(heading) : null;
+    // The name that flies in is the heading itself. It has its lines at rest from the first frame, or it breaks in two in
+    // one frame on its way, once the back button has taken its room.
+    if (props.immediate && current.wraps && whole !== null) heading.style.width = `${String(whole.fresh)}px`;
+    current.morph = morphTitle(node, previous, props.immediate ? "" : props.text, done, whole);
   }, [props.text, props.immediate, props.heading]);
   return <span ref={copy} class="title-morph" aria-hidden="true" hidden />;
 }

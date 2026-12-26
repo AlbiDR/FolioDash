@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
 import { describeAge } from "./time-ago";
 import { PendingButton } from "../../shared/controls/pending-button";
 import { SHEET_TEXT } from "./account-text";
@@ -8,6 +9,9 @@ import { MissingValue } from "../../presentation/missing-value";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
 import { StatusTag } from "../../shared/controls/status-tag";
+import { useHeightGlide } from "../../shared/motion/height-glide";
+import { ChangeCue } from "../../shared/ui/change-cue";
+import { ShowWhen } from "../../shared/ui/show-when";
 
 export function AccountConnectionCard(p: { readonly shared: AccountShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -19,6 +23,21 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
       : state.connection !== "renewing" && state.connection !== "waiting" && state.mode === "online"
         ? "done"
         : "quiet";
+  const words = signedOut
+    ? "Not set up yet."
+    : state.connection === "renewing"
+      ? "Renewing Google access with the account FolioDash remembers…"
+      : state.connection === "waiting"
+        ? "Showing your saved copy. Your next tap renews Google access quietly, then checks for changes."
+        : state.connection === "reconnect"
+          ? "Google access could not be renewed quietly. Reconnect to check your latest history."
+          : state.connection === "offline"
+            ? "Google could not be reached. Showing your saved copy; automatic checks resume when available."
+            : state.mode === "online"
+              ? "Your last Google check completed. Changes are checked automatically while the app is open."
+              : "Showing your saved copy while FolioDash checks Google for changes.";
+  const line = useRef<HTMLParagraphElement>(null);
+  useHeightGlide(line, words, Infinity, ["--time-notice", "--ease-morph"]);
   return (
     <Card
       class={signedOut ? "account-summary account-start" : "account-summary"}
@@ -27,27 +46,17 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
       titleRef={connectionHeading}
     >
       {/* shared-allow card-by-hand: the connection's state, a mark and words in its tone, where a card has plain words */}
-      <p class="card-subtitle">
+      <p ref={line} class="card-subtitle">
         <StatusTag tone={tone}>
-          {signedOut
-            ? "Not set up yet."
-            : state.connection === "renewing"
-              ? "Renewing Google access with the account FolioDash remembers…"
-              : state.connection === "waiting"
-                ? "Showing your saved copy. Your next tap renews Google access quietly, then checks for changes."
-                : state.connection === "reconnect"
-                  ? "Google access could not be renewed quietly. Reconnect to check your latest history."
-                  : state.connection === "offline"
-                    ? "Google could not be reached. Showing your saved copy; automatic checks resume when available."
-                    : state.mode === "online"
-                      ? "Your last Google check completed. Changes are checked automatically while the app is open."
-                      : "Showing your saved copy while FolioDash checks Google for changes."}
+          <ChangeCue value={words}>{words}</ChangeCue>
         </StatusTag>
       </p>
       {signedOut ? (
         <>
           <p>Connect Google to create a private spreadsheet in your Drive. You control who can share it.</p>
-          {!props.clientConfigured && <p class="hint">Add a Google client ID under Advanced to connect.</p>}
+          <ShowWhen class="account-client-hint" value={!props.clientConfigured}>
+            <p class="hint">Add a Google client ID under Advanced to connect.</p>
+          </ShowWhen>
           <PendingButton
             level="primary"
             busy={pending === "connect"}
@@ -84,7 +93,9 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
             </div>
             <div>
               <dt>Sheet health</dt>
-              <dd>{SHEET_TEXT[state.sheet]}</dd>
+              <dd>
+                <ChangeCue value={state.sheet}>{SHEET_TEXT[state.sheet]}</ChangeCue>
+              </dd>
             </div>
             {state.trailingRows > 0 && (
               <div>
@@ -107,14 +118,14 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
       )}
 
       <Result message={message} />
-      {message !== null && !message.good && state.connection !== "reconnect" && (
+      <ShowWhen class="account-again" value={message !== null && !message.good && state.connection !== "reconnect"}>
         <Button
           disabled={busy || !props.clientConfigured}
           onClick={() => void run(() => actions.reconnect(), "connect")}
         >
           Reconnect with Google
         </Button>
-      )}
+      </ShowWhen>
       {!signedOut && (
         <Button
           level="quiet"

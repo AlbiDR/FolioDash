@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import type { RemoteSave } from "../../../../../applications/import/import-model";
 import type { TakenBackStatement } from "../../../../../applications/session/session-model";
@@ -12,6 +12,7 @@ import { LiveStatus } from "../../../shared/controls/live-status";
 import { RowLink } from "../../../shared/controls/row-link";
 import { StatementRow } from "./statement-row";
 import "../styles/saved.css";
+import { useChangingRows } from "../steps/changing-rows";
 import { useStatementChange } from "./use-statement-change";
 import { Button } from "../../../shared/controls/actions/button";
 import { Card } from "../../../shared/controls/cards/card";
@@ -38,7 +39,6 @@ export interface StatementActions {
 export function SavedStatements(props: {
   readonly ledger: LedgerState;
   readonly actions?: StatementActions;
-  readonly hidden?: boolean;
 }): JSX.Element | null {
   const { ledger, actions } = props;
   const { snapshots } = ledger;
@@ -60,26 +60,33 @@ export function SavedStatements(props: {
     <Card
       as="section"
       class="saved-statements"
-      hidden={props.hidden}
       title="Saved statements"
       titleId="saved-statements-heading"
       subtitle={<>{countOf(snapshots.length, "statement")} in your spreadsheet, newest first.</>}
     >
       {actions === undefined ? (
-        <ul class="saved-statements-list">
-          {shown.map((snapshot) => (
-            <li key={snapshot.date}>
-              <span>{formatDateLong(snapshot.date)}</span>
-              <span class="saved-statements-funds">{countOf(Object.keys(snapshot.holdings).length, "fund")}</span>
-            </li>
-          ))}
-        </ul>
+        <ListedStatements shown={shown} />
       ) : (
         <ChangeableStatements ledger={ledger} shown={shown} actions={actions} />
       )}
       {more}
       {snapshots.length > 0 && <RowLink href="#months">Month by month</RowLink>}
     </Card>
+  );
+}
+
+function ListedStatements(props: { readonly shown: LedgerState["snapshots"] }): JSX.Element {
+  const list = useRef<HTMLUListElement>(null);
+  const rows = useChangingRows(list, props.shown, (snapshot) => snapshot.date);
+  return (
+    <ul class="saved-statements-list" ref={list}>
+      {rows.map(({ item: snapshot, leaving }) => (
+        <li key={snapshot.date} inert={leaving}>
+          <span>{formatDateLong(snapshot.date)}</span>
+          <span class="saved-statements-funds">{countOf(Object.keys(snapshot.holdings).length, "fund")}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -99,6 +106,8 @@ function ChangeableStatements(props: {
     onLock: actions.onLock,
   });
   const disabled = actions.disabled || saving || locked;
+  const list = useRef<HTMLUListElement>(null);
+  const rows = useChangingRows(list, props.shown, (snapshot) => snapshot.date);
   const [title, text] =
     answer === null
       ? ["", ""]
@@ -107,12 +116,13 @@ function ChangeableStatements(props: {
         : [saveText.statement.title[answer.status], saveText.statement.text(answer)];
   return (
     <div class="saved-statements-latest">
-      <ul class="saved-statements-list">
-        {props.shown.map((snapshot) => (
+      <ul class="saved-statements-list" ref={list}>
+        {rows.map(({ item: snapshot, leaving }) => (
           <StatementRow
             key={snapshot.date}
             ledger={ledger}
             snapshot={snapshot}
+            leaving={leaving}
             asking={asking === snapshot.date}
             disabled={disabled}
             onAsk={(open) => {

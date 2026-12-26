@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
-import type { Dispatch, StateUpdater } from "preact/hooks";
+import { type Dispatch, type StateUpdater, useState } from "preact/hooks";
 import type { SessionState } from "../../../applications/session/session-model";
-import { describeConnect } from "../features/account/connect-text";
+import { type Message, describeConnect } from "../features/account/connect-text";
 import { rememberClientId } from "../../../adapters/browser/connection/client-id";
 import { AccountView, ExpenseDataTools } from "./app-views";
 import { BuildStamp } from "../features/account/build-stamp";
@@ -22,6 +22,12 @@ export function ConnectionRoute(props: {
   session: Session;
 }): JSX.Element {
   const { data, expenseData, checkpointData, now, clientConfigured, setClientId, setExpenseLocked, session } = props;
+  // Connecting, restoring and forgetting change the spreadsheet, and with it the whole view, before they can say what came
+  // of it. The answer is kept here, with the spreadsheet it is about, and shown only beside that one.
+  const [answer, setAnswer] = useState<{ readonly message: Message | null; readonly about: string | undefined }>({
+    message: null,
+    about: undefined,
+  });
   return (
     <>
       <AccountView
@@ -35,6 +41,12 @@ export function ConnectionRoute(props: {
           checkpointData.preserved.reduce((total, entry) => total + entry.active.length, 0)
         }
         revisionSave={session.save}
+        answer={[
+          answer.about === data.workbook?.id ? answer.message : null,
+          (message) => {
+            setAnswer({ message, about: session.state.workbook?.id });
+          },
+        ]}
         actions={{
           connect: () => session.connect(),
           refresh: () => session.refresh(),

@@ -6,7 +6,7 @@ import { ShowWhen } from "../../../shared/ui/show-when";
 import { CheckField } from "../../../shared/controls/check-field";
 import { FundDraftFields } from "./fund-draft-fields";
 import type { JSX } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateBrief, formatDateLong, parseIsoDate } from "../../../../../core/values/iso-date";
 import { formatEuro } from "../../../../../core/values/money";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
@@ -15,6 +15,7 @@ import { AmountField } from "../../../presentation/amount-field";
 import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
 import { maskNumbers } from "../../../presentation/privacy/privacy-choice";
 import { useImportStep } from "../steps/use-import-step";
+import { useChangingRows } from "../steps/changing-rows";
 import { CashQuestions } from "../cash-questions";
 import type { ManualSheetBuilder, RemoteSave, ReviewStatement } from "../../../../../applications/import/import-model";
 import {
@@ -107,6 +108,8 @@ export function ManualEntry(props: {
   const entry = useRef<HTMLElement>(null);
   // The values, or their review: one of the two is shown, and the other keeps what was typed.
   useImportStep(entry, editing ? "1" : "2", ":scope > :is(form, .review):not([hidden])");
+  const funds = useRef<HTMLDivElement>(null);
+  const cards = useChangingRows(funds, rows, (row) => row.id);
   const result = prepareManualStatement(rows);
   const chosen = parseIsoDate(date);
   const latest = props.ledger.snapshots.at(-1);
@@ -148,7 +151,8 @@ export function ManualEntry(props: {
     });
     setEditing(false);
   }
-  useEffect(() => {
+  // Before the review is drawn, or the sheet would show it at full size for one frame and then go back to glide.
+  useLayoutEffect(() => {
     props.onStage?.(editing ? 1 : 2);
   }, [editing, props.onStage]);
   function recorded(next: LedgerState): void {
@@ -190,8 +194,9 @@ export function ManualEntry(props: {
           onDate={setDate}
           notAfter={todayOnDevice()}
         />
-        <div class="manual-funds">
-          {rows.map((row, index) => {
+        <div class="manual-funds" ref={funds}>
+          {cards.map(({ item: row, leaving }, place) => {
+            const index = cards.slice(0, place).filter((card) => !card.leaving).length;
             const checked = prepareManualStatement([row]);
             const errors = attempted && !checked.ok ? checked.errors : [];
             const unchanged = row.last !== undefined && row.amount.trim() === "";
@@ -202,7 +207,7 @@ export function ManualEntry(props: {
             const marked = (part: boolean) =>
               errors.length > 0 && part ? { invalid: true, describedBy: `${row.id}-errors` } : {};
             return (
-              <fieldset key={row.id} class="manual-fund" data-same={unchanged ? "true" : undefined}>
+              <fieldset key={row.id} class="manual-fund" data-same={unchanged ? "true" : undefined} inert={leaving}>
                 <legend>{row.known ? row.name : `New fund ${String(index + 1)}`}</legend>
                 {row.known ? (
                   <p class="hint">{shownIsin(row.isin) ?? "No ISIN"}</p>
@@ -212,6 +217,7 @@ export function ManualEntry(props: {
                     name={row.name}
                     isin={row.isin}
                     marks={{ name: marked(wrong.name), isin: marked(wrong.isin) }}
+                    leaving={leaving}
                     onChange={(part, value) => {
                       update(row.id, part, value);
                     }}
@@ -221,7 +227,7 @@ export function ManualEntry(props: {
                   id={`${row.id}-value`}
                   label="Current value"
                   labelHidden={row.known}
-                  required={!row.known}
+                  required={!row.known && !leaving}
                   placeholder={row.last === undefined ? "10.000,00" : formatEuro(row.last).replace("€", "")}
                   value={row.amount}
                   {...marked(wrong.amount)}
@@ -351,11 +357,11 @@ export function ManualEntry(props: {
         >
           Add a new fund
         </Button>
-        {rows.length === 0 && (
+        <ShowWhen value={rows.length === 0}>
           <CheckField checked={emptyConfirmed} onCheck={setEmptyConfirmed}>
             I hold no funds on this date. Review closures and full proceeds next.
           </CheckField>
-        )}
+        </ShowWhen>
         <ShowWhen value={attempted && !result.ok && result.errors}>
           {(errors) => (
             <Notice tone="error" level={4} title="Check your entries">
@@ -363,11 +369,11 @@ export function ManualEntry(props: {
             </Notice>
           )}
         </ShowWhen>
-        {attempted && rows.length === 0 && !emptyConfirmed && (
+        <ShowWhen value={attempted && rows.length === 0 && !emptyConfirmed}>
           <LiveStatus class="field-error" urgent>
             Confirm that no funds are held, or add a fund.
           </LiveStatus>
-        )}
+        </ShowWhen>
         <LiveStatus as="div" class="manual-total" data-complete={result.ok} quietAtFirst>
           <span>{countOf(rows.length, "fund")}</span>
           <strong>

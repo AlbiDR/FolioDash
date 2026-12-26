@@ -36,10 +36,43 @@
 }
 /* 72: Axis labels under a popup fade out and back, never moving or changing text (inspection/use-labels-aside.ts). */
 .chart-tick {
-  transition: opacity var(--duration-medium) var(--ease-smooth);
+  transition: opacity var(--time-state) var(--ease-morph);
 }
 .chart-tick[data-aside] {
   opacity: 0;
+}
+/* What is read on a chart (inspection/reading-fade.tsx): the values card, the date pill, the crosshair and the dots come and
+ * go together, on the clock of the labels they cover. */
+.chart-reading {
+  transition: opacity var(--time-state) var(--ease-morph);
+}
+@starting-style {
+  .chart-reading {
+    opacity: 0;
+  }
+}
+.chart-reading.leaving {
+  opacity: 0;
+}
+/* A period with nothing to plot: the lines and their axes go as its note comes, and come back the same way. The plot and
+ * every control keep their place. */
+.chart-lines,
+.chart-value-axis,
+.chart-time-axis,
+.presence.chart-plot-note {
+  transition: opacity var(--time-notice) var(--ease-morph);
+}
+.chart-plot[data-empty] :is(.chart-lines, .chart-value-axis, .chart-time-axis) {
+  opacity: 0;
+}
+.presence.chart-plot-note:is([data-present="false"], [data-settled="false"]) {
+  grid-template-rows: 1fr;
+}
+@starting-style {
+  .presence.chart-plot-note[data-present="true"][data-initial="false"] {
+    grid-template-rows: 1fr;
+    opacity: 0;
+  }
 }
 /* Cards, charts and stat blocks are containers, not controls: they get no press or focus feedback of their own,
  * and the links and buttons inside them carry it.

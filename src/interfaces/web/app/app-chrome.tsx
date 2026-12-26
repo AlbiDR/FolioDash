@@ -100,11 +100,15 @@ export function AppTopbar(props: {
       data-source={data.mode === "signed-out" ? "demo" : (data.connection ?? "connected")}
     >
       {wide && <SidebarToggle />}
-      {(route.name === "fund" || route.name === "months" || route.name === "checkpoints") && (
+      {/* The title moves aside for the button while it fades in, and takes its room back. */}
+      <ShowWhen
+        value={route.name === "fund" || route.name === "months" || route.name === "checkpoints"}
+        class="back-room"
+      >
         <a class="icon-button back-button" href="#overview" aria-label="Back to Portfolio">
           <Icon name="back" size={20} />
         </a>
-      )}
+      </ShowWhen>
       <div class="topbar-title">
         {/* One heading for every page, holding the current title; only a cold open plays its arrival. Its change is drawn
             by the morph laid over it once the page has changed. A fund's name arrives from the row that opened it. */}
@@ -144,7 +148,9 @@ export function AppTopbar(props: {
           </a>
         ))}
       <div class="topbar-controls">
-        {updatedTo !== null && <UpdateChip build={updatedTo} />}
+        <ShowWhen value={updatedTo} class="update-room">
+          {(build) => <UpdateChip build={build} />}
+        </ShowWhen>
         {/* Set once and rarely touched, so the theme stands furthest from the corner. */}
         <ThemeControl />
         <UpdateNowButton locked={reviewLocked} ready={updateReady} />

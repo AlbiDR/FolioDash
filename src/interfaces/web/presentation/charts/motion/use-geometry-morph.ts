@@ -2,7 +2,7 @@ import type { RefObject } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../../shared/motion/animate";
 import { createSettle } from "../../../shared/motion/settle";
-import { type AxisFlight, type AxisGroups, flyAxes } from "./camera-axes";
+import { type AxesDrawn, type AxisFlight, type AxisGroups, flyAxes } from "./camera-axes";
 import { type Flight, flyCamera } from "./camera-flight";
 import { type ChartView, isIdentity, mapTo, viewAlong, viewOf } from "./geometry-morph";
 import { sameLines } from "./drawing-glide";
@@ -65,8 +65,10 @@ export function useGeometryMorph(
     // Where the camera is, read before the running morph is ended.
     const running = flight.current;
     let seen: ChartView | null = null;
+    let axesSeen: AxesDrawn | null = null;
     if (running !== null && running.animation.playState === "running") {
       seen = viewAlong(running.views, running.drawing, running.animation.effect?.getComputedTiming().progress ?? 0);
+      axesSeen = axesFlight.current?.drawn() ?? null;
     }
     if (before !== geometry) {
       running?.end();
@@ -115,6 +117,7 @@ export function useGeometryMorph(
       to,
       id: axes.id,
       timing: timingFrom(getComputedStyle(node), "--time-arrival", "--ease-morph"),
+      seen: axesSeen,
       dropValueGhost: hiddenThen.current !== axes.hidden,
     });
     axesFlight.current = flying;

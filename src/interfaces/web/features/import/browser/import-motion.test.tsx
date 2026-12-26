@@ -1,0 +1,288 @@
+// First, as in the app: it changes how fields report what is typed.
+import "preact/compat";
+import { render } from "preact";
+import { afterEach, beforeEach, expect, it } from "vitest";
+import { buildManualSheet } from "../../../../../adapters/fideuram/fideuram-manual-sheet";
+import type { LedgerState } from "../../../../../core/portfolio/ledger";
+import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
+import { applyImport } from "../../../../../core/statements/import-plan";
+import { command, date, euros, fundStatement, syntheticIsin } from "../../../../../../tests/fixtures/ledger-builders";
+import { RECORD_RESULTS, WORKBOOK, answeringSave } from "../../../../../../tests/fixtures/saves/outcomes";
+import { settle } from "../../../../../../tests/fixtures/saves/screen";
+import "../../../shared/tokens.css";
+import "../../../app/styles/shell.css";
+import "../../../app/styles/forms-and-buttons.css";
+import "../../../shared/ui/motion/layers.css";
+import "../../../shared/ui/motion/screens.css";
+import "../../../shared/ui/motion/state-controls.css";
+import { PrivacyProvider } from "../../../presentation/privacy/privacy";
+import { ImportView } from "../import-view";
+import { StandAside } from "../steps/stand-aside";
+
+// Whatever a press changes on the import page starts from what is drawn: with every movement held at its start, the page
+// is as high as it was before the press. A part that came or went in one frame would show here as a jump.
+const host = document.createElement("div");
+// Holds the margins of the page, which give back the gap of a part that leaves.
+host.style.display = "flow-root";
+document.body.append(host);
+beforeEach(() => {
+  open();
+});
+afterEach(() => {
+  render(null, host);
+  host.replaceChildren();
+});
+
+const [FIRST, SECOND] = [syntheticIsin("FUNDA"), syntheticIsin("FUNDB")];
+const MONTHS = ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31", "2026-06-30", "2026-07-31"];
+
+function manyMonths(): LedgerState {
+  let ledger = EMPTY_LEDGER;
+  for (const day of MONTHS) {
+    const funds = [FIRST, SECOND].map((isin) =>
+      ledger === EMPTY_LEDGER ? command(isin, "Start", { openingNetInvested: euros(900) }) : command(isin, "Keep"),
+    );
+    const next = applyImport(
+      ledger,
+      fundStatement([
+        [FIRST, 1000],
+        [SECOND, 2000],
+      ]),
+      date(day),
+      funds,
+      `synthetic-${day}`,
+    );
+    if (!next.ok) throw new Error("The synthetic month was refused.");
+    ledger = next.state;
+  }
+  return ledger;
+}
+const LEDGER = manyMonths();
+
+function open(): void {
+  const { save } = answeringSave(() => RECORD_RESULTS.recorded);
+  const refuse = () => Promise.resolve(RECORD_RESULTS["not-saved"]);
+  render(
+    <PrivacyProvider hidden={false}>
+      <ImportView
+        prepare={() => Promise.resolve({ status: "unreadable-file", message: "Synthetic." })}
+        buildSheet={buildManualSheet}
+        ledger={LEDGER}
+        createRevision={() => "synthetic-preview"}
+        onRecord={() => undefined}
+        save={{ ...save, cadence: "valuation-date", revise: refuse, backfill: refuse }}
+        workbookId={WORKBOOK}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+}
+
+const find = (selector: string): HTMLElement => {
+  const found = [...host.querySelectorAll<HTMLElement>(selector)].find((part) => part.closest(".step-copy") === null);
+  if (found === undefined) throw new Error(`No ${selector}`);
+  return found;
+};
+const height = (): number => host.getBoundingClientRect().height;
+
+/** Lets what a press changed be drawn, and the effects that follow it, with no frame in between. */
+async function rendered(): Promise<void> {
+  for (let turn = 0; turn < 8; turn++) await Promise.resolve();
+}
+/** One that ended before stays at its end, where it holds a part in place. */
+function holdAtStart(): void {
+  for (const animation of document.getAnimations()) {
+    if (animation.playState === "finished") continue;
+    animation.pause();
+    animation.currentTime = 0;
+  }
+}
+/** Every way on the page over, and nothing left on its way out. */
+async function rested(): Promise<void> {
+  await expect
+    .poll(() => {
+      for (const animation of document.getAnimations()) animation.finish();
+      return host.querySelectorAll(
+        "[data-stepping], .step-copy, [data-present='false']:not([hidden]), :is(li, .manual-fund)[inert]",
+      ).length;
+    })
+    .toBe(0);
+  await settle();
+}
+function pressed(label: string): void {
+  const button = [...host.querySelectorAll<HTMLElement>("button, label")].find(
+    (part) =>
+      part.closest(".step-copy, [inert]") === null &&
+      part.getClientRects().length > 0 &&
+      (part.ariaLabel ?? part.textContent).trim().startsWith(label),
+  );
+  if (button === undefined) throw new Error(`No "${label}"`);
+  button.click();
+}
+function typed(selector: string, text: string): void {
+  const input = find(selector);
+  if (!(input instanceof HTMLInputElement)) throw new Error(`No field ${selector}`);
+  input.value = text;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** The page after `change`, first at the start of its way, where nothing may have jumped, then at rest. */
+async function glides(change: () => void, within = 2): Promise<void> {
+  await rested();
+  const before = height();
+  change();
+  await rendered();
+  holdAtStart();
+  expect(Math.abs(height() - before)).toBeLessThan(within);
+  await rested();
+  // It did change, or the start would prove nothing.
+  expect(Math.abs(height() - before)).toBeGreaterThan(10);
+}
+const go = async (label: string): Promise<void> => {
+  pressed(label);
+  await rendered();
+  await rested();
+};
+
+it("the saved statements leave for the values, and come back", async () => {
+  await glides(() => {
+    pressed("Enter values");
+  });
+  expect(find(".saved-statements").getClientRects()).toHaveLength(0);
+  await glides(() => {
+    pressed("Use an Excel file instead");
+  });
+});
+
+it("a correction opens and closes with what it says", async () => {
+  await glides(() => {
+    pressed("Replace the statement of 31 July 2026");
+  });
+  await glides(() => {
+    pressed("Keep it as it is");
+  });
+});
+
+it("earlier history takes the place of the ways in, and its two ways of each other", async () => {
+  await glides(() => {
+    pressed("Add earlier history");
+  });
+  await glides(() => {
+    pressed("Import a bank statement");
+  });
+  await glides(() => {
+    pressed("Enter manually");
+  });
+});
+
+it("older statements come and go under the newest", async () => {
+  await glides(() => {
+    pressed("Show all 7");
+  });
+  expect(host.querySelectorAll(".saved-statements-list li")).toHaveLength(7);
+  await glides(() => {
+    pressed("Show the newest only");
+  });
+  expect(host.querySelectorAll(".saved-statements-list li")).toHaveLength(6);
+});
+
+it("a fund added, taken away or brought back moves the page from where it is", async () => {
+  await go("Enter values");
+  await glides(() => {
+    pressed("Add a new fund");
+  });
+  await glides(() => {
+    pressed("Remove new fund");
+  });
+  expect(host.querySelectorAll(".manual-fund")).toHaveLength(2);
+});
+
+it("a new fund that was taken away does not stop the form from going on while it fades", async () => {
+  await go("Enter values");
+  pressed("Add a new fund");
+  await rested();
+  const form = host.querySelector<HTMLFormElement>("form");
+  // Its name is needed while it is there.
+  expect(form?.checkValidity()).toBe(false);
+  pressed("Remove new fund");
+  await rendered();
+  holdAtStart();
+  expect(host.querySelector(".manual-fund[inert]")).not.toBeNull();
+  expect(form?.checkValidity()).toBe(true);
+});
+
+it("a fund that is taken away fades at its place, out of reach, while the next one goes there", async () => {
+  await go("Enter values");
+  await rested();
+  const [first, second] = [...host.querySelectorAll<HTMLElement>(".manual-fund")];
+  if (first === undefined || second === undefined) throw new Error("No two funds");
+  // Against the page: the window may go to the field that is typed in next.
+  const top = (part: HTMLElement): number => part.getBoundingClientRect().top - host.getBoundingClientRect().top;
+  const [at, next] = [top(first), top(second)];
+  pressed("Mark Fund FUNDA");
+  await rendered();
+  holdAtStart();
+  expect(first.isConnected).toBe(true);
+  expect(first.inert).toBe(true);
+  expect(Math.abs(top(first) - at)).toBeLessThan(1);
+  expect(Math.abs(top(second) - next)).toBeLessThan(1);
+  await rested();
+  await expect.poll(() => first.isConnected).toBe(false);
+  expect(Math.abs(top(second) - at)).toBeLessThan(1);
+});
+
+it("the money questions open from the short one, and what cannot be recorded comes and goes", async () => {
+  await go("Enter values");
+  await go("Continue");
+  // Each fund's card may be off by its own small gap, and the line that says how far it is by its words.
+  await glides(() => {
+    pressed("Yes, money went in or out");
+  }, 13);
+  await glides(() => {
+    typed(".cash-movement-fields input", "abc");
+  });
+  await glides(() => {
+    typed(".cash-movement-fields input", "10");
+  });
+});
+
+it("what a sale brought is asked for in its own time", async () => {
+  await go("Enter values");
+  await go("Mark Fund FUNDA");
+  await go("Continue");
+  await glides(() => {
+    pressed("Yes, fully sold");
+  });
+  await glides(() => {
+    pressed("No, I did not sell it");
+  });
+});
+
+it("leaves nothing on the page around it when a part that stands aside goes midway", async () => {
+  // The page around it is a grid that outlives it, as the app's own page does.
+  const page = document.createElement("div");
+  page.style.display = "grid";
+  page.style.rowGap = "16px";
+  host.append(page);
+  const part = (aside: boolean): void => {
+    render(<StandAside aside={aside}>History</StandAside>, page);
+  };
+  part(false);
+  await rendered();
+  part(true);
+  await rendered();
+  expect(page.getAnimations()).not.toHaveLength(0);
+  render(null, page);
+  expect(page.getAnimations()).toHaveLength(0);
+});
+
+it("a fund that was removed last does not come back with the next one", async () => {
+  await go("Add earlier history");
+  await go("Add another fund");
+  await go("Remove fund 1");
+  await go("Remove fund 1");
+  expect(host.querySelectorAll(".manual-fund")).toHaveLength(0);
+  pressed("Add another fund");
+  await rendered();
+  expect(host.querySelectorAll(".manual-fund")).toHaveLength(1);
+});

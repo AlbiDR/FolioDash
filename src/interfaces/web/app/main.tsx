@@ -48,6 +48,7 @@ import { backgroundViews, pageLoading } from "./app-views";
 import { START_WAIT_MS, loadAfterStart, within } from "./platform/background-loading";
 import { routeFrom } from "./routes";
 import { watchSystemTheme } from "./platform/system-theme";
+import { keepScrollPlace } from "./platform/scroll-place";
 import { watchArrangement } from "../shared/motion/layout-glide";
 
 const stopWatchingTheme = watchSystemTheme();
@@ -55,6 +56,9 @@ if (import.meta.hot) import.meta.hot.dispose(stopWatchingTheme);
 // Parts that a breakpoint moves to another row or column are carried there when the window or device changes width.
 const stopWatchingArrangement = watchArrangement();
 if (import.meta.hot) import.meta.hot.dispose(stopWatchingArrangement);
+// Going back or forward changes pages from where the page being left stands.
+const stopKeepingPlace = keepScrollPlace();
+if (import.meta.hot) import.meta.hot.dispose(stopKeepingPlace);
 
 const mount = document.getElementById("app");
 if (mount === null) throw new Error("The page has no #app element to render into.");

@@ -9,6 +9,10 @@
 .import-header .import-context {
   margin: 0;
 }
+/* The title and the line that says where the history stands take turns at one place. */
+.import-title:empty {
+  display: none;
+}
 .journey-steps {
   display: flex;
   flex-wrap: wrap;
@@ -36,7 +40,9 @@
   font-weight: var(--weight-semibold);
 }
 @media (min-width: 47.501rem) {
-  .import-header:has(> .import-heading:not(.visually-hidden)) {
+  .import-header:has(.import-heading) {
+    /* One row, so no gap for the trail to bring as it comes. */
+    row-gap: 0;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
@@ -131,6 +137,26 @@
 }
 .import-guide .glossary li::marker {
   font-weight: var(--weight-semibold);
+}
+
+/* ---------- Lists whose rows come and go (changing-rows.ts) ---------- */
+
+/* A row that leaves fades at its place in the list, and while the list glides its rows keep their height. */
+.manual-funds,
+.saved-statements-list,
+.step-actions {
+  position: relative;
+  align-content: start;
+}
+
+/* A field in a room of its own that opens and closes has the measure of the form around it. */
+.backfill-phase > form > .presence > .presence-content > .field {
+  margin: 0;
+}
+@media (min-width: 47.501rem) {
+  .backfill-phase > form > .presence > .presence-content > .field {
+    max-width: 20rem;
+  }
 }
 
 /* A quiet way back stands on the text edge of what is above it, as it does straight on a sheet. */

@@ -28,14 +28,15 @@ summary {
     transition: inline-size var(--time-flow) var(--ease-morph);
   }
 }
-/* 20: Newly mounted fund cards enter without moving existing cards. */
-.manual-fund {
-  animation: feedback-enter var(--duration-short) var(--ease-standard);
+/* 20: What opens or comes back on the import page once it is there has a way of its own (Presence, StandAside), and does
+ * not arrive with the page as well. */
+#main-content > .route-frame > .import > .presence[data-initial="false"] {
+  animation: none;
 }
-/* 21, 22, 23: Add, remove and undo focus handoffs live in ManualEntry. */
+/* 21, 22, 23: A fund's card comes and goes with its list (features/import/steps/changing-rows.ts). Add, remove and undo focus handoffs live in ManualEntry. */
 /* 24, 25: The ways in, and the values and their review, slide as the steps they are (shared/motion/step/step-camera.ts).
  * What a file with problems says comes in under the choices, which stay. */
-.entry-panel:has(> .import-file) > .status ~ * {
+.entry-panel > .import-file ~ .status ~ * {
   animation: feedback-enter var(--duration-short) var(--ease-standard);
 }
 /* What opened or arrived in a stage once does not do so again in the picture of it that leaves. */
@@ -90,10 +91,6 @@ summary {
 .copy-result {
   display: inline-block;
   animation: confirmation-reveal var(--duration-feedback) var(--ease-smooth);
-}
-/* 64: A newly empty fund search explains itself gently. */
-.search-empty {
-  animation: motion-fade var(--duration-cue) var(--ease-standard);
 }
 /* 66: Ready/review panels change tone quietly. */
 .review-adjustments {

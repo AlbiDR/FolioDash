@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useRef } from "preact/hooks";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import { expenseReport } from "../../../../core/expenses/work-expenses";
@@ -12,15 +13,33 @@ import { RowLink } from "../../shared/controls/row-link";
 import { SelectField } from "../../shared/controls/select-field";
 import { Card } from "../../shared/controls/cards/card";
 import { Stratum } from "../../shared/controls/cards/stratum";
+import { useStepCamera } from "../../shared/motion/step/step-camera";
+
+/** What another year changes. The names of the figures are the same in every year, so they stand still. */
+const YEAR_PARTS = [
+  "#expense-year-heading",
+  ".hero-value",
+  ".expense-annual .hint",
+  ".expense-projection .expense-total",
+  ".row-link-detail",
+  ".card-subtitle",
+  ".expense-metric-value",
+  ".stat-caption",
+  ".expense-categories-total",
+  ".expense-category-figure",
+];
 
 export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { x } = p.shared;
-  const { hidden, year, setYear, policy, setPolicy, setMonth, report, yearConflicts, reportReady, years } = x;
+  const { hidden, year, setYear, policy, setPolicy, setMonth, showRecord, report, yearConflicts, reportReady, years } =
+    x;
   const categoriesReady = reportReady && report.totalYearly !== null;
   const recordedDays = report.completeDays + report.partialDays;
+  const section = useRef<HTMLElement>(null);
+  useStepCamera(section, String(year), YEAR_PARTS, hidden);
   return (
     <>
-      <section class="expense-year-section" aria-labelledby="expense-year-heading">
+      <section ref={section} class="expense-year-section" aria-labelledby="expense-year-heading">
         <div class="expense-section-heading">
           <h2 id="expense-year-heading" tabIndex={-1}>
             Year {year}
@@ -73,7 +92,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 }
                 onClick={(event) => {
                   event.preventDefault();
-                  document.getElementById("expense-record")?.scrollIntoView({ behavior: "auto", block: "start" });
+                  showRecord();
                 }}
               >
                 Recorded days

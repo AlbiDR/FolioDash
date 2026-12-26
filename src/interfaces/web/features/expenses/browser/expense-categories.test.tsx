@@ -7,6 +7,7 @@ import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ExpenseCategories } from "../expense-categories";
 import "../../../shared/tokens.css";
 import "../../../presentation/charts/bars.css";
+import "../styles/categories-and-record.css";
 
 const host = document.createElement("div");
 host.style.width = "360px";
@@ -40,7 +41,9 @@ function pointAt(row: number): void {
   });
 }
 const bar = () => host.querySelector<HTMLElement>(".share-bar");
-const standing = () => [...(bar()?.children ?? [])].map((piece) => piece.hasAttribute("data-active"));
+/** The pieces a person can see. A category without costs keeps an empty one, which must take no room at all. */
+const pieces = () => [...(bar()?.children ?? [])].filter((piece) => piece.getBoundingClientRect().width > 0);
+const standing = () => pieces().map((piece) => piece.hasAttribute("data-active"));
 
 it("makes the piece of the category pointed at stand out, and lets go when the pointer leaves", () => {
   draw(false);
@@ -52,6 +55,16 @@ it("makes the piece of the category pointed at stand out, and lets go when the p
     host.querySelector(".expense-category-legend")?.dispatchEvent(new PointerEvent("pointerleave"));
   });
   expect(bar()?.hasAttribute("data-pointing")).toBe(false);
+});
+
+it("fills the bar from edge to edge with the pieces that have a share, one gap apart", () => {
+  draw(false);
+  const box = bar()?.getBoundingClientRect();
+  const drawn = pieces().map((piece) => piece.getBoundingClientRect());
+  expect(drawn[0]?.left).toBeCloseTo(box?.left ?? Number.NaN, 1);
+  expect(drawn.at(-1)?.right).toBeCloseTo(box?.right ?? Number.NaN, 1);
+  for (const [index, piece] of drawn.slice(1).entries())
+    expect(piece.left - (drawn[index]?.right ?? 0)).toBeCloseTo(2, 1);
 });
 
 it("dims nothing for a category without a piece, or while amounts are hidden", () => {

@@ -155,6 +155,24 @@ it("keeps a fund the next statement did not hold on screen while it leaves, then
   });
 });
 
+it("gives the place of a fund that is gone to the one that comes, while the old one fades there", async () => {
+  const funds = [fund("A", "Alpha"), fund("B", "Beta")];
+  const only = (isin: string): OverviewMonth => ({
+    ...month,
+    funds: [{ isin, status: "active", monthlyGain: null, monthlyGainPercent: null, point: point(2_402_847) }],
+  });
+  render(<MonthFunds funds={funds} month={only("A")} />, host);
+  render(<MonthFunds funds={funds} month={only("B")} />, host);
+  const boxes = [...host.querySelectorAll<HTMLElement>(".holdings-list > li")];
+  const leaving = boxes.find((box) => box.classList.contains("row-leaving"));
+  const arriving = boxes.find((box) => !box.classList.contains("row-leaving"));
+  expect(leaving?.style.position).toBe("absolute");
+  expect(arriving?.getBoundingClientRect().top).toBeCloseTo(leaving?.getBoundingClientRect().top ?? 0, 0);
+  await vi.waitFor(() => {
+    expect(host.querySelectorAll(".holdings-list > li")).toHaveLength(1);
+  });
+});
+
 function Table(props: { readonly selected: number }): JSX.Element {
   const region = useRef<HTMLDivElement>(null);
   return (

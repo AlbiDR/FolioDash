@@ -107,6 +107,10 @@ async function takeOff(): Promise<void> {
 
 /** Until the first drawing rests: a busy machine measures the chart late, and a change before that has no line to start from. */
 async function drawn(): Promise<void> {
+  // The labels' font starts loading with the first drawing. Once it is there the chart measures them again, which ends a
+  // move that has already begun.
+  await frame();
+  await document.fonts.ready;
   const line = (): string => host.querySelector(".chart-series")?.innerHTML ?? "";
   for (let still = 0, count = 0, before = ""; still < 3 && count < 120; count++) {
     await frame();
@@ -184,4 +188,40 @@ it("carries no amount while amounts are hidden", async () => {
   await at(0.4);
   expect(camera()).toBeDefined();
   expect(host.querySelector(".chart-plot [data-value]")).toBeNull();
+});
+
+/** How strongly each label of the axes is drawn, by the value or the date it names. */
+function labels(): Map<string, number> {
+  const ticks = [...host.querySelectorAll<SVGElement>("[data-tick], [data-axis-key]")];
+  return new Map(
+    ticks
+      .filter((tick) => tick.getAttribute("visibility") !== "hidden")
+      .map((tick) => [tick.dataset["tick"] ?? tick.dataset["axisKey"] ?? "", Number(getComputedStyle(tick).opacity)]),
+  );
+}
+function holdLabels(share: number): void {
+  for (const tick of host.querySelectorAll("[data-tick], [data-axis-key]"))
+    for (const animation of tick.getAnimations()) {
+      animation.pause();
+      animation.currentTime = share * Number(animation.effect?.getTiming().duration);
+    }
+}
+
+it("goes on with the names of the axes as strong as they are drawn when a second press turns the move round", async () => {
+  draw("1M", 240, "day");
+  await drawn();
+  draw("All", 0, "month");
+  await takeOff();
+  holdLabels(0.3);
+  await at(0.3);
+  const midway = labels();
+  expect([...midway.values()].some((opacity) => opacity > 0 && opacity < 0.9)).toBe(true);
+  const first = camera();
+  first?.play();
+  draw("1M", 240, "day");
+  for (let count = 0; count < 60 && (camera() === undefined || camera() === first); count++) await frame();
+  holdLabels(0);
+  const now = labels();
+  expect(now.size).toBeGreaterThan(0);
+  for (const [name, opacity] of now) expect(Math.abs(opacity - (midway.get(name) ?? 0)), name).toBeLessThan(0.02);
 });

@@ -1,6 +1,6 @@
 import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { changeStatement, historyBefore } from "../../../../core/statements/statement-change";
@@ -26,14 +26,15 @@ import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { FilePicker, fileBytesLater } from "../../shared/controls/file-picker";
 import { Notice } from "../../shared/controls/notice";
+import { StandAside } from "./steps/stand-aside";
 import { useImportStep } from "./steps/use-import-step";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { ImportGuide } from "./import-guide";
 import { ImportChoice } from "./steps/import-choice";
-import { type Step, type StepPlace, StepTrail } from "./steps/step-trail";
+import { ImportHeader } from "./steps/import-header";
+import type { Step, StepPlace } from "./steps/step-trail";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { OpenRow } from "../../shared/controls/open-row";
-import { ScreenIntro } from "../../presentation/screen-intro";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
 import { ButtonLink } from "../../shared/controls/actions/button-link";
@@ -88,6 +89,8 @@ export function ImportView(props: {
     readonly ledger: LedgerState;
     readonly of: IsoDate;
   } | null>(null);
+  /** Counts the corrections that ended: the list of saved statements starts afresh after each. */
+  const [corrections, setCorrections] = useState(0);
   const saveLocked = fileSaveLocked || manualSaveLocked || backfillSaveLocked || latestLocked;
   const [batchLocked, setBatchLocked] = useState(false);
   // What each longer way in says of itself. Both can be on the page at once, so each keeps its own.
@@ -126,6 +129,7 @@ export function ImportView(props: {
   function restart(next: typeof replacing): void {
     fileSelection.current++;
     setReplacing(next);
+    if (next === null) setCorrections((count) => count + 1);
     setPhase({ name: "idle" });
     setMethod("file");
     setManualStarted(false);
@@ -191,12 +195,16 @@ export function ImportView(props: {
   // The sheet stays and takes the size of the step it shows next. A long review is simply there.
   const sheet = useRef<HTMLElement | null>(null);
   const stage = method === "manual" ? manualStage : method === "earlier" ? earlierPlace.stage : batchPlace.stage;
-  useHeightGlide(sheet, [method, phase.name, stage].join(), 1.5);
+  useHeightGlide(sheet, [method, phase.name, stage, replacing === null].join(), 1.5, ["--time-notice", "--ease-morph"]);
   // The ways in come first, and one statement is a step further. Once it is saved the ways in are what comes next.
   const place = recorded !== null ? "3" : method !== "file" ? `2 ${method}` : alone ? "2 file" : "1";
   useImportStep(sheet, place, ":scope > .entry-panel:not([hidden])");
+  // The way to earlier history and back stands under every stage, and a correction takes it away as well.
+  const below = replacing === null ? place : `${place} replacing`;
+  useImportStep(sheet, below, ":scope > :is(.earlier-row, .earlier-back)");
   const { onBeginning } = props;
-  useEffect(() => {
+  // Before the paint, so what stands under the sheet leaves with it.
+  useLayoutEffect(() => {
     onBeginning?.(beginning);
   }, [beginning, onBeginning]);
   useLeaveGuard(
@@ -218,12 +226,15 @@ export function ImportView(props: {
               : phase.name === "reviewed"
                 ? 2
                 : 1;
-  const latestStatement = ledger.snapshots.at(-1);
+  const title = props.historyMode ? "Choose your history files" : method === "earlier" ? "Add earlier history" : "";
   const earlierAvailable =
     replacing === null &&
     props.ledger.snapshots.length > 0 &&
     props.workbookId !== undefined &&
     props.save?.backfill !== undefined;
+  const anySaved =
+    props.ledger.snapshots.length > 0 ||
+    (props.save?.revise !== undefined && props.workbookId !== undefined && (props.takenBack ?? null) !== null);
   const picker = (
     <FilePicker
       id="statement-file"
@@ -239,30 +250,15 @@ export function ImportView(props: {
   );
   return (
     <section aria-labelledby="import-heading" class="import">
-      <div class="import-header">
-        <h2
-          id="import-heading"
-          class={props.historyMode || method === "earlier" ? "import-heading" : "import-heading visually-hidden"}
-        >
-          {props.historyMode
-            ? "Choose your history files"
-            : method === "earlier"
-              ? "Add earlier history"
-              : "New statement"}
-        </h2>
-        {!props.historyMode && method !== "earlier" && replacing === null && (
-          <ScreenIntro class="import-context">
-            {latestStatement === undefined
-              ? props.workbookId === undefined
-                ? "Your first statement also sets the starting balances."
-                : "Your first statement. It also sets the starting balances."
-              : `Latest statement: ${formatDateLong(latestStatement.date)}.`}
-          </ScreenIntro>
-        )}
-        <ShowWhen value={recorded !== null || method !== "file" || phase.name !== "idle" || props.historyMode === true}>
-          <StepTrail step={step} />
-        </ShowWhen>
-      </div>
+      <ImportHeader
+        title={title}
+        latest={ledger.snapshots.at(-1)?.date}
+        connected={props.workbookId !== undefined}
+        replacing={replacing !== null}
+        step={
+          recorded !== null || method !== "file" || phase.name !== "idle" || props.historyMode === true ? step : null
+        }
+      />
       <ShowWhen value={recorded}>
         {(savedDate) => (
           <Notice
@@ -287,16 +283,18 @@ export function ImportView(props: {
           </Notice>
         )}
       </ShowWhen>
-      {replacing !== null && (
-        <ReplacingNotice
-          ledger={replacing.ledger}
-          of={replacing.of}
-          disabled={saveLocked || batchLocked}
-          onCancel={() => {
-            restart(null);
-          }}
-        />
-      )}
+      <ShowWhen value={replacing}>
+        {(correction) => (
+          <ReplacingNotice
+            ledger={correction.ledger}
+            of={correction.of}
+            disabled={saveLocked || batchLocked}
+            onCancel={() => {
+              restart(null);
+            }}
+          />
+        )}
+      </ShowWhen>
       <ShowWhen key={left.current.round} value={alone}>
         <div class="import-again">{picker}</div>
       </ShowWhen>
@@ -467,31 +465,33 @@ export function ImportView(props: {
           ))}
       </Card>
       {props.save === undefined && <RecordedSummary ledger={props.ledger} />}
-      {props.save !== undefined && !props.historyMode && replacing === null && (
-        // Hidden while a statement is entered or reviewed, never taken away: it can hold a change nobody can answer for yet.
-        <SavedStatements
-          hidden={!beginning}
-          ledger={props.ledger}
-          {...(props.save.revise === undefined || props.workbookId === undefined
-            ? {}
-            : {
-                actions: {
-                  save: props.save,
-                  workbookId: props.workbookId,
-                  takenBack: props.takenBack ?? null,
-                  disabled: saveLocked || batchLocked || phase.name === "reading",
-                  onReplace: (of) => {
-                    restart({ ledger: props.ledger, of });
-                    window.scrollTo({ top: 0 });
+      {props.save !== undefined && !props.historyMode && anySaved && (
+        // Put aside while a statement is entered or reviewed, never taken away: it can hold a change nobody can answer for yet.
+        <StandAside aside={!beginning || replacing !== null}>
+          <SavedStatements
+            key={corrections}
+            ledger={props.ledger}
+            {...(props.save.revise === undefined || props.workbookId === undefined
+              ? {}
+              : {
+                  actions: {
+                    save: props.save,
+                    workbookId: props.workbookId,
+                    takenBack: props.takenBack ?? null,
+                    disabled: saveLocked || batchLocked || phase.name === "reading",
+                    onReplace: (of) => {
+                      restart({ ledger: props.ledger, of });
+                      window.scrollTo({ top: 0 });
+                    },
+                    onRecord: (next) => {
+                      setRecorded(null);
+                      props.onRecord(next);
+                    },
+                    onLock: setLatestLocked,
                   },
-                  onRecord: (next) => {
-                    setRecorded(null);
-                    props.onRecord(next);
-                  },
-                  onLock: setLatestLocked,
-                },
-              })}
-        />
+                })}
+          />
+        </StandAside>
       )}
     </section>
   );

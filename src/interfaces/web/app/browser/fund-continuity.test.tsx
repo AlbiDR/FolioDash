@@ -57,3 +57,19 @@ it("names nothing for a click that opens the link elsewhere", () => {
   );
   expect(named()).toEqual([]);
 });
+
+it("names only the title of a box that lies partly under the header, which it would otherwise be drawn over", () => {
+  void act(() => {
+    render(
+      <>
+        <header class="topbar" style="position: fixed; top: 0; height: 100vh" />
+        <Probe />
+      </>,
+      host,
+    );
+  });
+  (host.querySelector("#one") as HTMLElement).dispatchEvent(
+    new MouseEvent("click", { bubbles: true, cancelable: true }),
+  );
+  expect(named()).toEqual(["fund-title"]);
+});

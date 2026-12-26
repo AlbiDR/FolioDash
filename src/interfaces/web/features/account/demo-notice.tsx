@@ -1,11 +1,13 @@
 import type { ConnectOutcome } from "../../../../applications/session/session-model";
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { describeConnect } from "./connect-text";
 import { Banner } from "../../shared/controls/banner";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { PendingButton } from "../../shared/controls/pending-button";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { useChangeCue } from "../../shared/ui/change-cue";
+import { ShowWhen } from "../../shared/ui/show-when";
 
 /**
  * The one form of the sample notice, the same on every screen while nobody is connected: "Sample <thing>." and the
@@ -30,22 +32,29 @@ export function DemoNotice(props: {
   readonly continued?: boolean;
 }): JSX.Element {
   const { busy, run } = usePendingAction();
-  const [problem, setProblem] = useState<string | null>(null);
+  // The last answer stays until the next one, so the page is not pulled up and pushed down again by a second try.
+  const [problem, setProblem] = useState<{ readonly words: string; readonly attempt: number } | null>(null);
+  const fail = (words: string): void => {
+    setProblem((last) => ({ words, attempt: (last?.attempt ?? 0) + 1 }));
+  };
+  const line = useRef<HTMLElement>(null);
+  useChangeCue(line, problem?.attempt);
   const { connect } = props;
   const kept = props.keptNote === undefined ? "" : ` ${props.keptNote}`;
 
   async function go(start: () => Promise<ConnectOutcome>): Promise<void> {
     await run(async () => {
-      setProblem(null);
       try {
         const outcome = await start();
-        if (outcome.status === "connected") props.onConnected?.();
-        else {
+        if (outcome.status === "connected") {
+          setProblem(null);
+          props.onConnected?.();
+        } else {
           const { title, body } = describeConnect(outcome);
-          setProblem(`${title}. ${body}${kept}`);
+          fail(`${title}. ${body}${kept}`);
         }
       } catch {
-        setProblem(`Google connection did not complete. Nothing was changed.${kept} Try again.`);
+        fail(`Google connection did not complete. Nothing was changed.${kept} Try again.`);
       }
     });
   }
@@ -56,12 +65,15 @@ export function DemoNotice(props: {
       busy={busy}
       continued={props.continued}
       problem={
-        problem !== null && (
-          <LiveStatus class="field-error" urgent>
-            {problem}
-          </LiveStatus>
-        )
+        <ShowWhen class="banner-problem" value={problem}>
+          {(problem) => (
+            <LiveStatus key={problem.attempt} elementRef={line} class="field-error" urgent>
+              {problem.words}
+            </LiveStatus>
+          )}
+        </ShowWhen>
       }
+      problemWords={problem?.words ?? ""}
       action={
         connect !== undefined &&
         props.clientConfigured && (

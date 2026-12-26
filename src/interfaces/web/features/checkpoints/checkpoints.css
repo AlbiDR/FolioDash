@@ -68,21 +68,19 @@
   }
 }
 .checkpoint-feedback {
-  margin: var(--space-3) 0 0;
   color: var(--color-muted);
   font-size: var(--text-small);
 }
-/* With nothing to say the status line takes no space, so the card ends at its padding under the fields. It stays in
- * the page, so its live region still announces a save the moment one is reported. */
-.checkpoint-feedback:empty {
-  margin: 0;
+/* With nothing to say the status line takes no space, so the card ends at its padding under the fields. Its words bring
+ * their distance to the fields with them, and the line itself stays in the page. */
+.checkpoint-feedback > .presence > .presence-content > p {
+  margin: var(--space-3) 0 0;
 }
 
 /* The list wears the table row's look (tables.css): the date with its note under it, the value, and Remove at the end, on one
  * line. A list wide enough for it has its own column for the note, under drawn headings. The question before a removal
  * takes a line of its own, so a row's date and value stay where they were while it is open. */
-.card:has(> .checkpoint-list),
-.card:has(> .checkpoint-head) {
+.card:has(.checkpoint-list) {
   container: checkpoint-list-card / inline-size;
 }
 .checkpoint-head {
@@ -97,6 +95,10 @@
   padding: 0;
   list-style: none;
   font-size: var(--text-small);
+}
+/* The list comes and goes as one block, which starts at the distance of the words above it. */
+.checkpoints .presence-content > :is(.checkpoint-head, .checkpoint-list) {
+  margin-top: 0;
 }
 .checkpoint-list > li {
   display: grid;

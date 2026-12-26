@@ -8,9 +8,10 @@ import type { JSX } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
 import { axisLabelText, visibleFormatter } from "../privacy/privacy-choice";
-import { type ChartSeries, computeLineChart } from "./line-chart-geometry";
+import { type ChartSeries, computeLineChart, unplotted } from "./line-chart-geometry";
 import { LAYOUT, latestLineTime, nearestTime, positionsByTime } from "./line-chart-layout";
 import { EmptyNote } from "../../shared/ui/empty-note";
+import { ShowWhen } from "../../shared/ui/show-when";
 import { ResetView } from "../../shared/controls/actions/reset-view";
 import { ChartHighlightDetails, ChartLegend } from "./chart-legend";
 import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
@@ -28,6 +29,7 @@ import {
 import { estimatedName } from "./estimate/use-estimated-inputs";
 import { NO_HOLDING } from "./inspection/observation-name";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
+import { ReadingFade } from "./inspection/reading-fade";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
 import { useLabelsAside } from "./inspection/use-labels-aside";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
@@ -41,7 +43,6 @@ import { type ChartIntervalChoice, PointStep } from "./choices/line-options";
 import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./sizing/use-chart-size";
 import { useGeometryMorph } from "./motion/use-geometry-morph";
-import { useUpdateFade } from "./use-update-fade";
 
 export interface LineChartProps {
   readonly id: string;
@@ -98,7 +99,10 @@ export interface LineChartProps {
   readonly matchHeight?: number;
   /** Offer chart tools and the complete date-by-series table when the chart has a small enough data shape to be useful. */
   readonly showInspectionDetails?: boolean;
-  /** Text shown when there is nothing to plot. */
+  /**
+   * Text shown when there is nothing to plot. A chart with a range keeps its plot and its controls under it, so another
+   * period can be chosen; give `range` only to a chart that has something to plot in one of its periods.
+   */
   readonly emptyMessage: string;
   /**
    * The values reveal no amount the person owns, such as one share's price (FD-034), so they stay written when amounts
@@ -133,7 +137,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const plot = useRef<SVGSVGElement>(null);
   const seriesLayer = useRef<SVGGElement>(null);
   const seriesFrame = useRef<SVGGElement>(null);
-  useUpdateFade(plot, props.updateKey, hidden);
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
   const line = useFilledInputs(props.series, props.estimatedIntervals, props.estimateObservations);
@@ -174,30 +177,37 @@ export function LineChart(props: LineChartProps): JSX.Element {
       }),
     [chartSeries, width, plotHeight, includeZero, zeroFloor, valueAxis.margin, line.offered],
   );
+  // A period with nothing to plot has no drawing of its own: the last one stays, unseen, so it can fade out and the next
+  // period goes on from it.
+  const last = useRef(geometry);
+  if (!geometry.empty) last.current = geometry;
+  const drawn = last.current;
   const axis = useAxisLabels(
     dropRepeatedLabels(
-      geometry.xTicks.map((tick) => ({
+      drawn.xTicks.map((tick) => ({
         key: String(tick.time),
         text: props.formatTime(tick.time),
         x: tick.x,
       })),
     ),
-    geometry.plot.left,
-    geometry.plot.left + geometry.plot.width,
-    !geometry.empty,
+    drawn.plot.left,
+    drawn.plot.left + drawn.plot.width,
+    !drawn.empty,
   );
   // Another point step is another line, on axes of its own, so it morphs like a period change.
   const clipId = `${props.id}-plot-clip`;
   useGeometryMorph(
     seriesLayer,
-    geometry,
+    drawn,
     `${props.updateKey ?? ""} ${props.interval?.value ?? ""}`,
-    geometry.empty || valueAxis.ready,
+    drawn.empty || valueAxis.ready,
     seriesFrame,
     clipId,
     { value: valueAxis.group, time: axis.group, id: props.id, hidden },
   );
   const along = useFilledGeometry(geometry, props.estimatedIntervals, props.estimateObservations, estimateMode, times);
+  const filled = useRef(along.filled);
+  if (!geometry.empty) filled.current = along.filled;
   const xByTime = positionsByTime(geometry.series);
   // A filled line reads the day under the pointer; otherwise the reading lands on the nearest recorded point.
   const namesOneLine = props.inspectionTooltip === "line";
@@ -223,8 +233,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
   }, [props.series, times]);
   const titleId = `${props.id}-title`;
   const descriptionId = `${props.id}-description`;
-  const highlight = geometry.series.some((entry) => entry.id === highlighted) ? highlighted : null;
-  if (geometry.empty) {
+  const plotted = geometry.empty ? chartSeries.map(unplotted) : geometry.series;
+  const highlight = plotted.some((entry) => entry.id === highlighted) ? highlighted : null;
+  if (geometry.empty && props.range === undefined) {
     return (
       <figure ref={container} class="chart chart-empty">
         <figcaption class="chart-title">{props.title}</figcaption>
@@ -246,7 +257,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
     activeTime === undefined
       ? undefined
       : (xByTime.get(activeTime) ?? (estimateMode ? estimateCoordinates(geometry, activeTime, 0)?.x : undefined));
-  const visibleSeries = geometry.series.filter((entry) => entry.id !== "estimated-extents");
+  const visibleSeries = plotted.filter((entry) => entry.id !== "estimated-extents");
   const inspectionSeries =
     estimateMode && props.estimateObservations !== undefined && props.estimatedIntervals !== undefined
       ? estimatedInspection(visibleSeries, props.estimateObservations, props.estimatedIntervals, geometry, activeTime)
@@ -260,6 +271,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
   // The date pill follows the inspected observation, and stays while the date control has keyboard focus.
   const pill = activeX !== undefined && activeTime !== undefined && (inspection || dateFocused) ? { x: activeX } : null;
   const baseline = geometry.plot.top + geometry.plot.height;
+  const readFrom = [geometry, show];
+  const read = { series: inspectionSeries, only: namesOneLine ? lineRead : undefined };
   // A day between statements is named as estimated, in the same shape as a statement or a checkpoint.
   const plainName = (time: number): ObservationName =>
     estimateMode && !times.includes(time)
@@ -307,7 +320,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const tools = props.showInspectionDetails ?? true;
   const legend = (
     <ChartLegend
-      series={geometry.series}
+      series={plotted}
       highlight={highlight}
       onHighlight={(id) => {
         setHighlighted((current) => (current === id ? null : id));
@@ -357,7 +370,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         />
       )}
       {props.range !== undefined && <div class="chart-controls">{chartControls(props.range)}</div>}
-      <div class="chart-plot" data-inspecting={showTooltip}>
+      <div class="chart-plot" data-inspecting={showTooltip} data-empty={geometry.empty ? "" : undefined}>
         <svg
           ref={plot}
           class="chart-svg"
@@ -371,23 +384,25 @@ export function LineChart(props: LineChartProps): JSX.Element {
             <ChartBackdrop id={props.id} plot={geometry.plot} />
             <ChartValueAxis
               group={valueAxis.group}
-              geometry={geometry}
+              geometry={drawn}
               right={layout.width}
               format={(value) => axisLabelText(formatAxisValue(value), hidden)}
               distinct={formatAxisValue}
             />
             <TimeAxis group={axis.group} labels={axis.labels} y={baseline + 18} />
           </g>
-          {inspection && <ChartCrosshair x={activeX} top={geometry.plot.top} bottom={baseline} />}
+          <ReadingFade as="g" show={inspection} from={readFrom}>
+            {inspection && <ChartCrosshair x={activeX} top={geometry.plot.top} bottom={baseline} />}
+          </ReadingFade>
           <PlotClip id={clipId} plot={geometry.plot} />
-          <g ref={seriesFrame}>
+          <g ref={seriesFrame} class="chart-lines">
             <g ref={seriesLayer}>
               <g class="plot-sweep">
                 <ChartSeriesLayer
                   id={props.id}
                   plot={geometry.plot}
-                  series={visibleSeries}
-                  filled={along.filled}
+                  series={drawn.series.filter((entry) => entry.id !== "estimated-extents")}
+                  filled={filled.current}
                   activeTime={activeTime}
                   lastTime={lastTime}
                   fillFirst={props.fillFirst === true}
@@ -400,39 +415,35 @@ export function LineChart(props: LineChartProps): JSX.Element {
               </g>
             </g>
           </g>
-          {showTooltip && !idleNow && (
-            <ChartInspectionDots
-              series={inspectionSeries}
-              time={activeTime}
-              highlight={highlight}
-              only={namesOneLine ? lineRead : undefined}
+          <ReadingFade as="g" show={showTooltip && !idleNow} from={readFrom}>
+            <ChartInspectionDots {...read} time={activeTime} highlight={highlight} />
+          </ReadingFade>
+        </svg>
+        <ReadingFade as="div" show={pill !== null} from={readFrom}>
+          {pill !== null && (
+            <DatePill
+              {...date}
+              reserveDetail={reserveKind}
+              details={details}
+              anchor={pill.x / layout.width}
+              order={activeTime ?? 0}
             />
           )}
-        </svg>
-        {pill !== null && (
-          <DatePill
-            {...date}
-            reserveDetail={reserveKind}
-            details={details}
-            anchor={pill.x / layout.width}
-            order={activeTime ?? 0}
-          />
-        )}
-        {showTooltip && idleNow && idleReading !== null && (
-          <InspectionTooltip
-            anchor={activeX / layout.width}
-            rows={[{ key: "idle", label: idleReading.label, value: show(idleReading.value) }]}
-          />
-        )}
-        {showTooltip && !idleNow && activeTime !== undefined && (
-          <ChartInspectionTooltip
-            series={inspectionSeries}
-            time={activeTime}
-            anchor={activeX / layout.width}
-            show={show}
-            only={namesOneLine ? lineRead : undefined}
-          />
-        )}
+        </ReadingFade>
+        <ReadingFade as="div" show={showTooltip && (!idleNow || idleReading !== null)} from={readFrom}>
+          {showTooltip && idleNow && idleReading !== null && (
+            <InspectionTooltip
+              anchor={activeX / layout.width}
+              rows={[{ key: "idle", label: idleReading.label, value: show(idleReading.value) }]}
+            />
+          )}
+          {showTooltip && !idleNow && activeTime !== undefined && (
+            <ChartInspectionTooltip {...read} time={activeTime} anchor={activeX / layout.width} show={show} />
+          )}
+        </ReadingFade>
+        <ShowWhen class="chart-plot-note" value={geometry.empty}>
+          <EmptyNote icon="portfolio">{props.emptyMessage}</EmptyNote>
+        </ShowWhen>
         <ChartDateControl
           id={props.id}
           title={props.title}

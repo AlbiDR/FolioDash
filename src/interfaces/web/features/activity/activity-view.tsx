@@ -12,6 +12,8 @@ import { useRowGlide } from "../../shared/ui/use-row-glide";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { useNearRows } from "../../shared/motion/page/near-rows";
+import { useStepCamera } from "../../shared/motion/step/step-camera";
+import { ChangeCue } from "../../shared/ui/change-cue";
 import {
   ACTIVITY_SORTS,
   ACTIVITY_STATUSES,
@@ -26,6 +28,7 @@ import {
   type ActivityRow,
   type ActivitySort,
   type ActivityStatus,
+  type ActivityWeek,
 } from "./activity-model";
 import "./styles/activity.css";
 import { countOf } from "../../presentation/count-text";
@@ -60,8 +63,33 @@ function detailOf(row: ActivityRow): string {
     : `Missing ${row.missingLabels.map((label) => label.toLowerCase()).join(", ")}`;
 }
 
-/** The longest way, in windows, the list still glides: a year of days that shrinks to one is simply there. */
+/** The longest way, in windows, the list still glides after a search: a year of days that shrinks to one is simply there. */
 const FARTHEST = 1.5;
+
+/** What another choice changes. The names of the columns say the same in every list, so they stand still. */
+const STEP_PARTS = [
+  ".activity-list > .card-subtitle",
+  ".activity-columns",
+  ".activity-days",
+  ".hero-value",
+  ".value-ledger-fact-figure",
+];
+
+/** The choices above the list as one text that sorts: a month, a status, an order and no match come after what is wider. */
+function placeOf(month: string, status: ActivityStatus, order: ActivitySort, found: boolean): string {
+  const [state, turn] = [ACTIVITY_STATUSES.indexOf(status), ACTIVITY_SORTS.indexOf(order)];
+  return `${month} ${String(state)} ${String(turn)} ${found ? "0" : "1"}`;
+}
+
+/** A month of days fills the window under the choices. The weeks past them stand apart, so the picture of a year is small. */
+const IN_PICTURE = 24;
+
+/** How many of the weeks a step takes a picture of. */
+function weeksInPicture(weeks: readonly ActivityWeek[]): number {
+  let days = 0;
+  const past = weeks.findIndex((week) => (days += week.rows.length) > IN_PICTURE);
+  return past < 0 ? weeks.length : past;
+}
 
 /** The five amounts of a day, each named for a screen reader; a blank stays a dash, never a zero. */
 function CategoryCells(props: { readonly row: ActivityRow }): JSX.Element {
@@ -118,22 +146,70 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
     [days, status, month, query, sort, hidden],
   );
   const totals = useMemo(() => activityTotals(rows), [rows]);
-  // When a filter or the sort changes what is listed, a day that goes stays while it fades, then the others glide to their
-  // places with their weeks' names while the card eases to its new height, so none is ever drawn outside it. A day newly
-  // listed fades in, and a day that stays is never re-faded (FD-029, phase 6).
   const list = useRef<HTMLElement>(null);
+  const screen = useRef<HTMLElement>(null);
+  const dayList = useRef<HTMLDivElement>(null);
+  // Another month, status or order, and a search that finds nothing, are steps: the old list leaves as a picture while the
+  // new one comes in at its place, and the totals step with it.
+  const place = placeOf(month, status, order, rows.length > 0);
+  // Typing narrows the list under the eyes, so there the days that stay keep their place: a day that goes fades, then the
+  // others glide with their weeks' names while the card eases to its new height, so none is ever drawn outside it. A day
+  // newly listed fades in, and a day that stays is never re-faded (FD-029, phase 6).
   const drawn = useLeavingRows(rows, (row) => row.day.date);
-  const weeks = activityWeeks(drawn.rows.map((row) => row.item));
-  const near = useNearRows(drawn.rows, (row) => row.day.date, JSON.stringify([status, month, query, order, hidden]));
-  const here = near.length === drawn.rows.length ? null : new Set(near.map((row) => row.item.day.date));
-  const leaving = new Set(drawn.rows.filter((row) => row.leaving).map((row) => row.item.day.date));
-  const shown = [status, month, query, order, hidden];
-  useHeightGlide(list, JSON.stringify([...shown, drawn.rows.length]), FARTHEST);
-  useRowGlide(list, ".activity-row, .list-group-head", JSON.stringify([...shown, drawn.version]), FARTHEST);
-  const fresh = useArrivingKeys(rows.map((row) => row.day.date));
+  // The days that left with a step are in its picture, so the list does not keep them as well.
+  const left = useRef<{ readonly place: string; readonly query: string; readonly days: ReadonlySet<string> }>({
+    place,
+    query,
+    days: new Set(),
+  });
+  const stepped = left.current.place !== place;
+  if (stepped)
+    left.current = {
+      place,
+      query,
+      days: new Set(drawn.rows.filter((row) => row.leaving).map((row) => row.item.day.date)),
+    };
+  const listed = drawn.rows.filter((row) => !row.leaving || !left.current.days.has(row.item.day.date));
+  const weeks = activityWeeks(listed.map((row) => row.item));
+  const near = useNearRows(listed, (row) => row.day.date, JSON.stringify([place, query, hidden]));
+  const here = near.length === listed.length ? null : new Set(near.map((row) => row.item.day.date));
+  const leaving = new Set(listed.filter((row) => row.leaving).map((row) => row.item.day.date));
+  useHeightGlide(
+    list,
+    JSON.stringify([place, query, hidden, listed.length]),
+    stepped ? Infinity : FARTHEST,
+    stepped ? ["--time-notice", "--ease-morph"] : [],
+  );
+  useRowGlide(dayList, ".activity-row, .list-group-head", JSON.stringify([query, hidden, drawn.version]), FARTHEST);
+  useStepCamera(screen, place, STEP_PARTS, hidden);
+  const arriving = useArrivingKeys(rows.map((row) => row.day.date));
+  const fresh = stepped ? new Set<string>() : arriving;
+
+  const shown = weeks.filter((week) => week.rows.some((row) => here?.has(row.day.date) !== false));
+  const cut = weeksInPicture(shown);
+  // After a step what lies below the picture waits with the other far days: a press is answered at once.
+  const waits = here !== null && left.current.query === query;
+  const [seen, below] = [shown.slice(0, cut), shown.slice(cut)];
+  const weekOf = (week: ActivityWeek): JSX.Element => (
+    <ListGroup
+      key={week.start}
+      title={`Week of ${activityDayLabel(week.start)}`}
+      note={countOf(week.rows.filter((row) => !leaving.has(row.day.date)).length, "day")}
+    >
+      {week.rows
+        .filter((row) => here?.has(row.day.date) !== false)
+        .map((row) => (
+          <DayRow
+            key={row.day.date}
+            row={row}
+            motion={leaving.has(row.day.date) ? "leaving" : fresh.has(row.day.date) ? "new" : ""}
+          />
+        ))}
+    </ListGroup>
+  );
 
   return (
-    <section class="dash activity-dashboard" aria-label="Recorded activity">
+    <section ref={screen} class="dash activity-dashboard" aria-label="Recorded activity">
       <ScreenIntro>Browse every recorded day, with its totals and what is still missing.</ScreenIntro>
       <Card as="section" class="cell-12 activity-tools" aria-label="Find recorded days">
         <div class="activity-controls">
@@ -227,7 +303,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
         class="cell-8 activity-list"
         title="Recorded days"
         titleId="activity-list-title"
-        subtitle={<>{countOf(rows.length, "day")} shown</>}
+        subtitle={<ChangeCue value={rows.length}>{countOf(rows.length, "day")} shown</ChangeCue>}
       >
         {weeks.length > 0 && (
           <div class="activity-columns" aria-hidden="true">
@@ -241,31 +317,16 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
             <span>Total</span>
           </div>
         )}
-        {weeks.length === 0 ? (
-          <LiveStatus as="div">
-            <EmptyNote icon="activity">No recorded day matches. Clear the search or choose All.</EmptyNote>
-          </LiveStatus>
-        ) : (
-          weeks
-            .filter((week) => week.rows.some((row) => here?.has(row.day.date) !== false))
-            .map((week) => (
-              <ListGroup
-                key={week.start}
-                title={`Week of ${activityDayLabel(week.start)}`}
-                note={countOf(week.rows.filter((row) => !leaving.has(row.day.date)).length, "day")}
-              >
-                {week.rows
-                  .filter((row) => here?.has(row.day.date) !== false)
-                  .map((row) => (
-                    <DayRow
-                      key={row.day.date}
-                      row={row}
-                      motion={leaving.has(row.day.date) ? "leaving" : fresh.has(row.day.date) ? "new" : ""}
-                    />
-                  ))}
-              </ListGroup>
-            ))
-        )}
+        <div ref={dayList} class="activity-days">
+          {weeks.length === 0 ? (
+            <LiveStatus as="div">
+              <EmptyNote icon="activity">No recorded day matches. Clear the search or choose All.</EmptyNote>
+            </LiveStatus>
+          ) : (
+            seen.map(weekOf)
+          )}
+        </div>
+        {below.length > 0 && !waits && <div>{below.map(weekOf)}</div>}
       </Card>
     </section>
   );

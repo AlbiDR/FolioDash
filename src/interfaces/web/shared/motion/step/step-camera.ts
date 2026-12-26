@@ -72,7 +72,7 @@ function pictureOf(part: HTMLElement): HTMLElement {
   copy.querySelectorAll("select").forEach((list, index) => {
     list.selectedIndex = lists[index]?.selectedIndex ?? -1;
   });
-  for (const extra of copy.querySelectorAll(".visually-hidden, .veil, .step-copy")) extra.remove();
+  for (const extra of copy.querySelectorAll(".visually-hidden, .veil, .step-copy, dialog")) extra.remove();
   for (const element of [copy, ...copy.querySelectorAll<HTMLElement>("*")])
     for (const { name } of [...element.attributes]) if (NAMES.test(name)) element.removeAttribute(name);
   const texts = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
@@ -87,6 +87,8 @@ function pictureOf(part: HTMLElement): HTMLElement {
   if (copy instanceof HTMLInputElement) copy.value = (part as HTMLInputElement).value;
   const style = getComputedStyle(part);
   for (const property of LOOK) copy.style.setProperty(property, style.getPropertyValue(property));
+  // As a share of the text size: a length would be handed on to every smaller line in the picture.
+  copy.style.lineHeight = String(Number.parseFloat(style.lineHeight) / Number.parseFloat(style.fontSize));
   copy.classList.add("step-copy");
   copy.ariaHidden = "true";
   copy.inert = true;
@@ -124,6 +126,36 @@ function leftOf(part: HTMLElement, surface: DOMRect): Left | null {
     width: box.width,
     height: box.height,
   };
+}
+
+/**
+ * Where parts stand in another part, as the words of a row do, only one of the two moves: the words while their row keeps
+ * its place and height, or else the whole row. These are the keys of the others.
+ */
+function settledIn(
+  surface: HTMLElement,
+  before: ReadonlyMap<string, Left>,
+  now: ReadonlyMap<string, HTMLElement>,
+): ReadonlySet<string> {
+  const names = new Map<Element, string>([...now].map(([key, part]) => [part, key]));
+  const settled = new Set<string>();
+  const stays = new Map<Element, boolean>();
+  for (const [key, part] of now) {
+    let holder = part.parentElement;
+    while (holder !== null && holder !== surface && !names.has(holder)) holder = holder.parentElement;
+    if (holder === null || holder === surface) continue;
+    const name = names.get(holder) ?? "";
+    let still = stays.get(holder);
+    if (still === undefined) {
+      const old = before.get(name);
+      const box = holder.getBoundingClientRect();
+      const top = box.top - hostOf(holder).getBoundingClientRect().top;
+      still = old !== undefined && Math.abs(old.top - top) < 1 && Math.abs(old.height - box.height) < 1;
+      stays.set(holder, still);
+    }
+    settled.add(still ? name : key);
+  }
+  return settled;
 }
 
 function createStepCamera(selectors: readonly string[]) {
@@ -168,18 +200,21 @@ function createStepCamera(selectors: readonly string[]) {
       const timing = timingFrom(style, "--time-notice", "--ease-morph");
       const way = direction * Number.parseFloat(style.getPropertyValue("--motion-rise"));
       const now = partsOf(surface, selectors);
+      const settled = settledIn(surface, before, now);
       const plan = planStep(
-        before,
+        new Map([...before].filter(([key]) => !settled.has(key))),
         new Map(
-          [...now].map(([key, part]) => [
-            key,
-            {
-              says: saysOf(part),
-              picker: isPicker(part),
-              typing: part === document.activeElement,
-              inArrival: part.closest('.presence[data-settled="false"]') !== null,
-            },
-          ]),
+          [...now]
+            .filter(([key]) => !settled.has(key))
+            .map(([key, part]) => [
+              key,
+              {
+                says: saysOf(part),
+                picker: isPicker(part),
+                typing: part === document.activeElement,
+                inArrival: part.closest('.presence[data-settled="false"]') !== null,
+              },
+            ]),
         ),
         [...copies].map(([copy, { key, says }]) => ({ key, says, copy })),
       );
@@ -254,7 +289,11 @@ function createStepCamera(selectors: readonly string[]) {
  * figures are there in the frame of the press, exact and never counted, and only their drawing travels. Another step
  * midway goes on from where everything is drawn, and a step back brings back what was leaving.
  *
+ * A part that holds other parts, such as a row, moves whole when it comes, goes or takes another place or height; while it
+ * stays, only they move.
+ *
  * `hidden` is the privacy choice: a change of it ends the movement in the same task, so no copy of an amount outlives it.
+ * Text in its place can also name what another camera moves, so that a change of that is left to the other camera.
  * `at` sorts as text, so what comes later must sort later. A whole stage is one part: name the one that is shown.
  * Typing into a part ends that part's movement. Nothing moves on arrival or under reduced motion.
  *
@@ -265,7 +304,7 @@ export function useStepCamera(
   surface: RefObject<HTMLElement | null>,
   at: string,
   selectors: readonly string[],
-  hidden: boolean,
+  hidden: boolean | string,
 ): void {
   const [state] = useState(() => ({
     camera: createStepCamera(selectors),

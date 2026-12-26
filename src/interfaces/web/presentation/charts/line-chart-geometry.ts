@@ -96,6 +96,22 @@ export interface ChartGeometry {
   readonly domain: { readonly time: readonly [number, number]; readonly value: readonly [number, number] } | null;
 }
 
+/** A series as it is named and drawn, before any of its points has a place. */
+export function unplotted(entry: ChartSeries): PlottedSeries {
+  return {
+    id: entry.id,
+    label: entry.label,
+    dashed: entry.dashed === true,
+    slot: entry.slot ?? null,
+    fundColor: entry.fundColor ?? null,
+    muted: entry.muted === true,
+    markers: entry.markers === true,
+    paths: [],
+    areas: [],
+    points: [],
+  };
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TICK_TARGET = 5;
 /** Use the zero value when it is on the displayed axis, otherwise the nearest plot edge. */
@@ -289,18 +305,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
       run.push(placed);
     }
     flush();
-    return {
-      id: entry.id,
-      label: entry.label,
-      dashed: entry.dashed === true,
-      slot: entry.slot ?? null,
-      fundColor: entry.fundColor ?? null,
-      muted: entry.muted === true,
-      markers: entry.markers === true,
-      paths,
-      areas,
-      points,
-    };
+    return { ...unplotted(entry), paths, areas, points };
   });
 
   return {
