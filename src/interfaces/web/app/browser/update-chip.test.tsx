@@ -60,11 +60,11 @@ it("keeps the words and the version apart: neither answers a press or a pointer 
   expect(document.elementFromPoint(left.right - 1, middle)?.closest("a, button")).toBe(words);
   expect(document.elementFromPoint(right.left + 1, middle)?.closest("a, button")).toBe(link);
   const tint = (element: Element): string => getComputedStyle(element).boxShadow;
-  const [quietWords, quietLink] = [tint(words), tint(link)];
+  // A tint fades out, also the one a pointer left behind by an earlier test had drawn.
   await userEvent.hover(link);
-  await expect.poll(() => tint(link)).not.toBe(quietLink);
-  expect(tint(words)).toBe(quietWords);
+  await expect.poll(() => tint(words)).toBe("none");
+  await expect.poll(() => tint(link)).not.toBe("none");
   await userEvent.hover(words);
-  await expect.poll(() => tint(words)).not.toBe(quietWords);
-  await expect.poll(() => tint(link)).toBe(quietLink);
+  await expect.poll(() => tint(link)).toBe("none");
+  await expect.poll(() => tint(words)).not.toBe("none");
 });
