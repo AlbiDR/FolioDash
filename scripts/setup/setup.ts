@@ -6,10 +6,10 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import process from "node:process";
-import { nodeFinding } from "./doctor-policy.ts";
+import { CI_SETUP, ciMajorOf, nodeFinding } from "./doctor-policy.ts";
 
 const manifest = JSON.parse(readFileSync("package.json", "utf8")) as { engines?: { node?: string } };
-const node = nodeFinding(process.version, manifest.engines?.node ?? "", 22);
+const node = nodeFinding(process.version, manifest.engines?.node ?? "", ciMajorOf(readFileSync(CI_SETUP, "utf8")));
 if (node.level === "fail") {
   console.error(
     `${node.name}: ${node.detail}. Install a supported release (the engines field in package.json names the minimum), then run this again.`,

@@ -21,6 +21,15 @@ export function minimumOf(range: string): string | null {
   return match === null ? null : (match[1] ?? null);
 }
 
+/** Where CI chooses its Node release. */
+export const CI_SETUP = ".github/actions/setup-project/action.yml";
+
+/** The Node major CI installs, read from its setup action so the two can never disagree; null when it names none. */
+export function ciMajorOf(setupAction: string): number | null {
+  const match = /^\s*node-version:\s*["']?(\d+)/mu.exec(setupAction);
+  return match === null ? null : Number(match[1]);
+}
+
 export function isAtLeast(version: string, minimum: string): boolean {
   const have = parseVersion(version);
   const need = parseVersion(minimum);
@@ -31,13 +40,15 @@ export function isAtLeast(version: string, minimum: string): boolean {
   return true;
 }
 
-export function nodeFinding(version: string, enginesRange: string, ciMajor: number): Finding {
+export function nodeFinding(version: string, enginesRange: string, ciMajor: number | null): Finding {
   const minimum = minimumOf(enginesRange);
   if (minimum === null)
     return { level: "warn", name: "Node", detail: `cannot read the engines range "${enginesRange}"` };
   if (!isAtLeast(version, minimum)) {
     return { level: "fail", name: "Node", detail: `${version} is older than the supported minimum ${minimum}` };
   }
+  if (ciMajor === null)
+    return { level: "warn", name: "Node", detail: `${version}; cannot read which release CI runs from ${CI_SETUP}` };
   const major = parseVersion(version)?.[0] ?? 0;
   return major === ciMajor
     ? { level: "pass", name: "Node", detail: `${version}, the release CI runs` }

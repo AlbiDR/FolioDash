@@ -1,5 +1,14 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { driftFindings, isAtLeast, minimumOf, nodeFinding, parseVersion } from "../../scripts/setup/doctor-policy";
+import {
+  CI_SETUP,
+  ciMajorOf,
+  driftFindings,
+  isAtLeast,
+  minimumOf,
+  nodeFinding,
+  parseVersion,
+} from "../../scripts/setup/doctor-policy";
 
 describe("versions", () => {
   it("reads three numbers, with or without a leading v, and nothing else", () => {
@@ -38,6 +47,14 @@ describe("the Node finding", () => {
     expect(onCi.level).toBe("pass");
     expect(onCi.detail).toContain("the release CI runs");
     expect(nodeFinding("v26.13.1", ">=22.18.0", 22).detail).toContain("CI runs 22");
+  });
+
+  it("reads the release CI runs from the action that installs it", () => {
+    expect(ciMajorOf("      with:\n        node-version: 26\n")).toBe(26);
+    expect(ciMajorOf('        node-version: "26.13"\n')).toBe(26);
+    expect(ciMajorOf("runs:\n  using: composite\n")).toBeNull();
+    expect(ciMajorOf(readFileSync(CI_SETUP, "utf8"))).not.toBeNull();
+    expect(nodeFinding("v26.13.1", ">=26.0.0", null).level).toBe("warn");
   });
 
   it("warns when the engines range is not one it understands", () => {

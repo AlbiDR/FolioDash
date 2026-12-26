@@ -9,9 +9,8 @@ import { join } from "node:path";
 import process from "node:process";
 import { parsePending, pendingSummary } from "../audit/dependencies/outdated-policy.ts";
 import { parseConfig, SKILL_MARKER, skillFinding } from "./agent-tooling-policy.ts";
-import { driftFindings, nodeFinding, type Finding, type Level } from "./doctor-policy.ts";
+import { CI_SETUP, ciMajorOf, driftFindings, nodeFinding, type Finding, type Level } from "./doctor-policy.ts";
 
-const CI_NODE_MAJOR = 22;
 const manifest = JSON.parse(readFileSync("package.json", "utf8")) as {
   engines?: { node?: string };
   dependencies?: Record<string, string>;
@@ -31,7 +30,7 @@ const installedVersion = (name: string): string | null => {
 };
 
 const findings: Finding[] = [];
-findings.push(nodeFinding(process.version, manifest.engines?.node ?? "", CI_NODE_MAJOR));
+findings.push(nodeFinding(process.version, manifest.engines?.node ?? "", ciMajorOf(readFileSync(CI_SETUP, "utf8"))));
 
 const npm = run("npm", ["--version"]);
 findings.push(
