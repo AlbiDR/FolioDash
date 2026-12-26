@@ -296,7 +296,21 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
             () => true,
             () => false,
           );
-        expectThat(judged, `the section bar lost its surface when the window became ${String(width)}px wide`, where);
+        // What it measured, so a failure on another machine can be told apart from a slow one.
+        const measured = judged
+          ? ""
+          : await page.evaluate(() => {
+              const bar = document.querySelector<HTMLElement>(".page-nav");
+              if (bar === null) return "there is no section bar";
+              const room = bar.parentElement?.getBoundingClientRect();
+              const said = bar.dataset["pinned"] ?? "nothing";
+              return `its top at ${String(bar.getBoundingClientRect().top)}, its line at ${getComputedStyle(bar).top}, pinned ${said}, its room ends at ${String(room?.bottom)}, scrolled ${String(scrollY)} of ${String(document.documentElement.scrollHeight)} in a window of ${String(innerWidth)} by ${String(innerHeight)}`;
+            });
+        expectThat(
+          judged,
+          `the section bar lost its surface when the window became ${String(width)}px wide: ${measured}`,
+          where,
+        );
       }
       await page.evaluate(() => {
         scrollTo({ top: 0, behavior: "instant" });
