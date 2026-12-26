@@ -6,19 +6,109 @@
 svg[data-icon] > [data-part] {
   transform-origin: var(--pivot);
 }
-/* Brand mark and navigation icons. A navigation icon leans into an engaged pose while a pointer or keyboard focus is on
- * it, and eases back when neither is; the change from rest is large enough to read on an icon this small, and the
- * page-change length keeps it unhurried. The page you are on is drawn solid and stands exactly as drawn: with a pointer
- * or a keyboard the lean eases out of the solid drawing, which arrives in place of the leaning one. A touch has no hover
- * to lean first, so there the same movement runs with the tap and ends on the drawing: the solid parts start as far
- * behind their place as the line parts lean ahead of theirs. The pose is one registered value the link sets and the icon
- * transitions (state-navigation.css); the parts read the lean. The icon itself holds still. Nothing here runs under
- * reduced motion; the colour and outline feedback stays. */
-@property --icon-pose {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
+/* Brand mark. */
+@media (prefers-reduced-motion: no-preference) {
+  .brand-mark,
+  .brand-arc {
+    transition:
+      rotate var(--duration-feedback) var(--ease-smooth),
+      translate var(--duration-feedback) var(--ease-smooth);
+  }
 }
+/* The icons of the screens, in the sidebar and the bottom bar (shared/ui/drawings/filling-icon.tsx). Two numbers place every
+ * part: --lean, 1 while a pointer or keyboard focus is on the link, and --filled, 1 for the screen you are on. Each part
+ * eases its own place and size to where these put it, all on one curve and one length, so a press starts from what is drawn
+ * at that moment, a hover still on its way included, and the way back is the same way. Selecting never ends the lean: the
+ * solid drawing grows out of the lines as they stand, and only when the pointer leaves do both settle, together, on the
+ * drawing itself. A touch has no lean, so there the drawing only fills. Under reduced motion nothing leans and the solid
+ * drawing is there at once. */
+.filling-icon {
+  --lean: 0;
+  --filled: 0;
+  overflow: visible;
+}
+.nav-link[aria-current="page"] > .filling-icon {
+  --filled: 1;
+}
+.filling-icon [data-part] {
+  transform-origin: var(--pivot);
+}
+/* What the solid drawing shows through: its lines, growing on all sides, without the lines that stay cut out of it. */
+.filling-front > [data-part] {
+  fill: white;
+  stroke: white;
+  stroke-linejoin: round;
+  stroke-width: calc(2 * var(--reach) * var(--filled));
+}
+.filling-cuts > [data-part] {
+  fill: black;
+}
+/* Each drawing is there alone where it rests, exactly as it was drawn, and both are there on the way. */
+.filling-solid,
+.nav-link[aria-current="page"] .filling-lines > [data-only="rest"] {
+  visibility: hidden;
+}
+.nav-link[aria-current="page"] .filling-solid {
+  visibility: visible;
+}
+/* A line that becomes a cut gives its ink away as the solid drawing closes round it: a written line from its start to its
+ * end, the plus into its middle. */
+.filling-lines > [data-part="line-1"] {
+  translate: calc(7px * var(--filled)) 0;
+  scale: calc(1 - var(--filled)) 1;
+}
+.filling-lines > [data-part="line-2"] {
+  translate: calc(4px * var(--filled) * (1 + 0.75 * var(--lean))) 0;
+  scale: calc((1 - var(--filled)) * (1 + 0.75 * var(--lean))) 1;
+}
+.filling-lines > [data-part="plus"] {
+  scale: calc(1 - var(--filled));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-link:focus-visible > .filling-icon {
+    --lean: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover > .filling-icon {
+      --lean: 1;
+    }
+  }
+  .filling-icon [data-part],
+  .filling-solid {
+    /* style-allow layout-motion: stroke-width is a line inside the icon's own mask; no box on the page changes */
+    transition:
+      translate var(--time-turn-drawn) var(--ease-body),
+      scale var(--time-turn-drawn) var(--ease-body),
+      rotate var(--time-turn-drawn) var(--ease-body),
+      stroke-width var(--time-turn-drawn) var(--ease-body),
+      visibility var(--time-turn-drawn) var(--ease-body);
+  }
+  /* Portfolio: the trend climbs from the foot it shares with the area under it. */
+  .filling-icon :is([data-part="trend"], [data-part="area"]) {
+    scale: 1 calc(1 + 0.3 * var(--lean));
+  }
+  /* Expenses: the receipt's short line is written out as long as the one above it, and its cut reaches as far. */
+  .filling-cuts > [data-part="line-2"] {
+    transform-origin: 7.75px 12.5px;
+    scale: calc(1 + 0.79 * var(--lean)) 1;
+  }
+  /* Activity: the bullets grow to nearly their solid size, and the rows step aside for them. */
+  .filling-icon [data-part^="row"] {
+    translate: calc(1.5px * var(--lean)) 0;
+  }
+  .filling-icon :is([data-part="node-1"], [data-part="node-2"], [data-part="node-3"]) {
+    scale: calc(1 + 0.6 * var(--lean));
+  }
+  /* Import: what is brought in settles down onto the page. */
+  .filling-icon [data-part="plus"] {
+    translate: 0 calc(1.5px * var(--lean));
+  }
+  /* Your data: the link turns level, its pieces held together. */
+  .filling-icon[data-icon="connection"] [data-part] {
+    rotate: calc(45deg * var(--lean));
+  }
+}
+
 /* How far the privacy eye is struck through (0 open, 1 struck), and how far its lids are open. */
 @property --eye-shut {
   syntax: "<number>";
@@ -30,75 +120,6 @@ svg[data-icon] > [data-part] {
   inherits: true;
   initial-value: 1;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .brand-mark,
-  .brand-arc {
-    transition:
-      rotate var(--duration-feedback) var(--ease-smooth),
-      translate var(--duration-feedback) var(--ease-smooth);
-  }
-  .nav-link:focus-visible {
-    --icon-pose: 1;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .nav-link:hover {
-      --icon-pose: 1;
-    }
-  }
-  .nav-link[aria-current="page"] {
-    --icon-pose: 0;
-  }
-  .nav-link > svg {
-    --icon-lean: var(--icon-pose);
-    overflow: visible;
-  }
-  @media (hover: none) {
-    .nav-link[aria-current="page"] {
-      --icon-pose: 1;
-    }
-    .nav-link[aria-current="page"] > svg {
-      --icon-lean: calc(var(--icon-pose) - 1);
-    }
-  }
-  /* Portfolio: the trend climbs from its first point; solid, it and the area under it stand on the same foot. */
-  .nav-link svg[data-icon="portfolio"] :is([data-part="trend"], [data-part="area"]) {
-    scale: 1 calc(1 + 0.4 * var(--icon-lean));
-  }
-  .nav-link[aria-current="page"] svg[data-icon="portfolio"] [data-part="trend"] {
-    transform-origin: 0 17.5px;
-  }
-  /* Expenses: the receipt's short line is written out as long as the one above it. Solid, the line is cut out of the plate,
-   * so a cover over the cut draws back instead (Icon draws none by itself); its edge overlaps the plate's. */
-  .nav-link svg[data-icon="expenses"] [data-part="line-2"] {
-    scale: calc(1 + 0.75 * var(--icon-lean)) 1;
-  }
-  .nav-link svg[data-icon="expenses"] [data-part="line-2-cover"] {
-    stroke: currentColor;
-    stroke-width: 0.5px;
-    transform: scaleX(calc(-0.75 * min(0, var(--icon-lean))));
-  }
-  /* Activity: the bullets grow and the rows step in beside them. */
-  .nav-link svg[data-icon="activity"] [data-part^="row"] {
-    translate: calc(1.5px * var(--icon-lean)) 0;
-  }
-  .nav-link svg[data-icon="activity"] [data-part^="node"] {
-    scale: calc(1 + 0.6 * var(--icon-lean));
-  }
-  /* The solid bullets fill their place already, so they never grow past it into one another. */
-  .nav-link svg[data-icon="activity"] [data-part^="node-solid"] {
-    scale: min(1, calc(1 + 0.6 * var(--icon-lean)));
-  }
-  /* Import: what is brought in settles down onto the page. Solid, the plus is cut out of the page, so the page settles. */
-  .nav-link svg[data-icon="import"] :is([data-part="plus"], [data-part="plate"]),
-  .nav-link[aria-current="page"] svg[data-icon="import"] [data-part="page"] {
-    translate: 0 calc(1.5px * var(--icon-lean));
-  }
-  /* Your data: the link turns level, its pieces held together. */
-  .nav-link svg[data-icon="connection"] [data-part] {
-    rotate: calc(45deg * var(--icon-lean));
-  }
-}
-
 /* Sidebar toggle: the filled column is the sidebar and the chevron the way the button will move it. Hiding the sidebar
  * narrows the column from its outer edge and turns the chevron round to point the way back; showing it does the reverse.
  * A pointer or focus leans both towards the action. Where they rest is the state, so it holds under reduced motion too:

@@ -133,12 +133,12 @@ One row is a source template; a fund-link template can render many controls. All
 
 | ID | Source | Element / family | Control or context | State review |
 |---|---|---|---|---|
-| 1b37dd2b5499-1 | [app-chrome.tsx:61](../../src/interfaces/web/app/app-chrome.tsx#L61) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| 180ab658684e-1 | [app-chrome.tsx:104](../../src/interfaces/web/app/app-chrome.tsx#L104) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
-| 13f7f1c4396e-1 | [app-chrome.tsx:130](../../src/interfaces/web/app/app-chrome.tsx#L130) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 149f6117cff7-1 | [app-chrome.tsx:142](../../src/interfaces/web/app/app-chrome.tsx#L142) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-1 | [app-chrome.tsx:217](../../src/interfaces/web/app/app-chrome.tsx#L217) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| 10f4a7df280f-1 | [app-chrome.tsx:234](../../src/interfaces/web/app/app-chrome.tsx#L234) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| d50bde365570-1 | [app-chrome.tsx:62](../../src/interfaces/web/app/app-chrome.tsx#L62) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| 180ab658684e-1 | [app-chrome.tsx:105](../../src/interfaces/web/app/app-chrome.tsx#L105) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
+| 13f7f1c4396e-1 | [app-chrome.tsx:131](../../src/interfaces/web/app/app-chrome.tsx#L131) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 149f6117cff7-1 | [app-chrome.tsx:143](../../src/interfaces/web/app/app-chrome.tsx#L143) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-1 | [app-chrome.tsx:218](../../src/interfaces/web/app/app-chrome.tsx#L218) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| 10f4a7df280f-1 | [app-chrome.tsx:235](../../src/interfaces/web/app/app-chrome.tsx#L235) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
 | ba191ec28307-1 | [app.tsx:242](../../src/interfaces/web/app/app.tsx#L242) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 0b8ca27c6e60-1 | [app.tsx:299](../../src/interfaces/web/app/app.tsx#L299) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
@@ -301,7 +301,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 735aeb8d5a24-1 | [use-pending-action.test.tsx:20](../../src/interfaces/web/shared/hooks/browser/use-pending-action.test.tsx#L20) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6b9aafc8b79c-1 | [use-stage-focus.test.tsx:18](../../src/interfaces/web/shared/hooks/browser/use-stage-focus.test.tsx#L18) | button / action | Elsewhere | SOURCE CLASSIFIED; STATES OPEN |
 | 9cad9846dbc6-1 | [change-cue.test.tsx:83](../../src/interfaces/web/shared/ui/browser/change-cue.test.tsx#L83) | button / action | declined | SOURCE CLASSIFIED; STATES OPEN |
-| 11fb5f2e2559-1 | [icons.test.tsx:58](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L58) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| a6531fd6b0d3-1 | [icons.test.tsx:59](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L59) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| 38631af29d3f-1 | [icons.test.tsx:81](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L81) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
 | 89ba933e390d-1 | [show-when.test.tsx:26](../../src/interfaces/web/shared/ui/browser/show-when.test.tsx#L26) | button / action | Fix | SOURCE CLASSIFIED; STATES OPEN |
 | 4b0294d29b9e-1 | [turning-icon.test.tsx:130](../../src/interfaces/web/shared/ui/browser/turning-icon.test.tsx#L130) | button / action | opener | SOURCE CLASSIFIED; STATES OPEN |
 | 3236431b7875-1 | [unfold.test.tsx:19](../../src/interfaces/web/shared/ui/browser/unfold.test.tsx#L19) | summary / action | More | SOURCE CLASSIFIED; STATES OPEN |

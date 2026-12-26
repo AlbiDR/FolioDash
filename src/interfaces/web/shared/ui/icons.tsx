@@ -23,7 +23,6 @@ export function IconPaths(props: {
           fill-rule={part.fillRule}
           mask={part.line === undefined ? undefined : `url(#${id}-${name})`}
           style={`--pivot: ${part.pivot}`}
-          transform={part.cover === true ? "scale(0)" : undefined}
         />
       ))}
       {parts.map(([name, part]) =>

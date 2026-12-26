@@ -1,6 +1,6 @@
 import type { SessionState } from "../../../applications/session/session-model";
 import type { OverviewModel } from "../features/overview/model/overview-model";
-import type { LargeIcon } from "../shared/ui/icons";
+import type { FillingName } from "../shared/ui/drawings/icon-parts";
 import { demoPortfolio } from "./demo/demo-portfolio";
 import { demoCheckpoints } from "./demo/demo-checkpoints";
 import { type Checkpoint, chartMarkers } from "../../../core/portfolio/checkpoints";
@@ -37,7 +37,7 @@ export const NAV: readonly {
   readonly id: ReturnType<typeof navEntryOf>;
   readonly href: string;
   readonly label: string;
-  readonly icon: LargeIcon;
+  readonly icon: FillingName;
 }[] = [
   { id: "overview", href: "#overview", label: "Portfolio", icon: "portfolio" },
   { id: "expenses", href: "#expenses", label: "Expenses", icon: "expenses" },

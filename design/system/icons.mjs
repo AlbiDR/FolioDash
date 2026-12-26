@@ -149,7 +149,7 @@ const portfolio = (bar, axis, drawn, foot) => {
   for (let i = 0; i < 6; i++) { const [[l], [r]] = ends(trend); trend = trend.map(([x, y]) => [from + ((x - l) * (to - from)) / (r - l), y]); }
   trend = trend.map((p) => p.map((v) => +v.toFixed(3)));
   const line = "M" + trend.map((p) => p.join(" ")).join(" L"), a = trend[0], [l, r] = ends(trend).map(([, y]) => +y.toFixed(3));
-  return [P("area", poly([from, l], [from + bar, n(l + (bar * (trend[1][1] - a[1])) / (trend[1][0] - a[0]))], ...trend.slice(1), [to, r], [to, foot], [from, foot]), [a[0], foot]), S("axis", axis, [at[0], foot]), S("trend", line, a)];
+  return [P("area", poly([from, l], [from + bar, n(l + (bar * (trend[1][1] - a[1])) / (trend[1][0] - a[0]))], ...trend.slice(1), [to, r], [to, foot], [from, foot]), [a[0], foot]), S("axis", axis, [at[0], foot]), S("trend", line, [a[0], foot])];
 };
 // a sheet torn along its foot: the outer edge, the inner edge one bar in, and two written lines
 function receipt(bar, [x0, x1, top, foot, tooth, r], marks, holes) {
@@ -163,9 +163,10 @@ function receipt(bar, [x0, x1, top, foot, tooth, r], marks, holes) {
   ];
 }
 // rows: [y centers], [node x, row x, right end], bar, thickness when solid, node width when solid
-// Every line part has a solid twin with the same corners in the same order, so a row can thicken in place.
+// Every line part has a solid twin with the same corners in the same order, so a row can thicken in place. Both grow from
+// the edge they share.
 const log = (ys, [x0, x1, x2], bar, thick, node) => ys.flatMap((y, i) => {
-  const k = i + 1, at = [[n(x0 + bar / 2), y], [x1, y]], gap = x0 + node + bar / 2;
+  const k = i + 1, at = [[x0, y], [x1, y]], gap = x0 + node + bar / 2;
   return [
     P("node-solid-" + k, slab(x0, y - thick / 2, node, thick), at[0]), P("row-solid-" + k, slab(gap, y - thick / 2, x2 - gap, thick), at[1]),
     atRest(F("node-" + k, slab(x0, y - bar / 2, bar, bar), at[0])), atRest(F("row-" + k, slab(x1, y - bar / 2, x2 - x1, bar), at[1])),

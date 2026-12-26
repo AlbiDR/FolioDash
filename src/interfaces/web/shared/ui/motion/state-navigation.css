@@ -1,7 +1,7 @@
 /* State, navigation family: sidebar, toolbar, page navigation, status and privacy controls.
  * Role owner under docs/design/polished-by-default.md; rules keep their original relative order (phase 3). */
-/* 04: A navigation icon eases into its engaged pose under a pointer or focus and holds it while its page is current
- * (state-icons.css). The item itself answers as every control does (control-feedback.css), and the marker under the current
+/* 04: A navigation icon leans under a pointer or focus and fills when its page is the current one (state-icons.css). The
+ * item itself answers as every control does (control-feedback.css), and the marker under the current
  * one moves in app/app-chrome.tsx. */
 /* 05: The navigation icon acknowledges a press independently of the tab surface. */
 .nav-link:active > svg {
@@ -55,10 +55,8 @@
   }
   .nav-list .nav-link svg {
     transition:
-      color var(--duration-short) var(--ease-smooth),
       transform var(--duration-feedback) var(--ease-smooth),
-      rotate var(--duration-feedback) var(--ease-smooth),
-      --icon-pose var(--time-page) var(--ease-settle);
+      rotate var(--duration-feedback) var(--ease-smooth);
   }
   .sidebar-toggle > svg {
     transition:

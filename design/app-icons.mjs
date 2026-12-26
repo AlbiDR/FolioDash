@@ -14,9 +14,6 @@ const DRAWINGS = "shared/ui/drawings/icon-drawings.ts", LARGE = "shared/ui/drawi
 const HEAD = "Written by `npm run build:icons` from design/system/icons.mjs. Do not edit: change the drawing there.";
 /** Parts the app draws on along their length, by icon and size. Each also gets the line it was drawn with, which uncovers it. */
 const DRAWN_ON = { refresh: { 20: ["arc-top", "arc-bottom"] }, reset: { 20: ["arc"] }, check: { 16: ["tick"], 20: ["tick"] }, alert: { 20: ["shield"] }, close: { 20: ["stroke-a", "stroke-b"] } };
-/** Lines the solid drawing cuts out of its plate, and which still have to move. The app gets a cover for that hole: laid over
-    it whole, the line is gone; it draws back to its right end as the line is written. At rest it is not drawn at all. */
-const CUT_OUT = { expenses: { plate: "line-2" } };
 
 const n = (v) => +(+v).toFixed(2);
 const round = (d) => d.replace(/-?\d*\.?\d+/g, (v) => String(n(v))); // a hundredth of a pixel, half the size of the file
@@ -37,20 +34,11 @@ function strike({ slash: [x0, y0, x1, y1], gap }, bar) {
   return { travel: x1 - x0, bar, gap: gap + bar, first: `M${x0} ${y0} L${middle}`, second: `M${middle} L${x1} ${y1}` };
 }
 
-/** The cover of the last hole in a plate. */
-function cover(plate) {
-  const d = plate.d.slice(plate.d.lastIndexOf("M")), [x, y] = [1, 2].map((i) => [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => +m[i]));
-  return { d: round(d), pivot: `${n(Math.max(...x))}px ${n((Math.min(...y) + Math.max(...y)) / 2)}px`, only: "current", cover: true };
-}
-
 /** The icons the app takes at these sizes, part by part, as the code of a table. A size is a number there, not a name. */
 function table(wanted) {
   const list = {};
   for (const [name, sizes] of Object.entries(inApp).filter(([, sizes]) => wanted(sizes)))
-    list[name] = Object.fromEntries(sizes.map((size) => [size, Object.fromEntries(ICONS[name][size].flatMap((p) => {
-      const line = CUT_OUT[name]?.[p.id], own = [p.id, drawnPart(name, size, p)];
-      return line ? [own, [`${line}-cover`, cover(p)]] : [own];
-    }))]));
+    list[name] = Object.fromEntries(sizes.map((size) => [size, Object.fromEntries(ICONS[name][size].map((p) => [p.id, drawnPart(name, size, p)]))]));
   return code(list);
 }
 const code = (value) => JSON.stringify(value).replace(/"(\d+)":/g, "$1:");

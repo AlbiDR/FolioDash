@@ -6,6 +6,7 @@ import { PrivacyToggle } from "../presentation/privacy/privacy";
 import { ShowWhen } from "../shared/ui/show-when";
 import { AppUpdateNotices } from "./app-update-notices";
 import { usePageMotion } from "../shared/ui/use-page-motion";
+import { FillingIcon } from "../shared/ui/drawings/filling-icon";
 import { Icon } from "../shared/ui/icons";
 import { ThemeControl } from "./toolbar/theme-control";
 import { SourceLabel } from "./toolbar/source-label";
@@ -59,7 +60,7 @@ export function AppNav(props: {
         {NAV.map((entry) => (
           <li key={entry.id}>
             <a class="nav-link" href={entry.href} aria-current={current === entry.id ? "page" : undefined}>
-              <Icon name={entry.icon} size={24} current={current === entry.id} />
+              <FillingIcon name={entry.icon} />
               {entry.label}
             </a>
           </li>

@@ -2,6 +2,7 @@ import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import "../../tokens.css";
 import "../motion/state-icons.css";
+import { FillingIcon } from "../drawings/filling-icon";
 import { Icon } from "../icons";
 
 const host = document.createElement("div");
@@ -52,22 +53,53 @@ it("uncovers a drawn-on part with its own line, and gives two icons two masks", 
   for (const mask of masks) expect(document.getElementById(mask)?.querySelector("[data-part-line]")).not.toBeNull();
 });
 
-it("covers the line cut out of the solid receipt only while that line is written", () => {
-  const pose = (lean: number): void => {
+it("rests as the line drawing and as the solid one, in the same element", async () => {
+  const show = (current: boolean): SVGElement | null => {
     render(
-      <a class="nav-link" aria-current="page" href="#expenses">
-        <Icon name="expenses" size={24} current />
+      <a class="nav-link" aria-current={current ? "page" : undefined} href="#activity">
+        <FillingIcon name="activity" />
       </a>,
       host,
     );
-    host.querySelector("svg")?.style.setProperty("--icon-lean", String(lean));
+    return host.querySelector("svg");
   };
-  const width = (): number => host.querySelector('[data-part="line-2-cover"]')?.getBoundingClientRect().width ?? NaN;
-  pose(0);
-  expect(width()).toBe(0);
-  pose(-1);
-  expect(width()).toBeGreaterThan(3);
-  // Anywhere else the solid drawing is exactly the design's.
-  render(<Icon name="expenses" size={24} current />, host);
-  expect(width()).toBe(0);
+  const seen = async (svg: SVGElement | null): Promise<string[]> => {
+    await Promise.allSettled((svg?.getAnimations({ subtree: true }) ?? []).map((animation) => animation.finished));
+    return [...(svg?.querySelectorAll<SVGElement>(":scope > g > [data-part]") ?? [])]
+      .filter((part) => getComputedStyle(part).visibility === "visible")
+      .map((part) => part.dataset["part"] ?? "");
+  };
+  const icon = show(false);
+  expect(await seen(icon)).toEqual(["node-1", "row-1", "node-2", "row-2", "node-3", "row-3"]);
+  expect(show(true)).toBe(icon);
+  expect((await seen(icon)).every((part) => part.includes("solid"))).toBe(true);
+});
+
+it("starts the solid drawing from the pose of the press and never sends a part back", async () => {
+  const show = (current: boolean): void => {
+    render(
+      <a class="nav-link" aria-current={current ? "page" : undefined} href="#overview">
+        <FillingIcon name="portfolio" />
+      </a>,
+      host,
+    );
+  };
+  show(false);
+  const link = host.querySelector("a");
+  const trend = host.querySelector(".filling-lines [data-part='trend']");
+  if (link === null || trend === null) throw new Error("no icon");
+  link.focus();
+  const height = (): number => trend.getBoundingClientRect().height;
+  const seen = [height()];
+  const watch = async (frames: number): Promise<void> => {
+    for (let frame = 0; frame < frames; frame++) {
+      await new Promise(requestAnimationFrame);
+      seen.push(height());
+    }
+  };
+  await watch(6);
+  show(true);
+  await watch(40);
+  for (let index = 1; index < seen.length; index++)
+    expect(seen[index]).toBeGreaterThanOrEqual((seen[index - 1] ?? 0) - 0.01);
 });
