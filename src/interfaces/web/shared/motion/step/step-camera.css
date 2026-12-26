@@ -15,6 +15,15 @@ step-ink::before {
 [data-step-host] {
   position: relative;
 }
+/* Of a date picker only the words leave: its box stands still. */
+input.step-copy[type="date"] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+input.step-copy::-webkit-calendar-picker-indicator {
+  visibility: hidden;
+}
 /* A tall stage that leaves never hangs out of the sheet that has already taken the size of the next one. */
 .card:is([data-stepping], :has([data-stepping])) {
   overflow: clip;

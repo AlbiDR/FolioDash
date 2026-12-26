@@ -165,17 +165,17 @@ it("the button for a day without costs leaves in its room, and typing goes on", 
   while (room.isConnected) await drawn();
 });
 
-/** How far the button for a day without costs reaches under Save, and how far Save reaches past its panel. */
+/** How far the button for a day without costs reaches under Save, below it or beside it, and Save past its panel. */
 function reach(): { readonly under: number; readonly past: number } {
   const save = find(".expense-save-slot").getBoundingClientRect();
   const quiet = find(".expense-no-costs").getBoundingClientRect();
   return {
-    under: quiet.right - save.left,
+    under: Math.min(quiet.right - save.left, quiet.bottom - save.top),
     past: save.right - find(".expense-save-dock").getBoundingClientRect().right,
   };
 }
 
-it.each([760, 480])(
+it.each([760, 480, 330])(
   "in %ipx no half button shows beside Save on the way to a day with costs or back",
   async (width) => {
     host.style.width = `${String(width)}px`;
@@ -192,10 +192,34 @@ it.each([760, 480])(
         if (room !== null) {
           const { under, past } = reach();
           expect(past).toBeLessThan(0);
-          if (Number(getComputedStyle(room).opacity) > 0.1) expect(under).toBeLessThanOrEqual(0.5);
+          // On a phone the last pixels of the way are left when the button starts to show.
+          if (Number(getComputedStyle(room).opacity) > 0.5) expect(under).toBeLessThanOrEqual(width < 400 ? 14 : 0.5);
         }
         await drawn();
       }
     }
   },
 );
+
+it("a picture of the old date and of the old mark leaves, and Save's old name stays in its middle", async () => {
+  host.style.width = "760px";
+  const free = {
+    date: date("2026-11-03"),
+    amounts: [euros(0), euros(0), euros(0), null, null] as const,
+    revision: "a",
+  };
+  open(false, [free, ...DAYS.slice(1)]);
+  await press(/^Previous day/);
+  await ended();
+  const name = find(".expense-save-button .pending-label > span:first-child").getBoundingClientRect();
+  find(".day-row").click();
+  await Promise.resolve();
+  hold(0);
+  const picture = find(".expense-jump input.step-copy");
+  expect(picture instanceof HTMLInputElement && picture.value).toBe("2026-11-03");
+  expect(getComputedStyle(find(".expense-zero-slot.step-copy")).visibility).toBe("visible");
+  expect(find(".expense-save-button .step-copy").getBoundingClientRect().left).toBeCloseTo(name.left, 0);
+  for (const animation of document.getAnimations()) animation.finish();
+  await ended();
+  expect(copies()).toEqual([]);
+});

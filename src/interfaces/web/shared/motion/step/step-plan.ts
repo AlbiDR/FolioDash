@@ -65,6 +65,10 @@ export function arrivalFrames(from: Drawn): Keyframe[] {
   return [{ translate: `${String(from.x)}px 0`, opacity: from.opacity }, ...unseen, { translate: "0 0", opacity: 1 }];
 }
 
+/** A date picker's box stands still, so its words only fade, on the same clock: the new ones in, a picture of the old out. */
+export const PICKER_IN: Keyframe[] = [{ color: "transparent" }, { color: "transparent", offset: SEEN }, {}];
+export const PICKER_OUT: Keyframe[] = [{ opacity: 1 }, { opacity: 0, offset: GONE }, { opacity: 0 }];
+
 /** The way out, to the side the new part does not come from. */
 export function departureFrames(from: Drawn, way: number): Keyframe[] {
   return [

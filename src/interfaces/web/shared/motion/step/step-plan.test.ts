@@ -51,7 +51,7 @@ it("brings back the picture that was leaving with the same words, and no other",
   ]);
 });
 
-it("never copies a date picker, and leaves it alone while it is typed in", () => {
+it("keeps a date picker apart, because its box stands still, and leaves it alone while it is typed in", () => {
   const before = was({ picker: "2026-12-24" });
   const shown = planStep(before, new Map([["picker", part("2026-12-25", { picker: true })]]), []);
   expect(shown).toEqual({ arrivals: [], pickers: ["picker"], departures: [] });

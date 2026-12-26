@@ -169,6 +169,11 @@
 .status-tag::before {
   transition: background-color var(--duration-feedback) var(--ease-state);
 }
+/* In a step a state comes in with its own mark. Eased as well, the mark still had the old state's color on its way. */
+[data-stepping] .status-tag,
+[data-stepping] .status-tag::before {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .status-tag,
   .status-tag::before {

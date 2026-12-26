@@ -3,7 +3,15 @@ import { useLayoutEffect, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../animate";
 import { onReducedMotionChange, prefersReducedMotion } from "../reduced-motion";
 import "./step-camera.css";
-import { arrivalFrames, departureFrames, type Drawn, planStep, stepDirection } from "./step-plan";
+import {
+  arrivalFrames,
+  departureFrames,
+  type Drawn,
+  PICKER_IN,
+  PICKER_OUT,
+  planStep,
+  stepDirection,
+} from "./step-plan";
 
 /** One part as it was drawn before the step, with the copy of it that leaves. */
 interface Left extends Drawn {
@@ -12,14 +20,18 @@ interface Left extends Drawn {
   readonly parent: HTMLElement;
   /** The box it is placed in. */
   readonly host: HTMLElement;
-  /** Its place in that box and its size, without the movement it had. */
+  /** Its place across the surface and down that box, and its size, without the movement it had. */
   readonly left: number;
   readonly top: number;
   readonly width: number;
   readonly height: number;
 }
 
-const saysOf = (part: HTMLElement): string => (part instanceof HTMLInputElement ? part.value : part.textContent.trim());
+/** What a part says. One that only keeps its room says nothing. */
+function saysOf(part: HTMLElement): string {
+  if (getComputedStyle(part).visibility === "hidden") return "";
+  return part instanceof HTMLInputElement ? part.value : part.textContent.trim();
+}
 
 const isPicker = (part: HTMLElement): boolean => part instanceof HTMLInputElement && part.type === "date";
 
@@ -38,6 +50,7 @@ const LOOK = [
   "text-align",
   "white-space",
   "padding",
+  "visibility",
 ] as const;
 
 /** The box a part is placed in. An element that has no box of its own cannot hold a copy in place. */
@@ -91,7 +104,7 @@ function partsOf(surface: HTMLElement, selectors: readonly string[]): Map<string
   return parts;
 }
 
-function leftOf(part: HTMLElement): Left | null {
+function leftOf(part: HTMLElement, surface: DOMRect): Left | null {
   const parent = part.parentElement;
   const says = saysOf(part);
   if (parent === null || says === "") return null;
@@ -106,7 +119,7 @@ function leftOf(part: HTMLElement): Left | null {
     copy: pictureOf(part),
     parent,
     host,
-    left: box.left - drawn.x - from.left,
+    left: box.left - drawn.x - surface.left,
     top: box.top - from.top,
     width: box.width,
     height: box.height,
@@ -143,15 +156,16 @@ function createStepCamera(selectors: readonly string[]) {
     },
     look(surface: HTMLElement): Map<string, Left> {
       const seen = new Map<string, Left>();
+      const box = surface.getBoundingClientRect();
       for (const [key, part] of partsOf(surface, selectors)) {
-        const left = leftOf(part);
+        const left = leftOf(part, box);
         if (left !== null) seen.set(key, left);
       }
       return seen;
     },
     move(surface: HTMLElement, before: ReadonlyMap<string, Left>, direction: 1 | -1): void {
       const style = getComputedStyle(surface);
-      const timing = timingFrom(style, "--duration-feedback", "--ease-smooth");
+      const timing = timingFrom(style, "--time-notice", "--ease-morph");
       const way = direction * Number.parseFloat(style.getPropertyValue("--motion-rise"));
       const now = partsOf(surface, selectors);
       const plan = planStep(
@@ -169,11 +183,6 @@ function createStepCamera(selectors: readonly string[]) {
         ),
         [...copies].map(([copy, { key, says }]) => ({ key, says, copy })),
       );
-      // A browser draws the words of its date picker itself: they come up in their box.
-      for (const key of plan.pickers) {
-        const part = now.get(key);
-        if (part !== undefined) motion.play(part, [{ color: "transparent" }, {}], timing);
-      }
       const arrivals: [HTMLElement, Drawn][] = [];
       for (const { key, back } of plan.arrivals) {
         const part = now.get(key);
@@ -182,7 +191,7 @@ function createStepCamera(selectors: readonly string[]) {
         if (back !== null) drop(back);
       }
       const departures: Left[] = [];
-      for (const key of plan.departures) {
+      for (const key of [...plan.departures, ...plan.pickers]) {
         const left = before.get(key);
         if (left === undefined || !left.parent.isConnected) continue;
         departures.push(left);
@@ -197,10 +206,12 @@ function createStepCamera(selectors: readonly string[]) {
         copy.style.height = `${String(height)}px`;
         parent.append(copy);
       }
+      // Across, a copy starts where it was on the surface: a box as wide as its words has moved with the new ones.
+      const across = surface.getBoundingClientRect().left;
       const offsets = departures.map(({ copy, host, left, top }) => {
         const at = copy.getBoundingClientRect();
         const from = host.getBoundingClientRect();
-        return [from.left + left - at.left, from.top + top - at.top] as const;
+        return [across + left - at.left, from.top + top - at.top] as const;
       });
       departures.forEach(({ copy }, index) => {
         const [left, top] = offsets[index] ?? [0, 0];
@@ -215,8 +226,14 @@ function createStepCamera(selectors: readonly string[]) {
         const animation = motion.play(part, arrivalFrames(from), timing);
         if (animation !== null) running.push(animation.finished.catch(() => undefined));
       }
+      for (const key of plan.pickers) {
+        const part = now.get(key);
+        const animation = part === undefined ? null : motion.play(part, PICKER_IN, timing);
+        if (animation !== null) running.push(animation.finished.catch(() => undefined));
+      }
       for (const { copy, x, opacity } of departures) {
-        const animation = motion.play(copy, departureFrames({ x, opacity }, way), { ...timing, fill: "forwards" });
+        const frames = isPicker(copy) ? PICKER_OUT : departureFrames({ x, opacity }, way);
+        const animation = motion.play(copy, frames, { ...timing, fill: "forwards" });
         const gone = (): void => {
           drop(copy);
         };
