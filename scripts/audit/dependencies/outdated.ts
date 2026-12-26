@@ -3,6 +3,8 @@
 // each new major in config/pending-majors.json, dated, until a person moves to it. A major is never applied here.
 //   npm run audit:outdated                      report only, changes nothing
 //   node scripts/audit/dependencies/outdated.ts --apply      also edit package.json, the lockfile, the workflows and the record
+//   --hold-workflows                            leave everything that needs a workflow file changed, and say so: the
+//                                               weekly job's token may not push one
 //   --report <file>                             also write the report as markdown
 
 import { execFileSync } from "node:child_process";
@@ -22,6 +24,7 @@ import {
 } from "./outdated-policy.ts";
 
 const apply = process.argv.includes("--apply");
+const holdWorkflows = process.argv.includes("--hold-workflows");
 const reportFlag = process.argv.indexOf("--report");
 const reportFile = reportFlag === -1 ? null : (process.argv[reportFlag + 1] ?? null);
 const today = new Date().toISOString().slice(0, 10);
@@ -34,6 +37,8 @@ const tool = (command: string, args: string[]): string =>
 const applied: Applied[] = [];
 const seen: Seen[] = [];
 const notes: string[] = [];
+/** Newer releases this run leaves alone because they change a workflow file. */
+const held: string[] = [];
 
 // npm packages: package.json declares them; the registry knows every release.
 let manifestText = readFileSync("package.json", "utf8");
@@ -48,7 +53,10 @@ for (const [name, spec] of Object.entries(declared)) {
   try {
     const published = JSON.parse(tool("npm", ["view", name, "versions", "--json"])) as string[] | string;
     const choice = choose(parts.version, typeof published === "string" ? [published] : published);
-    if (choice.apply !== null) {
+    // The Playwright package and the image in the workflow must be the same release, so they are held together.
+    if (choice.apply !== null && holdWorkflows && name === "playwright")
+      held.push(`${name} ${parts.version} to ${choice.apply}`);
+    else if (choice.apply !== null) {
       applied.push({ name, from: parts.version, to: choice.apply });
       const escaped = name.replaceAll(/[.*+?^${}()|[\]\\/]/g, "\\$&");
       manifestText = manifestText.replace(
@@ -79,7 +87,8 @@ for (const pin of pins.values()) {
       ".[] | select(.prerelease == false and .draft == false) | .tag_name",
     ]).split("\n");
     const choice = choose(pin.version, tags);
-    if (choice.apply !== null) {
+    if (choice.apply !== null && holdWorkflows) held.push(`${pin.repo} ${pin.version} to ${choice.apply}`);
+    else if (choice.apply !== null) {
       const tag = tags.find((candidate) => candidate.replace(/^v/, "") === choice.apply) ?? `v${choice.apply}`;
       const sha = tool("gh", ["api", `repos/${pin.repo}/commits/${tag}`, "--jq", ".sha"]);
       for (const [file, text] of texts) texts.set(file, repinAction(text, pin, sha, tag));
@@ -98,7 +107,7 @@ const imageLine = /(mcr\.microsoft\.com\/playwright:)v(\d+\.\d+\.\d+)(-[a-z]+)@s
 const mainWorkflow = ".github/workflows/check-and-release.yml";
 const mainText = texts.get(mainWorkflow) ?? "";
 const image = imageLine.exec(mainText);
-if (image !== null && playwright !== undefined) {
+if (image !== null && playwright !== undefined && !holdWorkflows) {
   const newPlaywright = applied.find((item) => item.name === "playwright")?.to ?? playwright;
   if (image[2] !== newPlaywright) {
     try {
@@ -134,9 +143,14 @@ try {
   notes.push("Node: the release list could not be read");
 }
 
+if (held.length > 0 && process.env["GITHUB_ACTIONS"] === "true")
+  console.log(
+    `::warning title=Updates waiting for a person::${held.join(", ")}. Run node scripts/audit/dependencies/outdated.ts --apply`,
+  );
+
 const previous = existsSync(PENDING_FILE) ? parsePending(readFileSync(PENDING_FILE, "utf8")) : [];
 const pending = updatePending(previous, seen, today);
-const report = renderReport(applied, pending, notes, today);
+const report = renderReport(applied, pending, notes, today, held);
 console.log(report);
 if (reportFile !== null) writeFileSync(reportFile, report);
 const summary = process.env["GITHUB_STEP_SUMMARY"];

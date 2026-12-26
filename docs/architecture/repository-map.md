@@ -169,7 +169,8 @@ scripts/
 │   ├── dependencies/
 │   ├── history/
 │   ├── interactions/
-│   └── motion/
+│   ├── motion/
+│   └── startup/
 ├── docs/
 │   └── svg/
 ├── lib/

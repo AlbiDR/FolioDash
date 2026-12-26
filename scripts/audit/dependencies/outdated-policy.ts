@@ -156,6 +156,7 @@ export function renderReport(
   pending: readonly Pending[],
   notes: readonly string[],
   today: string,
+  held: readonly string[] = [],
 ): string {
   const lines = ["## Dependency update", ""];
   lines.push(
@@ -173,6 +174,12 @@ export function renderReport(
       "",
     );
   }
+  if (held.length > 0)
+    lines.push(
+      "Left for a person, because the weekly job may not change a workflow file:",
+      ...held.map((item) => `- ${item}`),
+      "",
+    );
   if (notes.length > 0) lines.push("Could not be checked:", ...notes.map((note) => `- ${note}`), "");
   return lines.join("\n");
 }

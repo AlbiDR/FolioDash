@@ -103,6 +103,12 @@ describe("the report", () => {
     expect(report).toContain("- some/action: no release");
   });
 
+  it("names what waits because a workflow file would change, apart from what could not be checked", () => {
+    const report = renderReport([], [], [], "2027-01-20", ["some/action v1.0.0 to 1.1.0"]);
+    expect(report).toContain("may not change a workflow file:\n- some/action v1.0.0 to 1.1.0");
+    expect(report).not.toContain("Could not be checked");
+  });
+
   it("says plainly when nothing moved", () => {
     expect(renderReport([], [], [], "2027-01-20")).toContain("Nothing to update");
   });

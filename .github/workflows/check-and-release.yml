@@ -559,55 +559,131 @@ jobs:
         with:
           fail-on-severity: moderate
 
-  # The weekly dependency update (docs/operations/dependencies.md, "Keeping current"). It moves every package, pinned
-  # action and the Playwright image to the newest release of the same major line on beta, runs the same source gate as
-  # a push, and pushes only when that is green. A new major is never applied: it is recorded in
-  # config/pending-majors.json with the date it was first seen. The commit is authored as the owner's own previous
-  # commit on beta, so the contributors list and the attribution check are unchanged. A push made with the workflow
-  # token starts no new run, so the release of stable repeats every lane on the combined state.
-  update-dependencies:
-    name: Update dependencies on beta
+  # The weekly dependency update (docs/operations/dependencies.md, "Keeping current"), in three jobs, so that no code of a
+  # package ever runs beside a token that can write. The first writes the change and runs no package. The second runs the
+  # new packages through the same source gate as a push, with read access only. The third pushes the change the first one
+  # wrote, never anything the second one touched, and runs no package either.
+  # It moves every package to the newest release of the same major line on beta. A new major is never applied: it is
+  # recorded in config/pending-majors.json with the date it was first seen. GitHub refuses a workflow file pushed with
+  # the workflow token, so newer actions and a newer Playwright are named in a warning and left for a person.
+  find-updates:
+    name: Find dependency updates
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.release)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
+    timeout-minutes: 10
+    outputs:
+      base: ${{ steps.change.outputs.base }}
+      sha256: ${{ steps.change.outputs.sha256 }}
     steps:
       - name: Check out beta
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: beta
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up the project
         uses: ./.github/actions/setup-project
 
       - name: Apply the updates
-        run: node scripts/audit/dependencies/outdated.ts --apply --report "$RUNNER_TEMP/report.md"
+        env:
+          # Read access: it lists the releases of the pinned actions.
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/audit/dependencies/outdated.ts --apply --hold-workflows --report "$RUNNER_TEMP/report.md"
 
-      - name: Format what changed
-        run: npm run format
+      - name: Write the change down
+        id: change
+        run: |
+          mkdir "$RUNNER_TEMP/update"
+          cp "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/update/report.md"
+          git diff --binary > "$RUNNER_TEMP/update/update.patch"
+          if [[ ! -s "$RUNNER_TEMP/update/update.patch" ]]; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          printf 'base=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          printf 'sha256=%s\n' "$(cat "$RUNNER_TEMP/update/update.patch" "$RUNNER_TEMP/update/report.md" | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
 
-      - name: Check the workflow definitions
-        run: npm run verify:workflows
+      - name: Keep the change for the next jobs
+        if: steps.change.outputs.sha256 != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-update
+          path: ${{ runner.temp }}/update
+          retention-days: 7
+          if-no-files-found: error
+
+  check-updates:
+    name: Check dependency updates
+    needs: find-updates
+    if: needs.find-updates.outputs.sha256 != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the commit the change was written for
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.find-updates.outputs.base }}
+          # Contributor attribution reads the complete history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch the change
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dependency-update
+          path: ${{ runner.temp }}/update
+
+      - name: Apply the change
+        run: git apply "$RUNNER_TEMP/update/update.patch"
+
+      - name: Set up the project with the new packages
+        uses: ./.github/actions/setup-project
 
       - name: Verify the source
         run: npm run verify
 
+  update-dependencies:
+    name: Update dependencies on beta
+    needs: [find-updates, check-updates]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the commit that was checked
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.find-updates.outputs.base }}
+          persist-credentials: false
+
+      - name: Fetch the change
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dependency-update
+          path: ${{ runner.temp }}/update
+
       - name: Commit and push to beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA256: ${{ needs.find-updates.outputs.sha256 }}
         run: |
-          if [ -z "$(git status --porcelain)" ]; then
-            echo "Nothing changed."
-            exit 0
+          # The change must be, byte for byte, the one written before any new package ran.
+          found="$(cat "$RUNNER_TEMP/update/update.patch" "$RUNNER_TEMP/update/report.md" | sha256sum | cut -d ' ' -f 1)"
+          if [[ "$found" != "$SHA256" ]]; then
+            echo "::error::The change is not the one the first job wrote."
+            exit 1
+          fi
+          git apply --index "$RUNNER_TEMP/update/update.patch"
+          other="$(git diff --cached --name-only | grep -vxE 'package\.json|package-lock\.json|config/pending-majors\.json' || true)"
+          if [[ -n "$other" ]]; then
+            echo "::error::The update changes files it may not: $other"
+            exit 1
           fi
           git config user.name "$(git log -1 --format=%an)"
           git config user.email "$(git log -1 --format=%ae)"
-          git add -A
-          { echo "chore: weekly dependency update"; echo; cat "$RUNNER_TEMP/report.md"; } > "$RUNNER_TEMP/message.txt"
+          { echo "chore: weekly dependency update"; echo; cat "$RUNNER_TEMP/update/report.md"; } > "$RUNNER_TEMP/message.txt"
           git commit --file "$RUNNER_TEMP/message.txt"
-          # The checkout keeps no credentials (like every job), so the push carries the token for this one command.
+          # The checkout keeps no credentials (like every job), so the push carries the token for this one command. It is
+          # refused when beta has moved since the check, and the next run starts from there.
           header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $header" push origin HEAD:beta
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $header" push origin HEAD:refs/heads/beta

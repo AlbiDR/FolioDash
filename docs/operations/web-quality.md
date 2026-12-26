@@ -144,6 +144,8 @@ The initial implementation must provide checks for dependency boundaries, types 
 
 The implemented local/CI command is `npm run verify`; dependency security uses `npm run audit:dependencies`. These cover a subset of the categories above. Unimplemented or manual gates remain NOT RUN or BLOCKED until their own evidence exists.
 
+**The startup file has a report, not a limit** (owner, 2026-12-26: a limit must not hold back a feature worth its size). After each build `npm run audit:startup-size` prints the compressed size of the scripts the page needs to start, beside the size last accepted in `config/startup-size.json`. From 10 KB more, about 50 ms on a slow phone line, it says so, as a warning on GitHub, and still passes. Accept growth by writing the new size there with its reason.
+
 Required report shape:
 
 ```text
