@@ -236,6 +236,10 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const descriptionId = `${props.id}-description`;
   const plotted = geometry.empty ? chartSeries.map(unplotted) : geometry.series;
   const highlight = plotted.some((entry) => entry.id === highlighted) ? highlighted : null;
+  // Moving over the chart changes nothing in them. They are drawn again with the plot, whose size their rows follow, and
+  // with privacy, which changes how wide an amount is.
+  const drawFigures = props.figures;
+  const figures = useMemo(() => drawFigures?.({ highlight }), [drawFigures, highlight, geometry, hidden]);
   if (geometry.empty && props.range === undefined) {
     return (
       <figure ref={container} class="chart chart-empty">
@@ -360,7 +364,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         }}
       />
       {props.subtitle !== undefined && <p class="chart-subtitle">{props.subtitle}</p>}
-      {props.figures?.({ highlight }) ?? (
+      {figures ?? (
         <ChartReadout
           series={readoutTime === activeTime ? inspectionSeries : visibleSeries}
           activeTime={readoutTime}
