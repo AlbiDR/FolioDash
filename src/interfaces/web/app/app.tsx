@@ -152,7 +152,7 @@ export function App(): JSX.Element {
   const today = deviceToday(now);
   const [expenseDemo, setExpenseDemo] = useState<readonly ExpenseDay[]>(() => demoExpenses(today));
   const [expenseDemoHistory, setExpenseDemoHistory] = useState<readonly ExpenseCommand[]>(() =>
-    demoExpenses(today).map((day) => ({
+    expenseDemo.map((day) => ({
       id: day.revision,
       date: day.date,
       amounts: day.amounts,
