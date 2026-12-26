@@ -26,6 +26,7 @@ import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { FilePicker, fileBytesLater } from "../../shared/controls/file-picker";
 import { Notice } from "../../shared/controls/notice";
+import { useImportStep } from "./steps/use-import-step";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { ImportGuide } from "./import-guide";
 import { ImportChoice } from "./steps/import-choice";
@@ -191,6 +192,9 @@ export function ImportView(props: {
   const sheet = useRef<HTMLElement | null>(null);
   const stage = method === "manual" ? manualStage : method === "earlier" ? earlierPlace.stage : batchPlace.stage;
   useHeightGlide(sheet, [method, phase.name, stage].join(), 1.5);
+  // The ways in come first, and one statement is a step further. Once it is saved the ways in are what comes next.
+  const place = recorded !== null ? "3" : method !== "file" ? `2 ${method}` : alone ? "2 file" : "1";
+  useImportStep(sheet, place, ":scope > .entry-panel:not([hidden])");
   const { onBeginning } = props;
   useEffect(() => {
     onBeginning?.(beginning);

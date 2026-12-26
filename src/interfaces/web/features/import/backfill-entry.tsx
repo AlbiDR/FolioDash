@@ -1,6 +1,6 @@
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import type { JSX } from "preact";
-import { useLayoutEffect, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type {
   ImportPreparer,
   RecordRequest,
@@ -10,6 +10,7 @@ import type {
 } from "../../../../applications/import/import-model";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
 import type { FundCommand } from "../../../../core/statements/import-plan";
+import { useImportStep } from "./steps/use-import-step";
 import { prepareBackfill } from "../../../../core/statements/backfill";
 import { formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { EMPTY_LEDGER, type LedgerState, violatesMonthlyStatementOrder } from "../../../../core/portfolio/ledger";
@@ -47,6 +48,22 @@ const STEP: Readonly<Record<Stage, Step>> = {
   unknown: 3,
   done: 4,
 };
+
+/** The stages in the order they come for each earlier statement: the question whether there is another opens the next one. */
+const ORDER: readonly Stage[] = [
+  "more",
+  "values",
+  "opening",
+  "boundary",
+  "preview",
+  "saving",
+  "unknown",
+  "restart",
+  "done",
+];
+/** Where a stage lies on the way, as text that sorts in that order. */
+const placeOf = (statements: number, stage: Stage): string =>
+  `${String(statements).padStart(4, "0")} ${String(ORDER.indexOf(stage))}`;
 
 /** Steps whose answers exist only on this screen; a save in progress is held by `onLock` instead. */
 const UNSAVED_STAGES: ReadonlySet<Stage> = new Set(["opening", "more", "boundary", "preview"]);
@@ -108,6 +125,8 @@ export function BackfillEntry(props: {
   useLayoutEffect(() => {
     props.onPlace?.({ step: STEP[stage], stage });
   }, [stage, props.onPlace]);
+  const entry = useRef<HTMLElement>(null);
+  useImportStep(entry, placeOf(early.length, stage), ":scope > .backfill-phase");
   const manual = prepareManualStatement(rows);
   const selectedStatement = mode === "file" ? fileStatement?.statement : manual.ok ? manual.statement : undefined;
   const boundaryStatement: ReviewStatement | null =
@@ -281,7 +300,7 @@ export function BackfillEntry(props: {
     });
   }
   return (
-    <section class="manual-entry backfill-entry" aria-labelledby="backfill-heading">
+    <section ref={entry} class="manual-entry backfill-entry" aria-labelledby="backfill-heading">
       <h3 id="backfill-heading">Add an earlier statement</h3>
       <p class="hint">
         Enter the earlier values and review the money movements up to your first saved month. Nothing changes until you

@@ -220,7 +220,7 @@ describe("restoring the history from before it", () => {
     expect(host.querySelector('[data-spoken="urgent"]')?.textContent).toBe(
       "Your spreadsheet shows this was not restored. You can safely try again. Open Your data to look at your history first.",
     );
-    expect(host.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(host.querySelector('input[type="checkbox"]:not(.step-copy *)')).toBeNull();
     expect(now()).toEqual(DONE);
   });
 });

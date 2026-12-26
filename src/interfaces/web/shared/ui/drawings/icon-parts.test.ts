@@ -34,9 +34,9 @@ it.each(["portfolio", "expenses", "activity", "import", "connection"] as const)(
   "takes the solid drawing of %s apart into a sheet and its cuts without changing it",
   (name) => {
     const { lines, solid, cuts, from } = fillingDrawing(name);
-    const designed = iconParts({ name, size: 24 } as IconDrawing, true).filter(([, part]) => part.only === "current");
+    const designed = iconParts({ name, size: 24 }, true).filter(([, part]) => part.only === "current");
     expect([...solid, ...cuts].map(([, part]) => part.d).join(" ")).toBe(designed.map(([, part]) => part.d).join(" "));
-    expect(lines).toEqual(iconParts({ name, size: 24 } as IconDrawing, false));
+    expect(lines).toEqual(iconParts({ name, size: 24 }, false));
     expect(from.length).toBeGreaterThan(0);
   },
 );

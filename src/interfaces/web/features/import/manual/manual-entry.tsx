@@ -13,6 +13,7 @@ import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import type { StatementUnits } from "../../../../../core/portfolio/share-price";
 import { AmountField } from "../../../presentation/amount-field";
 import { Amount } from "../../../presentation/privacy/privacy";
+import { useImportStep } from "../steps/use-import-step";
 import { CashQuestions } from "../cash-questions";
 import type { ManualSheetBuilder, RemoteSave, ReviewStatement } from "../../../../../applications/import/import-model";
 import {
@@ -100,6 +101,9 @@ export function ManualEntry(props: {
     jumps: readonly string[];
     key: string;
   } | null>(null);
+  const entry = useRef<HTMLElement>(null);
+  // The values, or their review: one of the two is shown, and the other keeps what was typed.
+  useImportStep(entry, editing ? "1" : "2", ":scope > :is(form, .review):not([hidden])");
   const result = prepareManualStatement(rows);
   const chosen = parseIsoDate(date);
   const latest = props.ledger.snapshots.at(-1);
@@ -158,7 +162,7 @@ export function ManualEntry(props: {
   };
 
   return (
-    <section class="manual-entry" aria-labelledby="manual-heading">
+    <section ref={entry} class="manual-entry" aria-labelledby="manual-heading">
       <header>
         <h3 id="manual-heading">Values</h3>
         <p class="hint">

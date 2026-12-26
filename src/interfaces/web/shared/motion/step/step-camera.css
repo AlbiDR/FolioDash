@@ -15,3 +15,7 @@ step-ink::before {
 [data-step-host] {
   position: relative;
 }
+/* A tall stage that leaves never hangs out of the sheet that has already taken the size of the next one. */
+.card:is([data-stepping], :has([data-stepping])) {
+  overflow: clip;
+}

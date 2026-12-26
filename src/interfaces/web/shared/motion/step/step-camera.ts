@@ -47,18 +47,26 @@ function hostOf(part: HTMLElement): HTMLElement {
   return host;
 }
 
+/** What names an element or speaks for it. The states that only change how it is drawn, such as a pressed choice, stay. */
+const NAMES =
+  /^(id|name|for|role|tabindex|aria-(?!(pressed|checked|selected|current|expanded|disabled|invalid)$).*|data-spoken|data-veiled)$/;
+
 /** A picture of a part: nothing in it has a name, takes the focus or can be read as text. */
 function pictureOf(part: HTMLElement): HTMLElement {
   const copy = part.cloneNode(true) as HTMLElement;
-  for (const extra of copy.querySelectorAll(".visually-hidden, .veil")) extra.remove();
+  // What a clone does not take along of a list is which of its options is chosen.
+  const lists = part.querySelectorAll("select");
+  copy.querySelectorAll("select").forEach((list, index) => {
+    list.selectedIndex = lists[index]?.selectedIndex ?? -1;
+  });
+  for (const extra of copy.querySelectorAll(".visually-hidden, .veil, .step-copy")) extra.remove();
   for (const element of [copy, ...copy.querySelectorAll<HTMLElement>("*")])
-    for (const { name } of [...element.attributes])
-      if (/^(id|name|for|role|tabindex|aria-.*|data-spoken|data-veiled)$/.test(name)) element.removeAttribute(name);
+    for (const { name } of [...element.attributes]) if (NAMES.test(name)) element.removeAttribute(name);
   const texts = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
   const words: Text[] = [];
   while (texts.nextNode()) words.push(texts.currentNode as Text);
   for (const text of words) {
-    if (text.data.trim() === "") continue;
+    if (text.data.trim() === "" || text.parentElement instanceof HTMLOptionElement) continue;
     const ink = document.createElement("step-ink");
     ink.dataset["c"] = text.data;
     text.replaceWith(ink);
@@ -129,8 +137,9 @@ function createStepCamera(selectors: readonly string[]) {
   return {
     stop,
     /** A person who types sees what they type, not where it came from. */
-    settle(part: EventTarget | null): void {
-      if (part instanceof Element) motion.stop(part);
+    settle(surface: HTMLElement, typed: EventTarget | null): void {
+      if (typed instanceof Node)
+        for (const part of partsOf(surface, selectors).values()) if (part.contains(typed)) motion.stop(part);
     },
     look(surface: HTMLElement): Map<string, Left> {
       const seen = new Map<string, Left>();
@@ -222,17 +231,18 @@ function createStepCamera(selectors: readonly string[]) {
 }
 
 /**
- * Moves what a step through time changes on a surface: the words and figures at `selectors` that say something else at the
+ * Moves what a step changes on a surface, through time or through the stages of a longer task: the words and figures at `selectors` that say something else at the
  * new `at` come in a short way from the side of the step (later from the right, earlier from the left), and a picture of
  * the old ones goes out on the other side, both on one clock. What says the same stays where it is. The new words and
  * figures are there in the frame of the press, exact and never counted, and only their drawing travels. Another step
  * midway goes on from where everything is drawn, and a step back brings back what was leaving.
  *
  * `hidden` is the privacy choice: a change of it ends the movement in the same task, so no copy of an amount outlives it.
+ * `at` sorts as text, so what comes later must sort later. A whole stage is one part: name the one that is shown.
  * Typing into a part ends that part's movement. Nothing moves on arrival or under reduced motion.
  *
  * @catalogue Motion
- * @instead a week, day or month whose figures swap in one frame
+ * @instead a week, day or stage that swaps in one frame
  */
 export function useStepCamera(
   surface: RefObject<HTMLElement | null>,
@@ -261,7 +271,7 @@ export function useStepCamera(
   useLayoutEffect(() => {
     const node = surface.current;
     const typed = (event: Event): void => {
-      state.camera.settle(event.target);
+      if (node !== null) state.camera.settle(node, event.target);
     };
     node?.addEventListener("input", typed);
     const stopListening = onReducedMotionChange((reduced) => {

@@ -232,5 +232,5 @@ it("warns on the review step when typed shares make the price jump, and still le
   await settle();
   host.querySelector("form")?.requestSubmit();
   await settle();
-  expect(host.querySelector(".review:not([hidden]) .notice-warning")).toBeNull();
+  expect(host.querySelector(".review:not([hidden]) .notice-warning:not(.step-copy *)")).toBeNull();
 });

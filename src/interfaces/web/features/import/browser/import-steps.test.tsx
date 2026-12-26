@@ -42,11 +42,11 @@ const reviewed = (ok: boolean): ImportReview => ({
   ],
 });
 
-function show(result: () => RecordResult | Promise<RecordResult>, review: () => Promise<ImportReview>) {
+function show(result: () => RecordResult | Promise<RecordResult>, review: () => Promise<ImportReview>, hidden = false) {
   const { save, asked } = answeringSave(result);
   const beginnings: boolean[] = [];
   render(
-    <PrivacyProvider hidden={false}>
+    <PrivacyProvider hidden={hidden}>
       <ImportView
         prepare={review}
         buildSheet={buildManualSheet}
@@ -126,7 +126,7 @@ describe("a file with something to review", () => {
     expect(seen(".saved-statements")).toBe(true);
     await choose();
     await expect.poll(() => seen("#statement-review, .review")).toBe(true);
-    expect(host.querySelector(".import-choice")).toBeNull();
+    expect(host.querySelector(".import-choice:not(.step-copy *)")).toBeNull();
     expect(seen(".saved-statements")).toBe(false);
     expect(host.querySelector("[aria-controls='earlier-entry-panel']")).toBeNull();
     expect(host.querySelectorAll("#statement-file")).toHaveLength(1);
@@ -152,7 +152,7 @@ describe("a file with something to review", () => {
     await choose();
     await expect.poll(() => seen(".review")).toBe(true);
     await choose();
-    expect(host.querySelector(".import-choice")).toBeNull();
+    expect(host.querySelector(".import-choice:not(.step-copy *)")).toBeNull();
     expect(field(host, "#statement-file").disabled).toBe(true);
     answer?.(reviewed(false));
     await expect.poll(() => host.querySelectorAll(".import-choice")).toHaveLength(2);
@@ -200,4 +200,72 @@ it("sets both typed amounts to nothing on No money moved for this fund, and send
   ).toEqual(["0", "0"]);
   expect(asked.writes).toEqual([]);
   expect(offers(host)).toContain("Confirm and record");
+});
+
+describe("from one step to the next", () => {
+  const open = (hidden = false): unknown =>
+    show(
+      () => RECORD_RESULTS.recorded,
+      () => Promise.resolve(reviewed(true)),
+      hidden,
+    );
+  const copies = (): HTMLElement[] => [...host.querySelectorAll<HTMLElement>(".step-copy")];
+  const shift = (element: Element | null | undefined): number =>
+    element ? Number.parseFloat(getComputedStyle(element).translate) || 0 : NaN;
+  /** Holds every movement at one share of its time. */
+  const hold = (share: number): void => {
+    for (const animation of document.getAnimations()) {
+      animation.pause();
+      animation.currentTime = share * Number(animation.effect?.getComputedTiming().duration ?? 0);
+    }
+  };
+  const go = async (label: string): Promise<void> => {
+    [...host.querySelectorAll<HTMLButtonElement>("button:not(.step-copy *)")]
+      .find((button) => button.textContent.includes(label) && button.getClientRects().length > 0)
+      ?.click();
+    await Promise.resolve();
+  };
+
+  it("the old one leaves as a picture nobody can press or read, on the side the new one does not come from", async () => {
+    open();
+    await settle();
+    await go("Enter values");
+    hold(0);
+    const manual = host.querySelector("#manual-entry-panel");
+    expect(shift(manual)).toBeGreaterThan(0);
+    const [old] = copies();
+    expect(copies()).toHaveLength(1);
+    expect(old?.inert).toBe(true);
+    expect(old?.ariaHidden).toBe("true");
+    expect(old?.textContent.trim()).toBe("");
+    expect(old?.querySelector("[id], [name]")).toBeNull();
+    hold(0.4);
+    expect(shift(old)).toBeLessThan(0);
+    await go("Use an Excel file instead");
+    // Turned round midway, the ways in go on from where they are drawn.
+    hold(0);
+    expect(shift(host.querySelector("#file-entry-panel"))).toBeLessThan(0);
+    for (const animation of document.getAnimations()) animation.finish();
+    await expect.poll(copies).toHaveLength(0);
+  });
+
+  it("keeps what was typed, and shows it in the picture that leaves", async () => {
+    open();
+    await go("Enter values");
+    await type(host, ".manual-fund input", "1234");
+    await go("Use an Excel file instead");
+    const typed = (part: ParentNode | undefined): string | undefined =>
+      part?.querySelector<HTMLInputElement>(".manual-fund input")?.value;
+    expect(typed(copies().find((copy) => copy.id === "" && copy.querySelector(".manual-fund") !== null))).toBe("1234");
+    await go("Enter values");
+    expect(typed(host.querySelector("#manual-entry-panel") ?? undefined)).toBe("1234");
+  });
+
+  it("is over at once when the amounts are hidden", async () => {
+    open();
+    await go("Enter values");
+    expect(copies()).not.toHaveLength(0);
+    open(true);
+    expect(copies()).toHaveLength(0);
+  });
 });

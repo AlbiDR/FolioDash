@@ -9,6 +9,7 @@ import {
   type ExcelHistoryEntry,
   type ExcelHistoryReview,
 } from "../../../../applications/import/excel-history";
+import { useImportStep } from "./steps/use-import-step";
 import { runHistory, type HistoryStatement } from "../../../../applications/import/history-import";
 import type { RecordResult, RemoteSave } from "../../../../applications/import/import-model";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
@@ -61,6 +62,12 @@ export function ExcelHistoryView(props: {
   const { run: saveOnce } = usePendingAction();
   const heading = useStageFocus<HTMLHeadingElement>(`${stage} ${String(reviewIndex)}`);
   const cadence = props.save?.cadence ?? "monthly";
+  const sheet = useRef<HTMLElement>(null);
+  // The dates, then each statement's questions, then the summary, which stays while it is saved. A part that says the same
+  // in the next stage stays where it is.
+  const question = String(reviewIndex).padStart(4, "0");
+  const place = stage === "dates" ? "1" : stage === "questions" ? `2 ${question}` : "3";
+  useImportStep(sheet, place, ":scope > *");
   const plan = planExcelHistory(entries, props.ledger, cadence, todayOnDevice());
   const locked = stage !== "dates" && stage !== "done";
 
@@ -216,7 +223,7 @@ export function ExcelHistoryView(props: {
     </Button>
   );
   return (
-    <section class="review" aria-labelledby="excel-history-heading">
+    <section ref={sheet} class="review" aria-labelledby="excel-history-heading">
       <h3 id="excel-history-heading" ref={heading} tabIndex={-1}>
         {stage === "dates"
           ? "Check your statements"
