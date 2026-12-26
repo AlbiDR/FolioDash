@@ -24,8 +24,7 @@ import { navEntryOf, routeFrom, type Route } from "./routes";
 import { watchForUpdate } from "./platform/service-worker";
 import { buildLabelOf } from "./platform/build-label";
 import { updateSeen } from "./platform/update-notice";
-import { useCheckpoints, useExpenses, useNow, useSession } from "./session/use-session";
-import { deviceToday } from "./session/local-date";
+import { useCheckpoints, useExpenses, useSession, useToday } from "./session/use-session";
 import type { ExpenseCommand, ExpenseDay } from "../../../core/expenses/work-expenses";
 import { demoExpenses } from "./demo/demo-expenses";
 import { AppNotices, AppTopbar, ShellNav, DemoPicker } from "./app-chrome";
@@ -148,8 +147,7 @@ export function App(): JSX.Element {
       }),
     [session, importLocked, expenseLocked],
   );
-  const now = useNow(60_000);
-  const today = deviceToday(now);
+  const today = useToday();
   const [expenseDemo, setExpenseDemo] = useState<readonly ExpenseDay[]>(() => demoExpenses(today));
   const [expenseDemoHistory, setExpenseDemoHistory] = useState<readonly ExpenseCommand[]>(() =>
     expenseDemo.map((day) => ({
@@ -398,7 +396,6 @@ export function App(): JSX.Element {
                     data={data}
                     expenseData={expenseData}
                     checkpointData={checkpointData}
-                    now={now}
                     clientConfigured={clientConfigured}
                     setClientId={setClientId}
                     setExpenseLocked={setExpenseLocked}

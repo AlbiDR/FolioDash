@@ -1,5 +1,7 @@
 import type { SessionState } from "../../../../applications/session/session-model";
 import { useEffect, useState } from "preact/hooks";
+import type { IsoDate } from "../../../../core/values/iso-date";
+import { deviceToday } from "./local-date";
 import type { Session } from "./session";
 import type { ExpenseSessionState } from "./expense/expense-session-core";
 import type { CheckpointSessionState } from "./checkpoint/checkpoint-session-core";
@@ -28,6 +30,23 @@ export const useCheckpoints = (session: Session): CheckpointSessionState => useO
 
 /** The session's current state, redrawn whenever it changes. */
 export const useSession = (session: Session): SessionState => useObservable(session);
+
+/**
+ * Today on this device. It is looked at every minute, so it changes at midnight and after the device slept through it, and
+ * what uses it is drawn again only when the date is another one.
+ */
+export function useToday(): IsoDate {
+  const [today, setToday] = useState(() => deviceToday(Date.now()));
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setToday(deviceToday(Date.now()));
+    }, 60_000);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, []);
+  return today;
+}
 
 /** The current time, refreshed on an interval, so "synced 5 minutes ago" stays true without a reload. */
 export function useNow(intervalMilliseconds: number): number {

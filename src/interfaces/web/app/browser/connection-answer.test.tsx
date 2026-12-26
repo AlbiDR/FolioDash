@@ -45,7 +45,6 @@ it("says that the device was forgotten, though forgetting replaces the view, and
           data={state}
           expenseData={{ days: [], commands: [], conflicts: [] } as unknown as ExpenseSessionState}
           checkpointData={{ active: [], preserved: [] } as unknown as CheckpointSessionState}
-          now={1_700_000_000_000}
           clientConfigured
           setClientId={() => undefined}
           setExpenseLocked={() => undefined}

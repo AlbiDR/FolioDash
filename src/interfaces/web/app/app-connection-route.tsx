@@ -11,18 +11,20 @@ import { browserPrivacyStorage } from "./app-model";
 import type { CheckpointSessionState } from "./session/checkpoint/checkpoint-session-core";
 import type { ExpenseSessionState } from "./session/expense/expense-session-core";
 import type { Session } from "./session/session";
+import { useNow } from "./session/use-session";
 
 export function ConnectionRoute(props: {
   data: SessionState;
   expenseData: ExpenseSessionState;
   checkpointData: CheckpointSessionState;
-  now: number;
   clientConfigured: boolean;
   setClientId: Dispatch<StateUpdater<string>>;
   setExpenseLocked: Dispatch<StateUpdater<boolean>>;
   session: Session;
 }): JSX.Element {
-  const { data, expenseData, checkpointData, now, clientConfigured, setClientId, setExpenseLocked, session } = props;
+  const { data, expenseData, checkpointData, clientConfigured, setClientId, setExpenseLocked, session } = props;
+  // Only this page says how long ago something happened, so only this page is drawn again every minute.
+  const now = useNow(60_000);
   // Connecting, restoring and forgetting change the spreadsheet, and with it the whole view, before they can say what came
   // of it. The answer is kept here, with the spreadsheet it is about, and shown only beside that one.
   const [answer, setAnswer] = useState<{ readonly message: Message | null; readonly about: string | undefined }>({
