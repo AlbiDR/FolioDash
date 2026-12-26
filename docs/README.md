@@ -74,6 +74,7 @@ How the project is run, verified, configured and released.
 | Document                                                                          | Covers                                                                                                           |
 | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | [Web quality contract](operations/web-quality.md)                                 | User journeys, accessibility, charts, errors, performance, security and the release evidence gate                |
+| [Content Security Policy](operations/content-security-policy.md)                  | What the built app may load and where it may send data, why, how it is checked and its limits                    |
 | [Testing](operations/testing.md)                                                  | What each check proves and where it runs, the ratchets, property tests and the mutation measurement              |
 | [Microanimations and interactions](operations/interactions.md)                    | The motion touchpoints, shared surface feedback and reduced-motion verification                                  |
 | [Checking motion on browsers and real devices](operations/motion-device-guide.md) | The checks, matrix, settings and results table for Safari, Firefox, phones, screen readers and the installed app |

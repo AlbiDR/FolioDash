@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import process from "node:process";
 import { type Browser, type Page, chromium, webkit } from "playwright";
 import { DEMO_START, screenArrived } from "../../lib/demo-page.ts";
+import { untilTrue } from "../../lib/audit-timing.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
 
 const ENGINES = [
@@ -38,7 +39,7 @@ async function open(browser: Browser, route: string, title: string, width: numbe
   }
   const url = `${site.origin}/?demo=typical#${route}`;
   await page.goto(url);
-  await page.waitForFunction(screenArrived(url, title));
+  await untilTrue(page, screenArrived(url, title));
   return {
     page,
     release: () => {

@@ -20,8 +20,9 @@ import {
   firefox,
   webkit,
 } from "playwright";
-import { WAIT } from "../../lib/audit-timing.ts";
+import { WAIT, untilTrue } from "../../lib/audit-timing.ts";
 import { atRest, sawArrival, WATCH_ARRIVAL } from "./arrival-probe.ts";
+import { policyProblems } from "./content-security-probe.ts";
 import { hideWhileFundOpens } from "./page-change-probe.ts";
 import { pressesDuringThemeChange, themeChangeOnNotice, themeJumps } from "./theme-change-probe.ts";
 import { HOLDINGS_FIT } from "./holdings-fit-probe.ts";
@@ -198,7 +199,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
       requestAnimationFrame(readFirstInset);`);
     await open(page, `${origin}/#overview`);
     // The section navigation may arrive after the fixed wait on a loaded runner; its first frame is what is judged.
-    await page.waitForFunction("window.__firstInsetClearsHeader !== undefined", null, { timeout: 30_000 });
+    await untilTrue(page, "window.__firstInsetClearsHeader !== undefined");
     await settle();
     expectThat(
       (await page.evaluate("!!document.querySelector('.hero .hero-value')")) === true,
@@ -248,7 +249,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
       await page.setViewportSize({ width, height: original?.height ?? 900 });
       await page.evaluate("document.fonts.ready");
       await delay(WAIT.engineStep);
-      await page.waitForFunction(`${HOLDINGS_FIT} === "ok"`, undefined, { timeout: WAIT.still }).catch(() => undefined);
+      await untilTrue(page, `${HOLDINGS_FIT} === "ok"`, WAIT.still).catch(() => undefined);
       return page.evaluate<string>(HOLDINGS_FIT);
     };
     for (const width of [320, 380, 600, 700, 1000]) {
@@ -283,21 +284,19 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         // Its cards may still be on their way to the new layout, and a slow runner drew no frame for over 1.5 seconds here
         // (2026-12-26), so it has the time a slow runner may take. It ends as
         // soon as the bar is right, and a bar that never gets it right still fails.
-        const judged = await page
-          .waitForFunction(
-            () => {
-              const bar = document.querySelector<HTMLElement>(".page-nav");
-              if (bar === null) return false;
-              const onLine = Math.abs(bar.getBoundingClientRect().top - parseFloat(getComputedStyle(bar).top)) < 1;
-              return bar.dataset["pinned"] === String(onLine);
-            },
-            undefined,
-            { timeout: WAIT.slowStart },
-          )
-          .then(
-            () => true,
-            () => false,
-          );
+        const judged = await untilTrue(
+          page,
+          () => {
+            const bar = document.querySelector<HTMLElement>(".page-nav");
+            if (bar === null) return false;
+            const onLine = Math.abs(bar.getBoundingClientRect().top - parseFloat(getComputedStyle(bar).top)) < 1;
+            return bar.dataset["pinned"] === String(onLine);
+          },
+          WAIT.slowStart,
+        ).then(
+          () => true,
+          () => false,
+        );
         // What it measured, so a failure on another machine can be told apart from a slow one.
         const measured = judged
           ? ""
@@ -416,9 +415,13 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
     const told = await hideWhileFundOpens(page);
     if (told === null) notes.push(`${where}: no fund to open or no amounts button`);
     else expectThat(told.length === 0, `hiding amounts while a fund opens: ${told.join("; ")}`, where);
+    // The browser itself refuses what the app never needs, and nothing it does need (docs/operations/content-security-policy.md).
+    const policy = await policyProblems(context, `${origin}/#overview`);
+    expectThat(policy.length === 0, `the Content Security Policy: ${policy.join("; ")}`, where);
+    // Read before the picture is taken: Playwright adds a style tag for it in WebKit, which the policy refuses.
+    expectThat(errors.length === 0, `script or console errors: ${errors.slice(0, 3).join(" | ")}`, where);
     mkdirSync(OUT, { recursive: true });
     await page.screenshot({ path: join(videos, "end.png"), fullPage: false });
-    expectThat(errors.length === 0, `script or console errors: ${errors.slice(0, 3).join(" | ")}`, where);
   } finally {
     await context.close();
     await browser.close();

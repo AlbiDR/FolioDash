@@ -2,6 +2,7 @@
 // were shared (phase 8 of the 2026-12-07 consolidation). Change a wait here, never at a call site. Waits
 // inside browser code an audit installs (synthetic latency, in-page polling) stay with that code.
 import { setTimeout as delay } from "node:timers/promises";
+import type { Page } from "playwright";
 import { MOTION_SETTLED } from "./demo-page.ts";
 
 export const WAIT = {
@@ -74,4 +75,27 @@ export async function untilSettled(evaluate: (expression: string) => Promise<unk
     agreeing = (await evaluate(MOTION_SETTLED)) === true ? agreeing + 1 : 0;
     if (agreeing >= 2) return;
   }
+}
+
+/**
+ * Waits until something is true on the page, and fails when it is not in time. It asks from here, again and again:
+ * Playwright's own `waitForFunction` repeats its question with `eval`, which the app's Content Security Policy refuses.
+ */
+export async function untilTrue(page: Page, condition: string | (() => boolean), timeout = 30_000): Promise<void> {
+  const deadline = Date.now() + timeout;
+  let failure: unknown;
+  for (;;) {
+    try {
+      if ((await page.evaluate<unknown>(condition)) === true) return;
+      failure = undefined;
+    } catch (error) {
+      // A page that is changing address has no document to ask for a moment.
+      failure = error;
+    }
+    if (page.isClosed() || Date.now() >= deadline) break;
+    await delay(WAIT.poll);
+  }
+  throw new Error(`Not true on the page within ${String(timeout)} ms: ${String(condition).slice(0, 200)}`, {
+    cause: failure,
+  });
 }

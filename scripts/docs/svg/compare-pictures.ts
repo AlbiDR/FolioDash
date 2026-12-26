@@ -35,7 +35,7 @@ export async function comparePictures(svg: string, png: string, threshold: numbe
       image.src = source;
     });
   const reference = await load(`data:image/png;base64,${png}`);
-  const drawn = await load(URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })));
+  const drawn = await load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
   const width = reference.naturalWidth;
   const height = reference.naturalHeight;
   const canvasOf = (image: HTMLImageElement): HTMLCanvasElement => {

@@ -4,7 +4,7 @@
 // that end, a grey flash (docs/design/ui-system.md, 2026-12-08). The theme is flipped twice, so it ends where it began.
 import { setTimeout as delay } from "node:timers/promises";
 import type { Browser, Page } from "playwright";
-import { WAIT } from "../../lib/audit-timing.ts";
+import { WAIT, untilTrue } from "../../lib/audit-timing.ts";
 
 /** What started on the sample notice during a theme change, and in how many frames its top edge moved. */
 export interface ThemeChangeOnNotice {
@@ -124,9 +124,7 @@ export async function pressesDuringThemeChange(page: Page, touch: boolean): Prom
     await act();
   };
   const settled = (): Promise<unknown> =>
-    page.waitForFunction("!document.documentElement.matches('[data-theme-reveal],[data-theme-quiet]')", undefined, {
-      timeout: WAIT.still * 4,
-    });
+    untilTrue(page, "!document.documentElement.matches('[data-theme-reveal],[data-theme-quiet]')", WAIT.still * 4);
 
   await during(() => press(eyeAt));
   const told = await page.evaluate(async () => {

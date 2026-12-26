@@ -21,7 +21,7 @@ export async function comparePanels(
       };
       image.src = source;
     });
-  const drawn = await load(URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })));
+  const drawn = await load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
   const shares: number[] = [];
   for (const [index, box] of boxes.entries()) {
     const reference = await load(`data:image/png;base64,${pngs[index] ?? ""}`);

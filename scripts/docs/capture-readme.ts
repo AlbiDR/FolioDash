@@ -112,9 +112,9 @@ async function capture(
   // Applied after the safety checks above, which read the page's visible text.
   const cssText = `${CLEAR_CSS}${mobile ? "" : DESKTOP_CSS}${view.crop?.hide === undefined ? "" : `${view.crop.hide}{display:none!important}`}${view.crop?.style ?? ""}`;
   await evaluateWith((css: string) => {
-    const style = document.createElement("style");
-    style.textContent = css;
-    document.head.append(style);
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    document.adoptedStyleSheets.push(sheet);
   }, cssText);
   await evaluate(shadowsScript);
   if (mobile) await evaluate(`__shadows.dropWideShadows("#main-content", ${String(PHONE_GUTTER)})`);

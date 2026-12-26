@@ -24,7 +24,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import process from "node:process";
 import { parseArgs } from "node:util";
 import { chromium, webkit, type Browser, type BrowserContext, type Page } from "playwright";
-import { WAIT } from "../../lib/audit-timing.ts";
+import { WAIT, untilTrue } from "../../lib/audit-timing.ts";
 import { chromeLaunch } from "../../lib/chrome.ts";
 import { DEMO_START, SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
@@ -165,8 +165,13 @@ async function openPage(context: BrowserContext, origin: string, screen: Screen,
   const page = await context.newPage();
   const url = `${origin}/?demo=typical#${screen.route}`;
   await page.goto(url, { waitUntil: "domcontentloaded" });
-  await page.waitForFunction(screenArrived(url, SCREEN_HEADINGS[screen.route] ?? null), null, { timeout: 30_000 });
-  if (style !== "") await page.addStyleTag({ content: style });
+  await untilTrue(page, screenArrived(url, SCREEN_HEADINGS[screen.route] ?? null));
+  if (style !== "")
+    await page.evaluate((css) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(css);
+      document.adoptedStyleSheets.push(sheet);
+    }, style);
   await page.evaluate(INSTALL);
   await delay(WAIT.arrival + WAIT.still);
   return page;

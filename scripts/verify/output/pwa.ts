@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import process from "node:process";
+import { contentSecurityPolicy } from "../../../config/content-security-policy.ts";
 import { pngContent } from "../../artifacts/png-content.ts";
 
 const PUBLIC = "src/interfaces/web/public";
@@ -115,6 +116,13 @@ if (!existsSync(`${DIST}/sw.js`)) {
     (page.match(/name="theme-color"/gu) ?? []).length === 1,
     "the page needs one theme-color tag for Android Chrome",
   );
+  // The policy must govern everything after it, and match the page it ships in: a changed inline script would be refused.
+  const policyTag = /<meta http-equiv="Content-Security-Policy" content="([^"]*)" \/>/u.exec(page);
+  check(policyTag?.[1] === contentSecurityPolicy(page), "the page's Content Security Policy is missing or out of date");
+  check(
+    policyTag !== null && policyTag.index < page.search(/<(?:script|link|style)\b/u),
+    "the Content Security Policy must come before every script, style and link",
+  );
   check(page.includes("icons/favicon-48.png"), "the page must link the PNG favicon fallback");
   check(/rel="manifest"/u.test(page), "the page does not link the manifest");
   check(/rel="apple-touch-icon"/u.test(page), "the page does not link the Apple touch icon");
@@ -158,6 +166,11 @@ if (!existsSync(`${DIST}/sw.js`)) {
   } else {
     const policy = readFileSync(`${DIST}/privacy/index.html`, "utf8");
     check(!/<script/iu.test(policy), "the privacy page must contain no script");
+    check(
+      /http-equiv="Content-Security-Policy"\s+content="([^"]*)"/u.exec(policy)?.[1] ===
+        "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'",
+      "the privacy page needs its own Content Security Policy: no script and no request",
+    );
     check(
       policy.includes('<link rel="canonical" href="https://albidr.github.io/FolioDash/privacy/"'),
       "the privacy page needs its public canonical URL",

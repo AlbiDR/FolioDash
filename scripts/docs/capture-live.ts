@@ -90,7 +90,7 @@ async function photographScreen(
     phone ? navigation : { x: 0, y: 0, width: navigation.x + navigation.width + AROUND, height },
   );
   await browser.evaluate(
-    `document.head.append(Object.assign(document.createElement("style"), { textContent: ".topbar, .main-nav { visibility: hidden !important }" }))`,
+    `(() => { const sheet = new CSSStyleSheet(); sheet.replaceSync(".topbar, .main-nav { visibility: hidden !important }"); document.adoptedStyleSheets.push(sheet); })()`,
   );
   const start = Math.round(top) - AROUND;
   await photograph(browser, `${stem}.png`, {

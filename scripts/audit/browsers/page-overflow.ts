@@ -32,7 +32,7 @@ import {
 import type { FocusReport } from "./focus-ring.ts";
 import { MIN_RING_CONTRAST } from "../contrast/painted-colors.ts";
 import { pageScript } from "../../lib/page-script.ts";
-import { WAIT } from "../../lib/audit-timing.ts";
+import { WAIT, untilTrue } from "../../lib/audit-timing.ts";
 import { pick, shardFrom } from "../../lib/shard.ts";
 import { SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
 
@@ -104,12 +104,10 @@ async function openScreen(page: Page, route: string, where: string): Promise<voi
     location.hash = target;
   }, route);
   const url = await page.evaluate("location.href");
-  const arrived = await page
-    .waitForFunction(screenArrived(String(url), SCREEN_HEADINGS[route] ?? null), null, { timeout: 30_000 })
-    .then(
-      () => true,
-      () => false,
-    );
+  const arrived = await untilTrue(page, screenArrived(String(url), SCREEN_HEADINGS[route] ?? null)).then(
+    () => true,
+    () => false,
+  );
   expectThat(arrived, "the screen did not arrive within thirty seconds", `${where}, ${route}`);
   await delay(WAIT.arrival);
 }

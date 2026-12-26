@@ -1,7 +1,7 @@
 // What the cross-engine audit asks of a page that is still arriving (cross-engine.ts): did it animate, and has it landed.
 // Both answers come from the page itself, because a busy runner outlasts any fixed wait.
 import type { Page } from "playwright";
-import { WAIT } from "../../lib/audit-timing.ts";
+import { WAIT, untilTrue } from "../../lib/audit-timing.ts";
 import { MOTION_SETTLED } from "../../lib/demo-page.ts";
 
 /**
@@ -19,7 +19,7 @@ export const WATCH_ARRIVAL = `window.__sawAnimation = false;
 
 /** Whether an animation has started since the page loaded, or starts within the time a slow runner needs. */
 export async function sawArrival(page: Page): Promise<boolean> {
-  return page.waitForFunction("window.__sawAnimation === true", undefined, { timeout: WAIT.slowStart }).then(
+  return untilTrue(page, "window.__sawAnimation === true", WAIT.slowStart).then(
     () => true,
     () => false,
   );
@@ -31,7 +31,7 @@ export async function sawArrival(page: Page): Promise<boolean> {
  */
 export async function atRest(page: Page, selector: string): Promise<boolean> {
   const landed = `!!document.querySelector(${JSON.stringify(selector)}) && ${MOTION_SETTLED}`;
-  return page.waitForFunction(landed, undefined, { timeout: WAIT.slowStart }).then(
+  return untilTrue(page, landed, WAIT.slowStart).then(
     () => true,
     () => false,
   );

@@ -9,7 +9,7 @@ export async function renderSvg(svg: string, width: number, height: number, scal
     image.onerror = () => {
       reject(new Error("The picture would not load."));
     };
-    image.src = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   });
   const factor = Math.min(scale, 16_000 / Math.max(width, height));
   const canvas = document.createElement("canvas");

@@ -134,12 +134,13 @@ export async function inspectShareBar(): Promise<string[]> {
     );
     if (morphs) {
       // Simulate a renderer with unavailable scroll effects and the bar still on a stale transform.
-      const stale = document.createElement("style");
-      stale.textContent = `
+      // A constructed sheet: the page's Content Security Policy refuses a style tag.
+      const stale = new CSSStyleSheet();
+      stale.replaceSync(`
         .holdings-share, .page-nav::before { animation-name: none !important }
         .holdings-share { transform: translate(48px, 60px) }
-      `;
-      document.head.append(stale);
+      `);
+      document.adoptedStyleSheets.push(stale);
       try {
         const parked = await jump(edge + 24);
         check(
@@ -150,7 +151,7 @@ export async function inspectShareBar(): Promise<string[]> {
           "the bar is pinned and as wide as it should be even if the scroll effects stall",
         );
       } finally {
-        stale.remove();
+        document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== stale);
       }
     }
     check(document.documentElement.scrollWidth <= window.innerWidth, "the bar stays inside the page");
