@@ -129,16 +129,19 @@ export async function needsOrganization(
   workbookId: string,
   expectedViews: readonly string[] = [],
 ): Promise<RestResult<boolean> & { readonly tabCount?: number }> {
-  const version = await outdatedLayout(rest, token, workbookId);
-  if (!version.ok || expectedViews.length === 0) return version;
-  // The tab listing is already read here, so the workbook's size costs no further request.
-  const tabs = await listTabs(rest, token, workbookId);
+  // Two separate reads side by side, so either can fail without taking the other's answer with it.
+  const [version, tabs] = await Promise.all([
+    outdatedLayout(rest, token, workbookId),
+    expectedViews.length === 0 ? null : listTabs(rest, token, workbookId),
+  ]);
+  if (!version.ok || tabs === null) return version;
   if (!tabs.ok) return version.value ? version : tabs;
   return {
     ok: true,
     value:
       version.value ||
       expectedViews.some((title) => !tabs.value.some((tab) => tab.title === title || tab.viewRoles.includes(title))),
+    // The listing is already read here, so the workbook's size costs no further request.
     tabCount: tabs.value.length,
   };
 }
