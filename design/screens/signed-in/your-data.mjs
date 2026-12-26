@@ -46,9 +46,9 @@ function connected(body, phone) {
   // under the words about a shared device, which is what the button is for: the third of three columns
   const forget = phone ? where : frame(where, { name: "Forget", layout: "h", main: "max" });
   P.actions(phone ? forget : frame(forget, { name: "Third column", layout: "v", w: 352, sizingH: "fixed" }), phone, [["Forget this device"]]);
-  const rows = P.group(where, "Rows", "space/2");
-  checkpoints(rows);
-  P.disclosure(rows, "How staying connected works");
+  const ways = P.group(where, "Rows", "space/2");
+  checkpoints(ways);
+  P.disclosure(ways, "How staying connected works");
 
   const x = P.sheet(body, "Your work expense history", phone);
   P.h(x, "Your work expense history");
