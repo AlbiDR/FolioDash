@@ -92,8 +92,10 @@ self.addEventListener("activate", (event) => {
       .then(() => self.clients.claim())
       .then(async () => {
         if (!replacedBrokenShell) return;
-        // The windows that were blank show the fixed version now.
-        for (const client of await self.clients.matchAll({ type: "window" })) await client.navigate(client.url);
+        // The windows that were blank show the fixed version now. This never waits for them: a page load is answered only
+        // once this activation has ended, so each would wait for the other and the windows would stay blank.
+        for (const client of await self.clients.matchAll({ type: "window" }))
+          void client.navigate(client.url).catch(() => null);
       }),
   );
 });
