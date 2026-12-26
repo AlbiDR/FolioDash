@@ -88,41 +88,12 @@ function row(payload: unknown): string[] {
   return ["1", text, sha256Hex(text)];
 }
 
-/**
- * Read-only discovery and a checksum-verified read of every payload. An anchor without its records tab, an unknown
- * marker or a damaged row is `damaged`; nothing is reset or recreated. `expectedInitialized` makes a vanished log
- * damaged rather than absent.
- */
-export async function readLog(
-  rest: RestClient,
-  token: string,
-  id: string,
-  log: AppendLog,
-  expectedInitialized = false,
-): Promise<LogRows> {
-  const found = await inspect(rest, token, id, log);
-  if (found.status !== "ok") return found;
-  const records = found.tabs.filter((tab) => tab.markers.includes(log.role));
-  const anchors = found.tabs.filter((tab) => tab.markers.includes(ANCHOR));
+/** The rows of the tab with this title, checked one by one. It never rejects: `callRest` turns every failure into a result. */
+async function readRows(rest: RestClient, token: string, id: string, title: string, log: AppendLog): Promise<LogRows> {
   const damaged = { status: "damaged" } as const;
-  if (found.tabs.some((tab) => tab.markers.some((marker) => marker !== log.role && marker !== ANCHOR))) return damaged;
-  if (records.length === 0 && anchors.length === 0) return expectedInitialized ? damaged : { status: "absent" };
-  const tab = records[0];
-  const anchor = anchors[0];
-  if (
-    records.length !== 1 ||
-    anchors.length !== 1 ||
-    tab === undefined ||
-    anchor === undefined ||
-    tab.markers.length !== 1 ||
-    anchor.markers.length !== 1 ||
-    tab.id === anchor.id ||
-    anchor.title !== LEDGER_TAB
-  )
-    return damaged;
   const answer = await callRest(rest, token, {
     method: "GET",
-    url: valuesUrl(id, quotedRange(tab.title, "A:C"), "read"),
+    url: valuesUrl(id, quotedRange(title, "A:C"), "read"),
   });
   if (!answer.ok) return { status: "unavailable", message: log.unreadable };
   const values = asRecord(answer.value)?.["values"];
@@ -145,6 +116,52 @@ export async function readLog(
     }
   }
   return { status: "ok", payloads };
+}
+
+/**
+ * Read-only discovery and a checksum-verified read of every payload. An anchor without its records tab, an unknown
+ * marker or a damaged row is `damaged`; nothing is reset or recreated. `expectedInitialized` makes a vanished log
+ * damaged rather than absent.
+ *
+ * A log known to exist has its rows asked for beside the description, under its usual title, so one wait does for both.
+ * The markers still decide which tab holds the records: those rows count only when the description names exactly that
+ * tab and every row passes. Anything else is read again after the description, so only that later read can report a
+ * failure or damage. Neither request starts before this call, so nothing read here is older than the question.
+ */
+export async function readLog(
+  rest: RestClient,
+  token: string,
+  id: string,
+  log: AppendLog,
+  expectedInitialized = false,
+): Promise<LogRows> {
+  const describing = inspect(rest, token, id, log);
+  const early = expectedInitialized ? readRows(rest, token, id, log.title, log) : null;
+  const found = await describing;
+  if (found.status !== "ok") return found;
+  const records = found.tabs.filter((tab) => tab.markers.includes(log.role));
+  const anchors = found.tabs.filter((tab) => tab.markers.includes(ANCHOR));
+  const damaged = { status: "damaged" } as const;
+  if (found.tabs.some((tab) => tab.markers.some((marker) => marker !== log.role && marker !== ANCHOR))) return damaged;
+  if (records.length === 0 && anchors.length === 0) return expectedInitialized ? damaged : { status: "absent" };
+  const tab = records[0];
+  const anchor = anchors[0];
+  if (
+    records.length !== 1 ||
+    anchors.length !== 1 ||
+    tab === undefined ||
+    anchor === undefined ||
+    tab.markers.length !== 1 ||
+    anchor.markers.length !== 1 ||
+    tab.id === anchor.id ||
+    anchor.title !== LEDGER_TAB
+  )
+    return damaged;
+  if (early !== null && tab.title === log.title) {
+    const rows = await early;
+    if (rows.status === "ok") return rows;
+  }
+  return readRows(rest, token, id, tab.title, log);
 }
 
 /**

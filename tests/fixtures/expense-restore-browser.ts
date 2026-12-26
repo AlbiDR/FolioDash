@@ -60,7 +60,8 @@ async function sessionFor(provider: FakeGoogle, prefix: string, intercept: boole
       } catch (error) {
         if (intercept && blockNextCheck && call.url.includes(":batchUpdate")) {
           blockNextCheck = false;
-          provider.faults.push({ match: /^GET .*\/values\//u, network: true });
+          // A log known to exist has its rows asked for early, and again after the description: both are lost.
+          for (let read = 0; read < 2; read++) provider.faults.push({ match: /^GET .*\/values\//u, network: true });
         }
         throw error;
       }

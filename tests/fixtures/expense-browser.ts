@@ -61,7 +61,8 @@ async function start(): Promise<void> {
       } catch (error) {
         if (blockNextCheck && call.url.includes(":append")) {
           blockNextCheck = false;
-          google.faults.push({ match: /^GET .*\/values\//u, network: true });
+          // A log known to exist has its rows asked for early, and again after the description: both are lost.
+          for (let read = 0; read < 2; read++) google.faults.push({ match: /^GET .*\/values\//u, network: true });
         }
         throw error;
       }
