@@ -303,7 +303,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 9cad9846dbc6-1 | [change-cue.test.tsx:83](../../src/interfaces/web/shared/ui/browser/change-cue.test.tsx#L83) | button / action | declined | SOURCE CLASSIFIED; STATES OPEN |
 | 9b1dd5522976-1 | [icons.test.tsx:60](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L60) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
 | 42ac0f424be5-1 | [icons.test.tsx:86](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L86) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| 7a5f642c3dc7-1 | [icons.test.tsx:114](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L114) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| 7a5f642c3dc7-1 | [icons.test.tsx:115](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L115) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
 | 89ba933e390d-1 | [show-when.test.tsx:26](../../src/interfaces/web/shared/ui/browser/show-when.test.tsx#L26) | button / action | Fix | SOURCE CLASSIFIED; STATES OPEN |
 | 4b0294d29b9e-1 | [turning-icon.test.tsx:130](../../src/interfaces/web/shared/ui/browser/turning-icon.test.tsx#L130) | button / action | opener | SOURCE CLASSIFIED; STATES OPEN |
 | 3236431b7875-1 | [unfold.test.tsx:19](../../src/interfaces/web/shared/ui/browser/unfold.test.tsx#L19) | summary / action | More | SOURCE CLASSIFIED; STATES OPEN |
