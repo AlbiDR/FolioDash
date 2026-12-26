@@ -9,17 +9,27 @@ export function canonicalJson(value: unknown): string {
     if (!Number.isFinite(value)) throw new Error("A non-finite number cannot be written as JSON.");
     return JSON.stringify(value);
   }
-  if (Array.isArray(value)) return `[${value.map((entry) => canonicalJson(entry)).join(",")}]`;
+  // The text is joined as it goes: a list of parts for every object and array costs more than the text itself.
+  if (Array.isArray(value)) {
+    let text = "[";
+    let separator = "";
+    for (const entry of value as readonly unknown[]) {
+      text += separator + canonicalJson(entry);
+      separator = ",";
+    }
+    return `${text}]`;
+  }
   if (typeof value === "object") {
     const record = value as Record<string, unknown>;
-    const parts = Object.keys(record)
-      .sort()
-      .map((key) => {
-        const entry = record[key];
-        if (entry === undefined) throw new Error(`The property ${key} is undefined and cannot be written as JSON.`);
-        return `${JSON.stringify(key)}:${canonicalJson(entry)}`;
-      });
-    return `{${parts.join(",")}}`;
+    let text = "{";
+    let separator = "";
+    for (const key of Object.keys(record).sort()) {
+      const entry = record[key];
+      if (entry === undefined) throw new Error(`The property ${key} is undefined and cannot be written as JSON.`);
+      text += `${separator}${JSON.stringify(key)}:${canonicalJson(entry)}`;
+      separator = ",";
+    }
+    return `${text}}`;
   }
   throw new Error("This value cannot be written as JSON.");
 }

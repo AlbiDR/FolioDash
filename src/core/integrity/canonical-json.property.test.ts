@@ -15,7 +15,23 @@ function reverseKeys(value: unknown): unknown {
   return value;
 }
 
+/** The definition written plainly: every part in a list, keys sorted by UTF-16 unit, joined with commas. */
+function byDefinition(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(byDefinition).join()}]`;
+  if (typeof value !== "object" || value === null) return JSON.stringify(value);
+  const entries = Object.entries(value).sort(([left], [right]) => (left < right ? -1 : 1));
+  return `{${entries.map(([key, child]) => `${JSON.stringify(key)}:${byDefinition(child)}`).join()}}`;
+}
+
 describe("canonical JSON", () => {
+  it("is exactly the text its definition gives, broken characters included", async () => {
+    await fc.assert(
+      fc.property(fc.jsonValue({ stringUnit: "binary" }), (value) => {
+        expect(canonicalJson(value)).toBe(byDefinition(value));
+      }),
+    );
+  });
+
   it("does not depend on the order in which an object's keys were inserted", async () => {
     await fc.assert(
       fc.property(fc.jsonValue(), (value) => {

@@ -18,13 +18,18 @@ const encoder = new TextEncoder();
 const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?:^|[^\ud800-\udbff])[\udc00-\udfff]/;
 const schedule = new Int32Array(64);
 
+/** The platform's own check where the browser has it (it is newer than this project's language version), else the pattern. */
+function hasLoneSurrogate(text: string & { readonly isWellFormed?: () => boolean }): boolean {
+  return typeof text.isWellFormed === "function" ? !text.isWellFormed() : LONE_SURROGATE.test(text);
+}
+
 /**
  * The UTF-8 bytes of the text. A well-formed string takes the platform encoder. A lone surrogate is written as the
  * three bytes of its own code point, which is what every checksum already stored was computed from (the platform
  * encoder would write U+FFFD instead and change them), so such text keeps the explicit encoding.
  */
 function utf8Bytes(text: string): Uint8Array {
-  if (!LONE_SURROGATE.test(text)) return encoder.encode(text);
+  if (!hasLoneSurrogate(text)) return encoder.encode(text);
   const bytes: number[] = [];
   for (const character of text) {
     const code = character.codePointAt(0) ?? 0;
@@ -76,7 +81,7 @@ export function sha256Hex(text: string): string {
     for (let index = 0; index < 64; index++) {
       const sum1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
       const choice = (e & f) ^ (~e & g);
-      const temp1 = (h + sum1 + choice + (ROUND_CONSTANTS[index] ?? 0) + (schedule[index] ?? 0)) | 0;
+      const temp1 = (h + sum1 + choice + (ROUND_CONSTANTS[index] as number) + (schedule[index] as number)) | 0;
       const sum0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
       const majority = (a & b) ^ (a & c) ^ (b & c);
       const temp2 = (sum0 + majority) | 0;
