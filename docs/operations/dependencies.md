@@ -51,6 +51,12 @@ TypeScript 7 has no JavaScript compiler API, so nothing in the repository import
 
 Prettier was added on 2026-11-17 for the organization standard. Prettier 3.10.3, MIT licence, development dependency only, exact-pinned. It is pinned exactly because formatter output changes between releases, and a drifting range would make the format check flaky. Release 3.10.3 was published on 2026-12-14; the owner chose to keep every dependency on its latest release (2026-12-20). It runs only at development time through `npm run format` and `npm run verify:format`, with configuration in `config/prettier.json`, and ships nothing to the browser. It is installed with `--ignore-scripts` like every other dependency. Markdown, YAML and the public asset folder are outside its scope for now.
 
+## Charts: d3-array
+
+`d3-array` 3.2.5 (ISC, with `@types/d3-array` 3.2.2, MIT, development only) is the one chart package in the application. It supplies `ticks`, the round values on a value axis. On 2026-12-26 it replaced `d3-scale` and `d3-shape`, which also brought in d3's color, format, interpolation, path and calendar packages. The linear scale and the ticks of a short period are in `src/interfaces/web/presentation/charts/axis/plot-scale.ts`; the line paths are in `src/interfaces/web/presentation/charts/line-chart-geometry.ts`.
+
+Before the packages were removed, both versions of `computeLineChart` drew 461,703 random synthetic charts, 315,661 of them shorter than 62 days, with whole-day dates. Every result was identical, character for character.
+
 ## Browser component tests
 
 Added on 2026-11-26 as the FD-008 evaluation for this dependency. Both are development dependencies, exact-pinned, installed with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`, and neither ships in the application (`npm ls --omit=dev` finds neither). `npm audit` reports no vulnerability.

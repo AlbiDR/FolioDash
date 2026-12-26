@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { scaleLinear } from "d3-scale";
+import { ticks as roundTicks } from "d3-array";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { usePrivacy } from "../privacy/privacy";
 import { ChartDateControl } from "./chart-date-control";
@@ -111,7 +111,7 @@ export function MonthlyBars(props: {
   // serves both sides, so a euro is the same height above and below the zero line; only the labels differ.
   const low = Math.min(0, ...present);
   const high = Math.max(0, ...present);
-  const found = scaleLinear().domain([low, high]).ticks(12);
+  const found = roundTicks(low, high, 12);
   const fine = found.length >= 2 ? (found[1] ?? 0) - (found[0] ?? 0) : 0;
   const exact = (value: number): number => Number(value.toPrecision(12));
   const bottom = fine > 0 ? exact(Math.floor(low / fine + 1e-9) * fine) : low;

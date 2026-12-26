@@ -118,7 +118,7 @@ export function architectureProblems(sources: readonly SourceFile[]): string[] {
       }
       if (!spec.startsWith(".")) {
         const externalAllowed = ["app", "shared", "presentation"].includes(owner) || owner.startsWith("feature:");
-        if (!externalAllowed || !/^(?:preact(?:\/|$)|d3-(?:array|scale|shape)$)/.test(spec))
+        if (!externalAllowed || !/^(?:preact(?:\/|$)|d3-array$)/.test(spec))
           fail(`forbidden external dependency ${spec}`);
         return;
       }

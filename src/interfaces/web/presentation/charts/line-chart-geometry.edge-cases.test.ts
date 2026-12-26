@@ -24,6 +24,13 @@ describe("chart geometry", () => {
     expect(chart.series[0]?.points.map((point) => point.value)).toEqual([100, 200]);
   });
 
+  it("writes straight and stepped lines as plain path commands, one corner to a statement", () => {
+    const wide = { ...LAYOUT, width: 186, height: 140, margin: { top: 0, right: 78, bottom: 40, left: 8 } };
+    const chart = computeLineChart([line("a", [0, 10, 5]), { ...line("b", [0, 10, 5]), dashed: true }], wide);
+    expect(chart.series[0]?.paths).toEqual(["M8,100L58,9.09L108,54.55"]);
+    expect(chart.series[1]?.paths).toEqual(["M8,100L58,100L58,9.09L108,9.09L108,54.55"]);
+  });
+
   it("puts a flat series in the middle of the plot, with room above and below, not on an edge", () => {
     const chart = computeLineChart([line("a", [100, 100, 100])], LAYOUT);
     const middle = chart.plot.top + chart.plot.height / 2;

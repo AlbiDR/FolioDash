@@ -1,5 +1,5 @@
-import { scaleLinear, scaleUtc } from "d3-scale";
-import { curveLinear, curveStepAfter, line } from "d3-shape";
+import { ticks } from "d3-array";
+import { linearScale, shortPeriodTicks } from "./axis/plot-scale";
 import { monotoneSegments } from "./estimate/monotone";
 import type { FundColor } from "../fund-color";
 
@@ -121,24 +121,18 @@ const FINE_TARGET = 12;
 export function roundedAxis(low: number, high: number): readonly [number, number, readonly number[]] {
   const exact = (value: number): number => Number(value.toPrecision(12));
   const stepOf = (target: number): number => {
-    const found = scaleLinear().domain([low, high]).ticks(target);
-    const first = found[0];
-    const second = found[1];
+    const [first, second] = ticks(low, high, target);
     return first === undefined || second === undefined ? 0 : second - first;
   };
   const fine = stepOf(FINE_TARGET);
   const coarse = stepOf(TICK_TARGET);
-  if (!(fine > 0) || !(coarse > 0)) {
-    const scale = scaleLinear().domain([low, high]).nice(TICK_TARGET);
-    const [start, end] = scale.domain() as [number, number];
-    return [start, end, scale.ticks(TICK_TARGET)];
-  }
+  // Too narrow a range for two different steps: the axis is the range itself.
+  if (!(fine > 0) || !(coarse > 0)) return [low, high, ticks(low, high, TICK_TARGET)];
   const floor = exact(Math.floor(low / fine + 1e-9) * fine);
   const ceiling = exact(Math.ceil(high / fine - 1e-9) * fine);
-  const between = scaleLinear()
-    .domain([floor, ceiling])
-    .ticks(TICK_TARGET)
-    .filter((tick) => tick - floor >= coarse * 0.6 - 1e-9 && ceiling - tick >= coarse * 0.6 - 1e-9);
+  const between = ticks(floor, ceiling, TICK_TARGET).filter(
+    (tick) => tick - floor >= coarse * 0.6 - 1e-9 && ceiling - tick >= coarse * 0.6 - 1e-9,
+  );
   return [floor, ceiling, [floor, ...between, ceiling]];
 }
 
@@ -152,21 +146,21 @@ export function monthScaleStep(spanInMonths: number): 1 | 3 | 12 {
 /**
  * One month scale for every line chart (portfolio-mobile-redesign.md, Rules shared by every card): the first of January,
  * April, July and October over a history of more than eight months, every January past three years, and every month
- * below that. Fewer than two such boundaries (a period of a month or so) leaves the scale's own ticks, whose month
+ * below that. Fewer than two such boundaries (a period of a month or so) leaves the ticks of a short period, whose month
  * names repeat and are dropped (axis-labels.ts). Which labels fit is decided where they are drawn, never here.
  */
-function monthTicks(minTime: number, maxTime: number): Date[] | null {
+function monthTicks(minTime: number, maxTime: number): number[] | null {
   const every = monthScaleStep((maxTime - minTime) / MONTH_MS);
   const start = new Date(minTime);
-  const ticks: Date[] = [];
+  const starts: number[] = [];
   let month = Math.ceil((start.getUTCFullYear() * 12 + start.getUTCMonth()) / every) * every;
   for (;;) {
     const time = Date.UTC(Math.floor(month / 12), month % 12, 1);
     if (time > maxTime) break;
-    if (time >= minTime) ticks.push(new Date(time));
+    if (time >= minTime) starts.push(time);
     month += every;
   }
-  return ticks.length >= 2 ? ticks : null;
+  return starts.length >= 2 ? starts : null;
 }
 
 function round(value: number): number {
@@ -221,9 +215,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     maxValue += pad;
   }
 
-  const xScale = scaleUtc()
-    .domain([new Date(minTime), new Date(maxTime)])
-    .range([plot.left, plot.left + plot.width]);
+  const xScale = linearScale([minTime, maxTime], [plot.left, plot.left + plot.width]);
   // Round, evenly spaced steps (portfolio-mobile-redesign.md, Rules shared by every card): the axis spans a rounded range
   // around the data, a small buffer rounded outward to the next step, and labels only those steps, never the latest or
   // highest value, which the end dot and the figures above the chart carry. The buffer never crosses zero, so values
@@ -233,23 +225,19 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     minValue >= 0 ? Math.max(0, minValue - buffer) : minValue - buffer,
     maxValue <= 0 ? Math.min(0, maxValue + buffer) : maxValue + buffer,
   );
-  const yScale = scaleLinear()
-    .domain([lowValue, highValue])
-    .range([plot.top + plot.height, plot.top]);
+  const yScale = linearScale([lowValue, highValue], [plot.top + plot.height, plot.top]);
   // A chart that fills the days between statements keeps straight segments for what was recorded (the filled line,
   // which illustrates the days between, is the rounded one drawn by estimate/estimated-gap-layer.tsx). A chart
   // without the filled line draws its value lines as the same monotone curve, which passes through every statement and never goes beyond the two values it joins. Net invested
   // (dashed, or a quiet companion) changes only when money is added, so it holds its value until the next statement.
-  const straight = line<PlottedPoint>()
-    .x((point) => point.x)
-    .y((point) => point.y)
-    .curve(curveLinear)
-    .digits(2);
-  const stepped = line<PlottedPoint>()
-    .x((point) => point.x)
-    .y((point) => point.y)
-    .curve(curveStepAfter)
-    .digits(2);
+  const straight = (run: readonly PlottedPoint[]): string =>
+    `M${run.map((point) => `${String(point.x)},${String(point.y)}`).join("L")}`;
+  const stepped = (run: readonly PlottedPoint[]): string =>
+    run.reduce((path, point, index) => {
+      const at = `${String(point.x)},${String(point.y)}`;
+      const before = run[index - 1];
+      return before === undefined ? `M${at}` : `${path}L${String(point.x)},${String(before.y)}L${at}`;
+    }, "");
   const rounded = (run: readonly PlottedPoint[]): string => {
     const at = (x: number, y: number): string => `${String(round(x))},${String(round(y))}`;
     const first = run[0] as PlottedPoint;
@@ -294,7 +282,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
         value: point.value,
         detail: point.detail ?? null,
         role: point.role ?? null,
-        x: round(xScale(new Date(point.time))),
+        x: round(xScale(point.time)),
         y: round(yScale(layout.zeroFloor === true ? Math.max(0, point.value) : point.value)),
       };
       points.push(placed);
@@ -318,10 +306,9 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
   return {
     empty: false,
     plot,
-    xTicks: (monthTicks(minTime, maxTime) ?? xScale.ticks(Math.max(2, Math.floor(plot.width / 110)))).map((date) => ({
-      time: date.getTime(),
-      x: round(xScale(date)),
-    })),
+    xTicks: (
+      monthTicks(minTime, maxTime) ?? shortPeriodTicks(minTime, maxTime, Math.max(2, Math.floor(plot.width / 110)))
+    ).map((time) => ({ time, x: round(xScale(time)) })),
     yTicks: yTickValues.map((value) => ({ value, y: round(yScale(value)) })),
     series: plotted,
     domain: {

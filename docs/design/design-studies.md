@@ -7,7 +7,7 @@ What each isolated design study compared, what the owner chose or rejected, and 
 ## Using this page
 
 - Before proposing a chart or Portfolio change, check the decided and rejected rows here. A rejected treatment needs a new owner decision, not a new study of the same idea.
-- Each study changed one thing per card, from invented figures, drawn as illustrative SVG with the same `d3-scale` and `d3-shape` modules as the production chart. None was the production renderer and none involved a financial calculation. A new study should keep those rules.
+- Each study changed one thing per card, from invented figures, drawn as illustrative SVG with the same `d3-scale` and `d3-shape` modules as the production chart then used. None was the production renderer and none involved a financial calculation. A new study should keep those rules.
 - The generators, the Portfolio study's audit and the two original study notes were removed in the commit that added this page. To see them again, find that commit with `git log --diff-filter=A -- docs/design/design-studies.md`, list what it removed with `git show --stat` on it, and restore the files from its parent.
 
 ## Chart look (decided 2026-11-30)

@@ -161,6 +161,12 @@ describe("dependency law", () => {
       ]),
     ).toEqual([]);
   });
+  it("accepts d3-array and rejects the larger d3 packages it replaced", () => {
+    const chart = "src/interfaces/web/presentation/charts/chart.ts";
+    expect(architectureProblems([{ file: chart, text: 'import "d3-array";' }])).toEqual([]);
+    for (const name of ["d3-scale", "d3-shape"])
+      expect(architectureProblems([{ file: chart, text: `import "${name}";` }]).length).toBeGreaterThan(0);
+  });
   it("rejects production dependencies on tests, fixtures and unowned source", () => {
     for (const target of ["src/core/Money.test.ts", "tests/fixtures/Synthetic.ts", "src/misc.ts"]) {
       const spec =
