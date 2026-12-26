@@ -83,6 +83,8 @@ it("while amounts are hidden, a typed amount finds nothing and Largest first wai
 it("keeps a filtered day while it fades, out of reach, then glides the others with their card around them", async () => {
   render(<ActivityView days={[day("2026-11-09"), day("2026-11-10"), day("2026-11-17"), day("2026-11-18")]} />, host);
   const card = host.querySelector(".activity-list");
+  // A row out of sight takes its place without a glide.
+  card?.scrollIntoView();
   const search = host.querySelector('input[type="search"]') as HTMLInputElement;
   search.value = "9 Nov";
   search.dispatchEvent(new Event("input", { bubbles: true }));
