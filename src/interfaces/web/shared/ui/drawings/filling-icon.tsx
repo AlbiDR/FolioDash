@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { useId } from "preact/hooks";
+import { useFillingMotion } from "./filling-motion";
 import { type FillingName, fillingDrawing, type Part } from "./icon-parts";
 
 const drawn = ([name, part]: readonly [string, Part]): JSX.Element => (
@@ -22,11 +23,17 @@ const drawn = ([name, part]: readonly [string, Part]): JSX.Element => (
  * @catalogue Motion
  * @instead swapping the line drawing of an icon for its solid one
  */
-export function FillingIcon(props: { readonly name: FillingName }): JSX.Element {
+export function FillingIcon(props: {
+  readonly name: FillingName;
+  /** Whether its link is the current one, which the link itself says to its readers. */
+  readonly current: boolean;
+}): JSX.Element {
   const id = useId();
+  const icon = useFillingMotion(props.current);
   const { lines, solid, cuts, from, reach } = fillingDrawing(props.name);
   return (
     <svg
+      ref={icon}
       class="filling-icon"
       viewBox="0 0 24 24"
       width={24}

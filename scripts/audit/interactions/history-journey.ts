@@ -57,8 +57,9 @@ export async function historyJourney({
   await evaluate(
     "(()=>{const n=document.querySelector('.cash-movements input');n.value='abc';n.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
+  // The review before it may still be leaving as a picture (shared/motion/step/step-camera.ts), which is not on the page.
   await check(
-    "!document.querySelector('.questions .summary')",
+    "!document.querySelector('.questions .summary:not(.step-copy *)')",
     "Cash review: unreadable movement amounts prevent a completed preview",
   );
   await evaluate(

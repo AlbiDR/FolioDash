@@ -15,19 +15,28 @@ svg[data-icon] > [data-part] {
       translate var(--duration-feedback) var(--ease-smooth);
   }
 }
+/* The two numbers of an icon that fills (below): how far it leans, and how far it is filled. */
+@property --lean {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --filled {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 /* The icons of the screens, in the sidebar and the bottom bar (shared/ui/drawings/filling-icon.tsx). Two numbers place every
- * part: --lean, 1 while a pointer or keyboard focus is on the link, and --filled, 1 for the screen you are on. Each part
- * eases its own place and size to where these put it, all on one curve and one length, so a press starts from what is drawn
- * at that moment, a hover still on its way included, and the way back is the same way. Selecting never ends the lean: the
- * solid drawing grows out of the lines as they stand, and only when the pointer leaves do both settle, together, on the
- * drawing itself. A touch has no lean, so there the drawing only fills. Under reduced motion nothing leans and the solid
- * drawing is there at once. */
+ * part: --lean, 1 while a pointer or keyboard focus is on the link, and --filled, 1 for the screen you are on. The rules
+ * here say where they rest and what they do to each part; drawings/filling-motion.ts takes them there, both on one curve and
+ * one length. So a press starts from what is drawn at that moment, a hover still on its way included, and the way back is
+ * the same way. Selecting never ends the lean: the solid drawing grows out of the lines as they stand, and only when the
+ * pointer leaves do both settle, together, on the drawing itself. A touch has no lean, so there the drawing only fills.
+ * Under reduced motion nothing leans and the solid drawing is there at once. */
 .filling-icon {
-  --lean: 0;
-  --filled: 0;
   overflow: visible;
 }
-.nav-link[aria-current="page"] > .filling-icon {
+.nav-link[aria-current="page"] {
   --filled: 1;
 }
 .filling-icon [data-part] {
@@ -44,12 +53,11 @@ svg[data-icon] > [data-part] {
   fill: black;
 }
 /* Each drawing is there alone where it rests, exactly as it was drawn, and both are there on the way. */
-.filling-solid,
-.nav-link[aria-current="page"] .filling-lines > [data-only="rest"] {
-  visibility: hidden;
+.filling-solid {
+  opacity: calc(1000 * var(--filled));
 }
-.nav-link[aria-current="page"] .filling-solid {
-  visibility: visible;
+.filling-lines > [data-only="rest"] {
+  opacity: calc(1000 * (1 - var(--filled)));
 }
 /* A line that becomes a cut gives its ink away as the solid drawing closes round it: a written line from its start to its
  * end, the plus into its middle. */
@@ -65,23 +73,8 @@ svg[data-icon] > [data-part] {
   scale: calc(1 - var(--filled));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .nav-link:focus-visible > .filling-icon {
+  .filling-icon[data-lean] {
     --lean: 1;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .nav-link:hover > .filling-icon {
-      --lean: 1;
-    }
-  }
-  .filling-icon [data-part],
-  .filling-solid {
-    /* style-allow layout-motion: stroke-width is a line inside the icon's own mask; no box on the page changes */
-    transition:
-      translate var(--time-turn-drawn) var(--ease-body),
-      scale var(--time-turn-drawn) var(--ease-body),
-      rotate var(--time-turn-drawn) var(--ease-body),
-      stroke-width var(--time-turn-drawn) var(--ease-body),
-      visibility var(--time-turn-drawn) var(--ease-body);
   }
   /* Portfolio: the trend climbs from the foot it shares with the area under it. */
   .filling-icon :is([data-part="trend"], [data-part="area"]) {

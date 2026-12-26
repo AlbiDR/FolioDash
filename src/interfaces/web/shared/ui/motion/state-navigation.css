@@ -53,10 +53,8 @@
       scale var(--duration-short) var(--ease-smooth),
       rotate var(--duration-feedback) var(--ease-smooth);
   }
-  .nav-list .nav-link svg {
-    transition:
-      transform var(--duration-feedback) var(--ease-smooth),
-      rotate var(--duration-feedback) var(--ease-smooth);
+  .nav-link svg {
+    transition: transform var(--duration-feedback) var(--ease-smooth);
   }
   .sidebar-toggle > svg {
     transition:

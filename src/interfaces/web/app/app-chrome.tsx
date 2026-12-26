@@ -60,7 +60,7 @@ export function AppNav(props: {
         {NAV.map((entry) => (
           <li key={entry.id}>
             <a class="nav-link" href={entry.href} aria-current={current === entry.id ? "page" : undefined}>
-              <FillingIcon name={entry.icon} />
+              <FillingIcon name={entry.icon} current={current === entry.id} />
               {entry.label}
             </a>
           </li>

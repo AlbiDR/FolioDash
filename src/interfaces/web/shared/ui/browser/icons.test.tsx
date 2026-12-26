@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import "../../tokens.css";
+import "../motion/state-navigation.css";
 import "../motion/state-icons.css";
 import { FillingIcon } from "../drawings/filling-icon";
 import { Icon } from "../icons";
@@ -57,7 +58,7 @@ it("rests as the line drawing and as the solid one, in the same element", async 
   const show = (current: boolean): SVGElement | null => {
     render(
       <a class="nav-link" aria-current={current ? "page" : undefined} href="#activity">
-        <FillingIcon name="activity" />
+        <FillingIcon name="activity" current={current} />
       </a>,
       host,
     );
@@ -66,7 +67,11 @@ it("rests as the line drawing and as the solid one, in the same element", async 
   const seen = async (svg: SVGElement | null): Promise<string[]> => {
     await Promise.allSettled((svg?.getAnimations({ subtree: true }) ?? []).map((animation) => animation.finished));
     return [...(svg?.querySelectorAll<SVGElement>(":scope > g > [data-part]") ?? [])]
-      .filter((part) => getComputedStyle(part).visibility === "visible")
+      .filter(
+        (part) =>
+          Number(getComputedStyle(part).opacity) > 0 &&
+          Number(getComputedStyle(part.parentElement ?? part).opacity) > 0,
+      )
       .map((part) => part.dataset["part"] ?? "");
   };
   const icon = show(false);
@@ -79,7 +84,7 @@ it("starts the solid drawing from the pose of the press and never sends a part b
   const show = (current: boolean): void => {
     render(
       <a class="nav-link" aria-current={current ? "page" : undefined} href="#overview">
-        <FillingIcon name="portfolio" />
+        <FillingIcon name="portfolio" current={current} />
       </a>,
       host,
     );
@@ -102,4 +107,25 @@ it("starts the solid drawing from the pose of the press and never sends a part b
   await watch(40);
   for (let index = 1; index < seen.length; index++)
     expect(seen[index]).toBeGreaterThanOrEqual((seen[index - 1] ?? 0) - 0.01);
+});
+
+it("keeps its lean while the picture of a page change lies over the link, and ends it once the pointer is outside", () => {
+  render(
+    <a class="nav-link" href="#overview">
+      <FillingIcon name="portfolio" current={false} />
+    </a>,
+    host,
+  );
+  const link = host.querySelector("a");
+  if (link === null) throw new Error("no link");
+  const box = link.getBoundingClientRect();
+  const inside = { clientX: box.left + 4, clientY: box.top + 4, pointerType: "mouse" };
+  const leans = (): boolean => link.querySelector("svg")?.hasAttribute("data-lean") ?? false;
+  link.dispatchEvent(new PointerEvent("pointerenter", { ...inside, pointerType: "touch" }));
+  expect(leans()).toBe(false);
+  link.dispatchEvent(new PointerEvent("pointerenter", inside));
+  link.dispatchEvent(new PointerEvent("pointerleave", inside));
+  expect(leans()).toBe(true);
+  document.dispatchEvent(new PointerEvent("pointermove", { clientX: box.right + 50, clientY: box.bottom + 50 }));
+  expect(leans()).toBe(false);
 });

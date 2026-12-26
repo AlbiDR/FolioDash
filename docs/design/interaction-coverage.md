@@ -133,7 +133,7 @@ One row is a source template; a fund-link template can render many controls. All
 
 | ID | Source | Element / family | Control or context | State review |
 |---|---|---|---|---|
-| d50bde365570-1 | [app-chrome.tsx:62](../../src/interfaces/web/app/app-chrome.tsx#L62) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| be256e2f2989-1 | [app-chrome.tsx:62](../../src/interfaces/web/app/app-chrome.tsx#L62) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
 | 180ab658684e-1 | [app-chrome.tsx:105](../../src/interfaces/web/app/app-chrome.tsx#L105) | a / action | Back to Portfolio | SOURCE CLASSIFIED; STATES OPEN |
 | 13f7f1c4396e-1 | [app-chrome.tsx:131](../../src/interfaces/web/app/app-chrome.tsx#L131) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 149f6117cff7-1 | [app-chrome.tsx:143](../../src/interfaces/web/app/app-chrome.tsx#L143) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
@@ -301,8 +301,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 735aeb8d5a24-1 | [use-pending-action.test.tsx:20](../../src/interfaces/web/shared/hooks/browser/use-pending-action.test.tsx#L20) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6b9aafc8b79c-1 | [use-stage-focus.test.tsx:18](../../src/interfaces/web/shared/hooks/browser/use-stage-focus.test.tsx#L18) | button / action | Elsewhere | SOURCE CLASSIFIED; STATES OPEN |
 | 9cad9846dbc6-1 | [change-cue.test.tsx:83](../../src/interfaces/web/shared/ui/browser/change-cue.test.tsx#L83) | button / action | declined | SOURCE CLASSIFIED; STATES OPEN |
-| a6531fd6b0d3-1 | [icons.test.tsx:59](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L59) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| 38631af29d3f-1 | [icons.test.tsx:81](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L81) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| 9b1dd5522976-1 | [icons.test.tsx:60](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L60) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| 42ac0f424be5-1 | [icons.test.tsx:86](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L86) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| 7a5f642c3dc7-1 | [icons.test.tsx:114](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L114) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
 | 89ba933e390d-1 | [show-when.test.tsx:26](../../src/interfaces/web/shared/ui/browser/show-when.test.tsx#L26) | button / action | Fix | SOURCE CLASSIFIED; STATES OPEN |
 | 4b0294d29b9e-1 | [turning-icon.test.tsx:130](../../src/interfaces/web/shared/ui/browser/turning-icon.test.tsx#L130) | button / action | opener | SOURCE CLASSIFIED; STATES OPEN |
 | 3236431b7875-1 | [unfold.test.tsx:19](../../src/interfaces/web/shared/ui/browser/unfold.test.tsx#L19) | summary / action | More | SOURCE CLASSIFIED; STATES OPEN |
