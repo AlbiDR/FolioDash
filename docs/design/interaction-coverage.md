@@ -146,7 +146,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 2e261764dc45-1 | [sidebar-state.tsx:76](../../src/interfaces/web/app/toolbar/sidebar-state.tsx#L76) | button / action | {collapsed ? "Show sidebar" : "Hide sidebar"} | SOURCE CLASSIFIED; STATES OPEN |
 | bbbf1a01966c-1 | [theme-switch.tsx:73](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L73) | button / action | {'Theme: ${props.shown}. Switch to ${other}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 1b4952544b3e-1 | [theme-switch.tsx:97](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L97) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN |
-| 584e2683f688-1 | [update-chip.tsx:15](../../src/interfaces/web/app/toolbar/update-chip.tsx#L15) | button / action | Updated to | SOURCE CLASSIFIED; STATES OPEN |
+| fce4a5f0efcd-1 | [update-chip.tsx:18](../../src/interfaces/web/app/toolbar/update-chip.tsx#L18) | button / action | Updated to | SOURCE CLASSIFIED; STATES OPEN |
+| 17db192d3d60-1 | [update-chip.tsx:29](../../src/interfaces/web/app/toolbar/update-chip.tsx#L29) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 12844a8460cc-1 | [update-now-button.tsx:56](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L56) | button / action | Get the latest version | SOURCE CLASSIFIED; STATES OPEN |
 | 2709a8c1c450-1 | [account-client-id.tsx:26](../../src/interfaces/web/features/account/account-client-id.tsx#L26) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | cbb22959b574-1 | [account-client-id.tsx:40](../../src/interfaces/web/features/account/account-client-id.tsx#L40) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
@@ -154,6 +155,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 5920720f5cd5-1 | [account-connection-card.tsx:111](../../src/interfaces/web/features/account/account-connection-card.tsx#L111) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
 | 6b1ff99a7dd8-1 | [account-connection-card.tsx:119](../../src/interfaces/web/features/account/account-connection-card.tsx#L119) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
 | 26af7df33020-1 | [account-maintenance.tsx:144](../../src/interfaces/web/features/account/account-maintenance.tsx#L144) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
+| bf7ef68a41b8-1 | [build-stamp.tsx:20](../../src/interfaces/web/features/account/build-stamp.tsx#L20) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:82](../../src/interfaces/web/features/account/demo-notice.tsx#L82) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
 | 00b91cabc489-1 | [activity-view.tsx:117](../../src/interfaces/web/features/activity/activity-view.tsx#L117) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1a5031a2c2b6-1 | [checkpoints-preserved.tsx:129](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L129) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |

@@ -28,6 +28,15 @@ export interface BuildDescription {
   readonly builtAt: string | null;
 }
 
+/**
+ * The page of a revision on GitHub, or null when it does not name a commit. A build of changed files ("b2bff6a-dirty") leads
+ * to the commit it started from.
+ */
+export function commitUrl(revision: string): string | null {
+  const hash = /^([0-9a-f]{7,40})(?:-dirty)?$/.exec(revision)?.[1];
+  return hash === undefined ? null : `https://github.com/AlbiDR/FolioDash/commit/${hash}`;
+}
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 /** Reads a build stamp; a stamp in any other shape is returned whole as the revision, so nothing is ever lost. */

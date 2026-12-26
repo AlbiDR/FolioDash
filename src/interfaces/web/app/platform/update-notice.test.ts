@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { describeBuild, updateSeen } from "./update-notice";
+import { commitUrl, describeBuild, updateSeen } from "./update-notice";
 
 const storeWith = (initial: string | null) => {
   let value = initial;
@@ -36,6 +36,13 @@ it("splits a build stamp into its revision and a short build time", () => {
     builtAt: "19 Dec, 01:57 UTC",
   });
   expect(describeBuild("b2bff6a-dirty - built 2026-01-05 23:04 UTC").builtAt).toBe("5 Jan, 23:04 UTC");
+});
+
+it("leads from a revision to its commit, and nowhere from anything else", () => {
+  const page = "https://github.com/AlbiDR/FolioDash/commit/b2bff6a";
+  expect(commitUrl("b2bff6a")).toBe(page);
+  expect(commitUrl("b2bff6a-dirty")).toBe(page);
+  for (const other of ["pinned-build", "abc", "b2bff6a/../x", ""]) expect(commitUrl(other)).toBeNull();
 });
 
 it("returns a stamp it does not recognise whole, so nothing is hidden", () => {

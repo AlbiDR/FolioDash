@@ -51,8 +51,8 @@ export const stateComponents = {
     status: "same", notes: ["Phones show the short words, on a row of their own under the title; the full sentence stays for screen readers.", "Drawn 36px high with a 48px hit box."],
   },
   "Update chip": {
-    app: "UpdateChip", code: ["app/toolbar/update-chip.tsx", "app/styles/page-chrome.css", "shared/ui/control-feedback.css"], variants: {}, states: [],
-    status: "same", notes: ["Pressing dismisses it; its title says when it was built.", "It answers a pointer, a press and focus as the Status chip does; only its rest is drawn."],
+    app: "UpdateChip", code: ["app/toolbar/update-chip.tsx", "app/styles/page-chrome.css"], variants: {}, states: [],
+    status: "same", notes: ["Pressing the words dismisses it; their title says when it was built. The revision is a link to its commit on GitHub, in a new tab.", "The words and the link each answer a pointer, a press and focus; only the rest is drawn."],
   },
   "Update button": {
     app: "UpdateNowButton", code: ["app/toolbar/update-now-button.tsx"],
