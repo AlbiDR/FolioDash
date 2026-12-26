@@ -13,6 +13,7 @@
  * card's padding on each side. */
 .card .table-scroll.flat:has(> .matrix) {
   margin-inline: calc(-1 * var(--space-2));
+  border-radius: var(--shape-sm);
 }
 
 .table-scroll:not(.flat) {

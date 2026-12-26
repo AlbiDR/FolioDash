@@ -2,6 +2,7 @@
 import "preact/compat";
 import { render } from "preact";
 import { afterEach, beforeAll, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import { settle } from "../../../../../tests/fixtures/saves/screen";
 import { MonthsView } from "../../features/overview/months/months-view";
 import { PrivacyProvider } from "../../presentation/privacy/privacy";
@@ -14,6 +15,7 @@ import "../styles/tables.css";
 import "../styles/forms-and-buttons.css";
 import "../../features/overview/styles/summary.css";
 import "../../features/overview/styles/first-run-and-months.css";
+import "../../shared/ui/control-feedback.css";
 import { demoLedger } from "../demo/demo-portfolio";
 import { overviewFromLedger } from "../session/overview-from-ledger";
 
@@ -152,4 +154,47 @@ it("keeps only the names on the smallest phone, so one whole figure fits beside 
   expect(newest.getBoundingClientRect().left).toBeCloseTo(name.getBoundingClientRect().right, 0);
   expect(newest.getBoundingClientRect().right).toBeCloseTo(region.getBoundingClientRect().right, 0);
   expect(getComputedStyle(region.querySelector(".matrix-measure") as Element).position).toBe("static");
+});
+
+it("draws the edge under a pointer around a month table, where the names in place cannot cover it", async () => {
+  host.classList.add("shell");
+  try {
+    await show(1153);
+    for (const region of host.querySelectorAll(".table-scroll:has(> .matrix)")) {
+      await userEvent.hover(region);
+      await expect.poll(() => getComputedStyle(region).boxShadow).toMatch(/0px 0px 0px 1px$/);
+      await userEvent.unhover(region);
+    }
+  } finally {
+    host.classList.remove("shell");
+  }
+});
+
+/** Moves a region a little in every frame, as a hand does, and returns how far anything else moved it meanwhile. */
+async function pushedBack(region: Element, step: number): Promise<number> {
+  let most = 0;
+  let left = region.scrollLeft;
+  for (let count = 0; count < 30; count++) {
+    most = Math.max(most, Math.abs(region.scrollLeft - left));
+    region.scrollLeft += step;
+    left = region.scrollLeft;
+    await new Promise(requestAnimationFrame);
+  }
+  return most;
+}
+
+it("never pushes back the month table that is being scrolled, and the other one ends where it does", async () => {
+  await show(1153);
+  const [totals, funds] = host.querySelectorAll(".table-scroll:has(> .matrix)");
+  if (totals === undefined || funds === undefined) throw new Error("The two month tables are missing.");
+  for (const [moved, other, step] of [
+    [totals, funds, -23],
+    [funds, totals, -17],
+    [totals, funds, 11],
+  ] as const) {
+    expect(await pushedBack(moved, step)).toBeLessThan(1);
+    await expect.poll(() => Math.abs(other.scrollLeft - moved.scrollLeft)).toBeLessThan(1);
+    // A hand rests before it takes the other table.
+    await new Promise((done) => setTimeout(done, 250));
+  }
 });

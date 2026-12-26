@@ -8,6 +8,7 @@ import { columnClass } from "../model/month-columns";
 import { MarksLegend, cellMark, growthMarks } from "./months-marks";
 import { ColumnSelection } from "./column-selection";
 import { StatementHeading } from "./months-parts";
+import { oneLeader } from "./one-leader";
 import { Card } from "../../../shared/controls/cards/card";
 
 /**
@@ -30,6 +31,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
   // The newest statement is the one most often wanted, and it is the last column: open on it, as the sheet's last column is.
   // Layout can still settle after the first paint (fonts, scrollbars, a window resize), so keep following the end until the person scrolls.
   const followNewest = useRef(true);
+  const leading = useRef(oneLeader()).current;
   useLayoutEffect(() => {
     const regions = [totalsScroll.current, fundsScroll.current].filter(
       (region): region is HTMLDivElement => region !== null,
@@ -42,6 +44,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
     // points of its own would pull against that.
     const lead = (event: Event): void => {
       followNewest.current = false;
+      leading.take(event.currentTarget as HTMLDivElement);
       for (const region of regions) region.toggleAttribute("data-leading", region === event.currentTarget);
     };
     toEnd();
@@ -62,17 +65,19 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
   /**
    * Both tables share the same statement columns, so they scroll as one. They can differ in width by a few pixels
    * (number widths vary with the font), so a table at its end sends the other to its own end rather than to a
-   * position that may fall short of it. Setting an equal position fires no event, so the two never echo.
+   * position that may fall short of it. Only one leads at a time (one-leader.ts), so they never push each other.
    */
   const follow =
     (other: { readonly current: HTMLDivElement | null }) =>
     (event: Event): void => {
       const source = event.currentTarget as HTMLDivElement;
       const target = other.current;
-      if (target === null) return;
+      if (target === null || !leading.leads(source, event.timeStamp)) return;
+      // Without a hand on it the table that follows may still have the resting points of its last turn.
+      target.removeAttribute("data-leading");
       const atEnd = source.scrollLeft >= source.scrollWidth - source.clientWidth - 1;
       const position = atEnd ? Math.max(0, target.scrollWidth - target.clientWidth) : source.scrollLeft;
-      if (Math.abs(target.scrollLeft - position) >= 1) target.scrollLeft = position;
+      leading.put(target, position);
     };
   return (
     <Card
