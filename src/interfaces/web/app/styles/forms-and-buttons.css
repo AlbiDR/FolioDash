@@ -89,10 +89,10 @@
 .manual-fund > .manual-fund-advanced {
   margin-top: 0;
 }
-.manual-fund-advanced > .hint {
+.manual-fund > .manual-fund-advanced > .hint {
   margin-block: var(--space-2) var(--space-2-5);
 }
-/* The last statement's count stands exactly where the box's hint stands, one hint line high. The press area reaches past
+/* The last statement's count stands under the box as a hint does, one hint line high. The press area reaches past
  * the line on both sides without moving anything, and the box above keeps the presses that land on it. */
 .last-shares {
   display: flex;

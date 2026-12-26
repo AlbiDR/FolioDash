@@ -13,6 +13,8 @@ export type InterpretStatement = (sheet: RawSheet) =>
       readonly statement: StatementInput;
       /** Units each fund holds, by ISIN, as exact decimal text (FD-034). Read for the price per share only. */
       readonly units?: Readonly<Record<string, string>>;
+      /** What one unit cost on average, by ISIN, where the statement gives it in euros. */
+      readonly costs?: Readonly<Record<string, string>>;
     }
   | { readonly ok: false; readonly message: string };
 
@@ -24,7 +26,9 @@ export function statementUnits(sources: readonly SourceRecord[], interpret: Inte
   return sources.flatMap((source) => {
     const sheet = parseStoredSheet(source.sheet);
     const read = sheet === null ? null : interpret(sheet);
-    return read?.ok === true && read.units !== undefined ? [{ date: source.date, units: read.units }] : [];
+    return read?.ok === true && read.units !== undefined
+      ? [{ date: source.date, units: read.units, ...(read.costs === undefined ? {} : { costs: read.costs }) }]
+      : [];
   });
 }
 

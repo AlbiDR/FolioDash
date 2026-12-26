@@ -75,6 +75,9 @@
 .cash-movements > button {
   margin-top: var(--space-2);
 }
+.cash-movement-shares {
+  margin-top: var(--space-3);
+}
 @media (max-width: 47.5rem) {
   .cash-movement-fields {
     grid-template-columns: minmax(0, 1fr);

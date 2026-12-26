@@ -10,6 +10,9 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { Amount } from "../../presentation/privacy/privacy";
 import { type Answer, amount } from "./cash-answers";
+import { isUnreadableFigure } from "./shares/italian-decimal";
+import { LastShares } from "./shares/last-shares";
+import { type ShareReview, sharesToAsk } from "./shares/share-answers";
 import "./styles/fund-cards.css";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
@@ -40,6 +43,8 @@ export function FundQuestion(props: {
   readonly attempted: boolean;
   readonly locked: boolean;
   readonly prefix: string;
+  /** Present for a statement typed by hand: a fund money moved for is asked for its shares when they were left empty. */
+  readonly shares: ShareReview | undefined;
   readonly update: (isin: string, patch: Partial<Answer>) => void;
 }): JSX.Element {
   const { row, answer, error, showMoney, attempted, locked, prefix, update } = props;
@@ -55,6 +60,13 @@ export function FundQuestion(props: {
         [invalid ? id("error") : undefined, help].filter((part) => part !== undefined).join(" ") || undefined,
     };
   };
+  const asked = sharesToAsk(props.shares, row.isin, {
+    bought: (amount(answer.moneyIn) ?? 0) > 0,
+    sold: (amount(answer.moneyOut) ?? 0) > 0,
+  });
+  const lastShares = props.shares?.last[row.isin]?.shares ?? null;
+  const unreadable = (text: string) =>
+    wrong && isUnreadableFigure(text) ? { invalid: true, describedBy: id("error") } : {};
   // Asked once the fund is known to be fully sold, whether it left the statement or stayed at zero value.
   const saleProceeds = (
     <AmountField
@@ -222,6 +234,57 @@ export function FundQuestion(props: {
           >
             No money moved for this fund
           </Button>
+          <Presence show={asked.shares || asked.cost}>
+            <div class="cash-movement-fields cash-movement-shares">
+              {asked.shares && (
+                <Field
+                  id={id("shares")}
+                  label="Shares held now"
+                  hint="Money moved, so this may have changed. Left empty, this date shows no price per share."
+                  note={
+                    <ShowWhen value={answer.shares.trim() === "" ? lastShares : null}>
+                      {(count) => (
+                        <LastShares
+                          fund={row.name}
+                          shares={count}
+                          onUse={() => {
+                            document.getElementById(id("shares"))?.focus();
+                            update(row.isin, { shares: count });
+                          }}
+                        />
+                      )}
+                    </ShowWhen>
+                  }
+                  {...unreadable(answer.shares)}
+                >
+                  {(control) => (
+                    <input
+                      {...control}
+                      type="text"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      value={answer.shares}
+                      onInput={(event) => {
+                        update(row.isin, { shares: event.currentTarget.value });
+                      }}
+                    />
+                  )}
+                </Field>
+              )}
+              {asked.cost && (
+                <AmountField
+                  id={id("cost")}
+                  label="Cost per share now"
+                  hint="What one share cost you on average, in euros, after what you added."
+                  value={answer.cost}
+                  {...unreadable(answer.cost)}
+                  onInput={(value) => {
+                    update(row.isin, { cost: value });
+                  }}
+                />
+              )}
+            </div>
+          </Presence>
         </div>
       </Presence>
       <ShowWhen value={attempted && error}>

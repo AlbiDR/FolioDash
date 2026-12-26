@@ -51,6 +51,8 @@ export interface FundPosition {
   readonly price: Decimal | null;
   readonly priceCurrency: Currency | null;
   readonly exchangeRate: Decimal | null;
+  /** The average cost of one unit when the file gives it in euros; null for a fund bought in another currency. */
+  readonly costInEuros: Decimal | null;
 }
 
 export interface CategorySummary {
@@ -106,6 +108,15 @@ function isBlankRow(sheet: RawSheet, row: number): boolean {
     if (present(sheet, row, column) || cellAt(sheet, row, column)?.kind === "formula") return false;
   }
   return true;
+}
+
+/** An aid for typing the next statement, so a cost that cannot be read plainly is left out and never refuses the file. */
+function costInEuros(sheet: RawSheet, row: number, fundCurrency: Currency | null): Decimal | null {
+  const cost = readPrice(cellAt(sheet, row, COLUMN.J));
+  const reading = cost.status === "ok" && cost.candidates.length === 1 ? cost.candidates[0]?.value : undefined;
+  if (reading === undefined || readRate(cellAt(sheet, row, COLUMN.K)).status !== "missing") return null;
+  // A cost written without a symbol is in the currency of the fund's price.
+  return (reading.currency ?? fundCurrency ?? "EUR") === "EUR" ? reading.value : null;
 }
 
 /**
@@ -380,6 +391,7 @@ function readProduct(
       price: outcome.values.price,
       priceCurrency: outcome.values.currency,
       exchangeRate: outcome.values.exchangeRate,
+      costInEuros: costInEuros(sheet, row, outcome.values.currency),
     },
     risk,
     adjustments: outcome.values.adjustments,

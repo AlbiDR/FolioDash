@@ -229,6 +229,9 @@ export function demoUnits(variant: DemoVariant): StatementUnits[] {
       units: Object.fromEntries(
         listed.map((spec) => [demoIsin(spec.code), (valueAt(spec, month) / demoPriceAt(spec, month)).toFixed(3)]),
       ),
+      costs: Object.fromEntries(
+        listed.map((spec) => [demoIsin(spec.code), demoPriceAt(spec, spec.startIndex).toFixed(2)]),
+      ),
     };
   });
 }

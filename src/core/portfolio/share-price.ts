@@ -9,6 +9,8 @@ import { parseDecimal } from "../values/decimal";
 export interface StatementUnits {
   readonly date: IsoDate;
   readonly units: Readonly<Record<string, string>>;
+  /** What one unit cost on average, by ISIN, for the funds whose cost the statement gives in euros. */
+  readonly costs?: Readonly<Record<string, string>>;
 }
 
 /** Price per share is kept to this many decimal places of a euro, well past what any statement prints. */
@@ -53,13 +55,20 @@ export function sharePrices(
 /** Whether a value read from storage or the device has the StatementUnits shape: an ISO date and decimal texts. */
 export function isStatementUnits(value: unknown): value is StatementUnits {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const { date, units } = value as Record<string, unknown>;
+  const { date, units, costs } = value as Record<string, unknown>;
   return (
     typeof date === "string" &&
     parseIsoDate(date) === date &&
-    typeof units === "object" &&
-    units !== null &&
-    !Array.isArray(units) &&
-    Object.values(units).every((text) => typeof text === "string" && /^\d+(?:\.\d+)?$/u.test(text))
+    isDecimalTexts(units) &&
+    (costs === undefined || isDecimalTexts(costs))
+  );
+}
+
+function isDecimalTexts(value: unknown): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every((text) => typeof text === "string" && /^\d+(?:\.\d+)?$/u.test(text))
   );
 }

@@ -19,6 +19,9 @@ import { FundQuestion } from "./cash-fund-question";
 import { CashSummary } from "./cash-summary";
 import { ChangeOutlook } from "./saved/change-outlook";
 import { ShowWhen } from "../../shared/ui/show-when";
+import { Presence } from "../../shared/ui/presence";
+import { KeptShares } from "./shares/kept-shares";
+import { type ShareReview, settleShares } from "./shares/share-answers";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";
@@ -80,6 +83,8 @@ export function CashQuestions(props: {
   readonly workbookId: string | undefined;
   /** The bank statement being imported, saved with the month so the ledger can always be rebuilt from it. */
   readonly source?: StatementSource;
+  /** Instead of a source: the shares of a statement typed by hand, which these answers still settle. */
+  readonly shares?: ShareReview;
   readonly onSaveLock?: (locked: boolean) => void;
 }): JSX.Element {
   const [saving, setSaving] = useState<SaveState>({ name: "idle" });
@@ -105,7 +110,7 @@ export function CashQuestions(props: {
   const rows = planImport(props.ledger, props.statement);
   const latest = props.ledger.snapshots[props.ledger.snapshots.length - 1];
   const needsMoneyQuestion = rows.some((row) => row.detected === "Held" || row.detected === "Reappeared");
-  const built = build(rows, answers, needsMoneyQuestion ? moneyMoved : "no");
+  const built = build(rows, answers, needsMoneyQuestion ? moneyMoved : "no", props.shares);
   const hasErrors = Object.keys(built.errors).length > 0;
   const result = hasErrors
     ? null
@@ -113,6 +118,18 @@ export function CashQuestions(props: {
 
   function update(isin: string, patch: Partial<Answer>): void {
     setAnswers((current) => ({ ...current, [isin]: { ...(current[isin] ?? BLANK), ...patch } }));
+  }
+
+  /** What is sent to be recorded: the statement, the answers and the sheet it is kept with. */
+  function requestFor(commands: typeof built.commands): RecordRequest {
+    const { shares } = props;
+    const source = shares === undefined ? props.source : shares.source(settleShares(shares, commands, answers).settled);
+    return {
+      date: props.date,
+      statement: props.statement,
+      commands,
+      ...(source === undefined || source === null ? {} : { source }),
+    };
   }
 
   function settle(answer: RecordResult | CheckResult): void {
@@ -144,18 +161,7 @@ export function CashQuestions(props: {
     setSent({ commandId: id, workbookId: props.workbookId });
     setSaving({ name: "saving" });
     try {
-      settle(
-        await save.record(
-          {
-            date: props.date,
-            statement: props.statement,
-            commands,
-            ...(props.source === undefined ? {} : { source: props.source }),
-          },
-          id,
-          props.ledger.revision,
-        ),
-      );
+      settle(await save.record(requestFor(commands), id, props.ledger.revision));
     } catch {
       setSaving({ name: "answered", answer: { status: "unknown", message: saveText.statement.lost } });
     } finally {
@@ -172,15 +178,7 @@ export function CashQuestions(props: {
   /** Saves commands that have already been validated into a recordable result. */
   function submit(commands: typeof built.commands, state: LedgerState): void {
     if (props.onReview !== undefined) {
-      props.onReview(
-        {
-          date: props.date,
-          statement: props.statement,
-          commands,
-          ...(props.source === undefined ? {} : { source: props.source }),
-        },
-        state,
-      );
+      props.onReview(requestFor(commands), state);
       return;
     }
     if (props.save !== undefined) {
@@ -240,6 +238,10 @@ export function CashQuestions(props: {
   const changed = outlook === undefined || afterState === undefined ? undefined : outlook.after(afterState);
   /** A correction the later statements cannot follow is never sent. */
   const blocked = changed?.ok === false;
+  /** What stays as the last statement listed it, once the answers say which funds money moved for. */
+  const recordable = result?.ok === true ? built.commands : quickOffered ? quick.commands : null;
+  const kept =
+    props.shares === undefined || recordable === null ? {} : settleShares(props.shares, recordable, answers).kept;
   const unanswered = Object.keys(built.errors).length;
   const answered = Math.max(0, rows.length - unanswered);
 
@@ -322,6 +324,7 @@ export function CashQuestions(props: {
               attempted={attempted}
               locked={locked}
               prefix={prefix}
+              shares={props.shares}
               update={update}
             />
           );
@@ -335,6 +338,9 @@ export function CashQuestions(props: {
           </LiveStatus>
         )}
 
+        <Presence show={Object.keys(kept).length > 0}>
+          <KeptShares rows={rows} kept={kept} />
+        </Presence>
         {result?.ok === true && <CashSummary result={result} rows={rows} prefix={prefix} date={props.date} />}
 
         <ShowWhen value={hasErrors && attempted}>

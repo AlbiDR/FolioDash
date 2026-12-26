@@ -21,5 +21,10 @@ export const interpretStatement: InterpretStatement = (sheet) => {
         fund.quantity === null || fund.quantity.units <= BigInt(0) ? [] : [[fund.isin, decimalToString(fund.quantity)]],
       ),
     ),
+    costs: Object.fromEntries(
+      result.statement.funds.flatMap((fund) =>
+        fund.costInEuros === null ? [] : [[fund.isin, decimalToString(fund.costInEuros)]],
+      ),
+    ),
   };
 };

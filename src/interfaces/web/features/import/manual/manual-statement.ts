@@ -13,6 +13,8 @@ import { type StatementUnits, sharePrice } from "../../../../../core/portfolio/s
 import type { ManualSheetBuilder, ReviewStatement } from "../../../../../applications/import/import-model";
 import type { StatementSource } from "../../../../../applications/ledger/ledger-service";
 import type { IsoDate } from "../../../../../core/values/iso-date";
+import { isUnreadableFigure, plainDecimal } from "../shares/italian-decimal";
+import type { SharePosition, SharePositions } from "../shares/share-answers";
 
 export interface ManualRow {
   readonly name: string;
@@ -28,30 +30,33 @@ export interface ManualRow {
    */
   readonly last?: EuroCents;
 }
-const ITALIAN_DECIMAL = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,6}))?$/u;
-
-/** Italian notation (`1.234,5678`) as plain decimal text (`1234.5678`), or null when it is not a number above zero. */
-export function plainDecimal(typed: string | undefined): string | null {
-  const match = ITALIAN_DECIMAL.exec((typed ?? "").replace(/[\s€]/gu, ""));
-  if (match === null) return null;
-  const whole = (match[1] ?? "").replaceAll(".", "");
-  const text = match[2] === undefined ? whole : `${whole}.${match[2]}`;
-  return /[1-9]/u.test(text) ? text : null;
-}
-
 /**
- * How many shares of a fund the last statement lists, written as a person types it here, or null when that statement
- * lists none. An older count is never offered: shares may have been bought or sold since, and nothing here would say so.
+ * The shares each fund had on the last statement and what one cost, written as a person types them here. An older statement
+ * is never used: shares may have been bought or sold since, and nothing here would say so.
  */
-export function lastShares(ledger: LedgerState, statements: readonly StatementUnits[], isin: string): string | null {
-  const latest = ledger.snapshots.at(-1)?.date;
-  const typed = statements.find((statement) => statement.date === latest)?.units[isin]?.replace(".", ",");
-  return typed === undefined || plainDecimal(typed) === null ? null : typed;
+export function lastPositions(ledger: LedgerState, statements: readonly StatementUnits[]): SharePositions {
+  const latest = ledger.snapshots.at(-1);
+  const listed = statements.find((statement) => statement.date === latest?.date);
+  if (latest === undefined || listed === undefined) return {};
+  const asTyped = (text: string | undefined): string | null => {
+    const typed = text?.replace(".", ",");
+    return plainDecimal(typed) === null ? null : (typed ?? null);
+  };
+  const positions: Record<string, SharePosition> = {};
+  for (const isin of Object.keys(latest.holdings))
+    positions[isin] = { shares: asTyped(listed.units[isin]), cost: asTyped(listed.costs?.[isin]) };
+  return positions;
 }
 
-/** An optional figure is fine when empty or readable; it is wrong only when something unreadable was typed. */
-function optionalWrong(typed: string | undefined): boolean {
-  return (typed ?? "").trim() !== "" && plainDecimal(typed) === null;
+/** The shares and cost typed for each fund, null where the box was left empty. */
+export function typedPositions(rows: readonly ManualRow[]): SharePositions {
+  const typed = (text: string | undefined): string | null => (plainDecimal(text) === null ? null : (text ?? null));
+  const positions: Record<string, SharePosition> = {};
+  for (const row of rows) {
+    const isin = fundIdFor(row.isin, row.name);
+    if (isin !== null) positions[isin] = { shares: typed(row.shares), cost: typed(row.cost) };
+  }
+  return positions;
 }
 
 /** Which parts of one fund cannot be used as typed, so each is marked where it was typed. */
@@ -68,8 +73,8 @@ export function wrongParts(row: ManualRow): {
     name: !isSafeFundName(row.name.trim()),
     isin: fundIdFor(row.isin, row.name) === null,
     amount: !unchanged && (amount === null || amount < 0),
-    shares: optionalWrong(row.shares),
-    cost: optionalWrong(row.cost),
+    shares: isUnreadableFigure(row.shares),
+    cost: isUnreadableFigure(row.cost),
   };
 }
 export function prepareManualStatement(
@@ -97,9 +102,9 @@ export function prepareManualStatement(
       errors.push(
         `${label}: enter a non-negative value in Italian notation, for example 10.000,00. Blank is not zero.`,
       );
-    if (optionalWrong(row.shares))
+    if (isUnreadableFigure(row.shares))
       errors.push(`${label}: the number of shares must be above zero, in Italian notation, for example 12,5.`);
-    if (optionalWrong(row.cost))
+    if (isUnreadableFigure(row.cost))
       errors.push(`${label}: the cost per share must be above zero, in Italian notation, for example 45,67.`);
     if (isin !== null && amount !== null && amount >= 0 && isSafeFundName(name)) {
       const sum = addCents(total, amount);
@@ -120,20 +125,21 @@ export function prepareManualStatement(
 
 /**
  * The same bank-style sheet an Excel import keeps, built from what was typed, so a typed statement is saved with a
- * source of its own and its price per share is read from it exactly as for a file. A fund left at its last value
- * has no new shares to give, so it carries none.
+ * source of its own and its price per share is read from it exactly as for a file. The review settles the shares that
+ * were left empty (share-answers.ts); a fund worth nothing carries none.
  */
 export function manualSource(
   rows: readonly ManualRow[],
   date: IsoDate,
   buildSheet: ManualSheetBuilder,
+  positions: SharePositions = typedPositions(rows),
 ): StatementSource | null {
   const prepared = prepareManualStatement(rows);
   if (!prepared.ok) return null;
-  const funds = prepared.statement.funds.map((fund, index) => {
-    const row = rows[index];
-    const shares = prepared.carried.includes(fund.isin) ? null : plainDecimal(row?.shares);
-    const cost = prepared.carried.includes(fund.isin) ? null : plainDecimal(row?.cost);
+  const funds = prepared.statement.funds.map((fund) => {
+    const position = fund.marketValue === 0 ? undefined : positions[fund.isin];
+    const shares = plainDecimal(position?.shares ?? undefined);
+    const cost = plainDecimal(position?.cost ?? undefined);
     return {
       isin: fund.isin,
       name: fund.name,
@@ -166,9 +172,10 @@ export function priceJumpText(jump: PriceJump): string {
 }
 
 /**
- * The funds whose typed shares make the price per share jump from the last statement, which is how a mistyped share
- * count shows. It only compares what can be compared: a fund with no typed shares, no readable last price (a
- * hand-typed or older statement lists none) or no earlier statement is left out. It warns and never blocks.
+ * The funds whose shares make the price per share jump from the last statement, which is how a mistyped count shows, and
+ * how a purchase shows when the count was left as it was. It only compares what can be compared: a fund with no shares, no
+ * readable last price (a hand-typed or older statement may list none) or no earlier statement is left out. It warns and
+ * never blocks.
  */
 export function priceJumps(
   rows: readonly ManualRow[],
@@ -182,7 +189,8 @@ export function priceJumps(
   return rows.flatMap((row) => {
     const isin = fundIdFor(row.isin, row.name),
       amount = parseItalianAmount(row.amount),
-      shares = plainDecimal(row.shares),
+      // Left empty, the count stays what the last statement listed.
+      shares = plainDecimal(row.shares) ?? (isin === null ? null : (listed.units[isin] ?? null)),
       held = isin === null ? undefined : previous.holdings[isin];
     if (isin === null || amount === null || shares === null || held === undefined) return [];
     const before = sharePrice(held.value, listed.units[isin]),

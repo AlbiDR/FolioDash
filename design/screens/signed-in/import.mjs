@@ -89,13 +89,10 @@ function manualFund(p, phone, f, value) {
   const well = instance(c, C["Search field"], { Placeholder: value ?? f.last }, P.full);
   if (value) P.fix(well, { name: "Placeholder" }, { fill: { $var: "color/text" } });
   instance(c, C["Disclosure row"], { Label: "Advanced (optional)", Chevron: value ? "Up" : "Down" }, P.full);
-  if (value) { // opened: the last statement's count waits under its box, and one press types it
-    P.hint(c, "Add what the statement shows to follow this fund's price per share. Leave both empty if you do not have them.");
-    const shares = P.field(c, "Shares held", " ");
-    const line = frame(shares, { name: "Last statement", layout: "h", cross: "center", gap: "space/3" });
-    text(line, "Last statement: 245,318", "caption/regular", "color/muted");
-    P.link(line, "Use it", "Action", 18); // one hint line high: the press area reaches past it
-    P.field(c, "Cost per share (EUR)", " ", { help: "What one share cost you on average, in euros, for example 45,67" });
+  if (value) { // opened: the last statement's figures in gray, which stay when left empty
+    P.hint(c, "Leave these empty while they are the same as on the last statement. If money went in or out, you are asked for them next.");
+    P.field(c, "Shares held", "245,318", { muted: true, help: "The number of shares, for example 12,5" });
+    P.field(c, "Cost per share (EUR)", "45,67", { muted: true, help: "What one share cost you on average, in euros, for example 45,67" });
   }
   const foot = frame(c, { name: "Foot", layout: "h", main: "spaceBetween", cross: "center" });
   P.status(foot, value ? "New" : "Not entered", value ? "New value" : "Unchanged"); // the app's tones: new, open
@@ -141,6 +138,16 @@ function manualReview(body, phone) {
   // a new fund ends the one-press day, so the app asks the whole question
   questions(s, phone, { mode: "asking", funds: [...FUNDS.map((x, i) => ({ ...x, value: values[i] })), ADDED] });
 }
+// money moved in one fund: only that one is asked for its shares, and the others keep theirs
+function manualMoved(body, phone) {
+  head(body, "Money");
+  const s = P.sheet(body, "Check before saving", phone);
+  P.h(s, "Check before saving");
+  P.para(s, "17 December 2026 / 3 funds / 43.951,41€ / 2 funds at the last value", "color/text");
+  P.link(s, "Back to values");
+  const values = ["29.104,20€", "10.257,52€", "4.589,69€"];
+  questions(s, phone, { mode: "answered", shares: true, amounts: [["500,00", ""], ["", ""], ["", ""]], after: ["19.750,00€", "9.000,00€", "4.000,00€"], totalAfter: "32.750,00€", funds: FUNDS.map((x, i) => ({ ...x, value: values[i] })) });
+}
 
 /* ---------- a saved statement deleted, put back or replaced (saved/*.tsx) ---------- */
 const changing = (list) => (body, phone) => {
@@ -181,6 +188,7 @@ export const states = [
   { page: "Import", title: "Saved", draw: savedNotice },
   { page: "Import", title: "Manual entry", draw: manual },
   { page: "Import", title: "Manual entry, check before saving", draw: manualReview },
+  { page: "Import", title: "Manual entry, money moved", draw: manualMoved },
   { page: "Import", title: "Saved statements, delete the newest", draw: deleteNewest },
   { page: "Import", title: "Saved statements, delete an older one", draw: deleteOlder },
   { page: "Import", title: "Saved statements, deleted", draw: deleted },

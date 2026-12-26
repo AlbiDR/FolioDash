@@ -6,8 +6,8 @@ import { RevealGate } from "../../../presentation/privacy/reveal-gate";
 import { Button } from "../../../shared/controls/actions/button";
 
 /**
- * How many shares the last statement lists, and the one press that types them. It is never filled in by itself: an
- * empty box means the count is not known, and a count that was only assumed would be saved as if it were read.
+ * How many shares the last statement lists, and the one press that types them. Shown where money moved, so the count has
+ * probably changed: it is never filled in by itself there, though a cash distribution leaves it as it was.
  */
 export function LastShares(props: {
   readonly fund: string;

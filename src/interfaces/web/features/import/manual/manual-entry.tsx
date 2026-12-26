@@ -12,23 +12,24 @@ import { formatEuro } from "../../../../../core/values/money";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import type { StatementUnits } from "../../../../../core/portfolio/share-price";
 import { AmountField } from "../../../presentation/amount-field";
-import { Amount } from "../../../presentation/privacy/privacy";
-import { LastShares } from "./last-shares";
+import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
+import { maskNumbers } from "../../../presentation/privacy/privacy-choice";
 import { useImportStep } from "../steps/use-import-step";
 import { CashQuestions } from "../cash-questions";
 import type { ManualSheetBuilder, RemoteSave, ReviewStatement } from "../../../../../applications/import/import-model";
 import {
   type ManualRow,
-  lastShares,
+  lastPositions,
   manualSource,
   prepareManualStatement,
   priceJumpText,
   priceJumps,
+  typedPositions,
   wrongParts,
 } from "./manual-statement";
 import { CardDisclosure } from "../../../shared/controls/card-disclosure";
 import { Field } from "../../../shared/controls/field";
-import type { StatementSource } from "../../../../../applications/ledger/ledger-service";
+import type { ShareReview } from "../shares/share-answers";
 import { countOf } from "../../../presentation/count-text";
 import { useFocusAfterRender } from "../../../shared/hooks/use-focus-after-render";
 import { Notice } from "../../../shared/controls/notice";
@@ -99,7 +100,7 @@ export function ManualEntry(props: {
     statement: ReviewStatement;
     carried: readonly string[];
     date: NonNullable<ReturnType<typeof parseIsoDate>>;
-    source: StatementSource | null;
+    shares: ShareReview;
     jumps: readonly string[];
     key: string;
   } | null>(null);
@@ -109,6 +110,8 @@ export function ManualEntry(props: {
   const result = prepareManualStatement(rows);
   const chosen = parseIsoDate(date);
   const latest = props.ledger.snapshots.at(-1);
+  const last = lastPositions(props.ledger, props.units ?? []);
+  const hidden = usePrivacy();
   useReportedLock(
     review !== null ||
       rows.some(
@@ -135,7 +138,11 @@ export function ManualEntry(props: {
       statement: result.statement,
       carried: result.carried,
       date: chosen,
-      source: manualSource(rows, chosen, props.buildSheet),
+      shares: {
+        typed: typedPositions(rows),
+        last,
+        source: (settled) => manualSource(rows, chosen, props.buildSheet, settled),
+      },
       jumps: priceJumps(rows, chosen, props.ledger, props.units ?? []).map(priceJumpText),
       key: JSON.stringify([chosen, rows]),
     });
@@ -188,10 +195,8 @@ export function ManualEntry(props: {
             const checked = prepareManualStatement([row]);
             const errors = attempted && !checked.ok ? checked.errors : [];
             const unchanged = row.last !== undefined && row.amount.trim() === "";
-            const offered =
-              row.known && (row.shares ?? "").trim() === ""
-                ? lastShares(props.ledger, props.units ?? [], row.isin)
-                : null;
+            const before = row.known ? last[row.isin] : undefined;
+            const remembered = (before?.shares ?? before?.cost ?? null) !== null;
             // Each part is marked for its own mistake, and points to the list that says what it is.
             const wrong = wrongParts(row);
             const marked = (part: boolean) =>
@@ -241,28 +246,14 @@ export function ManualEntry(props: {
                 </ShowWhen>
                 <CardDisclosure summary="Advanced (optional)" class="manual-fund-advanced">
                   <p class="hint">
-                    Add what the statement shows to follow this fund's price per share. Leave both empty if you do not
-                    have them.
+                    {remembered
+                      ? "Leave these empty while they are the same as on the last statement. If money went in or out, you are asked for them next."
+                      : "Add what the statement shows to follow this fund's price per share. Leave both empty if you do not have them."}
                   </p>
                   <Field
                     id={`${row.id}-shares`}
                     label="Shares held"
                     hint="The number of shares, for example 12,5"
-                    hintHidden={offered !== null}
-                    note={
-                      <ShowWhen value={offered}>
-                        {(shares) => (
-                          <LastShares
-                            fund={row.name}
-                            shares={shares}
-                            onUse={() => {
-                              focusAfterRender(`${row.id}-shares`);
-                              update(row.id, "shares", shares);
-                            }}
-                          />
-                        )}
-                      </ShowWhen>
-                    }
                     {...marked(wrong.shares)}
                   >
                     {(control) => (
@@ -271,6 +262,7 @@ export function ManualEntry(props: {
                         type="text"
                         inputMode="decimal"
                         autoComplete="off"
+                        placeholder={hidden ? maskNumbers(before?.shares ?? "") : (before?.shares ?? "")}
                         value={row.shares ?? ""}
                         onInput={(event) => {
                           update(row.id, "shares", event.currentTarget.value);
@@ -282,6 +274,7 @@ export function ManualEntry(props: {
                     id={`${row.id}-cost`}
                     label="Cost per share"
                     hint="What one share cost you on average, in euros, for example 45,67"
+                    placeholder={before?.cost ?? ""}
                     value={row.cost ?? ""}
                     {...marked(wrong.cost)}
                     onInput={(value) => {
@@ -433,7 +426,7 @@ export function ManualEntry(props: {
             onSaveLock={lock}
             {...(props.save === undefined ? {} : { save: props.save })}
             workbookId={props.workbookId}
-            {...(review.source === null ? {} : { source: review.source })}
+            shares={review.shares}
           />
         </div>
       )}

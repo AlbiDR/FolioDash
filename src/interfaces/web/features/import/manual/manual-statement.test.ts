@@ -10,14 +10,14 @@ import { parseStoredSheet, toStoredSheet } from "../../../../../core/statements/
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { nameFundId } from "../../../../../core/values/isin";
 import {
-  lastShares,
+  lastPositions,
   manualSource,
-  plainDecimal,
   priceJumps,
   priceJumpText,
   prepareManualStatement,
   wrongParts,
 } from "./manual-statement";
+import { plainDecimal } from "../shares/italian-decimal";
 const row = { name: "Synthetic fund", isin: "IE0004445015", amount: "10.000,25" };
 describe("manual statement validation", () => {
   it("says which part of a fund is wrong, and takes a blank known value as unchanged", () => {
@@ -143,11 +143,15 @@ describe("a typed statement and an imported one are two ways to one result", () 
     expect(source.sheetName).toBe("Manual 2026-12-01");
   });
 
-  it("gives a fund kept at its last value no shares, and no source when the entry is wrong", () => {
-    const carried = [{ ...typed[0], name: "Synthetic fund", isin: "IE0004445015", amount: "", last: 100 as EuroCents }];
-    const source = manualSource(carried, date, buildManualSheet);
-    const read = source === null ? null : interpretStatement(source.sheet);
-    expect(read?.ok && read.units).toEqual({});
+  it("saves the shares the review settled on, none for a fund worth nothing, and no source when the entry is wrong", () => {
+    const units = (amount: string) => {
+      const rows = [{ ...row, amount, last: 100 as EuroCents }];
+      const source = manualSource(rows, date, buildManualSheet, { [row.isin]: { shares: "12,5", cost: "45,67" } });
+      const read = source === null ? null : interpretStatement(source.sheet);
+      return read?.ok === true ? { units: read.units, costs: read.costs } : null;
+    };
+    expect(units("")).toEqual({ units: { [row.isin]: "12.5" }, costs: { [row.isin]: "45.67" } });
+    expect(units("0")).toEqual({ units: {}, costs: {} });
     expect(manualSource([{ ...row, amount: "" }], date, buildManualSheet)).toBeNull();
   });
 });
@@ -188,18 +192,30 @@ describe("a typed share count that makes the price jump", () => {
 });
 
 describe("the share count of the last statement", () => {
-  const ledger = { snapshots: [{ date: "2025-12-31" }, { date: "2026-01-31" }] } as unknown as LedgerState;
-  const on = (date: string, units: string) => [{ date: date as IsoDate, units: { [row.isin]: units } }];
-  it("is offered as a person types it, so it reads back as the same number", () => {
-    const shares = lastShares(ledger, on("2026-01-31", "1245.318"), row.isin);
-    expect(shares).toBe("1245,318");
-    expect(plainDecimal(shares ?? "")).toBe("1245.318");
+  const holdings = { [row.isin]: { value: 1000000 as EuroCents } };
+  const ledger = {
+    snapshots: [
+      { date: "2025-12-31", holdings },
+      { date: "2026-01-31", holdings },
+    ],
+  } as unknown as LedgerState;
+  const on = (date: string, units: string, cost?: string) => [
+    {
+      date: date as IsoDate,
+      units: { [row.isin]: units },
+      ...(cost === undefined ? {} : { costs: { [row.isin]: cost } }),
+    },
+  ];
+  it("is given as a person types it, with its cost, so both read back as the same numbers", () => {
+    const last = lastPositions(ledger, on("2026-01-31", "1245.318", "45.67"))[row.isin];
+    expect(last).toEqual({ shares: "1245,318", cost: "45,67" });
+    expect(plainDecimal(last?.shares ?? "")).toBe("1245.318");
   });
-  it("is not offered from an older statement, for another fund, or when it is not a count above zero", () => {
-    expect(lastShares(ledger, on("2025-12-31", "12"), row.isin)).toBeNull();
-    expect(lastShares(ledger, on("2026-01-31", "12"), "IE0004445016")).toBeNull();
-    expect(lastShares(ledger, on("2026-01-31", "0"), row.isin)).toBeNull();
-    expect(lastShares(ledger, [], row.isin)).toBeNull();
+  it("is not taken from an older statement, for another fund, or when it is not a count above zero", () => {
+    expect(lastPositions(ledger, on("2025-12-31", "12"))).toEqual({});
+    expect(lastPositions(ledger, on("2026-01-31", "12"))["IE0004445016"]).toBeUndefined();
+    expect(lastPositions(ledger, on("2026-01-31", "0"))[row.isin]).toEqual({ shares: null, cost: null });
+    expect(lastPositions(ledger, [])).toEqual({});
   });
 });
 describe("a fund typed without an ISIN", () => {

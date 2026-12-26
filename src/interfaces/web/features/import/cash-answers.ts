@@ -1,5 +1,7 @@
 import { type FundCommand, type PlanRow } from "../../../../core/statements/import-plan";
 import { type EuroCents, ZERO_CENTS, parseItalianAmount } from "../../../../core/values/money";
+import { isUnreadableFigure } from "./shares/italian-decimal";
+import { type ShareReview, sharesToAsk } from "./shares/share-answers";
 
 export interface Answer {
   readonly opening: string;
@@ -11,6 +13,9 @@ export interface Answer {
   /** For a fund the bank lists at zero value. */
   readonly zero: "keep" | "close";
   readonly reopen: boolean;
+  /** The shares held after money moved and what one costs now, asked only of a statement typed by hand. */
+  readonly shares: string;
+  readonly cost: string;
 }
 
 export const BLANK: Answer = {
@@ -21,6 +26,8 @@ export const BLANK: Answer = {
   sold: "",
   zero: "keep",
   reopen: false,
+  shares: "",
+  cost: "",
 };
 export interface CashReviewDraft {
   readonly answers: Readonly<Record<string, Answer>>;
@@ -42,6 +49,7 @@ export function build(
   rows: readonly PlanRow[],
   answers: Readonly<Record<string, Answer>>,
   moneyMoved: "yes" | "no" | "",
+  shares?: ShareReview,
 ): Built {
   const commands: FundCommand[] = [];
   const errors: Record<string, string> = {};
@@ -122,6 +130,15 @@ export function build(
       if (moneyMoved === "yes") {
         moneyIn = optional(answer.moneyIn);
         moneyOut = moneyIn === null ? null : optional(answer.moneyOut);
+        const asked = sharesToAsk(shares, row.isin, { bought: (moneyIn ?? 0) > 0, sold: (moneyOut ?? 0) > 0 });
+        if (asked.shares && isUnreadableFigure(answer.shares)) {
+          fail("That number of shares cannot be read. Use Italian notation, for example 12,5, or leave it empty.");
+          continue;
+        }
+        if (asked.cost && isUnreadableFigure(answer.cost)) {
+          fail("That cost per share cannot be read. Use Italian notation, for example 45,67, or leave it empty.");
+          continue;
+        }
       }
       if (moneyIn !== null && moneyOut !== null) {
         commands.push({ ...base, action: row.detected === "Reappeared" ? "Reopen" : "Keep", moneyIn, moneyOut });

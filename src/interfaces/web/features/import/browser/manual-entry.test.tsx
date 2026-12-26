@@ -1,4 +1,7 @@
 import { buildManualSheet } from "../../../../../adapters/fideuram/fideuram-manual-sheet";
+import { interpretFideuramSheet } from "../../../../../adapters/fideuram/fideuram-layout";
+import type { RecordRequest, RemoteSave } from "../../../../../applications/import/import-model";
+import { type Decimal, decimalToString } from "../../../../../core/values/decimal";
 import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import { applyImport } from "../../../../../core/statements/import-plan";
@@ -236,46 +239,118 @@ it("warns on the review step when typed shares make the price jump, and still le
   expect(host.querySelector(".review:not([hidden]) .notice-warning:not(.step-copy *)")).toBeNull();
 });
 
-it("offers the last statement's shares, types them on a press, and keeps them private while amounts are hidden", async () => {
-  const draw = (hidden: boolean): void => {
-    render(
-      <PrivacyProvider hidden={hidden}>
-        <ManualEntry
-          ledger={ledger()}
-          workbookId={undefined}
-          buildSheet={buildManualSheet}
-          units={[{ date: date("2026-10-31"), units: { [A]: "245.318" } }]}
-          createRevision={() => "synthetic-6"}
-          onRecord={() => undefined}
-        />
-      </PrivacyProvider>,
-      host,
-    );
-  };
-  draw(true);
+const LISTED = [{ date: date("2026-10-31"), units: { [A]: "245.318" }, costs: { [A]: "45.67" } }];
+const figures = { sent: [] as RecordRequest[] };
+
+/** The form of a connected spreadsheet that keeps what it is asked to save. */
+function drawConnected(hidden: boolean): void {
+  figures.sent = [];
+  const save = {
+    cadence: "valuation-date",
+    newCommandId: () => "synthetic-command",
+    record: (request: RecordRequest) => {
+      figures.sent.push(request);
+      return Promise.resolve({ status: "not-saved", message: "Synthetic stop." });
+    },
+  } as unknown as RemoteSave;
+  render(
+    <PrivacyProvider hidden={hidden}>
+      <ManualEntry
+        ledger={ledger()}
+        workbookId="synthetic-workbook"
+        save={save}
+        buildSheet={buildManualSheet}
+        units={LISTED}
+        createRevision={() => "synthetic-6"}
+        onRecord={() => undefined}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+}
+const field = (selector: string): HTMLInputElement => {
+  const found = host.querySelector<HTMLInputElement>(selector);
+  if (found === null) throw new Error(`No field ${selector}`);
+  return found;
+};
+async function typeIn(selector: string, text: string): Promise<void> {
+  const box = field(selector);
+  box.value = text;
+  box.dispatchEvent(new Event("input", { bubbles: true }));
   await settle();
-  const line = (): HTMLElement | null => host.querySelector(".last-shares");
-  const shares = host.querySelector<HTMLInputElement>("[id$='-shares']");
-  expect(line()?.textContent).not.toContain("245");
-  expect(line()?.querySelector("button")?.tabIndex).toBe(-1);
-  draw(false);
+}
+async function press(words: string): Promise<void> {
+  const button = [...host.querySelectorAll<HTMLButtonElement>(".review button")].find(
+    (each) => each.textContent.trim() === words,
+  );
+  if (button === undefined) throw new Error(`No button ${words}`);
+  button.click();
   await settle();
-  expect(line()?.textContent).toContain("Last statement: 245,318");
-  // Nothing is assumed: the box stays empty until the person presses.
-  expect(shares?.value).toBe("");
-  host
-    .querySelector<HTMLDetailsElement>(".manual-fund-advanced details, details.manual-fund-advanced")
-    ?.setAttribute("open", "");
-  // The line stands where the box's own hint stands, so the press moves nothing: neither the words nor the next field.
-  const under = (element: Element | null | undefined): number =>
-    (element?.getBoundingClientRect().top ?? NaN) - (shares?.getBoundingClientRect().bottom ?? NaN);
-  const next = (): number => under(host.querySelector("label[for$='-cost']"));
-  const [place, below] = [under(line()), next()];
-  line()?.querySelector("button")?.click();
+}
+async function toReview(): Promise<void> {
+  await typeIn("[id$='-value']", "1.020,50");
+  host.querySelector("form")?.requestSubmit();
   await settle();
-  expect(shares?.value).toBe("245,318");
-  expect(document.activeElement).toBe(shares);
-  await expect.poll(() => line()).toBeNull();
-  await expect.poll(() => Math.abs(under(host.querySelector("[id$='-shares-hint']")) - place)).toBeLessThan(0.5);
-  await expect.poll(() => Math.abs(next() - below)).toBeLessThan(0.5);
+}
+/** What the saved sheet says of the fund, read back by the bank-file reader. */
+function saved(): { units: string | undefined; cost: string | undefined } {
+  const sheet = figures.sent.at(-1)?.source?.sheet;
+  const read = sheet === undefined ? null : interpretFideuramSheet(sheet);
+  if (read?.ok !== true) throw new Error("Nothing readable was saved.");
+  const fund = read.statement.funds[0];
+  const text = (value: Decimal | null | undefined) =>
+    value === null || value === undefined ? undefined : decimalToString(value);
+  return { units: text(fund?.quantity), cost: text(fund?.costInEuros) };
+}
+
+it("shows the last shares and cost in gray, masked while amounts are hidden, and saves them when nothing moved", async () => {
+  drawConnected(true);
+  await settle();
+  expect(field("[id$='-shares']").placeholder).toBe("••••");
+  expect(field("[id$='-cost']").placeholder).toBe("••••");
+  drawConnected(false);
+  await settle();
+  expect(field("[id$='-shares']").placeholder).toBe("245,318");
+  expect(field("[id$='-cost']").placeholder).toBe("45,67");
+  expect(field("[id$='-shares']").value).toBe("");
+  await toReview();
+  // Kept, and said before it is saved.
+  await expect.poll(() => host.querySelector(".review")?.textContent).toContain("245,318 shares at 45,67€");
+  await press("No money moved, save");
+  expect(saved()).toEqual({ units: "245.318", cost: "45.67" });
+});
+
+it("asks for the count and the cost once money was added, for the count alone once some was sold", async () => {
+  drawConnected(false);
+  await settle();
+  await toReview();
+  await press("Yes, money went in or out");
+  expect(host.querySelector(".cash-movement-shares")).toBeNull();
+  await typeIn(".review [id*='-out-']", "100");
+  await expect.poll(() => host.querySelector(".review [id*='-shares-']")).not.toBeNull();
+  expect(host.querySelector(".review input[id*='-cost-']")).toBeNull();
+  await typeIn(".review [id*='-in-']", "500");
+  await typeIn(".review input[id*='-shares-']", "abc");
+  await press("Confirm and record");
+  expect(figures.sent).toEqual([]);
+  expect(field(".review input[id*='-shares-']").getAttribute("aria-invalid")).toBe("true");
+  await typeIn(".review input[id*='-shares-']", "");
+  // The count of the last statement is one press away, for a payout that sold nothing.
+  host.querySelector<HTMLButtonElement>(".review .last-shares button")?.click();
+  await settle();
+  expect(field(".review input[id*='-shares-']").value).toBe("245,318");
+  await typeIn(".review input[id*='-shares-']", "255,5");
+  await typeIn(".review input[id*='-cost-']", "46,1");
+  await press("Confirm and record");
+  expect(saved()).toEqual({ units: "255.5", cost: "46.1" });
+});
+
+it("saves no count when money moved and the question about shares was left empty", async () => {
+  drawConnected(false);
+  await settle();
+  await toReview();
+  await press("Yes, money went in or out");
+  await typeIn(".review [id*='-in-']", "500");
+  await press("Confirm and record");
+  expect(saved()).toEqual({ units: undefined, cost: undefined });
 });

@@ -36,7 +36,7 @@ export function found(p, funds = FUNDS, total = TOTAL) {
 /**
  * One fund's card: the names and value on top, then its one question. ask(foot) draws a question of its own, wrong is the card's one message.
  * fresh on a fund: the last statement did not have it. */
-export function fundCard(p, f, { state = "Still held", before = true, amounts, opening, ask, wrong } = {}, phone) {
+export function fundCard(p, f, { state = "Still held", before = true, amounts, asked, opening, ask, wrong } = {}, phone) {
   const c = frame(p, { name: "Fund question · " + f.name, layout: "v", gap: "space/0", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
   const top = frame(c, { name: "Top", layout: "h", gap: "space/2", main: "spaceBetween", pad: "space/2-5", cross: "min", fill: "color/surface-2", radius: "shape/md" });
   const id = P.group(top, "Identity");
@@ -58,6 +58,7 @@ export function fundCard(p, f, { state = "Still held", before = true, amounts, o
     ["Money added to this fund (EUR)", "Money received from this fund (EUR)"].forEach((l, i) =>
       P.field(pair, l, amounts[i] || "0,00", { muted: !amounts[i], help: amounts[i] ? undefined : "Left empty counts as 0,00." }));
     P.button(foot, phone, "No money moved for this fund", "Secondary", 260);
+    if (asked) askShares(foot, phone, Boolean(amounts[0]));
   }
   if (f.fresh) {
     const added = P.field(foot, "Money added to this fund (EUR)", "0,00", { muted: true, help: "Left empty counts as 0,00." });
@@ -65,6 +66,17 @@ export function fundCard(p, f, { state = "Still held", before = true, amounts, o
     P.field(foot, "Short name (optional)", " ");
   }
   if (wrong) text(foot, wrong, "small/regular", "color/loss", { name: "Error", fill: true });
+}
+
+/** Typed by hand, once money moved for a fund: its count, and after buying its average cost too (cash-fund-question.tsx). */
+function askShares(foot, phone, bought) {
+  const pair = frame(foot, { name: "Shares after the movement", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
+  const shares = P.field(pair, "Shares held now", " ");
+  const line = frame(shares, { name: "Last statement", layout: "h", cross: "center", gap: "space/3" });
+  text(line, "Last statement: 245,318", "caption/regular", "color/muted");
+  P.link(line, "Use it", "Action", 18); // one hint line high: the press area reaches past it
+  P.hint(shares, "Money moved, so this may have changed. Left empty, this date shows no price per share.");
+  if (bought) P.field(pair, "Cost per share now (EUR)", " ", { help: "What one share cost you on average, in euros, after what you added." });
 }
 
 export function summary(p, phone, date, rows) {
@@ -124,11 +136,17 @@ export function questions(parent, phone, o) {
     P.hint(main, "Include extra investments, partial sales, cash distributions and switches. New funds and full sales are reviewed separately below. For a switch, record money received from the old fund and money added to the new one.");
     P.hint(main, "Money added is contributions and money switched into a fund. Money received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit. Enter 0 where there was none.");
   }
-  const opening = o.openings ?? ["19.250,00", "9.000,00", "4.000,00"], amounts = [["500,00", ""], ["", "250,00"], ["", ""]];
-  funds.forEach((f, i) => fundCard(main, f, mode === "opening" ? { state: null, before: false, opening: opening[i] } : { state: f.fresh ? "New fund" : "Still held", amounts: mode === "answered" ? amounts[i] : undefined }, phone));
-  const money = [["500,00€", "0,00€"], ["0,00€", "250,00€"], ["0,00€", "0,00€"]];
+  const opening = o.openings ?? ["19.250,00", "9.000,00", "4.000,00"], amounts = o.amounts ?? [["500,00", ""], ["", "250,00"], ["", ""]];
+  funds.forEach((f, i) => fundCard(main, f, mode === "opening" ? { state: null, before: false, opening: opening[i] } : { state: f.fresh ? "New fund" : "Still held", amounts: mode === "answered" ? amounts[i] : undefined, asked: o.shares && i === 0 }, phone));
+  const money = amounts.map((pair) => pair.map((x) => `${x || "0,00"}€`));
   const after = o.after ?? ["19.750,00€", "8.750,00€", "4.000,00€"];
   const first = mode === "opening", asking = mode === "asking";
+  if (o.shares) { // what stays as the last statement listed it (kept-shares.tsx)
+    openHead(main, "Same shares as last time");
+    P.hint(main, "2 funds keep the figures of the last statement.");
+    P.fact(main, funds[1].name, "88,42 shares at 98,95€");
+    P.fact(main, funds[2].name, "61,3 shares at 65,25€");
+  }
   if (mode === "answered") summary(main, phone, date, funds.map((f, i) => [f, "Still held", ...money[i], after[i]]));
   if (first) summary(main, phone, date, funds.map((f, i) => [f, "Starting balance", "0,00€", "0,00€", opening[i] + "€"]));
   // an empty amount counts as 0,00, so a new fund is answered from the start

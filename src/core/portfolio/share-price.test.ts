@@ -58,6 +58,7 @@ describe("units read back from the device", () => {
       }),
     ).toBe(true);
     expect(isStatementUnits({ date: "2026-01-31", units: {} })).toBe(true);
+    expect(isStatementUnits({ date: "2026-01-31", units: {}, costs: { XS1: "45.67" } })).toBe(true);
   });
 
   it("refuses anything else", () => {
@@ -72,6 +73,8 @@ describe("units read back from the device", () => {
       { date: "2026-01-31", units: { XS1: 12 } },
       { date: "2026-01-31", units: { XS1: "-1" } },
       { date: "2026-01-31", units: { XS1: "1,5" } },
+      { date: "2026-01-31", units: {}, costs: { XS1: 45 } },
+      { date: "2026-01-31", units: {}, costs: null },
     ])
       expect(isStatementUnits(value)).toBe(false);
   });
