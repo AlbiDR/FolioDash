@@ -105,6 +105,16 @@ async function takeOff(): Promise<void> {
   for (let count = 0; count < 60 && camera() === undefined; count++) await frame();
 }
 
+/** Until the first drawing rests: a busy machine measures the chart late, and a change before that has no line to start from. */
+async function drawn(): Promise<void> {
+  const line = (): string => host.querySelector(".chart-series")?.innerHTML ?? "";
+  for (let still = 0, count = 0, before = ""; still < 3 && count < 120; count++) {
+    await frame();
+    still = line() !== "" && line() === before && camera() === undefined ? still + 1 : 0;
+    before = line();
+  }
+}
+
 async function settle(): Promise<void> {
   camera()?.finish();
   await frame();
@@ -117,8 +127,7 @@ it.each<[string, Drawing, Drawing]>([
   ["another step on the same period", ["All", 0, "day"], ["All", 0, "month"]],
 ])("glides the line into its own shape along the way: %s", async (_, before, after) => {
   draw(...before);
-  await frame();
-  await settle();
+  await drawn();
   const old = shown();
   draw(...after);
   await takeOff();
