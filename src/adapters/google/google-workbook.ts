@@ -129,12 +129,13 @@ export async function needsOrganization(
   workbookId: string,
   expectedViews: readonly string[] = [],
 ): Promise<RestResult<boolean> & { readonly tabCount?: number }> {
-  // Two separate reads side by side, so either can fail without taking the other's answer with it.
-  const [version, tabs] = await Promise.all([
-    outdatedLayout(rest, token, workbookId),
-    expectedViews.length === 0 ? null : listTabs(rest, token, workbookId),
-  ]);
-  if (!version.ok || tabs === null) return version;
+  // Two separate reads side by side. A failed version read is reported at once, without waiting for the tabs;
+  // the listing left behind then holds its own failure as a result, so nothing is thrown unheard.
+  const layout = outdatedLayout(rest, token, workbookId);
+  const listing = expectedViews.length === 0 ? null : listTabs(rest, token, workbookId);
+  const version = await layout;
+  if (!version.ok || listing === null) return version;
+  const tabs = await listing;
   if (!tabs.ok) return version.value ? version : tabs;
   return {
     ok: true,

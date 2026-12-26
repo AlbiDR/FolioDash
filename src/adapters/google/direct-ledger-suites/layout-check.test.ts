@@ -56,6 +56,20 @@ describe("the connection-time layout check", () => {
     expect(requests).toHaveLength(1);
   });
 
+  it.each([
+    ["a refused", () => Promise.resolve(answer(503)), "unavailable"],
+    ["a lost", () => Promise.reject(new Error("lost")), "network"],
+  ])("reports %s version read at once while the tab read is still unanswered", async (_, reply, failure) => {
+    const rest: RestClient = (request) => (isTabRead(request) ? new Promise<RestResponse>(() => undefined) : reply());
+    let reported: unknown = "still waiting";
+    void needsOrganization(rest, "token", "book", [VIEW]).then((result) => {
+      reported = result;
+    });
+    // Far more turns than the version's answer needs; the tabs' answer never comes.
+    for (let turn = 0; turn < 50; turn += 1) await Promise.resolve();
+    expect(reported).toEqual({ ok: false, failure });
+  });
+
   const current = layout(ORGANIZATION_VERSION);
   it.each([
     ["a missing view", current, tabs("Other"), { ok: true, value: true, tabCount: 1 }],
