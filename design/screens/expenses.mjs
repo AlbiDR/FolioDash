@@ -56,8 +56,8 @@ export function savePanel(parent, wide, width, p = {}) {
     add("node.set", { ids: [ref(b)], width: w, sizingV: "fixed", height: 48 });
   };
   const inner = width - 34, half = (inner - 8) / 2, alone = !none || half < 160 || save[0].length > 19; // the two share the row equally, and on a phone, or under a longer label, each takes a row
-  if (none) button("Secondary", noneState, none, wide ? 160 : alone ? inner : half);
-  button("Accent", save[1] ?? "Rest", save[0], wide ? 220 : alone ? inner : half);
+  if (none) button("Secondary", noneState, none, wide ? 196 : alone ? inner : half);
+  button("Accent", save[1] ?? "Rest", save[0], wide ? (none ? 196 : 232) : alone ? inner : half);
   return i;
 }
 

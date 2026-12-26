@@ -6,6 +6,8 @@ import { date, euros } from "../../../../../../tests/fixtures/ledger-builders";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import "../../../shared/tokens.css";
 import "../../../app/styles/controls-and-charts.css";
+import "../../../shared/ui/motion/layers.css";
+import "../../../shared/ui/motion/screens.css";
 import { ExpensesView } from "../expenses-view";
 
 // Another week or another day: what it changes comes in beside its place, and a picture of the old goes out.
@@ -162,3 +164,38 @@ it("the button for a day without costs leaves in its room, and typing goes on", 
   expect(document.activeElement).toBe(lunch);
   while (room.isConnected) await drawn();
 });
+
+/** How far the button for a day without costs reaches under Save, and how far Save reaches past its panel. */
+function reach(): { readonly under: number; readonly past: number } {
+  const save = find(".expense-save-slot").getBoundingClientRect();
+  const quiet = find(".expense-no-costs").getBoundingClientRect();
+  return {
+    under: quiet.right - save.left,
+    past: save.right - find(".expense-save-dock").getBoundingClientRect().right,
+  };
+}
+
+it.each([760, 480])(
+  "in %ipx no half button shows beside Save on the way to a day with costs or back",
+  async (width) => {
+    host.style.width = `${String(width)}px`;
+    open();
+    await ended();
+    const [empty, , full] = [...host.querySelectorAll<HTMLElement>(".day-row")];
+    if (empty === undefined || full === undefined) throw new Error("No days");
+    for (const day of [empty, full, empty]) {
+      day.click();
+      await drawn();
+      const start = performance.now();
+      while (performance.now() - start < 500) {
+        const room = host.querySelector(".expense-no-costs-room");
+        if (room !== null) {
+          const { under, past } = reach();
+          expect(past).toBeLessThan(0);
+          if (Number(getComputedStyle(room).opacity) > 0.1) expect(under).toBeLessThanOrEqual(0.5);
+        }
+        await drawn();
+      }
+    }
+  },
+);

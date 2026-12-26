@@ -429,9 +429,16 @@ h3.expense-group-title {
   /* The panel is one row: the total on the left, the quiet button and the blue one on the right, both as wide as each
    * other, so the one that can be pressed is never the smaller. */
   .expense-save-dock {
-    grid-template-columns: minmax(10rem, 1fr) auto;
+    /* Save is as wide as its longest name, and beside the quiet button as wide as that. The column is set and not left to
+     * the names: Safari kept it as wide as before when only they changed, and Save stood out of the panel. */
+    --save-beside: 12.25rem;
+    --save-alone: 14.5rem;
+    grid-template-columns: minmax(10rem, 1fr) var(--save-alone);
     align-items: center;
     column-gap: var(--space-3);
+  }
+  .expense-save-dock:has(.expense-no-costs-room[data-present="true"]) {
+    grid-template-columns: minmax(10rem, 1fr) calc(2 * var(--save-beside) + var(--space-2));
   }
   /* The label, how complete the day is and its state chip flow on one line and wrap as words; the total is the
    * line under them. */
@@ -439,11 +446,6 @@ h3.expense-group-title {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-2);
-  }
-  /* While the button for a day without costs leaves, the words already stand as in the width they get: all of the panel
-   * but Save. Otherwise a note would wrap under them and come back up on the way. */
-  .expense-save-dock:has(.expense-no-costs-room[data-present="false"]) .expense-day-total {
-    min-width: calc(100cqi - 12rem - 4 * var(--space-3));
   }
   .expense-save-dock .expense-day-total .expense-total {
     flex: 1 0 100%;
@@ -455,24 +457,25 @@ h3.expense-group-title {
   .expense-save-dock .expense-entry-completeness > .expense-state {
     white-space: nowrap;
   }
+  /* Save holds the right edge, also while the quiet button leaves to its left. */
   .expense-save-dock > .expense-entry-actions {
+    justify-content: end;
     margin-top: 0;
   }
   .expense-save-dock .expense-entry-actions > .expense-save-slot {
     flex: none;
-    width: 12rem;
-    min-width: max-content;
+    width: var(--save-alone);
   }
-  .expense-save-dock .expense-entry-actions > .expense-no-costs-room {
-    flex: none;
-    width: calc(12rem + var(--space-2));
+  .expense-save-dock .expense-entry-actions > .expense-no-costs-room[data-present="true"] ~ .expense-save-slot {
+    width: var(--save-beside);
   }
-  .expense-save-dock .expense-entry-actions > .expense-no-costs-room[data-present="false"] {
+  /* Leaving, it keeps its place and its width. */
+  .expense-save-dock .expense-entry-actions > .expense-no-costs-room[data-present] {
     flex: none;
-    width: 0;
+    width: calc(var(--save-beside) + var(--space-2));
   }
   .expense-save-dock .expense-no-costs {
-    width: 12rem;
+    width: var(--save-beside);
   }
   .expense-save-dock .expense-no-costs,
   .expense-save-dock .expense-save-slot > button {
