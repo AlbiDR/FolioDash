@@ -15,7 +15,10 @@ export const held = model.funds.filter((f) => f.status !== "closed");
 /** The app's own rule. The sample has two sold funds, so each has one end of the grays; a shade between them is mixed by the browser and has no variable. */
 export function fundColor(f) {
   const color = fundColors(model.funds).get(f.isin);
-  if (color.kind === "held") return `fund/${color.slot}`;
+  if (color.kind === "held") {
+    if (color.of !== 8) throw new Error("The fund variables are the set for eight held funds.");
+    return `fund/${color.slot}`;
+  }
   if (color.shade !== 0 && color.shade !== 1) throw new Error(`${f.name}: no variable holds a gray between the two ends`);
   return color.shade === 0 ? "fund/sold-strong" : "fund/sold-soft";
 }

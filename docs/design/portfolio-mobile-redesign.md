@@ -107,25 +107,27 @@ From top to bottom:
   - **Three tiers derived by rule** from each anchor in OKLCH: base (the anchor), pale (lightness +0.12, chroma halved) and deep (lightness -0.14, chroma ×0.85). That gives 15 slots: the five base colours, then the five pale, then the five deep.
   - **Light theme:** the same hues at fixed lightness (base 0.56, pale 0.63, deep 0.45), chroma reduced to stay in gamut. Provisional until the light theme is designed.
   - **Contrast:** every slot keeps at least 3:1 against its card in both themes (non-text contrast).
-  - **Which fund has which color** (owner, 2026-12-24; this replaces the place in Holdings' default order, where selling one fund changed the color of others): only a held fund has a color. It takes the first free slot at the statement it first appears on and keeps it while it is held. A sale frees the slot for the next new fund, already on the same statement. A fund bought again gets its old color back when that is free, otherwise the first free one. It is worked out from the statement history alone (`fund-colors.ts`), so nothing is stored and every screen agrees. With more than 40 held funds the slot used least is shared, and Chart lines tells funds apart.
+  - **Which fund has which color** (owner, 2026-12-26; this replaces the rule of 2026-12-24, by which a fund kept its color while it was held): the colors are always the best ones for the funds held now. Every number of held funds has its own set, and the held funds take its colors in the ledger's fund order, the order they were first recorded in, which is also the order of the share bar. So a fund bought or sold may change the color of every other one, and nothing else does: not a value, a sort, a search, a filter, a month or a range, nor hiding amounts. It is worked out from the funds alone (`fund-colors.ts`), so nothing is stored and every screen agrees. When a color changes while the app is open it glides, and changes at once under reduced motion. With more than 40 held funds the first colors are used again, and Chart lines tells funds apart.
   - **Sold funds are gray**, in shades spread evenly between two fixed ends (`--fund-sold-strong`, `--fund-sold-soft`), as many as there are sold funds. The first fund ever sold has the strong end, and funds sold one after the other get shades at least a third of the way apart. A new sale may shift the older grays a little. The soft end keeps at least 2:1 on a card in both themes, and the strong end is quieter than every held fund. The deep card, dark in both themes, has its own pair (`--hero-fund-sold-strong`, `--hero-fund-sold-soft`).
   - **Tokens:** fund colours are their own tokens, separate from the chart series tokens, so the Performance line keeps the accent and Expenses categories are unaffected. Forced-colours mode keeps today's fallback.
   - [The palette, measured and drawn on both themes](images/portfolio-fund-palette.png).
 
-  | Slot | Name    | Dark      | Light     |
-  | ---- | ------- | --------- | --------- |
-  | 1    | Magenta | `#de7ef4` | `#cb61cf` |
-  | 2    | Cyan    | `#a6ecf4` | `#048a9c` |
-  | 3    | Gold    | `#f9dc82` | `#9b7b31` |
-  | 4    | Indigo  | `#5862e1` | `#351f6f` |
-  | 5    | Umber   | `#c96726` | `#592805` |
-  | 6    | Plum    | `#8f539d` | `#8d0f93` |
-  | 7    | Teal    | `#5d9eac` | `#024a5d` |
-  | 8    | Violet  | `#c3bdef` | `#8246d2` |
+  The set for eight held funds, chosen by the owner on 2026-12-26:
 
-  Slots 1 to 8 are the owner's choice of 2026-12-26 and replace the earlier fifteen, which came too close to each other. Every later slot follows from one rule (`scripts/lib/fund-palette.ts`): of all colors a fund may have, the one farthest from every color before it, in OKLab, as seen with normal vision and with the three color blindnesses. A fund may have the hues 50 to 92 (gold to brown), 205 to 236 (cyan) and 275 to 338 degrees (violet to magenta), with 3:1 on every card, enough chroma not to read as a sold fund's gray, and a set distance from gain, loss, the accent, checkpoints and the grays. Both themes share the hue. The order is fixed, so a new fund never changes the color of another. `npm run docs:fund-colors` writes `--fund-1` to `--fund-40` into `tokens.css`; for more, raise `FUND_COLOR_SLOTS` and run it again.
+  | Color | Name    | Dark      | Light     |
+  | ----- | ------- | --------- | --------- |
+  | 1     | Magenta | `#de7ef4` | `#cb61cf` |
+  | 2     | Umber   | `#c96726` | `#592805` |
+  | 3     | Violet  | `#c3bdef` | `#8246d2` |
+  | 4     | Indigo  | `#5862e1` | `#351f6f` |
+  | 5     | Cyan    | `#a6ecf4` | `#048a9c` |
+  | 6     | Teal    | `#5d9eac` | `#024a5d` |
+  | 7     | Gold    | `#f9dc82` | `#9b7b31` |
+  | 8     | Plum    | `#8f539d` | `#8d0f93` |
 
-  **What color alone can do:** the closest pair is 12 apart (OKLab distance times 100) among 8 funds, 10 among 10, 7 among 15 and 5 among 24. So from the eleventh held fund on, color alone no longer says which line is which, and with a color blindness it is unsure from the fifth. The name does it: the legend and the list name every fund beside its key in one order, a line read or chosen says its name, and Chart lines brings one forward. Dashes are not used for it, since they already mean money put in. The picture above still shows the earlier set.
+  One rule makes every set (`scripts/lib/fund-palette.ts`): of all colors a fund may have, the set in which the smallest distance between any two is as large as a search can make it, in OKLab, as seen with normal vision and with the three color blindnesses, in the theme that shows them closest. The search starts from many random sets and exchanges one color at a time, so it is very good and repeatable, not proven to be the best there is. Two sets are given: the eight above, and for one fund the first of them. A fund may have the hues 50 to 92 (gold to brown), 205 to 236 (cyan) and 275 to 338 degrees (violet to magenta), with 3:1 on every card, enough chroma not to read as a sold fund's gray, and a set distance from gain, loss, the accent, checkpoints and the grays. Both themes share the hue. Each set is then put in the order that keeps neighbors in the share bar far apart, at least 16 in every set. `npm run docs:fund-colors` writes the sets for 1 to 24 funds into `tokens.css` as `--fund-5-2`, the second color for five funds; it takes a minute or two. For more funds the set for 24 goes on up to 40, each color the farthest from all before it.
+
+  **What color alone can do:** the closest pair is 33 apart (OKLab distance times 100) among 3 funds, 25 among 4, 12 among 8, 10 among 11, 8 among 15 and 6 among 24. So from the twelfth held fund on, color alone no longer says which line is which, and with a color blindness from the eighth. The name does it: the legend and the list name every fund beside its key in one order, a line read or chosen says its name, and Chart lines brings one forward. Dashes are not used for it, since they already mean money put in. The picture above still shows an earlier set.
 
   Rejected: blue for a fund (it clashed with the accent), mint for a fund (it clashed with gains), and turning the accent white to keep a blue fund.
 
@@ -250,7 +252,7 @@ A fund's page and Month by month show their own figure in this same card: same s
 - **Tap targets:** the visible chip is about 32pt tall, with a 48 by 48 CSS-pixel hit box, as the touch-target contract in [web quality](../operations/web-quality.md) requires.
 - **Every screen:** the section bar replaces the page navigation shared with Expenses and Your data, so those screens get it too.
 - Month by month and Checkpoints are not in the bar; they live in About this data.
-- **Fund color use:** the rule is in `fund-colors.ts`. A series that is one fund carries `fundColor` and the class `fund-N`, or `fund-sold` with its shade, so the Value of each fund lines, their dotted net invested companions and their keys have the fund's color, the same on every card. The Allocation donut keeps stepping down from the accent until step 7 removes it, and the Fund page's own chart keeps the accent line, since it shows one fund.
+- **Fund color use:** the rule is in `fund-colors.ts`. A series that is one fund carries `fundColor` and the class `fund-held`, or `fund-sold` with its shade, so the Value of each fund lines, their dotted net invested companions and their keys have the fund's color, the same on every card. The Allocation donut keeps stepping down from the accent until step 7 removes it, and the Fund page's own chart keeps the accent line, since it shows one fund.
 - **Defaults taken in the build:** the highlight follows the section crossing the middle of the screen, and a tapped chip stays selected while the page glides to its section. On a phone the header scrolls away, so the bar pins 12px under the top, floating on glass like the bottom bar (since 2026-12-26; a flush band with a hairline before). On wider screens the header floats and stays, so the bar pins under it on a glass panel of its own, 564px wide with 16px corners. The docked share bar of Holdings stands inside that glass, which makes room for it as it arrives (2026-12-25; until then the share bar had a small sheet of its own). The chip labels are the section titles shortened to one word.
 - **Rejected:** the two-row "Jump to" card, a scrolling bar that mixes page sections with other views, and "Trends and comparisons" as a chip label.
 
