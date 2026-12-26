@@ -46,12 +46,22 @@ export const LANES: Readonly<Record<string, Lane>> = {
     engine: "chrome",
     commands: [["audit:interactions", "records"], ["audit:reload-stability"]],
   },
-  "chrome-interactions-phone": { engine: "chrome", commands: [["audit:interactions", "phone"]] },
+  "chrome-phone-and-cross-engine": {
+    engine: "chrome",
+    commands: [
+      ["audit:interactions", "phone"],
+      ["audit:cross-engine", "Chrome, Pixel"],
+    ],
+    video: true,
+  },
   "chrome-accessibility-and-recovery": {
     engine: "chrome",
-    commands: [["audit:accessibility"], ["audit:portfolio-polish"], ["audit:reduced-motion"], ...RECOVERY],
+    commands: [["audit:accessibility"], ["audit:reduced-motion"], ...RECOVERY],
   },
-  "chrome-choreography": { engine: "chrome", commands: [["audit:choreography"]] },
+  "chrome-choreography-and-polish": {
+    engine: "chrome",
+    commands: [["audit:choreography"], ["audit:portfolio-polish"]],
+  },
   "chrome-page-overflow": { engine: "chrome", commands: [["audit:page-overflow", "Chrome"]] },
   "chrome-hover-and-components": {
     engine: "chrome",
@@ -61,13 +71,8 @@ export const LANES: Readonly<Record<string, Lane>> = {
       ["test:browser", "--project", "chromium"],
     ],
   },
-  "chrome-cross-engine": {
-    engine: "chrome",
-    commands: [["audit:cross-engine", "Chrome, Pixel"]],
-    video: true,
-  },
   // The Safari engine is the owner's own, so it runs on every push, in lanes cut to about the same length: the page
-  // overflow audit in two shares and the rest in two lanes.
+  // overflow audit in two shares and the rest in three lanes.
   "webkit-page-overflow-first-half": {
     engine: "webkit",
     commands: [["audit:page-overflow", "Safari engine", "--shard", "1/2"]],
@@ -77,14 +82,14 @@ export const LANES: Readonly<Record<string, Lane>> = {
     commands: [["audit:page-overflow", "Safari engine", "--shard", "2/2"]],
   },
   "webkit-cross-engine": { engine: "webkit", commands: [["audit:cross-engine", "Safari engine"]], video: true },
-  "webkit-hover-and-components": {
+  "webkit-hover-and-page-loading": {
     engine: "webkit",
     commands: [
       ["audit:hover-frames", "Safari engine"],
       ["audit:page-loading", "Safari engine"],
-      ["test:browser", "--project", "webkit"],
     ],
   },
+  "webkit-components": { engine: "webkit", commands: [["test:browser", "--project", "webkit"]] },
   "firefox-page-overflow": { engine: "firefox", commands: [["audit:page-overflow", "Firefox"]] },
   "firefox-cross-engine": {
     engine: "firefox",
