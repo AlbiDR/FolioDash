@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import process from "node:process";
 import { type Browser, type Page, chromium, webkit } from "playwright";
 import { DEMO_START, screenArrived } from "../../lib/demo-page.ts";
-import { untilTrue } from "../../lib/audit-timing.ts";
+import { untilTrue, WAIT } from "../../lib/audit-timing.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
 
 const ENGINES = [
@@ -13,8 +13,19 @@ const ENGINES = [
   { name: "Safari engine", launch: () => webkit.launch() },
 ] as const;
 const PAGES = ["fund", "months", "checkpoints", "activity", "expenses", "import", "history", "connection"] as const;
-/** The background loading has ended by then: it starts 1.5 s after the load and the site is local. */
-const LOADED_MS = 4500;
+/** The files the pages above load in the background. A slow runner may need far longer for them than a fast one. */
+const FILES = [
+  "fund-view",
+  "months-view",
+  "checkpoints-view",
+  "activity-view",
+  "expenses-view",
+  "import-view",
+  "history-view",
+  "account-view",
+  "expense-data-tools",
+];
+const ALL_LOADED = `${JSON.stringify(FILES)}.every((file) => performance.getEntriesByType("resource").some(({ name }) => name.includes("/" + file + "-") && name.endsWith(".js")))`;
 
 const only = process.argv[2];
 const engines = ENGINES.filter((engine) => only === undefined || engine.name === only);
@@ -49,7 +60,10 @@ async function open(browser: Browser, route: string, title: string, width: numbe
   };
 }
 
-/** Changes the page and looks at every frame for `during` milliseconds. */
+/**
+ * Changes the page and looks at every frame until it has changed, and for `during` milliseconds at the least. A slow runner
+ * can take longer than that to change it, and every frame on the way is looked at all the same.
+ */
 function watchChange(page: Page, route: string, during: number) {
   return page.evaluate(
     async ({ route, during }) => {
@@ -76,7 +90,8 @@ function watchChange(page: Page, route: string, during: number) {
           if (words === "") empty++;
           if (words.includes("Loading view")) notice = true;
           if (navs.some((nav, index) => !nav.isConnected || drawn(nav) !== before[index])) disturbed++;
-          if (performance.now() - start < during) requestAnimationFrame(look);
+          const passed = performance.now() - start;
+          if (passed < during || (document.title === from && passed < 10_000)) requestAnimationFrame(look);
           else resolve();
         };
         look();
@@ -100,8 +115,9 @@ async function changesWithoutGap(browser: Browser, width: number, where: string)
   const opened = await Promise.all(
     PAGES.map(async (route) => ({ route, ...(await open(browser, "overview", "Portfolio", width, false)) })),
   );
-  await opened[0]?.page.waitForTimeout(LOADED_MS);
   for (const { route, page, close } of opened) {
+    await untilTrue(page, ALL_LOADED);
+    await page.waitForTimeout(WAIT.transition);
     const seen = await watchChange(page, route, 700);
     assert.deepEqual(
       seen,

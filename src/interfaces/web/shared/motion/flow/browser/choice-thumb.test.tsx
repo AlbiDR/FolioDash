@@ -156,10 +156,16 @@ async function turned(then: string, after: number): Promise<{ readonly frames: n
 
 it.each([60, 120, 180])("does not stand still for a frame when it is pressed again after %i ms", async (after) => {
   host.style.width = "700px";
-  show("1M");
-  await frame();
-  show("6M");
-  const { frames, press } = await turned("All", after);
+  // A machine that draws the whole movement in a frame or two leaves no moment to press in, so nothing was tried: again.
+  let tried: Awaited<ReturnType<typeof turned>> = { frames: [], press: 0 };
+  for (let attempt = 0; attempt < 5 && tried.press === 0; attempt++) {
+    show("1M");
+    await rest();
+    await frame();
+    show("6M");
+    tried = await turned("All", after);
+  }
+  const { frames, press } = tried;
   const speed = (index: number): number => {
     const [now = [], before = []] = [frames[index], frames[index - 1]];
     const way = [1, 2].reduce((sum, edge) => sum + Math.abs((now[edge] ?? NaN) - (before[edge] ?? NaN)), 0);
