@@ -1,6 +1,6 @@
 import { type Motion, type MotionTiming } from "../../../shared/motion/animate";
-import { type HeldFade, fillTop, holdFillFade } from "./camera-paint";
-import { type DrawingGlide, glideDrawing, shapeShare } from "./drawing-glide";
+import { type HeldShade, holdShade } from "./camera-paint";
+import { type DrawingGlide, glideDrawing } from "./drawing-glide";
 import { type ChartView, type MorphTransform, cameraViews, mapAlong, mapTo, plotAlong } from "./geometry-morph";
 import type { ChartGeometry } from "../line-chart-geometry";
 
@@ -42,11 +42,13 @@ function renameIds(copy: Element): void {
     return from;
   });
   if (renamed.length === 0) return;
-  for (const element of copy.querySelectorAll("[style]")) {
-    let style = element.getAttribute("style") ?? "";
-    for (const id of renamed)
-      for (const end of [")", '"', "'"]) style = style.split(`#${id}${end}`).join(`#${id}-copy${end}`);
-    element.setAttribute("style", style);
+  for (const name of ["style", "mask"]) {
+    for (const element of copy.querySelectorAll(`[${name}]`)) {
+      let value = element.getAttribute(name) ?? "";
+      for (const id of renamed)
+        for (const end of [")", '"', "'"]) value = value.split(`#${id}${end}`).join(`#${id}-copy${end}`);
+      element.setAttribute(name, value);
+    }
   }
 }
 
@@ -77,7 +79,7 @@ export function flyCamera(options: {
   // Ends the flight once: a flight ended by a newer one must not undo the newer one's attributes when its animation's
   // `finished` settles a moment later.
   let over = false;
-  let fade: HeldFade | null = null;
+  let shade: HeldShade | null = null;
   let glide: DrawingGlide | null = null;
   const finish = (): void => {
     if (over) return;
@@ -86,7 +88,7 @@ export function flyCamera(options: {
     frame?.removeAttribute("clip-path");
     ghost?.remove();
     glide?.release();
-    fade?.release();
+    shade?.release();
   };
   node.setAttribute("data-morphing", "");
   if (frame !== null && options.clip !== null) frame.setAttribute("clip-path", `url(#${options.clip})`);
@@ -109,22 +111,15 @@ export function flyCamera(options: {
     finish();
     return null;
   }
-  // The fill's fade follows the camera, frame by frame, so it fades out where the settled chart's does, and its top
-  // glides with the line from the old fill's.
-  const placed = options.ghostDrawing === null ? null : mapTo(options.ghostDrawing, to);
-  const oldTop = copy === null ? null : fillTop(copy);
-  fade = holdFillFade(
-    node,
-    options.foot,
-    oldTop === null || placed === null ? null : oldTop * placed.scaleY + placed.translateY,
-  );
+  // The shading follows the line, frame by frame.
+  shade = holdShade(node, options.foot);
   if (copy !== null && options.ghostDrawing !== null)
     glide = glideDrawing({ node, ghost: copy, ghostView: options.ghostDrawing, from, to });
   const lay = (): void => {
     const progress = animation.effect?.getComputedTiming().progress ?? 1;
     const map = mapAlong(views, to, progress);
     glide?.follow(progress, map, plotAlong(views, progress) ?? to.plot);
-    fade?.follow(map, shapeShare(progress));
+    shade?.follow(map);
   };
   lay();
   const follow = (): void => {

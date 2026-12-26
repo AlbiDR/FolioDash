@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import type { PlottedSeries } from "../line-chart-geometry";
-import { AreaFade } from "./chart-fades";
+import { AreaShading } from "./area-shading";
 
 /** The value line drawn through the points of the chosen step with the days between them filled. */
 export interface FilledLine {
@@ -18,19 +18,16 @@ export function SeriesShapes(props: {
   readonly index: number;
   readonly fillFirst: boolean;
   readonly filled: FilledLine | null;
+  /** The foot of the plot, which the fill reaches down to. */
+  readonly foot: number;
 }): JSX.Element {
   const { entry, filled } = props;
-  const area = { fill: `url(#${props.id}-area-fade)` };
   const first = props.fillFirst && props.index === 0;
   return (
     <>
-      {first && <AreaFade id={`${props.id}-area-fade`} />}
-      {(first && filled === null ? entry.areas : []).map((d) => (
-        <path key={d} class="area" d={d} style={area} />
-      ))}
-      {(first && filled !== null ? filled.areas : []).map((d, at) => (
-        <path key={`filled-area-${String(at)}`} class="area filled-shape" d={d} style={area} />
-      ))}
+      {first && (
+        <AreaShading id={props.id} areas={(filled ?? entry).areas} foot={props.foot} filled={filled !== null} />
+      )}
       {(filled === null ? entry.paths : []).map((d) => (
         <path key={d} class="line" d={d} fill="none" />
       ))}

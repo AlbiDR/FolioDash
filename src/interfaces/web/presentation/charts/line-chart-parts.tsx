@@ -100,7 +100,14 @@ export function ChartSeriesLayer(props: {
             style={fundStyle(entry.fundColor)}
             data-series={entry.id}
           >
-            <SeriesShapes id={props.id} entry={entry} index={index} fillFirst={props.fillFirst} filled={filled} />
+            <SeriesShapes
+              id={props.id}
+              entry={entry}
+              index={index}
+              fillFirst={props.fillFirst}
+              filled={filled}
+              foot={props.plot.top + props.plot.height}
+            />
             {entry.markers &&
               entry.points.map((point) => (
                 <path

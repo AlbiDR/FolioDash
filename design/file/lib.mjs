@@ -39,7 +39,6 @@ const surface = (top) => "surface/" + top.replace(/[-/]top$/, "").replace("/", "
 // more than two stops, so a long run of color stays even: [variable, place], and the direction when it is not straight down
 const RUN = {
   "hero/top": { stops: ["hero/top", 1, 2, 3, 4, 5, 6, 7, "color/hero"].map((v, i) => [typeof v === "number" ? "hero/step-" + v : v, i / 8]), from: [0.42, 0], to: [0.58, 1] },
-  "area/top": { stops: [["area/top", 0], ["area/mid-1", 0.35], ["area/mid-2", 0.7], ["area/bottom", 1]] },
 };
 const effects = (key) => T.depth[key].map(([kind, x, y, radius, c, spread]) => ({ type: kind === "drop" ? "dropShadow" : "innerShadow", offset: [x, y], radius, ...(spread ? { spread } : {}), color: hex(c) }));
 const GLASS = 28; // the one blur, for the floating bars

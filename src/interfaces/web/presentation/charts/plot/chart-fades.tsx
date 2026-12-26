@@ -84,24 +84,3 @@ export const ChartBackdrop = memo(function ChartBackdrop(props: {
     </g>
   );
 });
-
-/** Where the fill under a line is visible: strongest at the line, gone at the baseline, in steps that leave no visible edge. */
-const AREA_FADE: readonly (readonly [number, number])[] = [
-  [0, 0.3],
-  [0.35, 0.16],
-  [0.7, 0.06],
-  [1, 0],
-];
-
-/** The gradient that fades the fill under a value line toward the baseline, in the colour of its series. */
-export function AreaFade(props: { readonly id: string }): JSX.Element {
-  return (
-    <defs>
-      <linearGradient id={props.id} x1={0} y1={0} x2={0} y2={1}>
-        {AREA_FADE.map(([offset, opacity]) => (
-          <stop key={offset} class="chart-area-stop" offset={offset} stop-opacity={opacity} />
-        ))}
-      </linearGradient>
-    </defs>
-  );
-}

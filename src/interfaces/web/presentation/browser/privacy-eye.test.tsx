@@ -73,8 +73,13 @@ it("blinks under a pointer, and goes on from inside the blink when the pointer l
   expect(pose("--eye-lid")).toBe(1);
 
   for (const leave of [true, false]) {
-    pointer("pointerenter");
-    await until(() => pose("--eye-lid") < 0.6);
+    // A slow machine can draw no frame inside the short blink: then the pointer comes again.
+    await until(() => {
+      const blinking = find("button").getAnimations({ subtree: true }).length > 0;
+      if (!blinking) pointer("pointerleave");
+      if (!blinking) pointer("pointerenter");
+      return pose("--eye-lid") < 0.6;
+    });
     if (leave) pointer("pointerleave");
     else await press();
     // From rest it would start again at 1.

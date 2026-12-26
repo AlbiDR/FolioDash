@@ -5,6 +5,8 @@ import { C, card, shareBar } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
 import { space } from "../system/tokens.mjs";
 import { monotoneSegments } from "../../src/interfaces/web/presentation/charts/estimate/monotone.ts"; // read only
+import { areaShade, LAYER_LIGHT } from "../../src/interfaces/web/presentation/charts/plot/area-shade.ts"; // read only
+import { readShape } from "../../src/interfaces/web/presentation/charts/motion/line-shape.ts"; // read only
 import { MASK, drawReading, underPill, besideReading, checkpoint, reset } from "./states/chart-reading.mjs";
 
 export const fixes = []; // per-instance colors and widths, applied after the instances exist
@@ -66,6 +68,28 @@ function hatch(chart, left, right, top, bottom) {
     stops.forEach(([, v], k) => bind(lines, `strokes/0/stops/${k}/color`, v));
   }
 }
+/** The color under a value line, with the app's own code: a picture in grays lets the fill through where it is light. */
+function shading(chart, pieces, bottom) {
+  const areas = pieces.map((value) => {
+    const at = value.match(/-?[\d.]+(?= )/g), ends = [at[0], value.trim().split(/[ A-Z]/).at(-2)];
+    return `${value.trim()}L${ends[1]},${bottom}L${ends[0]},${bottom}Z`;
+  });
+  const shade = areaShade(areas, readShape(areas), bottom), w = Math.ceil(shade.end), h = bottom;
+  const group = frame(chart, { name: "Area", x: 0, y: 0, w, h, clip: true });
+  const picture = frame(group, { name: "Shade", x: 0, y: 0, w, h, clip: true });
+  shade.layers.forEach((d, i) => {
+    const level = Math.round(LAYER_LIGHT[i] * 255).toString(16).padStart(2, "0");
+    add("node.set", { ids: [ref(line(picture, "Layer", d, "color/accent", 0))], stroke: "none", fill: `#${level.repeat(3)}` });
+  });
+  add("node.set", { ids: [ref(picture)], isMask: true, maskType: "luminance" });
+  // The fill is in one piece from end to end, so its sideways fade is one as well; a break in the line stays open in it.
+  const fill = line(group, "Fill", shade.fills.join(""), "color/accent", 0);
+  // The app's fade in three colors a side: nothing, two thirds of it at three tenths of the way, all of it.
+  const near = [[0, "area/end"], [0.3 * shade.side, "area/side"], [shade.side, "area/line"]];
+  const stops = [...near, ...near.map(([place, color]) => [1 - place, color]).reverse()];
+  add("node.set", { ids: [ref(fill)], stroke: "none", fills: [{ type: "linearGradient", stops: stops.map(([place, color]) => [place, hex(color)]), from: [0, 0.5], to: [1, 0.5] }] });
+  stops.forEach(([, color], k) => bind(fill, `fills/0/stops/${k}/color`, color));
+}
 /** hidden masks the axis; reading is a date being read, in the live chart's own units (data/chart-readings.json). */
 export function performanceChart(parent, w, h, live, { reading, hidden = false } = {}) {
   const chart = frame(parent, { name: "Performance chart", w, h });
@@ -85,12 +109,7 @@ export function performanceChart(parent, w, h, live, { reading, hidden = false }
   }
   for (const [at, label] of live.xlabels) if (!underPill(read, w, X(at))) text(chart, label, "caption/regular", "color/muted", { x: Math.round(X(at)) - 24, y: bottom + 6, w: 48, align: "center" });
   const pieces = [].concat(live.value).map(fit); // one line, or several when the figure is missing in between
-  for (const value of pieces) {
-    const at = value.match(/-?[\d.]+(?= )/g), ends = [at[0], value.trim().split(/[ A-Z]/).at(-2)];
-    const area = line(chart, "Area", `${value} L${ends[1]} ${bottom} L${ends[0]} ${bottom} Z`, "color/accent", 0);
-    add("node.set", { ids: [ref(area)], stroke: "none" });
-    decorate(area, { gradient: ["area/top", "area/bottom"] });
-  }
+  shading(chart, pieces, bottom);
   if (live.invested) line(chart, "Net invested", fit(live.invested), "color/muted", 1.5, { dashes: [5, 3] });
   for (const value of pieces) line(chart, live.name ?? "Portfolio value", value, "color/accent", 2);
   const dot = (name, x, y, r, fill, stroke, weight) => rect(chart, { name, ellipse: true, fill, x: X(x) - r, y: Y(y) - r, w: 2 * r, h: 2 * r, stroke, strokeWidth: weight });

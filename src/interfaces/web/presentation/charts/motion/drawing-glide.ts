@@ -22,7 +22,7 @@ export function shapeShare(progress: number): number {
 const MARKS = "circle, .checkpoint-marker";
 
 /** Attributes and opacity written while the drawing moves, and the way back to what the chart drew. */
-function createHold() {
+export function createHold() {
   const written = new Map<Element, Map<string, { readonly drawn: string; now: string }>>();
   const faded = new Set<SVGElement>();
   return {
@@ -58,6 +58,8 @@ const inverse = (map: MorphTransform): MorphTransform => ({
 const paths = (root: Element, kind: "line" | "area"): SVGPathElement[] => [
   ...root.querySelectorAll<SVGPathElement>(`path.${kind}`),
 ];
+/** The shading under a line, whose fill is the shape it is cut to. */
+const shades = (root: Element): SVGGElement[] => [...root.querySelectorAll<SVGGElement>(".area-shade")];
 const drawn = (list: readonly SVGPathElement[]): string[] => list.map((path) => path.getAttribute("d") ?? "");
 const numberOf = (element: Element, name: string): number => Number(element.getAttribute(name));
 
@@ -109,7 +111,7 @@ export function glideDrawing(options: {
   // Read before anything is written or taken away, so the browser works the styles out once.
   const opacities = new Map(
     [node, ghost].flatMap((root) =>
-      [...root.querySelectorAll(`[data-series], path.line, path.area, ${MARKS}`)].map(
+      [...root.querySelectorAll(`[data-series], path.line, .area-shade, ${MARKS}`)].map(
         (element) => [element, Number(getComputedStyle(element).opacity)] as const,
       ),
     ),
@@ -128,11 +130,11 @@ export function glideDrawing(options: {
     const glide = planGlide(moveShape(readShape(drawn(oldLines)), placed), readShape(drawn(lines)), fromView, toView);
     if (glide === null) {
       // One of them has no line to glide from or to: what there is comes or goes.
-      for (const path of [...lines, ...areas]) fade(path, 0, opacityOf(path));
-      for (const path of [...oldLines, ...paths(old, "area")]) fade(path, opacityOf(path), 0);
+      for (const part of [...lines, ...shades(group)]) fade(part, 0, opacityOf(part));
+      for (const part of [...oldLines, ...shades(old)]) fade(part, opacityOf(part), 0);
       return null;
     }
-    for (const path of [...oldLines, ...paths(old, "area")]) path.remove();
+    for (const part of [...oldLines, ...shades(old)]) part.remove();
     steps.push((share, view, foot) => {
       const shape = drawGlide(glide, view, share, foot);
       // The first path carries the whole line, its breaks included; the others wait, empty.

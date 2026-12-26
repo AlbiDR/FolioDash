@@ -1,75 +1,53 @@
+import { areaShade, sideStops } from "../plot/area-shade";
+import { createHold } from "./drawing-glide";
 import type { MorphTransform } from "./geometry-morph";
+import { readShape } from "./line-shape";
 
 /**
- * The fill under a value line fades out toward the baseline with a gradient laid over the fill's own box. Under the
- * camera that box is stretched with the drawing, and the baseline, which the settled chart has at the foot of the plot,
- * flies below the clip: the visible foot of the fill would then be its dense upper part, a strong colour down to the
- * axis, until the move ended and the fade snapped into place. A held fade is laid in the drawing's own coordinates from
- * the top of its fill to wherever the foot of the plot is in them at each moment, so the fill fades out exactly where the
- * settled chart's does, all the way.
+ * The shading under a value line follows the line (area-shade.ts), so while the camera moves it is laid anew for the line
+ * as it stands at each moment: its sides fade where the line is seen to end, and its depth is measured on the
+ * screen, not in a drawing that is stretched on its way.
  */
-export interface HeldFade {
-  /** Lays the fade for a drawing that sits at `map` on its way, its fill `share` of the way to its own shape. */
-  readonly follow: (map: MorphTransform, share: number) => void;
-  /** Puts every gradient back as it was drawn. */
+export interface HeldShade {
+  /** Lays the shading for a drawing that sits at `map` on its way. The line is drawn before it. */
+  readonly follow: (map: MorphTransform) => void;
+  /** Puts back what was drawn. */
   readonly release: () => void;
 }
 
-/** True when a style's paint names `reference` (`#id`), whether the browser wrote it as url(#id) or url("#id"). */
-export function refersTo(style: string, reference: string): boolean {
-  return [")", '"', "'"].some((end) => style.includes(`${reference}${end}`));
-}
-
-/** The gradients of a drawing's fills that a held fade drives: the whole drawing's, or its copy's (ids renamed). */
-const FILL_FADES = 'linearGradient[id*="-area-fade"]';
-
-/** The top of the fills in `root` that `reference` paints, in its own coordinates; null when it paints none. */
-function topOf(root: Element, reference: string): number | null {
-  const tops = [...root.querySelectorAll<SVGPathElement>("path.area")]
-    .filter((area) => refersTo(area.getAttribute("style") ?? "", reference))
-    .map((area) => area.getBBox().y);
-  return tops.length === 0 ? null : Math.min(...tops);
-}
-
-/** Where the first fill of `root` starts to fade: as a flight that was interrupted held it, or the top of the fill. */
-export function fillTop(root: Element): number | null {
-  const gradient = root.querySelector<SVGLinearGradientElement>(FILL_FADES);
-  if (gradient === null) return null;
-  if (gradient.getAttribute("gradientUnits") === "userSpaceOnUse") return Number(gradient.getAttribute("y1"));
-  return topOf(root, `#${gradient.id}`);
-}
-
-/**
- * Takes hold of the fill fades in `root`, a drawing in the plot's coordinates whose foot of the plot is at `foot`. The
- * fill grows out of the old drawing's, whose top was at `from`. Returns null when the drawing has none.
- */
-export function holdFillFade(root: Element, foot: number, from: number | null = null): HeldFade | null {
-  const held = [...root.querySelectorAll<SVGLinearGradientElement>(FILL_FADES)].flatMap((gradient) => {
-    const top = topOf(root, `#${gradient.id}`);
-    return top === null ? [] : [{ gradient, top }];
-  });
+/** Takes hold of the shading in `root`, a drawing in the plot's coordinates whose foot of the plot is at `foot`. */
+export function holdShade(root: Element, foot: number): HeldShade | null {
+  const held = [...root.querySelectorAll<SVGGElement>(".area-shade")].map((shade) => ({
+    areas: [...shade.querySelectorAll<SVGPathElement>("path.area")],
+    fills: [...shade.querySelectorAll<SVGPathElement>("path.area-fill")],
+    layers: [...shade.querySelectorAll<SVGPathElement>("path.area-layer")],
+    gradient: shade.querySelector("linearGradient"),
+    stops: [...shade.querySelectorAll("stop")],
+  }));
   if (held.length === 0) return null;
-  for (const { gradient } of held) {
-    gradient.setAttribute("gradientUnits", "userSpaceOnUse");
-    gradient.setAttribute("x1", "0");
-    gradient.setAttribute("x2", "0");
-  }
+  const hold = createHold();
   return {
-    follow: (map, share) => {
-      for (const { gradient, top: own } of held) {
-        const top = from === null ? own : from + (own - from) * share;
-        gradient.setAttribute("y1", top.toFixed(3));
-        // Where the foot of the plot is in the drawing's own coordinates; never at or above the top of the fill.
-        const bottom = Math.max(top + 1, (foot - map.translateY) / map.scaleY);
-        gradient.setAttribute("y2", bottom.toFixed(3));
+    follow: (map) => {
+      for (const { areas, fills, layers, gradient, stops } of held) {
+        const drawn = areas.map((area) => area.getAttribute("d") ?? "");
+        const shade = areaShade(drawn, readShape(drawn), (foot - map.translateY) / map.scaleY, 1 / map.scaleX);
+        if (shade === null || gradient === null) continue;
+        fills.forEach((fill, index) => {
+          hold.set(fill, "d", shade.fills[index] ?? "");
+        });
+        layers.forEach((layer, index) => {
+          hold.set(layer, "d", shade.layers[index] ?? "");
+        });
+        hold.set(gradient, "x1", shade.start.toFixed(3));
+        hold.set(gradient, "x2", shade.end.toFixed(3));
+        const offsets = sideStops(shade.side);
+        stops.forEach((stop, index) => {
+          hold.set(stop, "offset", (offsets[index]?.[0] ?? 0).toFixed(5));
+        });
       }
     },
     release: () => {
-      for (const { gradient } of held) {
-        gradient.removeAttribute("gradientUnits");
-        gradient.setAttribute("y1", "0");
-        gradient.setAttribute("y2", "1");
-      }
+      hold.release();
     },
   };
 }

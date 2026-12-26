@@ -120,9 +120,10 @@
 
 /* Inspection owns opacity even if a legend is used during the entrance cue. */
 
-/* The area under a line fades toward the baseline, so the line carries the eye and the fill only grounds it. The fade is
- * an SVG gradient on the fill (AreaFade): a CSS mask on an SVG shape is not drawn by WebKit, which left a flat slab. */
-.chart-series path.area {
+/* The color under a line starts at the line and fades out toward the foot of the chart and at both ends, so the line carries
+ * the eye and the fill only grounds it (AreaShading). Its picture is an SVG mask: a CSS mask on an SVG shape
+ * is not drawn by WebKit, which left a flat slab. */
+.chart-series :is(path.area, path.area-layer) {
   stroke: none;
 }
 
