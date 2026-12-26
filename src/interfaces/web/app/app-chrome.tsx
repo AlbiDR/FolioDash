@@ -88,11 +88,10 @@ export function AppTopbar(props: {
   pageMotion: ReturnType<typeof usePageMotion>;
   updateReady: boolean;
   updatedTo: string | null;
-  acknowledgeUpdate: () => void;
 }): JSX.Element {
   const title = useRef<HTMLHeadingElement>(null);
   const { header, wide, route, pageTitle, data, source, session, hidden, setHidden, pageMotion, reviewLocked } = props;
-  const { updateReady, updatedTo, acknowledgeUpdate } = props;
+  const { updateReady, updatedTo } = props;
   return (
     <header
       ref={header}
@@ -145,7 +144,7 @@ export function AppTopbar(props: {
           </a>
         ))}
       <div class="topbar-controls">
-        {updatedTo !== null && <UpdateChip build={updatedTo} onDismiss={acknowledgeUpdate} />}
+        {updatedTo !== null && <UpdateChip build={updatedTo} />}
         {/* Set once and rarely touched, so the theme stands furthest from the corner. */}
         <ThemeControl />
         <UpdateNowButton locked={reviewLocked} ready={updateReady} />

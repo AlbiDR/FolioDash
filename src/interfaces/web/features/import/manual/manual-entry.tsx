@@ -281,7 +281,7 @@ export function ManualEntry(props: {
                   <AmountField
                     id={`${row.id}-cost`}
                     label="Cost per share"
-                    hint="What one share cost you, for example 45,67"
+                    hint="What one share cost you on average, in euros, for example 45,67"
                     value={row.cost ?? ""}
                     {...marked(wrong.cost)}
                     onInput={(value) => {

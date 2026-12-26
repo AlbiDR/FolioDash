@@ -52,12 +52,12 @@ export const stateComponents = {
   },
   "Update chip": {
     app: "UpdateChip", code: ["app/toolbar/update-chip.tsx", "app/styles/page-chrome.css"], variants: {}, states: [],
-    status: "same", notes: ["Pressing the words dismisses it; their title says when it was built. The revision is a link to its commit on GitHub, in a new tab.", "The words and the link each answer a pointer, a press and focus; only the rest is drawn."],
+    status: "same", notes: ["The revision is a link to its commit on GitHub, in a new tab, and the one part that answers a press; the words' title says when it was built.", "It is gone once another page is opened."],
   },
   "Update button": {
-    app: "UpdateNowButton", code: ["app/toolbar/update-now-button.tsx"],
+    app: "UpdateNowButton", code: ["app/toolbar/update-now-button.tsx", "app/styles/page-chrome.css"],
     variants: { State: ["Rest", "Ready", "Checking", "Current", "Failed", "Locked"] }, states: [],
-    status: "change", change: "The raised squircle of the other header buttons, one drawing per state. A waiting version turns it accent blue and lifts it, in place of the dot.", notes: ["The arrows turn while checking and turn into the tick or the mark of the answer, and back; only the result shows under reduced motion."],
+    status: "same", notes: ["The raised squircle of the other header buttons, one drawing per state. A waiting version turns it accent blue until it is loaded, and it stays neutral while a review locks it.", "The arrows turn while checking and turn into the tick or the mark of the answer, and back; only the result shows under reduced motion."],
   },
   "Privacy hidden": {
     app: "PrivacyToggle while amounts are hidden", code: ["presentation/privacy/privacy.tsx", "app/styles/page-chrome.css", "shared/ui/control-feedback.css"],

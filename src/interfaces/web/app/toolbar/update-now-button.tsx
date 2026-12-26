@@ -51,6 +51,8 @@ export function UpdateNowButton(props: { readonly locked: boolean; readonly read
         ? "Checking for a newer version…"
         : UPDATE_WORDS[state];
   const busy = state === "checking" || state === "updating";
+  // The accent asks for a press, so it stays while the version loads, and is not there while a review locks the button.
+  const waiting = props.ready === true && !props.locked && (state === "idle" || busy);
   return (
     <>
       <IconButton
@@ -60,7 +62,7 @@ export function UpdateNowButton(props: { readonly locked: boolean; readonly read
         disabled={props.locked || busy}
         aria-busy={busy}
         data-state={state}
-        data-ready={props.ready === true && state === "idle" ? "true" : undefined}
+        data-ready={waiting ? "true" : undefined}
         onClick={() => {
           setState("checking");
           void checkForUpdateNow(() => locked.current).then(setState, () => {

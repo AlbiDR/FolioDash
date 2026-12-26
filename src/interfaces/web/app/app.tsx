@@ -190,7 +190,12 @@ export function App(): JSX.Element {
   const [applyUpdate, setApplyUpdate] = useState<(() => void) | null>(null);
   // Told once, after the start that follows an update, which version is now running.
   const [updatedFrom] = useState(() => updateSeen(browserPrivacyStorage, __APP_BUILD__));
+  // The notice stays on the page the app opened on, and leaves with it.
+  const [openedOn] = useState(route.name);
   const [updateAcknowledged, setUpdateAcknowledged] = useState(false);
+  useEffect(() => {
+    if (route.name !== openedOn) setUpdateAcknowledged(true);
+  }, [route.name, openedOn]);
   const locked = useRef(false);
   locked.current = importLocked || expenseLocked;
   useEffect(
@@ -274,9 +279,6 @@ export function App(): JSX.Element {
               reviewLocked={importLocked || expenseLocked}
               updateReady={applyUpdate !== null}
               updatedTo={updatedFrom !== null && !updateAcknowledged ? __APP_BUILD__ : null}
-              acknowledgeUpdate={() => {
-                setUpdateAcknowledged(true);
-              }}
             />
             <AppNotices
               applyUpdate={applyUpdate}

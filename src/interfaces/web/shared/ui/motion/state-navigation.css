@@ -112,8 +112,8 @@
  * turns them further. Asking the server, they wind back first, then whip round and round, fast through the middle of
  * each turn and easing at its ends, five times at most (shared/ui/drawings/sign-turn.ts), while the button stays pressed. The
  * answer turns out of them: a tick, or a mark when no update came, and when it has been kept long enough the arrows turn
- * out of the answer again (state-icon-turns.css). A waiting new version pops its accent dot in and sends two rings out from
- * it. Reduced motion keeps everything still and shows each state at once. */
+ * out of the answer again (state-icon-turns.css). A waiting new version fills the button with the accent from its middle
+ * while the button swells, then sends two rings out from its edge. Reduced motion keeps everything still and shows each state at once. */
 .shell .update-now[aria-busy="true"]:disabled {
   opacity: 1;
   box-shadow: var(--control-press);
@@ -132,10 +132,18 @@
     rotate: 150deg;
     scale: 0.85;
   }
-  .update-now[data-ready="true"]::before {
+  .update-now[data-ready="true"] {
     animation:
-      update-dot-pop var(--time-arrival) var(--ease-settle),
-      update-dot-ring var(--time-arrival) var(--ease-smooth) var(--time-arrival) 2;
+      update-fill var(--time-arrival) var(--ease-smooth),
+      update-swell var(--time-arrival) var(--ease-settle);
+  }
+  .update-now[data-ready="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: update-ring var(--time-arrival) var(--ease-smooth) var(--time-arrival) 2;
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -144,27 +152,41 @@
     scale: 1.1;
   }
 }
-@keyframes update-dot-pop {
-  0% {
-    scale: 0;
+/* The neutral fill it had lies over the accent with a round opening in it, which grows until nothing neutral is left. */
+@property --update-opening {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@keyframes update-fill {
+  0%,
+  100% {
+    background-image:
+      radial-gradient(
+        circle at center,
+        transparent var(--update-opening),
+        var(--control-raised-bottom) calc(var(--update-opening) + 2%)
+      ),
+      var(--primary-fill);
   }
-  60% {
-    scale: 1.5;
+  0% {
+    --update-opening: 0%;
   }
   100% {
-    scale: 1;
+    --update-opening: 100%;
   }
 }
-@keyframes update-dot-ring {
+@keyframes update-swell {
+  60% {
+    scale: 1.12;
+  }
+}
+@keyframes update-ring {
   0% {
-    box-shadow:
-      0 0 0 2px var(--color-surface),
-      0 0 0 2px var(--color-accent);
+    box-shadow: 0 0 0 0 var(--color-accent);
   }
   100% {
-    box-shadow:
-      0 0 0 2px var(--color-surface),
-      0 0 0 10px transparent;
+    box-shadow: 0 0 0 10px transparent;
   }
 }
 

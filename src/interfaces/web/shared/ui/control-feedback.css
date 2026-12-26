@@ -68,7 +68,7 @@
     inset 0 0 0 2px var(--ring),
     var(--control-rest);
 }
-.shell .primary {
+.shell :is(.primary, .update-now[data-ready="true"]) {
   --control-rest: var(--primary-rest);
   --control-lift: var(--primary-lift);
   --control-press: var(--primary-press);

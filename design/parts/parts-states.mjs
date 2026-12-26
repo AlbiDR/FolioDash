@@ -100,9 +100,8 @@ export function stateParts() {
   single("Tooltip", tip); prop("Words", [tw]);
 
   set("Update button", [["Rest", "refresh"], ["Ready", "refresh"], ["Checking", "refresh"], ["Current", "check"], ["Failed", "alert"], ["Locked", "refresh"]].map(([state, glyph]) => {
-    const ready = state === "Ready"; // a waiting version asks to be pressed: accent fill, and lifted
+    const ready = state === "Ready"; // a waiting version asks to be pressed: accent fill
     const f = control(null, ready ? "primary" : "raised", state === "Locked" ? "Disabled" : state === "Checking" ? "Busy" : "Rest", { name: "State=" + state, w: 40, h: 40, layout: "h", main: "center", gap: "space/0", radius: "shape/md" });
-    if (ready) decorate(f, { depth: "primary-lift" });
     icon(f, glyph, "size/icon", ready ? "color/on-primary" : "color/text");
     return f;
   }), 6);

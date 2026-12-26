@@ -13,7 +13,7 @@ export function headerChips() {
   }), 4);
   prop("Label", chips);
 
-  const up = frame(null, { name: "Update chip", layout: "h", sizingH: "hug", h: 36, gap: "space/1", pad: ["space/0", "space/2-5"], radius: "shape/md", stroke: "edge/raised", fill: "color/surface" });
+  const up = frame(null, { name: "Update chip", layout: "h", sizingH: "hug", h: 36, gap: "space/1", pad: ["space/0", "space/2"], radius: "shape/md", stroke: "edge/raised", fill: "color/surface" });
   text(up, "Updated to", "small/regular", "color/muted");
   const rev = text(up, "3bd393c", "small/semibold", "color/text", { name: "Revision", underline: true });
   single("Update chip", up); prop("Revision", [rev]);
