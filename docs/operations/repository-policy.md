@@ -62,7 +62,7 @@ The root is the first thing a visitor sees, so it holds only the documentation e
 
 `npm run format` applies the formatter and `npm run verify:format` verifies it. The first repository-wide format, commit `fcff873`, is a separate mechanical commit; `verify` runs the check from the commit after it.
 
-Both commands keep Prettier's cache in `node_modules/.cache`, so a repeated check reads again only the files that changed. The cache is keyed on each file's content, the options and the versions of Prettier and Node, never on a date, so a changed file is always checked, and a file that failed is never remembered. GitHub installs the packages afresh and starts without the cache, so it still checks every file.
+Both commands run through `scripts/verify/code/format.ts`, which keeps Prettier's cache in `node_modules/.cache`, so a repeated check formats again only the files that changed. The cache is keyed on each file's content, the options and the versions of Prettier and Node. Prettier alone can remember a wrong file as good in two cases, so the script removes both: a file saved while the run was reading it is dropped from the cache, by the time the file system records for the change, and a run that met a file it could not read or parse leaves the cache as it was. A changed file is therefore always checked, and a file that failed is never remembered as good. GitHub installs the packages afresh and starts without the cache, so it still checks every file.
 
 ## Structure ratchet, 2026-11-17
 
