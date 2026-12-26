@@ -47,6 +47,38 @@ describe("moneyWeightedPeriodReturn", () => {
     expect(moneyWeightedPeriodReturn(flows)).toBeCloseTo(0.21, 12);
   });
 
+  it("measures the period over every statement, also those where no money moved", () => {
+    // 10,000 paid in half-way through a 200-day period: 10,000 sqrt(x) = 12,100, so sqrt(x) = 1.21 and x = 1.4641.
+    const flows = [
+      { day: 0, cents: 0 },
+      { day: 50, cents: 0 },
+      { day: 100, cents: -10_000 },
+      { day: 150, cents: 0 },
+      { day: 200, cents: 12_100 },
+    ];
+    expect(moneyWeightedPeriodReturn(flows)).toBeCloseTo(0.4641, 12);
+    // A last statement with no money moved still lengthens the period: 10,000 x = 12,100 sqrt(x), the same answer.
+    expect(
+      moneyWeightedPeriodReturn([
+        { day: 0, cents: -10_000 },
+        { day: 100, cents: 12_100 },
+        { day: 200, cents: 0 },
+      ]),
+    ).toBeCloseTo(0.4641, 12);
+  });
+
+  it("gives the same answer to the last bit with and without statements where no money moved", () => {
+    const moved = [
+      { day: 0, cents: -10_000 },
+      { day: 100, cents: -3_333 },
+      { day: 200, cents: 17_777 },
+    ];
+    const between = [30, 60, 99, 140, 199].map((day) => ({ day, cents: 0 }));
+    const all = [...moved, ...between].sort((left, right) => left.day - right.day);
+    expect(moneyWeightedPeriodReturn(all)).not.toBeNull();
+    expect(moneyWeightedPeriodReturn(all)).toBe(moneyWeightedPeriodReturn(moved));
+  });
+
   it("is unavailable when the flows have two answers, no answer or no length", () => {
     // -100x + 230 sqrt(x) - 132 = 0 has y = 1.1 and y = 1.2: two answers, so none is given.
     expect(

@@ -39,7 +39,10 @@ export function moneyWeightedPeriodReturn(flows: readonly Flow[]): number | null
   const first = Math.min(...flows.map((flow) => flow.day));
   const length = Math.max(...flows.map((flow) => flow.day)) - first;
   if (!(length > 0) || flows.every((flow) => flow.cents === 0)) return null;
-  const terms = flows.map((flow) => ({ cents: flow.cents, power: (length - (flow.day - first)) / length }));
+  // The period runs over every flow, but one that moved no money adds zero at any growth, so it is not evaluated.
+  const terms = flows
+    .filter((flow) => flow.cents !== 0)
+    .map((flow) => ({ cents: flow.cents, power: (length - (flow.day - first)) / length }));
   const atEnd = (growth: number): number => terms.reduce((total, term) => total + term.cents * growth ** term.power, 0);
 
   // Every sign change on a fine logarithmic grid is a separate answer; only exactly one is accepted.
