@@ -1,12 +1,6 @@
 import type { ExpenseDiscardOutcome, ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
 import type { ExpenseCommand } from "../../../../core/expenses/work-expenses";
-import {
-  checkExpense,
-  readExpenses,
-  refreshExpenseView,
-  restoreExpenses,
-  saveExpense,
-} from "../../../../adapters/google/direct-expenses";
+import { checkExpense, readExpenses, restoreExpenses, saveExpense } from "../../../../adapters/google/direct-expenses";
 import { canonicalJson } from "../../../../core/integrity/canonical-json";
 import { ExpenseSessionCore } from "./expense/expense-session-core";
 import { holdsEveryCommand } from "../../../../core/integrity/known-commands";
@@ -63,6 +57,7 @@ export class ExpenseSession extends ExpenseSessionCore {
         ...result,
         ready: true,
         cached: false,
+        viewBehind: this.current.viewBehind,
         message: "",
         pending: this.pendingCommand !== null || this.pendingRestore !== null,
       });
@@ -77,6 +72,7 @@ export class ExpenseSession extends ExpenseSessionCore {
         message: "",
         pending: this.pendingCommand !== null || this.pendingRestore !== null,
         cached: false,
+        viewBehind: this.current.viewBehind,
       });
       this.keep();
     } else this.set({ ...this.current, ready: false, message: result.message });
@@ -117,7 +113,6 @@ export class ExpenseSession extends ExpenseSessionCore {
           access.workbook.id,
           pending,
           this.current.initialized,
-          this.deps.today?.(),
         );
         if (epoch !== this.epoch)
           return {
@@ -125,6 +120,7 @@ export class ExpenseSession extends ExpenseSessionCore {
             message: "The account changed. Check the original workbook before trying another write.",
           };
         const accepted = this.accept(result);
+        if (accepted.status === "saved") this.refreshView(access);
         if (accepted.status === "unknown") return accepted;
         // Checking a previous write never implicitly submits the currently edited form.
         if (
@@ -160,7 +156,9 @@ export class ExpenseSession extends ExpenseSessionCore {
           status: "unknown",
           message: "The account changed during the save. Check the original workbook before another write.",
         };
-      return this.accept(result);
+      const accepted = this.accept(result);
+      if (accepted.status === "saved") this.refreshView(access);
+      return accepted;
     } catch {
       if (epoch !== this.epoch)
         return { status: "unknown", message: "The account changed. Check the original workbook before another save." };
@@ -312,19 +310,10 @@ export class ExpenseSession extends ExpenseSessionCore {
         };
       }
       this.workbookId = access.workbook.id;
-      const viewUpdated = await refreshExpenseView(
-        this.deps.rest,
-        access.token,
-        access.workbook.id,
-        result.days,
-        result.conflicts,
-        this.deps.today?.(),
-      );
-      if (epoch !== this.epoch)
-        return { status: "unknown", message: "The account changed after recovery. Check the original workbook." };
-      const outcome = { ...result, status: "saved" as const, viewUpdated };
       this.pendingRestore = null;
-      return this.accept(outcome);
+      const accepted = this.accept({ ...result, status: "saved" });
+      if (accepted.status === "saved") this.refreshView(access);
+      return accepted;
     } catch {
       if (epoch === this.epoch) {
         this.set({ ...this.current, pending: this.pendingRestore !== null });

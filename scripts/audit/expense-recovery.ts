@@ -120,6 +120,27 @@ const assertions = await runSyntheticJourney({
         true,
       "editable day after addition",
     );
+    // The record is confirmed first. A readable tab that Google then refuses is said as that, never as a failed save.
+    await evaluate("window.syntheticExpenses.refuseNextView()");
+    await evaluate(
+      "(()=>{const input=document.getElementById('expense-4');input.value='3,00';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
+    );
+    await click("Save added expenses");
+    await waitFor(
+      async () => (await evaluate(text("Its readable expense view needs a refresh"))) === true,
+      "the readable view said to need a refresh",
+    );
+    await check(
+      "window.syntheticExpenses.commands()===3 && !window.syntheticExpenses.pending() && !document.querySelector('.notice-unknown')",
+      "a refused readable view leaves the entry saved and nothing to check",
+    );
+    await click("Show amounts to edit");
+    await waitFor(
+      async () =>
+        (await evaluate("!!document.getElementById('expense-0') && !document.getElementById('expense-0').readOnly")) ===
+        true,
+      "editable day after the refused view",
+    );
     await evaluate("window.syntheticExpenses.raceFromAnotherDevice()");
     await evaluate(
       "(()=>{const input=document.getElementById('expense-0');input.value='5,00';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
@@ -135,7 +156,7 @@ const assertions = await runSyntheticJourney({
       "window.syntheticExpenses.conflicts()===1 && window.syntheticExpenses.pending()===false",
       "a collision is a known conflict, not an unknown outcome",
     );
-    await check("window.syntheticExpenses.commands()===4", "both versions are kept in history");
+    await check("window.syntheticExpenses.commands()===5", "both versions are kept in history");
     await check(text("Conflicting versions"), "the day is labelled as conflicting");
     await check(
       "[...document.querySelectorAll('.expense-entry-card input[type=text], #expense-0')].every(input=>input.disabled)",
@@ -186,7 +207,7 @@ const assertions = await runSyntheticJourney({
       "resolved conflict",
     );
     await check(
-      "window.syntheticExpenses.commands()===5 && !window.syntheticExpenses.pending()",
+      "window.syntheticExpenses.commands()===6 && !window.syntheticExpenses.pending()",
       "resolution is one new revision and earlier versions remain",
     );
     // The notice folds away in 300ms, so it is waited for, not read in the frame of the answer.

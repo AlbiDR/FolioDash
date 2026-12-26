@@ -200,9 +200,13 @@ describe("automatic spreadsheet organization", () => {
     expect((await session.expenses.save({ date: date("2023-11-13"), amounts, expectedRevision: null })).status).toBe(
       "saved",
     );
+    await session.idle();
     google.faults.push({ match: /:batchUpdate$/u, status: 429 });
-    const outcome = await session.expenses.save({ date: date("2023-11-14"), amounts, expectedRevision: null });
-    expect(outcome).toMatchObject({ status: "saved", viewUpdated: false });
+    expect((await session.expenses.save({ date: date("2023-11-14"), amounts, expectedRevision: null })).status).toBe(
+      "saved",
+    );
+    await session.idle();
+    expect(session.expenses.state.viewBehind).toBe(true);
     expect(session.state.organization?.status).toBe("pending");
     const id = session.state.workbook?.id ?? "";
     const records = JSON.stringify(google.tab(id, EXPENSE_LOG_TITLE)?.rows);
@@ -211,6 +215,7 @@ describe("automatic spreadsheet organization", () => {
     expect(session.state.organization?.status).toBe("current");
     expect(JSON.stringify(google.tab(id, EXPENSE_LOG_TITLE)?.rows)).toBe(records);
     expect(google.tab(id, EXPENSE_VIEW_TITLE)?.rows.flat()).toContain(700 / 100);
+    expect(session.expenses.state.viewBehind).toBe(false);
   });
 
   it("refreshes again when an expense save finishes during a full organization", async () => {

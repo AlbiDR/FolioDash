@@ -12,7 +12,12 @@ import {
   saveExpense,
 } from "../direct-expenses";
 import { LEDGER_TAB } from "../sheets-layout";
-import { required, command, setup } from "../../../../tests/fixtures/google-adapters/direct-expenses-support";
+import {
+  required,
+  command,
+  saveAndShow,
+  setup,
+} from "../../../../tests/fixtures/google-adapters/direct-expenses-support";
 import { omittingSheetZero } from "../../../../tests/fixtures/google-adapters/sheet-zero";
 import { encodeExpenseBackup } from "../../../core/expenses/expense-history";
 
@@ -116,7 +121,7 @@ describe("direct work expense records", () => {
   it("initialises explicitly, saves cents and real zeroes, and writes typed readable values", async () => {
     const { google, id } = await setup();
     const originalPortfolio = required(google.tab(id, LEDGER_TAB)).rows.map((row) => [...row]);
-    const saved = await saveExpense(google.client, google.token, id, command("one"));
+    const saved = await saveAndShow(google, id, command("one"));
     expect(saved.status).toBe("saved");
     const read = await readExpenses(google.client, google.token, id, true);
     expect(read.status === "ok" && read.days[0]?.amounts).toEqual([0, 1200, 0, 0, 200]);
@@ -129,17 +134,9 @@ describe("direct work expense records", () => {
 
   it("keeps partial blanks distinct from explicit zeroes and preserves correction history", async () => {
     const { google, id } = await setup();
-    await saveExpense(google.client, google.token, id, command("one"));
+    await saveAndShow(google, id, command("one"));
     expect(
-      (
-        await saveExpense(
-          google.client,
-          google.token,
-          id,
-          command("two", undefined, "one", [null, 0, null, null, null]),
-          true,
-        )
-      ).status,
+      (await saveAndShow(google, id, command("two", undefined, "one", [null, 0, null, null, null]), true)).status,
     ).toBe("saved");
     const read = await readExpenses(google.client, google.token, id, true);
     expect(read.status === "ok" && read.commands.length).toBe(2);
@@ -214,13 +211,13 @@ describe("direct work expense records", () => {
     record.developerMetadata = [];
     view.developerMetadata = [];
     const before = record.rows.map((row) => [...row]);
-    const outcome = await saveExpense(google.client, google.token, id, command("one"));
+    const outcome = await saveAndShow(google, id, command("one"));
     expect(outcome.status).toBe("saved");
     expect(record.rows).toEqual(before);
     expect(view.rows).toEqual(before);
     expect(google.tab(id, `${EXPENSE_LOG_TITLE} (2)`)).toBeDefined();
     expect(google.tab(id, `${EXPENSE_VIEW_TITLE} (2)`)).toBeUndefined();
-    expect(outcome.status === "saved" && outcome.viewUpdated).toBe(false);
+    expect(outcome.shown).toBe(false);
   });
 
   it("rejects corruption and unsupported schema without repairing it", async () => {
@@ -250,17 +247,11 @@ describe("direct work expense records", () => {
 
   it("keeps no-work totals blank and writes the five canonical recap metrics when an as-of date is supplied", async () => {
     const { google, id } = await setup();
-    await saveExpense(
-      google.client,
-      google.token,
-      id,
-      command("blank", "2026-11-03", null, [null, null, null, null, null]),
-    );
+    await saveAndShow(google, id, command("blank", "2026-11-03", null, [null, null, null, null, null]));
     expect(
       (
-        await saveExpense(
-          google.client,
-          google.token,
+        await saveAndShow(
+          google,
           id,
           command("zero", undefined, null, [0, 0, 0, 0, 0]),
           true,

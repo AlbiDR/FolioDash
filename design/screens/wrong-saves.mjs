@@ -68,7 +68,7 @@ export const otherSaves = [
     message(c, p, "Unknown", { body: "Google could not be checked, so the unresolved save was kept." });
   }]],
   [["Expenses: an earlier save is waiting", (p, c) => message(c, p, "Unknown", { body: "An earlier save is awaiting confirmation. Check that original save before editing another day.", actions: [["Check original save", { kind: "Accent" }], ["It never arrived"]] })],
-   ["Expenses: saved, view needs a refresh", (p, c) => message(c, p, "Warning", { body: "Your entry is saved. The readable sheet view needs a refresh; saving again is not needed." })]],
+   ["Expenses: saved, view needs a refresh", (p, c) => message(c, p, "Warning", { body: "Your saved entries are in your spreadsheet. Its readable expense view needs a refresh; saving again is not needed." })]],
   [["Checkpoints: unconfirmed save blocks saving", (p, c) => message(c, p, "Unknown", { body: "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.", extra: "Save of 18 November 2026, 84.000,00€", actions: [["Check outcome", { kind: "Accent" }]] })],
    ["Checkpoints: this device cannot read its own record", (p, c) => message(c, p, "Error", { body: "This device's record of a checkpoint save in progress could not be read, so nothing can be saved. It was left untouched. Reload, or use Forget this device only if you accept losing it." })]],
   [["Portfolio history: a restore that is not known", (p, c) => message(c, p, "Unknown", { title: NOT_KNOWN, body: "This may or may not have been restored. Check what happened before trying again.", actions: [CHECK] })],

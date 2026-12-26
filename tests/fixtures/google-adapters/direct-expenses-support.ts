@@ -1,7 +1,7 @@
 import { expect } from "vitest";
 import { FakeGoogle } from "../fake-google";
 import { canonicalJson } from "../../../src/core/integrity/canonical-json";
-import { parseIsoDate } from "../../../src/core/values/iso-date";
+import { type IsoDate, parseIsoDate } from "../../../src/core/values/iso-date";
 import { sha256Hex } from "../../../src/core/integrity/sha256";
 import {
   isWorkday,
@@ -10,7 +10,12 @@ import {
   type ExpenseCommand,
 } from "../../../src/core/expenses/work-expenses";
 import { createWorkbook } from "../../../src/adapters/google/google-workbook";
-import { EXPENSE_LOG_TITLE, readExpenses, saveExpense } from "../../../src/adapters/google/direct-expenses";
+import {
+  EXPENSE_LOG_TITLE,
+  readExpenses,
+  refreshExpenseView,
+  saveExpense,
+} from "../../../src/adapters/google/direct-expenses";
 
 export function required<T>(value: T | null | undefined): T {
   if (value === null || value === undefined) throw new Error("Missing test fixture value");
@@ -33,6 +38,20 @@ export async function setup(): Promise<{ google: FakeGoogle; id: string }> {
   const workbook = await createWorkbook(google.client, google.token);
   if (!workbook.ok) throw new Error("Fixture workbook creation failed");
   return { google, id: workbook.value.id };
+}
+/** Saves a day and then refreshes the readable tab from the checked records, as the session does after a save. */
+export async function saveAndShow(
+  google: FakeGoogle,
+  id: string,
+  entry: ExpenseCommand,
+  initialized = false,
+  today?: IsoDate,
+): Promise<{ readonly status: string; readonly shown: boolean }> {
+  const { client, token } = google;
+  const outcome = await saveExpense(client, token, id, entry, initialized, today);
+  const shown =
+    outcome.status === "saved" && (await refreshExpenseView(client, token, id, outcome.days, outcome.conflicts, today));
+  return { status: outcome.status, shown };
 }
 export function appendRaw(google: FakeGoogle, id: string, entry: ExpenseCommand): void {
   const text = canonicalJson(entry);

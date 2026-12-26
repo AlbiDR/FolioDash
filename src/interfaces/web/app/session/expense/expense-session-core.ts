@@ -2,8 +2,10 @@ import type { ExpenseSaveOutcome } from "../../../../../applications/session/exp
 import type { ExpenseCommand } from "../../../../../core/expenses/work-expenses";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { ExpenseCache } from "../../../../../adapters/browser/storage/expense-cache";
+import { refreshExpenseView } from "../../../../../adapters/google/direct-expenses";
 import type { RestClient } from "../../../../../adapters/google/rest";
 import type { Workbook } from "../../../../../applications/session/session-model";
+import { ViewTurns } from "../stack/view-turns";
 import { holdsEveryCommand } from "../../../../../core/integrity/known-commands";
 import {
   decodeExpenseBackup,
@@ -18,6 +20,8 @@ export interface ExpenseSessionState extends ExpenseHistory {
   readonly message: string;
   readonly pending: boolean;
   readonly cached: boolean;
+  /** The records are saved, but the readable tab was last known not to show them. Never a doubt about a save. */
+  readonly viewBehind: boolean;
 }
 type Access =
   | { readonly ok: true; readonly token: string; readonly workbook: Workbook }
@@ -34,6 +38,7 @@ export abstract class ExpenseSessionCore {
     message: "",
     pending: false,
     cached: false,
+    viewBehind: false,
   };
   protected readonly listeners = new Set<() => void>();
   protected workbookId: string | null = null;
@@ -43,6 +48,9 @@ export abstract class ExpenseSessionCore {
   protected busy = false;
   protected sequence = 0;
   protected refreshing: Promise<void> | null = null;
+  /** The access and workbook of the newest save whose readable tab was not written yet. */
+  private viewAsked: { readonly token: string; readonly workbookId: string } | null = null;
+  private readonly ownTurns = new ViewTurns();
   constructor(
     protected readonly deps: {
       readonly rest: RestClient;
@@ -51,6 +59,9 @@ export abstract class ExpenseSessionCore {
       readonly access: (purpose: "read" | "write" | "background") => Promise<Access>;
       readonly workbookId?: string | null;
       readonly today?: () => IsoDate;
+      /** Runs one writer of the readable tab at a time. The app shares its turns with workbook organization. */
+      readonly viewTurn?: (work: () => Promise<void>) => Promise<void>;
+      /** What became of the newest refresh of the connected workbook, once it has ended. */
       readonly onViewResult?: (updated: boolean) => void;
     },
   ) {
@@ -67,6 +78,7 @@ export abstract class ExpenseSessionCore {
           initialized: copy.initialized,
           ready: true,
           cached: true,
+          viewBehind: false,
           pending,
           message: pending
             ? "A previous save needs checking. Its outcome will be reconciled before another write."
@@ -104,6 +116,7 @@ export abstract class ExpenseSessionCore {
     this.pendingCommand = null;
     this.pendingRestore = null;
     this.refreshing = null;
+    this.viewAsked = null;
     this.deps.cache?.clear();
     this.set({
       days: [],
@@ -114,6 +127,7 @@ export abstract class ExpenseSessionCore {
       message: "",
       pending: false,
       cached: false,
+      viewBehind: false,
     });
   }
   /** Only the confirmed workbook-recovery journey may carry the device history to a replacement. */
@@ -122,10 +136,12 @@ export abstract class ExpenseSessionCore {
     this.sequence++;
     this.refreshing = null;
     this.workbookId = workbookId;
+    this.viewAsked = null;
     this.set({
       ...this.current,
       ready: false,
       cached: true,
+      viewBehind: false,
       message:
         "Your expense copy is preserved. Restore it into the replacement workbook before recording new expenses.",
     });
@@ -165,8 +181,63 @@ export abstract class ExpenseSessionCore {
       });
     } else this.set({ ...this.current, pending: this.pendingCommand !== null, message: result.message });
     this.keep();
-    if (result.status === "saved") this.deps.onViewResult?.(result.viewUpdated);
     return result;
+  }
+  /**
+   * Brings the readable tab up to the checked records, after a save was confirmed and never in its way. One at a time:
+   * while one runs, the newest request waits and stands for every earlier one.
+   */
+  protected refreshView(access: { readonly token: string; readonly workbook: Workbook }): void {
+    this.viewAsked = { token: access.token, workbookId: access.workbook.id };
+    const write = (): Promise<void> => this.writeView();
+    void (this.deps.viewTurn?.(write) ?? this.ownTurns.run(write));
+  }
+  /**
+   * Writes what is checked now, not what was saved when it was asked for, so it is never older than an earlier write.
+   * It never rejects, and it stops before its write when the account, the device or the workbook has changed.
+   */
+  private async writeView(): Promise<void> {
+    const asked = this.viewAsked;
+    this.viewAsked = null;
+    if (asked === null) return;
+    const epoch = this.epoch;
+    const alive = (): boolean => epoch === this.epoch && this.workbookId === asked.workbookId;
+    const newest = (): boolean => this.viewAsked === null;
+    let updated = false;
+    try {
+      // Records that failed their last check are not shown as current; organization rebuilds the tab from checked ones.
+      const { days, conflicts, ready } = this.current;
+      updated =
+        alive() &&
+        ready &&
+        (await refreshExpenseView(
+          this.deps.rest,
+          asked.token,
+          asked.workbookId,
+          days,
+          conflicts,
+          this.deps.today?.(),
+          alive,
+        ));
+    } catch {
+      // The records are saved whatever became of their readable copy.
+    }
+    // A newer request reports for both, and nothing is said about a workbook that is no longer connected.
+    if (!newest() || !alive()) return;
+    this.setViewBehind(!updated);
+    this.deps.onViewResult?.(updated);
+  }
+  private setViewBehind(viewBehind: boolean): void {
+    if (this.current.viewBehind !== viewBehind) this.set({ ...this.current, viewBehind });
+  }
+  /**
+   * Organization wrote the readable tab from these records. When they hold everything known here, a refresh still
+   * waiting could only write the same or less, so it is dropped.
+   */
+  viewRebuilt(commands: readonly ExpenseCommand[]): void {
+    if (!holdsEveryCommand(commands, this.current.commands)) return;
+    this.viewAsked = null;
+    this.setViewBehind(false);
   }
   exportBackup(): string {
     return encodeExpenseBackup(this.current.commands);

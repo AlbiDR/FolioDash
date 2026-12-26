@@ -40,7 +40,7 @@ export const CHECK_RESULTS: OneOfEach<CheckResult> = {
 };
 
 export const EXPENSE_OUTCOMES: OneOfEach<ExpenseSaveOutcome> = {
-  saved: { status: "saved", days: [], viewUpdated: true },
+  saved: { status: "saved", days: [] },
   conflict: { status: "conflict", days: [], message: "Synthetic conflict." },
   "not-saved": { status: "not-saved", message: "Synthetic refusal." },
   unknown: { status: "unknown", message: "Synthetic lost answer." },

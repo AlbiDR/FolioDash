@@ -104,6 +104,67 @@ describe("saving a day", () => {
   });
 });
 
+describe("a readable tab that turns out to be behind the saved records", () => {
+  const SAVED = "Saved to your spreadsheet.";
+  const BEHIND =
+    "Your saved entries are in your spreadsheet. Its readable expense view needs a refresh; saving again is not needed.";
+  const said = () => host.querySelector(".expense-save-feedback:not(.expense-saved-state)")?.textContent ?? "";
+
+  function draw(viewBehind: boolean, more: { readonly pending?: boolean; readonly answer?: ExpenseSaveOutcome } = {}) {
+    render(
+      <PrivacyProvider hidden={false}>
+        <ExpensesView
+          days={[]}
+          today={date("2026-11-04")}
+          mode="online"
+          ready
+          pending={more.pending === true}
+          viewBehind={viewBehind}
+          onSave={() => Promise.resolve(more.answer ?? EXPENSE_OUTCOMES.saved)}
+        />
+      </PrivacyProvider>,
+      host,
+    );
+    return settle();
+  }
+
+  it("takes the place of Saved when the news comes, and gives it back once the tab is refreshed", async () => {
+    await draw(false);
+    await type(host, "#expense-0", "12,50");
+    await press(host, "Save partial day");
+    await expect.poll(said).toBe(SAVED);
+    await draw(true);
+    await expect.poll(said).toBe(BEHIND);
+    await draw(false);
+    await expect.poll(said).toBe(SAVED);
+  });
+  it("reaches the person on another day too, and steps aside for a draft", async () => {
+    await draw(true);
+    await expect.poll(said).toBe(BEHIND);
+    await type(host, "#expense-0", "12,50");
+    await expect.poll(said).not.toContain("saved entries");
+    expect(host.querySelector(".expense-saved-state")?.textContent).toBe("Your changes are not saved yet.");
+  });
+  it.each(["not-saved", "unknown", "conflict"] as const)("never covers an answer that is %s", async (status) => {
+    const answer = EXPENSE_OUTCOMES[status];
+    await draw(true, { answer });
+    await type(host, "#expense-0", "12,50");
+    await press(host, "Save partial day");
+    await expect.poll(said).toContain("message" in answer ? answer.message : "missing");
+    expect(said()).not.toContain("saved entries");
+  });
+  it("leaves the words about something else until the next day is opened", async () => {
+    await draw(true);
+    await type(host, "#expense-0", "12,50");
+    await press(host, "Discard draft");
+    await expect.poll(said).toBe("Draft discarded. Saved entries have not changed.");
+  });
+  it("says nothing beside a save that was never confirmed", async () => {
+    await draw(true, { pending: true });
+    expect(said()).toBe("");
+  });
+});
+
 describe("restoring an expense backup", () => {
   const RESTORE = "Restore expense history";
   const CHECK = "Check original recovery or save";

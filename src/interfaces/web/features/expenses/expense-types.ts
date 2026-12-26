@@ -17,6 +17,8 @@ export interface ExpensesViewProps {
   readonly ready: boolean;
   readonly message?: string;
   readonly pending?: boolean;
+  /** The saved entries are safe, but the readable tab of the spreadsheet does not show them yet. */
+  readonly viewBehind?: boolean;
   readonly onCheckPending?: () => Promise<ExpenseSaveOutcome>;
   readonly onDiscardPending?: () => Promise<ExpenseDiscardOutcome>;
   /** `checking` asks only about the earlier, uncertain save of this request; nothing new may be sent. */

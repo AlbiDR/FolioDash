@@ -347,13 +347,13 @@ describe("the spreadsheet restored from this device", () => {
 
 describe("work expenses", () => {
   const { expense, expenseRestore } = saveText;
-  const saved = { status: "saved", days: [], viewUpdated: true } as const;
+  const saved = { status: "saved", days: [] } as const;
   const conflict = { status: "conflict", days: [], message } as const;
 
   it("says what each result of saving a day means", () => {
     expect(expense.text(saved)).toBe("Saved to your spreadsheet.");
-    expect(expense.text({ ...saved, viewUpdated: false })).toBe(
-      "Your entry is saved. The readable sheet view needs a refresh; saving again is not needed.",
+    expect(expense.viewBehind).toBe(
+      "Your saved entries are in your spreadsheet. Its readable expense view needs a refresh; saving again is not needed.",
     );
     expect(expense.savedInDemo).toBe("Saved to this demo preview only. Your spreadsheet was not changed.");
     expect(expense.lost).toBe(

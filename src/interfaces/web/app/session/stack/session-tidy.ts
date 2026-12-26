@@ -12,6 +12,12 @@ import type { SessionAccess } from "./session-access";
 import type { SessionCore, SessionFeatures } from "./session-core";
 import { holdsEveryCommand } from "../../../../../core/integrity/known-commands";
 import { browserLocalDate } from "../local-date";
+import { ViewTurns } from "./view-turns";
+
+const ACCOUNT_CHANGED: TidyOutcome = {
+  status: "failed",
+  message: "The connected account changed before organization. No layout batch was submitted.",
+};
 
 /** The readable spreadsheet views and their organization: queued after a quiet moment, written once, tidied on request. */
 export class SessionTidy {
@@ -27,6 +33,8 @@ export class SessionTidy {
   organizationPending = false;
   flushing: Promise<void> | null = null;
   organizing: Promise<TidyOutcome> | null = null;
+  /** Shared with the refresh after an expense save, because organization writes the readable expense tab too. */
+  readonly viewTurns = new ViewTurns();
 
   constructor(core: SessionCore, access: SessionAccess, features: SessionFeatures) {
     this.core = core;
@@ -194,7 +202,9 @@ export class SessionTidy {
   private organizeWorkbook(workbook: Workbook, token: string): Promise<TidyOutcome> {
     if (this.organizing !== null) return this.organizing;
     const generation = this.core.generation;
-    const work = this.performOrganization(workbook, token).then((outcome) => {
+    // It reads the expense records inside its turn, so no refresh that began from older ones can land after it.
+    const turn = this.viewTurns.run(() => this.performOrganization(workbook, token, generation));
+    const work = turn.then((outcome) => {
       if (generation === this.core.generation && outcome.status !== "tidied") {
         this.organizationPending = true;
         this.core.set({
@@ -214,8 +224,11 @@ export class SessionTidy {
     return work;
   }
 
-  private async performOrganization(workbook: Workbook, token: string): Promise<TidyOutcome> {
-    const generation = this.core.generation;
+  /** `generation` is the one the action began in: the account can change while this waits for its turn. */
+  private async performOrganization(workbook: Workbook, token: string, generation: number): Promise<TidyOutcome> {
+    const changed = (): boolean =>
+      generation !== this.core.generation || this.core.current.workbook?.id !== workbook.id;
+    if (changed()) return ACCOUNT_CHANGED;
     const localRevision = this.core.current.ledger.revision;
     this.core.set({
       ...this.core.current,
@@ -253,11 +266,7 @@ export class SessionTidy {
         status: "failed",
         message: "The device date is outside the supported range. Organization was not started.",
       };
-    if (generation !== this.core.generation || this.core.current.workbook?.id !== workbook.id)
-      return {
-        status: "failed",
-        message: "The connected account changed before organization. No layout batch was submitted.",
-      };
+    if (changed()) return ACCOUNT_CHANGED;
     const written = await writeGridTabs(
       this.core.deps.rest,
       token,
@@ -286,6 +295,7 @@ export class SessionTidy {
           "Organization could not be confirmed. Google may have applied the layout if its response was lost. If a tab has an unrecognized or duplicate ownership marker, or an unmarked tab differs from the saved view, it is preserved and organization stops. Check your connection and workbook before trying again. Saved financial records are never rewritten by this action.",
       };
     if (generation === this.core.generation) {
+      if (expenses.status === "ok") this.features.expenses.viewRebuilt(expenses.commands);
       this.organizationPending = false;
       this.organizationChecked = workbook.id;
       this.core.set({

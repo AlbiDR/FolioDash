@@ -82,6 +82,11 @@ export class Session {
       rest: this.core.deps.rest,
       newId: deps.newId,
       workbookId: this.core.current.workbook?.id ?? null,
+      viewTurn: (work) => {
+        const turn = this.tidy.viewTurns.run(work);
+        this.core.later(turn);
+        return turn;
+      },
       onViewResult: (updated) => {
         if (!updated) {
           this.tidy.organizationPending = true;

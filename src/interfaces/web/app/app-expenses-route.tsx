@@ -43,6 +43,7 @@ export function ExpensesRoute(props: {
       onCheckPending={() => session.expenses.checkPending()}
       onDiscardPending={() => session.expenses.discardPending()}
       message={expenseData.message}
+      viewBehind={data.mode !== "signed-out" && expenseData.viewBehind}
       onDirtyChange={setExpenseLocked}
       onRevealAmounts={() => {
         setHidden(false);
@@ -64,7 +65,7 @@ export function ExpensesRoute(props: {
         ].sort((a, b) => a.date.localeCompare(b.date));
         setExpenseDemoHistory((current) => [...current, { ...request, id }]);
         setExpenseDemo(days);
-        return { status: "saved", days, viewUpdated: true };
+        return { status: "saved", days };
       }}
     />
   );

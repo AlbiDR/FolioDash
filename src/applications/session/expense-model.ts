@@ -4,9 +4,12 @@ import type { ExpenseConflict } from "../../core/expenses/expense-history";
 
 export type { ExpenseConflict };
 
-/** Acknowledged records and a rebuildable view have different success states. */
+/**
+ * What a save of the records came to. `saved` is said as soon as Google has shown the record back; the readable tab is a
+ * copy that can be rebuilt, refreshed afterwards, and has its own state (`viewBehind` of the expense session).
+ */
 export type ExpenseSaveOutcome =
-  | { readonly status: "saved"; readonly days: readonly ExpenseDay[]; readonly viewUpdated: boolean }
+  | { readonly status: "saved"; readonly days: readonly ExpenseDay[] }
   | {
       readonly status: "conflict";
       readonly days: readonly ExpenseDay[];

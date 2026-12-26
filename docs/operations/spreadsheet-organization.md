@@ -63,10 +63,10 @@ Bank presentation:
 1. A connection reads the spreadsheet's presentation-version marker with existing access. An absent or old version schedules one full organization after the normal quiet period, using fresh checked portfolio, source and expense records.
 2. The version is marked current only in the successful layout batch. Current versions avoid rewriting every month on each refresh. Future presentation changes increment the version.
 3. The check runs once per app session and is repeated on explicit reconnection.
-4. Ordinary portfolio saves batch the summary and affected months together. Expense saves update their view and notify the shared session if projection maintenance failed.
+4. Ordinary portfolio saves batch the summary and affected months together. Expense saves are confirmed first, then update their view and notify the shared session if projection maintenance failed.
 5. Failed maintenance remains pending for a later connection or save, without opening OAuth from background work, retrying financial commands or initializing expenses.
 6. Your data displays pending, organizing, current or needs-attention status. The manual action requests an immediate complete rebuild.
-7. Maintenance and queued portfolio-view writes are serialized within an app session. If a local portfolio or expense save completes during organization, a fresh rebuild is queued after activity settles. Known expense corrections missing from Google stop maintenance before submission.
+7. Maintenance and queued portfolio-view writes are serialized within an app session. Organization and the refresh after an expense save also take turns, because both write the Work expenses tab, and a waiting refresh is dropped when organization has already written every known entry. If a local portfolio or expense save completes during organization, a fresh rebuild is queued after activity settles. Known expense corrections missing from Google stop maintenance before submission.
 
 Multi-device and manual-edit races are not a Google compare-and-swap guarantee: a racing structural change can refuse the batch, while financial records remain unchanged. A concurrent financial save may make a generated view temporarily older; financial records remain authoritative and the next view refresh rebuilds it. Old installed clients can still perform their old behaviour until updated. Use the app's existing **Reload to update** control before assessing a new version; do not erase the device copy.
 

@@ -4,6 +4,7 @@ import { syntheticSheet } from "../../../../../../tests/fixtures/synthetic-fideu
 import { planImport } from "../../../../../core/statements/import-plan";
 import { LEDGER_TAB, VIEW_TAB } from "../../../../../adapters/google/sheets-layout";
 import type { FundCommand } from "../../../../../core/statements/import-plan";
+import { saveAndShow } from "../../../../../../tests/fixtures/google-adapters/direct-expenses-support";
 import { parseExpenseAmounts } from "../../../../../core/expenses/work-expenses";
 import { saveExpense, EXPENSE_LOG_TITLE, EXPENSE_VIEW_TITLE } from "../../../../../adapters/google/direct-expenses";
 import { ZERO_CENTS } from "../../../../../core/values/money";
@@ -56,14 +57,14 @@ describe("tidying the sheet", () => {
     if (amounts === null) throw new Error("setup failed");
     expect(
       (
-        await saveExpense(google.client, google.token, id, {
+        await saveAndShow(google, id, {
           id: "expense",
           date: date("2023-11-13"),
           expectedRevision: null,
           amounts,
         })
-      ).status,
-    ).toBe("saved");
+      ).shown,
+    ).toBe(true);
     const before = [LEDGER_TAB, EXPENSE_LOG_TITLE].map((title) => JSON.stringify(google.tab(id, title)?.rows));
     const count = google.workbooks.get(id)?.size;
     const batches = google.batches.length;

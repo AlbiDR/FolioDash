@@ -326,14 +326,14 @@ export const saveText = {
   /** One day of work expenses. */
   expense: {
     text: byStatus<ExpenseSaveOutcome>({
-      saved: ({ viewUpdated }) =>
-        viewUpdated
-          ? "Saved to your spreadsheet."
-          : "Your entry is saved. The readable sheet view needs a refresh; saving again is not needed.",
+      saved: "Saved to your spreadsheet.",
       conflict: passed,
       "not-saved": passed,
       unknown: passed,
     }),
+    /** Said once the readable tab turns out not to show the saved records. True on any day, whatever was saved last. */
+    viewBehind:
+      "Your saved entries are in your spreadsheet. Its readable expense view needs a refresh; saving again is not needed.",
     savedInDemo: "Saved to this demo preview only. Your spreadsheet was not changed.",
     lost: `${LOST} Keep this entry here until then.`,
     checked: byStatus<ExpenseSaveOutcome>({

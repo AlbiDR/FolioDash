@@ -214,6 +214,8 @@ export async function writeGridTabs(
      * batch whose answer timed out. Without it, an unconfirmed batch stays unconfirmed.
      */
     readonly confirm?: RunConfirmation;
+    /** The last look before the write: when it says no, the account or device changed and nothing is sent. */
+    readonly alive?: () => boolean;
   } = {},
 ): Promise<GridWriteResult> {
   if (tabs.length === 0) return { ok: true, value: true };
@@ -371,6 +373,7 @@ export async function writeGridTabs(
     );
   const runId = options.completeOrganization === true ? options.runId : undefined;
   if (runId !== undefined) requests.push(...runMarkerRequests(runId));
+  if (options.alive?.() === false) return fail("unexpected");
   const written = await callRest(rest, accessToken, {
     method: "POST",
     url: `${SHEETS}/${encodeURIComponent(workbookId)}:batchUpdate`,
@@ -406,7 +409,10 @@ async function writeInGroups(
   let preservedTabs = 0;
   for (const [index, group] of groups.entries()) {
     const last = index === groups.length - 1;
-    const written = await writeGridTabs(rest, accessToken, workbookId, group, last ? options : {});
+    const written = await writeGridTabs(rest, accessToken, workbookId, group, {
+      ...options,
+      completeOrganization: last,
+    });
     if (!written.ok) {
       if (index === 0) return written;
       const detail = (written.message ?? "").replace(NOT_SUBMITTED, "").trim();

@@ -96,6 +96,12 @@ export function useExpenseEditor(props: ExpensesViewProps) {
   const waiting = pending !== null || props.pending === true;
   const locked = dirty || busy || waiting;
   const demo = props.mode === "signed-out";
+  // The readable tab is written after the save was confirmed, so what became of it is said here later. It takes the
+  // place of the words that said Saved, or of silence on another day, and never of a draft, a doubt or an answer.
+  const viewNote =
+    props.viewBehind === true && props.ready && !locked && (saved || feedback === "")
+      ? saveText.expense.viewBehind
+      : null;
   const conflicts = props.conflicts ?? [];
   const report = expenseReportFor(props.days, year, props.today, policy);
   const yearConflicts = conflicts.filter((conflict) => Number(conflict.date.slice(0, 4)) === year);
@@ -366,7 +372,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     policy,
     setPolicy,
     busy,
-    feedback,
+    feedback: viewNote ?? feedback,
     saved: saved && !dirty,
     pending,
     reviewing,

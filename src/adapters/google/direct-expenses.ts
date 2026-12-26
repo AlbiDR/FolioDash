@@ -59,14 +59,8 @@ function currentRevision(read: Extract<ExpenseRead, { status: "ok" }>, date: Iso
     null
   );
 }
-async function saved(
-  rest: RestClient,
-  token: string,
-  id: string,
-  read: Extract<ExpenseRead, { status: "ok" }>,
-  command: ExpenseCommand,
-  today?: IsoDate,
-): Promise<CheckedExpenseOutcome> {
+/** What a checked read says about a command it holds. It writes nothing: the readable tab is refreshed by its caller. */
+function saved(read: Extract<ExpenseRead, { status: "ok" }>, command: ExpenseCommand): CheckedExpenseOutcome {
   const collision = read.conflicts.find((item) => item.date === command.date);
   const newest = read.days.find((item) => item.date === command.date);
   if (collision !== undefined || newest?.revision !== command.id)
@@ -75,18 +69,16 @@ async function saved(
       status: "conflict",
       message: "This day also changed on another device. Review the saved versions before choosing its amounts.",
     };
-  const viewUpdated = await refreshExpenseView(rest, token, id, read.days, read.conflicts, today);
-  return { ...read, status: "saved", viewUpdated };
+  return { ...read, status: "saved" };
 }
 
-/** Reads the original command without re-appending; confirmation may refresh the derived view. Absence after a lost response remains uncertain. */
+/** Reads the original command without re-appending, and writes nothing. Absence after a lost response remains uncertain. */
 export async function checkExpense(
   rest: RestClient,
   token: string,
   id: string,
   command: ExpenseCommand,
   expectedInitialized = true,
-  today?: IsoDate,
 ): Promise<CheckedExpenseOutcome> {
   const read = await readExpenses(rest, token, id, expectedInitialized);
   if (read.status !== "ok")
@@ -106,7 +98,7 @@ export async function checkExpense(
       status: "not-saved",
       message: "That save identifier already belongs to different amounts. Nothing further was written.",
     };
-  return saved(rest, token, id, read, command, today);
+  return saved(read, command);
 }
 
 export async function saveExpense(
@@ -144,7 +136,7 @@ export async function saveExpense(
   if (prior !== undefined) {
     if (!sameCommand(prior, command))
       return { status: "not-saved", message: "That save identifier already belongs to a different entry." };
-    return saved(rest, token, id, read, command, today);
+    return saved(read, command);
   }
   if (currentRevision(read, command.date) !== command.expectedRevision)
     return {
@@ -162,10 +154,13 @@ export async function saveExpense(
       status: "not-saved",
       message: "Google refused this save. Your draft is intact; reconnect before trying again.",
     };
-  return checkExpense(rest, token, id, command, true, today);
+  return checkExpense(rest, token, id, command, true);
 }
 
-/** Exact values, typed dates and explicit partial/conflict states; no spreadsheet calculation alternatives. */
+/**
+ * Exact values, typed dates and explicit partial/conflict states; no spreadsheet calculation alternatives. `alive` is
+ * the last look before the write: when it says no, nothing is sent and the answer is false.
+ */
 export async function refreshExpenseView(
   rest: RestClient,
   token: string,
@@ -173,10 +168,10 @@ export async function refreshExpenseView(
   days: readonly ExpenseDay[],
   conflicts: readonly ExpenseConflict[] = [],
   today?: IsoDate,
+  alive: () => boolean = () => true,
 ): Promise<boolean> {
-  return (
-    await writeGridTabs(rest, token, id, [{ title: EXPENSE_VIEW_TITLE, grid: expenseView(days, conflicts, today) }])
-  ).ok;
+  const tab = { title: EXPENSE_VIEW_TITLE, grid: expenseView(days, conflicts, today) };
+  return (await writeGridTabs(rest, token, id, [tab], { alive })).ok;
 }
 
 /** The same checked expense projection is used after saves and workbook organization. */
@@ -188,7 +183,10 @@ export function expenseView(
   return buildExpenseView(days, conflicts, today);
 }
 
-/** Explicit recovery into an absent or verified empty store. Existing history is never cleared or replaced. */
+/**
+ * Explicit recovery into an absent or verified empty store. Existing history is never cleared or replaced. The readable
+ * tab is refreshed by its caller.
+ */
 export async function restoreExpenses(
   rest: RestClient,
   token: string,
@@ -263,6 +261,5 @@ export async function restoreExpenses(
           status: "unavailable",
           message: "Expense recovery outcome could not be confirmed. Preserve your backup and check before retrying.",
         };
-  await refreshExpenseView(rest, token, id, read.days, read.conflicts);
   return read;
 }

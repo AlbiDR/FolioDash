@@ -37,6 +37,7 @@ function Harness(props: { readonly session: ExpenseSession }) {
       ready: state.ready,
       message: state.message,
       pending: state.pending,
+      viewBehind: state.viewBehind,
       onCheckPending: () => props.session.checkPending(),
       onDiscardPending: () => props.session.discardPending(),
       onSave: (request) => props.session.save(request),
@@ -94,6 +95,9 @@ async function start(): Promise<void> {
       loseAnswerAndFirstCheck: () => {
         blockNextCheck = true;
         google.faults.push({ match: /:append$/u, network: true, applyFirst: true });
+      },
+      refuseNextView: () => {
+        google.faults.push({ match: /:batchUpdate$/u, status: 429 });
       },
       raceFromAnotherDevice: () => {
         raceOnNextAppend = async () => {
