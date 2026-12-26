@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { twoSavedMonths } from "../../../tests/fixtures/saved-months";
 import { sha256Hex } from "../../core/integrity/sha256";
 import { type LedgerRow, REVISION_SOURCES_SCHEMA, SCHEMA } from "./row-ledger-record";
 import { DamagedLedger, LedgerUpdateRequired, decodeRows, decodeSources, recordsChecksum } from "./row-ledger-decode";
@@ -173,4 +174,52 @@ describe("a stored statement whose commands have the wrong shape", () => {
       expect(() => decodeSources(withCommands([broken]))).toThrow(DamagedLedger);
     });
   }
+});
+
+describe("the checksum over a revision's records", () => {
+  it("is the SHA-256 of the list of type and payload pairs, escapes and broken characters included", () => {
+    const records = [
+      { type: "META", payload: '{"a":"\u00e9\n"}' },
+      { type: "SOURCE", payload: "cut \ud83d" },
+    ];
+    // Written by hand: a quote, a line break and a lone half of a character are escaped, an accent is not.
+    const text = String.raw`[["META","{\"a\":\"é\n\"}"],["SOURCE","cut \ud83d"]]`;
+    expect(recordsChecksum(records)).toBe(sha256Hex(text));
+    // The same text from an independent SHA-256.
+    expect(recordsChecksum(records)).toBe("409f309115c7b21573f3a0c7ba6a71c0cf7da1080be24b1500ce78f379cacc05");
+    expect(recordsChecksum([])).toBe(sha256Hex("[]"));
+  });
+});
+
+describe("a damaged row in a history with stored statements", () => {
+  const { sheet } = twoSavedMonths();
+  const message = (read: () => unknown): string | null => {
+    try {
+      read();
+      return null;
+    } catch (error) {
+      if (error instanceof DamagedLedger) return error.message;
+      throw error;
+    }
+  };
+  const records = sheet.rows.flatMap((stored, index) => (stored.type === "COMMIT" ? [] : [{ stored, index }]));
+
+  it("is refused by the statement read whichever record of whichever revision it is", () => {
+    expect(records.filter(({ stored }) => stored.type === "SOURCE").length).toBeGreaterThanOrEqual(2);
+    expect(message(() => decodeSources(sheet.rows))).toBeNull();
+    for (const { stored, index } of records) {
+      // One space more: still the same JSON, so only the checksum can tell.
+      const altered = sheet.rows.with(index, { ...stored, payload: `${stored.payload} ` });
+      expect(message(() => decodeSources(altered))).toBe("A stored statement failed its checksum.");
+      // Its own checksum made right again: the commit record's checksum still tells.
+      const covered = altered.with(index, {
+        ...stored,
+        payload: `${stored.payload} `,
+        checksum: sha256Hex(`${stored.payload} `),
+      });
+      expect(message(() => decodeSources(covered))).toBe(
+        "A stored statement belongs to a revision that does not match its commit record.",
+      );
+    }
+  });
 });

@@ -152,6 +152,7 @@ export class RowLedgerStore implements LedgerStore {
     const decoded = decodeRows(existing);
     const schema = replaceSources ? REVISION_SOURCES_SCHEMA : decoded.schema;
     const sourceHistory = schema === REVISION_SOURCES_SCHEMA ? decodeSourceHistory(existing) : null;
+    const stored = sourceHistory?.references();
     const effectiveSources =
       schema === REVISION_SOURCES_SCHEMA && !replaceSources ? [...(sourceHistory?.sources ?? []), ...sources] : sources;
     if (
@@ -201,7 +202,7 @@ export class RowLedgerStore implements LedgerStore {
     for (const source of effectiveSources) {
       const text = canonicalJson(source);
       const hash = sha256Hex(text);
-      const reference = sourceHistory?.references.get(hash);
+      const reference = stored?.get(hash);
       if (reference !== undefined) {
         records.push({ type: "SOURCE", payload: canonicalJson({ r: reference, h: hash }) });
         continue;

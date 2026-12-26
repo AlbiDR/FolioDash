@@ -87,6 +87,48 @@ describe("revision-specific bank sources", () => {
     expect(store.loadRevision(ledger.revision)).toEqual({ status: "ok", state: ledger, sources });
   });
 
+  it("names an earlier statement by its row and the hash of its whole text in a format 2 history", () => {
+    const { store, sheet, ledger, sources } = twoSavedMonths();
+    const stored = sheet.rows.flatMap((row, index) => (row.type === "SOURCE" ? [index] : []));
+    expect(stored).toHaveLength(2);
+    store.publishWithSources({ ...ledger, revision: "upgrade" }, receipt("upgrade"), sources, ledger.revision);
+    store.publish({ ...ledger, revision: "later" }, receipt("later"));
+    // Each statement is one piece here, so the piece's text is the whole statement, hashed as it was written.
+    const expected = stored.map((index) => {
+      const piece = JSON.parse(sheet.rows[index]?.payload ?? "") as { readonly d: string; readonly n: number };
+      expect(piece.n).toBe(1);
+      return `{"h":"${sha256Hex(piece.d)}","r":${String(index)}}`;
+    });
+    for (const revision of ["upgrade", "later"])
+      expect(
+        sheet.rows.filter((row) => row.revision === revision && row.type === "SOURCE").map((row) => row.payload),
+      ).toEqual(expected);
+    expect(store.loadSources()).toEqual({ status: "ok", sources });
+  });
+
+  it("rejects a reference to the right row under another hash, and one to a row holding no statement", () => {
+    for (const change of ["hash", "row"] as const) {
+      const { store, sheet, ledger, sources } = twoSavedMonths();
+      const start = sheet.rows.length;
+      store.publishWithSources({ ...ledger, revision: "upgrade" }, receipt("upgrade"), sources, ledger.revision);
+      const index = sheet.rows.findIndex((row, at) => at >= start && row.type === "SOURCE");
+      const row = sheet.rows[index];
+      const commit = sheet.rows.at(-1);
+      if (row === undefined || commit === undefined) throw new Error("missing rows");
+      const reference = JSON.parse(row.payload) as { readonly r: number; readonly h: string };
+      const payload = canonicalJson(change === "hash" ? { ...reference, h: "0".repeat(64) } : { ...reference, r: 0 });
+      sheet.rows[index] = { ...row, payload, checksum: sha256Hex(payload) };
+      const block = sheet.rows.slice(start, -1);
+      sheet.rows[sheet.rows.length - 1] = {
+        ...commit,
+        checksum: sha256Hex(canonicalJson(block.map((item) => [item.type, item.payload]))),
+      };
+      const refused = { status: "damaged", message: "A stored statement reference is invalid." };
+      expect(store.loadSources()).toEqual(refused);
+      expect(store.load()).toEqual(refused);
+    }
+  });
+
   it("rejects an invalid source reference even when the enclosing commit checksum is recomputed", () => {
     const { store, sheet, ledger, sources } = twoSavedMonths();
     const start = sheet.rows.length;

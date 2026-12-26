@@ -127,8 +127,9 @@ function referencesOf(text: string): Reference[] {
   return value as Reference[];
 }
 
+/** A list of string pairs has no keys to sort, so the native writer gives the canonical text. */
 export function recordsChecksum(rows: readonly { readonly type: string; readonly payload: string }[]): string {
-  return sha256Hex(canonicalJson(rows.map((row) => [row.type, row.payload])));
+  return sha256Hex(JSON.stringify(rows.map((row) => [row.type, row.payload])));
 }
 
 export function decodeRows(rows: readonly LedgerRow[]): Decoded {
@@ -195,16 +196,27 @@ export function decodeRows(rows: readonly LedgerRow[]): Decoded {
   };
 }
 
+interface StoredSource {
+  readonly source: SourceRecord;
+  /** The hash of the whole statement, which only format 2 names a statement by. Computed when first asked for. */
+  readonly hash: () => string;
+}
+
+function storedSource(source: SourceRecord): StoredSource {
+  let hash: string | undefined;
+  return { source, hash: () => (hash ??= sha256Hex(canonicalJson(source))) };
+}
+
 export function decodeSourceHistory(
   rows: readonly LedgerRow[],
   format?: "checked-dense-revisions",
 ): {
   readonly sources: SourceRecord[];
-  readonly references: ReadonlyMap<string, number>;
+  /** Where each whole statement is stored, by its hash. Only a format 2 save asks, so a read never computes it. */
+  readonly references: () => ReadonlyMap<string, number>;
 } {
   const found: SourceRecord[] = [];
-  const references = new Map<string, number>();
-  const byIndex = new Map<number, { readonly source: SourceRecord; readonly hash: string }>();
+  const byIndex = new Map<number, StoredSource>();
   rows.forEach((commit, commitIndex) => {
     if (commit.type !== "COMMIT") return;
     let start = commitIndex - 1;
@@ -245,7 +257,7 @@ export function decodeSourceHistory(
         const reference = byIndex.get(current.value["r"] as number);
         if (
           reference === undefined ||
-          reference.hash !== current.value["h"] ||
+          reference.hash() !== current.value["h"] ||
           (current.value["r"] as number) >= current.index
         )
           return damaged("A stored statement reference is invalid.");
@@ -291,14 +303,15 @@ export function decodeSourceHistory(
         sheet: value["sheet"] as StoredSheet,
       };
       found.push(source);
-      const hash = sha256Hex(canonicalJson(source));
-      byIndex.set(current.index, { source, hash });
-      references.set(hash, current.index);
+      byIndex.set(current.index, storedSource(source));
     }
     if (meta.schema === REVISION_SOURCES_SCHEMA && new Set(found.map((source) => source.date)).size !== found.length)
       return damaged("The revision contains multiple sources for the same date.");
   });
-  return { sources: found, references };
+  return {
+    sources: found,
+    references: () => new Map([...byIndex].map(([index, stored]) => [stored.hash(), index])),
+  };
 }
 
 export function decodeSources(rows: readonly LedgerRow[]): SourceRecord[] {
