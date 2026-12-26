@@ -100,7 +100,7 @@ export const components = {
     code: ["presentation/charts/choices/line-options.tsx", "shared/ui/range-selector.tsx", "features/overview/use-point-step.ts"],
     variants: { Value: ["Daily", "Weekly", "Monthly"] }, states: [],
     status: "new", change: "The three steps in a small menu under the app's own words, One point per.",
-    notes: ["Choosing applies at once and closes the menu; the chart redraws behind it.", "The choice keeps for the session across periods and pages; until one is chosen each period has its own, and the button shows it.", "Fades and scales from the button; instant under reduced motion."],
+    notes: ["Choosing applies at once and closes the menu; the chart redraws behind it.", "The choice holds across pages until another period is picked; then the period's own step is back, and the button shows it.", "Fades and scales from the button; instant under reduced motion."],
   },
   "Step option": {
     app: "PointStep (RangeSelector with size=\"step\")",

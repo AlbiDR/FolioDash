@@ -49,7 +49,7 @@ export function writeChartChoice(
   }
 }
 
-/** A chart choice that lasts for the session, across pages, periods and reloads, until the person changes it. */
+/** A chart choice kept for the session, across pages and reloads, until it is changed. */
 export function useChartChoice<T extends string>(
   key: ChartChoiceKey,
   allowed: readonly T[],

@@ -84,7 +84,7 @@ Every choice of one of several is a raised thumb in a sunken track (since 2026-1
 - **Sizes.** `RangeSelector` takes `size`: "tab" for words (32px options), "range" for a period (36px) and "step" for the letters on a chart's title line (28px). Every option has a hit box 48px high.
 - **Flow** (`shared/motion/flow/`). The thumb's front edge goes to the new choice in 190ms; the back edge holds the old one for 120ms, then follows in 400ms. So the thumb lies over both before it closes. A short way takes 70% of these times. The two edges are `left` and `right`, never a translate with a width, so an edge that rests does not move, in either direction and in every engine. Pressed midway, both turn from where they are drawn and at the speed they have. On arrival, after a resize and under reduced motion the thumb is in its place at once.
 - **Words.** Each word is drawn twice, quiet in the track and again over the thumb, cut to the thumb's own edges. So the accent ends exactly where the thumb does and no word moves. The second drawing is hidden from assistive technology and has no text of its own.
-- **Point step.** The letters D W M stand at the right end of the chart's title line, each named in full.
+- **Point step.** The letters D W M stand at the right end of the chart's title line, each named in full. A step picked by hand holds until another period is picked, then the period's own step is back (owner, 2026-12-26).
 
 ### Content parts
 

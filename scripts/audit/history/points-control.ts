@@ -88,15 +88,21 @@ const assertions = await runSyntheticJourney({
       "the daily step needs no note",
     );
 
-    // Owner direction 2026-12-06: a chosen step lasts for the session, across period changes.
-    await range("3M");
-    await settle(`${current}==='day'`, "the chosen step holds when the period changes");
+    // Owner direction 2026-12-26: a step picked by hand holds until another period is picked. It replaces the direction
+    // of 2026-12-06, which kept it for the session.
+    const kept = "JSON.parse(sessionStorage.getItem('foliodash.chart-choices.v1')??'{}').points";
+    await check(`${kept}==='All day'`, "the picked step is remembered with its period");
     await range("All");
-    await settle(`${current}==='day' && ${rows}===128`, "and holds on the way back to all");
-    await check(
-      "JSON.parse(sessionStorage.getItem('foliodash.chart-choices.v1')??'{}').points==='day'",
-      "the step is remembered for the session",
-    );
+    await settle(`${current}==='day' && ${rows}===128`, "picking the period already chosen keeps the picked step");
+    await range("1M");
+    await choose("month");
+    await settle(`${current}==='month'`, "a step can be picked in any period");
+    await range("3M");
+    await settle(`${current}==='day' && ${kept}==='auto'`, "another period has its own step again");
+    await range("1M");
+    await settle(`${current}==='day'`, "the period the step was picked in has its own again too");
+    await range("All");
+    await settle(`${current}==='month' && ${rows}===5`, "and so has all");
 
     // The value line is always the filled one, drawn through the points of the chosen step. There is no second,
     // recorded line and no choice between them (maintainer decision 2026-12-17).
