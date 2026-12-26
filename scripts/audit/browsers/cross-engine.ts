@@ -280,7 +280,9 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
       for (const width of [1100, 960, 800, 700, 390, 1000, 1300, view.width]) {
         await page.setViewportSize({ width, height: view.height });
         await page.waitForTimeout(WAIT.layout);
-        // Its cards may still be on their way to the new layout, so it is given a moment to be right.
+        // Its cards may still be on their way to the new layout, and a slow runner drew no frame for over 1.5 seconds here
+        // (2026-12-26), so it has the time a slow runner may take. It ends as
+        // soon as the bar is right, and a bar that never gets it right still fails.
         const judged = await page
           .waitForFunction(
             () => {
@@ -290,7 +292,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
               return bar.dataset["pinned"] === String(onLine);
             },
             undefined,
-            { timeout: 1500 },
+            { timeout: WAIT.slowStart },
           )
           .then(
             () => true,
