@@ -24,7 +24,7 @@ Status: **Built and checked in desktop Chrome (2026-11-02) and by synthetic loca
 
 `verify:pwa` fails for a file in neither list or in both, for an entry that names nothing, and for an online-only file that the page, the privacy page, a script or a stylesheet names. The social tags of the page and the icons of the manifest are the exceptions.
 
-The worker saves files only while it installs. A file it did not save is fetched and shown, and not kept, so nothing unproven enters the saved copy. The fingerprint still covers every built file, so a new banner also makes a new version.
+The worker saves files while it installs. A file it did not save is fetched and shown, and not kept, so nothing unproven enters the saved copy. The fingerprint still covers every built file, so a new banner also makes a new version.
 
 ### How a version is collected
 
@@ -39,6 +39,8 @@ The build's label (commit and minute) is a tag in the page, not part of a script
 The page is always asked of the network, must name only files of its own version (`shellFilesMissing`) and must match its digest too. A page that names the same files can still carry another version's label.
 
 When the network's own answer does not match, the new version is not saved: the version in control stays and the next check tries again, as for a file that is missing. This happens while a deployment has reached only part of the host, or when something in between answers for it, such as the sign-in page of a public network. Accepting the answer, as before 2026-12-26, could save a mixture of two versions. The cost: on a network that alters every file, the app stays on its last good version.
+
+A version that takes over deletes every saved copy but its own, and a later version may be downloading at that moment. That one opens its saved copy only once every file is collected, and counts its files by the copy's name after saving them: if they are gone, it does not install and the next check tries again. If the takeover falls between that count and the end of the installation, the version in control finds one of its files missing the next time the app asks for it, and saves all of them again, each proven by its digest. It tries once each time the worker starts, and keeps nothing if the host already has a newer release.
 
 `npm run audit:app-update` checks this in Chrome and Playwright WebKit, against a local server that lets answers be kept for ten minutes like GitHub Pages: opening offline after the first visit and after each update, only changed files downloaded, a half deployed version refused, a stale answer of the browser not saved, the new version named once after the update and in Your data, and a broken saved version replaced by itself.
 

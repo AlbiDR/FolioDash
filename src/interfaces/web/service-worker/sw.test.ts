@@ -1,8 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { fileDigest } from "./cache-policy";
 
-type FetchListener = (event: Pick<FetchEvent, "request" | "respondWith">) => void;
-type InstallListener = (event: { waitUntil: (work: Promise<unknown>) => void }) => void;
+type FetchListener = (event: Pick<FetchEvent, "request" | "respondWith" | "waitUntil">) => void;
+/** Hears an installation, which has no request, or a request. */
+type WorkerListener = (
+  event: Pick<FetchEvent, "waitUntil"> & Partial<Pick<FetchEvent, "request" | "respondWith">>,
+) => void;
 type Files = Readonly<Record<string, string>>;
 
 const SCOPE = "https://example.test/FolioDash/";
@@ -27,8 +30,13 @@ it("lets the browser load a sitemap or text file without serving the cached app"
   for (const path of ["sitemap.xml", "llms.txt"]) {
     const respondWith = vi.fn();
     fetchListener?.({
-      request: { method: "GET", mode: "navigate", url: new URL(path, SCOPE).href } as Request,
+      request: {
+        method: "GET",
+        mode: "navigate",
+        url: new URL(path, SCOPE).href,
+      } as Request,
       respondWith,
+      waitUntil: vi.fn(),
     });
     expect(respondWith).not.toHaveBeenCalled();
   }
@@ -60,11 +68,13 @@ interface World {
   /** What the version in control saved. */
   readonly previous?: Files;
   readonly failPutAfter?: number;
+  /** When another version takes over during the installation, which deletes every cache but its own. */
+  readonly takeover?: "downloading" | "saving";
 }
 
 /** Installs NEW, and tells what was asked of whom, what was saved and how it ended. */
 async function install(world: World) {
-  const listeners = new Map<string, InstallListener>();
+  const listeners = new Map<string, WorkerListener>();
   const asked: string[] = [];
   const stores = new Map<string, Map<string, Response>>();
   const urlOf = (file: string): string => new URL(file, SCOPE).href;
@@ -88,7 +98,7 @@ async function install(world: World) {
   vi.stubGlobal("self", {
     registration: { scope: SCOPE },
     skipWaiting,
-    addEventListener: (type: string, listener: InstallListener) => listeners.set(type, listener),
+    addEventListener: (type: string, listener: WorkerListener) => listeners.set(type, listener),
   });
   vi.stubGlobal("caches", {
     keys: () => Promise.resolve([...stores.keys()]),
@@ -102,17 +112,24 @@ async function install(world: World) {
         put: (url: string, response: Response) => {
           if (puts >= (world.failPutAfter ?? Infinity)) return Promise.reject(new Error("storage full"));
           puts++;
+          if (world.takeover === "saving") stores.delete("foliodash-shell-new");
           store.set(url, response);
           return Promise.resolve();
         },
       });
     },
   });
+  let network = world.network;
   vi.stubGlobal("fetch", (request: Request) => {
+    if (world.takeover === "downloading") stores.delete("foliodash-shell-new");
     const file = fileOf(request.url);
     asked.push(`${file} ${request.cache}`);
-    const body = (request.cache === "default" ? world.held?.[file] : undefined) ?? world.network[file];
-    return Promise.resolve(new Response(body ?? "missing", { status: body === undefined ? 404 : 200 }));
+    const body = (request.cache === "default" ? world.held?.[file] : undefined) ?? network[file];
+    return Promise.resolve(
+      new Response(body ?? "missing", {
+        status: body === undefined ? 404 : 200,
+      }),
+    );
   });
   await import("./sw");
   let work: Promise<unknown> = Promise.resolve();
@@ -125,13 +142,40 @@ async function install(world: World) {
     () => null,
     (reason: unknown) => String(reason),
   );
-  const store = stores.get("foliodash-shell-new");
-  const saved = store
-    ? Object.fromEntries(
-        await Promise.all([...store].map(async ([url, response]) => [fileOf(url), await response.text()] as const)),
-      )
-    : null;
-  return { asked: asked.sort(), saved, error, tookOver: skipWaiting.mock.calls.length > 0, stores: [...stores.keys()] };
+  const savedNow = async (): Promise<Files | null> => {
+    const store = stores.get("foliodash-shell-new");
+    if (store === undefined) return null;
+    const entries = [...store].map(async ([url, response]) => [fileOf(url), await response.clone().text()] as const);
+    return Object.fromEntries(await Promise.all(entries));
+  };
+  /** Another version takes over and deletes the saved files; the app then asks for one, and the network answers with these. */
+  const askAfterLoss = async (file: string, answers: Files) => {
+    stores.delete("foliodash-shell-new");
+    network = answers;
+    let response: PromiseLike<Response> | Response = Response.error();
+    const after: Promise<unknown>[] = [];
+    listeners.get("fetch")?.({
+      request: new Request(urlOf(file)),
+      respondWith: (given) => {
+        response = given;
+      },
+      waitUntil: (promise) => {
+        after.push(promise);
+      },
+    });
+    const shown = await (await Promise.resolve(response)).text();
+    await Promise.all(after);
+    return { shown, saved: await savedNow() };
+  };
+  const tookOver = skipWaiting.mock.calls.length > 0;
+  return {
+    asked: asked.sort(),
+    saved: await savedNow(),
+    error,
+    tookOver,
+    stores: [...stores.keys()],
+    askAfterLoss,
+  };
 }
 
 it("asks the network for the page on a first visit, and keeps the files the browser fetched to show it", async () => {
@@ -159,7 +203,10 @@ it("asks the network again when the browser's own copy is stale, and never takes
 });
 
 it("takes from the version in control only what has not changed, and leaves that version in control", async () => {
-  const { asked, saved, tookOver } = await install({ network: NEW, previous: OLD });
+  const { asked, saved, tookOver } = await install({
+    network: NEW,
+    previous: OLD,
+  });
   // The font is the same; the manifest has the same name and other bytes.
   expect(asked).toEqual(["./ reload", "assets/index-NEW.js default", "manifest.webmanifest default"]);
   expect(saved).toEqual(NEW);
@@ -176,9 +223,15 @@ it("downloads a file whose saved copy is damaged or gone", async () => {
 });
 
 it("replaces a version in control that saved a page it cannot load, and takes nothing wrong from it", async () => {
-  const broken = { ...OLD, "assets/index-NEW.js": "an error page saved as a script" };
+  const broken = {
+    ...OLD,
+    "assets/index-NEW.js": "an error page saved as a script",
+  };
   const withoutScript = without(broken, "assets/index-OLD.js");
-  const { saved, tookOver } = await install({ network: NEW, previous: withoutScript });
+  const { saved, tookOver } = await install({
+    network: NEW,
+    previous: withoutScript,
+  });
   expect(saved).toEqual(NEW);
   expect(tookOver).toBe(true);
 });
@@ -195,7 +248,10 @@ it.each([
 ])(
   "saves nothing when the network answers with %s, so the version in control stays",
   async (_what, network, message) => {
-    const { saved, error, stores } = await install({ network, previous: { ...OLD, "manifest.webmanifest": "older" } });
+    const { saved, error, stores } = await install({
+      network,
+      previous: { ...OLD, "manifest.webmanifest": "older" },
+    });
     expect(error).toMatch(message);
     expect(saved).toBeNull();
     expect(stores).toContain("foliodash-shell-previous");
@@ -208,6 +264,41 @@ it("removes a half-saved new version when saving it fails, so the next version n
   expect(saved).toBeNull();
 });
 
+it("saves the whole new version when another one takes over during the download and deletes its cache", async () => {
+  const { saved, error } = await install({
+    network: NEW,
+    takeover: "downloading",
+  });
+  expect(error).toBeNull();
+  expect(saved).toEqual(NEW);
+});
+
+it("refuses to install when its files are deleted while they are being saved, so the next check tries again", async () => {
+  const { saved, error } = await install({ network: NEW, takeover: "saving" });
+  expect(error).toContain("removed while it was being saved");
+  expect(saved).toBeNull();
+});
+
+it("saves the whole version again when one of its files is gone, and only bytes it can prove", async () => {
+  const healthy = await install({ network: NEW });
+  expect(await healthy.askAfterLoss("font.woff2", NEW)).toEqual({
+    shown: "font",
+    saved: NEW,
+  });
+  // A newer release is out: its files are shown, and none of them enters this version.
+  const outdated = await install({ network: NEW });
+  expect(await outdated.askAfterLoss("font.woff2", { ...NEW, "./": `${PAGE} ` })).toEqual({
+    shown: "font",
+    saved: {},
+  });
+  // A file this version never saves says nothing about the ones it does.
+  const other = await install({ network: NEW });
+  expect(await other.askAfterLoss("banner.png", { ...NEW, "banner.png": "banner" })).toEqual({
+    shown: "banner",
+    saved: {},
+  });
+});
+
 it("shows a file it did not save without keeping it, and answers a saved one without the network", async () => {
   const listeners = new Map<string, FetchListener>();
   const put = vi.fn();
@@ -218,6 +309,7 @@ it("shows a file it did not save without keeping it, and answers a saved one wit
     registration: { scope: SCOPE },
     addEventListener: (type: string, listener: FetchListener) => listeners.set(type, listener),
   });
+  vi.stubGlobal("__PRECACHE__", { "assets/index-NEW.js": "digest" });
   vi.stubGlobal("caches", {
     open: () =>
       Promise.resolve({
@@ -237,6 +329,7 @@ it("shows a file it did not save without keeping it, and answers a saved one wit
       respondWith: (given) => {
         response = given;
       },
+      waitUntil: vi.fn(),
     });
     return Promise.resolve(response);
   };

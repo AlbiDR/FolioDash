@@ -72,15 +72,42 @@ async function fileOfThisVersion(file: string, digest: string, signal: AbortSign
 /**
  * Collects every file of this version, and saves them only once all are there. A file that never finishes ends the
  * attempt, since an installation under way keeps every later check waiting.
+ *
+ * Another version can take over at any moment, and it deletes every cache but its own. What is then put into a cache
+ * opened earlier is lost without an error. So the cache is opened only when nothing is left to download, and looked at
+ * again by its name afterwards: a version that is not all there ends the attempt.
  */
-async function precache(cache: Cache): Promise<void> {
+async function precache(): Promise<void> {
   const signal = AbortSignal.timeout(SAVE_LIMIT_MILLISECONDS);
   const files = await Promise.all(
     Object.entries(__PRECACHE__).map(
-      async ([file, digest]) => [file, await fileOfThisVersion(file, digest, signal)] as const,
+      async ([file, digest]) =>
+        [new URL(file, scopeUrl()).href, await fileOfThisVersion(file, digest, signal)] as const,
     ),
   );
-  await Promise.all(files.map(([file, response]) => cache.put(new URL(file, scopeUrl()).href, response)));
+  try {
+    const cache = await caches.open(CACHE);
+    await Promise.all(files.map(([url, response]) => cache.put(url, response)));
+    const kept = await (await caches.open(CACHE)).keys();
+    if (kept.length < files.length) throw new Error("The new version was removed while it was being saved.");
+  } catch (error) {
+    // A half-saved cache must not outlive the failure: the next version would judge it a broken version in control.
+    await caches.delete(CACHE);
+    throw error;
+  }
+}
+
+let savedAgain = false;
+
+/**
+ * Saves this version again when one of its files is gone: another version that took over just as this one finished
+ * installing has deleted them. All files or none, proven as in the installation, and tried once each time the worker starts.
+ * After a newer release it fails and changes nothing, and that release brings its own files.
+ */
+async function saveAgain(missing: string): Promise<void> {
+  if (savedAgain || !Object.keys(__PRECACHE__).some((file) => new URL(file, scopeUrl()).href === missing)) return;
+  savedAgain = true;
+  await precache().catch(() => undefined);
 }
 
 /**
@@ -106,13 +133,7 @@ let replacedBrokenShell = false;
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
-      try {
-        await precache(await caches.open(CACHE));
-      } catch (error) {
-        // A half-saved cache must not outlive the failure: the next version would judge it a broken version in control.
-        await caches.delete(CACHE);
-        throw error;
-      }
+      await precache();
       replacedBrokenShell = await controllingShellIsBroken();
       if (replacedBrokenShell) await self.skipWaiting();
     })(),
@@ -150,7 +171,8 @@ self.addEventListener("fetch", (event) => {
       // The saved files are fixed per build, so a Vary header from the host must not stop a match.
       const cached = await cache.match(cacheKey, { ignoreVary: true });
       if (cached !== undefined) return cached;
-      // Anything else is shown and not kept: only the installation saves files, because only it proves them.
+      event.waitUntil(saveAgain(typeof cacheKey === "string" ? cacheKey : cacheKey.url));
+      // What is fetched here is shown and not kept: only precache saves files, because only it proves them.
       try {
         return await fetch(request);
       } catch {
