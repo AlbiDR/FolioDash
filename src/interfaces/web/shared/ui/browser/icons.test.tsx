@@ -105,8 +105,9 @@ it("starts the solid drawing from the pose of the press and never sends a part b
   await watch(6);
   show(true);
   await watch(40);
+  // Firefox reports boxes in sixtieths of a pixel, so one such step back is rounding and no movement.
   for (let index = 1; index < seen.length; index++)
-    expect(seen[index]).toBeGreaterThanOrEqual((seen[index - 1] ?? 0) - 0.01);
+    expect(seen[index]).toBeGreaterThanOrEqual((seen[index - 1] ?? 0) - 1 / 60 - 0.001);
 });
 
 it("keeps its lean while the picture of a page change lies over the link, and ends it once the pointer is outside", () => {

@@ -131,7 +131,8 @@ describe("a file with something to review", () => {
     expect(host.querySelector("[aria-controls='earlier-entry-panel']")).toBeNull();
     expect(host.querySelectorAll("#statement-file")).toHaveLength(1);
     expect(host.querySelector(".import-again > label")?.textContent).toBe("Choose Excel files");
-    expect(beginnings.at(-1)).toBe(false);
+    // Told from an effect, which may run after the review is drawn.
+    await expect.poll(() => beginnings.at(-1)).toBe(false);
     expect(document.activeElement).not.toBe(document.body);
   });
   it("stays alone while the next file is read", async () => {

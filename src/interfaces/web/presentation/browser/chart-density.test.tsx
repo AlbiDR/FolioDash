@@ -94,8 +94,15 @@ async function at(share: number): Promise<number[]> {
       animation.pause();
       animation.currentTime = share * Number(animation.effect?.getTiming().duration);
     }
+  // The line follows the camera in a frame callback of its own, which may come after this one: a second frame has it.
+  await frame();
   await frame();
   return shown();
+}
+
+/** Until the camera has started. The chart measures itself first, which takes a busy machine more than one frame. */
+async function takeOff(): Promise<void> {
+  for (let count = 0; count < 60 && camera() === undefined; count++) await frame();
 }
 
 async function settle(): Promise<void> {
@@ -114,7 +121,7 @@ it.each<[string, Drawing, Drawing]>([
   await settle();
   const old = shown();
   draw(...after);
-  await frame();
+  await takeOff();
   expect(camera()).toBeDefined();
   // The first frame is the old line, and the last is the new one: neither end of the move changes anything.
   expect(furthest(old, await at(0))).toBeLessThan(1);
