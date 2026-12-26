@@ -5,9 +5,10 @@ import { cameFromAnotherPage } from "../motion/page/page-settled";
 import { Button } from "../controls/actions/button";
 import { CardHeader } from "../controls/cards/card-header";
 import { Notice } from "../controls/notice";
+import { ViewNotLoaded } from "./on-demand-view";
 
 /**
- * A screen loaded on demand, with a readable loading state and a way back when loading fails. On-demand screens retain a readable loading and recovery path, including offline failures.
+ * A screen loaded on demand, with a readable loading state and a way back when it does not load or stops working. On-demand screens retain a readable loading and recovery path, including offline failures.
  *
  * @catalogue Layout and navigation
  * @instead a lazily loaded screen without loading and error states
@@ -15,6 +16,7 @@ import { Notice } from "../controls/notice";
 export function DeferredView(props: { readonly children: ComponentChildren }): JSX.Element {
   const failure: unknown = useErrorBoundary()[0];
   if (failure !== undefined && failure !== null) {
+    const notLoaded = failure instanceof ViewNotLoaded;
     return (
       <Notice
         tone="error"
@@ -29,8 +31,12 @@ export function DeferredView(props: { readonly children: ComponentChildren }): J
           </Button>
         }
       >
-        <CardHeader title="This view could not load" />
-        <p>Check your connection before reloading. Reloading discards unsaved entries.</p>
+        <CardHeader title={notLoaded ? "This view could not load" : "This view stopped working"} />
+        <p>
+          {notLoaded
+            ? "Check your connection before reloading. Reloading discards unsaved entries."
+            : "This is a fault in FolioDash, not in your connection. Entries you had not saved here are lost. Reload to continue."}
+        </p>
       </Notice>
     );
   }

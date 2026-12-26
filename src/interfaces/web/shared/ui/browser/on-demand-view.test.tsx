@@ -2,7 +2,7 @@ import { render } from "preact";
 import { useState } from "preact/hooks";
 import { afterEach, expect, it, vi } from "vitest";
 import { DeferredView } from "../deferred-view";
-import { onDemandView } from "../on-demand-view";
+import { onDemandView, ViewNotLoaded } from "../on-demand-view";
 
 const host = document.createElement("main");
 host.id = "main-content";
@@ -45,7 +45,7 @@ it("fetches once, and again only after a failure", async () => {
   const fetchView = vi.fn(() => Promise.resolve(Page));
   fetchView.mockRejectedValueOnce(new Error("offline"));
   const View = onDemandView(fetchView);
-  await expect(View.load()).rejects.toThrow("offline");
+  await expect(View.load()).rejects.toThrow(ViewNotLoaded);
   expect(View.loaded()).toBe(false);
   await Promise.all([View.load(), View.load()]);
   await View.load();
@@ -84,4 +84,34 @@ it("says at once that a page opened from another one is still loading", async ()
   await Promise.resolve();
   await Promise.resolve();
   expect(host.textContent).toContain("Loading view");
+});
+
+it("blames the connection only when the view's code did not arrive", async () => {
+  const Missing = onDemandView<object>(() => Promise.reject(new TypeError("Failed to fetch")));
+  render(
+    <DeferredView>
+      <Missing />
+    </DeferredView>,
+    host,
+  );
+  await expect.poll(() => host.textContent).toContain("Check your connection");
+  expect(host.textContent).toContain("This view could not load");
+  render(null, host);
+
+  // A TypeError too: what failed is told by where it failed, never by the kind of error.
+  const Broken = onDemandView<object>(() =>
+    Promise.resolve(() => {
+      throw new TypeError("a fault in the view");
+    }),
+  );
+  await Broken.load();
+  render(
+    <DeferredView>
+      <Broken />
+    </DeferredView>,
+    host,
+  );
+  await expect.poll(() => host.textContent).toContain("This view stopped working");
+  expect(host.textContent).toContain("not in your connection");
+  expect(host.querySelector("button")?.textContent).toBe("Reload view");
 });

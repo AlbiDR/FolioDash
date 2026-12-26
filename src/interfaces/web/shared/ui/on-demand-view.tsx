@@ -9,6 +9,11 @@ export interface OnDemandView<Props> {
   readonly loaded: () => boolean;
 }
 
+/** The view's code did not arrive, as opposed to a view that arrived and then failed. */
+export class ViewNotLoaded extends Error {
+  override readonly name = "ViewNotLoaded";
+}
+
 /**
  * A view whose code loads apart from the startup file. Once it has loaded it is drawn at once, like any other component.
  * `lazy` alone cannot do that: it always leaves its first frame empty, even when the code is already there. Shown before
@@ -30,7 +35,7 @@ export function onDemandView<Props extends object>(
       },
       (error: unknown) => {
         loading = null;
-        throw error;
+        throw new ViewNotLoaded("A view's code could not be loaded.", { cause: error });
       },
     );
     return loading;

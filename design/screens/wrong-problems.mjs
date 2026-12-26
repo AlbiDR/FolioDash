@@ -43,6 +43,7 @@ export const errors = [
   [["Leaving unsaved values", (p, c) => message(c, p, "Warning", { body: "What you entered here is not saved yet. Save it first, or leave without saving and lose it.", actions: [["Leave without saving"]] })],
    ["An update waits for the review", (p, c) => { BANNER(c, p, " Finish the import or return to statement selection before updating."); BANNER(c, p, " Save or discard the expense draft, or check its uncertain save, before updating."); }]],
   [["A screen that did not load", (p, c) => message(c, p, "Error", { title: "This view could not load", body: "Check your connection before reloading. Reloading discards unsaved entries.", actions: [["Reload view", { kind: "Accent" }]] })],
+   ["A screen that stopped working", (p, c) => message(c, p, "Error", { title: "This view stopped working", body: "This is a fault in FolioDash, not in your connection. Entries you had not saved here are lost. Reload to continue.", actions: [["Reload view", { kind: "Accent" }]] })],
    ["History file problems", (p, c) => {
     message(c, p, "Error", { title: "This cannot be imported", body: "This file is not a FolioDash history file." });
     message(c, p, "Error", { title: "This cannot be imported", body: "The spreadsheet already holds different statements from this file, so nothing was changed." });

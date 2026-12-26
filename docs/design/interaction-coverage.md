@@ -249,14 +249,14 @@ One row is a source template; a fund-link template can render many controls. All
 | 18ccc0fbaa61-1 | [date-field.tsx:62](../../src/interfaces/web/presentation/date-field.tsx#L62) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 75537dc861e3-1 | [privacy.tsx:108](../../src/interfaces/web/presentation/privacy/privacy.tsx#L108) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | 81f61a6f7c4f-1 | [reveal-gate.tsx:44](../../src/interfaces/web/presentation/privacy/reveal-gate.tsx#L44) | button / action | {["reveal-gate-show", props.revealClass].filter(Boolean).join(" ")} | SOURCE CLASSIFIED; STATES OPEN |
-| f217f265fce6-1 | [index.html:136](../../src/interfaces/web/public/privacy/index.html#L136) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
-| 0c4e99920444-1 | [index.html:186](../../src/interfaces/web/public/privacy/index.html#L186) | a / action | Google's privacy policy | SOURCE CLASSIFIED; STATES OPEN |
-| b24fa4a45ce6-1 | [index.html:192](../../src/interfaces/web/public/privacy/index.html#L192) | a / action | GitHub's privacy statement | SOURCE CLASSIFIED; STATES OPEN |
-| 3d30bbdbbd97-1 | [index.html:202](../../src/interfaces/web/public/privacy/index.html#L202) | a / action | Google API Services User Data Policy | SOURCE CLASSIFIED; STATES OPEN |
-| 8a9a885a03b4-1 | [index.html:231](../../src/interfaces/web/public/privacy/index.html#L231) | a / action | myaccount.google.com/permissions | SOURCE CLASSIFIED; STATES OPEN |
-| ed2d1530e46f-1 | [index.html:243](../../src/interfaces/web/public/privacy/index.html#L243) | a / action | github.com/AlbiDR/FolioDash | SOURCE CLASSIFIED; STATES OPEN |
-| f217f265fce6-2 | [index.html:247](../../src/interfaces/web/public/privacy/index.html#L247) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
-| 145a635bff48-1 | [index.html:249](../../src/interfaces/web/public/privacy/index.html#L249) | a / action | Back to FolioDash | SOURCE CLASSIFIED; STATES OPEN |
+| f217f265fce6-1 | [index.html:141](../../src/interfaces/web/public/privacy/index.html#L141) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
+| 0c4e99920444-1 | [index.html:191](../../src/interfaces/web/public/privacy/index.html#L191) | a / action | Google's privacy policy | SOURCE CLASSIFIED; STATES OPEN |
+| b24fa4a45ce6-1 | [index.html:197](../../src/interfaces/web/public/privacy/index.html#L197) | a / action | GitHub's privacy statement | SOURCE CLASSIFIED; STATES OPEN |
+| 3d30bbdbbd97-1 | [index.html:207](../../src/interfaces/web/public/privacy/index.html#L207) | a / action | Google API Services User Data Policy | SOURCE CLASSIFIED; STATES OPEN |
+| 8a9a885a03b4-1 | [index.html:236](../../src/interfaces/web/public/privacy/index.html#L236) | a / action | myaccount.google.com/permissions | SOURCE CLASSIFIED; STATES OPEN |
+| ed2d1530e46f-1 | [index.html:248](../../src/interfaces/web/public/privacy/index.html#L248) | a / action | github.com/AlbiDR/FolioDash | SOURCE CLASSIFIED; STATES OPEN |
+| f217f265fce6-2 | [index.html:252](../../src/interfaces/web/public/privacy/index.html#L252) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
+| 145a635bff48-1 | [index.html:254](../../src/interfaces/web/public/privacy/index.html#L254) | a / action | Back to FolioDash | SOURCE CLASSIFIED; STATES OPEN |
 | eb5f8569b58b-1 | [button-link.tsx:19](../../src/interfaces/web/shared/controls/actions/button-link.tsx#L19) | a / action | {props.class === undefined ? level : '${level} ${props.class}'} | SOURCE CLASSIFIED; STATES OPEN |
 | e3291cd496e6-1 | [button.tsx:41](../../src/interfaces/web/shared/controls/actions/button.tsx#L41) | button / action | {names === "" ? undefined : names} | SOURCE CLASSIFIED; STATES OPEN |
 | 6e40f9ee5794-1 | [icon-button.tsx:20](../../src/interfaces/web/shared/controls/actions/icon-button.tsx#L20) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
@@ -316,7 +316,7 @@ One row is a source template; a fund-link template can render many controls. All
 | b2d00cd8d0db-1 | [use-focus-after-render.test.tsx:40](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L40) | input / field | New field | SOURCE CLASSIFIED; STATES OPEN |
 | 2251096d2cd7-1 | [use-focus-after-render.test.tsx:87](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L87) | button / action | Check | SOURCE CLASSIFIED; STATES OPEN |
 | 29710a521e11-1 | [use-focus-visibility.test.tsx:23](../../src/interfaces/web/shared/ui/browser/use-focus-visibility.test.tsx#L23) | button / action | First | SOURCE CLASSIFIED; STATES OPEN |
-| 6ae258943159-1 | [deferred-view.tsx:22](../../src/interfaces/web/shared/ui/deferred-view.tsx#L22) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN |
+| 6ae258943159-1 | [deferred-view.tsx:24](../../src/interfaces/web/shared/ui/deferred-view.tsx#L24) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN |
 | 3837263aaab6-1 | [page-nav.tsx:106](../../src/interfaces/web/shared/ui/page-nav.tsx#L106) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
 | 9167446765a2-1 | [range-selector.tsx:51](../../src/interfaces/web/shared/ui/range-selector.tsx#L51) | button / period-option | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 
