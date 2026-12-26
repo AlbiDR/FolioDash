@@ -6,6 +6,7 @@
 
 import {
   cacheNameFor,
+  fileDigest,
   isOldCache,
   isPageLoad,
   navigationCacheKey,
@@ -14,8 +15,8 @@ import {
 } from "./cache-policy";
 
 declare const self: ServiceWorkerGlobalScope;
-/** Replaced at build time (config/pwa.ts): every built file, relative to this worker, and a fingerprint of them. */
-declare const __PRECACHE__: readonly string[];
+/** Replaced at build time (config/pwa.ts): the digest of every saved file by its path from here, and a fingerprint of the whole site. */
+declare const __PRECACHE__: Readonly<Record<string, string>>;
 declare const __BUILD__: string;
 
 const CACHE = cacheNameFor(__BUILD__);
@@ -24,24 +25,62 @@ const scopeUrl = (): string => self.registration.scope;
 /** How long a new version has to download. */
 const SAVE_LIMIT_MILLISECONDS = 120_000;
 
+/** The page, as the list and the caches name it. It is the one file that says which others belong to it. */
+const PAGE = "./";
+
+const matches = async (response: Response, digest: string): Promise<boolean> =>
+  (await fileDigest(await response.clone().arrayBuffer())) === digest;
+
+/** The copy an earlier version saved, if its bytes are the ones this version needs. */
+async function savedBefore(url: string, digest: string): Promise<Response | null> {
+  for (const name of await caches.keys()) {
+    if (!isOldCache(name, CACHE)) continue;
+    const saved = await (await caches.open(name)).match(url, { ignoreVary: true });
+    if (saved !== undefined && (await matches(saved, digest))) return saved;
+  }
+  return null;
+}
+
 /**
- * Fetches every file straight from the network. The default would answer from the browser's own cache, which
- * the host lets keep a page for ten minutes, so a new version could be saved with the previous version's page.
- * A file that never finishes ends the attempt, since an installation under way keeps every later check waiting.
+ * One file of this version, proven by its digest wherever it comes from: the earlier version's saved copy, what the
+ * browser still holds from showing the page, or the network. A name is never trusted, only the bytes. The page is
+ * always asked of the network, because the host lets the browser keep one for ten minutes.
+ *
+ * Bytes from the network that do not match end the attempt. They come from a deployment that has not reached every
+ * server of the host yet, or from something in between that answers for it, and a version saved from such a mixture
+ * could open blank. The version in control stays, and the next check tries again.
+ */
+async function fileOfThisVersion(file: string, digest: string, signal: AbortSignal): Promise<Response> {
+  const url = new URL(file, scopeUrl()).href;
+  if (file !== PAGE) {
+    const saved = await savedBefore(url, digest);
+    if (saved !== null) return saved;
+    const held = await fetch(new Request(url, { signal }));
+    if (held.ok && (await matches(held, digest))) return held;
+  }
+  const fresh = await fetch(new Request(url, { cache: "reload", signal }));
+  if (!fresh.ok) throw new Error(`The new version could not be saved: ${url} answered ${String(fresh.status)}.`);
+  if (file === PAGE) {
+    const missing = shellFilesMissing(await fresh.clone().text(), Object.keys(__PRECACHE__));
+    if (missing.length > 0) throw new Error(`The page belongs to another version; missing ${missing.join(", ")}.`);
+  }
+  if (!(await matches(fresh, digest)))
+    throw new Error(`The new version could not be saved: ${url} is another version.`);
+  return fresh;
+}
+
+/**
+ * Collects every file of this version, and saves them only once all are there. A file that never finishes ends the
+ * attempt, since an installation under way keeps every later check waiting.
  */
 async function precache(cache: Cache): Promise<void> {
-  const urls = __PRECACHE__.map((file) => new URL(file, scopeUrl()).href);
   const signal = AbortSignal.timeout(SAVE_LIMIT_MILLISECONDS);
-  const responses = await Promise.all(urls.map((url) => fetch(new Request(url, { cache: "reload", signal }))));
-  for (const response of responses) {
-    if (!response.ok)
-      throw new Error(`The new version could not be saved: ${response.url} answered ${String(response.status)}.`);
-  }
-  const page = responses[urls.indexOf(new URL("./", scopeUrl()).href)];
-  const missing = page === undefined ? [] : shellFilesMissing(await page.clone().text(), __PRECACHE__);
-  // Failing here keeps the working version in control; the next check tries again with a fresh page.
-  if (missing.length > 0) throw new Error(`The page belongs to another version; missing ${missing.join(", ")}.`);
-  await Promise.all(urls.map((url, index) => cache.put(url, responses[index] as Response)));
+  const files = await Promise.all(
+    Object.entries(__PRECACHE__).map(
+      async ([file, digest]) => [file, await fileOfThisVersion(file, digest, signal)] as const,
+    ),
+  );
+  await Promise.all(files.map(([file, response]) => cache.put(new URL(file, scopeUrl()).href, response)));
 }
 
 /**
@@ -111,10 +150,9 @@ self.addEventListener("fetch", (event) => {
       // The saved files are fixed per build, so a Vary header from the host must not stop a match.
       const cached = await cache.match(cacheKey, { ignoreVary: true });
       if (cached !== undefined) return cached;
+      // Anything else is shown and not kept: only the installation saves files, because only it proves them.
       try {
-        const fresh = await fetch(request);
-        if (fresh.ok) await cache.put(request, fresh.clone());
-        return fresh;
+        return await fetch(request);
       } catch {
         return Response.error();
       }

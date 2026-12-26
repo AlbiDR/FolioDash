@@ -68,6 +68,7 @@ export const LANES: Readonly<Record<string, Lane>> = {
     commands: [
       ["audit:hover-frames", "Chrome"],
       ["audit:page-loading", "Chrome"],
+      ["audit:app-update", "Chrome"],
       ["test:browser", "--project", "chromium"],
     ],
   },
@@ -87,6 +88,7 @@ export const LANES: Readonly<Record<string, Lane>> = {
     commands: [
       ["audit:hover-frames", "Safari engine"],
       ["audit:page-loading", "Safari engine"],
+      ["audit:app-update", "Safari engine"],
     ],
   },
   "webkit-components": { engine: "webkit", commands: [["test:browser", "--project", "webkit"]] },

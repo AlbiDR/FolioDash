@@ -1,15 +1,22 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { fileDigest } from "./cache-policy";
 
 type FetchListener = (event: Pick<FetchEvent, "request" | "respondWith">) => void;
+type InstallListener = (event: { waitUntil: (work: Promise<unknown>) => void }) => void;
+type Files = Readonly<Record<string, string>>;
 
-afterEach(() => vi.unstubAllGlobals());
+const SCOPE = "https://example.test/FolioDash/";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 it("lets the browser load a sitemap or text file without serving the cached app", async () => {
-  const scope = "https://example.test/FolioDash/";
   const listeners = new Map<string, FetchListener>();
   vi.stubGlobal("__BUILD__", "test");
   vi.stubGlobal("self", {
-    registration: { scope },
+    registration: { scope: SCOPE },
     addEventListener: (type: string, listener: FetchListener) => listeners.set(type, listener),
   });
 
@@ -20,110 +27,222 @@ it("lets the browser load a sitemap or text file without serving the cached app"
   for (const path of ["sitemap.xml", "llms.txt"]) {
     const respondWith = vi.fn();
     fetchListener?.({
-      request: { method: "GET", mode: "navigate", url: new URL(path, scope).href } as Request,
+      request: { method: "GET", mode: "navigate", url: new URL(path, SCOPE).href } as Request,
       respondWith,
     });
     expect(respondWith).not.toHaveBeenCalled();
   }
 });
 
-type InstallListener = (event: { waitUntil: (work: Promise<unknown>) => void }) => void;
+const PAGE = '<script src="./assets/index-NEW.js"></script>';
+/** The version being installed. The font has the same name and bytes in every version, the manifest only the same name. */
+const NEW: Files = {
+  "./": PAGE,
+  "assets/index-NEW.js": "new code",
+  "font.woff2": "font",
+  "manifest.webmanifest": "new",
+};
+const OLD: Files = {
+  "./": '<script src="./assets/index-OLD.js"></script>',
+  "assets/index-OLD.js": "old code",
+  "font.woff2": "font",
+  "manifest.webmanifest": "old",
+};
 
-interface Installed {
-  readonly saved: string[];
-  readonly deleted: string[];
-  readonly requests: Request[];
-  readonly outcome: Promise<unknown>;
-  readonly skipWaiting: ReturnType<typeof vi.fn>;
+const without = (files: Files, gone: string): Files =>
+  Object.fromEntries(Object.entries(files).filter(([file]) => file !== gone));
+
+interface World {
+  /** What the host answers now. */
+  readonly network: Files;
+  /** What the browser's own cache answers, where it holds something. */
+  readonly held?: Files;
+  /** What the version in control saved. */
+  readonly previous?: Files;
+  readonly failPutAfter?: number;
 }
 
-/** `previous` is the version already in control: the page it saved and the files it saved. */
-async function installWith(
-  page: string,
-  previous?: { page: string; files: string[] },
-  failPutAfter = Infinity,
-): Promise<Installed> {
-  const scope = "https://example.test/FolioDash/";
+/** Installs NEW, and tells what was asked of whom, what was saved and how it ended. */
+async function install(world: World) {
   const listeners = new Map<string, InstallListener>();
-  const saved: string[] = [];
-  const deleted: string[] = [];
-  const requests: Request[] = [];
+  const asked: string[] = [];
+  const stores = new Map<string, Map<string, Response>>();
+  const urlOf = (file: string): string => new URL(file, SCOPE).href;
+  const fileOf = (url: string): string => (url === SCOPE ? "./" : url.slice(SCOPE.length));
+  if (world.previous !== undefined)
+    stores.set(
+      "foliodash-shell-previous",
+      new Map(Object.entries(world.previous).map(([file, body]) => [urlOf(file), new Response(body)])),
+    );
+  // Another site's cache on the same origin is never read, whatever it holds.
+  stores.set("someone-elses-cache", new Map([[urlOf("assets/index-NEW.js"), new Response("new code")]]));
+  let puts = 0;
   vi.resetModules();
   vi.stubGlobal("__BUILD__", "new");
-  vi.stubGlobal("__PRECACHE__", ["./", "assets/index-NEW.js"]);
+  const digests = Object.entries(NEW).map(async ([file, body]) => [
+    file,
+    await fileDigest(new TextEncoder().encode(body).buffer),
+  ]);
+  vi.stubGlobal("__PRECACHE__", Object.fromEntries(await Promise.all(digests)));
   const skipWaiting = vi.fn(() => Promise.resolve());
   vi.stubGlobal("self", {
-    registration: { scope },
+    registration: { scope: SCOPE },
     skipWaiting,
     addEventListener: (type: string, listener: InstallListener) => listeners.set(type, listener),
   });
-  const previousCache = {
-    match: () => Promise.resolve(previous === undefined ? undefined : new Response(previous.page)),
-    keys: () => Promise.resolve((previous?.files ?? []).map((file) => ({ url: new URL(file, scope).href }))),
-  };
   vi.stubGlobal("caches", {
-    keys: () => Promise.resolve(previous === undefined ? [] : ["foliodash-shell-previous"]),
-    delete: (name: string) => Promise.resolve(void deleted.push(name)),
-    open: (name: string) =>
-      Promise.resolve(
-        name === "foliodash-shell-previous"
-          ? previousCache
-          : {
-              put: (url: string) =>
-                saved.length >= failPutAfter
-                  ? Promise.reject(new Error("storage full"))
-                  : Promise.resolve(void saved.push(url)),
-            },
-      ),
-  });
-  vi.stubGlobal("fetch", (request: Request) => {
-    requests.push(request);
-    const body = request.url === scope ? page : "file";
-    return Promise.resolve(new Response(body, { status: 200 }));
-  });
-  await import("./sw");
-  let outcome: Promise<unknown> = Promise.resolve();
-  listeners.get("install")?.({
-    waitUntil: (work) => {
-      outcome = work;
+    keys: () => Promise.resolve([...stores.keys()]),
+    delete: (name: string) => Promise.resolve(stores.delete(name)),
+    open: (name: string) => {
+      const store = stores.get(name) ?? new Map<string, Response>();
+      stores.set(name, store);
+      return Promise.resolve({
+        match: (url: string) => Promise.resolve(store.get(url)?.clone()),
+        keys: () => Promise.resolve([...store.keys()].map((url) => ({ url }))),
+        put: (url: string, response: Response) => {
+          if (puts >= (world.failPutAfter ?? Infinity)) return Promise.reject(new Error("storage full"));
+          puts++;
+          store.set(url, response);
+          return Promise.resolve();
+        },
+      });
     },
   });
-  return { saved, deleted, requests, outcome, skipWaiting };
+  vi.stubGlobal("fetch", (request: Request) => {
+    const file = fileOf(request.url);
+    asked.push(`${file} ${request.cache}`);
+    const body = (request.cache === "default" ? world.held?.[file] : undefined) ?? world.network[file];
+    return Promise.resolve(new Response(body ?? "missing", { status: body === undefined ? 404 : 200 }));
+  });
+  await import("./sw");
+  let work: Promise<unknown> = Promise.resolve();
+  listeners.get("install")?.({
+    waitUntil: (promise) => {
+      work = promise;
+    },
+  });
+  const error = await work.then(
+    () => null,
+    (reason: unknown) => String(reason),
+  );
+  const store = stores.get("foliodash-shell-new");
+  const saved = store
+    ? Object.fromEntries(
+        await Promise.all([...store].map(async ([url, response]) => [fileOf(url), await response.text()] as const)),
+      )
+    : null;
+  return { asked: asked.sort(), saved, error, tookOver: skipWaiting.mock.calls.length > 0, stores: [...stores.keys()] };
 }
 
-it("saves a new version from the network, never from the browser's own cache", async () => {
+it("asks the network for the page on a first visit, and keeps the files the browser fetched to show it", async () => {
   const limit = vi.spyOn(AbortSignal, "timeout");
-  const { saved, requests, outcome } = await installWith('<script src="./assets/index-NEW.js"></script>');
-  await outcome;
-  expect(requests.map((request) => request.cache)).toEqual(["reload", "reload"]);
-  // Each has a limit, so a file that never finishes cannot hold the installation, and every later check, open.
+  const { asked, saved, error, tookOver } = await install({ network: NEW });
+  expect(error).toBeNull();
+  expect(asked).toEqual([
+    "./ reload",
+    "assets/index-NEW.js default",
+    "font.woff2 default",
+    "manifest.webmanifest default",
+  ]);
+  // They share one limit, so a file that never finishes cannot hold the installation, and every later check, open.
   expect(limit).toHaveBeenCalledOnce();
-  expect(saved).toHaveLength(2);
+  expect(saved).toEqual(NEW);
+  expect(tookOver).toBe(false);
 });
 
-it("refuses to install when the page belongs to the previous deployment", async () => {
-  const { saved, outcome } = await installWith('<script src="./assets/index-OLD.js"></script>');
-  await expect(outcome).rejects.toThrow(/another version/);
-  expect(saved).toHaveLength(0);
+it("asks the network again when the browser's own copy is stale, and never takes the page from it", async () => {
+  const { asked, saved } = await install({ network: NEW, held: OLD });
+  expect(asked).toContain("manifest.webmanifest default");
+  expect(asked).toContain("manifest.webmanifest reload");
+  expect(asked.filter((entry) => entry.startsWith("./"))).toEqual(["./ reload"]);
+  expect(saved).toEqual(NEW);
 });
 
-it("takes over by itself when the version in control saved a page it cannot load", async () => {
-  const broken = { page: '<script src="./assets/index-OLD.js"></script>', files: ["", "assets/index-MIDDLE.js"] };
-  const { outcome, skipWaiting } = await installWith('<script src="./assets/index-NEW.js"></script>', broken);
-  await outcome;
-  expect(skipWaiting).toHaveBeenCalledOnce();
+it("takes from the version in control only what has not changed, and leaves that version in control", async () => {
+  const { asked, saved, tookOver } = await install({ network: NEW, previous: OLD });
+  // The font is the same; the manifest has the same name and other bytes.
+  expect(asked).toEqual(["./ reload", "assets/index-NEW.js default", "manifest.webmanifest default"]);
+  expect(saved).toEqual(NEW);
+  expect(tookOver).toBe(false);
 });
 
-it("leaves a healthy version in control until the app asks", async () => {
-  const healthy = { page: '<script src="./assets/index-OLD.js"></script>', files: ["", "assets/index-OLD.js"] };
-  const { outcome, skipWaiting } = await installWith('<script src="./assets/index-NEW.js"></script>', healthy);
-  await outcome;
-  expect(skipWaiting).not.toHaveBeenCalled();
+it("downloads a file whose saved copy is damaged or gone", async () => {
+  const withoutFont = without(OLD, "font.woff2");
+  for (const previous of [{ ...OLD, "font.woff2": "damaged" }, withoutFont]) {
+    const { asked, saved } = await install({ network: NEW, previous });
+    expect(asked).toContain("font.woff2 default");
+    expect(saved).toEqual(NEW);
+  }
 });
+
+it("replaces a version in control that saved a page it cannot load, and takes nothing wrong from it", async () => {
+  const broken = { ...OLD, "assets/index-NEW.js": "an error page saved as a script" };
+  const withoutScript = without(broken, "assets/index-OLD.js");
+  const { saved, tookOver } = await install({ network: NEW, previous: withoutScript });
+  expect(saved).toEqual(NEW);
+  expect(tookOver).toBe(true);
+});
+
+it.each([
+  ["the page of the previous version", { ...NEW, "./": OLD["./"] ?? "" }, /belongs to another version; missing assets/],
+  ["a page of another version with the same files", { ...NEW, "./": `${PAGE} ` }, /FolioDash\/ is another version/],
+  [
+    "another version of a file with the same name",
+    { ...NEW, "manifest.webmanifest": "old" },
+    /manifest.* is another version/,
+  ],
+  ["no file", { "./": PAGE }, /answered 404/],
+])(
+  "saves nothing when the network answers with %s, so the version in control stays",
+  async (_what, network, message) => {
+    const { saved, error, stores } = await install({ network, previous: { ...OLD, "manifest.webmanifest": "older" } });
+    expect(error).toMatch(message);
+    expect(saved).toBeNull();
+    expect(stores).toContain("foliodash-shell-previous");
+  },
+);
 
 it("removes a half-saved new version when saving it fails, so the next version never mistakes it for a broken one", async () => {
-  const { saved, deleted, outcome } = await installWith('<script src="./assets/index-NEW.js"></script>', undefined, 1);
-  await expect(outcome).rejects.toThrow("storage full");
-  expect(saved).toHaveLength(1);
-  expect(deleted).toEqual(["foliodash-shell-new"]);
+  const { saved, error } = await install({ network: NEW, failPutAfter: 1 });
+  expect(error).toContain("storage full");
+  expect(saved).toBeNull();
+});
+
+it("shows a file it did not save without keeping it, and answers a saved one without the network", async () => {
+  const listeners = new Map<string, FetchListener>();
+  const put = vi.fn();
+  const script = `${SCOPE}assets/index-NEW.js`;
+  vi.resetModules();
+  vi.stubGlobal("__BUILD__", "new");
+  vi.stubGlobal("self", {
+    registration: { scope: SCOPE },
+    addEventListener: (type: string, listener: FetchListener) => listeners.set(type, listener),
+  });
+  vi.stubGlobal("caches", {
+    open: () =>
+      Promise.resolve({
+        put,
+        match: ({ url }: Request) => Promise.resolve(url === script ? new Response("saved") : undefined),
+      }),
+  });
+  let online = true;
+  vi.stubGlobal("fetch", () =>
+    online ? Promise.resolve(new Response("from the network")) : Promise.reject(new Error("offline")),
+  );
+  await import("./sw");
+  const answer = (url: string): Promise<Response> => {
+    let response: PromiseLike<Response> | Response = Response.error();
+    listeners.get("fetch")?.({
+      request: { method: "GET", mode: "no-cors", url } as Request,
+      respondWith: (given) => {
+        response = given;
+      },
+    });
+    return Promise.resolve(response);
+  };
+  expect(await (await answer(script)).text()).toBe("saved");
+  expect(await (await answer(`${SCOPE}icons/icon-512.png`)).text()).toBe("from the network");
+  expect(put).not.toHaveBeenCalled();
+  online = false;
+  expect((await answer(`${SCOPE}icons/icon-512.png`)).type).toBe("error");
 });

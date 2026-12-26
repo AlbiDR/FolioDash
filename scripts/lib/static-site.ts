@@ -1,5 +1,5 @@
 // Serves a built single-page app on a free local port for the Playwright audits. Unknown paths fall back to
-// index.html, as the hosted site does, and a path can never climb out of the served folder.
+// index.html, and a path can never climb out of the served folder.
 
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -24,13 +24,31 @@ export interface StaticSite {
   readonly close: () => void;
 }
 
-export async function serveStaticSite(root: string): Promise<StaticSite> {
+/** What an audit of updates needs: the site as GitHub Pages serves it, with every request seen. */
+export interface HostedSite {
+  /** Called with each requested path. False drops the connection, as with no network. */
+  readonly onRequest: (path: string) => boolean;
+}
+
+/** With `hosted`, every answer may be kept for ten minutes and an unknown path is refused, as GitHub Pages does. */
+export async function serveStaticSite(root: string, hosted?: HostedSite): Promise<StaticSite> {
   const server = createServer((request, response) => {
     const path = normalize(decodeURIComponent(new URL(request.url ?? "/", "http://x").pathname)).replace(
       /^(\.\.[/\\])+/u,
       "",
     );
     let file = join(root, path);
+    if (hosted !== undefined) {
+      if (!hosted.onRequest(path)) {
+        request.socket.destroy();
+        return;
+      }
+      response.setHeader("cache-control", "max-age=600");
+      if (path !== "/" && !(file.startsWith(root) && existsSync(file))) {
+        response.writeHead(404).end("Not found");
+        return;
+      }
+    }
     if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) file = join(root, "index.html");
     response.setHeader("content-type", TYPES[extname(file)] ?? "application/octet-stream");
     createReadStream(file).pipe(response);

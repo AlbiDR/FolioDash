@@ -54,3 +54,9 @@ export function shellFilesMissing(html: string, files: readonly string[]): strin
   const named = [...html.matchAll(/(?:href|src)="\.\/(assets\/[^"?#]+)"/g)].map((match) => match[1] ?? "");
   return named.filter((file) => !known.has(file));
 }
+
+/** The first 96 bits of a file's SHA-256. The build writes the same for every saved file (digestOf in config/pwa.ts). */
+export async function fileDigest(bytes: ArrayBuffer): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  return btoa(String.fromCharCode(...new Uint8Array(hash, 0, 12)));
+}

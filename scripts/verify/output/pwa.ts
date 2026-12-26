@@ -1,14 +1,16 @@
 // Checks that the built site is installable: a valid manifest, real icons of the declared
-// sizes, a service worker that lists every built file, and a page that links the manifest.
+// sizes, a service worker that saves every file the app needs offline, by its digest, and a page that links the manifest.
 // It runs after the build. It proves the files are right; whether a browser offers the
 // install prompt still has to be seen on a real device.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import process from "node:process";
 import { contentSecurityPolicy } from "../../../config/content-security-policy.ts";
+import { OFFLINE_FILES, ONLINE_ONLY_FILES, digestOf, isListed, siteFiles } from "../../../config/pwa.ts";
 import { pngContent } from "../../artifacts/png-content.ts";
+import { offlineListProblems } from "./offline-files.ts";
 
 const PUBLIC = "src/interfaces/web/public";
 const DIST = "dist/web";
@@ -95,10 +97,23 @@ if (!existsSync(`${DIST}/sw.js`)) {
   failures.push("the build has no sw.js: run the build first");
 } else {
   const worker = readFileSync(`${DIST}/sw.js`, "utf8");
-  const built = filesUnder(DIST)
-    .map((path) => relative(DIST, path).split("\\").join("/"))
-    .filter((file) => file !== "sw.js" && file !== "index.html" && !file.endsWith(".map"));
-  for (const file of built) check(worker.includes(`"${file}"`), `the service worker does not list ${file}`);
+  const built = siteFiles(DIST);
+  // Only what is itself shown offline can need another file offline.
+  const readers = Object.fromEntries(
+    built
+      .filter((file) => isListed(file, OFFLINE_FILES) && /\.(?:html|js|css)$/u.test(file))
+      .map((file) => [file, readFileSync(join(DIST, file), "utf8")]),
+  );
+  failures.push(...offlineListProblems(built, { offline: OFFLINE_FILES, onlineOnly: ONLINE_ONLY_FILES }, readers));
+  for (const file of built) {
+    const entry = `"${file === "index.html" ? "./" : file}":"`;
+    if (isListed(file, OFFLINE_FILES))
+      check(
+        worker.includes(`${entry}${digestOf(readFileSync(join(DIST, file)))}"`),
+        `the service worker does not hold the digest of ${file}`,
+      );
+    else check(!worker.includes(entry), `the service worker saves ${file}, which is not for offline use`);
+  }
   for (const file of built.filter((name) => name.endsWith(".js"))) {
     const source = readFileSync(join(DIST, file), "utf8");
     check(
@@ -196,6 +211,6 @@ if (failures.length > 0) {
   process.exitCode = 1;
 } else {
   process.stdout.write(
-    `PWA check passed (${String(icons.length)} manifest icons, service worker lists the built files).\n`,
+    `PWA check passed (${String(icons.length)} manifest icons, service worker saves the files for offline use).\n`,
   );
 }
