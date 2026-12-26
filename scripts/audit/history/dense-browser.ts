@@ -53,20 +53,23 @@ try {
         for (let index = 0; index < size; index += 30) {
           await evaluateWith(
             async (from, to, number, first) => {
+              // A step that slides away stays for a moment as a picture nobody can answer.
+              const inputs = (selector: string): HTMLInputElement[] =>
+                [...document.querySelectorAll<HTMLInputElement>(selector)].filter(
+                  (item) => item.closest(".step-copy") === null,
+                );
               for (let step = from; step < to; step++) {
                 const expected = `Review statement ${String(step + 1)} of ${String(number)}`;
                 const heading = document.getElementById("excel-history-heading");
-                const choice = document.querySelectorAll<HTMLInputElement>(".questions .choice input")[1];
+                const choice = inputs(".questions .choice input")[1];
                 if (heading?.textContent.trim() !== expected || choice === undefined)
                   throw new Error(`Expected ${expected}, found ${heading?.textContent ?? "no heading"}.`);
                 const index = first + step;
                 const cash = index === 59 || index === 60;
                 if (cash) {
-                  document.querySelectorAll<HTMLInputElement>(".questions .choice input")[0]?.click();
+                  inputs(".questions .choice input")[0]?.click();
                   await Promise.resolve();
-                  const amounts = [
-                    ...document.querySelectorAll<HTMLInputElement>(".questions .cash-movement-fields input"),
-                  ];
+                  const amounts = inputs(".questions .cash-movement-fields input");
                   if (amounts.length !== 4) throw new Error("Expected both sets of cash fields.");
                   amounts.forEach((input, slot) => {
                     input.value = index === 59 && slot === 0 ? "120" : index === 60 && slot === 1 ? "30" : "0";
@@ -75,7 +78,9 @@ try {
                 } else choice.click();
                 await Promise.resolve();
                 const review = [...document.querySelectorAll("button")].find(
-                  (item) => item.textContent.trim() === "Keep these answers and continue",
+                  (item) =>
+                    item.closest(".step-copy") === null &&
+                    item.textContent.trim() === "Keep these answers and continue",
                 );
                 if (review === undefined || review.disabled) throw new Error("Cash review control is unavailable.");
                 review.click();
