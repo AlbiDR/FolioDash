@@ -39,9 +39,20 @@ export function priceLabel(value: number): string {
   return `${value < 0 && scaled > 0 ? MINUS_SIGN : ""}${whole},${fraction}€`;
 }
 
+/** Building a number formatter costs far more than using one, so each number of decimals keeps its own from first use. */
+const axisFormats = new Map<number, Intl.NumberFormat>();
+function axisFormat(digits: number): Intl.NumberFormat {
+  let format = axisFormats.get(digits);
+  if (format === undefined) {
+    format = new Intl.NumberFormat("it-IT", { maximumFractionDigits: digits });
+    axisFormats.set(digits, format);
+  }
+  return format;
+}
+
 /** The number formatter writes a hyphen for a negative figure; an axis shows the same minus sign as every amount. */
 function axisNumber(value: number, digits: number): string {
-  return new Intl.NumberFormat("it-IT", { maximumFractionDigits: digits }).format(value).replace("-", MINUS_SIGN);
+  return axisFormat(digits).format(value).replace("-", MINUS_SIGN);
 }
 
 /** A price on the axis: up to two decimals below ten euros and one above, so close ticks such as 11,5 and 12 stay apart. */
