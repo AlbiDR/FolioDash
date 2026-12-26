@@ -22,8 +22,9 @@ import {
   THEMES,
   type Theme,
 } from "../../../scripts/lib/fund-palette.ts";
-import { withFundTokens } from "../../../scripts/lib/fund-tokens.ts";
+import { fundTable } from "../../../scripts/lib/fund-table.ts";
 import { FUND_COLOR_SETS, FUND_COLOR_SLOTS } from "../../../src/interfaces/web/features/overview/model/fund-colors.ts";
+import { FUND_SETS as TABLE } from "../../../src/interfaces/web/presentation/fund-sets.ts";
 
 const css = readFileSync("src/interfaces/web/shared/tokens.css", "utf8");
 
@@ -35,13 +36,10 @@ function token(name: string, theme: Theme): string {
   return color;
 }
 
-/** The set for `count` funds as the token file holds it. */
-const setOf = (count: number): readonly FundPaint[] =>
-  Array.from({ length: count === FUND_COLOR_SETS ? FUND_COLOR_SLOTS : count }, (_, index) => ({
-    light: token(`--fund-${String(count)}-${String(index + 1)}`, "light"),
-    dark: token(`--fund-${String(count)}-${String(index + 1)}`, "dark"),
-  }));
-const everySet = Array.from({ length: FUND_COLOR_SETS }, (_, index) => setOf(index + 1));
+/** Every set as the app holds it. */
+const everySet: readonly (readonly FundPaint[])[] = TABLE.map((row) =>
+  (row.match(/.{12}/gu) ?? []).map((pair) => ({ light: `#${pair.slice(0, 6)}`, dark: `#${pair.slice(6)}` })),
+);
 /** The sets by their number of funds, without the colors the last one goes on with. */
 const sets = everySet.map((paints, index) => paints.slice(0, index + 1));
 const set = (count: number): readonly FundPaint[] => sets[count - 1] ?? [];
@@ -104,9 +102,9 @@ describe("the set for each number of funds", () => {
     expect(continued(set(FUND_COLOR_SETS), FUND_COLOR_SLOTS)).toEqual(everySet.at(-1));
   });
 
-  it("is written between the marks of the token file and nowhere else", () => {
-    expect(withFundTokens(css, everySet)).toBe(css);
-    expect(() => withFundTokens("", everySet)).toThrow("marks");
+  it("is what the app's file holds, and nothing else is in it", () => {
+    expect(everySet).toHaveLength(FUND_COLOR_SETS);
+    expect(fundTable(everySet)).toBe(readFileSync("src/interfaces/web/presentation/fund-sets.ts", "utf8"));
   });
 
   it("counts funds from 1", () => {

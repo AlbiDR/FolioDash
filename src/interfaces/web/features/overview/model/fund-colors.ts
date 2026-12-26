@@ -2,8 +2,8 @@ import type { FundColor } from "../../../presentation/fund-color";
 import type { OverviewFund } from "./overview-model";
 
 /**
- * Up to this many held funds, every number has a set of colors of its own: `--fund-1-1` to `--fund-24-24`. With more, the
- * last set goes on up to `FUND_COLOR_SLOTS` colors. After a change of either, run `npm run docs:fund-colors`.
+ * Up to this many held funds, every number has a set of colors of its own (presentation/fund-sets.ts). With more, the last
+ * set goes on up to `FUND_COLOR_SLOTS` colors. After a change of either, run `npm run docs:fund-colors`.
  */
 export const FUND_COLOR_SETS = 24;
 export const FUND_COLOR_SLOTS = 40;

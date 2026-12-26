@@ -14,7 +14,7 @@ describe("shareSegments", () => {
     const segments = shareSegments(demoPortfolio("typical").funds);
     expect(new Set(segments.map(({ color }) => JSON.stringify(color))).size).toBe(segments.length);
     expect(segments.every(({ color }) => color?.kind === "held")).toBe(true);
-    expect(segments[0]?.color).toEqual({ kind: "held", slot: 1 });
+    expect(segments[0]?.color).toEqual({ kind: "held", of: 8, slot: 1 });
   });
 
   it("is empty when nothing is held", () => {

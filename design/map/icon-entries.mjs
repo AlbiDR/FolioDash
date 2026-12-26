@@ -45,7 +45,6 @@ export const appOnly = {
     "LineChart, MonthlyBars, DetailDialog's panel, ScreenIntro": "Drawn inside the screens, but not made into components of the design.",
   },
   tokens: {
-    "--fund-1-1 to --fund-7-7, --fund-9-1 to --fund-24-40": "The sets of fund colors for other numbers of held funds than the sample has, made by the rule in scripts/lib/fund-palette.ts.",
     "--series-0, --series-1": "A line that is not one fund, and the line it is compared with.",
     "--surface-high, --primary-container": "A file button under a pointer, and the neutral fill of the chosen screen and of quiet buttons. Blue grays of the new family; the design draws neither.",
     "--glass, --glass-edge, --glass-shadow, --glass-blur, --depth-float": "The floating bars keep glass (glass/fill, 28px blur); their depth is depth/bar, and popup panels are drawn solid.",

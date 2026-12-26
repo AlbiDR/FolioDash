@@ -42,7 +42,10 @@ const fund: OverviewFund = {
 };
 
 function show(shown: OverviewFund = fund): HTMLElement {
-  render(<FundValueCard fund={shown} lastDate={"2026-12-04" as IsoDate} color={{ kind: "held", of: 8, slot: 4 }} />, host);
+  render(
+    <FundValueCard fund={shown} lastDate={"2026-12-04" as IsoDate} color={{ kind: "held", of: 8, slot: 4 }} />,
+    host,
+  );
   return host.querySelector(".value-card") as HTMLElement;
 }
 
@@ -61,7 +64,7 @@ it("keeps the Portfolio value card's ledger: net invested, gain, month on month 
   expect(card.querySelectorAll(".value-ledger-month .loss")).toHaveLength(2);
   const key = card.querySelector<HTMLElement>(".value-ledger-fact .holding-key");
   expect(key?.className).toContain("fund-held");
-  expect(key?.style.getPropertyValue("--fund-color")).toBe("var(--fund-8-4)");
+  expect(key?.style.getPropertyValue("--fund-color")).toBe("light-dark(#351f6f, #5862e1)");
   expect(card.querySelector(".value-card-identity .isin-code")?.textContent).toBe("XSDEMOEQ0008");
   expect(card.querySelector(".value-card-identity")?.textContent).toContain("ISIN");
 });

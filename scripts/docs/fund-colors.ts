@@ -1,14 +1,10 @@
-// Writes the fund colors into the token file, from the one rule in scripts/lib/fund-palette.ts. It takes a minute or two.
+// Writes the fund colors of the app, from the one rule in scripts/lib/fund-palette.ts. It takes a minute or two.
 // tests/scripts/lib/fund-palette.test.ts checks they are current.
 import { readFileSync, writeFileSync } from "node:fs";
-import { FUND_COLOR_SETS, FUND_COLOR_SLOTS } from "../../src/interfaces/web/features/overview/model/fund-colors.ts";
-import { fundSets, withFundTokens } from "../lib/fund-tokens.ts";
+import { fundSets, fundTable } from "../lib/fund-table.ts";
 
-const TOKENS = "src/interfaces/web/shared/tokens.css";
-const sets = fundSets(FUND_COLOR_SETS, FUND_COLOR_SLOTS);
-const before = readFileSync(TOKENS, "utf8");
-const after = withFundTokens(before, sets);
-if (after !== before) writeFileSync(TOKENS, after);
-console.log(
-  `${String(FUND_COLOR_SETS)} sets of fund colors in ${TOKENS}${after === before ? ", already current" : ""}.`,
-);
+const TABLE = "src/interfaces/web/presentation/fund-sets.ts";
+const table = fundTable(fundSets());
+const current = readFileSync(TABLE, "utf8") === table;
+if (!current) writeFileSync(TABLE, table);
+console.log(`The sets of fund colors in ${TABLE}${current ? " are already current" : ""}.`);

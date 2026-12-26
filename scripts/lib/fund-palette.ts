@@ -4,7 +4,7 @@
 //
 // Two sets are fixed: the owner chose the eight colors for eight funds, and a single fund has the first of them. Pure: the
 // same N always gives the same set. The search takes a minute or two for all sets, so `npm run docs:fund-colors` writes them into
-// src/interfaces/web/shared/tokens.css, and tests/scripts/lib/fund-palette.test.ts fails when the two differ.
+// src/interfaces/web/presentation/fund-sets.ts, and tests/scripts/lib/fund-palette.test.ts fails when the two differ.
 
 type Triple = readonly [number, number, number];
 export type Theme = "light" | "dark";

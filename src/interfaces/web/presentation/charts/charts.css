@@ -200,7 +200,7 @@
   --series-color: var(--series-2);
 }
 
-/* A mark that is one fund takes that fund's own color, the same on every card: its element names the token
+/* A mark that is one fund takes that fund's own color, the same on every card: its element says it
  * (presentation/fund-color.ts), and its line, area, dot, bar and tint are all drawn from this one value. */
 .fund-held {
   --series-color: var(--fund-color);
