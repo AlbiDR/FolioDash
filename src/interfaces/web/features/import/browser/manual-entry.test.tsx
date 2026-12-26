@@ -5,6 +5,7 @@ import { applyImport } from "../../../../../core/statements/import-plan";
 import { EMPTY_LEDGER, type LedgerState } from "../../../../../core/portfolio/ledger";
 import { command, date, euros } from "../../../../../../tests/fixtures/ledger-builders";
 import "../../../shared/tokens.css";
+import "../../../app/styles/shell.css";
 import "../../../app/styles/forms-and-buttons.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ManualEntry } from "../manual/manual-entry";
@@ -265,9 +266,16 @@ it("offers the last statement's shares, types them on a press, and keeps them pr
   host
     .querySelector<HTMLDetailsElement>(".manual-fund-advanced details, details.manual-fund-advanced")
     ?.setAttribute("open", "");
+  // The line stands where the box's own hint stands, so the press moves nothing: neither the words nor the next field.
+  const under = (element: Element | null | undefined): number =>
+    (element?.getBoundingClientRect().top ?? NaN) - (shares?.getBoundingClientRect().bottom ?? NaN);
+  const next = (): number => under(host.querySelector("label[for$='-cost']"));
+  const [place, below] = [under(line()), next()];
   line()?.querySelector("button")?.click();
   await settle();
   expect(shares?.value).toBe("245,318");
   expect(document.activeElement).toBe(shares);
   await expect.poll(() => line()).toBeNull();
+  await expect.poll(() => Math.abs(under(host.querySelector("[id$='-shares-hint']")) - place)).toBeLessThan(0.5);
+  await expect.poll(() => Math.abs(next() - below)).toBeLessThan(0.5);
 });

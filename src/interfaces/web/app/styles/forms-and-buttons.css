@@ -92,14 +92,25 @@
 .manual-fund-advanced > .hint {
   margin-block: var(--space-2) var(--space-2-5);
 }
-/* The last statement's count under its box, with the press that types it. The press area reaches past the line, so the
- * words stand as close to the box as any other hint. */
+/* The last statement's count stands exactly where the box's hint stands, one hint line high. The press area reaches past
+ * the line on both sides without moving anything, and the box above keeps the presses that land on it. */
 .last-shares {
-  margin-block: calc(-1 * var(--space-2));
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  column-gap: var(--space-1);
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-1);
+  font-size: var(--text-caption);
+}
+.last-shares > .reveal-gate {
+  block-size: 1lh;
+  align-content: center;
+  justify-items: start;
+  /* Its words, not its press area, stand on the text edge when it wraps. */
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+.field:has(.last-shares) > input {
+  position: relative;
+  z-index: 1;
 }
 /* The state in words and the one rare action share a line, so a fund takes three short lines, not five. */
 .manual-fund-foot {

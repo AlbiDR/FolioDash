@@ -94,7 +94,7 @@ function manualFund(p, phone, f, value) {
     const shares = P.field(c, "Shares held", " ");
     const line = frame(shares, { name: "Last statement", layout: "h", cross: "center", gap: "space/3" });
     text(line, "Last statement: 245,318", "caption/regular", "color/muted");
-    P.link(line, "Use it");
+    P.link(line, "Use it", "Action", 18); // one hint line high: the press area reaches past it
     P.field(c, "Cost per share (EUR)", " ", { help: "What one share cost you, for example 45,67" });
   }
   const foot = frame(c, { name: "Foot", layout: "h", main: "spaceBetween", cross: "center" });
