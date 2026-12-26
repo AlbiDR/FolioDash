@@ -4,7 +4,7 @@
 // into pixels. Use --check to detect stale assets, including the mark embedded in the social banner.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { crc32, deflateSync } from "node:zlib";
+import { constants, crc32, deflateSync } from "node:zlib";
 import process from "node:process";
 import { MASTER, SAFE_RADIUS, TILE_RADIUS, foregroundReach, markSvg, markSvgBody, renderMark } from "./icon-mark.ts";
 import { resample, toBytes } from "./icon-raster.ts";
@@ -24,20 +24,45 @@ function chunk(type: string, data: Uint8Array): Buffer {
   return Buffer.concat([length, body, checksum]);
 }
 
+/** The neighbor a pixel is most likely to look like: left, above or above left (the Paeth predictor of the PNG standard). */
+function paeth(left: number, above: number, corner: number): number {
+  const guess = left + above - corner;
+  const [toLeft, toAbove, toCorner] = [Math.abs(guess - left), Math.abs(guess - above), Math.abs(guess - corner)];
+  if (toLeft <= toAbove && toLeft <= toCorner) return left;
+  return toAbove <= toCorner ? above : corner;
+}
+
+/**
+ * Every row stores how each pixel differs from its likeliest neighbor, which packs to about half of the plain values for
+ * these soft gradients. An icon with no transparent pixel is stored without its opacity.
+ */
 function png(size: number, pixels: Uint8Array): Buffer {
+  const opaque = pixels.every((value, index) => index % 4 !== 3 || value === 255);
+  const channels = opaque ? 3 : 4;
   const header = Buffer.alloc(13);
   header.writeUInt32BE(size, 0);
   header.writeUInt32BE(size, 4);
-  header.set([8, 6, 0, 0, 0], 8); // 8 bits, RGBA
-  const rows = Buffer.alloc((size * 4 + 1) * size);
+  header.set([8, opaque ? 2 : 6, 0, 0, 0], 8); // 8 bits, RGB or RGBA
+  const rows = Buffer.alloc((size * channels + 1) * size);
+  const at = (row: number, column: number, channel: number): number =>
+    row < 0 || column < 0 ? 0 : (pixels[(row * size + column) * 4 + channel] ?? 0);
+  let next = 0;
   for (let row = 0; row < size; row++) {
-    rows[row * (size * 4 + 1)] = 0; // no filter
-    rows.set(pixels.subarray(row * size * 4, (row + 1) * size * 4), row * (size * 4 + 1) + 1);
+    rows[next++] = 4; // Paeth filter
+    for (let column = 0; column < size; column++)
+      for (let channel = 0; channel < channels; channel++) {
+        const likely = paeth(
+          at(row, column - 1, channel),
+          at(row - 1, column, channel),
+          at(row - 1, column - 1, channel),
+        );
+        rows[next++] = (at(row, column, channel) - likely) & 255;
+      }
   }
   return Buffer.concat([
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
     chunk("IHDR", header),
-    chunk("IDAT", deflateSync(rows, { level: 9 })),
+    chunk("IDAT", deflateSync(rows, { level: 9, strategy: constants.Z_FILTERED })),
     chunk("IEND", new Uint8Array(0)),
   ]);
 }
