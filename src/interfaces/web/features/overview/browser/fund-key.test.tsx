@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { euros } from "../../../../../../tests/fixtures/ledger-builders";
 import { LineChart } from "../../../presentation/charts/line-chart";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
+import { MASK } from "../../../presentation/privacy/privacy-choice";
 import { FundLegend } from "../fund-legend";
 import type { OverviewFund } from "../model/overview-model";
 import "../../../shared/tokens.css";
@@ -55,7 +56,8 @@ const figures = vi.fn((state: { readonly highlight: string | null }) => (
 const month = (time: number): string => new Date(time).toISOString().slice(0, 7);
 const amount = (value: number): string => `${String(value)} EUR`;
 
-function draw(hidden: boolean): Promise<void> {
+/** `axis` writes the values beside the plot. */
+function draw(hidden: boolean, axis = amount): Promise<void> {
   return act(() => {
     render(
       <PrivacyProvider hidden={hidden}>
@@ -68,6 +70,7 @@ function draw(hidden: boolean): Promise<void> {
           figures={figures}
           formatTime={month}
           formatValue={amount}
+          formatAxisValue={axis}
           showInspectionDetails={false}
           emptyMessage="Nothing to plot"
         />
@@ -114,6 +117,32 @@ it("is not drawn again while the pointer moves over the chart", async () => {
   for (const along of [0.2, 0.4, 0.6]) await pointAt(along);
   expect(find(".chart-plot").getAttribute("data-inspecting")).toBe("true");
   expect(figures).not.toHaveBeenCalled();
+});
+
+it("is drawn again when the chart takes another size", async () => {
+  await draw(false);
+  await settled();
+  try {
+    figures.mockClear();
+    host.style.width = "480px";
+    await vi.waitFor(() => {
+      expect(figures).toHaveBeenCalled();
+    });
+  } finally {
+    host.style.width = "600px";
+  }
+});
+
+it("is drawn again when privacy changes, also when the plot keeps its size", async () => {
+  // An axis as wide with amounts hidden as with them shown: the plot stays, so only privacy can draw the key again.
+  const masked = (): string => MASK;
+  await draw(false, masked);
+  await settled();
+  for (const hidden of [true, false]) {
+    figures.mockClear();
+    await draw(hidden, masked);
+    expect(figures).toHaveBeenCalled();
+  }
 });
 
 it("hides every amount in the frame privacy is chosen while the chart is pointed at", async () => {

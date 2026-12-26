@@ -283,9 +283,10 @@ it("sets the fund pointed at apart in the share bar, and draws no fund again for
   await start();
   const active = (): number[] =>
     [...find(".holdings-share").children].flatMap((piece, index) => (piece.hasAttribute("data-active") ? [index] : []));
-  let redrawn = 0;
-  const changes = new MutationObserver((records) => (redrawn += records.length));
-  changes.observe(find(".holdings-list"), { subtree: true, childList: true, attributes: true, characterData: true });
+  // Drawing the list again reads where each fund stands, also when nothing in it changes.
+  const reads = vi.spyOn(Element.prototype, "getBoundingClientRect");
+  const readFunds = (): number =>
+    reads.mock.contexts.filter((node) => (node as Element).matches(".holdings-list > li")).length;
   const point = async (type: "pointerenter" | "pointerleave"): Promise<void> => {
     fund("C").dispatchEvent(new PointerEvent(type, { pointerType: "mouse" }));
     await Promise.resolve();
@@ -295,8 +296,11 @@ it("sets the fund pointed at apart in the share bar, and draws no fund again for
   await point("pointerleave");
   expect(active()).toEqual([]);
   await Promise.resolve();
-  changes.disconnect();
-  expect(redrawn).toBe(0);
+  expect(readFunds()).toBe(0);
+  // The same count does see the list drawn again.
+  render(<Card />, host);
+  expect(readFunds()).toBeGreaterThanOrEqual(funds.length);
+  reads.mockRestore();
 });
 
 it("keeps the words searched for and the order when the figures change under them", async () => {
