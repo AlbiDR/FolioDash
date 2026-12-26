@@ -4,7 +4,7 @@ import type { LedgerStore, ServiceEnvironment } from "../../../applications/ledg
 import type { RemoteCommit } from "../ledger-results";
 import { type RestClient, type RestFailure, wroteNothing } from "../rest";
 import type { LedgerRow } from "../../ledger/row-ledger-record";
-import { appendLedgerRows, readLedgerRows } from "../workbook/ledger-rows";
+import { appendLedgerRows, findLedgerSheet, readLedgerRows } from "../workbook/ledger-rows";
 import { type BufferedRowSheet, storeOf } from "./buffered-row-sheet";
 import type { Operation } from "./operation-outcome";
 
@@ -69,15 +69,31 @@ export async function writeOnce(
     return { status: "not-committed", message: "The change could not be prepared. Nothing was sent." };
   }
   const { result } = prepared;
-  // The preflight avoids sending a proposal already known to be stale.
-  const again = await readLedgerRows(deps.rest, accessToken, workbookId);
+  // The preflight avoids sending a proposal already known to be stale. The tab's number is asked for beside it, and the
+  // write waits for both. The rows are judged first: a changed sheet is stale whatever the listing says, and a listing
+  // left behind holds its own failure as a result, so nothing is thrown unheard.
+  const rereading = readLedgerRows(deps.rest, accessToken, workbookId);
+  const finding = findLedgerSheet(deps.rest, accessToken, workbookId);
+  const again = await rereading;
   if (!again.ok) return notWritten(again.failure);
   if ("notALedger" in again.value || !exactRows(again.value.rows, before.value.rows)) return { status: "stale" };
+  const ledger = await finding;
+  // Only reads were sent so far, so a failed listing is known not to have saved anything.
+  if (!ledger.ok) return notWritten(ledger.failure);
 
+  // The receipt says that a write may be on its way, so it is stored only now, when nothing but the write is left.
   if (deps.beforeRevisionWrite !== undefined && !deps.beforeRevisionWrite(sha256Hex(canonicalJson(before.value.rows))))
     return { status: "not-committed", message: "The safety receipt could not be stored. Nothing was sent." };
 
-  const sent = await appendLedgerRows(deps.rest, accessToken, workbookId, pending, before.value.rows, true);
+  const sent = await appendLedgerRows(
+    deps.rest,
+    accessToken,
+    workbookId,
+    ledger.value,
+    pending,
+    before.value.rows,
+    true,
+  );
   if (!sent.ok) {
     if (wroteNothing(sent.failure)) return notWritten(sent.failure);
     if (makeStore === undefined && (sent.failure === "network" || sent.failure === "unavailable"))

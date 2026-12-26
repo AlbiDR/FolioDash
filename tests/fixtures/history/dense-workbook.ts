@@ -1,7 +1,7 @@
 import { readDenseHistory, type DenseHistory } from "../../../src/adapters/ledger/dense-ledger-rows";
 import type { LedgerRow } from "../../../src/adapters/ledger/row-ledger-record";
 import { canonicalJson } from "../../../src/core/integrity/canonical-json";
-import { appendLedgerRows, readLedgerRows } from "../../../src/adapters/google/workbook/ledger-rows";
+import { appendLedgerRows, findLedgerSheet, readLedgerRows } from "../../../src/adapters/google/workbook/ledger-rows";
 import type { RestClient } from "../../../src/adapters/google/rest";
 
 const MAX_BATCH_BYTES = 750_000;
@@ -65,7 +65,8 @@ export async function publishDenseWorkbookArchive(
     return { status: "refused", confirmedRows: 0 };
   for (const pending of batches(archive.slice(observed.length))) {
     const nextCount = observed.length + pending.length;
-    await appendLedgerRows(rest, token, workbookId, pending, observed);
+    const ledger = await findLedgerSheet(rest, token, workbookId);
+    if (ledger.ok) await appendLedgerRows(rest, token, workbookId, ledger.value, pending, observed);
     const checked = await readLedgerRows(rest, token, workbookId);
     if (
       !checked.ok ||

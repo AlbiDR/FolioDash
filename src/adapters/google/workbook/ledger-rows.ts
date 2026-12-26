@@ -54,19 +54,32 @@ function isOrderedDenseProposal(rows: readonly LedgerRow[]): boolean {
   return header?.type === "META" && asRecord(JSON.parse(header.payload))?.["schema"] === DENSE_ORDERED_SCHEMA;
 }
 
-/** Appends one atomic batch. Ordered proposals use append order as their predecessor check. */
-export async function appendLedgerRows(
+/** The number of the ledger tab, which a write names it by. A spreadsheet without that tab is reported as not found. */
+export async function findLedgerSheet(
   rest: RestClient,
   accessToken: string,
   workbookId: string,
-  rows: readonly LedgerRow[],
-  predecessor: readonly LedgerRow[],
-  ordered = isOrderedDenseProposal(rows),
 ): Promise<RestResult<number>> {
   const tabs = await listTabs(rest, accessToken, workbookId);
   if (!tabs.ok) return tabs;
   const ledger = tabs.value.find((tab) => tab.title === LEDGER_TAB);
-  if (ledger === undefined) return fail("not-found");
+  return ledger === undefined ? fail("not-found") : { ok: true, value: ledger.id };
+}
+
+/**
+ * Appends one atomic batch to the tab with this number. Ordered proposals use append order as their predecessor check.
+ * The number is never looked up again here: Google refuses a batch that names a tab which no longer exists, so a tab
+ * that was deleted or replaced after `findLedgerSheet` takes no rows.
+ */
+export async function appendLedgerRows(
+  rest: RestClient,
+  accessToken: string,
+  workbookId: string,
+  sheetId: number,
+  rows: readonly LedgerRow[],
+  predecessor: readonly LedgerRow[],
+  ordered = isOrderedDenseProposal(rows),
+): Promise<RestResult<number>> {
   const marker = ordered ? null : `FolioDash_commit_${sha256Hex(canonicalJson(predecessor))}`;
   const answer = await callRest(rest, accessToken, {
     method: "POST",
@@ -82,7 +95,7 @@ export async function appendLedgerRows(
                     namedRangeId: marker,
                     name: marker,
                     range: {
-                      sheetId: ledger.id,
+                      sheetId,
                       startRowIndex: 0,
                       endRowIndex: 1,
                       startColumnIndex: 0,
@@ -94,7 +107,7 @@ export async function appendLedgerRows(
             ]),
         {
           appendCells: {
-            sheetId: ledger.id,
+            sheetId,
             rows: rows.map((row) => ({
               values: [row.revision, row.type, row.payload, row.checksum].map((value) => ({
                 userEnteredValue: { stringValue: value },

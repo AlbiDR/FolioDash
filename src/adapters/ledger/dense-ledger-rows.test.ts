@@ -7,7 +7,7 @@ import { fromSpreadsheetSerial, toSpreadsheetSerial } from "../../core/values/is
 import { prepareDenseAppend, readDenseHistory } from "./dense-ledger-rows";
 import { type LedgerRow, RowLedgerStore } from "./row-ledger-store";
 import { readyWorkbook, setup } from "../../../tests/fixtures/google-adapters/direct-ledger-support";
-import { appendLedgerRows, readLedgerRows } from "../google/workbook/ledger-rows";
+import { appendLedgerRows, findLedgerSheet, readLedgerRows } from "../google/workbook/ledger-rows";
 import { publishDenseWorkbookArchive } from "../../../tests/fixtures/history/dense-workbook";
 
 function denseFixture(count: number) {
@@ -81,13 +81,22 @@ describe("three years of compact dense ledger rows", () => {
   });
 });
 
+async function ledgerSheet(google: ReturnType<typeof setup>["google"], workbookId: string): Promise<number> {
+  const found = await findLedgerSheet(google.client, google.token, workbookId);
+  if (!found.ok) throw new Error("Expected a ledger tab.");
+  return found.value;
+}
+
 describe("gated compact dense ledger rows", () => {
   it("resumes a matching archive prefix and refuses a different destination history", async () => {
     const { rows, ends } = denseFixture(3);
     const { google } = setup();
     const workbook = await readyWorkbook(google);
     const prefix = rows.slice(0, ends[0]);
-    expect(await appendLedgerRows(google.client, google.token, workbook.id, prefix, [])).toMatchObject({ ok: true });
+    const ledger = await ledgerSheet(google, workbook.id);
+    expect(await appendLedgerRows(google.client, google.token, workbook.id, ledger, prefix, [])).toMatchObject({
+      ok: true,
+    });
     expect(await publishDenseWorkbookArchive(google.client, google.token, workbook.id, rows)).toMatchObject({
       status: "verified",
     });
@@ -140,8 +149,11 @@ describe("gated compact dense ledger rows", () => {
     const { rows, ends, built, sources } = denseFixture(3);
     const { google } = setup();
     const workbook = await readyWorkbook(google);
+    const ledger = await ledgerSheet(google, workbook.id);
     const first = rows.slice(0, ends[0]);
-    expect(await appendLedgerRows(google.client, google.token, workbook.id, first, [])).toMatchObject({ ok: true });
+    expect(await appendLedgerRows(google.client, google.token, workbook.id, ledger, first, [])).toMatchObject({
+      ok: true,
+    });
     const source = sources[1];
     if (source === undefined) throw new Error("Expected a source.");
     const alternate = prepareDenseAppend(
@@ -160,7 +172,7 @@ describe("gated compact dense ledger rows", () => {
     const second = rows.slice(ends[0], ends[1]);
     const contenders = await Promise.all(
       [second, alternate.rows].map((pending) =>
-        appendLedgerRows(google.client, google.token, workbook.id, pending, first),
+        appendLedgerRows(google.client, google.token, workbook.id, ledger, pending, first),
       ),
     );
     expect(contenders.filter((result) => result.ok)).toHaveLength(1);
@@ -179,7 +191,7 @@ describe("gated compact dense ledger rows", () => {
     );
     google.faults.push({ match: /:batchUpdate$/u, append: true, network: true, applyFirst: true });
     expect(
-      await appendLedgerRows(google.client, google.token, workbook.id, last.rows, winner.value.rows),
+      await appendLedgerRows(google.client, google.token, workbook.id, ledger, last.rows, winner.value.rows),
     ).toMatchObject({ ok: false, failure: "network" });
     const result = await readLedgerRows(google.client, google.token, workbook.id);
     if (!result.ok || "notALedger" in result.value) throw new Error("Expected a checked ledger tab.");
