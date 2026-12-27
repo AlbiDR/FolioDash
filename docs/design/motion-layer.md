@@ -111,6 +111,7 @@ A message comes out from under what caused it, and the page makes room for it. `
 - A column gives a leaving notice's gap back with a negative margin. A grid row cannot be less than nothing high, so in a grid the later items are moved by the gap instead. Doing both at once moved them twice.
 - A row of half a fraction is half of a room that is itself half open. The room does the cutting and the notice stands on the room's edge, not on the row's.
 - A notice that comes with its whole step or section, outside `Presence`, has the family's one short entrance. Success, a waiting update and a result no longer have entrances of their own.
+- The transition says when it has ended, not a clock. A page too busy to draw runs its timers first: after a stall of 400 ms the old part was gone before the new one had any room, the page was 94px shorter for a moment, and in WebKit that ended a glide 94px from where it began (Expenses, 2026-12-27). `afterMotion` asks the element itself whether anything still moves.
 - Under Reduce Motion the notice is simply there, or gone.
 
 ## Work (2026-12-25)

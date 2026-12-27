@@ -1,6 +1,6 @@
 import type { ComponentChildren, JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { createMotion, timingFrom } from "../motion/animate";
+import { afterMotion, createMotion, timingFrom } from "../motion/animate";
 import { useReducedMotion } from "../motion/reduced-motion";
 
 /**
@@ -105,13 +105,12 @@ export function Presence(props: {
     }
     for (const old of previous) if (!moved.includes(old.node)) motion.stop(old.node);
     spacing.current = shifts;
-    const timeout = setTimeout(() => {
+    // The end of the transition is told below, and this is for when nothing tells it. By the clock alone a busy page took
+    // the old part away before the new one had any room: the page got shorter for a moment, and that ended a glide.
+    return afterMotion(node, timing.duration + 100, () => {
       if (props.show) node.setAttribute("data-settled", "true");
       else setPresent(false);
-    }, timing.duration + 100);
-    return () => {
-      clearTimeout(timeout);
-    };
+    });
   }, [props.show, reduced, present, motion]);
   if (!props.show && (!present || reduced)) return null;
   return (

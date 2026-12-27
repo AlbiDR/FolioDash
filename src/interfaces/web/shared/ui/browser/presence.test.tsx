@@ -194,3 +194,35 @@ it("turns round midway in the time it had used, its room and what is below toget
   expect(Number(back?.effect?.getTiming().duration)).toBeLessThan(300);
   expect(Math.max(...lengths) - Math.min(...lengths), lengths.join()).toBeLessThan(30);
 });
+
+it("keeps the page's height when it is too busy to draw while one part takes the place of another", async () => {
+  const Swap = (props: { readonly second: boolean }) => (
+    <>
+      <Presence show={!props.second}>
+        <div style={{ height: "90px" }} />
+      </Presence>
+      <Presence show={props.second}>
+        <div style={{ height: "300px" }} />
+      </Presence>
+    </>
+  );
+  render(<Swap second={false} />, host);
+  const before = host.getBoundingClientRect().height;
+  render(<Swap second />, host);
+  // The first frame takes longer than the whole way, so every timer is due before anything was drawn.
+  await new Promise<void>((done) => {
+    requestAnimationFrame(() => {
+      const until = performance.now() + 600;
+      while (performance.now() < until);
+      done();
+    });
+  });
+  const heights: number[] = [];
+  while (host.querySelectorAll(".presence").length > 1 || host.querySelector('[data-settled="false"]') !== null) {
+    heights.push(host.getBoundingClientRect().height);
+    await new Promise((done) => setTimeout(done));
+  }
+  expect(heights.length).toBeGreaterThan(1);
+  expect(Math.min(...heights)).toBeGreaterThan(before - 1);
+  expect(host.getBoundingClientRect().height).toBeCloseTo(300, 0);
+});

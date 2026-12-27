@@ -53,6 +53,24 @@ export function endBy(animation: Animation, duration: number): () => void {
 }
 
 /**
+ * Calls `done` once `element` has no motion of its own left, asked for the first time after `wait` milliseconds. A busy
+ * page can run its timers before it draws the first frame of a motion, so a timer alone would end what nobody has seen
+ * yet. A motion that is called off counts as ended. Returns the way to call this off.
+ */
+export function afterMotion(element: Element, wait: number, done: () => void): () => void {
+  let live = true;
+  const timer = setTimeout(() => {
+    void Promise.allSettled(element.getAnimations().map((animation) => animation.finished)).then(() => {
+      if (live) done();
+    });
+  }, wait);
+  return () => {
+    live = false;
+    clearTimeout(timer);
+  };
+}
+
+/**
  * Skips `transition` by the wall clock, at twice `longest`, the longest any of its animations runs, if it has not
  * finished by then. A view transition shows its pictures until it ends, and it advances only when the page draws a
  * frame: a page that draws none for seconds would keep showing the old page's picture, at its old size. Skipping it
