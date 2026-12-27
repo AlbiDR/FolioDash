@@ -181,15 +181,26 @@ async function checkGroup(page: Page, route: string, selector: string, group: nu
  * Waits until nothing time-driven and finite is still moving, so a box is measured where it rests. Scroll is held still.
  * An animation on an element that is not rendered, such as the content of a closed disclosure, cannot move a visible
  * box; Firefox leaves it pending until the element is shown, so it is not counted.
+ * Safari's engine calls a motion finished by the clock while the page still shows an earlier moment of it, and a loaded
+ * runner can go without a frame for longer than the wait below: a thumb was read 28px short of the option it then lay on
+ * (beta run 52044850839). So the page must also have drawn since, and nothing may have begun with that frame.
  */
 async function settleMotion(page: Page, where: string): Promise<void> {
   const settled = await page.evaluate<boolean>(`new Promise((resolve) => {
     const deadline = performance.now() + ${String(WAIT.slowStart)};
+    let drawn = false;
     const check = () => {
       const moving = document.getAnimations().filter((animation) => animation.timeline instanceof DocumentTimeline && animation.playState === "running" && animation.effect !== null && animation.effect.getComputedTiming().iterations !== Infinity && !(animation.effect.target instanceof Element && !animation.effect.target.checkVisibility()));
-      if (moving.length === 0) resolve(true);
+      if (moving.length === 0 && drawn) resolve(true);
       else if (performance.now() > deadline) resolve(false);
-      else setTimeout(check, 60);
+      else if (moving.length === 0) requestAnimationFrame(() => {
+        drawn = true;
+        check();
+      });
+      else {
+        drawn = false;
+        setTimeout(check, 60);
+      }
     };
     check();
   })`);
