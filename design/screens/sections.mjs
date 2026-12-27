@@ -205,8 +205,8 @@ export const fundShares = (parent, inner, pointed, funds = D.held, pinned = fals
 export function fundCard(parent, f, { width, fullName, state = "Rest", hidden = false, ...props }) {
   const l = f.latest, shut = f.status === "closed", money = (cents, sign) => (hidden ? D.hide(sign ? cents : 0) : D.eur(cents, sign));
   const i = instance(parent, C["Fund card"], { Result: l.gain >= 0 ? "Gain" : "Loss", Interaction: state, Name: f.name, ISIN: (shut ? "Closed · " : "") + f.isin, Value: money(l.value),
-    Return: shut ? "-" : D.pct(l.gainPercent), Gain: money(l.gain, true), "Net invested": money(l.netInvested), Share: shut ? "-" : D.pct(l.share, false), ...(fullName ? { "Has full name": true, "Full name": fullName } : {}), ...props }, { width });
-  if (shut) { fix(i, { name: "Swatch" }, { visible: false }); fix(i, { name: "Return" }, { fill: V("color/muted") }); }
+    Return: D.pct(l.gainPercent), Gain: money(l.gain, true), "Net invested": money(shut ? l.totalInvested : l.netInvested), Share: shut ? "-" : D.pct(l.share, false), ...(fullName ? { "Has full name": true, "Full name": fullName } : {}), ...props }, { width });
+  if (shut) { fix(i, { name: "Swatch" }, { visible: false }); fix(i, { type: "TEXT", text: "Net invested" }, { characters: "Total invested" }); }
   else fix(i, { name: "Swatch" }, { fill: V(D.fundColor(f)) });
   if (fullName) fix(i, { name: "Full name", type: "TEXT" }, { width: width - 34 - 12 - 96 }); // what the figures on its right leave
   if (l.share === 1) fix(i, { name: "Share", type: "FRAME" }, { width: 80 }); // 100,00% is the one share with three digits before the comma

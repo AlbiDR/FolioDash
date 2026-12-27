@@ -18,7 +18,14 @@ const fund: FundCardFund = {
   name: "Global Equity",
   fullName: "Synthetic Global Equity Fund Class A",
   status: "active",
-  latest: { value: cents(150000), gain: cents(50000), gainPercent: 0.5, netInvested: cents(100000), share: 0.25 },
+  latest: {
+    value: cents(150000),
+    gain: cents(50000),
+    gainPercent: 0.5,
+    netInvested: cents(100000),
+    totalInvested: cents(120000),
+    share: 0.25,
+  },
 };
 
 function show(shown: FundCardFund): HTMLElement {
@@ -56,5 +63,8 @@ it("shows the bank's name only when it differs, and says a closed fund has no sh
   const card = show({ ...fund, fullName: fund.name, status: "closed" });
   expect(card.querySelector(".holding-id")?.textContent).toBe("Global EquityClosed · XSDEMOEQ0008");
   expect(card.querySelector(".holding-key")).toBeNull();
+  const invested = card.querySelectorAll(".holding-fact")[1];
+  expect(invested?.querySelector(".holding-label")?.textContent).toBe("Total invested");
+  expect(invested?.textContent).toContain("1.200,00€");
   expect(card.querySelector('.holding-detail [aria-label="None, closed"]')).not.toBeNull();
 });

@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from "preact/hooks";
 import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import type { OverviewModel } from "../model/overview-model";
+import { historyRow } from "../model/history/history-row";
 import { Percent, Signed } from "../../../presentation/signed-figures";
 import { columnClass } from "../model/month-columns";
 import { MarksLegend, cellMark, growthMarks } from "./months-marks";
@@ -224,7 +225,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
                   </th>
                   {dates.map((date, position) => (
                     <td key={date} class={columnClass(periods, position, index)}>
-                      <Amount cents={fund.netInvested[observationAt(date)] ?? null} />
+                      <Amount cents={historyRow(fund, date, observationAt(date)).netInvested} />
                     </td>
                   ))}
                 </tr>,

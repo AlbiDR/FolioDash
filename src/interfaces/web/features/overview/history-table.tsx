@@ -1,15 +1,8 @@
 import type { JSX } from "preact";
-import type { IsoDate } from "../../../../core/values/iso-date";
-import type { EuroCents } from "../../../../core/values/money";
 import { usePanelRows } from "../../shared/controls/dialog/panel-rows";
 import { ChartDay } from "../../presentation/charts/inspection/chart-day";
 import { Amount } from "../../presentation/privacy/privacy";
-
-export interface HistoryRow {
-  readonly date: IsoDate;
-  readonly value: EuroCents | null;
-  readonly netInvested: EuroCents | null;
-}
+import type { HistoryRow } from "./model/history/history-row";
 
 /** One fund's statements as a scrollable table: date, value and net invested, in the order given. */
 export function HistoryTable(props: {

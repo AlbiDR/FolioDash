@@ -13,6 +13,9 @@ import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../values/m
  * - Net invested is cumulative cash in minus cash out. Gain is value minus net
  *   invested; a closed fund keeps its result. A percentage needs a positive
  *   denominator and is otherwise unavailable, never zero.
+ * - A fund's gain percentage is over its net invested while it is held. Once it is sold
+ *   out, net invested is only the sale's result with its sign turned, so the percentage
+ *   is over its total invested: all the money ever paid into it (FD-038).
  * - A step between consecutive statements returns its change in gain over its
  *   opening value: with the cash at the end, (closing value - cash) / opening value - 1.
  *   A step that opens at zero value is skipped, because no capital was invested during
@@ -37,6 +40,8 @@ export const REPORTING_POLICY = "observed-cash-v1";
 export interface FundMetrics {
   readonly value: EuroCents;
   readonly netInvested: EuroCents;
+  /** All the money ever paid into the fund, whatever came out of it: what a sold fund's gain is measured against. */
+  readonly totalInvested: EuroCents;
   readonly status: HoldingStatus;
   readonly gain: EuroCents;
   /**
@@ -47,6 +52,7 @@ export interface FundMetrics {
   readonly closedGain: EuroCents;
   /** The part of `gain` earned since the last purchase after a sale, or all of it for a fund never sold out. */
   readonly openGain: EuroCents;
+  /** `gain` over `netInvested` while the fund is held, and over `totalInvested` once it is closed. */
   readonly gainPercent: number | null;
   readonly monthlyGain: EuroCents | null;
   readonly monthlyGainPercent: number | null;
@@ -168,6 +174,21 @@ export function closedGains(points: readonly ReportPoint[]): readonly ReadonlyMa
   });
 }
 
+/**
+ * All the money paid into each fund up to every statement: the net invested it was first recorded with, plus every later
+ * payment, a purchase after a sale included. Money taken out never lowers it.
+ */
+export function totalsInvested(points: readonly ReportPoint[]): readonly ReadonlyMap<string, EuroCents>[] {
+  const paid = new Map<string, EuroCents>();
+  return points.map((point) => {
+    for (const [isin, holding] of Object.entries(point.snapshot.holdings)) {
+      const added = holding.action === "Start" ? holding.netInvested : holding.moneyIn;
+      paid.set(isin, exact(addCents(paid.get(isin) ?? ZERO_CENTS, added)));
+    }
+    return new Map(paid);
+  });
+}
+
 /** One fund's time-weighted return from statement `from` to statement `to`, while it is held throughout. */
 export function fundReturn(points: readonly ReportPoint[], isin: string, from: number, to: number): number | null {
   const steps: Step[] = [];
@@ -193,6 +214,8 @@ export interface ReportFrame {
   readonly firstOf: ReadonlyMap<number, number>;
   /** Per statement, each fund's gain fixed by its last full sale up to it (`closedGains`); a fund never sold is absent. */
   readonly closed: readonly ReadonlyMap<string, EuroCents>[];
+  /** Per statement, all the money paid into each fund up to it (`totalsInvested`). */
+  readonly paid: readonly ReadonlyMap<string, EuroCents>[];
 }
 
 export function reportFrame(state: LedgerState): ReportFrame {
@@ -204,7 +227,7 @@ export function reportFrame(state: LedgerState): ReportFrame {
     if (!firstOf.has(month)) firstOf.set(month, index);
   });
   const points = reportPoints(state);
-  return { points, months, closeOf, firstOf, closed: closedGains(points) };
+  return { points, months, closeOf, firstOf, closed: closedGains(points), paid: totalsInvested(points) };
 }
 
 const moved = (snapshot: Snapshot): boolean =>
@@ -235,14 +258,16 @@ export function reportRow(frame: ReportFrame, index: number, previous: number | 
   for (const [isin, holding] of Object.entries(point.snapshot.holdings)) {
     const gain = exact(subtractCents(holding.value, holding.netInvested));
     const closedGain = frame.closed[index]?.get(isin) ?? ZERO_CENTS;
+    const totalInvested = frame.paid[index]?.get(isin) ?? ZERO_CENTS;
     funds[isin] = {
       value: holding.value,
       netInvested: holding.netInvested,
+      totalInvested,
       status: holding.status,
       gain,
       closedGain,
       openGain: exact(subtractCents(gain, closedGain)),
-      gainPercent: ratio(gain, holding.netInvested),
+      gainPercent: ratio(gain, holding.status === "closed" ? totalInvested : holding.netInvested),
       monthlyGain: open === undefined ? null : exact(subtractCents(gain, fundGain(opening, isin))),
       monthlyGainPercent: open === undefined ? null : fundReturn(frame.points, isin, open, index),
       share: ratio(holding.value, point.total),

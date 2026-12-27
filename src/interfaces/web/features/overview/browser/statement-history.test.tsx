@@ -31,6 +31,7 @@ function show(width: number, amounts: readonly number[], hidden = false): readon
   const latest = {
     value: cents(950),
     netInvested: cents(950),
+    totalInvested: cents(950),
     gain: cents(0),
     closedGain: cents(0),
     openGain: cents(0),

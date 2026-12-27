@@ -63,6 +63,7 @@ One word has one meaning. Domain terms are defined by their owning document; thi
 | Baseline      | A frozen state a refactor is compared against. Never called a checkpoint                                            | This document                                           |
 | Closed Gain   | The part of a fund's Gain fixed by its last full sale; a later purchase never changes it. Not the fund's status     | `closedGains` in `src/core/portfolio/metrics.ts`        |
 | Open Gain     | The part of a fund's Gain earned since it was bought again after that sale; Closed Gain plus Open Gain is Gain      | `closedGains` in `src/core/portfolio/metrics.ts`        |
+| Total invested | All the money ever paid into a fund, whatever came out of it. Shown in place of Net invested while the fund is closed, and what its percentage is measured against | `totalsInvested` in `src/core/portfolio/metrics.ts` |
 | Oracle        | The built-output comparison that proves a refactor changed no built byte                                            | [Repository policy](../operations/repository-policy.md) |
 | Ratchet       | A check that tolerates recorded violations but never allows a new one                                               | This document                                           |
 

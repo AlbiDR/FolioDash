@@ -17,6 +17,7 @@ import {
   sortHoldings,
 } from "./model/holdings-sort";
 import { HistoryTable } from "./history-table";
+import { historyRow } from "./model/history/history-row";
 import { HoldingsShareBar } from "./holdings-share-bar";
 import { fundColors } from "./model/fund-colors";
 import { shareSegments } from "./model/share-segments";
@@ -209,7 +210,7 @@ export function HoldingsCard(props: {
                   <HistoryTable
                     rows={dates.slice(-3).map((date, offset) => {
                       const index = Math.max(0, dates.length - 3) + offset;
-                      return { date, value: fund.values[index] ?? null, netInvested: fund.netInvested[index] ?? null };
+                      return historyRow(fund, date, index);
                     })}
                     label={`${fund.name} recent statement values`}
                   />

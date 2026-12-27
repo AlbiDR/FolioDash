@@ -101,6 +101,7 @@ it("disables the steps that would leave the series", () => {
 const point = (value: number): OverviewFundLatest => ({
   value: cents(value),
   netInvested: cents(2_000_000),
+  totalInvested: cents(2_000_000),
   gain: cents(value - 2_000_000),
   closedGain: cents(0),
   openGain: cents(value - 2_000_000),

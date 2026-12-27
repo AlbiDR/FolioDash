@@ -115,6 +115,7 @@ export function overviewFromLedger(
           : {
               value: current.value,
               netInvested: current.netInvested,
+              totalInvested: current.totalInvested,
               gain: current.gain,
               closedGain: current.closedGain,
               openGain: current.openGain,

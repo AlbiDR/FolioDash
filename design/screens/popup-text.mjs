@@ -30,7 +30,7 @@ export const definitions = [
   ["Past month", "Change in gain between actual statements around one calendar month apart."],
   ["Year to date", "How much the gain changed since last December's close."],
   ["Year on year", "How much the gain changed since the same month's close last year."],
-  ["Percentages", "Gain is divided by net invested. Period percentages are time-weighted: money you add or take out counts at the statement that records it, so they show how your funds did, whatever your timing. None is a yearly rate."],
+  ["Percentages", "Gain is divided by net invested, or by everything you paid in for a fund you have sold. Period percentages are time-weighted: money you add or take out counts at the statement that records it, so they show how your funds did, whatever your timing. None is a yearly rate."],
 ];
 export const exact = [
   ["Portfolio value", "The bank's funds-only total. Account cash is not included."],

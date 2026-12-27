@@ -47,7 +47,8 @@ function figure(fund: OverviewFund, key: Exclude<HoldingsSortKey, "name">): numb
     case "gain":
       return Number(latest.gain);
     case "netInvested":
-      return Number(latest.netInvested);
+      // A sold fund is ordered by the figure its card shows.
+      return Number(fund.status === "closed" ? latest.totalInvested : latest.netInvested);
   }
 }
 

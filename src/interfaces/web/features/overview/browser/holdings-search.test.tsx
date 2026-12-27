@@ -41,6 +41,7 @@ const funds: readonly OverviewFund[] = ["A", "B", "C", "D", "E", "F", "G", "H"].
   latest: {
     value: euros(1100),
     netInvested: euros(1000),
+    totalInvested: euros(1000),
     gain: euros(100),
     closedGain: euros(0),
     openGain: euros(100),

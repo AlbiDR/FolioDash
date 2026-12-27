@@ -96,6 +96,7 @@ src/
         │       ├── cards/
         │       ├── model/
         │       │   ├── chart/
+        │       │   ├── history/
         │       │   └── month-change/
         │       ├── months/
         │       └── styles/

@@ -36,6 +36,7 @@ const funds: readonly OverviewFund[] = [1234, 5678].map((value, index) => ({
   latest: {
     value: euros(value),
     netInvested: euros(1000),
+    totalInvested: euros(1000),
     gain: euros(0),
     closedGain: euros(0),
     openGain: euros(0),

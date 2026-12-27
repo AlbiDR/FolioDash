@@ -31,6 +31,7 @@ const fund: OverviewFund = {
   latest: {
     value: cents(2_436_487),
     netInvested: cents(2_200_000),
+    totalInvested: cents(2_200_000),
     gain: cents(236_487),
     closedGain: cents(0),
     openGain: cents(236_487),
@@ -101,8 +102,25 @@ it("splits Gain into Open Gain and Closed Gain under it for a fund sold out and 
   expect(show({ ...sold, status: "closed" }).querySelectorAll(".value-ledger-part")).toHaveLength(0);
 });
 
-it("marks the gain of a closed fund as closed", () => {
-  const card = show({ ...fund, status: "closed" });
+it("marks the gain of a closed fund as closed, and shows the total invested it is measured against", () => {
+  const latest = {
+    ...(fund.latest as NonNullable<OverviewFund["latest"]>),
+    netInvested: cents(60_000),
+    totalInvested: cents(300_000),
+  };
+  render(
+    <PrivacyProvider hidden={false}>
+      <FundValueCard
+        fund={{ ...fund, status: "closed", latest }}
+        lastDate={"2026-12-04" as IsoDate}
+        color={{ kind: "held", of: 8, slot: 4 }}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+  const card = host.querySelector(".value-card") as HTMLElement;
+  expect(card.querySelector(".value-ledger-invested dt")?.textContent).toBe("Total invested");
+  expect(card.querySelector(".value-ledger-invested dd")?.textContent).toContain("3.000,00€");
   expect(card.querySelector(".value-ledger-gain dt")?.textContent).toBe("Gain · closed");
 });
 

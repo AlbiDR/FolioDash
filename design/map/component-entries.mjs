@@ -178,7 +178,7 @@ export const components = {
   // Cards
   "Value card": {
     app: "PortfolioValueCard on ValueCard, which is a Card with look=\"deep\" holding a Stratum for each band; FundValueCard and StatementCard are the same card",
-    code: ["features/overview/cards/portfolio-value-card.tsx", "features/overview/cards/value-card.tsx", "shared/controls/cards/card.tsx", "shared/controls/cards/stratum.tsx", "shared/controls/cards/deep-card.css", "features/overview/cards/fund-value-card.tsx", "features/overview/months/statement-card.tsx", "features/overview/styles/summary.css"],
+    code: ["features/overview/cards/portfolio-value-card.tsx", "features/overview/cards/value-card.tsx", "shared/controls/cards/card.tsx", "shared/controls/cards/stratum.tsx", "shared/controls/cards/deep-card.css", "features/overview/cards/fund-value-card.tsx", "presentation/cards/fund-invested.ts", "features/overview/months/statement-card.tsx", "features/overview/styles/summary.css"],
     variants: { Layout: ["Phone", "Desktop"], Month: ["So far", "Closed", "No close", "First"] }, states: [],
     status: "same",
     notes: ["Month follows the headline of the overview: the month is running (So far), the latest statement closes it, so one row is named after it (Closed), the month before has no close to compare with (No close), or there is a single statement and no month row (First).", "The card answers to its own width: two columns when it has a row to itself, then smaller gaps, a smaller figure, and labels above figures. Figures are never cut or wrapped.", "Beside the chart it stretches, and its rows share the spare height.", "Figures count to their value; the exact text is always readable. No counting under reduced motion.", "Forced colors give the card a border.", "The dark card takes its own height and sits first on the left on desktop; its figure is the same size as on every screen.", "Side by side in two columns, on a tablet, it shows the run from ink to blue without the bands: the figures no longer lie under each other as the bands do."],
@@ -196,7 +196,7 @@ export const components = {
     code: ["presentation/cards/fund-card.tsx", "presentation/cards/fund-card.css", "features/overview/holdings-list.tsx", "features/overview/use-holdings-motion.ts"],
     variants: { Result: ["Gain", "Loss"] }, states: RFPD,
     status: "same",
-    notes: ["The whole card is the link to the fund.", "Has full name shows the bank's own name under the short one, only when the two differ; it wraps and never pushes the figures.", "Pointing at it or focusing it raises its segment in the share bar and dims the others.", "Facts go from three in a row to two, then a list, as the card narrows.", "Cards glide when sorted and fade when a search adds or removes them; both stop under reduced motion.", "The missing return of a closed fund is read out in words, not as a dash (MissingValue)."],
+    notes: ["The whole card is the link to the fund.", "Has full name shows the bank's own name under the short one, only when the two differ; it wraps and never pushes the figures.", "Pointing at it or focusing it raises its segment in the share bar and dims the others.", "Facts go from three in a row to two, then a list, as the card narrows.", "Cards glide when sorted and fade when a search adds or removes them; both stop under reduced motion.", "A closed fund shows Total invested in place of Net invested, with its return over it; its missing share is read out in words, not as a dash (MissingValue)."],
     undrawn: ["The narrow layouts"],
   },
   "Notice": {

@@ -7,7 +7,7 @@ import { ChangeFigures, LedgerBand, LedgerRow, ValueLedger } from "../../../pres
 
 /**
  * A value card: the deep card, with its title and, on a line of its own, what it is of (a date, a count), the value, then
- * the ledger, which always opens with Net invested and the gain, so the Portfolio value, Fund value and Statement cards
+ * the ledger, which always opens with what was invested and the gain, so the Portfolio value, Fund value and Statement cards
  * read as one card. `gainParts` say what the gain is made of, `rows` are the changes and facts under it, and `children`
  * follow the ledger: the band with the card's one action or row.
  */
@@ -18,7 +18,7 @@ export function ValueCard(props: {
   readonly context: readonly ComponentChildren[];
   readonly class: string;
   readonly value: EuroCents | null;
-  readonly invested: EuroCents | null;
+  readonly invested: { readonly label: string; readonly cents: EuroCents | null };
   readonly gain: { readonly label: string; readonly cents: EuroCents | null; readonly ratio: number | null };
   readonly gainParts?: ComponentChildren;
   readonly rows?: ComponentChildren;
@@ -53,9 +53,9 @@ export function ValueCard(props: {
       </Stratum>
       <ValueLedger class="hero-gain">
         <LedgerBand step={1}>
-          <LedgerRow label="Net invested" kind="invested">
+          <LedgerRow label={props.invested.label} kind="invested">
             <dd class="value-ledger-amount">
-              <Amount cents={props.invested} />
+              <Amount cents={props.invested.cents} />
             </dd>
           </LedgerRow>
         </LedgerBand>

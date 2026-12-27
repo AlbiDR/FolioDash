@@ -168,7 +168,7 @@ describe("computeMetrics", () => {
     expect(february2026?.yearOverYearGain).toBeNull();
   });
 
-  it("a sold fund keeps its realised result in the totals, and its percentage is unavailable", () => {
+  it("a sold fund keeps its realised result in the totals, and its percentage is over all the money paid in", () => {
     // B is sold in March for 530 (net invested 400 - 530 = -130).
     const state = record(
       twoMonths(),
@@ -189,7 +189,9 @@ describe("computeMetrics", () => {
       gain: euros(130),
       status: "closed",
     });
-    expect(march?.funds[B]?.gainPercent).toBeNull();
+    // Paid in: the 450 it started with. The 50 taken out in February and the sale do not lower it.
+    expect(march?.funds[B]?.totalInvested).toBe(euros(450));
+    expect(march?.funds[B]?.gainPercent).toBeCloseTo(130 / 450, 12);
     expect(march?.funds[B]?.share).toBeCloseTo(0, 12);
     // Not comparable as a return: the fund is closed in March, so its month-on-month rate is unavailable.
     expect(march?.funds[B]?.monthlyGainPercent).toBeNull();
@@ -242,6 +244,61 @@ describe("computeMetrics", () => {
       closedGain: ZERO_CENTS,
       openGain: may?.funds[A]?.gain,
     });
+  });
+
+  it("measures a fund sold at a loss against what was paid in, never against what the sale left", () => {
+    // 3,000 paid in, 2,400 received: net invested is left at 600, the loss itself, which would read as -100%.
+    const start = record(
+      EMPTY_LEDGER,
+      "2026-01-15",
+      [
+        [A, 1000],
+        [B, 3000],
+      ],
+      [
+        command(A, "Start", { openingNetInvested: euros(1000) }),
+        command(B, "Start", { openingNetInvested: euros(3000) }),
+      ],
+    );
+    const sold = record(
+      start,
+      "2026-02-14",
+      [[A, 1000]],
+      [command(A, "Keep"), command(B, "Close", { moneyOut: euros(2400) })],
+    );
+    const fund = computeMetrics(sold)[1]?.funds[B];
+    expect(fund).toMatchObject({ netInvested: euros(600), totalInvested: euros(3000), gain: euros(-600) });
+    expect(fund?.gainPercent).toBeCloseTo(-0.2, 12);
+  });
+
+  it("goes back to net invested while a sold fund is held again, and counts every purchase once it is sold again", () => {
+    let state = record(
+      twoMonths(),
+      "2026-03-12",
+      [[A, 1200]],
+      [command(A, "Keep"), command(B, "Close", { moneyOut: euros(530) })],
+    );
+    state = record(
+      state,
+      "2026-04-14",
+      [
+        [A, 1210],
+        [B, 650],
+      ],
+      [command(A, "Keep"), command(B, "Reopen", { moneyIn: euros(600) })],
+    );
+    state = record(
+      state,
+      "2026-05-13",
+      [[A, 1220]],
+      [command(A, "Keep"), command(B, "Close", { moneyOut: euros(640) })],
+    );
+    const [, , , april, may] = computeMetrics(state);
+    // Held again: net invested -130 + 600 = 470, gain 650 - 470 = 180.
+    expect(april?.funds[B]?.gainPercent).toBeCloseTo(180 / 470, 12);
+    // Sold again: 450 + 600 = 1,050 paid in, gain 0 - (470 - 640) = 170.
+    expect(may?.funds[B]).toMatchObject({ totalInvested: euros(1050), gain: euros(170) });
+    expect(may?.funds[B]?.gainPercent).toBeCloseTo(170 / 1050, 12);
   });
 
   it("names the statement each comparison was made against, without changing any figure", () => {

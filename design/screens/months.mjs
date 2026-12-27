@@ -60,8 +60,8 @@ function funds(parent, { pad, inner, columns, box }) {
     for (const f of D.model.funds.slice(r, r + columns)) {
       const l = f.latest, shut = f.status === "closed";
       const i = instance(row, C["Fund card"], { Result: l.gain >= 0 ? "Gain" : "Loss", Name: f.name, ISIN: (shut ? "Closed · " : "") + f.isin, Value: D.eur(l.value),
-        Return: shut ? "-" : D.pct(l.gainPercent), Gain: D.eur(l.gain, true), "Net invested": D.eur(l.netInvested), Share: shut ? "-" : D.pct(l.share, false) }, { width });
-      if (shut) { fix(i, { name: "Swatch" }, { visible: false }); fix(i, { name: "Return" }, { fill: V("color/muted") }); }
+        Return: D.pct(l.gainPercent), Gain: D.eur(l.gain, true), "Net invested": D.eur(shut ? l.totalInvested : l.netInvested), Share: shut ? "-" : D.pct(l.share, false) }, { width });
+      if (shut) { fix(i, { name: "Swatch" }, { visible: false }); fix(i, { type: "TEXT", text: "Net invested" }, { characters: "Total invested" }); }
       else fix(i, { name: "Swatch" }, { fill: V(D.fundColor(f)) });
     }
   }

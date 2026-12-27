@@ -37,7 +37,7 @@ export function value(parent, wide, box, fund = SHOWN, copy = "rest") {
     const color = figure.startsWith("−") ? "color/hero-loss" : figure.startsWith("+") ? null : "color/on-hero";
     if (color && list[i][0] !== "Plain") fix(row, { name: n ? "Percent" : "Amount" }, { fill: V(color) });
   }));
-  rows(stratum(c, 1, wide), [["Plain", "Net invested", fund.net]]);
+  rows(stratum(c, 1, wide), [["Plain", fund.invested ?? "Net invested", fund.net]]);
   rows(stratum(c, 2, wide, fund.parts ? { pad: "space/1" } : {}), [["Total", ...fund.gain], ...(fund.parts ?? []).map((part) => ["Part", ...part])]);
   const more = stratum(c, 3, wide, { pad: "space/1" });
   rows(more, [["Change", "Month on month", ...fund.month]]);

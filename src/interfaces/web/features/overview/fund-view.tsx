@@ -17,6 +17,7 @@ import { formatDateLong, type IsoDate, utcMidnight } from "../../../../core/valu
 import { type EuroCents, centsToEuros } from "../../../../core/values/money";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { HistoryTable } from "./history-table";
+import { historyRow } from "./model/history/history-row";
 import { FundValueCard } from "./cards/fund-value-card";
 import { fundColors } from "./model/fund-colors";
 import { type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./model/chart/chart-points";
@@ -191,7 +192,7 @@ export function FundView(props: {
   const lastDate = lastIndex < 0 ? undefined : dates[lastIndex];
   const color = fundColors(props.model.funds).get(fund.isin);
   const rows = dates
-    .map((date, index) => ({ date, value: fund.values[index] ?? null, netInvested: fund.netInvested[index] ?? null }))
+    .map((date, index) => historyRow(fund, date, index))
     .filter((row) => row.value !== null)
     .reverse();
   const recent = rows.slice(0, HISTORY_RECENT);

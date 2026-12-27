@@ -6,6 +6,7 @@ import { type FundColor, fundClass, fundStyle } from "../fund-color";
 import { MissingValue } from "../missing-value";
 import { Amount } from "../privacy/privacy";
 import { Percent, Signed } from "../signed-figures";
+import { fundInvested } from "./fund-invested";
 import "./fund-card.css";
 
 /** A fund and its figures at one statement, as the card shows them. */
@@ -20,13 +21,14 @@ export interface FundCardFund {
     readonly gain: EuroCents | null;
     readonly gainPercent: number | null;
     readonly netInvested: EuroCents | null;
+    readonly totalInvested: EuroCents | null;
     readonly share: number | null;
   } | null;
 }
 
 /**
  * One fund as a raised card in a list: its name and ISIN, its value and return, and under a hairline its gain, net
- * invested and share, with the fund's color as a key. The whole card is the link to the fund. It is the list's `li`, so
+ * invested (total invested once it is sold) and share, with the fund's color as a key. The whole card is the link to the fund. It is the list's `li`, so
  * what a list does to its rows (arrive, glide, leave) is passed to it.
  *
  * @catalogue Amounts and privacy
@@ -47,6 +49,7 @@ export function FundCard({
 }): JSX.Element {
   const closed = fund.status === "closed";
   const { latest } = fund;
+  const invested = fundInvested(closed, latest);
   return (
     <li
       {...attributes}
@@ -79,8 +82,8 @@ export function FundCard({
             <Signed cents={latest?.gain ?? null} />
           </span>
           <span class="holding-fact">
-            <span class="holding-label">Net invested</span>
-            <Amount cents={latest?.netInvested ?? null} />
+            <span class="holding-label">{invested.label}</span>
+            <Amount cents={invested.cents} />
           </span>
           <span class="holding-fact">
             <span class="holding-label">Share</span>

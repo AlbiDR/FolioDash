@@ -5,6 +5,7 @@ import { formatDateBrief, type IsoDate } from "../../../../../core/values/iso-da
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import { TurningIcon } from "../../../shared/ui/drawings/turning-icon";
 import type { OverviewFund } from "../model/overview-model";
+import { fundInvested } from "../../../presentation/cards/fund-invested";
 import { type FundColor, fundClass, fundStyle } from "../../../presentation/fund-color";
 import { Percent, Signed } from "../../../presentation/signed-figures";
 import { ChangeFigures, FactRow, LedgerRow } from "../../../presentation/cards/value-ledger";
@@ -91,7 +92,7 @@ export function FundValueCard(props: {
         )
       }
       value={latest?.value ?? null}
-      invested={latest?.netInvested ?? null}
+      invested={fundInvested(fund.status === "closed", latest)}
       gain={{
         label: fund.status === "closed" ? "Gain · closed" : "Gain",
         cents: latest?.gain ?? null,
@@ -143,7 +144,11 @@ export function FundValueCard(props: {
     >
       <Stratum step={4} holds="row">
         <CardDialog class="value-card-method" summary="How it's measured" title="Fund value: how it's measured">
-          <p>Net invested is cash in minus cash out. Gain % is measured against it.</p>
+          <p>
+            {fund.status === "closed"
+              ? "Total invested is all the money you paid into this fund. Gain % is measured against it."
+              : "Net invested is cash in minus cash out. Gain % is measured against it."}
+          </p>
           {splitGain && (
             <p>
               Closed Gain is the result your last full sale fixed. Open Gain is what the fund has earned since you

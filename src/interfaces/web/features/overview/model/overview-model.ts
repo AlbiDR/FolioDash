@@ -27,6 +27,8 @@ export interface OverviewKpi {
 export interface OverviewFundLatest {
   readonly value: EuroCents;
   readonly netInvested: EuroCents;
+  /** All the money ever paid into the fund: shown, and measured against, in place of `netInvested` once it is closed. */
+  readonly totalInvested: EuroCents;
   readonly gain: EuroCents;
   /** The part of `gain` fixed by the fund's last full sale (core `closedGains`); zero for a fund never sold out. */
   readonly closedGain: EuroCents;

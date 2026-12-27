@@ -35,7 +35,7 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
   {
     term: "Percentages",
     meaning:
-      "Gain is divided by net invested. Period percentages are time-weighted: money you add or take out counts at the statement that records it, so they show how your funds did, whatever your timing. None is a yearly rate.",
+      "Gain is divided by net invested, or by everything you paid in for a fund you have sold. Period percentages are time-weighted: money you add or take out counts at the statement that records it, so they show how your funds did, whatever your timing. None is a yearly rate.",
   },
 ];
 

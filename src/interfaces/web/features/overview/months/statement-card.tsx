@@ -30,7 +30,7 @@ export function StatementCard(props: {
       class="month-summary"
       lead={<span class="month-confirm-cue" key={month.date} aria-hidden="true" />}
       value={month.value}
-      invested={props.invested}
+      invested={{ label: "Net invested", cents: props.invested }}
       gain={{ label: "Total gain", cents: month.gain, ratio: month.gainPercent }}
       rows={
         <>

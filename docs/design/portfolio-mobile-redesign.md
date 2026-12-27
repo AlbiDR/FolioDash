@@ -232,7 +232,7 @@ Decision history: the card was named "Fund value" in variant D, replacing "Portf
 
 A fund's page and Month by month show their own figure in this same card: same surface, title line with a muted date, hero value, Net invested under it, gain row in two aligned columns, strong divider, ledger rows. Mockups are in the maintainer's folder, not the repository; these are the decisions (2026-12-13).
 
-- **A fund's page.** Title "Fund value · <statement date>". Ledger rows: Month on month, Share of portfolio (with the fund's colour key). The ISIN is a small line under the title (owner, 2026-12-20). The button is "Copy ISIN", in the Add statement style. The explanation "Net invested is cash in minus cash out. Gain % is measured against it." is the card's one collapsible row, "How it's measured"; its text is unchanged.
+- **A fund's page.** Title "Fund value · <statement date>". Ledger rows: Month on month, Share of portfolio (with the fund's colour key). The ISIN is a small line under the title (owner, 2026-12-20). The button is "Copy ISIN", in the Add statement style. The explanation "Net invested is cash in minus cash out. Gain % is measured against it." is the card's one collapsible row, "How it's measured"; its text is unchanged. A closed fund shows Total invested in place of Net invested, and that row says "Total invested is all the money you paid into this fund. Gain % is measured against it." Its Statement history and the comparison table list net invested as zero at the sale, as the chart draws it (FD-038, 2026-12-27).
 - **Month by month, the chosen statement.** Title "Statement · <date>". The gain row is "Total gain". Ledger rows: Month on month, Year to date, Year on year, each with its percentage. The sentence "Compared with the statements dated ..." is the collapsible row "Compared with which statements". The funds of that statement are Holdings boxes in a "Funds" card; a fund not held at that statement is left out.
 - **The Fund page's Performance chart** keeps the accent line, with the same header, range tabs, statement rings and quarterly axis as Portfolio. Statement history has one grey context line ("12 of 18 statements · newest first"), short dates, and "open another view" rows.
 - **Checkpoints.** The device note ("If a workbook is ever recreated from this device ...") is the list card's collapsible row, "About checkpoints", not an open caption.
@@ -335,7 +335,7 @@ A fund's page and Month by month show their own figure in this same card: same s
   - The share bar is one flex segment per held fund, in Holdings' default order and each fund's colour, 10px high with 2px gaps (8px until 2026-12-25). It is hidden from assistive technology: every fund's Share figure carries the same number.
   - The full name line shows only when it differs from the nickname, so a fund whose name was kept as the bank wrote it shows its identifier alone under it. The identifier and the full name are both the muted text colour: a dimmer third step would fall under the 4.5:1 text contrast.
   - The search field (from seven funds) stays between the share bar and the first fund, as the brief says; the old explanatory sentence under the title is gone, with the "<n> held" chip.
-  - A closed fund keeps a container: its value, an empty gain percentage and a dash for Share with no key.
+  - A closed fund keeps a container: its value, its gain percentage over Total invested, which stands in place of Net invested (FD-038, 2026-12-27), and a dash for Share with no key.
 - **Rejected:**
   - Separation:
     - Dividers between funds.

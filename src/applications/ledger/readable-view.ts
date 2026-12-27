@@ -1,4 +1,4 @@
-import { computeMetrics, type StatementMetrics } from "../../core/portfolio/metrics";
+import { computeMetrics, type StatementMetrics, ratio } from "../../core/portfolio/metrics";
 import { shownIsin } from "../../core/values/isin";
 import type { LedgerState } from "../../core/portfolio/ledger";
 import { type Grid, type GridCell, bufferedGrid, dateCell, euroCell, plainCell } from "./sheet-grid";
@@ -85,7 +85,8 @@ function reportGrid(
       euroCell(fund.value),
       euroCell(fund.netInvested),
       euroCell(fund.gain),
-      percent(fund.gainPercent),
+      // This column is over net invested for every fund, sold ones too, as its heading says.
+      percent(ratio(fund.gain, fund.netInvested)),
     ]);
   }
   if (notice === FIRST_NOTICE) return bufferedGrid(lines, [230, 150, 90, 120, 120, 120, 200]);

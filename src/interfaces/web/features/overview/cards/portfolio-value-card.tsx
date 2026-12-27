@@ -69,7 +69,7 @@ export function PortfolioValueCard(props: {
       context={[formatDateBrief(props.lastDate), countOf(props.fundCount, "fund")]}
       class="cell-4"
       value={props.value}
-      invested={props.invested}
+      invested={{ label: "Net invested", cents: props.invested }}
       gain={{ label: "Total gain", cents: props.gain?.amount ?? null, ratio: props.gain?.percent ?? null }}
       rows={months.length > 0 ? months : undefined}
     >
