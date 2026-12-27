@@ -1,6 +1,5 @@
-import type { ComponentChildren, JSX } from "preact";
+import type { JSX } from "preact";
 import type { LedgerState, StatementCadence } from "../../../../../core/portfolio/ledger";
-import { statementAmounts } from "../../../../../core/portfolio/metrics";
 import { applyImport } from "../../../../../core/statements/import-plan";
 import { latestStep, type StatementStep } from "../../../../../core/statements/statement-step";
 import { formatDateLong } from "../../../../../core/values/iso-date";
@@ -17,6 +16,7 @@ import { ShowWhen } from "../../../shared/ui/show-when";
 import { ChangeOutlook } from "../saved/change-outlook";
 import { KeptShares } from "../shares/kept-shares";
 import { useStatementSave } from "../steps/use-statement-save";
+import { Fact, FirstResult, FundTable, WorthNow } from "../steps/first-result";
 import { dayBeside, type ManualOutcome } from "./manual-path";
 
 const less = (cents: EuroCents): EuroCents | null => subtractCents(ZERO_CENTS, cents);
@@ -52,54 +52,6 @@ function FundNote(props: {
   );
 }
 
-function FundTable(props: {
-  readonly label: string;
-  readonly heads: readonly [string, string];
-  readonly rows: readonly {
-    readonly isin: string;
-    readonly name: string;
-    readonly note?: ComponentChildren;
-    readonly cells: readonly [EuroCents, EuroCents];
-  }[];
-}): JSX.Element {
-  return (
-    <table class="data-table" aria-label={props.label}>
-      <thead>
-        <tr>
-          <th scope="col">Fund</th>
-          <th scope="col">{props.heads[0]}</th>
-          <th scope="col">{props.heads[1]}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {props.rows.map((row) => (
-          <tr key={row.isin}>
-            <th scope="row">
-              {row.name}
-              {row.note}
-            </th>
-            <td>
-              <Amount cents={row.cells[0]} />
-            </td>
-            <td>
-              <Amount cents={row.cells[1]} />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-function Fact(props: { readonly label: string; readonly children: ComponentChildren }): JSX.Element {
-  return (
-    <div>
-      <dt>{props.label}</dt>
-      <dd>{props.children}</dd>
-    </div>
-  );
-}
-
 /** What the statement comes to: where the portfolio was, the money that moved, what the funds did, and where it is now. */
 function Result(props: { readonly state: LedgerState }): JSX.Element | null {
   const { state } = props;
@@ -113,41 +65,7 @@ function Result(props: { readonly state: LedgerState }): JSX.Element | null {
     // A fund that was sold earlier has nothing to say here.
     return holding === undefined || holding.action === "Closed" ? [] : [{ fund, holding }];
   });
-  const total = (
-    <p class="manual-now">
-      <span>On {formatDateLong(now.date)}</span>
-      <strong>
-        <Amount cents={now.fundsSubtotal} />
-      </strong>
-    </p>
-  );
-  if (step === null || before === undefined) {
-    const { invested, gain } = statementAmounts(now);
-    return (
-      <div class="manual-result">
-        <div>
-          <dl class="facts stacked">
-            <Fact label="You have put in">
-              <Amount cents={invested} />
-            </Fact>
-            <Fact label="Your gain so far">
-              <Signed cents={gain} />
-            </Fact>
-          </dl>
-          {total}
-        </div>
-        <FundTable
-          label="Each fund"
-          heads={["Put in", "Worth"]}
-          rows={held.map(({ fund, holding }) => ({
-            isin: fund.isin,
-            name: fund.name,
-            cells: [holding.netInvested, holding.value],
-          }))}
-        />
-      </div>
-    );
-  }
+  if (step === null || before === undefined) return <FirstResult state={state} />;
   const { portfolio, gain } = step;
   return (
     <div class="manual-result">
@@ -175,7 +93,7 @@ function Result(props: { readonly state: LedgerState }): JSX.Element | null {
             <Signed cents={portfolio.result} />
           </Fact>
         </dl>
-        {total}
+        <WorthNow date={now.date} cents={now.fundsSubtotal} />
         <p class="hint">
           Your gain goes from <Amount cents={gain.before} /> to{" "}
           <span class="manual-gain">

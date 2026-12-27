@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import type { FundCommand, PlanRow, applyImport } from "../../../../core/statements/import-plan";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
+import { FirstResult } from "./steps/first-result";
 import { Amount } from "../../presentation/privacy/privacy";
 
 const ACTION_TEXT: Readonly<Record<FundCommand["action"], string>> = {
@@ -19,6 +20,13 @@ export function CashSummary(props: {
   readonly date: IsoDate;
 }): JSX.Element {
   const { result, rows, prefix } = props;
+  if (result.state.snapshots.length === 1)
+    return (
+      <section aria-labelledby={`${prefix}-summary-heading`} class="summary">
+        <h4 id={`${prefix}-summary-heading`}>What will be recorded for {formatDateLong(props.date)}</h4>
+        <FirstResult state={result.state} />
+      </section>
+    );
   return (
     <section aria-labelledby={`${prefix}-summary-heading`} class="summary">
       <h4 id={`${prefix}-summary-heading`}>What will be recorded for {formatDateLong(props.date)}</h4>

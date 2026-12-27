@@ -18,7 +18,7 @@ function method(s, phone, chosen) {
   P.radios(s, phone, ["Enter manually", "Import a bank statement"], chosen);
 }
 // the months before the first saved one have their own values and net invested
-const EARLY = ["18.420,00€", "8.910,00€", "4.180,00€"].map((value, i) => ({ ...FUNDS[i], value, net: ["18.000,00€", "9.000,00€", "4.000,00€"][i] }));
+const EARLY = ["18.420,00€", "8.910,00€", "4.180,00€"].map((value, i) => ({ ...FUNDS[i], value, net: ["18.000,00€", "9.000,00€", "4.000,00€"][i], gain: ["+420,00€", "−90,00€", "+180,00€"][i] }));
 const FIRST = ["19.640,00€", "8.705,00€", "4.230,00€"].map((value, i) => ({ ...EARLY[i], value }));
 function valuesManual(s, phone) {
   method(s, phone, 0);
@@ -45,7 +45,7 @@ function valuesFile(s, phone) {
 }
 function opening(s, phone) {
   P.link(s, "Back to values");
-  questions(s, phone, { mode: "opening", date: "15 December 2021", review: true, funds: EARLY, openings: ["18.000,00", "9.000,00", "4.000,00"], total: "31.000,00€" });
+  questions(s, phone, { mode: "opening", date: "15 December 2021", review: true, funds: EARLY, openings: ["18.000,00", "9.000,00", "4.000,00"], total: "31.000,00€", gain: "+510,00€", worth: "31.510,00€" });
 }
 function more(s, phone) {
   P.h(s, "Earlier month reviewed", "body/semibold");

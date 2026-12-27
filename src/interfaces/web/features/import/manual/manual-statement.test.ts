@@ -76,11 +76,27 @@ const opening: PlanRow = {
 };
 
 describe("an amount left empty", () => {
-  it("means nothing: an empty starting balance records zero without an error", () => {
-    const built = build([opening], { [opening.isin]: BLANK }, "");
+  it("is never a starting balance of zero, which would show the whole value as gain", () => {
+    for (const empty of ["", "  "]) {
+      const built = build([opening], { [opening.isin]: { ...BLANK, opening: empty } }, "");
+      expect(built.commands).toHaveLength(0);
+      expect(built.errors[opening.isin]).toContain("Enter how much you have put in so far");
+    }
+  });
+
+  it("records a starting balance of zero when zero is typed", () => {
+    const built = build([opening], { [opening.isin]: { ...BLANK, opening: "0" } }, "");
     expect(built.errors).toEqual({});
-    expect(built.commands).toHaveLength(1);
     expect(built.commands[0]).toMatchObject({ action: "Start", openingNetInvested: ZERO_CENTS });
+  });
+
+  it("is never nothing put into a new fund either", () => {
+    const row: PlanRow = { ...opening, detected: "New" };
+    expect(build([row], {}, "").errors[row.isin]).toContain("Enter how much you put in");
+    expect(build([row], { [row.isin]: { ...BLANK, moneyIn: "0" } }, "").commands[0]).toMatchObject({
+      action: "Add",
+      moneyIn: ZERO_CENTS,
+    });
   });
 
   it("still refuses something typed that cannot be read", () => {

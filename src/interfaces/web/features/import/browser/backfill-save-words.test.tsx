@@ -56,6 +56,7 @@ async function saveWith(results: readonly RecordResult[], check?: () => CheckRes
   await type(host, "#backfill-isin-1", ISIN);
   await type(host, "#backfill-value-1", "950,00");
   await press(host, "Review this month");
+  await type(host, ".fund-question input[type=text]", "900,00");
   await press(host, "Keep these answers and continue");
   await press(host, "Review movements to first saved month");
   await choose(host, "No money moved");

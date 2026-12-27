@@ -9,6 +9,8 @@ import { Presence } from "../../shared/ui/presence";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { Amount } from "../../presentation/privacy/privacy";
+import { Signed } from "../../presentation/signed-figures";
+import { subtractCents } from "../../../../core/values/money";
 import { type Answer, amount } from "./cash-answers";
 import "./styles/fund-cards.css";
 import { LiveStatus } from "../../shared/controls/live-status";
@@ -44,6 +46,10 @@ export function FundQuestion(props: {
 }): JSX.Element {
   const { row, answer, error, showMoney, attempted, locked, prefix, update } = props;
   const id = (suffix: string): string => `${prefix}-${suffix}-${row.isin}`;
+  // What the amount typed for a fund seen for the first time means, before anything is saved.
+  const paid =
+    row.detected === "Opening" ? amount(answer.opening) : row.detected === "New" ? amount(answer.moneyIn) : null;
+  const gain = paid === null ? null : subtractCents(row.value, paid);
   // The fund's one message sits at its foot; each amount that caused it is marked and points there.
   const wrong = attempted && error !== undefined;
   const checked = (text: string, mayBeEmpty: boolean, help?: string) => {
@@ -97,7 +103,7 @@ export function FundQuestion(props: {
             )}
           </span>
           {
-            // The title already says "Starting balances", so the state is shown only when it tells something new.
+            // The title already says that this is the first statement, so the state is shown only when it tells something new.
             row.detected !== "Opening" && <StatusTag class="fund-card-state">{DETECTION_TEXT[row.detected]}</StatusTag>
           }
         </span>
@@ -118,10 +124,9 @@ export function FundQuestion(props: {
         {row.detected === "Opening" && (
           <AmountField
             id={id("opening")}
-            emptyMeans="Left empty counts as 0,00."
-            label="Net invested on this date"
+            label="Money you have put in so far"
             value={answer.opening}
-            {...checked(answer.opening, true, `${prefix}-opening-help`)}
+            {...checked(answer.opening, false, `${prefix}-opening-help`)}
             onInput={(value) => {
               update(row.isin, { opening: value });
             }}
@@ -131,11 +136,10 @@ export function FundQuestion(props: {
           <>
             <AmountField
               id={id("in")}
-              emptyMeans="Left empty counts as 0,00."
-              label="Money added to this fund"
-              hint="Total invested in this new fund during the period, including money switched in from another fund. Enter 0 if none."
+              label="Money you put in"
+              hint="Include money switched in from another fund."
               value={answer.moneyIn}
-              {...checked(answer.moneyIn, true)}
+              {...checked(answer.moneyIn, false)}
               onInput={(value) => {
                 update(row.isin, { moneyIn: value });
               }}
@@ -154,6 +158,18 @@ export function FundQuestion(props: {
             </Field>
           </>
         )}
+        <ShowWhen value={gain === null ? null : { gain }}>
+          {(result) => (
+            <dl class="facts stacked">
+              <div>
+                <dt>{row.detected === "Opening" ? "Your gain so far" : "Gain since you bought it"}</dt>
+                <dd>
+                  <Signed cents={result.gain} />
+                </dd>
+              </div>
+            </dl>
+          )}
+        </ShowWhen>
         {row.detected === "Missing" && (
           <>
             <p>This fund is not included in your update. Did you sell all of it?</p>

@@ -12,7 +12,7 @@ import {
   oneMonth,
   statementOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, field, offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { choose, field, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { CashQuestions } from "../cash-questions";
@@ -90,11 +90,37 @@ it("shows the amount and holds the one-press save until the money may be left ou
 
 it("holds the full review of a first statement too", async () => {
   const sent = show([UNKNOWN], EMPTY_LEDGER);
+  await type(host, ".fund-question input[type=text]", "900,00");
   await press(host, "Confirm and record");
   expect(sent).toEqual([]);
   await choose(host, TICK);
   await press(host, "Confirm and record");
   expect(sent).toEqual(["2026-02-28"]);
+});
+
+it("does not record a first statement until its starting amount is given, and points at the field", async () => {
+  const sent = show([ACCOUNT], EMPTY_LEDGER);
+  await press(host, "Confirm and record");
+  expect(sent).toEqual([]);
+  const amount = field(host, ".fund-question input[type=text]");
+  await expect.poll(() => document.activeElement).toBe(amount);
+  expect(amount.getAttribute("aria-invalid")).toBe("true");
+  expect(host.querySelector(".fund-question .field-error")?.textContent).toContain(
+    "Enter how much you have put in so far",
+  );
+  await type(host, ".fund-question input[type=text]", "1.000,00");
+  expect(host.querySelector(".fund-question .facts")?.textContent).toMatch(/Your gain so far.*100,00/);
+  expect(host.querySelector(".summary")?.textContent).toContain("You have put in");
+  await type(host, ".fund-question input[type=text]", "0");
+  await press(host, "Confirm and record");
+  expect(sent).toEqual(["2026-02-28"]);
+});
+
+it("sends a correction of an earlier amount to Replace, once money is said to have moved", async () => {
+  show([ACCOUNT]);
+  expect(host.textContent).not.toContain("under Saved statements");
+  await press(host, "Yes, money went in or out");
+  expect(host.textContent).toContain("Replace that statement under Saved statements");
 });
 
 it("asks also when the amount cannot be read, and says so", () => {

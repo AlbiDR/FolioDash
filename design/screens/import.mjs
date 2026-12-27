@@ -6,7 +6,7 @@ import { sheet, fixes } from "./sections.mjs";
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const full = { sizingH: "fill" };
 const MESSAGE = "Sample import. Continue with Google to save the files you review here.";
-const INTRO = "Your first statement also sets the starting balances.";
+const INTRO = "For your first statement, have ready how much you have put into each fund.";
 const HISTORY = "Saves a whole history file to your connected spreadsheet, one statement at a time, in order. Each statement is checked with the same rules as a single import, and each save is read back. It can be repeated safely: it resumes after what the spreadsheet already holds.";
 
 // an open section: the live screen shows both unfolded

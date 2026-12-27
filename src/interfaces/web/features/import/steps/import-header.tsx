@@ -37,8 +37,8 @@ export function ImportHeader(props: {
               {latest !== undefined
                 ? `Latest statement: ${formatDateLong(latest)}.`
                 : props.connected
-                  ? "Your first statement. It also sets the starting balances."
-                  : "Your first statement also sets the starting balances."}
+                  ? "Your first statement. Have ready how much you have put into each fund."
+                  : "For your first statement, have ready how much you have put into each fund."}
             </ScreenIntro>
           )}
         </ShowWhen>

@@ -38,6 +38,12 @@ export interface CashReviewDraft {
 const AMOUNT_HINT = "Use Italian notation, for example 1.000,50. Enter 0 if there was none.";
 const UNREADABLE_AMOUNT = "That amount cannot be read. Use Italian notation, for example 1.000,50.";
 
+/** What a fund still misses when it is not said how much money went into it. The bank file and the hand entry say the same. */
+export const MISSING_PAID = {
+  first: "Enter how much you have put in so far. Enter 0 if it was nothing.",
+  later: "Enter how much you put in. Enter 0 if it was nothing.",
+} as const;
+
 export function amount(text: string): EuroCents | null {
   return text.trim() === "" ? null : parseItalianAmount(text);
 }
@@ -72,10 +78,16 @@ export function build(
       if (value === null) fail(UNREADABLE_AMOUNT);
       return value;
     };
+    /** Money put into a fund seen for the first time. Never taken as zero: its whole value would then read as gain. */
+    const paid = (text: string, missing: string): EuroCents | null => {
+      if (text.trim() !== "") return optional(text);
+      fail(missing);
+      return null;
+    };
     const base = { isin: row.isin, comment: "" };
 
     if (row.detected === "Opening") {
-      const opening = optional(answer.opening);
+      const opening = paid(answer.opening, MISSING_PAID.first);
       if (opening !== null)
         commands.push({
           ...base,
@@ -85,7 +97,7 @@ export function build(
           openingNetInvested: opening,
         });
     } else if (row.detected === "New") {
-      const moneyIn = optional(answer.moneyIn);
+      const moneyIn = paid(answer.moneyIn, MISSING_PAID.later);
       if (moneyIn !== null) {
         commands.push({
           ...base,

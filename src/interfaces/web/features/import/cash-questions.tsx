@@ -11,6 +11,8 @@ import type { ReviewStatement } from "../../../../applications/import/import-mod
 import { type Answer, BLANK, type CashReviewDraft, build } from "./cash-answers";
 import { FundQuestion } from "./cash-fund-question";
 import { CashSummary } from "./cash-summary";
+import { EarlierMistake } from "./steps/earlier-mistake";
+import { Signed } from "../../presentation/signed-figures";
 import { ChangeOutlook } from "./saved/change-outlook";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { Disclosure } from "../../shared/controls/disclosure";
@@ -201,12 +203,12 @@ export function CashQuestions(props: {
       <section ref={questions} class="questions" aria-labelledby={`${prefix}-questions-heading`}>
         <div class="questions-head" ref={head}>
           <h4 id={`${prefix}-questions-heading`} tabIndex={-1}>
-            {latest === undefined ? "Starting balances" : "Money in and out"}
+            {latest === undefined ? "How much have you put in?" : "Money in and out"}
           </h4>
           {latest === undefined ? (
             <p id={`${prefix}-opening-help`}>
-              For each fund, enter money paid in minus money received as of {formatDateLong(props.date)}. This is
-              separate from market value.
+              For each fund, enter everything you paid in up to {formatDateLong(props.date)}, minus anything you took
+              out. This is not what the fund is worth: the values are already filled in.
             </p>
           ) : (
             <p>Since {formatDateLong(latest.date)}, count money paid in or received. Exclude price changes.</p>
@@ -249,6 +251,9 @@ export function CashQuestions(props: {
                   onChoose={setMoneyMoved}
                 />
               </div>
+              <ShowWhen value={moneyMoved === "yes"}>
+                <EarlierMistake />
+              </ShowWhen>
               <Disclosure
                 summary="What counts as money in or out"
                 description="Extra investments, partial sales, distributions, switches."
@@ -330,18 +335,28 @@ export function CashQuestions(props: {
                     : `${String(answered)} of ${countOf(rows.length, "fund")} answered.`}
           </LiveStatus>
           <dl class="facts stacked">
+            {latest !== undefined && (
+              <div>
+                <dt>Net invested before</dt>
+                <dd>
+                  <Amount cents={before?.invested ?? null} />
+                </dd>
+              </div>
+            )}
             <div>
-              <dt>Net invested before</dt>
-              <dd>
-                <Amount cents={before?.invested ?? null} />
-              </dd>
-            </div>
-            <div>
-              <dt>Net invested after</dt>
+              <dt>{latest === undefined ? "You have put in" : "Net invested after"}</dt>
               <dd>
                 {after === undefined ? <span class="rail-waiting">Pending</span> : <Amount cents={after.invested} />}
               </dd>
             </div>
+            {latest === undefined && (
+              <div>
+                <dt>Your gain so far</dt>
+                <dd>
+                  {after === undefined ? <span class="rail-waiting">Pending</span> : <Signed cents={after.gain} />}
+                </dd>
+              </div>
+            )}
           </dl>
           {outlook !== undefined && changed !== undefined && (
             <ChangeOutlook current={outlook.current} changed={changed} />

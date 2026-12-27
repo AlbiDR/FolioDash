@@ -8,7 +8,7 @@ import { formatDateBrief, formatDayMonth, type IsoDate, parseIsoDate } from "../
 import { type EuroCents, parseItalianAmount, subtractCents, ZERO_CENTS } from "../../../../../core/values/money";
 import type { ManualSheetBuilder, RecordRequest } from "../../../../../applications/import/import-model";
 import { isLateDate } from "../../../presentation/date-field";
-import { type Answer, BLANK, build } from "../cash-answers";
+import { type Answer, BLANK, build, MISSING_PAID } from "../cash-answers";
 import { isUnreadableFigure } from "../shares/italian-decimal";
 import {
   type SharePosition,
@@ -237,10 +237,7 @@ function readFresh(
     problems[entry.isin.trim() === "" ? "name" : "isin"] = "You already hold this fund. Go back and tick it instead.";
   else if (context.taken.has(isin))
     problems[entry.isin.trim() === "" ? "name" : "isin"] = "This fund is already on this page.";
-  if (paid === "none")
-    problems.paid = first
-      ? "Enter how much you have put in so far. Enter 0 if it was nothing."
-      : "Enter how much you put in. Enter 0 if it was nothing.";
+  if (paid === "none") problems.paid = first ? MISSING_PAID.first : MISSING_PAID.later;
   if (paid === "unreadable") problems.paid = AMOUNT;
   if (amount === "none") problems.amount = "Enter what this fund is worth.";
   if (amount === "unreadable") problems.amount = AMOUNT;

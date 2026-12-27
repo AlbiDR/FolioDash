@@ -14,13 +14,14 @@ const GONE = { name: "Gold", isin: "XSDEMOGD0001", value: "No value", net: "4.00
 const ZERO = { name: "Euro Bonds", isin: "XSDEMOBD0006", value: "0,00€", net: "9.000,00€" };
 const BACK = { name: "Tech Growth", isin: "XSDEMOTC0007", value: "2.500,00€", net: "−1.077,61€" };
 
-const ADDED = "Total invested in this new fund during the period, including money switched in from another fund. Enter 0 if none.";
+const ADDED = "Include money switched in from another fund.";
 const EMPTY = "Left empty counts as 0,00.";
 const PAID = "Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received.";
 const SOLD = "Total money received from the sale (EUR)";
 const WRONG = {
   sold: "Confirm whether you sold all of this fund. If you still hold it, go back and include its value or choose a complete statement.",
   sale: "Enter the total money received from selling this fund, not just the profit. Use Italian notation, for example 1.000,50. Enter 0 if there was none.",
+  opening: "Enter how much you have put in so far. Enter 0 if it was nothing.",
   back: "This fund was closed and now has value again. Confirm that it is held again.",
   money: "Answer the question about money movements above.",
   read: "That amount cannot be read. Use Italian notation, for example 1.000,50.",
@@ -64,8 +65,8 @@ function sheetOf(p, name, date, inner) {
 }
 
 export const cashQuestions = [
-  [["A new fund, asked", fund(NEW, "New fund", { ask: (p) => { money(p, "Rest", "Money added to this fund (EUR)", "0,00", `${ADDED} ${EMPTY}`); money(p, "Rest", "Short name (optional)", " "); } })],
-   ["A new fund, answered", fund(NEW, "New fund", { ask: (p) => { money(p, "Filled", "Money added to this fund (EUR)", "1.000,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })]],
+  [["A new fund, asked", fund(NEW, "New fund", { ask: (p) => { money(p, "Rest", "Money you put in (EUR)", "0,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })],
+   ["A new fund, answered", fund(NEW, "New fund", { ask: (p) => { money(p, "Filled", "Money you put in (EUR)", "1.000,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })]],
   [["A fund the file does not list, asked", fund(GONE, "Not included in this update", { ask: gone() })],
    ["Sold: what was received", fund(GONE, "Not included in this update", { ask: both(gone(0), sale("4.612,75")) })]],
   [["A fund listed at zero value: still held is chosen", fund(ZERO, "Still held", { ask: zero(0) })],
@@ -79,6 +80,7 @@ export const cashQuestions = [
   }], ["The panel beside them, on a phone under them", (p, c) => rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 0.6, status: "3 of 5 funds answered.", after: "Pending" })]],
   [["Sold, but nothing entered", fund(GONE, "Not included in this update", { ask: both(gone(0), sale("0,00", "Invalid")), wrong: WRONG.sale })],
    ["An amount that cannot be read", fund(HELD, "Still held", { ask: moved("Invalid", "1,000.50"), wrong: WRONG.read })]],
+  [["A first statement, with no starting amount entered", fund(HELD, undefined, { before: false, ask: (p) => money(p, "Invalid", "Money you have put in so far (EUR)", "0,00"), wrong: WRONG.opening })]],
   [["The money question left open", (p, c) => {
     const s = card(c, p, "Money in and out");
     words(s, "Did money go in or out?", "small/semibold");

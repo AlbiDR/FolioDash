@@ -96,6 +96,7 @@ function manualMoney(body, phone) {
   const which = P.group(s, "Which funds", "space/2");
   text(which, "In which funds?", "small/semibold", "color/text", { fill: true });
   P.para(which, "Count what you invested, sold or switched, and any cash a fund paid you. For a switch, tick both funds.");
+  P.hint(which, "To fix an amount you entered wrong before, do not add it here. Replace that statement under Saved statements.");
   FUNDS.forEach((f, i) => P.check(which, f.name, i === 0));
   P.check(which, "A fund I did not have before", false);
   P.actions(s, phone, [["Continue", "Accent", 200]]);

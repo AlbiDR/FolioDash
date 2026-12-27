@@ -7,6 +7,7 @@ import { CheckField } from "../../../shared/controls/check-field";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { RadioChoices } from "../../../shared/controls/radio-choices";
 import { ShowWhen } from "../../../shared/ui/show-when";
+import { EarlierMistake } from "../steps/earlier-mistake";
 import type { ManualDraft, ManualPath } from "./manual-path";
 
 const ANSWERS = [
@@ -93,6 +94,7 @@ export function MoneyStep(props: {
           <p class="hint">
             Count what you invested, sold or switched, and any cash a fund paid you. For a switch, tick both funds.
           </p>
+          <EarlierMistake />
           {held.map((entry) => (
             <CheckField
               key={entry.id}

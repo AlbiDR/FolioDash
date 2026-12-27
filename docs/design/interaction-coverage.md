@@ -207,9 +207,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 79e76a55b3b4-1 | [backfill-values-form.tsx:58](../../src/interfaces/web/features/import/backfill-values-form.tsx#L58) | button / action | {'Remove ${row.name.trim() &#124;&#124; 'fund ${String(index + 1)}'} from this draft'} | SOURCE CLASSIFIED; STATES OPEN |
 | bf4cebb2c51e-1 | [backfill-values-form.tsx:152](../../src/interfaces/web/features/import/backfill-values-form.tsx#L152) | button / action | Add another fund | SOURCE CLASSIFIED; STATES OPEN |
 | 3c3856f202bf-1 | [backfill-values-form.tsx:165](../../src/interfaces/web/features/import/backfill-values-form.tsx#L165) | button / action | Review this month | SOURCE CLASSIFIED; STATES OPEN |
-| 23d75d80ec26-1 | [cash-fund-question.tsx:145](../../src/interfaces/web/features/import/cash-fund-question.tsx#L145) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 38dc686491c2-1 | [cash-fund-question.tsx:219](../../src/interfaces/web/features/import/cash-fund-question.tsx#L219) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
-| 2d2ae81a5f4e-1 | [cash-questions.tsx:228](../../src/interfaces/web/features/import/cash-questions.tsx#L228) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
+| 23d75d80ec26-1 | [cash-fund-question.tsx:149](../../src/interfaces/web/features/import/cash-fund-question.tsx#L149) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 38dc686491c2-1 | [cash-fund-question.tsx:235](../../src/interfaces/web/features/import/cash-fund-question.tsx#L235) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
+| 2d2ae81a5f4e-1 | [cash-questions.tsx:230](../../src/interfaces/web/features/import/cash-questions.tsx#L230) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
 | b4868defac7e-1 | [excel-confirm-stage.tsx:33](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L33) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
 | ffaaaa3e6cc8-1 | [excel-confirm-stage.tsx:66](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L66) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | de56bdd2b289-1 | [excel-dates-step.tsx:60](../../src/interfaces/web/features/import/excel-dates-step.tsx#L60) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -218,7 +218,7 @@ One row is a source template; a fund-link template can render many controls. All
 | fe75049b4aee-1 | [excel-history-view.tsx:215](../../src/interfaces/web/features/import/excel-history-view.tsx#L215) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6791a1838ec1-1 | [import-view.tsx:312](../../src/interfaces/web/features/import/import-view.tsx#L312) | button / action | Use an Excel file instead | SOURCE CLASSIFIED; STATES OPEN |
 | 05dd3e09540f-1 | [import-view.tsx:436](../../src/interfaces/web/features/import/import-view.tsx#L436) | button / action | Back to adding a statement | SOURCE CLASSIFIED; STATES OPEN |
-| 224040e16ba3-1 | [check-step.tsx:279](../../src/interfaces/web/features/import/manual/check-step.tsx#L279) | button / action | No, go back | SOURCE CLASSIFIED; STATES OPEN |
+| 224040e16ba3-1 | [check-step.tsx:197](../../src/interfaces/web/features/import/manual/check-step.tsx#L197) | button / action | No, go back | SOURCE CLASSIFIED; STATES OPEN |
 | a9352a1be8e3-1 | [fund-cards.tsx:80](../../src/interfaces/web/features/import/manual/fund-cards.tsx#L80) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | a2e0c12b5403-1 | [fund-cards.tsx:150](../../src/interfaces/web/features/import/manual/fund-cards.tsx#L150) | button / action | {'I sold all of ${fund.name}'} | SOURCE CLASSIFIED; STATES OPEN |
 | afc224ddb71b-1 | [fund-cards.tsx:179](../../src/interfaces/web/features/import/manual/fund-cards.tsx#L179) | button / action | {'I still hold some of ${fund.name}'} | SOURCE CLASSIFIED; STATES OPEN |
@@ -227,7 +227,7 @@ One row is a source template; a fund-link template can render many controls. All
 | a2a24147ddc1-1 | [fund-cards.tsx:391](../../src/interfaces/web/features/import/manual/fund-cards.tsx#L391) | button / action | {'Remove ${name} from this entry'} | SOURCE CLASSIFIED; STATES OPEN |
 | 893b3e1c8761-1 | [fund-draft-fields.tsx:32](../../src/interfaces/web/features/import/manual/fund-draft-fields.tsx#L32) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 41d6ecf19873-1 | [fund-draft-fields.tsx:44](../../src/interfaces/web/features/import/manual/fund-draft-fields.tsx#L44) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 577b0d6ef857-1 | [money-step.tsx:120](../../src/interfaces/web/features/import/manual/money-step.tsx#L120) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
+| 577b0d6ef857-1 | [money-step.tsx:122](../../src/interfaces/web/features/import/manual/money-step.tsx#L122) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
 | 45ffce3c0e9c-1 | [values-step.tsx:113](../../src/interfaces/web/features/import/manual/values-step.tsx#L113) | button / action | Undo removal | SOURCE CLASSIFIED; STATES OPEN |
 | dbc3bc700e7a-1 | [values-step.tsx:122](../../src/interfaces/web/features/import/manual/values-step.tsx#L122) | button / action | Add another fund | SOURCE CLASSIFIED; STATES OPEN |
 | d1ca82349321-1 | [values-step.tsx:150](../../src/interfaces/web/features/import/manual/values-step.tsx#L150) | button / action | Check before saving | SOURCE CLASSIFIED; STATES OPEN |
