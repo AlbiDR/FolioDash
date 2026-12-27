@@ -1,4 +1,4 @@
-import { FakeGoogle } from "../fake-google";
+import { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
 import { createCheckpointLock, createCheckpointStore } from "../../../src/adapters/browser/storage/checkpoint-store";
 import type { KeyValueStore } from "../../../src/adapters/browser/storage/ledger-cache";
 import { CHECKPOINT_LOG_TITLE } from "../../../src/adapters/google/direct-checkpoints";

@@ -8,7 +8,7 @@ import { ConfirmAction } from "../../shared/controls/confirm-action";
 import { Card } from "../../shared/controls/cards/card";
 
 export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX.Element {
-  const { x } = p.shared;
+  const { props, x } = p.shared;
   const { state, actions, busy, focusAfterRender, setMessage, signedOut } = x;
   const [asking, setAsking] = useState(false);
   return (
@@ -25,7 +25,7 @@ export function AccountDeviceSection(p: { readonly shared: AccountShared }): JSX
           <dt>Google Drive</dt>
           <dd>
             Your record lives in your Drive. FolioDash can only access the files it created.
-            {!signedOut && state.folder?.status === "inside" && (
+            {!signedOut && state.folder?.status === "inside" && props.demo !== true && (
               <>
                 {" "}
                 <a href={state.folder.folder.url} target="_blank" rel="noreferrer">

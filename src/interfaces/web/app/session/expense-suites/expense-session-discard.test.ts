@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RestClient } from "../../../../../adapters/google/rest";
-import type { FakeGoogle } from "../../../../../../tests/fixtures/fake-google";
+import type { FakeGoogle } from "../../../../../adapters/google/synthetic/fake-google";
 import { request, world } from "../../../../../../tests/fixtures/session/expense-session-test-support";
 
 // Synthetic data only.

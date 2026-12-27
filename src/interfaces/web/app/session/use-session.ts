@@ -12,16 +12,19 @@ interface Observable<State> {
   subscribe(listener: () => void): () => void;
 }
 
-/** The store's current state, redrawn whenever it changes. */
+/**
+ * The store's current state, redrawn whenever it changes. It is read from the store being drawn, so changing to another
+ * store (demo mode) never shows one more frame of the old one.
+ */
 function useObservable<State>(store: Observable<State>): State {
-  const [state, setState] = useState(store.state);
+  const [, setState] = useState(store.state);
   useEffect(() => {
     setState(store.state);
     return store.subscribe(() => {
       setState(store.state);
     });
   }, [store]);
-  return state;
+  return store.state;
 }
 
 export const useExpenses = (session: Session): ExpenseSessionState => useObservable(session.expenses);

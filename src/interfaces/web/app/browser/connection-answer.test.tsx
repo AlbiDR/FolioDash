@@ -50,6 +50,7 @@ it("says that the device was forgotten, though forgetting replaces the view, and
           setClientId={() => undefined}
           setExpenseLocked={() => undefined}
           session={session as unknown as Session}
+          demo={{ open: null, start: () => Promise.resolve(false), leave: () => undefined, settle: () => undefined }}
         />
       </Suspense>,
       host,

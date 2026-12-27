@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MY_DRIVE } from "../../../../../../tests/fixtures/fake-google";
+import { MY_DRIVE } from "../../../../../adapters/google/synthetic/fake-google";
 import { february, january, saved, world } from "../../../../../../tests/fixtures/session/session-test-support";
 import { LEDGER_TAB, VIEW_TAB } from "../../../../../adapters/google/sheets-layout";
 import { ensureWorkbook } from "../../../../../adapters/google/direct-ledger";

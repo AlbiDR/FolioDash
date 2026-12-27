@@ -2,7 +2,7 @@ import { createExpenseCache } from "../../../../../adapters/browser/storage/expe
 import { createGoogleSessionStore } from "../../../../../adapters/browser/connection/google-session";
 import type { SignInResult } from "../../../../../applications/session/session-model";
 import { describe, expect, it } from "vitest";
-import { FakeGoogle } from "../../../../../../tests/fixtures/fake-google";
+import { FakeGoogle } from "../../../../../adapters/google/synthetic/fake-google";
 import { parseExpenseAmounts } from "../../../../../core/expenses/work-expenses";
 import { date, january, memory, world, saved } from "../../../../../../tests/fixtures/session/session-test-support";
 

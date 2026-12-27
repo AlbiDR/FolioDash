@@ -53,6 +53,18 @@ export function build(p) {
   const line = text(p, `${said}${revision} · built 2026-12-22 15:13 UTC`, "caption/regular", "color/muted", { name: "Build", fill: true });
   add("text.style", { id: ref(line), start: said.length, end: said.length + revision.length, textDecoration: "underline" }); // a link to its commit
 }
+/** Demo mode, off: one choice and one button. While it is on, its way out is in the header of every screen. */
+export function demoMode(parent, phone) {
+  const box = frame(parent, { name: "Demo mode", layout: "v", gap: "space/3" });
+  P.divider(box);
+  text(box, "Demo mode", "lead/semibold", "color/text", { name: "Heading" });
+  text(box, "Try everything on a made-up Google account. Your own data is put aside, untouched, until you leave.", "small/regular", "color/muted", { fill: true });
+  const field = frame(box, { name: "Start with", layout: "v", gap: "space/1", ...(phone ? {} : { w: 448, sizingH: "fixed" }) });
+  text(field, "Start with", "small/semibold", "color/text");
+  instance(field, C["Select field"], { Value: "Everything in order" }, full);
+  P.hint(field, "Connected, up to date, with the sheet in its folder.");
+  P.actions(box, phone, [["Start demo mode"]]);
+}
 export const checkpoints = (p) => instance(p, C["Disclosure row"], { Label: "View checkpoints" }, full);
 
 export function phone(x) {
@@ -63,6 +75,7 @@ export function phone(x) {
   connection(body, true);
   places(body, true);
   checkpoints(body);
+  demoMode(body, true);
   build(body);
   const legal = frame(body, { name: "Legal", layout: "h", main: "center" });
   instance(legal, C.Link, { Kind: "Legal", Label: "Privacy policy" });
@@ -77,6 +90,7 @@ export function desktop(x) {
   connection(main, false);
   places(main, false);
   checkpoints(main);
+  demoMode(main, false);
   build(main);
   return f;
 }

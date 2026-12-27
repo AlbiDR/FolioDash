@@ -108,9 +108,10 @@ function ledgerFor(
   dates: readonly IsoDate[],
   monthsAt: (index: number) => number = (index) => index,
   cadence: StatementCadence = "monthly",
+  recorded: (statement: DemoStatement) => void = () => undefined,
 ): LedgerState {
   let ledger = EMPTY_LEDGER;
-  const recorded = new Set<DemoFlow>();
+  const paid = new Set<DemoFlow>();
   dates.forEach((date, index) => {
     const month = monthsAt(index);
     const listed = specs.filter((spec) => isListed(spec, month));
@@ -133,8 +134,8 @@ function ledgerFor(
         comment: "",
       };
       // Payments in or out that fell due since the last statement are recorded on this one, as a person would.
-      const due = (spec?.flows ?? []).filter((flow) => flow.month <= month && !recorded.has(flow));
-      for (const flow of due) recorded.add(flow);
+      const due = (spec?.flows ?? []).filter((flow) => flow.month <= month && !paid.has(flow));
+      for (const flow of due) paid.add(flow);
       const paidIn = cents(due.reduce((sum, flow) => sum + Math.max(flow.amount, 0), 0));
       const paidOut = cents(due.reduce((sum, flow) => sum + Math.max(-flow.amount, 0), 0));
       switch (row.detected) {
@@ -163,8 +164,16 @@ function ledgerFor(
     const result = applyImport(ledger, statement, date, commands, `demo-${String(index)}`, cadence);
     if (!result.ok) throw new Error(`demo ledger rejected: ${JSON.stringify(result.issues)}`);
     ledger = result.state;
+    recorded({ date, statement, commands });
   });
   return ledger;
+}
+
+/** One statement of a demo history as it was recorded: what the sheet listed and what was decided about each fund. */
+export interface DemoStatement {
+  readonly date: IsoDate;
+  readonly statement: StatementInput;
+  readonly commands: readonly FundCommand[];
 }
 
 interface DemoSetup {
@@ -212,6 +221,15 @@ function setupOf(variant: DemoVariant): DemoSetup | null {
 export function demoLedger(variant: DemoVariant): LedgerState {
   const setup = setupOf(variant);
   return setup === null ? EMPTY_LEDGER : ledgerFor(setup.specs, setup.dates, setup.monthsAt, setup.cadence);
+}
+
+/** The same history as the statements it was recorded from, oldest first, for an account that has to hold them. */
+export function demoStatements(variant: DemoVariant): DemoStatement[] {
+  const setup = setupOf(variant);
+  const statements: DemoStatement[] = [];
+  if (setup !== null)
+    ledgerFor(setup.specs, setup.dates, setup.monthsAt, setup.cadence, (statement) => statements.push(statement));
+  return statements;
 }
 
 /** A synthetic price for one share: a starting price drawn from the fund's code, moving as the fund's own growth. */

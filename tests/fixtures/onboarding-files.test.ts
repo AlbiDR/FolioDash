@@ -6,7 +6,7 @@ import { prepareExcelHistory, planExcelHistory } from "../../src/applications/im
 import { EMPTY_LEDGER } from "../../src/core/portfolio/ledger";
 import { applyImport } from "../../src/core/statements/import-plan";
 import { ZERO_CENTS, toEuroCents } from "../../src/core/values/money";
-import { FakeGoogle } from "./fake-google";
+import { FakeGoogle } from "../../src/adapters/google/synthetic/fake-google";
 import { commitDirect, ensureWorkbook, readAllDirect } from "../../src/adapters/google/direct-ledger";
 
 it("generates equivalent individual and combined histories with independent expected financial results", async () => {

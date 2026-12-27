@@ -57,6 +57,7 @@ How the project is run, verified, configured and released.
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | [Work expenses](operations/work-expenses.md)                       | The tracker's scope, day meanings, reporting definitions, checked Google records, backup and recovery, and evidence |
 | [Starting from Excel history](operations/importing-history.md)     | Multiple bank exports, one-statement-per-sheet workbooks, review, confirmation and interrupted-save recovery        |
+| [Demo mode](operations/demo-mode.md)                               | The made-up Google account: how it starts, what it can show, and what keeps it apart from a person's own data       |
 | [Checkpoints](operations/checkpoints.md)                           | Value-only checkpoints: what they are, where they are stored, saving and recovery                                   |
 | [Spreadsheet organization](operations/spreadsheet-organization.md) | Cell formatting, duplicate consolidation and versioned maintenance of the workbook views                            |
 | [Installable app](operations/pwa.md)                               | Manifest, icons, service worker, offline behaviour and what is verified                                             |

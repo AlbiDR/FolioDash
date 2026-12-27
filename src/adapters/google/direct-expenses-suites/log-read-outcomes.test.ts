@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CHECKPOINT_LOG_TITLE, appendCheckpoint, checkCheckpoint } from "../direct-checkpoints";
 import { EXPENSE_LOG_TITLE, checkExpense, saveExpense } from "../direct-expenses";
 import type { RestClient } from "../rest";
-import type { FakeGoogle } from "../../../../tests/fixtures/fake-google";
+import type { FakeGoogle } from "../synthetic/fake-google";
 import { command, required, setup } from "../../../../tests/fixtures/google-adapters/direct-expenses-support";
 import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";

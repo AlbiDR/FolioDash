@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FakeGoogle, MY_DRIVE } from "../../../../tests/fixtures/fake-google";
-import { DRIVE_FOLDER, FOLDER_TAG } from "../../../../tests/fixtures/fake-google-model";
+import { FakeGoogle, MY_DRIVE } from "../synthetic/fake-google";
+import { DRIVE_FOLDER, FOLDER_TAG } from "../synthetic/fake-google-model";
 import { ensureWorkbook } from "../direct-ledger";
 import type { RestClient } from "../rest";
 import { placeWorkbook, readFolderPlace } from "./drive-folder";

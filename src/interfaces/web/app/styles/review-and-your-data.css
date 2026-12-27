@@ -104,6 +104,13 @@
 .account-device > .facts.prose {
   margin: 0;
 }
+.account-demo {
+  gap: var(--space-3);
+}
+.account-demo > .field {
+  max-width: 28rem;
+  margin: 0;
+}
 .account-rows {
   display: grid;
   gap: var(--space-2);

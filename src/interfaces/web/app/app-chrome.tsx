@@ -88,10 +88,12 @@ export function AppTopbar(props: {
   pageMotion: ReturnType<typeof usePageMotion>;
   updateReady: boolean;
   updatedTo: string | null;
+  /** Leaves demo mode; absent while it is off. */
+  leaveDemo: (() => void) | null;
 }): JSX.Element {
   const title = useRef<HTMLHeadingElement>(null);
   const { header, wide, route, pageTitle, data, source, session, hidden, setHidden, pageMotion, reviewLocked } = props;
-  const { updateReady, updatedTo } = props;
+  const { updateReady, updatedTo, leaveDemo } = props;
   return (
     <header
       ref={header}
@@ -128,6 +130,13 @@ export function AppTopbar(props: {
         </h1>
         <TitleMorph text={pageTitle} immediate={route.name === "fund"} heading={title} />
       </div>
+      {leaveDemo !== null && (
+        // The sign that the figures are made up and the way out of it, in one, on every screen.
+        <Button level="bare" class="status-chip demo-chip" title="Go back to your own data" onClick={leaveDemo}>
+          <span class="status-dot" aria-hidden="true" />
+          Leave demo mode
+        </Button>
+      )}
       {source !== null &&
         (data.connection === "waiting" || data.connection === "reconnect" ? (
           // Always one tap away, on every screen, and its own click is the gesture Google's window needs.

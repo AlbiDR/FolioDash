@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FakeGoogle } from "../../../../../../tests/fixtures/fake-google";
+import type { FakeGoogle } from "../../../../../adapters/google/synthetic/fake-google";
 import { memory, required, world } from "../../../../../../tests/fixtures/session/expense-save-support";
 import { EXPENSE_LOG_TITLE, EXPENSE_VIEW_TITLE } from "../../../../../adapters/google/direct-expenses";
 import { encodeExpenseBackup } from "../../../../../core/expenses/expense-history";

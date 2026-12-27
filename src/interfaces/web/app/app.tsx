@@ -19,6 +19,7 @@ import { DRIVE_FILE_SCOPE } from "./session/stack/session-policy";
 import { CHART_RANGE_IDS, resolveRange } from "../features/overview/model/chart/chart-range";
 import { useChartChoice } from "../presentation/charts/choices/chart-choices";
 import { resolveClientId } from "../../../adapters/browser/connection/client-id";
+import { useDemoMode } from "./demo/use-demo-mode";
 import { demoVariantFrom } from "./demo/demo-portfolio";
 import { navEntryOf, routeFrom, type Route } from "./routes";
 import { watchForUpdate } from "./platform/service-worker";
@@ -89,7 +90,30 @@ export function App(): JSX.Element {
   const [clientId, setClientId] = useState(() =>
     resolveClientId(import.meta.env.VITE_GOOGLE_CLIENT_ID, browserPrivacyStorage),
   );
-  const session = useMemo(() => createBrowserSession(clientId), [clientId]);
+  const own = useMemo(() => createBrowserSession(clientId), [clientId]);
+  // Demo mode puts another session in the place of the person's own, which waits untouched and unseen until it is over.
+  const demo = useDemoMode((settle) => {
+    pageMotion.change(() => {
+      settle();
+      // A fund belongs to the session that is left.
+      if (routeFrom(window.location.hash).name === "fund") {
+        window.history.replaceState(null, "", "#overview");
+        setRoute(routeFrom("#overview"));
+      }
+      window.scrollTo(0, 0);
+    });
+  });
+  const settleDemo = demo.settle;
+  const demoId = demo.open?.id ?? "own";
+  // What was locked or unsaved belonged to the session that is left.
+  useLayoutEffect(() => {
+    setStatementLocked(false);
+    setJsonImportLocked(false);
+    setExpenseLocked(false);
+    setImportUnsaved(false);
+  }, [demoId]);
+  const inDemo = demo.open !== null;
+  const session = demo.open?.session ?? own;
   const data = useSession(session);
   const expenseData = useExpenses(session);
   const checkpointData = useCheckpoints(session);
@@ -103,7 +127,7 @@ export function App(): JSX.Element {
   );
   // A remembered connection loads Google's script and builds its token client ahead of time, so the first
   // renewal can start inside a click. The signed-out demo never loads it.
-  const remembered = data.mode !== "signed-out" && data.workbook !== null;
+  const remembered = !inDemo && data.mode !== "signed-out" && data.workbook !== null;
   useEffect(() => {
     if (remembered && clientId !== "") prepareGoogleIdentity(clientId, DRIVE_FILE_SCOPE);
   }, [remembered, clientId]);
@@ -139,13 +163,13 @@ export function App(): JSX.Element {
     () =>
       watchOtherWindows({
         adopt: () => {
-          if (session.adoptStoredAccess() && !(importLocked || expenseLocked)) void session.refreshIfNeeded();
+          if (own.adoptStoredAccess() && !(inDemo || importLocked || expenseLocked)) void own.refreshIfNeeded();
         },
         forgotten: () => {
-          session.forgetFromElsewhere();
+          own.forgetFromElsewhere();
         },
       }),
-    [session, importLocked, expenseLocked],
+    [own, inDemo, importLocked, expenseLocked],
   );
   const today = useToday();
   const [expenseDemo, setExpenseDemo] = useState<readonly ExpenseDay[]>(() => demoExpenses(today));
@@ -177,6 +201,7 @@ export function App(): JSX.Element {
         // Back on this page before the other one opened: its unsaved entries are guarded again.
         leaving.current = false;
         pageMotion.cancel();
+        settleDemo();
         return;
       }
       // Everything above is asked again after the wait, by the listener of that moment.
@@ -188,6 +213,7 @@ export function App(): JSX.Element {
       )
         return;
       pageMotion.change(() => {
+        settleDemo();
         setRoute(destination);
         window.scrollTo(0, 0);
         // shared-allow focus-after-frame: the page takes focus inside the page change's own transition, timed by the motion layer
@@ -202,7 +228,7 @@ export function App(): JSX.Element {
     return () => {
       window.removeEventListener("hashchange", moved);
     };
-  }, [lock, route, pageMotion]);
+  }, [lock, route, pageMotion, settleDemo]);
 
   // A newer version of the app swaps in by itself when nobody could notice; otherwise it waits for the person's choice.
   const [applyUpdate, setApplyUpdate] = useState<(() => void) | null>(null);
@@ -244,7 +270,7 @@ export function App(): JSX.Element {
   const needsAttention = data.sheet !== "ok" && data.sheet !== "unchecked";
   // The full sentence is the accessible name everywhere. On phones only the short word, always contained in it, is drawn.
   const source = sourceOf(data, needsAttention);
-  const clientConfigured = clientId !== "";
+  const clientConfigured = inDemo || clientId !== "";
   const pageTitle = titleOf(route, model);
   useEffect(() => {
     document.title = `${pageTitle} · FolioDash`;
@@ -297,6 +323,7 @@ export function App(): JSX.Element {
               pageMotion={pageMotion}
               reviewLocked={importLocked || expenseLocked}
               updateReady={applyUpdate !== null}
+              leaveDemo={inDemo ? demo.leave : null}
               updatedTo={updatedFrom !== null && !updateAcknowledged ? build : null}
             />
             <AppNotices
@@ -332,7 +359,7 @@ export function App(): JSX.Element {
                   <p>{leaveNotice}</p>
                 </Notice>
               </ShowWhen>
-              <DeferredView key={route.name === "fund" ? `fund-${route.isin}` : route.name}>
+              <DeferredView key={`${demoId} ${route.name === "fund" ? `fund-${route.isin}` : route.name}`}>
                 {route.name === "overview" && (
                   <OverviewView
                     model={model}
@@ -400,6 +427,7 @@ export function App(): JSX.Element {
                     setClientId={setClientId}
                     setExpenseLocked={setExpenseLocked}
                     session={session}
+                    demo={demo}
                   />
                 )}
               </DeferredView>

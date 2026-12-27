@@ -40,6 +40,7 @@ src/
 │   │   ├── direct-ledger-suites/
 │   │   ├── expenses/
 │   │   ├── ledger/
+│   │   ├── synthetic/
 │   │   └── workbook/
 │   ├── ledger/
 │   └── xlsx/

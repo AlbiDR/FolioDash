@@ -1,4 +1,4 @@
-import { FakeGoogle } from "../fake-google";
+import { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
 import { interpret } from "../saved-months";
 import { createExpenseCache } from "../../../src/adapters/browser/storage/expense-cache";
 import { type KeyValueStore, createLedgerCache } from "../../../src/adapters/browser/storage/ledger-cache";

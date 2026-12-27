@@ -3,7 +3,7 @@ import { type Dispatch, type StateUpdater, useState } from "preact/hooks";
 import type { SessionState } from "../../../applications/session/session-model";
 import { type Message, describeConnect } from "../features/account/connect-text";
 import { rememberClientId } from "../../../adapters/browser/connection/client-id";
-import { AccountView, ExpenseDataTools } from "./app-views";
+import { AccountView, DemoModeCard, ExpenseDataTools } from "./app-views";
 import { BuildStamp } from "../features/account/build-stamp";
 import { buildLabelOf } from "./platform/build-label";
 import { commitUrl, describeBuild } from "./platform/update-notice";
@@ -11,6 +11,8 @@ import { browserPrivacyStorage } from "./app-model";
 import type { CheckpointSessionState } from "./session/checkpoint/checkpoint-session-core";
 import type { ExpenseSessionState } from "./session/expense/expense-session-core";
 import type { Session } from "./session/session";
+import { DEMO_SITUATIONS } from "./demo/demo-situations";
+import type { DemoMode } from "./demo/use-demo-mode";
 import { useNow } from "./session/use-session";
 
 export function ConnectionRoute(props: {
@@ -21,8 +23,9 @@ export function ConnectionRoute(props: {
   setClientId: Dispatch<StateUpdater<string>>;
   setExpenseLocked: Dispatch<StateUpdater<boolean>>;
   session: Session;
+  demo: DemoMode;
 }): JSX.Element {
-  const { data, expenseData, checkpointData, clientConfigured, setClientId, setExpenseLocked, session } = props;
+  const { data, expenseData, checkpointData, clientConfigured, setClientId, setExpenseLocked, session, demo } = props;
   // Only this page says how long ago something happened, so only this page is drawn again every minute.
   const now = useNow(60_000);
   // Connecting, restoring and forgetting change the spreadsheet, and with it the whole view, before they can say what came
@@ -39,6 +42,7 @@ export function ConnectionRoute(props: {
         state={data}
         now={now}
         clientConfigured={clientConfigured}
+        demo={demo.open !== null}
         expenseCommands={expenseData.commands.length}
         checkpointCount={
           checkpointData.active.length +
@@ -111,6 +115,14 @@ export function ConnectionRoute(props: {
           }}
         />
       )}
+      <DemoModeCard
+        starts={DEMO_SITUATIONS}
+        current={demo.open?.situation ?? null}
+        onStart={(id) => {
+          const situation = DEMO_SITUATIONS.find((entry) => entry.id === id);
+          return situation === undefined ? Promise.resolve(false) : demo.start(situation.id);
+        }}
+      />
       <BuildStamp build={build} commit={commitUrl(describeBuild(build).revision)} />
     </>
   );

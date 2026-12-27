@@ -49,6 +49,7 @@ import { START_WAIT_MS, loadAfterStart, within } from "./platform/background-loa
 import { routeFrom } from "./routes";
 import { watchSystemTheme } from "./platform/system-theme";
 import { keepScrollPlace } from "./platform/scroll-place";
+import { resumeDemo } from "./demo/use-demo-mode";
 import { watchArrangement } from "../shared/motion/layout-glide";
 
 const stopWatchingTheme = watchSystemTheme();
@@ -67,5 +68,10 @@ const start = (): void => {
   loadAfterStart(backgroundViews);
 };
 const loading = pageLoading(routeFrom(window.location.hash).name);
-if (loading === null) start();
-else void within(START_WAIT_MS, loading).then(start);
+const begin = (): void => {
+  if (loading === null) start();
+  else void within(START_WAIT_MS, loading).then(start);
+};
+const resuming = resumeDemo();
+if (resuming === null) begin();
+else void resuming.then(begin);

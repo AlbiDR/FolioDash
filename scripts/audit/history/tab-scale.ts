@@ -1,4 +1,4 @@
-import { FakeGoogle } from "../../../tests/fixtures/fake-google";
+import { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
 import { syntheticSheet } from "../../../tests/fixtures/synthetic-fideuram-sheet";
 import { readyWorkbook } from "../../../tests/fixtures/google-adapters/direct-ledger-support";
 import { statementTab } from "../../../src/adapters/google/direct-ledger";

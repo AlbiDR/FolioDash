@@ -1,5 +1,5 @@
 import type { RestClient } from "../../../src/adapters/google/rest";
-import type { FakeGoogle } from "../fake-google";
+import type { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
 
 type DescribedSheet = {
   properties: Record<string, unknown>;

@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import type { RestClient } from "../rest";
 import { LEDGER_HEADER, LEDGER_TAB } from "../sheets-layout";
 import { appendLedgerRows, findLedgerSheet, readLedgerRows } from "./ledger-rows";
-import { newTab } from "../../../../tests/fixtures/fake-google-model";
+import { newTab } from "../synthetic/fake-google-model";
 import { readyWorkbook, setup } from "../../../../tests/fixtures/google-adapters/direct-ledger-support";
 
 const answering =

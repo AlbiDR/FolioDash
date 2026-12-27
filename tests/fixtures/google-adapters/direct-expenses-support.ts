@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { FakeGoogle } from "../fake-google";
+import { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
 import { canonicalJson } from "../../../src/core/integrity/canonical-json";
 import { type IsoDate, parseIsoDate } from "../../../src/core/values/iso-date";
 import { sha256Hex } from "../../../src/core/integrity/sha256";

@@ -1,5 +1,5 @@
-import type { RestClient, RestRequest, RestResponse } from "../../src/adapters/google/rest";
-import type { SignInResult } from "../../src/applications/session/session-model";
+import type { RestClient, RestRequest, RestResponse } from "../rest";
+import type { SignInResult } from "../../../applications/session/session-model";
 
 import {
   DRIVE_FOLDER,

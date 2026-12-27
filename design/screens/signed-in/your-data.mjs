@@ -1,7 +1,7 @@
 // Your data, connected (features/account/*, features/expenses/expense-data-tools.tsx). Mock values.
 import { add, ref, frame, text, instance } from "../../file/lib.mjs";
 import { C } from "../../parts/components.mjs";
-import { intro, statusLine, places, checkpoints, build } from "../your-data.mjs";
+import { intro, statusLine, places, checkpoints, demoMode, build } from "../your-data.mjs";
 import * as P from "./parts.mjs";
 
 /** A card's own sentence. As in the app, no word stands alone on the last line. */
@@ -59,6 +59,7 @@ function connected(body, phone) {
   P.hint(x, "The JSON backup contains private amounts and every saved correction. It can restore expense history into an empty expense store; it does not replace or merge an existing history.");
   P.actions(x, phone, [["Download expense backup", "Secondary", 240]]);
   P.disclosure(x, "Restore an expense backup");
+  demoMode(body, phone);
   build(body); // the last line of the screen
 }
 

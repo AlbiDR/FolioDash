@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FakeGoogle } from "../../../tests/fixtures/fake-google";
+import { FakeGoogle } from "./synthetic/fake-google";
 import { canonicalJson } from "../../core/integrity/canonical-json";
 import { ADD_ADMISSION_LIMIT } from "../../core/portfolio/checkpoints";
 import { type CheckpointCommand } from "../../core/portfolio/checkpoints";

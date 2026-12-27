@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FakeGoogle } from "../../../../tests/fixtures/fake-google";
+import type { FakeGoogle } from "../synthetic/fake-google";
 import {
   appendRaw,
   command,

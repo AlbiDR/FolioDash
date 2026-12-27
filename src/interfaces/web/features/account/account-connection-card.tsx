@@ -74,6 +74,8 @@ export function AccountConnectionCard(p: { readonly shared: AccountShared }): JS
               <dd>
                 {state.workbook === null ? (
                   <MissingValue spoken="None" />
+                ) : props.demo === true ? (
+                  "Made up, nothing to open"
                 ) : (
                   <a href={state.workbook.url} target="_blank" rel="noreferrer">
                     Open in Google Sheets

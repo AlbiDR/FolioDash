@@ -1,7 +1,7 @@
 // Local browser harness: all records, workbook IDs and provider responses are synthetic.
 import { h, render } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { FakeGoogle } from "./fake-google";
+import { FakeGoogle } from "../../src/adapters/google/synthetic/fake-google";
 import { createWorkbook } from "../../src/adapters/google/google-workbook";
 import { parseIsoDate } from "../../src/core/values/iso-date";
 import { toEuroCents, ZERO_CENTS } from "../../src/core/values/money";

@@ -16,8 +16,8 @@ import { AccountView } from "../../../src/interfaces/web/features/account/accoun
 import { ImportView } from "../../../src/interfaces/web/features/import/import-view";
 import { MonthsView } from "../../../src/interfaces/web/features/overview/months/months-view";
 import { PrivacyProvider } from "../../../src/interfaces/web/presentation/privacy/privacy";
-import { FakeGoogle } from "../fake-google";
-import { DRIVE_FOLDER } from "../fake-google-model";
+import { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
+import { DRIVE_FOLDER } from "../../../src/adapters/google/synthetic/fake-google-model";
 import { syntheticSheet } from "../synthetic-fideuram-sheet";
 import { buildXlsx } from "../synthetic-xlsx";
 import { showSetupError, syntheticRoot } from "../browser-harness";

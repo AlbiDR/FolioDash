@@ -1,6 +1,6 @@
 // Local browser harness: all records, workbook IDs and provider responses are synthetic.
 import { h, render } from "preact";
-import { FakeGoogle } from "./fake-google";
+import { FakeGoogle } from "../../src/adapters/google/synthetic/fake-google";
 import { createLedgerCache } from "../../src/adapters/browser/storage/ledger-cache";
 import { createRevisionPendingStore } from "../../src/adapters/browser/storage/revision-pending";
 import { presentStatement } from "../../src/adapters/fideuram/fideuram-presentation";

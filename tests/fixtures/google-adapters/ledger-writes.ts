@@ -11,8 +11,8 @@ import {
 } from "../../../src/adapters/google/direct-ledger";
 import type { RestClient, RestRequest } from "../../../src/adapters/google/rest";
 import { LEDGER_TAB } from "../../../src/adapters/google/sheets-layout";
-import type { FakeGoogle } from "../fake-google";
-import { newTab } from "../fake-google-model";
+import type { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
+import { newTab } from "../../../src/adapters/google/synthetic/fake-google-model";
 import { date, first, keep, readyWorkbook, second, setup, start, statement } from "./direct-ledger-support";
 
 /** The three kinds of request one guarded write is made of. */

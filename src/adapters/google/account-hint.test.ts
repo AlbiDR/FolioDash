@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FakeGoogle } from "../../../tests/fixtures/fake-google";
+import { FakeGoogle } from "./synthetic/fake-google";
 import { fetchAccountHint } from "./account-hint";
 
 describe("the account hint", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FakeGoogle } from "../../../../../tests/fixtures/fake-google";
+import { FakeGoogle } from "../../../../adapters/google/synthetic/fake-google";
 import { date, interpret, januarySheet, OPENING } from "../../../../../tests/fixtures/saved-months";
 import { createExpenseCache } from "../../../../adapters/browser/storage/expense-cache";
 import { createLedgerCache, type KeyValueStore } from "../../../../adapters/browser/storage/ledger-cache";

@@ -1,4 +1,4 @@
-import { FakeGoogle } from "../fake-google";
+import { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
 import { createExpenseCache } from "../../../src/adapters/browser/storage/expense-cache";
 import type { KeyValueStore } from "../../../src/adapters/browser/storage/ledger-cache";
 import { createWorkbook } from "../../../src/adapters/google/google-workbook";

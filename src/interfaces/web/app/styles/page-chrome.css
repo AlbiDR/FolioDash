@@ -144,6 +144,14 @@ button.status-chip {
   cursor: pointer;
 }
 
+/* Demo mode's sign and way out. Nothing is asked of the person, so its dot is the accent, and its words stand in the text
+ * color because it says where every figure on the screen comes from. */
+.status-chip.demo-chip {
+  --dot: var(--color-accent);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
 /* The version that just arrived, flat on the bar and its revision in the text color. It has no room on a phone, where the
  * bar is one row. */
 .update-chip {

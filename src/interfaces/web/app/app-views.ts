@@ -15,6 +15,7 @@ export const ExpenseDataTools = onDemandView(
   async () => (await import("../features/expenses/expense-data-tools")).ExpenseDataTools,
 );
 export const AccountView = onDemandView(async () => (await import("../features/account/account-view")).AccountView);
+export const DemoModeCard = onDemandView(async () => (await import("../features/account/demo-mode-card")).DemoModeCard);
 export const HistoryView = onDemandView(async () => (await import("../features/history/history-view")).HistoryView);
 export const ImportView = onDemandView(async () => (await import("../features/import/import-view")).ImportView);
 export const prepareImport: ImportPreparer = async (file) => {
@@ -39,7 +40,7 @@ const PAGE_VIEWS: Readonly<Record<Route["name"], readonly Loadable[]>> = {
   activity: [ActivityView],
   import: [ImportView, HistoryView],
   history: [ImportView, HistoryView],
-  connection: [AccountView, ExpenseDataTools],
+  connection: [AccountView, ExpenseDataTools, DemoModeCard],
   checkpoints: [CheckpointsView],
 };
 

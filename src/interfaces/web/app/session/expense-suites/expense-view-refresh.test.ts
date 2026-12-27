@@ -5,7 +5,7 @@ import { EXPENSE_LOG_TITLE, EXPENSE_VIEW_TITLE } from "../../../../../adapters/g
 import { createWorkbook } from "../../../../../adapters/google/google-workbook";
 import type { RestClient } from "../../../../../adapters/google/rest";
 import { ORGANIZATION_METADATA_KEY } from "../../../../../adapters/google/sheets-layout";
-import { FakeGoogle } from "../../../../../../tests/fixtures/fake-google";
+import { FakeGoogle } from "../../../../../adapters/google/synthetic/fake-google";
 import { parseIsoDate } from "../../../../../core/values/iso-date";
 import { ExpenseSession } from "../expense-session";
 import { createExpenseCache } from "../../../../../adapters/browser/storage/expense-cache";

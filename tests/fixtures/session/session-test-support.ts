@@ -1,6 +1,6 @@
 import { createRevisionPendingStore } from "../../../src/adapters/browser/storage/revision-pending";
 import type { SignInResult } from "../../../src/applications/session/session-model";
-import { FakeGoogle } from "../fake-google";
+import { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
 import type { FundCommand, StatementInput } from "../../../src/core/statements/import-plan";
 import { type IsoDate, parseIsoDate } from "../../../src/core/values/iso-date";
 import { parseIsin } from "../../../src/core/values/isin";

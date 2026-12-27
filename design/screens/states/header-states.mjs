@@ -1,5 +1,5 @@
 // The header while something is asked: the bar itself, with the chip in its place. The chips' words are app/app-model.ts.
-import { frame, instance } from "../../file/lib.mjs";
+import { V, frame, instance } from "../../file/lib.mjs";
 import { C } from "../../parts/components.mjs";
 import { fixes } from "../sections.mjs";
 import { message, card, words, fix, full, WHOLE } from "../wrong-kit.mjs";
@@ -25,6 +25,14 @@ const notes = (p, c) => {
   }
 };
 const failed = (p, c) => message(c, p, "Info", { body: "Sample import history. Continue with Google to import your own history.", extra: "Google connection did not complete. Nothing was changed. Try again.", actions: [["Continue with Google"]] });
+/** Demo mode's way out: the status chip with the accent dot and its words in the text color. */
+const LEAVE = "Leave demo mode";
+const inDemo = (place) => (p) => {
+  const own = place === "Phone" ? "Reconnect" : "Reconnect with Google";
+  const b = bar(p, place, "Portfolio", { chip: own });
+  fix(b, { type: "TEXT", text: own }, { characters: LEAVE, fill: V("color/text") });
+  fix(b, { name: "Dot" }, { fill: V("color/accent") });
+};
 const skip = (p) => instance(p, C.Button, { Kind: "Secondary", Interaction: "Focus", Label: "Skip to content" });
 
 export const phone = [
@@ -33,12 +41,14 @@ export const phone = [
    ["A title of two lines, with a status", (p) => bar(p, "Phone", "Global Small Caps", { back: "Yes", chip: "Reconnect" })],
    ["A screen with no way back", (p) => bar(p, "Phone", "Add a statement", { chip: "Tap to sync" })],
    ["Amounts hidden", (p) => bar(p, "Phone", LONG, { back: "Yes", hidden: true })]],
+  [["Demo mode, on every screen", inDemo("Phone")]],
   [["Words on hover, or read out", notes], ["Signing in failed without a reason", failed]],
 ];
 export const desktop = [
   ...CHIPS.map(([long]) => [["Status in the header: " + long, (p) => bar(p, "Desktop", LONG, { back: "Yes", chip: long }), WHOLE]]),
   [["A bar under 960px keeps the short words", (p) => bar(p, "Desktop", LONG, { back: "Yes", chip: "Tap to sync", width: { width: 880 } }), WHOLE]],
   [["A version that just arrived", (p) => bar(p, "Desktop", "Portfolio", { status: "Updated" }), WHOLE]],
+  [["Demo mode, on every screen", inDemo("Desktop"), WHOLE]],
   [["Sidebar hidden: the button brings it back", (p) => bar(p, "Desktop", "Portfolio", { closed: true }), WHOLE]],
   [["Words on hover, or read out", notes], ["Signing in failed without a reason", failed]],
   [["First press of Tab on any screen", skip]],

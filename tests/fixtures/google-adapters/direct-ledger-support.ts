@@ -1,4 +1,4 @@
-import { FakeGoogle } from "../fake-google";
+import { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
 import type { CommitRequest } from "../../../src/applications/ledger/ledger-service";
 import type { FundCommand, StatementInput } from "../../../src/core/statements/import-plan";
 import { type IsoDate, parseIsoDate } from "../../../src/core/values/iso-date";

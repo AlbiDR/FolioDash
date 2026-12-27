@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FakeGoogle } from "../../../../../../tests/fixtures/fake-google";
+import { FakeGoogle } from "../../../../../adapters/google/synthetic/fake-google";
 import { createCheckpointStore } from "../../../../../adapters/browser/storage/checkpoint-store";
 import { CHECKPOINT_LOG_TITLE, readCheckpoints } from "../../../../../adapters/google/direct-checkpoints";
 import { createWorkbook } from "../../../../../adapters/google/google-workbook";

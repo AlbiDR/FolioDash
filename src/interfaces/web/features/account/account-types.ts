@@ -30,6 +30,8 @@ export interface AccountViewProps {
   readonly state: SessionState;
   readonly now: number;
   readonly clientConfigured: boolean;
+  /** On the made-up account of demo mode, whose sheet and folder have no address to open. */
+  readonly demo?: boolean;
   readonly actions: AccountActions;
   readonly expenseCommands?: number;
   /** How many checkpoints this device holds (the connected workbook and any preserved copies). */

@@ -1,7 +1,7 @@
 // Local browser harness: all records, workbook IDs and provider responses are synthetic.
 import { h, render } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { FakeGoogle } from "./fake-google";
+import { FakeGoogle } from "../../src/adapters/google/synthetic/fake-google";
 import { createCheckpointLock, createCheckpointStore } from "../../src/adapters/browser/storage/checkpoint-store";
 import { CHECKPOINT_LOG_TITLE } from "../../src/adapters/google/direct-checkpoints";
 import { createWorkbook } from "../../src/adapters/google/google-workbook";
