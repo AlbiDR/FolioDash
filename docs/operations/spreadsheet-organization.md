@@ -22,12 +22,12 @@ Technical records receive readable headers, fixed widths and one frozen header r
 
 ## Organize your data
 
-Your data offers **Organize your data** as one of its tasks and describes its scope before the click. The task says "To do" while the sheet is not in its folder, while several FolioDash folders exist, or while the organization needs attention.
+Your data offers **Organize your data** as one of its tasks and describes its scope before the click. The task says "To do" while the sheet is not in its folder, while several FolioDash folders exist, while there are statements and no archive for them, or while the organization needs attention.
 
 1. The action reads and validates portfolio history and sources, and checks the expense store.
 2. It submits all rebuilt views, formatting and ordering in one Sheets `batchUpdate`. Damaged or unavailable history stops the action before layout submission.
 3. Expense history is not initialized by maintenance. Statementless months remain explicitly counted.
-4. After a successful rebuild it writes the spreadsheet's tag again, in case that failed when the file was made, and puts the file in its folder (see below).
+4. After a successful rebuild it writes the spreadsheet's tag again, in case that failed when the file was made, puts the file in its folder and completes the statement archive (see below).
 5. If the response is lost, the result is reported as unconfirmed. Repeating a derived-view rebuild is safe; this is not permission to retry financial commands.
 
 Ownership rules:
@@ -69,6 +69,18 @@ Implemented 2026-12-27 and checked with synthetic providers only. The Drive call
 4. The move changes only the file's place: its ID, link, records and tags stay. It runs after a successful organization, and a move that fails never undoes or hides that organization.
 5. Every run looks first. A run that was cut short continues, a repeated one writes nothing, and a lost answer is settled by reading, never by sending again blindly. When two devices each make a folder, both keep the oldest, and the later one puts its own new, empty folder in the trash.
 6. When several tagged folders exist and the spreadsheet is in none of them, the person chooses one. A folder that already holds the spreadsheet is always the right one.
+
+## The statement archive
+
+Implemented 2026-12-27 and checked with synthetic providers only; not tried on real Google in the app.
+
+1. The archive is a second spreadsheet, `FolioDash statements`, in the FolioDash folder: one readable page for each retained bank statement, equal to its Bank tab. It is found by its tag (`foliodash` = `statements-v1`), so an older app never takes it for the portfolio.
+2. Nothing reads it: no calculation, check or import. The hidden records stay the authority, and the archive can be deleted and made again from them. A failure never affects a save or an organization.
+3. For a portfolio that already existed it is made only by **Organize your data**, which says so beforehand and shows "To do" until then. A portfolio that starts empty gets it by itself with its first statement.
+4. Once it exists, a save adds its page after the quiet period. The first connection of a visit looks for pages that are missing or old and adds them. Nothing makes a new archive in the background for an existing portfolio.
+5. Each page carries the save it was made from in the same atomic batch (`foliodash.page`), so a replaced statement renews its page and a page that is current is never written again. Pages are written in groups of 20, and a group counts only after it was read back equal.
+6. A lost answer is settled by looking. If two devices each make an archive, both use the oldest and the later one puts its own new, empty file in the trash. With several, the oldest is used without asking, because nothing depends on it.
+7. The page of a deleted statement stays in the archive, as its Bank tab stays in the workbook. Months without a retained statement have no page and are counted in the answer.
 
 ## Automatic maintenance
 

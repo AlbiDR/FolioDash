@@ -13,7 +13,7 @@ import {
   WORKBOOK_TITLE,
 } from "./sheets-layout";
 import { DRIVE, fail, openUrl, quotedRange, SHEETS } from "./workbook/sheets-api";
-import { type TabInfo, listTabs, viewMetadata } from "./workbook/tabs";
+import { type TabInfo, listTabs, pageMarkRequests, viewMetadata } from "./workbook/tabs";
 import { readLedgerRows, tidyLedgerTab } from "./workbook/ledger-rows";
 import { numberedView, viewValues } from "./workbook/view-match";
 import { organizationRequests, technicalRequests, viewRequests } from "./workbook/grid-requests";
@@ -129,6 +129,8 @@ export interface GridTab {
   readonly grid: Grid;
   /** Ledger/source-backed compatibility views; generated lazily for migrations. */
   readonly legacyGrids?: readonly Grid[] | (() => readonly Grid[]);
+  /** The save a page of the statement archive is made from. */
+  readonly mark?: string;
 }
 
 /**
@@ -229,6 +231,8 @@ export async function writeGridTabs(
     readonly confirm?: RunConfirmation;
     /** The last look before the write: when it says no, the account or device changed and nothing is sent. */
     readonly alive?: () => boolean;
+    /** Tabs that go in the same batch: the empty one Google puts in a new file. */
+    readonly retire?: readonly number[];
   } = {},
 ): Promise<GridWriteResult> {
   if (tabs.length === 0) return { ok: true, value: true };
@@ -362,7 +366,13 @@ export async function writeGridTabs(
       requests.push({ createDeveloperMetadata: { developerMetadata: viewMetadata(sheetId, tab.title) } });
     }
     requests.push(...viewRequests(tab, sheetId, knownId, rows, columns));
+    if (tab.mark !== undefined)
+      requests.push(
+        ...pageMarkRequests(sheetId, tab.mark, organized.find((item) => item.id === sheetId)?.mark !== undefined),
+      );
   }
+  for (const sheetId of options.retire ?? []) requests.push({ deleteSheet: { sheetId } });
+  organized = organized.filter((item) => options.retire?.includes(item.id) !== true);
   requests.push(...technicalRequests(organized), ...organizationRequests(organized));
   if (options.completeOrganization)
     requests.push(

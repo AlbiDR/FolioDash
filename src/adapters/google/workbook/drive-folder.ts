@@ -2,6 +2,7 @@ import type { DriveFolder, FolderPlace } from "../../../applications/session/fol
 import { asRecord } from "../../../core/values/record";
 import { type RestClient, type RestFailure, type RestResult, callRest, wroteNothing } from "../rest";
 import { DRIVE, fail } from "./sheets-api";
+import { type FileTag, type TaggedFile, makeTaggedFile, taggedFiles } from "./tagged-files";
 
 const FOLDER_TYPE = "application/vnd.google-apps.folder";
 /** The tag's value beside the workbook's own. An older app looks for the workbook's value, so it never opens a folder. */
@@ -24,37 +25,25 @@ export type PlaceResult =
       readonly uncertain: boolean;
     };
 
-type MadeFolder =
-  { readonly status: "made"; readonly folder: DriveFolder } | Extract<PlaceResult, { status: "failed" }>;
+const folderTag = (identity: FolderIdentity): FileTag => ({
+  key: identity.propertyKey,
+  value: FOLDER_PROPERTY_VALUE,
+  mimeType: FOLDER_TYPE,
+});
 
-function folderOf(value: unknown): DriveFolder | null {
-  const file = asRecord(value);
-  const id = file?.["id"];
-  const createdTime = file?.["createdTime"];
-  if (typeof id !== "string" || typeof createdTime !== "string") return null;
-  return { id, url: `https://drive.google.com/drive/folders/${encodeURIComponent(id)}`, createdTime };
-}
+const folderOf = ({ id, createdTime }: TaggedFile): DriveFolder => ({
+  id,
+  url: `https://drive.google.com/drive/folders/${encodeURIComponent(id)}`,
+  createdTime,
+});
 
-/** Every folder with the tag that is not in the trash, oldest first and in one order on every device. */
 async function taggedFolders(
   rest: RestClient,
   token: string,
   identity: FolderIdentity,
 ): Promise<RestResult<readonly DriveFolder[]>> {
-  const query = `appProperties has { key='${identity.propertyKey}' and value='${FOLDER_PROPERTY_VALUE}' } and mimeType='${FOLDER_TYPE}' and trashed=false`;
-  const url = `${DRIVE}?q=${encodeURIComponent(query)}&fields=${encodeURIComponent("files(id,createdTime)")}&orderBy=createdTime&pageSize=20&spaces=drive`;
-  const answer = await callRest(rest, token, { method: "GET", url });
-  if (!answer.ok) return answer;
-  const files = asRecord(answer.value)?.["files"];
-  if (!Array.isArray(files)) return fail("unexpected");
-  const folders = files.map(folderOf);
-  if (folders.some((folder) => folder === null)) return fail("unexpected");
-  return {
-    ok: true,
-    value: (folders as DriveFolder[]).toSorted((left, right) =>
-      `${left.createdTime} ${left.id}` < `${right.createdTime} ${right.id}` ? -1 : 1,
-    ),
-  };
+  const files = await taggedFiles(rest, token, folderTag(identity));
+  return files.ok ? { ok: true, value: files.value.map(folderOf) } : files;
 }
 
 async function parentsOf(rest: RestClient, token: string, fileId: string): Promise<RestResult<readonly string[]>> {
@@ -92,38 +81,6 @@ export async function readFolderPlace(
 }
 
 /**
- * Makes the folder, then looks again. Two devices can both find none and both make one: each then keeps the oldest, and
- * the later one puts its own, made a moment ago and still empty, in the trash. A lost answer is settled by looking, never
- * by asking again.
- */
-async function createFolder(rest: RestClient, token: string, identity: FolderIdentity): Promise<MadeFolder> {
-  const created = await callRest(rest, token, {
-    method: "POST",
-    url: `${DRIVE}?fields=${encodeURIComponent("id,createdTime")}`,
-    body: {
-      name: identity.title,
-      mimeType: FOLDER_TYPE,
-      appProperties: { [identity.propertyKey]: FOLDER_PROPERTY_VALUE },
-    },
-  });
-  if (!created.ok && wroteNothing(created.failure))
-    return { status: "failed", failure: created.failure, uncertain: false };
-  const own = created.ok ? folderOf(created.value) : null;
-  const seen = await taggedFolders(rest, token, identity);
-  // Google's search can lag behind a folder just made, so its own answer counts too.
-  const oldest = seen.ok ? (seen.value[0] ?? own) : own;
-  if (oldest === null)
-    return { status: "failed", failure: created.ok ? "unexpected" : created.failure, uncertain: true };
-  if (own !== null && oldest.id !== own.id)
-    await callRest(rest, token, {
-      method: "PATCH",
-      url: `${DRIVE}/${encodeURIComponent(own.id)}?fields=id`,
-      body: { trashed: true },
-    });
-  return { status: "made", folder: oldest };
-}
-
-/**
  * Puts the workbook in the FolioDash folder, making the folder first when there is none. The workbook stays the same
  * file with the same link; only its place changes. Every call begins by looking, so a run that was cut short continues,
  * and a repeated one changes nothing. `chosen` is the person's answer when there are several folders.
@@ -152,9 +109,9 @@ export async function placeWorkbook(
       break;
     }
     case "none": {
-      const made = await createFolder(rest, token, identity);
+      const made = await makeTaggedFile(rest, token, folderTag(identity), identity.title);
       if (made.status !== "made") return made;
-      ({ folder } = made);
+      folder = folderOf(made.file);
       break;
     }
   }

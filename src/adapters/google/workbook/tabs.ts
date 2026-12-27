@@ -4,6 +4,7 @@ import {
   CHECKPOINT_RECORD_ROLE,
   EXPENSE_METADATA_KEY,
   EXPENSE_RECORD_ROLE,
+  PAGE_MARK_METADATA_KEY,
   VIEW_METADATA_KEY,
 } from "../sheets-layout";
 import { SHEETS } from "./sheets-api";
@@ -18,10 +19,30 @@ export interface TabInfo {
   readonly financialRecords: boolean;
   readonly expenseRecords: boolean;
   readonly checkpointRecords: boolean;
+  /** The save an archive page was made from. Only pages of the statement archive carry it. */
+  readonly mark?: string;
 }
 
 export function viewMetadata(sheetId: number, role: string): Record<string, unknown> {
   return { metadataKey: VIEW_METADATA_KEY, metadataValue: role, location: { sheetId }, visibility: "DOCUMENT" };
+}
+
+/** Marks a page of the archive with the save it was made from, in place of the mark it had. */
+export function pageMarkRequests(sheetId: number, mark: string, marked: boolean): unknown[] {
+  const lookup = { metadataKey: PAGE_MARK_METADATA_KEY, metadataLocation: { sheetId } };
+  return [
+    ...(marked ? [{ deleteDeveloperMetadata: { dataFilter: { developerMetadataLookup: lookup } } }] : []),
+    {
+      createDeveloperMetadata: {
+        developerMetadata: {
+          metadataKey: PAGE_MARK_METADATA_KEY,
+          metadataValue: mark,
+          location: { sheetId },
+          visibility: "DOCUMENT",
+        },
+      },
+    },
+  ];
 }
 
 /** Whether a marker location names this whole tab. Google omits sheet zero's ID and says only `locationType: "SHEET"`. */
@@ -87,6 +108,13 @@ export async function listTabs(
         ? [value["metadataValue"]]
         : [];
     });
+    const mark = (Array.isArray(metadata) ? (metadata as unknown[]) : [])
+      .map(asRecord)
+      .find(
+        (value) =>
+          value?.["metadataKey"] === PAGE_MARK_METADATA_KEY &&
+          sheetLocation(value["location"], typeof sheetId === "number" ? sheetId : -1),
+      )?.["metadataValue"];
     return typeof sheetId === "number" && typeof properties?.["title"] === "string"
       ? [
           {
@@ -98,6 +126,7 @@ export async function listTabs(
             financialRecords,
             expenseRecords,
             checkpointRecords,
+            ...(typeof mark === "string" ? { mark } : {}),
           },
         ]
       : [];

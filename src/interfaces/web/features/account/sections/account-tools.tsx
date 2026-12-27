@@ -12,6 +12,7 @@ import { useHeightGlide } from "../../../shared/motion/height-glide";
 import { ChangeCue } from "../../../shared/ui/change-cue";
 import { ShowWhen } from "../../../shared/ui/show-when";
 import { describeTabCount } from "../account-text";
+import { describeArchivePlan } from "../archive-text";
 import { describeFolderChoice, describeFolderPlan } from "../folder-text";
 import type { AccountShared } from "../use-account-controller";
 import { Result } from "./account-result";
@@ -45,8 +46,12 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
     if (checked !== null) void actions.checkFolder();
   }, [checked, state.workbook?.id]);
   const several = healthy && state.folder?.status === "several" ? state.folder.folders : null;
-  const plan = healthy ? describeFolderPlan(state.folder) : null;
-  const toDo = plan !== null || several !== null || state.organization?.status === "needs-attention";
+  const plan = healthy
+    ? [describeFolderPlan(state.folder), describeArchivePlan(state.archive)]
+        .filter((sentence) => sentence !== null)
+        .join(" ")
+    : "";
+  const toDo = plan !== "" || several !== null || state.organization?.status === "needs-attention";
   const words = state.organization?.message ?? "";
   const line = useRef<HTMLElement>(null);
   useHeightGlide(line, words, Infinity, ["--time-notice", "--ease-morph"]);
@@ -68,7 +73,8 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
         <p class="hint">
           Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden
           records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognized or edited tabs
-          are preserved for review. Financial records and exact imported sources are kept.
+          are preserved for review. Financial records and exact imported sources are kept. Statements missing from your
+          archive are added to it, and no page of it is removed.
         </p>
       </Disclosure>
       <ShowWhen value={several}>

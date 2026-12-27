@@ -27,7 +27,8 @@ export class SessionFolder {
     this.access = access;
   }
 
-  private get identity(): FolderIdentity {
+  /** Which files in Drive are this app's own. */
+  get identity(): FolderIdentity {
     const own = this.core.deps.workbookIdentity;
     return { title: own?.title ?? WORKBOOK_TITLE, propertyKey: own?.propertyKey ?? APP_PROPERTY_KEY };
   }

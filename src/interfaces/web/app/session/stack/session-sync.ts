@@ -24,6 +24,7 @@ import type { SessionAccess } from "./session-access";
 import type { SessionCore, SessionFeatures } from "./session-core";
 import type { SessionTidy } from "./session-tidy";
 import type { SessionFolder } from "./session-folder";
+import type { SessionArchive } from "./session-archive";
 
 const AUTO_CHECK_MINIMUM_MILLISECONDS = 30_000;
 
@@ -33,6 +34,7 @@ export class SessionSync {
   private readonly access: SessionAccess;
   private readonly tidy: SessionTidy;
   private readonly folder: SessionFolder;
+  private readonly archive: SessionArchive;
   private readonly features: SessionFeatures;
   syncSequence = 0;
   freshness: Promise<void> | null = null;
@@ -43,12 +45,14 @@ export class SessionSync {
     access: SessionAccess,
     tidy: SessionTidy,
     folder: SessionFolder,
+    archive: SessionArchive,
     features: SessionFeatures,
   ) {
     this.core = core;
     this.access = access;
     this.tidy = tidy;
     this.folder = folder;
+    this.archive = archive;
     this.features = features;
   }
 
@@ -167,6 +171,7 @@ export class SessionSync {
       ),
     );
     if (this.tidy.pendingView !== null && !this.tidy.organizationPending) this.tidy.queueViews(workbook, ledger, []);
+    this.archive.saw(workbook, read.sources);
     this.refreshFeatures();
     return {
       status: "connected",
@@ -305,6 +310,7 @@ export class SessionSync {
     this.refreshFeatures();
     // The readable tab is a convenience; its failure never affects the saved records.
     this.tidy.queueViews(workbook, read.state, mirror);
+    this.archive.saw(workbook, read.sources);
     return { status: "recorded", ledger: read.state };
   }
 }

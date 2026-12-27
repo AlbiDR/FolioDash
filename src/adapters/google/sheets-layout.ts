@@ -8,6 +8,9 @@ export const LEDGER_COLUMNS = LEDGER_HEADER.length;
 /** Sheet-scoped metadata identifies rebuildable views independently of their visible names. */
 export const VIEW_METADATA_KEY = "foliodash.view";
 
+/** On a page of the statement archive: the save the page was made from. */
+export const PAGE_MARK_METADATA_KEY = "foliodash.page";
+
 /** Tags the spreadsheet in Drive so it can be found again on any device without remembering its id. */
 export const APP_PROPERTY_KEY = "foliodash";
 export const APP_PROPERTY_VALUE = "ledger-v1";

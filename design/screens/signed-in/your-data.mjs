@@ -13,7 +13,7 @@ const OPEN = {
     P.actions(p, phone, [["Check my history"]]);
   },
   "Organize your data": (p, phone) => {
-    P.para(p, "This creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history.", "color/text");
+    P.para(p, "This creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history. A second file, FolioDash statements, is added with a readable copy of each of your 248 bank statements.", "color/text");
     P.hint(p, "Your workbook has 251 tabs. A long history is organized in groups. Google's own limit on tabs is not confirmed here, so keep an eye on this number.");
     P.disclosure(p, "What organizing changes");
     P.actions(p, phone, [["Organize your data", "Accent"]]);

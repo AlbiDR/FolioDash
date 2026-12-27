@@ -42,6 +42,8 @@ describe("the demo account", () => {
     expect(await session.verifyHistory()).toMatchObject({ status: "checked" });
     await session.checkFolder();
     expect(session.state.folder?.status).toBe("inside");
+    await session.idle();
+    expect(session.state.archive).toMatchObject({ status: "ready", waiting: 0 });
   });
 
   it("deletes its latest statement and records it again", async () => {
@@ -66,14 +68,24 @@ describe("the demo account", () => {
     const session = await openDemoAccount("older", AT_ONCE);
     await session.checkFolder();
     expect(session.state.folder?.status).not.toBe("inside");
+    await session.idle();
+    expect(session.state.archive?.status).toBe("none");
     expect((await session.tidySheet()).status).toBe("tidied");
     expect(session.state.folder?.status).toBe("inside");
+    expect(session.state.archive).toMatchObject({ status: "ready", waiting: 0 });
   });
 
   it("offers two folders to choose from", async () => {
     const session = await openDemoAccount("folders", AT_ONCE);
     await session.checkFolder();
     expect(session.state.folder?.status).toBe("several");
+    // The archive waits for the choice, and then follows by itself.
+    const [first] = session.state.folder?.status === "several" ? session.state.folder.folders : [];
+    expect(await session.tidySheet()).toMatchObject({ folder: { status: "several" } });
+    expect(session.state.archive?.status).not.toBe("ready");
+    await session.placeInFolder(first?.id);
+    await session.idle();
+    expect(session.state.archive).toMatchObject({ status: "ready", waiting: 0 });
   });
 
   it("starts a new account from nothing", async () => {

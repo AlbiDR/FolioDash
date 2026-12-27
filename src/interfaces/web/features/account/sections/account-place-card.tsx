@@ -2,6 +2,8 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Card } from "../../../shared/controls/cards/card";
 import { ConfirmAction } from "../../../shared/controls/confirm-action";
+import { ShowWhen } from "../../../shared/ui/show-when";
+import { describeArchive } from "../archive-text";
 import type { AccountShared } from "../use-account-controller";
 
 /** The one address worth opening: the folder once the sheet is in it, and the sheet itself until then. */
@@ -20,7 +22,7 @@ function DriveLink(p: { readonly shared: AccountShared }): JSX.Element | null {
 
 /** "Where is it?": the original in Drive and the copy on this device. */
 export function AccountPlaceCard(p: { readonly shared: AccountShared }): JSX.Element {
-  const { actions, busy, showAnswer, setMessage, signedOut } = p.shared.x;
+  const { state, actions, busy, showAnswer, setMessage, signedOut } = p.shared.x;
   const [asking, setAsking] = useState(false);
   return (
     <Card as="section" class="account-device" title="Where is it?" titleId="account-device-heading">
@@ -31,6 +33,9 @@ export function AccountPlaceCard(p: { readonly shared: AccountShared }): JSX.Ele
             ? "Your records will live in your own Drive, in a folder only you control. FolioDash can open nothing else there."
             : "The original. FolioDash sees only its own files."}
         </p>
+        <ShowWhen class="place-archive" value={signedOut ? null : describeArchive(state.archive)}>
+          {(sentence) => <p>{sentence}</p>}
+        </ShowWhen>
         {!signedOut && <DriveLink shared={p.shared} />}
       </div>
       <div class="place">

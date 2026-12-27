@@ -133,6 +133,9 @@ function arrangeFolders(google: FakeGoogle, workbookId: string, situation: DemoS
   const file = google.files.get(workbookId);
   if (file === undefined || (situation !== "older" && situation !== "folders")) return;
   delete file.parents;
+  // A sheet from before the folder has no archive either.
+  for (const other of [...google.files.values()])
+    if (other.appProperties["foliodash"] === "statements-v1") google.files.delete(other.id);
   if (situation === "older") {
     for (const folder of google.folders()) google.files.delete(folder.id);
     return;

@@ -30,10 +30,11 @@ export function safe(p, phone, { mark = "info", answer, more, button, state = "R
 }
 
 /** Opening something is a link; doing something is a button. */
-function place(p, name, words, { link, forget } = {}) {
+function place(p, name, words, { link, forget, more } = {}) {
   const f = frame(p, { name, layout: "v", gap: "space/1" });
   text(f, name, "small/semibold", "color/text", { name: "Name" });
   pretty(P.para(f, words));
+  if (more) pretty(P.para(f, more));
   if (link) P.link(f, link, "Demo", 36);
   if (forget) instance(frame(f, { name: "Actions", layout: "h", pad: ["space/2", "space/0", "space/0", "space/0"] }), C.Button, { Kind: "Secondary", Label: "Forget this device" }, { width: 176, height: 40 });
 }
@@ -42,7 +43,7 @@ export function where(p, phone, { signedIn = true, inFolder = true, box } = {}) 
   const c = P.sheet(p, "Where is it?", phone, { box });
   P.h(c, "Where is it?");
   place(c, "In your Google Drive", signedIn ? "The original. FolioDash sees only its own files." : "Your records will live in your own Drive, in a folder only you control. FolioDash can open nothing else there.",
-    { link: signedIn && (inFolder ? "Open your FolioDash folder" : "Open in Google Sheets") });
+    { link: signedIn && (inFolder ? "Open your FolioDash folder" : "Open in Google Sheets"), more: signedIn && inFolder && "Your statement archive is complete: 248 statements." });
   P.divider(c);
   place(c, "On this device", signedIn ? "A copy, so the app opens quickly. Anyone who can use this browser can see it." : "Nothing yet. A copy is kept here once you connect, so the app opens quickly.", { forget: signedIn });
   return c;
@@ -85,7 +86,7 @@ export function demoMode(p, phone) {
   const field = frame(p, { name: "Start with", layout: "v", gap: "space/1", ...(phone ? {} : { w: 448, sizingH: "fixed" }) });
   text(field, "Start with", "small/semibold", "color/text");
   instance(field, C["Select field"], { Value: "Everything in order" }, P.full);
-  P.hint(field, "Connected, up to date, with the sheet in its folder.");
+  P.hint(field, "Connected, up to date, with the sheet and its archive in their folder.");
   P.actions(p, phone, [["Start demo mode"]]);
 }
 

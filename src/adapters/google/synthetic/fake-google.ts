@@ -228,8 +228,15 @@ export class FakeGoogle {
       const addMetadata = request["createDeveloperMetadata"] as
         { developerMetadata: Record<string, unknown> & { location?: { spreadsheet?: boolean } } } | undefined;
       const removeMetadata = request["deleteDeveloperMetadata"] as
-        { dataFilter: { developerMetadataLookup: { metadataKey: string } } } | undefined;
-      if (removeMetadata !== undefined) {
+        | { dataFilter: { developerMetadataLookup: { metadataKey: string; metadataLocation?: { sheetId: number } } } }
+        | undefined;
+      const place = removeMetadata?.dataFilter.developerMetadataLookup.metadataLocation;
+      if (removeMetadata !== undefined && place !== undefined) {
+        const { metadataKey } = removeMetadata.dataFilter.developerMetadataLookup;
+        const tab = [...tabs.values()].find((candidate) => candidate.id === place.sheetId);
+        if (tab !== undefined)
+          tab.developerMetadata = tab.developerMetadata.filter((entry) => entry["metadataKey"] !== metadataKey);
+      } else if (removeMetadata !== undefined) {
         for (let index = metadata.length - 1; index >= 0; index--)
           if (metadata[index]?.["metadataKey"] === removeMetadata.dataFilter.developerMetadataLookup.metadataKey)
             metadata.splice(index, 1);
@@ -249,17 +256,22 @@ export class FakeGoogle {
     return this.respond(200, {});
   }
 
-  /** Drive's own create call, which the app uses only for folders. */
+  /** Drive's own create call: folders, and spreadsheets that must be named, tagged and placed in one request. */
   private createFile(body: Record<string, unknown> | null): RestResponse {
+    const spreadsheet = body?.["mimeType"] === SPREADSHEET;
+    const parents = body?.["parents"] as string[] | undefined;
     const file: FakeFile = {
-      id: `folder-${String(this.nextId++)}`,
+      id: `${spreadsheet ? "sheet" : "folder"}-${String(this.nextId++)}`,
       name: (body?.["name"] as string | undefined) ?? "Untitled",
       mimeType: (body?.["mimeType"] as string | undefined) ?? "",
       appProperties: { ...(body?.["appProperties"] as Record<string, string> | undefined) },
       trashed: false,
       createdTime: this.clock++,
+      ...(parents === undefined ? {} : { parents }),
     };
     this.files.set(file.id, file);
+    // Google puts one empty tab, named in the account's language, in a spreadsheet made this way.
+    if (spreadsheet) this.workbooks.set(file.id, new Map([["Foglio1", newTab(0, false, undefined)]]));
     return this.respond(200, { id: file.id, createdTime: stamp(file) });
   }
 

@@ -3,6 +3,7 @@ import { h, render } from "preact";
 import { FakeGoogle } from "../../src/adapters/google/synthetic/fake-google";
 import { createLedgerCache } from "../../src/adapters/browser/storage/ledger-cache";
 import { createRevisionPendingStore } from "../../src/adapters/browser/storage/revision-pending";
+import { buildManualSheet } from "../../src/adapters/fideuram/fideuram-manual-sheet";
 import { presentStatement } from "../../src/adapters/fideuram/fideuram-presentation";
 import { parseIsoDate } from "../../src/core/values/iso-date";
 import { toEuroCents, ZERO_CENTS } from "../../src/core/values/money";
@@ -89,6 +90,27 @@ Object.assign(window, {
       await session.idle();
       return saved.status;
     },
+    /** The next month, with the bank statement it came from, so there is something to archive. */
+    addMonthWithStatement: async () => {
+      const value = toEuroCents(110_000);
+      const date = parseIsoDate("2026-02-28");
+      if (value === null || date === null) throw new Error("Invalid synthetic setup");
+      const funds = [{ isin: "US0378331005", name: "Synthetic Fund A", marketValue: value }];
+      const saved = await session.save.record(
+        {
+          date,
+          statement: { funds, fundsSubtotal: value },
+          commands: [{ isin: "US0378331005", action: "Keep", moneyIn: ZERO_CENTS, moneyOut: ZERO_CENTS, comment: "" }],
+          source: { sheetName: "Synthetic", sheet: buildManualSheet(funds) },
+        },
+        session.save.newCommandId(),
+        session.state.ledger.revision,
+      );
+      await session.idle();
+      return saved.status;
+    },
+    archives: () =>
+      [...google.files.values()].filter((file) => file.appProperties["foliodash"] === "statements-v1").length,
     statements: () => session.state.ledger.snapshots.length,
     mode: () => session.state.mode,
     sheet: () => session.state.sheet,

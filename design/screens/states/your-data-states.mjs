@@ -107,19 +107,24 @@ export const yourData = [
   [["Organize also moves an older sheet into its folder", (p, c) => {
     const s = card(c, p, "Organize your data");
     heading(s, "Organize your data");
-    hint(s, "This creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history.");
+    hint(s, "This creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history. A second file, FolioDash statements, is added with a readable copy of each of your 248 bank statements.");
     button(c, s, "Organize your data");
-    message(c, p, "Success", { title: "Your data is organized", body: REBUILT + " Your sheet is now in your FolioDash folder in Google Drive." });
+    message(c, p, "Success", { title: "Your data is organized", body: REBUILT + " Your sheet is now in your FolioDash folder in Google Drive. 248 bank statements were added to your statement archive." });
   }], ["The folder: not confirmed, and several found", (p, c) => {
     message(c, p, "Unknown", { title: "Organized. The move to your folder is not confirmed", body: REBUILT + " Google did not confirm that your sheet was moved into its folder. Your records are not affected. Organize again to check and continue." });
     message(c, p, "Unknown", { title: "Two FolioDash folders were found", body: "FolioDash will not guess which one is yours. Choose where your sheet should go." });
     button(c, p, "Use the one from 21 December 2026, 14:05");
     button(c, p, "Use the one from 22 December 2026, 09:30");
   }]],
+  [["The archive: still filling, not confirmed, not complete", (p, c) => {
+    hint(p, "3 of 248 statements still to archive. FolioDash adds them by itself.");
+    message(c, p, "Unknown", { title: "Organized. The statement archive is not confirmed", body: REBUILT + " Google did not confirm that every statement was archived. Your records are not affected. Organize again to check and continue." });
+    message(c, p, "Error", { title: "Organized. The statement archive is not complete", body: REBUILT + " Google refused the request. Check that you allowed FolioDash to create and manage its own spreadsheet. Your portfolio works as usual." });
+  }]],
   [["What organizing changes, opened", (p, c) => {
     const s = card(c, p, "Organize your data");
     instance(s, C["Disclosure row"], { Label: "What organizing changes", Chevron: "Up" }, full);
-    hint(s, "Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited tabs are preserved for review. Financial records and exact imported sources are kept.");
+    hint(s, "Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited tabs are preserved for review. Financial records and exact imported sources are kept. Statements missing from your archive are added to it, and no page of it is removed.");
   }], ["How staying connected works, opened", (p, c) => {
     const s = card(c, p, "How staying connected works");
     heading(s, "How staying connected works"); // a panel above the page

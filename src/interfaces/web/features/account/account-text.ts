@@ -1,6 +1,7 @@
 import type { RestoreOutcome, TidyOutcome, VerifyOutcome } from "../../../../applications/session/session-model";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { formatDateLong, formatMonthYear } from "../../../../core/values/iso-date";
+import { describeArchiveOutcome } from "./archive-text";
 import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
 import { type Message, notSignedIn } from "./connect-text";
@@ -95,11 +96,15 @@ export function describeTidy(outcome: TidyOutcome): Message {
         title: outcome.preservedTabs ? "Organized; some tabs need review" : "Your data is organized",
         body: `The portfolio summary, ${countOf(outcome.months, "bank tab")} and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.${outcome.consolidatedTabs ? ` ${countOf(outcome.consolidatedTabs, "verified duplicate tab was", "verified duplicate tabs were")} consolidated.` : ""}${outcome.preservedTabs ? ` ${countOf(outcome.preservedTabs, "unrecognized tab was", "unrecognized tabs were")} preserved for review.` : ""}${rest}`,
       };
-      const folder = outcome.folder === undefined ? null : describeFolder(outcome.folder);
-      if (folder === null) return organized;
-      const body = `${organized.body} ${folder.body}`;
-      // The tabs were organized either way, so a move that did not succeed is told after that and never instead of it.
-      return folder.good ? { ...organized, body } : { ...folder, title: `Organized. ${folder.title}`, body };
+      // The tabs were organized either way, so what did not succeed after that is told with it and never instead of it.
+      return [
+        outcome.folder === undefined ? null : describeFolder(outcome.folder),
+        outcome.archive === undefined ? null : describeArchiveOutcome(outcome.archive),
+      ].reduce<Message>((told, next) => {
+        if (next === null) return told;
+        const body = `${told.body} ${next.body}`;
+        return next.good || !told.good ? { ...told, body } : { ...next, title: `Organized. ${next.title}`, body };
+      }, organized);
     }
   }
 }

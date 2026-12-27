@@ -178,13 +178,36 @@ const assertions = await runSyntheticJourney({
     );
     await idle();
 
+    // The archive: announced, made only when it is asked for, and said to be complete.
+    await evaluate("window.syntheticAccount.addMonthWithStatement()");
+    await seen("A second file, FolioDash statements, is added", "the archive is announced beforehand");
+    await check("window.syntheticAccount.archives()===0", "no archive is made before it is asked for");
+    await click("Organize your data");
+    // The restored sheet is in neither of the two folders, so the archive waits for the choice and then follows by itself.
+    await seen("Two FolioDash folders were found", "the folder is chosen first");
+    await idle();
+    await evaluate(
+      "[...document.querySelectorAll('.account-maintenance button')].find(button=>button.textContent.startsWith('Use the one from')).click()",
+    );
+    await seen("Your statement archive is complete: 1 statement", "the archive has its place");
+    await check("window.syntheticAccount.archives()===1", "one archive is made");
+    await waitFor(
+      async () => (await evaluate("!document.body.innerText.includes('A second file, FolioDash')")) === true,
+      "the announcement goes once there is an archive",
+    );
+    await check(
+      "(()=>{const [first,archive]=document.querySelectorAll('.account-device .place:first-of-type p');return getComputedStyle(first).color===getComputedStyle(archive).color})()",
+      "the archive line reads like the line above it",
+    );
+    await idle();
+
     // Forgetting is a confirmed, reversible-until-chosen step that leaves Google untouched.
     const googleBefore = await evaluate("window.syntheticAccount.googleWorkbooks()");
     await click("Forget this device");
     await seen("Forget this device?", "forget confirmation");
     await click("Keep it");
     await check(
-      "window.syntheticAccount.mode()==='online' && window.syntheticAccount.statements()===1",
+      "window.syntheticAccount.mode()==='online' && window.syntheticAccount.statements()===2",
       "keeping the device changes nothing",
     );
     await click("Forget this device");

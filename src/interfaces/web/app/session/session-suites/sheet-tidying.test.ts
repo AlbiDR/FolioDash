@@ -41,6 +41,7 @@ describe("tidying the sheet", () => {
       months: 1,
       withoutStatement: 0,
       folder: { status: "placed", moved: false },
+      archive: { status: "kept", statements: 1, added: 0 },
     });
     expect(tab?.columnCount).toBeLessThan(26);
     expect(tab?.rowCount).toBe(tab?.rows.length);
@@ -161,10 +162,11 @@ describe("the readable tabs and summary are written once after a run of saves", 
     });
     await session.idle();
     const id = session.state.workbook?.id ?? "";
-    // Both months and the summary share one batch after the run of saves.
+    // Both months and the summary share one batch after the run of saves; the archive's two pages share another.
     expect(
       google.batches.filter((batch) => batch.some((request) => request["updateCells"] !== undefined)),
-    ).toHaveLength(1);
+    ).toHaveLength(2);
+    expect(google.callsMatching(/^POST \/v4\/spreadsheets\/sheet-[^/]+:batchUpdate$/u)).toHaveLength(1);
     expect(google.tab(id, "Bank 2026-01-31")?.rows.length).toBeGreaterThan(5);
     expect(google.tab(id, "Bank 2026-02-28")?.rows.length).toBeGreaterThan(5);
   });

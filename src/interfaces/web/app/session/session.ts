@@ -21,6 +21,7 @@ import { SessionCore, initialState } from "./stack/session-core";
 import { SessionAccess } from "./stack/session-access";
 import { SessionTidy } from "./stack/session-tidy";
 import { SessionFolder } from "./stack/session-folder";
+import { SessionArchive } from "./stack/session-archive";
 import { SessionSync } from "./stack/session-sync";
 import { SessionRecords } from "./stack/session-records";
 import { SessionRestore } from "./stack/session-restore";
@@ -61,6 +62,7 @@ export class Session {
   private readonly access: SessionAccess;
   private readonly tidy: SessionTidy;
   private readonly folder: SessionFolder;
+  private readonly archive: SessionArchive;
   private readonly sync: SessionSync;
   private readonly restore: SessionRestore;
 
@@ -72,7 +74,8 @@ export class Session {
     this.access = new SessionAccess(this.core, () => this.sync.refreshIfNeeded());
     this.tidy = new SessionTidy(this.core, this.access, this);
     this.folder = new SessionFolder(this.core, this.access);
-    this.sync = new SessionSync(this.core, this.access, this.tidy, this.folder, this);
+    this.archive = new SessionArchive(this.core, this.access, this.folder);
+    this.sync = new SessionSync(this.core, this.access, this.tidy, this.folder, this.archive, this);
     this.save = new SessionRecords(this.core, this.access, this.sync).save;
     this.restore = new SessionRestore(this.core, this.access, this.sync, this);
     this.access.hint = deps.accountHint?.load(deps.clientId) ?? null;
@@ -153,13 +156,15 @@ export class Session {
     return this.sync.verifyHistory();
   }
 
-  /** Checks both record stores, then rebuilds and organizes their readable views, and puts the sheet in its folder. */
+  /** Checks both record stores, rebuilds their readable views, puts the sheet in its folder and completes the archive. */
   async tidySheet(): Promise<TidyOutcome> {
     const { workbook } = this.core.current;
     const { generation } = this.core;
     const outcome = await this.tidy.tidySheet();
     if (outcome.status !== "tidied" || workbook === null) return outcome;
-    return { ...outcome, folder: await this.folder.placeOrganized(workbook, generation) };
+    const folder = await this.folder.placeOrganized(workbook, generation);
+    const archive = await this.archive.build(workbook, generation);
+    return { ...outcome, folder, ...(archive.status === "superseded" ? {} : { archive }) };
   }
 
   /** Looks, with access it already has, whether the spreadsheet is in the FolioDash folder. It reads only. */
@@ -168,13 +173,18 @@ export class Session {
   }
 
   /** Moves the spreadsheet into the FolioDash folder, making the folder if there is none. `chosen` settles several. */
-  placeInFolder(chosen?: string): Promise<FolderOutcome> {
-    return this.folder.place(chosen);
+  async placeInFolder(chosen?: string): Promise<FolderOutcome> {
+    const { workbook } = this.core.current;
+    const { generation } = this.core;
+    const outcome = await this.folder.place(chosen);
+    if (outcome.status === "placed" && workbook !== null) this.archive.folderChosen(workbook, generation);
+    return outcome;
   }
 
-  /** Resolves when the readable tabs written after a save have finished. They never delay a save and never affect it. */
-  idle(): Promise<void> {
-    return this.tidy.idle();
+  /** Resolves when the readable tabs and pages written after a save have finished. They never delay or affect a save. */
+  async idle(): Promise<void> {
+    await this.tidy.idle();
+    await this.archive.idle();
   }
 
   /** Whether the next click should renew Google access quietly: a remembered connection with little or no access left. */
@@ -331,6 +341,7 @@ export class Session {
     this.tidy.organizationCheck = null;
     this.tidy.organizing = null;
     this.folder.forget();
+    this.archive.forget();
     this.core.set({
       mode: "signed-out",
       ledger: EMPTY_LEDGER,

@@ -80,6 +80,8 @@ If the selected route fails its live proof, report the exact limitation and revi
 
 The owner requires the workbook to be readable and consistently organized as well as serving as storage. The [spreadsheet organization contract](../operations/spreadsheet-organization.md) defines the implemented reports, tab order, formatting and safe maintenance. This presentation amendment does not change financial authority: **imports alone cannot recover contributions, withdrawals, opening net invested or corrections**. Those facts are not contained in valuation numbers.
 
+A second spreadsheet, the statement archive, holds a readable copy of each bank statement and has no authority: nothing reads it ([the statement archive](../operations/spreadsheet-organization.md#the-statement-archive)).
+
 Proposed minimum roles, not final tab names or a migration to run now:
 
 | Role               | Contents                                                                                            | Authority                                                     |

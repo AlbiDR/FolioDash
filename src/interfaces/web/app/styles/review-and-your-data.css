@@ -144,7 +144,9 @@
 .place > h3 {
   font-weight: var(--weight-semibold);
 }
-.place > p {
+.place > p,
+.place-archive p {
+  margin: 0;
   color: var(--color-muted);
   text-wrap: pretty;
 }

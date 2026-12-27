@@ -9,11 +9,15 @@ export const DEMO_SITUATIONS: readonly {
   /** What to expect, and where to look first. */
   readonly hint: string;
 }[] = [
-  { id: "settled", label: "Everything in order", hint: "Connected, up to date, with the sheet in its folder." },
+  {
+    id: "settled",
+    label: "Everything in order",
+    hint: "Connected, up to date, with the sheet and its archive in their folder.",
+  },
   {
     id: "older",
     label: "An older sheet, not in a folder yet",
-    hint: "Connected, with a sheet from before the FolioDash folder existed. Organize your data moves it.",
+    hint: "Connected, with a sheet from before the FolioDash folder existed. Organize your data moves it and adds the archive.",
   },
   {
     id: "folders",
