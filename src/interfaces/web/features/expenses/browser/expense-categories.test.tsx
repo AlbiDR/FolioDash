@@ -87,8 +87,8 @@ it("keeps the height of every row when amounts are hidden, and says no share", a
   host.style.containerType = "inline-size";
   // As on the page: a line has the app's own height, and the font is there, so dots stand no taller than digits.
   host.style.lineHeight = "var(--leading-body)";
-  draw(false);
-  await document.fonts.ready;
+  host.style.fontFamily = "var(--font-body)";
+  await Promise.all(["400 1rem Inter", "600 1rem Inter"].map((font) => document.fonts.load(font)));
   try {
     for (const width of ["360px", "760px"]) {
       host.style.width = width;

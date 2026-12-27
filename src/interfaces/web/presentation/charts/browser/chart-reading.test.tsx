@@ -192,7 +192,9 @@ it("keeps two amounts of millions side by side on every phone, in the same place
       return [left, top, width, height].map((side) => Math.round(side * 10) / 10);
     });
   };
-  await document.fonts.ready;
+  // The app's own font, as on the page: a system's font can be wider than the room.
+  host.style.fontFamily = "var(--font-body)";
+  await Promise.all(["400 1rem Inter", "600 1rem Inter"].map((font) => document.fonts.load(font)));
   try {
     for (const width of [241, 281, 311, 600]) {
       host.style.width = `${String(width)}px`;
@@ -207,5 +209,6 @@ it("keeps two amounts of millions side by side on every phone, in the same place
     }
   } finally {
     host.style.width = "600px";
+    host.style.fontFamily = "";
   }
 });
