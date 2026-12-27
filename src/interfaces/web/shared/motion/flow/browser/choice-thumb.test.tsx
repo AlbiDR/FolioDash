@@ -4,6 +4,7 @@ import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import "../../../tokens.css";
 import "../../../../app/styles/controls-and-charts.css";
+import "../../../ui/control-feedback.css";
 import { RangeSelector } from "../../../ui/range-selector";
 
 const host = document.createElement("div");
@@ -64,6 +65,12 @@ function at(time: number): readonly [number, number] {
   }
   return box(thumb());
 }
+
+it("keeps the width of a pressed option, by which the thumb is measured", () => {
+  show("6M");
+  // The general rule for a pressed button scales it by this value, and it wins over a plain `scale` of the option.
+  for (const name of NAMES) expect(getComputedStyle(option(name)).getPropertyValue("--control-sink")).toBe("1");
+});
 
 it("lies over the chosen option at once on arrival, on all four sides", () => {
   show("6M");

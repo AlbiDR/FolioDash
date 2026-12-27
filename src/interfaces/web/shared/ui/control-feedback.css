@@ -412,6 +412,7 @@
   --interaction-family: period-option;
 }
 .shell .choice-track button:not(:disabled) {
+  --control-sink: 1; /* its word sinks alone: the thumb is measured by the option, which has to keep its width */
   outline: 0 solid var(--focus-ink, var(--color-accent));
   outline-offset: 0;
   background: transparent;
@@ -421,9 +422,6 @@
     box-shadow var(--duration-short) var(--ease-smooth),
     outline-width var(--duration-short) var(--ease-smooth),
     outline-offset var(--duration-short) var(--ease-smooth);
-}
-.shell .choice-track button:not(:disabled):active {
-  scale: none;
 }
 .shell .choice-track button:not([aria-pressed="true"], [aria-current], [data-chosen]) {
   --control-press: inset 0 0 0 999px var(--tint-press), var(--depth-well);
