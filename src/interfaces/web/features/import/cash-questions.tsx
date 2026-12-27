@@ -1,14 +1,8 @@
 import type { JSX } from "preact";
 import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
 import { applyImport, planImport } from "../../../../core/statements/import-plan";
-import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
-import type {
-  CheckResult,
-  RecordRequest,
-  RecordResult,
-  RemoteSave,
-} from "../../../../applications/import/import-model";
+import type { RecordRequest, RemoteSave } from "../../../../applications/import/import-model";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
 import type { LedgerState, StatementCadence } from "../../../../core/portfolio/ledger";
 import { computeMetrics } from "../../../../core/portfolio/metrics";
@@ -22,51 +16,24 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import { Presence } from "../../shared/ui/presence";
 import { KeptShares } from "./shares/kept-shares";
 import { type ShareReview, settleShares } from "./shares/share-answers";
-import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";
 import { RadioChoices } from "../../shared/controls/radio-choices";
 import { countOf } from "../../presentation/count-text";
-import { SaveOutcome, type SaveToExplain } from "../../presentation/save-outcome";
-import { type CheckProblem, type SaveProblem, saveText } from "../../presentation/save-text";
-import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
+import { saveText } from "../../presentation/save-text";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { IssueList } from "../../shared/controls/issue-list";
 import { Button } from "../../shared/controls/actions/button";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useImportStep } from "./steps/use-import-step";
+import { useStatementSave } from "./steps/use-statement-save";
 import "./styles/review.css";
 
 const MONEY_MOVED_CHOICES = [
   ["yes", "Yes, money went in or out"],
   ["no", "No money moved"],
 ] as const;
-
-type SaveState =
-  | { readonly name: "idle" }
-  | { readonly name: "saving"; readonly checking?: boolean }
-  /** The save, or a check of it, was answered, and the answer still has to be explained. */
-  | { readonly name: "answered"; readonly answer: SaveProblem | CheckProblem };
-
-/** The notice for an answer. A rejection lists its reasons. */
-function explain(answer: SaveProblem | CheckProblem): SaveToExplain<SaveProblem | CheckProblem> {
-  const { statement } = saveText;
-  const [title, text] =
-    answer.status === "not-recorded" || answer.status === "cannot-tell"
-      ? [statement.checkedTitle[answer.status], statement.checked(answer)]
-      : [statement.title[answer.status], statement.text(answer)];
-  return {
-    answer,
-    title,
-    words: (
-      <>
-        <p>{text}</p>
-        {answer.status === "rejected" && <IssueList items={answer.messages} />}
-      </>
-    ),
-  };
-}
 
 export function CashQuestions(props: {
   readonly statement: ReviewStatement;
@@ -89,18 +56,18 @@ export function CashQuestions(props: {
   readonly shares?: ShareReview;
   readonly onSaveLock?: (locked: boolean) => void;
 }): JSX.Element {
-  const [saving, setSaving] = useState<SaveState>({ name: "idle" });
   const prefix = useId();
-  const inFlight = useRef(false);
   const questions = useRef<HTMLElement>(null);
   const focusAfterRender = useFocusAfterRender();
-  const locked = saving.name === "saving" || (saving.name === "answered" && isUncertainSave(saving.answer));
-  const stale = saving.name === "answered" && saving.answer.status === "stale";
-  const savingLabel = saving.name === "saving" && saving.checking === true ? "Checking the save…" : "Saving statement…";
-  useReportedLock(locked, props.onSaveLock);
-  // One id per user action. It is kept across a failed attempt so a retry cannot be recorded twice.
-  const [sent, setSent] = useState<SentSave | null>(null);
-  const { check } = useSaveCheck({ save: props.save, workbookId: props.workbookId, sent });
+  const { save } = props;
+  const sending = useStatementSave({
+    save,
+    workbookId: props.workbookId,
+    ledger: props.ledger,
+    onRecord: props.onRecord,
+    onSaveLock: props.onSaveLock,
+  });
+  const { busy, locked, stale } = sending;
   const [answers, setAnswers] = useState<Readonly<Record<string, Answer>>>(props.initialDraft?.answers ?? {});
   const [moneyMoved, setMoneyMoved] = useState<"yes" | "no" | "">(props.initialDraft?.moneyMoved ?? "");
   useEffect(() => {
@@ -134,57 +101,14 @@ export function CashQuestions(props: {
     };
   }
 
-  function settle(answer: RecordResult | CheckResult): void {
-    switch (answer.status) {
-      case "recorded":
-        props.onRecord(answer.ledger);
-        return;
-      // This command is over: what is sent next is a new save with an id of its own.
-      case "stale":
-      case "rejected":
-      case "damaged":
-      case "not-recorded":
-        setSent(null);
-        setSaving({ name: "answered", answer });
-        return;
-      case "not-saved":
-      case "saved-not-reloaded":
-      case "unknown":
-      case "cannot-tell":
-        setSaving({ name: "answered", answer });
-        return;
-    }
-  }
-
-  async function saveToGoogle(save: RemoteSave, commands: typeof built.commands): Promise<void> {
-    if (inFlight.current || locked) return;
-    inFlight.current = true;
-    const id = sent?.commandId ?? save.newCommandId();
-    setSent({ commandId: id, workbookId: props.workbookId });
-    setSaving({ name: "saving" });
-    try {
-      settle(await save.record(requestFor(commands), id, props.ledger.revision));
-    } catch {
-      setSaving({ name: "answered", answer: { status: "unknown", message: saveText.statement.lost } });
-    } finally {
-      inFlight.current = false;
-    }
-  }
-
-  function checkSave(): void {
-    if (sent === null) return;
-    setSaving({ name: "saving", checking: true });
-    void check(saveText.statement.notChecked, settle);
-  }
-
   /** Saves commands that have already been validated into a recordable result. */
   function submit(commands: typeof built.commands, state: LedgerState): void {
     if (props.onReview !== undefined) {
       props.onReview(requestFor(commands), state);
       return;
     }
-    if (props.save !== undefined) {
-      void saveToGoogle(props.save, commands);
+    if (save !== undefined) {
+      void sending.send(requestFor(commands));
       return;
     }
     const final = applyImport(props.ledger, props.statement, props.date, commands, props.createRevision(), cadence);
@@ -192,7 +116,7 @@ export function CashQuestions(props: {
   }
 
   function record(): void {
-    if (locked || inFlight.current) return;
+    if (locked) return;
     setAttempted(true);
     if (result === null || !result.ok) {
       focusAfterRender(() =>
@@ -222,7 +146,7 @@ export function CashQuestions(props: {
   useHeightGlide(head, place, Infinity, ["--time-notice", "--ease-morph"]);
 
   function recordNothingMoved(): void {
-    if (quick === null || locked || inFlight.current) return;
+    if (quick === null || locked) return;
     setMoneyMoved("no");
     submit(quick.commands, quick.state);
   }
@@ -274,9 +198,9 @@ export function CashQuestions(props: {
             </p>
             <PendingButton
               level="primary"
-              busy={saving.name === "saving"}
+              busy={busy}
               label="No money moved, save"
-              busyLabel={savingLabel}
+              busyLabel={sending.busyLabel}
               onClick={recordNothingMoved}
               disabled={locked || stale || blocked}
             />
@@ -359,18 +283,7 @@ export function CashQuestions(props: {
             Some questions above still need an answer.
           </LiveStatus>
         </ShowWhen>
-        <LiveStatus as="div" busy={saving.name === "saving"} class="status">
-          {saving.name === "saving" && (
-            <p>
-              {saving.checking === true ? "Checking your spreadsheet without writing…" : "Saving to your spreadsheet…"}
-            </p>
-          )}
-        </LiveStatus>
-        <SaveOutcome
-          level={4}
-          outcome={saving.name === "answered" ? explain(saving.answer) : null}
-          check={props.save === undefined ? undefined : { onCheck: checkSave }}
-        />
+        {sending.outcome}
       </div>
       <aside class="questions-rail" aria-labelledby={`${prefix}-rail-heading`}>
         <h4 id={`${prefix}-rail-heading`}>{props.onReview === undefined ? "Ready to save?" : "Ready to continue?"}</h4>
@@ -409,9 +322,9 @@ export function CashQuestions(props: {
         <ShowWhen value={!quickOffered} class="rail-action">
           <PendingButton
             level="primary"
-            busy={saving.name === "saving"}
+            busy={busy}
             label={props.onReview === undefined ? "Confirm and record" : "Keep these answers and continue"}
-            busyLabel={savingLabel}
+            busyLabel={sending.busyLabel}
             onClick={record}
             disabled={locked || stale || blocked}
           />
