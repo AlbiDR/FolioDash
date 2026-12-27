@@ -78,8 +78,8 @@ export interface LineChartProps {
   /** Names an observation as its exact day, then its kind, wherever it is read. Defaults to `formatTime` alone. */
   readonly nameObservation?: (time: number) => ObservationName;
   readonly formatValue: (value: number) => string;
-  /** Short axis labels may use k/M; the exact formatter still owns the readout, accessible name and values table. */
-  readonly formatAxisValue?: (value: number) => string;
+  /** Short axis labels may use k/M; the exact formatter still owns the readout, accessible name and values table. It is told every tick of the axis, so close ones can be kept apart. */
+  readonly formatAxisValue?: (value: number, ticks: readonly number[]) => string;
   /** Extend the value axis to zero. Off by default: the axis fits the data. */
   readonly includeZero?: boolean;
   /** Start the axis at zero; lines stay on or above it (line-chart-geometry.ts). */
@@ -182,7 +182,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const last = useRef(geometry);
   if (!geometry.empty) last.current = geometry;
   const drawn = last.current;
-  valueAxis.labels.current = drawn.yTicks.map((tick) => formatAxisValue(tick.value));
+  const ticks = drawn.yTicks.map((tick) => tick.value);
+  const axisLabel = (value: number): string => formatAxisValue(value, ticks);
+  valueAxis.labels.current = ticks.map(axisLabel);
   const axis = useAxisLabels(
     dropRepeatedLabels(
       drawn.xTicks.map((tick) => ({
@@ -392,7 +394,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
               geometry={drawn}
               right={layout.width}
               hidden={hidden}
-              label={formatAxisValue}
+              label={axisLabel}
             />
             <TimeAxis group={axis.group} labels={axis.labels} y={baseline + 18} />
           </g>
@@ -424,7 +426,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
             <ChartInspectionDots {...read} time={activeTime} highlight={highlight} />
           </ReadingFade>
         </svg>
-        <AxisVeil axis={valueAxis.group} hidden={hidden} label={formatAxisValue} />
+        <AxisVeil axis={valueAxis.group} hidden={hidden} label={axisLabel} />
         <ReadingFade as="div" show={pill !== null} from={readFrom}>
           {pill !== null && (
             <DatePill

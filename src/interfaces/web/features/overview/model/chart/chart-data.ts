@@ -40,26 +40,37 @@ export function priceLabel(value: number): string {
 }
 
 /** Building a number formatter costs far more than using one, so each number of decimals keeps its own from first use. */
-const axisFormats = new Map<number, Intl.NumberFormat>();
-function axisFormat(digits: number): Intl.NumberFormat {
-  let format = axisFormats.get(digits);
+const axisFormats = new Map<string, Intl.NumberFormat>();
+function axisFormat(digits: number, least: number): Intl.NumberFormat {
+  const key = `${String(least)}-${String(digits)}`;
+  let format = axisFormats.get(key);
   if (format === undefined) {
-    format = new Intl.NumberFormat("it-IT", { maximumFractionDigits: digits });
-    axisFormats.set(digits, format);
+    format = new Intl.NumberFormat("it-IT", { minimumFractionDigits: least, maximumFractionDigits: digits });
+    axisFormats.set(key, format);
   }
   return format;
 }
 
 /** The number formatter writes a hyphen for a negative figure; an axis shows the same minus sign as every amount. */
-function axisNumber(value: number, digits: number): string {
-  return axisFormat(digits).format(value).replace("-", MINUS_SIGN);
+function axisNumber(value: number, digits: number, least = 0): string {
+  return axisFormat(digits, least).format(value).replace("-", MINUS_SIGN);
 }
 
-/** A price on the axis: up to two decimals below ten euros and one above, so close ticks such as 11,5 and 12 stay apart. */
-export function priceAxisLabel(value: number): string {
+/** The most decimals an axis price is written with, as many as a bank prints. */
+const PRICE_DIGITS = 4;
+
+/**
+ * A price on the axis: up to two decimals below ten euros and one above, so close ticks such as 11,5 and 12 stay apart.
+ * On an axis so narrow that this would round one of its `ticks`, every label takes the decimals the finest one needs.
+ */
+export function priceAxisLabel(value: number, ticks: readonly number[] = []): string {
   if (!Number.isFinite(value)) return "";
-  const digits = value !== 0 && Math.abs(value) < 10 ? 2 : 1;
-  return axisNumber(value, digits);
+  const usual = (tick: number): number => (tick !== 0 && Math.abs(tick) < 10 ? 2 : 1);
+  const written = (tick: number, digits: number): boolean => Math.abs(Number(tick.toFixed(digits)) - tick) < 1e-9;
+  if (ticks.every((tick) => written(tick, usual(tick)))) return axisNumber(value, usual(value));
+  let digits = 2;
+  while (digits < PRICE_DIGITS && !ticks.every((tick) => written(tick, digits))) digits += 1;
+  return axisNumber(value, digits, digits);
 }
 
 /** Axis display only: k denotes thousands, M millions. Readouts and tables always retain euroLabel's exact cents. */

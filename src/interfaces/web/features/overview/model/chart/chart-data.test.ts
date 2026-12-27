@@ -75,6 +75,18 @@ describe("value per share text (FD-034)", () => {
     expect(priceLabel(Number.NaN)).toBe("");
   });
 
+  it("gives every label of a narrow axis the decimals that keep its ticks apart", () => {
+    const narrow = [12.34, 12.36, 12.4, 12.42, 12.44];
+    expect(narrow.map((tick) => priceAxisLabel(tick, narrow))).toEqual(["12,34", "12,36", "12,40", "12,42", "12,44"]);
+    const finer = [101.005, 101.01, 101.015];
+    expect(finer.map((tick) => priceAxisLabel(tick, finer))).toEqual(["101,005", "101,010", "101,015"]);
+    // Never past the four decimals a bank prints, and a wide axis keeps its short labels.
+    expect(priceAxisLabel(12.00001, [12.00001, 12.00002])).toBe("12,0000");
+    const wide = [165, 180, 190, 200, 210];
+    expect(wide.map((tick) => priceAxisLabel(tick, wide))).toEqual(["165", "180", "190", "200", "210"]);
+    expect([11.5, 12, 12.5].map((tick) => priceAxisLabel(tick, [11.5, 12, 12.5]))).toEqual(["11,5", "12", "12,5"]);
+  });
+
   it("writes an axis price with up to two decimals below ten euros and one above", () => {
     expect(priceAxisLabel(11.5)).toBe("11,5");
     expect(priceAxisLabel(12)).toBe("12");
