@@ -28,9 +28,13 @@ async function openApp(): Promise<void> {
   const { App } = await import("../app");
   render(<App />, host);
 }
+/** Presses a button once it can be pressed: while the account is being checked its actions are off. */
+async function press(words: string): Promise<void> {
+  await expect.poll(() => button(words)?.disabled, { timeout: 10_000 }).toBe(false);
+  button(words)?.click();
+}
 async function startDemo(): Promise<void> {
-  await expect.poll(() => button("Start demo mode"), { timeout: 10_000 }).toBeDefined();
-  button("Start demo mode")?.click();
+  await press("Start demo mode");
   await expect.poll(chip, { timeout: 10_000 }).not.toBeNull();
 }
 
@@ -68,11 +72,20 @@ it("puts the person's own data aside, changes none of it, and brings it back", a
   await startDemo();
   expect(host.textContent).toContain("Made up, nothing to open");
   expect(host.querySelector('a[href="https://example.test/own"]')).toBeNull();
-  button("Sync now")?.click();
-  await expect.poll(() => host.textContent, { timeout: 10_000 }).toContain("Already up to date");
-  button("Forget this device")?.click();
+  await expect.poll(() => host.textContent, { timeout: 10_000 }).toContain("Your last Google check completed");
+  // A press overtaken by the automatic check gives no answer of its own, so it is pressed again, as a person would.
+  await expect
+    .poll(
+      () => {
+        if (!host.textContent.includes("Already up to date")) button("Sync now")?.click();
+        return host.textContent;
+      },
+      { timeout: 10_000 },
+    )
+    .toContain("Already up to date");
+  await press("Forget this device");
   await new Promise((done) => setTimeout(done, 550));
-  button("Yes, forget this device")?.click();
+  await press("Yes, forget this device");
   await expect.poll(() => host.textContent).toContain("Not set up yet.");
   expect(kept()).toBe(before);
 
