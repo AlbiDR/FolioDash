@@ -80,11 +80,15 @@ it("dims nothing for a category without a piece, or while amounts are hidden", (
   expect(bar()?.hasAttribute("data-pointing")).toBe(false);
 });
 
-it("keeps the height of every row when amounts are hidden, and says no share", () => {
+it("keeps the height of every row when amounts are hidden, and says no share", async () => {
   const heights = () => [...host.querySelectorAll(".expense-category-legend li")].map((row) => row.clientHeight);
   // The rows of a phone, and the columns of a wide card.
   host.style.containerName = "expense-averages";
   host.style.containerType = "inline-size";
+  // As on the page: a line has the app's own height, and the font is there, so dots stand no taller than digits.
+  host.style.lineHeight = "var(--leading-body)";
+  draw(false);
+  await document.fonts.ready;
   try {
     for (const width of ["360px", "760px"]) {
       host.style.width = width;
