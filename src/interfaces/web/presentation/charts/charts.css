@@ -21,6 +21,7 @@
 /* The figures over a chart (portfolio-mobile-redesign.md, Performance): each line's key and name over its latest amount.
  * Every amount is one size; net invested, the dashed line, is told apart by its gray. */
 .chart-readout {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -35,12 +36,9 @@
   flex-basis: 100%;
 }
 
-/* The room of any amount under a million (999.999,99€ is 136px wide), never taken from the figure, so the figures stand in
- * the same places and on the same lines whether amounts are shown or hidden. */
 .chart-readout-item {
   display: inline-grid;
   gap: var(--space-1);
-  min-width: 8.625rem;
   max-width: 100%;
 }
 
@@ -53,8 +51,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Every value has the room of 9.999.999,99€ (7.07 of its own text size), shown or hidden, and never takes it from the
+ * figure. Its size follows the width of the chart, so two of them always stand side by side, on the narrowest phone too:
+ * the figures keep their places and their lines whether amounts are shown or hidden, and their size says nothing. */
 .chart-readout-value {
-  font-size: var(--text-title);
+  min-inline-size: 7.1em;
+  font-size: min(var(--text-title), (100cqi - var(--space-3)) / 14.3);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;

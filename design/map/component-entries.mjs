@@ -269,7 +269,7 @@ export const components = {
     code: ["presentation/charts/inspection/inspection-readout.tsx", "presentation/charts/line-chart-parts.tsx", "presentation/charts/charts.css"],
     variants: {}, states: [],
     status: "same",
-    notes: ["Drawn for the eye only (aria-hidden): the figures are also in the values table.", "It keeps the latest figures while a date is read; the date's own are in Chart values."],
+    notes: ["Drawn for the eye only (aria-hidden): the figures are also in the values table.", "It keeps the latest figures while a date is read; the date's own are in Chart values.", "On a phone the figure is smaller than Title: its size follows the width of the chart, so two amounts under ten million stand side by side, shown or hidden."],
   },
   "Share bar piece": {
     app: "one part of ShareBar, which HoldingsShareBar and the Expenses categories fill",

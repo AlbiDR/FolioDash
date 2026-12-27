@@ -8,6 +8,7 @@ import type { ChartSeries } from "../line-chart-geometry";
 import { PrivacyProvider } from "../../privacy/privacy";
 import "../../../shared/tokens.css";
 import "../../../app/styles/controls-and-charts.css";
+import "../../privacy/veil/veil.css";
 import "../charts.css";
 import "../chart-inspection.css";
 import "../../../shared/ui/motion/layers.css";
@@ -159,4 +160,52 @@ it("shows only the note when a chart without periods has nothing to plot", async
   });
   expect(find(".chart-empty-box").textContent).toBe("Nothing to plot");
   expect(host.querySelector(".chart-svg")).toBeNull();
+});
+
+it("keeps two amounts of millions side by side on every phone, in the same places when they are hidden", async () => {
+  const millions: ChartSeries[] = ["Portfolio value", "Net invested"].map((label, index) => ({
+    id: label,
+    label,
+    points: [0, 1].map((at) => ({ time: START + at * 30 * DAY, value: 9_999_999 - index })),
+  }));
+  const places = async (hidden: boolean) => {
+    await act(() => {
+      render(
+        <PrivacyProvider hidden={hidden}>
+          <LineChart
+            id="t"
+            title="Performance"
+            description="Synthetic millions"
+            series={millions}
+            updateKey="All"
+            inspectionTooltip
+            formatTime={month}
+            emptyMessage="Nothing to plot"
+            formatValue={(value) => (hidden ? "\u2022\u2022\u2022\u2022€" : `${value.toLocaleString("de-DE")},99€`)}
+          />
+        </PrivacyProvider>,
+        host,
+      );
+    });
+    return [...host.querySelectorAll(".chart-readout-value")].map((value) => {
+      const { left, top, width, height } = value.getBoundingClientRect();
+      return [left, top, width, height].map((side) => Math.round(side * 10) / 10);
+    });
+  };
+  await document.fonts.ready;
+  try {
+    for (const width of [241, 281, 311, 600]) {
+      host.style.width = `${String(width)}px`;
+      const shown = await places(false);
+      expect(find(".chart-readout-value").textContent).toBe("9.999.999,99€");
+      expect(shown).toHaveLength(2);
+      expect(shown[1]?.[1]).toBe(shown[0]?.[1]);
+      // One line each: the figure is not broken inside its room.
+      const text = find(".chart-readout-value .animated-figure");
+      expect(text.getClientRects()).toHaveLength(1);
+      expect(await places(true)).toStrictEqual(shown);
+    }
+  } finally {
+    host.style.width = "600px";
+  }
 });
