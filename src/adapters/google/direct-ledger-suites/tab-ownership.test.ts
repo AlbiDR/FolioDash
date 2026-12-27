@@ -18,6 +18,12 @@ import {
 const BANK_TABS_GUIDE =
   "Workbook guide: FolioDash shows portfolio totals, holdings and statement history. Work expenses contains daily costs and recaps. Blue Bank tabs preserve each kept statement. Grey hidden tabs hold the checked records. Edit financial history in FolioDash; these readable views are rebuilt after saves. Personal tabs are preserved.";
 
+/** The fund rows' headings before a sold fund was measured over its total invested, by the ones that replaced them. */
+const OLD_HEADINGS: ReadonlyMap<string, string> = new Map([
+  ["Net invested (if closed: total invested)", "Net invested"],
+  ["Gain as a share of invested", "Gain as a share of net invested"],
+]);
+
 describe("generated tab ownership", () => {
   const grid = () => rawGrid({ date1904: false, rows: [[{ kind: "text", text: "Synthetic view" }]] });
 
@@ -113,7 +119,11 @@ describe("generated tab ownership", () => {
     original.developerMetadata = [];
     original.rows = readableView(january.state).cells.map((row) =>
       row.map(({ value }) =>
-        value === "Portfolio value" ? label : String(value).startsWith("Workbook guide:") ? BANK_TABS_GUIDE : value,
+        value === "Portfolio value"
+          ? label
+          : String(value).startsWith("Workbook guide:")
+            ? BANK_TABS_GUIDE
+            : (OLD_HEADINGS.get(String(value)) ?? value),
       ),
     );
     expect(original.rows.flat()).toEqual(expect.arrayContaining([label, BANK_TABS_GUIDE]));
@@ -121,6 +131,23 @@ describe("generated tab ownership", () => {
     expect(original.rows.flat()).toContain("Portfolio value");
     expect(original.rows.flat()).not.toContain("Fund value");
     expect(original.rows.flat()).not.toContain(BANK_TABS_GUIDE);
+    expect(google.workbooks.get(workbook.id)?.size).toBe(2);
+  });
+
+  it("recognises an unmarked summary written before a sold fund was measured over its total invested", async () => {
+    const { google, deps } = setup();
+    const workbook = await readyWorkbook(google);
+    await commitDirect(deps, google.token, workbook.id, first());
+    const january = await readDirect(google.client, google.token, workbook.id);
+    if (january.status !== "ok") throw new Error("setup failed");
+    const original = google.tab(workbook.id, VIEW_TAB);
+    if (original === undefined) throw new Error("setup failed");
+    original.developerMetadata = [];
+    original.rows = readableView(january.state).cells.map((row) =>
+      row.map(({ value }) => OLD_HEADINGS.get(String(value)) ?? value),
+    );
+    expect(await refreshView(google.client, google.token, workbook.id, january.state)).toBe(true);
+    expect(original.rows.flat()).toContain("Gain as a share of invested");
     expect(google.workbooks.get(workbook.id)?.size).toBe(2);
   });
 

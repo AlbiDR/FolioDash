@@ -9,6 +9,13 @@ const PERCENT = "0.00%";
 const TOTAL_LABEL = "Portfolio value";
 const OLD_TOTAL_LABEL = "Fund value";
 
+/**
+ * How the fund rows give what was invested. A closed fund's gain is over all the money paid into it (FD-038), as in the
+ * app. Earlier builds gave every fund's net invested, which for a closed one is only what the sale left.
+ */
+const INVESTED = ["Net invested (if closed: total invested)", "Gain as a share of invested"] as const;
+const OLD_INVESTED = ["Net invested", "Gain as a share of net invested"] as const;
+
 const percent = (value: number | null): GridCell =>
   value === null ? plainCell("") : { value, format: PERCENT, emphasis: null };
 
@@ -26,7 +33,7 @@ const GUIDE =
  * it is a view and never a record, and it says so.
  */
 export function readableView(state: LedgerState): Grid {
-  return reportGrid(state, computeMetrics(state), GUIDE, TOTAL_LABEL);
+  return reportGrid(state, computeMetrics(state), GUIDE, TOTAL_LABEL, INVESTED);
 }
 
 /** Known previous layouts and saved dates, for validating unmarked generated views.
@@ -39,10 +46,11 @@ export function previousReadableViews(state: LedgerState): readonly Grid[] {
   return Array.from({ length: metrics.length + 1 }, (_, count) => {
     const prefix = metrics.slice(0, count);
     return [
-      reportGrid(state, prefix, FIRST_NOTICE, OLD_TOTAL_LABEL),
-      reportGrid(state, prefix, BANK_TABS_GUIDE, OLD_TOTAL_LABEL),
-      reportGrid(state, prefix, BANK_TABS_GUIDE, TOTAL_LABEL),
-      ...(count < metrics.length ? [reportGrid(state, prefix, GUIDE, TOTAL_LABEL)] : []),
+      reportGrid(state, prefix, FIRST_NOTICE, OLD_TOTAL_LABEL, OLD_INVESTED),
+      reportGrid(state, prefix, BANK_TABS_GUIDE, OLD_TOTAL_LABEL, OLD_INVESTED),
+      reportGrid(state, prefix, BANK_TABS_GUIDE, TOTAL_LABEL, OLD_INVESTED),
+      reportGrid(state, prefix, GUIDE, TOTAL_LABEL, OLD_INVESTED),
+      ...(count < metrics.length ? [reportGrid(state, prefix, GUIDE, TOTAL_LABEL, INVESTED)] : []),
     ];
   }).flat();
 }
@@ -52,6 +60,7 @@ function reportGrid(
   metrics: readonly StatementMetrics[],
   notice: string,
   totalLabel: string,
+  invested: typeof INVESTED | typeof OLD_INVESTED,
 ): Grid {
   const title = [plainCell("FolioDash", "strong")];
   const latest = metrics[metrics.length - 1];
@@ -71,7 +80,7 @@ function reportGrid(
     [label("Gain"), euroCell(latest.gain)],
     [label("Gain as a share of net invested"), percent(latest.gainPercent)],
     [],
-    ["Fund", "ISIN", "Status", "Value", "Net invested", "Gain", "Gain as a share of net invested"].map(head),
+    ["Fund", "ISIN", "Status", "Value", invested[0], "Gain", invested[1]].map(head),
   ];
   const names = new Map(state.funds.map((fund) => [fund.isin, fund.name]));
   const funds = Object.entries(latest.funds).sort(([, left], [, right]) =>
@@ -83,10 +92,9 @@ function reportGrid(
       plainCell(shownIsin(isin) ?? ""),
       plainCell(fund.status === "closed" ? "Closed" : "Active"),
       euroCell(fund.value),
-      euroCell(fund.netInvested),
+      euroCell(invested === INVESTED && fund.status === "closed" ? fund.totalInvested : fund.netInvested),
       euroCell(fund.gain),
-      // This column is over net invested for every fund, sold ones too, as its heading says.
-      percent(ratio(fund.gain, fund.netInvested)),
+      percent(invested === INVESTED ? fund.gainPercent : ratio(fund.gain, fund.netInvested)),
     ]);
   }
   if (notice === FIRST_NOTICE) return bufferedGrid(lines, [230, 150, 90, 120, 120, 120, 200]);
