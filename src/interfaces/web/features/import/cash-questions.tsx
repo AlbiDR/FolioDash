@@ -24,6 +24,7 @@ import { IssueList } from "../../shared/controls/issue-list";
 import { Button } from "../../shared/controls/actions/button";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useImportStep } from "./steps/use-import-step";
+import { LeftOutQuestion, unknownCategories } from "./steps/left-out-question";
 import { useStatementSave } from "./steps/use-statement-save";
 import "./styles/review.css";
 
@@ -65,9 +66,15 @@ export function CashQuestions(props: {
   const { busy, locked, stale } = sending;
   const [answers, setAnswers] = useState<Readonly<Record<string, Answer>>>(props.initialDraft?.answers ?? {});
   const [moneyMoved, setMoneyMoved] = useState<"yes" | "no" | "">(props.initialDraft?.moneyMoved ?? "");
+  const unknown = unknownCategories(props.statement.categories);
+  const [leaveOut, setLeaveOut] = useState(props.initialDraft?.leaveOut ?? false);
+  const [leaveOutRefused, setLeaveOutRefused] = useState(false);
+  const leaveOutBox = useRef<HTMLInputElement>(null);
+  /** Money the reader has no rule for is left out only on the person's word, whichever button is pressed. */
+  const leaveOutWaits = unknown.length > 0 && !leaveOut;
   useEffect(() => {
-    props.onDraft?.({ answers, moneyMoved });
-  }, [answers, moneyMoved, props.onDraft]);
+    props.onDraft?.({ answers, moneyMoved, leaveOut });
+  }, [answers, moneyMoved, leaveOut, props.onDraft]);
   const [attempted, setAttempted] = useState(false);
 
   const cadence = props.cadence ?? props.save?.cadence ?? "monthly";
@@ -95,6 +102,11 @@ export function CashQuestions(props: {
     };
   }
 
+  function askLeaveOut(): void {
+    setLeaveOutRefused(true);
+    focusAfterRender(() => leaveOutBox.current);
+  }
+
   /** Saves commands that have already been validated into a recordable result. */
   function submit(commands: typeof built.commands, state: LedgerState): void {
     if (props.onReview !== undefined) {
@@ -112,6 +124,10 @@ export function CashQuestions(props: {
   function record(): void {
     if (locked) return;
     setAttempted(true);
+    if (leaveOutWaits) {
+      askLeaveOut();
+      return;
+    }
     if (result === null || !result.ok) {
       focusAfterRender(() =>
         needsMoneyQuestion && moneyMoved === ""
@@ -141,6 +157,10 @@ export function CashQuestions(props: {
 
   function recordNothingMoved(): void {
     if (quick === null || locked) return;
+    if (leaveOutWaits) {
+      askLeaveOut();
+      return;
+    }
     setMoneyMoved("no");
     submit(quick.commands, quick.state);
   }
@@ -167,162 +187,184 @@ export function CashQuestions(props: {
   const answered = Math.max(0, rows.length - unanswered);
 
   return (
-    <section ref={questions} class="questions" aria-labelledby={`${prefix}-questions-heading`}>
-      <div class="questions-head" ref={head}>
-        <h4 id={`${prefix}-questions-heading`} tabIndex={-1}>
-          {latest === undefined ? "Starting balances" : "Money in and out"}
-        </h4>
-        {latest === undefined ? (
-          <p id={`${prefix}-opening-help`}>
-            For each fund, enter money paid in minus money received as of {formatDateLong(props.date)}. This is separate
-            from market value.
-          </p>
-        ) : (
-          <p>Since {formatDateLong(latest.date)}, count money paid in or received. Exclude price changes.</p>
-        )}
-
-        {quickOffered && latest !== undefined && (
-          <div class="quick-decision" role="group" aria-labelledby={`${prefix}-quick-question`}>
-            <p id={`${prefix}-quick-question`} class="quick-question">
-              Did money go in or out since {formatDateLong(latest.date)}?
+    <>
+      {unknown.length > 0 && (
+        <LeftOutQuestion
+          categories={unknown}
+          checked={leaveOut}
+          onCheck={setLeaveOut}
+          refused={leaveOutRefused}
+          locked={locked}
+          inputRef={leaveOutBox}
+        />
+      )}
+      <section ref={questions} class="questions" aria-labelledby={`${prefix}-questions-heading`}>
+        <div class="questions-head" ref={head}>
+          <h4 id={`${prefix}-questions-heading`} tabIndex={-1}>
+            {latest === undefined ? "Starting balances" : "Money in and out"}
+          </h4>
+          {latest === undefined ? (
+            <p id={`${prefix}-opening-help`}>
+              For each fund, enter money paid in minus money received as of {formatDateLong(props.date)}. This is
+              separate from market value.
             </p>
+          ) : (
+            <p>Since {formatDateLong(latest.date)}, count money paid in or received. Exclude price changes.</p>
+          )}
+
+          {quickOffered && latest !== undefined && (
+            <div class="quick-decision" role="group" aria-labelledby={`${prefix}-quick-question`}>
+              <p id={`${prefix}-quick-question`} class="quick-question">
+                Did money go in or out since {formatDateLong(latest.date)}?
+              </p>
+              <PendingButton
+                level="primary"
+                busy={busy}
+                label="No money moved, save"
+                busyLabel={sending.busyLabel}
+                onClick={recordNothingMoved}
+                disabled={locked || stale || blocked}
+              />
+              <Button onClick={chooseMoneyMoved} disabled={locked}>
+                Yes, money went in or out
+              </Button>
+              {!leaveOutWaits && (
+                <p class="hint">Same funds as your last statement, so there is nothing else to answer.</p>
+              )}
+            </div>
+          )}
+
+          {needsMoneyQuestion && !quickOffered && (
+            <fieldset
+              class="choice"
+              disabled={locked}
+              aria-invalid={attempted && moneyMoved === "" ? "true" : undefined}
+            >
+              <legend>Did money go in or out?</legend>
+              <div class="radio-pair">
+                <RadioChoices
+                  name={`${prefix}-money-moved`}
+                  value={moneyMoved}
+                  choices={MONEY_MOVED_CHOICES}
+                  onChoose={setMoneyMoved}
+                />
+              </div>
+              <Disclosure
+                summary="What counts as money in or out"
+                description="Extra investments, partial sales, distributions, switches."
+              >
+                <p class="hint">
+                  Include extra investments, partial sales, cash distributions and switches. New funds and full sales
+                  are reviewed separately below. For a switch, record money received from the old fund and money added
+                  to the new one.
+                </p>
+                <p id={`${prefix}-movement-help`} class="hint">
+                  <strong>Money added</strong> is contributions and money switched into a fund.{" "}
+                  <strong>Money received</strong> is the whole amount paid out by sales, withdrawals, cash distributions
+                  and switches out, not just the profit. Enter 0 where there was none.
+                </p>
+              </Disclosure>
+            </fieldset>
+          )}
+        </div>
+        <div class="questions-body">
+          {rows.map((row) => {
+            const answer = answers[row.isin] ?? BLANK;
+            const error = built.errors[row.isin];
+            const showMoney = moneyMoved === "yes" && (row.detected === "Held" || row.detected === "Reappeared");
+            return (
+              <FundQuestion
+                key={row.isin}
+                row={row}
+                answer={answer}
+                error={error}
+                showMoney={showMoney}
+                attempted={attempted}
+                locked={locked}
+                prefix={prefix}
+                update={update}
+              />
+            );
+          })}
+        </div>
+        <div class="questions-foot">
+          <ShowWhen value={result?.ok === false && result.issues}>
+            {(issues) => (
+              <LiveStatus as="div" class="review-problem" urgent tabIndex={-1}>
+                <h4>This cannot be recorded yet</h4>
+                <IssueList items={issues.map((issue) => issue.message)} />
+              </LiveStatus>
+            )}
+          </ShowWhen>
+
+          <ShowWhen value={result?.ok === true && result}>
+            {(result) => <CashSummary result={result} rows={rows} prefix={prefix} date={props.date} />}
+          </ShowWhen>
+
+          <ShowWhen value={hasErrors && attempted}>
+            <LiveStatus class="field-error" urgent>
+              Some questions above still need an answer.
+            </LiveStatus>
+          </ShowWhen>
+          {sending.outcome}
+        </div>
+        <aside class="questions-rail" aria-labelledby={`${prefix}-rail-heading`}>
+          <h4 id={`${prefix}-rail-heading`}>
+            {props.onReview === undefined ? "Ready to save?" : "Ready to continue?"}
+          </h4>
+          <p class="rail-date">{formatDateLong(props.date)}</p>
+          <ShowWhen value={rows.length > 0 && !quickOffered}>
+            <progress class="rail-progress" value={answered} max={rows.length} aria-label="Funds answered">
+              {answered} of {rows.length}
+            </progress>
+          </ShowWhen>
+          <LiveStatus class="rail-status" quietAtFirst>
+            {leaveOutWaits
+              ? "First say whether the money not counted can be left out."
+              : quickOffered
+                ? "Same funds as your last statement. Nothing else to answer."
+                : result?.ok === true
+                  ? "Every fund is answered. Ready to continue."
+                  : rows.length === 0
+                    ? "No funds to answer."
+                    : `${String(answered)} of ${countOf(rows.length, "fund")} answered.`}
+          </LiveStatus>
+          <dl class="facts stacked">
+            <div>
+              <dt>Net invested before</dt>
+              <dd>
+                <Amount cents={before?.invested ?? null} />
+              </dd>
+            </div>
+            <div>
+              <dt>Net invested after</dt>
+              <dd>
+                {after === undefined ? <span class="rail-waiting">Pending</span> : <Amount cents={after.invested} />}
+              </dd>
+            </div>
+          </dl>
+          {outlook !== undefined && changed !== undefined && (
+            <ChangeOutlook current={outlook.current} changed={changed} />
+          )}
+          <ShowWhen value={!quickOffered} class="rail-action">
             <PendingButton
               level="primary"
               busy={busy}
-              label="No money moved, save"
+              label={props.onReview === undefined ? "Confirm and record" : "Keep these answers and continue"}
               busyLabel={sending.busyLabel}
-              onClick={recordNothingMoved}
+              onClick={record}
               disabled={locked || stale || blocked}
             />
-            <Button onClick={chooseMoneyMoved} disabled={locked}>
-              Yes, money went in or out
-            </Button>
-            <p class="hint">Same funds as your last statement, so there is nothing else to answer.</p>
-          </div>
-        )}
-
-        {needsMoneyQuestion && !quickOffered && (
-          <fieldset class="choice" disabled={locked} aria-invalid={attempted && moneyMoved === "" ? "true" : undefined}>
-            <legend>Did money go in or out?</legend>
-            <div class="radio-pair">
-              <RadioChoices
-                name={`${prefix}-money-moved`}
-                value={moneyMoved}
-                choices={MONEY_MOVED_CHOICES}
-                onChoose={setMoneyMoved}
-              />
-            </div>
-            <Disclosure
-              summary="What counts as money in or out"
-              description="Extra investments, partial sales, distributions, switches."
-            >
-              <p class="hint">
-                Include extra investments, partial sales, cash distributions and switches. New funds and full sales are
-                reviewed separately below. For a switch, record money received from the old fund and money added to the
-                new one.
-              </p>
-              <p id={`${prefix}-movement-help`} class="hint">
-                <strong>Money added</strong> is contributions and money switched into a fund.{" "}
-                <strong>Money received</strong> is the whole amount paid out by sales, withdrawals, cash distributions
-                and switches out, not just the profit. Enter 0 where there was none.
-              </p>
-            </Disclosure>
-          </fieldset>
-        )}
-      </div>
-      <div class="questions-body">
-        {rows.map((row) => {
-          const answer = answers[row.isin] ?? BLANK;
-          const error = built.errors[row.isin];
-          const showMoney = moneyMoved === "yes" && (row.detected === "Held" || row.detected === "Reappeared");
-          return (
-            <FundQuestion
-              key={row.isin}
-              row={row}
-              answer={answer}
-              error={error}
-              showMoney={showMoney}
-              attempted={attempted}
-              locked={locked}
-              prefix={prefix}
-              update={update}
-            />
-          );
-        })}
-      </div>
-      <div class="questions-foot">
-        <ShowWhen value={result?.ok === false && result.issues}>
-          {(issues) => (
-            <LiveStatus as="div" class="review-problem" urgent tabIndex={-1}>
-              <h4>This cannot be recorded yet</h4>
-              <IssueList items={issues.map((issue) => issue.message)} />
-            </LiveStatus>
-          )}
-        </ShowWhen>
-
-        <ShowWhen value={result?.ok === true && result}>
-          {(result) => <CashSummary result={result} rows={rows} prefix={prefix} date={props.date} />}
-        </ShowWhen>
-
-        <ShowWhen value={hasErrors && attempted}>
-          <LiveStatus class="field-error" urgent>
-            Some questions above still need an answer.
-          </LiveStatus>
-        </ShowWhen>
-        {sending.outcome}
-      </div>
-      <aside class="questions-rail" aria-labelledby={`${prefix}-rail-heading`}>
-        <h4 id={`${prefix}-rail-heading`}>{props.onReview === undefined ? "Ready to save?" : "Ready to continue?"}</h4>
-        <p class="rail-date">{formatDateLong(props.date)}</p>
-        <ShowWhen value={rows.length > 0 && !quickOffered}>
-          <progress class="rail-progress" value={answered} max={rows.length} aria-label="Funds answered">
-            {answered} of {rows.length}
-          </progress>
-        </ShowWhen>
-        <LiveStatus class="rail-status" quietAtFirst>
-          {quickOffered
-            ? "Same funds as your last statement. Nothing else to answer."
-            : result?.ok === true
-              ? "Every fund is answered. Ready to continue."
-              : rows.length === 0
-                ? "No funds to answer."
-                : `${String(answered)} of ${countOf(rows.length, "fund")} answered.`}
-        </LiveStatus>
-        <dl class="facts stacked">
-          <div>
-            <dt>Net invested before</dt>
-            <dd>
-              <Amount cents={before?.invested ?? null} />
-            </dd>
-          </div>
-          <div>
-            <dt>Net invested after</dt>
-            <dd>
-              {after === undefined ? <span class="rail-waiting">Pending</span> : <Amount cents={after.invested} />}
-            </dd>
-          </div>
-        </dl>
-        {outlook !== undefined && changed !== undefined && (
-          <ChangeOutlook current={outlook.current} changed={changed} />
-        )}
-        <ShowWhen value={!quickOffered} class="rail-action">
-          <PendingButton
-            level="primary"
-            busy={busy}
-            label={props.onReview === undefined ? "Confirm and record" : "Keep these answers and continue"}
-            busyLabel={sending.busyLabel}
-            onClick={record}
-            disabled={locked || stale || blocked}
-          />
-        </ShowWhen>
-        <p class="hint rail-hint">
-          {props.onReview !== undefined
-            ? "Nothing is saved until you review the complete history and confirm."
-            : props.save === undefined
-              ? saveText.notConnected
-              : "Saves to your connected Google Sheet."}
-        </p>
-      </aside>
-    </section>
+          </ShowWhen>
+          <p class="hint rail-hint">
+            {props.onReview !== undefined
+              ? "Nothing is saved until you review the complete history and confirm."
+              : props.save === undefined
+                ? saveText.notConnected
+                : "Saves to your connected Google Sheet."}
+          </p>
+        </aside>
+      </section>
+    </>
   );
 }

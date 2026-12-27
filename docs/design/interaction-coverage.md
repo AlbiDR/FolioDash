@@ -209,7 +209,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 3c3856f202bf-1 | [backfill-values-form.tsx:165](../../src/interfaces/web/features/import/backfill-values-form.tsx#L165) | button / action | Review this month | SOURCE CLASSIFIED; STATES OPEN |
 | 23d75d80ec26-1 | [cash-fund-question.tsx:145](../../src/interfaces/web/features/import/cash-fund-question.tsx#L145) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 38dc686491c2-1 | [cash-fund-question.tsx:219](../../src/interfaces/web/features/import/cash-fund-question.tsx#L219) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
-| 2d2ae81a5f4e-1 | [cash-questions.tsx:197](../../src/interfaces/web/features/import/cash-questions.tsx#L197) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
+| 2d2ae81a5f4e-1 | [cash-questions.tsx:228](../../src/interfaces/web/features/import/cash-questions.tsx#L228) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
 | b4868defac7e-1 | [excel-confirm-stage.tsx:33](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L33) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
 | ffaaaa3e6cc8-1 | [excel-confirm-stage.tsx:66](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L66) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | de56bdd2b289-1 | [excel-dates-step.tsx:60](../../src/interfaces/web/features/import/excel-dates-step.tsx#L60) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -305,7 +305,7 @@ One row is a source template; a fund-link template can render many controls. All
 | be99fb989415-1 | [select-field.test.tsx:67](../../src/interfaces/web/shared/controls/browser/select-field.test.tsx#L67) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | bb0a5fd5a893-1 | [tool-row.test.tsx:20](../../src/interfaces/web/shared/controls/browser/tool-row.test.tsx#L20) | button / action | Do it | SOURCE CLASSIFIED; STATES OPEN |
 | 050295378ba8-1 | [card-disclosure.tsx:41](../../src/interfaces/web/shared/controls/card-disclosure.tsx#L41) | details / scroll-region | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
-| c3f4c9abf07e-1 | [check-field.tsx:22](../../src/interfaces/web/shared/controls/check-field.tsx#L22) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| fb6a1828dbe2-1 | [check-field.tsx:26](../../src/interfaces/web/shared/controls/check-field.tsx#L26) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | bbccf67eb98f-1 | [confirm-action.tsx:102](../../src/interfaces/web/shared/controls/confirm-action.tsx#L102) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | ba3f0624a886-1 | [confirm-action.tsx:121](../../src/interfaces/web/shared/controls/confirm-action.tsx#L121) | button / action | {name} | SOURCE CLASSIFIED; STATES OPEN |
 | a107707ac736-1 | [detail-dialog.tsx:109](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L109) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |

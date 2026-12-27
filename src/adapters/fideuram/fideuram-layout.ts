@@ -44,6 +44,8 @@ const TOTAL_LABEL = "totale visualizzato";
 const FOGLI_LABEL = "fogli";
 /** The categories whose products are holdings: funds, and Fideuram's "Fogli" (FD-036). */
 const HOLDINGS_LABELS: ReadonlySet<string> = new Set(["fondi", FOGLI_LABEL]);
+/** The categories left out on purpose: cash is not a holding (IMP-6). */
+const CASH_LABELS: ReadonlySet<string> = new Set(["conti correnti"]);
 
 export interface FundPosition {
   readonly isin: string;
@@ -63,6 +65,8 @@ export interface CategorySummary {
   readonly subtotal: EuroCents | null;
   /** False for categories this version reads for reconciliation only. */
   readonly tracked: boolean;
+  /** False for a category FolioDash has no rule for, so a person must say it may be left out (FD-037). */
+  readonly known: boolean;
 }
 
 export interface Adjustment {
@@ -295,7 +299,8 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
 
   const summaries: CategorySummary[] = [];
   for (const category of categories) {
-    summaries.push({ label: category.label, subtotal: category.subtotal, tracked: category.tracked });
+    const { label, subtotal, tracked } = category;
+    summaries.push({ label, subtotal, tracked, known: tracked || CASH_LABELS.has(label.toLowerCase()) });
     checkCategory(category, addIssue, (cell, message) => adjustments.push({ cell, message }));
   }
   const tracked = categories.filter((category) => category.tracked);

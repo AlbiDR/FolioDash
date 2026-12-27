@@ -32,6 +32,8 @@ export const BLANK: Answer = {
 export interface CashReviewDraft {
   readonly answers: Readonly<Record<string, Answer>>;
   readonly moneyMoved: "yes" | "no" | "";
+  /** Whether the person agreed to leave out the categories the reader does not know. */
+  readonly leaveOut: boolean;
 }
 const AMOUNT_HINT = "Use Italian notation, for example 1.000,50. Enter 0 if there was none.";
 const UNREADABLE_AMOUNT = "That amount cannot be read. Use Italian notation, for example 1.000,50.";

@@ -46,8 +46,8 @@ describe("a clean sheet in the bank's own form", () => {
     expect(statement.fundsSubtotal).toBe(285000);
     expect(statement.total).toBe(335000);
     expect(statement.categories).toEqual([
-      { label: "Fondi", subtotal: 285000, tracked: true },
-      { label: "Conti correnti", subtotal: 50000, tracked: false },
+      { label: "Fondi", subtotal: 285000, tracked: true, known: true },
+      { label: "Conti correnti", subtotal: 50000, tracked: false, known: true },
     ]);
   });
 
@@ -126,7 +126,7 @@ describe("fields that are not used in results never block an import", () => {
   it("accepts an untracked category without a subtotal and skips the total check", () => {
     const sheet = withCell(syntheticSheet(), ROW.accountCategory, COL.M, undefined);
     const statement = interpretOk(sheet);
-    expect(statement.categories[1]).toEqual({ label: "Conti correnti", subtotal: null, tracked: false });
+    expect(statement.categories[1]).toEqual({ label: "Conti correnti", subtotal: null, tracked: false, known: true });
     expect(statement.adjustments.map((entry) => entry.message)).toEqual([
       "Conti correnti shows no readable subtotal",
       "the grand total was not checked because a category has no subtotal",
@@ -158,10 +158,10 @@ describe("categories other than funds", () => {
       { [COL.B]: text("Example Share"), [COL.E]: text("not an isin"), [COL.G]: number("1"), [COL.M]: number("100") },
     ]);
     const statement = interpretOk(withCell(sheet, ROW.total + 3, COL.M, text("3.450,00  € ")));
-    expect(statement.categories.map((entry) => [entry.label, entry.tracked])).toEqual([
-      ["Fondi", true],
-      ["Conti correnti", false],
-      ["Shares", false],
+    expect(statement.categories.map((entry) => [entry.label, entry.tracked, entry.known])).toEqual([
+      ["Fondi", true, true],
+      ["Conti correnti", false, true],
+      ["Shares", false, false],
     ]);
     expect(statement.funds).toHaveLength(2);
     expect(statement.total).toBe(345000);
@@ -185,9 +185,9 @@ describe("the Fogli category (FD-036)", () => {
     expect(statement.fundsSubtotal).toBe(315073);
     expect(statement.total).toBe(365073);
     expect(statement.categories).toEqual([
-      { label: "Fondi", subtotal: 285000, tracked: true },
-      { label: "Fogli", subtotal: 30073, tracked: true },
-      { label: "Conti correnti", subtotal: 50000, tracked: false },
+      { label: "Fondi", subtotal: 285000, tracked: true, known: true },
+      { label: "Fogli", subtotal: 30073, tracked: true, known: true },
+      { label: "Conti correnti", subtotal: 50000, tracked: false, known: true },
     ]);
     expect(statement.adjustments).toEqual([]);
   });

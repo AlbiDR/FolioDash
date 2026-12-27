@@ -1,0 +1,151 @@
+// First, as in the app: it changes how fields report what is typed.
+import "preact/compat";
+import { render } from "preact";
+import { afterEach, expect, it } from "vitest";
+import type { RemoteSave, ReviewCategory } from "../../../../../applications/import/import-model";
+import { EMPTY_LEDGER, type LedgerState } from "../../../../../core/portfolio/ledger";
+import { date, euros } from "../../../../../../tests/fixtures/ledger-builders";
+import {
+  RECORD_RESULTS,
+  WORKBOOK,
+  answeringSave,
+  oneMonth,
+  statementOf,
+} from "../../../../../../tests/fixtures/saves/outcomes";
+import { choose, field, offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import "../../../shared/tokens.css";
+import { PrivacyProvider } from "../../../presentation/privacy/privacy";
+import { CashQuestions } from "../cash-questions";
+import { ExcelHistoryView } from "../excel-history-view";
+
+// Money the bank lists under a category FolioDash has no rule for is left out only once the person says so (FD-037).
+const host = document.createElement("div");
+document.body.append(host);
+afterEach(() => {
+  render(null, host);
+  host.replaceChildren();
+});
+
+const TITLE = "Some money in this file is not counted";
+const TICK = "Leave it out of my portfolio";
+const ERROR = "Tick the box to continue without this money.";
+const UNKNOWN: ReviewCategory = { label: "Synthetic plans", subtotal: euros(500), tracked: false, known: false };
+const ACCOUNT: ReviewCategory = { label: "Conti correnti", subtotal: euros(100), tracked: false, known: true };
+
+const reviewed = (categories: readonly ReviewCategory[]) => ({
+  ...statementOf(1100),
+  total: null,
+  categories,
+  adjustments: [],
+});
+
+function show(categories: readonly ReviewCategory[], ledger: LedgerState = oneMonth()) {
+  const { save } = answeringSave(() => RECORD_RESULTS.recorded);
+  const sent: string[] = [];
+  const port: RemoteSave = {
+    ...save,
+    record: (request, id, revision) => {
+      sent.push(request.date);
+      return save.record(request, id, revision);
+    },
+  };
+  render(
+    <PrivacyProvider hidden={false}>
+      <CashQuestions
+        statement={reviewed(categories)}
+        date={date("2026-02-28")}
+        ledger={ledger}
+        createRevision={() => "synthetic-preview"}
+        onRecord={() => undefined}
+        save={port}
+        workbookId={WORKBOOK}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+  return sent;
+}
+
+it("shows the amount and holds the one-press save until the money may be left out", async () => {
+  const sent = show([ACCOUNT, UNKNOWN]);
+  expect(host.textContent).toContain(TITLE);
+  expect(host.textContent).toContain("Synthetic plans");
+  expect(host.textContent).toContain("500,00");
+  expect(host.textContent).not.toContain("Conti correnti");
+  expect(host.textContent).not.toContain("nothing else to answer");
+  expect(host.textContent).not.toContain(ERROR);
+
+  await press(host, "No money moved, save");
+  expect(sent).toEqual([]);
+  const box = field(host, "input[type=checkbox]");
+  await expect.poll(() => document.activeElement).toBe(box);
+  expect(box.getAttribute("aria-invalid")).toBe("true");
+  expect(document.getElementById(box.getAttribute("aria-describedby") ?? "")?.textContent).toContain(ERROR);
+
+  await choose(host, TICK);
+  expect(box.getAttribute("aria-invalid")).toBeNull();
+  await press(host, "No money moved, save");
+  expect(sent).toEqual(["2026-02-28"]);
+});
+
+it("holds the full review of a first statement too", async () => {
+  const sent = show([UNKNOWN], EMPTY_LEDGER);
+  await press(host, "Confirm and record");
+  expect(sent).toEqual([]);
+  await choose(host, TICK);
+  await press(host, "Confirm and record");
+  expect(sent).toEqual(["2026-02-28"]);
+});
+
+it("asks also when the amount cannot be read, and says so", () => {
+  show([{ ...UNKNOWN, subtotal: null }]);
+  expect(host.textContent).toContain("Amount not readable");
+});
+
+it("asks nothing for categories it knows, or for one worth exactly zero", async () => {
+  const sent = show([ACCOUNT, { ...UNKNOWN, subtotal: euros(0) }]);
+  expect(host.textContent).not.toContain(TITLE);
+  await press(host, "No money moved, save");
+  expect(sent).toEqual(["2026-02-28"]);
+});
+
+it("asks for each statement of several, and keeps the answer when going back", async () => {
+  render(
+    <PrivacyProvider hidden={false}>
+      <ExcelHistoryView
+        review={{
+          entries: ["2026-02-28", "2026-03-31"].map((day) => ({
+            id: day,
+            fileName: "synthetic.xlsx",
+            date: day,
+            selected: true,
+            sheet: {
+              name: day,
+              raw: { rows: [], date1904: false },
+              outcome: { ok: true, statement: reviewed([UNKNOWN]) },
+            },
+          })),
+          problems: [],
+          notices: [],
+        }}
+        ledger={oneMonth()}
+        workbookId={WORKBOOK}
+        onRecord={() => undefined}
+        onLock={() => undefined}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+  await press(host, "Review selected statements in date order");
+  await choose(host, "No money moved");
+  await press(host, "Keep these answers and continue");
+  expect(host.textContent).toContain("Review statement 1 of 2");
+  await choose(host, TICK);
+  await press(host, "Keep these answers and continue");
+  expect(host.textContent).toContain("Review statement 2 of 2");
+  await expect.poll(() => offers(host)).toContain("Previous statement (keep answers)");
+  expect(field(host, "input[type=checkbox]").checked).toBe(false);
+  await press(host, "Previous statement (keep answers)");
+  await settle();
+  expect(field(host, "input[type=checkbox]").checked).toBe(true);
+});

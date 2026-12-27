@@ -122,7 +122,7 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
                 <td>
                   <Amount cents={category.subtotal} />
                 </td>
-                <td>{category.tracked ? "Yes" : "Not yet"}</td>
+                <td>{category.tracked ? "Yes" : "No"}</td>
               </tr>
             ))}
           </tbody>

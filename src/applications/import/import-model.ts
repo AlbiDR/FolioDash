@@ -25,7 +25,10 @@ export interface ReviewFund {
 export interface ReviewCategory {
   readonly label: string;
   readonly subtotal: EuroCents | null;
+  /** Whether its money is part of the portfolio. */
   readonly tracked: boolean;
+  /** False when the reader has no rule for it: it is left out only once the person agrees (FD-037). */
+  readonly known: boolean;
 }
 
 export interface ReviewAdjustment {

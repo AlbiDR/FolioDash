@@ -15,6 +15,10 @@ export function CheckField(props: {
   readonly children: ComponentChildren;
   /** For a screen that moves focus to the box. */
   readonly inputRef?: RefObject<HTMLInputElement | null>;
+  /** Marks a tick that is needed and missing, once the person tried to go on without it. */
+  readonly invalid?: boolean;
+  /** The id of the message that says what is missing. */
+  readonly describedBy?: string | undefined;
   readonly class?: string;
 }): JSX.Element {
   return (
@@ -24,6 +28,8 @@ export function CheckField(props: {
         ref={props.inputRef ?? null}
         checked={props.checked}
         disabled={props.disabled}
+        aria-invalid={props.invalid === true ? "true" : undefined}
+        aria-describedby={props.describedBy}
         onChange={(event) => {
           props.onCheck(event.currentTarget.checked);
         }}
