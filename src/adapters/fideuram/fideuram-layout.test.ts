@@ -8,6 +8,7 @@ import {
   ROW,
   number,
   syntheticSheet,
+  syntheticSheetWithFogli,
   text,
   withCell,
   withRowsBefore,
@@ -164,6 +165,56 @@ describe("categories other than funds", () => {
     ]);
     expect(statement.funds).toHaveLength(2);
     expect(statement.total).toBe(345000);
+  });
+});
+
+describe("the Fogli category (FD-036)", () => {
+  it("counts its products as holdings and adds its subtotal to the funds, in the bank's own form", () => {
+    const statement = interpretOk(syntheticSheetWithFogli());
+    expect(statement.funds.map((fund) => [fund.isin, fund.marketValue])).toEqual([
+      [ISIN_A, 125000],
+      [ISIN_B, 160000],
+      [nameFundId("Example Foglio 1"), 30073],
+    ]);
+    expect(statement.funds[2]).toMatchObject({
+      quantity: null,
+      price: null,
+      exchangeRate: null,
+      costInEuros: null,
+    });
+    expect(statement.fundsSubtotal).toBe(315073);
+    expect(statement.total).toBe(365073);
+    expect(statement.categories).toEqual([
+      { label: "Fondi", subtotal: 285000, tracked: true },
+      { label: "Fogli", subtotal: 30073, tracked: true },
+      { label: "Conti correnti", subtotal: 50000, tracked: false },
+    ]);
+    expect(statement.adjustments).toEqual([]);
+  });
+
+  it("is refused when its subtotal is missing or its rows do not add up to it", () => {
+    const sheet = syntheticSheetWithFogli();
+    const subtotalRow = ROW.accountCategory;
+    expect(interpretFailure(withCell(sheet, subtotalRow, COL.M, undefined))).toContainEqual(
+      expect.objectContaining({
+        code: "missing-value",
+        message: "The Fogli subtotal is missing.",
+      }),
+    );
+    expect(interpretFailure(withCell(sheet, subtotalRow, COL.M, number("300.74")))).toContainEqual(
+      expect.objectContaining({ code: "does-not-reconcile", cell: "M8" }),
+    );
+    expect(interpretFailure(withCell(sheet, subtotalRow + 2, COL.M, number("300.72")))).toContainEqual(
+      expect.objectContaining({ code: "does-not-reconcile", cell: "M9" }),
+    );
+  });
+
+  it("is enough on its own, for a portfolio that holds no funds", () => {
+    let sheet = syntheticSheetWithFogli();
+    for (let row: number = ROW.productB; row >= ROW.fundsCategory; row--) sheet = withoutRow(sheet, row);
+    const statement = interpretOk(withoutRow(sheet, sheet.rows.length - 1));
+    expect(statement.funds.map((fund) => fund.name)).toEqual(["Example Foglio 1"]);
+    expect(statement.fundsSubtotal).toBe(30073);
   });
 });
 

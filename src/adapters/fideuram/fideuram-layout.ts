@@ -41,7 +41,9 @@ export const FIDEURAM_HEADERS: readonly (readonly [number, string])[] = [
   [COLUMN.M, "Controvalore (€)"],
 ];
 const TOTAL_LABEL = "totale visualizzato";
-const FUNDS_LABEL = "fondi";
+const FOGLI_LABEL = "fogli";
+/** The categories whose products are holdings: funds, and Fideuram's "Fogli" (FD-036). */
+const HOLDINGS_LABELS: ReadonlySet<string> = new Set(["fondi", FOGLI_LABEL]);
 
 export interface FundPosition {
   readonly isin: string;
@@ -70,6 +72,7 @@ export interface Adjustment {
 
 export interface CandidateStatement {
   readonly funds: readonly FundPosition[];
+  /** The sum of the subtotals of every tracked category. */
   readonly fundsSubtotal: EuroCents;
   readonly categories: readonly CategorySummary[];
   /** The bank's grand total, or null when the file has no total line. */
@@ -123,8 +126,8 @@ function costInEuros(sheet: RawSheet, row: number, fundCurrency: Currency | null
  * Reads a bank holdings sheet into a candidate statement.
  *
  * Rows are recognised by structure, never by position, so any number of
- * contracts, funds and categories is accepted. Only the funds category is
- * tracked; other categories are reconciled but not interpreted. Every reading
+ * contracts, funds and categories is accepted. Funds and "Fogli" are tracked as
+ * holdings; other categories are reconciled but not interpreted. Every reading
  * that differs from the bank's own form is reported as an adjustment, and every
  * check that fails is reported as an issue. Nothing is guessed.
  */
@@ -219,11 +222,11 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
 
     if (present(sheet, row, COLUMN.C) && !present(sheet, row, COLUMN.B)) {
       const name = textOf(sheet, row, COLUMN.C);
-      const tracked = name.toLowerCase() === FUNDS_LABEL;
+      const tracked = HOLDINGS_LABELS.has(name.toLowerCase());
       const subtotalRead = readMoney(cellAt(sheet, row, COLUMN.M), false);
       let subtotal: EuroCents | null;
       if (tracked) {
-        subtotal = pick(subtotalRead, row, COLUMN.M, "The funds subtotal", true);
+        subtotal = pick(subtotalRead, row, COLUMN.M, `The ${name} subtotal`, true);
         if (subtotal === null) continue;
       } else if (subtotalRead.status === "ok" && subtotalRead.candidates.length === 1) {
         subtotal = pick(subtotalRead, row, COLUMN.M, `The ${name} subtotal`, false);
@@ -273,7 +276,9 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
         continue;
       }
       funds.push(product.fund);
-      if (!present(sheet, row, COLUMN.E) && shownIsin(product.fund.isin) === null) {
+      // A Foglio never has an ISIN in the bank's own form, so only a fund without one is worth a note.
+      const isinExpected = current.label.toLowerCase() !== FOGLI_LABEL;
+      if (isinExpected && !present(sheet, row, COLUMN.E) && shownIsin(product.fund.isin) === null) {
         adjustments.push({
           cell: cellRef(row, COLUMN.E),
           message: `${product.fund.name} has no ISIN, so it is matched by its name`,
@@ -293,8 +298,9 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
     summaries.push({ label: category.label, subtotal: category.subtotal, tracked: category.tracked });
     checkCategory(category, addIssue, (cell, message) => adjustments.push({ cell, message }));
   }
-  const tracked = categories.find((category) => category.tracked);
-  if (tracked === undefined) {
+  const tracked = categories.filter((category) => category.tracked);
+  const holdingsTotal = sumOf(tracked.flatMap((category) => (category.subtotal === null ? [] : [category.subtotal])));
+  if (tracked.length === 0) {
     addIssue("unsupported-layout", null, "No funds category was found.");
   }
   if (total === null) {
@@ -308,12 +314,12 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
     }
   }
 
-  if (issues.length > 0 || tracked === undefined || tracked.subtotal === null) return { ok: false, issues };
+  if (issues.length > 0 || tracked.length === 0 || holdingsTotal === null) return { ok: false, issues };
   return {
     ok: true,
     statement: {
       funds,
-      fundsSubtotal: tracked.subtotal,
+      fundsSubtotal: holdingsTotal,
       categories: summaries,
       total,
       adjustments,

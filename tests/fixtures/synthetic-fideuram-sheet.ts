@@ -139,6 +139,31 @@ export function withRowsBefore(
   };
 }
 
+/**
+ * The clean sheet with a "Fogli" category between the funds and the account, as the bank writes it: one contract and
+ * one product with a value and a risk only, no ISIN, quantity or price, and the float noise the bank leaves in the
+ * product's value. Fogli 300.73, holdings 3,150.73, total 3,650.73.
+ */
+export function syntheticSheetWithFogli(): RawSheet {
+  const sheet = withRowsBefore(syntheticSheet(), ROW.accountCategory, [
+    { [COL.C]: text("  Fogli"), [COL.M]: number("300.73") },
+    {
+      [COL.B]: text("EXAMPLE FOGLI"),
+      [COL.D]: text("000000CC000"),
+      [COL.E]: text("EXAMPLE HOLDER"),
+      [COL.F]: text("01/02/2025"),
+      [COL.L]: number("0.08", RISK_FORMAT),
+      [COL.M]: number("300.73"),
+    },
+    {
+      [COL.B]: text("Example Foglio 1"),
+      [COL.L]: number("0.08", RISK_FORMAT),
+      [COL.M]: number("300.72999999999996"),
+    },
+  ]);
+  return withCell(sheet, ROW.total + 3, COL.M, text("3.650,73  € "));
+}
+
 export function withoutRow(sheet: RawSheet, rowIndex: number): RawSheet {
   return { ...sheet, rows: sheet.rows.filter((_, index) => index !== rowIndex) };
 }
