@@ -88,7 +88,7 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
         reconnect: (options) => session.reconnect(options),
         restore: () => session.restoreFromDevice(),
         verify: () => session.verifyHistory(),
-        tidy: () => session.tidySheet(),
+        tidy: (options) => session.tidySheet(options),
         forget: () => {
           session.forget();
         },

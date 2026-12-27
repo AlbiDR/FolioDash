@@ -48,7 +48,7 @@ function Harness() {
         reconnect: (options) => session.reconnect(options),
         restore: () => session.restoreFromDevice(),
         verify: () => session.verifyHistory(),
-        tidy: () => session.tidySheet(),
+        tidy: (options) => session.tidySheet(options),
         checkBackups: () => session.checkBackups(),
         chooseBackups: (settings) => session.chooseBackups(settings),
         backUp: () => session.backUp(),

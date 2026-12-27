@@ -1,14 +1,16 @@
 import type { TidyOutcome, Workbook } from "../../../../../applications/session/session-model";
 import { readAllDirect, statementTab } from "../../../../../adapters/google/direct-ledger";
-import { needsOrganization, writeGridTabs } from "../../../../../adapters/google/google-workbook";
+import { type GridTab, needsOrganization, writeGridTabs } from "../../../../../adapters/google/google-workbook";
 import { EXPENSE_VIEW_TITLE, expenseView, readExpenses } from "../../../../../adapters/google/direct-expenses";
 import { previousReadableViews, readableView } from "../../../../../applications/ledger/readable-view";
+import { besideBankTabs } from "../../../../../adapters/google/workbook/tabs";
 import { VIEW_TAB } from "../../../../../adapters/google/sheets-layout";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import { type RawSheet, parseStoredSheet } from "../../../../../core/statements/raw-sheet";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { NEEDS, ORGANIZATION_CONFIRM_DELAYS } from "./session-policy";
 import type { SessionAccess } from "./session-access";
+import type { SessionArchive } from "./session-archive";
 import type { SessionCore, SessionFeatures } from "./session-core";
 import { holdsEveryCommand } from "../../../../../core/integrity/known-commands";
 import { browserLocalDate } from "../local-date";
@@ -24,6 +26,7 @@ export class SessionTidy {
   private readonly core: SessionCore;
   private readonly access: SessionAccess;
   private readonly features: SessionFeatures;
+  private readonly archive: SessionArchive;
   pendingTabs = new Map<IsoDate, RawSheet>();
   pendingView: { readonly workbook: Workbook; readonly state: LedgerState } | null = null;
   quietTimer: ReturnType<typeof setTimeout> | null = null;
@@ -36,10 +39,29 @@ export class SessionTidy {
   /** Shared with the refresh after an expense save, because organization writes the readable expense tab too. */
   readonly viewTurns = new ViewTurns();
 
-  constructor(core: SessionCore, access: SessionAccess, features: SessionFeatures) {
+  constructor(core: SessionCore, access: SessionAccess, archive: SessionArchive, features: SessionFeatures) {
     this.core = core;
     this.access = access;
     this.features = features;
+    this.archive = archive;
+  }
+
+  /**
+   * The bank tabs of these statements. Once there is an archive the spreadsheet gets no new one, and only a tab it still has
+   * is kept true to its statement. Without an answer about the archive none is added either: it would have to go again.
+   */
+  private async bankTabs(
+    workbook: Workbook,
+    token: string,
+    months: readonly { readonly date: IsoDate; readonly sheet: RawSheet }[],
+  ): Promise<readonly GridTab[]> {
+    if (months.length === 0) return [];
+    const addWhen = (await this.archive.exists(workbook, token)) === false ? besideBankTabs : () => false;
+    return months.map((month) => ({ ...statementTab(month, this.core.deps.present), addWhen }));
+  }
+
+  private countBankTabs(count: number | undefined): void {
+    if (count !== undefined) this.core.set({ ...this.core.current, bankTabs: count });
   }
 
   /** Resolves when the readable tabs written after a save have finished. They never delay a save and never affect it. */
@@ -87,6 +109,7 @@ export class SessionTidy {
     if (this.organizationChecked === workbook.id || this.organizationCheck !== null) return;
     const work = (async () => {
       const needed = await needsOrganization(this.core.deps.rest, token, workbook.id, expectedViews);
+      const lacking = needed.ok && needed.incomplete === true && (await this.archive.exists(workbook, token)) === false;
       if (generation !== this.core.generation || this.core.current.workbook?.id !== workbook.id) return;
       if (!needed.ok) {
         this.core.set({
@@ -100,8 +123,8 @@ export class SessionTidy {
         return;
       }
       this.organizationChecked = workbook.id;
-      if (needed.tabCount !== undefined) this.core.set({ ...this.core.current, workbookTabs: needed.tabCount });
-      if (needed.value) {
+      this.countBankTabs(needed.bankTabs);
+      if (needed.value || lacking) {
         this.core.set({
           ...this.core.current,
           organization: {
@@ -151,11 +174,12 @@ export class SessionTidy {
       ? await this.organizeWorkbook(view.workbook, token)
       : await writeGridTabs(this.core.deps.rest, token, view.workbook.id, [
           { title: VIEW_TAB, grid: readableView(view.state), legacyGrids: () => previousReadableViews(view.state) },
-          ...tabs.map((tab) => statementTab(tab, this.core.deps.present)),
+          ...(await this.bankTabs(view.workbook, token, tabs)),
         ]);
     if (generation !== this.core.generation || this.core.current.workbook?.id !== view.workbook.id) return;
     const success = "status" in result ? result.status === "tidied" : result.ok;
     if (success) {
+      if ("bankTabs" in result && typeof result.bankTabs === "number") this.countBankTabs(result.bankTabs);
       if (!full)
         this.core.set({
           ...this.core.current,
@@ -181,15 +205,16 @@ export class SessionTidy {
   /**
    * Checks both record stores, then rebuilds and organizes their readable views in
    * one atomic batch. Record values and concurrent-write markers are never changed.
+   * `leaveBankTabs` leaves the bank tabs as they are, so a change somebody made to one is still seen before it is removed.
    */
-  async tidySheet(): Promise<TidyOutcome> {
+  async tidySheet(leaveBankTabs = false): Promise<TidyOutcome> {
     const { workbook } = this.core.current;
     if (workbook === null) return { status: "failed", message: "There is no Google Sheet to tidy yet." };
     const signed = await this.access.accessToken();
     if (!signed.ok) return { status: "sign-in-failed", reason: signed.reason };
     if (this.flushing !== null) await this.flushing;
     const pending = this.pendingView;
-    const outcome = await this.organizeWorkbook(workbook, signed.token);
+    const outcome = await this.organizeWorkbook(workbook, signed.token, leaveBankTabs);
     if (outcome.status === "tidied" && this.pendingView === pending) {
       this.pendingView = null;
       this.pendingTabs = new Map();
@@ -199,11 +224,11 @@ export class SessionTidy {
     return outcome;
   }
 
-  private organizeWorkbook(workbook: Workbook, token: string): Promise<TidyOutcome> {
+  private organizeWorkbook(workbook: Workbook, token: string, leaveBankTabs = false): Promise<TidyOutcome> {
     if (this.organizing !== null) return this.organizing;
     const generation = this.core.generation;
     // It reads the expense records inside its turn, so no refresh that began from older ones runs after it.
-    const turn = this.viewTurns.run(() => this.performOrganization(workbook, token, generation));
+    const turn = this.viewTurns.run(() => this.performOrganization(workbook, token, generation, leaveBankTabs));
     const work = turn.then((outcome) => {
       if (generation === this.core.generation && outcome.status !== "tidied") {
         this.organizationPending = true;
@@ -225,7 +250,12 @@ export class SessionTidy {
   }
 
   /** `generation` is the one the action began in: the account can change while this waits for its turn. */
-  private async performOrganization(workbook: Workbook, token: string, generation: number): Promise<TidyOutcome> {
+  private async performOrganization(
+    workbook: Workbook,
+    token: string,
+    generation: number,
+    leaveBankTabs: boolean,
+  ): Promise<TidyOutcome> {
     const changed = (): boolean =>
       generation !== this.core.generation || this.core.current.workbook?.id !== workbook.id;
     if (changed()) return ACCOUNT_CHANGED;
@@ -266,6 +296,9 @@ export class SessionTidy {
         status: "failed",
         message: "The device date is outside the supported range. Organization was not started.",
       };
+    // Their pages are in the archive, so the bank tabs that are left are not rebuilt over whatever somebody did to them.
+    const leave = leaveBankTabs || (await this.archive.exists(workbook, token)) !== false;
+    const bankTabs = leave ? [] : await this.bankTabs(workbook, token, months);
     if (changed()) return ACCOUNT_CHANGED;
     const written = await writeGridTabs(
       this.core.deps.rest,
@@ -276,7 +309,7 @@ export class SessionTidy {
         ...(expenses.status === "ok"
           ? [{ title: EXPENSE_VIEW_TITLE, grid: expenseView(expenses.days, expenses.conflicts, today) }]
           : []),
-        ...months.map((month) => statementTab(month, this.core.deps.present)),
+        ...bankTabs,
       ],
       {
         completeOrganization: true,
@@ -295,6 +328,7 @@ export class SessionTidy {
           "Organization could not be confirmed. Google may have applied the layout if its response was lost. If a tab has an unrecognized or duplicate ownership marker, or an unmarked tab differs from the saved view, it is preserved and organization stops. Check your connection and workbook before trying again. Saved financial records are never rewritten by this action.",
       };
     if (generation === this.core.generation) {
+      this.countBankTabs(written.bankTabs);
       if (expenses.status === "ok") this.features.expenses.viewRebuilt(expenses.commands);
       this.organizationPending = false;
       this.organizationChecked = workbook.id;
@@ -304,7 +338,7 @@ export class SessionTidy {
           status: written.preservedTabs ? "needs-attention" : "current",
           message: written.preservedTabs
             ? `${String(written.preservedTabs)} unrecognized duplicate candidate(s) were preserved for review. Verified generated views were organized.`
-            : `Your data is organized. ${String(written.consolidatedTabs ?? 0)} verified duplicate tab(s) consolidated.`,
+            : "Your data is organized. Saved views are maintained automatically.",
         },
       });
     }
@@ -325,7 +359,7 @@ export class SessionTidy {
     }
     return {
       status: "tidied",
-      months: months.length,
+      months: bankTabs.length - (written.skippedTabs ?? 0),
       withoutStatement: all.state.snapshots.length - months.length,
       ...(written.consolidatedTabs ? { consolidatedTabs: written.consolidatedTabs } : {}),
       ...(written.preservedTabs ? { preservedTabs: written.preservedTabs } : {}),

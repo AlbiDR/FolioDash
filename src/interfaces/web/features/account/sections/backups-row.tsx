@@ -8,7 +8,7 @@ import { ToolRow } from "../../../shared/controls/rows/tool-row";
 import { SelectField } from "../../../shared/controls/select-field";
 import { StatusTag } from "../../../shared/controls/status-tag";
 import { ShowWhen } from "../../../shared/ui/show-when";
-import { describeBackup, describeBackupProblem, describeBackups, describeReplacing } from "../backup-text";
+import { describeBackup, describeBackupProblem, describeBackups, describeReplacing } from "../drive/backup-text";
 import type { AccountShared } from "../use-account-controller";
 import { Result } from "./account-result";
 

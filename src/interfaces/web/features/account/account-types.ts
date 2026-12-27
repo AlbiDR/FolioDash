@@ -22,7 +22,8 @@ export interface AccountActions {
   reconnect(options?: { readonly differentAccount?: boolean }): Promise<ConnectOutcome>;
   restore(): Promise<RestoreOutcome>;
   verify(): Promise<VerifyOutcome>;
-  tidy(): Promise<TidyOutcome>;
+  /** Puts the folder, the sheet, the archive and the backups in order. The old bank tabs go only when the person ticked it. */
+  tidy(options?: { readonly removeBankTabs?: boolean }): Promise<TidyOutcome>;
   /** Looks, with access it already has, whether the sheet is in the FolioDash folder. */
   checkFolder(): Promise<void>;
   /** Moves the sheet into the folder the person chose, when several were found. */

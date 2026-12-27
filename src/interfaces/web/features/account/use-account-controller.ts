@@ -2,8 +2,8 @@ import { useCallback, useRef, useState } from "preact/hooks";
 import type { ConnectOutcome } from "../../../../applications/session/session-model";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { UNCONFIRMED, describeRestore, describeTidy, describeVerify } from "./account-text";
-import { SETTINGS_NOT_KEPT, describeBackupOutcome, describeBackupRestore } from "./backup-text";
-import { describeFolder } from "./folder-text";
+import { SETTINGS_NOT_KEPT, describeBackupOutcome, describeBackupRestore } from "./drive/backup-text";
+import { describeFolder } from "./drive/folder-text";
 import type { BackupSettings } from "../../../../applications/session/backup-model";
 import { type Message, describeConnect } from "./connect-text";
 import type { AccountViewProps } from "./account-types";
@@ -186,12 +186,12 @@ export function useAccountController(props: AccountViewProps) {
     });
   }
 
-  async function tidy(): Promise<void> {
+  async function tidy(removeBankTabs: boolean): Promise<void> {
     if (busy) return;
     await start("tidy", async () => {
       setTidyMessage(null);
       try {
-        setTidyMessage(describeTidy(await actions.tidy()));
+        setTidyMessage(describeTidy(await actions.tidy({ removeBankTabs })));
       } catch {
         setTidyMessage(UNCONFIRMED);
       }

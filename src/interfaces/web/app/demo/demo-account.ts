@@ -12,6 +12,7 @@ import { statementTabTitle } from "../../../../adapters/google/direct-ledger";
 import { LEDGER_TAB } from "../../../../adapters/google/sheets-layout";
 import { FakeGoogle } from "../../../../adapters/google/synthetic/fake-google";
 import { DRIVE_FOLDER, FOLDER_TAG } from "../../../../adapters/google/synthetic/fake-google-model";
+import { addBankTabs } from "../../../../adapters/google/synthetic/older-sheet";
 import { commitStatement } from "../../../../applications/ledger/ledger-service";
 import { encodeExpenseBackup } from "../../../../core/expenses/expense-history";
 import { EMPTY_LEDGER } from "../../../../core/portfolio/ledger";
@@ -198,6 +199,7 @@ export async function openDemoAccount(situation: DemoSituation, delays = NATURAL
   await first.tidySheet();
   await first.idle();
   arrangeFolders(google, workbookId, situation);
+  if (situation === "older") await addBankTabs(google, workbookId, presentStatement);
 
   // Reopened as on another day, so nothing the preparation learned is remembered.
   const session = sessionOn(google, device, line);

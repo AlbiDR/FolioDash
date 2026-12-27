@@ -133,3 +133,15 @@ export async function listTabs(
   });
   return { ok: true, value: tabs };
 }
+
+/** The role of the tab made for one bank statement. */
+export const BANK_ROLE = /^Bank \d{4}-\d{2}-\d{2}$/u;
+const BANK_TITLE = /^Bank \d{4}-\d{2}-\d{2}(?: \([1-9]\d*\))?$/u;
+
+/** A tab made for one bank statement in the portfolio spreadsheet, as every version did before the statement archive. */
+export function isBankTab(tab: TabInfo): boolean {
+  return tab.viewRoles.some((role) => BANK_ROLE.test(role)) || BANK_TITLE.test(tab.title);
+}
+
+/** For a statement's tab: a spreadsheet that keeps such tabs gets the new one too, and one without them stays lean. */
+export const besideBankTabs = (tabs: readonly TabInfo[]): boolean => tabs.some(isBankTab);

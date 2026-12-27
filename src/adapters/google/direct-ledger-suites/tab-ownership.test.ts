@@ -14,6 +14,10 @@ import {
   readyWorkbook,
 } from "../../../../tests/fixtures/google-adapters/direct-ledger-support";
 
+/** The guide every sheet had until bank statements got a file of their own. */
+const BANK_TABS_GUIDE =
+  "Workbook guide: FolioDash shows portfolio totals, holdings and statement history. Work expenses contains daily costs and recaps. Blue Bank tabs preserve each kept statement. Grey hidden tabs hold the checked records. Edit financial history in FolioDash; these readable views are rebuilt after saves. Personal tabs are preserved.";
+
 describe("generated tab ownership", () => {
   const grid = () => rawGrid({ date1904: false, rows: [[{ kind: "text", text: "Synthetic view" }]] });
 
@@ -95,7 +99,10 @@ describe("generated tab ownership", () => {
     expect(google.workbooks.get(workbook.id)?.size).toBe(2);
   });
 
-  it("recognises an unmarked summary written before the total was renamed from Fund value to Portfolio value", async () => {
+  it.each([
+    ["the total was renamed from Fund value to Portfolio value", "Fund value"],
+    ["its guide named the statement archive", "Portfolio value"],
+  ])("recognises an unmarked summary written before %s", async (_, label) => {
     const { google, deps } = setup();
     const workbook = await readyWorkbook(google);
     await commitDirect(deps, google.token, workbook.id, first());
@@ -105,12 +112,15 @@ describe("generated tab ownership", () => {
     if (original === undefined) throw new Error("setup failed");
     original.developerMetadata = [];
     original.rows = readableView(january.state).cells.map((row) =>
-      row.map((cell) => (cell.value === "Portfolio value" ? "Fund value" : cell.value)),
+      row.map(({ value }) =>
+        value === "Portfolio value" ? label : String(value).startsWith("Workbook guide:") ? BANK_TABS_GUIDE : value,
+      ),
     );
-    expect(original.rows.flat()).toContain("Fund value");
+    expect(original.rows.flat()).toEqual(expect.arrayContaining([label, BANK_TABS_GUIDE]));
     expect(await refreshView(google.client, google.token, workbook.id, january.state)).toBe(true);
     expect(original.rows.flat()).toContain("Portfolio value");
     expect(original.rows.flat()).not.toContain("Fund value");
+    expect(original.rows.flat()).not.toContain(BANK_TABS_GUIDE);
     expect(google.workbooks.get(workbook.id)?.size).toBe(2);
   });
 

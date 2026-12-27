@@ -97,6 +97,31 @@ export class SessionArchive {
     if (this.wanted) this.core.later(this.build(workbook, generation));
   }
 
+  /** Whether there is an archive, looked for once with access there already is. Null when Google gave no answer. */
+  async exists(workbook: Workbook, token: string): Promise<boolean | null> {
+    if (this.archive?.workbookId !== workbook.id) {
+      const { generation } = this.core;
+      const seen = await findArchive(this.core.deps.rest, token, this.folder.identity);
+      if (!seen.ok || !this.isCurrent(workbook, generation)) return null;
+      this.found(workbook, seen.value);
+    }
+    return this.known() !== null;
+  }
+
+  /** The archive read afresh with the page of every statement, or null while it lacks one of them. */
+  async complete(
+    workbook: Workbook,
+    token: string,
+  ): Promise<{ readonly archive: StatementArchive; readonly pages: readonly ArchivePage[] } | null> {
+    const { generation } = this.core;
+    const seen = await findArchive(this.core.deps.rest, token, this.folder.identity);
+    if (!seen.ok || !this.isCurrent(workbook, generation)) return null;
+    this.found(workbook, seen.value);
+    return seen.value === null || this.missing().length > 0
+      ? null
+      : { archive: seen.value, pages: this.pagesOf(this.statements()) };
+  }
+
   /** A new account or a forgotten device leaves nothing of the last one behind. */
   forget(): void {
     if (this.timer !== null) clearTimeout(this.timer);
@@ -130,6 +155,15 @@ export class SessionArchive {
   private missing(): readonly SourceRecord[] {
     const pages = this.known()?.pages;
     return this.statements().filter((source) => pages?.get(statementTabTitle(source.date))?.mark !== markOf(source));
+  }
+
+  private pagesOf(sources: readonly SourceRecord[]): readonly ArchivePage[] {
+    return sources.flatMap((source): ArchivePage[] => {
+      const sheet = parseStoredSheet(source.sheet);
+      return sheet === null
+        ? []
+        : [{ ...statementTab({ date: source.date, sheet }, this.core.deps.present), mark: markOf(source) }];
+    });
   }
 
   private found(workbook: Workbook, archive: StatementArchive | null): void {
@@ -179,13 +213,7 @@ export class SessionArchive {
   private async addMissing(workbook: Workbook, generation: number, token: string): Promise<ArchiveOutcome> {
     const archive = this.known();
     if (archive === null) return { status: "superseded" };
-    const missing = this.missing();
-    const pages = missing.flatMap((source): ArchivePage[] => {
-      const sheet = parseStoredSheet(source.sheet);
-      return sheet === null
-        ? []
-        : [{ ...statementTab({ date: source.date, sheet }, this.core.deps.present), mark: markOf(source) }];
-    });
+    const pages = this.pagesOf(this.missing());
     const written = await writeArchivePages(this.core.deps.rest, token, archive, pages, {
       alive: () => this.isCurrent(workbook, generation),
       done: (group) => {

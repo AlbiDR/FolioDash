@@ -1,12 +1,13 @@
 import type { RestoreOutcome, TidyOutcome, VerifyOutcome } from "../../../../applications/session/session-model";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { formatDateLong, formatMonthYear } from "../../../../core/values/iso-date";
-import { describeArchiveOutcome } from "./archive-text";
-import { describeBackupOutcome } from "./backup-text";
+import { describeArchiveOutcome } from "./drive/archive-text";
+import { describeBackupOutcome } from "./drive/backup-text";
+import { describeBankTabs } from "./drive/bank-tabs-text";
 import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
 import { type Message, notSignedIn } from "./connect-text";
-import { describeFolder } from "./folder-text";
+import { describeFolder } from "./drive/folder-text";
 
 /**
  * An action that threw: it may have reached Google (a restore may already have written), so the result is unknown
@@ -90,18 +91,19 @@ export function describeTidy(outcome: TidyOutcome): Message {
     case "tidied": {
       const rest =
         outcome.withoutStatement > 0
-          ? ` ${countOf(outcome.withoutStatement, "month has", "months have")} no kept statement, so there is no tab for ${outcome.withoutStatement === 1 ? "it" : "them"}.`
+          ? ` ${countOf(outcome.withoutStatement, "month has", "months have")} no kept statement, so there is no readable copy of ${outcome.withoutStatement === 1 ? "it" : "them"}.`
           : "";
       const organized: Message = {
         good: (outcome.preservedTabs ?? 0) === 0,
         title: outcome.preservedTabs ? "Organized; some tabs need review" : "Your data is organized",
-        body: `The portfolio summary, ${countOf(outcome.months, "bank tab")} and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.${outcome.consolidatedTabs ? ` ${countOf(outcome.consolidatedTabs, "verified duplicate tab was", "verified duplicate tabs were")} consolidated.` : ""}${outcome.preservedTabs ? ` ${countOf(outcome.preservedTabs, "unrecognized tab was", "unrecognized tabs were")} preserved for review.` : ""}${rest}`,
+        body: `The portfolio summary${outcome.months === 0 ? "" : `, ${countOf(outcome.months, "bank tab")}`} and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.${outcome.consolidatedTabs ? ` ${countOf(outcome.consolidatedTabs, "verified duplicate tab was", "verified duplicate tabs were")} consolidated.` : ""}${outcome.preservedTabs ? ` ${countOf(outcome.preservedTabs, "unrecognized tab was", "unrecognized tabs were")} preserved for review.` : ""}${rest}`,
       };
       // The tabs were organized either way, so what did not succeed after that is told with it and never instead of it.
       return [
         outcome.folder === undefined ? null : describeFolder(outcome.folder),
         outcome.archive === undefined ? null : describeArchiveOutcome(outcome.archive),
         outcome.backup === undefined ? null : describeBackupOutcome(outcome.backup),
+        outcome.bankTabs === undefined ? null : describeBankTabs(outcome.bankTabs),
       ].reduce<Message>((told, next) => {
         if (next === null) return told;
         const body = `${told.body} ${next.body}`;
@@ -109,14 +111,4 @@ export function describeTidy(outcome: TidyOutcome): Message {
       }, organized);
     }
   }
-}
-
-/** From this many tabs the workbook is worth watching: a full Organize runs in several groups. */
-export const MANY_TABS = 150;
-
-/** The workbook's size, so a growing history is noticed long before it causes a failure. */
-export function describeTabCount(tabs: number): string {
-  const size = `Your workbook has ${countOf(tabs, "tab")}.`;
-  if (tabs < MANY_TABS) return size;
-  return `${size} A long history is organized in groups. Google's own limit on tabs is not confirmed here, so keep an eye on this number.`;
 }

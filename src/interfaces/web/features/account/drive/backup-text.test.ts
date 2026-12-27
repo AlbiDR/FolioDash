@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Backup, BackupPlace } from "../../../../applications/session/backup-model";
-import type { SessionState } from "../../../../applications/session/session-model";
-import { EMPTY_LEDGER } from "../../../../core/portfolio/ledger";
-import { describeTidy } from "./account-text";
+import type { Backup, BackupPlace } from "../../../../../applications/session/backup-model";
+import type { SessionState } from "../../../../../applications/session/session-model";
+import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
+import { describeTidy } from "../account-text";
 import {
   describeBackup,
   describeBackupOutcome,
@@ -11,7 +11,7 @@ import {
   describeBackups,
   describeReplacing,
 } from "./backup-text";
-import { describeSafety } from "./safety-text";
+import { describeSafety } from "../safety-text";
 
 const made = (day: number, hour = 12): number => new Date(2026, 11, day, hour).getTime();
 const backup = (change: Partial<Backup>): Backup => ({

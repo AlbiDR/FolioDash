@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeTidy } from "./account-text";
+import { describeTidy } from "../account-text";
 import { describeArchive, describeArchiveOutcome, describeArchivePlan } from "./archive-text";
 
 const ready = { status: "ready", url: "https://example.test/a" } as const;

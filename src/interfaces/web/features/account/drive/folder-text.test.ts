@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeTidy } from "./account-text";
+import { describeTidy } from "../account-text";
 import { describeFolder, describeFolderChoice, describeFolderPlan } from "./folder-text";
 
 describe("what is said about the folder", () => {

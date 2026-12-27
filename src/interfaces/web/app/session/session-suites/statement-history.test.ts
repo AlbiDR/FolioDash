@@ -31,14 +31,14 @@ describe("the sheet keeps the bank statements, and can prove it", () => {
     };
   }
 
-  it("saves the statement with the month, writes a readable tab for it, and proves the ledger rebuilds from it", async () => {
+  it("saves the statement with the month, adds no tab for it, and proves the ledger rebuilds from it", async () => {
     const { google, make } = world();
     const session = make();
     await session.connect();
     expect((await saved(session, withStatement())).status).toBe("recorded");
     await session.idle();
     const id = session.state.workbook?.id ?? "";
-    expect(google.tab(id, "Bank 2026-01-31")?.rows.length).toBeGreaterThan(5);
+    expect(google.tab(id, "Bank 2026-01-31")).toBeUndefined();
     expect(await session.verifyHistory()).toEqual({
       status: "checked",
       report: { months: 1, matching: 1, withoutStatement: 0, differing: [], unreadable: [] },
@@ -222,7 +222,7 @@ describe("attaching statements to months saved earlier, through the session", ()
     return { ...w, session, items };
   }
 
-  it("attaches every statement in one step, writes the monthly tabs together once, and the history then rebuilds", async () => {
+  it("attaches every statement in one step, adds no tab, and the history then rebuilds", async () => {
     const { google, session, items } = await twoMonthsWithoutStatements();
     expect(await session.save.statementDates()).toEqual(new Set());
     expect(await session.verifyHistory()).toMatchObject({ report: { months: 2, matching: 0, withoutStatement: 2 } });
@@ -232,8 +232,7 @@ describe("attaching statements to months saved earlier, through the session", ()
     expect(google.requests.filter((request) => request["appendCells"] !== undefined)).toHaveLength(appends + 1);
     await session.idle();
     const id = session.state.workbook?.id ?? "";
-    expect(google.tab(id, "Bank 2026-01-31")?.rows.length).toBeGreaterThan(5);
-    expect(google.tab(id, "Bank 2026-02-28")?.rows.length).toBeGreaterThan(5);
+    expect(google.tab(id, "Bank 2026-01-31")).toBeUndefined();
     expect(await session.save.statementDates()).toEqual(new Set(["2026-01-31", "2026-02-28"]));
     expect(await session.verifyHistory()).toEqual({
       status: "checked",

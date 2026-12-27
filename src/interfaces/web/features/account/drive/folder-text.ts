@@ -1,6 +1,6 @@
-import type { FolderPlace } from "../../../../applications/session/folder-model";
-import type { FolderOutcome } from "../../../../applications/session/session-model";
-import { type Message, describeConnect, notSignedIn } from "./connect-text";
+import type { FolderPlace } from "../../../../../applications/session/folder-model";
+import type { FolderOutcome } from "../../../../../applications/session/session-model";
+import { type Message, describeConnect, notSignedIn } from "../connect-text";
 
 const SAME_SHEET = "It stays the same file, with the same link and history.";
 

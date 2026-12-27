@@ -1,7 +1,7 @@
-import type { ArchivePlace } from "../../../../applications/session/archive-model";
-import type { ArchiveOutcome } from "../../../../applications/session/session-model";
-import { countOf } from "../../presentation/count-text";
-import { type Message, describeConnect } from "./connect-text";
+import type { ArchivePlace } from "../../../../../applications/session/archive-model";
+import type { ArchiveOutcome } from "../../../../../applications/session/session-model";
+import { countOf } from "../../../presentation/count-text";
+import { type Message, describeConnect } from "../connect-text";
 
 /** What Organize will add when there is no archive yet. Nothing is said once there is one, or nothing to keep in it. */
 export function describeArchivePlan(archive: ArchivePlace | undefined): string | null {

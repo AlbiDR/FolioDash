@@ -64,7 +64,8 @@ export async function ensureArchive(
   return opened.ok ? { status: "ready", archive: opened.value } : failed(opened.failure);
 }
 
-async function valuesOf(
+/** What the tabs hold, formulas as they are written, in the order asked. */
+export async function valuesOf(
   rest: RestClient,
   token: string,
   id: string,

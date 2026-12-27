@@ -3,7 +3,7 @@ import { needsOrganization } from "../google-workbook";
 import type { RestClient, RestRequest, RestResponse } from "../rest";
 import { ORGANIZATION_METADATA_KEY, ORGANIZATION_VERSION } from "../sheets-layout";
 
-const VIEW = "Synthetic view";
+const VIEW = "Bank 2026-01-31";
 const answer = (status: number, value: unknown = {}): RestResponse => ({ status, json: () => Promise.resolve(value) });
 const layout = (version: string) =>
   answer(200, {
@@ -46,7 +46,7 @@ describe("the connection-time layout check", () => {
       ["GET", true],
     ]);
     for (const reply of waiting.toReversed()) reply();
-    expect(await result).toEqual({ ok: true, value: false, tabCount: 1 });
+    expect(await result).toEqual({ ok: true, value: false, bankTabs: 1, incomplete: false });
     expect(requests).toHaveLength(2);
   });
 
@@ -72,8 +72,24 @@ describe("the connection-time layout check", () => {
 
   const current = layout(ORGANIZATION_VERSION);
   it.each([
-    ["a missing view", current, tabs("Other"), { ok: true, value: true, tabCount: 1 }],
-    ["an old version with every view there", layout("1"), tabs(VIEW), { ok: true, value: true, tabCount: 1 }],
+    [
+      "a bank tab missing beside others",
+      current,
+      tabs("Bank 2025-12-31"),
+      { ok: true, value: false, bankTabs: 1, incomplete: true },
+    ],
+    [
+      "nothing missing in a spreadsheet without bank tabs",
+      current,
+      tabs("Other", "Bank account"),
+      { ok: true, value: false, bankTabs: 0, incomplete: false },
+    ],
+    [
+      "an old version with every view there",
+      layout("1"),
+      tabs(VIEW),
+      { ok: true, value: true, bankTabs: 1, incomplete: false },
+    ],
     ["an old version although the tabs were refused", layout("1"), answer(403), { ok: true, value: true }],
     ["an old version although the tabs were lost", layout("1"), null, { ok: true, value: true }],
     ["the tabs' failure when the version is current", current, answer(503), { ok: false, failure: "unavailable" }],

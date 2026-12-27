@@ -12,6 +12,10 @@ import {
 } from "../../../../../adapters/google/sheets-layout";
 import { parseExpenseAmounts } from "../../../../../core/expenses/work-expenses";
 import { EXPENSE_LOG_TITLE, EXPENSE_VIEW_TITLE } from "../../../../../adapters/google/direct-expenses";
+import { addBankTabs } from "../../../../../adapters/google/synthetic/older-sheet";
+import { ensureWorkbook } from "../../../../../adapters/google/direct-ledger";
+import { presentStatement } from "../../../../../adapters/fideuram/fideuram-presentation";
+import { type FakeTab, copyTab } from "../../../../../adapters/google/synthetic/fake-google-model";
 import { interpretStatement } from "../interpret-statement";
 import {
   date,
@@ -89,6 +93,7 @@ describe("automatic spreadsheet organization", () => {
 
   it("automatically consolidates existing Bank copies from retained sources during a layout upgrade", async () => {
     const { google, make } = world();
+    await ensureWorkbook(google.client, google.token);
     const session = make();
     await session.connect();
     const sheet = syntheticSheet();
@@ -102,6 +107,7 @@ describe("automatic spreadsheet organization", () => {
     });
     await session.idle();
     const id = session.state.workbook?.id ?? "";
+    await addBankTabs(google, id, presentStatement);
     const title = "Bank 2026-01-31";
     const original = google.tab(id, title);
     const tabs = google.workbooks.get(id);
@@ -130,6 +136,7 @@ describe("automatic spreadsheet organization", () => {
   it("rebuilds a missing Bank tab on connection even when the layout version is current", async () => {
     // A rate-limited mirror write can leave a saved statement without its readable tab.
     const { google, make } = world();
+    await ensureWorkbook(google.client, google.token);
     const session = make();
     await session.connect();
     const sheet = syntheticSheet();
@@ -143,12 +150,15 @@ describe("automatic spreadsheet organization", () => {
     });
     await session.idle();
     const id = session.state.workbook?.id ?? "";
+    await addBankTabs(google, id, presentStatement);
     const title = "Bank 2026-01-31";
     const tabs = google.workbooks.get(id);
     if (google.tab(id, title) === undefined || tabs === undefined) throw new Error("setup failed");
     expect(google.spreadsheetMetadata.get(id)).toContainEqual(
       expect.objectContaining({ metadataKey: ORGANIZATION_METADATA_KEY, metadataValue: ORGANIZATION_VERSION }),
     );
+    // The sheet keeps such tabs, as the copy of another one shows.
+    tabs.set("Bank 2025-12-31", { ...copyTab(google.tab(id, title) as FakeTab), id: 3000, developerMetadata: [] });
     tabs.delete(title);
     const records = JSON.stringify(google.tab(id, LEDGER_TAB)?.rows);
     const returning = make();

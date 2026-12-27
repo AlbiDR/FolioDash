@@ -27,6 +27,7 @@ import { SessionAccess } from "./stack/session-access";
 import { SessionTidy } from "./stack/session-tidy";
 import { SessionFolder } from "./stack/session-folder";
 import { SessionArchive } from "./stack/session-archive";
+import { SessionBankTabs } from "./stack/session-bank-tabs";
 import { SessionBackups } from "./stack/session-backups";
 import { SessionSync } from "./stack/session-sync";
 import { SessionRecords } from "./stack/session-records";
@@ -69,6 +70,7 @@ export class Session {
   private readonly tidy: SessionTidy;
   private readonly folder: SessionFolder;
   private readonly archive: SessionArchive;
+  private readonly bankTabs: SessionBankTabs;
   private readonly backups: SessionBackups;
   private readonly sync: SessionSync;
   private readonly restore: SessionRestore;
@@ -79,9 +81,10 @@ export class Session {
       this.access.unauthorized(authorization);
     });
     this.access = new SessionAccess(this.core, () => this.sync.refreshIfNeeded());
-    this.tidy = new SessionTidy(this.core, this.access, this);
     this.folder = new SessionFolder(this.core, this.access);
     this.archive = new SessionArchive(this.core, this.access, this.folder);
+    this.tidy = new SessionTidy(this.core, this.access, this.archive, this);
+    this.bankTabs = new SessionBankTabs(this.core, this.access, this.tidy, this.archive);
     this.backups = new SessionBackups(this.core, this.access, this.folder, this);
     this.sync = new SessionSync(this.core, this.access, this.tidy, this.folder, this.archive, this.backups, this);
     this.save = new SessionRecords(this.core, this.access, this.sync, this.backups).save;
@@ -164,20 +167,28 @@ export class Session {
     return this.sync.verifyHistory();
   }
 
-  /** Checks both record stores, rebuilds their readable views, puts the sheet in its folder and completes the archive. */
-  async tidySheet(): Promise<TidyOutcome> {
+  /**
+   * Checks both record stores, rebuilds their readable views, puts the sheet in its folder, completes the archive and keeps
+   * a backup. With the person's tick, the bank tabs whose pages are in the archive then go from the sheet.
+   */
+  async tidySheet(options: { readonly removeBankTabs?: boolean } = {}): Promise<TidyOutcome> {
     const { workbook } = this.core.current;
     const { generation } = this.core;
-    const outcome = await this.tidy.tidySheet();
+    const outcome = await this.tidy.tidySheet(options.removeBankTabs);
     if (outcome.status !== "tidied" || workbook === null) return outcome;
     const folder = await this.folder.placeOrganized(workbook, generation);
     const archive = await this.archive.build(workbook, generation);
     const backup = await this.backups.now(workbook, generation);
+    const bankTabs =
+      options.removeBankTabs === true
+        ? await this.bankTabs.remove(workbook, generation, { archive, backup })
+        : undefined;
     return {
       ...outcome,
       folder,
       ...(archive.status === "superseded" ? {} : { archive }),
       ...(backup.status === "superseded" ? {} : { backup }),
+      ...(bankTabs === undefined || bankTabs.status === "superseded" ? {} : { bankTabs }),
     };
   }
 

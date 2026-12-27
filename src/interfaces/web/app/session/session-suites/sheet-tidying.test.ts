@@ -8,12 +8,16 @@ import { saveAndShow } from "../../../../../../tests/fixtures/google-adapters/di
 import { parseExpenseAmounts } from "../../../../../core/expenses/work-expenses";
 import { saveExpense, EXPENSE_LOG_TITLE, EXPENSE_VIEW_TITLE } from "../../../../../adapters/google/direct-expenses";
 import { ZERO_CENTS } from "../../../../../core/values/money";
+import { addBankTabs } from "../../../../../adapters/google/synthetic/older-sheet";
+import { ensureWorkbook } from "../../../../../adapters/google/direct-ledger";
+import { presentStatement } from "../../../../../adapters/fideuram/fideuram-presentation";
 import { interpretStatement } from "../interpret-statement";
 import { date, january, world, saved } from "../../../../../../tests/fixtures/session/session-test-support";
 
 describe("tidying the sheet", () => {
   it("rewrites every month's tab lean and typed, from the kept statements, leaving the records alone", async () => {
     const { google, make } = world();
+    await ensureWorkbook(google.client, google.token);
     const session = make();
     await session.connect();
     const sheet = syntheticSheet();
@@ -27,6 +31,7 @@ describe("tidying the sheet", () => {
     });
     await session.idle();
     const id = session.state.workbook?.id ?? "";
+    await addBankTabs(google, id, presentStatement);
     // A person (or an older build) left the tab bare and oversized.
     const tab = google.tab(id, "Bank 2026-01-31");
     if (tab !== undefined) {
@@ -40,9 +45,9 @@ describe("tidying the sheet", () => {
       status: "tidied",
       months: 1,
       withoutStatement: 0,
-      folder: { status: "placed", moved: false },
-      archive: { status: "kept", statements: 1, added: 0 },
-      backup: { status: "kept", made: false },
+      folder: { status: "placed", moved: true },
+      archive: { status: "kept", statements: 1, added: 1 },
+      backup: { status: "kept", made: true },
     });
     expect(tab?.columnCount).toBeLessThan(26);
     expect(tab?.rowCount).toBe(tab?.rows.length);
@@ -135,7 +140,7 @@ describe("tidying the sheet", () => {
 });
 
 describe("the readable tabs and summary are written once after a run of saves", () => {
-  it("two saves in a row write both monthly tabs and the summary together, in one batch, not once per save", async () => {
+  it("two saves in a row write the summary once and both archive pages together, and add no bank tab", async () => {
     const { google, make } = world();
     const session = make();
     await session.connect();
@@ -163,34 +168,50 @@ describe("the readable tabs and summary are written once after a run of saves", 
     });
     await session.idle();
     const id = session.state.workbook?.id ?? "";
-    // Both months and the summary share one batch after the run of saves; the archive's two pages share another.
+    // The summary is one batch after the run of saves; the archive's two pages share another.
     expect(
       google.batches.filter((batch) => batch.some((request) => request["updateCells"] !== undefined)),
     ).toHaveLength(2);
     expect(google.callsMatching(/^POST \/v4\/spreadsheets\/sheet-[^/]+:batchUpdate$/u)).toHaveLength(1);
-    expect(google.tab(id, "Bank 2026-01-31")?.rows.length).toBeGreaterThan(5);
-    expect(google.tab(id, "Bank 2026-02-28")?.rows.length).toBeGreaterThan(5);
+    expect([...(google.workbooks.get(id)?.keys() ?? [])]).toEqual([VIEW_TAB, LEDGER_TAB]);
+    expect(session.state.bankTabs).toBe(0);
   });
 
-  it("keeps what could not be written, and writes it at the next chance", async () => {
+  it("still adds the tab of a new statement to an older sheet without an archive, at the next chance if refused", async () => {
     const { google, make } = world();
+    await ensureWorkbook(google.client, google.token);
     const session = make();
     await session.connect();
-    // Google refuses the single atomic view batch.
-    google.faults.push({ match: /:batchUpdate$/u, status: 429, append: false });
-    const sheet = syntheticSheet();
-    const read = interpretStatement(sheet);
-    if (!read.ok) throw new Error("setup failed");
+    const first = interpretStatement(januarySheet());
+    const second = interpretStatement(februarySheet());
+    if (!first.ok || !second.ok) throw new Error("setup failed");
     await saved(session, {
       date: date("2026-01-31"),
-      statement: read.statement,
+      statement: first.statement,
       commands: OPENING,
-      source: { sheetName: "S", sheet },
+      source: { sheetName: "S", sheet: januarySheet() },
     });
     await session.idle();
     const id = session.state.workbook?.id ?? "";
-    expect(google.tab(id, "Bank 2026-01-31")?.rows ?? []).toHaveLength(0);
+    await addBankTabs(google, id, presentStatement);
+    // Google refuses the single atomic view batch.
+    google.faults.push({ match: /:batchUpdate$/u, status: 429, append: false });
+    await saved(session, {
+      date: date("2026-02-28"),
+      statement: second.statement,
+      commands: planImport(session.state.ledger, second.statement).map((row): FundCommand => ({
+        isin: row.isin,
+        action: "Keep",
+        moneyIn: ZERO_CENTS,
+        moneyOut: ZERO_CENTS,
+        comment: "",
+      })),
+      source: { sheetName: "S", sheet: februarySheet() },
+    });
     await session.idle();
-    expect(google.tab(id, "Bank 2026-01-31")?.rows.length).toBeGreaterThan(5);
+    expect(google.tab(id, "Bank 2026-02-28")).toBeUndefined();
+    await session.idle();
+    expect(google.tab(id, "Bank 2026-02-28")?.rows.length).toBeGreaterThan(5);
+    expect(session.state.bankTabs).toBe(2);
   });
 });

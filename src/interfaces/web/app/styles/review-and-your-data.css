@@ -169,10 +169,12 @@
   margin: 0;
 }
 
-.backup-restore {
+.backup-restore,
+.account-old-tabs {
   display: grid;
 }
-.backup-restore > p {
+.backup-restore > p,
+.account-old-tabs > p {
   margin: 0;
 }
 .backup-settings {

@@ -4,10 +4,10 @@ import type {
   BackupPlace,
   BackupProblem,
   RestoreBackupOutcome,
-} from "../../../../applications/session/backup-model";
-import type { SessionState } from "../../../../applications/session/session-model";
-import { countOf } from "../../presentation/count-text";
-import { type Message, notSignedIn } from "./connect-text";
+} from "../../../../../applications/session/backup-model";
+import type { SessionState } from "../../../../../applications/session/session-model";
+import { countOf } from "../../../presentation/count-text";
+import { type Message, notSignedIn } from "../connect-text";
 
 const dayOf = (made: number): string =>
   new Date(made).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });

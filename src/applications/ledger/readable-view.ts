@@ -12,13 +12,21 @@ const OLD_TOTAL_LABEL = "Fund value";
 const percent = (value: number | null): GridCell =>
   value === null ? plainCell("") : { value, format: PERCENT, emphasis: null };
 
+/** The line under the title. The earlier ones stay here, so that a tab they are still on is known as the app's own. */
+const FIRST_NOTICE =
+  "This tab is rebuilt by FolioDash every time you save. Do not edit it: changes are overwritten. Your records are kept in the hidden tab _FolioDash ledger.";
+const BANK_TABS_GUIDE =
+  "Workbook guide: FolioDash shows portfolio totals, holdings and statement history. Work expenses contains daily costs and recaps. Blue Bank tabs preserve each kept statement. Grey hidden tabs hold the checked records. Edit financial history in FolioDash; these readable views are rebuilt after saves. Personal tabs are preserved.";
+const GUIDE =
+  "Workbook guide: FolioDash shows portfolio totals, holdings and statement history. Work expenses contains daily costs and recaps. A readable copy of each kept statement is in the file FolioDash statements, or in the blue Bank tabs of a sheet that still has them. Grey hidden tabs hold the checked records. Edit financial history in FolioDash; these readable views are rebuilt after saves. Personal tabs are preserved.";
+
 /**
  * The readable tab in the person's spreadsheet: the latest figures at a glance, so
  * the sheet is useful on its own. It is rebuilt from the ledger on every save, so
  * it is a view and never a record, and it says so.
  */
 export function readableView(state: LedgerState): Grid {
-  return reportGrid(state, computeMetrics(state), false, TOTAL_LABEL);
+  return reportGrid(state, computeMetrics(state), GUIDE, TOTAL_LABEL);
 }
 
 /** Known previous layouts and saved dates, for validating unmarked generated views.
@@ -31,9 +39,10 @@ export function previousReadableViews(state: LedgerState): readonly Grid[] {
   return Array.from({ length: metrics.length + 1 }, (_, count) => {
     const prefix = metrics.slice(0, count);
     return [
-      reportGrid(state, prefix, true, OLD_TOTAL_LABEL),
-      reportGrid(state, prefix, false, OLD_TOTAL_LABEL),
-      ...(count < metrics.length ? [reportGrid(state, prefix, false, TOTAL_LABEL)] : []),
+      reportGrid(state, prefix, FIRST_NOTICE, OLD_TOTAL_LABEL),
+      reportGrid(state, prefix, BANK_TABS_GUIDE, OLD_TOTAL_LABEL),
+      reportGrid(state, prefix, BANK_TABS_GUIDE, TOTAL_LABEL),
+      ...(count < metrics.length ? [reportGrid(state, prefix, GUIDE, TOTAL_LABEL)] : []),
     ];
   }).flat();
 }
@@ -41,12 +50,9 @@ export function previousReadableViews(state: LedgerState): readonly Grid[] {
 function reportGrid(
   state: LedgerState,
   metrics: readonly StatementMetrics[],
-  previous: boolean,
+  notice: string,
   totalLabel: string,
 ): Grid {
-  const notice = previous
-    ? "This tab is rebuilt by FolioDash every time you save. Do not edit it: changes are overwritten. Your records are kept in the hidden tab _FolioDash ledger."
-    : "Workbook guide: FolioDash shows portfolio totals, holdings and statement history. Work expenses contains daily costs and recaps. Blue Bank tabs preserve each kept statement. Grey hidden tabs hold the checked records. Edit financial history in FolioDash; these readable views are rebuilt after saves. Personal tabs are preserved.";
   const title = [plainCell("FolioDash", "strong")];
   const latest = metrics[metrics.length - 1];
   if (latest === undefined)
@@ -82,7 +88,7 @@ function reportGrid(
       percent(fund.gainPercent),
     ]);
   }
-  if (previous) return bufferedGrid(lines, [230, 150, 90, 120, 120, 120, 200]);
+  if (notice === FIRST_NOTICE) return bufferedGrid(lines, [230, 150, 90, 120, 120, 120, 200]);
   lines.push([], ["Statement date", totalLabel, "Net invested", "Gain", "Gain as a share of net invested"].map(head));
   for (const point of metrics) {
     lines.push([

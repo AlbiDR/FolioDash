@@ -63,6 +63,9 @@ export interface FakeTab {
   formats: (Record<string, unknown> | null)[][];
   widths: Map<number, number>;
   developerMetadata: Record<string, unknown>[];
+  /** What a person put on the tab that its values do not show. */
+  note?: string;
+  charts?: number;
 }
 
 export interface GridSize {

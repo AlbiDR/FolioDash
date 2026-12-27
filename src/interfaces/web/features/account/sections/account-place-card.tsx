@@ -3,7 +3,7 @@ import { useState } from "preact/hooks";
 import { Card } from "../../../shared/controls/cards/card";
 import { ConfirmAction } from "../../../shared/controls/confirm-action";
 import { ShowWhen } from "../../../shared/ui/show-when";
-import { describeArchive } from "../archive-text";
+import { describeArchive } from "../drive/archive-text";
 import type { AccountShared } from "../use-account-controller";
 
 /** The one address worth opening: the folder once the sheet is in it, and the sheet itself until then. */

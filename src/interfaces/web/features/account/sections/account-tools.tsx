@@ -1,7 +1,8 @@
 import type { JSX } from "preact";
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../../../shared/controls/actions/button";
 import { Card } from "../../../shared/controls/cards/card";
+import { CheckField } from "../../../shared/controls/check-field";
 import { Disclosure } from "../../../shared/controls/disclosure";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { Notice } from "../../../shared/controls/notice";
@@ -11,13 +12,13 @@ import { StatusTag } from "../../../shared/controls/status-tag";
 import { useHeightGlide } from "../../../shared/motion/height-glide";
 import { ChangeCue } from "../../../shared/ui/change-cue";
 import { ShowWhen } from "../../../shared/ui/show-when";
-import { describeTabCount } from "../account-text";
-import { describeArchivePlan } from "../archive-text";
-import { describeFolderChoice, describeFolderPlan } from "../folder-text";
+import { describeArchivePlan } from "../drive/archive-text";
+import { askRemoval, describeOldTabs } from "../drive/bank-tabs-text";
+import { describeFolderChoice, describeFolderPlan } from "../drive/folder-text";
 import type { AccountShared } from "../use-account-controller";
 import { Result } from "./account-result";
 import { BackupsRow } from "./backups-row";
-import { describeBackupPlan } from "../backup-text";
+import { describeBackupPlan } from "../drive/backup-text";
 
 function CheckHistory(p: { readonly shared: AccountShared }): JSX.Element {
   const { pending, busy, checkMessage, verify } = p.shared.x;
@@ -55,6 +56,11 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
     : "";
   const toDo = plan !== "" || several !== null || state.organization?.status === "needs-attention";
   const words = state.organization?.message ?? "";
+  const oldTabs = healthy && state.bankTabs !== undefined && state.bankTabs > 0 ? state.bankTabs : null;
+  // The tick is for these tabs of this sheet, and for one attempt: another number of them is another question.
+  const question = `${state.workbook?.id ?? ""} ${String(oldTabs)}`;
+  const [ticked, setTicked] = useState<string | null>(null);
+  const removeBankTabs = oldTabs !== null && ticked === question;
   const line = useRef<HTMLElement>(null);
   useHeightGlide(line, words, Infinity, ["--time-notice", "--ease-morph"]);
   return (
@@ -70,13 +76,12 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
           <ChangeCue value={words}>{words}</ChangeCue>
         </LiveStatus>
       )}
-      {state.workbookTabs !== undefined && <p class="hint">{describeTabCount(state.workbookTabs)}</p>}
       <Disclosure summary="What organizing changes">
         <p class="hint">
-          Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden
-          records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognized or edited tabs
-          are preserved for review. Financial records and exact imported sources are kept. Statements missing from your
-          archive are added to it, and no page of it is removed.
+          Tabs are ordered: portfolio, work expenses, bank statements if your sheet has them, then your other tabs and
+          hidden records. Unrecognized or edited tabs are preserved for review. Financial records and exact imported
+          sources are kept. Statements missing from your archive are added to it, and no page of it is removed. New
+          statements go to the archive only. Old bank tabs stay in your sheet until you choose to remove them.
         </p>
       </Disclosure>
       <ShowWhen value={several}>
@@ -95,13 +100,33 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
           </Notice>
         )}
       </ShowWhen>
+      <ShowWhen value={oldTabs}>
+        {(count) => (
+          <div class="account-old-tabs">
+            <p>{describeOldTabs(count, state.archive?.status === "ready")}</p>
+            <CheckField
+              checked={removeBankTabs}
+              disabled={busy}
+              onCheck={(checked) => {
+                setTicked(checked ? question : null);
+              }}
+            >
+              {askRemoval(count)}
+            </CheckField>
+          </div>
+        )}
+      </ShowWhen>
       <PendingButton
         level="primary"
         busy={pending === "tidy"}
         label="Organize your data"
         busyLabel="Organizing your data…"
         disabled={busy}
-        onClick={() => void tidy()}
+        onClick={() => {
+          void tidy(removeBankTabs).finally(() => {
+            setTicked(null);
+          });
+        }}
       />
       <Result message={tidyMessage} />
     </ToolRow>

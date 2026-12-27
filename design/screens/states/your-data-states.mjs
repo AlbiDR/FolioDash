@@ -3,7 +3,7 @@
 import { add, ref, frame, instance } from "../../file/lib.mjs";
 import { C } from "../../parts/components.mjs";
 import { safe } from "../your-data.mjs";
-import { message, card, button, words, hint, heading, consentCard, fix, full } from "../wrong-kit.mjs";
+import { message, card, button, words, hint, heading, consent, consentCard, fix, full } from "../wrong-kit.mjs";
 
 export const TITLE = "Restore the previous history";
 export const PREVIOUS = "Restore the portfolio and bank statements from before the most recent earlier-history insertion. Changes made since then will no longer appear in the current portfolio. Work expenses are not changed.";
@@ -61,7 +61,7 @@ const stay = "Your selected backup stays here.";
 
 const VERIFIED = "Replayed 12 of 12 months exactly from attached bank statements.";
 const NO_SOURCE = (n) => `${n} months have no attached bank statement. This can happen with manual entry, older entries or a device-copy restoration. Those months cannot be replayed from a bank document; the saved records still pass validation.`;
-const REBUILT = "The portfolio summary, 12 bank tabs and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.";
+const REBUILT = "The portfolio summary and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.";
 
 export const yourData = [
   [["A previous history change needs checking", (p, c) => waiting(c, p)],
@@ -118,8 +118,8 @@ export const yourData = [
     heading(o, "Organize your data");
     button(c, o, "Organizing your data…", { state: "Busy" });
   }], ["Organize: both answers", (p, c) => {
-    message(c, p, "Success", { title: "Your data is organized", body: REBUILT + " 2 verified duplicate tabs were consolidated." });
-    message(c, p, "Error", { title: "Organized; some tabs need review", body: REBUILT + " 3 unrecognised tabs were preserved for review." });
+    message(c, p, "Success", { title: "Your data is organized", body: REBUILT });
+    message(c, p, "Error", { title: "Organized; some tabs need review", body: REBUILT + " 3 unrecognized tabs were preserved for review." });
   }]],
   [["Organize also moves an older sheet into its folder", (p, c) => {
     const s = card(c, p, "Organize your data");
@@ -138,6 +138,17 @@ export const yourData = [
     message(c, p, "Unknown", { title: "Organized. The statement archive is not confirmed", body: REBUILT + " Google did not confirm that every statement was archived. Your records are not affected. Organize again to check and continue." });
     message(c, p, "Error", { title: "Organized. The statement archive is not complete", body: REBUILT + " Google refused the request. Check that you allowed FolioDash to create and manage its own spreadsheet. Your portfolio works as usual." });
   }]],
+  [["The old bank tabs, ticked to go, and gone", (p, c) => {
+    const s = card(c, p, "Organize your data");
+    heading(s, "Organize your data");
+    words(s, "Your sheet still has 248 tabs of bank statements. Your statement archive holds the same pages, so they can go. Any tab you changed stays.");
+    consent(s, "Also remove the 248 old bank tabs", "Yes");
+    button(c, s, "Organize your data", { kind: "Accent" });
+    message(c, p, "Success", { title: "Your data is organized", body: REBUILT + " A backup was made and checked. 246 old bank tabs were removed. Their pages are in your statement archive. 2 bank tabs stayed: Bank 2023-04-28, Bank 2024-01-31. A tab stays when it was changed, when something else in your sheet uses it, or when the archive has no page for it. You can delete them yourself in Google Sheets." });
+  }], ["The old bank tabs: nothing removed, and not confirmed", (p, c) => {
+    message(c, p, "Error", { title: "Organized. The old bank tabs are still there", body: REBUILT + " They are removed only once a backup was made, so none was removed." });
+    message(c, p, "Unknown", { title: "Organized. The removal is not confirmed", body: REBUILT + " Google did not confirm that the old bank tabs were removed. Your records are not affected. Organize again to check and continue." });
+  }]],
   [["Backups, opened", (p, c) => backups(c, p)],
    ["A backup chosen", (p, c) => backups(c, p, "19 December 2026, 247 statements", (s) => {
     words(s, "Anything saved after this backup is not in it, work expenses included. Your current sheet is kept in the Backups folder, so you can go back to it.");
@@ -154,7 +165,7 @@ export const yourData = [
   [["What organizing changes, opened", (p, c) => {
     const s = card(c, p, "Organize your data");
     instance(s, C["Disclosure row"], { Label: "What organizing changes", Chevron: "Up" }, full);
-    hint(s, "Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited tabs are preserved for review. Financial records and exact imported sources are kept. Statements missing from your archive are added to it, and no page of it is removed.");
+    hint(s, "Tabs are ordered: portfolio, work expenses, bank statements if your sheet has them, then your other tabs and hidden records. Unrecognized or edited tabs are preserved for review. Financial records and exact imported sources are kept. Statements missing from your archive are added to it, and no page of it is removed. New statements go to the archive only. Old bank tabs stay in your sheet until you choose to remove them.");
   }], ["How staying connected works, opened", (p, c) => {
     const s = card(c, p, "How staying connected works");
     heading(s, "How staying connected works"); // a panel above the page

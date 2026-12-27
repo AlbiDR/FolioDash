@@ -13,7 +13,7 @@ import {
   WORKBOOK_TITLE,
 } from "./sheets-layout";
 import { DRIVE, fail, openUrl, quotedRange, SHEETS } from "./workbook/sheets-api";
-import { type TabInfo, listTabs, pageMarkRequests, viewMetadata } from "./workbook/tabs";
+import { type TabInfo, besideBankTabs, isBankTab, listTabs, pageMarkRequests, viewMetadata } from "./workbook/tabs";
 import { readLedgerRows, tidyLedgerTab } from "./workbook/ledger-rows";
 import { numberedView, viewValues } from "./workbook/view-match";
 import { organizationRequests, technicalRequests, viewRequests } from "./workbook/grid-requests";
@@ -129,21 +129,23 @@ export interface GridTab {
   readonly grid: Grid;
   /** Ledger/source-backed compatibility views; generated lazily for migrations. */
   readonly legacyGrids?: readonly Grid[] | (() => readonly Grid[]);
+  /** Asked when the spreadsheet does not have this tab: whether to add it, or to leave the spreadsheet without. */
+  readonly addWhen?: (existing: readonly TabInfo[]) => boolean;
   /** The save a page of the statement archive is made from. */
   readonly mark?: string;
 }
 
 /**
- * A cheap connection-time check; this never writes or requests new access. The layout
- * needs organizing when its version is old or an expected owned view is missing, such
- * as a Bank tab whose best-effort mirror write was refused after its statement saved.
+ * A cheap connection-time check; this never writes or requests new access. The layout needs organizing when its version is
+ * old. `incomplete` says that the spreadsheet keeps bank tabs and lacks an expected one, such as one whose best-effort
+ * write was refused after its statement saved: that matters only while no archive holds the page.
  */
 export async function needsOrganization(
   rest: RestClient,
   token: string,
   workbookId: string,
   expectedViews: readonly string[] = [],
-): Promise<RestResult<boolean> & { readonly tabCount?: number }> {
+): Promise<RestResult<boolean> & { readonly bankTabs?: number; readonly incomplete?: boolean }> {
   // Two separate reads side by side. A failed version read is reported at once, without waiting for the tabs;
   // the listing left behind then holds its own failure as a result, so nothing is thrown unheard.
   const layout = outdatedLayout(rest, token, workbookId);
@@ -154,11 +156,12 @@ export async function needsOrganization(
   if (!tabs.ok) return version.value ? version : tabs;
   return {
     ok: true,
-    value:
-      version.value ||
+    value: version.value,
+    // The listing is already read here, so counting the bank tabs costs no further request.
+    bankTabs: tabs.value.filter(isBankTab).length,
+    incomplete:
+      besideBankTabs(tabs.value) &&
       expectedViews.some((title) => !tabs.value.some((tab) => tab.title === title || tab.viewRoles.includes(title))),
-    // The listing is already read here, so the workbook's size costs no further request.
-    tabCount: tabs.value.length,
   };
 }
 
@@ -203,6 +206,10 @@ export type GridWriteResult = RestResult<true> & {
   readonly message?: string;
   readonly consolidatedTabs?: number;
   readonly preservedTabs?: number;
+  /** Tabs the spreadsheet did not have and does not want (`addWhen`). */
+  readonly skippedTabs?: number;
+  /** How many bank tabs the spreadsheet has now. */
+  readonly bankTabs?: number;
 };
 
 /**
@@ -219,7 +226,7 @@ export async function writeGridTabs(
   rest: RestClient,
   accessToken: string,
   workbookId: string,
-  tabs: readonly GridTab[],
+  asked: readonly GridTab[],
   options: {
     readonly completeOrganization?: boolean;
     /** Unique per organization attempt. Written in the same atomic batch, then read back if Google's answer is lost. */
@@ -235,14 +242,18 @@ export async function writeGridTabs(
     readonly retire?: readonly number[];
   } = {},
 ): Promise<GridWriteResult> {
-  if (tabs.length === 0) return { ok: true, value: true };
+  if (asked.length === 0) return { ok: true, value: true };
   // Never let a view operation target the financial log or repeat a role in one batch.
-  if (tabs.some((tab) => tab.title === LEDGER_TAB) || new Set(tabs.map((tab) => tab.title)).size !== tabs.length)
+  if (asked.some((tab) => tab.title === LEDGER_TAB) || new Set(asked.map((tab) => tab.title)).size !== asked.length)
     return fail("unexpected");
-  if (options.completeOrganization === true && tabs.length > ORGANIZATION_GROUP_TABS)
-    return writeInGroups(rest, accessToken, workbookId, tabs, options);
+  if (options.completeOrganization === true && asked.length > ORGANIZATION_GROUP_TABS)
+    return writeInGroups(rest, accessToken, workbookId, asked, options);
   const existing = await listTabs(rest, accessToken, workbookId);
   if (!existing.ok) return existing;
+  const tabs = asked.filter(
+    (tab) => tab.addWhen?.(existing.value) !== false || candidatesFor(existing.value, tab).length > 0,
+  );
+  const skippedTabs = asked.length - tabs.length;
   let organized = [...existing.value];
   // One read for all legacy/duplicate candidates, however many months there are.
   const checking = [
@@ -402,13 +413,21 @@ export async function writeGridTabs(
     url: `${SHEETS}/${encodeURIComponent(workbookId)}:batchUpdate`,
     body: { requests },
   });
-  if (written.ok) return { ok: true, value: true, consolidatedTabs, preservedTabs };
+  const done: GridWriteResult = {
+    ok: true,
+    value: true,
+    consolidatedTabs,
+    preservedTabs,
+    skippedTabs,
+    bankTabs: organized.filter(isBankTab).length,
+  };
+  if (written.ok) return done;
   if (
     runId !== undefined &&
     options.confirm !== undefined &&
     (await confirmedRun(rest, accessToken, workbookId, runId, written.failure, options.confirm))
   )
-    return { ok: true, value: true, consolidatedTabs, preservedTabs };
+    return done;
   return written;
 }
 
@@ -430,6 +449,8 @@ async function writeInGroups(
     groups.push(tabs.slice(at, at + ORGANIZATION_GROUP_TABS));
   let consolidatedTabs = 0;
   let preservedTabs = 0;
+  let skippedTabs = 0;
+  let bankTabs = 0;
   for (const [index, group] of groups.entries()) {
     const last = index === groups.length - 1;
     const written = await writeGridTabs(rest, accessToken, workbookId, group, {
@@ -447,6 +468,8 @@ async function writeInGroups(
     }
     consolidatedTabs += written.consolidatedTabs ?? 0;
     preservedTabs += written.preservedTabs ?? 0;
+    skippedTabs += written.skippedTabs ?? 0;
+    bankTabs = written.bankTabs ?? 0;
   }
-  return { ok: true, value: true, consolidatedTabs, preservedTabs };
+  return { ok: true, value: true, consolidatedTabs, preservedTabs, skippedTabs, bankTabs };
 }

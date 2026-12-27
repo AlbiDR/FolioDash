@@ -92,6 +92,17 @@ describe("the demo account", { timeout: 30_000 }, () => {
     expect(await session.tidySheet()).toMatchObject({ status: "tidied", backup: { status: "kept", made: true } });
     expect(session.state.folder?.status).toBe("inside");
     expect(session.state.archive).toMatchObject({ status: "ready", waiting: 0 });
+    // Its old bank tabs are still there, until the person ticks that they may go.
+    const tabs = session.state.bankTabs ?? 0;
+    expect(tabs).toBe(demoStatements("typical").length);
+    expect(await session.tidySheet({ removeBankTabs: true })).toMatchObject({
+      bankTabs: { status: "removed", removed: tabs, kept: [] },
+    });
+    expect(session.state.bankTabs).toBe(0);
+    expect(await session.verifyHistory()).toMatchObject({
+      status: "checked",
+      report: { differing: [], unreadable: [] },
+    });
   });
 
   it("offers two folders to choose from", async () => {

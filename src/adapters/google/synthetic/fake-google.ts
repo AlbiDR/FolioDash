@@ -159,6 +159,10 @@ export class FakeGoogle {
             gridProperties: { rowCount: tab.rowCount, columnCount: tab.columnCount },
           },
           developerMetadata: tab.developerMetadata,
+          ...(tab.charts === undefined
+            ? {}
+            : { charts: Array.from({ length: tab.charts }, (_, chartId) => ({ chartId })) }),
+          ...(tab.note === undefined ? {} : { data: [{ rowData: [{ values: [{ note: tab.note }] }] }] }),
         })),
       });
     }

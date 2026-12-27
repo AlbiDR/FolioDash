@@ -108,8 +108,8 @@ export interface SessionState {
     readonly status: "pending" | "organizing" | "current" | "needs-attention";
     readonly message: string;
   };
-  /** How many tabs the Google workbook holds, known after the last organization check. */
-  readonly workbookTabs?: number;
+  /** How many bank tabs the portfolio spreadsheet still has, known after the last look at its tabs. */
+  readonly bankTabs?: number;
   /** Where the spreadsheet is in Drive, known once Your data has looked. */
   readonly folder?: FolderPlace;
   /** The statement archive, known once it was looked for in this visit. */
@@ -181,9 +181,21 @@ export type FolderOutcome =
   | { readonly status: "unknown" }
   | { readonly status: "failed"; readonly failure: CallFailure };
 
+/** What came of removing the old bank tabs, which only happens when the person ticked it. */
+export type BankTabsOutcome =
+  /** `kept` names the ones that stayed: changed, in use, or with no page in the archive. */
+  | { readonly status: "removed"; readonly removed: number; readonly kept: readonly string[] }
+  /** Nothing was removed, because what has to hold their pages first is not complete. */
+  | { readonly status: "waiting"; readonly for: "archive" | "backup" }
+  | { readonly status: "superseded" }
+  /** Google may have removed a group whose answer was lost. */
+  | { readonly status: "unknown"; readonly removed: number }
+  | { readonly status: "failed"; readonly failure: CallFailure; readonly removed: number };
+
 export type TidyOutcome =
   | {
       readonly status: "tidied";
+      /** The bank tabs that were rebuilt: none once the archive holds their pages. */
       readonly months: number;
       readonly withoutStatement: number;
       readonly consolidatedTabs?: number;
@@ -194,6 +206,7 @@ export type TidyOutcome =
       readonly archive?: ArchiveOutcome;
       /** What came of keeping a backup, once there is a place for it. */
       readonly backup?: BackupOutcome;
+      readonly bankTabs?: BankTabsOutcome;
     }
   | { readonly status: "sign-in-failed"; readonly reason: Extract<SignInResult, { ok: false }>["reason"] }
   | { readonly status: "needs-attention"; readonly message: string }

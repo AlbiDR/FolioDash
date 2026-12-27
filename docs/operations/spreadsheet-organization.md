@@ -14,11 +14,11 @@ Order and colours are maintained whenever a readable view is written:
 
 1. Portfolio: navy.
 2. Work expenses, when enabled: teal.
-3. Bank statements, newest date first: blue.
+3. Bank statements, newest date first, in a workbook that still has their tabs: blue.
 4. Other personal tabs, retaining their relative order.
 5. Hidden portfolio, enabled expense and checkpoint records: grey. One that someone made visible is hidden again.
 
-Technical records receive readable headers, fixed widths and one frozen header row. Their values, checksums, append history and concurrency named ranges are preserved. Organization never deletes record rows, financial tabs or other personal tabs. Source-backed Bank duplicates can be consolidated under the policy below; unrecognised contents are preserved.
+Technical records receive readable headers, fixed widths and one frozen header row. Their values, checksums, append history and concurrency named ranges are preserved. Organization never deletes record rows, financial tabs or other personal tabs. Source-backed Bank duplicates can be consolidated under the policy below; unrecognised contents are preserved. Old Bank tabs go only when the person ticks that they may (see The lean workbook).
 
 ## Organize your data
 
@@ -74,13 +74,27 @@ Implemented 2026-12-27 and checked with synthetic providers only. The Drive call
 
 Implemented 2026-12-27 and checked with synthetic providers only; not tried on real Google in the app.
 
-1. The archive is a second spreadsheet, `FolioDash statements`, in the FolioDash folder: one readable page for each retained bank statement, equal to its Bank tab. It is found by its tag (`foliodash` = `statements-v1`), so an older app never takes it for the portfolio.
+1. The archive is a second spreadsheet, `FolioDash statements`, in the FolioDash folder: one readable page for each retained bank statement, equal to the Bank tab older versions made. It is found by its tag (`foliodash` = `statements-v1`), so an older app never takes it for the portfolio.
 2. Nothing reads it: no calculation, check or import. The hidden records stay the authority, and the archive can be deleted and made again from them. A failure never affects a save or an organization.
 3. For a portfolio that already existed it is made only by **Organize your data**, which says so beforehand and shows "To do" until then. A portfolio that starts empty gets it by itself with its first statement.
 4. Once it exists, a save adds its page after the quiet period. The first connection of a visit looks for pages that are missing or old and adds them. Nothing makes a new archive in the background for an existing portfolio.
 5. Each page carries the save it was made from in the same atomic batch (`foliodash.page`), so a replaced statement renews its page and a page that is current is never written again. Pages are written in groups of 20, and a group counts only after it was read back equal.
 6. A lost answer is settled by looking. If two devices each make an archive, both use the oldest and the later one puts its own new, empty file in the trash. With several, the oldest is used without asking, because nothing depends on it.
-7. The page of a deleted statement stays in the archive, as its Bank tab stays in the workbook. Months without a retained statement have no page and are counted in the answer.
+7. The page of a deleted statement stays in the archive, as a Bank tab it had stays in the workbook. Months without a retained statement have no page and are counted in the answer.
+
+## The lean workbook
+
+Implemented 2026-12-27 and checked with synthetic providers only; not tried on real Google in the app.
+
+1. A new statement adds no Bank tab to the portfolio workbook once the archive exists, and never to a workbook without such tabs. Its readable page goes to the archive only.
+2. A workbook that has Bank tabs and no archive goes on as before: each statement gets its tab, and one that is missing is rebuilt on connection. Nothing changes by itself.
+3. With an archive, the Bank tabs that are left are no longer rebuilt by **Organize your data**. A tab still follows its own statement when that is replaced.
+4. **Organize your data** offers to remove them with a tick that is off, says how many there are, and is asked again for every press. Without the tick none is removed.
+5. With the tick the order is: organize, folder, archive, backup, removal. Without a complete archive and a checked backup that holds the current records, nothing is removed and the answer says why.
+6. A tab goes only when a retained statement is behind it, its archive page is read again and says the same, and the tab holds exactly the generated or the original values under the name the app gave it, with no note, no chart and no formula in a tab of the person's own that names it. Every other Bank tab stays, and the answer names the first eight.
+7. Tabs are compared and removed 40 at a time. A lost answer is settled by looking once, never by sending again. A change made in Google in the moment between the look and the removal would not be seen; the backup and the archive page remain.
+8. The hidden records are never touched, so **Check my history** gives the same answer before and after. The way back is a backup, which has the tabs in it.
+9. An older version of the app takes the missing tabs for damage and puts them back. They are harmless, are counted again and can be removed again. Every device should run this version first.
 
 ## Backups
 
@@ -107,7 +121,7 @@ A device that finds its spreadsheet closed or gone follows the pointer, or the n
 1. A connection reads the spreadsheet's presentation-version marker with existing access. An absent or old version schedules one full organization after the normal quiet period, using fresh checked portfolio, source and expense records.
 2. The version is marked current only in the successful layout batch. Current versions avoid rewriting every month on each refresh. Future presentation changes increment the version.
 3. The check runs once per app session and is repeated on explicit reconnection.
-4. Ordinary portfolio saves batch the summary and affected months together. Expense saves are confirmed first, then update their view and notify the shared session if projection maintenance failed.
+4. Ordinary portfolio saves write the summary, together with the affected months in a workbook that keeps Bank tabs. Expense saves are confirmed first, then update their view and notify the shared session if projection maintenance failed.
 5. Failed maintenance remains pending for a later connection or save, without opening OAuth from background work, retrying financial commands or initializing expenses.
 6. Your data displays pending, organizing, current or needs-attention status. The manual action requests an immediate complete rebuild.
 7. Maintenance and queued portfolio-view writes are serialized within an app session. Organization and the refresh after an expense save also take turns, because both write the Work expenses tab, and a waiting refresh is dropped when organization has already written every known entry. If a local portfolio or expense save completes during organization, a fresh rebuild is queued after activity settles. Known expense corrections missing from Google stop maintenance before submission.
