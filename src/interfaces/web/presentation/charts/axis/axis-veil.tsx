@@ -15,11 +15,33 @@ interface Standing {
 const placeOnAxis = (tick: SVGTextElement): string =>
   [tick.getAttribute("x"), tick.getAttribute("y"), tick.ownerSVGElement?.getAttribute("viewBox")].join(" ");
 
-/** Where the letters of a label end, on the line they stand on, in pixels of the page. */
-function lettersOf(tick: SVGTextElement): DOMPoint | null {
+/** The line a label stands on, and the top of its chart. */
+interface Line {
+  readonly y: number;
+  readonly top: number;
+}
+
+/**
+ * How far down a stand-in moves from its own line to be drawn on the same pixels as the label. Chrome rounds both to a
+ * pixel of the screen alike. Safari rounds where the chart starts and from there every label up; of the stand-in it
+ * rounds the line, and its movement up. So a plain difference, or a fixed step beside it, leaves some labels half a pixel
+ * off, and they jump when the label takes over. Measured in WebKit on screens of one, two and three pixels to one.
+ */
+function downTo(label: Line, own: number): number {
+  if (!CSS.supports("font", "-apple-system-body")) return label.y - own;
+  const dots = devicePixelRatio;
+  const wanted = Math.round(label.top * dots) + Math.ceil((label.y - label.top) * dots - 0.01);
+  // A little less than the whole step, or the smallest error of a fraction would round it up to the next one.
+  return (wanted - Math.round(own * dots) - 0.1) / dots;
+}
+
+/** Where the letters of a label end, and the line they stand on, in pixels of the page. */
+function lettersOf(tick: SVGTextElement): (Line & { readonly x: number }) | null {
   const matrix = tick.getScreenCTM();
   const last = tick.getNumberOfChars() - 1;
-  return matrix === null || last < 0 ? null : tick.getEndPositionOfChar(last).matrixTransform(matrix);
+  if (matrix === null || tick.ownerSVGElement === null || last < 0) return null;
+  const { x, y } = tick.getEndPositionOfChar(last).matrixTransform(matrix);
+  return { x, y, top: tick.ownerSVGElement.getBoundingClientRect().top };
 }
 
 /** A label's words in the page's own text. An empty mark after them says where they end and stand. */
@@ -78,7 +100,7 @@ export function AxisVeil(props: {
     const turned: { readonly veil: Veil; readonly figure: string }[] = [];
     // Every label is read before anything is written, then one stand-in is, so the page is laid out twice at most.
     const labels = [...restingLabels(axis.current)].map(([value, tick]) => ({ value, tick, at: lettersOf(tick) }));
-    const places: { readonly place: HTMLElement; readonly at: DOMPoint }[] = [];
+    const places: { readonly place: HTMLElement; readonly at: NonNullable<ReturnType<typeof lettersOf>> }[] = [];
     for (const { value, tick, at } of labels) {
       const figure = label(Number(value));
       let mine = standing.current.get(value);
@@ -105,7 +127,7 @@ export function AxisVeil(props: {
     const corner = places[0]?.place.lastElementChild?.getBoundingClientRect();
     if (corner !== undefined)
       for (const { place, at } of places)
-        place.style.transform = `translate(${String(at.x - corner.right)}px, ${String(at.y - corner.bottom)}px)`;
+        place.style.transform = `translate(${String(at.x - corner.right)}px, ${String(downTo(at, corner.bottom))}px)`;
     for (const { veil, figure } of turned) veil.change(figure, hidden);
   });
   useLayoutEffect(

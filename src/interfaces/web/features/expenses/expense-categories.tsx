@@ -75,8 +75,11 @@ export function ExpenseCategories(props: {
               </span>
               <span class="expense-category-figure">
                 <ExpenseAmount compact cents={ready ? amount : null} />
-                {ready && !hidden && share !== null && (
-                  <span class="expense-category-share">{formatPercent(share, { whole: true })}</span>
+                {/* Hidden, the share is an empty line that keeps its place, so no row and nothing below the card moves. */}
+                {ready && share !== null && (
+                  <span class="expense-category-share">
+                    {hidden ? "\u00a0" : formatPercent(share, { whole: true })}
+                  </span>
                 )}
               </span>
             </li>

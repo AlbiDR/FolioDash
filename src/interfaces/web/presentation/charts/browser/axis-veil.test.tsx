@@ -114,3 +114,33 @@ it("ends at once when the chart goes away", async () => {
   render(null, host);
   expect(host.childElementCount).toBe(0);
 });
+
+it("stands on the pixels of the label it covers, wherever the chart starts", async () => {
+  // Safari rounds the text of a chart up and the page's own text to the nearest pixel (downTo in axis-veil.tsx).
+  const safari = CSS.supports("font", "-apple-system-body");
+  const dots = devicePixelRatio;
+  try {
+    for (const start of [0, 0.2, 0.45, 0.7, 0.95]) {
+      host.style.marginTop = `${String(start)}px`;
+      await settled(true);
+      draw(false);
+      const [stand] = standing();
+      const label = host.querySelector<SVGTextElement>(".chart-value-label[data-veiled]");
+      const matrix = label?.getScreenCTM();
+      const plotTop = label?.ownerSVGElement?.getBoundingClientRect().top;
+      const move = /, (.+)px\)/u.exec((stand as HTMLElement).style.transform)?.[1];
+      const line = stand?.lastElementChild?.getBoundingClientRect().bottom;
+      if (label == null || matrix == null || plotTop === undefined || move === undefined || line === undefined)
+        throw new Error("no label is on its way");
+      const y = label.getEndPositionOfChar(0).matrixTransform(matrix).y;
+      const own = line - Number(move);
+      const drawn = safari ? Math.round(own * dots) + Math.ceil(Number(move) * dots) : line * dots;
+      const wanted = safari ? Math.round(plotTop * dots) + Math.ceil((y - plotTop) * dots - 0.01) : y * dots;
+      expect(drawn).toBeCloseTo(wanted, 1);
+      await ended();
+      render(null, host);
+    }
+  } finally {
+    host.style.marginTop = "";
+  }
+});

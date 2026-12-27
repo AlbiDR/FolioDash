@@ -6,8 +6,11 @@ import { parseIsoDate } from "../../../../../core/values/iso-date";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ExpenseCategories } from "../expense-categories";
 import "../../../shared/tokens.css";
+import "../../../app/styles/controls-and-charts.css";
 import "../../../presentation/charts/bars.css";
+import "../styles/base.css";
 import "../styles/categories-and-record.css";
+import "../styles/responsive-and-hover.css";
 
 const host = document.createElement("div");
 host.style.width = "360px";
@@ -75,4 +78,25 @@ it("dims nothing for a category without a piece, or while amounts are hidden", (
   pointAt(1);
   expect(bar()?.children.length).toBe(1);
   expect(bar()?.hasAttribute("data-pointing")).toBe(false);
+});
+
+it("keeps the height of every row when amounts are hidden, and says no share", () => {
+  const heights = () => [...host.querySelectorAll(".expense-category-legend li")].map((row) => row.clientHeight);
+  // The rows of a phone, and the columns of a wide card.
+  host.style.containerName = "expense-averages";
+  host.style.containerType = "inline-size";
+  try {
+    for (const width of ["360px", "760px"]) {
+      host.style.width = width;
+      draw(false);
+      expect(host.textContent).toContain("%");
+      const shown = heights();
+      draw(true);
+      expect(host.textContent).not.toContain("%");
+      expect(heights()).toStrictEqual(shown);
+    }
+  } finally {
+    host.removeAttribute("style");
+    host.style.width = "360px";
+  }
 });

@@ -35,11 +35,12 @@
   flex-basis: 100%;
 }
 
-/* A fixed least width per item, so the figures stand in the same places whether amounts are shown or hidden. */
+/* The room of any amount under a million (999.999,99€ is 136px wide), never taken from the figure, so the figures stand in
+ * the same places and on the same lines whether amounts are shown or hidden. */
 .chart-readout-item {
   display: inline-grid;
   gap: var(--space-1);
-  min-width: 8.25rem;
+  min-width: 8.625rem;
   max-width: 100%;
 }
 
@@ -121,12 +122,11 @@
 .axis-veil i {
   display: inline-block;
 }
-/* Safari draws the text of a chart half a pixel right of the page's own text at the same place, and up to half a pixel
- * lower. Measured in WebKit on a screen of two pixels to one; without it a label jumps when it takes over again. */
+/* Safari draws the text of a chart half a pixel right of the page's own text at the same place. Measured in WebKit on a
+ * screen of two pixels to one; without it a label jumps when it takes over again. Its height is axis-veil.tsx's. */
 @supports (font: -apple-system-body) {
   .axis-veil .animated-figure {
     position: relative;
-    top: 0.25px;
     left: 0.5px;
   }
 }
