@@ -55,8 +55,8 @@ export interface OverviewFund {
   /** Per statement, as `OverviewModel.totals[].cashUnmoved` for this fund alone; absent means unknown. */
   readonly cashUnmoved?: readonly boolean[];
   /**
-   * Euro price of one share on the same dates (FD-034): the value over the units the saved bank statement lists.
-   * Null where no saved statement gives units. Not a personal amount, so it is shown when amounts are hidden.
+   * Euro price of one share on the same dates (FD-034): the value over the units the saved bank statement lists,
+   * or that a neighboring one lists when no money moved between them. Null where the units are not known. Not a personal amount, so it is shown when amounts are hidden.
    */
   readonly prices?: readonly (number | null)[];
   /**

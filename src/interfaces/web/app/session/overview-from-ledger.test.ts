@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sharePrice } from "../../../../core/portfolio/share-price";
 import { EMPTY_LEDGER, type LedgerState } from "../../../../core/portfolio/ledger";
 import { computeYearTotals } from "../../../../core/portfolio/period-close";
 import { statementLabels } from "../../../../core/statements/statement-labels";
@@ -127,7 +128,7 @@ describe("overviewFromLedger", () => {
     expect(days.slice(1).filter((day, index) => day - (days[index] ?? 0) === 7).length).toBeGreaterThan(10);
   });
 
-  it("gives each fund a value per share only where a statement lists its units (FD-034)", () => {
+  it("gives each fund a value per share where its units are listed, and on until money moves (FD-034)", () => {
     const ledger = demoLedger("single");
     const first = ledger.snapshots[0];
     const isin = ledger.funds[0]?.isin;
@@ -137,7 +138,17 @@ describe("overviewFromLedger", () => {
     const units = [{ date: first.date, units: { [isin]: "4" } }];
     const prices = overviewFromLedger(ledger, "recorded", units).funds[0]?.prices;
     expect(prices?.[0]).toBe(value / 100 / 4);
-    expect(prices?.slice(1)).toEqual(ledger.snapshots.slice(1).map(() => null));
+    const moved = ledger.snapshots.findIndex((snapshot, index) => {
+      const holding = snapshot.holdings[isin];
+      return index > 0 && (holding?.moneyIn !== 0 || holding.moneyOut !== 0);
+    });
+    const end = moved < 0 ? ledger.snapshots.length : moved;
+    expect(end).toBeGreaterThan(1);
+    expect(prices).toEqual(
+      ledger.snapshots.map((snapshot, index) =>
+        index < end ? sharePrice(snapshot.holdings[isin]?.value ?? ZERO_CENTS, "4") : null,
+      ),
+    );
     expect(overviewFromLedger(ledger, "recorded").funds[0]?.prices?.every((price) => price === null)).toBe(true);
   });
 

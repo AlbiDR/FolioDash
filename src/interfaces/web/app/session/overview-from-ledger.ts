@@ -90,6 +90,10 @@ export function overviewFromLedger(
       const holding = snapshot.holdings[fund.isin];
       return holding === undefined || holding.action === "Closed" ? null : holding.value;
     });
+    const unmoved = state.snapshots.map((snapshot) => {
+      const holding = snapshot.holdings[fund.isin];
+      return holding !== undefined && cashUnmoved(holding);
+    });
     return {
       isin: fund.isin,
       name: names.short,
@@ -102,11 +106,8 @@ export function overviewFromLedger(
         return holding === undefined || holding.action === "Closed" ? null : holding.netInvested;
       }),
       actions: state.snapshots.map((snapshot) => snapshot.holdings[fund.isin]?.action ?? null),
-      cashUnmoved: state.snapshots.map((snapshot) => {
-        const holding = snapshot.holdings[fund.isin];
-        return holding !== undefined && cashUnmoved(holding);
-      }),
-      prices: sharePrices(dates, values, fund.isin, units),
+      cashUnmoved: unmoved,
+      prices: sharePrices(dates, values, fund.isin, units, unmoved),
       plotted: plottedLines(state, fund.isin, monthOf, metrics),
       latest:
         current === undefined

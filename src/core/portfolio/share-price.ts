@@ -1,6 +1,6 @@
 import type { EuroCents } from "../values/money";
 import { type IsoDate, parseIsoDate } from "../values/iso-date";
-import { parseDecimal } from "../values/decimal";
+import { type Decimal, decimalToString, decimalsEqual, parseDecimal } from "../values/decimal";
 
 /**
  * The units of each fund that one saved bank statement lists (FD-034), by ISIN, as exact decimal text such as
@@ -35,20 +35,70 @@ export function sharePrice(value: EuroCents, units: string | undefined): number 
   return Number(whole) / 10 ** PRICE_DECIMALS;
 }
 
+/** At each date, the last count listed on or before it in reading order, kept only while `joined` links date to date. */
+function carriedCounts(
+  listed: readonly (string | undefined)[],
+  joined: (index: number) => boolean,
+): (Decimal | null)[] {
+  let count: Decimal | null = null;
+  return listed.map((text, index) => {
+    if (!joined(index)) count = null;
+    if (text !== undefined) {
+      const read = parseDecimal(text);
+      count = read !== null && read.units > ZERO ? read : null;
+    }
+    return count;
+  });
+}
+
 /**
- * One fund's value per share at each date: the price on a date whose saved statement lists the fund's units, and
- * null everywhere else (no saved statement, a hand-entered statement, or no value). Never interpolated.
+ * One fund's units at each date (FD-034): what the statement lists, or, where it lists none, the count of the nearest
+ * statement that does, earlier or later, as long as the fund was held and no money moved in or out of it all the way
+ * between them. The shares are then the same ones, so the count is known and not estimated. A purchase, a sale, an
+ * unconfirmed cash figure or a date without a value ends the stretch, and two sides that disagree leave a gap.
+ * `cashUnmoved` says, for each date, that nothing moved since the date before it.
+ */
+export function knownUnits(
+  listed: readonly (string | undefined)[],
+  values: readonly (EuroCents | null)[],
+  cashUnmoved: readonly boolean[],
+): (string | undefined)[] {
+  /** Whether the same shares were held at this date and at the one before it. */
+  const joined = (index: number): boolean =>
+    (values[index - 1] ?? 0) > 0 && (values[index] ?? 0) > 0 && cashUnmoved[index] === true;
+  const size = listed.length;
+  const earlier = carriedCounts(listed, joined);
+  const later = carriedCounts(listed.toReversed(), (index) => joined(size - index)).toReversed();
+  return listed.map((text, index) => {
+    if (text !== undefined) return text;
+    const before = earlier[index] ?? null;
+    const after = later[index] ?? null;
+    if (before !== null && after !== null && !decimalsEqual(before, after)) return undefined;
+    const count = before ?? after;
+    return count === null ? undefined : decimalToString(count);
+  });
+}
+
+/**
+ * One fund's value per share at each date: the price wherever its units are known (`knownUnits`), and null everywhere
+ * else. The price itself is never interpolated.
  */
 export function sharePrices(
   dates: readonly IsoDate[],
   values: readonly (EuroCents | null)[],
   isin: string,
   statements: readonly StatementUnits[],
+  cashUnmoved: readonly boolean[] = [],
 ): (number | null)[] {
   const byDate = new Map(statements.map((statement) => [statement.date, statement.units[isin]]));
-  return dates.map((date, index) => {
+  const units = knownUnits(
+    dates.map((date) => byDate.get(date)),
+    values,
+    cashUnmoved,
+  );
+  return dates.map((_, index) => {
     const value = values[index];
-    return value === null || value === undefined ? null : sharePrice(value, byDate.get(date));
+    return value === null || value === undefined ? null : sharePrice(value, units[index]);
   });
 }
 

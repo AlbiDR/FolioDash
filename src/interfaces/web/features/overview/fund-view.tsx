@@ -135,7 +135,7 @@ export function FundView(props: {
     { id: "invested", label: "Net invested", dashed: true, points: at.map(investedPoint) },
   ];
   const series = seriesOf(indexes);
-  // What one share was worth on each statement whose saved sheet lists the fund's units (FD-034); elsewhere a gap.
+  // What one share was worth on each statement whose units are known (FD-034, core `knownUnits`); elsewhere a gap.
   const priceAt = (index: number): number | null => fund.prices?.[index] ?? null;
   const priceSeries: ChartSeries[] = [
     {
@@ -250,9 +250,9 @@ export function FundView(props: {
                 },
               }
             : {})}
-          note={`What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares leaves a gap.${everyNote}`}
+          note={`What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares uses the nearest one that has it, as long as no money moved between them; otherwise it leaves a gap.${everyNote}`}
           {...step.chartProps(priceBuckets)}
-          description="One line over time for this fund: what one share was worth in euros, with gaps where no saved statement gives the number of shares."
+          description="One line over time for this fund: what one share was worth in euros, with gaps where the number of shares is not known."
           series={priceSeries}
           estimatedIntervals={priceIntervals}
           estimateObservations={priceSeries}

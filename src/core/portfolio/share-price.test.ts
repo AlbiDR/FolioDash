@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStatementUnits, sharePrice, sharePrices } from "./share-price";
+import { isStatementUnits, knownUnits, sharePrice, sharePrices } from "./share-price";
 import type { EuroCents } from "../values/money";
 import type { IsoDate } from "../values/iso-date";
 
@@ -46,6 +46,75 @@ describe("value per share", () => {
     expect(sharePrices(dates, values, "XS1", statements)).toEqual([10, null, null, null]);
     // April: 1,300.00 € over 7 units is 185.7142857... €.
     expect(sharePrices(dates, values, "XS2", statements)).toEqual([200, null, null, 185.714286]);
+  });
+});
+
+describe("units known from a neighboring statement", () => {
+  const held = (count: number): EuroCents[] => Array.from({ length: count }, () => cents(1_000_00));
+  const none = undefined;
+
+  it("carries a count to earlier and later statements while no money moved", () => {
+    expect(knownUnits([none, none, "480.678", none], held(4), [false, true, true, true])).toEqual([
+      "480.678",
+      "480.678",
+      "480.678",
+      "480.678",
+    ]);
+  });
+
+  it("stops at the statement that records money, on both sides of it", () => {
+    // Money moved between the third and fourth statements: each side keeps only its own count.
+    const unmoved = [false, true, true, false, true];
+    expect(knownUnits([none, none, "480.678", none, "652.289"], held(5), unmoved)).toEqual([
+      "480.678",
+      "480.678",
+      "480.678",
+      "652.289",
+      "652.289",
+    ]);
+    expect(knownUnits(["480.678", none, none, none, none], held(5), unmoved)).toEqual([
+      "480.678",
+      "480.678",
+      "480.678",
+      none,
+      none,
+    ]);
+    expect(knownUnits([none, none, none, "652.289", none], held(5), unmoved)).toEqual([
+      none,
+      none,
+      none,
+      "652.289",
+      "652.289",
+    ]);
+  });
+
+  it("carries nothing when it is not said that no money moved", () => {
+    expect(knownUnits([none, "10", none], held(3), [])).toEqual([none, "10", none]);
+  });
+
+  it("leaves a gap between two counts that disagree, and accepts one count written two ways", () => {
+    const unmoved = [false, true, true];
+    expect(knownUnits(["10", none, "12"], held(3), unmoved)).toEqual(["10", none, "12"]);
+    expect(sharePrice(cents(1_000_00), knownUnits(["10", none, "10.00"], held(3), unmoved)[1])).toBe(100);
+  });
+
+  it("never crosses a date the fund was not held, or was worth nothing", () => {
+    const unmoved = [false, true, true];
+    expect(knownUnits([none, none, "10"], [cents(100), null, cents(100)], unmoved)).toEqual([none, none, "10"]);
+    expect(knownUnits(["10", none, none], [cents(100), cents(0), cents(100)], unmoved)).toEqual(["10", none, none]);
+  });
+
+  it("does not carry a count that is not a positive number, nor look past it", () => {
+    const unmoved = [false, true, true];
+    expect(knownUnits(["10", "0", none], held(3), unmoved)).toEqual(["10", "0", none]);
+    expect(knownUnits([none, "1e3", "10"], held(3), unmoved)).toEqual([none, "1e3", "10"]);
+  });
+
+  it("prices each statement from its own value", () => {
+    const dates = [day("2026-01-31"), day("2026-02-28")];
+    const statements = [{ date: day("2026-02-28"), units: { XS1: "100" } }];
+    // 1,000.00 € and 1,100.00 € over the same 100 shares.
+    expect(sharePrices(dates, [cents(1_000_00), cents(1_100_00)], "XS1", statements, [false, true])).toEqual([10, 11]);
   });
 });
 
